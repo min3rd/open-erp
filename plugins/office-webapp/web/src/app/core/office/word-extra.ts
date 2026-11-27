@@ -53,8 +53,16 @@ function pageBreakParagraph(): XmlNode {
   };
 }
 
-function modelParagraph(node: XmlNode, style: string | undefined, align: 'center' | 'left', text: string): WordBlock {
-  const paragraph: WordParagraph = { style, align, runs: [{ text }], xmlNode: node };
+function modelParagraph(
+  node: XmlNode, style: string | undefined, align: 'center' | 'left', text: string,
+  format?: { sizePt?: number; bold?: boolean },
+): WordBlock {
+  const paragraph: WordParagraph = {
+    style,
+    align,
+    runs: [{ text, ...(format?.sizePt ? { sizePt: format.sizePt } : {}), ...(format?.bold ? { bold: true } : {}) }],
+    xmlNode: node,
+  };
   return { kind: 'paragraph', paragraph };
 }
 
@@ -71,13 +79,23 @@ export function insertCoverPage(
   ];
   body.children.unshift(...nodes);
   const blocks: WordBlock[] = [
-    modelParagraph(nodes[0], 'Title', 'center', title),
-    modelParagraph(nodes[1], 'Subtitle', 'center', subtitle),
-    modelParagraph(nodes[2], undefined, 'center', dateText),
+    modelParagraph(nodes[0], 'Title', 'center', title, { sizePt: 30, bold: true }),
+    modelParagraph(nodes[1], 'Subtitle', 'center', subtitle, { sizePt: 14 }),
+    modelParagraph(nodes[2], undefined, 'center', dateText, { sizePt: 11 }),
     { kind: 'paragraph', paragraph: { runs: [{ text: '', pageBreak: true }], xmlNode: nodes[3] } },
   ];
   document.blocks.unshift(...blocks);
   return blocks;
+}
+
+function isCaptionParagraph(paragraph: WordParagraph, labelPrefix: string): boolean {
+  const txt = paragraph.runs.map((run) => run.text).join('').trim();
+  if (!txt.startsWith(labelPrefix)) return false;
+  if (paragraph.style === 'Caption') return true;
+  if (paragraph.xmlNode) {
+    return descendants(paragraph.xmlNode, 'w:fldSimple').some((f) => /\bSEQ\b/i.test(attr(f, 'w:instr') ?? ''));
+  }
+  return false;
 }
 
 export function insertCaption(document: WordDocument, label: string, text: string): WordBlock | null {
@@ -85,15 +103,18 @@ export function insertCaption(document: WordDocument, label: string, text: strin
   if (!body) return null;
   const cleanLabel = label.trim() || 'Hình';
   const existing = document.blocks.filter((block) => block.kind === 'paragraph'
-    && block.paragraph.runs.map((run) => run.text).join('').trim().startsWith(cleanLabel)).length;
+    && isCaptionParagraph(block.paragraph, cleanLabel)).length;
   const number = existing + 1;
+  const seqLabel = /[\s"]/.test(cleanLabel) ? `"${cleanLabel.replace(/"/g, '')}"` : cleanLabel;
   const node: XmlNode = {
     name: 'w:p', attrs: {}, text: '', children: [
-      { name: 'w:pPr', attrs: {}, text: '', children: [
-        { name: 'w:pStyle', attrs: { 'w:val': 'Caption' }, text: '', children: [] },
-      ] },
+      {
+        name: 'w:pPr', attrs: {}, text: '', children: [
+          { name: 'w:pStyle', attrs: { 'w:val': 'Caption' }, text: '', children: [] },
+        ]
+      },
       runNode(`${cleanLabel} `),
-      { name: 'w:fldSimple', attrs: { 'w:instr': ` SEQ ${cleanLabel} \\* ARABIC ` }, text: '', children: [runNode(String(number))] },
+      { name: 'w:fldSimple', attrs: { 'w:instr': ` SEQ ${seqLabel} \\* ARABIC ` }, text: '', children: [runNode(String(number))] },
       runNode(`: ${text.trim()}`),
     ],
   };
@@ -109,20 +130,24 @@ export function insertCaption(document: WordDocument, label: string, text: strin
   return block;
 }
 
-export function insertTableOfFigures(document: WordDocument, label: string): WordBlock[] | null {
+export function insertTableOfFigures(document: WordDocument, label: string, pages?: Map<number, number>): WordBlock[] | null {
   const body = bodyOf(document);
   if (!body) return null;
   const cleanLabel = label.trim() || 'Hình';
-  const captions = document.blocks.filter((block) => block.kind === 'paragraph'
-    && block.paragraph.runs.map((run) => run.text).join('').trim().startsWith(`${cleanLabel} `));
+  const captions: Array<{ blockIndex: number; text: string }> = [];
+  document.blocks.forEach((block, blockIndex) => {
+    if (block.kind === 'paragraph' && isCaptionParagraph(block.paragraph, `${cleanLabel} `)) {
+      captions.push({ blockIndex, text: block.paragraph.runs.map((run) => run.text).join('').trim() });
+    }
+  });
   const headingNode = textParagraph(`Danh mục ${cleanLabel.toLowerCase()}`, 'Heading1', 'left', 14, true, 0, 160);
   const nodes: XmlNode[] = [headingNode];
-  const blocks: WordBlock[] = [modelParagraph(headingNode, 'Heading1', 'left', `Danh mục ${cleanLabel.toLowerCase()}`)];
+  const blocks: WordBlock[] = [modelParagraph(headingNode, 'Heading1', 'left', `Danh mục ${cleanLabel.toLowerCase()}`, { sizePt: 14, bold: true })];
   captions.forEach((caption, index) => {
-    const text = caption.kind === 'paragraph' ? caption.paragraph.runs.map((run) => run.text).join('').trim() : '';
-    const entry = textParagraph(`${text}  .....  ${index + 1}`, undefined, 'left', 11, false, 0, 60);
+    const page = pages?.get(caption.blockIndex) ?? (index + 1);
+    const entry = textParagraph(`${caption.text}  .....  ${page}`, undefined, 'left', 11, false, 0, 60);
     nodes.push(entry);
-    blocks.push(modelParagraph(entry, undefined, 'left', `${text}  .....  ${index + 1}`));
+    blocks.push(modelParagraph(entry, undefined, 'left', `${caption.text}  .....  ${page}`, { sizePt: 11 }));
   });
   const anchor = body.children.map((child, index) => child.name === 'w:sectPr' ? index : -1)
     .filter((index) => index >= 0);
@@ -135,22 +160,38 @@ export function insertTableOfFigures(document: WordDocument, label: string): Wor
 function watermarkParagraph(text: string): XmlNode {
   return {
     name: 'w:p', attrs: {}, text: '', children: [
-      { name: 'w:r', attrs: {}, text: '', children: [{
-        name: 'w:pict', attrs: {}, text: '', children: [{
-          name: 'v:shape',
-          attrs: {
-            id: 'PowerPlusWaterMarkObject',
-            type: '#_x0000_t136',
-            style: 'position:absolute;margin-left:0;margin-top:0;width:400pt;height:100pt;rotation:315;z-index:-251658752;mso-position-horizontal:center;mso-position-vertical:center',
-            fillcolor: '#c0c0c0',
-            stroked: 'f',
-          },
-          text: '', children: [
-            { name: 'v:fill', attrs: { opacity: '.5' }, text: '', children: [] },
-            { name: 'v:textpath', attrs: { style: 'font-family:"Calibri";font-size:1pt', string: text }, text: '', children: [] },
+      {
+        name: 'w:r', attrs: {}, text: '', children: [{
+          name: 'w:pict', attrs: {}, text: '', children: [
+            {
+              name: 'v:shapetype',
+              attrs: {
+                id: '_x0000_t136',
+                coordsize: '21600,21600',
+                'o:spt': '136',
+                adj: '10800',
+                path: 'm@7,l@8,m@5,21600l@6,21600e',
+              },
+              text: '',
+              children: [{ name: 'v:textpath', attrs: { on: 't', fitshape: 't' }, text: '', children: [] }],
+            },
+            {
+              name: 'v:shape',
+              attrs: {
+                id: 'PowerPlusWaterMarkObject',
+                type: '#_x0000_t136',
+                style: 'position:absolute;margin-left:0;margin-top:0;width:400pt;height:100pt;rotation:315;z-index:-251658752;mso-position-horizontal:center;mso-position-vertical:center',
+                fillcolor: '#c0c0c0',
+                stroked: 'f',
+              },
+              text: '', children: [
+                { name: 'v:fill', attrs: { opacity: '.5' }, text: '', children: [] },
+                { name: 'v:textpath', attrs: { style: 'font-family:"Calibri";font-size:1pt', string: text }, text: '', children: [] },
+              ],
+            },
           ],
-        }],
-      }] },
+        }]
+      },
     ],
   };
 }
@@ -161,21 +202,26 @@ function watermarkNodes(ref: HeaderFooterRef): XmlNode[] {
 }
 
 export function setWatermark(document: WordDocument, text: string | null): boolean {
-  const section = sectionAt(document);
-  if (!section) return false;
+  const sections = document.sections?.length
+    ? document.sections
+    : (sectionAt(document) ? [sectionAt(document)!] : []);
+  if (!sections.length) return false;
   const entries = document.packageEntries ?? new Map<string, Uint8Array>();
   document.packageEntries = entries;
-  const header = ensureHeaderFooter(document, section, 'header', 'default', entries);
-  if (!header.xmlRoot.attrs['xmlns:v']) header.xmlRoot.attrs['xmlns:v'] = VML_NS;
-  if (!header.xmlRoot.attrs['xmlns:o']) header.xmlRoot.attrs['xmlns:o'] = OFFICE_NS;
-  const existing = watermarkNodes(header);
-  header.xmlRoot.children = header.xmlRoot.children.filter((child) => !existing.includes(child));
+  for (const section of sections) {
+    const header = ensureHeaderFooter(document, section, 'header', 'default', entries);
+    if (!header.xmlRoot.attrs['xmlns:v']) header.xmlRoot.attrs['xmlns:v'] = VML_NS;
+    if (!header.xmlRoot.attrs['xmlns:o']) header.xmlRoot.attrs['xmlns:o'] = OFFICE_NS;
+    const existing = watermarkNodes(header);
+    header.xmlRoot.children = header.xmlRoot.children.filter((child) => !existing.includes(child));
+    if (text && text.trim()) {
+      header.xmlRoot.children.push(watermarkParagraph(text.trim()));
+    }
+  }
   if (!text || !text.trim()) {
     delete document.watermark;
     return true;
   }
-  const node = watermarkParagraph(text.trim());
-  header.xmlRoot.children.push(node);
   document.watermark = text.trim();
   return true;
 }
@@ -183,9 +229,10 @@ export function setWatermark(document: WordDocument, text: string | null): boole
 export function watermarkText(document: WordDocument): string | undefined {
   for (const section of document.sections ?? []) {
     for (const header of section.headers) {
-      const path = descendants(header.xmlRoot, 'v:textpath')[0];
-      const value = attr(path, 'string');
-      if (value) return value;
+      for (const path of descendants(header.xmlRoot, 'v:textpath')) {
+        const value = attr(path, 'string');
+        if (value) return value;
+      }
     }
   }
   return undefined;

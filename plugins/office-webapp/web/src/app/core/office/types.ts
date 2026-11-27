@@ -39,13 +39,24 @@ export interface WordGroup {
   children: WordRun[];
 }
 
+export type WordPictureStyle =
+  | 'simpleFrame' | 'beveledMatte' | 'metalFrame' | 'dropShadow' | 'reflectedRounded'
+  | 'softEdgeRectangle' | 'doubleFrameBlack' | 'thickMatteBlack' | 'simpleFrameBlack' | 'beveledOvalBlack'
+  | 'compoundFrameBlack' | 'moderateFrameBlack' | 'centerShadowRectangle' | 'roundedDiagonalCornerWhite'
+  | 'snipDiagonalCornerWhite' | 'moderateFrameWhite' | 'rotatedWhite' | 'perspectiveShadowWhite'
+  | 'relaxedPerspectiveWhite' | 'softEdgeOval' | 'bevelRectangle' | 'bevelPerspective'
+  | 'reflectedPerspectiveRight' | 'bevelPerspectiveLeftWhite' | 'reflectedBevelBlack' | 'reflectedBevelWhite'
+  | 'metalRoundedRectangle' | 'metalOval';
+
 export interface WordRun {
   text: string;
+  rStyle?: string;
   bold?: boolean;
   italic?: boolean;
   underline?: boolean;
   underlineStyle?: 'single' | 'double' | 'dotted' | 'dashed' | 'wavy';
   strike?: boolean;
+  dstrike?: boolean;
   /** w:caps: Word shows the run in capitals without changing the stored text. */
   caps?: boolean;
   smallCaps?: boolean;
@@ -56,9 +67,20 @@ export interface WordRun {
   sizePt?: number;
   font?: string;
   highlight?: string;
+  charSpacingPx?: number;
+  hidden?: boolean;
+  columnBreak?: boolean;
   imagePath?: string;
   imageWidth?: number;
   imageHeight?: number;
+  /** Picture style id persisted as a:ln + a:effectLst (+ a:prstGeom) combinations. */
+  pictureStyle?: WordPictureStyle;
+  /** a:alphaModFix: 0 = opaque, 100 = fully transparent. */
+  transparency?: number;
+  /** Picture outline (a:ln) in CSS pixels. */
+  pictureBorder?: { color: string; widthPx: number };
+  /** a:srcRect crop in percent (0-100) from each edge. */
+  pictureCrop?: { left: number; top: number; right: number; bottom: number };
   unsupportedImageFormat?: string;
   alt?: string;
   videoUrl?: string;
@@ -115,6 +137,8 @@ export interface WordParagraph {
   indentRight?: number;
   firstLineIndent?: number;
   hangingIndent?: number;
+  /** w:bidi: right-to-left paragraph direction. */
+  rtl?: boolean;
   lineSpacing?: number;
   lineHeightPx?: number;
   fontSizePt?: number;
@@ -134,6 +158,7 @@ export interface WordParagraph {
   storedPageBreak?: boolean;
   keepNext?: boolean;
   contextualSpacing?: boolean;
+  tabs?: Array<{ posPx: number; align: 'left' | 'center' | 'right' | 'decimal'; leader?: 'none' | 'dot' | 'hyphen' | 'underscore' }>;
   runs: WordRun[];
   xmlNode?: XmlNode;
   /** Model paragraph index when this paragraph is a cell slice on a table page. */
@@ -151,6 +176,11 @@ export interface WordCellStyle {
   borderLeft?: boolean;
   borderBottom?: boolean;
   borderRight?: boolean;
+  borderTopStyle?: string;
+  borderLeftStyle?: string;
+  borderBottomStyle?: string;
+  borderRightStyle?: string;
+  hasExplicitBorders?: boolean;
   borderWidthPx?: number;
   borderColor?: string;
   /** Diagonal rules drawn inside the cell (w:tl2br / w:tr2bl). */
@@ -184,7 +214,17 @@ export interface WordTableBorders {
 
 export type WordBlock =
   | { kind: 'paragraph'; paragraph: WordParagraph; sectionIndex?: number }
-  | { kind: 'table'; rows: WordParagraph[][][]; nested?: WordNestedTable[]; grid?: number[]; rowHeights?: number[]; headerRows?: number; cellStyles?: (WordCellStyle | undefined)[][]; cellSpans?: (WordCellSpan | undefined)[][]; splitRow?: boolean; sectionIndex?: number; align?: 'left' | 'center' | 'right'; widthPct?: number; rowMap?: number[]; fragment?: boolean; breakHints?: TableBreakHint[]; xmlNode?: XmlNode; tableWidthPx?: number; colWidthsPx?: number[]; borderless?: boolean; tableBorders?: WordTableBorders };
+  | { kind: 'table'; rows: WordParagraph[][][]; nested?: WordNestedTable[]; grid?: number[]; rowHeights?: number[]; headerRows?: number; cellStyles?: (WordCellStyle | undefined)[][]; cellSpans?: (WordCellSpan | undefined)[][]; splitRow?: boolean; splitRows?: boolean[]; sectionIndex?: number; align?: 'left' | 'center' | 'right'; widthPct?: number; rowMap?: number[]; fragment?: boolean; breakHints?: TableBreakHint[]; xmlNode?: XmlNode; tableWidthPx?: number; colWidthsPx?: number[]; borderless?: boolean; tableBorders?: WordTableBorders; tableLook?: WordTableLook };
+
+/** Word's w:tblLook flags: each Table Style Option toggles its own bit. */
+export interface WordTableLook {
+  firstRow: boolean;
+  lastRow: boolean;
+  firstCol: boolean;
+  lastCol: boolean;
+  bandedRows: boolean;
+  bandedCols: boolean;
+}
 
 export interface TableBreakHint {
   row: number;
@@ -206,6 +246,8 @@ export interface WordNestedTable {
   nested?: WordNestedTable[];
   tableWidthPx?: number;
   colWidthsPx?: number[];
+  borderless?: boolean;
+  tableBorders?: WordTableBorders;
 }
 
 export interface WordDocument {
@@ -213,6 +255,7 @@ export interface WordDocument {
   wordCount: number;
   pageSize: { width: number; height: number };
   pageMargins?: { top: number; bottom: number; left: number; right: number };
+  mainDocumentPath?: string;
   appPages?: number;
   warnings: string[];
   sourceFormat?: 'docx' | 'dotx' | 'doc' | 'rtf' | 'odt' | 'wordml' | 'html';

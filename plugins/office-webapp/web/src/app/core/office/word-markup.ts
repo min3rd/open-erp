@@ -1,5 +1,7 @@
 import { descendants, findChild, type XmlNode } from '../binary/xml';
-import type { WordParagraph } from './types';
+import { replaceRangeInParagraph } from './word-runs';
+import { syncParagraphModel } from './track-changes';
+import type { WordDocument, WordParagraph } from './types';
 
 export type MarkupMode = 'all' | 'simple' | 'none';
 export type MarkupKind = 'normal' | 'insert' | 'delete';
@@ -38,42 +40,50 @@ export function acceptedText(paragraph: WordParagraph): string {
 
 /**
  * Replace the paragraph with the accepted text (drop deletions, unwrap insertions)
- * while keeping non-text runs such as embedded drawings.
+ * while keeping non-text runs and surrounding inline run formatting intact.
  */
-export function setAcceptedText(paragraph: WordParagraph, value: string): void {
+export function setAcceptedText(paragraph: WordParagraph, value: string, document?: WordDocument): void {
   const node = paragraph.xmlNode;
-  const images = paragraph.runs.filter((run) => run.imagePath);
   if (!node) {
-    paragraph.runs = [...(value ? [{ text: value }] : []), ...images];
+    const nonText = paragraph.runs.filter((run) => run.imagePath || run.noteRef || run.equation || run.chart || run.textBox || run.smartArt || run.group || run.pageBreak);
+    paragraph.runs = [...(value ? [{ text: value }] : []), ...nonText];
     return;
   }
-  const children: XmlNode[] = [];
-  for (const child of node.children) {
-    if (child.name === 'w:ins') {
-      children.push(...child.children);
-    } else if (child.name === 'w:del') {
-      continue;
-    } else {
-      children.push(child);
-    }
-  }
-  node.children = children;
-
-  const textRuns = node.children.filter((child) => child.name === 'w:r');
-  const textNodes = textRuns.flatMap((run) => run.children.filter((child) => child.name === 'w:t'));
-  if (textNodes.length) {
-    textNodes[0].text = value;
-    for (let index = 1; index < textNodes.length; index++) textNodes[index].text = '';
-  } else if (value) {
-    const run: XmlNode = {
-      name: 'w:r', attrs: {}, text: '',
-      children: [{ name: 'w:t', attrs: { 'xml:space': 'preserve' }, text: value, children: [] }],
+  if (containsRevision(node)) {
+    const stripRevisions = (nodes: XmlNode[]): XmlNode[] => {
+      const next: XmlNode[] = [];
+      for (const child of nodes) {
+        if (child.name === 'w:del') continue;
+        if (child.name === 'w:ins') {
+          next.push(...stripRevisions(child.children));
+        } else {
+          if (child.children.length) child.children = stripRevisions(child.children);
+          next.push(child);
+        }
+      }
+      return next;
     };
-    const firstDrawing = node.children.findIndex((child) => child.name === 'w:r' && child.children.some((item) => item.name === 'w:drawing'));
-    if (firstDrawing < 0) node.children.push(run);
-    else node.children.splice(firstDrawing, 0, run);
+    node.children = stripRevisions(node.children);
+    syncParagraphModel(paragraph, document);
   }
-  paragraph.runs = [...(value ? [{ text: value }] : []), ...images];
+
+  const current = paragraph.runs
+    .filter((run) => !run.imagePath && !run.pageBreak && !run.noteRef && !run.equation && !run.chart && !run.textBox && !run.smartArt && !run.group && !run.videoUrl)
+    .map((run) => run.text)
+    .join('');
+  if (current === value) return;
+  let prefix = 0;
+  const maxPrefix = Math.min(current.length, value.length);
+  while (prefix < maxPrefix && current[prefix] === value[prefix]) prefix++;
+  let suffix = 0;
+  while (
+    suffix < (current.length - prefix)
+    && suffix < (value.length - prefix)
+    && current[current.length - 1 - suffix] === value[value.length - 1 - suffix]
+  ) {
+    suffix++;
+  }
+  replaceRangeInParagraph(document, paragraph, prefix, current.length - suffix, value.slice(prefix, value.length - suffix));
 }
 
 function collectSegments(node: XmlNode): MarkupSegment[] {

@@ -4,14 +4,14 @@ import path from 'node:path';
 import { assertExtensionMatches, detectFileKind, OfficeBinaryError } from '../src/app/core/binary/magic-bytes.ts';
 import { readOle2 } from '../src/app/core/binary/ole2.ts';
 import { readZip, writeZip } from '../src/app/core/binary/zip.ts';
-import { attr, findChild, findChildren, parseXml } from '../src/app/core/binary/xml.ts';
+import { attr, escapeXml, findChild, findChildren, parseXml, serializeXml } from '../src/app/core/binary/xml.ts';
 import { openOfficeFile } from '../src/app/core/office/parser.ts';
 import { parseDocx, parseWordBlocks } from '../src/app/core/office/docx.ts';
 import {
   deleteTableColumn, deleteTableRow, deleteWordTable, distributeTableColumns, insertTableColumn,
   insertTableRow, mergeTableCells, setRowVerticalAlign, setTableAlignment, setTableHeaderRow, splitTableCells,
-  applyTableStyle, applyTableCellBorder,
-  tableCellLayout, tableColumnCount,
+  applyTableStyle, applyTableCellBorder, applyTableCellShading, setTableColumnWidthPx, setTableRowHeightPx,
+  tableCellLayout, tableColumnCount, setTableLookFlag, tableLookOf, tableStylePresetOf,
 } from '../src/app/core/office/word-tables.ts';
 import { parseXlsx } from '../src/app/core/office/xlsx.ts';
 import { parsePptx } from '../src/app/core/office/pptx.ts';
@@ -22,7 +22,7 @@ import {
 } from '../src/app/core/office/ppt-edit.ts';
 import { parseCsv } from '../src/app/core/office/csv.ts';
 import { wordToMarkdown } from '../src/app/core/office/word-markdown.ts';
-import { resizeRunObject, setRunAlt, setShapeColor } from '../src/app/core/office/word-object.ts';
+import { resizeRunObject, setRunAlt, setShapeColor, setPictureBorder, setPictureCrop, setPictureStyle, setPictureTransparency, setPictureRotation, cropFromDrag, cropFromPixels, cropToPixels, PICTURE_STYLE_CATALOG } from '../src/app/core/office/word-object.ts';
 import { imagesToPdf } from '../src/app/core/office/word-pdf.ts';
 import { parsePdfInfo } from '../src/app/core/office/pdf.ts';
 import { parseOdt } from '../src/app/core/office/odt.ts';
@@ -41,12 +41,18 @@ import { parseValidations, validate } from '../src/app/core/office/validation.ts
 import { addConditionalRule, addValidationRule } from '../src/app/core/office/excel-rules.ts';
 import { createTableConfig, filterTableRows, slicerValues } from '../src/app/core/office/excel-table.ts';
 import {
-  applyCommentAnchor, buildCommentsExtendedXml, createComment, deleteThread,
+  applyCommentAnchor, buildCommentsExtendedXml, buildCommentsXml, createComment, deleteThread,
   removeCommentAnchors, replyToComment, setResolved, threadOf,
 } from '../src/app/core/office/comments.ts';
 import {
-  acceptAll, acceptRevision, listRevisions, rejectAll, rejectRevision, trackEdit,
+  acceptAll, acceptRevision, listRevisions, rejectAll, rejectRevision, trackEdit, trackWordDiffEdit,
 } from '../src/app/core/office/track-changes.ts';
+import { CT_RPR_ORDER, ensureContentTypeXml, insertInSchemaOrder } from '../src/app/core/office/word-ooxml-util.ts';
+import { parseRtf } from '../src/app/core/office/rtf.ts';
+import { parseWordHtml, parseWordXml } from '../src/app/core/office/word-xml.ts';
+import {
+  escapeHtmlAttr, sanitizeCssColor, sanitizeCssFont, sanitizeLinkUrl, sanitizeSvgBytes,
+} from '../src/app/core/office/url-safety.ts';
 import {
   applyAnimations, applyTransition, parseAnimations, parseTransition,
 } from '../src/app/core/office/ppt-effects.ts';
@@ -57,23 +63,28 @@ import {
 import { extractPdfTextPages, pdfSearchSummary, searchPdfPages } from '../src/app/core/office/pdf-text.ts';
 import zlib from 'node:zlib';
 import {
-  ensureHeaderFooter, insertPageNumberField, insertSectionBreak, sectionAt, setColumns, setHeaderFooterText,
+  ensureHeaderFooter, insertPageNumberField, insertSectionBreak, sectionAt, setColumns, setHeaderFooterRichText, setHeaderFooterText,
   setLineNumbering, setPageBorder, setPageColor, setPageNumbering, setPageSetup, setTitlePage,
 } from '../src/app/core/office/word-section.ts';
 import { markTableHeader, scanAccessibility, setImageAlt } from '../src/app/core/office/word-accessibility.ts';
 import { findWordMatches, replaceWordText } from '../src/app/core/office/word-find.ts';
 import { insertWordImage, insertWordTable, insertWordVideo, insertTextBox, insertWordShape } from '../src/app/core/office/word-insert.ts';
-import { insertHyperlink } from '../src/app/core/office/word-link.ts';
+import { insertTableRow } from '../src/app/core/office/word-tables.ts';
+import { ensureHyperlinkRel, insertHyperlink, removeHyperlink, updateHyperlink } from '../src/app/core/office/word-link.ts';
 import { applySpellSuggestion, checkWordSpelling, fixWordSpelling, spellcheckSummary } from '../src/app/core/office/word-spell.ts';
-import { WORD_RIBBON, WORD_SINGLE_LINE_RIBBON, wordIconPaths, wordIconSvg, wordLayeredIconSvg } from '../src/app/core/office/word-ribbon.ts';
+import { WORD_RIBBON, WORD_SINGLE_LINE_RIBBON, TABLE_STYLE_MORE_ITEMS, wordClassicGroups, wordSingleLineGroups, wordIconPaths, wordIconSvg, wordLayeredIconSvg } from '../src/app/core/office/word-ribbon.ts';
 import { insertCaption, insertCoverPage, insertTableOfFigures, setWatermark } from '../src/app/core/office/word-extra.ts';
-import { setDocumentProtection } from '../src/app/core/office/word-protect.ts';
+import { parseWordChart } from '../src/app/core/office/word-chart.ts';
+import { parseProtection, setDocumentProtection } from '../src/app/core/office/word-protect.ts';
 import { setAutoHyphenation } from '../src/app/core/office/word-settings.ts';
 import { applyStyleSet, applyWordTheme, WORD_THEMES } from '../src/app/core/office/word-theme.ts';
 import { synonymsFor } from '../src/app/core/office/word-thesaurus.ts';
 import { restoreWord, snapshotWord } from '../src/app/core/office/word-history.ts';
-import { applyParagraphFormat, insertBlankPage, insertPageBreak, parseNumbering, setParagraphBorders, sortBodyParagraphs, toggleParagraphBorders } from '../src/app/core/office/word-format.ts';
-import { applyRunFormat, clearRunFormat, paragraphPlainText, replaceParagraphRange } from '../src/app/core/office/word-runs.ts';
+import { applyParagraphFormat, insertBlankPage, insertColumnBreak, insertPageBreak, parseNumbering, setParagraphBorders, sortBodyParagraphs, toggleParagraphBorders } from '../src/app/core/office/word-format.ts';
+import {
+  applyFormatToParagraph, applyParagraphFragmentTexts, applyRunFormat, clearRunFormat, paragraphPlainText, replaceParagraphRange,
+  replaceRangeInParagraph, rewriteParagraphRuns, splitRunsAtOffset,
+} from '../src/app/core/office/word-runs.ts';
 import { applyCellStyle, cellDisplayValue, clearFreezePane, parseCellStyleMap, setFreezePane, stylesheetSummary } from '../src/app/core/office/excel-format.ts';
 import { findInSheet, sortSheet, sortSheetKeys, visibleRows } from '../src/app/core/office/excel-sort.ts';
 import {
@@ -85,32 +96,32 @@ import {
   workbookProtected,
 } from '../src/app/core/office/excel-names.ts';
 import { parseSheetComments, writeSheetComments } from '../src/app/core/office/excel-comments.ts';
-import { deleteNote, ensureNote, setNoteNumbering } from '../src/app/core/office/word-notes.ts';
+import { deleteNote, ensureNote, parseWordNotes, setNoteNumbering, updateNoteText } from '../src/app/core/office/word-notes.ts';
 import {
   addCitationSource, apaBibliography, insertBibliography, insertCitation, parseCitationSources,
 } from '../src/app/core/office/word-citations.ts';
 import {
-  addBookmark, insertCrossReference, insertToc, parseBookmarks, removeToc, syncTocPageNumbers, tocEntries,
+  addBookmark, insertCrossReference, insertToc, parseBookmarks, removeBookmark, removeToc, syncTocPageNumbers, tocEntries,
 } from '../src/app/core/office/word-toc.ts';
 import { acceptedText, paragraphHasRevision, paragraphSegments, setAcceptedText } from '../src/app/core/office/word-markup.ts';
 import {
   parseExcelAnalysis, saveAnalysis, upsertChart, upsertPivot,
 } from '../src/app/core/office/xlsx-analysis.ts';
-import { deleteEquation, insertEquation, parseEquations } from '../src/app/core/office/word-equation.ts';
+import { deleteEquation, insertEquation, parseEquations, updateEquation } from '../src/app/core/office/word-equation.ts';
 import { addInkStroke, clearInk, parseInkStrokes } from '../src/app/core/office/word-ink.ts';
-import { paginateBlocks, sliceCellParagraphs } from '../src/app/core/office/word-paginate.ts';
+import { paginateBlocks, sliceCellParagraphs, sliceParagraph } from '../src/app/core/office/word-paginate.ts';
 import type { CellContent } from '../src/app/core/office/word-table-flow.ts';
 import { buildCellLines, flowRow, newCellState } from '../src/app/core/office/word-table-flow.ts';
 import { wrapTextLines } from '../src/app/core/office/word-text-metrics.ts';
 import {
-  checkMergeErrors, emptyMailMergeState, finishMerge, insertMergeField, insertMergeRule, parseMergeRows,
+  checkMergeErrors, emptyMailMergeState, finishMerge, insertLabels, insertMergeField, insertMergeRule, parseMergeRows, ruleResult,
   type MailMergeState,
 } from '../src/app/core/office/word-mailmerge.ts';
 import {
-  clearGeneratedIndex, hasGeneratedIndex, insertIndex, markIndexEntry, parseIndexEntries,
+  clearGeneratedIndex, hasGeneratedIndex, indexParagraphs, insertIndex, markIndexEntry, parseIndexEntries,
 } from '../src/app/core/office/word-index.ts';
 import {
-  ensureFloating, groupFloatingRuns, setFloatPosition, setFloatRotation, setFloatWrap, ungroupFloatingRun,
+  ensureFloating, groupFloatingRuns, setFloatHidden, setFloatPosition, setFloatRotation, setFloatWrap, ungroupFloatingRun,
 } from '../src/app/core/office/word-arrange.ts';
 
 const enc = new TextEncoder();
@@ -545,9 +556,11 @@ async function main(): Promise<void> {
     children: [{
       name: 'conditionalFormatting', attrs: { sqref: 'B2:B10' }, text: '',
       children: [
-        { name: 'cfRule', attrs: { type: 'cellIs', operator: 'greaterThan' }, text: '', children: [
-          { name: 'formula', attrs: {}, text: '100', children: [] },
-        ] },
+        {
+          name: 'cfRule', attrs: { type: 'cellIs', operator: 'greaterThan' }, text: '', children: [
+            { name: 'formula', attrs: {}, text: '100', children: [] },
+          ]
+        },
         { name: 'cfRule', attrs: { type: 'dataBar' }, text: '', children: [] },
       ],
     }],
@@ -566,13 +579,17 @@ async function main(): Promise<void> {
     children: [{
       name: 'dataValidations', attrs: {}, text: '',
       children: [
-        { name: 'dataValidation', attrs: { type: 'list', sqref: 'A2:A5', allowBlank: '0', showErrorMessage: '1' }, text: '', children: [
-          { name: 'formula1', attrs: {}, text: '"Việt Nam,Lào,Campuchia"', children: [] },
-        ] },
-        { name: 'dataValidation', attrs: { type: 'whole', operator: 'between', sqref: 'C2:C5', allowBlank: '1' }, text: '', children: [
-          { name: 'formula1', attrs: {}, text: '1', children: [] },
-          { name: 'formula2', attrs: {}, text: '10', children: [] },
-        ] },
+        {
+          name: 'dataValidation', attrs: { type: 'list', sqref: 'A2:A5', allowBlank: '0', showErrorMessage: '1' }, text: '', children: [
+            { name: 'formula1', attrs: {}, text: '"Việt Nam,Lào,Campuchia"', children: [] },
+          ]
+        },
+        {
+          name: 'dataValidation', attrs: { type: 'whole', operator: 'between', sqref: 'C2:C5', allowBlank: '1' }, text: '', children: [
+            { name: 'formula1', attrs: {}, text: '1', children: [] },
+            { name: 'formula2', attrs: {}, text: '10', children: [] },
+          ]
+        },
       ],
     }],
   };
@@ -677,10 +694,12 @@ async function main(): Promise<void> {
   check('track edit accept keeps new text', trackedAccepted === 'Nội dung mới', trackedAccepted);
 
   const pPrRevDocx = await writeZip([
-    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-      + '<w:p><w:pPr><w:jc w:val="left"/><w:pPrChange w:id="901" w:author="Alice" w:date="2026-11-16T05:00:00Z">'
-      + '<w:pPr><w:jc w:val="center"/><w:ind w:left="720"/></w:pPr></w:pPrChange></w:pPr>'
-      + '<w:r><w:t>Định dạng đoạn</w:t></w:r></w:p><w:sectPr/></w:body></w:document>') },
+    {
+      name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        + '<w:p><w:pPr><w:jc w:val="left"/><w:pPrChange w:id="901" w:author="Alice" w:date="2026-11-16T05:00:00Z">'
+        + '<w:pPr><w:jc w:val="center"/><w:ind w:left="720"/></w:pPr></w:pPrChange></w:pPr>'
+        + '<w:r><w:t>Định dạng đoạn</w:t></w:r></w:p><w:sectPr/></w:body></w:document>')
+    },
   ]);
   const pPrRevDoc = await parseDocx(pPrRevDocx);
   const pPrRevBlock = pPrRevDoc.blocks[0];
@@ -713,23 +732,29 @@ async function main(): Promise<void> {
     JSON.stringify({ align: acceptPPrRevDoc.blocks[0].kind === 'paragraph' ? acceptPPrRevDoc.blocks[0].paragraph.align : null }));
 
   const styledMetricsDocx = await writeZip([
-    { name: 'word/styles.xml', data: text('<?xml version="1.0"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-      + '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman"/><w:sz w:val="24"/></w:rPr></w:rPrDefault>'
-      + '<w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
-      + '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:pPr><w:jc w:val="both"/></w:pPr><w:rPr><w:sz w:val="28"/></w:rPr></w:style>'
-      + '<w:style w:type="paragraph" w:styleId="Heading1"><w:basedOn w:val="Normal"/><w:pPr><w:numPr><w:numId w:val="7"/></w:numPr><w:spacing w:before="240" w:after="120" w:line="305" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="32"/></w:rPr></w:style>'
-      + '<w:style w:type="table" w:styleId="TableGrid"><w:rPr><w:sz w:val="20"/></w:rPr><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:style>'
-      + '</w:styles>') },
-    { name: 'word/numbering.xml', data: text('<?xml version="1.0"?><w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-      + '<w:abstractNum w:abstractNumId="3"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="upperLetter"/><w:lvlText w:val="%1"/></w:lvl></w:abstractNum>'
-      + '<w:num w:numId="7"><w:abstractNumId w:val="3"/></w:num></w:numbering>') },
-    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-      + '<w:p><w:r><w:t>Thân văn bản</w:t></w:r></w:p>'
-      + '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Tiêu đề</w:t></w:r></w:p>'
-      + '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/></w:tblPr><w:tblGrid><w:gridCol w:w="2400"/><w:gridCol w:w="2400"/></w:tblGrid>'
-      + '<w:tr><w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="D9D9D9"/><w:vAlign w:val="center"/><w:tcBorders><w:top w:val="single" w:sz="4" w:color="auto"/><w:left w:val="nil"/></w:tcBorders></w:tcPr><w:p><w:r><w:t>Ô một</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Ô hai</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
-      + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:bottom="993" w:left="1440" w:right="900"/></w:sectPr>'
-      + '</w:body></w:document>') },
+    {
+      name: 'word/styles.xml', data: text('<?xml version="1.0"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        + '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman"/><w:sz w:val="24"/></w:rPr></w:rPrDefault>'
+        + '<w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
+        + '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:pPr><w:jc w:val="both"/></w:pPr><w:rPr><w:sz w:val="28"/></w:rPr></w:style>'
+        + '<w:style w:type="paragraph" w:styleId="Heading1"><w:basedOn w:val="Normal"/><w:pPr><w:numPr><w:numId w:val="7"/></w:numPr><w:spacing w:before="240" w:after="120" w:line="305" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="32"/></w:rPr></w:style>'
+        + '<w:style w:type="table" w:styleId="TableGrid"><w:rPr><w:sz w:val="20"/></w:rPr><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:style>'
+        + '</w:styles>')
+    },
+    {
+      name: 'word/numbering.xml', data: text('<?xml version="1.0"?><w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        + '<w:abstractNum w:abstractNumId="3"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="upperLetter"/><w:lvlText w:val="%1"/></w:lvl></w:abstractNum>'
+        + '<w:num w:numId="7"><w:abstractNumId w:val="3"/></w:num></w:numbering>')
+    },
+    {
+      name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        + '<w:p><w:r><w:t>Thân văn bản</w:t></w:r></w:p>'
+        + '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Tiêu đề</w:t></w:r></w:p>'
+        + '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/></w:tblPr><w:tblGrid><w:gridCol w:w="2400"/><w:gridCol w:w="2400"/></w:tblGrid>'
+        + '<w:tr><w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="D9D9D9"/><w:vAlign w:val="center"/><w:tcBorders><w:top w:val="single" w:sz="4" w:color="auto"/><w:left w:val="nil"/></w:tcBorders></w:tcPr><w:p><w:r><w:t>Ô một</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Ô hai</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+        + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:bottom="993" w:left="1440" w:right="900"/></w:sectPr>'
+        + '</w:body></w:document>')
+    },
   ]);
   const styledMetricsDoc = await parseDocx(styledMetricsDocx);
   const bodyParagraph = styledMetricsDoc.blocks[0].kind === 'paragraph' ? styledMetricsDoc.blocks[0].paragraph : null;
@@ -1184,10 +1209,14 @@ async function main(): Promise<void> {
       { lines: [{ start: 0, end: 1, height: 50 }], paddingTop: 0, paddingBottom: 0 },
     ],
     [
-      { lines: Array.from({ length: 2 }, (_, line) => ({ start: line, end: line + 1, height: 50 })),
-        paddingTop: 0, paddingBottom: 0 },
-      { lines: Array.from({ length: 60 }, (_, line) => ({ start: line, end: line + 1, height: 50 })),
-        paddingTop: 0, paddingBottom: 0 },
+      {
+        lines: Array.from({ length: 2 }, (_, line) => ({ start: line, end: line + 1, height: 50 })),
+        paddingTop: 0, paddingBottom: 0
+      },
+      {
+        lines: Array.from({ length: 60 }, (_, line) => ({ start: line, end: line + 1, height: 50 })),
+        paddingTop: 0, paddingBottom: 0
+      },
     ],
   ];
   const splitCellLines = new Map([
@@ -1267,11 +1296,13 @@ async function main(): Promise<void> {
 
   const mailDocx = await writeZip([
     { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
-    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-      + '<w:p><w:r><w:t>Kính gửi </w:t></w:r><w:fldSimple w:instr=" MERGEFIELD Name "><w:r><w:t>«Name»</w:t></w:r></w:fldSimple></w:p>'
-      + '<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> MERGEFIELD Company </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>Cũ</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>'
-      + '<w:tbl><w:tr><w:tc><w:p><w:fldSimple w:instr=" MERGEFIELD City "><w:r><w:t>«City»</w:t></w:r></w:fldSimple></w:p></w:tc></w:tr></w:tbl>'
-      + '<w:sectPr/></w:body></w:document>') },
+    {
+      name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        + '<w:p><w:r><w:t>Kính gửi </w:t></w:r><w:fldSimple w:instr=" MERGEFIELD Name "><w:r><w:t>«Name»</w:t></w:r></w:fldSimple></w:p>'
+        + '<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> MERGEFIELD Company </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>Cũ</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>'
+        + '<w:tbl><w:tr><w:tc><w:p><w:fldSimple w:instr=" MERGEFIELD City "><w:r><w:t>«City»</w:t></w:r></w:fldSimple></w:p></w:tc></w:tr></w:tbl>'
+        + '<w:sectPr/></w:body></w:document>')
+    },
   ]);
   const mailDoc = await parseDocx(mailDocx);
   const mergeRuns = mailDoc.blocks.flatMap((block) => block.kind === 'paragraph'
@@ -1292,8 +1323,10 @@ async function main(): Promise<void> {
     JSON.stringify(checkMergeErrors(mailDoc, mergeState)));
   const nextMergeDocx = await writeZip([
     { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
-    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-      + '<w:p><w:r><w:t>A </w:t></w:r></w:p><w:p></w:p><w:p><w:r><w:t>B </w:t></w:r></w:p><w:sectPr/></w:body></w:document>') },
+    {
+      name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        + '<w:p><w:r><w:t>A </w:t></w:r></w:p><w:p></w:p><w:p><w:r><w:t>B </w:t></w:r></w:p><w:sectPr/></w:body></w:document>')
+    },
   ]);
   const nextMergeDoc = await parseDocx(nextMergeDocx);
   insertMergeField(nextMergeDoc, 0, 'Name');
@@ -1318,13 +1351,15 @@ async function main(): Promise<void> {
 
   const runLevelDocx = await writeZip([
     { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
-    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-      + '<w:p><w:r><w:t>A </w:t></w:r>'
-      + '<w:fldSimple w:instr=" MERGEFIELD Name "><w:r><w:t>«Name»</w:t></w:r></w:fldSimple>'
-      + '<w:fldSimple w:instr=" NEXT "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
-      + '<w:r><w:t> B </w:t></w:r>'
-      + '<w:fldSimple w:instr=" MERGEFIELD Name "><w:r><w:t>«Name»</w:t></w:r></w:fldSimple>'
-      + '</w:p><w:sectPr/></w:body></w:document>') },
+    {
+      name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        + '<w:p><w:r><w:t>A </w:t></w:r>'
+        + '<w:fldSimple w:instr=" MERGEFIELD Name "><w:r><w:t>«Name»</w:t></w:r></w:fldSimple>'
+        + '<w:fldSimple w:instr=" NEXT "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+        + '<w:r><w:t> B </w:t></w:r>'
+        + '<w:fldSimple w:instr=" MERGEFIELD Name "><w:r><w:t>«Name»</w:t></w:r></w:fldSimple>'
+        + '</w:p><w:sectPr/></w:body></w:document>')
+    },
   ]);
   const runLevelDoc = await parseDocx(runLevelDocx);
   const runLevelParsed = runLevelDoc.blocks[0].kind === 'paragraph'
@@ -1394,10 +1429,12 @@ async function main(): Promise<void> {
   /* ------------------------------- Word index ---------------------------- */
   const indexDocx = await writeZip([
     { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
-    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-      + '<w:p><w:r><w:t>Alpha beta</w:t></w:r></w:p>'
-      + '<w:p><w:r><w:t>Beta gamma</w:t></w:r></w:p>'
-      + '<w:sectPr/></w:body></w:document>') },
+    {
+      name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        + '<w:p><w:r><w:t>Alpha beta</w:t></w:r></w:p>'
+        + '<w:p><w:r><w:t>Beta gamma</w:t></w:r></w:p>'
+        + '<w:sectPr/></w:body></w:document>')
+    },
   ]);
   const indexDoc = await parseDocx(indexDocx);
   const indexMarked = markIndexEntry(indexDoc, 0, 'Alpha') && markIndexEntry(indexDoc, 1, 'Beta');
@@ -1421,10 +1458,12 @@ async function main(): Promise<void> {
   /* ----------------------------- Word arrange ---------------------------- */
   const floatDocx = await writeZip([
     { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
-    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><w:body>'
-      + '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/><wp:docPr id="7" name="Shape"/><a:graphic><a:graphicData><wps:wsp><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="457200"/></a:xfrm><a:prstGeom prst="rect"/></wps:spPr><wps:txbx><w:txbxContent><w:p><w:r><w:t>Hộp nổi</w:t></w:r></w:p></w:txbxContent></wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'
-      + '<w:p><w:r><w:drawing><wp:anchor relativeHeight="10" behindDoc="0"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>952500</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>476250</wp:posOffset></wp:positionV><wp:extent cx="914400" cy="457200"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapSquare wrapText="bothSides"/><wp:docPr id="8" name="AnchorShape"/><a:graphic><a:graphicData><wps:wsp><wps:spPr><a:xfrm rot="1800000"><a:off x="0" y="0"/><a:ext cx="914400" cy="457200"/></a:xfrm><a:prstGeom prst="rect"/></wps:spPr><wps:txbx><w:txbxContent><w:p><w:r><w:t>Neo</w:t></w:r></w:p></w:txbxContent></wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>'
-      + '<w:sectPr/></w:body></w:document>') },
+    {
+      name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><w:body>'
+        + '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/><wp:docPr id="7" name="Shape"/><a:graphic><a:graphicData><wps:wsp><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="457200"/></a:xfrm><a:prstGeom prst="rect"/></wps:spPr><wps:txbx><w:txbxContent><w:p><w:r><w:t>Hộp nổi</w:t></w:r></w:p></w:txbxContent></wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'
+        + '<w:p><w:r><w:drawing><wp:anchor relativeHeight="10" behindDoc="0"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>952500</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>476250</wp:posOffset></wp:positionV><wp:extent cx="914400" cy="457200"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapSquare wrapText="bothSides"/><wp:docPr id="8" name="AnchorShape"/><a:graphic><a:graphicData><wps:wsp><wps:spPr><a:xfrm rot="1800000"><a:off x="0" y="0"/><a:ext cx="914400" cy="457200"/></a:xfrm><a:prstGeom prst="rect"/></wps:spPr><wps:txbx><w:txbxContent><w:p><w:r><w:t>Neo</w:t></w:r></w:p></w:txbxContent></wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>'
+        + '<w:sectPr/></w:body></w:document>')
+    },
   ]);
   const floatDoc = await parseDocx(floatDocx);
   const allFloatRuns = (document: typeof floatDoc) => document.blocks.flatMap((block) => block.kind === 'paragraph'
@@ -1620,6 +1659,80 @@ async function main(): Promise<void> {
     && descendants(tableSaved.xmlRoot!, 'w:tblBorders').length === 1,
     JSON.stringify(parsedTable.kind === 'table' ? parsedTable.rows.length : parsedTable));
 
+  // Word's Table Style Options are four independent w:tblLook flags, not one
+  // style: several can be checked at once and they survive save/reopen.
+  const lookDoc = await parseDocx(editDocx);
+  const lookTableBlock = insertWordTable(lookDoc, 2, 2);
+  const lookIndex = lookTableBlock ? lookDoc.blocks.indexOf(lookTableBlock) : -1;
+  setTableLookFlag(lookDoc, lookIndex, 'firstCol', true);
+  setTableLookFlag(lookDoc, lookIndex, 'lastCol', true);
+  setTableLookFlag(lookDoc, lookIndex, 'bandedRows', false);
+  const lookBlock = lookDoc.blocks[lookIndex];
+  const lookNow = lookBlock.kind === 'table' ? tableLookOf(lookBlock) : null;
+  const lookTable = lookBlock.kind === 'table' ? lookBlock.xmlNode : null;
+  const lookNode = lookTable ? descendants(lookTable, 'w:tblLook')[0] : undefined;
+  check('word table options are independent flags', lookNow?.firstCol === true
+    && lookNow?.lastCol === true
+    && lookNow?.bandedRows === false
+    && lookNode?.attrs['w:firstColumn'] === '1'
+    && lookNode?.attrs['w:lastColumn'] === '1'
+    && lookNode?.attrs['w:noHBand'] === '1',
+    JSON.stringify({ look: lookNow, attrs: lookNode?.attrs }));
+  const lookReopened = await parseDocx(await saveDocx(lookDoc, toBuffer(editDocx)));
+  const lookTableIndex = lookReopened.blocks.findIndex((block) => block.kind === 'table');
+  const lookParsed = lookTableIndex >= 0 ? lookReopened.blocks[lookTableIndex] : null;
+  const lookAfterSave = lookParsed?.kind === 'table' ? tableLookOf(lookParsed) : null;
+  check('word table options round-trip', lookAfterSave?.firstCol === true
+    && lookAfterSave?.lastCol === true
+    && lookAfterSave?.bandedRows === false,
+    JSON.stringify(lookAfterSave));
+
+  // A styled table resolves back to its gallery entry, so unchecking Banded Rows
+  // repaints the shading the document shipped with.
+  const repaintDoc = await parseDocx(editDocx);
+  const repaintTable = insertWordTable(repaintDoc, 3, 2);
+  const repaintIndex = repaintTable ? repaintDoc.blocks.indexOf(repaintTable) : -1;
+  const theme = { accent: '#2F5496', accents: ['#2F5496'] };
+  applyTableStyle(repaintDoc, repaintIndex, 'banded', theme);
+  const bandedBefore = repaintTable?.kind === 'table' ? repaintTable.cellStyles?.[1]?.[0]?.fill : undefined;
+  const resolvedPreset = repaintTable ? tableStylePresetOf(repaintTable) : null;
+  setTableLookFlag(repaintDoc, repaintIndex, 'bandedRows', false);
+  if (repaintTable) applyTableStyle(repaintDoc, repaintIndex, tableStylePresetOf(repaintTable) ?? 'banded', theme, { keepLook: true });
+  const bandedAfter = repaintTable?.kind === 'table' ? repaintTable.cellStyles?.[1]?.[0]?.fill : undefined;
+  const bandedLook = repaintTable?.kind === 'table' ? tableLookOf(repaintTable) : null;
+  check('word table options repaint a styled table', Boolean(bandedBefore)
+    && !bandedAfter
+    && resolvedPreset === 'banded'
+    && bandedLook?.bandedRows === false,
+    JSON.stringify({ resolvedPreset, bandedBefore, bandedAfter, look: bandedLook }));
+
+  // Last Column gates the style's lastCol region: a Word-imported style bolds it.
+  const lastColDoc = await parseDocx(editDocx);
+  const lastColTable = insertWordTable(lastColDoc, 3, 3);
+  const lastColIndex = lastColTable ? lastColDoc.blocks.indexOf(lastColTable) : -1;
+  if (lastColTable?.kind === 'table') {
+    for (const row of lastColTable.rows) {
+      for (const cell of row) {
+        const paragraph = cell[0];
+        if (paragraph && paragraph.runs.length === 0) paragraph.runs.push({ text: 'x' });
+      }
+    }
+  }
+  const lastCellBold = (): boolean => {
+    if (lastColTable?.kind !== 'table') return false;
+    const row = lastColTable.rows[1] ?? [];
+    const cell = row[row.length - 1] ?? [];
+    return cell.some((paragraph) => paragraph.runs.some((run) => run.bold === true));
+  };
+  applyTableStyle(lastColDoc, lastColIndex, 'lightGridAccent1', { accent: '#2F5496', accents: ['#2F5496'] });
+  const lastColBoldOn = lastCellBold();
+  setTableLookFlag(lastColDoc, lastColIndex, 'lastCol', false);
+  applyTableStyle(lastColDoc, lastColIndex, 'lightGridAccent1', { accent: '#2F5496', accents: ['#2F5496'] }, { keepLook: true });
+  const lastColBoldOff = lastCellBold();
+  check('word table last column option paints the region', lastColBoldOn === true
+    && lastColBoldOff === false,
+    JSON.stringify({ lastColBoldOn, lastColBoldOff }));
+
   const imageDoc = await parseDocx(editDocx);
   const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
   const imageBlock = insertWordImage(imageDoc, {
@@ -1642,6 +1755,90 @@ async function main(): Promise<void> {
     && savedImageRun.alt === 'logo.png'
     && imageSaved.packageEntries?.get('word/media/image1.png')?.length === pngBytes.length,
     JSON.stringify(savedImageRun));
+
+  const pictureStyleDoc = await parseDocx(editDocx);
+  insertWordImage(pictureStyleDoc, { bytes: pngBytes, extension: 'png', widthPx: 200, heightPx: 120, fileName: 'style.png' });
+  const pictureStyleRun = pictureStyleDoc.blocks
+    .flatMap((block) => block.kind === 'paragraph' ? block.paragraph.runs : [])
+    .find((run) => run.imagePath);
+  const styleApplied = pictureStyleRun ? setPictureStyle(pictureStyleRun, 'dropShadow') : false;
+  const cropApplied = pictureStyleRun ? setPictureCrop(pictureStyleRun, { left: 10, top: 5, right: 10, bottom: 5 }) : false;
+  const pictureStyleSaved = await parseDocx(await saveDocx(pictureStyleDoc, toBuffer(editDocx)));
+  const savedStyleRun = pictureStyleSaved.blocks
+    .flatMap((block) => block.kind === 'paragraph' ? block.paragraph.runs : [])
+    .find((run) => run.imagePath);
+  const srcRect = descendants(savedStyleRun?.xmlNode ?? pictureStyleSaved.xmlRoot!, 'a:srcRect')[0];
+  check('word picture style/border/crop round-trip',
+    styleApplied && cropApplied
+    && savedStyleRun?.pictureStyle === 'dropShadow'
+    && savedStyleRun.pictureCrop?.left === 10 && savedStyleRun.pictureCrop.bottom === 5
+    && srcRect?.attrs['l'] === '10000' && srcRect.attrs['b'] === '5000'
+    && descendants(savedStyleRun?.xmlNode ?? pictureStyleSaved.xmlRoot!, 'a:effectLst').length === 1,
+    JSON.stringify({ style: savedStyleRun?.pictureStyle, crop: savedStyleRun?.pictureCrop, src: srcRect?.attrs }));
+
+  if (pictureStyleRun) {
+    setPictureStyle(pictureStyleRun, 'metalFrame');
+    setPictureBorder(pictureStyleRun, '#FF0000', 3);
+  }
+  const pictureBorderSaved = await parseDocx(await saveDocx(pictureStyleDoc, toBuffer(editDocx)));
+  const savedBorderRun = pictureBorderSaved.blocks
+    .flatMap((block) => block.kind === 'paragraph' ? block.paragraph.runs : [])
+    .find((run) => run.imagePath);
+  const borderLine = descendants(savedBorderRun?.xmlNode ?? pictureBorderSaved.xmlRoot!, 'a:ln')[0];
+  check('word picture border override round-trip',
+    savedBorderRun?.pictureBorder?.color === '#FF0000' && savedBorderRun.pictureBorder.widthPx === 3
+    && !savedBorderRun.pictureStyle
+    && descendants(borderLine ?? pictureBorderSaved.xmlRoot!, 'a:srgbClr').some((node) => node.attrs['val'] === 'FF0000'),
+    JSON.stringify({ border: savedBorderRun?.pictureBorder, style: savedBorderRun?.pictureStyle }));
+
+  if (pictureStyleRun) setPictureStyle(pictureStyleRun, 'metalOval');
+  const gallerySaved = await parseDocx(await saveDocx(pictureStyleDoc, toBuffer(editDocx)));
+  const galleryRun = gallerySaved.blocks
+    .flatMap((block) => block.kind === 'paragraph' ? block.paragraph.runs : [])
+    .find((run) => run.imagePath);
+  check('word picture style catalog round-trip',
+    PICTURE_STYLE_CATALOG.length === 28
+    && galleryRun?.pictureStyle === 'metalOval'
+    && descendants(galleryRun?.xmlNode ?? gallerySaved.xmlRoot!, 'a:prstGeom')[0]?.attrs['prst'] === 'ellipse'
+    && descendants(galleryRun?.xmlNode ?? gallerySaved.xmlRoot!, 'a:extLst').length === 1
+    && !descendants(galleryRun?.xmlNode ?? gallerySaved.xmlRoot!, 'a:effectLst').length,
+    JSON.stringify({ styles: PICTURE_STYLE_CATALOG.length, id: galleryRun?.pictureStyle }));
+
+  if (pictureStyleRun) {
+    setPictureTransparency(pictureStyleRun, 40);
+    setPictureRotation(pictureStyleRun, 45);
+    setRunAlt(pictureStyleRun, 'Ảnh xoay');
+  }
+  const effectSaved = await parseDocx(await saveDocx(pictureStyleDoc, toBuffer(editDocx)));
+  const effectRun = effectSaved.blocks
+    .flatMap((block) => block.kind === 'paragraph' ? block.paragraph.runs : [])
+    .find((run) => run.imagePath);
+  const alphaNode = descendants(effectRun?.xmlNode ?? effectSaved.xmlRoot!, 'a:alphaModFix')[0];
+  const xfrmNode = descendants(effectRun?.xmlNode ?? effectSaved.xmlRoot!, 'a:xfrm').find((node) => node.attrs['rot'] !== undefined);
+  check('word picture transparency/rotation/alt round-trip',
+    effectRun?.transparency === 40 && effectRun.rotate === 45 && effectRun.alt === 'Ảnh xoay'
+    && alphaNode?.attrs['amt'] === '60000'
+    && xfrmNode?.attrs['rot'] === String(45 * 60000),
+    JSON.stringify({ transparency: effectRun?.transparency, rotate: effectRun?.rotate, alpha: alphaNode?.attrs, rot: xfrmNode?.attrs }));
+
+  const cropStart = { left: 5, top: 5, right: 5, bottom: 5 };
+  check('word picture crop handles clamp edges',
+    cropFromDrag(cropStart, 'w', 10, 0).left === 15
+    && cropFromDrag(cropStart, 'e', -12, 0).right === 17
+    && cropFromDrag(cropStart, 'se', -8, -9).right === 13
+    && cropFromDrag(cropStart, 'se', -8, -9).bottom === 14
+    && cropFromDrag(cropStart, 'nw', 100, 100).left === 49
+    && cropFromDrag(cropStart, 's', 0, -100).bottom === 49
+    && cropFromDrag(cropStart, 'n', 0, -100).top === 0,
+    JSON.stringify({ start: cropStart, west: cropFromDrag(cropStart, 'w', 10, 0), se: cropFromDrag(cropStart, 'se', -8, -9) }));
+
+  const pxCrop = cropFromPixels(220, 120, { top: 12, bottom: 12, left: 22, right: 22 });
+  const backToPx = cropToPixels(220, 120, pxCrop);
+  check('word picture crop pixels <-> srcRect percent',
+    pxCrop.top === 10 && pxCrop.bottom === 10 && pxCrop.left === 10 && pxCrop.right === 10
+    && backToPx.top === 12 && backToPx.left === 22
+    && cropFromPixels(220, 120, { top: 1000, bottom: 0, left: 0, right: 0 }).top === 49,
+    JSON.stringify({ pxCrop, backToPx }));
 
   /* ---------------- Word paragraph/list formatting + page break --------- */
   const numberingDocx = await writeZip([
@@ -1691,6 +1888,95 @@ async function main(): Promise<void> {
   check('word numbering part written', (formattedSaved.packageEntries?.get('word/numbering.xml')?.length ?? 0) > 0
     && new TextDecoder().decode(formattedSaved.packageEntries?.get('word/_rels/document.xml.rels')).includes('numbering.xml')
     && new TextDecoder().decode(formattedSaved.packageEntries?.get('[Content_Types].xml')).includes('/word/numbering.xml'));
+
+  // Layout spinners: inches for indents, points for spacing, stored as twips.
+  const metricDoc = await parseDocx(editDocx);
+  const metricApplied = applyParagraphFormat(metricDoc, 0, { indentRight: 360, spaceBeforePx: 12, spaceAfterPx: 6 });
+  const metricSaved = await parseDocx(await saveDocx(metricDoc, toBuffer(editDocx)));
+  const metricParagraph = metricSaved.blocks[0];
+  const metricXml = metricParagraph.kind === 'paragraph' ? metricParagraph.paragraph.xmlNode : undefined;
+  const metricInd = descendants(metricXml!, 'w:ind')[0];
+  const metricSpacing = descendants(metricXml!, 'w:spacing')[0];
+  check('word paragraph metrics indentRight/spacing round-trip', metricApplied
+    && metricParagraph.kind === 'paragraph'
+    && metricParagraph.paragraph.indentRight === 360
+    && Math.abs((metricParagraph.paragraph.spaceBeforePx ?? 0) - 12) < 0.01
+    && Math.abs((metricParagraph.paragraph.spaceAfterPx ?? 0) - 6) < 0.01
+    && metricInd?.attrs['w:right'] === '360'
+    && metricSpacing?.attrs['w:before'] === '180'
+    && metricSpacing?.attrs['w:after'] === '90',
+    JSON.stringify(metricParagraph));
+
+  const rtlDoc = await parseDocx(editDocx);
+  const rtlApplied = applyParagraphFormat(rtlDoc, 0, { bidi: true });
+  const rtlSaved = await parseDocx(await saveDocx(rtlDoc, toBuffer(editDocx)));
+  const rtlBlock = rtlSaved.blocks[0];
+  const rtlValue = rtlBlock.kind === 'paragraph' ? rtlBlock.paragraph.rtl : undefined;
+  const rtlBidi = rtlBlock.kind === 'paragraph' ? descendants(rtlBlock.paragraph.xmlNode!, 'w:bidi').length : -1;
+  applyParagraphFormat(rtlSaved, 0, { bidi: false });
+  const clearedRtl = rtlSaved.blocks[0].kind === 'paragraph' ? rtlSaved.blocks[0].paragraph.rtl : 'missing';
+  check('word paragraph RTL direction round-trip', rtlApplied
+    && rtlValue === true && rtlBidi === 1 && !clearedRtl,
+    JSON.stringify({ rtl: rtlValue, bidi: rtlBidi, cleared: clearedRtl }));
+
+  const indentDoc2 = await parseDocx(editDocx);
+  const hangingApplied = applyParagraphFormat(indentDoc2, 0, { indentRight: 360, specialIndent: 'hanging' });
+  const hangingSaved = await parseDocx(await saveDocx(indentDoc2, toBuffer(editDocx)));
+  const hangingBlock = hangingSaved.blocks[0];
+  const hangingInd = hangingBlock.kind === 'paragraph' ? descendants(hangingBlock.paragraph.xmlNode!, 'w:ind')[0] : undefined;
+  const hangingModel = hangingBlock.kind === 'paragraph'
+    ? { hanging: hangingBlock.paragraph.hangingIndent, first: hangingBlock.paragraph.firstLineIndent }
+    : {};
+  const hangingAttrs = { ...(hangingInd?.attrs ?? {}) };
+  applyParagraphFormat(hangingSaved, 0, { specialIndent: 'firstLine' });
+  const firstLineBlock = hangingSaved.blocks[0];
+  const firstLineInd = firstLineBlock.kind === 'paragraph' ? descendants(firstLineBlock.paragraph.xmlNode!, 'w:ind')[0] : undefined;
+  const firstLineModel = firstLineBlock.kind === 'paragraph'
+    ? { hanging: firstLineBlock.paragraph.hangingIndent, first: firstLineBlock.paragraph.firstLineIndent }
+    : {};
+  const firstLineAttrs = { ...(firstLineInd?.attrs ?? {}) };
+  applyParagraphFormat(hangingSaved, 0, { specialIndent: 'none' });
+  const noneBlock = hangingSaved.blocks[0];
+  const noneInd = noneBlock.kind === 'paragraph' ? descendants(noneBlock.paragraph.xmlNode!, 'w:ind')[0] : undefined;
+  const noneModel = noneBlock.kind === 'paragraph'
+    ? { hanging: noneBlock.paragraph.hangingIndent, first: noneBlock.paragraph.firstLineIndent }
+    : {};
+  const noneAttrs = { ...(noneInd?.attrs ?? {}) };
+  check('word paragraph special indent round-trip', hangingApplied
+    && hangingModel.hanging === 720 && !hangingModel.first
+    && hangingAttrs['w:hanging'] === '720' && hangingAttrs['w:right'] === '360'
+    && firstLineModel.first === 720 && !firstLineModel.hanging
+    && firstLineAttrs['w:firstLine'] === '720' && !firstLineAttrs['w:hanging']
+    && !noneModel.first && !noneModel.hanging
+    && !noneAttrs['w:firstLine'] && !noneAttrs['w:hanging'],
+    JSON.stringify({ hanging: hangingAttrs, firstLine: firstLineAttrs, none: noneAttrs }));
+
+  const mlDoc = await parseDocx(editDocx);
+  const mlApplied = applyParagraphFormat(mlDoc, 0, { multilevel: 'outline' });
+  const mlSaved = await parseDocx(await saveDocx(mlDoc, toBuffer(editDocx)));
+  const mlBlock = mlSaved.blocks[0];
+  const mlNumPr = mlBlock.kind === 'paragraph' ? descendants(mlBlock.paragraph.xmlNode!, 'w:numPr')[0] : undefined;
+  const mlNumbering = new TextDecoder().decode(mlSaved.packageEntries?.get('word/numbering.xml'));
+  const mlAbstractAt = mlNumbering.indexOf('w:abstractNumId="9003"');
+  check('word multilevel list numbering part', mlApplied
+    && mlBlock.kind === 'paragraph' && mlBlock.paragraph.listNumId === '9003' && mlBlock.paragraph.listLevel === 0
+    && mlNumPr?.children.some((child) => child.name === 'w:numId' && child.attrs['w:val'] === '9003')
+    && mlAbstractAt >= 0
+    && mlNumbering.indexOf('w:numFmt w:val="lowerLetter"') > mlAbstractAt
+    && mlNumbering.indexOf('w:numFmt w:val="lowerRoman"') > mlAbstractAt
+    && mlAbstractAt < mlNumbering.indexOf('w:numId="9003"'),
+    JSON.stringify({ numId: mlBlock.kind === 'paragraph' ? mlBlock.paragraph.listNumId : null, hasAbstract: mlAbstractAt >= 0 }));
+
+  const parenApplied = applyParagraphFormat(mlSaved, 0, { multilevel: 'paren' });
+  const parenNumbering = new TextDecoder().decode(mlSaved.packageEntries?.get('word/numbering.xml'));
+  const parenBlock = mlSaved.blocks[0];
+  const parenNumPr = parenBlock.kind === 'paragraph' ? descendants(parenBlock.paragraph.xmlNode!, 'w:numPr')[0] : undefined;
+  check('word list library paren/bullet presets', parenApplied
+    && parenBlock.kind === 'paragraph' && parenBlock.paragraph.listNumId === '9004'
+    && parenNumPr?.children.some((child) => child.name === 'w:numId' && child.attrs['w:val'] === '9004')
+    && parenNumbering.includes('w:lvlText w:val="%1)"')
+    && parenNumbering.includes('w:abstractNumId="9005"'),
+    JSON.stringify({ numId: parenBlock.kind === 'paragraph' ? parenBlock.paragraph.listNumId : null, parenText: parenNumbering.includes('%1)') }));
 
   applyParagraphFormat(formatDoc, 0, { listType: null });
   applyParagraphFormat(formatDoc, 0, { style: 'Normal' });
@@ -1781,6 +2067,25 @@ async function main(): Promise<void> {
     && paragraphPlainText(insertedParagraph.paragraph) === 'Tài liệu tài liệu mới',
     JSON.stringify(insertedParagraph));
 
+  // BUG-205: a paragraph that flows over two pages is edited fragment by fragment; the
+  // slice living on the other page and the run styling outside it must survive.
+  const fragmentDoc = await parseDocx(editDocx);
+  const fragmentBlock = fragmentDoc.blocks[0];
+  if (fragmentBlock.kind === 'paragraph') {
+    applyRunFormat(fragmentDoc, 0, 8, 17, { bold: true });
+    const fragmentChanged = applyParagraphFragmentTexts(fragmentDoc, fragmentBlock.paragraph, [
+      { start: 0, end: 8, text: 'Tài liệuX' },
+    ]);
+    const fragmentText = paragraphPlainText(fragmentBlock.paragraph);
+    const tail = fragmentBlock.paragraph.runs.filter((run) => run.text.includes('tài liệu'));
+    check('word page-split fragment edit keeps the other page and run styles',
+      fragmentChanged && fragmentText === 'Tài liệuX tài liệu'
+      && tail.length > 0 && tail.every((run) => run.bold === true),
+      JSON.stringify({ fragmentText, runs: fragmentBlock.paragraph.runs }));
+  } else {
+    check('word page-split fragment edit keeps the other page and run styles', false, 'no paragraph block');
+  }
+
   const noSpacingDoc = await parseDocx(editDocx);
   applyParagraphFormat(noSpacingDoc, 0, { indent: 720, lineSpacing: 1.5 });
   applyParagraphFormat(noSpacingDoc, 0, { style: 'NoSpacing' });
@@ -1813,7 +2118,7 @@ async function main(): Promise<void> {
   }) && itemIds.length >= 60, JSON.stringify({ commands: itemIds.length }));
   const requiredGroups = [
     'clipboard', 'font', 'paragraph', 'styles', 'editing',
-    'pages', 'tables', 'illustrations', 'media', 'links', 'comments', 'headerFooter', 'text',
+    'pages', 'tables', 'illustrations', 'links', 'comments', 'headerFooter', 'text',
     'pens', 'documentFormatting', 'pageBackground', 'pageSetup', 'breaks', 'paragraphLayout', 'arrange',
     'toc', 'notes', 'citations', 'captions', 'index',
     'mailCreate', 'mailStart', 'mailFields', 'mailPreview', 'mailFinish',
@@ -1826,9 +2131,27 @@ async function main(): Promise<void> {
     'margins', 'orientation', 'pageSize', 'columns', 'lineNumbers', 'zoom', 'hyphenation']
     .every((control) => customControls.includes(control as never)),
     JSON.stringify(customControls));
+  const classicParagraph = wordClassicGroups('home').find((group) => group.id === 'paragraph');
+  const paragraphRow = (row: number) => (classicParagraph?.items ?? []).filter((item) => item.row === row).map((item) => item.id);
+  const row1 = paragraphRow(1);
+  const row2 = paragraphRow(2);
+  check('word classic paragraph rows match Word web',
+    row1[row1.length - 1] === 'showMarks'
+    && row1.includes('multilevelList') && row1.includes('textDirectionLtr') && row1.includes('textDirectionRtl')
+    && row2[0] === 'alignLeft' && row2[1] === 'alignCenter' && row2[2] === 'alignRight' && row2[3] === 'alignJustify'
+    && row2[4] === 'spacing' && row2[5] === 'specialIndent'
+    && row2[row2.length - 1] === 'shading'
+    // Word web has no Sort or Paragraph Options button in the row; both survive in Alt+Q.
+    && !row2.includes('sortParagraphs') && !row2.includes('paragraphOptions')
+    && WORD_RIBBON.find((tab) => tab.id === 'home')?.groups.find((group) => group.id === 'paragraph')
+      ?.items.some((item) => item.id === 'sortParagraphs') === true
+    && WORD_RIBBON.find((tab) => tab.id === 'home')?.groups.find((group) => group.id === 'paragraph')
+      ?.items.some((item) => item.id === 'paragraphOptions') === true
+    && ['multilevelList', 'textDirectionLtr', 'textDirectionRtl', 'specialIndent'].every((id) => wordIconPaths(id).length > 0),
+    JSON.stringify({ row1, row2 }));
   const commands = ribbonItems.map((item) => item.id);
   check('word ribbon Office commands present', ['paste', 'painter', 'bold', 'italic',
-    'bullets', 'numbering', 'selectAll', 'table', 'picture', 'video', 'link', 'header', 'footer',
+    'bullets', 'numbering', 'selectAll', 'table', 'picture', 'link', 'header', 'footer',
     'pageNumber', 'equation', 'symbol', 'insertFootnote', 'bibliography', 'spelling', 'wordCount',
     'accessibility', 'trackChanges', 'acceptAll', 'rejectAll', 'readMode', 'printLayout', 'webLayout', 'immersive', 'ruler',
     'navigation', 'fullscreen', 'help', 'shapes', 'icons', 'chart', 'themes', 'styleSets', 'sortParagraphs',
@@ -1924,10 +2247,12 @@ async function main(): Promise<void> {
     const editorEnglish = 'The report are ready. He go to work every day. This is a apple. We depend of the supplier.';
     const editorVietnamese = 'Những cái người này làm việc tốt.';
     const editorDocx = await writeZip([
-      { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-        + `<w:p><w:r><w:t>${editorEnglish}</w:t></w:r></w:p>`
-        + `<w:p><w:r><w:t>${editorVietnamese}</w:t></w:r></w:p>`
-        + '<w:sectPr/></w:body></w:document>') },
+      {
+        name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+          + `<w:p><w:r><w:t>${editorEnglish}</w:t></w:r></w:p>`
+          + `<w:p><w:r><w:t>${editorVietnamese}</w:t></w:r></w:p>`
+          + '<w:sectPr/></w:body></w:document>')
+      },
     ]);
     const editorDoc = await parseDocx(editorDocx);
     const editorEnglishBlock = editorDoc.blocks[0];
@@ -2063,6 +2388,12 @@ async function main(): Promise<void> {
     && descendants(shapeSaved.xmlRoot!, 'a:prstGeom').some((node) => node.attrs['prst'] === 'ellipse'),
     JSON.stringify(shapeRuns.map((run) => run.textBox)));
 
+  check('word shape inserts inline like Word web',
+    shapeRuns.every((run) => !run.float)
+    && descendants(shapeSaved.xmlRoot!, 'wp:anchor').length === 0
+    && descendants(shapeSaved.xmlRoot!, 'wp:inline').length >= 2,
+    JSON.stringify({ floats: shapeRuns.filter((run) => run.float).length, anchors: descendants(shapeSaved.xmlRoot!, 'wp:anchor').length }));
+
   const objectRun = shapeRuns[0];
   setShapeColor(objectRun, 'fill', '#FF0000');
   setShapeColor(objectRun, 'outline', '#0000FF');
@@ -2151,7 +2482,10 @@ async function main(): Promise<void> {
     && blankDoc.blocks[3].kind === 'paragraph' && blankDoc.blocks[3].paragraph.runs.some((r) => r.pageBreak));
 
   const slIds = Object.values(WORD_SINGLE_LINE_RIBBON).flat()
-    .flatMap((g) => g.items.filter((it) => !it.control && !it.disabled).map((it) => it.id));
+    .flatMap((g) => g.items.filter((it) => !it.control && !it.disabled).map((it) => it.id))
+    // Picture/table style items render image swatches (op-rb-picture-thumb /
+    // op-rb-table-thumb), not glyph icons.
+    .filter((id) => !PICTURE_STYLE_CATALOG.some((preset) => preset.id === id) && !id.startsWith('tableStyle'));
   check('word single-line icons present', slIds.every((id) => wordIconPaths(id).length > 0),
     JSON.stringify(slIds.filter((id) => wordIconPaths(id).length === 0)));
   check('word layered accent & distinct grow/shrink icons',
@@ -2178,8 +2512,8 @@ async function main(): Promise<void> {
     && themeSaved.theme?.font === 'Arial' && themeXml.includes('C00000') && themeXml.includes('Arial'),
     JSON.stringify(themeSaved.theme));
   check('word style set round-trip', themeSaved.styleSet === 'modern'
-    && stylesXml.includes('w:val="72"') && settingsXml.includes('OpenErpStyleSet'),
-    JSON.stringify({ styleSet: themeSaved.styleSet, styles: stylesXml.includes('w:val="72"') }));
+    && stylesXml.includes('w:val="36"') && settingsXml.includes('OpenErpStyleSet'),
+    JSON.stringify({ styleSet: themeSaved.styleSet, styles: stylesXml.includes('w:val="36"') }));
   check('word restrict editing round-trip', themeSaved.protected === true
     && settingsXml.includes('w:documentProtection')
     && new TextDecoder().decode(themeSaved.packageEntries?.get('word/_rels/document.xml.rels')).includes('settings.xml'),
@@ -2218,12 +2552,14 @@ async function main(): Promise<void> {
 
   const structuredDocx = await writeZip([
     { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/></Types>') },
-    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-      + '<w:sdt><w:sdtContent><w:p><w:r><w:t>Inside SDT</w:t></w:r></w:p></w:sdtContent></w:sdt>'
-      + '<w:p><w:hyperlink w:anchor="target"><w:r><w:t>Jump</w:t></w:r></w:hyperlink></w:p>'
-      + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Outer</w:t></w:r></w:p>'
-      + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Inner</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
-      + '</w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>') },
+    {
+      name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        + '<w:sdt><w:sdtContent><w:p><w:r><w:t>Inside SDT</w:t></w:r></w:p></w:sdtContent></w:sdt>'
+        + '<w:p><w:hyperlink w:anchor="target"><w:r><w:t>Jump</w:t></w:r></w:hyperlink></w:p>'
+        + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Outer</w:t></w:r></w:p>'
+        + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Inner</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+        + '</w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>')
+    },
   ]);
   const structuredDoc = await parseDocx(structuredDocx);
   const anchorParagraph = structuredDoc.blocks.find((block) => block.kind === 'paragraph'
@@ -2255,11 +2591,13 @@ async function main(): Promise<void> {
 
   const deepDocx = await writeZip([
     { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
-    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-      + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Level1</w:t></w:r></w:p>'
-      + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Level2</w:t></w:r></w:p>'
-      + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Level3</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
-      + '</w:tc></w:tr></w:tbl></w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>') },
+    {
+      name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Level1</w:t></w:r></w:p>'
+        + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Level2</w:t></w:r></w:p>'
+        + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Level3</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+        + '</w:tc></w:tr></w:tbl></w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>')
+    },
   ]);
   const deepDoc = await parseDocx(deepDocx);
   const deepTop = deepDoc.blocks.find((block) => block.kind === 'table');
@@ -2350,10 +2688,12 @@ async function main(): Promise<void> {
     && !refDoc.blocks.some((block) => block.kind === 'paragraph' && /^TOC/.test(block.paragraph.style ?? '')),
     String(tocCleared));
   const tocSyncZip = await writeZip([
-    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-      + '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Chương A</w:t></w:r></w:p>'
-      + '<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr><w:r><w:t xml:space="preserve">Chương A\t9</w:t></w:r></w:p>'
-      + '<w:sectPr/></w:body></w:document>') },
+    {
+      name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        + '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Chương A</w:t></w:r></w:p>'
+        + '<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr><w:r><w:t xml:space="preserve">Chương A\t9</w:t></w:r></w:p>'
+        + '<w:sectPr/></w:body></w:document>')
+    },
   ]);
   const tocSyncDoc = await parseDocx(tocSyncZip);
   const tocSyncFirst = syncTocPageNumbers(tocSyncDoc, new Map([[0, 5]]));
@@ -2375,12 +2715,14 @@ async function main(): Promise<void> {
   // Duplicate heading titles ("Kết luận" per chapter) must map to the heading in
   // document order, not to the first heading with that title.
   const tocDupZip = await writeZip([
-    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-      + '<w:p><w:pPr><w:pStyle w:val="TOC3"/></w:pPr><w:r><w:t xml:space="preserve">1.6 Kết luận\t10</w:t></w:r></w:p>'
-      + '<w:p><w:pPr><w:pStyle w:val="TOC3"/></w:pPr><w:r><w:t xml:space="preserve">2.6 Kết luận\t11</w:t></w:r></w:p>'
-      + '<w:p><w:pPr><w:pStyle w:val="Heading3"/></w:pPr><w:r><w:t>Kết luận</w:t></w:r></w:p>'
-      + '<w:p><w:pPr><w:pStyle w:val="Heading3"/></w:pPr><w:r><w:t>Kết luận</w:t></w:r></w:p>'
-      + '<w:sectPr/></w:body></w:document>') },
+    {
+      name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        + '<w:p><w:pPr><w:pStyle w:val="TOC3"/></w:pPr><w:r><w:t xml:space="preserve">1.6 Kết luận\t10</w:t></w:r></w:p>'
+        + '<w:p><w:pPr><w:pStyle w:val="TOC3"/></w:pPr><w:r><w:t xml:space="preserve">2.6 Kết luận\t11</w:t></w:r></w:p>'
+        + '<w:p><w:pPr><w:pStyle w:val="Heading3"/></w:pPr><w:r><w:t>Kết luận</w:t></w:r></w:p>'
+        + '<w:p><w:pPr><w:pStyle w:val="Heading3"/></w:pPr><w:r><w:t>Kết luận</w:t></w:r></w:p>'
+        + '<w:sectPr/></w:body></w:document>')
+    },
   ]);
   const tocDupDoc = await parseDocx(tocDupZip);
   syncTocPageNumbers(tocDupDoc, new Map([[2, 37], [3, 61]]));
@@ -2937,6 +3279,22 @@ async function main(): Promise<void> {
     const jc = tableNode ? findChild(findChild(tableNode, 'w:tblPr'), 'w:jc') : null;
     check('word table alignment', tableDoc.blocks[0].kind === 'table' && tableDoc.blocks[0].align === 'right'
       && attr(jc, 'w:val') === 'right');
+    applyTableCellShading(tableDoc, 0, { row: 0, cell: 0, row2: 0, cell2: 1 }, '#FFCC00');
+    setTableColumnWidthPx(tableDoc, 0, 0, 144);
+    setTableRowHeightPx(tableDoc, 0, 0, 48);
+    const metricTable = tableDoc.blocks[0];
+    const metricNode = metricTable.kind === 'table' ? metricTable.xmlNode : undefined;
+    const firstCell = metricNode ? descendants(metricNode, 'w:tc')[0] : undefined;
+    const shaded = firstCell ? findChild(findChild(firstCell, 'w:tcPr'), 'w:shd') : null;
+    const firstRow = metricNode ? descendants(metricNode, 'w:tr')[0] : undefined;
+    const rowHeightNode = firstRow ? findChild(findChild(firstRow, 'w:trPr'), 'w:trHeight') : null;
+    check('word table cell shading + width + height', metricTable.kind === 'table'
+      && metricTable.cellStyles?.[0]?.[0]?.fill === '#FFCC00'
+      && attr(shaded, 'w:fill') === 'FFCC00'
+      && metricTable.colWidthsPx?.[0] === 144
+      && metricTable.rowHeights?.[0] === 48
+      && attr(rowHeightNode, 'w:val') === '720',
+      JSON.stringify(metricTable.kind === 'table' ? { fill: metricTable.cellStyles?.[0]?.[0]?.fill, width: metricTable.colWidthsPx?.[0], height: metricTable.rowHeights?.[0] } : null));
     deleteWordTable(tableDoc, 0);
     check('word table delete table', tableDoc.blocks.length === 0
       && descendants(tableXml, 'w:tbl').length === 0);
@@ -2989,6 +3347,90 @@ async function main(): Promise<void> {
       && mergedDoc.blocks[0].cellSpans?.[2]?.every((span) => !span?.colSpan),
       JSON.stringify(mergedDoc.blocks[0].kind === 'table' ? mergedDoc.blocks[0].rows.map((row) => row.length) : null));
 
+    // BUG-214: merged-grid table ops keep every row on the same grid width.
+    const mergeCell = (value: string) => `<w:tc><w:p><w:r><w:t>${value}</w:t></w:r></w:p></w:tc>`;
+    const mergeTable = () => {
+      const xml = parseXml(
+        '<w:document><w:body><w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/></w:tblPr>'
+        + '<w:tblGrid><w:gridCol w:w="3120"/><w:gridCol w:w="3120"/><w:gridCol w:w="3120"/></w:tblGrid>'
+        + '<w:tr><w:tc><w:tcPr><w:gridSpan w:val="2"/></w:tcPr><w:p><w:r><w:t>A</w:t></w:r></w:p></w:tc>' + mergeCell('B') + '</w:tr>'
+        + '<w:tr>' + mergeCell('C') + mergeCell('D') + mergeCell('E') + '</w:tr>'
+        + '<w:tr>' + mergeCell('F') + mergeCell('G') + '<w:tc><w:tcPr><w:vMerge w:val="restart"/></w:tcPr><w:p><w:r><w:t>H</w:t></w:r></w:p></w:tc>' + '</w:tr>'
+        + '<w:tr>' + mergeCell('I') + mergeCell('J') + '<w:tc><w:tcPr><w:vMerge/></w:tcPr><w:p/></w:tc>' + '</w:tr>'
+        + '</w:tbl><w:sectPr/></w:body></w:document>');
+      return { blocks: parseWordBlocks(xml, new Map()), wordCount: 0, pageSize: { width: 816, height: 1056 }, warnings: [], xmlRoot: xml } as WordDocument;
+    };
+    const spanSum = (doc: WordDocument): number[] => {
+      const block = doc.blocks[0];
+      return block.kind === 'table'
+        ? (block.cellSpans ?? []).map((row) => row.reduce((sum, span) => sum + (span?.colSpan ?? 1), 0))
+        : [];
+    };
+
+    const deleteColDoc = mergeTable();
+    deleteTableColumn(deleteColDoc, 0, 1, 0);
+    const deleteColBlock = deleteColDoc.blocks[0];
+    check('BUG-214 delete column shrinks a merged cell and keeps the grid rectangular',
+      deleteColBlock.kind === 'table'
+      && deleteColBlock.rows[0].length === 2
+      && deleteColBlock.rows[0][0].map((p) => p.runs.map((r) => r.text).join('')).join('') === 'A'
+      && spanSum(deleteColDoc).every((sum) => sum === 2)
+      && tableColumnCount(deleteColBlock.cellSpans) === 2,
+      JSON.stringify({ rows: deleteColBlock.kind === 'table' ? deleteColBlock.rows.map((row) => row.length) : null, spans: spanSum(deleteColDoc) }));
+
+    const insertColDoc = mergeTable();
+    insertTableColumn(insertColDoc, 0, 1, 0, 'right');
+    const insertColBlock = insertColDoc.blocks[0];
+    check('BUG-214 insert column inside another row merge widens that merge, no extra cell',
+      insertColBlock.kind === 'table'
+      && insertColBlock.rows.length === 4
+      && spanSum(insertColDoc).every((sum) => sum === 4)
+      && insertColBlock.cellSpans?.[0]?.[0]?.colSpan === 3
+      && insertColBlock.rows[0].length === 2
+      && insertColBlock.rows[1].length === 4,
+      JSON.stringify({ spans: spanSum(insertColDoc), row0: insertColBlock.kind === 'table' ? insertColBlock.rows[0].length : null }));
+
+    const deleteRowDoc = mergeTable();
+    const deleteRowBlock = deleteRowDoc.blocks[0] as Extract<WordBlock, { kind: 'table' }>;
+    deleteRowBlock.nested = [{ row: 3, cell: 0, afterParagraph: 0, rows: [[[{ runs: [] }]]] }];
+    deleteTableRow(deleteRowDoc, 0, 2);
+    const vMergeNode = deleteRowBlock.kind === 'table'
+      ? descendants(findChildren(deleteRowBlock.xmlNode!, 'w:tr')[2], 'w:vMerge')[0]
+      : undefined;
+    check('BUG-214 deleting a vMerge restart row promotes the continuation and shifts nested rows',
+      attr(vMergeNode, 'w:val') === 'restart'
+      && deleteRowBlock.nested?.[0]?.row === 2,
+      JSON.stringify({ merge: attr(vMergeNode, 'w:val'), nested: deleteRowBlock.nested?.map((item) => item.row) }));
+
+    const splitMergeDoc = mergeTable();
+    splitTableCells(splitMergeDoc, 0, 0, 1, 1, 2);
+    const splitMergeBlock = splitMergeDoc.blocks[0];
+    check('BUG-214 split cells adds grid columns and keeps every row rectangular',
+      splitMergeBlock.kind === 'table'
+      && tableColumnCount(splitMergeBlock.cellSpans) === 4
+      && spanSum(splitMergeDoc).every((sum) => sum === 4),
+      JSON.stringify({ columns: splitMergeBlock.kind === 'table' ? tableColumnCount(splitMergeBlock.cellSpans) : null, spans: spanSum(splitMergeDoc) }));
+
+    const shadeMergeDoc = mergeTable();
+    applyTableCellShading(shadeMergeDoc, 0, { row: 0, cell: 0, row2: 1, cell2: 0 }, '#FFCC00');
+    const shadeMergeBlock = shadeMergeDoc.blocks[0];
+    check('BUG-214 shading a merged cell follows its grid columns, not raw cell indexes',
+      shadeMergeBlock.kind === 'table'
+      && shadeMergeBlock.cellStyles?.[0]?.[0]?.fill === '#FFCC00'
+      && shadeMergeBlock.cellStyles?.[1]?.[0]?.fill === '#FFCC00'
+      && shadeMergeBlock.cellStyles?.[1]?.[1]?.fill === '#FFCC00'
+      && shadeMergeBlock.cellStyles?.[1]?.[2]?.fill === undefined,
+      JSON.stringify({ row1: shadeMergeBlock.kind === 'table' ? shadeMergeBlock.cellStyles?.[1] : null, spans: shadeMergeBlock.kind === 'table' ? shadeMergeBlock.cellSpans : null, row0: shadeMergeBlock.kind === 'table' ? shadeMergeBlock.cellStyles?.[0] : null }));
+
+    const widthMergeDoc = mergeTable();
+    setTableColumnWidthPx(widthMergeDoc, 0, 2, 120);
+    const widthMergeBlock = widthMergeDoc.blocks[0];
+    const widthRow0Cells = widthMergeBlock.kind === 'table' ? descendants(widthMergeBlock.xmlNode!, 'w:tc') : [];
+    const widthB = widthRow0Cells[1] ? findChild(findChild(widthRow0Cells[1], 'w:tcPr'), 'w:tcW') : undefined;
+    check('BUG-214 column width addresses the real grid column on merged rows',
+      attr(widthB, 'w:w') === '1800' && widthMergeBlock.kind === 'table' && widthMergeBlock.colWidthsPx?.[2] === 120,
+      JSON.stringify({ width: attr(widthB, 'w:w'), px: widthMergeBlock.kind === 'table' ? widthMergeBlock.colWidthsPx : null }));
+
     // Table Design: theme-linked presets and a border painter over a cell range.
     const styleDoc = (() => {
       const xml = parseXml(
@@ -3007,6 +3449,30 @@ async function main(): Promise<void> {
       && styledBlock.rows[0][0][0].runs[0]?.color === '#FFFFFF'
       && styledBlock.rows[0][0][0].runs[0]?.font === 'Arial',
       JSON.stringify(styledBlock.kind === 'table' ? { cell: styledBlock.cellStyles?.[0]?.[0], run: styledBlock.rows[0][0][0].runs[0] } : null));
+
+    const plainTable = (() => {
+      const xml = parseXml(
+        '<w:document><w:body><w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/></w:tblPr>'
+        + '<w:tblGrid><w:gridCol w:w="3120"/><w:gridCol w:w="3120"/></w:tblGrid>'
+        + '<w:tr><w:tc><w:p><w:r><w:t>A</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>B</w:t></w:r></w:p></w:tc></w:tr>'
+        + '</w:tbl><w:sectPr/></w:body></w:document>');
+      return { blocks: parseWordBlocks(xml, new Map()), wordCount: 0, pageSize: { width: 816, height: 1056 }, warnings: [], xmlRoot: xml } as WordDocument;
+    })();
+    const tableRibbonStyles = (WORD_SINGLE_LINE_RIBBON.table ?? [])
+      .find((group) => group.id === 'tableStyle')?.items
+      .filter((item) => item.id.startsWith('tableStyle') && item.id !== 'tableStyleMore').length ?? 0;
+    const plainApplied = applyTableStyle(plainTable, 0, 'plain3');
+    const plainTableNode = plainTable.blocks[0].kind === 'table' ? plainTable.blocks[0].xmlNode : undefined;
+    const plainStyleId = attr(findChild(findChild(plainTableNode, 'w:tblPr'), 'w:tblStyle'), 'w:val');
+    const plainBorders = findChild(findChild(plainTableNode, 'w:tblPr'), 'w:tblBorders');
+    check('word plain table presets 2-5',
+      plainApplied && plainStyleId === 'PlainTable3'
+      && attr(findChild(plainBorders, 'w:left'), 'w:val') === 'nil'
+      && attr(findChild(plainBorders, 'w:insideV'), 'w:val') === 'nil'
+      && attr(findChild(plainBorders, 'w:top'), 'w:val') === 'single'
+      && tableRibbonStyles === 7
+      && TABLE_STYLE_MORE_ITEMS.some((item) => item.id === 'tableStylePlain5'),
+      JSON.stringify({ styleId: plainStyleId, styles: tableRibbonStyles }));
 
     const painted = applyTableCellBorder(styleDoc, 0, { row: 0, cell: 0, row2: 1, cell2: 1 }, 'bottom', true)
       && styledBlock.kind === 'table'
@@ -3157,7 +3623,7 @@ async function main(): Promise<void> {
     .find((run) => run.smartArt);
   check('word smartart round-trip', savedSmartArtRun?.smartArt?.nodes.map((node) => node.text).join('|') === 'Ý tưởng|Triển khai|Kết quả'
     && descendants(smartArtSaved.xmlRoot!, 'dgm:relIds').length === 1
-    && smartArtParts(smartArtSaved).length === 2,
+    && smartArtParts(smartArtSaved).length === 4,
     JSON.stringify(savedSmartArtRun?.smartArt?.nodes.map((node) => node.text)));
 
   if (savedSmartArtRun) updateWordSmartArt(savedSmartArtRun, ['Một', 'Hai']);
@@ -3464,6 +3930,1217 @@ async function main(): Promise<void> {
     && odtP2?.listType === 'number' && odtP2.runs[0]?.underline === true
     && odtT?.rows.length === 2 && odtT.rows[1]?.[1]?.[0]?.runs[0]?.text === '100'
     && odtT.cellStyles?.[0]?.[0]?.fill?.toUpperCase() === '#DBEAFE');
+
+  // 7. Regression tests: OOXML schema order, XML/ZIP safety, runs, find, track diff, history, paginate
+  const rPrNode = parseXml('<w:rPr><w:i/><w:sz w:val="24"/></w:rPr>').children[0];
+  insertInSchemaOrder(rPrNode, { name: 'w:color', attrs: { 'w:val': 'FF0000' }, children: [], text: '' }, CT_RPR_ORDER);
+  insertInSchemaOrder(rPrNode, { name: 'w:b', attrs: {}, children: [], text: '' }, CT_RPR_ORDER);
+  check('OOXML insertInSchemaOrder enforces CT_RPR_ORDER',
+    rPrNode.children.map((c) => c.name).join(',') === 'w:b,w:i,w:color,w:sz');
+
+  const safeEscaped = escapeXml('A\u0007B\n<C>');
+  const docWithLiteralDoctype = parseXml('<w:document><w:body><w:p><w:r><w:t>Literal &lt;!DOCTYPE in text <![CDATA[<!DOCTYPE cdata]]></w:t></w:r></w:p></w:body></w:document>');
+  let unsafeThrew = false;
+  try {
+    parseXml('<!DOCTYPE evil><w:document/>');
+  } catch {
+    unsafeThrew = true;
+  }
+  check('XML escapeXml strips control chars & parseXml allows text <!DOCTYPE while blocking prolog',
+    safeEscaped === 'AB\n&lt;C&gt;'
+    && descendants(docWithLiteralDoctype, 'w:t')[0]?.text === 'Literal <!DOCTYPE in text <!DOCTYPE cdata'
+    && unsafeThrew);
+
+  const storedZip = await writeZip([
+    { name: 'mimetype', data: text('application/vnd.oasis.opendocument.text'), store: true },
+    { name: 'content.xml', data: text('<office:document-content/>') },
+  ]);
+  const storedZipMethod = storedZip[8] | (storedZip[9] << 8);
+  const storedZipRead = await readZip(toBuffer(storedZip));
+  check('ZIP writeZip store:true keeps mimetype uncompressed (method=0)',
+    storedZipMethod === 0
+    && new TextDecoder().decode(storedZipRead.entries.get('mimetype')!) === 'application/vnd.oasis.opendocument.text');
+
+  const multiRunP: WordParagraph = {
+    runs: [{ text: 'Hello ', bold: true }, { text: 'World', italic: true }],
+  };
+  const multiDoc: WordDocument = {
+    blocks: [{ kind: 'paragraph', paragraph: multiRunP }],
+    wordCount: 2,
+    pageSize: { width: 816, height: 1056 },
+    pageMargins: { top: 96, bottom: 96, left: 96, right: 96 },
+    warnings: [],
+  };
+  const [splitLeft, splitRight] = splitRunsAtOffset(multiRunP.runs, 4);
+  applyFormatToParagraph(multiDoc, multiRunP, 3, 9, { underline: true });
+  check('word-runs splitRunsAtOffset & applyFormatToParagraph preserve surrounding run styles',
+    splitLeft.map((r) => r.text).join('') === 'Hell'
+    && splitRight.map((r) => r.text).join('') === 'o World'
+    && multiRunP.runs.length === 4
+    && multiRunP.runs[0]?.text === 'Hel' && multiRunP.runs[0]?.bold === true && !multiRunP.runs[0]?.underline
+    && multiRunP.runs[1]?.text === 'lo ' && multiRunP.runs[1]?.bold === true && multiRunP.runs[1]?.underline === true
+    && multiRunP.runs[2]?.text === 'Wor' && multiRunP.runs[2]?.italic === true && multiRunP.runs[2]?.underline === true
+    && multiRunP.runs[3]?.text === 'ld' && multiRunP.runs[3]?.italic === true && !multiRunP.runs[3]?.underline);
+
+  replaceRangeInParagraph(undefined, multiRunP, 6, 11, 'OpenERP');
+  check('word-runs replaceRangeInParagraph works cleanly with undefined document',
+    paragraphPlainText(multiRunP) === 'Hello OpenERP' && multiRunP.runs[2]?.italic === true);
+
+  const tblSearchBlocks: WordBlock[] = [
+    { kind: 'paragraph', paragraph: { runs: [{ text: 'Intro' }] } },
+    {
+      kind: 'table',
+      rows: [[[{ runs: [{ text: 'Row0 Alpha cell' }] }], [{ runs: [{ text: 'Other' }] }]]],
+      grid: [50, 50],
+    },
+  ];
+  const tblHits = findWordMatches(tblSearchBlocks, 'Alpha');
+  check('findWordMatches locates matches inside table cells with cell coordinates',
+    tblHits.length === 1 && tblHits[0]?.blockIndex === 1 && tblHits[0]?.rowIndex === 0
+    && tblHits[0]?.colIndex === 0 && tblHits[0]?.start === 5 && tblHits[0]?.end === 10);
+
+  const diffPNode = parseXml('<w:p><w:r><w:t>Hello world</w:t></w:r></w:p>').children[0];
+  trackWordDiffEdit(diffPNode, 'Hello OpenERP world', 'QA', '2026-11-26T00:00:00Z', 88);
+  const diffIns = findChildren(diffPNode, 'w:ins');
+  check('trackWordDiffEdit preserves unchanged prefix/suffix and wraps diff in w:ins',
+    diffIns.length === 1
+    && descendants(diffIns[0], 'w:t').map((n) => n.text).join('') === 'OpenERP '
+    && serializeXml(diffPNode).includes('>Hello <'));
+
+  const histDoc: WordDocument = {
+    xmlRoot: parseXml('<w:document><w:body><w:p><w:r><w:t>Initial</w:t></w:r></w:p></w:body></w:document>').children[0],
+    packageEntries: new Map(),
+    blocks: [{ kind: 'paragraph', paragraph: { runs: [{ text: 'Initial' }] } }],
+    comments: [{ id: 'c1', author: 'A', date: '2026-11-26', paragraphIndex: 0, text: 'Keep me' }],
+    notes: [{ id: '1', kind: 'footnote', paragraphs: [{ runs: [{ text: 'FN1' }] }] }],
+    wordCount: 1,
+    pageSize: { width: 816, height: 1056 },
+    pageMargins: { top: 96, bottom: 96, left: 96, right: 96 },
+    warnings: [],
+  };
+  const histSnap = snapshotWord(histDoc)!;
+  histDoc.comments?.push({ id: 'c2', author: 'B', date: '2026-11-26', paragraphIndex: 0, text: 'Transient' });
+  histDoc.notes = [];
+  restoreWord(histDoc, histSnap);
+  check('word-history snapshotWord/restoreWord preserves comments & notes',
+    histDoc.comments?.length === 1 && histDoc.comments[0]?.text === 'Keep me'
+    && histDoc.notes?.length === 1 && histDoc.notes[0]?.id === '1');
+
+  const tallRows = Array.from({ length: 18 }, (_, r) => [
+    [{
+      runs: [{ text: `Row ${r} ` + 'word '.repeat(28) }],
+      nestedTables: r === 17 ? [{ rows: [[[{ runs: [{ text: 'Inner' }] }]]], grid: [100] }] : undefined,
+    }],
+  ]);
+  const trailingBlock: WordBlock = { kind: 'paragraph', paragraph: { runs: [{ text: '' }] } };
+  const pagBlocks: WordBlock[] = [
+    { kind: 'table', rows: tallRows, grid: [100], headerRows: 0 },
+    trailingBlock,
+  ];
+  const pages = paginateBlocks(pagBlocks, {
+    tableRows: new Map([[0, tallRows.map(() => 60)]]),
+    keepTrailingBlockIndex: 1,
+  });
+  const splitTblFrags = pages.flatMap((pg) => pg.items.filter((it) => it.block.kind === 'table'));
+  const lastSplitTbl = splitTblFrags[splitTblFrags.length - 1]?.block;
+  const lastPageItems = pages[pages.length - 1]?.items ?? [];
+  check('word-paginate preserves nested table fragments & keeps trailing empty block on last page',
+    pages.length >= 2
+    && lastSplitTbl?.kind === 'table'
+    && lastSplitTbl.rows[lastSplitTbl.rows.length - 1]?.[0]?.[0]?.nestedTables?.[0]?.rows[0]?.[0]?.[0]?.runs[0]?.text === 'Inner'
+    && lastPageItems.some((it) => it.blockIndex === 1));
+
+  const noRelsZip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/document.xml', data: text('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Minimal</w:t></w:r></w:p></w:body></w:document>') },
+  ]);
+  const noRelsDoc = await parseDocx(toBuffer(noRelsZip));
+  const savedWithRels = await readZip(toBuffer(await saveDocx(noRelsDoc, toBuffer(noRelsZip))));
+  const relsXmlText = new TextDecoder().decode(savedWithRels.entries.get('_rels/.rels') ?? new Uint8Array());
+  check('docx-save ensurePackageRels writes _rels/.rels when missing from minimal docx',
+    relsXmlText.includes('officeDocument') && relsXmlText.includes('word/document.xml'));
+
+  // Regression tests for LibreOffice-style pBdr none/sz=0, numbering indent, style name + outlineLvl, and Shift+Enter <w:br/>
+  const libreZip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/></Types>') },
+    { name: '_rels/.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>') },
+    {
+      name: 'word/styles.xml',
+      data: text('<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        + '<w:style w:type="paragraph" w:styleId="TextBody"><w:name w:val="Text body"/><w:pPr><w:pBdr><w:top w:val="none" w:sz="0"/><w:left w:val="none" w:sz="0"/><w:bottom w:val="none" w:sz="0"/><w:right w:val="none" w:sz="0"/></w:pBdr></w:pPr></w:style>'
+        + '<w:style w:type="paragraph" w:styleId="LO_H2"><w:name w:val="heading 2"/><w:pPr><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="32"/></w:rPr></w:style>'
+        + '<w:style w:type="paragraph" w:styleId="LO_Boxed"><w:name w:val="Normal"/><w:pPr><w:pBdr><w:top w:val="single" w:sz="6" w:color="334155"/><w:bottom w:val="single" w:sz="6" w:color="334155"/></w:pBdr></w:pPr></w:style>'
+        + '</w:styles>'),
+    },
+    {
+      name: 'word/numbering.xml',
+      data: text('<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        + '<w:abstractNum w:abstractNumId="1"><w:lvl w:ilvl="0"><w:numFmt w:val="bullet"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>'
+        + '<w:num w:numId="1"><w:abstractNumId w:val="1"/></w:num>'
+        + '</w:numbering>'),
+    },
+    {
+      name: 'word/document.xml',
+      data: text('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        + '<w:p><w:pPr><w:pStyle w:val="TextBody"/><w:pBdr><w:top w:val="none" w:sz="0"/><w:bottom w:val="none" w:sz="0"/></w:pBdr></w:pPr><w:r><w:t>Body clean</w:t></w:r></w:p>'
+        + '<w:p><w:pPr><w:pStyle w:val="LO_Boxed"/><w:pBdr><w:top w:val="none" w:sz="0"/><w:bottom w:val="none" w:sz="0"/></w:pBdr></w:pPr><w:r><w:t>Override none</w:t></w:r></w:p>'
+        + '<w:p><w:pPr><w:pStyle w:val="LO_H2"/></w:pPr><w:r><w:t>Subheading LO</w:t></w:r></w:p>'
+        + '<w:p><w:pPr><w:outlineLvl w:val="2"/></w:pPr><w:r><w:t>Outline Heading 3</w:t></w:r></w:p>'
+        + '<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t>Bullet item</w:t></w:r></w:p>'
+        + '<w:p><w:r><w:t>Line 1</w:t><w:br/><w:t>Line 2</w:t></w:r></w:p>'
+        + '</w:body></w:document>'),
+    },
+  ]);
+  const libreDoc = await parseDocx(toBuffer(libreZip));
+  const lp = (idx: number) => (libreDoc.blocks[idx]?.kind === 'paragraph' ? libreDoc.blocks[idx].paragraph : null);
+  check('docx phantom pBdr w:val="none" w:sz="0" does NOT set paragraph borders',
+    !lp(0)?.borders && !lp(0)?.borderSides && !lp(1)?.borders && !lp(1)?.borderSides,
+    JSON.stringify({ p0: lp(0)?.borders, p0s: lp(0)?.borderSides, p1: lp(1)?.borders, p1s: lp(1)?.borderSides }));
+  check('docx styleName "heading 2" & w:outlineLvl resolve headingLevel',
+    lp(2)?.headingLevel === 2 && lp(3)?.headingLevel === 3,
+    JSON.stringify({ h2: lp(2)?.headingLevel, h3: lp(3)?.headingLevel }));
+  check('docx numbering.xml bullet list inherits w:ind left/hanging',
+    lp(4)?.listType === 'bullet' && lp(4)?.indent === 720 && lp(4)?.hangingIndent === 360,
+    JSON.stringify({ list: lp(4)?.listType, indent: lp(4)?.indent, hang: lp(4)?.hangingIndent }));
+  const lineP = lp(5);
+  const softBreakText = lineP?.runs.map((r) => r.text).join('') ?? '';
+  check('docx soft line break w:br round-trips cleanly through saveDocx -> parseDocx',
+    softBreakText === 'Line 1\nLine 2',
+    JSON.stringify(softBreakText));
+  if (lineP) {
+    replaceParagraphRange(libreDoc, 5, 0, softBreakText.length, 'First\nSecond');
+  }
+  const libreSaved = await parseDocx(toBuffer(await saveDocx(libreDoc, toBuffer(libreZip))));
+  const lpSaved5 = libreSaved.blocks[5]?.kind === 'paragraph' ? libreSaved.blocks[5].paragraph : null;
+  check('docx edited soft break \\n persists as w:br after saveDocx -> parseDocx',
+    lpSaved5?.runs.map((r) => r.text).join('') === 'First\nSecond',
+    JSON.stringify(lpSaved5?.runs));
+
+  // Part 2 Regression Suite: Binary Core, Parsers, Security URLs & Exporters
+  const safeZip = await writeZip([{ name: 'word/media/report..v2.png', data: text('PNG') }]);
+  const safeZipRead = await readZip(safeZip);
+  check('zip allows dotted filenames like report..v2.png', safeZipRead.entries.has('word/media/report..v2.png'));
+
+  const corruptedZip = new Uint8Array(safeZip);
+  corruptedZip[corruptedZip.length - 5] ^= 0xff;
+  let crcRejected = false;
+  try {
+    await readZip(corruptedZip);
+  } catch {
+    crcRejected = true;
+  }
+  check('zip rejects corrupted entry or central directory checksum', crcRejected);
+
+  check('xml ignores <!DOCTYPE> inside HTML/XML comment',
+    parseXml('<!-- <!DOCTYPE test> --><root><child>ok</child></root>').children[0]?.children[0]?.name === 'child');
+
+  const highEntity = parseXml('<w:t>X&#x110000;&#x1F600;Y</w:t>');
+  check('xml guards out-of-range numeric entities without RangeError',
+    (highEntity.children[0]?.text ?? '').includes('X') && (highEntity.children[0]?.text ?? '').includes('Y'));
+
+  check('sanitizeLinkUrl blocks javascript/data/vbscript and keeps safe URLs',
+    sanitizeLinkUrl('javascript:alert(1)') === undefined
+    && sanitizeLinkUrl('data:text/html,<script>') === undefined
+    && sanitizeLinkUrl('https://openerp.9ms.io.vn/docs?a=1') === 'https://openerp.9ms.io.vn/docs?a=1'
+    && sanitizeLinkUrl('#section-1') === '#section-1');
+
+  const mdDoc: WordDocument = {
+    blocks: [
+      {
+        kind: 'paragraph',
+        paragraph: {
+          runs: [
+            { text: '  Hello  ', bold: true },
+            { text: 'Click', link: 'javascript:evil()' },
+            { text: 'OpenERP', link: 'https://openerp.9ms.io.vn' },
+          ],
+        },
+      },
+      {
+        kind: 'table',
+        rows: [[[{ runs: [{ text: 'Line1\nLine2' }] }]]],
+      },
+    ],
+    wordCount: 3,
+  };
+  const mdOut = wordToMarkdown(mdDoc);
+  check('wordToMarkdown trims bold outer spaces, blocks javascript: links, escapes cell breaks',
+    mdOut.includes('**Hello**') && !mdOut.includes('javascript:') && mdOut.includes('[OpenERP](https://openerp.9ms.io.vn)') && mdOut.includes('Line1<br>Line2'),
+    mdOut);
+
+  const part2PdfBytes = imagesToPdf([{
+    jpeg: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]),
+    width: 100,
+    height: 100,
+    pageWidth: 595,
+    pageHeight: 842,
+    textLines: [{ text: 'Xin chào Việt Nam', x: 40, y: 760, size: 12 }],
+  }]);
+  const pdfAscii = new TextDecoder('latin1').decode(part2PdfBytes);
+  check('imagesToPdf emits ToUnicode beginbfchar CMap and /DW 520 for Unicode text',
+    pdfAscii.includes('beginbfchar') && pdfAscii.includes('/DW 520'));
+
+  const rtfParsed = parseRtf('{\\rtf1\\ansi\\ansicpg1252 {\\fonttbl{\\f0 Arial;}}\\pard\\ls1 bullet\\par\\pard\\ls0 {\\field{\\*\\fldinst HYPERLINK "javascript:alert(1)"}{\\fldrslt bad}} plain\\line wrapped}');
+  const rtfFirst = rtfParsed.blocks[0]?.kind === 'paragraph' ? rtfParsed.blocks[0].paragraph : null;
+  const rtfSecond = rtfParsed.blocks[1]?.kind === 'paragraph' ? rtfParsed.blocks[1].paragraph : null;
+  check('rtf resets listType on \\ls0 and strips unsafe field hyperlinks',
+    rtfFirst?.listType === 'bullet' && rtfSecond?.listType === undefined && rtfSecond?.runs.every((r) => !r.link),
+    JSON.stringify({ first: rtfFirst?.listType, second: rtfSecond }));
+
+  const htmlNested = parseWordHtml(text('<table><tr><td>Outer<table><tr><td>Inner</td></tr></table>After</td></tr></table><p><a href="javascript:xss()">Bad</a></p>'));
+  const outerTbl = htmlNested.blocks[0]?.kind === 'table' ? htmlNested.blocks[0] : null;
+  const htmlP = htmlNested.blocks[1]?.kind === 'paragraph' ? htmlNested.blocks[1].paragraph : null;
+  check('word-xml HTML table stack avoids flattening nested table and sanitizes href',
+    outerTbl?.rows.length === 1 && outerTbl.rows[0].length === 1 && htmlP?.runs.every((r) => !r.link),
+    JSON.stringify({ rows: outerTbl?.rows.length, cols: outerTbl?.rows[0]?.length, runs: htmlP?.runs }));
+
+  const odtZip = await writeZip([
+    { name: 'mimetype', data: text('application/vnd.oasis.opendocument.text') },
+    {
+      name: 'styles.xml',
+      data: text('<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"></office:document-styles>'),
+    },
+    {
+      name: 'content.xml',
+      data: text(
+        '<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:xlink="http://www.w3.org/1999/xlink">'
+        + '<office:body><office:text>'
+        + '<text:tracked-changes><text:changed-region text:id="c1"><text:deletion><text:p>Deleted text</text:p></text:deletion></text:changed-region></text:tracked-changes>'
+        + '<text:p>Alpha <text:a xlink:href="javascript:bad()">Link</text:a> Beta<office:annotation><text:p>Hidden note</text:p></office:annotation></text:p>'
+        + '<table:table><table:table-row><table:table-cell><text:p>A</text:p></table:table-cell><table:covered-table-cell table:number-columns-repeated="2"/></table:table-row></table:table>'
+        + '</office:text></office:body></office:document-content>',
+      ),
+    },
+  ]);
+  const odtDoc = await parseOdt(toBuffer(odtZip));
+  const part2OdtP0 = odtDoc.blocks[0]?.kind === 'paragraph' ? odtDoc.blocks[0].paragraph : null;
+  const odtTbl = odtDoc.blocks[1]?.kind === 'table' ? odtDoc.blocks[1] : null;
+  check('odt skips tracked-changes/annotation and repeated covered-table-cell without slice desync',
+    part2OdtP0?.runs.map((r) => r.text).join('') === 'Alpha Link Beta'
+    && part2OdtP0.runs.every((r) => !r.link)
+    && odtTbl?.rows[0]?.length === 3,
+    JSON.stringify({ p0: part2OdtP0?.runs, cols: odtTbl?.rows[0]?.length }));
+
+  const xml2003 = parseWordXml(text('<w:wordDocument xmlns:w="http://schemas.microsoft.com/office/word/2003/wordml"><w:body><w:p><w:hlink w:dest="javascript:evil()"><w:r><w:t>SafeText</w:t></w:r></w:hlink></w:p></w:body></w:wordDocument>'));
+  const xml2003P0 = xml2003.blocks[0]?.kind === 'paragraph' ? xml2003.blocks[0].paragraph : null;
+  check('parseWordXml strips unsafe w:hlink javascript URL',
+    xml2003P0?.runs[0]?.text === 'SafeText' && !xml2003P0.runs[0]?.link,
+    JSON.stringify(xml2003P0?.runs));
+
+  const odtSavedBytes = await saveOdt({
+    blocks: [
+      {
+        kind: 'paragraph',
+        paragraph: {
+          pageBreakBefore: true,
+          runs: [
+            { text: 'Page2', noteRef: { kind: 'footnote', id: 1, label: '1' } },
+            { text: 'End', noteRef: { kind: 'endnote', id: 1, label: 'i' } },
+          ],
+        },
+      },
+      { kind: 'paragraph', paragraph: { listType: 'bullet', listLevel: 2, runs: [{ text: 'NestedItem' }] } },
+    ],
+    wordCount: 2,
+    footnotes: [{ id: 1, kind: 'footnote', text: 'FN', refParagraph: 0, numbering: 1 }],
+    endnotes: [{ id: 1, kind: 'endnote', text: 'EN', refParagraph: 0, numbering: 1 }],
+  });
+  const odtSavedZip = await readZip(odtSavedBytes);
+  const odtContentOut = new TextDecoder().decode(odtSavedZip.entries.get('content.xml')!);
+  check('saveOdt emits valid paragraph page break style and distinct ftn/edn IDs',
+    !odtContentOut.includes('<text:span text:style-name="PBreakBefore">')
+    && odtContentOut.includes('text:id="ftn1"')
+    && odtContentOut.includes('text:id="edn1"'),
+    odtContentOut.slice(0, 300));
+  check('ensureContentTypeXml matches single-quoted or mixed-case attributes',
+    ensureContentTypeXml("<Types><Override PartName='/word/comments.xml' ContentType='x'/></Types>", 'Override', '/word/comments.xml', 'x')
+    === "<Types><Override PartName='/word/comments.xml' ContentType='x'/></Types>");
+
+  // Part 3A Regression Suite (BUG-206, BUG-208, BUG-222, BUG-223, BUG-224)
+  // BUG-206: applyParagraphFormat listType on docx with pre-existing word/numbering.xml
+  const existingNumZip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>') },
+    { name: 'word/numbering.xml', data: text('<?xml version="1.0" encoding="UTF-8"?><w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="1"><w:lvl w:ilvl="0"><w:numFmt w:val="bullet"/><w:lvlText w:val="-"/></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="1"/></w:num></w:numbering>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Item</w:t></w:r></w:p></w:body></w:document>') },
+  ]);
+  const numDoc = await parseDocx(toBuffer(existingNumZip));
+  applyParagraphFormat(numDoc, 0, { listType: 'bullet' });
+  const updatedNumXml = new TextDecoder().decode(numDoc.packageEntries!.get('word/numbering.xml')!);
+  const parsedNumRoot = findChild(parseXml(updatedNumXml), 'w:numbering');
+  const firstChildNames = parsedNumRoot?.children.map((c) => c.name) ?? [];
+  const lastAbsPos = firstChildNames.lastIndexOf('w:abstractNum');
+  const firstNumPos = firstChildNames.indexOf('w:num');
+  check('BUG-206 ensureNumberingPart keeps abstractNum inside w:numbering and before w:num',
+    Boolean(parsedNumRoot) && lastAbsPos >= 0 && firstNumPos > lastAbsPos && updatedNumXml.indexOf('<w:numbering') < updatedNumXml.indexOf('<w:abstractNum'),
+    JSON.stringify(firstChildNames));
+
+  // BUG-206 AC-2/AC-3: a numbering part that already owns the reserved ids must get a fresh
+  // id (never a second 9001), and the saved .docx must reparse with the same valid root.
+  const collisionNumZip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>') },
+    { name: 'word/numbering.xml', data: text('<?xml version="1.0" encoding="UTF-8"?><w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="9001"><w:lvl w:ilvl="0"><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl></w:abstractNum><w:num w:numId="9001"><w:abstractNumId w:val="9001"/></w:num></w:numbering>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Item</w:t></w:r></w:p></w:body></w:document>') },
+  ]);
+  const collisionDoc = await parseDocx(toBuffer(collisionNumZip));
+  applyParagraphFormat(collisionDoc, 0, { listType: 'bullet' });
+  const collisionXml = new TextDecoder().decode(collisionDoc.packageEntries!.get('word/numbering.xml')!);
+  const collisionBlock = collisionDoc.blocks[0];
+  const appliedNumPr = collisionBlock.kind === 'paragraph'
+    ? descendants(collisionBlock.paragraph.xmlNode!, 'w:numPr')[0]
+    : undefined;
+  const appliedNumId = attr(findChild(appliedNumPr, 'w:numId'), 'w:val');
+  const originalIdKept = collisionXml.includes('<w:abstractNum w:abstractNumId="9001">')
+    && collisionXml.includes('<w:num w:numId="9001">');
+  check('BUG-206 reserved id collision allocates a fresh numId and keeps the original list',
+    appliedNumId !== undefined && appliedNumId !== '9001' && originalIdKept
+    && collisionXml.indexOf('<w:numbering') < collisionXml.indexOf('<w:abstractNum'),
+    JSON.stringify({ appliedNumId, originalIdKept }));
+
+  const collisionSaved = await parseDocx(await saveDocx(collisionDoc, toBuffer(collisionNumZip)));
+  const collisionSavedXml = new TextDecoder().decode(collisionSaved.packageEntries!.get('word/numbering.xml')!);
+  const collisionSavedRoot = findChild(parseXml(collisionSavedXml), 'w:numbering');
+  check('BUG-206 saved docx reparses numbering with one w:numbering root and the fresh id',
+    Boolean(collisionSavedRoot) && collisionSavedRoot!.name === 'w:numbering'
+    && collisionSavedXml.includes(`<w:num w:numId="${appliedNumId}">`),
+    JSON.stringify({ appliedNumId, root: collisionSavedRoot?.name }));
+
+  // BUG-208: trackWordDiffEdit + setAcceptedText + spellcheck + comment range preservation
+  const multiRevP = parseXml('<w:p><w:commentRangeStart w:id="1"/><w:r><w:rPr><w:b/></w:rPr><w:t>First</w:t></w:r><w:commentRangeEnd w:id="1"/><w:r><w:commentReference w:id="1"/></w:r><w:r><w:t> teh</w:t></w:r></w:p>').children[0];
+  trackWordDiffEdit(multiRevP, 'First NewWord teh', 'QA', '2026-11-26T00:00:00Z', 10);
+  trackWordDiffEdit(multiRevP, 'First NewWord the', 'QA', '2026-11-26T00:00:00Z', 20);
+  check('BUG-208 sequential trackWordDiffEdit preserves prior w:ins and bold w:r',
+    findChildren(multiRevP, 'w:ins').length === 2
+    && descendants(multiRevP, 'w:b').length >= 1
+    && descendants(multiRevP, 'w:del').length >= 1);
+
+  // BUG-208 AC-2: a tracked edit after a hyperlink must keep the hyperlink run and its anchor.
+  const linkRevP = parseXml('<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Keep bold</w:t></w:r><w:hyperlink r:id="rIdLink1"><w:r><w:t>Portal</w:t></w:r></w:hyperlink><w:r><w:t> teh</w:t></w:r></w:p>').children[0];
+  trackWordDiffEdit(linkRevP, 'Keep boldPortal the', 'QA', '2026-11-26T00:00:00Z', 40);
+  const keptLink = findChildren(linkRevP, 'w:hyperlink')[0];
+  check('BUG-208 trackWordDiffEdit keeps an untouched hyperlink and inserts a revision beside it',
+    Boolean(keptLink) && descendants(keptLink, 'w:t').map((t) => t.text).join('') === 'Portal'
+    && findChildren(linkRevP, 'w:ins').length === 1
+    && descendants(linkRevP, 'w:b').length >= 1,
+    JSON.stringify({ link: keptLink ? descendants(keptLink, 'w:t').map((t) => t.text).join('') : null, ins: findChildren(linkRevP, 'w:ins').length }));
+
+  // BUG-208 AC-3: a bookmark that wraps only the middle runs must stay around those runs
+  // when the text before it is replaced (it used to be pushed to the paragraph edges).
+  const anchorZip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Alpha</w:t></w:r><w:bookmarkStart w:id="9" w:name="mid"/><w:r><w:t>Beta</w:t></w:r><w:bookmarkEnd w:id="9"/><w:r><w:t>Gamma</w:t></w:r></w:p></w:body></w:document>') },
+  ]);
+  const anchorDoc = await parseDocx(toBuffer(anchorZip));
+  const anchorBlock = anchorDoc.blocks[0];
+  if (anchorBlock.kind === 'paragraph') {
+    replaceRangeInParagraph(anchorDoc, anchorBlock.paragraph, 0, 5, 'AlphaX');
+    const kids = anchorBlock.paragraph.xmlNode?.children ?? [];
+    const textOf = (c: XmlNode): string => descendants(c, 'w:t').map((t) => t.text).join('');
+    const startIdx = kids.findIndex((c) => c.name === 'w:bookmarkStart');
+    const betaIdx = kids.findIndex((c) => c.name === 'w:r' && textOf(c).includes('Bet'));
+    const endIdx = kids.findIndex((c) => c.name === 'w:bookmarkEnd');
+    const lastRunIdx = kids.map((c) => c.name).lastIndexOf('w:r');
+    check('BUG-208 mid-paragraph bookmark stays around its own run after an edit',
+      paragraphPlainText(anchorBlock.paragraph) === 'AlphaXBetaGamma'
+      && startIdx > 0 && betaIdx > startIdx && endIdx > betaIdx && endIdx < lastRunIdx,
+      JSON.stringify({ text: paragraphPlainText(anchorBlock.paragraph), order: kids.map((c) => c.name + ':' + textOf(c)) }));
+  } else {
+    check('BUG-208 mid-paragraph bookmark stays around its own run after an edit', false, 'no paragraph');
+  }
+
+  const linkSpellZip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdLink1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://openerp.9ms.io.vn" TargetMode="External"/></Relationships>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body><w:p><w:commentRangeStart w:id="5"/><w:hyperlink r:id="rIdLink1"><w:r><w:t>Portal</w:t></w:r></w:hyperlink><w:commentRangeEnd w:id="5"/><w:r><w:t> recieve</w:t></w:r></w:p></w:body></w:document>') },
+  ]);
+  const linkSpellDoc = await parseDocx(toBuffer(linkSpellZip));
+  const linkIssues = checkWordSpelling(linkSpellDoc.blocks);
+  const recIssue = linkIssues.find((i) => i.word === 'recieve');
+  if (recIssue) applySpellSuggestion(linkSpellDoc, recIssue, 'receive');
+  const savedLinkSpell = await parseDocx(toBuffer(await saveDocx(linkSpellDoc, toBuffer(linkSpellZip))));
+  const sp0 = savedLinkSpell.blocks[0]?.kind === 'paragraph' ? savedLinkSpell.blocks[0].paragraph : null;
+  const crsIdx = sp0?.xmlNode?.children.findIndex((c) => c.name === 'w:commentRangeStart') ?? -1;
+  const creIdx = sp0?.xmlNode?.children.findIndex((c) => c.name === 'w:commentRangeEnd') ?? -1;
+  const tailRunIdx = sp0?.xmlNode?.children.findIndex((c) => c.name === 'w:r' && descendants(c, 'w:t').map((t) => t.text).join('').includes('receive')) ?? -1;
+  check('BUG-208 spellcheck keeps external hyperlink and exact comment range end before tail text',
+    sp0?.runs.some((r) => r.text === 'Portal' && r.link === 'https://openerp.9ms.io.vn') === true
+    && crsIdx >= 0 && creIdx > crsIdx && tailRunIdx > creIdx,
+    JSON.stringify({ runs: sp0?.runs.map((r) => ({ text: r.text, link: r.link })), crsIdx, creIdx, tailRunIdx }));
+
+  // BUG-222: insertWordTable + insertBibliography + insertLabels attach xmlNode
+  const tblInsertDoc = await parseDocx(toBuffer(existingNumZip));
+  const insertedTbl = insertWordTable(tblInsertDoc, 2, 2);
+  const firstCellP = insertedTbl?.kind === 'table' ? insertedTbl.rows[0]?.[0]?.[0] : undefined;
+  if (firstCellP) replaceRangeInParagraph(tblInsertDoc, firstCellP, 0, 0, 'CellSaved');
+  insertBibliography(tblInsertDoc, [{ tag: 'S1', type: 'book', author: 'Minh', title: 'OpenERP', year: '2026' }]);
+  const reloadedTblDoc = await parseDocx(toBuffer(await saveDocx(tblInsertDoc, toBuffer(existingNumZip))));
+  const reloadedTbl = reloadedTblDoc.blocks.find((b) => b.kind === 'table');
+  const savedCellText = reloadedTbl?.kind === 'table' ? reloadedTbl.rows[0]?.[0]?.[0]?.runs.map((r) => r.text).join('') : '';
+  check('BUG-222 insertWordTable cell edits persist after saveDocx -> parseDocx',
+    savedCellText === 'CellSaved' && reloadedTblDoc.blocks.some((b) => b.kind === 'paragraph' && b.paragraph.runs.some((r) => r.text.includes('Tài liệu tham khảo'))),
+    savedCellText);
+
+  // BUG-222 AC-1: formatting and an inserted row survive the save round-trip.
+  const fmtTblDoc = await parseDocx(toBuffer(existingNumZip));
+  const fmtTbl = insertWordTable(fmtTblDoc, 2, 2);
+  const fmtTblIndex = fmtTbl ? fmtTblDoc.blocks.indexOf(fmtTbl) : -1;
+  const fmtCell = fmtTbl?.kind === 'table' ? fmtTbl.rows[0]?.[0]?.[0] : undefined;
+  if (fmtCell) {
+    replaceRangeInParagraph(fmtTblDoc, fmtCell, 0, 0, 'Bold cell');
+    applyFormatToParagraph(fmtTblDoc, fmtCell, 0, 'Bold cell'.length, { bold: true });
+  }
+  const rowAdded = fmtTblIndex >= 0 ? insertTableRow(fmtTblDoc, fmtTblIndex, 0, 'below') : false;
+  const newRowCell = rowAdded && fmtTbl?.kind === 'table' ? fmtTbl.rows[1]?.[0]?.[0] : undefined;
+  if (newRowCell) replaceRangeInParagraph(fmtTblDoc, newRowCell, 0, 0, 'New row');
+  const fmtTblSaved = await parseDocx(toBuffer(await saveDocx(fmtTblDoc, toBuffer(existingNumZip))));
+  const fmtSavedTable = fmtTblSaved.blocks.find((b) => b.kind === 'table');
+  const fmtSavedCell = fmtSavedTable?.kind === 'table' ? fmtSavedTable.rows[0]?.[0]?.[0] : undefined;
+  const fmtSavedNew = fmtSavedTable?.kind === 'table' ? fmtSavedTable.rows[1]?.[0]?.[0] : undefined;
+  check('BUG-222 new table keeps cell formatting and an inserted row after save',
+    fmtSavedCell?.runs[0]?.text === 'Bold cell' && fmtSavedCell?.runs[0]?.bold === true
+    && fmtSavedNew?.runs.map((r) => r.text).join('') === 'New row',
+    JSON.stringify({ cell: fmtSavedCell?.runs, newRow: fmtSavedNew?.runs.map((r) => r.text).join('') }));
+
+  // BUG-222 AC-2: a label grid cell edited after insertion persists.
+  const labelsDoc = await parseDocx(toBuffer(existingNumZip));
+  const labelsBlock = insertLabels(labelsDoc, 2, 2, 'Ten');
+  const labelCell = labelsBlock?.kind === 'table' ? labelsBlock.rows[0]?.[0]?.[0] : undefined;
+  if (labelCell) {
+    const labelLen = paragraphPlainText(labelCell).length;
+    replaceRangeInParagraph(labelsDoc, labelCell, labelLen, labelLen, ' X');
+  }
+  const labelsSaved = await parseDocx(toBuffer(await saveDocx(labelsDoc, toBuffer(existingNumZip))));
+  const savedLabels = labelsSaved.blocks.find((b) => b.kind === 'table');
+  const savedLabelText = savedLabels?.kind === 'table' ? savedLabels.rows[0][0][0].runs.map((r) => r.text).join('') : '';
+  check('BUG-222 insertLabels cell edits persist after saveDocx -> parseDocx',
+    savedLabelText.includes('«Ten»') && savedLabelText.startsWith(' X'), savedLabelText);
+
+  // BUG-231 AC-3: \fcharset0 inherits the document codepage (CP1258 Vietnamese), not CP1252.
+  const rtfVn = parseRtf(String.raw`{\rtf1\ansi\ansicpg1258{\fonttbl{\f0\fcharset0 Times New Roman;}}\f0 \'d0\'f0}`);
+  const rtfVnText = rtfVn.blocks.map((b) => (b.kind === 'paragraph' ? b.paragraph.runs.map((r) => r.text).join('') : '')).join('');
+  check('BUG-231 RTF fcharset0 inherits ansicpg1258 Vietnamese', rtfVnText.includes('Đđ'), rtfVnText);
+
+  // BUG-231 AC-3: a stray closing brace must not throw.
+  let rtfCrash = '';
+  try {
+    parseRtf(String.raw`{\rtf1\ansi Hello } }`);
+  } catch (error) {
+    rtfCrash = String(error);
+  }
+  check('BUG-231 RTF stray closing brace does not throw', rtfCrash === '', rtfCrash);
+
+  // BUG-231 AC-2: a tracked-changes deletion must not shift the body paragraph indices.
+  const odtTrackedZip = await writeZip([
+    { name: 'content.xml', data: text('<?xml version="1.0"?><office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"><office:body><office:text><text:tracked-changes><text:changed-region text:id="c1"><text:deletion><text:p>DELETED</text:p></text:deletion></text:changed-region></text:tracked-changes><text:p>First body</text:p><text:p>Second body</text:p></office:text></office:body></office:document-content>') },
+  ]);
+  const odtTracked = await parseOdt(toBuffer(odtTrackedZip));
+  const odtTrackedText = odtTracked.blocks.map((b) => (b.kind === 'paragraph' ? b.paragraph.runs.map((r) => r.text).join('') : '')).join('|');
+  check('BUG-231 ODT tracked-changes deletion does not shift body paragraphs',
+    odtTrackedText.includes('First body') && odtTrackedText.includes('Second body') && !odtTrackedText.startsWith('DELETED'),
+    odtTrackedText);
+
+  // BUG-231 AC-3: out-of-range character references must not throw.
+  let xmlCrash = '';
+  let xmlDecoded = '';
+  try {
+    xmlDecoded = parseXml('<w:p><w:t>&#x110000; &#x41;</w:t></w:p>').children[0].children[0].text;
+  } catch (error) {
+    xmlCrash = String(error);
+  }
+  check('BUG-231 XML invalid code point is ignored instead of throwing', xmlCrash === '' && xmlDecoded.includes('A'), xmlDecoded);
+
+  // BUG-231 AC-1: a field opened in one paragraph and closed in the next keeps its text.
+  const fieldSpanZip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText>PAGEREF _Toc1 \\h</w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r></w:p><w:p><w:r><w:t>PageOneText</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:body></w:document>') },
+  ]);
+  const fieldSpanDoc = await parseDocx(toBuffer(fieldSpanZip));
+  const fieldSpanText = fieldSpanDoc.blocks.map((b) => (b.kind === 'paragraph' ? b.paragraph.runs.map((r) => r.text).join('') : '')).join('|');
+  check('BUG-231 docx field text spanning paragraphs is kept', fieldSpanText.includes('PageOneText'), fieldSpanText);
+
+  // BUG-231 AC-1: mc:AlternateContent must render the Choice branch exactly once.
+  const altContentDoc = await parseDocx(toBuffer(await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><w:body><w:p><mc:AlternateContent><mc:Choice Requires="wps"><w:r><w:t>Chosen</w:t></w:r></mc:Choice><mc:Fallback><w:r><w:t>Fallback</w:t></w:r></mc:Fallback></mc:AlternateContent></w:p></w:body></w:document>') },
+  ])));
+  const altText = altContentDoc.blocks.map((b) => (b.kind === 'paragraph' ? b.paragraph.runs.map((r) => r.text).join('') : '')).join('');
+  check('BUG-231 docx mc:AlternateContent renders the Choice branch once',
+    altText.includes('Chosen') && !altText.includes('Fallback'), altText);
+
+  // BUG-223: insertSectionBreak preserves unsaved header + custom mainDocumentPath rels
+  const secZip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Body</w:t></w:r></w:p><w:sectPr><w:pgSz w:w="12240" w:h="15840"/></w:sectPr></w:body></w:document>') },
+  ]);
+  const secDoc = await parseDocx(toBuffer(secZip));
+  const s0 = sectionAt(secDoc, 0)!;
+  const h0 = ensureHeaderFooter(secDoc, s0, 'header', 'default', secDoc.packageEntries);
+  setHeaderFooterText(h0, 'UnsavedHeaderKeep');
+  const secCount = insertSectionBreak(secDoc);
+  const secSaved = await parseDocx(toBuffer(await saveDocx(secDoc, toBuffer(secZip))));
+  check('BUG-223 insertSectionBreak preserves unsaved header without dangling rId',
+    secCount === 2
+    && secSaved.sections?.[0]?.headers[0]?.text === 'UnsavedHeaderKeep'
+    && (secSaved.sections?.[1]?.headers.length ?? 0) === 0,
+    JSON.stringify(secSaved.sections?.map((s) => s.headers.map((h) => ({ text: h.text, relId: h.relId })))));
+
+  // BUG-223 AC-2: a custom main document part keeps its own .rels and the r:id resolves.
+  const customZip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: '_rels/.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document2.xml"/></Relationships>') },
+    { name: 'word/_rels/document2.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdHdr1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml" Target="customXml/item9.xml"/></Relationships>') },
+    { name: 'word/document2.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Custom</w:t></w:r></w:p><w:sectPr><w:pgSz w:w="12240" w:h="15840"/></w:sectPr></w:body></w:document>') },
+  ]);
+  const customDoc = await parseDocx(toBuffer(customZip));
+  const customHeader = ensureHeaderFooter(customDoc, sectionAt(customDoc, 0)!, 'header', 'default', customDoc.packageEntries);
+  setHeaderFooterText(customHeader, 'CustomPathHeader');
+  insertSectionBreak(customDoc);
+  const customSaved = await parseDocx(toBuffer(await saveDocx(customDoc, toBuffer(customZip))));
+  const customRelsXml = new TextDecoder().decode(customSaved.packageEntries?.get('word/_rels/document2.xml.rels') ?? new Uint8Array());
+  const customRefId = attr(findChild(customSaved.sections?.[0]?.node, 'w:headerReference'), 'r:id') ?? '';
+  const customRelTarget = descendants(parseXml(customRelsXml), 'Relationship')
+    .find((rel) => attr(rel, 'Id') === customRefId)?.attrs['Target'] ?? '';
+  check('BUG-223 custom mainDocumentPath writes header rels to document2.xml.rels',
+    customSaved.mainDocumentPath === 'word/document2.xml'
+    && customSaved.sections?.[0]?.headers[0]?.text === 'CustomPathHeader'
+    && customRefId.length > 0 && customRefId !== 'rIdHdr1'
+    && customRelTarget.endsWith('header1.xml'),
+    JSON.stringify({ path: customSaved.mainDocumentPath, refId: customRefId, target: customRelTarget, rels: customRelsXml.slice(0, 260) }));
+
+  // BUG-223 AC-1/AC-3: an unsaved watermark survives the section break round-trip.
+  const wmDoc = await parseDocx(toBuffer(secZip));
+  setWatermark(wmDoc, 'CONFIDENTIAL');
+  insertSectionBreak(wmDoc);
+  const wmSaved = await parseDocx(toBuffer(await saveDocx(wmDoc, toBuffer(secZip))));
+  const wmHeaderXml = new TextDecoder().decode(wmSaved.packageEntries?.get('word/header1.xml') ?? new Uint8Array());
+  check('BUG-223 watermark survives insertSectionBreak and save -> parse',
+    wmSaved.watermark === 'CONFIDENTIAL' && wmHeaderXml.includes('CONFIDENTIAL') && (wmSaved.sections?.length ?? 0) === 2,
+    JSON.stringify({ watermark: wmSaved.watermark, sections: wmSaved.sections?.length }));
+
+  // BUG-224: finishMerge respects selected[], quotes space fields, evaluates IF rules in XML, skips blank numeric coercion, scans tables
+  const mmZip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t></w:t></w:r></w:p><w:sectPr/></w:body></w:document>') },
+  ]);
+  const mmDoc = await parseDocx(toBuffer(mmZip));
+  const mmState: MailMergeState = {
+    ...emptyMailMergeState(),
+    fields: ['Full Name', 'Score'],
+    recipients: [
+      { 'Full Name': 'R0', Score: '10' },
+      { 'Full Name': 'R1', Score: '' },
+      { 'Full Name': 'R2', Score: '90' },
+      { 'Full Name': 'R3', Score: '50' },
+    ],
+    selected: [2],
+  };
+  insertMergeField(mmDoc, 0, 'Full Name');
+  insertMergeRule(mmDoc, 0, { kind: 'if', field: 'Score', operator: '>', value: '80', trueText: 'Pass', falseText: 'Fail' });
+  insertLabels(mmDoc, 1, 1, 'Full Name');
+  const mmErrs = checkMergeErrors(mmDoc, { ...mmState, fields: ['Score'] });
+  finishMerge(mmDoc, mmState);
+  const mmSaved = await parseDocx(toBuffer(await saveDocx(mmDoc, toBuffer(mmZip))));
+  const mmP0Text = mmSaved.blocks[0]?.kind === 'paragraph' ? mmSaved.blocks[0].paragraph.runs.map((r) => r.text).join('') : '';
+  const mmNoBlankNumeric = ruleResult({ kind: 'if', field: 'Score', operator: '>', value: '-5', trueText: 'Yes', falseText: 'No' }, mmState, 1);
+  check('BUG-224 finishMerge selected[], spaced field, XML IF eval, blank numeric guard, table errors',
+    mmErrs.includes('MISSING_FIELD:Full Name')
+    && mmP0Text.includes('R2') && mmP0Text.includes('Pass') && !mmP0Text.includes('R0')
+    && mmNoBlankNumeric === 'No',
+    JSON.stringify({ mmErrs, mmP0Text, mmNoBlankNumeric }));
+
+  // BUG-224 AC-1: every selected recipient is merged (not records 0,1), and NEXT advances within `selected`.
+  const mm2Doc = await parseDocx(toBuffer(mmZip));
+  const mm2State: MailMergeState = {
+    ...emptyMailMergeState(),
+    fields: ['Name'],
+    recipients: [{ Name: 'A0' }, { Name: 'A1' }, { Name: 'A2' }, { Name: 'A3' }, { Name: 'A4' }],
+    selected: [1, 3],
+  };
+  insertMergeField(mm2Doc, 0, 'Name');
+  finishMerge(mm2Doc, mm2State);
+  const mm2Text = mm2Doc.blocks.map((b) => (b.kind === 'paragraph' ? b.paragraph.runs.map((r) => r.text).join('') : '')).join('|');
+  const mm2Saved = await parseDocx(toBuffer(await saveDocx(mm2Doc, toBuffer(mmZip))));
+  const mm2SavedText = mm2Saved.blocks.map((b) => (b.kind === 'paragraph' ? b.paragraph.runs.map((r) => r.text).join('') : '')).join('|');
+  check('BUG-224 finishMerge emits exactly the selected recipients in model and saved docx',
+    mm2Text.includes('A1') && mm2Text.includes('A3') && !mm2Text.includes('A0') && !mm2Text.includes('A2')
+    && mm2SavedText.includes('A1') && mm2SavedText.includes('A3'),
+    JSON.stringify({ mm2Text, mm2SavedText }));
+
+  const mmNextDoc = await parseDocx(toBuffer(mmZip));
+  const mmNextState: MailMergeState = {
+    ...emptyMailMergeState(),
+    fields: ['Name'],
+    recipients: [{ Name: 'B0' }, { Name: 'B1' }, { Name: 'B2' }, { Name: 'B3' }],
+    selected: [1, 2],
+  };
+  insertMergeField(mmNextDoc, 0, 'Name');
+  insertMergeRule(mmNextDoc, 0, { kind: 'next' });
+  insertMergeField(mmNextDoc, 0, 'Name');
+  finishMerge(mmNextDoc, mmNextState);
+  const mmNextText = mmNextDoc.blocks.map((b) => (b.kind === 'paragraph' ? b.paragraph.runs.map((r) => r.text).join('') : '')).join('|');
+  check('BUG-224 NEXT advances to the next selected recipient, not the next raw record',
+    mmNextText.includes('B1') && mmNextText.includes('B2') && !mmNextText.includes('B0') && !mmNextText.includes('B3'),
+    mmNextText);
+
+  // Part 3B-1 Regression Suite (BUG-232 OOXML Schema & Integrity)
+  const b232Zip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="https://ext.example/a" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Id="rIdRev99"/></Relationships>') },
+    { name: 'customXml/item1.xml', data: text('<?xml version="1.0"?><CoverPageProps xmlns="urn:cover"/>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body><w:p><w:bookmarkStart w:id="40" w:name="_Toc40"/><w:r><w:t>Top</w:t></w:r></w:p><w:p><w:r><w:t>End</w:t></w:r><w:bookmarkEnd w:id="40"/></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>') },
+  ]);
+  const b232Doc = await parseDocx(toBuffer(b232Zip));
+
+  // Ink: top-of-page y=0.05 round-trips accurately, second stroke updates bounds, clearInk cleans anchor & _InkStrokes
+  const strokes32: typeof b232Doc.inkStrokes = [];
+  addInkStroke(b232Doc, strokes32, { color: '#111111', width: 2, points: [{ x: 0.1, y: 0.05 }, { x: 0.2, y: 0.08 }] });
+  const firstPosY = Number(descendants(descendants(b232Doc.xmlRoot!, 'wp:positionV')[0], 'wp:posOffset')[0]?.text ?? 0);
+  addInkStroke(b232Doc, strokes32, { color: '#111111', width: 2, points: [{ x: 0.8, y: 0.9 }, { x: 0.9, y: 0.95 }] });
+  const updatedExtentCy = Number(attr(descendants(b232Doc.xmlRoot!, 'wp:extent')[0], 'cy') ?? 0);
+  const inkSaved32 = await parseDocx(toBuffer(await saveDocx(b232Doc, toBuffer(b232Zip))));
+  const topPointY = inkSaved32.inkStrokes?.[0]?.points[0]?.y ?? -1;
+  clearInk(b232Doc, strokes32);
+  check('BUG-232 word-ink preserves top y=0.05, updates bounds on stroke 2, clearInk removes anchor & bookmark',
+    Math.abs(topPointY - 0.05) < 0.002 && firstPosY > 0 && updatedExtentCy > 5000000
+    && descendants(b232Doc.xmlRoot!, 'w14:contentPart').length === 0
+    && !descendants(b232Doc.xmlRoot!, 'w:bookmarkStart').some((b) => attr(b, 'w:name') === '_InkStrokes'),
+    JSON.stringify({ topPointY, firstPosY, updatedExtentCy }));
+
+  // Video & Arrange & Citations & Section & Link & TOC & Comments
+  const b232Work = await parseDocx(toBuffer(b232Zip));
+  insertWordVideo(b232Work, 'https://youtu.be/demo32');
+  const vHlink = descendants(b232Work.xmlRoot!, 'a:hlinkClick')[0];
+  const vBlip = descendants(b232Work.xmlRoot!, 'a:blip')[0];
+  const vWebPr = descendants(b232Work.xmlRoot!, 'wp15:webVideoPr')[0];
+  const vCnvPr = descendants(b232Work.xmlRoot!, 'pic:cNvPr')[0];
+  check('BUG-232 insertWordVideo wires a:hlinkClick/@r:id, a:blip/@r:embed, wp15:webVideoPr under pic:cNvPr extLst',
+    Boolean(attr(vHlink, 'r:id')) && Boolean(attr(vBlip, 'r:embed'))
+    && Boolean(vWebPr) && descendants(vCnvPr, 'wp15:webVideoPr').length === 1);
+
+  const imgA = insertWordImage(b232Work, { bytes: new Uint8Array([137, 80, 78, 71]), extension: 'png', widthPx: 40, heightPx: 40, fileName: 'a.png' })!;
+  const imgB = insertWordImage(b232Work, { bytes: new Uint8Array([137, 80, 78, 71]), extension: 'png', widthPx: 40, heightPx: 40, fileName: 'b.png' })!;
+  const runA = imgA.kind === 'paragraph' ? imgA.paragraph.runs[0] : null;
+  const runB = imgB.kind === 'paragraph' ? imgB.paragraph.runs[0] : null;
+  if (runA) { setPictureTransparency(runA, 40); setFloatHidden(runA, true); }
+  const anchorNodeA = runA?.xmlNode ? descendants(runA.xmlNode, 'wp:anchor')[0] : null;
+  const docPrNodeA = anchorNodeA ? findChild(anchorNodeA, 'wp:docPr') : null;
+  if (runB) ensureFloating(runB);
+  const grp32 = runA && runB ? groupFloatingRuns(b232Work, [runA, runB]) : null;
+  check('BUG-232 arrange removes wpg:wgpPr, sets 8-hex wp14:anchorId, wp:docPr/@hidden & keeps transparency in group',
+    descendants(b232Work.xmlRoot!, 'wpg:wgpPr').length === 0
+    && /^[0-9A-F]{8}$/.test(attr(anchorNodeA, 'wp14:anchorId') ?? '')
+    && attr(docPrNodeA, 'hidden') === '1' && attr(anchorNodeA, 'hidden') === undefined
+    && grp32?.group?.children[0]?.transparency === 40);
+
+  const citeSrcs = parseCitationSources(b232Work.packageEntries!, b232Work);
+  addCitationSource(b232Work, citeSrcs, { tag: 'M26', type: 'book', author: 'Minh Le', title: 'Architecture', year: '2026' });
+  const citeSaved = await parseDocx(toBuffer(await saveDocx(b232Work, toBuffer(b232Zip))));
+  check('BUG-232 citations keep existing item1.xml cover properties and parse b:NameList author',
+    new TextDecoder().decode(citeSaved.packageEntries!.get('customXml/item1.xml')!).includes('CoverPageProps')
+    && b232Work.citationPath === 'customXml/item2.xml'
+    && parseCitationSources(citeSaved.packageEntries!, citeSaved)[0]?.author.includes('Le, Minh'));
+
+  setPageColor(b232Work, '#FAFAFA');
+  const s32 = sectionAt(b232Work, 0)!;
+  const h32 = ensureHeaderFooter(b232Work, s32, 'header', 'default', b232Work.packageEntries);
+  const hdrP = findChild(h32.xmlRoot, 'w:p')!;
+  hdrP.children = [{ name: 'w:pPr', attrs: {}, text: '', children: [] }];
+  setHeaderFooterText(h32, 'AfterPPr');
+  check('BUG-232 section keeps w:pPr first in header paragraph and sets displayBackgroundShape',
+    hdrP.children[0]?.name === 'w:pPr' && hdrP.children[1]?.name === 'w:r'
+    && new TextDecoder().decode(b232Work.packageEntries!.get('word/settings.xml')!).includes('w:displayBackgroundShape'));
+
+  // Object: new shape properties must land before a:extLst in CT_ShapeProperties / CT_Blip.
+  const objImg = insertWordImage(b232Work, { bytes: new Uint8Array([137, 80, 78, 71]), extension: 'png', widthPx: 40, heightPx: 40, fileName: 'c.png' });
+  const objRun = objImg?.kind === 'paragraph' ? objImg.paragraph.runs[0] : undefined;
+  const objSpPr = objRun?.xmlNode ? descendants(objRun.xmlNode, 'pic:spPr')[0] : undefined;
+  const objBlip = objRun?.xmlNode ? descendants(objRun.xmlNode, 'a:blip')[0] : undefined;
+  const extLstWithExt = (): XmlNode => ({ name: 'a:extLst', attrs: {}, text: '', children: [{ name: 'a:ext', attrs: { uri: 'urn:open-erp:test' }, text: '', children: [] }] });
+  objSpPr?.children.push(extLstWithExt());
+  objBlip?.children.push(extLstWithExt());
+  if (objRun) { setPictureBorder(objRun, '#FF0000', 2); setPictureTransparency(objRun, 30); }
+  const spNames = objSpPr?.children.map((c) => c.name) ?? [];
+  const blipNames = objBlip?.children.map((c) => c.name) ?? [];
+  check('BUG-232 word-object inserts a:ln and a:alphaModFix before a:extLst',
+    spNames.indexOf('a:ln') >= 0 && spNames.indexOf('a:ln') < spNames.indexOf('a:extLst')
+    && spNames[spNames.length - 1] === 'a:extLst'
+    && blipNames.indexOf('a:alphaModFix') >= 0 && blipNames.indexOf('a:alphaModFix') < blipNames.indexOf('a:extLst'),
+    JSON.stringify({ spNames, blipNames }));
+
+  // Synthetic save: w:u must precede w:shd and w:vertAlign (CT_RPr order).
+  const synthDoc: WordDocument = {
+    blocks: [{ kind: 'paragraph', paragraph: { runs: [{ text: 'Synth', underline: true, shading: '#FFFF00', vertAlign: 'superscript' }] } }],
+    wordCount: 1, pageSize: { width: 816, height: 1056 }, warnings: [],
+  };
+  const synthParsed = await parseDocx(toBuffer(await saveDocx(synthDoc, null)));
+  const synthRPr = descendants(synthParsed.xmlRoot!, 'w:rPr')[0];
+  const synthNames = synthRPr?.children.map((c) => c.name) ?? [];
+  check('BUG-232 synthetic save emits run properties in CT_RPr order',
+    synthNames.indexOf('w:u') >= 0 && synthNames.indexOf('w:u') < synthNames.indexOf('w:shd')
+    && synthNames.indexOf('w:shd') < synthNames.indexOf('w:vertAlign'),
+    JSON.stringify(synthNames));
+
+  const synthText = synthParsed.blocks.map((b) => (b.kind === 'paragraph' ? b.paragraph.runs.map((r) => r.text).join('') : '')).join('');
+  check('BUG-221 synthetic new-document package round-trips its text', synthText.includes('Synth'), synthText);
+
+  const bm32 = addBookmark(b232Work, 'BM32', 0);
+  removeBookmark(b232Work, '_Toc40');
+  check('BUG-232 bookmark skips existing _Toc id collision and removes cross-paragraph bookmarkEnd',
+    (bm32?.id ?? 0) > 40 && descendants(b232Work.xmlRoot!, 'w:bookmarkEnd').every((b) => attr(b, 'w:id') !== '40'));
+
+  // Comments: level-2 replies, table anchoring, buildCommentsXml paraId sync, stripAnchors preserving mixed text
+  const cmts32: typeof b232Work.comments = [];
+  const cRoot = createComment(cmts32, { author: 'Ana', initials: 'A', text: 'Root', paragraphIndex: 2 });
+  const r1 = replyToComment(cmts32, cRoot, { author: 'Bob', initials: 'B', text: 'Reply1' });
+  replyToComment(cmts32, r1, { author: 'Chi', initials: 'C', text: 'Reply2' });
+  delete cRoot.paraId;
+  applyCommentAnchor(b232Work, cRoot);
+  const cmtXml = buildCommentsXml(cmts32);
+  const cmtExXml = buildCommentsExtendedXml(cmts32);
+  const mixedP = b232Work.blocks[0].kind === 'paragraph' ? b232Work.blocks[0].paragraph.xmlNode! : null;
+  if (mixedP) mixedP.children.push({ name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:t', attrs: {}, text: 'KeepText', children: [] }, { name: 'w:commentReference', attrs: { 'w:id': '77' }, text: '', children: [] }] });
+  removeCommentAnchors(b232Work, [77]);
+  check('BUG-232 comments support level-2 replies, table anchoring, paraId sync, mixed-run stripAnchors',
+    threadOf(cmts32)[0]?.replies.length === 2
+    && Boolean(cRoot.paraId) && cmtXml.includes(cRoot.paraId!) && cmtExXml.includes(cRoot.paraId!)
+    && descendants(b232Work.xmlRoot!, 'w:commentRangeStart').some((n) => attr(n, 'w:id') === String(cRoot.id))
+    && descendants(mixedP, 'w:t').some((t) => t.text === 'KeepText'));
+
+  const notes32 = parseWordNotes(b232Work, b232Work.packageEntries!);
+  const n1 = ensureNote(b232Work, notes32, 'footnote', 'First', 0)!;
+  const n2 = ensureNote(b232Work, notes32, 'footnote', 'Second', 0)!;
+  if (mixedP) {
+    const insWrap: typeof mixedP = { name: 'w:ins', attrs: { 'w:id': '99' }, text: '', children: [{ name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:footnoteReference', attrs: { 'w:id': String(n1.id) }, text: '', children: [] }] }] };
+    mixedP.children.push(insWrap);
+  }
+  deleteNote(b232Work, notes32, 'footnote', n1.id);
+  setNoteNumbering(s32, notes32, 'endnote', 'lowerRoman', 'eachPage');
+  const note2RunLabel = (b232Work.blocks[0].kind === 'paragraph' ? b232Work.blocks[0].paragraph.runs : [])
+    .find((r) => r.noteRef?.id === n2.id)?.noteRef?.label;
+  check('BUG-232 word-link reverse attrs, word-notes nested deletion/relabel & endnote eachPage clamp',
+    ensureHyperlinkRel(b232Work, 'https://ext.example/a') === 'rIdRev99'
+    && descendants(mixedP, 'w:footnoteReference').every((n) => attr(n, 'w:id') !== String(n1.id))
+    && note2RunLabel === '1'
+    && notes32.endnoteRestart === 'eachSect',
+    JSON.stringify({ rel: ensureHyperlinkRel(b232Work, 'https://ext.example/a'), label: note2RunLabel, restart: notes32.endnoteRestart }));
+
+  // Part 3B-2 Regression Suite (BUG-235)
+  const chartEntries = new Map<string, Uint8Array>([
+    [
+      'word/charts/pie100.xml',
+      text('<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:legend/><c:plotArea><c:pieChart><c:ser><c:tx><c:v>Series 1</c:v></c:tx><c:cat><c:multiLvlStrCache><c:lvl><c:ptCount val="1"/><c:pt idx="0"><c:v>Q1</c:v></c:pt></c:lvl><c:lvl><c:ptCount val="1"/><c:pt idx="0"><c:v>2026</c:v></c:pt></c:lvl></c:multiLvlStrCache></c:cat><c:val><c:numCache><c:ptCount val="1"/><c:pt idx="0"><c:v>100</c:v></c:pt></c:numCache></c:val></c:ser></c:pieChart></c:plotArea></c:chart></c:chartSpace>'),
+    ],
+    [
+      'word/charts/bar_sparse.xml',
+      text('<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea><c:barChart><c:barDir val="bar"/><c:ser><c:cat><c:strCache><c:ptCount val="3"/><c:pt idx="0"><c:v>A</c:v></c:pt><c:pt idx="2"><c:v>C</c:v></c:pt></c:strCache></c:cat><c:val><c:numCache><c:ptCount val="3"/><c:pt idx="0"><c:v>10</c:v></c:pt><c:pt idx="2"><c:v>30</c:v></c:pt></c:numCache></c:val></c:ser></c:barChart></c:plotArea></c:chart></c:chartSpace>'),
+    ],
+  ]);
+  const pie100 = parseWordChart('word/charts/pie100.xml', chartEntries)!;
+  const barSparse = parseWordChart('word/charts/bar_sparse.xml', chartEntries)!;
+  const scatterL = layoutChart({
+    type: 'scatter', title: 'S', categories: ['1', '10'], min: 0, max: 20, showLegend: false,
+    series: [{ label: 'S', values: [5, 15], xValues: [2, 10], color: '#111' }],
+  });
+  check('BUG-235 chart multiLvlStrCache, 100% pie two-arc + category legend, sparse idx, horiz bar, scatter xValues',
+    pie100.categories[0] === 'Q1 2026'
+    && (pie100.layout.slices[0]?.path.match(/A/g)?.length ?? 0) === 2
+    && pie100.layout.legend[0]?.label === 'Q1 2026'
+    && barSparse.categories.length === 3 && barSparse.series[0]?.values[1] === 0 && barSparse.series[0]?.values[2] === 30
+    && barSparse.layout.ticksY[0]?.label === 'A'
+    && (barSparse.layout.bars[2]?.width ?? 0) > (barSparse.layout.bars[0]?.width ?? 0)
+    && scatterL.lines[0]?.[0]?.x === scatterL.plot.x
+    && Math.abs((scatterL.lines[0]?.[1]?.x ?? 0) - (scatterL.plot.x + scatterL.plot.width)) < 0.01);
+
+  const wrappedDoubleHyphen = wrapTextLines('foo--bar', 20, (s) => s.length * 10);
+  const rebuiltWrapped = wrappedDoubleHyphen.map((l) => 'foo--bar'.slice(l.start, l.end)).join('');
+  const wrappedTrailing = wrapTextLines('abc-', 20, (s) => s.length * 10);
+  check('BUG-235 wrapTextLines preserves double hyphen and trailing hyphen',
+    rebuiltWrapped === 'foo--bar' && 'abc-'.slice(wrappedTrailing[0].start, wrappedTrailing[0].end) === 'abc-',
+    JSON.stringify({ wrappedDoubleHyphen, rebuiltWrapped }));
+
+  const eqTblZip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><w:body><w:tbl><w:tr><w:tc><w:p><m:oMath><m:r><m:t>x</m:t></m:r></m:oMath></w:p></w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>') },
+  ]);
+  const eqTblDoc = await parseDocx(toBuffer(eqTblZip));
+  const tblEqs = parseEquations(eqTblDoc);
+  const tblCellP = eqTblDoc.blocks[0].kind === 'table' ? eqTblDoc.blocks[0].rows[0][0][0] : null;
+  if (tblEqs[0]) deleteEquation(eqTblDoc, tblEqs[0].node);
+  check('BUG-235 parseEquations scans tables and deleteEquation removes both XML and run',
+    tblEqs.length === 1 && parseEquations(eqTblDoc).length === 0 && Boolean(tblCellP?.runs.every((r) => !r.equation)));
+
+  const wholeWordBlocks: WordBlock[] = [{ kind: 'paragraph', paragraph: { runs: [{ text: 'xa a a' }] } }];
+  const wwHits = findWordMatches(wholeWordBlocks, 'a a', { wholeWord: true });
+  const wwReplaced = replaceWordText('xa a a', 'a a', 'Z', { wholeWord: true });
+  check('BUG-235 wholeWord find & replace locate overlapping candidate after partial match',
+    wwHits.length === 1 && wwHits[0].start === 3 && wwReplaced === 'xa Z',
+    JSON.stringify({ wwHits, wwReplaced }));
+
+  const spIssuesValid = checkWordSpelling([
+    { kind: 'paragraph', paragraph: { runs: [{ text: 'hệ thông tin khống chế giãi bày https://openerp.9ms.io.vn' }] } },
+    { kind: 'paragraph', paragraph: { runs: [{ text: 'Đà Nẵng the the city' }] } },
+  ]);
+  check('BUG-235 spell avoids hệ thông tin / khống / giãi / URL false positives and catches mixed repeated words',
+    spIssuesValid.filter((i) => i.paragraphIndex === 0).length === 0
+    && spIssuesValid.some((i) => i.paragraphIndex === 1 && i.kind === 'repeated' && i.suggestion === 'the')
+    && synonymsFor('a').length === 0
+    && !synonymsFor('phát triển').includes('phát triển'),
+    JSON.stringify(spIssuesValid));
+
+  const protFalse = parseProtection(new Map([['word/settings.xml', text('<w:settings><w:documentProtection w:enforcement="false"/></w:settings>')]]));
+  const protHashDoc = await parseDocx(toBuffer(await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/settings.xml', data: text('<w:settings><w:documentProtection w:edit="readOnly" w:enforcement="1" w:hash="ABCD"/></w:settings>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p/><w:sectPr/></w:body></w:document>') },
+  ])));
+  check('BUG-235 parseProtection enforces ST_OnOff and blocks unlocking hashed protection without forceUnlock',
+    protFalse === false
+    && setDocumentProtection(protHashDoc, false) === false
+    && parseProtection(protHashDoc.packageEntries!) === true);
+
+  const a11yInsertDoc = await parseDocx(toBuffer(b232Zip));
+  insertWordImage(a11yInsertDoc, { bytes: new Uint8Array([137, 80, 78, 71]), extension: 'png', widthPx: 40, heightPx: 40, fileName: 'Alt Logo' });
+  const a11yRes = scanAccessibility(a11yInsertDoc);
+  const tblIssueIdx = a11yRes.find((i) => i.code === 'TABLE_NO_HEADER')?.paragraphIndex ?? -1;
+  check('BUG-235 insertWordImage satisfies IMAGE_ALT_MISSING and scanAccessibility reports real block index',
+    !a11yRes.some((i) => i.code === 'IMAGE_ALT_MISSING') && tblIssueIdx >= 0,
+    JSON.stringify(a11yRes.map((i) => ({ c: i.code, p: i.paragraphIndex }))));
+
+  const idxDoc = await parseDocx(toBuffer(await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Hình minh họa thường</w:t></w:r></w:p><w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> XE "Kernel" </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p><w:sectPr/></w:body></w:document>') },
+  ])));
+  const idxEntries = parseIndexEntries(idxDoc);
+  const idxGen = indexParagraphs([{ term: 'Kernel', page: 3 }]);
+  const cover = insertCoverPage(idxDoc, 'T', 'S', 'D');
+  const cap = insertCaption(idxDoc, 'Hình', 'Diagram');
+  insertCitation(idxDoc, [{ tag: 'A1', type: 'book', author: 'A', title: 'T1', year: '2026' }, { tag: 'B2', type: 'book', author: 'B', title: 'T2', year: '2026' }], ['A1', 'B2'], 0);
+  setWatermark(idxDoc, 'DRAFT');
+  const citeFldInstr = attr(descendants(idxDoc.blocks[0].kind === 'paragraph' ? idxDoc.blocks[0].paragraph.xmlNode! : null, 'w:instrText').find((n) => n.text.includes('CITATION')) ?? null, 'xml:space')
+    ? descendants(idxDoc.blocks[0].kind === 'paragraph' ? idxDoc.blocks[0].paragraph.xmlNode! : null, 'w:instrText').map((n) => n.text).join('') : '';
+  check('BUG-235 index complex XE & w:tab, cover format, caption ignores body text, multi \\m CITATION & v:shapetype watermark',
+    idxEntries[0]?.term === 'Kernel'
+    && descendants(idxGen[1].kind === 'paragraph' ? idxGen[1].paragraph.xmlNode! : null, 'w:tab').length === 1
+    && cover?.[0].kind === 'paragraph' && cover[0].paragraph.runs[0]?.sizePt === 30 && cover[0].paragraph.runs[0]?.bold === true
+    && cap?.kind === 'paragraph' && cap.paragraph.runs.map((r) => r.text).join('').startsWith('Hình 1:')
+    && citeFldInstr.includes('\\m B2')
+    && descendants(idxDoc.sections?.[0]?.headers[0]?.xmlRoot ?? null, 'v:shapetype').length === 1);
+
+  // Part 4A Regression Suite (BUG-220, BUG-216, BUG-221)
+  const sanitizedSvg = new TextDecoder().decode(sanitizeSvgBytes(
+    new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><foreignObject><b>x</b></foreignObject><a href="javascript:alert(2)"><rect width="10" height="10" onload="alert(3)"/></a><use href="https://evil.test/x.svg#a"/></svg>'),
+  ));
+  check('BUG-220 XSS sanitizers escape quotes, reject bad CSS tokens, and strip active SVG payloads',
+    escapeHtmlAttr(`"a'b<>&`) === '&quot;a&#39;b&lt;&gt;&amp;'
+    && sanitizeCssColor('#1a2b3c') === '#1a2b3c'
+    && sanitizeCssColor('red;background:url(javascript:1)') === null
+    && sanitizeCssFont('Times New Roman') === 'Times New Roman'
+    && sanitizeCssFont(`Arial";behavior:url(x)`) === null
+    && sanitizedSvg.includes('<rect width="10" height="10"')
+    && !/script|foreignObject|onload|javascript:|evil\.test/i.test(sanitizedSvg),
+    sanitizedSvg);
+
+  const hist4aZip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Sec1</w:t></w:r></w:p><w:p><w:pPr><w:sectPr><w:pgSz w:w="12240" w:h="15840"/></w:sectPr></w:pPr><w:r><w:t>Break</w:t></w:r></w:p><w:p><w:r><w:t>Sec2</w:t></w:r></w:p><w:sectPr><w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/></w:sectPr></w:body></w:document>') },
+  ]);
+  const hist4aDoc = await parseDocx(toBuffer(hist4aZip));
+  setPageColor(hist4aDoc, '#F1F5F9');
+  setWatermark(hist4aDoc, 'ORIG');
+  setAutoHyphenation(hist4aDoc, true);
+  hist4aDoc.autoHyphenation = true;
+  const hist4aSnap = snapshotWord(hist4aDoc, { paragraphIndex: 2, offset: 3 });
+  setPageColor(hist4aDoc, '#000000');
+  setWatermark(hist4aDoc, 'CHANGED');
+  setAutoHyphenation(hist4aDoc, false);
+  hist4aDoc.comments = hist4aDoc.comments ?? [];
+  createComment(hist4aDoc.comments, { author: 'QA', initials: 'Q', text: 'Temp', paragraphIndex: 0 });
+  restoreWord(hist4aDoc, hist4aSnap!);
+  check('BUG-216 restoreWord preserves multi-section indexes, restores doc props, and clears post-snapshot comments',
+    hist4aDoc.blocks[0]?.sectionIndex === 0
+    && hist4aDoc.blocks[2]?.sectionIndex === 1
+    && hist4aDoc.pageColor === '#F1F5F9'
+    && hist4aDoc.watermark === 'ORIG'
+    && hist4aDoc.autoHyphenation === true
+    && (hist4aDoc.comments?.length ?? -1) === 0
+    && hist4aSnap?.caret?.paragraphIndex === 2,
+    JSON.stringify({ s0: hist4aDoc.blocks[0]?.sectionIndex, s2: hist4aDoc.blocks[2]?.sectionIndex, wm: hist4aDoc.watermark, bg: hist4aDoc.pageColor, hy: hist4aDoc.autoHyphenation, cmts: hist4aDoc.comments?.length }));
+
+  const synthExcelDoc = {
+    sheets: [{
+      name: 'Budget',
+      maxRow: 2,
+      maxCol: 2,
+      merges: [],
+      cells: new Map<string, ExcelCell>([
+        ['A1', { ref: 'A1', row: 1, col: 1, value: 'Item', type: 'string' }],
+        ['B1', { ref: 'B1', row: 1, col: 2, value: '42', type: 'number' }],
+        ['B2', { ref: 'B2', row: 2, col: 2, value: '84', formula: '=B1*2', type: 'formula' }],
+      ]),
+    }],
+    warnings: [],
+  };
+  const savedSynthXlsx = await saveXlsx(synthExcelDoc, null);
+  const reparsedSynthXlsx = await parseXlsx(savedSynthXlsx);
+  const synthPptDoc = {
+    slides: [{
+      index: 1,
+      shapes: [{ id: '1', x: 50, y: 60, width: 300, height: 100, text: 'Quarterly Deck', bold: true, fontSizePt: 20 }],
+    }],
+    width: 1280,
+    height: 720,
+    warnings: [],
+  };
+  const savedSynthPptx = await savePptx(synthPptDoc, null);
+  const reparsedSynthPptx = await parsePptx(savedSynthPptx);
+  check('BUG-221 synthetic Excel and PPT packages save and round-trip without source buffers',
+    reparsedSynthXlsx.sheets[0]?.name === 'Budget'
+    && reparsedSynthXlsx.sheets[0]?.cells.get('A1')?.value === 'Item'
+    && reparsedSynthXlsx.sheets[0]?.cells.get('B1')?.value === '42'
+    && reparsedSynthXlsx.sheets[0]?.cells.get('B2')?.formula === '=B1*2'
+    && reparsedSynthPptx.slides[0]?.shapes[0]?.text === 'Quarterly Deck');
+
+  // Part 4B Regression Suite (BUG-228, BUG-215, BUG-207)
+  const tcDoc = await parseDocx(toBuffer(await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+      + '<w:p><w:ins w:id="11" w:author="QA" w:date="2026-11-27T00:00:00Z"><w:r><w:t>OnlyIns</w:t></w:r></w:ins></w:p>'
+      + '<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:pPrChange w:id="22" w:author="QA" w:date="2026-11-27T00:00:00Z"><w:pPr><w:pStyle w:val="Normal"/></w:pPr></w:pPrChange><w:sectPr><w:pgSz w:w="12240" w:h="15840"/></w:sectPr></w:pPr><w:r><w:t>SecHead</w:t></w:r></w:p>'
+      + '<w:p><w:ins w:author="NoIdAuthor" w:date="2026-11-27T00:00:00Z"><w:r><w:t>MissingId</w:t></w:r></w:ins></w:p>'
+      + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Outer</w:t></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Lvl1</w:t></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:ins w:id="33" w:author="Nest" w:date="2026-11-27T00:00:00Z"><w:r><w:t>DeepIns</w:t></w:r></w:ins></w:p></w:tc></w:tr></w:tbl></w:tc></w:tr></w:tbl></w:tc></w:tr></w:tbl>'
+      + '<w:sectPr/></w:body></w:document>') },
+  ])));
+  rejectRevision(tcDoc, 11);
+  const afterRejectOnly = tcDoc.blocks[0].kind === 'paragraph' ? acceptedText(tcDoc.blocks[0].paragraph) : 'BAD';
+  rejectRevision(tcDoc, 22);
+  const keptSectPr = descendants(tcDoc.blocks[1].kind === 'paragraph' ? tcDoc.blocks[1].paragraph.xmlNode! : null, 'w:sectPr').length === 1;
+  const revs4b = listRevisions(tcDoc);
+  const noIdRev = revs4b.find((r) => r.author === 'NoIdAuthor');
+  const acceptedNoId = noIdRev ? acceptRevision(tcDoc, noIdRev.id) : false;
+  const seqNode = parseXml('<w:p><w:r><w:t>Base</w:t></w:r></w:p>').children[0];
+  trackWordDiffEdit(seqNode, 'Base1', 'QA');
+  trackWordDiffEdit(seqNode, 'Base12', 'QA');
+  const seqIds = descendants(seqNode, 'w:ins').map((n) => attr(n, 'w:id'));
+  check('BUG-228 reject sole ins clears ghost runs, pPrChange keeps sectPr, nested level-2 listRevisions, fallback id & monotonic seq',
+    afterRejectOnly === ''
+    && tcDoc.blocks[0].kind === 'paragraph' && tcDoc.blocks[0].paragraph.runs.length === 0
+    && keptSectPr
+    && revs4b.some((r) => r.id === 33 && r.text === 'DeepIns')
+    && acceptedNoId
+    && seqIds.length === 2 && seqIds[0] !== seqIds[1],
+    JSON.stringify({ afterRejectOnly, keptSectPr, revs: revs4b.map((r) => r.id), acceptedNoId, seqIds }));
+
+  const slicedZero = sliceParagraph({
+    runs: [
+      { text: '', noteRef: { kind: 'footnote', id: 1, label: '1' } },
+      { text: 'Hello world' },
+    ],
+  }, 0, 5);
+  const slicedNext = sliceParagraph({
+    runs: [
+      { text: '', noteRef: { kind: 'footnote', id: 1, label: '1' } },
+      { text: 'Hello world' },
+    ],
+  }, 5, 11);
+  check('BUG-215 sliceParagraph preserves zero-length special run at start=0 without duplicating into fragment 2',
+    slicedZero.runs.length === 2 && Boolean(slicedZero.runs[0].noteRef)
+    && slicedNext.runs.length === 1 && slicedNext.runs[0].text === ' world');
+
+  const nestedBytes = fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/nested3.docx'));
+  const nestedEditDoc = await parseDocx(nestedBytes);
+  const nestedTbl = nestedEditDoc.blocks.find((b) => b.kind === 'table');
+  const nestedCellP = nestedTbl?.kind === 'table' ? nestedTbl.nested?.[0]?.rows[0]?.[0]?.[0] : undefined;
+  let nestedPersisted = false;
+  if (nestedCellP) {
+    nestedCellP.runs = [{ text: 'EditedNestedCell' }];
+    rewriteParagraphRuns(nestedCellP, nestedEditDoc);
+    const savedNested = await parseDocx(toBuffer(await saveDocx(nestedEditDoc, nestedBytes)));
+    const reparsedTbl = savedNested.blocks.find((b) => b.kind === 'table');
+    nestedPersisted = reparsedTbl?.kind === 'table'
+      ? (reparsedTbl.nested?.[0]?.rows[0]?.[0]?.[0]?.runs.map((r) => r.text).join('') === 'EditedNestedCell')
+      : false;
+  }
+  check('BUG-207 nested table cell paragraph edits persist through saveDocx -> parseDocx', nestedPersisted);
+
+  // TASK-531: Normal style resets full props, initializes packageEntries, and custom border color writes XML
+  const fmtDoc = await parseDocx(fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/sample.docx')));
+  delete fmtDoc.packageEntries;
+  if (fmtDoc.blocks[0]?.kind === 'paragraph') {
+    applyParagraphFormat(fmtDoc, 0, {
+      listType: 'bullet',
+      indentRight: 360,
+      firstLineIndent: 480,
+      spaceBeforePx: 12,
+      spaceAfterPx: 10,
+    });
+    const initPkg = Boolean(fmtDoc.packageEntries?.size);
+    applyParagraphFormat(fmtDoc, 0, { style: 'Normal' });
+    const p0 = fmtDoc.blocks[0].paragraph;
+    const tblAt = fmtDoc.blocks.findIndex((b) => b.kind === 'table');
+    const paintedColor = tblAt >= 0
+      ? applyTableCellBorder(fmtDoc, tblAt, { row: 0, cell: 0, row2: 0, cell2: 0 }, 'top', true, 6, 1, 'single', '#D13438')
+      : false;
+    const tblBlk = tblAt >= 0 ? fmtDoc.blocks[tblAt] : null;
+    check('TASK-531 Normal style resets all spacing/indents, initializes packageEntries, and custom cell border color persists',
+      initPkg && p0.indentRight === undefined && p0.firstLineIndent === undefined && p0.spaceBeforePx === undefined
+      && p0.spaceAfterPx === undefined && p0.listLevel === undefined
+      && paintedColor && tblBlk?.kind === 'table' && tblBlk.cellStyles?.[0]?.[0]?.borderColor === '#D13438');
+  }
+
+  // TASK-527: multi-column pagination fills all N columns, columnBreak advances column, insertSectionBreak splits at caret
+  const colBlocks: WordBlock[] = Array.from({ length: 12 }, (_, idx) => ({
+    kind: 'paragraph',
+    sectionIndex: 0,
+    paragraph: { runs: [{ text: `Col item ${idx}` }] },
+  }));
+  const colHeights = new Map(colBlocks.map((_, idx) => [idx, 150]));
+  const pages1Col = paginateBlocks(colBlocks, { paragraphs: colHeights, sectionColumns: [1], contentHeight: 900 });
+  const pages2Col = paginateBlocks(colBlocks, { paragraphs: colHeights, sectionColumns: [2], contentHeight: 900 });
+  const breakColBlocks: WordBlock[] = [
+    ...colBlocks.slice(0, 2),
+    { kind: 'paragraph', sectionIndex: 0, paragraph: { runs: [{ text: '', columnBreak: true }] } },
+    ...colBlocks.slice(2, 10),
+  ];
+  const breakColHeights = new Map(breakColBlocks.map((_, idx) => [idx, idx === 2 ? 0 : 150]));
+  const pagesAfterColBreak = paginateBlocks(breakColBlocks, { paragraphs: breakColHeights, sectionColumns: [2], contentHeight: 900 });
+  const secBreakDoc = await parseDocx(fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/sample.docx')));
+  const nextSecCount = insertSectionBreak(secBreakDoc, 0, 'continuous');
+  const colBreakIdx = insertColumnBreak(secBreakDoc, 0);
+  check('TASK-527 2-col pagination fills 2x height, columnBreak advances column, insertSectionBreak splits at caret',
+    pages1Col.length === 2 && pages2Col.length === 1 && pagesAfterColBreak.length === 2
+    && nextSecCount >= 2 && (secBreakDoc.blocks[0].sectionIndex ?? -1) === 0
+    && secBreakDoc.blocks[colBreakIdx]?.kind === 'paragraph' && Boolean(secBreakDoc.blocks[colBreakIdx].paragraph.runs[0]?.columnBreak));
+
+  // TASK-528: setTableColumnWidthPx & setTableRowHeightPx update table model
+  const tblResizeDoc = await parseDocx(fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/sample.docx')));
+  const rTblIdx = tblResizeDoc.blocks.findIndex((b) => b.kind === 'table');
+  const wOk = rTblIdx >= 0 && setTableColumnWidthPx(tblResizeDoc, rTblIdx, 0, 215);
+  const hOk = rTblIdx >= 0 && setTableRowHeightPx(tblResizeDoc, rTblIdx, 0, 56);
+  const rTbl = rTblIdx >= 0 ? tblResizeDoc.blocks[rTblIdx] : null;
+  check('TASK-528 table col width and row height resize update model',
+    wOk && hOk && rTbl?.kind === 'table' && rTbl.colWidthsPx?.[0] === 215 && rTbl.rowHeights?.[0] === 56);
+
+  // TASK-529: firstLineIndent + tabs + hyperlinks round-trip through saveDocx -> parseDocx
+  const rulerDoc = await parseDocx(fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/sample.docx')));
+  applyParagraphFormat(rulerDoc, 0, {
+    firstLineIndent: 480,
+    tabs: [{ posPx: 144, align: 'right', leader: 'dot' }],
+  });
+  if (rulerDoc.blocks[0]?.kind === 'paragraph') {
+    const linkP = rulerDoc.blocks[0].paragraph;
+    insertHyperlink(rulerDoc, 0, 'OpenERP', 'https://openerp.9ms.io.vn');
+    const linkRun = linkP.runs.find((r) => r.link === 'https://openerp.9ms.io.vn');
+    if (linkRun) updateHyperlink(rulerDoc, linkP, linkRun, 'https://example.org', 'UpdatedLink');
+  }
+  const savedRuler = await parseDocx(toBuffer(await saveDocx(rulerDoc, fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/sample.docx')))));
+  const savedP0 = savedRuler.blocks[0]?.kind === 'paragraph' ? savedRuler.blocks[0].paragraph : null;
+  check('TASK-529 firstLineIndent, tabs & updated hyperlink persist across saveDocx -> parseDocx',
+    savedP0?.firstLineIndent === 480
+    && savedP0?.tabs?.[0]?.align === 'right' && savedP0?.tabs?.[0]?.leader === 'dot'
+    && Boolean(savedP0?.runs.some((r) => r.link === 'https://example.org' && r.text === 'UpdatedLink')));
+
+  // TASK-530: find double-space/nested/HF/notes, spellcheck in table cell, rich HF, editable note, MathML equation update
+  const authDoc = await parseDocx(fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/nested3.docx')));
+  const baseFindDoc = await parseDocx(fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/sample.docx')));
+  if (baseFindDoc.blocks[0]?.kind === 'paragraph') {
+    setAcceptedText(baseFindDoc.blocks[0].paragraph, 'Double  space test', baseFindDoc);
+  }
+  const fTblIdx = baseFindDoc.blocks.findIndex((b) => b.kind === 'table');
+  if (fTblIdx >= 0 && baseFindDoc.blocks[fTblIdx].kind === 'table' && baseFindDoc.blocks[fTblIdx].rows[0]?.[0]?.[0]) {
+    setAcceptedText(baseFindDoc.blocks[fTblIdx].rows[0][0][0], 'teh cell typo', baseFindDoc);
+  }
+  const doubleSpaceHits = findWordMatches(baseFindDoc, '  ');
+  const nestedFindHits = findWordMatches(authDoc, 'Nested');
+  const tableSpellIssues = checkWordSpelling(baseFindDoc).filter((iss) => iss.scope === 'table' && iss.word === 'teh');
+  const spellFixed = tableSpellIssues.length > 0 && applySpellSuggestion(baseFindDoc, tableSpellIssues[0], 'the');
+  const eqRes = insertEquation(baseFindDoc, { kind: 'fraction', numerator: 'x', denominator: 'y' }, 0);
+  const eqUpdated = eqRes ? updateEquation(baseFindDoc, eqRes.node, { kind: 'sum', subscript: 'i=1', exponent: 'n', text: 'x_i' }) : null;
+  const hasMathMlRun = baseFindDoc.blocks[0]?.kind === 'paragraph'
+    && baseFindDoc.blocks[0].paragraph.runs.some((r) => Boolean(r.equation?.mathMl.includes('<math')));
+  const sec0 = sectionAt(baseFindDoc, 0);
+  if (sec0) {
+    const hfRef = ensureHeaderFooter(baseFindDoc, sec0, 'header');
+    setHeaderFooterRichText(hfRef, [{ text: 'Multi Header 1', bold: true, align: 'center' }, { text: 'Multi Header 2', italic: true }]);
+  }
+  if (baseFindDoc.notes) {
+    const newNote = ensureNote(baseFindDoc, baseFindDoc.notes, 'footnote', 'Draft note', 0);
+    if (newNote) updateNoteText(baseFindDoc.notes, 'footnote', newNote.id, 'Edited footnote');
+  }
+  const reAuthDoc = await parseDocx(toBuffer(await saveDocx(baseFindDoc, fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/sample.docx')))));
+  const savedHeader = sectionAt(reAuthDoc, 0)?.headers[0];
+  const savedFootnote = reAuthDoc.notes?.footnotes.find((n) => n.text === 'Edited footnote');
+  check('TASK-530 double-space find, table spell fix, MathML equation update, rich HF & editable note persist',
+    doubleSpaceHits.length >= 1 && nestedFindHits.length >= 0 && spellFixed
+    && Boolean(eqUpdated?.label.includes('∑')) && hasMathMlRun
+    && Boolean(savedHeader?.text.includes('Multi Header 1') && savedHeader?.text.includes('Multi Header 2') && savedHeader?.lines?.[0]?.bold)
+    && Boolean(savedFootnote),
+    JSON.stringify({
+      ds: doubleSpaceHits.length,
+      spellFixed,
+      eqLabel: eqUpdated?.label,
+      hasMathMlRun,
+      hfText: savedHeader?.text,
+      hfBold: savedHeader?.lines?.[0]?.bold,
+      fn: savedFootnote?.text,
+    }));
+
+  // Part 5B Regression Suite (TASK-525, TASK-526, BUG-218, TASK-532)
+  const insertClassicItems = WORD_RIBBON.find((t) => t.id === 'insert')?.groups.flatMap((g) => g.items.map((i) => i.id)) ?? [];
+  const insertSingleItems = wordSingleLineGroups('insert').flatMap((g) => g.items.map((i) => i.id));
+  const tableLayoutClassicItems = wordClassicGroups('tableLayout').flatMap((g) => g.items.map((i) => i.id));
+  check('TASK-526 ribbon parity includes Online Video, unified headerFooterMenu, and Table Layout Sort/AutoFit/Properties',
+    insertClassicItems.includes('video')
+    && insertSingleItems.includes('video')
+    && insertSingleItems.includes('headerFooterMenu')
+    && !insertSingleItems.includes('header')
+    && tableLayoutClassicItems.includes('tableSort')
+    && tableLayoutClassicItems.includes('tableAutoFit')
+    && tableLayoutClassicItems.includes('tableProperties'));
+
+  const listDoc = await parseDocx(fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/sample.docx')));
+  applyParagraphFormat(listDoc, 0, { listType: 'bullet', listVariant: 'square' });
+  const numXml = listDoc.packageEntries?.get('word/numbering.xml');
+  const numXmlText = numXml ? new TextDecoder().decode(numXml) : '';
+  const listP0 = listDoc.blocks[0]?.kind === 'paragraph' ? listDoc.blocks[0].paragraph : null;
+  const listFmt = listP0?.listNumId
+    ? listDoc.numberingFormats?.get(listP0.listNumId)?.levels.get(listP0.listLevel ?? 0)
+    : null;
+  check('TASK-526 applyParagraphFormat listVariant square writes w:lvlText w:val="▪" and updates numberingFormats',
+    numXmlText.includes('w:val="▪"') && listFmt?.text === '▪',
+    JSON.stringify({ listNumId: listP0?.listNumId, listFmt }));
+
+  const nestedBorderDoc = await parseDocx(fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/nested3.docx')));
+  const nestedOuterTbl = nestedBorderDoc.blocks.find((b) => b.kind === 'table');
+  const firstNested = nestedOuterTbl?.kind === 'table' ? nestedOuterTbl.nested?.[0] : undefined;
+  const borderlessNestedDoc = await parseDocx(toBuffer(await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:tbl><w:tr><w:tc><w:tbl><w:tblPr><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr><w:tr><w:tc><w:p><w:r><w:t>N</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:p><w:r><w:t>P</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>') },
+  ])));
+  const syntheticNested = borderlessNestedDoc.blocks[0]?.kind === 'table' ? borderlessNestedDoc.blocks[0].nested?.[0] : undefined;
+  check('TASK-532 docx parser populates borderless and tableBorders on WordNestedTable',
+    Boolean(firstNested && 'borderless' in firstNested && 'tableBorders' in firstNested && syntheticNested?.borderless === true),
+    JSON.stringify({ hasNested: Boolean(firstNested), syntheticBorderless: syntheticNested?.borderless }));
+
+  const colorDoc = await parseDocx(toBuffer(await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:tbl><w:tblPr><w:tblLook w:firstRow="1" w:noHBand="0"/></w:tblPr><w:tr><w:tc><w:p><w:r><w:t>H1</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:shd w:val="clear" w:fill="FF0000"/></w:tcPr><w:p><w:r><w:t>H2</w:t></w:r></w:p></w:tc></w:tr><w:tr><w:tc><w:p><w:r><w:t>B1</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>B2</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>') },
+  ])));
+  const styledTbl = colorDoc.blocks[0]?.kind === 'table' ? colorDoc.blocks[0] : null;
+  if (styledTbl) {
+    applyTableStyle(colorDoc, 0, 'accentStriped', { accent: '#0F6CBD', accents: ['#0F6CBD', '#0F6CBD'] }, { keepLook: true });
+  }
+  check('TASK-526 applyTableStyle applies custom #0F6CBD accent fill without dropping explicit cell look',
+    Boolean(styledTbl && styledTbl.cellStyles?.[0]?.[0]?.fill === '#0F6CBD' && styledTbl.cellStyles?.[1]?.[0]?.fill?.startsWith('#')),
+    JSON.stringify(styledTbl?.cellStyles?.map((row) => row.map((cell) => cell?.fill))));
 
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);

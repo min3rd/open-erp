@@ -72,6 +72,11 @@ function fieldNode(instruction: string, result: string): XmlNode {
   };
 }
 
+function quoteMergeField(field: string): string {
+  const clean = field.trim();
+  return /[\s"]/.test(clean) ? `"${clean.replace(/"/g, '')}"` : clean;
+}
+
 function appendField(paragraph: WordParagraph, field: string, prefix = '', suffix = ''): void {
   if (prefix) paragraph.runs.push({ text: prefix });
   paragraph.runs.push({ text: `«${field}»`, mergeField: field });
@@ -79,7 +84,7 @@ function appendField(paragraph: WordParagraph, field: string, prefix = '', suffi
   const node = paragraph.xmlNode;
   if (!node) return;
   if (prefix) node.children.push(textRun(prefix));
-  node.children.push(fieldNode(`MERGEFIELD ${field}`, `«${field}»`));
+  node.children.push(fieldNode(`MERGEFIELD ${quoteMergeField(field)}`, `«${field}»`));
   if (suffix) node.children.push(textRun(suffix));
 }
 
@@ -133,7 +138,7 @@ export function insertMergeRule(document: WordDocument, paragraphIndex: number, 
     paragraph.xmlNode.children.push(rule.kind === 'next'
       ? fieldNode('NEXT', '')
       : fieldNode(
-        `IF ${rule.field ?? ''} ${rule.operator ?? '='} "${rule.value ?? ''}" "${rule.trueText ?? ''}" "${rule.falseText ?? ''}"`,
+        `IF ${quoteMergeField(rule.field ?? '')} ${rule.operator ?? '='} "${rule.value ?? ''}" "${rule.trueText ?? ''}" "${rule.falseText ?? ''}"`,
         rule.trueText ?? '',
       ));
   }
@@ -150,9 +155,11 @@ export function ruleResult(rule: MergeRule, state: MailMergeState, recordIndex: 
   if (recordIndex === null) return rule.trueText ?? '';
   const actual = state.recipients[recordIndex]?.[rule.field ?? ''] ?? '';
   const expected = rule.value ?? '';
-  const left = Number(actual);
-  const right = Number(expected);
-  const numeric = Number.isFinite(left) && Number.isFinite(right);
+  const actualTrim = actual.trim();
+  const expectedTrim = expected.trim();
+  const left = Number(actualTrim);
+  const right = Number(expectedTrim);
+  const numeric = actualTrim !== '' && expectedTrim !== '' && Number.isFinite(left) && Number.isFinite(right);
   let match = false;
   switch (rule.operator ?? '=') {
     case '=': match = actual === expected; break;
@@ -165,19 +172,42 @@ export function ruleResult(rule: MergeRule, state: MailMergeState, recordIndex: 
   return match ? (rule.trueText ?? '') : (rule.falseText ?? '');
 }
 
+function forEachMergeParagraph(blocks: WordBlock[], visit: (paragraph: WordParagraph) => void): void {
+  const walkNested = (items: WordNestedTable[] | undefined): void => {
+    for (const item of items ?? []) {
+      for (const row of item.rows) {
+        for (const cell of row) {
+          for (const paragraph of cell) visit(paragraph);
+        }
+      }
+      walkNested(item.nested);
+    }
+  };
+  for (const block of blocks) {
+    if (block.kind === 'paragraph') {
+      visit(block.paragraph);
+    } else {
+      for (const row of block.rows) {
+        for (const cell of row) {
+          for (const paragraph of cell) visit(paragraph);
+        }
+      }
+      walkNested(block.nested);
+    }
+  }
+}
+
 export function checkMergeErrors(document: WordDocument, state: MailMergeState): string[] {
   const errors: string[] = [];
   if (!state.recipients.length) errors.push('NO_RECIPIENTS');
   const fields = new Set(state.fields);
   const used = new Set<string>();
-  for (const block of document.blocks) {
-    if (block.kind === 'paragraph') {
-      for (const run of block.paragraph.runs) {
-        if (run.mergeField) used.add(run.mergeField);
-        if (run.mergeRule?.kind === 'if' && run.mergeRule.field) used.add(run.mergeRule.field);
-      }
+  forEachMergeParagraph(document.blocks, (paragraph) => {
+    for (const run of paragraph.runs) {
+      if (run.mergeField) used.add(run.mergeField);
+      if (run.mergeRule?.kind === 'if' && run.mergeRule.field) used.add(run.mergeRule.field);
     }
-  }
+  });
   for (const field of used) {
     if (!fields.has(field)) errors.push(`MISSING_FIELD:${field}`);
   }
@@ -198,11 +228,32 @@ function blockNode(block: WordBlock): XmlNode | null {
 }
 
 interface MergeCursor {
-  recordIndex: number;
+  selected: number[];
+  pointer: number;
+}
+
+function cursorRecordIndex(cursor: MergeCursor): number | null {
+  return cursor.pointer >= 0 && cursor.pointer < cursor.selected.length
+    ? cursor.selected[cursor.pointer]
+    : null;
 }
 
 function cursorRecord(state: MailMergeState, cursor: MergeCursor): MergeRecipient {
-  return state.recipients[cursor.recordIndex] ?? {};
+  const index = cursorRecordIndex(cursor);
+  return index !== null ? (state.recipients[index] ?? {}) : {};
+}
+
+function parseIfRule(instruction: string): MergeRule | null {
+  const match = /^\s*IF\s+(?:"([^"]+)"|(\S+))\s*(<>|>=|<=|=|>|<)\s*(?:"([^"]*)"|(\S+))\s+(?:"([^"]*)"|(\S+))(?:\s+(?:"([^"]*)"|(\S+)))?/i.exec(instruction);
+  if (!match) return null;
+  return {
+    kind: 'if',
+    field: (match[1] ?? match[2] ?? '').trim(),
+    operator: match[3] as MergeRule['operator'],
+    value: match[4] ?? match[5] ?? '',
+    trueText: match[6] ?? match[7] ?? '',
+    falseText: match[8] ?? match[9] ?? '',
+  };
 }
 
 /**
@@ -214,43 +265,64 @@ function setFieldResults(node: XmlNode, state: MailMergeState, cursor: MergeCurs
     if (current.name !== 'w:fldSimple') return false;
     const instruction = attr(current, 'w:instr') ?? '';
     if (/^\s*NEXT\b/i.test(instruction)) {
-      cursor.recordIndex += 1;
+      cursor.pointer += 1;
       for (const text of descendants(current, 'w:t')) text.text = '';
       return true;
     }
     const merge = /^\s*MERGEFIELD\s+(?:"([^"]+)"|(\S+))/i.exec(instruction);
-    if (!merge) return false;
-    const field = (merge[1] ?? merge[2]).trim();
-    const text = descendants(current, 'w:t')[0];
-    if (text) text.text = cursorRecord(state, cursor)[field] ?? '';
-    return true;
+    if (merge) {
+      const field = (merge[1] ?? merge[2]).trim();
+      const textNodes = descendants(current, 'w:t');
+      if (textNodes[0]) textNodes[0].text = cursorRecord(state, cursor)[field] ?? '';
+      for (let i = 1; i < textNodes.length; i++) textNodes[i].text = '';
+      return true;
+    }
+    const ifRule = parseIfRule(instruction);
+    if (ifRule) {
+      const textNodes = descendants(current, 'w:t');
+      if (textNodes[0]) textNodes[0].text = ruleResult(ifRule, state, cursorRecordIndex(cursor));
+      for (let i = 1; i < textNodes.length; i++) textNodes[i].text = '';
+      return true;
+    }
+    return false;
   };
   if (applySimpleField(node)) return;
-  let field: { kind: 'merge' | 'next' | 'other'; name?: string; collecting: boolean; filled: boolean } | null = null;
+  let field: { kind: 'merge' | 'next' | 'if' | 'other'; name?: string; rule?: MergeRule; instr: string; collecting: boolean; filled: boolean } | null = null;
   const walk = (current: XmlNode): void => {
     if (applySimpleField(current)) return;
     if (current.name === 'w:fldChar') {
       const type = attr(current, 'w:fldCharType');
-      if (type === 'begin') field = { kind: 'other', collecting: false, filled: false };
-      else if (type === 'separate' && field) field.collecting = true;
-      else if (type === 'end') {
-        if (field?.kind === 'next') cursor.recordIndex += 1;
+      if (type === 'begin') field = { kind: 'other', instr: '', collecting: false, filled: false };
+      else if (type === 'separate' && field) {
+        const merge = /^\s*MERGEFIELD\s+(?:"([^"]+)"|(\S+))/i.exec(field.instr);
+        const ifRule = parseIfRule(field.instr);
+        if (merge) {
+          field.kind = 'merge';
+          field.name = (merge[1] ?? merge[2]).trim();
+        } else if (/^\s*NEXT\b/i.test(field.instr)) {
+          field.kind = 'next';
+        } else if (ifRule) {
+          field.kind = 'if';
+          field.rule = ifRule;
+        }
+        field.collecting = true;
+      } else if (type === 'end') {
+        if (field?.kind === 'next') cursor.pointer += 1;
         field = null;
       }
       return;
     }
     if (field && current.name === 'w:instrText') {
-      const merge = /^\s*MERGEFIELD\s+(?:"([^"]+)"|(\S+))/i.exec(current.text);
-      if (merge) {
-        field.kind = 'merge';
-        field.name = (merge[1] ?? merge[2]).trim();
-      } else if (/^\s*NEXT\b/i.test(current.text)) {
-        field.kind = 'next';
-      }
+      field.instr += current.text;
       return;
     }
     if (field?.collecting && current.name === 'w:t' && field.kind === 'merge' && field.name) {
       current.text = field.filled ? '' : (cursorRecord(state, cursor)[field.name] ?? '');
+      field.filled = true;
+      return;
+    }
+    if (field?.collecting && current.name === 'w:t' && field.kind === 'if' && field.rule) {
+      current.text = field.filled ? '' : ruleResult(field.rule, state, cursorRecordIndex(cursor));
       field.filled = true;
       return;
     }
@@ -269,10 +341,10 @@ function mergedRun(run: WordRun, state: MailMergeState, cursor: MergeCursor): Wo
   }
   if (run.mergeRule) {
     if (run.mergeRule.kind === 'next') {
-      cursor.recordIndex += 1;
+      cursor.pointer += 1;
       return { ...run, text: '', mergeRule: undefined };
     }
-    return { ...run, text: ruleResult(run.mergeRule, state, cursor.recordIndex), mergeRule: undefined };
+    return { ...run, text: ruleResult(run.mergeRule, state, cursorRecordIndex(cursor)), mergeRule: undefined };
   }
   return run;
 }
@@ -314,8 +386,8 @@ function mergedBlock(block: WordBlock, state: MailMergeState, cursor: MergeCurso
   };
 }
 
-function pageBreakBlock(): WordBlock {
-  return { kind: 'paragraph', paragraph: { runs: [{ text: '', pageBreak: true }] } };
+function pageBreakBlock(xmlNode?: XmlNode): WordBlock {
+  return { kind: 'paragraph', paragraph: { runs: [{ text: '', pageBreak: true }], xmlNode } };
 }
 
 function pageBreakNode(): XmlNode {
@@ -339,8 +411,9 @@ export function finishMerge(document: WordDocument, state: MailMergeState): numb
   let pass = 0;
   while (start < selected.length) {
     if (pass > 0) {
-      nodes.push(pageBreakNode());
-      blocks.push(pageBreakBlock());
+      const pbNode = pageBreakNode();
+      nodes.push(pbNode);
+      blocks.push(pageBreakBlock(pbNode));
     }
     let pointer = start;
     let lastUsed = start;
@@ -349,13 +422,13 @@ export function finishMerge(document: WordDocument, state: MailMergeState): numb
       const source = blockNode(block);
       if (!source) continue;
       const clone = cloneNode(source);
-      const xmlCursor: MergeCursor = { recordIndex: pointer };
+      const xmlCursor: MergeCursor = { selected, pointer };
       setFieldResults(clone, state, xmlCursor);
-      const modelCursor: MergeCursor = { recordIndex: pointer };
+      const modelCursor: MergeCursor = { selected, pointer };
       const merged = mergedBlock(block, state, modelCursor, clone);
       nodes.push(clone);
       blocks.push(merged);
-      pointer = Math.max(pointer, xmlCursor.recordIndex, modelCursor.recordIndex);
+      pointer = Math.max(pointer, xmlCursor.pointer, modelCursor.pointer);
       lastUsed = Math.max(lastUsed, pointer);
     }
     const nextStart = Math.min(selected.length, lastUsed + 1);
@@ -379,24 +452,25 @@ export function insertLabels(
   const root = document.xmlRoot ? findChild(document.xmlRoot, 'w:document') ?? document.xmlRoot : null;
   const body = root ? findChild(root, 'w:body') : null;
   if (!body) return null;
-  const cellNode = (): XmlNode => ({
-    name: 'w:tc', attrs: {}, text: '',
-    children: [{
-      name: 'w:p', attrs: {}, text: '', children: [fieldNode(`MERGEFIELD ${field}`, `«${field}»`)],
-    }],
-  });
-  const table: XmlNode = {
-    name: 'w:tbl', attrs: {}, text: '', children: Array.from({ length: height }, () => ({
-      name: 'w:tr', attrs: {}, text: '',
-      children: Array.from({ length: width }, () => cellNode()),
-    })),
-  };
+  const tableRowsXml: XmlNode[] = [];
+  const rowsModel: WordParagraph[][][] = [];
+  for (let r = 0; r < height; r++) {
+    const rowCellsXml: XmlNode[] = [];
+    const rowCellsModel: WordParagraph[][] = [];
+    for (let c = 0; c < width; c++) {
+      const cellP: XmlNode = {
+        name: 'w:p', attrs: {}, text: '', children: [fieldNode(`MERGEFIELD ${quoteMergeField(field)}`, `«${field}»`)],
+      };
+      rowCellsXml.push({ name: 'w:tc', attrs: {}, text: '', children: [cellP] });
+      rowCellsModel.push([{ runs: [{ text: `«${field}»`, mergeField: field }], xmlNode: cellP }]);
+    }
+    tableRowsXml.push({ name: 'w:tr', attrs: {}, text: '', children: rowCellsXml });
+    rowsModel.push(rowCellsModel);
+  }
+  const table: XmlNode = { name: 'w:tbl', attrs: {}, text: '', children: tableRowsXml };
   const sectPr = findChild(body, 'w:sectPr');
   const index = sectPr ? body.children.indexOf(sectPr) : body.children.length;
   body.children.splice(index, 0, table);
-  const rowsModel = Array.from({ length: height }, () => Array.from({ length: width }, () => [{
-    runs: [{ text: `«${field}»`, mergeField: field }],
-  } as WordParagraph]));
   const block: WordBlock = { kind: 'table', rows: rowsModel, xmlNode: table };
   document.blocks.push(block);
   return block;
@@ -404,13 +478,12 @@ export function insertLabels(
 
 export function mergeFieldList(document: WordDocument): string[] {
   const fields = new Set<string>();
-  for (const block of document.blocks) {
-    if (block.kind !== 'paragraph') continue;
-    for (const run of block.paragraph.runs) {
+  forEachMergeParagraph(document.blocks, (paragraph) => {
+    for (const run of paragraph.runs) {
       if (run.mergeField) fields.add(run.mergeField);
       if (run.mergeRule?.field) fields.add(run.mergeRule.field);
     }
-  }
+  });
   return [...fields];
 }
 

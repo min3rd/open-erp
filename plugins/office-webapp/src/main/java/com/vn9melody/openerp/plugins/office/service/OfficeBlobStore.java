@@ -1,6 +1,8 @@
 package com.vn9melody.openerp.plugins.office.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugins.office.api.OfficeErrorCode;
+import com.vn9melody.openerp.plugins.office.api.OfficeResponseKey;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
@@ -16,10 +18,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -31,6 +36,13 @@ public class OfficeBlobStore {
 
     private static final DateTimeFormatter AMZ_DATE = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'");
     private static final DateTimeFormatter DATE_STAMP = DateTimeFormatter.ofPattern("yyyyMMdd");
+    private static final int MAX_SAFE_FILENAME_LEN = 140;
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .followRedirects(HttpClient.Redirect.NEVER)
+            .build();
 
     @ConfigProperty(name = "office.document.storage-dir", defaultValue = "")
     String storageDir;
@@ -38,10 +50,10 @@ public class OfficeBlobStore {
     @ConfigProperty(name = "office.document.minio-endpoint", defaultValue = "")
     String minioEndpoint;
 
-    @ConfigProperty(name = "office.document.minio-access-key", defaultValue = "openerp")
+    @ConfigProperty(name = "office.document.minio-access-key", defaultValue = "")
     String minioAccessKey;
 
-    @ConfigProperty(name = "office.document.minio-secret-key", defaultValue = "openerp_minio_secret")
+    @ConfigProperty(name = "office.document.minio-secret-key", defaultValue = "")
     String minioSecretKey;
 
     @ConfigProperty(name = "office.document.minio-bucket", defaultValue = "tenant-files")
@@ -53,7 +65,7 @@ public class OfficeBlobStore {
     public record StoredBinary(String storageKey, long sizeBytes, String checksumSha256) {}
 
     public StoredBinary put(UUID tenantId, UUID documentId, int version, String fileName, byte[] data) {
-        String key = keyFor(tenantId, documentId, version, fileName);
+        String key = uniqueKeyFor(tenantId, documentId, version, fileName);
         String checksum = sha256Hex(data);
         try {
             if (minioEnabled()) {
@@ -64,34 +76,92 @@ public class OfficeBlobStore {
                 Files.write(target, data);
             }
         } catch (IOException e) {
-            throw new ApiException(500, "OFFICE_BLOB_WRITE_FAILED",
-                    "Cannot store office binary", java.util.Map.of("document_id", documentId.toString()));
+            throw new ApiException(500, OfficeErrorCode.OFFICE_BLOB_WRITE_FAILED,
+                    "Cannot store office binary", Map.of(OfficeResponseKey.DOCUMENT_ID.key(), documentId.toString()));
         }
         return new StoredBinary(key, data.length, checksum);
     }
 
     public byte[] get(String storageKey) {
+        return get(storageKey, null);
+    }
+
+    public byte[] get(String storageKey, UUID tenantId) {
+        validateStorageKey(storageKey, tenantId);
         try {
             if (minioEnabled()) {
                 return s3Request("GET", storageKey, new byte[0]);
             }
             Path source = localPath(storageKey);
             if (!Files.isRegularFile(source)) {
-                throw new ApiException(404, "OFFICE_BLOB_NOT_FOUND", "Office binary not found",
-                        java.util.Map.of("storage_key", storageKey));
+                throw new ApiException(404, OfficeErrorCode.OFFICE_BLOB_NOT_FOUND, "Office binary not found");
             }
             return Files.readAllBytes(source);
         } catch (IOException e) {
-            throw new ApiException(500, "OFFICE_BLOB_READ_FAILED",
-                    "Cannot read office binary", java.util.Map.of("storage_key", storageKey));
+            throw new ApiException(500, OfficeErrorCode.OFFICE_BLOB_READ_FAILED, "Cannot read office binary");
+        }
+    }
+
+    public void delete(String storageKey) {
+        if (storageKey == null || storageKey.isBlank()) return;
+        try {
+            validateStorageKey(storageKey, null);
+            if (minioEnabled()) {
+                s3Request("DELETE", storageKey, new byte[0]);
+            } else {
+                Files.deleteIfExists(localPath(storageKey));
+            }
+        } catch (RuntimeException | IOException ignored) {
+            // Best-effort cleanup of orphan blobs after a failed DB transaction
         }
     }
 
     public String keyFor(UUID tenantId, UUID documentId, int version, String fileName) {
+        String safeName = sanitizeFileName(fileName);
+        return tenantId + "/office/" + documentId + "/v" + version + "_" + safeName;
+    }
+
+    public String uniqueKeyFor(UUID tenantId, UUID documentId, int version, String fileName) {
+        byte[] nonce = new byte[4];
+        RANDOM.nextBytes(nonce);
+        String safeName = sanitizeFileName(fileName);
+        return tenantId + "/office/" + documentId + "/v" + version + "_" + HexFormat.of().formatHex(nonce) + "_" + safeName;
+    }
+
+    private static String sanitizeFileName(String fileName) {
         String safeName = fileName == null || fileName.isBlank() ? "document.bin" : fileName;
         safeName = safeName.replaceAll("[^A-Za-z0-9._-]", "_");
-        if (safeName.contains("..")) safeName = "document.bin";
-        return tenantId + "/office/" + documentId + "/v" + version + "_" + safeName;
+        while (safeName.contains("..")) {
+            safeName = safeName.replace("..", "_");
+        }
+        if (safeName.isBlank() || ".".equals(safeName) || "_".equals(safeName)) {
+            safeName = "document.bin";
+        }
+        if (safeName.length() > MAX_SAFE_FILENAME_LEN) {
+            int dot = safeName.lastIndexOf('.');
+            if (dot > 0 && safeName.length() - dot <= 16) {
+                String ext = safeName.substring(dot);
+                safeName = safeName.substring(0, MAX_SAFE_FILENAME_LEN - ext.length()) + ext;
+            } else {
+                safeName = safeName.substring(0, MAX_SAFE_FILENAME_LEN);
+            }
+        }
+        return safeName;
+    }
+
+    private static void validateStorageKey(String storageKey, UUID tenantId) {
+        if (storageKey == null || storageKey.isBlank() || storageKey.contains("\\") || storageKey.contains("\0")) {
+            throw new ApiException(400, OfficeErrorCode.OFFICE_BLOB_UNSAFE_PATH, "Unsafe storage key");
+        }
+        String[] segments = storageKey.split("/");
+        for (String segment : segments) {
+            if (segment.isEmpty() || ".".equals(segment) || "..".equals(segment)) {
+                throw new ApiException(400, OfficeErrorCode.OFFICE_BLOB_UNSAFE_PATH, "Unsafe storage key");
+            }
+        }
+        if (tenantId != null && !storageKey.startsWith(tenantId + "/office/")) {
+            throw new ApiException(400, OfficeErrorCode.OFFICE_BLOB_UNSAFE_PATH, "Unsafe storage key");
+        }
     }
 
     private boolean minioEnabled() {
@@ -105,13 +175,17 @@ public class OfficeBlobStore {
         Path root = Path.of(base).toAbsolutePath().normalize();
         Path target = root.resolve(key).normalize();
         if (!target.startsWith(root)) {
-            throw new ApiException(400, "OFFICE_BLOB_UNSAFE_PATH", "Unsafe storage key",
-                    java.util.Map.of("storage_key", key));
+            throw new ApiException(400, OfficeErrorCode.OFFICE_BLOB_UNSAFE_PATH, "Unsafe storage key");
         }
         return target;
     }
 
     private byte[] s3Request(String method, String key, byte[] body) throws IOException {
+        if (minioAccessKey == null || minioAccessKey.isBlank()
+                || minioSecretKey == null || minioSecretKey.isBlank()) {
+            throw new ApiException(500, OfficeErrorCode.OFFICE_BLOB_STORAGE_FAILED,
+                    "Object storage credentials are not configured");
+        }
         URI endpoint = URI.create(minioEndpoint);
         String host = endpoint.getPort() > 0 ? endpoint.getHost() + ":" + endpoint.getPort() : endpoint.getHost();
         String path = "/" + minioBucket + "/" + encodePath(key);
@@ -127,7 +201,8 @@ public class OfficeBlobStore {
         String canonicalRequest = method + "\n" + path + "\n\n" + canonicalHeaders + "\n"
                 + signedHeaders + "\n" + payloadHash;
         String scope = dateStamp + "/" + minioRegion + "/s3/aws4_request";
-        String stringToSign = "AWS4-HMAC-SHA256\n" + amzDate + "\n" + scope + "\n" + sha256Hex(canonicalRequest.getBytes(StandardCharsets.UTF_8));
+        String stringToSign = "AWS4-HMAC-SHA256\n" + amzDate + "\n" + scope + "\n"
+                + sha256Hex(canonicalRequest.getBytes(StandardCharsets.UTF_8));
         byte[] signingKey = signingKey(dateStamp);
         String signature = HexFormat.of().formatHex(hmac(signingKey, stringToSign));
         String authorization = "AWS4-HMAC-SHA256 Credential=" + minioAccessKey + "/" + scope
@@ -135,26 +210,30 @@ public class OfficeBlobStore {
 
         URI uri = URI.create(endpoint.getScheme() + "://" + host + path);
         HttpRequest.Builder builder = HttpRequest.newBuilder(uri)
+                .timeout(Duration.ofSeconds(30))
                 .header("x-amz-content-sha256", payloadHash)
                 .header("x-amz-date", amzDate)
                 .header("Authorization", authorization);
         if ("PUT".equals(method)) {
             builder.PUT(HttpRequest.BodyPublishers.ofByteArray(body));
+        } else if ("DELETE".equals(method)) {
+            builder.DELETE();
         } else {
             builder.GET();
         }
         HttpResponse<byte[]> response;
         try {
-            response = HttpClient.newHttpClient()
-                    .send(builder.build(), HttpResponse.BodyHandlers.ofByteArray());
+            response = httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IOException("Object storage request interrupted", e);
         }
+        if ("GET".equals(method) && response.statusCode() == 404) {
+            throw new ApiException(404, OfficeErrorCode.OFFICE_BLOB_NOT_FOUND, "Office binary not found");
+        }
         if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            throw new ApiException(500, "OFFICE_BLOB_STORAGE_FAILED",
-                    "Object storage returned " + response.statusCode(),
-                    java.util.Map.of("storage_key", key));
+            throw new ApiException(500, OfficeErrorCode.OFFICE_BLOB_STORAGE_FAILED,
+                    "Object storage returned " + response.statusCode());
         }
         return response.body();
     }

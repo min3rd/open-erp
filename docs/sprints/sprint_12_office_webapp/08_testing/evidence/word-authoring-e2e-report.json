@@ -1,0 +1,75 @@
+{
+  "libreRenderCheck": {
+    "borderBoxes": 0,
+    "h2Ok": true,
+    "bulletOk": true,
+    "rulerAlignNavClosed": 0,
+    "rulerAlignNavOpen": 0,
+    "rulerOk": true
+  },
+  "liveTypingContainsVn": true,
+  "subRangeCheck": {
+    "spanCount": 2,
+    "firstBold": true,
+    "lastNotBold": true
+  },
+  "headingEnterBackspaceCheck": {
+    "splitToNormal": true,
+    "mergedBack": true
+  },
+  "tableEditTabDeleteCheck": {
+    "editedOk": true,
+    "movedToCol1": true,
+    "selectedCount": 4,
+    "clearedOk": true,
+    "tablePreserved": true
+  },
+  "undoRedoCheck": {
+    "beforeBold": 2,
+    "undoRestoredCell": true,
+    "redoClearedCell": true
+  },
+  "trackChangesCheck": {
+    "active": true
+  },
+  "trackAcceptCheck": {
+    "insCount": 1,
+    "insAfterAccept": 0,
+    "acceptedClean": true
+  },
+  "commentE2E": {
+    "cards": 1,
+    "activeCardAfterHead": true,
+    "hasAnchorClass": true,
+    "hasActiveHighlight": true
+  },
+  "cursorInsertCheck": {
+    "pbCount": 0,
+    "pageCount": 2
+  },
+  "collapsedBoldCheck": {
+    "boldBtnActive": true,
+    "textOk": true,
+    "noDuplicate": true,
+    "boldOk": true
+  },
+  "immediateEnterTypingCheck": {
+    "landed": true,
+    "text": "Dòng sau Enter tức thì"
+  },
+  "shiftEnterAndArrowCheck": {
+    "sameParagraphCount": true,
+    "brPresent": true,
+    "stillSelected": true
+  },
+  "multiParaAndCellMergeCheck": {
+    "multiReplaced": true,
+    "splitCellOk": true,
+    "mergedCellOk": true
+  },
+  "docxMagicOk": true,
+  "wordComOk": true,
+  "wordComOutput": "COM_OK=True paras=14 tables=1",
+  "pageErrors": [],
+  "consoleErrors": []
+}

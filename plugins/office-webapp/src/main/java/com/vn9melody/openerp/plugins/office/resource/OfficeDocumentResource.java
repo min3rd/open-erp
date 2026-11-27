@@ -3,7 +3,10 @@ package com.vn9melody.openerp.plugins.office.resource;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.api.ListData;
+import com.vn9melody.openerp.plugin.sdk.api.PagedData;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
+import com.vn9melody.openerp.plugins.office.api.OfficeErrorCode;
+import com.vn9melody.openerp.plugins.office.api.OfficeResponseKey;
 import com.vn9melody.openerp.plugins.office.dto.CreateOfficeDocumentRequest;
 import com.vn9melody.openerp.plugins.office.dto.OfficeDocumentDto;
 import com.vn9melody.openerp.plugins.office.dto.OfficeDocumentPermissionDto;
@@ -14,6 +17,7 @@ import com.vn9melody.openerp.plugins.office.service.OfficeDocumentService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
@@ -28,11 +32,14 @@ import jakarta.ws.rs.core.Response;
 import org.jboss.resteasy.reactive.server.multipart.FormValue;
 import org.jboss.resteasy.reactive.server.multipart.MultipartFormDataInput;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Path("/api/v1/office/documents")
@@ -40,23 +47,29 @@ import java.util.UUID;
 @Consumes(MediaType.APPLICATION_JSON)
 public class OfficeDocumentResource {
 
+    private static final int MAX_UPLOAD_READ_BYTES = 25 * 1024 * 1024;
+
     @Inject
     OfficeDocumentService service;
 
     @GET
     @RequirePermission("office:document:read")
-    public ApiResponse<ListData<OfficeDocumentDto>> list() {
-        return ApiResponse.successList(
-                "OFFICE_DOCUMENTS_FETCH_SUCCESS",
+    public ApiResponse<PagedData<OfficeDocumentDto>> list(
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("size") @DefaultValue("20") int size,
+            @QueryParam("doc_type") String docType,
+            @QueryParam("search") String search) {
+        return ApiResponse.success(
+                OfficeErrorCode.OFFICE_DOCUMENTS_FETCH_SUCCESS,
                 "Office documents retrieved.",
-                service.list());
+                service.listPaged(page, size, docType, search));
     }
 
     @POST
     @RequirePermission("office:document:write")
     public ApiResponse<OfficeDocumentDto> create(CreateOfficeDocumentRequest request) {
         return ApiResponse.success(
-                "OFFICE_DOCUMENT_CREATED",
+                OfficeErrorCode.OFFICE_DOCUMENT_CREATED,
                 "Office document created.",
                 service.create(request));
     }
@@ -66,7 +79,7 @@ public class OfficeDocumentResource {
     @RequirePermission("office:document:read")
     public ApiResponse<OfficeDocumentDto> get(@PathParam("id") UUID id) {
         return ApiResponse.success(
-                "OFFICE_DOCUMENTS_FETCH_SUCCESS",
+                OfficeErrorCode.OFFICE_DOCUMENT_FETCH_SUCCESS,
                 "Office document retrieved.",
                 service.get(id));
     }
@@ -76,7 +89,7 @@ public class OfficeDocumentResource {
     @RequirePermission("office:document:read")
     public ApiResponse<ListData<OfficeDocumentVersionDto>> versions(@PathParam("id") UUID id) {
         return ApiResponse.successList(
-                "OFFICE_DOCUMENTS_FETCH_SUCCESS",
+                OfficeErrorCode.OFFICE_DOCUMENT_VERSIONS_FETCH_SUCCESS,
                 "Office document versions retrieved.",
                 service.versions(id));
     }
@@ -86,7 +99,7 @@ public class OfficeDocumentResource {
     @RequirePermission("office:document:write")
     public ApiResponse<ListData<OfficeDocumentPermissionDto>> permissions(@PathParam("id") UUID id) {
         return ApiResponse.successList(
-                "OFFICE_DOCUMENTS_FETCH_SUCCESS",
+                OfficeErrorCode.OFFICE_DOCUMENT_PERMISSIONS_FETCH_SUCCESS,
                 "Office document permissions retrieved.",
                 service.permissions(id));
     }
@@ -97,7 +110,7 @@ public class OfficeDocumentResource {
     public ApiResponse<OfficeDocumentPermissionDto> share(@PathParam("id") UUID id,
                                                           ShareOfficeDocumentRequest request) {
         return ApiResponse.success(
-                "OFFICE_DOCUMENT_SHARED",
+                OfficeErrorCode.OFFICE_DOCUMENT_SHARED,
                 "Office document shared.",
                 service.share(id, request));
     }
@@ -108,7 +121,7 @@ public class OfficeDocumentResource {
     public ApiResponse<OfficeDocumentService.PermissionRevocation> revoke(@PathParam("id") UUID id,
                                                                            @PathParam("permissionId") UUID permissionId) {
         return ApiResponse.success(
-                "OFFICE_DOCUMENT_SHARED",
+                OfficeErrorCode.OFFICE_PERMISSION_REVOKED,
                 "Office document permission revoked.",
                 service.revoke(id, permissionId));
     }
@@ -121,15 +134,15 @@ public class OfficeDocumentResource {
         FormValue file = firstFile(input);
         byte[] bytes;
         try (InputStream content = file.getFileItem().getInputStream()) {
-            bytes = content.readAllBytes();
+            bytes = readBounded(content, MAX_UPLOAD_READ_BYTES);
         } catch (IOException e) {
-            throw new ApiException(400, "OFFICE_FILE_REQUIRED", "Cannot read the uploaded file",
-                    java.util.Map.of("field", "file"));
+            throw new ApiException(400, OfficeErrorCode.OFFICE_FILE_REQUIRED, "Cannot read the uploaded file",
+                    Map.of(OfficeResponseKey.FIELD.key(), "file"));
         }
-        Integer expectedVersion = intValue(formValue(input, "expected_version"));
+        Integer expectedVersion = strictIntValue(formValue(input, "expected_version"));
         String changeNote = formValue(input, "change_note");
         return ApiResponse.success(
-                "OFFICE_DOCUMENT_SAVED",
+                OfficeErrorCode.OFFICE_DOCUMENT_SAVED,
                 "Office document content saved.",
                 service.uploadContent(id, bytes, file.getFileName(), changeNote, expectedVersion));
     }
@@ -145,6 +158,7 @@ public class OfficeDocumentResource {
         return Response.ok(content.bytes())
                 .type(content.mimeType() == null ? MediaType.APPLICATION_OCTET_STREAM : content.mimeType())
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedName)
+                .header("X-Content-Type-Options", "nosniff")
                 .header("ETag", "\"" + content.checksumSha256() + "\"")
                 .header("X-Document-Version", content.version())
                 .build();
@@ -155,7 +169,7 @@ public class OfficeDocumentResource {
     @RequirePermission("office:document:write")
     public ApiResponse<OfficeDocumentDto> update(@PathParam("id") UUID id, UpdateOfficeDocumentRequest request) {
         return ApiResponse.success(
-                "OFFICE_DOCUMENT_SAVED",
+                OfficeErrorCode.OFFICE_DOCUMENT_SAVED,
                 "Office document updated.",
                 service.update(id, request));
     }
@@ -165,22 +179,47 @@ public class OfficeDocumentResource {
     @RequirePermission("office:document:delete")
     public ApiResponse<OfficeDocumentDto> delete(@PathParam("id") UUID id) {
         return ApiResponse.success(
-                "OFFICE_DOCUMENT_DELETED",
+                OfficeErrorCode.OFFICE_DOCUMENT_DELETED,
                 "Office document deleted.",
                 service.delete(id));
     }
 
+    private static byte[] readBounded(InputStream input, int maxBytes) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(Math.min(64 * 1024, maxBytes));
+        byte[] buf = new byte[8192];
+        int total = 0;
+        int n;
+        while ((n = input.read(buf)) >= 0) {
+            total += n;
+            if (total > maxBytes) {
+                throw new ApiException(400, OfficeErrorCode.OFFICE_FILE_TOO_LARGE,
+                        "Office file is too large",
+                        Map.of(OfficeResponseKey.MAX_MB.key(), 25));
+            }
+            out.write(buf, 0, n);
+        }
+        return out.toByteArray();
+    }
+
     private static FormValue firstFile(MultipartFormDataInput input) {
         if (input == null) {
-            throw new ApiException(400, "OFFICE_FILE_REQUIRED", "A multipart file part is required",
-                    java.util.Map.of("field", "file"));
+            throw new ApiException(400, OfficeErrorCode.OFFICE_FILE_REQUIRED, "A multipart file part is required",
+                    Map.of(OfficeResponseKey.FIELD.key(), "file"));
+        }
+        Collection<FormValue> preferred = input.getValues().get("file");
+        if (preferred != null) {
+            for (FormValue part : preferred) {
+                if (part.isFileItem() && part.getFileName() != null && !part.getFileName().isBlank()) {
+                    return part;
+                }
+            }
         }
         return input.getValues().values().stream()
-                .flatMap(parts -> parts.stream())
+                .flatMap(Collection::stream)
                 .filter(part -> part.isFileItem() && part.getFileName() != null && !part.getFileName().isBlank())
                 .findFirst()
-                .orElseThrow(() -> new ApiException(400, "OFFICE_FILE_REQUIRED",
-                        "A multipart file part is required", java.util.Map.of("field", "file")));
+                .orElseThrow(() -> new ApiException(400, OfficeErrorCode.OFFICE_FILE_REQUIRED,
+                        "A multipart file part is required", Map.of(OfficeResponseKey.FIELD.key(), "file")));
     }
 
     private static String formValue(MultipartFormDataInput input, String name) {
@@ -193,11 +232,14 @@ public class OfficeDocumentResource {
                 .orElse(null);
     }
 
-    private static Integer intValue(String value) {
+    private static Integer strictIntValue(String value) {
+        if (value == null || value.isBlank()) return null;
         try {
-            return value == null ? null : Integer.valueOf(value);
+            return Integer.valueOf(value.trim());
         } catch (NumberFormatException e) {
-            return null;
+            throw new ApiException(400, OfficeErrorCode.OFFICE_VERSION_INVALID,
+                    "expected_version must be an integer",
+                    Map.of(OfficeResponseKey.FIELD.key(), "expected_version"));
         }
     }
 }

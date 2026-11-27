@@ -134,7 +134,7 @@ class OfficeDocumentResourceGatewayTest {
     @Test
     void multipartUploadThroughGrpcGateway() throws Exception {
         String createBody = """
-                {"title":"E2E report","originalFilename":"e2e.docx","fileExtension":"docx","docType":"WORD"}
+                {"title":"E2E report","original_filename":"e2e.docx","file_extension":"docx","doc_type":"WORD","mime_type":"text/html"}
                 """;
         var createResponse = given().headers(authHeaders).contentType(ContentType.JSON).body(createBody)
                 .when().post("/api/v1/office/documents");
@@ -142,10 +142,13 @@ class OfficeDocumentResourceGatewayTest {
         String documentId = createResponse.then().statusCode(200)
                 .body("success", org.hamcrest.Matchers.is(true))
                 .body("code", org.hamcrest.Matchers.is("OFFICE_DOCUMENT_CREATED"))
+                .body("data.mime_type", org.hamcrest.Matchers.is(
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
                 .extract().path("data.id");
         assertNotNull(documentId);
 
-        byte[] content = "PK\u0003\u0004e2e-multipart".getBytes(StandardCharsets.UTF_8);
+        byte[] content = minimalZip(
+                "word/document.xml", "<w:document/>".getBytes(StandardCharsets.UTF_8));
         ValidatableResponse upload = given().headers(authHeaders)
                 .multiPart("file", "e2e.docx", content, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
                 .formParam("expected_version", "1")
@@ -153,14 +156,26 @@ class OfficeDocumentResourceGatewayTest {
                 .when().put("/api/v1/office/documents/" + documentId + "/content")
                 .then().statusCode(200)
                 .body("code", org.hamcrest.Matchers.is("OFFICE_DOCUMENT_SAVED"))
-                .body("data.currentVersion", org.hamcrest.Matchers.is(2))
-                .body("data.sizeBytes", org.hamcrest.Matchers.is(content.length));
-        assertEquals(sha256(content), upload.extract().path("data.checksumSha256"));
+                .body("data.current_version", org.hamcrest.Matchers.is(2))
+                .body("data.size_bytes", org.hamcrest.Matchers.is(content.length));
+        assertEquals(sha256(content), upload.extract().path("data.checksum_sha256"));
+
+        given().headers(authHeaders)
+                .when().get("/api/v1/office/documents?page=0&size=10")
+                .then().statusCode(200)
+                .body("code", org.hamcrest.Matchers.is("OFFICE_DOCUMENTS_FETCH_SUCCESS"))
+                .body("data.items.size()", org.hamcrest.Matchers.is(1))
+                .body("data.page", org.hamcrest.Matchers.is(0))
+                .body("data.size", org.hamcrest.Matchers.is(10))
+                .body("data.total_items", org.hamcrest.Matchers.is(1))
+                .body("data.total_pages", org.hamcrest.Matchers.is(1));
 
         byte[] downloaded = given().headers(authHeaders)
                 .when().get("/api/v1/office/documents/" + documentId + "/content")
                 .then().statusCode(200)
                 .header("X-Document-Version", "2")
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Disposition", org.hamcrest.Matchers.containsString("attachment;"))
                 .extract().asByteArray();
         assertArrayEquals(content, downloaded);
 
@@ -183,7 +198,8 @@ class OfficeDocumentResourceGatewayTest {
         for (String file : List.of(
                 "V1.0.0__office_documents.sql",
                 "V1.0.1__office_document_versions.sql",
-                "V1.0.2__office_document_permissions.sql")) {
+                "V1.0.2__office_document_permissions.sql",
+                "V1.0.3__office_document_constraints_and_indexes.sql")) {
             String sql = Files.readString(resolveMigration(file));
             try (Statement statement = connection.createStatement()) {
                 for (String part : sql.split(";")) if (!part.trim().isEmpty()) statement.execute(part);
@@ -197,6 +213,16 @@ class OfficeDocumentResourceGatewayTest {
         Path fromRoot = Path.of("plugins", "office-webapp", "migrations", file);
         if (Files.exists(fromRoot)) return fromRoot;
         throw new IllegalStateException("Migration not found: " + file);
+    }
+
+    private static byte[] minimalZip(String entryName, byte[] payload) throws Exception {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(out)) {
+            zos.putNextEntry(new java.util.zip.ZipEntry(entryName));
+            zos.write(payload);
+            zos.closeEntry();
+        }
+        return out.toByteArray();
     }
 
     private static String sha256(byte[] bytes) throws Exception {
@@ -278,8 +304,45 @@ class OfficeDocumentResourceGatewayTest {
 
         @Override
         public void executeBatch(ExecuteBatchRequest request, StreamObserver<ExecuteBatchResponse> observer) {
-            observer.onNext(ExecuteBatchResponse.newBuilder().setSuccess(true).build());
-            observer.onCompleted();
+            try {
+                boolean prevAutoCommit = connection.getAutoCommit();
+                connection.setAutoCommit(false);
+                ExecuteBatchResponse.Builder batch = ExecuteBatchResponse.newBuilder().setSuccess(true);
+                try {
+                    for (ExecuteRequest item : request.getStatementsList()) {
+                        Result result = switch (item.getQueryId()) {
+                            case "office.document.update" -> updateDocument(item.getParamsMap());
+                            case "office.version.insert" -> execute("INSERT INTO plg_office_document_versions"
+                                            + " (tenant_id, document_id, version_number, size_bytes, storage_key, checksum_sha256,"
+                                            + " change_note, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                                    tenantId, value(item.getParamsMap(), "document_id"),
+                                    value(item.getParamsMap(), "version_number"), value(item.getParamsMap(), "size_bytes"),
+                                    value(item.getParamsMap(), "storage_key"), value(item.getParamsMap(), "checksum_sha256"),
+                                    value(item.getParamsMap(), "change_note"), value(item.getParamsMap(), "created_by"),
+                                    value(item.getParamsMap(), "created_at"));
+                            default -> throw new IllegalArgumentException("Unsupported batch query " + item.getQueryId());
+                        };
+                        batch.addStatements(ExecuteResponse.newBuilder()
+                                .setSuccess(true)
+                                .setRequestId(item.getRequestId())
+                                .setCode("PLUGIN_DATA_SUCCESS")
+                                .addAllRows(result.rows.stream().map(TestGateway::row).toList())
+                                .setTotalRows(result.rows.size())
+                                .setAffectedRows(result.affected)
+                                .build());
+                    }
+                    connection.commit();
+                    observer.onNext(batch.build());
+                    observer.onCompleted();
+                } catch (Exception e) {
+                    connection.rollback();
+                    throw e;
+                } finally {
+                    connection.setAutoCommit(prevAutoCommit);
+                }
+            } catch (Exception e) {
+                observer.onError(e);
+            }
         }
 
         private Result insertDocument(Map<String, Value> params) throws SQLException {
@@ -309,9 +372,15 @@ class OfficeDocumentResourceGatewayTest {
                 sql.append(key).append(" = ?");
                 args.add(val);
             });
-            sql.append(" WHERE tenant_id = ? AND id = ? RETURNING ").append(DOCUMENT_COLUMNS);
+            sql.append(" WHERE tenant_id = ? AND id = ?");
             args.add(tenantId);
             args.add(value(params, "id"));
+            Object expectedVer = value(params, "expected_version");
+            if (expectedVer != null) {
+                sql.append(" AND current_version = ?");
+                args.add(expectedVer);
+            }
+            sql.append(" RETURNING ").append(DOCUMENT_COLUMNS);
             return rows(sql.toString(), args.toArray());
         }
 

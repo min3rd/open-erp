@@ -81,7 +81,8 @@ class OfficeBlobStoreMinioTest {
         byte[] first = "PK\u0003\u0004minio-first".getBytes(StandardCharsets.UTF_8);
         OfficeBlobStore.StoredBinary stored = store.put(tenantId, documentId, 1, "report.docx", first);
 
-        assertEquals(tenantId + "/office/" + documentId + "/v1_report.docx", stored.storageKey());
+        assertTrue(stored.storageKey().startsWith(tenantId + "/office/" + documentId + "/v1_"));
+        assertTrue(stored.storageKey().endsWith("_report.docx"));
         assertEquals(first.length, stored.sizeBytes());
         assertEquals(sha256(first), stored.checksumSha256());
         assertArrayEquals(first, store.get(stored.storageKey()));

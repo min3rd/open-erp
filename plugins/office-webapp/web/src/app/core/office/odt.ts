@@ -1,6 +1,7 @@
 import { attr, descendants, findChild, findChildren, parseXml, textOf, type XmlNode } from '../binary/xml';
 import { findZipEntry, readZip } from '../binary/zip';
 import type { WordBlock, WordCellSpan, WordCellStyle, WordDocument, WordParagraph, WordRun } from './types';
+import { sanitizeLinkUrl } from './url-safety';
 import type { WordNote } from './word-notes';
 import { buildSyntheticWordPackage } from './word-synthetic';
 
@@ -58,7 +59,10 @@ export async function parseOdt(buffer: ArrayBuffer | Uint8Array): Promise<WordDo
     for (const st of descendants(root, 'style:style')) {
       const name = attr(st, 'style:name');
       if (!name) continue;
-      styles.set(name, parseOdtStyleNode(st));
+      const family = attr(st, 'style:family') ?? '';
+      const parsed = parseOdtStyleNode(st);
+      if (family) styles.set(`${family}:${name}`, parsed);
+      if (!styles.has(name) || family === 'paragraph' || family === 'text') styles.set(name, parsed);
     }
     for (const ls of descendants(root, 'text:list-style')) {
       const name = attr(ls, 'style:name');
@@ -93,13 +97,13 @@ export async function parseOdt(buffer: ArrayBuffer | Uint8Array): Promise<WordDo
   readStyleContainer(stylesRoot);
   readStyleContainer(contentRoot);
 
-  const resolveStyle = (name: string | undefined): OdtStyleDef => {
+  const resolveStyle = (name: string | undefined, family?: string): OdtStyleDef => {
     const chain: OdtStyleDef[] = [];
     let current = name;
     const seen = new Set<string>();
     while (current && !seen.has(current)) {
       seen.add(current);
-      const def = styles.get(current);
+      const def = (family ? styles.get(`${family}:${current}`) : undefined) ?? styles.get(current);
       if (!def) break;
       chain.push(def);
       current = def.parent;
@@ -135,114 +139,27 @@ export async function parseOdt(buffer: ArrayBuffer | Uint8Array): Promise<WordDo
     return { path: target };
   };
 
-  const collectInline = (
-    node: XmlNode,
-    inherited: OdtStyleDef,
-    link: string | undefined,
-    runs: WordRun[],
-    blockIndexHint: number,
-  ): void => {
-    if (node.text) {
-      runs.push({
-        text: node.text,
-        bold: inherited.bold,
-        italic: inherited.italic,
-        underline: inherited.underline,
-        strike: inherited.strike,
-        caps: inherited.caps,
-        smallCaps: inherited.smallCaps,
-        color: inherited.color,
-        shading: inherited.runShading,
-        sizePt: inherited.sizePt,
-        font: inherited.font,
-        vertAlign: inherited.vertAlign,
-        link,
-      });
-    }
-    for (const child of node.children) {
-      if (child.name === 'text:s') {
-        const count = Math.max(1, Number(attr(child, 'text:c') ?? 1));
-        runs.push({ text: ' '.repeat(count), font: inherited.font, sizePt: inherited.sizePt, link });
-      } else if (child.name === 'text:tab') {
-        runs.push({ text: '\t', font: inherited.font, sizePt: inherited.sizePt, link });
-      } else if (child.name === 'text:line-break') {
-        runs.push({ text: '\n', font: inherited.font, sizePt: inherited.sizePt, link });
-      } else if (child.name === 'text:span') {
-        const spanStyle = resolveStyle(attr(child, 'text:style-name'));
-        collectInline(child, mergeOdtStyles(inherited, spanStyle), link, runs, blockIndexHint);
-      } else if (child.name === 'text:a') {
-        const href = attr(child, 'xlink:href');
-        const linkStyle = resolveStyle(attr(child, 'text:style-name'));
-        collectInline(child, mergeOdtStyles(inherited, linkStyle), href ?? link, runs, blockIndexHint);
-      } else if (child.name === 'draw:frame') {
-        const imgNode = findChild(child, 'draw:image');
-        const pic = copyPicture(attr(imgNode, 'xlink:href'));
-        if (pic) {
-          const w = lengthToPx(attr(child, 'svg:width'));
-          const h = lengthToPx(attr(child, 'svg:height'));
-          const alt = findChild(child, 'svg:title')?.text || findChild(child, 'svg:desc')?.text || undefined;
-          runs.push({
-            text: '',
-            imagePath: pic.path,
-            imageWidth: w ? Math.round(w) : 240,
-            imageHeight: h ? Math.round(h) : 160,
-            unsupportedImageFormat: pic.unsupported,
-            alt,
-          });
-        }
-      } else if (child.name === 'text:note') {
-        const noteClass = attr(child, 'text:note-class') === 'endnote' ? 'endnote' : 'footnote';
-        const body = findChild(child, 'text:note-body');
-        const noteText = body ? textOf(body).trim() : '';
-        const list = noteClass === 'endnote' ? endnotes : footnotes;
-        const id = list.length + 1;
-        list.push({ id, kind: noteClass, text: noteText, refParagraph: blockIndexHint, numbering: id });
-        runs.push({ text: '', noteRef: { kind: noteClass, id, label: String(id) } });
-      } else {
-        collectInline(child, inherited, link, runs, blockIndexHint);
-      }
-      if (child.text && child.name === '#text') {
-        // handled via node.text
-      }
-    }
-  };
-
-  // NOTE: Our pure-TS XML parser puts all mixed text on parent.text when there are
-  // interleaved children? Wait: in binary/xml.ts, text before/after children is
-  // concatenated onto parent.text! To preserve exact text order around inline spans
-  // in ODT, let's also support ordered parsing directly from XML string for paragraphs
-  // if a paragraph contains mixed text + spans! Let's use an inline token order helper
-  // or check how xml.ts stores text: xml.ts appends text before/after children onto
-  // `parent.text`! Let's check: if a `<text:p>` has `Hello <text:span>world</text:span>!`,
-  // `xml.ts` sets `p.text = "Hello !"`, `span.text = "world"`.
-  // Wait — THAT WOULD REORDER `"Hello !"` before `"world"` if we don't parse inline tokens!
-  // Let's preserve exact interleaved text order by parsing inline runs cleanly from raw XML
-  // or checking if `node.children.length > 0 && node.text.length > 0`!
-  // Let's write a clean recursive interleaved inline reader right from `content.xml`
-  // OR even better: a lightweight mixed-content XML child walker using exact token slice!
-  void collectInline;
-
   const rawContentXml = new TextDecoder('utf-8').decode(contentEntry.data);
-  const inlineSlices = indexParagraphXmlSlices(rawContentXml);
+  const orderedRoot = parseXmlOrderedTree(rawContentXml);
 
-  let pSeq = 0;
   const parseOdtParagraph = (
-    pNode: XmlNode,
+    pNode: OrderedElement,
     listCtx?: { kind: 'bullet' | 'number'; level: number },
   ): WordParagraph => {
-    const styleName = attr(pNode, 'text:style-name');
-    const resolved = resolveStyle(styleName);
+    const styleName = pNode.attrs['text:style-name'];
+    const resolved = resolveStyle(styleName, 'paragraph');
     const isHeading = pNode.name === 'text:h';
-    const headingLevel = isHeading ? Math.min(6, Math.max(1, Number(attr(pNode, 'text:outline-level') ?? 1))) : undefined;
+    const headingLevel = isHeading ? Math.min(6, Math.max(1, Number(pNode.attrs['text:outline-level'] ?? 1))) : undefined;
     const blockIdx = blocks.length;
-    const rawInner = inlineSlices.get(pSeq++);
-    const runs: WordRun[] = rawInner !== undefined
-      ? parseMixedOdtInline(rawInner, resolved, resolveStyle, copyPicture, footnotes, endnotes, blockIdx)
-      : (() => {
-        const r: WordRun[] = [];
-        collectInline(pNode, resolved, undefined, r, blockIdx);
-        return r;
-      })();
+    const runs = parseOrderedOdtInline(
+      pNode.children,
+      resolved,
+      (n) => resolveStyle(n, 'text'),
+      copyPicture,
+      footnotes,
+      endnotes,
+      blockIdx,
+    );
 
     return {
       style: headingLevel ? `Heading${headingLevel}` : styleName,
@@ -262,34 +179,40 @@ export async function parseOdt(buffer: ArrayBuffer | Uint8Array): Promise<WordDo
     };
   };
 
-  const walkTextChildren = (container: XmlNode, listDepth = 0, listTypeOverride?: 'bullet' | 'number'): void => {
-    for (const child of container.children) {
+  const walkTextChildren = (container: OrderedElement, listDepth = 0, listTypeOverride?: 'bullet' | 'number'): void => {
+    for (const child of orderedChildElements(container)) {
+      if (child.name === 'text:tracked-changes' || child.name === 'office:annotation') {
+        continue;
+      }
       if (child.name === 'text:p' || child.name === 'text:h') {
         blocks.push({
           kind: 'paragraph',
           paragraph: parseOdtParagraph(child, listTypeOverride ? { kind: listTypeOverride, level: Math.max(0, listDepth - 1) } : undefined),
         });
       } else if (child.name === 'text:list') {
-        const listStyle = attr(child, 'text:style-name');
+        const listStyle = child.attrs['text:style-name'];
         const kind = (listStyle ? listKinds.get(listStyle) : undefined) ?? listTypeOverride ?? 'bullet';
-        for (const item of findChildren(child, 'text:list-item')) {
+        for (const item of orderedChildElements(child, 'text:list-item')) {
           walkTextChildren(item, listDepth + 1, kind);
         }
       } else if (child.name === 'table:table') {
         blocks.push(parseOdtTable(child));
+      } else if (child.name === 'text:section' || child.name === 'text:table-of-content'
+        || child.name === 'text:index-body' || child.name === 'text:index-title') {
+        walkTextChildren(child, listDepth, listTypeOverride);
       }
     }
   };
 
-  const parseOdtTable = (tblNode: XmlNode): Extract<WordBlock, { kind: 'table' }> => {
+  const parseOdtTable = (tblNode: OrderedElement): Extract<WordBlock, { kind: 'table' }> => {
     const colWidthsPx: number[] = [];
     const columnNodes = [
-      ...findChildren(tblNode, 'table:table-column'),
-      ...findChildren(tblNode, 'table:table-columns').flatMap((grp) => findChildren(grp, 'table:table-column')),
+      ...orderedChildElements(tblNode, 'table:table-column'),
+      ...orderedChildElements(tblNode, 'table:table-columns').flatMap((grp) => orderedChildElements(grp, 'table:table-column')),
     ];
     for (const col of columnNodes) {
-      const repeat = Math.max(1, Number(attr(col, 'table:number-columns-repeated') ?? 1));
-      const styleDef = resolveStyle(attr(col, 'table:style-name'));
+      const repeat = Math.max(1, Number(col.attrs['table:number-columns-repeated'] ?? 1));
+      const styleDef = resolveStyle(col.attrs['table:style-name'], 'table-column');
       const width = styleDef.colWidthPx ?? 120;
       for (let r = 0; r < Math.min(repeat, 64); r++) colWidthsPx.push(width);
     }
@@ -303,28 +226,37 @@ export async function parseOdt(buffer: ArrayBuffer | Uint8Array): Promise<WordDo
     const cellSpans: (WordCellSpan | undefined)[][] = [];
     let headerRows = 0;
 
-    const collectRow = (tr: XmlNode, isHeader: boolean): void => {
+    const collectRow = (tr: OrderedElement, isHeader: boolean): void => {
       if (isHeader) headerRows++;
       const rowCells: WordParagraph[][] = [];
       const rowStyle: (WordCellStyle | undefined)[] = [];
       const rowSpan: (WordCellSpan | undefined)[] = [];
       let horizCoverRemaining = 0;
-      for (const cell of tr.children) {
+      for (const cell of orderedChildElements(tr)) {
         if (cell.name === 'table:table-cell') {
-          const repeat = Math.max(1, Number(attr(cell, 'table:number-columns-repeated') ?? 1));
-          const colSpan = Number(attr(cell, 'table:number-columns-spanned') ?? 1);
-          const rowSpanAttr = Number(attr(cell, 'table:number-rows-spanned') ?? 1);
-          const styleDef = resolveStyle(attr(cell, 'table:style-name'));
+          const repeat = Math.max(1, Number(cell.attrs['table:number-columns-repeated'] ?? 1));
+          const colSpan = Number(cell.attrs['table:number-columns-spanned'] ?? 1);
+          const rowSpanAttr = Number(cell.attrs['table:number-rows-spanned'] ?? 1);
+          const styleDef = resolveStyle(cell.attrs['table:style-name'], 'table-cell');
           const paragraphs: WordParagraph[] = [];
-          for (const child of cell.children) {
+          const walkCellList = (listNode: OrderedElement, depth: number, inheritedKind?: 'bullet' | 'number'): void => {
+            const ls = listNode.attrs['text:style-name'];
+            const kind = (ls ? listKinds.get(ls) : undefined) ?? inheritedKind ?? 'bullet';
+            for (const item of orderedChildElements(listNode, 'text:list-item')) {
+              for (const lc of orderedChildElements(item)) {
+                if (lc.name === 'text:p' || lc.name === 'text:h') {
+                  paragraphs.push(parseOdtParagraph(lc, { kind, level: depth }));
+                } else if (lc.name === 'text:list') {
+                  walkCellList(lc, depth + 1, kind);
+                }
+              }
+            }
+          };
+          for (const child of orderedChildElements(cell)) {
             if (child.name === 'text:p' || child.name === 'text:h') {
               paragraphs.push(parseOdtParagraph(child));
             } else if (child.name === 'text:list') {
-              for (const item of findChildren(child, 'text:list-item')) {
-                for (const lp of findChildren(item, 'text:p')) {
-                  paragraphs.push(parseOdtParagraph(lp, { kind: 'bullet', level: 0 }));
-                }
-              }
+              walkCellList(child, 0);
             }
           }
           const spanObj: WordCellSpan | undefined = (colSpan > 1 || rowSpanAttr > 1) ? {
@@ -332,19 +264,25 @@ export async function parseOdt(buffer: ArrayBuffer | Uint8Array): Promise<WordDo
             ...(rowSpanAttr > 1 ? { vMerge: 'restart' } : {}),
           } : undefined;
           for (let r = 0; r < Math.min(repeat, 32); r++) {
-            rowCells.push(paragraphs.length ? paragraphs : [{ runs: [{ text: '' }] }]);
-            rowStyle.push(styleDef.cellStyle);
-            rowSpan.push(spanObj);
+            const cloned = paragraphs.length
+              ? paragraphs.map((p) => ({ ...p, runs: p.runs.map((run) => ({ ...run })) }))
+              : [{ runs: [{ text: '' }] }];
+            rowCells.push(cloned);
+            rowStyle.push(styleDef.cellStyle ? { ...styleDef.cellStyle } : undefined);
+            rowSpan.push(spanObj ? { ...spanObj } : undefined);
           }
           horizCoverRemaining = Math.max(0, colSpan - 1);
         } else if (cell.name === 'table:covered-table-cell') {
-          if (horizCoverRemaining > 0) {
-            horizCoverRemaining--;
-            continue;
+          const repeat = Math.max(1, Math.min(32, Number(cell.attrs['table:number-columns-repeated'] ?? 1)));
+          for (let r = 0; r < repeat; r++) {
+            if (horizCoverRemaining > 0) {
+              horizCoverRemaining--;
+              continue;
+            }
+            rowCells.push([{ runs: [{ text: '' }] }]);
+            rowStyle.push(undefined);
+            rowSpan.push({ vMerge: 'continue' });
           }
-          rowCells.push([{ runs: [{ text: '' }] }]);
-          rowStyle.push(undefined);
-          rowSpan.push({ vMerge: 'continue' });
         }
       }
       if (rowCells.length) {
@@ -354,9 +292,9 @@ export async function parseOdt(buffer: ArrayBuffer | Uint8Array): Promise<WordDo
       }
     };
 
-    for (const child of tblNode.children) {
+    for (const child of orderedChildElements(tblNode)) {
       if (child.name === 'table:table-header-rows') {
-        for (const tr of findChildren(child, 'table:table-row')) collectRow(tr, true);
+        for (const tr of orderedChildElements(child, 'table:table-row')) collectRow(tr, true);
       } else if (child.name === 'table:table-row') {
         collectRow(child, false);
       }
@@ -374,7 +312,7 @@ export async function parseOdt(buffer: ArrayBuffer | Uint8Array): Promise<WordDo
     };
   };
 
-  const officeText = descendants(contentRoot, 'office:text')[0];
+  const officeText = findFirstOrderedElement(orderedRoot, 'office:text');
   if (officeText) walkTextChildren(officeText);
   if (!blocks.length) blocks.push({ kind: 'paragraph', paragraph: { runs: [] } });
 
@@ -441,34 +379,8 @@ export async function parseOdt(buffer: ArrayBuffer | Uint8Array): Promise<WordDo
   return document;
 }
 
-/**
- * Extracts raw inner XML substrings of `<text:p>` and `<text:h>` in document
- * order so mixed text+span inline runs keep their exact character sequence.
- */
-function indexParagraphXmlSlices(xml: string): Map<number, string> {
-  const result = new Map<number, string>();
-  const tagRe = /<\/?(text:p|text:h)(?:\s+[^>]*)?\/?>/g;
-  const openStarts: number[] = [];
-  let seq = 0;
-  for (const m of xml.matchAll(tagRe)) {
-    const token = m[0];
-    const idx = m.index ?? 0;
-    if (token.startsWith('</')) {
-      const start = openStarts.pop();
-      if (start !== undefined && openStarts.length === 0) {
-        result.set(seq++, xml.slice(start, idx));
-      }
-    } else if (token.endsWith('/>')) {
-      if (openStarts.length === 0) result.set(seq++, '');
-    } else {
-      openStarts.push(idx + token.length);
-    }
-  }
-  return result;
-}
-
-function parseMixedOdtInline(
-  innerXml: string,
+function parseOrderedOdtInline(
+  nodes: OrderedNode[],
   baseStyle: OdtStyleDef,
   resolveStyle: (name: string | undefined) => OdtStyleDef,
   copyPicture: (href: string | undefined) => { path: string; unsupported?: string } | null,
@@ -477,9 +389,8 @@ function parseMixedOdtInline(
   blockIndexHint: number,
 ): WordRun[] {
   const runs: WordRun[] = [];
-  const wrapped = parseXmlOrdered(`<root>${innerXml}</root>`);
-  const walk = (nodes: OrderedNode[], style: OdtStyleDef, link?: string): void => {
-    for (const item of nodes) {
+  const walk = (children: OrderedNode[], style: OdtStyleDef, link?: string): void => {
+    for (const item of children) {
       if (typeof item === 'string') {
         if (!item) continue;
         runs.push({
@@ -499,6 +410,9 @@ function parseMixedOdtInline(
         });
         continue;
       }
+      if (item.name === 'office:annotation' || item.name === 'text:tracked-changes' || item.name === 'svg:title' || item.name === 'svg:desc') {
+        continue;
+      }
       if (item.name === 'text:s') {
         const count = Math.max(1, Number(item.attrs['text:c'] ?? 1));
         runs.push({ text: ' '.repeat(count), font: style.font, sizePt: style.sizePt, link });
@@ -509,7 +423,7 @@ function parseMixedOdtInline(
       } else if (item.name === 'text:span') {
         walk(item.children, mergeOdtStyles(style, resolveStyle(item.attrs['text:style-name'])), link);
       } else if (item.name === 'text:a') {
-        const href = item.attrs['xlink:href'] ?? link;
+        const href = sanitizeLinkUrl(item.attrs['xlink:href']) ?? link;
         walk(item.children, mergeOdtStyles(style, resolveStyle(item.attrs['text:style-name'])), href);
       } else if (item.name === 'draw:frame') {
         const img = item.children.find((c): c is OrderedElement => typeof c !== 'string' && c.name === 'draw:image');
@@ -517,12 +431,16 @@ function parseMixedOdtInline(
         if (pic) {
           const w = lengthToPx(item.attrs['svg:width']);
           const h = lengthToPx(item.attrs['svg:height']);
+          const titleNode = item.children.find((c): c is OrderedElement => typeof c !== 'string' && c.name === 'svg:title')
+            ?? item.children.find((c): c is OrderedElement => typeof c !== 'string' && c.name === 'svg:desc');
+          const alt = titleNode ? orderedText(titleNode).trim() || undefined : undefined;
           runs.push({
             text: '',
             imagePath: pic.path,
             imageWidth: w ? Math.round(w) : 240,
             imageHeight: h ? Math.round(h) : 160,
             unsupportedImageFormat: pic.unsupported,
+            alt,
           });
         }
       } else if (item.name === 'text:note') {
@@ -538,7 +456,7 @@ function parseMixedOdtInline(
       }
     }
   };
-  walk(wrapped, baseStyle);
+  walk(nodes, baseStyle);
   return runs;
 }
 
@@ -549,22 +467,72 @@ interface OrderedElement {
   children: OrderedNode[];
 }
 
-function parseXmlOrdered(source: string): OrderedNode[] {
+function orderedChildElements(node: OrderedElement, name?: string): OrderedElement[] {
+  const out: OrderedElement[] = [];
+  for (const child of node.children) {
+    if (typeof child !== 'string' && (!name || child.name === name)) out.push(child);
+  }
+  return out;
+}
+
+function findFirstOrderedElement(node: OrderedElement, name: string): OrderedElement | undefined {
+  for (const child of node.children) {
+    if (typeof child === 'string') continue;
+    if (child.name === name) return child;
+    const nested = findFirstOrderedElement(child, name);
+    if (nested) return nested;
+  }
+  return undefined;
+}
+
+function decodeOdtEntities(value: string): string {
+  return value.replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|lt|gt|quot|apos|amp);/g, (match, code: string) => {
+    if (code.startsWith('#x') || code.startsWith('#X')) {
+      const cp = parseInt(code.slice(2), 16);
+      return cp > 0 && cp <= 0x10FFFF && !(cp >= 0xD800 && cp <= 0xDFFF) ? String.fromCodePoint(cp) : '';
+    }
+    if (code.startsWith('#')) {
+      const cp = parseInt(code.slice(1), 10);
+      return cp > 0 && cp <= 0x10FFFF && !(cp >= 0xD800 && cp <= 0xDFFF) ? String.fromCodePoint(cp) : '';
+    }
+    switch (code) {
+      case 'lt': return '<';
+      case 'gt': return '>';
+      case 'quot': return '"';
+      case 'apos': return "'";
+      case 'amp': return '&';
+      default: return match;
+    }
+  });
+}
+
+function parseXmlOrderedTree(source: string): OrderedElement {
+  const cleaned = source
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_m, c: string) =>
+      c.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'))
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<\?[\s\S]*?\?>/g, '');
   const root: OrderedElement = { name: '#root', attrs: {}, children: [] };
   const stack: OrderedElement[] = [root];
-  const tokenRe = /(<\/?[A-Za-z0-9_.:-]+(?:\s+[^>]*)?\/?>)|([^<]+)/g;
-  for (const m of source.matchAll(tokenRe)) {
+  const tokenRe = /(<\/?[A-Za-z0-9_.:-]+(?:\s+(?:[^>"']|"[^"]*"|'[^']*')*)?\/?>)|([^<]+)/g;
+  for (const m of cleaned.matchAll(tokenRe)) {
     const tag = m[1];
     const txt = m[2];
     if (txt !== undefined) {
-      const decoded = txt
-        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
-        .replace(/&apos;/g, "'").replace(/&amp;/g, '&');
-      stack[stack.length - 1].children.push(decoded);
+      stack[stack.length - 1].children.push(decodeOdtEntities(txt));
       continue;
     }
     if (tag.startsWith('</')) {
-      if (stack.length > 1) stack.pop();
+      const closeMatch = /^<\/([A-Za-z0-9_.:-]+)/.exec(tag);
+      const closeName = closeMatch?.[1];
+      if (closeName && stack.length > 1) {
+        for (let i = stack.length - 1; i >= 1; i--) {
+          if (stack[i].name === closeName) {
+            stack.length = i;
+            break;
+          }
+        }
+      }
       continue;
     }
     const selfClosing = tag.endsWith('/>');
@@ -572,13 +540,13 @@ function parseXmlOrdered(source: string): OrderedNode[] {
     if (!nameMatch) continue;
     const attrs: Record<string, string> = {};
     for (const am of tag.matchAll(/([A-Za-z0-9_.:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
-      attrs[am[1]] = (am[2] ?? am[3] ?? '').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+      attrs[am[1]] = decodeOdtEntities(am[2] ?? am[3] ?? '');
     }
     const el: OrderedElement = { name: nameMatch[1], attrs, children: [] };
     stack[stack.length - 1].children.push(el);
     if (!selfClosing) stack.push(el);
   }
-  return (root.children[0] as OrderedElement | undefined)?.children ?? [];
+  return root;
 }
 
 function orderedText(node: OrderedElement): string {

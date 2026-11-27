@@ -1,5 +1,6 @@
 import { attr, findChild, findChildren, parseXml, serializeXml, type XmlNode } from '../binary/xml';
-import type { WordBlock, WordCellSpan, WordCellStyle, WordDocument, WordParagraph } from './types';
+import type { WordBlock, WordCellSpan, WordCellStyle, WordDocument, WordNestedTable, WordParagraph, WordTableLook } from './types';
+import { CT_TBLPR_ORDER, CT_TCPR_ORDER, insertInSchemaOrder } from './word-ooxml-util';
 import { setParagraphRunBold, setParagraphRunStyle } from './word-runs';
 import { STOCK_TABLE_LABEL_KEYS, STOCK_TABLE_STYLE_META, STOCK_TABLE_STYLES, type StockThemeFill } from './word-table-stock';
 
@@ -71,6 +72,35 @@ function insertIndexAtColumn(spans: (WordCellSpan | undefined)[] | undefined, co
     start += spanColumns(row[index]);
   }
   return row.length;
+}
+
+/** Writes w:gridSpan, removing the node when the cell is no longer merged. */
+function setGridSpan(cell: XmlNode, span: number): void {
+  const tcPr = ensureProperties(cell, 'w:tcPr');
+  const existing = findChild(tcPr, 'w:gridSpan');
+  if (span <= 1) {
+    if (existing) tcPr.children.splice(tcPr.children.indexOf(existing), 1);
+    return;
+  }
+  const node = existing ?? makeNode('w:gridSpan');
+  node.attrs['w:val'] = String(span);
+  if (!existing) insertInSchemaOrder(tcPr, node, CT_TCPR_ORDER);
+}
+
+/** Nested tables store absolute row indexes; keep them on their cells after row edits. */
+function shiftNestedList(items: WordNestedTable[], at: number, delta: 1 | -1): WordNestedTable[] {
+  const keep: WordNestedTable[] = [];
+  for (const item of items) {
+    if (item.row === at && delta < 0) continue;
+    if (item.row >= at) item.row += delta;
+    if (item.nested?.length) item.nested = shiftNestedList(item.nested, at, delta);
+    keep.push(item);
+  }
+  return keep;
+}
+
+function shiftNestedRows(block: WordBlock, at: number, delta: 1 | -1): void {
+  if (block.kind === 'table' && block.nested) block.nested = shiftNestedList(block.nested, at, delta);
 }
 
 /** How many grid columns a table really has (a merged cell counts its span). */
@@ -151,7 +181,9 @@ function ensureProperties(parent: XmlNode, name: string): XmlNode {
   const existing = findChild(parent, name);
   if (existing) return existing;
   const node = makeNode(name);
-  parent.children.unshift(node);
+  if (parent.name === 'w:tblPr') insertInSchemaOrder(parent, node, CT_TBLPR_ORDER);
+  else if (parent.name === 'w:tcPr') insertInSchemaOrder(parent, node, CT_TCPR_ORDER);
+  else parent.children.unshift(node);
   return node;
 }
 
@@ -250,10 +282,24 @@ export function insertTableRow(
       ? paragraphNodes.map((paragraph) => ({ runs: [], xmlNode: paragraph }))
       : [{ runs: [] }];
   });
+  // A row inserted inside a vertical merge continues that merge instead of
+  // leaving a vMerge restart with no adjacent continuation.
+  const newCells = cellNodes(node);
+  cellNodes(source).forEach((sourceCell, index) => {
+    const merge = findChild(findChild(sourceCell, 'w:tcPr'), 'w:vMerge');
+    if (!merge || !newCells[index]) return;
+    const tcPr = ensureProperties(newCells[index], 'w:tcPr');
+    if (!findChild(tcPr, 'w:vMerge')) {
+      const continuation = makeNode('w:vMerge');
+      continuation.attrs['w:val'] = 'continue';
+      insertInSchemaOrder(tcPr, continuation, CT_TCPR_ORDER);
+    }
+  });
   block.rows.splice(at, 0, emptyRow);
   block.rowHeights?.splice(at, 0, 0);
   block.cellStyles?.splice(at, 0, emptyRow.map(() => undefined));
   block.cellSpans = readTableSpans(table);
+  shiftNestedRows(block, at, 1);
   const headerRows = block.headerRows ?? 0;
   if (where === 'above' && sourceIndex < headerRows) {
     // Word keeps the header format with the first row: inserting above moves
@@ -282,6 +328,23 @@ export function insertTableColumn(
     + (side === 'right' ? spanColumns(spans[rowIndex]?.[sourceIndex]) : 0);
   rows.forEach((row, index) => {
     const cells = cellNodes(row);
+    const rowSpans = spans[index] ?? [];
+    // Inserting inside another row's horizontal merge widens that merge; adding
+    // a separate cell there would leave the table with a different column count.
+    let covers = 0;
+    let inside = -1;
+    for (let i = 0; i < rowSpans.length; i++) {
+      const width = spanColumns(rowSpans[i]);
+      if (startColumn > covers && startColumn < covers + width) { inside = i; break; }
+      covers += width;
+    }
+    if (inside >= 0) {
+      const merged = cells[inside];
+      if (merged) {
+        setGridSpan(merged, spanColumns(rowSpans[inside]) + 1);
+        return;
+      }
+    }
     const at = insertIndexAtColumn(spans[index], startColumn);
     const source = cells[Math.min(sourceIndex, cells.length - 1)];
     const cell = makeNode('w:tc');
@@ -318,11 +381,27 @@ export function deleteTableRow(document: WordDocument, blockIndex: number, rowIn
   if (rows.length <= 1) return deleteWordTable(document, blockIndex);
   const index = Math.min(Math.max(rowIndex, 0), rows.length - 1);
   const row = rows[index];
+  const spans = block.cellSpans ?? readTableSpans(table);
+  // Deleting the restart row of a vertical merge: the continuation below must
+  // become a restart so the remaining merge stays valid.
+  cellNodes(row).forEach((cell, cellIndex) => {
+    const merge = findChild(findChild(cell, 'w:tcPr'), 'w:vMerge');
+    if (!merge || attr(merge, 'w:val') === 'continue') return;
+    const column = cellStartColumn(spans, index, cellIndex);
+    const nextRow = rows[index + 1];
+    if (!nextRow) return;
+    const nextCells = cellNodes(nextRow);
+    const nextIndex = cellAtColumn(spans, index + 1, column);
+    const nextCell = nextIndex >= 0 ? nextCells[nextIndex] : undefined;
+    const nextMerge = nextCell ? findChild(findChild(nextCell, 'w:tcPr'), 'w:vMerge') : null;
+    if (nextMerge && attr(nextMerge, 'w:val') !== 'restart') nextMerge.attrs['w:val'] = 'restart';
+  });
   table.children.splice(table.children.indexOf(row), 1);
   block.rows.splice(index, 1);
   block.rowHeights?.splice(index, 1);
   block.cellStyles?.splice(index, 1);
   block.cellSpans = readTableSpans(table);
+  shiftNestedRows(block, index, -1);
   // Deleting the repeating header row clears the flag with it.
   if (index < (block.headerRows ?? 0)) block.headerRows = undefined;
   return true;
@@ -341,14 +420,23 @@ export function deleteTableColumn(
   const column = cellStartColumn(spans, Math.min(Math.max(rowIndex, 0), rows.length - 1), cellIndex);
   rows.forEach((row, rowIndexValue) => {
     const cells = cellNodes(row);
-    // A merged cell deletes the whole span it covers, like Word.
     const index = cellAtColumn(spans, rowIndexValue, column);
     const cell = index >= 0 ? cells[index] : undefined;
     if (!cell) return;
+    const span = spanColumns(spans[rowIndexValue]?.[index]);
+    if (span > 1) {
+      // Deleting one grid column inside a horizontal merge shrinks the merge
+      // instead of removing the whole cell, so every row keeps the same width.
+      setGridSpan(cell, span - 1);
+      return;
+    }
     row.children.splice(row.children.indexOf(cell), 1);
     block.rows[rowIndexValue]?.splice(index, 1);
     block.cellStyles?.[rowIndexValue]?.splice(index, 1);
   });
+  const grid = findChild(table, 'w:tblGrid');
+  const gridColumns = grid ? findChildren(grid, 'w:gridCol') : [];
+  if (grid && gridColumns[column]) grid.children.splice(grid.children.indexOf(gridColumns[column]), 1);
   block.cellSpans = readTableSpans(table);
   const remaining = Math.max(1, tableColumnCount(block.cellSpans));
   block.grid = Array.from({ length: remaining }, () => Math.round(10000 / remaining) / 100);
@@ -387,6 +475,8 @@ export function setTableHeaderRow(document: WordDocument, blockIndex: number, on
   if (!first) return false;
   markHeader(first, on);
   block.headerRows = on ? 1 : undefined;
+  // Word's Header Row option is the firstRow bit of w:tblLook.
+  setTableLookFlag(document, blockIndex, 'firstRow', on);
   return true;
 }
 
@@ -404,26 +494,36 @@ export function distributeTableColumns(document: WordDocument, blockIndex: numbe
 
 export function setRowVerticalAlign(
   document: WordDocument, blockIndex: number, rowIndex: number, align: CellVerticalAlign,
+  range?: { row: number; cell: number; row2: number; cell2: number },
 ): boolean {
   const block = wordTableBlock(document, blockIndex);
   const table = block ? tableNode(block) : null;
   if (!block || !table) return false;
   const rows = rowNodes(table);
-  const row = rows[Math.min(Math.max(rowIndex, 0), rows.length - 1)];
-  if (!row) return false;
-  cellNodes(row).forEach((cell, index) => {
-    const tcPr = ensureProperties(cell, 'w:tcPr');
-    let vAlign = findChild(tcPr, 'w:vAlign');
-    if (!vAlign) {
-      vAlign = makeNode('w:vAlign');
-      tcPr.children.push(vAlign);
+  const targets = range
+    ? rangeCellIndexes(block, table, range)
+    : (() => {
+      const r = Math.min(Math.max(rowIndex, 0), rows.length - 1);
+      return cellNodes(rows[r] ?? makeNode('w:tr')).map((_, index) => ({ row: r, index }));
+    })();
+  for (const { row: r, index } of targets) {
+    const cells = cellNodes(rows[r] ?? makeNode('w:tr'));
+    {
+      const cell = cells[index];
+      if (!cell) continue;
+      const tcPr = ensureProperties(cell, 'w:tcPr');
+      let vAlign = findChild(tcPr, 'w:vAlign');
+      if (!vAlign) {
+        vAlign = makeNode('w:vAlign');
+        insertInSchemaOrder(tcPr, vAlign, CT_TCPR_ORDER);
+      }
+      vAlign.attrs['w:val'] = align;
+      const style = block.cellStyles?.[r]?.[index];
+      block.cellStyles ??= block.rows.map((cellsList) => cellsList.map(() => undefined));
+      block.cellStyles[r] ??= block.rows[r].map(() => undefined);
+      block.cellStyles[r][index] = { ...(style ?? {}), valign: align };
     }
-    vAlign.attrs['w:val'] = align;
-    const style = block.cellStyles?.[rowIndex]?.[index];
-    block.cellStyles ??= block.rows.map((cells) => cells.map(() => undefined));
-    block.cellStyles[rowIndex] ??= block.rows[rowIndex].map(() => undefined);
-    block.cellStyles[rowIndex][index] = { ...(style ?? {}), valign: align };
-  });
+  }
   return true;
 }
 
@@ -435,7 +535,7 @@ export function setTableAlignment(document: WordDocument, blockIndex: number, al
   let jc = findChild(tblPr, 'w:jc');
   if (!jc) {
     jc = makeNode('w:jc');
-    tblPr.children.push(jc);
+    insertInSchemaOrder(tblPr, jc, CT_TBLPR_ORDER);
   }
   jc.attrs['w:val'] = align;
   block.align = align;
@@ -444,6 +544,7 @@ export function setTableAlignment(document: WordDocument, blockIndex: number, al
 
 export type WordTableStylePreset =
   | 'grid' | 'header' | 'banded' | 'list' | 'shaded' | 'none'
+  | 'plain2' | 'plain3' | 'plain4' | 'plain5'
   | 'gridLight' | 'accentHeader' | 'accentStriped' | 'outline'
   | 'bandedColumns' | 'firstCol' | 'lastRow' | 'gridThick'
   | 'tableGrid' | 'lightShadingAccent1' | 'lightListAccent1'
@@ -519,6 +620,8 @@ const TABLE_PRESETS: Partial<Record<WordTableStylePreset, {
   columnBandFill?: string;
   firstColFill?: string;
   firstColBold?: boolean;
+  lastColFill?: string;
+  lastColBold?: boolean;
   lastRowBold?: boolean;
   lastRowDoubleTop?: boolean;
   outerThick?: boolean;
@@ -544,6 +647,23 @@ const TABLE_PRESETS: Partial<Record<WordTableStylePreset, {
   none: {
     edges: { top: 'nil', left: 'nil', bottom: 'nil', right: 'nil', insideH: 'nil', insideV: 'nil' },
     headerBold: false,
+  },
+  // Word's Plain Table 2-5: progressively lighter/heavier rule sets, no fills.
+  plain2: {
+    edges: { top: 'single', left: 'single', bottom: 'single', right: 'single', insideH: 'single', insideV: 'single' },
+    headerBold: true, edgeColor: 'BFBFBF', edgeSize: 4,
+  },
+  plain3: {
+    edges: { top: 'single', left: 'nil', bottom: 'single', right: 'nil', insideH: 'single', insideV: 'nil' },
+    headerBold: true, edgeColor: 'A6A6A6', edgeSize: 4,
+  },
+  plain4: {
+    edges: { top: 'single', left: 'single', bottom: 'single', right: 'single', insideH: 'single', insideV: 'nil' },
+    headerBold: true, edgeColor: '808080', edgeSize: 4,
+  },
+  plain5: {
+    edges: { top: 'single', left: 'single', bottom: 'single', right: 'single', insideH: 'nil', insideV: 'nil' },
+    headerBold: true, edgeColor: '404040', edgeSize: 8,
   },
   // Theme-linked presets: header/band fills and borders derive from the theme accent.
   gridLight: {
@@ -624,12 +744,16 @@ function stockStyleConfig(styleId: string, accents: string[]) {
     headerBold: meta.headerBold,
     themeFont: false,
     firstColBold: meta.firstColBold,
+    // Every imported Word style carries a w:stylePr type="lastCol" that bolds the
+    // last column, so the option has something to paint.
+    lastColBold: true,
     lastRowBold: meta.lastRowBold,
     edgeColor,
     edgeSize: Number.isFinite(size) && size > 0 ? size : 4,
     outerThick: false,
     columnBandFill: undefined as string | undefined,
     firstColFill: undefined as string | undefined,
+    lastColFill: undefined as string | undefined,
     lastRowDoubleTop: false,
   };
 }
@@ -662,6 +786,69 @@ function shade(hex: string, factor: number): string {
   return `#${channels.map((channel) => Math.round(channel * factor).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
 }
 
+/** Word's Table Style Options are six independent w:tblLook flags, all on by default. */
+export const DEFAULT_TABLE_LOOK: WordTableLook = {
+  firstRow: true, lastRow: true, firstCol: true, lastCol: true, bandedRows: true, bandedCols: true,
+};
+
+/** The table's look flags, with Word's defaults for tables that never stored them. */
+export function tableLookOf(block: { tableLook?: WordTableLook }): WordTableLook {
+  return { ...DEFAULT_TABLE_LOOK, ...(block.tableLook ?? {}) };
+}
+
+/** Style id -> gallery entry, so an option toggle can repaint a styled table. */
+let presetByStyleId: Record<string, WordTableStylePreset> | null = null;
+
+/** Resolves the gallery entry a table already carries (w:tblStyle), or null. */
+export function tableStylePresetOf(block: WordBlock): WordTableStylePreset | null {
+  if (block.kind !== 'table') return null;
+  const map = (presetByStyleId ??= Object.fromEntries([
+    ...Object.entries(STOCK_STYLE_ID_BY_PRESET).map(([preset, id]) => [id.toLowerCase(), preset]),
+    ...Object.entries(TABLE_STYLE_IDS).map(([preset, id]) => [String(id).toLowerCase(), preset as WordTableStylePreset]),
+  ]));
+  const table = tableNode(block);
+  const styleId = attr(findChild(findChild(table ?? null, 'w:tblPr'), 'w:tblStyle'), 'w:val');
+  return styleId ? map[styleId.toLowerCase()] ?? null : null;
+}
+
+/** Writes the look flags to w:tblLook (named attrs + the legacy bit mask). */
+function writeTableLook(table: XmlNode, look: WordTableLook): void {
+  const tblPr = ensureProperties(table, 'w:tblPr');
+  const existing = findChild(tblPr, 'w:tblLook');
+  const node = existing ?? makeNode('w:tblLook');
+  // 0x0020 firstRow, 0x0040 lastRow, 0x0080 firstColumn, 0x0100 lastColumn,
+  // 0x0200 noHBand, 0x0400 noVBand - the same bits Word writes into w:val.
+  node.attrs['w:firstRow'] = look.firstRow ? '1' : '0';
+  node.attrs['w:lastRow'] = look.lastRow ? '1' : '0';
+  node.attrs['w:firstColumn'] = look.firstCol ? '1' : '0';
+  node.attrs['w:lastColumn'] = look.lastCol ? '1' : '0';
+  node.attrs['w:noHBand'] = look.bandedRows ? '0' : '1';
+  node.attrs['w:noVBand'] = look.bandedCols ? '0' : '1';
+  let mask = 0;
+  if (look.firstRow) mask |= 0x0020;
+  if (look.lastRow) mask |= 0x0040;
+  if (look.firstCol) mask |= 0x0080;
+  if (look.lastCol) mask |= 0x0100;
+  if (!look.bandedRows) mask |= 0x0200;
+  if (!look.bandedCols) mask |= 0x0400;
+  node.attrs['w:val'] = mask.toString(16).toUpperCase().padStart(4, '0');
+  if (!existing) tblPr.children.push(node);
+}
+
+/** Flips one Table Style Option and keeps w:tblLook (attrs + legacy bit mask) in sync. */
+export function setTableLookFlag(
+  document: WordDocument, blockIndex: number, flag: keyof WordTableLook, on: boolean,
+): WordTableLook | null {
+  const block = wordTableBlock(document, blockIndex);
+  const table = block ? tableNode(block) : null;
+  if (!block || !table) return null;
+  const look = tableLookOf(block);
+  look[flag] = on;
+  block.tableLook = look;
+  writeTableLook(table, look);
+  return look;
+}
+
 /** A Word-imported preset uses its own definition; other presets use the local table. */
 function tableStyleConfig(preset: WordTableStylePreset) {
   const config = TABLE_PRESETS[preset];
@@ -686,6 +873,7 @@ function tableStyleName(preset: WordTableStylePreset): string | undefined {
  * header typography, so every part is written to the model and the w:tbl node.
  */
 export function applyTableStyle(  document: WordDocument, blockIndex: number, preset: WordTableStylePreset, theme?: TableStyleTheme,
+  options?: { keepLook?: boolean },
 ): boolean {
   const block = wordTableBlock(document, blockIndex);
   const table = block ? tableNode(block) : null;
@@ -729,16 +917,32 @@ export function applyTableStyle(  document: WordDocument, blockIndex: number, pr
   }
   block.borderless = preset === 'none';
   const rowCount = block.rows.length;
-  const fillFor = (rowIndex: number, cellIndex: number): string | null => {
-    if (rowIndex === 0 && headerFill) return headerFill;
-    if (cellIndex === 0 && config.firstColFill) return config.firstColFill;
-    if (config.columnBandFill && rowIndex > 0 && cellIndex % 2 === 1) return config.columnBandFill;
-    if (bandedFill && rowIndex % 2 === 1) return bandedFill;
+  // Word's Table Style Options gate which regions of the style are painted; they
+  // never change the style itself. Picking a style resets them to the regions
+  // that style defines (Word does the same when a gallery entry is applied); an
+  // option toggle keeps the flags the user set.
+  const look: WordTableLook = options?.keepLook ? tableLookOf(block) : {
+    firstRow: true,
+    lastRow: Boolean(config.lastRowBold || config.lastRowDoubleTop),
+    firstCol: Boolean(config.firstColFill || config.firstColBold),
+    lastCol: Boolean(config.lastColFill || config.lastColBold),
+    bandedRows: Boolean(bandedFill),
+    bandedCols: Boolean(config.columnBandFill),
+  };
+  block.tableLook = look;
+  writeTableLook(table, look);
+  const fillFor = (rowIndex: number, cellIndex: number, cellCount: number): string | null => {
+    if (rowIndex === 0 && headerFill && look.firstRow) return headerFill;
+    if (cellIndex === 0 && config.firstColFill && look.firstCol) return config.firstColFill;
+    if (cellCount > 1 && cellIndex === cellCount - 1 && config.lastColFill && look.lastCol) return config.lastColFill;
+    if (config.columnBandFill && look.bandedCols && rowIndex > 0 && cellIndex % 2 === 1) return config.columnBandFill;
+    if (bandedFill && look.bandedRows && rowIndex % 2 === 1) return bandedFill;
     return tableFill ?? null;
   };
   rowNodes(table).forEach((row, rowIndex) => {
-    findChildren(row, 'w:tc').forEach((cell, cellIndex) => {
-      const fill = fillFor(rowIndex, cellIndex);
+    const rowCells = findChildren(row, 'w:tc');
+    rowCells.forEach((cell, cellIndex) => {
+      const fill = fillFor(rowIndex, cellIndex, rowCells.length);
       const tcPr = ensureProperties(cell, 'w:tcPr');
       const shade = findChild(tcPr, 'w:shd');
       if (!fill) {
@@ -758,7 +962,7 @@ export function applyTableStyle(  document: WordDocument, blockIndex: number, pr
           fill: fill.startsWith('#') ? fill.toUpperCase() : `#${fill.toUpperCase()}`,
         };
       }
-      if (rowIndex === 0) {
+      if (rowIndex === 0 && look.firstRow) {
         for (const paragraph of block.rows[rowIndex]?.[cellIndex] ?? []) {
           setParagraphRunStyle(paragraph, document, {
             bold: config.headerBold,
@@ -766,14 +970,26 @@ export function applyTableStyle(  document: WordDocument, blockIndex: number, pr
             ...(config.themeFont && theme?.font ? { font: theme.font } : {}),
           });
         }
-      } else if (cellIndex === 0 && config.firstColBold) {
+      } else if (cellIndex === 0 && config.firstColBold && look.firstCol) {
         for (const paragraph of block.rows[rowIndex]?.[cellIndex] ?? []) {
           setParagraphRunStyle(paragraph, document, { bold: true, ...(config.themeFont && theme?.font ? { font: theme.font } : {}) });
         }
       }
-      if (rowIndex === rowCount - 1 && config.lastRowBold) {
+      if (rowIndex === rowCount - 1 && config.lastRowBold && look.lastRow) {
         for (const paragraph of block.rows[rowIndex]?.[cellIndex] ?? []) {
           setParagraphRunStyle(paragraph, document, { bold: true, ...(config.themeFont && theme?.font ? { font: theme.font } : {}) });
+        }
+      }
+      if (rowCells.length > 1 && cellIndex === rowCells.length - 1 && config.lastColBold) {
+        // Word's Last Column option gates the style's lastCol region; turning it off
+        // unbolds the column unless the cell is bold for another region.
+        const keepBold = (rowIndex === 0 && look.firstRow)
+          || (rowIndex === rowCount - 1 && config.lastRowBold && look.lastRow);
+        for (const paragraph of block.rows[rowIndex]?.[cellIndex] ?? []) {
+          setParagraphRunStyle(paragraph, document, {
+            bold: look.lastCol || keepBold,
+            ...(config.themeFont && theme?.font ? { font: theme.font } : {}),
+          });
         }
       }
       if (config.outerThick) {
@@ -829,6 +1045,10 @@ const TABLE_STYLE_IDS: Partial<Record<WordTableStylePreset, string>> = {
   list: 'OpenErpTableList',
   shaded: 'OpenErpTableShaded',
   none: 'OpenErpTableNone',
+  plain2: 'PlainTable2',
+  plain3: 'PlainTable3',
+  plain4: 'PlainTable4',
+  plain5: 'PlainTable5',
   gridLight: 'OpenErpTableGridLight',
   accentHeader: 'OpenErpTableAccentHeader',
   accentStriped: 'OpenErpTableAccentStriped',
@@ -848,6 +1068,10 @@ const TABLE_STYLE_IDS: Partial<Record<WordTableStylePreset, string>> = {
 /** Word's display names for its built-in table styles. */
 const TABLE_STYLE_NAMES: Partial<Record<WordTableStylePreset, string>> = {
   tableGrid: 'Table Grid',
+  plain2: 'Plain Table 2',
+  plain3: 'Plain Table 3',
+  plain4: 'Plain Table 4',
+  plain5: 'Plain Table 5',
   lightShadingAccent1: 'Light Shading Accent 1',
   lightListAccent1: 'Light List Accent 1',
   lightGridAccent1: 'Light Grid Accent 1',
@@ -890,7 +1114,9 @@ function ensureTableStylePart(document: WordDocument, preset: WordTableStylePres
   // instead of overwriting Word's own style with our approximation.
   if (existingIndex < 0 || !builtinName) {
     const stockXml = STOCK_TABLE_STYLES[styleId];
-    const style = (stockXml ? parseXml(stockXml) : null) ?? buildTableStyleNode(styleId, preset, content, builtinName);
+    const parsedStock = stockXml ? parseXml(stockXml) : null;
+    const style = (parsedStock ? (findChild(parsedStock, 'w:style') ?? parsedStock) : null)
+      ?? buildTableStyleNode(styleId, preset, content, builtinName);
     if (existingIndex >= 0) styles.children[existingIndex] = style;
     else styles.children.push(style);
     entries.set('word/styles.xml', new TextEncoder().encode(
@@ -984,26 +1210,25 @@ export function applyTableCellBorder(
   range: { row: number; cell: number; row2: number; cell2: number },
   edge: 'top' | 'left' | 'bottom' | 'right' | 'tl2br' | 'tr2bl', on: boolean, size = 4, widthPx = 1,
   line: 'single' | 'double' = 'single',
+  color?: string,
 ): boolean {
   const block = wordTableBlock(document, blockIndex);
   const table = block ? tableNode(block) : null;
   if (!block || !table) return false;
   const rows = rowNodes(table);
-  const rowStart = Math.min(range.row, range.row2);
-  const rowEnd = Math.max(range.row, range.row2);
-  const cellStart = Math.min(range.cell, range.cell2);
-  const cellEnd = Math.max(range.cell, range.cell2);
+  const cleanColor = color?.trim().replace(/^#/, '').toUpperCase();
+  const cssColor = cleanColor ? `#${cleanColor}` : undefined;
   const key = edge === 'top' ? 'borderTop'
     : edge === 'left' ? 'borderLeft'
       : edge === 'bottom' ? 'borderBottom'
         : edge === 'right' ? 'borderRight'
           : edge === 'tl2br' ? 'diagDown' : 'diagUp';
   let painted = false;
-  for (let rowIndex = rowStart; rowIndex <= rowEnd; rowIndex++) {
+  for (const { row: rowIndex, index: cellIndex } of rangeCellIndexes(block, table, range)) {
     const row = rows[rowIndex];
     if (!row) continue;
     const cells = findChildren(row, 'w:tc');
-    for (let cellIndex = cellStart; cellIndex <= cellEnd; cellIndex++) {
+    {
       const cell = cells[cellIndex];
       if (!cell) continue;
       const tcPr = ensureProperties(cell, 'w:tcPr');
@@ -1013,20 +1238,139 @@ export function applyTableCellBorder(
       node.attrs['w:val'] = on ? line : 'nil';
       node.attrs['w:sz'] = String(size);
       node.attrs['w:space'] = '0';
-      node.attrs['w:color'] = 'auto';
+      node.attrs['w:color'] = cleanColor || 'auto';
       if (!findChild(borders, name)) borders.children.push(node);
       block.cellStyles ??= [];
       block.cellStyles[rowIndex] ??= [];
       const style = block.cellStyles[rowIndex][cellIndex] ?? {};
       style[key] = on;
       style.borderWidthPx = widthPx;
-      style.borderColor = style.borderColor ?? '#000';
+      style.borderColor = cssColor ?? style.borderColor ?? '#000';
       style.borderPainter = true;
       block.cellStyles[rowIndex][cellIndex] = style;
       painted = true;
     }
   }
   return painted;
+}
+
+/** Fills the selected cell region with a solid `w:shd` colour (Word's Cell Shading). */
+/** Cells whose grid columns intersect a cell range (merged cells counted by span). */
+function rangeCellIndexes(
+  block: WordBlock, table: XmlNode,
+  range: { row: number; cell: number; row2: number; cell2: number },
+): Array<{ row: number; index: number }> {
+  const spans = (block.kind === 'table' ? block.cellSpans : undefined) ?? readTableSpans(table);
+  const rowStart = Math.min(range.row, range.row2);
+  const rowEnd = Math.max(range.row, range.row2);
+  const startColumn = Math.min(
+    cellStartColumn(spans, range.row, range.cell),
+    cellStartColumn(spans, range.row2, range.cell2),
+  );
+  const endColumn = Math.max(
+    cellStartColumn(spans, range.row, range.cell) + spanColumns(spans[range.row]?.[range.cell]),
+    cellStartColumn(spans, range.row2, range.cell2) + spanColumns(spans[range.row2]?.[range.cell2]),
+  );
+  const result: Array<{ row: number; index: number }> = [];
+  for (let rowIndex = rowStart; rowIndex <= rowEnd; rowIndex++) {
+    const rowSpans = spans[rowIndex] ?? [];
+    let column = 0;
+    for (let index = 0; index < rowSpans.length; index++) {
+      const width = spanColumns(rowSpans[index]);
+      if (column < endColumn && column + width > startColumn) result.push({ row: rowIndex, index });
+      column += width;
+    }
+  }
+  return result;
+}
+
+export function applyTableCellShading(
+  document: WordDocument, blockIndex: number,
+  range: { row: number; cell: number; row2: number; cell2: number },
+  hex: string,
+): boolean {
+  const block = wordTableBlock(document, blockIndex);
+  const table = block ? tableNode(block) : null;
+  if (!block || !table) return false;
+  const rows = rowNodes(table);
+  const fill = hex ? hex.replace(/^#/, '').toUpperCase() : '';
+  let changed = false;
+  for (const { row: rowIndex, index: cellIndex } of rangeCellIndexes(block, table, range)) {
+    const row = rows[rowIndex];
+    if (!row) continue;
+    const cells = findChildren(row, 'w:tc');
+    {
+      const cell = cells[cellIndex];
+      if (!cell) continue;
+      const tcPr = ensureProperties(cell, 'w:tcPr');
+      const shd = findChild(tcPr, 'w:shd');
+      if (!fill) {
+        if (shd) tcPr.children.splice(tcPr.children.indexOf(shd), 1);
+      } else {
+        const node = shd ?? makeNode('w:shd');
+        node.attrs['w:val'] = 'clear';
+        node.attrs['w:color'] = 'auto';
+        node.attrs['w:fill'] = fill;
+        if (!shd) insertInSchemaOrder(tcPr, node, CT_TCPR_ORDER);
+      }
+      block.cellStyles ??= [];
+      block.cellStyles[rowIndex] ??= [];
+      const style = block.cellStyles[rowIndex][cellIndex] ?? {};
+      if (fill) style.fill = `#${fill}`;
+      else delete style.fill;
+      block.cellStyles[rowIndex][cellIndex] = style;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+/** Sets one column's width (Word's Table > Width) in CSS pixels. */
+export function setTableColumnWidthPx(document: WordDocument, blockIndex: number, cellIndex: number, px: number): boolean {
+  const block = wordTableBlock(document, blockIndex);
+  const table = block ? tableNode(block) : null;
+  if (!block || !table) return false;
+  const width = Math.max(10, Math.min(1000, px));
+  const twips = Math.round(width * 15);
+  const grid = findChild(table, 'w:tblGrid');
+  const columns = grid ? findChildren(grid, 'w:gridCol') : [];
+  if (columns[cellIndex]) columns[cellIndex].attrs['w:w'] = String(twips);
+  const spans = block.cellSpans ?? readTableSpans(table);
+  for (let rowIndex = 0; rowIndex < rowNodes(table).length; rowIndex++) {
+    const row = rowNodes(table)[rowIndex];
+    const index = cellAtColumn(spans, rowIndex, cellIndex);
+    const cell = index >= 0 ? findChildren(row, 'w:tc')[index] : undefined;
+    if (!cell) continue;
+    const span = spans[rowIndex]?.[index];
+    if (span?.colSpan && span.colSpan > 1) continue;
+    const tcPr = ensureProperties(cell, 'w:tcPr');
+    const tcW = findChild(tcPr, 'w:tcW') ?? makeNode('w:tcW');
+    tcW.attrs['w:w'] = String(twips);
+    tcW.attrs['w:type'] = 'dxa';
+    if (!findChild(tcPr, 'w:tcW')) insertInSchemaOrder(tcPr, tcW, CT_TCPR_ORDER);
+  }
+  block.colWidthsPx ??= [];
+  block.colWidthsPx[cellIndex] = width;
+  return true;
+}
+
+/** Sets one row's minimum height (Word's Table > Height) in CSS pixels. */
+export function setTableRowHeightPx(document: WordDocument, blockIndex: number, rowIndex: number, px: number): boolean {
+  const block = wordTableBlock(document, blockIndex);
+  const table = block ? tableNode(block) : null;
+  if (!block || !table) return false;
+  const rows = rowNodes(table);
+  const row = rows[rowIndex];
+  if (!row) return false;
+  const height = Math.max(0, Math.min(1000, px));
+  const trPr = ensureProperties(row, 'w:trPr');
+  const trHeight = findChild(trPr, 'w:trHeight') ?? makeNode('w:trHeight');
+  trHeight.attrs['w:val'] = String(Math.round(height * 15));
+  trHeight.attrs['w:hRule'] = 'atLeast';
+  if (!findChild(trPr, 'w:trHeight')) trPr.children.push(trHeight);
+  block.rowHeights ??= [];
+  block.rowHeights[rowIndex] = height;
+  return true;
 }
 
 /** Writes (or removes) a w:tcPr child in the order Word writes it. */
@@ -1085,33 +1429,40 @@ export function mergeTableCells(
   if (!block || !table) return false;
   const rowStart = Math.min(from.row, to.row);
   const rowEnd = Math.max(from.row, to.row);
-  const cellStart = Math.min(from.cell, to.cell);
-  const cellEnd = Math.max(from.cell, to.cell);
-  if (rowStart === rowEnd && cellStart === cellEnd) return false;
   const rowNodesList = rowNodes(table);
   if (rowEnd >= rowNodesList.length || rowEnd >= block.rows.length) return false;
-  const runWidth = cellEnd - cellStart + 1;
+  const spans = block.cellSpans ?? readTableSpans(table);
+  const fromColStart = cellStartColumn(spans, from.row, from.cell);
+  const fromColEnd = fromColStart + spanColumns(spans[from.row]?.[from.cell]) - 1;
+  const toColStart = cellStartColumn(spans, to.row, to.cell);
+  const toColEnd = toColStart + spanColumns(spans[to.row]?.[to.cell]) - 1;
+  const colStart = Math.min(fromColStart, toColStart);
+  const colEnd = Math.max(fromColEnd, toColEnd);
+  const colSpan = colEnd - colStart + 1;
+  if (rowStart === rowEnd && colStart === colEnd && spanColumns(spans[rowStart]?.[from.cell]) === colSpan) return false;
+
+  const rowSliceIndices: Array<{ startIdx: number; endIdx: number }> = [];
   const targets: XmlNode[][] = [];
   for (let index = rowStart; index <= rowEnd; index++) {
     const cells = cellNodes(rowNodesList[index]);
-    if (cells.length < cellEnd + 1) return false;
-    const run = cells.slice(cellStart, cellEnd + 1);
+    const startIdx = cellAtColumn(spans, index, colStart);
+    const endIdx = cellAtColumn(spans, index, colEnd);
+    if (startIdx < 0 || endIdx < startIdx || endIdx >= cells.length) return false;
+    const run = cells.slice(startIdx, endIdx + 1);
     // A nested table inside a merged cell cannot be represented by the model yet.
     if (run.some((cell) => findChild(cell, 'w:tbl'))) return false;
     targets.push(run);
-  }
-  const spans = block.cellSpans ?? readTableSpans(table);
-  let colSpan = 0;
-  for (let index = cellStart; index <= cellEnd; index++) {
-    colSpan += spanColumns(spans[rowStart]?.[index]);
+    rowSliceIndices.push({ startIdx, endIdx });
   }
 
+  const firstIdx = rowSliceIndices[0].startIdx;
   const paragraphs: WordParagraph[] = [];
-  let firstStyle: WordCellStyle | undefined = block.cellStyles?.[rowStart]?.[cellStart];
+  let firstStyle: WordCellStyle | undefined = block.cellStyles?.[rowStart]?.[firstIdx];
   for (let index = rowStart; index <= rowEnd; index++) {
-    for (let cell = cellStart; cell <= cellEnd; cell++) {
+    const { startIdx, endIdx } = rowSliceIndices[index - rowStart];
+    for (let cell = startIdx; cell <= endIdx; cell++) {
       const cellParagraphs = block.rows[index]?.[cell] ?? [];
-      if (index === rowStart && cell === cellStart) firstStyle = block.cellStyles?.[index]?.[cell];
+      if (index === rowStart && cell === startIdx) firstStyle = block.cellStyles?.[index]?.[cell];
       // Empty filler cells of a merge add nothing but blank paragraphs.
       if (cellParagraphs.some((paragraph) => paragraph.runs.length > 0) || !paragraphs.length) {
         paragraphs.push(...cellParagraphs);
@@ -1161,11 +1512,16 @@ export function mergeTableCells(
     row.children.splice(Math.min(at, row.children.length), 0, kept);
   }
 
-  block.rows[rowStart].splice(cellStart, runWidth, paragraphs);
-  block.cellStyles?.[rowStart]?.splice(cellStart, runWidth, firstStyle);
-  for (let index = rowStart + 1; index <= rowEnd; index++) {
-    block.rows[index].splice(cellStart, runWidth, [fillers.get(index) ?? { runs: [] }]);
-    block.cellStyles?.[index]?.splice(cellStart, runWidth, undefined);
+  for (let index = rowStart; index <= rowEnd; index++) {
+    const { startIdx, endIdx } = rowSliceIndices[index - rowStart];
+    const runWidth = endIdx - startIdx + 1;
+    if (index === rowStart) {
+      block.rows[rowStart].splice(startIdx, runWidth, paragraphs);
+      block.cellStyles?.[rowStart]?.splice(startIdx, runWidth, firstStyle);
+    } else {
+      block.rows[index].splice(startIdx, runWidth, [fillers.get(index) ?? { runs: [] }]);
+      block.cellStyles?.[index]?.splice(startIdx, runWidth, undefined);
+    }
   }
   block.cellSpans = readTableSpans(table);
   return true;
@@ -1257,7 +1613,24 @@ export function splitTableCells(
     block.cellStyles?.splice(at, 0, cellNodes(node).map(() => undefined));
     rowNodesList.splice(rowIndex + height, 0, node);
   }
+  // Splitting into more columns adds grid columns; every other row widens the
+  // cell that covers the split so all rows keep the same grid width.
+  const addedColumns = Math.max(0, columnCount - layout.colSpan);
+  if (addedColumns > 0) {
+    const currentSpans = readTableSpans(table);
+    rowNodesList.forEach((rowNode, index) => {
+      if (index >= rowIndex && index < rowIndex + height) return;
+      const at = cellAtColumn(currentSpans, index, startColumn);
+      const cells = cellNodes(rowNode);
+      const cell = at >= 0 ? cells[at] : undefined;
+      if (cell) setGridSpan(cell, spanColumns(currentSpans[index]?.[at]) + addedColumns);
+    });
+  }
   block.cellSpans = readTableSpans(table);
+  const totalColumns = Math.max(1, tableColumnCount(block.cellSpans));
+  block.grid = Array.from({ length: totalColumns }, () => Math.round(10000 / totalColumns) / 100);
+  setEqualColumnWidths(table, totalColumns);
+  resetColumnWidthsPx(block);
   return true;
 }
 

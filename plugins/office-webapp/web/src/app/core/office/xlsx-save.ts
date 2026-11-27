@@ -1,41 +1,45 @@
 import { findChild, serializeXml } from '../binary/xml';
 import { readZip, writeZip, type ZipWriteEntry } from '../binary/zip';
-import type { ExcelDocument } from './types';
+import type { ExcelDocument, ExcelSheet } from './types';
 import { analysisPart, type SavedTable } from './xlsx-analysis';
 
 const XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const TABLE_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml';
 
-export async function saveXlsx(doc: ExcelDocument, original: ArrayBuffer): Promise<Uint8Array> {
-  const zip = await readZip(original);
-  let entries = zip.order.map((name) => ({ name, data: zip.entries.get(name) ?? new Uint8Array() }));
-  for (const name of ['xl/_rels/workbook.xml.rels', '[Content_Types].xml']) {
-    const bytes = doc.packageEntries?.get(name);
-    if (!bytes) continue;
-    const entry = entries.find((item) => item.name === name);
-    if (entry) entry.data = bytes;
-    else entries.push({ name, data: bytes });
-  }
-  for (const name of ['xl/styles.xml', 'xl/sharedStrings.xml']) {
-    const bytes = doc.packageEntries?.get(name);
-    if (!bytes) continue;
-    const entry = entries.find((item) => item.name === name);
-    if (entry) entry.data = bytes;
-    else entries.push({ name, data: bytes });
-  }
-  if (doc.workbookRoot) {
-    const root = findChild(doc.workbookRoot, 'workbook') ?? doc.workbookRoot;
-    const data = new TextEncoder().encode(XML_DECL + serializeXml(root));
-    const entry = entries.find((item) => item.name === 'xl/workbook.xml');
-    if (entry) entry.data = data;
-    else entries.push({ name: 'xl/workbook.xml', data });
-  }
-  for (const [name, bytes] of doc.packageEntries ?? []) {
-    if (/^xl\/comments\d*\.xml$/.test(name) || /^xl\/drawings\/vmlDrawing\d*\.vml$/.test(name)
-      || /^xl\/worksheets\/_rels\/.*\.rels$/.test(name)) {
+export async function saveXlsx(doc: ExcelDocument, original: ArrayBuffer | null): Promise<Uint8Array> {
+  const zip = original ? await readZip(original) : null;
+  let entries: ZipWriteEntry[] = zip
+    ? zip.order.map((name) => ({ name, data: zip.entries.get(name) ?? new Uint8Array() }))
+    : buildSyntheticXlsxEntries(doc);
+  if (zip) {
+    for (const name of ['xl/_rels/workbook.xml.rels', '[Content_Types].xml']) {
+      const bytes = doc.packageEntries?.get(name);
+      if (!bytes) continue;
       const entry = entries.find((item) => item.name === name);
       if (entry) entry.data = bytes;
       else entries.push({ name, data: bytes });
+    }
+    for (const name of ['xl/styles.xml', 'xl/sharedStrings.xml']) {
+      const bytes = doc.packageEntries?.get(name);
+      if (!bytes) continue;
+      const entry = entries.find((item) => item.name === name);
+      if (entry) entry.data = bytes;
+      else entries.push({ name, data: bytes });
+    }
+    if (doc.workbookRoot) {
+      const root = findChild(doc.workbookRoot, 'workbook') ?? doc.workbookRoot;
+      const data = new TextEncoder().encode(XML_DECL + serializeXml(root));
+      const entry = entries.find((item) => item.name === 'xl/workbook.xml');
+      if (entry) entry.data = data;
+      else entries.push({ name: 'xl/workbook.xml', data });
+    }
+    for (const [name, bytes] of doc.packageEntries ?? []) {
+      if (/^xl\/comments\d*\.xml$/.test(name) || /^xl\/drawings\/vmlDrawing\d*\.vml$/.test(name)
+        || /^xl\/worksheets\/_rels\/.*\.rels$/.test(name)) {
+        const entry = entries.find((item) => item.name === name);
+        if (entry) entry.data = bytes;
+        else entries.push({ name, data: bytes });
+      }
     }
   }
   const tables = doc.analysis?.tables ?? [];
@@ -57,6 +61,76 @@ export async function saveXlsx(doc: ExcelDocument, original: ArrayBuffer): Promi
     else entries.push({ name: analysis.name, data: new TextEncoder().encode(analysis.data) });
   }
   return writeZip(entries);
+}
+
+function buildSyntheticXlsxEntries(doc: ExcelDocument): ZipWriteEntry[] {
+  const enc = new TextEncoder();
+  const sheets: ExcelSheet[] = doc.sheets.length ? doc.sheets : [{ name: 'Sheet1', cells: new Map(), maxRow: 0, maxCol: 0, merges: [] }];
+  const sheetOverrides = sheets.map((_, i) =>
+    `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('');
+  const contentTypes = `${XML_DECL}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`
+    + `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>`
+    + `<Default Extension="xml" ContentType="application/xml"/>`
+    + `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>`
+    + `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`
+    + `${sheetOverrides}</Types>`;
+  const pkgRels = `${XML_DECL}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+    + `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>`
+    + `</Relationships>`;
+  const workbookRels = `${XML_DECL}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+    + sheets.map((_, i) =>
+      `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')
+    + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`
+    + `</Relationships>`;
+  const workbookXml = `${XML_DECL}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`
+    + `<sheets>${sheets.map((s, i) => `<sheet name="${escapeAttr(s.name || `Sheet${i + 1}`)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`;
+  const stylesXml = `${XML_DECL}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`
+    + `<fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>`
+    + `<fills count="1"><fill><patternFill patternType="none"/></fill></fills>`
+    + `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>`
+    + `<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellXfs></styleSheet>`;
+  const out: ZipWriteEntry[] = [
+    { name: '[Content_Types].xml', data: enc.encode(contentTypes) },
+    { name: '_rels/.rels', data: enc.encode(pkgRels) },
+    { name: 'xl/_rels/workbook.xml.rels', data: enc.encode(workbookRels) },
+    { name: 'xl/workbook.xml', data: enc.encode(workbookXml) },
+    { name: 'xl/styles.xml', data: enc.encode(stylesXml) },
+  ];
+  sheets.forEach((sheet, idx) => {
+    const byRow = new Map<number, Array<{ col: number; xml: string }>>();
+    for (const [ref, cell] of sheet.cells.entries()) {
+      const row = cell.row;
+      const list = byRow.get(row) ?? [];
+      let cellXml = '';
+      if (cell.formula) {
+        const cleanF = cell.formula.startsWith('=') ? cell.formula.slice(1) : cell.formula;
+        const val = cell.value !== '' && Number.isFinite(Number(cell.value)) ? `<v>${escapeAttr(cell.value)}</v>` : '';
+        cellXml = `<c r="${escapeAttr(ref)}"><f>${escapeAttr(cleanF)}</f>${val}</c>`;
+      } else if (cell.type === 'number' && cell.value !== '' && Number.isFinite(Number(cell.value))) {
+        cellXml = `<c r="${escapeAttr(ref)}"><v>${escapeAttr(cell.value)}</v></c>`;
+      } else if (cell.value !== '') {
+        cellXml = `<c r="${escapeAttr(ref)}" t="inlineStr"><is><t xml:space="preserve">${escapeAttr(cell.value)}</t></is></c>`;
+      }
+      if (cellXml) {
+        list.push({ col: cell.col, xml: cellXml });
+        byRow.set(row, list);
+      }
+    }
+    const rowXml = [...byRow.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([row, cells]) => `<row r="${row}">${cells.sort((a, b) => a.col - b.col).map((c) => c.xml).join('')}</row>`)
+      .join('');
+    const mergeXml = sheet.merges.length
+      ? `<mergeCells count="${sheet.merges.length}">${sheet.merges.map((m) => `<mergeCell ref="${escapeAttr(m)}"/>`).join('')}</mergeCells>`
+      : '';
+    const sheetPath = sheet.path || `xl/worksheets/sheet${idx + 1}.xml`;
+    sheet.path = sheetPath;
+    out.push({
+      name: sheetPath,
+      data: enc.encode(`${XML_DECL}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rowXml}</sheetData>${mergeXml}</worksheet>`),
+    });
+  });
+  return out;
 }
 
 function writeTableParts(doc: ExcelDocument, entries: ZipWriteEntry[], tables: SavedTable[]): void {

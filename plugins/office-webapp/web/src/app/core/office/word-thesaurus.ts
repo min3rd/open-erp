@@ -17,7 +17,7 @@ const SYNONYMS: Record<string, string[]> = {
   'dữ liệu': ['số liệu', 'thông tin', 'dữ kiện'],
   'quản lý': ['điều hành', 'quản trị', 'trông coi'],
   'kiểm tra': ['kiểm soát', 'thanh tra', 'soát xét'],
-  'phát triển': ['phát triển', 'mở rộng', 'tiến triển'],
+  'phát triển': ['tăng trưởng', 'mở rộng', 'tiến triển'],
   'xác nhận': ['phê duyệt', 'chuẩn nhận', 'đồng ý'],
   'good': ['fine', 'great', 'positive'],
   'important': ['significant', 'essential', 'critical'],
@@ -33,8 +33,11 @@ export function synonymsFor(word: string): string[] {
   const key = word.trim().toLowerCase();
   if (!key) return [];
   if (SYNONYMS[key]) return SYNONYMS[key];
+  if (key.length < 3) return [];
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const wordRe = new RegExp(`(?:^|\\s)${escaped}(?:\\s|$)`);
   for (const [term, values] of Object.entries(SYNONYMS)) {
-    if (term.includes(key) || key.includes(term)) return values;
+    if (wordRe.test(term)) return values;
   }
   return [];
 }

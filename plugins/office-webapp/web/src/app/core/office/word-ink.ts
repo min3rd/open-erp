@@ -1,5 +1,6 @@
 import { attr, descendants, findChild, parseXml, type XmlNode } from '../binary/xml';
 import type { WordDocument } from './types';
+import { ensureContentTypeXml, insertRelationshipXml } from './word-ooxml-util';
 
 export interface InkPoint { x: number; y: number; pressure?: number; }
 
@@ -195,7 +196,6 @@ function decodeTrace(text: string, channelCount: number): number[][] {
 }
 
 export function addInkStroke(document: WordDocument, strokes: InkStroke[], input: Omit<InkStroke, 'id'>): InkStroke {
-  ensureInkPart(document);
   const stroke: InkStroke = {
     ...input,
     id: newStrokeId(),
@@ -203,6 +203,7 @@ export function addInkStroke(document: WordDocument, strokes: InkStroke[], input
   };
   strokes.push(stroke);
   document.inkStrokes = strokes;
+  ensureInkPart(document);
   return stroke;
 }
 
@@ -210,11 +211,33 @@ export function removeInkStroke(document: WordDocument, strokes: InkStroke[], id
   const index = strokes.findIndex((stroke) => stroke.id === id);
   if (index >= 0) strokes.splice(index, 1);
   document.inkStrokes = strokes;
+  if (strokes.length) ensureInkPart(document);
+  else clearInk(document, strokes);
 }
 
 export function clearInk(document: WordDocument, strokes: InkStroke[]): void {
   strokes.splice(0, strokes.length);
   document.inkStrokes = strokes;
+  if (document.inkPath) document.packageEntries?.delete(document.inkPath);
+  const body = document.xmlRoot ? (findChild(document.xmlRoot, 'w:body') ?? document.xmlRoot) : null;
+  if (!body) return;
+  const bookmarkIds = new Set<string>();
+  for (const bm of descendants(body, 'w:bookmarkStart')) {
+    if (attr(bm, 'w:name') === '_InkStrokes') {
+      const id = attr(bm, 'w:id');
+      if (id !== undefined) bookmarkIds.add(id);
+    }
+  }
+  const strip = (node: XmlNode): void => {
+    node.children = node.children.filter((child) => {
+      if (child.name === 'mc:AlternateContent' && descendants(child, 'w14:contentPart').length) return false;
+      if (child.name === 'w:r' && (descendants(child, 'w14:contentPart').length || descendants(child, 'w:contentPart').length)) return false;
+      if ((child.name === 'w:bookmarkStart' || child.name === 'w:bookmarkEnd') && bookmarkIds.has(attr(child, 'w:id') ?? '')) return false;
+      strip(child);
+      return true;
+    });
+  };
+  strip(body);
 }
 
 /**
@@ -325,8 +348,8 @@ function buildInkml(document: WordDocument, strokes: InkStroke[]): XmlNode {
           name: 'inkml:trace',
           attrs: { 'xml:id': stroke.id, contextRef: '#ctx0', brushRef: `#${brushId(stroke)}` },
           text: stroke.points.map((point) => {
-            const nx = Math.max(0, Math.min(1, (point.x - WORD_INK_X_OFFSET) / WORD_INK_X_SCALE));
-            const ny = Math.max(0, Math.min(1, (point.y - WORD_INK_Y_OFFSET) / WORD_INK_Y_SCALE));
+            const nx = Math.max(0, Math.min(1, point.x));
+            const ny = Math.max(0, Math.min(1, point.y));
             const x = Math.round(nx * pageWidthIn * RESOLUTION);
             const y = Math.round(ny * pageHeightIn * RESOLUTION);
             const f = Math.round((point.pressure ?? 0.5) * RESOLUTION);
@@ -342,7 +365,7 @@ function buildInkml(document: WordDocument, strokes: InkStroke[]): XmlNode {
     attrs: {
       'xmlns:inkml': INKML_NS,
       'xmlns:oerp': 'http://open-erp.local/ink',
-      'oerp:calibrated': 'word',
+      'oerp:calibrated': 'exact',
     },
     text: '',
     children: [definitions, ...groups],
@@ -426,14 +449,11 @@ function anchorInk(document: WordDocument, relationshipId: string): void {
   if (!paragraph) return;
   paragraph.children = paragraph.children.filter((child) => {
     if (child.name === 'mc:AlternateContent' && descendants(child, 'w14:contentPart').length) return false;
-    if (child.name === 'w:r' && descendants(child, 'w:contentPart').length
-      && !descendants(child, 'w14:contentPart').length) return false;
+    if (child.name === 'w:r' && (descendants(child, 'w14:contentPart').length || descendants(child, 'w:contentPart').length)) return false;
     return true;
   });
-  if (!descendants(paragraph, 'w14:contentPart').length) {
-    const run: XmlNode = { name: 'w:r', attrs: {}, text: '', children: [inkDrawing(document, relationshipId)] };
-    paragraph.children.push(run);
-  }
+  const run: XmlNode = { name: 'w:r', attrs: {}, text: '', children: [inkDrawing(document, relationshipId)] };
+  paragraph.children.push(run);
   if (descendants(paragraph, 'w:bookmarkStart').some((node) => attr(node, 'w:name') === '_InkStrokes')) return;
   const bookmarkId = String(nextNumericId(document, 'w:bookmarkStart', 'w:id'));
   paragraph.children.push(
@@ -586,10 +606,9 @@ function inkPath(entries: Map<string, Uint8Array>): string | null {
 function addRelationship(entries: Map<string, Uint8Array> | undefined, id: string, type: string, target: string): void {
   if (!entries) return;
   const bytes = entries.get('word/_rels/document.xml.rels');
-  const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  const rel = `<Relationship Id="${id}" Type="${type}" Target="${target}" TargetMode="Internal"/>`;
-  let xml = bytes ? new TextDecoder('utf-8').decode(bytes) : `${declaration}<Relationships xmlns="${REL_NS}"></Relationships>`;
-  if (!xml.includes(`Id="${id}"`)) xml = xml.replace('</Relationships>', `${rel}</Relationships>`);
+  const rels = bytes ? new TextDecoder('utf-8').decode(bytes) : '';
+  if (rels.includes(`Id="${id}"`)) return;
+  const { xml } = insertRelationshipXml(rels, type, target, { id, targetMode: 'Internal' });
   entries.set('word/_rels/document.xml.rels', new TextEncoder().encode(xml));
 }
 
@@ -597,11 +616,7 @@ function addContentType(entries: Map<string, Uint8Array> | undefined, partName: 
   if (!entries) return;
   const bytes = entries.get('[Content_Types].xml');
   if (!bytes) return;
-  let xml = new TextDecoder('utf-8').decode(bytes);
-  if (xml.includes(`PartName="${partName}"`)) return;
-  const override = `<Override PartName="${partName}" ContentType="${contentType}"/>`;
-  if (xml.includes('</Types>')) xml = xml.replace('</Types>', `${override}</Types>`);
-  else if (/<Types[^>]*\/>/.test(xml)) xml = xml.replace(/<Types([^>]*)\/>/, `<Types$1>${override}</Types>`);
+  const xml = ensureContentTypeXml(new TextDecoder('utf-8').decode(bytes), 'Override', partName, contentType);
   entries.set('[Content_Types].xml', new TextEncoder().encode(xml));
 }
 
@@ -617,7 +632,9 @@ function serialize(node: XmlNode): string {
 }
 
 function escapeText(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return value
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function escapeAttr(value: string): string {

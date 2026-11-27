@@ -103,6 +103,7 @@ public class PluginRuntimeGatewayResource {
         UUID userId = null;
         java.util.Set<String> permissions = java.util.Set.of();
         java.util.Set<String> roles = java.util.Set.of();
+        java.util.Set<UUID> roleIds = java.util.Set.of();
         java.util.Set<UUID> branchIds = java.util.Set.of();
         // TASK-433: pre-signed downloads bypass the bearer gate. The plugin itself
         // verifies the HMAC signature + TTL against its own secret and resolves the
@@ -128,16 +129,20 @@ public class PluginRuntimeGatewayResource {
             userId = context.userId();
             permissions = context.functionalPermissions();
             roles = context.roleCodes();
+            roleIds = context.roleIds();
             branchIds = context.effectiveBranchIds();
         }
         PluginRuntimeGatewayService.GatewayResponse result = gatewayService.forward(
-                tenantId, userId, permissions, roles, branchIds, pluginKey, pluginToken, method, path,
+                tenantId, userId, permissions, roles, roleIds, branchIds, pluginKey, pluginToken, method, path,
                 UriBuilder.fromUri(uriInfo.getRequestUri()).replaceQueryParam("plugin_token")
                         .build().getRawQuery(),
                 contentType, body);
         Response.ResponseBuilder builder = Response.status(result.status());
         if (result.contentType() != null && !result.contentType().isBlank()) {
             builder.type(result.contentType());
+        }
+        if (result.headers() != null) {
+            result.headers().forEach(builder::header);
         }
         if (result.contentType() != null && result.contentType().toLowerCase().startsWith("text/html")) {
             builder.header("Cache-Control", "no-store, no-cache, must-revalidate");

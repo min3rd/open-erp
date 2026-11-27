@@ -11,6 +11,7 @@ public class TenantContext {
     private UUID tenantId;
     private UUID userId;
     private Set<String> roleCodes = Set.of();
+    private Set<UUID> roleIds = Set.of();
     private Set<String> permissions = Set.of();
     private Set<UUID> branchIds = Set.of();
     private String serviceToken;
@@ -26,6 +27,10 @@ public class TenantContext {
 
     public Set<String> roleCodes() {
         return roleCodes;
+    }
+
+    public Set<UUID> roleIds() {
+        return roleIds;
     }
 
     public Set<String> permissions() {
@@ -51,9 +56,15 @@ public class TenantContext {
 
     void set(UUID tenantId, UUID userId, Set<String> roleCodes, Set<String> permissions,
              Set<UUID> branchIds, boolean platform) {
+        set(tenantId, userId, roleCodes, Set.of(), permissions, branchIds, platform);
+    }
+
+    void set(UUID tenantId, UUID userId, Set<String> roleCodes, Set<UUID> roleIds, Set<String> permissions,
+             Set<UUID> branchIds, boolean platform) {
         this.tenantId = tenantId;
         this.userId = userId;
         this.roleCodes = roleCodes;
+        this.roleIds = roleIds == null ? Set.of() : roleIds;
         this.permissions = permissions;
         this.branchIds = branchIds == null ? Set.of() : branchIds;
         this.platform = platform;

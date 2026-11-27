@@ -4,6 +4,8 @@ import type { WordCellStyle, WordParagraph, WordTableBorders } from './types';
 import { resolveThemeColor, resolveThemeFont, type ParsedWordTheme } from './word-theme';
 
 export interface ResolvedParagraphStyle {
+  styleName?: string;
+  outlineLevel?: number;
   fontSizePt?: number;
   fontFamily?: string;
   /** w:caps in the style's run properties: text is shown in capitals. */
@@ -93,9 +95,11 @@ export function parseWordStyles(
     if (type !== 'paragraph' && type !== 'table' && type !== 'character') continue;
     if (type === 'paragraph' && attr(style, 'w:default') === '1') sheet.defaultParagraphStyle = id;
     const basedOn = attr(findChild(style, 'w:basedOn'), 'w:val') ?? undefined;
+    const styleName = attr(findChild(style, 'w:name'), 'w:val') ?? undefined;
     const styleEntry: StyleEntry = {
       basedOn,
       own: {
+        styleName,
         ...readRunMetrics(findChild(style, 'w:rPr'), theme),
         ...readParagraphMetrics(findChild(style, 'w:pPr')),
       },
@@ -249,8 +253,12 @@ function readParagraphMetrics(pPr: XmlNode | null): ResolvedParagraphStyle {
   const firstLine = Number(attr(ind, 'w:firstLine') ?? 0);
   const hanging = Number(attr(ind, 'w:hanging') ?? 0);
   const pbBefore = findChild(pPr, 'w:pageBreakBefore');
+  const outlineNode = findChild(pPr, 'w:outlineLvl');
+  const outlineRaw = outlineNode ? Number(attr(outlineNode, 'w:val') ?? NaN) : NaN;
+  const outlineLevel = Number.isFinite(outlineRaw) && outlineRaw >= 0 && outlineRaw <= 5 ? outlineRaw : undefined;
   const borderSides = readParagraphBorders(findChild(pPr, 'w:pBdr'));
   return {
+    outlineLevel,
     lineSpacing: line > 0 && rule === 'auto' ? line / 240 : undefined,
     lineHeightPx: line > 0 && rule !== 'auto' ? twipsToPx(line) : undefined,
     spaceBeforePx: before !== undefined ? twipsToPx(Number(before) || 0) : undefined,
@@ -277,7 +285,9 @@ export function readParagraphBorders(pBdr: XmlNode | null, theme?: ParsedWordThe
     if (!node) continue;
     const val = attr(node, 'w:val') ?? 'single';
     if (val === 'nil' || val === 'none') continue;
-    const sz = Math.max(1, Math.round(Number(attr(node, 'w:sz') ?? 4) / 6));
+    const szRaw = attr(node, 'w:sz');
+    if (szRaw !== undefined && Number(szRaw) === 0) continue;
+    const sz = Math.max(1, Math.round(Number(szRaw ?? 4) / 6));
     const colorAttr = attr(node, 'w:color');
     const color = colorAttr && colorAttr !== 'auto'
       ? `#${colorAttr.replace(/^#/, '')}`

@@ -28,6 +28,12 @@
             <span class="op-icon-svg op-title-caret" [innerHTML]="uiIcon('chevron_down')"></span>
           </button>
         }
+        <button type="button" class="op-title-crumb" (click)="openErpPanel()"
+                [title]="'office.menu.openErp' | translate"
+                [attr.aria-label]="(erpDocId() ? 'office.title.locationErp' : 'office.title.locationLocal') | translate">
+          <span class="op-icon-svg" [innerHTML]="uiIcon(erpDocId() ? 'cloud' : 'folder_open')"></span>
+          <span>{{ (erpDocId() ? 'office.title.locationErp' : 'office.title.locationLocal') | translate }}</span>
+        </button>
         <button type="button" class="op-word-save-pill op-rb-pop-trigger"
                 [class.op-save-ok]="!dirty()"
                 (click)="openPopover('fileStatus', $event, false, 260)"
@@ -37,7 +43,25 @@
           <span class="op-save-state">{{ (dirty() ? 'office.status.unsaved' : 'office.status.saved') | translate }}</span>
         </button>
       </div>
-      <div class="op-title-center">
+      <div class="op-mobile-quick-actions">
+        <button type="button" class="op-icon-btn" (click)="openNavTab('find')"
+                [title]="'office.rb.find' | translate" [attr.aria-label]="'office.rb.find' | translate">
+          <span class="op-icon-svg" [innerHTML]="uiIcon('find')"></span>
+        </button>
+        <button type="button" class="op-icon-btn" [class.op-tab-action-active]="commentsOpen()" (click)="toggleComments()"
+                [title]="'office.comments.title' | translate" [attr.aria-label]="'office.comments.title' | translate">
+          <span class="op-icon-svg" [innerHTML]="uiIcon('comment_multiple')"></span>
+        </button>
+        <button type="button" class="op-icon-btn op-rb-pop-trigger" (click)="openPopover('modeMenu', $event, true, 240)"
+                [title]="'office.rb.mode' | translate" [attr.aria-label]="'office.rb.mode' | translate">
+          <span class="op-icon-svg" [innerHTML]="uiIcon(activeWordMode() === 'viewing' ? 'eye' : activeWordMode() === 'suggesting' ? 'document_edit' : 'edit')"></span>
+        </button>
+        <button type="button" class="op-icon-btn op-rb-pop-trigger" (click)="openShareAction($event)"
+                [title]="'office.rb.share' | translate" [attr.aria-label]="'office.rb.share' | translate">
+          <span class="op-icon-svg" [innerHTML]="uiIcon('share')"></span>
+        </button>
+      </div>
+      <div class="op-title-center" [class.op-command-open]="commandSearchOpen()">
         <div class="op-command-wrap op-word-search-wrap">
           <span class="op-search-lead-icon op-icon-svg" [innerHTML]="uiIcon('search')"></span>
           <input #commandSearchInput class="op-command-search" type="search" [value]="commandSearchQuery()"
@@ -62,19 +86,12 @@
         </div>
       </div>
       <div class="op-title-right op-word-title-right">
-        <button type="button" class="op-icon-btn op-word-theme-btn"
-                [class.op-tab-action-active]="wordChromeDark()"
-                (click)="toggleWordDark()"
-                [title]="'office.word.dark' | translate"
-                [attr.aria-label]="'office.word.dark' | translate">
-          <span class="op-icon-svg" [innerHTML]="uiIcon(wordChromeDark() ? 'weather_sunny' : 'weather_moon')"></span>
-        </button>
-        <button type="button" class="op-icon-btn op-word-help-btn"
-                [class.op-tab-action-active]="helpOpen()"
-                (click)="toggleHelp()"
-                [title]="'office.rb.help' | translate"
-                [attr.aria-label]="'office.rb.help' | translate">
-          <span class="op-icon-svg" [innerHTML]="uiIcon('help')"></span>
+        <button type="button" class="op-icon-btn op-word-settings-btn"
+                [class.op-tab-action-active]="settingsOpen()"
+                (click)="openWordSettings()"
+                [title]="'office.word.settings' | translate"
+                [attr.aria-label]="'office.word.settings' | translate">
+          <span class="op-icon-svg" [innerHTML]="uiIcon('settings')"></span>
         </button>
         <span class="op-user-avatar" [title]="authorName()">{{ authorInitials() }}</span>
       </div>
@@ -219,10 +236,10 @@
           </button>
           @if (fileSubmenu() === 'copy') {
             <div class="op-word-file-flyout" role="menu">
-              <button type="button" role="menuitem" (click)="save(); fileMenuOpen.set(false)" [disabled]="!buffers() || saving()">
+              <button type="button" role="menuitem" (click)="save(); fileMenuOpen.set(false)" [disabled]="!doc() || saving()">
                 <span class="op-icon-svg" [innerHTML]="uiIcon('save')"></span><span>{{ 'office.menu.save' | translate }}</span>
               </button>
-              <button type="button" role="menuitem" (click)="exportOriginal(); fileMenuOpen.set(false)" [disabled]="!buffers()">
+              <button type="button" role="menuitem" (click)="exportOriginal(); fileMenuOpen.set(false)" [disabled]="!doc()">
                 <span class="op-icon-svg" [innerHTML]="uiIcon('arrow_download')"></span><span>{{ 'office.word.file.downloadCopy' | translate }}</span>
               </button>
               <button type="button" role="menuitem" (click)="saveToErp(); fileMenuOpen.set(false)" [disabled]="!doc() || erpBusy()">
@@ -269,9 +286,19 @@
           <span class="op-icon-svg" [innerHTML]="uiIcon('rename')"></span>
           <span class="op-file-drop-label">{{ 'office.menu.rename' | translate }}</span>
         </button>
+        <button type="button" role="menuitem" class="op-file-drop-item" (mouseenter)="fileSubmenu.set(null)" (click)="openVersionHistory()">
+          <span class="op-icon-svg" [innerHTML]="uiIcon('refresh')"></span>
+          <span class="op-file-drop-label">{{ 'office.file.versionHistory' | translate }}</span>
+        </button>
         <button type="button" role="menuitem" class="op-file-drop-item" (mouseenter)="fileSubmenu.set(null)" (click)="toggleInfo()">
           <span class="op-icon-svg" [innerHTML]="uiIcon('info')"></span>
           <span class="op-file-drop-label">{{ 'office.action.info' | translate }}</span>
+        </button>
+        <button type="button" role="menuitem" class="op-file-drop-item op-file-drop-danger" (mouseenter)="fileSubmenu.set(null)"
+                (click)="requestDeleteDocument()" [disabled]="!erpDocId()"
+                [title]="(!erpDocId() ? 'office.file.deleteLocalHint' : 'office.file.delete') | translate">
+          <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span>
+          <span class="op-file-drop-label">{{ 'office.file.delete' | translate }}</span>
         </button>
         <button type="button" role="menuitem" class="op-file-drop-item" (mouseenter)="fileSubmenu.set(null)" (click)="closeDocument(); fileMenuOpen.set(false)">
           <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
@@ -291,9 +318,9 @@
           <button type="button" class="op-backstage-item" [class.op-backstage-active]="backstageTab() === 'open'" (click)="backstageTab.set('open')">{{ 'office.action.open' | translate }}</button>
           <button type="button" class="op-backstage-item" [class.op-backstage-active]="backstageTab() === 'info'" (click)="backstageTab.set('info')">{{ 'office.action.info' | translate }}</button>
           <div class="op-backstage-sep"></div>
-          <button type="button" class="op-backstage-item" (click)="save(); fileMenuOpen.set(false)" [disabled]="!buffers() || saving()">{{ 'office.menu.save' | translate }}</button>
-          <button type="button" class="op-backstage-item" (click)="save(); fileMenuOpen.set(false)" [disabled]="!buffers() || saving()">{{ 'office.menu.saveAs' | translate }}</button>
-          <button type="button" class="op-backstage-item" (click)="exportOriginal(); fileMenuOpen.set(false)" [disabled]="!buffers()">{{ 'office.action.export' | translate }}</button>
+          <button type="button" class="op-backstage-item" (click)="save(); fileMenuOpen.set(false)" [disabled]="!doc() || saving()">{{ 'office.menu.save' | translate }}</button>
+          <button type="button" class="op-backstage-item" (click)="save(); fileMenuOpen.set(false)" [disabled]="!doc() || saving()">{{ 'office.menu.saveAs' | translate }}</button>
+          <button type="button" class="op-backstage-item" (click)="exportOriginal(); fileMenuOpen.set(false)" [disabled]="!doc()">{{ 'office.action.export' | translate }}</button>
           <button type="button" class="op-backstage-item" (click)="print(); fileMenuOpen.set(false)">{{ 'office.menu.print' | translate }}</button>
           <button type="button" class="op-backstage-item" (click)="openSharePanel(); fileMenuOpen.set(false)" [disabled]="!erpDocId()">{{ 'office.menu.share' | translate }}</button>
           <div class="op-backstage-sep"></div>
@@ -363,16 +390,16 @@
     }
 
     @if (app() === 'word') {
-      <div class="op-ribbon op-ribbon-word" [attr.data-tab]="activeTab()" [class.op-ribbon-single]="ribbonMode() === 'single'"
+      <div class="op-ribbon op-ribbon-word" [attr.data-tab]="activeTab()" [class.op-ribbon-single]="ribbonSingleLayout()"
            [class.op-ribbon-tabs-only]="ribbonMode() === 'tabs' && !ribbonOverlayOpen()"
            [class.op-ribbon-overlay]="ribbonMode() === 'tabs' && ribbonOverlayOpen()"
            (mousedown)="onChromeMouseDown($event)" role="toolbar">
-        @if (ribbonMode() !== 'tabs' || ribbonOverlayOpen()) {
+        @if (ribbonMode() !== 'tabs' || ribbonOverlayOpen() || narrowWordPage()) {
           @for (group of wordRibbonGroups(); track group.id) {
-            <div class="op-rb-group" [attr.data-group]="group.id" [style.--thumb-accent]="word()?.theme?.accent ?? null">
+            <div class="op-rb-group" [attr.data-group]="group.id" [class.op-rb-hidden-group]="isRibbonGroupHidden(group.id)" [style.--thumb-accent]="word()?.theme?.accent ?? null">
               <div class="op-rb-group-body">
                 @for (row of ribbonRows(group); track $index) {
-                <div class="op-rb-row">
+                <div class="op-rb-row" [class.op-rb-row-compact]="row[0]?.compactRow">
                 @for (item of row; track item.id) {
                   @switch (item.control ?? item.id) {
                     @case ('fontName') {
@@ -405,7 +432,7 @@
                       <button type="button" class="op-rb op-rb-swatch-btn op-rb-pop-trigger" [attr.data-id]="'fontColor'"
                               (click)="openPopover('fontColor', $event, false, 236)"
                               [title]="'office.rb.fontColor' | translate" [attr.aria-label]="'office.rb.fontColor' | translate">
-                        <span class="op-rb-icon op-icon-layered" [style.--op-swatch]="currentWordColor() === '#000000' ? '#d13438' : currentWordColor()" [innerHTML]="layeredIcon('text_color', 'text_color_accent')"></span>
+                        <span class="op-rb-icon op-icon-swatch" [style.--op-swatch]="currentWordColor() === '#000000' ? '#d13438' : currentWordColor()" [innerHTML]="iconHtml('fontColor')"></span>
                         <span class="op-rb-caret-tri"></span>
                       </button>
                     }
@@ -413,7 +440,7 @@
                       <button type="button" class="op-rb op-rb-swatch-btn op-rb-pop-trigger" [attr.data-id]="'highlight'"
                               (click)="openPopover('highlight', $event, false, 196)"
                               [title]="'office.word.highlight' | translate" [attr.aria-label]="'office.word.highlight' | translate">
-                        <span class="op-rb-icon op-icon-layered" [style.--op-swatch]="currentWordHighlightHex()" [innerHTML]="layeredIcon('highlight', 'highlight_accent')"></span>
+                        <span class="op-rb-icon op-icon-swatch" [style.--op-swatch]="currentWordHighlightHex()" [innerHTML]="iconHtml('highlight')"></span>
                         <span class="op-rb-caret-tri"></span>
                       </button>
                     }
@@ -421,7 +448,7 @@
                       <button type="button" class="op-rb op-rb-swatch-btn op-rb-pop-trigger" [attr.data-id]="'shading'"
                               (click)="openPopover('shading', $event, false, 236)"
                               [title]="'office.rb.shading' | translate" [attr.aria-label]="'office.rb.shading' | translate">
-                        <span class="op-rb-icon op-icon-layered" [style.--op-swatch]="currentParagraphShading()" [innerHTML]="layeredIcon('color_fill', 'color_fill_accent')"></span>
+                        <span class="op-rb-icon op-icon-swatch" [style.--op-swatch]="currentParagraphShading()" [innerHTML]="iconHtml('shading')"></span>
                         <span class="op-rb-caret-tri"></span>
                       </button>
                     }
@@ -495,21 +522,34 @@
                     }
                     @case ('style') {
                       @if (ribbonMode() === 'single') {
-                        <button type="button" class="op-rb-style-pill op-rb-pop-trigger" [attr.data-id]="'styles'"
-                                (click)="openPopover('styles', $event, false, 296)" [title]="'office.word.style' | translate">
-                          <span class="op-style-pill-aa" [attr.data-style]="currentWordStyle()">Aa</span>
-                          <span class="op-rb-style-pill-text">{{ currentStyleLabelKey() | translate }}</span>
-                          <span class="op-rb-caret-tri"></span>
-                        </button>
-                      } @else {
-                        <div class="op-rb-styles">
-                          @for (option of wordStyleOptions.slice(0, 5); track option.value) {
+                        <div class="op-rb-styles op-rb-styles-single">
+                          @for (option of wordStyleOptions.slice(0, 3); track option.value) {
                             <button type="button" class="op-rb-style-card"
                                     [attr.data-style]="option.value"
                                     [class.op-rb-active]="currentWordStyle() === option.value"
                                     [title]="option.labelKey | translate"
                                     (click)="setWordStyle(option.value)">
                               <span class="op-rb-style-name">{{ option.labelKey | translate }}</span>
+                            </button>
+                          }
+                          <button type="button" class="op-rb-style-more-btn op-rb-pop-trigger" [attr.data-id]="'styles'"
+                                  [class.op-rb-active]="activePopover()?.kind === 'styles'"
+                                  (click)="openPopover('styles', $event, false, 296)"
+                                  [title]="'office.word.headingsAndOtherStyles' | translate"
+                                  [attr.aria-label]="'office.word.headingsAndOtherStyles' | translate">
+                            <span class="op-rb-caret-tri"></span>
+                          </button>
+                        </div>
+                      } @else {
+                        <div class="op-rb-styles">
+                          @for (option of wordStyleOptions.slice(0, 3); track option.value) {
+                            <button type="button" class="op-rb-style-card"
+                                    [attr.data-style]="option.value"
+                                    [class.op-rb-active]="currentWordStyle() === option.value"
+                                    [title]="option.labelKey | translate"
+                                    (click)="setWordStyle(option.value)">
+                              <span class="op-rb-style-name">{{ option.labelKey | translate }}</span>
+                              <span class="op-rb-style-sub">{{ stylePreview(option.value) }}</span>
                             </button>
                           }
                           <button type="button" class="op-rb-style-more-btn op-rb-pop-trigger" [attr.data-id]="'styles'"
@@ -627,8 +667,8 @@
                     @case ('pageSize') {
                       <select class="op-rb-select" [value]="pageSize()" (change)="applyWordPageSize($any($event.target).value)"
                               [title]="'office.rb.pageSize' | translate" [attr.aria-label]="'office.rb.pageSize' | translate">
-                        <option value="A4">A4</option>
-                        <option value="Letter">Letter</option>
+                        <option value="A4">{{ 'office.word.pageSize.a4' | translate }}</option>
+                        <option value="Letter">{{ 'office.word.pageSize.letter' | translate }}</option>
                       </select>
                     }
                     @case ('columns') {
@@ -663,6 +703,199 @@
                         <option value="none">{{ 'office.word.table.lineNone' | translate }}</option>
                       </select>
                     }
+                    @case ('lineNumbersMenu') {
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'lineNumbers'"
+                              [class.op-rb-active]="activePopover()?.kind === 'lineNumbers'"
+                              (click)="openPopover('lineNumbers', $event, false, 220)"
+                              [title]="'office.word.lineNumbers' | translate" [attr.aria-label]="'office.word.lineNumbers' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('numbering')"></span>
+                        <span class="op-rb-label">{{ 'office.word.lineNumbers' | translate }}</span>
+                        <span class="op-rb-caret-tri"></span>
+                      </button>
+                    }
+                    @case ('layoutMore') {
+                      <button type="button" class="op-rb op-rb-compact op-rb-pop-trigger" [attr.data-id]="'layoutMore'"
+                              [class.op-rb-active]="layoutOpen()"
+                              (click)="toggleLayout()"
+                              [title]="'office.rb.moreOptions' | translate" [attr.aria-label]="'office.rb.moreOptions' | translate">
+                        <span class="op-rb-glyph">…</span>
+                      </button>
+                    }
+                    @case ('tableStyleMore') {
+                      <button type="button" class="op-rb op-rb-caret op-rb-caret-alone op-rb-pop-trigger" [attr.data-id]="'tableStyleMore'"
+                              [class.op-rb-active]="activePopover()?.kind === 'tableStyles'"
+                              (click)="openPopover('tableStyles', $event, false, 296)"
+                              [title]="'office.word.table.moreStyles' | translate" [attr.aria-label]="'office.word.table.moreStyles' | translate">
+                        <span class="op-rb-caret-tri"></span>
+                      </button>
+                    }
+                    @case ('tableColor') {
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'tableColor'"
+                              [class.op-rb-active]="activePopover()?.kind === 'tableColor'"
+                              (click)="openPopover('tableColor', $event, false, 236)"
+                              [title]="'office.word.table.tableColor' | translate" [attr.aria-label]="'office.word.table.tableColor' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('tableColor')"></span>
+                        <span class="op-rb-caret-tri"></span>
+                      </button>
+                    }
+                    @case ('cellShading') {
+                      <button type="button" class="op-rb op-rb-drop op-rb-swatch-btn op-rb-pop-trigger" [attr.data-id]="'cellShading'"
+                              [class.op-rb-active]="activePopover()?.kind === 'cellShading'"
+                              (click)="openPopover('cellShading', $event, false, 236)"
+                              [title]="'office.word.table.cellShading' | translate" [attr.aria-label]="'office.word.table.cellShading' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('cellShading')"></span>
+                        <span class="op-rb-label">{{ 'office.word.table.cellShading' | translate }}</span>
+                        <span class="op-rb-caret-tri"></span>
+                      </button>
+                    }
+                    @case ('styleOptions') {
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'styleOptions'"
+                              [class.op-rb-active]="activePopover()?.kind === 'tableStyleOptions'"
+                              (click)="openPopover('tableStyleOptions', $event, false, 200)"
+                              [title]="'office.word.table.styleOptions' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('styleOptions')"></span>
+                        <span class="op-rb-label">{{ 'office.word.table.styleOptions' | translate }}</span>
+                        <span class="op-rb-caret-tri"></span>
+                      </button>
+                    }
+                    @case ('tableStyleHeaderRow') {
+                      <button type="button" class="op-rb op-rb-toggle" [attr.data-id]="'tableStyleHeaderRow'"
+                              [class.op-rb-active]="tableHeaderOn()"
+                              (click)="setWordTableHeaderRow(!tableHeaderOn())"
+                              [title]="'office.word.table.headerRow' | translate" [attr.aria-label]="'office.word.table.headerRow' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('tableStyleHeaderRow')"></span>
+                        <span class="op-rb-label">{{ 'office.word.table.headerRow' | translate }}</span>
+                      </button>
+                    }
+                    @case ('tableStyleBandedRows') {
+                      <button type="button" class="op-rb op-rb-toggle" [attr.data-id]="'tableStyleBandedRows'"
+                              [class.op-rb-active]="tableLook().bandedRows"
+                              (click)="toggleWordTableOption('bandedRows', !tableLook().bandedRows)"
+                              [title]="'office.word.table.styleBanded' | translate" [attr.aria-label]="'office.word.table.styleBanded' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('tableStyleBandedRows')"></span>
+                        <span class="op-rb-label">{{ 'office.word.table.styleBanded' | translate }}</span>
+                      </button>
+                    }
+                    @case ('tableStyleFirstColumn') {
+                      <button type="button" class="op-rb op-rb-toggle" [attr.data-id]="'tableStyleFirstColumn'"
+                              [class.op-rb-active]="tableLook().firstCol"
+                              (click)="toggleWordTableOption('firstCol', !tableLook().firstCol)"
+                              [title]="'office.word.table.styleFirstCol' | translate" [attr.aria-label]="'office.word.table.styleFirstCol' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('tableStyleFirstColumn')"></span>
+                        <span class="op-rb-label">{{ 'office.word.table.styleFirstCol' | translate }}</span>
+                      </button>
+                    }
+                    @case ('tableStyleBandedColumns') {
+                      <button type="button" class="op-rb op-rb-toggle" [attr.data-id]="'tableStyleBandedColumns'"
+                              [class.op-rb-active]="tableLook().bandedCols"
+                              (click)="toggleWordTableOption('bandedCols', !tableLook().bandedCols)"
+                              [title]="'office.word.table.styleBandedColumns' | translate" [attr.aria-label]="'office.word.table.styleBandedColumns' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('tableStyleBandedColumns')"></span>
+                        <span class="op-rb-label">{{ 'office.word.table.styleBandedColumns' | translate }}</span>
+                      </button>
+                    }
+                    @case ('tableStyleLastRow') {
+                      <button type="button" class="op-rb op-rb-toggle" [attr.data-id]="'tableStyleLastRow'"
+                              [class.op-rb-active]="tableLook().lastRow"
+                              (click)="toggleWordTableOption('lastRow', !tableLook().lastRow)"
+                              [title]="'office.word.table.styleLastRow' | translate" [attr.aria-label]="'office.word.table.styleLastRow' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('tableStyleLastRow')"></span>
+                        <span class="op-rb-label">{{ 'office.word.table.styleLastRow' | translate }}</span>
+                      </button>
+                    }
+                    @case ('tableStyleLastColumn') {
+                      <button type="button" class="op-rb op-rb-toggle" [attr.data-id]="'tableStyleLastColumn'"
+                              [class.op-rb-active]="tableLook().lastCol"
+                              (click)="toggleWordTableOption('lastCol', !tableLook().lastCol)"
+                              [title]="'office.word.table.styleLastColumn' | translate" [attr.aria-label]="'office.word.table.styleLastColumn' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('tableStyleLastColumn')"></span>
+                        <span class="op-rb-label">{{ 'office.word.table.styleLastColumn' | translate }}</span>
+                      </button>
+                    }
+                    @case ('tableMore') {
+                      <button type="button" class="op-rb op-rb-compact op-rb-pop-trigger" [attr.data-id]="'tableMore'"
+                              [class.op-rb-active]="activePopover()?.kind === 'tableOptions'"
+                              (click)="openPopover('tableOptions', $event, true, 220)"
+                              [title]="'office.rb.moreOptions' | translate" [attr.aria-label]="'office.rb.moreOptions' | translate">
+                        <span class="op-rb-glyph">…</span>
+                      </button>
+                    }
+                    @case ('pictureStylesMore') {
+                      <button type="button" class="op-rb op-rb-caret op-rb-caret-alone op-rb-pop-trigger" [attr.data-id]="'pictureStylesMore'"
+                              [class.op-rb-active]="activePopover()?.kind === 'pictureStyles'"
+                              (click)="openPopover('pictureStyles', $event, false, 240)"
+                              [title]="'office.word.picture.stylesMore' | translate" [attr.aria-label]="'office.word.picture.stylesMore' | translate">
+                        <span class="op-rb-caret-tri"></span>
+                      </button>
+                    }
+                    @case ('pictureBorder') {
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'pictureBorder'"
+                              [class.op-rb-active]="activePopover()?.kind === 'pictureBorder'"
+                              (click)="openPopover('pictureBorder', $event, false, 236)"
+                              [title]="'office.word.picture.border' | translate" [attr.aria-label]="'office.word.picture.border' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('pictureBorder')"></span>
+                        <span class="op-rb-label">{{ 'office.word.picture.border' | translate }}</span>
+                        <span class="op-rb-caret-tri"></span>
+                      </button>
+                    }
+                    @case ('pictureCrop') {
+                      <button type="button" class="op-rb" [attr.data-id]="'pictureCrop'"
+                              [class.op-rb-active]="pictureCropMode()"
+                              (click)="togglePictureCropMode()"
+                              [title]="'office.word.picture.crop' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('pictureCrop')"></span>
+                        <span class="op-rb-label">{{ 'office.word.picture.crop' | translate }}</span>
+                      </button>
+                      <button type="button" class="op-rb op-rb-caret op-rb-caret-alone op-rb-pop-trigger" [attr.data-id]="'pictureCropMore'"
+                              [class.op-rb-active]="activePopover()?.kind === 'pictureCropMenu' || activePopover()?.kind === 'pictureCrop'"
+                              (click)="openPopover('pictureCropMenu', $event, false, 180)"
+                              [title]="'office.word.picture.crop' | translate">
+                        <span class="op-rb-caret-tri"></span>
+                      </button>
+                    }
+                    @case ('multilevelList') {
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'multilevelList'"
+                              [class.op-rb-active]="activePopover()?.kind === 'multilevelList'"
+                              (click)="openPopover('multilevelList', $event, false, 240)"
+                              [title]="'office.word.list.multilevel' | translate"
+                              [attr.aria-label]="'office.word.list.multilevel' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('multilevelList')"></span>
+                        <span class="op-rb-caret-tri"></span>
+                      </button>
+                    }
+                    @case ('specialIndent') {
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'specialIndent'"
+                              [class.op-rb-active]="activePopover()?.kind === 'specialIndent'"
+                              (click)="openPopover('specialIndent', $event, false, 220)"
+                              [title]="'office.word.specialIndent' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('specialIndent')"></span>
+                        <span class="op-rb-caret-tri"></span>
+                      </button>
+                    }
+                    @case ('lockAspect') {
+                      <label class="op-rb-check" [title]="'office.word.picture.lockAspect' | translate">
+                        <input type="checkbox" [checked]="wordLockAspect()" (change)="wordLockAspect.set($any($event.target).checked)" />
+                        <span class="op-rb-label">{{ 'office.word.picture.lockAspect' | translate }}</span>
+                      </label>
+                    }
+                    @case ('metricSpin') {
+                      <label class="op-rb-metric" [title]="item.labelKey | translate" [attr.data-value]="wordMetricValue(item.id)">
+                        <span class="op-rb-metric-label">{{ item.labelKey | translate }}</span>
+                        <span class="op-rb-metric-box">
+                          <input type="number" class="op-rb-metric-input" min="0" [step]="wordMetricStep(item.id)"
+                                 [value]="wordMetricValue(item.id)"
+                                 (change)="commitWordMetric(item.id, $any($event.target).value)"
+                                 [attr.aria-label]="item.labelKey | translate" />
+                          <span class="op-rb-metric-unit">{{ wordMetricUnit(item.id) }}</span>
+                          <span class="op-rb-metric-stepper">
+                            <button type="button" class="op-rb-metric-step" (click)="stepWordMetric(item.id, 1)"
+                                    [attr.aria-label]="item.labelKey | translate" tabindex="-1"></button>
+                            <button type="button" class="op-rb-metric-step op-rb-metric-step-down" (click)="stepWordMetric(item.id, -1)"
+                                    [attr.aria-label]="item.labelKey | translate" tabindex="-1"></button>
+                          </span>
+                        </span>
+                      </label>
+                    }
                     @default {
                       <span class="op-rb-split" [class.op-rb-split-block]="item.large">
                       <button type="button" class="op-rb" [attr.data-id]="item.id" [class.op-rb-large]="item.large"
@@ -674,6 +907,9 @@
                               (click)="runWordCommand(item.id)">
                         @if (item.id.startsWith('tableStyle')) {
                           <span class="op-rb-table-thumb" [attr.data-preset]="item.id"></span>
+                        } @else if (item.kind) {
+                          <span class="op-rb-picture-thumb" [attr.data-kind]="item.kind"
+                                [innerHTML]="pictureSwatch(item.id)"></span>
                         } @else if ((item.large || item.compact || item.labeled || ribbonMode() === 'single') && ribbonIcon(item.id).length) {
                           <span class="op-rb-icon" [innerHTML]="iconHtml(item.id)"></span>
                         }
@@ -694,13 +930,20 @@
                 }
               </div>
               <div class="op-rb-group-label">{{ group.labelKey | translate }}</div>
-              @if (group.launcher && ribbonMode() === 'classic') {
+              @if (group.launcher && (ribbonMode() === 'classic' || group.id === 'font' || group.id === 'paragraph')) {
                 <button type="button" class="op-rb-launcher" (click)="runRibbonLauncher(group.launcher)"
                         [title]="'office.rb.groupOptions' | translate" [attr.aria-label]="'office.rb.groupOptions' | translate">
                   <span class="op-rb-launcher-icon"></span>
                 </button>
               }
             </div>
+          }
+          @if (ribbonHiddenGroups().length) {
+            <button type="button" class="op-rb op-rb-overflow op-rb-pop-trigger" data-id="ribbonOverflow"
+                    (click)="openRibbonCaret('ribbonOverflow', $event)"
+                    [title]="'office.rb.moreOptions' | translate" [attr.aria-label]="'office.rb.moreOptions' | translate">
+              <span class="op-icon-svg" [innerHTML]="iconHtml('moreHome')"></span>
+            </button>
           }
           <button type="button" class="op-rb op-ribbon-display-btn op-rb-pop-trigger"
                   (click)="openPopover('ribbonOptions', $event, true, 232)"
@@ -725,8 +968,8 @@
       <div class="op-ribbon" role="toolbar">
         <div class="op-ribbon-group">
           <button type="button" class="op-ribbon-btn" (click)="pickFile()">{{ 'office.action.open' | translate }}</button>
-          <button type="button" class="op-ribbon-btn" (click)="save()" [disabled]="!buffers() || saving()">{{ 'office.action.save' | translate }}</button>
-          <button type="button" class="op-ribbon-btn" (click)="exportOriginal()" [disabled]="!buffers()">{{ 'office.action.export' | translate }}</button>
+          <button type="button" class="op-ribbon-btn" (click)="save()" [disabled]="!doc() || saving()">{{ 'office.action.save' | translate }}</button>
+          <button type="button" class="op-ribbon-btn" (click)="exportOriginal()" [disabled]="!doc()">{{ 'office.action.export' | translate }}</button>
           <button type="button" class="op-ribbon-btn" (click)="print()">{{ 'office.action.print' | translate }}</button>
           @if (app() === 'ppt') {
             <button type="button" class="op-ribbon-btn" (click)="present()">{{ 'office.action.present' | translate }}</button>
@@ -773,6 +1016,30 @@
         <span>{{ errorMessageKey(error()!) | translate }}</span>
         <code>{{ error() }}</code>
         <button type="button" class="op-text-btn" (click)="error.set(null)">{{ 'office.action.dismiss' | translate }}</button>
+      </div>
+    }
+    @if (pendingDiscardAction(); as discard) {
+      <div class="op-warning-banner op-discard-banner" role="alertdialog" aria-live="polite">
+        <span class="op-icon-svg op-warning-icon" [innerHTML]="uiIcon('info')"></span>
+        <div class="op-warning-messages">
+          <span>{{ discard.labelKey | translate }}</span>
+        </div>
+        <div class="op-warning-actions">
+          <button type="button" class="op-primary op-discard-confirm-btn" (click)="confirmPendingDiscard()">{{ 'office.confirm.discard' | translate }}</button>
+          <button type="button" class="op-text-btn op-discard-cancel-btn" (click)="cancelPendingDiscard()">{{ 'office.confirm.cancel' | translate }}</button>
+        </div>
+      </div>
+    }
+    @if (confirmDeleteOpen()) {
+      <div class="op-warning-banner op-discard-banner op-delete-banner" role="alertdialog" aria-live="polite">
+        <span class="op-icon-svg op-warning-icon" [innerHTML]="uiIcon('delete')"></span>
+        <div class="op-warning-messages">
+          <span>{{ 'office.confirm.deleteDoc' | translate }}</span>
+        </div>
+        <div class="op-warning-actions">
+          <button type="button" class="op-primary op-delete-confirm-btn" (click)="confirmDeleteDocument()" [disabled]="deleteBusy()">{{ 'office.file.delete' | translate }}</button>
+          <button type="button" class="op-text-btn" (click)="cancelDeleteDocument()">{{ 'office.confirm.cancel' | translate }}</button>
+        </div>
       </div>
     }
 
@@ -862,6 +1129,120 @@
           <span class="op-icon-svg" [innerHTML]="uiIcon('arrow_upload')"></span>
           <span>{{ 'office.workspace.drop' | translate }}</span>
         </div>
+
+        @if (recentFiles().length) {
+          <div class="op-start-recent op-data-table-wrap">
+            <div class="op-data-toolbar">
+              <strong class="op-data-title">{{ 'office.recent.title' | translate }}</strong>
+              <input class="op-data-search" type="search" [value]="recentSearch()"
+                     (input)="recentSearch.set($any($event.target).value); recentPage.set(1)"
+                     [placeholder]="'office.table.searchPlaceholder' | translate"
+                     [attr.aria-label]="'office.table.searchPlaceholder' | translate" />
+              <select class="op-data-select" [value]="recentTypeFilter()"
+                      (change)="recentTypeFilter.set($any($event.target).value); recentPage.set(1)"
+                      [attr.aria-label]="'office.table.col.type' | translate">
+                <option value="all">{{ 'office.table.filter.all' | translate }}</option>
+                <option value="word">Word</option>
+                <option value="excel">Excel</option>
+                <option value="ppt">PowerPoint</option>
+                <option value="pdf">PDF</option>
+              </select>
+              <button type="button" class="op-icon-btn" (click)="recentColsOpen.update(v => !v)"
+                      [title]="'office.table.columns' | translate" [attr.aria-label]="'office.table.columns' | translate">
+                <span class="op-icon-svg" [innerHTML]="uiIcon('options')"></span>
+              </button>
+            </div>
+            @if (recentColsOpen()) {
+              <div class="op-col-config">
+                @for (col of recentColumns(); track col.key; let first = $first; let last = $last) {
+                  <div class="op-col-config-row">
+                    <label><input type="checkbox" [checked]="col.visible" (change)="toggleRecentColumn(col.key)" /> {{ col.labelKey | translate }}</label>
+                    <span>
+                      <button type="button" class="op-icon-btn" [disabled]="first" (click)="moveRecentColumn(col.key, -1)" [attr.aria-label]="'office.table.moveLeft' | translate">
+                        <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
+                      </button>
+                      <button type="button" class="op-icon-btn" [disabled]="last" (click)="moveRecentColumn(col.key, 1)" [attr.aria-label]="'office.table.moveRight' | translate">
+                        <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_right')"></span>
+                      </button>
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+            <div class="op-data-table-scroll">
+              <table class="op-data-table">
+                <thead>
+                  <tr>
+                    @for (col of recentColumns(); track col.key) {
+                      @if (col.visible) {
+                        <th>
+                          <button type="button" class="op-sort-btn" (click)="toggleRecentSort(col.key)">
+                            <span>{{ col.labelKey | translate }}</span>
+                            @if (recentSortKey() === col.key) {
+                              <span class="op-icon-svg" [innerHTML]="uiIcon(recentSortDir() === 'asc' ? 'chevron_left' : 'chevron_down')"></span>
+                            }
+                          </button>
+                        </th>
+                      }
+                    }
+                    <th class="op-col-actions"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of pagedRecentFiles(); track item.fileName + item.openedAt) {
+                    <tr (click)="openRecentItem(item)" (contextmenu)="openRecentRowMenu(item, $event)">
+                      @for (col of recentColumns(); track col.key) {
+                        @if (col.visible) {
+                          <td>
+                            @switch (col.key) {
+                              @case ('fileName') { <span class="op-data-primary">{{ item.fileName }}</span> }
+                              @case ('app') { <span>{{ ('office.app.' + item.app) | translate }}</span> }
+                              @case ('sizeBytes') { <span>{{ formatBytesLabel(item.sizeBytes) }}</span> }
+                              @case ('openedAt') { <span>{{ item.openedAt.slice(0, 10) }}</span> }
+                            }
+                          </td>
+                        }
+                      }
+                      <td class="op-col-actions">
+                        <button type="button" class="op-icon-btn op-row-more-btn"
+                                (click)="$event.stopPropagation(); openRecentRowMenu(item, $event)"
+                                [title]="'office.rb.moreOptions' | translate" [attr.aria-label]="'office.rb.moreOptions' | translate">
+                          <span class="op-icon-svg" [innerHTML]="uiIcon('more_horizontal')"></span>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <div class="op-data-footer">
+              <span class="op-data-count">{{ filteredRecentFiles().length }} {{ 'office.table.items' | translate }}</span>
+              <select class="op-data-select" [value]="recentPageSize()" (change)="recentPageSize.set(+$any($event.target).value); recentPage.set(1)"
+                      [attr.aria-label]="'office.table.rowsPerPage' | translate">
+                @for (n of [10, 25, 50]; track n) { <option [value]="n">{{ n }}</option> }
+              </select>
+              <div class="op-data-pager">
+                <button type="button" class="op-icon-btn" [disabled]="recentPage() <= 1" (click)="recentPage.update(p => p - 1)" [attr.aria-label]="'office.action.prev' | translate">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
+                </button>
+                <span>{{ recentPage() }} / {{ recentTotalPages() }}</span>
+                <button type="button" class="op-icon-btn" [disabled]="recentPage() >= recentTotalPages()" (click)="recentPage.update(p => p + 1)" [attr.aria-label]="'office.action.next' | translate">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_right')"></span>
+                </button>
+              </div>
+            </div>
+            @if (recentRowMenu(); as menu) {
+              <div class="op-context-menu op-data-ctx" role="menu" [style.left.px]="menu.x" [style.top.px]="menu.y" (click)="$event.stopPropagation()">
+                <button type="button" role="menuitem" (click)="recentRowMenu.set(null); openRecentItem(menu.item)">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('folder_open')"></span><span>{{ 'office.action.open' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" (click)="removeRecentItem(menu.item)">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span><span>{{ 'office.table.removeRecent' | translate }}</span>
+                </button>
+              </div>
+            }
+          </div>
+        }
       </section>
     }
 
@@ -875,11 +1256,11 @@
       @if (wordProtected()) {
         <div class="op-protected-banner">{{ 'office.rb.protectedBanner' | translate }}</div>
       }
-      @if (!warningsDismissed() && (doc()?.warnings?.length || wordReadOnlyLegacy())) {
+      @if (!warningsDismissed() && (compatibilityWarnings().length || wordReadOnlyLegacy())) {
         <div class="op-warning-banner" role="status">
           <span class="op-icon-svg op-warning-icon" [innerHTML]="uiIcon('info')"></span>
           <div class="op-warning-messages">
-            @for (code of doc()?.warnings ?? []; track $index) {
+            @for (code of compatibilityWarnings(); track $index) {
               <span>{{ warningMessageKey(code) | translate }}</span>
             }
           </div>
@@ -898,7 +1279,71 @@
       @if (headerFooterEdit()) {
         <div class="op-hf-editing-bar">
           <span class="op-hf-editing-label">{{ (headerFooterEdit() === 'header' ? 'office.word.header' : 'office.word.footer') | translate }}</span>
+          <span class="op-hf-section-badge">{{ headerFooterEditSection() + 1 }}</span>
+          <div class="op-hf-rich-tools">
+            <button type="button" class="op-icon-btn" [class.op-rb-active]="headerRichBold()"
+                    (mousedown)="$event.preventDefault()" (click)="applyHeaderFooterRichTool('bold')"
+                    [title]="'office.word.bold' | translate" [attr.aria-label]="'office.word.bold' | translate">
+              <span class="op-icon-svg" [innerHTML]="iconHtml('bold')"></span>
+            </button>
+            <button type="button" class="op-icon-btn" [class.op-rb-active]="headerRichItalic()"
+                    (mousedown)="$event.preventDefault()" (click)="applyHeaderFooterRichTool('italic')"
+                    [title]="'office.word.italic' | translate" [attr.aria-label]="'office.word.italic' | translate">
+              <span class="op-icon-svg" [innerHTML]="iconHtml('italic')"></span>
+            </button>
+            <button type="button" class="op-icon-btn" [class.op-rb-active]="headerRichAlign() === 'left'"
+                    (mousedown)="$event.preventDefault()" (click)="applyHeaderFooterRichTool('left')"
+                    [title]="'office.word.align.left' | translate" [attr.aria-label]="'office.word.align.left' | translate">
+              <span class="op-icon-svg" [innerHTML]="iconHtml('alignLeft')"></span>
+            </button>
+            <button type="button" class="op-icon-btn" [class.op-rb-active]="headerRichAlign() === 'center'"
+                    (mousedown)="$event.preventDefault()" (click)="applyHeaderFooterRichTool('center')"
+                    [title]="'office.word.align.center' | translate" [attr.aria-label]="'office.word.align.center' | translate">
+              <span class="op-icon-svg" [innerHTML]="iconHtml('alignCenter')"></span>
+            </button>
+            <button type="button" class="op-icon-btn" [class.op-rb-active]="headerRichAlign() === 'right'"
+                    (mousedown)="$event.preventDefault()" (click)="applyHeaderFooterRichTool('right')"
+                    [title]="'office.word.align.right' | translate" [attr.aria-label]="'office.word.align.right' | translate">
+              <span class="op-icon-svg" [innerHTML]="iconHtml('alignRight')"></span>
+            </button>
+          </div>
           <button type="button" class="op-text-btn" (click)="finishHeaderFooterEdit()">{{ 'office.word.closeHeaderFooter' | translate }}</button>
+        </div>
+      }
+      @if (immersive()) {
+        <div class="op-immersive-bar" role="toolbar" [attr.aria-label]="'office.word.immersive' | translate">
+          <span>{{ 'office.word.immersive' | translate }}</span>
+          <label class="op-hf-check">
+            <span>{{ 'office.rb.fontSize' | translate }}</span>
+            <input type="range" min="14" max="28" step="2" [value]="immersiveFontSize()"
+                   (input)="immersiveFontSize.set(+$any($event.target).value)" />
+            <span>{{ immersiveFontSize() }}{{ 'office.unit.pt' | translate }}</span>
+          </label>
+          <select class="op-share-select" [value]="immersiveFont()" (change)="immersiveFont.set($any($event.target).value)"
+                  [attr.aria-label]="'office.word.fontFamily' | translate">
+            @for (font of wordFonts; track font) { <option [value]="font">{{ font }}</option> }
+          </select>
+          <button type="button" class="op-text-btn" [class.op-ribbon-active]="immersiveSpacing() === 1.9"
+                  (click)="immersiveSpacing.set(immersiveSpacing() === 1.9 ? 1.5 : 1.9)">{{ 'office.word.immersive.spacing' | translate }}</button>
+          <select class="op-share-select" [value]="immersiveTheme()" (change)="immersiveTheme.set($any($event.target).value)"
+                  [attr.aria-label]="'office.word.immersive.theme' | translate">
+            <option value="light">{{ 'office.word.immersive.light' | translate }}</option>
+            <option value="sepia">{{ 'office.word.immersive.sepia' | translate }}</option>
+            <option value="dark">{{ 'office.word.immersive.dark' | translate }}</option>
+          </select>
+          <select class="op-share-select" [value]="immersiveLineFocus()" (change)="immersiveLineFocus.set($any(+$any($event.target).value))"
+                  [attr.aria-label]="'office.word.immersive.lineFocus' | translate">
+            <option [value]="0">{{ 'office.word.immersive.focusOff' | translate }}</option>
+            <option [value]="1">1 {{ 'office.word.immersive.line' | translate }}</option>
+            <option [value]="3">3 {{ 'office.word.immersive.lines' | translate }}</option>
+            <option [value]="5">5 {{ 'office.word.immersive.lines' | translate }}</option>
+          </select>
+          @if (immersiveSpeechSupported) {
+            <button type="button" class="op-text-btn" [class.op-ribbon-active]="immersiveSpeaking()" (click)="toggleImmersiveSpeech()">
+              {{ (immersiveSpeaking() ? 'office.word.immersive.stopRead' : 'office.word.immersive.readAloud') | translate }}
+            </button>
+          }
+          <button type="button" class="op-text-btn" (click)="exitReadingAndImmersive()">{{ 'office.action.close' | translate }}</button>
         </div>
       }
       <div class="op-word-shell-body">
@@ -915,24 +1360,50 @@
                    [style.left.px]="rulerLeftPx()">
                 <div class="op-word-ruler"
                      [style.width.px]="wordRulerWidthPx()"
-                     [style.zoom]="zoom() / 100">
+                     [style.zoom]="zoom() / 100"
+                     (click)="onRulerTrackClick($event)">
+                  <button type="button" class="op-word-ruler-tabtype"
+                          (click)="cycleRulerTabStopType(); $event.stopPropagation()"
+                          [title]="'office.word.tabStop.' + activeTabStopType() | translate"
+                          [attr.aria-label]="'office.word.tabStop.' + activeTabStopType() | translate">{{ activeTabStopType() === 'left' ? '⌊' : activeTabStopType() === 'center' ? '⊥' : activeTabStopType() === 'right' ? '⌋' : '⟘' }}</button>
                   <span class="op-word-ruler-shade-left" [style.width.px]="wordPageMargin('left')"></span>
                   <span class="op-word-ruler-shade-right" [style.width.px]="wordPageMargin('right')"></span>
-                  @for (inch of wordRulerInches(); track inch) {
-                    <span class="op-word-ruler-num" [style.left.px]="wordPageMargin('left') + inch * 96">{{ inch }}</span>
+                  @for (mark of wordRulerMarks(); track mark.value) {
+                    <span class="op-word-ruler-num" [style.left.px]="wordPageMargin('left') + mark.offsetPx">{{ mark.value }}</span>
                   }
-                  <span class="op-word-ruler-margin op-ruler-drag" [style.left.px]="wordPageMargin('left') + 1"
+                  <span class="op-word-ruler-margin op-ruler-drag" [style.left.px]="wordPageMargin('left')"
                         (pointerdown)="onRulerDragStart('marginLeft', $event)"></span>
-                  <span class="op-word-ruler-margin op-ruler-drag" [style.left]="'calc(100% - ' + (wordPageMargin('right') - 1) + 'px)'"
+                  <span class="op-word-ruler-margin op-ruler-drag" [style.left]="'calc(100% - ' + wordPageMargin('right') + 'px)'"
                         (pointerdown)="onRulerDragStart('marginRight', $event)"></span>
+                  <span class="op-word-ruler-indent op-ruler-drag" [style.left.px]="wordCurrentFirstIndentPx()"
+                        (pointerdown)="onRulerDragStart('firstIndent', $event)"></span>
                   <span class="op-word-ruler-indent op-ruler-drag" [style.left.px]="wordCurrentIndentPx()"
                         (pointerdown)="onRulerDragStart('indent', $event)"></span>
+                  <span class="op-word-ruler-indent op-ruler-drag" [style.left.px]="wordCurrentRightIndentPx()"
+                        (pointerdown)="onRulerDragStart('indentRight', $event)"></span>
+                  @for (tab of wordParagraphTabs(); track $index) {
+                    <span class="op-word-ruler-tab op-ruler-drag" [attr.data-align]="tab.align"
+                          [style.left.px]="wordPageMargin('left') + tab.posPx"
+                          (pointerdown)="onRulerTabStopPointerDown($index, $event)"
+                          (contextmenu)="removeRulerTabStop($index, $event)"></span>
+                  }
                 </div>
               </div>
             </div>
           }
           <div class="op-word-scroll" (scroll)="onWordScroll($event)" (wheel)="onWordWheel($event)">
-      <section class="op-word-stage" [class.op-word-dark]="wordDark()" [class.op-word-immersive]="immersive()" [class.op-word-continuous]="!separatePages()" [class.op-word-web]="webLayout()" [class.op-word-hyphenate]="hyphenationMode() === 'automatic'" [attr.lang]="documentLang()" [style.zoom]="zoom() / 100"
+      <section class="op-word-stage"
+               [class.op-word-dark]="wordDark()"
+               [class.op-word-immersive]="immersive()"
+               [class.op-immersive-sepia]="immersive() && immersiveTheme() === 'sepia'"
+               [class.op-immersive-dark]="immersive() && immersiveTheme() === 'dark'"
+               [class.op-immersive-focus-1]="immersive() && immersiveLineFocus() === 1"
+               [class.op-immersive-focus-3]="immersive() && immersiveLineFocus() === 3"
+               [class.op-immersive-focus-5]="immersive() && immersiveLineFocus() === 5"
+               [style.font-size.px]="immersive() ? immersiveFontSize() : null"
+               [style.font-family]="immersive() ? immersiveFont() : null"
+               [style.line-height]="immersive() ? immersiveSpacing() : null"
+               [class.op-word-continuous]="!separatePages()" [class.op-word-web]="webLayout()" [class.op-word-hyphenate]="hyphenationMode() === 'automatic'" [attr.lang]="documentLang()" [style.zoom]="zoom() / 100"
                (contextmenu)="openWordContextMenu($event)" (click)="onWordStageClick($event)"
                [attr.data-measured]="measuredParagraphs()" [attr.data-settled]="wordSettled() ? 'true' : 'false'" [attr.data-measure-attempts]="wordMeasureAttempts()">
         <ng-template #floatContent let-run="run">
@@ -957,7 +1428,16 @@
               </div>
             }
           } @else if (run.imagePath && wordImageUrl(run.imagePath); as url) {
-            <img class="op-word-float-image" [src]="url" [attr.alt]="run.alt ?? ''" />
+            <span class="op-word-image-frame op-word-image-frame-block" [class.op-crop-clip]="pictureFrameFor(run)"
+                  [style.width.px]="floatWidth(run)" [style.height.px]="floatHeight(run)">
+              <img class="op-word-float-image" [src]="url" [attr.alt]="run.alt ?? ''"
+                   [style]="pictureImageStyle(run, true)"
+                   [style.opacity]="run.transparency ? (100 - run.transparency) / 100 : null"
+                   [style.outline]="run.pictureBorder ? run.pictureBorder.widthPx + 'px solid ' + run.pictureBorder.color : null"
+                   [style.border-radius]="pictureRadius(run)"
+                   [style.box-shadow]="run.pictureStyle === 'dropShadow' || run.pictureStyle === 'beveledMatte' || run.pictureStyle === 'reflectedRounded' ? '0 3px 8px rgba(0, 0, 0, 0.38)' : null" />
+              <ng-container *ngTemplateOutlet="cropHandles; context: { run }"></ng-container>
+            </span>
           } @else if (run.textBox) {
             <div class="op-word-float-box"
                  [class.op-shape-round]="run.textBox.shape === 'roundRect'"
@@ -965,15 +1445,51 @@
                  [class.op-shape-line]="run.textBox.shape === 'line'"
                  [style.background]="run.textBox.fill ?? '#EAF1FB'"
                  [style.border-color]="run.textBox.outline ?? null"
-                 [style.min-height.px]="run.textBox.height">{{ run.textBox.text }}</div>
+                 [style.min-height.px]="run.textBox.height">
+              @if (editingTextBox() === run) {
+                <textarea class="op-textbox-inline-edit" [value]="textBoxInlineDraft()"
+                          (input)="textBoxInlineDraft.set($any($event.target).value)"
+                          (click)="$event.stopPropagation()"
+                          (pointerdown)="$event.stopPropagation()"
+                          (keydown.escape)="cancelWordTextBoxEdit(); $event.stopPropagation()"
+                          (keydown.control.enter)="commitWordTextBoxEdit(run, textBoxInlineDraft()); $event.stopPropagation()"
+                          (blur)="commitWordTextBoxEdit(run, $any($event.target).value)"></textarea>
+              } @else {
+                {{ run.textBox.text }}
+              }
+            </div>
+          }
+        </ng-template>
+
+        <ng-template #cropHandles let-run="run">
+          @if (selectedWordObject() === run) {
+            @if (pictureCropMode()) {
+              @for (handle of pictureCropHandles; track handle) {
+                <span class="op-crop-handle" [attr.data-handle]="handle"
+                      (pointerdown)="startPictureCropDrag($event, run, handle)"
+                      (pointermove)="movePictureCropDrag($event)"
+                      (pointerup)="endPictureCropDrag()"
+                      (pointercancel)="endPictureCropDrag()"></span>
+              }
+            } @else {
+              <span class="op-rotate-handle"
+                    (pointerdown)="startObjectRotateDrag($event, run)"></span>
+              @for (handle of pictureCropHandles; track handle) {
+                <span class="op-crop-handle op-resize-handle" [attr.data-handle]="handle"
+                      (pointerdown)="startObjectResizeDrag($event, run, handle)"></span>
+              }
+            }
           }
         </ng-template>
 
         <ng-template #wordRunTpl let-run="run" let-index="index">
           @if (run.pageBreak) {
             <span class="op-word-pagebreak" contenteditable="false" [attr.data-run-index]="index">{{ 'office.word.pageBreak' | translate }}</span>
+          } @else if (run.columnBreak) {
+            <span class="op-word-colbreak" contenteditable="false" [attr.data-run-index]="index">{{ 'office.word.columnBreak' | translate }}</span>
           } @else if (run.noteRef) {
-            <sup class="op-note-ref" [title]="noteTooltip(run.noteRef)" [attr.data-run-index]="index">{{ run.noteRef.label }}</sup>
+            <sup class="op-note-ref" [title]="noteTooltip(run.noteRef)" [attr.data-run-index]="index"
+                 (click)="jumpToNoteFromRef(run.noteRef, $event)">{{ run.noteRef.label }}</sup>
           } @else if (run.equation) {
             <span class="op-equation op-equation-inline" contenteditable="false" [attr.data-run-index]="index" [innerHTML]="mathMlHtml(run.equation.mathMl)"></span>
           } @else if (run.chart; as chart) {
@@ -1014,7 +1530,7 @@
             <span class="op-word-unsupported-img" contenteditable="false" [attr.data-run-index]="index">{{ 'office.word.unsupportedImage' | translate }} ({{ run.unsupportedImageFormat }})</span>
           } @else if (run.link) {
             <a class="op-word-link" [class.op-word-anchor]="run.link.startsWith('#')" [href]="run.link" target="_blank" rel="noopener noreferrer"
-               [attr.data-run-index]="index" (click)="onWordAnchor($event, run.link)">{{ run.text }}</a>
+               [attr.data-run-index]="index" (click)="onWordAnchor($event, run.link, run)">{{ run.text }}</a>
           } @else if (run.videoUrl) {
             <a class="op-word-video" [href]="run.videoUrl" target="_blank" rel="noopener noreferrer" [attr.data-run-index]="index">{{ 'office.word.video' | translate }}</a>
           } @else if (run.textBox && !run.float) {
@@ -1026,12 +1542,37 @@
                  [style.border-color]="run.textBox.outline ?? null"
                  [class.op-object-selected]="selectedWordInline() === run"
                  [style.width.px]="run.textBox.width" [style.min-height.px]="run.textBox.height"
-                 (click)="selectWordObject($event, run)">{{ run.textBox.text }}</div>
+                 [style.position]="'relative'"
+                 (click)="selectWordObject($event, run)"
+                 (dblclick)="editWordTextBox(run, $event)">
+              @if (editingTextBox() === run) {
+                <textarea class="op-textbox-inline-edit" [value]="textBoxInlineDraft()"
+                          (input)="textBoxInlineDraft.set($any($event.target).value)"
+                          (click)="$event.stopPropagation()"
+                          (pointerdown)="$event.stopPropagation()"
+                          (keydown.escape)="cancelWordTextBoxEdit(); $event.stopPropagation()"
+                          (keydown.control.enter)="commitWordTextBoxEdit(run, textBoxInlineDraft()); $event.stopPropagation()"
+                          (blur)="commitWordTextBoxEdit(run, $any($event.target).value)"></textarea>
+              } @else {
+                {{ run.textBox.text }}
+              }
+              <ng-container *ngTemplateOutlet="cropHandles; context: { run }"></ng-container>
+            </div>
           } @else if (!run.float && run.imagePath && wordImageUrl(run.imagePath); as url) {
-            <img class="op-word-image" [src]="url" [attr.alt]="run.alt ?? ''" [attr.data-run-index]="index"
-                 [class.op-object-selected]="selectedWordInline() === run"
-                 [style.width.px]="run.imageWidth" [style.height.px]="run.imageHeight"
-                 contenteditable="false" (click)="selectWordObject($event, run)" />
+            <span class="op-word-image-frame" contenteditable="false"
+                  [class.op-crop-clip]="pictureFrameFor(run)"
+                  [style.width.px]="run.imageWidth" [style.height.px]="run.imageHeight">
+              <img class="op-word-image" [src]="url" [attr.alt]="run.alt ?? ''" [attr.data-run-index]="index"
+                   [class.op-object-selected]="selectedWordInline() === run"
+                   [style]="pictureImageStyle(run)"
+                   [style.opacity]="run.transparency ? (100 - run.transparency) / 100 : null"
+                   [style.transform]="run.rotate ? 'rotate(' + run.rotate + 'deg)' : null"
+                   [style.outline]="run.pictureBorder ? run.pictureBorder.widthPx + 'px solid ' + run.pictureBorder.color : null"
+                   [style.border-radius]="pictureRadius(run)"
+                   [style.box-shadow]="run.pictureStyle === 'dropShadow' || run.pictureStyle === 'beveledMatte' || run.pictureStyle === 'reflectedRounded' ? '0 3px 8px rgba(0, 0, 0, 0.38)' : null"
+                   (click)="selectWordObject($event, run)" />
+              <ng-container *ngTemplateOutlet="cropHandles; context: { run }"></ng-container>
+            </span>
           } @else if (run.smartArt) {
             <div class="op-word-smartart" contenteditable="false" [class.op-object-selected]="selectedWordInline() === run"
                  [style.width.px]="run.smartArt.widthPx" [style.min-height.px]="run.smartArt.heightPx"
@@ -1042,7 +1583,7 @@
             </div>
           } @else {
             <span [style]="runStyle(run)" [class.op-merge-field]="wordRunHighlighted(run)"
-                  [class.op-merge-rule]="run.mergeRule" [attr.data-run-index]="index">{{ wordRunText(run) }}</span>
+                  [class.op-merge-rule]="run.mergeRule" [attr.data-run-index]="index">@if (hasChecklistPrefix(run, index)) {<span class="op-word-check" contenteditable="false" (click)="toggleChecklistRun(run, $event)">{{ wordRunText(run).slice(0, 1) }}</span>{{ wordRunText(run).slice(1) }}} @else if (run.text.includes('\t')) {@for (part of wordTabParts(run); track $index; let lastPart = $last) {{{ part }}@if (!lastPart) {<span class="op-word-tab-seg" [class]="wordTabLeaderClass(run, $index)" [style.min-width.px]="wordTabWidthPx(run, $index)"></span>}}} @else {{{ wordRunText(run) }}}</span>
           }
         </ng-template>
 
@@ -1052,18 +1593,23 @@
              [style.line-height]="wordLineHeight(paragraph)"
              [style.margin-top.px]="paragraph.spaceBeforePx ?? null"
              [style.margin-bottom.px]="paragraph.spaceAfterPx ?? null"
+             [style.padding-left.px]="wordIndentPx(paragraph.indent)"
              [style.text-indent.px]="wordTextIndentPx(paragraph)"
-             [style.padding-right.px]="paragraph.indentRight ? wordIndentPx(paragraph.indentRight) : null">
-            @for (run of paragraph.runs; track $index) {
-              <ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>
-            }
-          </p>
+             [style.padding-right.px]="paragraph.indentRight ? wordIndentPx(paragraph.indentRight) : null"
+             [style.text-align]="paragraph.align ?? null"
+             [style.direction]="paragraph.rtl ? 'rtl' : null"
+             [style.background]="paragraph.shading ?? null"
+             [style.tab-size]="wordParagraphTabSize(paragraph)"
+             [attr.data-list]="paragraph.listType ?? null"
+             [attr.data-list-level]="paragraph.listLevel ?? 0">@for (run of paragraph.runs; track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}</p>
         </ng-template>
 
-        <ng-template #tableTemplate let-rows="rows" let-nested="nested" let-depth="depth" let-rowOffset="rowOffset" let-blockIndex="blockIndex" let-grid="grid" let-rowHeights="rowHeights" let-cellStyles="cellStyles" let-cellSpans="cellSpans" let-splitRow="splitRow" let-align="align" let-widthPct="widthPct" let-rowMap="rowMap" let-fragment="fragment" let-tableWidthPx="tableWidthPx" let-colWidthsPx="colWidthsPx" let-borderless="borderless" let-tableBorders="tableBorders">
+        <ng-template #tableTemplate let-rows="rows" let-nested="nested" let-depth="depth" let-rowOffset="rowOffset" let-blockIndex="blockIndex" let-nestedPath="nestedPath" let-grid="grid" let-rowHeights="rowHeights" let-cellStyles="cellStyles" let-cellSpans="cellSpans" let-splitRow="splitRow" let-splitRows="splitRows" let-align="align" let-widthPct="widthPct" let-rowMap="rowMap" let-fragment="fragment" let-tableWidthPx="tableWidthPx" let-colWidthsPx="colWidthsPx" let-borderless="borderless" let-tableBorders="tableBorders">
+          <div class="op-word-table-wrap">
           <table class="op-word-table" [class.op-word-nested-table]="depth > 0" [class.op-word-table-borderless]="borderless" [attr.data-block]="blockIndex ?? null"
+                 [attr.data-nested-path]="nestedPath ?? null"
                  [attr.data-split]="splitRow ? 'true' : null" [attr.data-fragment]="fragment ? 'true' : null"
-                 [attr.contenteditable]="splitRow ? 'false' : null"
+                 [attr.contenteditable]="splitRow || splitRows ? 'false' : null"
                  [style.width.px]="tableWidthPx ?? null"
                  [style.width.%]="tableWidthPx == null && depth === 0 ? (widthPct ?? 100) : null"
                  [style.max-width]="tableWidthPx == null ? null : 'none'"
@@ -1090,22 +1636,49 @@
                     <td [style]="wordTableCellStyle(cellStyles?.[rowIndex]?.[cellIndex], tableBorders, rowIndex, cellIndex, rows.length, row.length, borderless)" [attr.data-cell]="cellIndex"
                         [attr.colspan]="wordCellColSpan(cellSpans, rowIndex, cellIndex)"
                         [attr.rowspan]="wordCellRowSpan(cellSpans, rowIndex, cellIndex)"
+                        [attr.contenteditable]="!(splitRows?.[rowIndex] ?? splitRow) && (blockIndex !== null || nestedPath) ? null : 'false'"
                         [class.op-word-cell-selected]="isWordCellSelected(blockIndex, rowMap?.[rowIndex] ?? (rowOffset + rowIndex), cellIndex)">
-                      @if (depth === 0 && blockIndex !== null && !splitRow) {
+                      @if (depth === 0 && blockIndex !== null && !(splitRows?.[rowIndex] ?? splitRow)) {
                         @for (paragraph of cell; track $index; let paragraphIndex = $index) {
                           <p [style.font-size.px]="wordParagraphFontPx(paragraph)"
                              [style.font-family]="paragraph.fontFamily ?? null"
                              [style.line-height]="wordLineHeight(paragraph)"
                              [style.margin-top.px]="paragraph.spaceBeforePx ?? null"
                              [style.margin-bottom.px]="paragraph.spaceAfterPx ?? null"
+                             [style.padding-left.px]="wordIndentPx(paragraph.indent)"
+                             [style.padding-right.px]="paragraph.indentRight ? wordIndentPx(paragraph.indentRight) : null"
+                             [style.text-indent.px]="wordTextIndentPx(paragraph)"
+                             [style.text-align]="paragraph.align ?? null"
+                             [style.direction]="paragraph.rtl ? 'rtl' : null"
+                             [style.background]="paragraph.shading ?? null"
+                             [style.tab-size]="wordParagraphTabSize(paragraph)"
+                             [attr.data-list]="paragraph.listType ?? null"
+                             [attr.data-list-level]="paragraph.listLevel ?? 0"
                              [attr.data-cell-block]="blockIndex"
                              [attr.data-cell-row]="rowMap?.[rowIndex] ?? (rowOffset + rowIndex)"
                              [attr.data-cell-col]="cellIndex"
-                             [attr.data-cell-p]="paragraph.sourceIndex ?? paragraphIndex">
-                            @for (run of paragraph.runs; track $index) {
-                              <ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>
-                            }
-                          </p>
+                             [attr.data-cell-p]="paragraph.sourceIndex ?? paragraphIndex">@for (run of paragraph.runs; track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}@if (isEmptyWordParagraph(paragraph)) {<br class="op-word-empty-br" />}</p>
+                        }
+                      } @else if (depth > 0 && nestedPath && !(splitRows?.[rowIndex] ?? splitRow)) {
+                        @for (paragraph of cell; track $index; let paragraphIndex = $index) {
+                          <p [style.font-size.px]="wordParagraphFontPx(paragraph)"
+                             [style.font-family]="paragraph.fontFamily ?? null"
+                             [style.line-height]="wordLineHeight(paragraph)"
+                             [style.margin-top.px]="paragraph.spaceBeforePx ?? null"
+                             [style.margin-bottom.px]="paragraph.spaceAfterPx ?? null"
+                             [style.padding-left.px]="wordIndentPx(paragraph.indent)"
+                             [style.padding-right.px]="paragraph.indentRight ? wordIndentPx(paragraph.indentRight) : null"
+                             [style.text-indent.px]="wordTextIndentPx(paragraph)"
+                             [style.text-align]="paragraph.align ?? null"
+                             [style.direction]="paragraph.rtl ? 'rtl' : null"
+                             [style.background]="paragraph.shading ?? null"
+                             [style.tab-size]="wordParagraphTabSize(paragraph)"
+                             [attr.data-list]="paragraph.listType ?? null"
+                             [attr.data-list-level]="paragraph.listLevel ?? 0"
+                             [attr.data-nested-path]="nestedPath"
+                             [attr.data-cell-row]="rowIndex"
+                             [attr.data-cell-col]="cellIndex"
+                             [attr.data-cell-p]="paragraphIndex">@for (run of paragraph.runs; track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}@if (isEmptyWordParagraph(paragraph)) {<br class="op-word-empty-br" />}</p>
                         }
                       } @else {
                         @for (paragraph of cell; track $index) {
@@ -1113,7 +1686,7 @@
                         }
                       }
                       @for (child of nestedTablesIn(nested, rowOffset + rowIndex, cellIndex); track $index) {
-                        <ng-container *ngTemplateOutlet="tableTemplate; context: { rows: child.rows, nested: child.nested, depth: depth + 1, rowOffset: 0, blockIndex: null, grid: child.grid, rowHeights: child.rowHeights, cellStyles: child.cellStyles, cellSpans: child.cellSpans, splitRow: false, tableWidthPx: child.tableWidthPx, colWidthsPx: child.colWidthsPx }"></ng-container>
+                        <ng-container *ngTemplateOutlet="tableTemplate; context: { rows: child.rows, nested: child.nested, depth: depth + 1, rowOffset: 0, blockIndex: null, nestedPath: nestedTablePath(blockIndex, nestedPath, nested, child), grid: child.grid, rowHeights: child.rowHeights, cellStyles: child.cellStyles, cellSpans: child.cellSpans, splitRow: false, tableWidthPx: child.tableWidthPx, colWidthsPx: child.colWidthsPx, borderless: child.borderless, tableBorders: child.tableBorders }"></ng-container>
                       }
                     </td>
                     }
@@ -1122,14 +1695,21 @@
               }
             </tbody>
           </table>
+          </div>
         </ng-template>
-        @for (page of wordPages(); track page.index + ':' + wordDomVersion()) {
+        @for (page of wordPages(); track page.index + ':' + page.domVer) {
         <article class="op-word-page"
                  [attr.data-page]="page.index"
                  [attr.contenteditable]="wordEditEnabled && !wordLocked() ? 'true' : 'false'"
+                 [class.op-word-page-hf-edit]="headerFooterEdit() !== null"
                  (click)="focusWordPage(page, $event); captureWordTable($event)"
                  (keyup)="captureWordTable($event)"
                  (input)="onWordPageInput($event)"
+                 (compositionstart)="onWordComposition(true)"
+                 (compositionend)="onWordComposition(false, $event)"
+                 (copy)="onWordNativeCopy($event)"
+                 (cut)="onWordNativeCut($event)"
+                 (paste)="onWordNativePaste($event)"
                  (mousedown)="beginWordCellDrag($event)"
                  (mousemove)="extendWordCellDrag($event)"
                  (keydown)="onWordPageKeydown($event)"
@@ -1141,9 +1721,9 @@
                  [style.padding-bottom.px]="narrowWordPage() ? null : wordPageMargin('bottom', page)"
                  [style.padding-left.px]="narrowWordPage() ? null : wordPageMargin('left', page)"
                  [style.padding-right.px]="narrowWordPage() ? null : wordPageMargin('right', page)"
-                 [style.border-style]="pageBorderCss()"
-                 [style.border-color]="pageBorderColorCss()"
-                 [style.border-width.px]="pageBorderPx() || 1"
+                 [style.border-style]="pageBorderCss(page)"
+                 [style.border-color]="pageBorderColorCss(page)"
+                 [style.border-width.px]="pageBorderPx(page) || 1"
                  [class.op-show-marks]="showMarks()"
                  [style.--op-accent]="word()?.theme?.accent ?? null"
                  [style.--op-theme-font]="word()?.theme?.font ?? null"
@@ -1154,6 +1734,8 @@
           }
           @if (headerForPage(page); as header) {
             <div class="op-word-header" contenteditable="false"
+                 [style.left.px]="wordPageMargin('left', page)"
+                 [style.right.px]="wordPageMargin('right', page)"
                  [class.op-word-hf-editing]="headerFooterEdit() === 'header' && headerFooterEditSection() === (page.sectionIndex ?? 0)"
                  [class.op-word-hf-empty]="!(headerFooterEdit() === 'header' && headerFooterEditSection() === (page.sectionIndex ?? 0)) && !header.text && !header.tableRows?.length && !wordHeaderImages(header).length"
                  [title]="headerFooterEdit() === 'header' ? ('office.word.closeHeaderFooter' | translate) : ('office.word.doubleClickHeader' | translate)"
@@ -1165,7 +1747,7 @@
               }
               @if (headerFooterEdit() === 'header' && headerFooterEditSection() === (page.sectionIndex ?? 0)) {
                 <div class="op-word-header-text op-word-header-edit" contenteditable="true"
-                     (blur)="commitHeaderFooterEdit('header', $event)">{{ headerText() }}</div>
+                     (focus)="setActiveHeaderFooterEl($event)" (blur)="commitHeaderFooterEdit('header', $event)">{{ headerText() }}</div>
               } @else if (header.tableRows?.length) {
                 <table class="op-hf-table">
                   @for (hfRow of header.tableRows; track $index) {
@@ -1182,13 +1764,15 @@
             </div>
           } @else if (!isSuppressedTitlePg(page, 'header')) {
             <div class="op-word-header op-word-hf-empty" contenteditable="false"
+                 [style.left.px]="wordPageMargin('left', page)"
+                 [style.right.px]="wordPageMargin('right', page)"
                  [class.op-word-hf-editing]="headerFooterEdit() === 'header' && headerFooterEditSection() === (page.sectionIndex ?? 0)"
                  [title]="headerFooterEdit() === 'header' ? ('office.word.closeHeaderFooter' | translate) : ('office.word.doubleClickHeader' | translate)"
                  (dblclick)="beginHeaderFooterEdit('header', page.sectionIndex ?? 0, page.index)"
                  (keydown)="onHeaderFooterKeydown($event, 'header')">
               @if (headerFooterEdit() === 'header' && headerFooterEditSection() === (page.sectionIndex ?? 0)) {
                 <div class="op-word-header-text op-word-header-edit" contenteditable="true"
-                     (blur)="commitHeaderFooterEdit('header', $event)">{{ headerText() }}</div>
+                     (focus)="setActiveHeaderFooterEl($event)" (blur)="commitHeaderFooterEdit('header', $event)">{{ headerText() }}</div>
               }
             </div>
           }
@@ -1198,13 +1782,18 @@
           @for (float of wordPageOverlayFloats(page); track float.key) {
             <div class="op-word-float" [class.op-float-selected]="isWordFloatSelected(float.run)"
                  [class.op-float-hidden]="float.run.float!.hidden"
-                 [style.left.px]="wordPageMargin('left') + float.run.float!.x" [style.top.px]="wordPageMargin('top') + float.run.float!.y"
+                 [style.left.px]="wordPageMargin('left', page) + float.run.float!.x" [style.top.px]="wordPageMargin('top', page) + float.run.float!.y"
                  [style.width.px]="floatWidth(float.run)"
                  [style.height.px]="float.run.group ? floatHeight(float.run) : null"
                  [style.transform]="float.run.float!.rotate ? 'rotate(' + float.run.float!.rotate + 'deg)' : null"
                  [style.z-index]="floatZ(float.run)"
-                 (click)="selectWordFloat($event, float.run)">
+                 (pointerdown)="startFloatDrag($event, float.run)"
+                 (click)="selectWordFloat($event, float.run)"
+                 (dblclick)="editWordTextBox(float.run, $event)">
               <ng-container *ngTemplateOutlet="floatContent; context: { run: float.run }"></ng-container>
+              @if (!float.run.imagePath) {
+                <ng-container *ngTemplateOutlet="cropHandles; context: { run: float.run }"></ng-container>
+              }
             </div>
           }
           @for (float of wordPageWrapFloats(page); track float.key) {
@@ -1245,13 +1834,15 @@
             }
             @if (item.block.kind === 'paragraph') {
               @if (markupMode() === 'all' && hasRevision(item.blockIndex)) {
-                <div class="op-word-p op-markup-all" [innerHTML]="markupHtml(item.blockIndex)" data-revision="true"
+                <div class="op-word-p op-markup-all" [innerHTML]="markupHtml(item.blockIndex, item.charStart, item.charEnd)" data-revision="true"
                      [class.op-word-find]="wordFindBlocks().has(item.blockIndex)"
                      [class.op-word-find-current]="currentFindBlock() === item.blockIndex"
+                     [class.op-word-comment-anchor]="commentedParagraphSet().has(item.blockIndex)"
                      [class.op-word-borders]="item.block.paragraph.borders && !item.block.paragraph.borderSides"
                      [class.op-word-border-pad]="!!item.block.paragraph.borderSides"
                      [attr.data-style]="item.block.paragraph.style ?? null"
                      [attr.data-list]="item.block.paragraph.listType ?? null"
+                     [attr.data-list-level]="item.block.paragraph.listLevel ?? 0"
                      [style.padding-left.px]="wordIndentPx(item.block.paragraph.indent)"
                      [style.padding-right.px]="item.block.paragraph.indentRight ? wordIndentPx(item.block.paragraph.indentRight) : null"
                      [style.text-indent.px]="wordTextIndentPx(item.block.paragraph)"
@@ -1267,12 +1858,13 @@
                      [style.background]="item.block.paragraph.shading ?? null"
                      [style.text-align]="item.block.paragraph.align"
                      [attr.contenteditable]="wordLocked() ? 'false' : 'true'"
-                     [attr.data-paragraph]="item.blockIndex" (click)="selectParagraph(item.blockIndex)"
+                     [attr.data-paragraph]="item.blockIndex" (click)="selectParagraph(item.blockIndex); focusCommentAnchor(item.blockIndex)"
                      (mouseup)="captureWordSelection()" (keyup)="captureWordSelection()"
                      (blur)="onMarkupBlur(item.blockIndex, item.block, $event)"></div>
               } @else {
                 <p class="op-word-p" [attr.data-heading]="item.block.paragraph.headingLevel ?? null" [attr.data-paragraph]="item.blockIndex"
                    [class.op-word-selected]="selectedParagraph() === item.blockIndex"
+                   [class.op-word-comment-anchor]="commentedParagraphSet().has(item.blockIndex)"
                    [class.op-word-borders]="item.block.paragraph.borders && !item.block.paragraph.borderSides"
                    [class.op-word-border-pad]="!!item.block.paragraph.borderSides"
                    [class.op-word-find]="wordFindBlocks().has(item.blockIndex)"
@@ -1282,8 +1874,13 @@
                    [attr.data-markup]="markupMode()"
                    [attr.data-style]="item.block.paragraph.style ?? null"
                    [attr.data-list]="item.block.paragraph.listType ?? null"
+                   [attr.data-list-level]="item.block.paragraph.listLevel ?? 0"
+                   [attr.data-line-number]="wordParagraphLineNumber(item.blockIndex, page)"
+                   [attr.data-fragment-cont]="item.charEnd !== undefined && item.charEnd < wordParagraphTextLength(item.block.paragraph) ? 'true' : null"
+                   [style.tab-size]="wordParagraphTabSize(item.block.paragraph)"
                    [style.padding-left.px]="wordIndentPx(item.block.paragraph.indent)"
                    [style.padding-right.px]="item.block.paragraph.indentRight ? wordIndentPx(item.block.paragraph.indentRight) : null"
+                   [style.direction]="item.block.paragraph.rtl ? 'rtl' : null"
                    [style.text-indent.px]="item.charStart ? null : wordTextIndentPx(item.block.paragraph)"
                    [style.border-top]="item.block.paragraph.borderSides?.top ?? null"
                    [style.border-bottom]="item.block.paragraph.borderSides?.bottom ?? null"
@@ -1295,56 +1892,18 @@
                    [style.margin-top.px]="item.charStart ? 0 : (item.block.paragraph.spaceBeforePx ?? null)"
                    [style.margin-bottom.px]="item.charEnd !== undefined && item.charEnd < wordParagraphTextLength(item.block.paragraph) ? 0 : (item.block.paragraph.spaceAfterPx ?? null)"
                    [style.background]="item.block.paragraph.shading ?? null"
+                   [style.color]="item.block.paragraph.headingLevel && item.block.paragraph.runs[0]?.color ? item.block.paragraph.runs[0].color : null"
                    [style.text-align]="item.block.paragraph.align"
                    [style.letter-spacing.px]="wordParagraphLetterSpacing(item.blockIndex)"
                    [attr.data-char-start]="item.charStart || null"
                    [attr.data-char-end]="item.charEnd ?? null"
                    [attr.data-toc]="isTocParagraph(item.block.paragraph) ? 'true' : null"
                    [attr.data-number]="item.charStart === undefined ? (wordNumberingLabels().get(item.blockIndex) ?? null) : null"
-                   (click)="selectParagraph(item.blockIndex)"
-                   (mouseup)="captureWordSelection()" (keyup)="captureWordSelection()">
-                  @if (item.charStart !== undefined) {
-                    @for (run of paragraphFragmentRuns(item.block.paragraph, item.charStart, item.charEnd ?? 0); track $index) {
-                      <ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>
-                    }
-                  } @else if (isTocParagraph(item.block.paragraph)) {
-                    <span class="op-word-toc-title">
-                      @for (run of tocRuns(item.block.paragraph, 'before'); track $index) {
-                        <ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>
-                      }
-                    </span>
-                    <span class="op-word-toc-leader" aria-hidden="true"></span>
-                    <span class="op-word-toc-page">
-                      @for (run of tocRuns(item.block.paragraph, 'after'); track $index) {
-                        <ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>
-                      }
-                    </span>
-                  } @else if (inlineSplitFor(item.blockIndex); as split) {
-                     @for (run of splitRunsFor(item.block, item.blockIndex, 'before'); track $index) {
-                       <ng-container *ngTemplateOutlet="wordRunTpl; context: { run }"></ng-container>
-                     }
-                     <span class="op-word-float-inline" contenteditable="false"
-                           [class.op-float-selected]="isWordFloatSelected(split.run)"
-                           [style.height.px]="floatHeight(split.run)"
-                           [style.margin-left.px]="blockMarginLeft(split.run)"
-                           (click)="selectWordFloat($event, split.run)">
-                       <ng-container *ngTemplateOutlet="floatContent; context: { run: split.run }"></ng-container>
-                     </span>
-                     @for (run of splitRunsFor(item.block, item.blockIndex, 'after'); track $index) {
-                       <ng-container *ngTemplateOutlet="wordRunTpl; context: { run }"></ng-container>
-                     }
-                   } @else {
-                     @for (run of item.block.paragraph.runs; track $index) {
-                        <ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>
-                      }
-                    }
-                  @for (note of notesFor(item.blockIndex); track note.kind + '-' + note.id) {
-                    <sup class="op-note-ref" [title]="note.text">{{ note.numbering }}</sup>
-                  }
-                  @for (equation of equationsFor(item.blockIndex); track $index) {
-                    <span class="op-equation" [title]="equation.kind">{{ equation.label }}</span>
-                  }
-                </p>
+                   (click)="selectParagraph(item.blockIndex); focusCommentAnchor(item.blockIndex)"
+                   (mouseup)="captureWordSelection()" (keyup)="captureWordSelection()">@if (item.charStart !== undefined) {@for (run of paragraphFragmentRuns(item.block.paragraph, item.charStart, item.charEnd ?? 0); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}} @else if (isTocParagraph(item.block.paragraph)) {<span class="op-word-toc-title">@for (run of tocRuns(item.block.paragraph, 'before'); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}</span><span class="op-word-toc-leader" aria-hidden="true"></span><span class="op-word-toc-page">@for (run of tocRuns(item.block.paragraph, 'after'); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}</span>} @else if (inlineSplitFor(item.blockIndex); as split) {@for (run of splitRunsFor(item.block, item.blockIndex, 'before'); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run }"></ng-container>}<span class="op-word-float-inline" contenteditable="false" [class.op-float-selected]="isWordFloatSelected(split.run)" [style.height.px]="floatHeight(split.run)" [style.margin-left.px]="blockMarginLeft(split.run)" (click)="selectWordFloat($event, split.run)"><ng-container *ngTemplateOutlet="floatContent; context: { run: split.run }"></ng-container></span>@for (run of splitRunsFor(item.block, item.blockIndex, 'after'); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run }"></ng-container>}} @else {@for (run of item.block.paragraph.runs; track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}@if (isEmptyWordParagraph(item.block.paragraph)) {<br class="op-word-empty-br" />}}@for (note of notesFor(item.blockIndex); track note.kind + '-' + note.id) {<sup class="op-note-ref" [title]="note.text" (click)="jumpToNoteFromRef(note, $event)">{{ formattedNoteNumber(note) }}</sup>}@for (equation of equationsFor(item.blockIndex); track $index) {<span class="op-equation" [title]="equation.kind">{{ equation.label }}</span>}</p>
+              }
+              @if (showMarks() && item.block.paragraph.sectionBreakAfter) {
+                <span class="op-word-sectionbreak" contenteditable="false">{{ 'office.word.sectionBreak' | translate }}</span>
               }
             } @else {
               <ng-container *ngTemplateOutlet="tableTemplate; context: {
@@ -1353,11 +1912,13 @@
                 depth: 0,
                 rowOffset: item.rowStart ?? 0,
                 blockIndex: item.blockIndex,
+                nestedPath: null,
                 grid: item.block.grid,
                 rowHeights: item.block.rowHeights?.slice(item.rowStart ?? 0, item.rowEnd ?? item.block.rows.length),
                 cellStyles: item.block.cellStyles?.slice(item.rowStart ?? 0, item.rowEnd ?? item.block.rows.length),
                 cellSpans: item.block.cellSpans?.slice(item.rowStart ?? 0, item.rowEnd ?? item.block.rows.length),
                 splitRow: item.block.splitRow ?? false,
+                splitRows: item.block.splitRows,
                 align: item.block.align,
                 widthPct: item.block.widthPct,
                 tableWidthPx: item.block.tableWidthPx,
@@ -1387,19 +1948,31 @@
             </div>
           }
           @if (footnotesForPage(page).length || (page.index === wordPages().length - 1 && endnotes().length)) {
-            <div class="op-word-notes">
+            <div class="op-word-notes" contenteditable="false">
               @for (note of footnotesForPage(page); track 'f' + note.id) {
-                <p><sup>{{ note.numbering }}</sup> {{ note.text }}</p>
+                <p [attr.data-note-id]="note.id" [attr.data-note-kind]="'footnote'">
+                  <sup (click)="gotoNote(note)">{{ formattedNoteNumber(note) }}</sup>
+                  <span class="op-note-inline-edit" [attr.contenteditable]="!wordLocked() ? 'true' : 'false'"
+                        (click)="$event.stopPropagation()"
+                        (blur)="updateWordNoteText(note, $any($event.target).innerText)">{{ note.text }}</span>
+                </p>
               }
               @if (page.index === wordPages().length - 1) {
                 @for (note of endnotes(); track 'e' + note.id) {
-                  <p><sup>{{ note.numbering }}</sup> {{ note.text }}</p>
+                  <p [attr.data-note-id]="note.id" [attr.data-note-kind]="'endnote'">
+                    <sup (click)="gotoNote(note)">{{ formattedNoteNumber(note) }}</sup>
+                    <span class="op-note-inline-edit" [attr.contenteditable]="!wordLocked() ? 'true' : 'false'"
+                          (click)="$event.stopPropagation()"
+                          (blur)="updateWordNoteText(note, $any($event.target).innerText)">{{ note.text }}</span>
+                  </p>
                 }
               }
             </div>
           }
           @if (footerForPage(page); as footer) {
             <div class="op-word-footer" contenteditable="false"
+                 [style.left.px]="wordPageMargin('left', page)"
+                 [style.right.px]="wordPageMargin('right', page)"
                  [class.op-word-hf-editing]="headerFooterEdit() === 'footer' && headerFooterEditSection() === (page.sectionIndex ?? 0)"
                  [class.op-word-hf-empty]="!(headerFooterEdit() === 'footer' && headerFooterEditSection() === (page.sectionIndex ?? 0)) && !footer.text && !footer.hasPageNumber && !footer.hasNumPages && !footer.tableRows?.length && !wordHeaderImages(footer).length"
                  [attr.title]="headerFooterEdit() === 'footer' ? ('office.word.closeHeaderFooter' | translate) : ('office.word.doubleClickFooter' | translate)"
@@ -1411,7 +1984,7 @@
               }
               @if (headerFooterEdit() === 'footer' && headerFooterEditSection() === (page.sectionIndex ?? 0)) {
                 <span class="op-word-footer-text op-word-footer-edit" contenteditable="true"
-                      (blur)="commitHeaderFooterEdit('footer', $event)">{{ footerText() }}</span>
+                      (focus)="setActiveHeaderFooterEl($event)" (blur)="commitHeaderFooterEdit('footer', $event)">{{ footerText() }}</span>
               } @else if (footer.tableRows?.length) {
                 <table class="op-hf-table">
                   @for (hfRow of footer.tableRows; track $index) {
@@ -1426,11 +1999,13 @@
                 <span class="op-word-footer-text">{{ footer.text }}</span>
               }
               @if (footer.hasPageNumber || footer.hasNumPages) {
-                <span class="op-word-page-number">@if (footer.hasPageNumber) { {{ page.index + 1 }} }@if (footer.hasPageNumber && footer.hasNumPages) { / }@if (footer.hasNumPages) { {{ wordPageCount() }} }</span>
+                <span class="op-word-page-number">@if (footer.hasPageNumber) { {{ formattedPageNumber(page.index, page.sectionIndex) }} }@if (footer.hasPageNumber && footer.hasNumPages) { / }@if (footer.hasNumPages) { {{ formattedNumPages(page.sectionIndex) }} }</span>
               }
             </div>
           } @else if (!isSuppressedTitlePg(page, 'footer')) {
             <div class="op-word-footer" contenteditable="false"
+                 [style.left.px]="wordPageMargin('left', page)"
+                 [style.right.px]="wordPageMargin('right', page)"
                  [class.op-word-hf-editing]="headerFooterEdit() === 'footer' && headerFooterEditSection() === (page.sectionIndex ?? 0)"
                  [class.op-word-hf-empty]="!(headerFooterEdit() === 'footer' && headerFooterEditSection() === (page.sectionIndex ?? 0)) && !footerText() && !footerPageNumber()"
                  [attr.title]="headerFooterEdit() === 'footer' ? ('office.word.closeHeaderFooter' | translate) : ('office.word.doubleClickFooter' | translate)"
@@ -1438,16 +2013,51 @@
                  (keydown)="onHeaderFooterKeydown($event, 'footer')">
               @if (headerFooterEdit() === 'footer' && headerFooterEditSection() === (page.sectionIndex ?? 0)) {
                 <span class="op-word-footer-text op-word-footer-edit" contenteditable="true"
-                      (blur)="commitHeaderFooterEdit('footer', $event)">{{ footerText() }}</span>
+                      (focus)="setActiveHeaderFooterEl($event)" (blur)="commitHeaderFooterEdit('footer', $event)">{{ footerText() }}</span>
               } @else if (footerText() && (page.sectionIndex ?? 0) === 0) {
                 <span class="op-word-footer-text">{{ footerText() }}</span>
               } @else {
                 <span class="op-word-footer-text"></span>
               }
-              @if (footerPageNumber() && (page.sectionIndex ?? 0) === 0) { <span class="op-word-page-number">{{ page.index + 1 }}</span> }
+              @if (footerPageNumber() && (page.sectionIndex ?? 0) === 0) { <span class="op-word-page-number">{{ formattedPageNumber(page.index, page.sectionIndex) }}</span> }
             </div>
           }
         </article>
+        }
+        @if (tableResizeGuide(); as guide) {
+          <div class="op-table-resize-guide"
+               [class.op-table-resize-col]="guide.kind === 'col'"
+               [class.op-table-resize-row]="guide.kind === 'row'"
+               [style.left.px]="guide.x" [style.top.px]="guide.y"
+               [style.width.px]="guide.kind === 'row' ? guide.size : 2"
+               [style.height.px]="guide.kind === 'col' ? guide.size : 2"></div>
+        }
+        @if (activeLinkPopover(); as lp) {
+          <div class="op-popover op-link-popover" role="dialog"
+               [style.left.px]="lp.x" [style.top.px]="lp.y"
+               (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()">
+            @if (lp.editing) {
+              <label class="op-hf-field"><span>{{ 'office.word.linkText' | translate }}</span>
+                <input class="op-share-input" [value]="lp.text" (input)="lp.text = $any($event.target).value" /></label>
+              <label class="op-hf-field"><span>{{ 'office.word.url' | translate }}</span>
+                <input class="op-share-input" [value]="lp.url" (input)="lp.url = $any($event.target).value" /></label>
+              <div class="op-track-actions">
+                <button type="button" class="op-text-btn" (click)="saveActiveLinkEdit(lp.url, lp.text)">{{ 'office.word.apply' | translate }}</button>
+                <button type="button" class="op-text-btn" (click)="activeLinkPopover.set(null)">{{ 'office.action.cancel' | translate }}</button>
+              </div>
+            } @else {
+              <div class="op-link-preview">{{ lp.url }}</div>
+              <div class="op-track-actions">
+                <button type="button" class="op-text-btn" (click)="openActiveLink()">{{ 'office.word.linkOpen' | translate }}</button>
+                <button type="button" class="op-text-btn" (click)="lp.editing = true">{{ 'office.word.linkEdit' | translate }}</button>
+                <button type="button" class="op-text-btn" (click)="removeActiveLink()">{{ 'office.word.linkRemove' | translate }}</button>
+                <button type="button" class="op-icon-btn" (click)="activeLinkPopover.set(null)"
+                        [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
+                </button>
+              </div>
+            }
+          </div>
         }
       </section>
           </div>
@@ -2177,7 +2787,7 @@
         </div>
         <dl>
           <dt>{{ 'office.info.file' | translate }}</dt><dd>{{ doc()!.fileName }}</dd>
-          <dt>{{ 'office.info.app' | translate }}</dt><dd>{{ app() }}</dd>
+          <dt>{{ 'office.info.app' | translate }}</dt><dd>{{ ('office.app.' + app()) | translate }}</dd>
           <dt>{{ 'office.info.warnings' | translate }}</dt><dd>{{ doc()!.warnings.length }}</dd>
           @if (app() === 'word') {
             <dt>{{ 'office.rb.count.pages' | translate }}</dt><dd>{{ wordStats().pages }}</dd>
@@ -2239,7 +2849,9 @@
         }
         @for (thread of filteredCommentThreads(); track thread.root.id) {
           <article class="op-comment-card op-comment-card-floating" [class.op-comment-resolved]="thread.root.resolved"
-                   [class.op-comment-unread-card]="!isCommentRead(thread.root.id)">
+                   [class.op-comment-unread-card]="!isCommentRead(thread.root.id)"
+                   [class.op-comment-active]="activeCommentThreadId() === thread.root.id"
+                   [attr.data-comment-id]="thread.root.id">
             <header class="op-comment-head" (click)="jumpToParagraph(thread.root.paragraphIndex)">
               <span class="op-comment-avatar">{{ thread.root.initials }}</span>
               <div class="op-comment-meta">
@@ -2342,11 +2954,11 @@
         </div>
         <label class="op-hf-field">
           <span>{{ 'office.word.header' | translate }}</span>
-          <input class="op-share-input" [value]="headerText()" (input)="updateHeaderText($any($event.target).value)" />
+          <textarea class="op-share-input" rows="2" [value]="headerText()" (input)="updateHeaderText($any($event.target).value)"></textarea>
         </label>
         <label class="op-hf-field">
           <span>{{ 'office.word.footer' | translate }}</span>
-          <input class="op-share-input" [value]="footerText()" (input)="updateFooterText($any($event.target).value)" />
+          <textarea class="op-share-input" rows="2" [value]="footerText()" (input)="updateFooterText($any($event.target).value)"></textarea>
         </label>
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="insertFooterPageNumber()" [disabled]="footerPageNumber()">{{ 'office.word.insertPageNumber' | translate }}</button>
@@ -2420,15 +3032,19 @@
         <div class="op-note-list">
           @for (note of footnotes(); track 'f' + note.id) {
             <div class="op-note-item">
-              <button type="button" class="op-note-link" (click)="gotoNote(note)">{{ note.numbering }}</button>
-              <span class="op-note-text">{{ note.text }}</span>
+              <button type="button" class="op-note-link" (click)="gotoNote(note)">{{ formattedNoteNumber(note) }}</button>
+              <input class="op-share-input op-note-text" [value]="note.text"
+                     (change)="updateWordNoteText(note, $any($event.target).value)"
+                     [attr.aria-label]="'office.word.footnote' | translate" />
               <button type="button" class="op-text-btn" (click)="removeNoteItem(note)">{{ 'office.comments.delete' | translate }}</button>
             </div>
           }
           @for (note of endnotes(); track 'e' + note.id) {
             <div class="op-note-item">
-              <button type="button" class="op-note-link" (click)="gotoNote(note)">i{{ note.numbering }}</button>
-              <span class="op-note-text">{{ note.text }}</span>
+              <button type="button" class="op-note-link" (click)="gotoNote(note)">{{ formattedNoteNumber(note) }}</button>
+              <input class="op-share-input op-note-text" [value]="note.text"
+                     (change)="updateWordNoteText(note, $any($event.target).value)"
+                     [attr.aria-label]="'office.word.endnote' | translate" />
               <button type="button" class="op-text-btn" (click)="removeNoteItem(note)">{{ 'office.comments.delete' | translate }}</button>
             </div>
           }
@@ -2476,7 +3092,7 @@
         <div class="op-note-list">
           @for (source of sources(); track source.tag) {
             <div class="op-note-item">
-              <button type="button" class="op-note-link" (click)="citeSource(source)" [title]="'office.word.cite' | translate">{{ source.year || 'n.d.' }}</button>
+              <button type="button" class="op-note-link" (click)="citeSource(source)" [title]="'office.word.cite' | translate">{{ source.year || ('office.word.citation.noDate' | translate) }}</button>
               <span class="op-note-text">{{ sourcePreview(source) }}</span>
               <button type="button" class="op-text-btn" (click)="removeSource(source)">{{ 'office.comments.delete' | translate }}</button>
             </div>
@@ -2900,6 +3516,9 @@
             <option value="sqrt">{{ 'office.word.equation.sqrt' | translate }}</option>
             <option value="superscript">{{ 'office.word.equation.superscript' | translate }}</option>
             <option value="subscript">{{ 'office.word.equation.subscript' | translate }}</option>
+            <option value="sum">{{ 'office.word.equation.sum' | translate }}</option>
+            <option value="integral">{{ 'office.word.equation.integral' | translate }}</option>
+            <option value="matrix">{{ 'office.word.equation.matrix' | translate }}</option>
             <option value="linear">{{ 'office.word.equation.linear' | translate }}</option>
           </select>
         </label>
@@ -2918,18 +3537,36 @@
             <input class="op-share-input" [value]="equationBase()" (input)="equationBase.set($any($event.target).value)" /></label>
           <label class="op-hf-field"><span>{{ 'office.word.equation.subscriptValue' | translate }}</span>
             <input class="op-share-input" [value]="equationSubscript()" (input)="equationSubscript.set($any($event.target).value)" /></label>
+        } @else if (equationKind() === 'sum' || equationKind() === 'integral') {
+          <label class="op-hf-field"><span>{{ 'office.word.equation.subscriptValue' | translate }}</span>
+            <input class="op-share-input" [value]="equationSubscript()" (input)="equationSubscript.set($any($event.target).value)" /></label>
+          <label class="op-hf-field"><span>{{ 'office.word.equation.exponent' | translate }}</span>
+            <input class="op-share-input" [value]="equationExponent()" (input)="equationExponent.set($any($event.target).value)" /></label>
+          <label class="op-hf-field"><span>{{ 'office.word.equation.text' | translate }}</span>
+            <input class="op-share-input" [value]="equationText()" (input)="equationText.set($any($event.target).value)" /></label>
         } @else {
           <label class="op-hf-field"><span>{{ 'office.word.equation.text' | translate }}</span>
             <input class="op-share-input" [value]="equationText()" (input)="equationText.set($any($event.target).value)" /></label>
         }
+        <div class="op-symbol-grid">
+          @for (sym of mathQuickSymbols; track sym) {
+            <button type="button" class="op-symbol-btn" (click)="appendEquationSymbol(sym)">{{ sym }}</button>
+          }
+        </div>
         <div class="op-track-actions">
-          <button type="button" class="op-text-btn" (click)="insertEquationItem()" [disabled]="selectedParagraph() === null">{{ 'office.word.insertEquation' | translate }}</button>
+          <button type="button" class="op-text-btn" (click)="insertEquationItem()" [disabled]="selectedParagraph() === null && !editingEquation()">
+            {{ (editingEquation() ? 'office.word.apply' : 'office.word.insertEquation') | translate }}
+          </button>
+          @if (editingEquation()) {
+            <button type="button" class="op-text-btn" (click)="cancelEquationEdit()">{{ 'office.action.cancel' | translate }}</button>
+          }
         </div>
         <div class="op-note-list">
           @for (equation of equations(); track $index) {
             <div class="op-note-item">
               <span class="op-note-link">{{ equation.kind }}</span>
               <span class="op-note-text">{{ equation.label }}</span>
+              <button type="button" class="op-text-btn" (click)="editEquationItem(equation)">{{ 'office.word.linkEdit' | translate }}</button>
               <button type="button" class="op-text-btn" (click)="removeEquationItem(equation)">{{ 'office.comments.delete' | translate }}</button>
             </div>
           } @empty {
@@ -3091,8 +3728,8 @@
         <label class="op-hf-field">
           <span>{{ 'office.word.pageSize' | translate }}</span>
           <select class="op-share-select" [value]="pageSize()" (change)="pageSize.set($any($event.target).value)">
-            <option value="A4">A4</option>
-            <option value="Letter">Letter</option>
+            <option value="A4">{{ 'office.word.pageSize.a4' | translate }}</option>
+            <option value="Letter">{{ 'office.word.pageSize.letter' | translate }}</option>
           </select>
         </label>
         <label class="op-hf-field">
@@ -3112,7 +3749,7 @@
           </select>
         </label>
         <div class="op-hf-field">
-          <span>{{ 'office.word.margin.custom' | translate }} (cm)</span>
+          <span>{{ 'office.word.margin.custom' | translate }} ({{ 'office.unit.cm' | translate }})</span>
           <div class="op-margin-grid">
             <label><span>{{ 'office.word.margin.top' | translate }}</span>
               <input class="op-share-input" type="number" min="0" max="20" step="0.1" [value]="marginTop()"
@@ -3151,14 +3788,14 @@
           </button>
         </div>
         <div class="op-track-summary">
-          <span>Alt: {{ accessSummary().IMAGE_ALT_MISSING }}</span>
-          <span>H: {{ accessSummary().HEADING_SKIP + accessSummary().EMPTY_HEADING }}</span>
-          <span>Table: {{ accessSummary().TABLE_NO_HEADER }}</span>
+          <span>{{ 'office.word.access.altShort' | translate }}: {{ accessSummary().IMAGE_ALT_MISSING }}</span>
+          <span>{{ 'office.word.access.headingShort' | translate }}: {{ accessSummary().HEADING_SKIP + accessSummary().EMPTY_HEADING }}</span>
+          <span>{{ 'office.word.access.tableShort' | translate }}: {{ accessSummary().TABLE_NO_HEADER }}</span>
         </div>
         <div class="op-note-list">
           @for (issue of accessIssues(); track $index; let issueIndex = $index) {
             <div class="op-note-item">
-              <span class="op-note-link">{{ issue.code === 'IMAGE_ALT_MISSING' ? 'Alt' : issue.code === 'TABLE_NO_HEADER' ? 'Tbl' : 'H' }}</span>
+              <span class="op-note-link">{{ (issue.code === 'IMAGE_ALT_MISSING' ? 'office.word.access.altShort' : issue.code === 'TABLE_NO_HEADER' ? 'office.word.access.tableShort' : 'office.word.access.headingShort') | translate }}</span>
               <span class="op-note-text">
                 {{ accessLabelKey(issue.code) | translate }}
                 @if (issue.context) { <em>{{ issue.context }}</em> }
@@ -3217,6 +3854,202 @@
           <button type="button" class="op-text-btn" (click)="applyObjectSize()">{{ 'office.word.apply' | translate }}</button>
         </div>
       </aside>
+    }
+
+    @if (settingsOpen() && app() === 'word') {
+      <aside class="op-comments-panel op-settings-panel">
+        <div class="op-info-head op-settings-head">
+          <strong>{{ 'office.settings.title' | translate }}</strong>
+          <button type="button" class="op-icon-btn op-settings-close" (click)="settingsOpen.set(false)"
+                  [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
+          </button>
+        </div>
+        <div class="op-settings-section">
+          <div class="op-settings-field">
+            <span>{{ 'office.settings.theme' | translate }}</span>
+            <button type="button" class="op-text-btn" (click)="toggleWordDark()">
+              {{ (wordDark() ? 'office.settings.themeDark' : 'office.settings.themeLight') | translate }}
+            </button>
+          </div>
+          <label class="op-settings-field">
+            <span>{{ 'office.settings.rulerUnit' | translate }}</span>
+            <select class="op-share-select" [value]="rulerUnit()" (change)="setRulerUnit($any($event.target).value)">
+              <option value="cm">{{ 'office.settings.unitCm' | translate }}</option>
+              <option value="in">{{ 'office.settings.unitIn' | translate }}</option>
+            </select>
+          </label>
+          <label class="op-settings-field">
+            <span>{{ 'office.word.ribbonLayout' | translate }}</span>
+            <select class="op-share-select" [value]="ribbonMode()" (change)="setRibbonDisplay($any($event.target).value)">
+              <option value="single">{{ 'office.word.ribbonSingleLine' | translate }}</option>
+              <option value="classic">{{ 'office.word.ribbonClassic' | translate }}</option>
+              <option value="tabs">{{ 'office.word.showRibbonTabs' | translate }}</option>
+            </select>
+          </label>
+          <label class="op-settings-field">
+            <span>{{ 'office.settings.language' | translate }}</span>
+            <select class="op-share-select" [value]="currentUiLang()" (change)="setUiLanguage($any($event.target).value)">
+              @for (lang of supportedUiLangs; track lang.code) {
+                <option [value]="lang.code">{{ lang.label }}</option>
+              }
+            </select>
+          </label>
+          <label class="op-hf-check op-settings-check">
+            <input type="checkbox" [checked]="autoSaveDraft()" (change)="toggleAutoSaveDraft($any($event.target).checked)" />
+            <span>{{ 'office.settings.autoSaveDraft' | translate }}</span>
+          </label>
+        </div>
+      </aside>
+    }
+
+    @if (versionHistoryOpen() && app() === 'word') {
+      <aside class="op-erp-drawer">
+        <div class="op-info-head">
+          <strong>{{ 'office.file.versionHistory' | translate }}</strong>
+          <button type="button" class="op-icon-btn" (click)="versionHistoryOpen.set(false)"
+                  [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
+          </button>
+        </div>
+        @if (versionHistoryError()) {
+          <div class="op-erp-error">{{ 'office.erp.error' | translate }}</div>
+        }
+        @if (!erpDocId()) {
+          <div class="op-empty">{{ 'office.versions.localOnly' | translate }}</div>
+        } @else if (versionHistoryBusy()) {
+          <div class="op-empty">{{ 'office.erp.loading' | translate }}</div>
+        } @else if (erpVersions().length === 0) {
+          <div class="op-empty">{{ 'office.versions.empty' | translate }}</div>
+        } @else {
+          <ul class="op-erp-list op-version-list">
+            @for (ver of erpVersions(); track ver.id) {
+              <li class="op-share-row op-version-row">
+                <span class="op-erp-name">v{{ ver.version_number }} @if (ver.version_number === erpVersion()) { ({{ 'office.versions.current' | translate }}) }</span>
+                <span class="op-erp-meta">{{ ver.created_by || '—' }} · {{ formatBytesLabel(ver.size_bytes) }} · {{ (ver.created_at ?? '').slice(0, 16).replace('T', ' ') }}</span>
+                <button type="button" class="op-text-btn" (click)="restoreErpVersion(ver)"
+                        [disabled]="versionHistoryBusy() || ver.version_number === erpVersion()">
+                  {{ 'office.versions.restore' | translate }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </aside>
+    }
+
+    @if (formatPictureOpen() && app() === 'word') {
+      <aside class="op-comments-panel op-format-picture">
+        <div class="op-info-head op-fp-head">
+          <strong>{{ 'office.word.picture.format' | translate }}</strong>
+          <span class="op-fp-head-actions">
+            <button type="button" class="op-icon-btn op-fp-more" (click)="fpMenuOpen.set(!fpMenuOpen())"
+                    aria-haspopup="menu" [attr.aria-expanded]="fpMenuOpen()"
+                    [title]="'office.pane.options' | translate" [attr.aria-label]="'office.pane.options' | translate">…</button>
+            <button type="button" class="op-icon-btn" (click)="formatPictureOpen.set(false)"
+                    [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
+            </button>
+            @if (fpMenuOpen()) {
+              <div class="op-fp-menu" role="menu">
+                <button type="button" role="menuitem" disabled>{{ 'office.pane.move' | translate }}</button>
+                <button type="button" role="menuitem" disabled>{{ 'office.pane.size' | translate }}</button>
+                <button type="button" role="menuitem" (click)="fpMenuOpen.set(false); formatPictureOpen.set(false)">{{ 'office.action.close' | translate }}</button>
+              </div>
+            }
+          </span>
+        </div>
+        <div class="op-fp-body">
+          <details class="op-fp-section" open>
+            <summary>
+              <span class="op-fp-caret" [innerHTML]="uiIcon('chevron_down')"></span>
+              <span>{{ 'office.word.picture.transparency' | translate }}</span>
+            </summary>
+            <label class="op-fp-row op-fp-slider-row">
+              <span class="op-fp-icon" [innerHTML]="uiIcon('image')"></span>
+              <span class="op-fp-label">{{ 'office.word.picture.transparency' | translate }}</span>
+              <input type="range" min="0" max="100" step="1"
+                     [attr.aria-label]="'office.word.picture.transparency' | translate"
+                     [value]="formatPictureTransparency()"
+                     (input)="formatPictureTransparency.set(+$any($event.target).value || 0)"
+                     (change)="applyFormatPicture()" />
+              <span class="op-fp-value">{{ formatPictureTransparency() }}%</span>
+            </label>
+          </details>
+          <details class="op-fp-section" open>
+            <summary>
+              <span class="op-fp-caret" [innerHTML]="uiIcon('chevron_down')"></span>
+              <span>{{ 'office.word.picture.crop' | translate }}</span>
+            </summary>
+            <label class="op-fp-row">
+              <span>{{ 'office.word.picture.cropTop' | translate }}</span>
+              <span class="op-fp-input">
+                <input type="text" inputmode="numeric" [value]="pictureCropTop() + ' px'"
+                       (change)="setPictureMetric('top', $any($event.target).value)" />
+                <ng-container *ngTemplateOutlet="fpSpin; context: { kind: 'top' }"></ng-container>
+              </span>
+            </label>
+            <label class="op-fp-row">
+              <span>{{ 'office.word.picture.cropBottom' | translate }}</span>
+              <span class="op-fp-input">
+                <input type="text" inputmode="numeric" [value]="pictureCropBottom() + ' px'"
+                       (change)="setPictureMetric('bottom', $any($event.target).value)" />
+                <ng-container *ngTemplateOutlet="fpSpin; context: { kind: 'bottom' }"></ng-container>
+              </span>
+            </label>
+            <label class="op-fp-row">
+              <span>{{ 'office.word.picture.cropLeft' | translate }}</span>
+              <span class="op-fp-input">
+                <input type="text" inputmode="numeric" [value]="pictureCropLeft() + ' px'"
+                       (change)="setPictureMetric('left', $any($event.target).value)" />
+                <ng-container *ngTemplateOutlet="fpSpin; context: { kind: 'left' }"></ng-container>
+              </span>
+            </label>
+            <label class="op-fp-row">
+              <span>{{ 'office.word.picture.cropRight' | translate }}</span>
+              <span class="op-fp-input">
+                <input type="text" inputmode="numeric" [value]="pictureCropRight() + ' px'"
+                       (change)="setPictureMetric('right', $any($event.target).value)" />
+                <ng-container *ngTemplateOutlet="fpSpin; context: { kind: 'right' }"></ng-container>
+              </span>
+            </label>
+          </details>
+          <details class="op-fp-section" open>
+            <summary>
+              <span class="op-fp-caret" [innerHTML]="uiIcon('chevron_down')"></span>
+              <span>{{ 'office.word.picture.rotation' | translate }}</span>
+            </summary>
+            <label class="op-fp-row">
+              <span>{{ 'office.word.picture.degree' | translate }}</span>
+              <span class="op-fp-input">
+                <input type="text" inputmode="numeric"
+                       [attr.aria-label]="'office.word.picture.rotation' | translate"
+                       [value]="formatPictureRotation() + '°'"
+                       (change)="setPictureMetric('degree', $any($event.target).value)" />
+                <ng-container *ngTemplateOutlet="fpSpin; context: { kind: 'degree' }"></ng-container>
+              </span>
+            </label>
+          </details>
+          <details class="op-fp-section" open>
+            <summary>
+              <span class="op-fp-caret" [innerHTML]="uiIcon('chevron_down')"></span>
+              <span>{{ 'office.rb.altText' | translate }}</span>
+            </summary>
+            <label class="op-fp-row op-fp-block">
+              <span>{{ 'office.word.picture.description' | translate }}</span>
+              <textarea rows="3" [value]="altTextDraft()"
+                        (input)="altTextDraft.set($any($event.target).value)"
+                        (change)="applyFormatPicture()"></textarea>
+            </label>
+          </details>
+        </div>
+      </aside>
+      <ng-template #fpSpin let-kind="kind">
+        <span class="op-fp-spin" aria-hidden="true">
+          <button type="button" class="op-fp-step" tabindex="-1" (click)="stepPictureMetric(kind, 1)"></button>
+          <button type="button" class="op-fp-step op-fp-step-down" tabindex="-1" (click)="stepPictureMetric(kind, -1)"></button>
+        </span>
+      </ng-template>
     }
 
     @if (shapeFillOpen() && app() === 'word') {
@@ -3414,7 +4247,7 @@
         </div>
         <label class="op-hf-field"><span>{{ 'office.word.linkText' | translate }}</span>
           <input class="op-share-input" [value]="linkText()" (input)="linkText.set($any($event.target).value)" /></label>
-        <label class="op-hf-field"><span>URL</span>
+        <label class="op-hf-field"><span>{{ 'office.word.url' | translate }}</span>
           <input class="op-share-input" [value]="linkUrl()" (input)="linkUrl.set($any($event.target).value)" /></label>
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyHyperlink()">{{ 'office.word.insertLink' | translate }}</button>
@@ -3443,7 +4276,7 @@
           <strong>{{ 'office.word.videoInsert' | translate }}</strong>
           <button type="button" class="op-text-btn" (click)="toggleVideo()">{{ 'office.action.close' | translate }}</button>
         </div>
-        <label class="op-hf-field"><span>URL</span>
+        <label class="op-hf-field"><span>{{ 'office.word.url' | translate }}</span>
           <input class="op-share-input" [value]="videoUrlDraft()" (input)="videoUrlDraft.set($any($event.target).value)" /></label>
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="applyVideo()">{{ 'office.word.insertVideo' | translate }}</button>
@@ -3684,8 +4517,8 @@
         </div>
         <label class="op-hf-field"><span>{{ 'office.rb.captionLabel' | translate }}</span>
           <select class="op-share-select" [value]="captionLabel()" (change)="captionLabel.set($any($event.target).value)">
-            <option value="Hình">{{ 'office.rb.caption.figure' | translate }}</option>
-            <option value="Bảng">{{ 'office.rb.caption.table' | translate }}</option>
+            <option value="figure">{{ 'office.rb.caption.figure' | translate }}</option>
+            <option value="table">{{ 'office.rb.caption.table' | translate }}</option>
           </select></label>
         <label class="op-hf-field"><span>{{ 'office.rb.captionText' | translate }}</span>
           <input class="op-share-input" [value]="captionText()" (input)="captionText.set($any($event.target).value)" /></label>
@@ -3732,10 +4565,10 @@
         <label class="op-hf-field">
           <span>{{ 'office.word.pageBorderSize' | translate }}</span>
           <select class="op-share-select" [value]="pageBorderSize()" (change)="pageBorderSize.set(+$any($event.target).value)">
-            <option value="0.5">0.5 pt</option>
-            <option value="1">1 pt</option>
-            <option value="1.5">1.5 pt</option>
-            <option value="2">2 pt</option>
+            <option value="0.5">0.5 {{ 'office.unit.pt' | translate }}</option>
+            <option value="1">1 {{ 'office.unit.pt' | translate }}</option>
+            <option value="1.5">1.5 {{ 'office.unit.pt' | translate }}</option>
+            <option value="2">2 {{ 'office.unit.pt' | translate }}</option>
           </select>
         </label>
         <label class="op-hf-field">
@@ -3982,7 +4815,7 @@
     }
 
     @if (erpOpen()) {
-      <aside class="op-erp-drawer">
+      <aside class="op-erp-drawer op-data-drawer">
         <div class="op-info-head">
           <strong>{{ 'office.erp.title' | translate }}</strong>
           <button type="button" class="op-icon-btn" (click)="erpOpen.set(false)" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
@@ -3990,29 +4823,132 @@
           </button>
         </div>
         @if (erpError()) {
-          <div class="op-erp-error">{{ 'office.erp.error' | translate }} <code>{{ erpError() }}</code></div>
+          <div class="op-erp-error">{{ 'office.erp.error' | translate }}</div>
+        }
+        <div class="op-data-toolbar">
+          <input class="op-data-search" type="search" [value]="erpSearch()"
+                 (input)="erpSearch.set($any($event.target).value); erpPage.set(1)"
+                 [placeholder]="'office.table.searchPlaceholder' | translate"
+                 [attr.aria-label]="'office.table.searchPlaceholder' | translate" />
+          <select class="op-data-select" [value]="erpTypeFilter()"
+                  (change)="erpTypeFilter.set($any($event.target).value); erpPage.set(1)"
+                  [attr.aria-label]="'office.table.col.type' | translate">
+            <option value="all">{{ 'office.table.filter.all' | translate }}</option>
+            <option value="WORD">Word</option>
+            <option value="EXCEL">Excel</option>
+            <option value="PPT">PowerPoint</option>
+            <option value="PDF">PDF</option>
+          </select>
+          <button type="button" class="op-icon-btn" (click)="erpColsOpen.update(v => !v)"
+                  [title]="'office.table.columns' | translate" [attr.aria-label]="'office.table.columns' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('options')"></span>
+          </button>
+        </div>
+        @if (erpColsOpen()) {
+          <div class="op-col-config">
+            @for (col of erpColumns(); track col.key; let first = $first; let last = $last) {
+              <div class="op-col-config-row">
+                <label><input type="checkbox" [checked]="col.visible" (change)="toggleErpColumn(col.key)" /> {{ col.labelKey | translate }}</label>
+                <span>
+                  <button type="button" class="op-icon-btn" [disabled]="first" (click)="moveErpColumn(col.key, -1)" [attr.aria-label]="'office.table.moveLeft' | translate">
+                    <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
+                  </button>
+                  <button type="button" class="op-icon-btn" [disabled]="last" (click)="moveErpColumn(col.key, 1)" [attr.aria-label]="'office.table.moveRight' | translate">
+                    <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_right')"></span>
+                  </button>
+                </span>
+              </div>
+            }
+          </div>
         }
         @if (erpBusy()) {
           <div class="op-empty">{{ 'office.erp.loading' | translate }}</div>
-        } @else if (erpDocs().length === 0) {
+        } @else if (filteredErpDocs().length === 0) {
           <div class="op-empty">{{ 'office.erp.empty' | translate }}</div>
         } @else {
-          <ul class="op-erp-list">
-            @for (item of erpDocs(); track item.id) {
-              <li>
-                <button type="button" class="op-erp-item" (click)="openErpDocument(item)">
-                  <span class="op-erp-name">{{ item.title }}</span>
-                  <span class="op-erp-meta">{{ item.doc_type }} · v{{ item.current_version }} · {{ item.original_filename }}</span>
-                </button>
-              </li>
-            }
-          </ul>
+          <div class="op-data-table-scroll">
+            <table class="op-data-table">
+              <thead>
+                <tr>
+                  @for (col of erpColumns(); track col.key) {
+                    @if (col.visible) {
+                      <th>
+                        @if (col.key === 'filename') {
+                          <span>{{ col.labelKey | translate }}</span>
+                        } @else {
+                          <button type="button" class="op-sort-btn" (click)="toggleErpSort(col.key === 'version' ? 'current_version' : col.key === 'updated' ? 'updated_at' : col.key)">
+                            <span>{{ col.labelKey | translate }}</span>
+                            @if (erpSortKey() === (col.key === 'version' ? 'current_version' : col.key === 'updated' ? 'updated_at' : col.key)) {
+                              <span class="op-icon-svg" [innerHTML]="uiIcon(erpSortDir() === 'asc' ? 'chevron_left' : 'chevron_down')"></span>
+                            }
+                          </button>
+                        }
+                      </th>
+                    }
+                  }
+                  <th class="op-col-actions"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of pagedErpDocs(); track item.id) {
+                  <tr (click)="openErpDocument(item)" (contextmenu)="openErpRowMenu(item, $event)">
+                    @for (col of erpColumns(); track col.key) {
+                      @if (col.visible) {
+                        <td>
+                          @switch (col.key) {
+                            @case ('title') { <span class="op-data-primary">{{ item.title }}</span> }
+                            @case ('doc_type') { <span>{{ erpDocTypeKey(item.doc_type) | translate }}</span> }
+                            @case ('version') { <span>v{{ item.current_version }}</span> }
+                            @case ('filename') { <span>{{ item.original_filename }}</span> }
+                            @case ('updated') { <span>{{ (item.updated_at ?? item.created_at ?? '').slice(0, 10) || '—' }}</span> }
+                          }
+                        </td>
+                      }
+                    }
+                    <td class="op-col-actions">
+                      <button type="button" class="op-icon-btn op-row-more-btn"
+                              (click)="$event.stopPropagation(); openErpRowMenu(item, $event)"
+                              [title]="'office.rb.moreOptions' | translate" [attr.aria-label]="'office.rb.moreOptions' | translate">
+                        <span class="op-icon-svg" [innerHTML]="uiIcon('more_horizontal')"></span>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="op-data-footer">
+            <span class="op-data-count">{{ filteredErpDocs().length }} {{ 'office.table.items' | translate }}</span>
+            <select class="op-data-select" [value]="erpPageSize()" (change)="erpPageSize.set(+$any($event.target).value); erpPage.set(1)"
+                    [attr.aria-label]="'office.table.rowsPerPage' | translate">
+              @for (n of [10, 25, 50]; track n) { <option [value]="n">{{ n }}</option> }
+            </select>
+            <div class="op-data-pager">
+              <button type="button" class="op-icon-btn" [disabled]="erpPage() <= 1" (click)="erpPage.update(p => p - 1)" [attr.aria-label]="'office.action.prev' | translate">
+                <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
+              </button>
+              <span>{{ erpPage() }} / {{ erpTotalPages() }}</span>
+              <button type="button" class="op-icon-btn" [disabled]="erpPage() >= erpTotalPages()" (click)="erpPage.update(p => p + 1)" [attr.aria-label]="'office.action.next' | translate">
+                <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_right')"></span>
+              </button>
+            </div>
+          </div>
+        }
+        @if (erpRowMenu(); as menu) {
+          <div class="op-context-menu op-data-ctx" role="menu" [style.left.px]="menu.x" [style.top.px]="menu.y" (click)="$event.stopPropagation()">
+            <button type="button" role="menuitem" (click)="erpRowMenu.set(null); openErpDocument(menu.item)">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('folder_open')"></span><span>{{ 'office.action.open' | translate }}</span>
+            </button>
+            <button type="button" role="menuitem" (click)="deleteErpRow(menu.item)">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span><span>{{ 'office.file.delete' | translate }}</span>
+            </button>
+          </div>
         }
       </aside>
     }
 
     @if (shareOpen()) {
-      <aside class="op-erp-drawer">
+      <aside class="op-erp-drawer op-data-drawer">
         <div class="op-info-head">
           <strong>{{ 'office.share.title' | translate }}</strong>
           <button type="button" class="op-icon-btn" (click)="shareOpen.set(false)" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
@@ -4031,17 +4967,112 @@
           </select>
           <button type="button" class="op-text-btn" (click)="addShare()" [disabled]="shareBusy()">{{ 'office.share.add' | translate }}</button>
         </div>
-        <ul class="op-erp-list">
-          @for (permission of shareList(); track permission.id) {
-            <li class="op-share-row">
-              <span class="op-erp-name">{{ permission.subject_id }}</span>
-              <span class="op-erp-meta">{{ permission.permission }} · {{ permission.subject_type }}</span>
-              <button type="button" class="op-text-btn" (click)="revokeShare(permission)" [disabled]="shareBusy()">{{ 'office.share.revoke' | translate }}</button>
-            </li>
-          } @empty {
-            <li class="op-empty">{{ 'office.share.empty' | translate }}</li>
-          }
-        </ul>
+        <div class="op-data-toolbar">
+          <input class="op-data-search" type="search" [value]="shareSearch()"
+                 (input)="shareSearch.set($any($event.target).value); sharePage.set(1)"
+                 [placeholder]="'office.table.searchPlaceholder' | translate"
+                 [attr.aria-label]="'office.table.searchPlaceholder' | translate" />
+          <select class="op-data-select" [value]="shareFilterPerm()"
+                  (change)="shareFilterPerm.set($any($event.target).value); sharePage.set(1)"
+                  [attr.aria-label]="'office.table.col.permission' | translate">
+            <option value="all">{{ 'office.table.filter.all' | translate }}</option>
+            <option value="READ">{{ 'office.share.permission.read' | translate }}</option>
+            <option value="WRITE">{{ 'office.share.permission.write' | translate }}</option>
+          </select>
+          <button type="button" class="op-icon-btn" (click)="shareColsOpen.update(v => !v)"
+                  [title]="'office.table.columns' | translate" [attr.aria-label]="'office.table.columns' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('options')"></span>
+          </button>
+        </div>
+        @if (shareColsOpen()) {
+          <div class="op-col-config">
+            @for (col of shareColumns(); track col.key; let first = $first; let last = $last) {
+              <div class="op-col-config-row">
+                <label><input type="checkbox" [checked]="col.visible" (change)="toggleShareColumn(col.key)" /> {{ col.labelKey | translate }}</label>
+                <span>
+                  <button type="button" class="op-icon-btn" [disabled]="first" (click)="moveShareColumn(col.key, -1)" [attr.aria-label]="'office.table.moveLeft' | translate">
+                    <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
+                  </button>
+                  <button type="button" class="op-icon-btn" [disabled]="last" (click)="moveShareColumn(col.key, 1)" [attr.aria-label]="'office.table.moveRight' | translate">
+                    <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_right')"></span>
+                  </button>
+                </span>
+              </div>
+            }
+          </div>
+        }
+        @if (filteredShareList().length === 0) {
+          <div class="op-empty">{{ 'office.share.empty' | translate }}</div>
+        } @else {
+          <div class="op-data-table-scroll">
+            <table class="op-data-table">
+              <thead>
+                <tr>
+                  @for (col of shareColumns(); track col.key) {
+                    @if (col.visible) {
+                      <th>
+                        <button type="button" class="op-sort-btn" (click)="toggleShareSort(col.key)">
+                          <span>{{ col.labelKey | translate }}</span>
+                          @if (shareSortKey() === col.key) {
+                            <span class="op-icon-svg" [innerHTML]="uiIcon(shareSortDir() === 'asc' ? 'chevron_left' : 'chevron_down')"></span>
+                          }
+                        </button>
+                      </th>
+                    }
+                  }
+                  <th class="op-col-actions"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (permission of pagedShareList(); track permission.id) {
+                  <tr (contextmenu)="openShareRowMenu(permission, $event)">
+                    @for (col of shareColumns(); track col.key) {
+                      @if (col.visible) {
+                        <td>
+                          @switch (col.key) {
+                            @case ('subject_id') { <span class="op-data-primary">{{ permission.subject_id }}</span> }
+                            @case ('permission') { <span>{{ erpPermissionKey(permission.permission) | translate }}</span> }
+                            @case ('subject_type') { <span>{{ erpSubjectTypeKey(permission.subject_type) | translate }}</span> }
+                          }
+                        </td>
+                      }
+                    }
+                    <td class="op-col-actions">
+                      <button type="button" class="op-icon-btn op-row-more-btn"
+                              (click)="$event.stopPropagation(); openShareRowMenu(permission, $event)"
+                              [title]="'office.rb.moreOptions' | translate" [attr.aria-label]="'office.rb.moreOptions' | translate">
+                        <span class="op-icon-svg" [innerHTML]="uiIcon('more_horizontal')"></span>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="op-data-footer">
+            <span class="op-data-count">{{ filteredShareList().length }} {{ 'office.table.items' | translate }}</span>
+            <select class="op-data-select" [value]="sharePageSize()" (change)="sharePageSize.set(+$any($event.target).value); sharePage.set(1)"
+                    [attr.aria-label]="'office.table.rowsPerPage' | translate">
+              @for (n of [10, 25, 50]; track n) { <option [value]="n">{{ n }}</option> }
+            </select>
+            <div class="op-data-pager">
+              <button type="button" class="op-icon-btn" [disabled]="sharePage() <= 1" (click)="sharePage.update(p => p - 1)" [attr.aria-label]="'office.action.prev' | translate">
+                <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
+              </button>
+              <span>{{ sharePage() }} / {{ shareTotalPages() }}</span>
+              <button type="button" class="op-icon-btn" [disabled]="sharePage() >= shareTotalPages()" (click)="sharePage.update(p => p + 1)" [attr.aria-label]="'office.action.next' | translate">
+                <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_right')"></span>
+              </button>
+            </div>
+          </div>
+        }
+        @if (shareRowMenu(); as menu) {
+          <div class="op-context-menu op-data-ctx" role="menu" [style.left.px]="menu.x" [style.top.px]="menu.y" (click)="$event.stopPropagation()">
+            <button type="button" role="menuitem" (click)="shareRowMenu.set(null); revokeShare(menu.item)" [disabled]="shareBusy()">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span><span>{{ 'office.share.revoke' | translate }}</span>
+            </button>
+          </div>
+        }
       </aside>
     }
   </main>
@@ -4081,6 +5112,183 @@
             <span class="op-icon-svg" [innerHTML]="iconHtml('table')"></span>
             <span>{{ 'office.word.table.customInsert' | translate }}</span>
           </button>
+        }
+        @case ('lineNumbers') {
+          @for (option of lineNumberOptions; track option.value) {
+            <button type="button" class="op-popover-item" [class.op-popover-item-active]="lineNumberingMode() === option.value"
+                    (click)="applyWordLineNumbers(option.value); closePopover()">
+              <span>{{ option.labelKey | translate }}</span>
+            </button>
+          }
+        }
+        @case ('cellShading') {
+          <button type="button" class="op-popover-item" (click)="applyWordCellShading(''); closePopover()">
+            <span class="op-color-chip op-color-none"></span>
+            <span>{{ 'office.word.highlight.none' | translate }}</span>
+          </button>
+          <div class="op-popover-sub">{{ 'office.word.colors.theme' | translate }}</div>
+          <div class="op-color-grid">
+            @for (row of wordThemeColors; track $index) {
+              @for (hex of row; track hex) {
+                <button type="button" class="op-color-swatch" [style.background]="hex" [title]="hex" [attr.aria-label]="hex"
+                        (click)="applyWordCellShading(hex); closePopover()"></button>
+              }
+            }
+          </div>
+          <div class="op-popover-sub">{{ 'office.word.colors.standard' | translate }}</div>
+          <div class="op-color-grid">
+            @for (hex of wordStandardColors; track hex) {
+              <button type="button" class="op-color-swatch" [style.background]="hex" [title]="hex" [attr.aria-label]="hex"
+                      (click)="applyWordCellShading(hex); closePopover()"></button>
+            }
+          </div>
+        }
+        @case ('tableStyles') {
+          <div class="op-table-style-grid">
+            @for (item of tableStyleGallery; track item.id) {
+              <button type="button" class="op-table-style-choice" [attr.data-preset]="item.id"
+                      [title]="item.labelKey | translate" (click)="runWordCommand(item.id); closePopover()">
+                <span class="op-rb-table-thumb" [attr.data-preset]="item.id"></span>
+                <span>{{ item.labelKey | translate }}</span>
+              </button>
+            }
+          </div>
+        }
+        @case ('tableStyleOptions') {
+          <button type="button" class="op-popover-item" [class.op-popover-item-active]="tableHeaderOn()"
+                  (click)="setWordTableHeaderRow(!tableHeaderOn()); closePopover()">
+            <span>{{ 'office.word.table.headerRow' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" [class.op-popover-item-active]="tableLook().bandedRows"
+                  (click)="toggleWordTableOption('bandedRows', !tableLook().bandedRows); closePopover()">
+            <span>{{ 'office.word.table.styleBanded' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" [class.op-popover-item-active]="tableLook().firstCol"
+                  (click)="toggleWordTableOption('firstCol', !tableLook().firstCol); closePopover()">
+            <span>{{ 'office.word.table.styleFirstCol' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" [class.op-popover-item-active]="tableLook().lastRow"
+                  (click)="toggleWordTableOption('lastRow', !tableLook().lastRow); closePopover()">
+            <span>{{ 'office.word.table.styleLastRow' | translate }}</span>
+          </button>
+        }
+        @case ('tableOptions') {
+          <button type="button" class="op-popover-item" (click)="selectTablePart('row'); closePopover()">
+            <span>{{ 'office.word.table.selectRow' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="selectTablePart('column'); closePopover()">
+            <span>{{ 'office.word.table.selectColumn' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="selectTablePart('table'); closePopover()">
+            <span>{{ 'office.word.table.selectTable' | translate }}</span>
+          </button>
+          <div class="op-menu-sep"></div>
+          <button type="button" class="op-popover-item" (click)="runWordCommand('tableDistributeColumns'); closePopover()">
+            <span>{{ 'office.word.table.distribute' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="setWordTableHeaderRow(!tableHeaderOn()); closePopover()">
+            <span>{{ tableHeaderOn() ? ('office.word.table.unpinRows' | translate) : ('office.word.table.pinRows' | translate) }}</span>
+          </button>
+        }
+        @case ('multilevelList') {
+          <div class="op-popover-sub">{{ 'office.word.list.library' | translate }}</div>
+          <button type="button" class="op-popover-item" (click)="applyWordMultilevelList('outline'); closePopover()">
+            <span class="op-list-thumb" data-kind="outline" aria-hidden="true">
+              <i><b>1.</b><u></u></i><i><b>1.1.</b><u></u></i><i><b>1.1.1.</b><u></u></i>
+            </span>
+            <span>{{ 'office.word.list.outline' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="applyWordMultilevelList('paren'); closePopover()">
+            <span class="op-list-thumb" data-kind="paren" aria-hidden="true">
+              <i><b>1)</b><u></u></i><i><b>a)</b><u></u></i><i><b>i)</b><u></u></i>
+            </span>
+            <span>{{ 'office.word.list.paren' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="applyWordMultilevelList('bullet'); closePopover()">
+            <span class="op-list-thumb" data-kind="bullet" aria-hidden="true">
+              <i><b></b><u></u></i><i><b></b><u></u></i><i><b></b><u></u></i>
+            </span>
+            <span>{{ 'office.word.list.multilevelBullet' | translate }}</span>
+          </button>
+        }
+        @case ('specialIndent') {
+          @for (option of specialIndentOptions; track option.value) {
+            <button type="button" class="op-popover-item" [class.op-popover-item-active]="currentWordSpecialIndent() === option.value"
+                    (click)="applyWordSpecialIndent(option.value); closePopover()">
+              <span>{{ option.labelKey | translate }}</span>
+            </button>
+          }
+        }
+        @case ('pictureStyles') {
+          <button type="button" class="op-popover-item" (click)="applyWordPictureStyle(null); closePopover()">
+            <span class="op-rb-picture-thumb" data-kind="none"></span>
+            <span>{{ 'office.word.picture.styleNone' | translate }}</span>
+          </button>
+          @for (style of pictureStyleOptions; track style.value) {
+            <button type="button" class="op-popover-item" (click)="applyWordPictureStyle(style.value); closePopover()">
+              <span class="op-rb-picture-thumb" [attr.data-kind]="style.kind"
+                    [innerHTML]="pictureSwatch(style.value)"></span>
+              <span>{{ style.labelKey | translate }}</span>
+            </button>
+          }
+        }
+        @case ('pictureBorder') {
+          <button type="button" class="op-popover-item" (click)="applyWordPictureBorder(null); closePopover()">
+            <span class="op-color-chip op-color-none"></span>
+            <span>{{ 'office.word.highlight.none' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="applyWordPictureBorder(currentWordPictureBorder()); closePopover()">
+            <span class="op-color-chip" [style.background]="currentWordPictureBorder()"></span>
+            <span>{{ 'office.word.picture.borderCurrent' | translate }}</span>
+          </button>
+          <div class="op-popover-sub">{{ 'office.word.colors.theme' | translate }}</div>
+          <div class="op-color-grid">
+            @for (row of wordThemeColors; track $index) {
+              @for (hex of row; track hex) {
+                <button type="button" class="op-color-swatch" [style.background]="hex" [title]="hex" [attr.aria-label]="hex"
+                        (click)="applyWordPictureBorder(hex); closePopover()"></button>
+              }
+            }
+          </div>
+          <div class="op-popover-sub">{{ 'office.word.colors.standard' | translate }}</div>
+          <div class="op-color-grid">
+            @for (hex of wordStandardColors; track hex) {
+              <button type="button" class="op-color-swatch" [style.background]="hex" [title]="hex" [attr.aria-label]="hex"
+                      (click)="applyWordPictureBorder(hex); closePopover()"></button>
+            }
+          </div>
+        }
+        @case ('pictureCropMenu') {
+          <button type="button" class="op-popover-item" (click)="togglePictureCropMode(); closePopover()">
+            <span>{{ 'office.word.picture.crop' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="openPictureCropPanel()">
+            <span>{{ 'office.word.picture.cropOptions' | translate }}</span>
+          </button>
+        }
+        @case ('pictureCrop') {
+          <div class="op-crop-grid">
+            <label>{{ 'office.word.picture.cropTop' | translate }}
+              <input type="number" min="0" step="1" [value]="pictureCropTop()" (input)="pictureCropTop.set(+$any($event.target).value)" />
+              <span class="op-crop-unit">{{ 'office.word.picture.cropUnit' | translate }}</span>
+            </label>
+            <label>{{ 'office.word.picture.cropBottom' | translate }}
+              <input type="number" min="0" step="1" [value]="pictureCropBottom()" (input)="pictureCropBottom.set(+$any($event.target).value)" />
+              <span class="op-crop-unit">{{ 'office.word.picture.cropUnit' | translate }}</span>
+            </label>
+            <label>{{ 'office.word.picture.cropLeft' | translate }}
+              <input type="number" min="0" step="1" [value]="pictureCropLeft()" (input)="pictureCropLeft.set(+$any($event.target).value)" />
+              <span class="op-crop-unit">{{ 'office.word.picture.cropUnit' | translate }}</span>
+            </label>
+            <label>{{ 'office.word.picture.cropRight' | translate }}
+              <input type="number" min="0" step="1" [value]="pictureCropRight()" (input)="pictureCropRight.set(+$any($event.target).value)" />
+              <span class="op-crop-unit">{{ 'office.word.picture.cropUnit' | translate }}</span>
+            </label>
+          </div>
+          <div class="op-crop-actions">
+            <button type="button" class="op-popover-item" (click)="applyPictureCrop(); closePopover()">{{ 'office.word.apply' | translate }}</button>
+            <button type="button" class="op-popover-item" (click)="resetPictureCrop(); closePopover()">{{ 'office.word.picture.cropReset' | translate }}</button>
+          </div>
         }
         @case ('fontColor') {
           <button type="button" class="op-popover-item" (click)="setWordColor('#000000'); closePopover()">
@@ -4309,11 +5517,11 @@
         @case ('pageSize') {
           <button type="button" class="op-popover-item op-popover-desc-item" [class.op-popover-active]="pageSize() === 'A4'" (click)="applyWordPageSize('A4'); closePopover()">
             <span class="op-icon-svg" [innerHTML]="uiIcon('document_one_page')"></span>
-            <span class="op-popover-col"><strong>A4</strong><small>21 × 29.7 cm</small></span>
+            <span class="op-popover-col"><strong>{{ 'office.word.pageSize.a4' | translate }}</strong><small>{{ 'office.word.pageSize.a4Dim' | translate }}</small></span>
           </button>
           <button type="button" class="op-popover-item op-popover-desc-item" [class.op-popover-active]="pageSize() === 'Letter'" (click)="applyWordPageSize('Letter'); closePopover()">
             <span class="op-icon-svg" [innerHTML]="uiIcon('document_one_page')"></span>
-            <span class="op-popover-col"><strong>Letter</strong><small>21.6 × 27.9 cm</small></span>
+            <span class="op-popover-col"><strong>{{ 'office.word.pageSize.letter' | translate }}</strong><small>{{ 'office.word.pageSize.letterDim' | translate }}</small></span>
           </button>
         }
         @case ('columns') {
@@ -4334,9 +5542,26 @@
             <span class="op-icon-svg" [innerHTML]="uiIcon('document_page_break')"></span>
             <span>{{ 'office.rb.breakPage' | translate }}</span>
           </button>
-          <button type="button" class="op-popover-item" (click)="addSectionBreak(); closePopover()">
+          <button type="button" class="op-popover-item" (click)="insertWordColumnBreak(); closePopover()">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('column_double_compare')"></span>
+            <span>{{ 'office.rb.breakColumn' | translate }}</span>
+          </button>
+          <div class="op-menu-sep"></div>
+          <button type="button" class="op-popover-item" (click)="addSectionBreak('nextPage'); closePopover()">
             <span class="op-icon-svg" [innerHTML]="uiIcon('document_split_hint')"></span>
             <span>{{ 'office.rb.breakSection' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="addSectionBreak('continuous'); closePopover()">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('document_split_hint')"></span>
+            <span>{{ 'office.rb.breakSectionContinuous' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="addSectionBreak('evenPage'); closePopover()">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('document_split_hint')"></span>
+            <span>{{ 'office.rb.breakSectionEven' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="addSectionBreak('oddPage'); closePopover()">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('document_split_hint')"></span>
+            <span>{{ 'office.rb.breakSectionOdd' | translate }}</span>
           </button>
         }
         @case ('markup') {
@@ -4393,6 +5618,11 @@
           <button type="button" class="op-popover-item" [class.op-popover-active]="ribbonMode() === 'tabs'" (click)="setRibbonDisplay('tabs')">
             <span>{{ 'office.word.showRibbonTabs' | translate }}</span>
           </button>
+          <div class="op-menu-sep"></div>
+          <label class="op-popover-item op-hf-check">
+            <input type="checkbox" [checked]="ribbonAutoAdjust()" (change)="toggleRibbonAutoAdjust($any($event.target).checked)" />
+            <span>{{ 'office.word.ribbonAutoAdjust' | translate }}</span>
+          </label>
         }
         @case ('modeMenu') {
           <button type="button" class="op-popover-item op-popover-desc-item" [class.op-popover-active]="activeWordMode() === 'editing'" (click)="setWordMode('editing'); closePopover()">
@@ -4436,12 +5666,30 @@
           <button type="button" class="op-popover-item" (click)="copyShareLink()">
             <span class="op-icon-svg" [innerHTML]="uiIcon('link')"></span><span>{{ 'office.word.share.copyLink' | translate }}</span>
           </button>
-          <button type="button" class="op-popover-item" (click)="closePopover(); exportOriginal()" [disabled]="!buffers()">
+          <button type="button" class="op-popover-item" (click)="closePopover(); exportOriginal()" [disabled]="!doc()">
             <span class="op-icon-svg" [innerHTML]="uiIcon('document_copy')"></span><span>{{ 'office.word.file.downloadCopy' | translate }}</span>
           </button>
           <button type="button" class="op-popover-item" (click)="closePopover(); exportPdf(false)">
             <span class="op-icon-svg" [innerHTML]="uiIcon('document_pdf')"></span><span>{{ 'office.word.export.pdf' | translate }}</span>
           </button>
+        }
+        @case ('tableColor') {
+          <div class="op-popover-head"><span>{{ 'office.word.table.tableColor' | translate }}</span></div>
+          <div class="op-color-grid">
+            @for (hex of tableColorPalette; track hex) {
+              <button type="button" class="op-color-swatch" [style.background]="hex" [title]="hex" [attr.aria-label]="hex"
+                      (click)="applyWordTableColor(hex); closePopover()"></button>
+            }
+          </div>
+        }
+        @case ('proofingLang') {
+          <div class="op-popover-head"><span>{{ 'office.status.language' | translate }}</span></div>
+          @for (lang of proofingLanguages; track lang.code) {
+            <button type="button" class="op-popover-item" [class.op-popover-active]="(proofingLanguage() ?? currentUiLang()) === lang.code"
+                    (click)="setProofingLanguage(lang.code); closePopover()">
+              <span>{{ lang.label }}</span>
+            </button>
+          }
         }
         @case ('fileStatus') {
           <div class="op-popover-head"><span>{{ 'office.menu.rename' | translate }}</span></div>
@@ -4449,7 +5697,7 @@
             <input class="op-share-input" [value]="doc()?.fileName ?? ''"
                    (change)="titleDraft.set($any($event.target).value); renamingTitle.set(true); commitRenameTitle()" />
             <div class="op-popover-meta">{{ 'office.word.location' | translate }}: {{ (erpDocId() ? 'office.word.savedErp' : 'office.word.savedLocal') | translate }}</div>
-            <button type="button" class="op-primary op-popover-save-btn" (click)="closePopover(); save()" [disabled]="!buffers() || saving()">{{ 'office.menu.save' | translate }}</button>
+            <button type="button" class="op-primary op-popover-save-btn" (click)="closePopover(); save()" [disabled]="!doc() || saving()">{{ 'office.menu.save' | translate }}</button>
           </div>
         }
       }
@@ -4458,6 +5706,23 @@
 
   @if (wordContextMenu(); as menu) {
     <div class="op-context-menu" role="menu" [style.left.px]="menu.x" [style.top.px]="menu.y" (mousedown)="onChromeMouseDown($event)" (contextmenu)="$event.preventDefault()">
+      @if (contextSpellIssue(); as spellHit) {
+        <button type="button" role="menuitem" class="op-ctx-spell-item" (click)="applyContextSpellSuggestion(spellHit.suggestion)">
+          <span class="op-icon-svg" [innerHTML]="uiIcon('checkmark')"></span>
+          <span class="op-ctx-label">{{ 'office.word.fix' | translate }}: {{ spellHit.suggestion }}</span>
+        </button>
+        @for (alt of spellHit.alternatives ?? []; track alt) {
+          <button type="button" role="menuitem" class="op-ctx-spell-item" (click)="applyContextSpellSuggestion(alt)">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('checkmark')"></span>
+            <span class="op-ctx-label">{{ 'office.word.fix' | translate }}: {{ alt }}</span>
+          </button>
+        }
+        <button type="button" role="menuitem" (click)="ignoreContextSpellIssue()">
+          <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
+          <span class="op-ctx-label">{{ 'office.word.ignoreWord' | translate }}</span>
+        </button>
+        <div class="op-menu-sep"></div>
+      }
       @for (item of wordContextItems(); track item.id) {
         @if (item.sep) { <div class="op-menu-sep"></div> }
         <button type="button" role="menuitem" (click)="runWordContextCommand(item.id)">
@@ -4470,7 +5735,7 @@
   }
 
   @if (miniToolbar(); as bar) {
-    <div class="op-mini-toolbar" role="toolbar" [style.left.px]="bar.x" [style.top.px]="bar.y" (mousedown)="$event.preventDefault()">
+    <div class="op-mini-toolbar" role="toolbar" [style.left.px]="bar.x" [style.top.px]="bar.y" (mousedown)="onChromeMouseDown($event)">
       <select class="op-mini-select op-mini-font" [value]="currentWordFont()" (change)="setWordFont($any($event.target).value)"
               [title]="'office.rb.fontName' | translate" [attr.aria-label]="'office.rb.fontName' | translate">
         @for (font of wordFontOptions(); track font) { <option [value]="font" [selected]="font === currentWordFont()">{{ font }}</option> }
@@ -4529,17 +5794,25 @@
               (click)="runWordCommand('spelling')" [title]="'office.word.spellcheck' | translate" [attr.aria-label]="'office.word.spellcheck' | translate">
         <span class="op-icon-svg" [innerHTML]="iconHtml('spelling')"></span>
       </button>
-      <span class="op-status-lang" [title]="'office.status.language' | translate">{{ currentLanguageLabel() }}</span>
+      <button type="button" class="op-status-btn op-status-lang op-rb-pop-trigger"
+              (click)="openPopover('proofingLang', $event, true, 190)"
+              [title]="'office.status.language' | translate" [attr.aria-label]="'office.status.language' | translate">
+        <span>{{ currentLanguageLabel() }}</span>
+      </button>
       <button type="button" class="op-status-btn op-status-a11y" [class.op-status-active]="accessOpen()"
               (click)="runWordCommand('accessibility')" [title]="'office.word.accessibility' | translate" [attr.aria-label]="'office.word.accessibility' | translate">
         <span class="op-icon-svg" [innerHTML]="iconHtml('accessibility')"></span>
+        <span>{{ accessIssues().length === 0 ? ('office.a11y.good' | translate) : ('office.a11y.issuesCount' | translate: { count: accessIssues().length }) }}</span>
       </button>
     }
     @if (app() === 'ppt') { <span>{{ 'office.status.slide' | translate }} {{ selectedSlide() + 1 }} / {{ ppt()?.slides?.length ?? 0 }}</span> }
     <span class="op-status-spacer"></span>
     @if (app() === 'word') {
-      <button type="button" class="op-status-btn op-status-view" [class.op-status-active]="separatePages()" (click)="toggleSeparatePages()" [title]="'office.rb.separatePages' | translate" [attr.aria-label]="'office.rb.separatePages' | translate">
+      <button type="button" class="op-status-btn op-status-view" [class.op-status-active]="separatePages() && !webLayout() && !readingView()" (click)="applyWordView('print')" [title]="'office.rb.printLayout' | translate" [attr.aria-label]="'office.rb.printLayout' | translate">
         <span class="op-icon-svg" [innerHTML]="iconHtml('separatePages')"></span>
+      </button>
+      <button type="button" class="op-status-btn op-status-view" [class.op-status-active]="webLayout() && !readingView()" (click)="applyWordView('web')" [title]="'office.rb.webLayout' | translate" [attr.aria-label]="'office.rb.webLayout' | translate">
+        <span class="op-icon-svg" [innerHTML]="iconHtml('webLayout')"></span>
       </button>
       <button type="button" class="op-status-btn op-status-view" [class.op-status-active]="readingView()" (click)="toggleReadingView()" [title]="'office.word.reading' | translate" [attr.aria-label]="'office.word.reading' | translate">
         <span class="op-icon-svg" [innerHTML]="iconHtml('readMode')"></span>

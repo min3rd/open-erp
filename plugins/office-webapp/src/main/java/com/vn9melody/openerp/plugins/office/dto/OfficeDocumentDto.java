@@ -1,25 +1,27 @@
 package com.vn9melody.openerp.plugins.office.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
 public record OfficeDocumentDto(
-        UUID id,
-        String title,
-        String originalFilename,
-        String fileExtension,
-        String docType,
-        String mimeType,
-        long sizeBytes,
-        String checksumSha256,
-        int currentVersion,
-        String status,
-        UUID createdBy,
-        UUID updatedBy,
-        Instant createdAt,
-        Instant updatedAt,
-        Instant deletedAt) {
+        @JsonProperty("id") UUID id,
+        @JsonProperty("title") String title,
+        @JsonProperty("original_filename") String originalFilename,
+        @JsonProperty("file_extension") String fileExtension,
+        @JsonProperty("doc_type") String docType,
+        @JsonProperty("mime_type") String mimeType,
+        @JsonProperty("size_bytes") long sizeBytes,
+        @JsonProperty("checksum_sha256") String checksumSha256,
+        @JsonProperty("current_version") int currentVersion,
+        @JsonProperty("status") String status,
+        @JsonProperty("created_by") UUID createdBy,
+        @JsonProperty("updated_by") UUID updatedBy,
+        @JsonProperty("created_at") Instant createdAt,
+        @JsonProperty("updated_at") Instant updatedAt,
+        @JsonProperty("deleted_at") Instant deletedAt) {
 
     public static OfficeDocumentDto from(Map<String, Object> row) {
         return new OfficeDocumentDto(

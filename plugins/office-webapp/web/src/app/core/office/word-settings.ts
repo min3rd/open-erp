@@ -1,5 +1,6 @@
 import { findChild, parseXml, serializeXml, type XmlNode } from '../binary/xml';
 import type { WordDocument } from './types';
+import { CT_SETTINGS_ORDER, ensureContentTypeXml, insertInSchemaOrder, insertRelationshipXml } from './word-ooxml-util';
 
 const SETTINGS_PATH = 'word/settings.xml';
 const SETTINGS_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml';
@@ -28,29 +29,17 @@ export function writeSettingsRoot(document: WordDocument, root: XmlNode): void {
 
 function ensureRelationship(entries: Map<string, Uint8Array>): void {
   const path = 'word/_rels/document.xml.rels';
-  let rels = entries.get(path) ? new TextDecoder('utf-8').decode(entries.get(path)) : '';
-  if (!rels) {
-    rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-      + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
-  }
-  if (!rels.includes('settings.xml')) {
-    rels = rels.replace('</Relationships>',
-      `<Relationship Id="rIdSettings" Type="${SETTINGS_REL}" Target="settings.xml"/></Relationships>`);
-  }
-  entries.set(path, new TextEncoder().encode(rels));
+  const rels = entries.get(path) ? new TextDecoder('utf-8').decode(entries.get(path)) : '';
+  if (rels.includes('settings.xml')) return;
+  const { xml } = insertRelationshipXml(rels, SETTINGS_REL, 'settings.xml', { id: 'rIdSettings' });
+  entries.set(path, new TextEncoder().encode(xml));
 }
 
 function ensureContentType(entries: Map<string, Uint8Array>): void {
   const path = '[Content_Types].xml';
-  let types = entries.get(path) ? new TextDecoder('utf-8').decode(entries.get(path)) : '';
-  if (!types) {
-    types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-      + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>';
-  }
-  if (!types.includes('/word/settings.xml')) {
-    types = types.replace('</Types>', `<Override PartName="/word/settings.xml" ContentType="${SETTINGS_TYPE}"/></Types>`);
-  }
-  entries.set(path, new TextEncoder().encode(types));
+  const types = entries.get(path) ? new TextDecoder('utf-8').decode(entries.get(path)) : '';
+  const xml = ensureContentTypeXml(types, 'Override', '/word/settings.xml', SETTINGS_TYPE);
+  entries.set(path, new TextEncoder().encode(xml));
 }
 
 export function parseAutoHyphenation(entries: Map<string, Uint8Array>): boolean {
@@ -58,15 +47,9 @@ export function parseAutoHyphenation(entries: Map<string, Uint8Array>): boolean 
   if (!bytes) return false;
   const settings = findChild(parseXml(new TextDecoder('utf-8').decode(bytes)), 'w:settings');
   const node = settings ? findChild(settings, 'w:autoHyphenation') : null;
-  return Boolean(node) && node?.attrs['w:val'] !== '0';
+  const val = node?.attrs['w:val'];
+  return Boolean(node) && val !== '0' && val !== 'false';
 }
-
-const AUTO_HYPHEN_AFTER = new Set([
-  'w:characterSpacingControl', 'w:printTwoOnOne', 'w:strictFirstAndLastChars', 'w:noLineBreaksAfter',
-  'w:noLineBreaksBefore', 'w:savePreviewPicture', 'w:footnotePr', 'w:endnotePr', 'w:compat', 'w:docVars',
-  'w:rsids', 'w:mathPr', 'w:themeFontLang', 'w:clrSchemeMapping', 'w:shapeDefaults',
-  'w:decimalSymbol', 'w:listSeparator',
-]);
 
 export function setAutoHyphenation(document: WordDocument, enabled: boolean): void {
   const entries = document.packageEntries ?? new Map<string, Uint8Array>();
@@ -74,12 +57,7 @@ export function setAutoHyphenation(document: WordDocument, enabled: boolean): vo
   const root = readSettingsRoot(entries);
   root.children = root.children.filter((child) => child.name !== 'w:autoHyphenation');
   if (enabled) {
-    // CT_Settings is ordered: place autoHyphenation after defaultTabStop (schema order Word validates).
-    let index = root.children.findIndex((child) => child.name === 'w:defaultTabStop');
-    if (index >= 0) index += 1;
-    else index = root.children.findIndex((child) => AUTO_HYPHEN_AFTER.has(child.name));
-    if (index < 0) index = root.children.length;
-    root.children.splice(index, 0, { name: 'w:autoHyphenation', attrs: { 'w:val': '1' }, text: '', children: [] });
+    insertInSchemaOrder(root, { name: 'w:autoHyphenation', attrs: { 'w:val': '1' }, text: '', children: [] }, CT_SETTINGS_ORDER);
   }
   writeSettingsRoot(document, root);
   document.autoHyphenation = enabled;

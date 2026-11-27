@@ -38,6 +38,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -137,7 +138,8 @@ class OfficeDocumentServicePostgresTest {
         assertEquals("Báo cáo Q4 (final)", renamed.title());
         assertEquals("ARCHIVED", renamed.status());
 
-        byte[] content = "PK\u0003\u0004office-integration".getBytes(StandardCharsets.UTF_8);
+        byte[] content = OfficeDocumentValidationTest.minimalZip(
+                "word/document.xml", "<w:document>office-integration</w:document>".getBytes(StandardCharsets.UTF_8));
         OfficeDocumentDto uploaded = service.uploadContent(created.id(), content, "report.docx", "first upload", 1);
         assertEquals(2, uploaded.currentVersion());
         assertEquals(content.length, uploaded.sizeBytes());
@@ -162,7 +164,8 @@ class OfficeDocumentServicePostgresTest {
         assertEquals(409, conflict.getStatusCode());
         assertEquals("OFFICE_VERSION_CONFLICT", conflict.getCode());
 
-        byte[] secondContent = "PK\u0003\u0004second-version".getBytes(StandardCharsets.UTF_8);
+        byte[] secondContent = OfficeDocumentValidationTest.minimalZip(
+                "word/document.xml", "<w:document>second-version</w:document>".getBytes(StandardCharsets.UTF_8));
         service.uploadContent(created.id(), secondContent, "report.docx", "second upload", 2);
         assertArrayEquals(secondContent, service.downloadContent(created.id(), 3).bytes());
         assertArrayEquals(content, service.downloadContent(created.id(), 2).bytes());
@@ -175,6 +178,19 @@ class OfficeDocumentServicePostgresTest {
         assertNotNull(writePermission.id());
         assertEquals(2, service.permissions(created.id()).size());
 
+        // Duplicate share returns 409 CONFLICT
+        ApiException dupShare = assertThrows(ApiException.class, () -> service.share(created.id(),
+                new ShareOfficeDocumentRequest("USER", reader, "WRITE")));
+        assertEquals(409, dupShare.getStatusCode());
+        assertEquals(OfficeErrorCode.OFFICE_PERMISSION_DUPLICATE, dupShare.getCode());
+
+        // ROLE-based sharing grants access when TenantContext carries matching roleId
+        UUID teamRole = UUID.randomUUID();
+        service.share(created.id(), new ShareOfficeDocumentRequest("ROLE", teamRole, "READ"));
+        UUID roleMember = UUID.randomUUID();
+        context.use(tenantA, roleMember, Set.of(teamRole));
+        assertEquals("Báo cáo Q4 (final)", service.get(created.id()).title());
+
         context.use(tenantA, reader);
         assertEquals("Báo cáo Q4 (final)", service.get(created.id()).title());
         assertThrows(ApiException.class, () -> service.update(created.id(),
@@ -183,6 +199,12 @@ class OfficeDocumentServicePostgresTest {
         context.use(tenantA, collaborator);
         assertEquals("collab edit", service.update(created.id(),
                 new UpdateOfficeDocumentRequest("collab edit", null)).title());
+        // Collaborator with WRITE cannot delete owner's doc or enumerate ACLs
+        assertEquals(403, assertThrows(ApiException.class, () -> service.delete(created.id())).getStatusCode());
+        assertEquals(403, assertThrows(ApiException.class, () -> service.permissions(created.id())).getStatusCode());
+        // Cannot bypass delete permission via PATCH status=DELETED
+        assertEquals(400, assertThrows(ApiException.class, () -> service.update(created.id(),
+                new UpdateOfficeDocumentRequest(null, "DELETED"))).getStatusCode());
 
         context.use(tenantB, owner);
         assertTrue(service.list().isEmpty());
@@ -190,17 +212,27 @@ class OfficeDocumentServicePostgresTest {
         assertEquals(404, crossTenant.getStatusCode());
 
         context.use(tenantA, owner);
+        // Share with >20 users to ensure pagination fetches all ACL rows without silent 20-row cutoff
+        UUID user22 = UUID.randomUUID();
+        for (int i = 0; i < 20; i++) {
+            service.share(created.id(), new ShareOfficeDocumentRequest("USER", UUID.randomUUID(), "READ"));
+        }
+        service.share(created.id(), new ShareOfficeDocumentRequest("USER", user22, "READ"));
+        context.use(tenantA, user22);
+        assertEquals("collab edit", service.get(created.id()).title());
+
+        context.use(tenantA, owner);
         OfficeDocumentService.PermissionRevocation revocation = service.revoke(created.id(), readPermission.id());
         assertTrue(revocation.revoked());
-        assertEquals(1, service.permissions(created.id()).size());
 
         OfficeDocumentDto deleted = service.delete(second.id());
         assertEquals("DELETED", deleted.status());
-        assertNotNull(service.get(second.id()));
+        assertEquals(404, assertThrows(ApiException.class, () -> service.get(second.id())).getStatusCode());
+        assertTrue(service.list().stream().noneMatch(d -> d.id().equals(second.id())));
     }
 
     @Test
-    void supportsAllWordFormatsAndRejectsMacros() {
+    void supportsAllWordFormatsAndRejectsMacros() throws Exception {
         context.use(tenantA, owner);
 
         byte[] ole2 = new byte[] {
@@ -218,7 +250,8 @@ class OfficeDocumentServicePostgresTest {
                 "RTF Disguised", "disguised.doc", "doc", null, null, 0L));
         assertEquals(2, service.uploadContent(docRtf.id(), rtfBytes, "disguised.doc", "rtf", 1).currentVersion());
 
-        byte[] zipBytes = "PK\u0003\u0004word-zip".getBytes(StandardCharsets.UTF_8);
+        byte[] zipBytes = OfficeDocumentValidationTest.minimalZip(
+                "word/document.xml", "<w:document/>".getBytes(StandardCharsets.UTF_8));
         for (String[] spec : new String[][] {
                 {"template.dotx", "dotx", "application/vnd.openxmlformats-officedocument.wordprocessingml.template"},
                 {"libre.odt", "odt", "application/vnd.oasis.opendocument.text"}
@@ -259,7 +292,8 @@ class OfficeDocumentServicePostgresTest {
         for (String file : List.of(
                 "V1.0.0__office_documents.sql",
                 "V1.0.1__office_document_versions.sql",
-                "V1.0.2__office_document_permissions.sql")) {
+                "V1.0.2__office_document_permissions.sql",
+                "V1.0.3__office_document_constraints_and_indexes.sql")) {
             String sql = Files.readString(resolveMigration(file));
             try (Statement statement = connection.createStatement()) {
                 for (String part : sql.split(";")) {
@@ -300,6 +334,7 @@ class OfficeDocumentServicePostgresTest {
     static final class MutableTenantContext extends TenantContext {
         private UUID tenantId;
         private UUID userId;
+        private java.util.Set<UUID> roleIds = java.util.Set.of();
         private boolean platform;
 
         MutableTenantContext(UUID tenantId, UUID userId) {
@@ -308,8 +343,13 @@ class OfficeDocumentServicePostgresTest {
         }
 
         void use(UUID tenantId, UUID userId) {
+            use(tenantId, userId, java.util.Set.of());
+        }
+
+        void use(UUID tenantId, UUID userId, java.util.Set<UUID> roleIds) {
             this.tenantId = tenantId;
             this.userId = userId;
+            this.roleIds = roleIds == null ? java.util.Set.of() : roleIds;
         }
 
         @Override
@@ -320,6 +360,11 @@ class OfficeDocumentServicePostgresTest {
         @Override
         public UUID userId() {
             return userId;
+        }
+
+        @Override
+        public java.util.Set<UUID> roleIds() {
+            return roleIds;
         }
 
         @Override
@@ -350,25 +395,62 @@ class OfficeDocumentServicePostgresTest {
 
         @Override
         public PluginQueryResult query(String queryId, Map<String, ?> params) {
+            int page = params.get("page") instanceof Number n ? Math.max(0, n.intValue()) : 0;
+            int size = params.get("size") instanceof Number n ? Math.max(1, n.intValue()) : 100;
+            int offset = page * size;
             return switch (queryId) {
-                case "office.document.list" -> rows("SELECT " + DOCUMENT_COLUMNS
-                        + " FROM plg_office_documents WHERE tenant_id = ?"
-                        + " ORDER BY updated_at DESC LIMIT 100", context.tenantId());
+                case "office.document.list" -> {
+                    String excludeStatus = params.get("exclude_status") == null ? null : String.valueOf(params.get("exclude_status"));
+                    if (excludeStatus != null) {
+                        yield rows("SELECT " + DOCUMENT_COLUMNS
+                                + " FROM plg_office_documents WHERE tenant_id = ? AND status <> ?"
+                                + " ORDER BY updated_at DESC LIMIT ? OFFSET ?",
+                                context.tenantId(), excludeStatus, size, offset);
+                    }
+                    yield rows("SELECT " + DOCUMENT_COLUMNS
+                            + " FROM plg_office_documents WHERE tenant_id = ?"
+                            + " ORDER BY updated_at DESC LIMIT ? OFFSET ?", context.tenantId(), size, offset);
+                }
                 case "office.document.get" -> rows("SELECT " + DOCUMENT_COLUMNS
                         + " FROM plg_office_documents WHERE tenant_id = ? AND id = ?",
                         context.tenantId(), params.get("id"));
                 case "office.version.list" -> rows("SELECT " + VERSION_COLUMNS
                         + " FROM plg_office_document_versions WHERE tenant_id = ? AND document_id = ?"
-                        + " ORDER BY version_number DESC", context.tenantId(), params.get("document_id"));
+                        + " ORDER BY version_number DESC LIMIT ? OFFSET ?",
+                        context.tenantId(), params.get("document_id"), size, offset);
                 case "office.version.get" -> rows("SELECT " + VERSION_COLUMNS
                         + " FROM plg_office_document_versions WHERE tenant_id = ? AND document_id = ?"
                         + " AND version_number = ?", context.tenantId(), params.get("document_id"),
                         params.get("version_number"));
                 case "office.permission.list" -> rows("SELECT " + PERMISSION_COLUMNS
                         + " FROM plg_office_document_permissions WHERE tenant_id = ? AND document_id = ?"
-                        + " ORDER BY created_at ASC", context.tenantId(), params.get("document_id"));
+                        + " ORDER BY created_at ASC LIMIT ? OFFSET ?",
+                        context.tenantId(), params.get("document_id"), size, offset);
                 default -> throw new IllegalArgumentException("Unsupported query " + queryId);
             };
+        }
+
+        @Override
+        public List<PluginQueryResult> executeBatch(List<BatchStatement> statements, String idempotencyKey) {
+            try {
+                boolean prevAutoCommit = connection.getAutoCommit();
+                connection.setAutoCommit(false);
+                List<PluginQueryResult> results = new ArrayList<>();
+                try {
+                    for (BatchStatement statement : statements) {
+                        results.add(write(statement.queryId(), statement.params()));
+                    }
+                    connection.commit();
+                    return results;
+                } catch (RuntimeException | SQLException e) {
+                    connection.rollback();
+                    throw e;
+                } finally {
+                    connection.setAutoCommit(prevAutoCommit);
+                }
+            } catch (SQLException e) {
+                throw new IllegalStateException("JDBC batch failed", e);
+            }
         }
 
         @Override
@@ -416,9 +498,14 @@ class OfficeDocumentServicePostgresTest {
                 sql.append(key).append(" = ?");
                 args.add(value);
             });
-            sql.append(" WHERE tenant_id = ? AND id = ? RETURNING ").append(DOCUMENT_COLUMNS);
+            sql.append(" WHERE tenant_id = ? AND id = ?");
             args.add(context.tenantId());
             args.add(params.get("id"));
+            if (params.containsKey("expected_version") && params.get("expected_version") != null) {
+                sql.append(" AND current_version = ?");
+                args.add(params.get("expected_version"));
+            }
+            sql.append(" RETURNING ").append(DOCUMENT_COLUMNS);
             return rows(sql.toString(), args.toArray());
         }
 

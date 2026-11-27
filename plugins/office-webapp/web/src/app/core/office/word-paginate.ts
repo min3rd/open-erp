@@ -30,6 +30,15 @@ export function sliceParagraph(paragraph: WordParagraph, start: number, end: num
     const runStart = position;
     const runEnd = position + text.length;
     position = runEnd;
+    const isZeroLenSpecial = text.length === 0 && Boolean(
+      run.imagePath || run.videoUrl || run.noteRef || run.equation || run.chart
+      || run.textBox || run.smartArt || run.group || run.pageBreak || run.columnBreak || run.float,
+    );
+    if (isZeroLenSpecial) {
+      const inRange = start === 0 ? (runStart >= start && runStart <= end) : (runStart > start && runStart <= end);
+      if (inRange) runs.push({ ...run });
+      continue;
+    }
     if (runEnd <= start || runStart >= end) continue;
     runs.push({ ...run, text: text.slice(Math.max(0, start - runStart), Math.min(text.length, end - runStart)) });
   }
@@ -70,12 +79,28 @@ export function sliceCellParagraphs(
   return sliced;
 }
 
+function hasVisibleRunContent(runs: WordParagraph['runs']): boolean {
+  return runs.some((run) => Boolean(
+    (run.text ?? '').trim()
+    || run.imagePath || run.textBox || run.group
+    || run.chart || run.equation || run.smartArt || run.videoUrl,
+  ));
+}
+
 function paragraphHeight(paragraph: WordParagraph): number {
   const image = paragraph.runs.find((run) => run.imagePath && !run.float);
   const shape = paragraph.runs.find((run) => run.textBox && !run.float);
+  const chart = paragraph.runs.find((run) => run.chart);
+  const smartArt = paragraph.runs.find((run) => run.smartArt);
+  const equation = paragraph.runs.find((run) => run.equation?.display);
+  const group = paragraph.runs.find((run) => run.group && !run.float);
   if (paragraph.runs.some((run) => run.pageBreak) && paragraph.runs.length === 1) return 0;
   if (image) return (image.imageHeight ?? 120) + 10;
   if (shape?.textBox) return shape.textBox.height + 10;
+  if (chart?.chart) return (chart.chart.height ?? 180) + 12;
+  if (smartArt?.smartArt) return (smartArt.smartArt.heightPx ?? 120) + 12;
+  if (group) return 140;
+  if (equation) return 28;
   const text = paragraphText(paragraph);
   if (!text && paragraph.runs.some((run) => run.float)) return 0;
   const heading = paragraph.headingLevel;
@@ -118,6 +143,12 @@ function mergeTableFragments(base: WordBlock, extra: WordBlock): WordBlock {
       ...(extra.nested ?? []).map((item) => ({ ...item, row: item.row + offset })),
     ],
     splitRow: Boolean(base.splitRow || extra.splitRow),
+    splitRows: base.splitRows && extra.splitRows
+      ? [...base.splitRows, ...extra.splitRows]
+      : undefined,
+    tableBorders: base.tableBorders ?? extra.tableBorders,
+    align: base.align ?? extra.align,
+    widthPct: base.widthPct ?? extra.widthPct,
     fragment: true,
   };
 }
@@ -153,6 +184,7 @@ export function paginateBlocks(
     rowFlow?: Map<number, CellContent[][]>;
     paragraphLines?: Map<number, { offsets: number[]; lineHeight: number; marginTop: number; marginBottom: number }>;
     sectionHeights?: number[];
+    sectionColumns?: number[];
     contentHeight?: number;
     breakGate?: number;
     /** Minimum share of the page a stored Word page break must fill to be used. */
@@ -173,6 +205,8 @@ export function paginateBlocks(
     pageContentHeight?: Map<number, number>;
     /** Paragraphs that begin a page in Word (calibrated per document). */
     paragraphStarts?: Set<number>;
+    /** Block index of an active trailing empty paragraph (e.g. cursor just pressed Enter at EOF). */
+    keepTrailingBlockIndex?: number;
   },
 ): WordPageModel[] {
   const currentSectionIndex = (block: WordBlock): number => block.sectionIndex ?? 0;
@@ -182,11 +216,26 @@ export function paginateBlocks(
   const pageStartGate = measured?.pageStartGate ?? 0.85;
   let currentSection = blocks[0] ? currentSectionIndex(blocks[0]) : 0;
   let contentHeight = measured?.sectionHeights?.[currentSection] ?? defaultContentHeight;
+  let sectionCols = Math.max(1, measured?.sectionColumns?.[currentSection] ?? 1);
   // Word leaves different amounts of room on some pages (a paragraph that does
   // not fit, a table row that moves): the calibration file can state the usable
   // height per page so the same number of lines lands on it.
   const pageHeight = (pageNumber: number): number =>
     measured?.pageContentHeight?.get(pageNumber) ?? contentHeight;
+  const effectiveHeight = (pageNumber: number): number =>
+    pageHeight(pageNumber) * sectionCols;
+  const effectiveContentHeight = (): number => contentHeight * sectionCols;
+  const advanceColumn = (): void => {
+    if (sectionCols <= 1) {
+      if (pages[pages.length - 1].items.length) pushPage();
+      return;
+    }
+    const colH = pageHeight(pages.length);
+    const currentCol = Math.floor(Math.max(0, used - 1) / colH);
+    const nextCol = currentCol + 1;
+    if (nextCol >= sectionCols) pushPage();
+    else used = nextCol * colH;
+  };
   const pages: WordPageModel[] = [{ index: 0, items: [], sectionIndex: currentSection }];
   let used = 0;
   const pushPage = (): WordPageModel => {
@@ -196,7 +245,7 @@ export function paginateBlocks(
     return page;
   };
   const ensure = (height: number): WordPageModel => {
-    if (used + height > contentHeight && pages[pages.length - 1].items.length) {
+    if (used + height > effectiveHeight(pages.length) && pages[pages.length - 1].items.length) {
       return pushPage();
     }
     return pages[pages.length - 1];
@@ -208,6 +257,7 @@ export function paginateBlocks(
       const hadItems = pages[pages.length - 1].items.length > 0;
       currentSection = blockSection;
       contentHeight = measured?.sectionHeights?.[currentSection] ?? defaultContentHeight;
+      sectionCols = Math.max(1, measured?.sectionColumns?.[currentSection] ?? 1);
       if (hadItems) pushPage();
       else pages[pages.length - 1].sectionIndex = blockSection;
     }
@@ -218,6 +268,12 @@ export function paginateBlocks(
         if (pages[pages.length - 1].items.length) pushPage();
         return;
       }
+      const forceColBreak = block.paragraph.runs.some((run) => run.columnBreak)
+        && block.paragraph.runs.every((run) => !run.text && !run.imagePath && !run.textBox && !run.chart && !run.smartArt);
+      if (forceColBreak) {
+        if (pages[pages.length - 1].items.length) advanceColumn();
+        return;
+      }
       if (block.paragraph.pageBreakBefore && pages[pages.length - 1].items.length) {
         pushPage();
       }
@@ -225,7 +281,7 @@ export function paginateBlocks(
       // It has no visible content, so it must not claim a page of its own: the
       // section change on the next block already starts a new page.
       const emptySectionTail = Boolean(block.paragraph.sectionBreakAfter)
-        && !block.paragraph.runs.some((run) => (run.text ?? '').trim() || run.imagePath || run.textBox || run.group);
+        && !hasVisibleRunContent(block.paragraph.runs);
       if (emptySectionTail) {
         if (pages[pages.length - 1].items.length) pushPage();
         return;
@@ -233,9 +289,10 @@ export function paginateBlocks(
       if (block.paragraph.storedPageBreak && pages[pages.length - 1].items.length
         && used > contentHeight * storedBreakFloor) pushPage();
       // A trailing empty paragraph (the one Word leaves after the last table)
-      // must not claim a page of its own: Word ends the document without it.
+      // must not claim a page of its own unless actively focused for authoring.
       const trailingEmpty = blockIndex === blocks.length - 1
-        && !block.paragraph.runs.some((run) => (run.text ?? '').trim() || run.imagePath || run.textBox || run.group);
+        && measured?.keepTrailingBlockIndex !== blockIndex
+        && !hasVisibleRunContent(block.paragraph.runs);
       if (trailingEmpty) return;
       // Calibrated page start: Word begins a page at this paragraph.
       if (measured?.paragraphStarts?.has(blockIndex) && pages[pages.length - 1].items.length
@@ -279,7 +336,7 @@ export function paginateBlocks(
               ?? rowHeight(next.rows[0], (next.nested ?? []).filter((item) => item.row === 0));
           }
         }
-        if (nextHeight > 0 && used + height + nextHeight > contentHeight) pushPage();
+        if (nextHeight > 0 && used + height + nextHeight > effectiveContentHeight()) pushPage();
       }
       const splits = measured?.paragraphLines?.get(blockIndex);
       const textLength = block.paragraph.runs.reduce((sum, run) => sum + (run.text ?? '').length, 0);
@@ -297,7 +354,7 @@ export function paginateBlocks(
         while (line < splits.offsets.length) {
           const currentPage = pages[pages.length - 1];
           const marginTop = firstPart ? splits.marginTop : 0;
-          const available = pageHeight(pages.length) - used;
+          const available = effectiveHeight(pages.length) - used;
           const fits = Math.floor((available - marginTop) / splits.lineHeight);
           const remaining = splits.offsets.length - line;
           if (fits < 1 && currentPage.items.length) {
@@ -324,6 +381,7 @@ export function paginateBlocks(
         }
         used += splits.marginBottom;
       }
+      if (block.paragraph.runs.some((run) => run.columnBreak)) advanceColumn();
       if (block.paragraph.sectionBreakAfter && pages[pages.length - 1].items.length) pushPage();
       return;
     }
@@ -365,8 +423,8 @@ export function paginateBlocks(
       }
       let rowIndex = 0;
       while (rowIndex < flowRows.length) {
-        if (pageHeight(pages.length) - used < 24 && pages[pages.length - 1].items.length) pushPage();
-        if (pageStartRows.has(rowIndex) && used > contentHeight * pageStartGate
+        if (effectiveHeight(pages.length) - used < 24 && pages[pages.length - 1].items.length) pushPage();
+        if (pageStartRows.has(rowIndex) && used > effectiveContentHeight() * pageStartGate
           && pages[pages.length - 1].items.length) pushPage();
         // Calibrated page starts: rows where Word's own layout begins a page for
         // this table (measured from Word, stored with the document).
@@ -385,20 +443,20 @@ export function paginateBlocks(
           linesLeft = Math.max(linesLeft, cell.lines.length - cursor);
         });
         const needed = linesLeft > 2 ? nextLineHeight * 2 : nextLineHeight;
-        if (needed > 0 && pageHeight(pages.length) - used < needed
+        if (needed > 0 && effectiveHeight(pages.length) - used < needed
           && pages[pages.length - 1].items.length) pushPage();
         // Word's measured row height (calibration file): a row that has not
         // started yet needs that much room, even when our own wrap is shorter.
         const rowFloor = measured?.rowFloors?.get(blockIndex)?.[rowIndex] ?? 0;
         if (rowFloor > 0) {
           const started = (states[rowIndex] ?? []).some((state) => (state?.pagesCount ?? 0) > 0);
-          if (!started && pageHeight(pages.length) - used < rowFloor && pages[pages.length - 1].items.length) pushPage();
+          if (!started && effectiveHeight(pages.length) - used < rowFloor && pages[pages.length - 1].items.length) pushPage();
         }
         // Recomputed after a page break: the header only repeats on a page
         // where the table continues, not on the page where it starts.
         const repeatHeader = repeatHeaderRows > 0 && rowIndex >= repeatHeaderRows && used === 0;
         if (repeatHeader) used += headerHeight;
-        let available = pageHeight(pages.length) - used;
+        let available = effectiveHeight(pages.length) - used;
         // Word stores the page break it made inside each cell; the next stored
         // break of the row is the height at which Word ended this page, so every
         // cell of the row is cut at the same y instead of each cell filling to
@@ -442,15 +500,20 @@ export function paginateBlocks(
           ? (block.nested ?? [])
             .filter((item) => item.row < repeatHeaderRows || item.row === rowIndex)
             .map((item) => (item.row === rowIndex ? { ...item, row: repeatHeaderRows } : item))
-          : undefined;
+          : (block.nested ?? [])
+            .filter((item) => item.row === rowIndex)
+            .map((item) => ({ ...item, row: 0 }));
         const fragmentBlock: WordBlock = {
           kind: 'table',
           rows: fragmentRows,
-          nested: fragmentNested,
+          nested: fragmentNested.length ? fragmentNested : undefined,
           grid: block.grid,
           tableWidthPx: block.tableWidthPx,
           colWidthsPx: block.colWidthsPx,
           borderless: block.borderless,
+          tableBorders: block.tableBorders,
+          align: block.align,
+          widthPct: block.widthPct,
           rowHeights: fragmentHeights,
           cellStyles: repeatHeader
             ? [...(block.cellStyles?.slice(0, repeatHeaderRows) ?? []), block.cellStyles?.[rowIndex] ?? []]
@@ -461,6 +524,9 @@ export function paginateBlocks(
           rowMap: fragmentRowMap,
           fragment: true,
           splitRow: !fragment.done,
+          splitRows: repeatHeader
+            ? [...Array<boolean>(repeatHeaderRows).fill(false), !fragment.done]
+            : [!fragment.done],
         };
         const page = pages[pages.length - 1];
         const last = page.items[page.items.length - 1];
@@ -492,15 +558,15 @@ export function paginateBlocks(
     let rowStart = 0;
     while (rowStart < block.rows.length) {
       let page = pages[pages.length - 1];
-      let available = pageHeight(pages.length) - used;
+      let available = effectiveHeight(pages.length) - used;
       if (available < 40 && page.items.length) {
         page = pushPage();
-        available = contentHeight;
+        available = effectiveContentHeight();
       }
       const withHeader = repeatHeaderRows > 0 && rowStart > 0 && page.items.length === 0;
       if (withHeader) {
         used += headerHeight;
-        available = pageHeight(pages.length) - used;
+        available = effectiveHeight(pages.length) - used;
       }
       let height = 0;
       let rowEnd = rowStart;
@@ -528,6 +594,9 @@ export function paginateBlocks(
           tableWidthPx: block.tableWidthPx,
           colWidthsPx: block.colWidthsPx,
           borderless: block.borderless,
+          tableBorders: block.tableBorders,
+          align: block.align,
+          widthPct: block.widthPct,
           rowHeights: fragmentHeights,
           cellStyles: [
             ...(block.cellStyles?.slice(0, repeatHeaderRows) ?? []),
@@ -537,6 +606,11 @@ export function paginateBlocks(
             ...(block.cellSpans?.slice(0, repeatHeaderRows) ?? []),
             ...(block.cellSpans?.slice(rowStart, rowEnd) ?? []),
           ],
+          rowMap: [
+            ...Array.from({ length: repeatHeaderRows }, (_, index) => index),
+            ...Array.from({ length: rowEnd - rowStart }, (_, index) => rowStart + index),
+          ],
+          fragment: true,
         };
         page.items.push({ block: fragment, blockIndex, rowStart: 0, rowEnd: fragmentRows.length });
       } else {

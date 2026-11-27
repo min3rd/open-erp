@@ -19,7 +19,7 @@ export interface WordTextLine {
  * a hyphen. Word (and the browser) may start a new line after the hyphen, so a
  * hyphenated compound is not one unbreakable token.
  */
-const WRAP_PATTERN = /\s+|[^\s-]*-(?=[^\s-])|[^\s-]+/g;
+const WRAP_PATTERN = /\s+|[^\s-]*-+|[^\s-]+/g;
 
 /**
  * Wraps one paragraph of text. A hard line break (Word's `w:br`, our "\n") ends
@@ -36,6 +36,7 @@ function wrapSegment(
   let lineStart = 0;
   let lineWidth = 0;
   let lineEnd = 0;
+  WRAP_PATTERN.lastIndex = 0;
   let match = WRAP_PATTERN.exec(text);
   while (match) {
     const value = match[0];

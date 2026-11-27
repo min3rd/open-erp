@@ -3,6 +3,7 @@ import { readOle2 } from '../binary/ole2';
 import { parseDocx } from './docx';
 import { parseRtf } from './rtf';
 import type { WordBlock, WordCellSpan, WordDocument, WordNote, WordParagraph, WordRun } from './types';
+import { sanitizeLinkUrl } from './url-safety';
 import { buildSyntheticWordPackage } from './word-synthetic';
 import { parseWordHtml, parseWordXml } from './word-xml';
 
@@ -127,6 +128,8 @@ function parseDocOle2(bytes: Uint8Array): WordDocument {
   const ccpText = Math.max(0, readLw(3));
   const ccpFtn = Math.max(0, readLw(4));
   const ccpHdd = Math.max(0, readLw(5));
+  const ccpMcr = Math.max(0, readLw(6));
+  const ccpAtn = Math.max(0, readLw(7));
   const ccpEdn = Math.max(0, readLw(8));
   cursor += 2 + cslw * 4;
 
@@ -173,12 +176,12 @@ function parseDocOle2(bytes: Uint8Array): WordDocument {
     ? parseStshf(tableStream.subarray(stshfLoc.fc, stshfLoc.fc + stshfLoc.lcb))
     : new Map<number, string>();
 
-  const papSpans = papxLoc.lcb > 0 && papxLoc.fc + papxLoc.lcb <= tableStream.byteLength
+  const papSpans = (papxLoc.lcb > 0 && papxLoc.fc + papxLoc.lcb <= tableStream.byteLength
     ? parsePapFkps(tableStream.subarray(papxLoc.fc, papxLoc.fc + papxLoc.lcb), wordDoc)
-    : [];
-  const chpSpans = chpxLoc.lcb > 0 && chpxLoc.fc + chpxLoc.lcb <= tableStream.byteLength
+    : []).sort((a, b) => a.fcStart - b.fcStart);
+  const chpSpans = (chpxLoc.lcb > 0 && chpxLoc.fc + chpxLoc.lcb <= tableStream.byteLength
     ? parseChpFkps(tableStream.subarray(chpxLoc.fc, chpxLoc.fc + chpxLoc.lcb), wordDoc)
-    : [];
+    : []).sort((a, b) => a.fcStart - b.fcStart);
 
   const cpToFc = (cp: number): number => {
     for (const p of pieces) {
@@ -189,22 +192,27 @@ function parseDocOle2(bytes: Uint8Array): WordDocument {
     return -1;
   };
 
-  const findPap = (cp: number): PapProps | undefined => {
-    const fc = cpToFc(cp);
-    if (fc < 0) return undefined;
-    for (const span of papSpans) {
-      if (fc >= span.fcStart && fc < span.fcEnd) return span.props;
+  const bsearchSpan = <T extends { fcStart: number; fcEnd: number; props: P }, P>(spans: T[], fc: number): P | undefined => {
+    let lo = 0;
+    let hi = spans.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const span = spans[mid];
+      if (fc < span.fcStart) hi = mid - 1;
+      else if (fc >= span.fcEnd) lo = mid + 1;
+      else return span.props;
     }
     return undefined;
   };
 
+  const findPap = (cp: number): PapProps | undefined => {
+    const fc = cpToFc(cp);
+    return fc < 0 ? undefined : bsearchSpan(papSpans, fc);
+  };
+
   const findChp = (cp: number): ChpProps | undefined => {
     const fc = cpToFc(cp);
-    if (fc < 0) return undefined;
-    for (const span of chpSpans) {
-      if (fc >= span.fcStart && fc < span.fcEnd) return span.props;
-    }
-    return undefined;
+    return fc < 0 ? undefined : bsearchSpan(chpSpans, fc);
   };
 
   const packageEntries = new Map<string, Uint8Array>();
@@ -396,7 +404,7 @@ function parseDocOle2(bytes: Uint8Array): WordDocument {
     : { pageSize: { width: 816, height: 1056 }, pageMargins: { top: 96, bottom: 96, left: 96, right: 96 } };
 
   const footnotes = parseSubstoryNotes('footnote', ccpText, ccpFtn, fullText, fndTxtLoc, tableStream);
-  const endnotes = parseSubstoryNotes('endnote', ccpText + ccpFtn + ccpHdd, ccpEdn, fullText, endTxtLoc, tableStream);
+  const endnotes = parseSubstoryNotes('endnote', ccpText + ccpFtn + ccpHdd + ccpMcr + ccpAtn, ccpEdn, fullText, endTxtLoc, tableStream);
   const hdrFtr = parseSubstoryHeaders(ccpText + ccpFtn, ccpHdd, fullText, hddLoc, tableStream);
 
   const document: WordDocument = {
@@ -462,34 +470,33 @@ function buildRunsForRange(
   extractPic: (fcPic: number) => { path: string; width?: number; height?: number } | null,
 ): WordRun[] {
   const runs: WordRun[] = [];
-  let fieldMode: 'none' | 'instr' | 'result' = 'none';
-  let instrText = '';
-  let linkUrl: string | undefined;
+  const fieldStack: Array<{ mode: 'instr' | 'result'; instr: string; linkUrl?: string }> = [];
 
   for (let cp = start; cp < end; cp++) {
     const ch = fullText[cp];
     if (ch === '\x13') {
-      fieldMode = 'instr';
-      instrText = '';
-      linkUrl = undefined;
+      fieldStack.push({ mode: 'instr', instr: '' });
       continue;
     }
     if (ch === '\x14') {
-      fieldMode = 'result';
-      const hm = /HYPERLINK\s+(?:"([^"]+)"|(\S+))/i.exec(instrText);
-      if (hm) linkUrl = hm[1] ?? hm[2];
+      const top = fieldStack[fieldStack.length - 1];
+      if (top) {
+        top.mode = 'result';
+        const hm = /HYPERLINK\s+(?:"([^"]+)"|(\S+))/i.exec(top.instr);
+        if (hm) top.linkUrl = sanitizeLinkUrl(hm[1] ?? hm[2]);
+      }
       continue;
     }
     if (ch === '\x15') {
-      fieldMode = 'none';
-      instrText = '';
-      linkUrl = undefined;
+      if (fieldStack.length) fieldStack.pop();
       continue;
     }
-    if (fieldMode === 'instr') {
-      instrText += ch;
+    const topField = fieldStack[fieldStack.length - 1];
+    if (topField?.mode === 'instr') {
+      topField.instr += ch;
       continue;
     }
+    const activeLinkUrl = topField?.mode === 'result' ? topField.linkUrl : undefined;
     if (ch === '\x01') {
       const chp = findChp(cp);
       if (chp?.fcPic !== undefined) {
@@ -509,7 +516,7 @@ function buildRunsForRange(
       && prev.caps === chp?.caps && prev.smallCaps === chp?.smallCaps
       && prev.vertAlign === chp?.vertAlign && prev.color === chp?.color
       && prev.highlight === chp?.highlight && prev.sizePt === chp?.sizePt
-      && prev.font === font && prev.link === linkUrl) {
+      && prev.font === font && prev.link === activeLinkUrl) {
       prev.text += displayChar;
     } else {
       runs.push({
@@ -525,12 +532,14 @@ function buildRunsForRange(
         highlight: chp?.highlight,
         sizePt: chp?.sizePt,
         font,
-        link: linkUrl,
+        link: activeLinkUrl,
       });
     }
   }
   return runs;
 }
+
+const MAX_DOC_CHARS = 5_000_000;
 
 function parsePieceTable(clx: Uint8Array, wordDoc: Uint8Array): { pieces: Piece[]; text: string } {
   let offset = 0;
@@ -552,33 +561,39 @@ function parsePieceTable(clx: Uint8Array, wordDoc: Uint8Array): { pieces: Piece[
   const plcView = new DataView(clx.buffer, clx.byteOffset + plcStart, available);
   const pieces: Piece[] = [];
   const chunks: string[] = [];
+  let totalDecoded = 0;
 
   for (let idx = 0; idx < n; idx++) {
-    const cpStart = plcView.getInt32(idx * 4, true);
-    const cpEnd = plcView.getInt32((idx + 1) * 4, true);
-    const charCount = Math.max(0, cpEnd - cpStart);
+    const rawCpStart = plcView.getInt32(idx * 4, true);
+    const rawCpEnd = plcView.getInt32((idx + 1) * 4, true);
+    const charCount = Math.max(0, rawCpEnd - rawCpStart);
+    if (totalDecoded + charCount > MAX_DOC_CHARS) {
+      throw new OfficeBinaryError('OFFICE_OLE2_TOO_LARGE');
+    }
     const pcdOffset = (n + 1) * 4 + idx * 8;
     const fcRaw = plcView.getUint32(pcdOffset + 2, true);
     const compressed = (fcRaw & 0x40000000) !== 0;
     const fcStart = compressed ? Math.floor((fcRaw & 0x3fffffff) / 2) : (fcRaw & 0x3fffffff);
-    pieces.push({ cpStart, cpEnd, fcStart, compressed });
 
+    const cpStart = totalDecoded;
     if (charCount === 0 || fcStart >= wordDoc.byteLength) continue;
+    let decoded = '';
     if (compressed) {
       const endByte = Math.min(wordDoc.byteLength, fcStart + charCount);
-      let s = '';
       for (let b = fcStart; b < endByte; b++) {
         const code = wordDoc[b];
-        s += String.fromCharCode(CP1252_EXTRA[code] ?? code);
+        decoded += String.fromCharCode(CP1252_EXTRA[code] ?? code);
       }
-      chunks.push(s);
     } else {
       const endByte = Math.min(wordDoc.byteLength, fcStart + charCount * 2);
-      let s = '';
       for (let b = fcStart; b + 1 < endByte; b += 2) {
-        s += String.fromCharCode(wordDoc[b] | (wordDoc[b + 1] << 8));
+        decoded += String.fromCharCode(wordDoc[b] | (wordDoc[b + 1] << 8));
       }
-      chunks.push(s);
+    }
+    if (decoded.length > 0) {
+      totalDecoded += decoded.length;
+      pieces.push({ cpStart, cpEnd: totalDecoded, fcStart, compressed });
+      chunks.push(decoded);
     }
   }
   return { pieces, text: chunks.join('') };
@@ -743,6 +758,13 @@ function sprmOperandLength(sprm: number, buf: Uint8Array, opPos: number): number
     if (opPos + 2 > buf.byteLength) return buf.byteLength - opPos;
     return (buf[opPos] | (buf[opPos + 1] << 8)) + 1;
   }
+  if (sprm === 0xc615 && opPos < buf.byteLength && buf[opPos] === 255) {
+    if (opPos + 3 > buf.byteLength) return buf.byteLength - opPos;
+    const nDel = buf[opPos + 1];
+    const nAddPos = opPos + 2 + nDel * 2;
+    const nAdd = nAddPos < buf.byteLength ? buf[nAddPos] : 0;
+    return 2 + nDel * 2 + 1 + nAdd * 3;
+  }
   return opPos < buf.byteLength ? 1 + buf[opPos] : 0;
 }
 
@@ -797,11 +819,11 @@ function applyChpSprms(buf: Uint8Array, props: ChpProps): void {
     const opLen = sprmOperandLength(sprm, buf, opPos);
     if (opPos + opLen > buf.byteLength) break;
     switch (sprm) {
-      case 0x0835: props.bold = buf[opPos] !== 0 && buf[opPos] !== 0x80; break;
-      case 0x0836: props.italic = buf[opPos] !== 0 && buf[opPos] !== 0x80; break;
-      case 0x0837: props.strike = buf[opPos] !== 0 && buf[opPos] !== 0x80; break;
-      case 0x083a: props.smallCaps = buf[opPos] !== 0 && buf[opPos] !== 0x80; break;
-      case 0x083b: props.caps = buf[opPos] !== 0 && buf[opPos] !== 0x80; break;
+      case 0x0835: if (buf[opPos] !== 0x80) props.bold = buf[opPos] !== 0; break;
+      case 0x0836: if (buf[opPos] !== 0x80) props.italic = buf[opPos] !== 0; break;
+      case 0x0837: if (buf[opPos] !== 0x80) props.strike = buf[opPos] !== 0; break;
+      case 0x083a: if (buf[opPos] !== 0x80) props.smallCaps = buf[opPos] !== 0; break;
+      case 0x083b: if (buf[opPos] !== 0x80) props.caps = buf[opPos] !== 0; break;
       case 0x2a3e: props.underline = buf[opPos] !== 0; break;
       case 0x4a43: props.sizePt = dv.getUint16(opPos, true) / 2; break;
       case 0x2a48: {
@@ -923,7 +945,7 @@ function parseSubstoryHeaders(
   const dv = new DataView(plc.buffer, plc.byteOffset, plc.byteLength);
   const count = Math.floor(hddLoc.lcb / 4) - 1;
   const sliceAt = (idx: number): string => {
-    if (idx + 1 >= count) return '';
+    if (idx >= count) return '';
     const s = dv.getInt32(idx * 4, true);
     const e = dv.getInt32((idx + 1) * 4, true);
     if (e <= s) return '';

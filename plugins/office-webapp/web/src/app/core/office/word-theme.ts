@@ -1,6 +1,7 @@
 import { attr, descendants, findChild, parseXml, serializeXml, type XmlNode } from '../binary/xml';
 import { findZipEntry } from '../binary/zip';
 import type { WordDocument } from './types';
+import { CT_RPR_ORDER, ensureContentTypeXml, insertInSchemaOrder, insertRelationshipXml } from './word-ooxml-util';
 import { setDocVar } from './word-protect';
 
 export interface WordThemePreset {
@@ -33,8 +34,22 @@ export const WORD_STYLE_SETS: Array<{ id: string; labelKey: string }> = [
 
 const THEME_PATH = 'word/theme/theme1.xml';
 
+function resolveThemePath(entries: Map<string, Uint8Array>): string {
+  const relsEntry = findZipEntry(entries, 'word/_rels/document.xml.rels');
+  if (relsEntry) {
+    const root = parseXml(new TextDecoder('utf-8').decode(relsEntry.data));
+    for (const rel of descendants(root, 'Relationship')) {
+      if ((attr(rel, 'Type') ?? '').endsWith('/theme')) {
+        const target = (attr(rel, 'Target') ?? '').replace(/^\.\//, '');
+        if (target) return target.startsWith('word/') ? target : `word/${target}`;
+      }
+    }
+  }
+  return THEME_PATH;
+}
+
 export function parseWordTheme(entries: Map<string, Uint8Array>): ParsedWordTheme | undefined {
-  const entry = findZipEntry(entries, THEME_PATH);
+  const entry = findZipEntry(entries, resolveThemePath(entries)) ?? findZipEntry(entries, THEME_PATH);
   if (!entry) return undefined;
   const root = parseXml(new TextDecoder('utf-8').decode(entry.data));
   const scheme = descendants(root, 'a:clrScheme')[0];
@@ -158,34 +173,33 @@ export function applyWordTheme(document: WordDocument, preset: WordThemePreset):
   }
   entries.set(THEME_PATH, new TextEncoder().encode(
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + serializeXml(root)));
-  document.theme = { accent: `#${preset.accent}`, font: preset.font };
+  document.theme = {
+    ...(document.theme ?? {}),
+    accent: `#${preset.accent}`,
+    font: preset.font,
+  };
   setDocVar(document, 'OpenErpTheme', preset.id);
   return true;
 }
 
 function ensureThemePart(entries: Map<string, Uint8Array>): void {
   const typesPath = '[Content_Types].xml';
-  let types = entries.get(typesPath) ? new TextDecoder('utf-8').decode(entries.get(typesPath)) : '';
-  if (!types) {
-    types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-      + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>';
-  }
-  if (!types.includes('/word/theme/theme1.xml')) {
-    types = types.replace('</Types>', '<Override PartName="/word/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/></Types>');
-  }
-  entries.set(typesPath, new TextEncoder().encode(types));
+  const types = entries.get(typesPath) ? new TextDecoder('utf-8').decode(entries.get(typesPath)) : '';
+  entries.set(typesPath, new TextEncoder().encode(
+    ensureContentTypeXml(types, 'Override', '/word/theme/theme1.xml', 'application/vnd.openxmlformats-officedocument.theme+xml'),
+  ));
 
   const relsPath = 'word/_rels/document.xml.rels';
-  let rels = entries.get(relsPath) ? new TextDecoder('utf-8').decode(entries.get(relsPath)) : '';
-  if (!rels) {
-    rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-      + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
-  }
+  const rels = entries.get(relsPath) ? new TextDecoder('utf-8').decode(entries.get(relsPath)) : '';
   if (!rels.includes('theme/theme1.xml')) {
-    rels = rels.replace('</Relationships>',
-      '<Relationship Id="rIdTheme" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/></Relationships>');
+    const { xml } = insertRelationshipXml(
+      rels,
+      'http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme',
+      'theme/theme1.xml',
+      { id: 'rIdTheme' },
+    );
+    entries.set(relsPath, new TextEncoder().encode(xml));
   }
-  entries.set(relsPath, new TextEncoder().encode(rels));
 }
 
 const HEADING_SIZES: Record<string, Array<{ size: number; bold: boolean; color?: string }>> = {
@@ -211,16 +225,19 @@ export function applyStyleSet(document: WordDocument, styleSet: string): boolean
         rPr = { name: 'w:rPr', attrs: {}, text: '', children: [] };
         style.children.push(rPr);
       }
-      const halfPoints = String(Math.round(config.size * 2));
+      const halfPoints = String(Math.round(config.size));
       let sz = findChild(rPr, 'w:sz');
-      if (!sz) { sz = { name: 'w:sz', attrs: {}, text: '', children: [] }; rPr.children.push(sz); }
+      if (!sz) { sz = { name: 'w:sz', attrs: {}, text: '', children: [] }; insertInSchemaOrder(rPr, sz, CT_RPR_ORDER); }
       sz.attrs['w:val'] = halfPoints;
+      let szCs = findChild(rPr, 'w:szCs');
+      if (!szCs) { szCs = { name: 'w:szCs', attrs: {}, text: '', children: [] }; insertInSchemaOrder(rPr, szCs, CT_RPR_ORDER); }
+      szCs.attrs['w:val'] = halfPoints;
       const bold = findChild(rPr, 'w:b');
-      if (config.bold && !bold) rPr.children.push({ name: 'w:b', attrs: {}, text: '', children: [] });
+      if (config.bold && !bold) insertInSchemaOrder(rPr, { name: 'w:b', attrs: {}, text: '', children: [] }, CT_RPR_ORDER);
       if (!config.bold && bold) rPr.children = rPr.children.filter((child) => child !== bold);
       if (config.color) {
         let color = findChild(rPr, 'w:color');
-        if (!color) { color = { name: 'w:color', attrs: {}, text: '', children: [] }; rPr.children.push(color); }
+        if (!color) { color = { name: 'w:color', attrs: {}, text: '', children: [] }; insertInSchemaOrder(rPr, color, CT_RPR_ORDER); }
         color.attrs['w:val'] = config.color;
       }
     });

@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, type SafeHtml, type SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -10,11 +10,12 @@ import {
 import { API_BASE_URL, TranslatePipe } from '@shared';
 import { openOfficeFile } from '@plugins/office-webapp/office/parser';
 import { mediaMimeType } from '@plugins/office-webapp/office/pptx';
+import { sanitizeSvgBytes } from '@plugins/office-webapp/office/url-safety';
 import { tableCellLayout } from '@plugins/office-webapp/office/word-tables';
 import { numberToColumn } from '@plugins/office-webapp/office/xlsx';
 import type {
   ExcelSheet, OfficeApp, OfficeDocument, PptShape, WordBlock, WordCellSpan, WordCellStyle,
-  WordNestedTable, WordNote, WordParagraph, WordRun,
+  WordNestedTable, WordNote, WordParagraph, WordRun, WordTableBorders,
 } from '@plugins/office-webapp/office/types';
 
 interface Envelope<T> {
@@ -54,14 +55,69 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
   readonly sheetIndex = signal(0);
   readonly slideIndex = signal(0);
   readonly pdfPage = signal(1);
+  readonly darkMode = signal(false);
+  readonly activePanel = signal<'outline' | 'comments' | null>(null);
+  readonly findOpen = signal(false);
+  readonly findQuery = signal('');
+  readonly findMatchIndex = signal(0);
+  readonly currentWordPage = signal(1);
   readonly pdfUrl = signal<SafeResourceUrl | null>(null);
   readonly sourceBytes = signal<ArrayBuffer | null>(null);
   private pdfObjectUrl: string | null = null;
   private readonly wordMediaUrls = new Map<string, string>();
+  private urlReady = false;
+  private pendingViewParams: URLSearchParams | null = null;
+  private loadSeq = 0;
+
+  constructor() {
+    effect(() => {
+      this.zoom();
+      this.sheetIndex();
+      this.slideIndex();
+      this.pdfPage();
+      this.darkMode();
+      this.activePanel();
+      this.findQuery();
+      if (this.urlReady) this.syncUrlState();
+    });
+  }
 
   readonly app = computed<OfficeApp | null>(() => this.doc()?.app ?? null);
   readonly footnotes = computed<WordNote[]>(() => this.doc()?.word?.notes?.footnotes ?? []);
   readonly endnotes = computed<WordNote[]>(() => this.doc()?.word?.notes?.endnotes ?? []);
+  readonly wordHeadings = computed(() => {
+    const blocks = this.doc()?.word?.blocks ?? [];
+    const list: Array<{ blockIndex: number; text: string; level: number }> = [];
+    blocks.forEach((blk, idx) => {
+      if (blk.kind === 'paragraph' && blk.paragraph.headingLevel) {
+        const text = blk.paragraph.runs.map((r) => r.text).join('').trim();
+        if (text) list.push({ blockIndex: idx, text, level: blk.paragraph.headingLevel });
+      }
+    });
+    return list;
+  });
+  readonly wordComments = computed(() => this.doc()?.word?.comments ?? []);
+  readonly findMatches = computed<number[]>(() => {
+    const q = this.findQuery().trim().toLowerCase();
+    const blocks = this.doc()?.word?.blocks ?? [];
+    if (!q) return [];
+    const hits: number[] = [];
+    blocks.forEach((blk, idx) => {
+      const text = blk.kind === 'paragraph'
+        ? blk.paragraph.runs.map((r) => r.text).join('')
+        : blk.rows.map((r) => r.map((c) => c.map((p) => p.runs.map((x) => x.text).join('')).join(' ')).join(' ')).join(' ');
+      if (text.toLowerCase().includes(q)) hits.push(idx);
+    });
+    return hits;
+  });
+  readonly estimatedPageCount = computed(() => {
+    const blocks = this.doc()?.word?.blocks ?? [];
+    if (!blocks.length) return 1;
+    const explicitBreaks = blocks.filter(
+      (b) => b.kind === 'paragraph' && b.paragraph.runs.some((r) => r.pageBreak),
+    ).length;
+    return Math.max(explicitBreaks + 1, Math.ceil(blocks.length / 16));
+  });
   readonly sheet = computed<ExcelSheet | null>(() => {
     const sheets = this.doc()?.excel?.sheets ?? [];
     return sheets[Math.min(this.sheetIndex(), Math.max(sheets.length - 1, 0))] ?? null;
@@ -71,42 +127,151 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     return slides[Math.min(this.slideIndex(), Math.max(slides.length - 1, 0))] ?? null;
   });
   readonly pdfPageUrl = computed(() => {
-    const base = this.pdfBase;
+    const base = this.pdfBase();
     if (!base) return null;
     return this.sanitizer.bypassSecurityTrustResourceUrl(`${base}#page=${this.pdfPage()}&toolbar=0&navpanes=0`);
   });
-  private pdfBase: string | null = null;
+  private readonly pdfBase = signal<string | null>(null);
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
+      this.applyViewParams(params);
+      this.urlReady = true;
       const docId = params.get('docId');
       if (!docId) return;
       const version = Number(params.get('version'));
+      this.pendingViewParams = new URLSearchParams(location.search);
       void this.openFromErp(docId, Number.isFinite(version) && version > 0 ? version : undefined);
     });
   }
 
+  @HostListener('window:popstate')
+  onPopState(): void {
+    this.applyViewParams(new URLSearchParams(location.search));
+  }
+
+  /** Route-driven viewer state: zoom, sheet, slide and PDF page live in the URL. */
+  private applyViewParams(params: { get(name: string): string | null }): void {
+    const read = (name: string, fallback: number, min: number, max: number): number => {
+      const raw = params.get(name);
+      if (raw === null) return fallback;
+      const value = Number(raw);
+      return Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : fallback;
+    };
+    if (params.get('zoom') !== null) this.zoom.set(read('zoom', 100, 50, 200));
+    if (params.get('sheet') !== null) this.sheetIndex.set(read('sheet', 0, 0, 9999));
+    if (params.get('slide') !== null) this.slideIndex.set(read('slide', 0, 0, 9999));
+    if (params.get('page') !== null) this.pdfPage.set(read('page', 1, 1, 99999));
+    if (params.get('dark') !== null) this.darkMode.set(params.get('dark') === '1');
+    const panel = params.get('panel');
+    if (panel === 'outline' || panel === 'comments') this.activePanel.set(panel);
+    if (params.get('find') !== null) {
+      const q = params.get('find') ?? '';
+      this.findQuery.set(q);
+      if (q) this.findOpen.set(true);
+    }
+  }
+
+  private syncUrlState(): void {
+    try {
+      const url = new URL(location.href);
+      const set = (name: string, value: string | null): void => {
+        if (value === null) url.searchParams.delete(name);
+        else url.searchParams.set(name, value);
+      };
+      set('zoom', this.zoom() === 100 ? null : String(this.zoom()));
+      set('sheet', this.sheetIndex() ? String(this.sheetIndex()) : null);
+      set('slide', this.slideIndex() ? String(this.slideIndex()) : null);
+      set('page', this.pdfPage() > 1 ? String(this.pdfPage()) : null);
+      set('dark', this.darkMode() ? '1' : null);
+      set('panel', this.activePanel());
+      set('find', this.findQuery() || null);
+      if (url.href !== location.href) history.replaceState(history.state, '', url.toString());
+    } catch {
+      // URL sync is best-effort (sandboxed embeds may block history)
+    }
+  }
+
+  toggleDarkMode(): void {
+    this.darkMode.update((v) => !v);
+  }
+
+  togglePanel(panel: 'outline' | 'comments'): void {
+    this.activePanel.update((curr) => curr === panel ? null : panel);
+  }
+
+  toggleFind(): void {
+    this.findOpen.update((v) => !v);
+    if (this.findOpen()) this.findMatchIndex.set(0);
+  }
+
+  nextFindMatch(): void {
+    const hits = this.findMatches();
+    if (!hits.length) return;
+    const next = (this.findMatchIndex() + 1) % hits.length;
+    this.findMatchIndex.set(next);
+    this.scrollToBlock(hits[next]);
+  }
+
+  prevFindMatch(): void {
+    const hits = this.findMatches();
+    if (!hits.length) return;
+    const prev = (this.findMatchIndex() - 1 + hits.length) % hits.length;
+    this.findMatchIndex.set(prev);
+    this.scrollToBlock(hits[prev]);
+  }
+
+  scrollToBlock(blockIndex: number): void {
+    const el = document.querySelector<HTMLElement>(`[data-mv-block="${blockIndex}"]`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    this.activePanel.set(null);
+  }
+
+  onWordScroll(event: Event): void {
+    const el = event.target as HTMLElement | null;
+    if (!el) return;
+    const maxScroll = Math.max(1, el.scrollHeight - el.clientHeight);
+    const ratio = Math.min(1, Math.max(0, el.scrollTop / maxScroll));
+    const total = this.estimatedPageCount();
+    this.currentWordPage.set(Math.min(total, Math.max(1, Math.floor(ratio * total) + 1)));
+  }
+
+  isFindMatch(blockIndex: number): boolean {
+    const hits = this.findMatches();
+    return hits.includes(blockIndex);
+  }
+
+  isCurrentFindMatch(blockIndex: number): boolean {
+    const hits = this.findMatches();
+    return hits[this.findMatchIndex()] === blockIndex;
+  }
+
   async openFromErp(docId: string, version?: number): Promise<void> {
+    const seq = ++this.loadSeq;
     this.error.set(null);
     this.loading.set(true);
     try {
+      const encodedId = encodeURIComponent(docId);
       const meta = await firstValueFrom(
-        this.http.get<Envelope<OfficeDocumentMeta>>(`${this.apiBase}/api/v1/office/documents/${docId}`),
+        this.http.get<Envelope<OfficeDocumentMeta>>(`${this.apiBase}/api/v1/office/documents/${encodedId}`),
       );
-      const url = `${this.apiBase}/api/v1/office/documents/${docId}/content${version ? `?version=${version}` : ''}`;
+      if (seq !== this.loadSeq) return;
+      const url = `${this.apiBase}/api/v1/office/documents/${encodedId}/content${version ? `?version=${version}` : ''}`;
       const response = await firstValueFrom(this.http.get(url, {
         observe: 'response',
         responseType: 'arraybuffer',
       }));
+      if (seq !== this.loadSeq) return;
       const buffer = response.body ?? new ArrayBuffer(0);
       const parsed = await openOfficeFile(meta.data.original_filename, buffer);
+      if (seq !== this.loadSeq) return;
       this.applyBuffer(parsed, buffer, meta.data.original_filename);
       this.erpDocId.set(docId);
       this.erpVersion.set(Number(response.headers.get('x-document-version')) || meta.data.current_version);
     } catch (failure) {
-      this.error.set(this.describeErpError(failure));
+      if (seq === this.loadSeq) this.error.set(this.describeErpError(failure));
     } finally {
-      this.loading.set(false);
+      if (seq === this.loadSeq) this.loading.set(false);
     }
   }
 
@@ -132,15 +297,18 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
   }
 
   async open(file: File): Promise<void> {
+    const seq = ++this.loadSeq;
     this.error.set(null);
     try {
       const buffer = await file.arrayBuffer();
+      if (seq !== this.loadSeq) return;
       const parsed = await openOfficeFile(file.name, buffer);
+      if (seq !== this.loadSeq) return;
       this.applyBuffer(parsed, buffer, file.name);
       this.erpDocId.set(null);
       this.erpVersion.set(null);
     } catch (failure) {
-      this.error.set(this.describeError(failure));
+      if (seq === this.loadSeq) this.error.set(this.describeError(failure));
     }
   }
 
@@ -150,6 +318,7 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
   }
 
   close(): void {
+    this.loadSeq++;
     this.revokePdf();
     this.revokeMedia();
     this.doc.set(null);
@@ -198,7 +367,7 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     anchor.href = url;
     anchor.download = doc.fileName;
     anchor.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   cellValue(ref: string): string {
@@ -262,7 +431,9 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     if (cached) return cached;
     const bytes = this.doc()?.word?.packageEntries?.get(path);
     if (!bytes) return null;
-    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: mediaMimeType(path) }));
+    const mime = mediaMimeType(path);
+    const payload = mime === 'image/svg+xml' ? sanitizeSvgBytes(bytes) : bytes;
+    const url = URL.createObjectURL(new Blob([payload as BlobPart], { type: mime }));
     this.wordMediaUrls.set(path, url);
     return url;
   }
@@ -283,7 +454,9 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
       'font-weight': run.bold ? '700' : '400',
       'font-style': run.italic ? 'italic' : 'normal',
       'text-decoration': [run.underline ? 'underline' : '', run.strike ? 'line-through' : ''].filter(Boolean).join(' ') || 'none',
-      color: run.color ?? '#111827',
+      color: run.color && !(this.darkMode() && /^#000000$|^#111827$/i.test(run.color))
+        ? run.color
+        : (this.darkMode() ? '#e5e7eb' : '#111827'),
       'font-size': run.sizePt ? `${Math.round(run.sizePt * 1.333)}px` : run.vertAlign ? '0.65em' : 'inherit',
       'font-family': run.font ? `'${run.font}', sans-serif` : 'inherit',
       'text-transform': run.caps ? 'uppercase' : 'none',
@@ -297,12 +470,37 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     return style;
   }
 
+  iconSvg(name: 'plus' | 'minus' | 'download' | 'chevronLeft' | 'chevronRight' | 'search' | 'list' | 'comment' | 'moon' | 'sun' | 'close'): SafeHtml {
+    const paths: Record<string, string> = {
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      minus: '<path d="M5 12h14"/>',
+      download: '<path d="M12 4v12m0 0l-4-4m4 4l4-4M5 19h14"/>',
+      chevronLeft: '<path d="M15 6l-6 6 6 6"/>',
+      chevronRight: '<path d="M9 6l6 6-6 6"/>',
+      search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+      list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+      comment: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+      close: '<path d="M18 6 6 18M6 6l12 12"/>',
+    };
+    return this.sanitizer.bypassSecurityTrustHtml(
+      `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`,
+    );
+  }
+
   paragraphStyle(p: WordParagraph): Record<string, string> {
     const style: Record<string, string> = {};
     if (p.align) style['text-align'] = p.align;
     if (p.indent) style['padding-left'] = `${Math.min(48, Math.round(p.indent / 15))}px`;
     if (p.indentRight) style['padding-right'] = `${Math.min(32, Math.round(p.indentRight / 15))}px`;
     if (p.firstLineIndent) style['text-indent'] = `${Math.min(32, Math.round(p.firstLineIndent / 15))}px`;
+    if (p.fontSizePt) style['font-size'] = `${Math.round(p.fontSizePt * 1.333)}px`;
+    if (p.fontFamily) style['font-family'] = p.fontFamily;
+    if (p.lineSpacing) style['line-height'] = String(p.lineSpacing);
+    if (p.spaceBeforePx !== undefined) style['margin-top'] = `${p.spaceBeforePx}px`;
+    if (p.spaceAfterPx !== undefined) style['margin-bottom'] = `${p.spaceAfterPx}px`;
+    if (p.rtl) style['direction'] = 'rtl';
     if (p.shading) style['background'] = p.shading;
     if (p.borderSides?.top) style['border-top'] = p.borderSides.top;
     if (p.borderSides?.bottom) style['border-bottom'] = p.borderSides.bottom;
@@ -332,6 +530,39 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     if (cell.fill) style['background-color'] = cell.fill;
     if (cell.valign) style['vertical-align'] = cell.valign === 'center' ? 'middle' : cell.valign;
     if (cell.borderColor) style['border-color'] = cell.borderColor;
+    if (cell.hasExplicitBorders) {
+      if (cell.borderTop === false) style['border-top-style'] = 'none';
+      if (cell.borderBottom === false) style['border-bottom-style'] = 'none';
+      if (cell.borderLeft === false) style['border-left-style'] = 'none';
+      if (cell.borderRight === false) style['border-right-style'] = 'none';
+    }
+    return Object.keys(style).length ? style : null;
+  }
+
+  tableCellStyle(
+    cell: WordCellStyle | undefined,
+    tableBorders: WordTableBorders | undefined,
+    rowIndex: number,
+    colIndex: number,
+    rowCount: number,
+    colCount: number,
+    borderless?: boolean,
+  ): Record<string, string> | null {
+    const style = { ...(this.cellStyle(cell) ?? {}) };
+    if (borderless) {
+      style['border-style'] = 'none';
+      return style;
+    }
+    if (tableBorders && !cell?.hasExplicitBorders) {
+      const top = rowIndex === 0 ? (tableBorders.top ?? tableBorders.insideH) : tableBorders.insideH;
+      const bottom = rowIndex === rowCount - 1 ? (tableBorders.bottom ?? tableBorders.insideH) : tableBorders.insideH;
+      const left = colIndex === 0 ? (tableBorders.left ?? tableBorders.insideV) : tableBorders.insideV;
+      const right = colIndex === colCount - 1 ? (tableBorders.right ?? tableBorders.insideV) : tableBorders.insideV;
+      if (top) style['border-top'] = top === 'none' ? '0 none transparent' : top;
+      if (bottom) style['border-bottom'] = bottom === 'none' ? '0 none transparent' : bottom;
+      if (left) style['border-left'] = left === 'none' ? '0 none transparent' : left;
+      if (right) style['border-right'] = right === 'none' ? '0 none transparent' : right;
+    }
     return Object.keys(style).length ? style : null;
   }
 
@@ -351,9 +582,14 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     if (parsed.app === 'pdf') {
       const url = URL.createObjectURL(new Blob([buffer], { type: 'application/pdf' }));
       this.pdfObjectUrl = url;
-      this.pdfBase = url;
+      this.pdfBase.set(url);
       this.pdfPage.set(1);
       this.pdfUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
+    }
+    if (this.pendingViewParams) {
+      const params = this.pendingViewParams;
+      this.pendingViewParams = null;
+      this.applyViewParams(params);
     }
   }
 
@@ -375,7 +611,7 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     if (this.pdfObjectUrl) {
       URL.revokeObjectURL(this.pdfObjectUrl);
       this.pdfObjectUrl = null;
-      this.pdfBase = null;
+      this.pdfBase.set(null);
       this.pdfUrl.set(null);
     }
   }

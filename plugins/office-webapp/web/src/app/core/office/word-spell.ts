@@ -1,10 +1,18 @@
 import { acceptedText, setAcceptedText } from './word-markup';
-import type { WordBlock, WordDocument } from './types';
+import { replaceRangeInParagraph } from './word-runs';
+import type { WordBlock, WordDocument, WordNestedTable, WordParagraph } from './types';
 
 export type SpellIssueKind = 'repeated' | 'spelling' | 'grammar';
 
 export interface SpellIssue {
   paragraphIndex: number;
+  rowIndex?: number;
+  colIndex?: number;
+  cellParagraphIndex?: number;
+  scope?: 'body' | 'table' | 'header' | 'footer' | 'note';
+  sectionIndex?: number;
+  noteId?: number;
+  noteKind?: 'footnote' | 'endnote';
   start: number;
   end: number;
   word: string;
@@ -79,13 +87,17 @@ const MISSPELLINGS: Record<string, string> = {
   staffs: 'staff', researches: 'research', feedbacks: 'feedback', knowledges: 'knowledge',
   furnitures: 'furniture', luggages: 'luggage', baggages: 'baggage', homeworks: 'homework',
   traffics: 'traffic', evidences: 'evidence', trainings: 'training', progresses: 'progress',
+  seperated: 'separated', definetly: 'definitely',
 };
 
 /** Explicit malformed Vietnamese diacritics (unambiguous corrections). */
 const VIETNAMESE_TYPOS: Record<string, string> = {
-  'khống': 'không', 'ngừoi': 'người', 'ngườii': 'người', 'viẹc': 'việc', 'viêc': 'việc',
+  'ngừoi': 'người', 'ngườii': 'người', 'viẹc': 'việc', 'viêc': 'việc',
   'đựơc': 'được', 'đươc': 'được', 'đưoc': 'được', 'nghịêp': 'nghiệp', 'nghêp': 'nghiệp',
-  'giãi': 'giải', 'thụât': 'thuật', 'kỹ thụât': 'kỹ thuật', 'chưong trình': 'chương trình',
+  'thụât': 'thuật', 'kỹ thụât': 'kỹ thuật', 'chưong trình': 'chương trình',
+  'chương trinh': 'chương trình', 'tài liêu': 'tài liệu', 'báo cao': 'báo cáo',
+  'kế hoach': 'kế hoạch', 'dữ liêu': 'dữ liệu', 'phân mêm': 'phần mềm',
+  'lập trinh': 'lập trình', 'kiểm thư': 'kiểm thử', 'hơp đồng': 'hợp đồng',
   'hệ thông': 'hệ thống', 'ưng dụng': 'ứng dụng', 'công nghẹ': 'công nghệ', 'công nghê': 'công nghệ',
   'kinh nghiêm': 'kinh nghiệm', 'kinh ngiệm': 'kinh nghiệm', 'kỹ thuât': 'kỹ thuật',
   khong: 'không', duoc: 'được', nguoi: 'người', viec: 'việc', nghiep: 'nghiệp', cong: 'công',
@@ -205,23 +217,45 @@ function articleFix(article: string, word: string): string | null {
   return matchCase(`${fixed} ${word}`, `${article} ${word}`);
 }
 
-export function checkWordSpelling(blocks: WordBlock[], ignored: Set<string> = new Set()): SpellIssue[] {
+export function checkWordSpelling(source: WordBlock[] | WordDocument, ignored: Set<string> = new Set()): SpellIssue[] {
   const issues: SpellIssue[] = [];
-  const push = (paragraphIndex: number, start: number, end: number, word: string, suggestion: string, kind: SpellIssueKind, alternatives?: string[]) => {
+  type IssueCoords = {
+    paragraphIndex: number;
+    rowIndex?: number;
+    colIndex?: number;
+    cellParagraphIndex?: number;
+    scope?: 'body' | 'table' | 'header' | 'footer' | 'note';
+    sectionIndex?: number;
+    noteId?: number;
+    noteKind?: 'footnote' | 'endnote';
+  };
+  const push = (coords: IssueCoords, start: number, end: number, word: string, suggestion: string, kind: SpellIssueKind, alternatives?: string[]) => {
     if (ignored.has(word.toLowerCase())) return;
-    issues.push({ paragraphIndex, start, end, word, suggestion, kind, alternatives });
+    issues.push({ ...coords, start, end, word, suggestion, kind, alternatives });
   };
 
-  blocks.forEach((block, paragraphIndex) => {
-    if (block.kind !== 'paragraph') return;
-    const text = acceptedText(block.paragraph);
-    if (!text) return;
-    const vietnamese = /[\u00C0-\u1EF9]/.test(text);
+  const isBoundaryChar = (ch: string | undefined): boolean => ch === undefined || !/[\p{L}\p{N}_]/u.test(ch);
+  const VN_SPECIFIC_CHAR_RE = /[\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]/u;
+  const VN_REDUPLICATIVE_ASCII = new Set(['xa', 'to', 'ba', 'con', 'nha', 'qua', 'nua', 'lam', 'ngay', 'khac', 'moi', 'cao', 'sau', 'xanh']);
 
-    if (!vietnamese) {
-      for (const match of text.matchAll(/(?<![\p{L}\p{N}])([\p{L}\p{N}]+)\s+\1(?![\p{L}\p{N}])/giu)) {
-        push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'repeated');
+  const scanText = (text: string, coords: IssueCoords): void => {
+    if (!text) return;
+    const words = text.match(/[\p{L}]+/gu) ?? [];
+    const vnWordCount = words.filter((w) => VN_SPECIFIC_CHAR_RE.test(w)).length;
+    const predominantlyVietnamese = words.length > 0 && vnWordCount >= 2 && (vnWordCount / words.length) >= 0.4;
+    const urlSpans = [...text.matchAll(/(?:https?:\/\/|mailto:|www\.)\S+/gi)].map((m) => {
+      const start = m.index ?? 0;
+      return [start, start + m[0].length] as const;
+    });
+    const inUrl = (pos: number): boolean => urlSpans.some(([s, e]) => pos >= s && pos < e);
+
+    for (const match of text.matchAll(/(?<![\p{L}\p{N}])([\p{L}\p{N}]+)\s+\1(?![\p{L}\p{N}])/giu)) {
+      const repeatedWord = match[1].toLowerCase();
+      if (predominantlyVietnamese && (VN_SPECIFIC_CHAR_RE.test(repeatedWord) || VN_REDUPLICATIVE_ASCII.has(repeatedWord) || !/^[a-z]+$/.test(repeatedWord))) {
+        continue;
       }
+      if (/[\u00C0-\u1EF9]/.test(repeatedWord)) continue;
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'repeated');
     }
     for (const match of text.matchAll(/[\p{L}]+/gu)) {
       const word = match[0];
@@ -229,87 +263,97 @@ export function checkWordSpelling(blocks: WordBlock[], ignored: Set<string> = ne
       const suggestion = MISSPELLINGS[lower] ?? VIETNAMESE_TYPOS[word] ?? VIETNAMESE_TYPOS[lower];
       if (!suggestion) continue;
       const alternatives = ALTERNATIVES[lower]?.filter((item) => item !== suggestion);
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + word.length, word, suggestion, 'spelling', alternatives);
+      push(coords, match.index ?? 0, (match.index ?? 0) + word.length, word, suggestion, 'spelling', alternatives);
     }
     for (const [wrong, right] of Object.entries(VIETNAMESE_TYPOS)) {
       if (!wrong.includes(' ')) continue;
-      let index = text.toLowerCase().indexOf(wrong);
+      const lowerText = text.toLowerCase();
+      let index = lowerText.indexOf(wrong);
       while (index >= 0) {
-        push(paragraphIndex, index, index + wrong.length, text.slice(index, index + wrong.length), right, 'spelling');
-        index = text.toLowerCase().indexOf(wrong, index + wrong.length);
+        const tail = lowerText.slice(index + wrong.length);
+        const isValidHeThongTin = wrong === 'hệ thông' && /^\s+tin(?![\p{L}\p{N}_])/u.test(tail);
+        if (!isValidHeThongTin && isBoundaryChar(text[index - 1]) && isBoundaryChar(text[index + wrong.length])) {
+          push(coords, index, index + wrong.length, text.slice(index, index + wrong.length), right, 'spelling');
+        }
+        index = lowerText.indexOf(wrong, index + wrong.length);
       }
     }
-    if (!vietnamese) {
+    if (!predominantlyVietnamese) {
       for (const match of text.matchAll(/\b(he|she|it)\s+([\p{L}]+)\b/giu)) {
         const verb = match[2].toLowerCase();
         if (!BASE_VERBS.has(verb)) continue;
-        push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length,
+        push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length,
           match[0], `${match[1]} ${thirdPerson(verb)}`, 'grammar');
       }
       for (const match of text.matchAll(PLURAL_IS)) {
-        push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length,
+        push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length,
           match[0], `${match[1]} are`, 'grammar');
       }
       for (const match of text.matchAll(SINGULAR_ARE)) {
-        push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length,
+        push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length,
           match[0], `${match[1]} is`, 'grammar');
       }
       for (const match of text.matchAll(ARTICLE)) {
         const suggestion = articleFix(match[1], match[2]);
         if (!suggestion) continue;
-        push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length,
+        push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length,
           match[0], suggestion, 'grammar');
       }
       for (const [pattern, replacement] of PREPOSITION_FIXES) {
         for (const match of text.matchAll(pattern)) {
           const replaced = match[0].replace(pattern, replacement);
-          push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length,
+          push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length,
             match[0], matchCase(replaced, match[0]), 'grammar');
         }
       }
     }
     for (const match of text.matchAll(VN_CLASSIFIER)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length,
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length,
         match[0], `${match[1]} ${match[2]}`, 'grammar');
     }
     for (const match of text.matchAll(VN_ONE_CLASSIFIER)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length,
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length,
         match[0], `một ${match[1]}`, 'grammar');
     }
     for (const match of text.matchAll(VN_QUANTIFIER)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length,
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length,
         match[0], match[1], 'grammar');
     }
     for (const match of text.matchAll(VN_ONE_OF)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length,
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length,
         match[0], 'một', 'grammar');
     }
     for (const match of text.matchAll(/ {2,}/g)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], ' ', 'grammar');
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], ' ', 'grammar');
     }
     for (const match of text.matchAll(/\s+([,.;:!?])/g)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'grammar');
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'grammar');
     }
     for (const match of text.matchAll(/([.,;:!?])(?=[A-Z][a-z])/g)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], `${match[1]} `, 'grammar');
+      if (inUrl(match.index ?? 0)) continue;
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], `${match[1]} `, 'grammar');
     }
     for (const match of text.matchAll(/([!?])\1+/g)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'grammar');
+      if (inUrl(match.index ?? 0)) continue;
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'grammar');
     }
     for (const match of text.matchAll(/([,;:])\1+/g)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'grammar');
+      if (inUrl(match.index ?? 0)) continue;
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'grammar');
     }
     for (const match of text.matchAll(/([(\[])[ \t]+/g)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'grammar');
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'grammar');
     }
     for (const match of text.matchAll(/[ \t]+([)\]])/g)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'grammar');
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'grammar');
     }
     for (const match of text.matchAll(/([;:])(?=[\p{L}])/gu)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], `${match[1]} `, 'grammar');
+      if (inUrl(match.index ?? 0)) continue;
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], `${match[1]} `, 'grammar');
     }
     for (const match of text.matchAll(/(,)(?=[\p{L}])/gu)) {
-      push(paragraphIndex, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], ', ', 'grammar');
+      if (inUrl(match.index ?? 0)) continue;
+      push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], ', ', 'grammar');
     }
     for (const match of text.matchAll(/([.!?]\s+)([\p{Ll}])/gu)) {
       const start = (match.index ?? 0) + match[1].length;
@@ -317,13 +361,45 @@ export function checkWordSpelling(blocks: WordBlock[], ignored: Set<string> = ne
       const before = text.slice(0, start);
       const previous = /([\p{L}.]+)\.\s*$/u.exec(before)?.[1]?.replace(/\./g, '').toLowerCase();
       if (previous && SENTENCE_ABBREVIATIONS.has(previous)) continue;
-      push(paragraphIndex, start, start + 1, match[2], match[2].toUpperCase(), 'grammar');
+      push(coords, start, start + 1, match[2], match[2].toUpperCase(), 'grammar');
+    }
+  };
+
+  const blocks = Array.isArray(source) ? source : source.blocks;
+  const document = Array.isArray(source) ? null : source;
+  blocks.forEach((block, paragraphIndex) => {
+    if (block.kind === 'paragraph') {
+      scanText(acceptedText(block.paragraph), { paragraphIndex, scope: 'body' });
+      return;
+    }
+    if (block.kind === 'table') {
+      block.rows.forEach((row, rowIndex) => {
+        row.forEach((cell, colIndex) => {
+          cell.forEach((p, cellParagraphIndex) => {
+            scanText(acceptedText(p), { paragraphIndex, rowIndex, colIndex, cellParagraphIndex, scope: 'table' });
+          });
+        });
+      });
     }
   });
+  if (document?.sections?.length) {
+    document.sections.forEach((sec, sectionIndex) => {
+      for (const h of sec.headers) if (h.text) scanText(h.text, { paragraphIndex: -1, scope: 'header', sectionIndex });
+      for (const f of sec.footers) if (f.text) scanText(f.text, { paragraphIndex: -1, scope: 'footer', sectionIndex });
+    });
+  }
+  if (document?.notes) {
+    for (const note of document.notes.footnotes) {
+      if (note.text) scanText(note.text, { paragraphIndex: note.refParagraph, scope: 'note', noteId: note.id, noteKind: 'footnote' });
+    }
+    for (const note of document.notes.endnotes) {
+      if (note.text) scanText(note.text, { paragraphIndex: note.refParagraph, scope: 'note', noteId: note.id, noteKind: 'endnote' });
+    }
+  }
 
   const seen = new Set<string>();
   return issues.filter((issue) => {
-    const key = `${issue.paragraphIndex}:${issue.kind}:${issue.start}:${issue.end}`;
+    const key = `${issue.scope ?? 'body'}:${issue.paragraphIndex}:${issue.rowIndex ?? -1}:${issue.colIndex ?? -1}:${issue.cellParagraphIndex ?? -1}:${issue.noteId ?? -1}:${issue.kind}:${issue.start}:${issue.end}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -335,11 +411,29 @@ export function fixWordSpelling(document: WordDocument, issue: SpellIssue): bool
 }
 
 export function applySpellSuggestion(document: WordDocument, issue: SpellIssue, replacement: string): boolean {
+  if (issue.scope === 'note' && issue.noteKind && issue.noteId !== undefined && document.notes) {
+    const list = issue.noteKind === 'footnote' ? document.notes.footnotes : document.notes.endnotes;
+    const note = list.find((n) => n.id === issue.noteId);
+    if (!note || note.text.slice(issue.start, issue.end) !== issue.word) return false;
+    note.text = note.text.slice(0, issue.start) + replacement + note.text.slice(issue.end);
+    return true;
+  }
   const block = document.blocks[issue.paragraphIndex];
-  if (!block || block.kind !== 'paragraph') return false;
-  const text = acceptedText(block.paragraph);
+  let paragraph: WordParagraph | undefined;
+  if (issue.rowIndex !== undefined && issue.colIndex !== undefined && issue.cellParagraphIndex !== undefined) {
+    paragraph = block?.kind === 'table'
+      ? block.rows[issue.rowIndex]?.[issue.colIndex]?.[issue.cellParagraphIndex]
+      : undefined;
+  } else if (block?.kind === 'paragraph') {
+    paragraph = block.paragraph;
+  }
+  if (!paragraph) return false;
+  const text = acceptedText(paragraph);
   if (text.slice(issue.start, issue.end) !== issue.word) return false;
-  setAcceptedText(block.paragraph, text.slice(0, issue.start) + replacement + text.slice(issue.end));
+  if (paragraph.runs.length && replaceRangeInParagraph(document, paragraph, issue.start, issue.end, replacement)) {
+    return true;
+  }
+  setAcceptedText(paragraph, text.slice(0, issue.start) + replacement + text.slice(issue.end), document);
   return true;
 }
 

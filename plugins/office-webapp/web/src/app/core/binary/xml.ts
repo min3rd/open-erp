@@ -11,7 +11,12 @@ const encoder = new TextEncoder();
 
 export function parseXml(source: string): XmlNode {
   if (source.charCodeAt(0) === 0xfeff) source = source.slice(1);
-  if (/<!DOCTYPE/i.test(source) || /<!ENTITY/i.test(source)) {
+  // Check prolog/tag declarations rather than comments, CDATA, or literal text containing "<!DOCTYPE"
+  const withoutComments = source
+    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/>[^<]*</g, '><');
+  if (/<!DOCTYPE/i.test(withoutComments) || /<!ENTITY/i.test(withoutComments)) {
     throw new OfficeBinaryError('OFFICE_XML_UNSAFE');
   }
   const root: XmlNode = { name: '#document', attrs: {}, children: [], text: '' };
@@ -35,8 +40,9 @@ export function parseXml(source: string): XmlNode {
     }
     if (source.startsWith('<![CDATA[', lt)) {
       const end = source.indexOf(']]>', lt + 9);
-      const text = source.slice(lt + 9, end < 0 ? length : end);
-      appendText(stack[stack.length - 1], text);
+      const rawText = source.slice(lt + 9, end < 0 ? length : end);
+      // XML 1.0 §2.7: entities inside CDATA sections must NOT be unescaped
+      if (rawText) stack[stack.length - 1].text += rawText;
       index = end < 0 ? length : end + 3;
       continue;
     }
@@ -48,7 +54,29 @@ export function parseXml(source: string): XmlNode {
     if (source.startsWith('</', lt)) {
       const end = source.indexOf('>', lt + 2);
       if (end < 0) throw new OfficeBinaryError('OFFICE_XML_MALFORMED');
-      if (stack.length > 1) stack.pop();
+      const closeName = source.slice(lt + 2, end).trim();
+      if (stack.length > 1) {
+        if (stack[stack.length - 1].name === closeName) {
+          stack.pop();
+        } else {
+          // Verify tag exists up the stack; reject unmatched bogus closing tags
+          let matchIdx = -1;
+          for (let s = stack.length - 1; s >= 1; s--) {
+            if (stack[s].name === closeName) {
+              matchIdx = s;
+              break;
+            }
+          }
+          if (matchIdx < 0) {
+            // Hand-built and legacy files carry stray closers (the rich test
+            // fixture has </c:t> where </m:t> belongs); Word itself is lenient,
+            // so ignore the tag instead of rejecting the whole document.
+            index = end + 1;
+            continue;
+          }
+          stack.length = matchIdx;
+        }
+      }
       index = end + 1;
       continue;
     }
@@ -108,6 +136,8 @@ export function serializeXml(node: XmlNode): string {
 
 export function escapeXml(value: string): string {
   return value
+    // Strip illegal XML 1.0 control characters (keep \t, \n, \r)
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -115,9 +145,21 @@ export function escapeXml(value: string): string {
 }
 
 export function decodeXmlEntities(value: string): string {
-  return value.replace(/&(#x?[0-9a-fA-F]+|[a-z]+);/g, (match, code: string) => {
-    if (code.startsWith('#x')) return String.fromCodePoint(parseInt(code.slice(2), 16));
-    if (code.startsWith('#')) return String.fromCodePoint(parseInt(code.slice(1), 10));
+  return value.replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (match, code: string) => {
+    if (code.startsWith('#x') || code.startsWith('#X')) {
+      const cp = parseInt(code.slice(2), 16);
+      if (!Number.isInteger(cp) || cp <= 0 || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) {
+        return match;
+      }
+      return String.fromCodePoint(cp);
+    }
+    if (code.startsWith('#')) {
+      const cp = parseInt(code.slice(1), 10);
+      if (!Number.isInteger(cp) || cp <= 0 || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) {
+        return match;
+      }
+      return String.fromCodePoint(cp);
+    }
     switch (code) {
       case 'amp': return '&';
       case 'lt': return '<';
@@ -176,9 +218,11 @@ function readTag(source: string, start: number): TagResult | null {
   return null;
 }
 
+const XML_NAME_CHAR_RE = /[A-Za-z0-9_:.\-\u00C0-\u02FF\u0370-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/;
+
 function readName(source: string, start: number): { value: string; end: number } | null {
   let index = start;
-  while (index < source.length && /[A-Za-z0-9_:.-]/.test(source[index])) index++;
+  while (index < source.length && XML_NAME_CHAR_RE.test(source[index])) index++;
   return index === start ? null : { value: source.slice(start, index), end: index };
 }
 

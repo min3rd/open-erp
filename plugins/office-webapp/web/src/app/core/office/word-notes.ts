@@ -1,5 +1,7 @@
 import { attr, descendants, findChild, findChildren, parseXml, textOf, type XmlNode } from '../binary/xml';
-import type { WordDocument } from './types';
+import { findZipEntry } from '../binary/zip';
+import type { WordDocument, WordNestedTable, WordParagraph } from './types';
+import { CT_SECTPR_ORDER, ensureContentTypeXml, insertInSchemaOrder, insertRelationshipXml } from './word-ooxml-util';
 import type { WordSectionInfo } from './word-section';
 
 export type NoteKind = 'footnote' | 'endnote';
@@ -37,19 +39,21 @@ export function parseWordNotes(document: WordDocument, entries: Map<string, Uint
   const footnotePart = parsePart('footnote', resolvePath(rels, 'footnotes.xml'), entries, document);
   const endnotePart = parsePart('endnote', resolvePath(rels, 'endnotes.xml'), entries, document);
   const section = document.sections?.[0];
+  const settingsEntry = findZipEntry(entries, 'word/settings.xml');
+  const settingsRoot = settingsEntry ? findChild(parseXml(new TextDecoder('utf-8').decode(settingsEntry.data)), 'w:settings') : null;
   return {
     footnotes: footnotePart.notes,
     endnotes: endnotePart.notes,
-    footnoteFormat: readFormat(section, 'footnote'),
-    endnoteFormat: readFormat(section, 'endnote'),
-    footnoteRestart: readRestart(section, 'footnote'),
-    endnoteRestart: readRestart(section, 'endnote'),
+    footnoteFormat: readFormat(section, settingsRoot, 'footnote'),
+    endnoteFormat: readFormat(section, settingsRoot, 'endnote'),
+    footnoteRestart: readRestart(section, settingsRoot, 'footnote'),
+    endnoteRestart: readRestart(section, settingsRoot, 'endnote'),
     roots: { footnote: footnotePart.root, endnote: endnotePart.root },
   };
 }
 
 export function ensureNote(
-  document: WordDocument, notes: WordNotes, kind: NoteKind, text: string, paragraphIndex: number,
+  document: WordDocument, notes: WordNotes, kind: NoteKind, text: string, paragraphIndex: number, atOffset?: number,
 ): WordNote | null {
   const block = document.blocks[paragraphIndex];
   if (!block || block.kind !== 'paragraph' || !block.paragraph.xmlNode) return null;
@@ -57,6 +61,7 @@ export function ensureNote(
   if (!root) return null;
   const list = kind === 'footnote' ? notes.footnotes : notes.endnotes;
   const id = list.reduce((max, note) => Math.max(max, note.id), 0) + 1;
+  const numbering = list.length + 1;
   const noteNode: XmlNode = {
     name: kind === 'footnote' ? 'w:footnote' : 'w:endnote',
     attrs: { 'w:id': String(id) },
@@ -83,13 +88,40 @@ export function ensureNote(
     ],
   };
   block.paragraph.xmlNode.children.push(reference);
+  const noteRun = {
+    text: '',
+    noteRef: { kind, id, label: String(numbering) },
+    xmlNode: reference,
+  };
+  if (atOffset !== undefined && atOffset >= 0) {
+    let cursor = 0;
+    let placed = false;
+    const nextRuns: typeof block.paragraph.runs = [];
+    for (const r of block.paragraph.runs) {
+      const len = r.text?.length ?? 0;
+      if (!placed && cursor + len >= atOffset) {
+        const cut = Math.max(0, Math.min(len, atOffset - cursor));
+        if (cut > 0) nextRuns.push({ ...r, text: r.text.slice(0, cut) });
+        nextRuns.push(noteRun);
+        if (cut < len) nextRuns.push({ ...r, text: r.text.slice(cut) });
+        placed = true;
+      } else {
+        nextRuns.push(r);
+      }
+      cursor += len;
+    }
+    if (!placed) nextRuns.push(noteRun);
+    block.paragraph.runs = nextRuns;
+  } else {
+    block.paragraph.runs.push(noteRun);
+  }
 
   const note: WordNote = {
     id,
     kind,
     text,
     refParagraph: paragraphIndex,
-    numbering: list.length + 1,
+    numbering,
   };
   list.push(note);
   return note;
@@ -103,15 +135,75 @@ export function deleteNote(document: WordDocument, notes: WordNotes, kind: NoteK
   const list = kind === 'footnote' ? notes.footnotes : notes.endnotes;
   const index = list.findIndex((note) => note.id === id);
   if (index >= 0) list.splice(index, 1);
-  for (const block of document.blocks) {
-    if (block.kind !== 'paragraph' || !block.paragraph.xmlNode) continue;
-    block.paragraph.xmlNode.children = block.paragraph.xmlNode.children.filter((child) => {
-      if (child.name !== 'w:r') return true;
-      const reference = findChild(child, kind === 'footnote' ? 'w:footnoteReference' : 'w:endnoteReference');
-      return !reference || attr(reference, 'w:id') !== String(id);
+  const refTag = kind === 'footnote' ? 'w:footnoteReference' : 'w:endnoteReference';
+  const stripXmlNoteRefs = (container: XmlNode): void => {
+    container.children = container.children.filter((child) => {
+      if (child.name === refTag && attr(child, 'w:id') === String(id)) return false;
+      if (child.name === 'w:r') {
+        child.children = child.children.filter((c) => !(c.name === refTag && attr(c, 'w:id') === String(id)));
+        const hasRemainingContent = child.children.some((c) => c.name !== 'w:rPr');
+        return hasRemainingContent;
+      }
+      stripXmlNoteRefs(child);
+      return true;
     });
-  }
+  };
+  const visitParagraphs = (visitor: (p: WordParagraph) => void): void => {
+    const walkNested = (nestedList?: WordNestedTable[]): void => {
+      for (const item of nestedList ?? []) {
+        for (const row of item.rows) for (const cell of row) for (const p of cell) visitor(p);
+        walkNested(item.nested);
+      }
+    };
+    for (const block of document.blocks) {
+      if (block.kind === 'paragraph') visitor(block.paragraph);
+      else {
+        for (const row of block.rows) for (const cell of row) for (const p of cell) visitor(p);
+        walkNested(block.nested);
+      }
+    }
+  };
+  visitParagraphs((p) => {
+    p.runs = p.runs.filter((run) => !(run.noteRef?.kind === kind && run.noteRef.id === id));
+    if (p.xmlNode) stripXmlNoteRefs(p.xmlNode);
+  });
   relabel(list);
+  const numberingById = new Map(list.map((n) => [n.id, String(n.numbering)]));
+  visitParagraphs((p) => {
+    for (const run of p.runs) {
+      if (run.noteRef?.kind === kind) {
+        const updated = numberingById.get(run.noteRef.id);
+        if (updated) run.noteRef = { ...run.noteRef, label: updated };
+      }
+    }
+  });
+  return true;
+}
+
+export function updateNoteText(notes: WordNotes, kind: NoteKind, id: number, nextText: string): boolean {
+  const list = kind === 'footnote' ? notes.footnotes : notes.endnotes;
+  const note = list.find((item) => item.id === id);
+  if (!note) return false;
+  note.text = nextText;
+  const root = notes.roots[kind];
+  if (root) {
+    const name = kind === 'footnote' ? 'w:footnote' : 'w:endnote';
+    const noteNode = root.children.find((child) => child.name === name && attr(child, 'w:id') === String(id));
+    if (noteNode) {
+      const pNode = findChild(noteNode, 'w:p') ?? { name: 'w:p', attrs: {}, text: '', children: [] };
+      if (!noteNode.children.includes(pNode)) noteNode.children.push(pNode);
+      const tNodes = descendants(pNode, 'w:t');
+      if (tNodes.length) {
+        tNodes[0].text = nextText;
+        for (let i = 1; i < tNodes.length; i++) tNodes[i].text = '';
+      } else {
+        pNode.children.push({
+          name: 'w:r', attrs: {}, text: '',
+          children: [{ name: 'w:t', attrs: { 'xml:space': 'preserve' }, text: nextText, children: [] }],
+        });
+      }
+    }
+  }
   return true;
 }
 
@@ -119,23 +211,29 @@ export function setNoteNumbering(
   section: WordSectionInfo | null, notes: WordNotes, kind: NoteKind,
   format: NoteNumberFormat, restart: NoteRestart,
 ): void {
+  const effectiveRestart: NoteRestart = kind === 'endnote' && restart === 'eachPage' ? 'eachSect' : restart;
   if (kind === 'footnote') {
     notes.footnoteFormat = format;
-    notes.footnoteRestart = restart;
+    notes.footnoteRestart = effectiveRestart;
   } else {
     notes.endnoteFormat = format;
-    notes.endnoteRestart = restart;
+    notes.endnoteRestart = effectiveRestart;
   }
   if (!section) return;
   const name = kind === 'footnote' ? 'w:footnotePr' : 'w:endnotePr';
   let node = findChild(section.node, name);
   if (!node) {
     node = { name, attrs: {}, text: '', children: [] };
-    section.node.children.unshift(node);
+    insertInSchemaOrder(section.node, node, CT_SECTPR_ORDER);
   }
-  const fmt: XmlNode = { name: 'w:numFmt', attrs: { 'w:val': format }, text: '', children: [] };
-  const restartNode: XmlNode = { name: 'w:numRestart', attrs: { 'w:val': restart }, text: '', children: [] };
-  node.children = [fmt, restartNode];
+  const NOTE_PR_ORDER = ['w:pos', 'w:numFmt', 'w:numStart', 'w:numRestart'];
+  const kept = node.children.filter((c) => c.name !== 'w:numFmt' && c.name !== 'w:numRestart');
+  kept.push(
+    { name: 'w:numFmt', attrs: { 'w:val': format }, text: '', children: [] },
+    { name: 'w:numRestart', attrs: { 'w:val': effectiveRestart }, text: '', children: [] },
+  );
+  kept.sort((a, b) => NOTE_PR_ORDER.indexOf(a.name) - NOTE_PR_ORDER.indexOf(b.name));
+  node.children = kept;
 }
 
 export function notesParts(document: WordDocument): Array<{ name: string; data: string }> {
@@ -158,9 +256,9 @@ function parsePart(
   kind: NoteKind, path: string | null, entries: Map<string, Uint8Array>, document: WordDocument,
 ): { notes: WordNote[]; root: XmlNode | null } {
   if (!path) return { notes: [], root: null };
-  const bytes = entries.get(path);
-  if (!bytes) return { notes: [], root: null };
-  const root = findChild(parseXml(new TextDecoder('utf-8').decode(bytes)), kind === 'footnote' ? 'w:footnotes' : 'w:endnotes');
+  const entry = findZipEntry(entries, path);
+  if (!entry) return { notes: [], root: null };
+  const root = findChild(parseXml(new TextDecoder('utf-8').decode(entry.data)), kind === 'footnote' ? 'w:footnotes' : 'w:endnotes');
   if (!root) return { notes: [], root: null };
   const references = referenceMap(document, kind);
   const name = kind === 'footnote' ? 'w:footnote' : 'w:endnote';
@@ -173,7 +271,7 @@ function parsePart(
     notes.push({
       id,
       kind,
-      text: findChildren(node, 'w:p').map((paragraph) => textOf(paragraph)).join('\n').trim(),
+      text: findChildren(node, 'w:p').map((paragraph) => noteVisibleText(paragraph)).join('\n').trim(),
       refParagraph: references.get(id) ?? -1,
       numbering: notes.length + 1,
     });
@@ -181,38 +279,53 @@ function parsePart(
   return { notes, root };
 }
 
+function noteVisibleText(node: XmlNode): string {
+  if (node.name === 'w:del' || node.name === 'w:delText' || node.name === 'w:instrText') return '';
+  if (node.name === 'mc:AlternateContent') {
+    const choice = node.children.find((child) => child.name === 'mc:Choice');
+    const chosen = choice ?? node.children.find((child) => child.name === 'mc:Fallback');
+    return chosen ? noteVisibleText(chosen) : '';
+  }
+  if (node.name === 'w:br' || node.name === 'w:cr') return '\n';
+  if (node.name === 'w:tab') return '\t';
+  if (node.name === 'w:t') return node.text ?? '';
+  let out = '';
+  for (const child of node.children) {
+    out += noteVisibleText(child);
+  }
+  return out;
+}
 export function referenceMap(document: WordDocument, kind: NoteKind): Map<number, number> {
   const map = new Map<number, number>();
   const name = kind === 'footnote' ? 'w:footnoteReference' : 'w:endnoteReference';
+  const scanParagraph = (paragraph: WordParagraph, index: number): void => {
+    if (paragraph.xmlNode) {
+      for (const node of descendants(paragraph.xmlNode, name)) {
+        const id = Number(attr(node, 'w:id'));
+        if (Number.isFinite(id)) map.set(id, index);
+      }
+    }
+    for (const run of paragraph.runs) {
+      if (run.noteRef?.kind === kind) map.set(run.noteRef.id, index);
+    }
+  };
+  const scanNested = (nestedList: WordNestedTable[] | undefined, index: number): void => {
+    for (const item of nestedList ?? []) {
+      for (const row of item.rows) for (const cell of row) for (const p of cell) scanParagraph(p, index);
+      scanNested(item.nested, index);
+    }
+  };
   document.blocks.forEach((block, index) => {
     if (block.kind === 'paragraph') {
-      if (block.paragraph.xmlNode) {
-        for (const node of descendants(block.paragraph.xmlNode, name)) {
-          const id = Number(attr(node, 'w:id'));
-          if (Number.isFinite(id)) map.set(id, index);
-        }
-      } else {
-        for (const run of block.paragraph.runs) {
-          if (run.noteRef?.kind === kind) map.set(run.noteRef.id, index);
-        }
-      }
+      scanParagraph(block.paragraph, index);
       return;
     }
     for (const row of block.rows) {
       for (const cell of row) {
-        for (const paragraph of cell) {
-          if (paragraph.xmlNode) {
-            for (const node of descendants(paragraph.xmlNode, name)) {
-              const id = Number(attr(node, 'w:id'));
-              if (Number.isFinite(id)) map.set(id, index);
-            }
-          }
-          for (const run of paragraph.runs) {
-            if (run.noteRef?.kind === kind) map.set(run.noteRef.id, index);
-          }
-        }
+        for (const paragraph of cell) scanParagraph(paragraph, index);
       }
     }
+    scanNested(block.nested, index);
   });
   return map;
 }
@@ -234,7 +347,8 @@ export function formatNoteNumber(value: number, format: NoteNumberFormat | strin
   }
   if (format === 'lowerLetter' || format === 'upperLetter') {
     const code = 97 + ((n - 1) % 26);
-    const ch = String.fromCharCode(code);
+    const repeat = Math.floor((n - 1) / 26) + 1;
+    const ch = String.fromCharCode(code).repeat(repeat);
     return format === 'upperLetter' ? ch.toUpperCase() : ch;
   }
   return String(n);
@@ -269,15 +383,15 @@ function ensureNotesRoot(document: WordDocument, notes: WordNotes, kind: NoteKin
   return root;
 }
 
-function readFormat(section: WordSectionInfo | undefined, kind: NoteKind): NoteNumberFormat {
-  if (!section) return 'decimal';
-  const props = findChild(section.node, kind === 'footnote' ? 'w:footnotePr' : 'w:endnotePr');
+function readFormat(section: WordSectionInfo | undefined, settingsRoot: XmlNode | null, kind: NoteKind): NoteNumberFormat {
+  const propName = kind === 'footnote' ? 'w:footnotePr' : 'w:endnotePr';
+  const props = (section ? findChild(section.node, propName) : null) ?? (settingsRoot ? findChild(settingsRoot, propName) : null);
   return (attr(findChild(props, 'w:numFmt'), 'w:val') as NoteNumberFormat) ?? 'decimal';
 }
 
-function readRestart(section: WordSectionInfo | undefined, kind: NoteKind): NoteRestart {
-  if (!section) return 'continuous';
-  const props = findChild(section.node, kind === 'footnote' ? 'w:footnotePr' : 'w:endnotePr');
+function readRestart(section: WordSectionInfo | undefined, settingsRoot: XmlNode | null, kind: NoteKind): NoteRestart {
+  const propName = kind === 'footnote' ? 'w:footnotePr' : 'w:endnotePr';
+  const props = (section ? findChild(section.node, propName) : null) ?? (settingsRoot ? findChild(settingsRoot, propName) : null);
   return (attr(findChild(props, 'w:numRestart'), 'w:val') as NoteRestart) ?? 'continuous';
 }
 
@@ -287,9 +401,9 @@ function relabel(list: WordNote[]): void {
 
 function parseRelationships(entries: Map<string, Uint8Array>): Map<string, string> {
   const map = new Map<string, string>();
-  const bytes = entries.get('word/_rels/document.xml.rels');
-  if (!bytes) return map;
-  const root = parseXml(new TextDecoder('utf-8').decode(bytes));
+  const entry = findZipEntry(entries, 'word/_rels/document.xml.rels');
+  if (!entry) return map;
+  const root = parseXml(new TextDecoder('utf-8').decode(entry.data));
   for (const rel of descendants(root, 'Relationship')) {
     const id = attr(rel, 'Id');
     const target = attr(rel, 'Target');
@@ -311,10 +425,9 @@ function resolvePath(rels: Map<string, string>, file: string): string | null {
 function addRelationship(entries: Map<string, Uint8Array> | undefined, id: string, type: string, target: string): void {
   if (!entries) return;
   const bytes = entries.get('word/_rels/document.xml.rels');
-  const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  const rel = `<Relationship Id="${id}" Type="${type}" Target="${target}"/>`;
-  let xml = bytes ? new TextDecoder('utf-8').decode(bytes) : `${declaration}<Relationships xmlns="${REL_NS}"></Relationships>`;
-  if (!xml.includes(`Id="${id}"`)) xml = xml.replace('</Relationships>', `${rel}</Relationships>`);
+  const rels = bytes ? new TextDecoder('utf-8').decode(bytes) : '';
+  if (rels.includes(`Target="${target}"`)) return;
+  const { xml } = insertRelationshipXml(rels, type, target, { id });
   entries.set('word/_rels/document.xml.rels', new TextEncoder().encode(xml));
 }
 
@@ -322,11 +435,7 @@ function addContentType(entries: Map<string, Uint8Array> | undefined, partName: 
   if (!entries) return;
   const bytes = entries.get('[Content_Types].xml');
   if (!bytes) return;
-  let xml = new TextDecoder('utf-8').decode(bytes);
-  if (xml.includes(`PartName="${partName}"`)) return;
-  const override = `<Override PartName="${partName}" ContentType="${contentType}"/>`;
-  if (xml.includes('</Types>')) xml = xml.replace('</Types>', `${override}</Types>`);
-  else if (/<Types[^>]*\/>/.test(xml)) xml = xml.replace(/<Types([^>]*)\/>/, `<Types$1>${override}</Types>`);
+  const xml = ensureContentTypeXml(new TextDecoder('utf-8').decode(bytes), 'Override', partName, contentType);
   entries.set('[Content_Types].xml', new TextEncoder().encode(xml));
 }
 
@@ -338,7 +447,9 @@ function serialize(node: XmlNode): string {
 }
 
 function escapeText(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return value
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function escapeAttr(value: string): string {

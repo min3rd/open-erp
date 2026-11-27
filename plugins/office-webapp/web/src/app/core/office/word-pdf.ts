@@ -37,6 +37,78 @@ const concat = (parts: Uint8Array[]): Uint8Array => {
 
 const pdfNumber = (value: number): string => (Math.round(value * 100) / 100).toString();
 
+function toUtf16BeHex(codePoint: number): string {
+  if (codePoint <= 0xFFFF) {
+    return codePoint.toString(16).padStart(4, '0');
+  }
+  const v = codePoint - 0x10000;
+  const high = 0xD800 + (v >> 10);
+  const low = 0xDC00 + (v & 0x3FF);
+  return high.toString(16).padStart(4, '0')
+    + low.toString(16).padStart(4, '0');
+}
+
+/** Builds ISO 32000-1 §9.10.3 compliant `beginbfchar` ToUnicode CMap blocks. */
+function buildToUnicodeCmap(pages: PdfRasterPage[]): {
+  cmap: string;
+  encode: (text: string) => string;
+} {
+  const cidMap = new Map<number, number>(); // codePoint -> 2-byte CID
+  const dstMap = new Map<number, string>(); // 2-byte CID -> UTF-16BE hex
+  let nextPua = 0xE000;
+  const puaUsed = new Set<number>();
+
+  for (const page of pages) {
+    for (const line of page.textLines ?? []) {
+      for (const ch of line.text) {
+        const cp = ch.codePointAt(0);
+        if (cp === undefined || cidMap.has(cp)) continue;
+        if (cp <= 0xFFFF && !(cp >= 0xE000 && cp <= 0xF8FF) && !(cp >= 0xD800 && cp <= 0xDFFF)) {
+          cidMap.set(cp, cp);
+          dstMap.set(cp, toUtf16BeHex(cp));
+        } else {
+          while (puaUsed.has(nextPua) && nextPua <= 0xF8FF) nextPua++;
+          const cid = nextPua <= 0xF8FF ? nextPua++ : (cp & 0xFFFF);
+          puaUsed.add(cid);
+          cidMap.set(cp, cid);
+          dstMap.set(cid, toUtf16BeHex(cp));
+        }
+      }
+    }
+  }
+  if (dstMap.size === 0) {
+    dstMap.set(0x0020, '0020');
+  }
+
+  const entries = [...dstMap.entries()].sort((a, b) => a[0] - b[0]);
+  const bfBlocks: string[] = [];
+  for (let i = 0; i < entries.length; i += 100) {
+    const chunk = entries.slice(i, i + 100);
+    const lines = chunk.map(([cid, dstHex]) =>
+      `<${cid.toString(16).padStart(4, '0')}> <${dstHex}>`);
+    bfBlocks.push(`${chunk.length} beginbfchar\n${lines.join('\n')}\nendbfchar`);
+  }
+
+  const cmap = '/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n'
+    + '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n'
+    + '/CMapName /OpenERPText-UCS def\n/CMapType 2 def\n'
+    + '1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n'
+    + `${bfBlocks.join('\n')}\n`
+    + 'endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n';
+
+  const encode = (text: string): string => {
+    let hex = '';
+    for (const character of text) {
+      const cp = character.codePointAt(0) ?? 0x3F;
+      const cid = cidMap.get(cp) ?? (cp <= 0xFFFF ? cp : 0x003F);
+      hex += cid.toString(16).padStart(4, '0');
+    }
+    return hex;
+  };
+
+  return { cmap, encode };
+}
+
 /** Builds a valid PDF whose pages each display one JPEG image. */
 export function imagesToPdf(pages: PdfRasterPage[]): Uint8Array {
   if (!pages.length) throw new Error('PDF_NO_PAGES');
@@ -58,27 +130,15 @@ export function imagesToPdf(pages: PdfRasterPage[]): Uint8Array {
   objects.push(new Uint8Array()); // pages placeholder, object 2
   const cidFontId = emit('<< /Type /Font /Subtype /CIDFontType2 /BaseFont /OpenERPText '
     + '/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> '
-    + `/FontDescriptor ${objects.length + 2} 0 R /DW 1000 /CIDToGIDMap /Identity >>`);
+    + `/FontDescriptor ${objects.length + 2} 0 R /DW 520 /CIDToGIDMap /Identity >>`);
   const descriptorId = emit('<< /Type /FontDescriptor /FontName /OpenERPText /Flags 4 '
     + '/FontBBox [0 -200 1000 900] /ItalicAngle 0 /Ascent 900 /Descent -200 /CapHeight 700 /StemV 80 >>');
-  const cmap = '/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n'
-    + '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n'
-    + '/CMapName /OpenERPText-UCS def\n/CMapType 2 def\n'
-    + '1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n'
-    + '1 beginbfrange\n<0000> <FFFF> <0000>\nendbfrange\n'
-    + 'endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n';
+  const { cmap, encode } = buildToUnicodeCmap(pages);
   const cmapBytes = ascii(cmap);
   const toUnicodeId = emit(`<< /Length ${cmapBytes.length} >>`, cmapBytes);
   const fontId = emit('<< /Type /Font /Subtype /Type0 /BaseFont /OpenERPText /Encoding /Identity-H '
     + `/DescendantFonts [${cidFontId} 0 R] /ToUnicode ${toUnicodeId} 0 R >>`);
-  const utf16Hex = (text: string): string => {
-    let hex = '';
-    for (const character of text) {
-      const code = character.codePointAt(0) ?? 0x3F;
-      hex += (code > 0xFFFF ? 0x3F : code).toString(16).padStart(4, '0');
-    }
-    return hex;
-  };
+
   const pageIds: number[] = [];
   for (const page of pages) {
     const imageId = emit([
@@ -88,7 +148,7 @@ export function imagesToPdf(pages: PdfRasterPage[]): Uint8Array {
       `/Length ${page.jpeg.length} >>`,
     ].join(' '), page.jpeg);
     const textOps = (page.textLines ?? []).filter((line) => line.text.trim()).map((line) =>
-      `BT 3 Tr /F1 ${pdfNumber(line.size)} Tf 1 0 0 1 ${pdfNumber(line.x)} ${pdfNumber(line.y)} Tm <${utf16Hex(line.text)}> Tj ET`).join('\n');
+      `BT 3 Tr /F1 ${pdfNumber(line.size)} Tf 1 0 0 1 ${pdfNumber(line.x)} ${pdfNumber(line.y)} Tm <${encode(line.text)}> Tj ET`).join('\n');
     const content = ascii(`q\n${pdfNumber(page.pageWidth)} 0 0 ${pdfNumber(page.pageHeight)} 0 0 cm\n/Im0 Do\nQ\n${textOps}\n`);
     const contentId = emit(`<< /Length ${content.length} >>`, content);
     const pageId = emit([

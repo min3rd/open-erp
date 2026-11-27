@@ -34,7 +34,18 @@ export function addBookmark(document: WordDocument, name: string, paragraphIndex
   if (!clean) return null;
   const existing = parseBookmarks(document);
   if (existing.some((bookmark) => bookmark.name === clean)) return existing.find((bookmark) => bookmark.name === clean)!;
-  const id = existing.reduce((max, bookmark) => Math.max(max, bookmark.id), 0) + 1;
+  let maxId = existing.reduce((max, bookmark) => Math.max(max, bookmark.id), 0);
+  if (document.xmlRoot) {
+    for (const node of descendants(document.xmlRoot, 'w:bookmarkStart')) {
+      const nId = Number(attr(node, 'w:id') ?? 0);
+      if (Number.isFinite(nId) && nId > maxId) maxId = nId;
+    }
+    for (const node of descendants(document.xmlRoot, 'w:bookmarkEnd')) {
+      const nId = Number(attr(node, 'w:id') ?? 0);
+      if (Number.isFinite(nId) && nId > maxId) maxId = nId;
+    }
+  }
+  const id = maxId + 1;
   const paragraph = block.paragraph.xmlNode;
   const start: XmlNode = { name: 'w:bookmarkStart', attrs: { 'w:id': String(id), 'w:name': clean }, text: '', children: [] };
   const end: XmlNode = { name: 'w:bookmarkEnd', attrs: { 'w:id': String(id) }, text: '', children: [] };
@@ -48,23 +59,36 @@ export function addBookmark(document: WordDocument, name: string, paragraphIndex
 }
 
 export function removeBookmark(document: WordDocument, name: string): boolean {
-  let removed = false;
-  for (const block of document.blocks) {
-    if (block.kind !== 'paragraph' || !block.paragraph.xmlNode) continue;
-    const ids = new Set(
-      descendants(block.paragraph.xmlNode, 'w:bookmarkStart')
-        .filter((node) => attr(node, 'w:name') === name)
-        .map((node) => attr(node, 'w:id')),
-    );
-    if (!ids.size) continue;
-    block.paragraph.xmlNode.children = block.paragraph.xmlNode.children.filter((child) => {
-      if (child.name === 'w:bookmarkStart' && ids.has(attr(child, 'w:id'))) return false;
-      if (child.name === 'w:bookmarkEnd' && ids.has(attr(child, 'w:id'))) return false;
+  const ids = new Set<string>();
+  const scanRoots: XmlNode[] = [];
+  if (document.xmlRoot) {
+    scanRoots.push(document.xmlRoot);
+  } else {
+    for (const block of document.blocks) {
+      if (block.kind === 'paragraph' && block.paragraph.xmlNode) scanRoots.push(block.paragraph.xmlNode);
+      else if (block.kind === 'table' && block.xmlNode) scanRoots.push(block.xmlNode);
+    }
+  }
+  for (const root of scanRoots) {
+    for (const node of descendants(root, 'w:bookmarkStart')) {
+      if (attr(node, 'w:name') === name) {
+        const id = attr(node, 'w:id');
+        if (id !== undefined) ids.add(id);
+      }
+    }
+  }
+  if (!ids.size) return false;
+  const stripBookmarks = (node: XmlNode): void => {
+    node.children = node.children.filter((child) => {
+      if ((child.name === 'w:bookmarkStart' || child.name === 'w:bookmarkEnd') && ids.has(attr(child, 'w:id') ?? '')) {
+        return false;
+      }
+      stripBookmarks(child);
       return true;
     });
-    removed = true;
-  }
-  return removed;
+  };
+  for (const root of scanRoots) stripBookmarks(root);
+  return true;
 }
 
 export function insertCrossReference(
@@ -76,7 +100,7 @@ export function insertCrossReference(
   const text = target?.kind === 'paragraph'
     ? target.paragraph.runs.map((run) => run.text).join('').trim() || bookmark.name
     : bookmark.name;
-  block.paragraph.xmlNode.children.push(fieldRun(` REF ${bookmark.name} \\h `, text));
+  block.paragraph.xmlNode.children.push(...fieldRuns(` REF ${bookmark.name} \\h `, text));
   block.paragraph.runs.push({ text });
   return true;
 }
@@ -96,13 +120,18 @@ export function insertToc(
   document: WordDocument,
   title = 'Mục lục',
   pages?: Map<number, number>,
+  atBlockIndex?: number,
 ): number {
   const body = document.xmlRoot ? findChild(document.xmlRoot, 'w:document') ?? document.xmlRoot : null;
   const bodyNode = body ? findChild(body, 'w:body') : null;
   if (!bodyNode) return 0;
   const entries = tocEntries(document);
   if (!entries.length) return 0;
+  const anchorBlock = atBlockIndex !== undefined && atBlockIndex >= 0 && atBlockIndex < document.blocks.length
+    ? document.blocks[atBlockIndex]
+    : undefined;
   removeToc(document);
+  const resolvedInsertIdx = anchorBlock ? document.blocks.indexOf(anchorBlock) : -1;
   const paragraphs: Array<{ node: XmlNode; block: WordBlock }> = [];
   const heading = textParagraph(title, true, 'TOCHeading');
   paragraphs.push({
@@ -120,6 +149,16 @@ export function insertToc(
         paragraph: { style: `TOC${Math.min(3, Math.max(1, entry.level))}`, runs: [{ text }], xmlNode: node },
       },
     });
+  }
+  if (resolvedInsertIdx >= 0) {
+    const targetBlock = document.blocks[resolvedInsertIdx];
+    const targetXml = targetBlock.kind === 'paragraph' ? targetBlock.paragraph.xmlNode : targetBlock.xmlNode;
+    const xmlIdx = targetXml ? bodyNode.children.indexOf(targetXml) : -1;
+    if (xmlIdx >= 0) {
+      bodyNode.children.splice(xmlIdx + 1, 0, ...paragraphs.map((item) => item.node));
+      document.blocks.splice(resolvedInsertIdx + 1, 0, ...paragraphs.map((item) => item.block));
+      return entries.length;
+    }
   }
   const sectPr = findChild(bodyNode, 'w:sectPr');
   const index = sectPr ? bodyNode.children.indexOf(sectPr) : bodyNode.children.length;
@@ -228,7 +267,11 @@ function updateTocNumber(paragraph: WordParagraph, page: number): void {
 function textParagraph(text: string, bold = false, style?: string): XmlNode {
   const runChildren: XmlNode[] = [];
   if (bold) runChildren.push({ name: 'w:rPr', attrs: {}, text: '', children: [{ name: 'w:b', attrs: {}, text: '', children: [] }] });
-  runChildren.push({ name: 'w:t', attrs: { 'xml:space': 'preserve' }, text, children: [] });
+  const parts = text.split('\t');
+  parts.forEach((part, idx) => {
+    if (idx > 0) runChildren.push({ name: 'w:tab', attrs: {}, text: '', children: [] });
+    if (part) runChildren.push({ name: 'w:t', attrs: { 'xml:space': 'preserve' }, text: part, children: [] });
+  });
   const children: XmlNode[] = [];
   if (style) {
     children.push({
@@ -240,16 +283,14 @@ function textParagraph(text: string, bold = false, style?: string): XmlNode {
   return { name: 'w:p', attrs: {}, text: '', children };
 }
 
-function fieldRun(instr: string, result: string): XmlNode {
-  return {
-    name: 'w:r', attrs: {}, text: '', children: [
-      { name: 'w:fldChar', attrs: { 'w:fldCharType': 'begin' }, text: '', children: [] },
-      { name: 'w:instrText', attrs: { 'xml:space': 'preserve' }, text: instr, children: [] },
-      { name: 'w:fldChar', attrs: { 'w:fldCharType': 'separate' }, text: '', children: [] },
-      { name: 'w:t', attrs: { 'xml:space': 'preserve' }, text: result, children: [] },
-      { name: 'w:fldChar', attrs: { 'w:fldCharType': 'end' }, text: '', children: [] },
-    ],
-  };
+function fieldRuns(instr: string, result: string): XmlNode[] {
+  return [
+    { name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:fldChar', attrs: { 'w:fldCharType': 'begin' }, text: '', children: [] }] },
+    { name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:instrText', attrs: { 'xml:space': 'preserve' }, text: instr, children: [] }] },
+    { name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:fldChar', attrs: { 'w:fldCharType': 'separate' }, text: '', children: [] }] },
+    { name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:t', attrs: { 'xml:space': 'preserve' }, text: result, children: [] }] },
+    { name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:fldChar', attrs: { 'w:fldCharType': 'end' }, text: '', children: [] }] },
+  ];
 }
 
 function sanitizeBookmark(value: string): string {

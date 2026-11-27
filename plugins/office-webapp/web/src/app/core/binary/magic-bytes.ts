@@ -14,25 +14,29 @@ export function detectFileKind(bytes: Uint8Array): FileKind {
       return signature.kind;
     }
   }
-  const hasNul = bytes.includes(0);
-  if (bytes.length > 0 && !hasNul) {
+  const headSlice = bytes.subarray(0, Math.min(bytes.length, 64));
+  const hasHeaderNul = headSlice.includes(0);
+  if (bytes.length > 0 && !hasHeaderNul) {
     const startOffset = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
     const head = new TextDecoder('utf-8', { fatal: false })
       .decode(bytes.subarray(startOffset, Math.min(bytes.length, startOffset + 512)))
       .trimStart()
       .toLowerCase();
     if (head.startsWith('{\\rtf')) return 'RTF';
-    if (head.startsWith('<?xml') || head.startsWith('<w:worddocument') || head.startsWith('<pkg:package')) {
-      return 'XML';
+    if (!bytes.includes(0)) {
+      if (head.startsWith('<?xml') || head.startsWith('<w:worddocument') || head.startsWith('<pkg:package')) {
+        return 'XML';
+      }
+      if (head.startsWith('<!doctype html')
+        || head.startsWith('<html')
+        || head.startsWith('<head')
+        || head.startsWith('<meta')
+        || head.startsWith('mime-version:')
+        || head.startsWith('from:')) {
+        return 'HTML';
+      }
+      return 'CSV_TEXT';
     }
-    if (head.startsWith('<!doctype html')
-      || head.startsWith('<html')
-      || head.startsWith('<head')
-      || head.startsWith('<meta')
-      || head.startsWith('mime-version:')) {
-      return 'HTML';
-    }
-    return 'CSV_TEXT';
   }
   return 'UNKNOWN';
 }

@@ -28,13 +28,17 @@ public class TenantContextFilter implements ContainerRequestFilter {
         UUID tenantId = uuid(requestContext.getHeaderString("X-Tenant-Id"));
         UUID userId = uuid(requestContext.getHeaderString("X-User-Id"));
         Set<String> roles = csv(requestContext.getHeaderString("X-User-Roles"));
+        Set<UUID> roleIds = csv(requestContext.getHeaderString("X-User-Role-Ids")).stream()
+            .map(this::uuid)
+            .filter(java.util.Objects::nonNull)
+            .collect(Collectors.toUnmodifiableSet());
         Set<String> permissions = csv(requestContext.getHeaderString("X-User-Permissions"));
         Set<UUID> branchIds = csv(requestContext.getHeaderString("X-User-Branch-Ids")).stream()
             .map(this::uuid)
             .filter(java.util.Objects::nonNull)
             .collect(Collectors.toUnmodifiableSet());
         boolean platform = "true".equalsIgnoreCase(requestContext.getHeaderString("X-Platform"));
-        tenantContext.set(tenantId, userId, roles, permissions, branchIds, platform);
+        tenantContext.set(tenantId, userId, roles, roleIds, permissions, branchIds, platform);
         tenantContext.setServiceToken(requestContext.getHeaderString("X-Plugin-Service-Token"));
     }
 

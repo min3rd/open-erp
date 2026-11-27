@@ -1,5 +1,6 @@
 import { attr, descendants, findChild, parseXml, serializeXml } from '../binary/xml';
 import type { WordBlock, WordDocument, WordRun, WordSmartArt, WordSmartArtNode } from './types';
+import { ensureContentTypeXml, insertRelationshipXml } from './word-ooxml-util';
 import { SMARTART_LAYOUT_XML } from './word-smartart-layout';
 
 const DGM_NS = 'http://schemas.openxmlformats.org/drawingml/2006/diagram';
@@ -60,27 +61,36 @@ function layoutXml(): string {
   return `${XML_DECL}${SMARTART_LAYOUT_XML}`;
 }
 
+function quickStyleXml(): string {
+  return `${XML_DECL}<dgm:styleDef xmlns:dgm="${DGM_NS}" uniqueId="urn:microsoft.com/office/officeart/2005/8/quickstyle/simple1"><dgm:styleLbl name="node0"/></dgm:styleDef>`;
+}
+
+function colorsDefXml(): string {
+  return `${XML_DECL}<dgm:colorsDef xmlns:dgm="${DGM_NS}" uniqueId="urn:microsoft.com/office/officeart/2005/8/colors/colorful1"><dgm:styleLbl name="node0"/></dgm:colorsDef>`;
+}
+
 function readText(bytes?: Uint8Array): string {
   return bytes ? new TextDecoder('utf-8').decode(bytes) : '';
 }
 
-function addRelationship(entries: Map<string, Uint8Array>, id: string, type: string, target: string): void {
+function addRelationship(entries: Map<string, Uint8Array>, id: string, type: string, target: string): string {
   const current = readText(entries.get(DOCUMENT_RELS));
-  const relationship = `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${target}"/>`;
-  const xml = current
-    ? current.replace('</Relationships>', `${relationship}</Relationships>`)
-    : `${XML_DECL}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relationship}</Relationships>`;
+  const { xml, rId } = insertRelationshipXml(
+    current,
+    `http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}`,
+    target,
+    { id },
+  );
   entries.set(DOCUMENT_RELS, new TextEncoder().encode(xml));
+  return rId;
 }
 
 function addContentType(entries: Map<string, Uint8Array>, partName: string, contentType: string): void {
   const current = readText(entries.get(CONTENT_TYPES));
-  if (!current || current.includes(`PartName="${partName}"`)) return;
-  const override = `<Override PartName="${partName}" ContentType="${contentType}"/>`;
-  const xml = current.includes('</Types>')
-    ? current.replace('</Types>', `${override}</Types>`)
-    : current.replace(/<Types([^>]*)\/>/, `<Types$1>${override}</Types>`);
-  entries.set(CONTENT_TYPES, new TextEncoder().encode(xml));
+  if (!current) return;
+  entries.set(CONTENT_TYPES, new TextEncoder().encode(
+    ensureContentTypeXml(current, 'Override', partName, contentType),
+  ));
 }
 
 function nextDiagramNumber(entries: Map<string, Uint8Array>): number {
@@ -146,36 +156,47 @@ export function insertWordSmartArt(document: WordDocument, texts: string[], widt
   const number = nextDiagramNumber(entries);
   const dataPath = `word/diagrams/data${number}.xml`;
   const layoutPath = `word/diagrams/layout${number}.xml`;
-  entries.set(dataPath, new TextEncoder().encode(dataXml(values)));
-  entries.set(layoutPath, new TextEncoder().encode(layoutXml()));
-  const dataRel = `rIdDgmData${number}`;
-  const layoutRel = `rIdDgmLayout${number}`;
-  addRelationship(entries, dataRel, 'diagramData', `diagrams/data${number}.xml`);
-  addRelationship(entries, layoutRel, 'diagramLayout', `diagrams/layout${number}.xml`);
+  const quickStylePath = `word/diagrams/quickStyle${number}.xml`;
+  const colorsPath = `word/diagrams/colors${number}.xml`;
+  const enc = new TextEncoder();
+  entries.set(dataPath, enc.encode(dataXml(values)));
+  entries.set(layoutPath, enc.encode(layoutXml()));
+  entries.set(quickStylePath, enc.encode(quickStyleXml()));
+  entries.set(colorsPath, enc.encode(colorsDefXml()));
+  const dataRel = addRelationship(entries, `rIdDgmData${number}`, 'diagramData', `diagrams/data${number}.xml`);
+  const layoutRel = addRelationship(entries, `rIdDgmLayout${number}`, 'diagramLayout', `diagrams/layout${number}.xml`);
+  const styleRel = addRelationship(entries, `rIdDgmStyle${number}`, 'diagramQuickStyle', `diagrams/quickStyle${number}.xml`);
+  const colorsRel = addRelationship(entries, `rIdDgmColors${number}`, 'diagramColors', `diagrams/colors${number}.xml`);
   addContentType(entries, `/${dataPath}`, 'application/vnd.openxmlformats-officedocument.drawingml.diagramData+xml');
   addContentType(entries, `/${layoutPath}`, 'application/vnd.openxmlformats-officedocument.drawingml.diagramLayout+xml');
+  addContentType(entries, `/${quickStylePath}`, 'application/vnd.openxmlformats-officedocument.drawingml.diagramStyle+xml');
+  addContentType(entries, `/${colorsPath}`, 'application/vnd.openxmlformats-officedocument.drawingml.diagramColors+xml');
 
   const width = Math.max(120, Math.round(widthPx));
   const height = Math.max(80, Math.round(heightPx));
   const cx = String(width * EMU_PER_PX);
   const cy = String(height * EMU_PER_PX);
-  const docPrId = descendants(document.xmlRoot, 'wp:docPr').length + 1;
+  const existingDocPrIds = descendants(document.xmlRoot, 'wp:docPr').map((n) => Number(attr(n, 'id') ?? 0));
+  const docPrId = (existingDocPrIds.length ? Math.max(...existingDocPrIds.filter(Number.isFinite)) : 0) + 1;
   const runXml = `<w:r xmlns:w="${W_NS}" xmlns:wp="${WP_NS}" xmlns:a="${A_NS}" xmlns:r="${R_NS}" xmlns:dgm="${DGM_NS}">`
     + `<w:drawing><wp:inline><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${docPrId}" name="SmartArt${docPrId}"/>`
-    + `<a:graphic><a:graphicData uri="${DGM_NS}"><dgm:relIds r:dm="${dataRel}" r:lo="${layoutRel}"/>`
+    + `<a:graphic><a:graphicData uri="${DGM_NS}"><dgm:relIds r:dm="${dataRel}" r:lo="${layoutRel}" r:qs="${styleRel}" r:cs="${colorsRel}"/>`
     + '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
-  const runNode = parseXml(runXml);
+  const parsedRun = parseXml(runXml);
+  const runNode = findChild(parsedRun, 'w:r') ?? parsedRun;
   const paragraph = { name: 'w:p', attrs: {}, text: '', children: [runNode] };
   const finalIndex = body.children.map((child) => child.name).lastIndexOf('w:sectPr');
   body.children.splice(finalIndex < 0 ? body.children.length : finalIndex, 0, paragraph);
   const dataRoot = parseXml(dataXml(values));
+  const quickStyleRoot = parseXml(quickStyleXml());
+  const colorsRoot = parseXml(colorsDefXml());
   const run: WordRun = {
     text: '',
     xmlNode: runNode,
     smartArt: {
-      dataPath, layoutPath,
+      dataPath, layoutPath, quickStylePath, colorsPath,
       widthPx: width, heightPx: height,
-      nodes: smartArtNodes(dataRoot), dataRoot,
+      nodes: smartArtNodes(dataRoot), dataRoot, quickStyleRoot, colorsRoot,
     },
   };
   const block: WordBlock = { kind: 'paragraph', paragraph: { runs: [run], xmlNode: paragraph } };
@@ -198,11 +219,15 @@ export function updateWordSmartArt(run: WordRun, texts: string[]): boolean {
 export function smartArtParts(document: WordDocument): Array<{ name: string; data: string }> {
   const parts = new Map<string, string>();
   const addRun = (run: WordRun): void => {
+    if (run.group) {
+      for (const child of run.group.children) addRun(child);
+    }
     const smartArt = run.smartArt;
     if (!smartArt?.dataRoot) return;
     parts.set(smartArt.dataPath, XML_DECL + serializeXml(smartArt.dataRoot));
     if (smartArt.layoutPath) parts.set(smartArt.layoutPath, smartArt.layoutRoot ? XML_DECL + serializeXml(smartArt.layoutRoot) : layoutXml());
-    if (run.group) for (const child of run.group.children) addRun(child);
+    if (smartArt.quickStylePath) parts.set(smartArt.quickStylePath, smartArt.quickStyleRoot ? XML_DECL + serializeXml(smartArt.quickStyleRoot) : quickStyleXml());
+    if (smartArt.colorsPath) parts.set(smartArt.colorsPath, smartArt.colorsRoot ? XML_DECL + serializeXml(smartArt.colorsRoot) : colorsDefXml());
   };
   const addRows = (rows: Array<Array<Array<{ runs: WordRun[] }>>>): void => {
     for (const row of rows) for (const cell of row) for (const paragraph of cell) {

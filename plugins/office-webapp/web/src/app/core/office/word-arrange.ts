@@ -34,6 +34,20 @@ function rectPolygon(): XmlNode {
   };
 }
 
+function formatAnchorId(id: string | number): string {
+  const numeric = typeof id === 'number' ? id : Number.parseInt(String(id), 16);
+  const safe = Number.isFinite(numeric) && numeric > 0 ? numeric : 1;
+  return (safe >>> 0).toString(16).toUpperCase().padStart(8, '0');
+}
+
+function wrapFromAnchor(anchor: XmlNode): WordFloat['wrap'] {
+  if (descendants(anchor, 'wp:wrapSquare').length) return 'square';
+  if (descendants(anchor, 'wp:wrapTight').length) return 'tight';
+  if (descendants(anchor, 'wp:wrapThrough').length) return 'through';
+  if (descendants(anchor, 'wp:wrapTopAndBottom').length) return 'topAndBottom';
+  return attr(anchor, 'behindDoc') === '1' ? 'behind' : 'front';
+}
+
 export function ensureFloating(run: WordRun): boolean {
   if (run.float && anchorNode(run)) return true;
   const drawing = drawingNode(run);
@@ -42,27 +56,32 @@ export function ensureFloating(run: WordRun): boolean {
   const existing = descendants(drawing, 'wp:anchor')[0];
   const source = inline ?? existing;
   if (!source) return false;
-  const id = attr(descendants(source, 'wp:docPr')[0], 'id') ?? String(Date.now());
+  const docPrNode = descendants(source, 'wp:docPr')[0];
+  const id = attr(docPrNode, 'id') ?? '1';
   if (existing) {
     const x = Number(descendants(descendants(existing, 'wp:positionH')[0], 'wp:posOffset')[0]?.text ?? 0);
     const y = Number(descendants(descendants(existing, 'wp:positionV')[0], 'wp:posOffset')[0]?.text ?? 0);
+    const xfrm = descendants(existing, 'a:xfrm')[0];
+    const rotRaw = Number(attr(xfrm, 'rot') ?? 0);
+    const rotate = Number.isFinite(rotRaw) && rotRaw !== 0 ? ((Math.round(rotRaw / 60000) % 360) + 360) % 360 : (run.rotate ?? 0);
     run.float = {
       x: Math.round(x / EMU_PER_PX), y: Math.round(y / EMU_PER_PX),
-      wrap: attr(existing, 'behindDoc') === '1' ? 'behind' : 'front',
-      z: Number(attr(existing, 'relativeHeight') ?? 0), rotate: 0,
-      hidden: attr(existing, 'hidden') === '1', anchorId: id,
+      wrap: wrapFromAnchor(existing),
+      z: Number(attr(existing, 'relativeHeight') ?? 0), rotate,
+      hidden: attr(docPrNode, 'hidden') === '1', anchorId: attr(existing, 'wp14:anchorId') ?? formatAnchorId(id),
     };
     return true;
   }
   const extent = descendants(source, 'wp:extent')[0];
-  const docPr = descendants(source, 'wp:docPr')[0];
+  const docPr = docPrNode;
   const graphic = descendants(source, 'a:graphic')[0];
+  const anchorId = formatAnchorId(id);
   const anchor: XmlNode = {
     name: 'wp:anchor',
     attrs: {
       distT: '0', distB: '0', distL: '0', distR: '0', simplePos: '0',
       relativeHeight: '251658240', behindDoc: '0', locked: '0', layoutInCell: '1',
-      allowOverlap: '1', 'wp14:anchorId': id,
+      allowOverlap: '1', 'wp14:anchorId': anchorId,
     },
     text: '',
     children: [
@@ -79,7 +98,7 @@ export function ensureFloating(run: WordRun): boolean {
   const index = inline ? drawing.children.indexOf(inline) : -1;
   if (index >= 0) drawing.children[index] = anchor;
   else drawing.children.push(anchor);
-  run.float = { x: 0, y: 0, wrap: 'front', z: 251658240, rotate: 0, hidden: false, anchorId: id };
+  run.float = { x: 0, y: 0, wrap: 'front', z: 251658240, rotate: run.rotate ?? 0, hidden: false, anchorId };
   return true;
 }
 
@@ -143,7 +162,14 @@ export function setFloatHidden(run: WordRun, hidden: boolean): boolean {
   if (!ensureFloating(run) || !run.float) return false;
   run.float.hidden = hidden;
   const anchor = anchorNode(run);
-  if (anchor) anchor.attrs['hidden'] = hidden ? '1' : '0';
+  if (anchor) {
+    delete anchor.attrs['hidden'];
+    const docPr = findChild(anchor, 'wp:docPr');
+    if (docPr) {
+      if (hidden) docPr.attrs['hidden'] = '1';
+      else delete docPr.attrs['hidden'];
+    }
+  }
   return true;
 }
 
@@ -211,6 +237,7 @@ function ensureGroupNamespaces(document: WordDocument): void {
     'xmlns:wps': SHAPE_URI,
     'xmlns:a': 'http://schemas.openxmlformats.org/drawingml/2006/main',
     'xmlns:pic': PICTURE_URI,
+    'xmlns:wp14': 'http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing',
   };
   for (const [key, value] of Object.entries(namespaces)) {
     if (!root.attrs[key]) root.attrs[key] = value;
@@ -258,12 +285,6 @@ function anchorRun(run: WordRun, shape: XmlNode, id: number, group?: { width: nu
               ],
             }],
           },
-          {
-            name: 'wpg:wgpPr', attrs: {}, text: '', children: [
-              { name: 'a:noFill', attrs: {}, text: '', children: [] },
-              { name: 'a:ln', attrs: {}, text: '', children: [{ name: 'a:noFill', attrs: {}, text: '', children: [] }] },
-            ],
-          },
           ...group.children,
         ],
       }],
@@ -278,7 +299,7 @@ function anchorRun(run: WordRun, shape: XmlNode, id: number, group?: { width: nu
     attrs: {
       distT: '0', distB: '0', distL: '0', distR: '0', simplePos: '0',
       relativeHeight: String(float.z || 1), behindDoc: float.wrap === 'behind' ? '1' : '0',
-      locked: '0', layoutInCell: '1', allowOverlap: '1', 'wp14:anchorId': String(id),
+      locked: '0', layoutInCell: '1', allowOverlap: '1', 'wp14:anchorId': formatAnchorId(id),
     },
     text: '',
     children: [
@@ -288,7 +309,12 @@ function anchorRun(run: WordRun, shape: XmlNode, id: number, group?: { width: nu
       { name: 'wp:extent', attrs: { cx: String(Math.round(width * EMU_PER_PX)), cy: String(Math.round(height * EMU_PER_PX)) }, text: '', children: [] },
       { name: 'wp:effectExtent', attrs: { l: '0', t: '0', r: '0', b: '0' }, text: '', children: [] },
       wrapNodeFor(float.wrap),
-      { name: 'wp:docPr', attrs: { id: String(id), name: group ? 'Group' : (run.alt ?? 'Object') }, text: '', children: [] },
+      {
+        name: 'wp:docPr',
+        attrs: { id: String(id), name: group ? 'Group' : (run.alt ?? 'Object'), ...(float.hidden ? { hidden: '1' } : {}) },
+        text: '',
+        children: [],
+      },
       { name: 'a:graphic', attrs: {}, text: '', children: [graphicData] },
     ],
   };
@@ -322,6 +348,13 @@ export function groupFloatingRuns(document: WordDocument, runs: WordRun[]): Word
       imagePath: run.imagePath,
       imageWidth: run.imageWidth,
       imageHeight: run.imageHeight,
+      pictureStyle: run.pictureStyle,
+      pictureBorder: run.pictureBorder ? { ...run.pictureBorder } : undefined,
+      pictureCrop: run.pictureCrop ? { ...run.pictureCrop } : undefined,
+      transparency: run.transparency,
+      smartArt: run.smartArt,
+      chart: run.chart,
+      videoUrl: run.videoUrl,
       alt: run.alt,
       groupOffset: { x: offsetX, y: offsetY },
       rotate: run.rotate,
@@ -333,7 +366,7 @@ export function groupFloatingRuns(document: WordDocument, runs: WordRun[]): Word
     text: '',
     float: {
       x, y, wrap: 'front', z: Math.max(...runFloats(document).map((item) => item.run.float?.z ?? 0)) + 1,
-      rotate: 0, hidden: false, anchorId: String(id),
+      rotate: 0, hidden: false, anchorId: formatAnchorId(id),
     },
     group: { width, height, children },
   };
@@ -369,13 +402,20 @@ export function ungroupFloatingRun(document: WordDocument, run: WordRun): WordRu
       imagePath: child.imagePath,
       imageWidth: child.imageWidth,
       imageHeight: child.imageHeight,
+      pictureStyle: child.pictureStyle,
+      pictureBorder: child.pictureBorder ? { ...child.pictureBorder } : undefined,
+      pictureCrop: child.pictureCrop ? { ...child.pictureCrop } : undefined,
+      transparency: child.transparency,
+      smartArt: child.smartArt,
+      chart: child.chart,
+      videoUrl: child.videoUrl,
       alt: child.alt,
       rotate: child.rotate,
       float: {
         x: float.x + (child.groupOffset?.x ?? 0),
         y: float.y + (child.groupOffset?.y ?? 0),
         wrap: float.wrap, z: float.z, rotate: child.rotate ?? 0,
-        hidden: float.hidden, anchorId: String(id + index),
+        hidden: float.hidden, anchorId: formatAnchorId(id + index),
       },
     };
     childRun.xmlNode = anchorRun(childRun, source, id + index);

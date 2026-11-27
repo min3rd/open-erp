@@ -32,7 +32,7 @@ import org.jboss.logging.Logger;
 public class PluginRuntimeGatewayService {
 
     private static final Logger LOG = Logger.getLogger(PluginRuntimeGatewayService.class);
-    private static final int MAX_BODY_BYTES = 10 * 1024 * 1024;
+    private static final int MAX_BODY_BYTES = 26 * 1024 * 1024;
 
     @Inject
     TenantPluginRepository tenantPluginRepository;
@@ -58,13 +58,26 @@ public class PluginRuntimeGatewayService {
             .followRedirects(HttpClient.Redirect.NEVER)
             .build();
 
-    public record GatewayResponse(int status, String contentType, byte[] body) {}
+    public record GatewayResponse(int status, String contentType, byte[] body, java.util.Map<String, String> headers) {
+        public GatewayResponse(int status, String contentType, byte[] body) {
+            this(status, contentType, body, java.util.Map.of());
+        }
+    }
 
     private record PluginTokenPrincipal(UUID tenantId, UUID userId, java.util.Set<String> permissions,
                                         java.util.Set<String> roles, String kioskDevice) {}
 
     public GatewayResponse forward(UUID tenantId, UUID userId, java.util.Set<String> permissions,
                                    java.util.Set<String> roles, java.util.Set<UUID> branchIds,
+                                   String pluginKey, String pluginToken,
+                                   String method, String path, String query, String contentType, byte[] body) {
+        return forward(tenantId, userId, permissions, roles, java.util.Set.of(), branchIds,
+                pluginKey, pluginToken, method, path, query, contentType, body);
+    }
+
+    public GatewayResponse forward(UUID tenantId, UUID userId, java.util.Set<String> permissions,
+                                   java.util.Set<String> roles, java.util.Set<UUID> roleIds,
+                                   java.util.Set<UUID> branchIds,
                                    String pluginKey, String pluginToken,
                                    String method, String path, String query, String contentType, byte[] body) {
         String kioskDevice = null;
@@ -77,8 +90,10 @@ public class PluginRuntimeGatewayService {
             kioskDevice = principal.kioskDevice();
             try {
                 UserSecurityContext context = securityContextService.getContext(tenantId, userId);
+                roleIds = context.roleIds();
                 branchIds = context.effectiveBranchIds();
             } catch (Exception e) {
+                roleIds = java.util.Set.of();
                 branchIds = java.util.Set.of();
             }
         }
@@ -111,6 +126,8 @@ public class PluginRuntimeGatewayService {
                 .header("X-User-Id", userId == null ? "" : userId.toString())
                 .header("X-User-Permissions", String.join(",", permissions))
                 .header("X-User-Roles", String.join(",", roles))
+                .header("X-User-Role-Ids", roleIds == null ? "" : roleIds.stream()
+                        .map(UUID::toString).sorted().collect(java.util.stream.Collectors.joining(",")))
                 .header("X-User-Branch-Ids", branchIds == null ? "" : branchIds.stream()
                         .map(UUID::toString).sorted().collect(java.util.stream.Collectors.joining(",")))
                 .header("X-Plugin-Key", pluginKey)
@@ -128,7 +145,15 @@ public class PluginRuntimeGatewayService {
             HttpResponse<byte[]> response = httpClient.send(builder.build(),
                     HttpResponse.BodyHandlers.ofByteArray());
             String responseType = response.headers().firstValue("Content-Type").orElse(null);
-            return new GatewayResponse(response.statusCode(), responseType, response.body());
+            java.util.Map<String, String> forwardedHeaders = new java.util.LinkedHashMap<>();
+            for (String headerName : java.util.List.of(
+                    "Content-Disposition", "X-Content-Type-Options", "ETag", "X-Document-Version")) {
+                response.headers().firstValue(headerName)
+                        .filter(v -> !v.isBlank())
+                        .ifPresent(v -> forwardedHeaders.put(headerName, v));
+            }
+            return new GatewayResponse(response.statusCode(), responseType, response.body(),
+                    java.util.Collections.unmodifiableMap(forwardedHeaders));
         } catch (IOException e) {
             LOG.warnf("Plugin runtime unreachable for %s/%s: %s", tenantId, pluginKey, e.getMessage());
             throw new ApiException(503, PluginErrorCode.PLUGIN_RUNTIME_UNAVAILABLE,

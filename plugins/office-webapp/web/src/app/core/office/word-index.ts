@@ -28,12 +28,43 @@ export function markIndexEntry(document: WordDocument, paragraphIndex: number, t
 
 export function parseIndexEntries(document: WordDocument): IndexEntry[] {
   const entries: IndexEntry[] = [];
-  document.blocks.forEach((block, blockIndex) => {
-    if (block.kind !== 'paragraph' || !block.paragraph.xmlNode) return;
-    for (const field of descendants(block.paragraph.xmlNode, 'w:fldSimple')) {
+  const scanParagraph = (pNode: XmlNode, blockIndex: number): void => {
+    for (const field of descendants(pNode, 'w:fldSimple')) {
       const instruction = attr(field, 'w:instr') ?? '';
       const match = /^\s*XE\s+"([^"]+)"/i.exec(instruction);
       if (match) entries.push({ term: match[1].trim(), blockIndex });
+    }
+    let collecting = false;
+    let instr = '';
+    const walkComplex = (node: XmlNode): void => {
+      if (node.name === 'w:fldChar') {
+        const type = attr(node, 'w:fldCharType');
+        if (type === 'begin') { collecting = true; instr = ''; }
+        else if (type === 'separate' || type === 'end') {
+          if (collecting) {
+            const match = /^\s*XE\s+"([^"]+)"/i.exec(instr);
+            if (match) entries.push({ term: match[1].trim(), blockIndex });
+          }
+          collecting = false;
+          instr = '';
+        }
+        return;
+      }
+      if (collecting && node.name === 'w:instrText') {
+        instr += node.text;
+        return;
+      }
+      for (const child of node.children) walkComplex(child);
+    };
+    walkComplex(pNode);
+  };
+  document.blocks.forEach((block, blockIndex) => {
+    if (block.kind === 'paragraph' && block.paragraph.xmlNode) {
+      scanParagraph(block.paragraph.xmlNode, blockIndex);
+    } else if (block.kind === 'table') {
+      for (const row of block.rows) for (const cell of row) for (const p of cell) {
+        if (p.xmlNode) scanParagraph(p.xmlNode, blockIndex);
+      }
     }
   });
   return entries;
@@ -45,6 +76,12 @@ export function indexParagraphs(entries: IndexDisplayEntry[], title = 'Index'): 
     children: [{ name: 'w:pStyle', attrs: { 'w:val': style }, text: '', children: [] }],
   });
   const makeBlock = (style: string, text: string): WordBlock => {
+    const runChildren: XmlNode[] = [];
+    const parts = text.split('\t');
+    parts.forEach((part, idx) => {
+      if (idx > 0) runChildren.push({ name: 'w:tab', attrs: {}, text: '', children: [] });
+      if (part) runChildren.push({ name: 'w:t', attrs: { 'xml:space': 'preserve' }, text: part, children: [] });
+    });
     const paragraph: WordParagraph = {
       style,
       runs: [{ text }],
@@ -52,10 +89,7 @@ export function indexParagraphs(entries: IndexDisplayEntry[], title = 'Index'): 
         name: 'w:p', attrs: {}, text: '',
         children: [
           preamble(style),
-          {
-            name: 'w:r', attrs: {}, text: '',
-            children: [{ name: 'w:t', attrs: { 'xml:space': 'preserve' }, text, children: [] }],
-          },
+          { name: 'w:r', attrs: {}, text: '', children: runChildren },
         ],
       },
     };

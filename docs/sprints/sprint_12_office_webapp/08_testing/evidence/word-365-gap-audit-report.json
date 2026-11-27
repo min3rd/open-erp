@@ -1,0 +1,91 @@
+{
+  "auditedAt": "2026-11-26T16:41:00+07:00",
+  "sample": "sample.docx",
+  "viewportDesktop": "1280x800",
+  "viewportMobile": "390x844",
+  "numberingCorruptRepro": {
+    "applied": true,
+    "prependedBeforeRoot": true,
+    "abstractIdx": 38,
+    "rootOpenIdx": 487,
+    "xmlPrefix": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><w:abstractNum w:abstractNumId=\"9001\"><w:lvl w:ilvl=\"0\"><w:start w:val=\"1\"/><w:numFmt w:val=\"bullet\"/>"
+  },
+  "ribbonAudit1280": {
+    "searchVisible": false,
+    "overflowTabs": [
+      {
+        "tab": "Trang chủ",
+        "scrollW": 1494,
+        "clientW": 1280,
+        "overflowPx": 214,
+        "hasSpacing": false,
+        "hasMoreBtn": false
+      },
+      {
+        "tab": "Bố cục",
+        "scrollW": 1433,
+        "clientW": 1280,
+        "overflowPx": 153
+      },
+      {
+        "tab": "Xem lại",
+        "scrollW": 1423,
+        "clientW": 1280,
+        "overflowPx": 143
+      },
+      {
+        "tab": "Xem",
+        "scrollW": 1354,
+        "clientW": 1280,
+        "overflowPx": 74
+      }
+    ]
+  },
+  "drawingRepro": {
+    "clicked": true,
+    "activeTab": null,
+    "hasInkTools": false,
+    "dumpedToHome": true
+  },
+  "tableAudit": {
+    "mainNoOps": {
+      "tableBordersMenu": false,
+      "tableSelectMenu": false,
+      "tableDeleteMenu": false,
+      "tableInsertMenu": false,
+      "tableAlignMenu": false
+    },
+    "lightModePlainBgs": {
+      "tableStylePlain2": "none",
+      "tableStylePlain3": "none",
+      "tableStylePlain4": "none",
+      "tableStylePlain5": "none"
+    }
+  },
+  "viewModeAudit": {
+    "enabledInViewing": [
+      "header",
+      "pageNumber",
+      "emoji",
+      "bookmark"
+    ]
+  },
+  "commentsAndUrlAudit": {
+    "urlAfterDarkNavView": "?tab=view"
+  },
+  "mobileAudit": {
+    "tabsVisibleCount": 8,
+    "ribbonDisplay": "none",
+    "statusBarH": 32,
+    "statusBtnH": 40,
+    "statusBtnClipped": true,
+    "overflowX": 0
+  },
+  "errors": [],
+  "screenshots": [
+    "word-audit-1280-home-light.png",
+    "word-audit-1280-table-light.png",
+    "word-audit-1280-view-dark.png",
+    "word-audit-mobile-390.png"
+  ]
+}

@@ -5,9 +5,13 @@
     </ion-buttons>
     <ion-title class="op-mv-title">{{ doc()?.fileName ?? ('office.viewer.title' | translate) }}</ion-title>
     <ion-buttons slot="end">
-      <button type="button" class="op-mv-icon" (click)="pickFile()" [title]="'office.viewer.open' | translate">+</button>
+      <button type="button" class="op-mv-icon" (click)="pickFile()" [title]="'office.viewer.open' | translate" [attr.aria-label]="'office.viewer.open' | translate">
+        <span class="op-mv-svg" [innerHTML]="iconSvg('plus')"></span>
+      </button>
       @if (doc()) {
-        <button type="button" class="op-mv-icon" (click)="download()" [title]="'office.viewer.download' | translate">↓</button>
+        <button type="button" class="op-mv-icon" (click)="download()" [title]="'office.viewer.download' | translate" [attr.aria-label]="'office.viewer.download' | translate">
+          <span class="op-mv-svg" [innerHTML]="iconSvg('download')"></span>
+        </button>
       }
     </ion-buttons>
   </ion-toolbar>
@@ -19,7 +23,6 @@
   @if (error()) {
     <div class="op-mv-error" role="alert">
       <span>{{ errorMessageKey(error()!) | translate }}</span>
-      <code>{{ error() }}</code>
       <button type="button" class="op-mv-btn" (click)="error.set(null)">{{ 'office.viewer.dismiss' | translate }}</button>
     </div>
   }
@@ -42,23 +45,57 @@
       @if (erpDocId()) {
         <span class="op-mv-erp">{{ 'office.viewer.erpSource' | translate }} · v{{ erpVersion() }}</span>
       }
-      <button type="button" class="op-mv-btn" (click)="zoomBy(-10)">−</button>
+      <button type="button" class="op-mv-btn" (click)="zoomBy(-10)" [title]="'office.word.zoomOut' | translate" [attr.aria-label]="'office.word.zoomOut' | translate">
+        <span class="op-mv-svg" [innerHTML]="iconSvg('minus')"></span>
+      </button>
       <span>{{ zoom() }}%</span>
-      <button type="button" class="op-mv-btn" (click)="zoomBy(10)">+</button>
+      <button type="button" class="op-mv-btn" (click)="zoomBy(10)" [title]="'office.word.zoomIn' | translate" [attr.aria-label]="'office.word.zoomIn' | translate">
+        <span class="op-mv-svg" [innerHTML]="iconSvg('plus')"></span>
+      </button>
+      @if (document.app === 'word') {
+        <button type="button" class="op-mv-btn" [class.op-mv-active]="findOpen()" (click)="toggleFind()"
+                [title]="'office.rb.find' | translate" [attr.aria-label]="'office.rb.find' | translate">
+          <span class="op-mv-svg" [innerHTML]="iconSvg('search')"></span>
+        </button>
+        <button type="button" class="op-mv-btn" [class.op-mv-active]="activePanel() === 'outline'" (click)="togglePanel('outline')"
+                [title]="'office.word.navigation' | translate" [attr.aria-label]="'office.word.navigation' | translate">
+          <span class="op-mv-svg" [innerHTML]="iconSvg('list')"></span>
+        </button>
+        <button type="button" class="op-mv-btn" [class.op-mv-active]="activePanel() === 'comments'" (click)="togglePanel('comments')"
+                [title]="'office.comments.title' | translate" [attr.aria-label]="'office.comments.title' | translate">
+          <span class="op-mv-svg" [innerHTML]="iconSvg('comment')"></span>
+        </button>
+        <button type="button" class="op-mv-btn" [class.op-mv-active]="darkMode()" (click)="toggleDarkMode()"
+                [title]="'office.word.dark' | translate" [attr.aria-label]="'office.word.dark' | translate">
+          <span class="op-mv-svg" [innerHTML]="iconSvg(darkMode() ? 'sun' : 'moon')"></span>
+        </button>
+      }
       @if (document.app === 'excel') {
-        <button type="button" class="op-mv-btn" (click)="prevSheet()">‹</button>
+        <button type="button" class="op-mv-btn" (click)="prevSheet()" [title]="'office.action.prev' | translate" [attr.aria-label]="'office.action.prev' | translate">
+          <span class="op-mv-svg" [innerHTML]="iconSvg('chevronLeft')"></span>
+        </button>
         <span>{{ sheetIndex() + 1 }} / {{ document.excel?.sheets?.length ?? 0 }}</span>
-        <button type="button" class="op-mv-btn" (click)="nextSheet()">›</button>
+        <button type="button" class="op-mv-btn" (click)="nextSheet()" [title]="'office.action.next' | translate" [attr.aria-label]="'office.action.next' | translate">
+          <span class="op-mv-svg" [innerHTML]="iconSvg('chevronRight')"></span>
+        </button>
       }
       @if (document.app === 'ppt') {
-        <button type="button" class="op-mv-btn" (click)="prevSlide()">‹</button>
+        <button type="button" class="op-mv-btn" (click)="prevSlide()" [title]="'office.action.prev' | translate" [attr.aria-label]="'office.action.prev' | translate">
+          <span class="op-mv-svg" [innerHTML]="iconSvg('chevronLeft')"></span>
+        </button>
         <span>{{ slideIndex() + 1 }} / {{ document.ppt?.slides?.length ?? 0 }}</span>
-        <button type="button" class="op-mv-btn" (click)="nextSlide()">›</button>
+        <button type="button" class="op-mv-btn" (click)="nextSlide()" [title]="'office.action.next' | translate" [attr.aria-label]="'office.action.next' | translate">
+          <span class="op-mv-svg" [innerHTML]="iconSvg('chevronRight')"></span>
+        </button>
       }
       @if (document.app === 'pdf') {
-        <button type="button" class="op-mv-btn" (click)="prevPdfPage()">‹</button>
+        <button type="button" class="op-mv-btn" (click)="prevPdfPage()" [title]="'office.action.prev' | translate" [attr.aria-label]="'office.action.prev' | translate">
+          <span class="op-mv-svg" [innerHTML]="iconSvg('chevronLeft')"></span>
+        </button>
         <span>{{ pdfPage() }} / {{ document.pdf?.pageCount ?? 1 }}</span>
-        <button type="button" class="op-mv-btn" (click)="nextPdfPage()">›</button>
+        <button type="button" class="op-mv-btn" (click)="nextPdfPage()" [title]="'office.action.next' | translate" [attr.aria-label]="'office.action.next' | translate">
+          <span class="op-mv-svg" [innerHTML]="iconSvg('chevronRight')"></span>
+        </button>
       }
     </div>
 
@@ -71,7 +108,9 @@
         </div>
       }
       <ng-template #mobileRunTpl let-run="run">
-        @if (run.noteRef) {
+        @if (run.pageBreak) {
+          <span class="op-mv-pagebreak">{{ 'office.word.pageBreak' | translate }}</span>
+        } @else if (run.noteRef) {
           <sup class="op-mv-note-ref">{{ run.noteRef.label }}</sup>
         } @else if (run.equation) {
           <span class="op-mv-equation" [innerHTML]="mathMlHtml(run.equation.mathMl)"></span>
@@ -90,27 +129,46 @@
               }
             </svg>
           </div>
+        } @else if (run.smartArt) {
+          <div class="op-mv-smartart">
+            @for (node of run.smartArt.nodes; track $index) {
+              <div class="op-mv-smartart-node">{{ node.text }}</div>
+            }
+          </div>
+        } @else if (run.group) {
+          <div class="op-mv-group">
+            @for (child of run.group.children; track $index) {
+              <ng-container *ngTemplateOutlet="mobileRunTpl; context: { run: child }"></ng-container>
+            }
+          </div>
         } @else if (run.unsupportedImageFormat) {
           <span class="op-mv-unsupported-img">{{ 'office.word.unsupportedImage' | translate }} ({{ run.unsupportedImageFormat }})</span>
+        } @else if (run.videoUrl) {
+          <a class="op-mv-link" [href]="run.videoUrl" target="_blank" rel="noopener noreferrer">{{ 'office.word.video' | translate }}</a>
         } @else if (run.link) {
           <a class="op-mv-link" [href]="run.link" target="_blank" rel="noopener noreferrer">{{ run.text }}</a>
         } @else if (run.imagePath && wordImageUrl(run.imagePath); as url) {
-          <img class="op-mv-word-img" [src]="url" [attr.alt]="run.alt ?? ''" />
+          <span class="op-mv-img-frame" [style.width.px]="run.imageWidth" [style.height.px]="run.imageHeight" [class.op-mv-img-crop]="run.pictureCrop">
+            <img class="op-mv-word-img" [src]="url" [attr.alt]="run.alt ?? ''"
+                 [style.opacity]="run.transparency ? (100 - run.transparency) / 100 : null"
+                 [style.transform]="run.rotate ? 'rotate(' + run.rotate + 'deg)' : null"
+                 [style.outline]="run.pictureBorder ? run.pictureBorder.widthPx + 'px solid ' + run.pictureBorder.color : null" />
+          </span>
         } @else if (run.textBox) {
-          <span class="op-mv-textbox">{{ run.textBox.text }}</span>
+          <span class="op-mv-textbox" [style.background]="run.textBox.fill ?? null" [style.border-color]="run.textBox.outline ?? null">{{ run.textBox.text }}</span>
         } @else {
-          <span [style]="runStyle(run)">{{ run.text }}</span>
+          <span [style]="runStyle(run)">{{ run.mergeField ? '«' + run.mergeField + '»' : run.text }}</span>
         }
       </ng-template>
-      <ng-template #mobileTableTpl let-rows="rows" let-cellSpans="cellSpans" let-cellStyles="cellStyles" let-nested="nested" let-depth="depth">
+      <ng-template #mobileTableTpl let-rows="rows" let-cellSpans="cellSpans" let-cellStyles="cellStyles" let-nested="nested" let-depth="depth" let-borderless="borderless" let-tableBorders="tableBorders">
         <div class="op-mv-table-wrap">
-          <table class="op-mv-table" [class.op-mv-nested-table]="depth > 0">
+          <table class="op-mv-table" [class.op-mv-nested-table]="depth > 0" [class.op-mv-table-borderless]="borderless">
             <tbody>
               @for (row of rows; track $index; let rowIndex = $index) {
                 <tr>
                   @for (cell of row; track $index; let cellIndex = $index) {
                     @if (!cellCovered(cellSpans, rowIndex, cellIndex)) {
-                      <td [style]="cellStyle(cellStyles?.[rowIndex]?.[cellIndex])"
+                      <td [style]="tableCellStyle(cellStyles?.[rowIndex]?.[cellIndex], tableBorders, rowIndex, cellIndex, rows.length, row.length, borderless)"
                           [attr.colspan]="cellColSpan(cellSpans, rowIndex, cellIndex)"
                           [attr.rowspan]="cellRowSpan(cellSpans, rowIndex, cellIndex)">
                         @for (paragraph of cell; track $index) {
@@ -121,7 +179,7 @@
                           </p>
                         }
                         @for (child of nestedIn(nested, rowIndex, cellIndex); track $index) {
-                          <ng-container *ngTemplateOutlet="mobileTableTpl; context: { rows: child.rows, cellSpans: child.cellSpans, cellStyles: child.cellStyles, nested: child.nested, depth: depth + 1 }"></ng-container>
+                          <ng-container *ngTemplateOutlet="mobileTableTpl; context: { rows: child.rows, cellSpans: child.cellSpans, cellStyles: child.cellStyles, nested: child.nested, depth: depth + 1, borderless: child.borderless, tableBorders: child.tableBorders }"></ng-container>
                         }
                       </td>
                     }
@@ -132,16 +190,70 @@
           </table>
         </div>
       </ng-template>
-      <article class="op-mv-word" [style.zoom]="zoom() / 100">
+      @if (findOpen()) {
+        <div class="op-mv-findbar">
+          <input class="op-mv-find-input" type="search" [value]="findQuery()"
+                 (input)="findQuery.set($any($event.target).value); findMatchIndex.set(0)"
+                 (keydown.enter)="nextFindMatch()"
+                 [placeholder]="'office.rb.find' | translate" [attr.aria-label]="'office.rb.find' | translate" />
+          <span class="op-mv-find-count">{{ findMatches().length ? (findMatchIndex() + 1) + '/' + findMatches().length : '0/0' }}</span>
+          <button type="button" class="op-mv-btn" (click)="prevFindMatch()" [disabled]="!findMatches().length" [attr.aria-label]="'office.action.prev' | translate">
+            <span class="op-mv-svg" [innerHTML]="iconSvg('chevronLeft')"></span>
+          </button>
+          <button type="button" class="op-mv-btn" (click)="nextFindMatch()" [disabled]="!findMatches().length" [attr.aria-label]="'office.action.next' | translate">
+            <span class="op-mv-svg" [innerHTML]="iconSvg('chevronRight')"></span>
+          </button>
+          <button type="button" class="op-mv-btn" (click)="toggleFind()" [attr.aria-label]="'office.action.close' | translate">
+            <span class="op-mv-svg" [innerHTML]="iconSvg('close')"></span>
+          </button>
+        </div>
+      }
+      @if (activePanel() === 'outline') {
+        <div class="op-mv-sheet" role="region" [attr.aria-label]="'office.word.navigation' | translate">
+          <div class="op-mv-sheet-head">
+            <strong>{{ 'office.word.navigation' | translate }}</strong>
+            <button type="button" class="op-mv-btn" (click)="activePanel.set(null)" [attr.aria-label]="'office.action.close' | translate">
+              <span class="op-mv-svg" [innerHTML]="iconSvg('close')"></span>
+            </button>
+          </div>
+          @for (h of wordHeadings(); track h.blockIndex) {
+            <button type="button" class="op-mv-sheet-item" [style.padding-left.px]="8 + (h.level - 1) * 12" (click)="scrollToBlock(h.blockIndex)">{{ h.text }}</button>
+          } @empty {
+            <p class="op-mv-sheet-empty">{{ 'office.word.noHeadings' | translate }}</p>
+          }
+        </div>
+      }
+      @if (activePanel() === 'comments') {
+        <div class="op-mv-sheet" role="region" [attr.aria-label]="'office.comments.title' | translate">
+          <div class="op-mv-sheet-head">
+            <strong>{{ 'office.comments.title' | translate }} ({{ wordComments().length }})</strong>
+            <button type="button" class="op-mv-btn" (click)="activePanel.set(null)" [attr.aria-label]="'office.action.close' | translate">
+              <span class="op-mv-svg" [innerHTML]="iconSvg('close')"></span>
+            </button>
+          </div>
+          @for (c of wordComments(); track c.id) {
+            <div class="op-mv-comment">
+              <div class="op-mv-comment-meta"><strong>{{ c.author }}</strong> <span>{{ c.date }}</span></div>
+              <div>{{ c.text }}</div>
+            </div>
+          } @empty {
+            <p class="op-mv-sheet-empty">{{ 'office.comments.empty' | translate }}</p>
+          }
+        </div>
+      }
+      <div class="op-mv-word-scroll" (scroll)="onWordScroll($event)">
+      <article class="op-mv-word" [class.op-mv-dark]="darkMode()" [style.font-size.%]="zoom()">
         @for (block of document.word?.blocks ?? []; track $index) {
           @if (block.kind === 'paragraph') {
-            <p [class]="blockClass(block)" [style]="paragraphStyle(block.paragraph)" [attr.data-list]="block.paragraph.listType ?? null">
+            <p [attr.data-mv-block]="$index" [class]="blockClass(block)" [class.op-mv-hit]="isFindMatch($index)" [class.op-mv-hit-cur]="isCurrentFindMatch($index)" [style]="paragraphStyle(block.paragraph)" [attr.data-list]="block.paragraph.listType ?? null">
               @for (run of block.paragraph.runs; track $index) {
                 <ng-container *ngTemplateOutlet="mobileRunTpl; context: { run }"></ng-container>
               }
             </p>
           } @else {
-            <ng-container *ngTemplateOutlet="mobileTableTpl; context: { rows: block.rows, cellSpans: block.cellSpans, cellStyles: block.cellStyles, nested: block.nested, depth: 0 }"></ng-container>
+            <div [attr.data-mv-block]="$index" [class.op-mv-hit]="isFindMatch($index)">
+              <ng-container *ngTemplateOutlet="mobileTableTpl; context: { rows: block.rows, cellSpans: block.cellSpans, cellStyles: block.cellStyles, nested: block.nested, depth: 0, borderless: block.borderless, tableBorders: block.tableBorders }"></ng-container>
+            </div>
           }
         }
         @if (footnotes().length || endnotes().length) {
@@ -155,6 +267,8 @@
           </div>
         }
       </article>
+      </div>
+      <div class="op-mv-page-pill" aria-live="polite">{{ 'office.status.page' | translate }} {{ currentWordPage() }} / {{ estimatedPageCount() }}</div>
     }
 
     @if (document.app === 'excel') {

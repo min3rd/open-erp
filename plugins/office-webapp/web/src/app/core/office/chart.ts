@@ -21,6 +21,7 @@ export interface ChartConfig {
 export interface ChartSeries {
   label: string;
   values: number[];
+  xValues?: number[];
   color: string;
 }
 
@@ -126,8 +127,8 @@ export function layoutChart(model: ChartModel, width = 480, height = 280): Chart
       angle = next;
     });
     if (model.showLegend) {
-      model.series.forEach((item, index) => {
-        layout.legend.push({ label: item.label, color: item.color, x: plot.x + index * 90, y: height - 10 });
+      layout.slices.forEach((slice, index) => {
+        layout.legend.push({ label: slice.label, color: slice.color, x: plot.x + index * 90, y: height - 10 });
       });
     }
     return layout;
@@ -135,50 +136,117 @@ export function layoutChart(model: ChartModel, width = 480, height = 280): Chart
 
   const count = Math.max(1, model.categories.length);
   const range = model.max - model.min || 1;
-  const yFor = (value: number) => plot.y + plot.height - ((value - model.min) / range) * plot.height;
-  for (let step = 0; step <= 4; step++) {
-    const value = model.min + (range * step) / 4;
-    layout.ticksY.push({
-      x: plot.x - 6,
-      y: yFor(value),
-      label: formatTick(value),
-    });
-  }
   const slot = plot.width / count;
-  model.categories.forEach((category, index) => {
-    layout.ticksX.push({
-      x: plot.x + slot * index + slot / 2,
-      y: plot.y + plot.height + 14,
-      label: category.length > 8 ? `${category.slice(0, 7)}…` : category,
-    });
-  });
 
-  if (model.type === 'line' || model.type === 'area' || model.type === 'scatter') {
-    model.series.forEach((item, seriesIndex) => {
-      layout.lines.push(item.values.map((value, index) => ({
-        x: plot.x + slot * index + slot / 2,
-        y: yFor(value),
-        color: item.color,
-        series: seriesIndex,
-      })));
+  if (model.type === 'bar') {
+    const xFor = (value: number) => plot.x + ((value - model.min) / range) * plot.width;
+    for (let step = 0; step <= 4; step++) {
+      const value = model.min + (range * step) / 4;
+      layout.ticksX.push({
+        x: xFor(value),
+        y: plot.y + plot.height + 14,
+        label: formatTick(value),
+      });
+    }
+    const rowSlot = plot.height / count;
+    model.categories.forEach((category, index) => {
+      layout.ticksY.push({
+        x: plot.x - 6,
+        y: plot.y + rowSlot * index + rowSlot / 2 + 3,
+        label: category.length > 7 ? `${category.slice(0, 6)}…` : category,
+      });
     });
-  } else {
-    const groupWidth = slot * 0.72;
-    const barWidth = Math.max(2, groupWidth / model.series.length);
+    const groupHeight = rowSlot * 0.72;
+    const barHeight = Math.max(2, groupHeight / model.series.length);
     model.series.forEach((item, seriesIndex) => {
       item.values.forEach((value, index) => {
-        const baseY = yFor(Math.max(model.min, 0));
-        const valueY = yFor(value);
+        const baseX = xFor(Math.max(model.min, 0));
+        const valueX = xFor(value);
         layout.bars.push({
-          x: plot.x + slot * index + (slot - groupWidth) / 2 + barWidth * seriesIndex,
-          y: Math.min(baseY, valueY),
-          width: barWidth - 1,
-          height: Math.abs(baseY - valueY),
+          x: Math.min(baseX, valueX),
+          y: plot.y + rowSlot * index + (rowSlot - groupHeight) / 2 + barHeight * seriesIndex,
+          width: Math.abs(baseX - valueX),
+          height: Math.max(1, barHeight - 1),
           color: item.color,
           series: seriesIndex,
         });
       });
     });
+  } else {
+    const yFor = (value: number) => plot.y + plot.height - ((value - model.min) / range) * plot.height;
+    for (let step = 0; step <= 4; step++) {
+      const value = model.min + (range * step) / 4;
+      layout.ticksY.push({
+        x: plot.x - 6,
+        y: yFor(value),
+        label: formatTick(value),
+      });
+    }
+
+    const scatterNumericX = model.type === 'scatter'
+      ? model.series.flatMap((s) => s.xValues ?? []).filter((n) => Number.isFinite(n))
+      : [];
+    if (model.type === 'scatter' && scatterNumericX.length) {
+      const xMin = Math.min(...scatterNumericX);
+      const xMax = Math.max(...scatterNumericX);
+      const xRange = xMax - xMin || 1;
+      const xFor = (xv: number) => plot.x + ((xv - xMin) / xRange) * plot.width;
+      for (let step = 0; step <= 4; step++) {
+        const xv = xMin + (xRange * step) / 4;
+        layout.ticksX.push({
+          x: xFor(xv),
+          y: plot.y + plot.height + 14,
+          label: formatTick(xv),
+        });
+      }
+      model.series.forEach((item, seriesIndex) => {
+        layout.lines.push(item.values.map((value, index) => {
+          const xv = item.xValues?.[index] ?? index;
+          return {
+            x: xFor(xv),
+            y: yFor(value),
+            color: item.color,
+            series: seriesIndex,
+          };
+        }));
+      });
+    } else {
+      model.categories.forEach((category, index) => {
+        layout.ticksX.push({
+          x: plot.x + slot * index + slot / 2,
+          y: plot.y + plot.height + 14,
+          label: category.length > 8 ? `${category.slice(0, 7)}…` : category,
+        });
+      });
+
+      if (model.type === 'line' || model.type === 'area' || model.type === 'scatter') {
+        model.series.forEach((item, seriesIndex) => {
+          layout.lines.push(item.values.map((value, index) => ({
+            x: plot.x + slot * index + slot / 2,
+            y: yFor(value),
+            color: item.color,
+            series: seriesIndex,
+          })));
+        });
+      } else {
+        const groupWidth = slot * 0.72;
+        const barWidth = Math.max(2, groupWidth / model.series.length);
+        model.series.forEach((item, seriesIndex) => {
+          item.values.forEach((value, index) => {
+            const baseY = yFor(Math.max(model.min, 0));
+            const valueY = yFor(value);
+            layout.bars.push({
+              x: plot.x + slot * index + (slot - groupWidth) / 2 + barWidth * seriesIndex,
+              y: Math.min(baseY, valueY),
+              width: barWidth - 1,
+              height: Math.abs(baseY - valueY),
+              color: item.color,
+              series: seriesIndex,
+            });
+          });
+        });
+      }
+    }
   }
   if (model.showLegend) {
     model.series.forEach((item, index) => {
@@ -224,7 +292,24 @@ function formatTick(value: number): string {
 }
 
 function slicePath(cx: number, cy: number, radius: number, inner: number, start: number, end: number): string {
-  const large = end - start > Math.PI ? 1 : 0;
+  const sweep = end - start;
+  if (sweep >= Math.PI * 2 - 1e-4) {
+    const mid = start + Math.PI;
+    const x1 = cx + radius * Math.cos(start);
+    const y1 = cy + radius * Math.sin(start);
+    const xm = cx + radius * Math.cos(mid);
+    const ym = cy + radius * Math.sin(mid);
+    if (inner <= 0) {
+      return `M${round(x1)},${round(y1)} A${radius},${radius} 0 1 1 ${round(xm)},${round(ym)} A${radius},${radius} 0 1 1 ${round(x1)},${round(y1)} Z`;
+    }
+    const ix1 = cx + inner * Math.cos(start);
+    const iy1 = cy + inner * Math.sin(start);
+    const ixm = cx + inner * Math.cos(mid);
+    const iym = cy + inner * Math.sin(mid);
+    return `M${round(x1)},${round(y1)} A${radius},${radius} 0 1 1 ${round(xm)},${round(ym)} A${radius},${radius} 0 1 1 ${round(x1)},${round(y1)} `
+      + `M${round(ix1)},${round(iy1)} A${inner},${inner} 0 1 0 ${round(ixm)},${round(iym)} A${inner},${inner} 0 1 0 ${round(ix1)},${round(iy1)} Z`;
+  }
+  const large = sweep > Math.PI ? 1 : 0;
   const x1 = cx + radius * Math.cos(start);
   const y1 = cy + radius * Math.sin(start);
   const x2 = cx + radius * Math.cos(end);

@@ -1,4 +1,8 @@
 package com.vn9melody.openerp.plugins.office.dto;
 
-public record UpdateOfficeDocumentRequest(String title, String status) {
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+public record UpdateOfficeDocumentRequest(
+        @JsonProperty("title") String title,
+        @JsonProperty("status") String status) {
 }

@@ -1,6 +1,13 @@
 import { attr, descendants, findChild, serializeXml, type XmlNode } from '../binary/xml';
-import { ensureFloating } from './word-arrange';
 import type { WordBlock, WordDocument, WordParagraph, WordRun } from './types';
+import { ensureHyperlinkRel } from './word-link';
+import { ensureContentTypeXml, insertRelationshipXml } from './word-ooxml-util';
+
+const VIDEO_PLACEHOLDER_PNG = Uint8Array.from([
+  137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1,
+  8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 96, 0, 0,
+  0, 2, 0, 1, 226, 33, 188, 51, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
+]);
 
 const EMU_PER_PX = 9525;
 const CONTENT_TYPES = '[Content_Types].xml';
@@ -29,7 +36,21 @@ function insertBeforeSection(body: XmlNode, node: XmlNode): void {
   body.children.splice(at, 0, node);
 }
 
-export function insertWordTable(document: WordDocument, rows: number, cols: number): WordBlock | null {
+function insertBlockAt(document: WordDocument, body: XmlNode, node: XmlNode, block: WordBlock, atBlockIndex?: number): void {
+  if (atBlockIndex !== undefined && atBlockIndex >= 0 && atBlockIndex < document.blocks.length) {
+    const targetBlock = document.blocks[atBlockIndex];
+    const targetXml = targetBlock.kind === 'paragraph' ? targetBlock.paragraph.xmlNode : targetBlock.xmlNode;
+    const xmlIdx = targetXml ? body.children.indexOf(targetXml) : -1;
+    if (xmlIdx >= 0) body.children.splice(xmlIdx + 1, 0, node);
+    else insertBeforeSection(body, node);
+    document.blocks.splice(atBlockIndex + 1, 0, block);
+    return;
+  }
+  insertBeforeSection(body, node);
+  document.blocks.push(block);
+}
+
+export function insertWordTable(document: WordDocument, rows: number, cols: number, atBlockIndex?: number): WordBlock | null {
   const body = bodyOf(document);
   if (!body) return null;
   const rowCount = Math.max(1, Math.min(10, Math.round(rows)));
@@ -44,15 +65,16 @@ export function insertWordTable(document: WordDocument, rows: number, cols: numb
     const cells: XmlNode[] = [];
     const modelCells: WordParagraph[][] = [];
     for (let colIndex = 0; colIndex < colCount; colIndex++) {
+      const cellP: XmlNode = { name: 'w:p', attrs: {}, text: '', children: [] };
       cells.push({
         name: 'w:tc', attrs: {}, text: '', children: [
           { name: 'w:tcPr', attrs: {}, text: '', children: [
             { name: 'w:tcW', attrs: { 'w:w': String(cellWidth), 'w:type': 'dxa' }, text: '', children: [] },
           ] },
-          { name: 'w:p', attrs: {}, text: '', children: [] },
+          cellP,
         ],
       });
-      modelCells.push([{ runs: [] }]);
+      modelCells.push([{ runs: [], xmlNode: cellP }]);
     }
     tableRows.push({ name: 'w:tr', attrs: {}, text: '', children: cells });
     blockRows.push(modelCells);
@@ -74,7 +96,6 @@ export function insertWordTable(document: WordDocument, rows: number, cols: numb
       ...tableRows,
     ],
   };
-  insertBeforeSection(body, table);
   const block: WordBlock = {
     kind: 'table',
     rows: blockRows,
@@ -82,7 +103,7 @@ export function insertWordTable(document: WordDocument, rows: number, cols: numb
     widthPct: 100,
     xmlNode: table,
   };
-  document.blocks.push(block);
+  insertBlockAt(document, body, table, block, atBlockIndex);
   return block;
 }
 
@@ -94,7 +115,7 @@ export interface InsertImageInput {
   fileName: string;
 }
 
-export function insertWordImage(document: WordDocument, input: InsertImageInput): WordBlock | null {
+export function insertWordImage(document: WordDocument, input: InsertImageInput, atBlockIndex?: number): WordBlock | null {
   const body = bodyOf(document);
   const root = document.xmlRoot;
   if (!body || !root) return null;
@@ -125,7 +146,7 @@ export function insertWordImage(document: WordDocument, input: InsertImageInput)
             { name: 'a:graphicData', attrs: { uri: 'http://schemas.openxmlformats.org/drawingml/2006/picture' }, text: '', children: [
               { name: 'pic:pic', attrs: {}, text: '', children: [
                 { name: 'pic:nvPicPr', attrs: {}, text: '', children: [
-                  { name: 'pic:cNvPr', attrs: { id: String(docPrId), name: input.fileName }, text: '', children: [] },
+                  { name: 'pic:cNvPr', attrs: { id: String(docPrId), name: input.fileName, descr: input.fileName }, text: '', children: [] },
                   { name: 'pic:cNvPicPr', attrs: {}, text: '', children: [] },
                 ] },
                 { name: 'pic:blipFill', attrs: {}, text: '', children: [
@@ -146,48 +167,93 @@ export function insertWordImage(document: WordDocument, input: InsertImageInput)
       }],
     }],
   };
-  insertBeforeSection(body, { name: 'w:p', attrs: {}, text: '', children: [run] });
+  const paragraphNode: XmlNode = { name: 'w:p', attrs: {}, text: '', children: [run] };
   const block: WordBlock = {
     kind: 'paragraph',
     paragraph: {
+      xmlNode: paragraphNode,
       runs: [{
-        text: '', imagePath: mediaPath, imageWidth: widthPx, imageHeight: heightPx, alt: input.fileName,
+        text: '', imagePath: mediaPath, imageWidth: widthPx, imageHeight: heightPx, alt: input.fileName, xmlNode: run,
       }],
     },
   };
-  document.blocks.push(block);
+  insertBlockAt(document, body, paragraphNode, block, atBlockIndex);
   return block;
 }
 
-export function insertWordVideo(document: WordDocument, url: string, title = 'Video'): WordBlock | null {
+export function insertWordVideo(document: WordDocument, url: string, title = 'Video', atBlockIndex?: number): WordBlock | null {
   const body = bodyOf(document);
   const root = document.xmlRoot;
   if (!body || !root || !url.trim()) return null;
   ensureNamespaces(root);
+  const trimmedUrl = url.trim();
+  const entries = document.packageEntries ?? new Map<string, Uint8Array>();
+  document.packageEntries = entries;
+  const docPrId = nextDocPrId(root);
+  const thumbPath = nextMediaPath(entries, 'png');
+  const thumbRelId = nextRelationshipId(entries);
+  entries.set(thumbPath, VIDEO_PLACEHOLDER_PNG);
+  writeRelationships(entries, thumbRelId, thumbPath.replace(/^word\//, ''));
+  writeContentType(entries, 'png', 'image/png');
+  const linkRelId = trimmedUrl.startsWith('#') ? '' : ensureHyperlinkRel(document, trimmedUrl);
   const widthPx = 480;
   const heightPx = 270;
   const cx = String(widthPx * EMU_PER_PX);
   const cy = String(heightPx * EMU_PER_PX);
-  const docPrId = nextDocPrId(root);
-  const paragraph: XmlNode = {
-    name: 'w:p', attrs: {}, text: '', children: [{
-      name: 'w:r', attrs: {}, text: '', children: [{
-        name: 'w:drawing', attrs: {}, text: '', children: [{
-          name: 'wp:inline', attrs: {}, text: '', children: [
-            { name: 'wp:extent', attrs: { cx, cy }, text: '', children: [] },
-            { name: 'wp:docPr', attrs: { id: String(docPrId), name: title }, text: '', children: [] },
-            { name: 'wp15:webVideoPr', attrs: { href: url.trim(), embeddedUrl: url.trim() }, text: '', children: [] },
-          ],
-        }],
+  const runNode: XmlNode = {
+    name: 'w:r', attrs: {}, text: '', children: [{
+      name: 'w:drawing', attrs: {}, text: '', children: [{
+        name: 'wp:inline', attrs: {}, text: '', children: [
+          { name: 'wp:extent', attrs: { cx, cy }, text: '', children: [] },
+          { name: 'wp:docPr', attrs: { id: String(docPrId), name: title }, text: '', children: [
+            ...(linkRelId ? [{ name: 'a:hlinkClick', attrs: { 'r:id': linkRelId }, text: '', children: [] }] : []),
+          ] },
+          { name: 'a:graphic', attrs: {}, text: '', children: [{
+            name: 'a:graphicData', attrs: { uri: 'http://schemas.openxmlformats.org/drawingml/2006/picture' }, text: '', children: [{
+              name: 'pic:pic', attrs: {}, text: '', children: [
+                { name: 'pic:nvPicPr', attrs: {}, text: '', children: [
+                  { name: 'pic:cNvPr', attrs: { id: String(docPrId), name: title }, text: '', children: [
+                    {
+                      name: 'a:extLst', attrs: {}, text: '', children: [{
+                        name: 'a:ext', attrs: { uri: '{C809E66F-F1BF-436E-B5F7-EEA9579F0CBA}' }, text: '', children: [{
+                          name: 'wp15:webVideoPr',
+                          attrs: {
+                            'xmlns:wp15': 'http://schemas.microsoft.com/office/word/2012/wordprocessingDrawing',
+                            href: trimmedUrl,
+                            embeddedUrl: trimmedUrl,
+                          },
+                          text: '',
+                          children: [],
+                        }],
+                      }],
+                    },
+                  ] },
+                  { name: 'pic:cNvPicPr', attrs: {}, text: '', children: [] },
+                ] },
+                { name: 'pic:blipFill', attrs: {}, text: '', children: [
+                  { name: 'a:blip', attrs: { 'r:embed': thumbRelId }, text: '', children: [] },
+                  { name: 'a:stretch', attrs: {}, text: '', children: [{ name: 'a:fillRect', attrs: {}, text: '', children: [] }] },
+                ] },
+                { name: 'pic:spPr', attrs: {}, text: '', children: [
+                  { name: 'a:xfrm', attrs: {}, text: '', children: [
+                    { name: 'a:off', attrs: { x: '0', y: '0' }, text: '', children: [] },
+                    { name: 'a:ext', attrs: { cx, cy }, text: '', children: [] },
+                  ] },
+                  { name: 'a:prstGeom', attrs: { prst: 'rect' }, text: '', children: [{ name: 'a:avLst', attrs: {}, text: '', children: [] }] },
+                ] },
+              ],
+            }],
+          }] },
+        ],
       }],
     }],
   };
-  insertBeforeSection(body, paragraph);
+  const paragraph: XmlNode = { name: 'w:p', attrs: {}, text: '', children: [runNode] };
   const block: WordBlock = {
     kind: 'paragraph',
-    paragraph: { runs: [{ text: '', videoUrl: url.trim(), imageWidth: widthPx, imageHeight: heightPx }], xmlNode: paragraph },
+    paragraph: { runs: [{ text: '', videoUrl: trimmedUrl, imageWidth: widthPx, imageHeight: heightPx, xmlNode: runNode }], xmlNode: paragraph },
   };
-  document.blocks.push(block);
+  insertBlockAt(document, body, paragraph, block, atBlockIndex);
   return block;
 }
 
@@ -203,7 +269,7 @@ const SHAPE_PRESET: Record<string, string> = {
   rect: 'rect', roundRect: 'roundRect', ellipse: 'ellipse', line: 'line',
 };
 
-export function insertWordShape(document: WordDocument, input: WordShapeInput): WordBlock | null {
+export function insertWordShape(document: WordDocument, input: WordShapeInput, atBlockIndex?: number): WordBlock | null {
   const body = bodyOf(document);
   const root = document.xmlRoot;
   if (!body || !root) return null;
@@ -268,21 +334,19 @@ export function insertWordShape(document: WordDocument, input: WordShapeInput): 
     }],
   };
   const paragraph: XmlNode = { name: 'w:p', attrs: {}, text: '', children: [runNode] };
-  insertBeforeSection(body, paragraph);
   const run: WordRun = {
     text: '', textBox: { text, width, height, shape, fill: `#${fill}` }, xmlNode: runNode,
   };
-  ensureFloating(run);
   const block: WordBlock = {
     kind: 'paragraph',
     paragraph: { runs: [run], xmlNode: paragraph },
   };
-  document.blocks.push(block);
+  insertBlockAt(document, body, paragraph, block, atBlockIndex);
   return block;
 }
 
-export function insertTextBox(document: WordDocument, text: string, widthPx = 320, heightPx = 120): WordBlock | null {
-  return insertWordShape(document, { shape: 'rect', text, widthPx, heightPx });
+export function insertTextBox(document: WordDocument, text: string, widthPx = 320, heightPx = 120, atBlockIndex?: number): WordBlock | null {
+  return insertWordShape(document, { shape: 'rect', text, widthPx, heightPx }, atBlockIndex);
 }
 
 function normalizeExtension(value: string): string {
@@ -305,29 +369,13 @@ function nextRelationshipId(entries: Map<string, Uint8Array>): string {
 }
 
 function writeRelationships(entries: Map<string, Uint8Array>, relId: string, target: string): void {
-  const rels = readText(entries.get(DOCUMENT_RELS))
-    || '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-      + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
-  const relationship = `<Relationship Id="${relId}" Type="${REL_IMAGE}" Target="${target}"/>`;
-  entries.set(DOCUMENT_RELS, new TextEncoder().encode(
-    rels.includes('</Relationships>')
-      ? rels.replace('</Relationships>', `${relationship}</Relationships>`)
-      : `${rels}${relationship}`,
-  ));
+  const rels = readText(entries.get(DOCUMENT_RELS));
+  const { xml } = insertRelationshipXml(rels, REL_IMAGE, target, { id: relId });
+  entries.set(DOCUMENT_RELS, new TextEncoder().encode(xml));
 }
 
 function writeContentType(entries: Map<string, Uint8Array>, extension: string, mime: string): void {
-  let types = readText(entries.get(CONTENT_TYPES));
-  if (!types) {
-    types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-      + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>';
-  }
-  if (!types.includes(`Extension="${extension}"`)) {
-    const entry = `<Default Extension="${extension}" ContentType="${mime}"/>`;
-    types = types.includes('</Types>')
-      ? types.replace('</Types>', `${entry}</Types>`)
-      : `${types}${entry}`;
-  }
+  const types = ensureContentTypeXml(readText(entries.get(CONTENT_TYPES)), 'Default', extension, mime);
   entries.set(CONTENT_TYPES, new TextEncoder().encode(types));
 }
 
@@ -337,6 +385,7 @@ function ensureNamespaces(root: XmlNode): void {
     'xmlns:a': 'http://schemas.openxmlformats.org/drawingml/2006/main',
     'xmlns:pic': 'http://schemas.openxmlformats.org/drawingml/2006/picture',
     'xmlns:wp': 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing',
+    'xmlns:wp14': 'http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing',
     'xmlns:wp15': 'http://schemas.microsoft.com/office/word/2012/wordml',
     'xmlns:wps': 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape',
     'xmlns:v': 'urn:schemas-microsoft-com:vml',

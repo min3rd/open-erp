@@ -1,0 +1,52 @@
+{
+  "id": "QA-WA21-PAGINATION-DICE",
+  "date": "2026-11-25",
+  "document": "plugins/office-webapp/web/samples/sample-real-proposal.docx",
+  "wordReference": "Word PDF export, .tmp/word-pdf-pages.json",
+  "measuredAfter": "Word 365 web ribbon + Picture/Table/Shape contextual tab changes",
+  "capture": {
+    "settled": true,
+    "pageErrors": 0,
+    "ourPages": 546,
+    "wordPages": 546
+  },
+  "dice": {
+    "startMean": 0.7786,
+    "bodyMean": 0.9766,
+    "bodyLt050": 0,
+    "bodyGe090": 536
+  },
+  "baseline": {
+    "startMean": 0.7511,
+    "bodyMean": 0.9708,
+    "bodyLt050": 0
+  },
+  "worstPages": [
+    {
+      "page": 511,
+      "startDice": 0.786,
+      "bodyDice": 0.867
+    },
+    {
+      "page": 520,
+      "startDice": 0.772,
+      "bodyDice": 0.883
+    },
+    {
+      "page": 510,
+      "startDice": 0.772,
+      "bodyDice": 0.884
+    },
+    {
+      "page": 513,
+      "startDice": 0.786,
+      "bodyDice": 0.884
+    },
+    {
+      "page": 519,
+      "startDice": 0.772,
+      "bodyDice": 0.889
+    }
+  ],
+  "note": "Same 546 pages as Word; residual differences are Word TOC dot leaders and wide table cell wrapping, not pagination drift."
+}

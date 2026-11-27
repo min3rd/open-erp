@@ -33,23 +33,30 @@ export function parseWordChart(
   const showLegend = Boolean(findChild(chartNode, 'c:legend'));
 
   let categories: string[] = [];
-  const series: Array<{ label: string; values: number[]; color: string }> = [];
+  const series: Array<{ label: string; values: number[]; xValues?: number[]; color: string }> = [];
   const seriesNodes = findChildren(detected.node, 'c:ser');
 
   seriesNodes.forEach((serNode, index) => {
     const label = readSeriesLabel(serNode) || `Series ${index + 1}`;
+    const rawCats = readPointStrings(findChild(serNode, 'c:cat') ?? findChild(serNode, 'c:xVal'));
     if (!categories.length) {
-      categories = readPointStrings(findChild(serNode, 'c:cat') ?? findChild(serNode, 'c:xVal'));
+      categories = rawCats;
     }
     const rawValues = readPointStrings(findChild(serNode, 'c:val') ?? findChild(serNode, 'c:yVal'));
     const values = rawValues.map((value) => {
       const numeric = Number(String(value).replace(/,/g, ''));
       return Number.isFinite(numeric) ? numeric : 0;
     });
+    let xValues: number[] | undefined;
+    if (detected.type === 'scatter' && rawCats.length) {
+      const parsedX = rawCats.map((value) => Number(String(value).replace(/,/g, '')));
+      if (parsedX.every((n) => Number.isFinite(n))) xValues = parsedX;
+    }
     const fillHex = attr(descendants(findChild(serNode, 'c:spPr'), 'a:srgbClr')[0] ?? null, 'val');
     series.push({
       label,
       values,
+      ...(xValues ? { xValues } : {}),
       color: fillHex ? `#${fillHex}` : PALETTE[index % PALETTE.length],
     });
   });
@@ -120,6 +127,22 @@ function readSeriesLabel(serNode: XmlNode): string {
   return pt?.text?.trim() ?? '';
 }
 
+function readSparsePoints(parent: XmlNode): string[] {
+  const pts = findChildren(parent, 'c:pt').map((pt) => ({
+    idx: Number(attr(pt, 'idx') ?? 0),
+    val: findChild(pt, 'c:v')?.text ?? '',
+  }));
+  const countAttr = Number(attr(findChild(parent, 'c:ptCount'), 'val') ?? 0);
+  const maxIdx = pts.reduce((max, pt) => (Number.isFinite(pt.idx) && pt.idx > max ? pt.idx : max), -1);
+  const size = Math.max(Number.isFinite(countAttr) ? countAttr : 0, maxIdx + 1);
+  if (size <= 0) return [];
+  const out = Array<string>(size).fill('');
+  for (const pt of pts) {
+    if (Number.isFinite(pt.idx) && pt.idx >= 0 && pt.idx < size) out[pt.idx] = pt.val;
+  }
+  return out;
+}
+
 function readPointStrings(container: XmlNode | null): string[] {
   if (!container) return [];
   const cache = findChild(container, 'c:numCache')
@@ -129,11 +152,16 @@ function readPointStrings(container: XmlNode | null): string[] {
     ?? descendants(container, 'c:multiLvlStrCache')[0]
     ?? null;
   if (!cache) return [];
-  const pts = findChildren(cache, 'c:pt')
-    .map((pt) => ({
-      idx: Number(attr(pt, 'idx') ?? 0),
-      val: findChild(pt, 'c:v')?.text ?? '',
-    }))
-    .sort((left, right) => left.idx - right.idx);
-  return pts.map((item) => item.val);
+  if (cache.name === 'c:multiLvlStrCache') {
+    const levels = findChildren(cache, 'c:lvl').map((lvl) => readSparsePoints(lvl));
+    if (!levels.length) return [];
+    const len = Math.max(...levels.map((l) => l.length), 0);
+    const merged: string[] = [];
+    for (let i = 0; i < len; i++) {
+      const parts = levels.map((l) => (l[i] ?? '').trim()).filter(Boolean);
+      merged.push(parts.join(' '));
+    }
+    return merged;
+  }
+  return readSparsePoints(cache);
 }

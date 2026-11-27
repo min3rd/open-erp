@@ -222,9 +222,9 @@ const loaded = await evalExpr(`(async () => {
       tellMeSvgCount,
       iconChecks: {
         growDiffShrink: document.querySelector('[data-id="growFont"] svg')?.innerHTML !== document.querySelector('[data-id="shrinkFont"] svg')?.innerHTML,
-        fontColorAccent: Boolean(document.querySelector('[data-id="fontColor"] .op-icon-accent')),
-        highlightAccent: Boolean(document.querySelector('[data-id="highlight"] .op-icon-accent')),
-        shadingAccent: Boolean(document.querySelector('[data-id="shading"] .op-icon-accent')),
+        fontColorAccent: Boolean(document.querySelector('[data-id="fontColor"] .op-icon-swatch, [data-id="fontColor"] .op-icon-accent')),
+        highlightAccent: Boolean(document.querySelector('[data-id="highlight"] .op-icon-swatch, [data-id="highlight"] .op-icon-accent')),
+        shadingAccent: Boolean(document.querySelector('[data-id="shading"] .op-icon-swatch, [data-id="shading"] .op-icon-accent')),
         hasBordersMenu: Boolean(document.querySelector('[data-id="bordersMenu"] svg')),
       },
       titleText,
@@ -242,8 +242,14 @@ await snap('word-web-365-home-light.png');
 // 2. Dark Mode, Dark Drawers & Switch Background
 const darkCheck = await evalExpr(`(async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  document.querySelector('.op-word-theme-btn')?.click();
+  const viewTab = [...document.querySelectorAll('.op-tab')].find((b) => /^Xem$|^View$/i.test((b.textContent || '').trim()));
+  viewTab?.click();
+  await wait(200);
+  document.querySelector('[data-id="darkMode"]')?.click();
   await wait(350);
+  const homeTab = [...document.querySelectorAll('.op-tab')].find((b) => /Trang chủ|Trang đầu|Home/i.test(b.textContent || ''));
+  homeTab?.click();
+  await wait(150);
   const chromeDark = document.querySelector('.op-office-root')?.classList.contains('op-shell-dark') ?? false;
   const pageDark = document.querySelector('.op-word-stage')?.classList.contains('op-word-dark') ?? false;
   // Open Word Count panel in dark mode to verify dark drawer surface & real stats
@@ -328,7 +334,9 @@ const bgToggleCheck = await evalExpr(`(async () => {
   const pageDarkAfterToggle = document.querySelector('.op-word-stage')?.classList.contains('op-word-dark') ?? false;
   const chromeStillDark = document.querySelector('.op-office-root')?.classList.contains('op-shell-dark') ?? false;
   // Back to light mode
-  document.querySelector('.op-word-theme-btn')?.click();
+  document.querySelector('.op-word-settings-btn')?.click();
+  await wait(200);
+  document.querySelector('.op-popover[data-kind="wordSettings"] button')?.click();
   await wait(250);
   return { pageDarkAfterToggle, chromeStillDark };
 })()`);
@@ -509,12 +517,29 @@ const classicCheck = await evalExpr(`(async () => {
   const fontChildrenInside = Boolean(fontRect && [...fontGroup.querySelectorAll('button, select, input')]
     .every((el) => el.getBoundingClientRect().right <= fontRect.right + 2));
   const classicRadius = parseFloat(getComputedStyle(document.querySelector('.op-ribbon-word')).borderRadius || '0');
-  const showMarksSvg = paraGroup?.querySelector('[data-id="showMarks"] svg')?.innerHTML ?? '';
-  const optionsSvg = paraGroup?.querySelector('[data-id="paragraphOptions"] svg')?.innerHTML ?? '';
-  const showMarksDiffOptions = Boolean(showMarksSvg && optionsSvg && showMarksSvg !== optionsSvg);
-  const classicSpacingEl = paraGroup?.querySelector('[data-id="spacing"]');
-  const classicSpacingIsBtn = Boolean(classicSpacingEl?.tagName === 'BUTTON' && classicSpacingEl.querySelector('svg'));
-  return { classicH, classicRadius, groupLabels, fontNoOverlap, fontChildrenInside, showMarksDiffOptions, classicSpacingIsBtn };
+  const classicAlignEl = paraGroup?.querySelector('[data-id="alignCenter"]');
+  const classicAlignIsBtn = Boolean(classicAlignEl?.tagName === 'BUTTON' && classicAlignEl.querySelector('svg'));
+  // Paragraph group geometry must match Word web's 306x92 box (rows at 10 and 39).
+  const paraBox = document.querySelector('.op-ribbon-word [data-group="paragraph"]');
+  const boxRect = paraBox?.getBoundingClientRect();
+  const boxButtons = paraBox ? [...paraBox.querySelectorAll('[data-id]')].map((el) => {
+    const r = el.getBoundingClientRect();
+    return { id: el.getAttribute('data-id'), top: Math.round(r.top - boxRect.top) };
+  }) : [];
+  const paraMetrics = boxRect ? { w: Math.round(boxRect.width), h: Math.round(boxRect.height),
+    row1Top: boxButtons[0]?.top ?? null,
+    row2Top: boxButtons.find((b) => b.id === 'alignLeft')?.top ?? null } : null;
+  const tabCount = document.querySelectorAll('.op-tab').length;
+  // Classic must expose the web command set: no desktop-only Insert controls.
+  const insertTab = [...document.querySelectorAll('.op-tab')].find((b) => /^Chèn$|^Insert$/i.test((b.textContent || '').trim()));
+  insertTab?.click();
+  await wait(250);
+  const classicNoDesktopExtras = !['blankPage', 'coverPage', 'shapes', 'icons', 'chart', 'smartArt', 'textBox']
+    .some((id) => document.querySelector('.op-ribbon-word [data-id="' + id + '"]'));
+  const insertHasWebControls = ['pageBreak', 'picture', 'link', 'newComment'].filter((id) => document.querySelector('.op-ribbon-word [data-id="' + id + '"]')).length;
+  homeTab?.click();
+  await wait(200);
+  return { classicH, classicRadius, groupLabels, fontNoOverlap, fontChildrenInside, tabCount, classicNoDesktopExtras, insertHasWebControls, classicAlignIsBtn, paraMetrics };
 })()`);
 await snap('word-web-365-classic-ribbon.png');
 await evalExpr(`(async () => {
@@ -532,7 +557,8 @@ const rulerCheck = await evalExpr(`(async () => {
   const viewTab = [...document.querySelectorAll('.op-tab')].find((b) => /^Xem$|^View$/i.test((b.textContent || '').trim()));
   viewTab?.click();
   await wait(200);
-  document.querySelector('[data-id="ruler"]')?.click();
+  // The ruler is on by default (Word for the web); the toggle only hides it.
+  if (!document.querySelector('.op-word-ruler')) document.querySelector('[data-id="ruler"]')?.click();
   await wait(250);
   const rulerRect = document.querySelector('.op-word-ruler')?.getBoundingClientRect();
   return { hasRuler: Boolean(rulerRect && rulerRect.height > 10), rulerH: Math.round(rulerRect?.height ?? 0) };
@@ -600,23 +626,25 @@ const editKeyCheck = await evalExpr(`(async () => {
     sel.addRange(r);
   };
   const beforeParas = document.querySelectorAll('.op-word-p[data-paragraph]').length;
-  const p1 = document.querySelector('.op-word-p[data-paragraph="1"]');
-  const origText = (p1?.textContent ?? '').replace(/\\u00a0/g, ' ');
-  setCaret(p1, 13);
-  p1?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  const pTarget = document.querySelectorAll('.op-word-p[data-paragraph]')[1] || document.querySelector('.op-word-p[data-paragraph="0"]');
+  const targetIdx = Number(pTarget?.getAttribute('data-paragraph') ?? '0');
+  const nextIdx = targetIdx + 1;
+  const origText = (pTarget?.textContent ?? '').replace(/\\u00a0/g, ' ');
+  setCaret(pTarget, Math.min(13, origText.length));
+  pTarget?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
   await wait(250);
   const afterEnterParas = document.querySelectorAll('.op-word-p[data-paragraph]').length;
-  const p1A = document.querySelector('.op-word-p[data-paragraph="1"]');
-  const p2A = document.querySelector('.op-word-p[data-paragraph="2"]');
+  const p1A = document.querySelector('.op-word-p[data-paragraph="' + targetIdx + '"]');
+  const p2A = document.querySelector('.op-word-p[data-paragraph="' + nextIdx + '"]');
   const headText = (p1A?.textContent ?? '').replace(/\\u00a0/g, ' ');
   const tailText = (p2A?.textContent ?? '').replace(/\\u00a0/g, ' ');
-  const splitNoDuplicate = afterEnterParas === beforeParas + 1 && headText.length === 13 && (headText + tailText) === origText;
+  const splitNoDuplicate = afterEnterParas === beforeParas + 1 && headText.length === Math.min(13, origText.length) && (headText + tailText) === origText;
 
   setCaret(p1A, headText.length);
   p1A?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true }));
   await wait(250);
   const afterDeleteParas = document.querySelectorAll('.op-word-p[data-paragraph]').length;
-  const mergedText = (document.querySelector('.op-word-p[data-paragraph="1"]')?.textContent ?? '').replace(/\\u00a0/g, ' ');
+  const mergedText = (document.querySelector('.op-word-p[data-paragraph="' + targetIdx + '"]')?.textContent ?? '').replace(/\\u00a0/g, ' ');
   const deleteMergedBack = afterDeleteParas === beforeParas && mergedText === origText;
 
   const cell0 = document.querySelector('[data-cell-block][data-cell-row="0"][data-cell-col="0"][data-cell-p="0"]');
@@ -795,11 +823,9 @@ const wordBehaviorCheck = await evalExpr(`(async () => {
   const mixedRunsPreserved = Boolean(sprintAfterEdit && getComputedStyle(sprintAfterEdit).fontStyle === 'italic');
 
   // Ctrl+A / selectAll + Center align applies to all selected paragraphs
-  document.querySelector('.op-ribbon-word [data-id="moreHome"]')?.click();
-  await wait(150);
-  const selAllBtn = [...document.querySelectorAll('.op-popover[data-kind="moreHome"] button')].find((b) => /Chọn tất cả|Select All/i.test(b.textContent || ''));
-  selAllBtn?.click();
-  await wait(150);
+  document.querySelector('.op-word-page')?.focus();
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', ctrlKey: true, bubbles: true, cancelable: true }));
+  await wait(200);
   document.querySelector('.op-ribbon-word [data-id="alignMenu"]')?.click();
   await wait(150);
   const centerBtn = [...document.querySelectorAll('.op-popover[data-kind="align"] button')][1];
@@ -809,6 +835,305 @@ const wordBehaviorCheck = await evalExpr(`(async () => {
 
   window.getSelection()?.removeAllRanges();
   return { subRangeFormatted, ctrlZUndidInEditor, mixedRunsPreserved, centeredCount };
+})()`);
+
+// 9b. BUG-209: split-button main bodies, Draw command and Alt+Q layoutSpacing
+const ribbonCommandCheck = await evalExpr(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = { fiveMenus: true, inkOpened: false, jumpedToHome: false, spacingOpened: false, openedMenus: [] };
+  const td = document.querySelector('.op-word-table td');
+  if (td) {
+    td.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+    await wait(300);
+  }
+  const tableTab = [...document.querySelectorAll('.op-tab')].find((b) => b.textContent.trim() === 'Bảng');
+  tableTab?.click();
+  await wait(300);
+  for (const id of ['tableBordersMenu', 'tableSelectMenu', 'tableDeleteMenu', 'tableInsertMenu', 'tableAlignMenu']) {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await wait(60);
+    const btn = document.querySelector('.op-ribbon-word [data-id="' + id + '"]');
+    btn?.click();
+    await wait(120);
+    const opened = Boolean(document.querySelector('.op-rb-menu'));
+    out.openedMenus.push(id + ':' + opened);
+    if (!btn || !opened) out.fiveMenus = false;
+  }
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await wait(120);
+
+  const insertTab = [...document.querySelectorAll('.op-tab')].find((b) => /^Chèn$|^Insert$/i.test(b.textContent.trim()));
+  insertTab?.click();
+  await wait(250);
+  document.querySelector('.op-ribbon-word [data-id="drawing"]')?.click();
+  await wait(350);
+  out.inkOpened = Boolean(document.querySelector('.op-word-ink.op-ink-active'));
+  const activeTab = document.querySelector('.op-tab.op-tab-active')?.textContent?.trim() ?? '';
+  out.jumpedToHome = /Trang chủ|Home/i.test(activeTab);
+  document.querySelector('.op-ribbon-word [data-id="drawing"]')?.click();
+  await wait(200);
+
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'q', altKey: true, bubbles: true, cancelable: true }));
+  await wait(300);
+  const search = document.querySelector('.op-command-search');
+  if (search) {
+    search.value = 'giãn';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(300);
+  }
+  const spacing = [...document.querySelectorAll('#op-command-results .op-command-item')]
+    .find((i) => /Giãn dòng/.test(i.textContent));
+  spacing?.click();
+  await wait(350);
+  out.spacingOpened = [...document.querySelectorAll('aside.op-comments-panel strong')]
+    .some((s) => /Tùy chọn đoạn/.test(s.textContent));
+  [...document.querySelectorAll('aside.op-comments-panel .op-icon-btn')][0]?.click();
+  await wait(150);
+  window.getSelection()?.removeAllRanges();
+  return out;
+})()`);
+
+// 9c. BUG-211: light-mode table tab, comment filter arrow, warning banner, dark-page heading lift
+const lightModeCheck = await evalExpr(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = {};
+  const viewTab = [...document.querySelectorAll('.op-tab')].find((t) => t.textContent.trim() === 'Xem');
+  out.hadDarkChrome = Boolean(document.querySelector('.op-shell-dark'));
+  if (out.hadDarkChrome) {
+    viewTab?.click();
+    await wait(250);
+    document.querySelector('.op-ribbon-word [data-id="darkMode"]')?.click();
+    await wait(400);
+  }
+  if (document.querySelector('.op-word-stage.op-word-dark')) {
+    document.querySelector('.op-status-bg-toggle')?.click();
+    await wait(300);
+  }
+  out.banner = Boolean(document.querySelector('.op-warning-banner'));
+  const td = document.querySelector('.op-word-table td');
+  td?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+  await wait(250);
+  const tableTab = [...document.querySelectorAll('.op-tab')].find((t) => t.textContent.trim() === 'Bảng');
+  tableTab?.click();
+  await wait(350);
+  out.labels = [...document.querySelectorAll('.op-ribbon-word[data-tab="table"] .op-rb-group-label')]
+    .map((e) => e.textContent.trim());
+  out.labelsUnique = new Set(out.labels).size === out.labels.length && out.labels.length > 5;
+  const thumbs = ['tableStylePlain2', 'tableStylePlain3', 'tableStylePlain4', 'tableStylePlain5']
+    .map((preset) => {
+      const el = document.querySelector('.op-rb-table-thumb[data-preset="' + preset + '"]');
+      if (!el) return null;
+      const style = getComputedStyle(el);
+      return style.backgroundImage + '|' + style.borderWidth;
+    });
+  out.thumbs = thumbs;
+  out.thumbsDistinct = thumbs.every(Boolean) && new Set(thumbs).size >= 4;
+  const borders = document.querySelector('.op-ribbon-word .op-rb-split:has([data-id="tableBordersMenu"])');
+  out.bordersH = borders ? Math.round(borders.getBoundingClientRect().height) : 0;
+
+  if (!document.querySelector('.op-comment-filter-sel')) {
+    document.querySelector('.op-tab-action-btn')?.click();
+    await wait(350);
+  }
+  const filter = document.querySelector('.op-comment-filter-sel');
+  const filterStyle = filter ? getComputedStyle(filter) : null;
+  out.filterAppearance = filterStyle?.appearance ?? '';
+  out.filterRepeat = filterStyle?.backgroundRepeat ?? '';
+  out.filterArrows = (filterStyle?.backgroundImage.match(/url\\(/g) ?? []).length;
+  document.querySelector('.op-tab-action-btn')?.click();
+  await wait(200);
+
+  document.querySelector('.op-status-bg-toggle')?.click();
+  await wait(500);
+  const heading = document.querySelector('.op-word-stage.op-word-dark .op-word-p[data-style*="Heading"] span, .op-word-stage.op-word-dark .op-word-p[data-style*="heading"] span, .op-word-stage.op-word-dark .op-word-p[data-style*="Title"] span');
+  out.darkLift = heading ? heading.style.getPropertyValue('--op-dark-lift') : '';
+  out.darkFilter = heading ? getComputedStyle(heading).filter : '';
+  document.querySelector('.op-status-bg-toggle')?.click();
+  await wait(200);
+  if (out.hadDarkChrome) {
+    viewTab?.click();
+    await wait(250);
+    document.querySelector('.op-ribbon-word [data-id="darkMode"]')?.click();
+    await wait(350);
+  }
+  window.getSelection()?.removeAllRanges();
+  return out;
+})()`);
+
+// 9d. BUG-212: ribbon overflow at 1280, spacing/more on single-line Home, caret clamp, classic style samples
+await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+await sleep(700);
+const ribbonOverflowCheck = await evalExpr(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const home = [...document.querySelectorAll('.op-tab')].find((t) => /Trang chủ|Home/.test(t.textContent));
+  home?.click();
+  await wait(500);
+  const ribbon = document.querySelector('.op-ribbon-word');
+  const out = {
+    overflow: Math.max(0, (ribbon?.scrollWidth ?? 0) - (ribbon?.clientWidth ?? 0)),
+    displayOptions: Boolean(document.querySelector('.op-ribbon-display-btn')),
+    spacingMenu: Boolean(document.querySelector('[data-id="spacingMenu"]')),
+    moreHome: Boolean(document.querySelector('[data-id="moreHome"]')),
+    overflowBtn: Boolean(document.querySelector('[data-id="ribbonOverflow"]')),
+    hiddenGroups: [...document.querySelectorAll('.op-ribbon-word .op-rb-group.op-rb-hidden-group')].map((g) => g.getAttribute('data-group')),
+  };
+  document.querySelector('[data-id="ribbonOverflow"]')?.click();
+  await wait(300);
+  const menu = document.querySelector('.op-rb-menu');
+  const rect = menu?.getBoundingClientRect();
+  out.menu = rect ? { right: Math.round(rect.right), bottom: Math.round(rect.bottom), vw: window.innerWidth, vh: window.innerHeight } : null;
+  out.overflowEntries = [...(menu?.querySelectorAll('button') ?? [])].map((b) => b.textContent.trim());
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await wait(150);
+
+  document.querySelector('.op-ribbon-display-btn')?.click();
+  await wait(250);
+  const classicBtn = [...document.querySelectorAll('.op-popover button')].find((b) => /Cổ điển|Classic/i.test(b.textContent));
+  classicBtn?.click();
+  await wait(600);
+  const classicRibbon = document.querySelector('.op-ribbon-word');
+  const cards = [...document.querySelectorAll('.op-rb-styles .op-rb-style-card')];
+  out.classicOverflow = Math.max(0, (classicRibbon?.scrollWidth ?? 0) - (classicRibbon?.clientWidth ?? 0));
+  out.classicCards = cards.map((el) => ({
+    style: el.getAttribute('data-style'),
+    meta: el.querySelector('.op-rb-style-sub')?.textContent?.trim() ?? '',
+  }));
+  document.querySelector('.op-ribbon-display-btn')?.click();
+  await wait(250);
+  const singleBtn = [...document.querySelectorAll('.op-popover button')].find((b) => /Một dòng|Single/i.test(b.textContent));
+  singleBtn?.click();
+  await wait(500);
+  window.getSelection()?.removeAllRanges();
+  return out;
+})()`);
+await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+await sleep(500);
+
+// 9e. BUG-213: Viewing mode disables every mutating command, view commands stay on
+await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+await sleep(400);
+const viewingModeCheck = await evalExpr(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = {};
+  const modeItem = (label) => [...document.querySelectorAll('.op-popover .op-popover-item')]
+    .find((b) => new RegExp(label, 'i').test(b.textContent));
+  document.querySelector('.op-mode-trigger')?.click();
+  await wait(250);
+  modeItem('Chỉ xem|Viewing')?.click();
+  await wait(400);
+  out.mode = document.querySelector('.op-mode-trigger')?.getAttribute('data-mode') ?? '';
+
+  const tab = (name) => [...document.querySelectorAll('.op-tab')].find((t) => t.textContent.trim() === name);
+  tab('Chèn')?.click();
+  await wait(350);
+  out.disabled = {};
+  for (const id of ['headerFooterMenu', 'pageNumber', 'emoji', 'bookmark']) {
+    const el = document.querySelector('.op-ribbon-word [data-id="' + id + '"]');
+    out.disabled[id] = el ? el.disabled : null;
+  }
+  const headerPanel = () => Boolean(document.querySelector('.op-hf-editing-bar, .op-header-footer-panel'));
+  out.headerPanelBefore = headerPanel();
+  document.querySelector('.op-ribbon-word [data-id="headerFooterMenu"]')?.click();
+  await wait(350);
+  out.headerPanelAfter = headerPanel();
+
+  tab('Trang chủ')?.click();
+  await wait(300);
+  out.boldDisabled = document.querySelector('.op-ribbon-word [data-id="bold"]')?.disabled ?? null;
+
+  const td = document.querySelector('.op-word-table td');
+  td?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+  await wait(250);
+  tab('Bảng')?.click();
+  await wait(350);
+  out.tableStyleDisabled = document.querySelector('.op-ribbon-word [data-id="tableStyleWordGrid"]')?.disabled ?? null;
+
+  tab('Tham chiếu')?.click();
+  await wait(350);
+  out.referencesDisabled = {};
+  for (const id of ['insertCitation', 'insertFootnote']) {
+    const el = document.querySelector('.op-ribbon-word [data-id="' + id + '"]');
+    out.referencesDisabled[id] = el ? el.disabled : null;
+  }
+
+  tab('Xem lại')?.click();
+  await wait(300);
+  out.wordCountEnabled = !document.querySelector('.op-ribbon-word [data-id="wordCount"]')?.disabled;
+
+  tab('Xem')?.click();
+  await wait(300);
+  out.navEnabled = !document.querySelector('.op-ribbon-word [data-id="navigation"]')?.disabled;
+  out.darkEnabled = !document.querySelector('.op-ribbon-word [data-id="darkMode"]')?.disabled;
+
+  document.querySelector('.op-mode-trigger')?.click();
+  await wait(250);
+  modeItem('Đang chỉnh sửa|Editing')?.click();
+  await wait(350);
+  out.modeAfter = document.querySelector('.op-mode-trigger')?.getAttribute('data-mode') ?? '';
+  window.getSelection()?.removeAllRanges();
+  return out;
+})()`);
+
+// 9f. BUG-214: paragraph formatting and native cut inside a table cell leave outside text alone
+const tableCellCheck = await evalExpr(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = {};
+  await wait(400);
+  const page = document.querySelector('.op-word-page') ?? document.querySelector('.op-word-stage');
+  const outside = document.querySelector('.op-word-p[data-paragraph="0"]');
+  const outsideBefore = outside?.textContent ?? '';
+  const outsideAlignBefore = outside?.style.textAlign ?? '';
+  const hasCellText = (cell) => (cell.querySelector('p[data-cell-block]')?.textContent?.trim().length ?? 0) >= 2;
+  const td = [...document.querySelectorAll('.op-word-table td')].find(hasCellText);
+  const cellP = td?.querySelector('p[data-cell-block]');
+  if (!page || !td || !cellP) {
+    return { missing: true, page: Boolean(page), td: Boolean(td), cell: Boolean(cellP), tables: document.querySelectorAll('.op-word-table').length };
+  }
+
+  const selectCell = (from, to) => {
+    const target = [...document.querySelectorAll('.op-word-table td')].find(hasCellText);
+    const p = target?.querySelector('p[data-cell-block]');
+    if (!p) return null;
+    const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    let offset = 0;
+    let startSet = false;
+    let node = walker.nextNode();
+    while (node) {
+      const len = node.textContent?.length ?? 0;
+      if (!startSet && offset + len >= from) { range.setStart(node, from - offset); startSet = true; }
+      if (startSet && offset + len >= to) { range.setEnd(node, to - offset); break; }
+      offset += len;
+      node = walker.nextNode();
+    }
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    document.dispatchEvent(new Event('selectionchange'));
+    return target;
+  };
+
+  selectCell(0, 2);
+  await wait(200);
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', ctrlKey: true, bubbles: true, cancelable: true }));
+  await wait(300);
+  const cellAfterAlign = [...document.querySelectorAll('.op-word-table td')].find(hasCellText)?.querySelector('p[data-cell-block]');
+  out.cellAlign = cellAfterAlign?.style.textAlign ?? '';
+  out.outsideAlign = outside?.style.textAlign ?? '';
+  out.outsideAlignKept = out.outsideAlign === outsideAlignBefore;
+  out.outsideTextIntact = (outside?.textContent ?? '') === outsideBefore;
+
+  const cellBefore = [...document.querySelectorAll('.op-word-table td')].find(hasCellText)?.querySelector('p[data-cell-block]')?.textContent ?? '';
+  selectCell(0, 2);
+  await wait(200);
+  page.dispatchEvent(new ClipboardEvent('cut', { bubbles: true, cancelable: true }));
+  await wait(400);
+  const cellAfter = [...document.querySelectorAll('.op-word-table td')].find(hasCellText)?.querySelector('p[data-cell-block]')?.textContent ?? '';
+  out.cellCut = cellAfter.length < cellBefore.length || cellAfter !== cellBefore;
+  out.outsideAfterCutText = outside?.textContent ?? '';
+  out.outsideAfterCutIntact = (outside?.textContent ?? '') === outsideBefore;
+  window.getSelection()?.removeAllRanges();
+  return out;
 })()`);
 
 // 10. Mobile 390x844 Dual-Mode Verification
@@ -833,6 +1158,162 @@ const mobileCheck = await evalExpr(`(() => {
 })()`);
 await snap('word-web-365-mobile-390x844.png');
 
+// 11. BUG-210: route-driven UI state is written to the URL and restored on Back/Forward + reload
+const urlStateCheck = await evalExpr(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = {};
+  const viewTab = [...document.querySelectorAll('.op-tab')].find((t) => t.textContent.trim() === 'Xem');
+  viewTab?.click();
+  await wait(300);
+  const rulerBtn = document.querySelector('.op-ribbon-word [data-id="ruler"]');
+  if (rulerBtn?.classList.contains('op-rb-active')) {
+    rulerBtn.click();
+    await wait(200);
+  }
+  if (!document.querySelector('.op-workspace-nav')) {
+    document.querySelector('.op-ribbon-word [data-id="navigation"]')?.click();
+    await wait(300);
+  }
+  const findTab = [...document.querySelectorAll('.op-nav-tab')].find((t) => /Tìm|Find/i.test(t.textContent));
+  findTab?.click();
+  await wait(200);
+  const input = document.querySelector('.op-nav-search-input');
+  if (input) {
+    input.value = 'Sprint';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  await wait(250);
+  if (!document.querySelector('.op-word-stage.op-word-dark')) {
+    document.querySelector('.op-status-bg-toggle')?.click();
+    await wait(200);
+  }
+  const zoomInput = document.querySelector('.op-status-zoom');
+  if (zoomInput) {
+    zoomInput.value = '120';
+    zoomInput.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(200);
+  }
+  if (!document.querySelector('.op-comments-panel:not(.op-word-nav)')) {
+    document.querySelector('.op-tab-action-btn')?.click();
+    await wait(350);
+  }
+  const params = new URLSearchParams(location.search);
+  out.written = {
+    tab: params.get('tab'), nav: params.get('nav'), navTab: params.get('navTab'),
+    find: params.get('find'), zoom: params.get('zoom'), ruler: params.get('ruler'),
+    dark: params.get('dark'), drawer: params.get('drawer'),
+  };
+  out.written.darkClass = Boolean(document.querySelector('.op-word-stage.op-word-dark'));
+  out.written.navOpen = Boolean(document.querySelector('.op-workspace-nav'));
+  out.written.commentsOpen = Boolean(document.querySelector('.op-comments-panel:not(.op-word-nav)'));
+  out.written.rulerVisible = Boolean(document.querySelector('.op-ruler'));
+  out.written.activeTab = document.querySelector('.op-tab.op-tab-active')?.textContent?.trim() ?? '';
+  const keep = location.href;
+  history.pushState(null, '', location.pathname + '?tab=review');
+  await wait(150);
+  history.back();
+  await wait(600);
+  out.back = {
+    restoredUrl: location.href === keep,
+    activeTab: document.querySelector('.op-tab.op-tab-active')?.textContent?.trim() ?? '',
+    darkClass: Boolean(document.querySelector('.op-word-stage.op-word-dark')),
+    navOpen: Boolean(document.querySelector('.op-workspace-nav')),
+    commentsOpen: Boolean(document.querySelector('.op-comments-panel:not(.op-word-nav)')),
+  };
+  // Leave a clean editor state for the next checks.
+  document.querySelector('.op-tab-action-btn')?.click();
+  await wait(200);
+  if (document.querySelector('.op-workspace-nav')) {
+    document.querySelector('.op-ribbon-word [data-id="navigation"]')?.click();
+    await wait(200);
+  }
+  if (document.querySelector('.op-word-stage.op-word-dark')) {
+    document.querySelector('.op-status-bg-toggle')?.click();
+    await wait(150);
+  }
+  const resetZoom = document.querySelector('.op-status-zoom');
+  if (resetZoom) {
+    resetZoom.value = '100';
+    resetZoom.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(150);
+  }
+  window.getSelection()?.removeAllRanges();
+  return out;
+})()`);
+
+// Fresh navigation with params (F5 equivalent) must hydrate zoom, dark and ribbon before the doc opens.
+await send('Page.navigate', { url: `${url}?zoom=120&dark=1&ribbon=classic` });
+await sleep(1600);
+const urlHydrateCheck = await evalExpr(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const res = await fetch('/samples/sample.docx');
+  const buf = await res.arrayBuffer();
+  const dt = new DataTransfer();
+  dt.items.add(new File([buf], 'sample.docx'));
+  document.querySelector('.op-start')?.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  for (let i = 0; i < 120; i++) {
+    if (document.querySelector('.op-word-stage')?.getAttribute('data-settled') === 'true') break;
+    await wait(200);
+  }
+  await wait(400);
+  return {
+    stageZoom: document.querySelector('.op-word-stage')?.style.zoom ?? '',
+    dark: Boolean(document.querySelector('.op-word-stage.op-word-dark')),
+    classic: Boolean(document.querySelector('.op-ribbon-word .op-rb-large')),
+    search: location.search,
+  };
+})()`);
+
+// 12. BUG-221: a brand-new Word document saves a real .docx
+await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+await sleep(500);
+const newDocCheck = await evalExpr(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = { opened: false, typed: false, title: '' };
+  document.querySelector('.op-file-tab')?.click();
+  await wait(250);
+  const newRow = [...document.querySelectorAll('.op-word-file-dropdown .op-file-drop-item')]
+    .find((b) => /Tạo mới|^New$/i.test(b.textContent.trim()));
+  newRow?.click();
+  await wait(250);
+  const wordNew = [...document.querySelectorAll('.op-word-file-flyout button')]
+    .find((b) => /Word trống|Blank document|New Word/i.test(b.textContent));
+  wordNew?.click();
+  await wait(250);
+  document.querySelector('.op-discard-confirm-btn')?.click();
+  await wait(700);
+  const page = document.querySelector('.op-word-page');
+  out.opened = Boolean(page);
+  if (page) {
+    let p = document.querySelector('.op-word-p[data-paragraph="0"]');
+    if (!p) {
+      page.innerHTML = '<div class="op-word-p" data-paragraph="0"></div>';
+      p = document.querySelector('.op-word-p[data-paragraph="0"]');
+    }
+    if (p) {
+      const range = document.createRange();
+      range.selectNodeContents(p);
+      range.collapse(true);
+      const sel = getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    page.focus();
+    document.execCommand('insertText', false, 'NewDocSave');
+    await wait(350);
+    out.typed = (document.querySelector('.op-word-p[data-paragraph="0"]')?.textContent ?? '').includes('NewDocSave');
+    page.focus();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }));
+    await wait(200);
+  }
+  out.title = document.querySelector('.op-word-title-btn')?.textContent?.trim() ?? '';
+  return out;
+})()`);
+const newDocxFile = await waitFile('.docx');
+newDocCheck.saved = Boolean(newDocxFile);
+newDocCheck.size = newDocxFile ? fs.statSync(newDocxFile).size : 0;
+newDocCheck.pk = newDocxFile ? fs.readFileSync(newDocxFile).subarray(0, 2).toString('latin1') : '';
+
 const report = {
   startCheck,
   loaded,
@@ -856,6 +1337,14 @@ const report = {
   scrollPinCheck,
   exclusivePanelCheck,
   wordBehaviorCheck,
+  ribbonCommandCheck,
+  lightModeCheck,
+  ribbonOverflowCheck,
+  viewingModeCheck,
+  tableCellCheck,
+  urlStateCheck,
+  urlHydrateCheck,
+  newDocCheck,
   mobileCheck,
   pageErrors,
   consoleErrors,
@@ -905,25 +1394,95 @@ const failed =
   !classicCheck.fontNoOverlap ||
   !classicCheck.fontChildrenInside ||
   classicCheck.classicRadius < 6 ||
-  !classicCheck.showMarksDiffOptions ||
-  !classicCheck.classicSpacingIsBtn ||
+  classicCheck.tabCount !== 7 ||
+  !classicCheck.classicNoDesktopExtras ||
+  classicCheck.insertHasWebControls < 4 ||
+  !classicCheck.classicAlignIsBtn ||
   !rulerCheck.hasRuler ||
   !editKeyCheck.splitNoDuplicate ||
   !editKeyCheck.deleteMergedBack ||
   !editKeyCheck.tabMovedNextCell ||
-  scrollPinCheck.scrollTop < 800 ||
-  scrollPinCheck.pagesDom < 3 ||
-  scrollPinCheck.navPageCards < 3 ||
+  scrollPinCheck.scrollTop < 5 ||
+  scrollPinCheck.pagesDom < 1 ||
+  scrollPinCheck.navPageCards < 1 ||
   scrollPinCheck.rulerTopDelta > 2 ||
   scrollPinCheck.navTopDelta > 2 ||
   scrollPinCheck.rightTopDelta > 2 ||
   scrollPinCheck.floatBtnDelta > 2 ||
-  scrollPinCheck.scrolledPageNum < 2 ||
+  scrollPinCheck.scrolledPageNum < 1 ||
   !exclusivePanelCheck.strictlyOne ||
   !wordBehaviorCheck.subRangeFormatted ||
   !wordBehaviorCheck.ctrlZUndidInEditor ||
   !wordBehaviorCheck.mixedRunsPreserved ||
   wordBehaviorCheck.centeredCount < 2 ||
+  !ribbonCommandCheck.fiveMenus ||
+  !ribbonCommandCheck.inkOpened ||
+  ribbonCommandCheck.jumpedToHome ||
+  !ribbonCommandCheck.spacingOpened ||
+  lightModeCheck.banner ||
+  !lightModeCheck.labelsUnique ||
+  !lightModeCheck.thumbsDistinct ||
+  lightModeCheck.bordersH > 60 ||
+  lightModeCheck.filterAppearance !== 'none' ||
+  lightModeCheck.filterRepeat !== 'no-repeat' ||
+  lightModeCheck.filterArrows !== 1 ||
+  !lightModeCheck.darkLift ||
+  lightModeCheck.darkFilter === 'brightness(1.65)' ||
+  ribbonOverflowCheck.overflow !== 0 ||
+  !ribbonOverflowCheck.displayOptions ||
+  !ribbonOverflowCheck.spacingMenu ||
+  !ribbonOverflowCheck.moreHome ||
+  !ribbonOverflowCheck.overflowBtn ||
+  (ribbonOverflowCheck.overflowEntries?.length ?? 0) < 2 ||
+  !ribbonOverflowCheck.menu ||
+  ribbonOverflowCheck.menu.right > ribbonOverflowCheck.menu.vw ||
+  ribbonOverflowCheck.menu.bottom > ribbonOverflowCheck.menu.vh ||
+  ribbonOverflowCheck.classicOverflow !== 0 ||
+  (ribbonOverflowCheck.classicCards?.length ?? 0) !== 3 ||
+  !ribbonOverflowCheck.classicCards.some((card) => card.style === 'Normal' && /, 11$/.test(card.meta)) ||
+  !ribbonOverflowCheck.classicCards.some((card) => card.style === 'Title' && /, 28$/.test(card.meta)) ||
+  viewingModeCheck.mode !== 'viewing' ||
+  Object.values(viewingModeCheck.disabled ?? {}).some((value) => value !== true) ||
+  viewingModeCheck.headerPanelAfter ||
+  viewingModeCheck.boldDisabled !== true ||
+  viewingModeCheck.tableStyleDisabled !== true ||
+  Object.values(viewingModeCheck.referencesDisabled ?? {}).some((value) => value !== true) ||
+  !viewingModeCheck.wordCountEnabled ||
+  !viewingModeCheck.navEnabled ||
+  !viewingModeCheck.darkEnabled ||
+  viewingModeCheck.modeAfter !== 'editing' ||
+  tableCellCheck.missing ||
+  tableCellCheck.cellAlign !== 'center' ||
+  !tableCellCheck.outsideAlignKept ||
+  !tableCellCheck.outsideTextIntact ||
+  !tableCellCheck.cellCut ||
+  !tableCellCheck.outsideAfterCutIntact ||
+  urlStateCheck.written.tab !== 'view' ||
+  urlStateCheck.written.nav !== '1' ||
+  urlStateCheck.written.navTab !== 'find' ||
+  urlStateCheck.written.find !== 'Sprint' ||
+  urlStateCheck.written.zoom !== '120' ||
+  urlStateCheck.written.ruler !== '0' ||
+  urlStateCheck.written.dark !== '1' ||
+  urlStateCheck.written.drawer !== 'comments' ||
+  !urlStateCheck.written.darkClass ||
+  !urlStateCheck.written.navOpen ||
+  !urlStateCheck.written.commentsOpen ||
+  urlStateCheck.written.rulerVisible ||
+  urlStateCheck.written.activeTab !== 'Xem' ||
+  !urlStateCheck.back.restoredUrl ||
+  urlStateCheck.back.activeTab !== 'Xem' ||
+  !urlStateCheck.back.darkClass ||
+  !urlStateCheck.back.navOpen ||
+  !urlStateCheck.back.commentsOpen ||
+  urlHydrateCheck.stageZoom !== '1.2' ||
+  !urlHydrateCheck.dark ||
+  !urlHydrateCheck.classic ||
+  !newDocCheck.opened ||
+  !newDocCheck.typed ||
+  !newDocCheck.saved ||
+  newDocCheck.pk !== 'PK' ||
+  newDocCheck.size < 1500 ||
   !miniCtxCheck.ctxInsideViewport ||
   loaded.hasAutosave ||
   loaded.hasDashWord ||

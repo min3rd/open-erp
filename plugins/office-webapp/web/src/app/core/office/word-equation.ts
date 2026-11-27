@@ -1,7 +1,7 @@
 import { attr, descendants, findChild, findChildren, type XmlNode } from '../binary/xml';
 import type { WordDocument } from './types';
 
-export type EquationKind = 'fraction' | 'sqrt' | 'superscript' | 'subscript' | 'linear';
+export type EquationKind = 'fraction' | 'sqrt' | 'superscript' | 'subscript' | 'sum' | 'integral' | 'matrix' | 'linear';
 
 export interface EquationInput {
   kind: EquationKind;
@@ -29,12 +29,85 @@ export function insertEquation(
   if (!block || block.kind !== 'paragraph' || !block.paragraph.xmlNode) return null;
   const node = buildEquation(input);
   block.paragraph.xmlNode.children.push(node);
+  const label = equationLabel(node);
+  block.paragraph.runs.push({
+    text: '',
+    equation: { mathMl: ommlToMathMl(node, false), label, display: false },
+    xmlNode: node,
+  });
   return {
     paragraphIndex,
     kind: input.kind,
-    label: equationLabel(node),
+    label,
     node,
   };
+}
+
+export function updateEquation(
+  document: WordDocument, targetNode: XmlNode, input: EquationInput,
+): WordEquation | null {
+  const rebuilt = buildEquation(input);
+  targetNode.children = rebuilt.children;
+  const label = equationLabel(targetNode);
+  const mathMl = ommlToMathMl(targetNode, false);
+  let matchedParagraphIndex = -1;
+  walkDocumentParagraphs(document, (paragraph, blockIndex) => {
+    for (const run of paragraph.runs) {
+      if (run.xmlNode === targetNode) {
+        run.equation = { mathMl, label, display: run.equation?.display ?? false };
+        matchedParagraphIndex = blockIndex;
+      }
+    }
+    if (matchedParagraphIndex < 0 && paragraph.xmlNode && descendants(paragraph.xmlNode, 'm:oMath').includes(targetNode)) {
+      matchedParagraphIndex = blockIndex;
+    }
+  });
+  if (matchedParagraphIndex < 0) return null;
+  return { paragraphIndex: matchedParagraphIndex, kind: equationKind(targetNode), label, node: targetNode };
+}
+
+function buildLinearOmmlChildren(raw: string): XmlNode[] {
+  const s = raw.trim();
+  const fracMatch = /^\\frac\{([^{}]+)\}\{([^{}]+)\}$/.exec(s);
+  if (fracMatch) {
+    return [{
+      name: 'm:f', attrs: {}, text: '', children: [
+        { name: 'm:num', attrs: {}, text: '', children: [mathText(fracMatch[1])] },
+        { name: 'm:den', attrs: {}, text: '', children: [mathText(fracMatch[2])] },
+      ],
+    }];
+  }
+  const sqrtMatch = /^\\sqrt\{([^{}]+)\}$/.exec(s);
+  if (sqrtMatch) {
+    return [{
+      name: 'm:rad', attrs: {}, text: '', children: [
+        { name: 'm:radPr', attrs: {}, text: '', children: [{ name: 'm:degHide', attrs: { 'm:val': '1' }, text: '', children: [] }] },
+        { name: 'm:deg', attrs: {}, text: '', children: [] },
+        { name: 'm:e', attrs: {}, text: '', children: [mathText(sqrtMatch[1])] },
+      ],
+    }];
+  }
+  const supMatch = /^([^\s^_]+)\^([^{\s]+|\{[^{}]+\})$/.exec(s);
+  if (supMatch) {
+    const exp = supMatch[2].replace(/^\{|\}$/g, '');
+    return [{
+      name: 'm:sSup', attrs: {}, text: '', children: [
+        { name: 'm:e', attrs: {}, text: '', children: [mathText(supMatch[1])] },
+        { name: 'm:sup', attrs: {}, text: '', children: [mathText(exp)] },
+      ],
+    }];
+  }
+  const subMatch = /^([^\s^_]+)_([^{\s]+|\{[^{}]+\})$/.exec(s);
+  if (subMatch) {
+    const sub = subMatch[2].replace(/^\{|\}$/g, '');
+    return [{
+      name: 'm:sSub', attrs: {}, text: '', children: [
+        { name: 'm:e', attrs: {}, text: '', children: [mathText(subMatch[1])] },
+        { name: 'm:sub', attrs: {}, text: '', children: [mathText(sub)] },
+      ],
+    }];
+  }
+  return [mathText(s || 'x + y = z')];
 }
 
 export function buildEquation(input: EquationInput): XmlNode {
@@ -74,17 +147,58 @@ export function buildEquation(input: EquationInput): XmlNode {
         ],
       });
       break;
+    case 'sum':
+    case 'integral':
+      oMath.children.push({
+        name: 'm:nary', attrs: {}, text: '', children: [
+          { name: 'm:naryPr', attrs: {}, text: '', children: [{ name: 'm:chr', attrs: { 'm:val': input.kind === 'sum' ? '∑' : '∫' }, text: '', children: [] }] },
+          { name: 'm:sub', attrs: {}, text: '', children: [text(input.subscript, input.kind === 'sum' ? 'i=1' : '0')] },
+          { name: 'm:sup', attrs: {}, text: '', children: [text(input.exponent, input.kind === 'sum' ? 'n' : '1')] },
+          { name: 'm:e', attrs: {}, text: '', children: [text(input.text, input.kind === 'sum' ? 'x_i' : 'f(x) dx')] },
+        ],
+      });
+      break;
+    case 'matrix': {
+      const rows = (input.text?.trim() || 'a,b;c,d').split(';').slice(0, 4);
+      oMath.children.push({
+        name: 'm:m', attrs: {}, text: '',
+        children: rows.map((row) => ({
+          name: 'm:mr', attrs: {}, text: '',
+          children: row.split(',').slice(0, 4).map((cell) => ({
+            name: 'm:e', attrs: {}, text: '', children: [mathText(cell.trim() || '0')],
+          })),
+        })),
+      });
+      break;
+    }
     default:
-      oMath.children.push(text(input.text, 'x + y = z'));
+      oMath.children.push(...buildLinearOmmlChildren(input.text ?? ''));
   }
   return oMath;
 }
 
+function walkDocumentParagraphs(document: WordDocument, visit: (paragraph: NonNullable<WordDocument['blocks'][number]> extends never ? never : import('./types').WordParagraph, blockIndex: number) => void): void {
+  const walkNested = (items: import('./types').WordNestedTable[] | undefined, blockIndex: number): void => {
+    for (const item of items ?? []) {
+      for (const row of item.rows) for (const cell of row) for (const p of cell) visit(p, blockIndex);
+      walkNested(item.nested, blockIndex);
+    }
+  };
+  document.blocks.forEach((block, index) => {
+    if (block.kind === 'paragraph') {
+      visit(block.paragraph, index);
+    } else if (block.kind === 'table') {
+      for (const row of block.rows) for (const cell of row) for (const p of cell) visit(p, index);
+      walkNested(block.nested, index);
+    }
+  });
+}
+
 export function parseEquations(document: WordDocument): WordEquation[] {
   const equations: WordEquation[] = [];
-  document.blocks.forEach((block, index) => {
-    if (block.kind !== 'paragraph' || !block.paragraph.xmlNode) return;
-    for (const node of descendants(block.paragraph.xmlNode, 'm:oMath')) {
+  walkDocumentParagraphs(document, (paragraph, index) => {
+    if (!paragraph.xmlNode) return;
+    for (const node of descendants(paragraph.xmlNode, 'm:oMath')) {
       equations.push({ paragraphIndex: index, kind: equationKind(node), label: equationLabel(node), node });
     }
   });
@@ -92,11 +206,15 @@ export function parseEquations(document: WordDocument): WordEquation[] {
 }
 
 export function deleteEquation(document: WordDocument, node: XmlNode): boolean {
-  for (const block of document.blocks) {
-    if (block.kind !== 'paragraph' || !block.paragraph.xmlNode) continue;
-    if (removeNode(block.paragraph.xmlNode, node)) return true;
-  }
-  return false;
+  let deleted = false;
+  walkDocumentParagraphs(document, (paragraph) => {
+    if (deleted || !paragraph.xmlNode) return;
+    if (removeNode(paragraph.xmlNode, node)) {
+      paragraph.runs = paragraph.runs.filter((run) => run.xmlNode !== node);
+      deleted = true;
+    }
+  });
+  return deleted;
 }
 
 export function equationLabel(node: XmlNode): string {
@@ -107,6 +225,14 @@ export function equationLabel(node: XmlNode): string {
   if (kind === 'sqrt') return `√(${textOfChild(node, 'm:e') || 'x'})`;
   if (kind === 'superscript') return `${textOfChild(node, 'm:e') || 'x'}^${textOfChild(node, 'm:sup') || '2'}`;
   if (kind === 'subscript') return `${textOfChild(node, 'm:e') || 'x'}_${textOfChild(node, 'm:sub') || 'i'}`;
+  if (kind === 'sum' || kind === 'integral') {
+    const chr = attr(findChild(descendants(node, 'm:naryPr')[0] ?? null, 'm:chr'), 'm:val') ?? (kind === 'sum' ? '∑' : '∫');
+    return `${chr}(${textOfChild(node, 'm:e') || 'x'})`;
+  }
+  if (kind === 'matrix') {
+    const rows = findChildren(descendants(node, 'm:m')[0] ?? node, 'm:mr');
+    return `[${rows.length}×${rows[0] ? findChildren(rows[0], 'm:e').length : 0}]`;
+  }
   return descendants(node, 'm:t').map((item) => item.text).join('') || 'x + y = z';
 }
 
@@ -116,6 +242,11 @@ function equationKind(node: XmlNode): EquationKind {
   if (names.has('m:rad')) return 'sqrt';
   if (names.has('m:sSup')) return 'superscript';
   if (names.has('m:sSub')) return 'subscript';
+  if (names.has('m:nary')) {
+    const chr = attr(findChild(descendants(node, 'm:naryPr')[0] ?? null, 'm:chr'), 'm:val') ?? '∫';
+    return chr === '∑' ? 'sum' : 'integral';
+  }
+  if (names.has('m:m')) return 'matrix';
   return 'linear';
 }
 

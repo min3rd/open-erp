@@ -315,6 +315,7 @@
       "entity": "OfficeDocument",
       "tenant_scope": "TENANT",
       "select": [
+        "id",
         "tenant_id",
         "title",
         "original_filename",
@@ -332,12 +333,41 @@
         "updated_at",
         "deleted_at"
       ],
+      "filters": [
+        {
+          "field": "status",
+          "op": "NE",
+          "param": "exclude_status",
+          "required": false
+        },
+        {
+          "field": "doc_type",
+          "op": "EQ",
+          "param": "doc_type",
+          "required": false
+        }
+      ],
+      "search": [
+        {
+          "param": "search",
+          "fields": [
+            "title",
+            "original_filename"
+          ]
+        }
+      ],
       "sort": [
         {
           "field": "updated_at",
           "direction": "DESC"
         }
       ],
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 50,
+        "maxSize": 100
+      },
       "maxRows": 100
     },
     {
@@ -347,6 +377,7 @@
       "entity": "OfficeDocument",
       "tenant_scope": "TENANT",
       "select": [
+        "id",
         "tenant_id",
         "title",
         "original_filename",
@@ -431,6 +462,7 @@
         }
       },
       "returning": [
+        "id",
         "tenant_id",
         "title",
         "original_filename",
@@ -493,9 +525,16 @@
           "op": "EQ",
           "param": "id",
           "required": true
+        },
+        {
+          "field": "current_version",
+          "op": "EQ",
+          "param": "expected_version",
+          "required": false
         }
       ],
       "returning": [
+        "id",
         "tenant_id",
         "title",
         "original_filename",
@@ -543,6 +582,7 @@
         }
       ],
       "returning": [
+        "id",
         "tenant_id",
         "title",
         "original_filename",
@@ -568,6 +608,7 @@
       "entity": "OfficeDocumentVersion",
       "tenant_scope": "TENANT",
       "select": [
+        "id",
         "tenant_id",
         "document_id",
         "version_number",
@@ -592,6 +633,12 @@
           "direction": "DESC"
         }
       ],
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 100,
+        "maxSize": 100
+      },
       "maxRows": 100
     },
     {
@@ -601,6 +648,7 @@
       "entity": "OfficeDocumentVersion",
       "tenant_scope": "TENANT",
       "select": [
+        "id",
         "tenant_id",
         "document_id",
         "version_number",
@@ -662,6 +710,7 @@
         }
       },
       "returning": [
+        "id",
         "tenant_id",
         "document_id",
         "version_number",
@@ -680,6 +729,7 @@
       "entity": "OfficeDocumentPermission",
       "tenant_scope": "TENANT",
       "select": [
+        "id",
         "tenant_id",
         "document_id",
         "subject_type",
@@ -702,6 +752,12 @@
           "direction": "ASC"
         }
       ],
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 100,
+        "maxSize": 100
+      },
       "maxRows": 100
     },
     {
@@ -732,6 +788,7 @@
         }
       },
       "returning": [
+        "id",
         "tenant_id",
         "document_id",
         "subject_type",
@@ -784,6 +841,12 @@
       "file": "V1.0.2__office_document_permissions.sql",
       "checksum": "sha256:cb393c9049af034fddb9b289600cf8a99d3eb5170f2632be3ea0e4939c1fcbe7",
       "description": "office document ACL"
+    },
+    {
+      "version": "1.0.3",
+      "file": "V1.0.3__office_document_constraints_and_indexes.sql",
+      "checksum": "sha256:ec58cf0292c06346ec3ada225406be3a3f5ca8ba1ff0f6f518167fd7ef0c6f9e",
+      "description": "office document constraints and permission index"
     }
   ],
   "kafka_events": {

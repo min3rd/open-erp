@@ -1,9 +1,12 @@
 package com.vn9melody.openerp.plugins.office.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugin.sdk.api.PagedData;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.office.api.OfficeErrorCode;
+import com.vn9melody.openerp.plugins.office.api.OfficeResponseKey;
 import com.vn9melody.openerp.plugins.office.dto.CreateOfficeDocumentRequest;
 import com.vn9melody.openerp.plugins.office.dto.OfficeDocumentDto;
 import com.vn9melody.openerp.plugins.office.dto.OfficeDocumentPermissionDto;
@@ -13,24 +16,37 @@ import com.vn9melody.openerp.plugins.office.dto.UpdateOfficeDocumentRequest;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 @ApplicationScoped
 public class OfficeDocumentService {
 
-    private static final Set<String> MACRO_EXTENSIONS = Set.of("docm", "dotm");
+    private static final Set<String> MACRO_EXTENSIONS = Set.of("docm", "dotm", "xlsm", "xltm", "pptm", "potm");
     private static final Set<String> EXTENSIONS = Set.of(
             "docx", "doc", "dotx", "rtf", "odt", "xml", "xlsx", "pptx", "csv", "pdf");
     private static final Set<String> DOC_TYPES = Set.of("WORD", "EXCEL", "POWERPOINT", "CSV", "PDF");
-    private static final Set<String> STATUSES = Set.of("ACTIVE", "ARCHIVED", "DELETED");
+    private static final Set<String> UPDATE_STATUSES = Set.of("ACTIVE", "ARCHIVED");
+    private static final int MAX_TITLE_LEN = 255;
+    private static final int MAX_FILENAME_LEN = 255;
+    private static final int MAX_CHANGE_NOTE_LEN = 255;
     private static final long MAX_CONTENT_BYTES = 25L * 1024 * 1024;
+    private static final int MAX_ZIP_ENTRIES = 5000;
+    private static final long MAX_ZIP_UNCOMPRESSED_BYTES = 200L * 1024 * 1024;
+    private static final int MAX_ZIP_RATIO = 120;
+    private static final int PAGE_FETCH_SIZE = 100;
+    private static final int MAX_FETCH_PAGES = 50;
 
     @Inject
     PluginDataClient client;
@@ -44,12 +60,44 @@ public class OfficeDocumentService {
     public record StoredContent(byte[] bytes, String fileName, String mimeType, int version, String checksumSha256) {}
 
     public List<OfficeDocumentDto> list() {
+        return listPaged(0, PAGE_FETCH_SIZE, null, null).getItems();
+    }
+
+    public PagedData<OfficeDocumentDto> listPaged(int page, int size, String docType, String search) {
+        int safePage = Math.max(0, page);
+        int safeSize = Math.max(1, Math.min(size, PAGE_FETCH_SIZE));
         UUID userId = context.userId();
+        Set<UUID> roleIds = context.roleIds();
         boolean platform = context.platform();
-        return client.query("office.document.list", Map.of()).rows().stream()
-                .map(OfficeDocumentDto::from)
-                .filter(document -> OfficeAccessPolicy.canRead(document, userId, platform, permissionsOf(document.id())))
-                .toList();
+
+        Map<String, Object> queryParams = new HashMap<>();
+        queryParams.put("exclude_status", "DELETED");
+        String normalizedType = trim(docType);
+        if (normalizedType != null && !normalizedType.isBlank()) {
+            queryParams.put("doc_type", normalizedType.toUpperCase(Locale.ROOT));
+        }
+        String normalizedSearch = trim(search);
+        if (normalizedSearch != null && !normalizedSearch.isBlank()) {
+            queryParams.put("search", normalizedSearch);
+        }
+
+        List<OfficeDocumentDto> readable = new ArrayList<>();
+        for (Map<String, Object> row : listAllPages("office.document.list", queryParams)) {
+            OfficeDocumentDto doc = OfficeDocumentDto.from(row);
+            if ("DELETED".equalsIgnoreCase(doc.status())) {
+                continue;
+            }
+            List<OfficeDocumentPermissionDto> perms = (platform || OfficeAccessPolicy.isOwner(doc, userId))
+                    ? List.of()
+                    : permissionsOf(doc.id());
+            if (OfficeAccessPolicy.canRead(doc, userId, roleIds, platform, perms)) {
+                readable.add(doc);
+            }
+        }
+        int total = readable.size();
+        int from = Math.min(safePage * safeSize, total);
+        int to = Math.min(from + safeSize, total);
+        return PagedData.of(readable.subList(from, to), safePage, safeSize, total);
     }
 
     public OfficeDocumentDto get(UUID id) {
@@ -61,16 +109,39 @@ public class OfficeDocumentService {
         if (title == null || title.isBlank()) {
             throw new ApiException(400, OfficeErrorCode.OFFICE_TITLE_REQUIRED, "title is required");
         }
+        if (title.length() > MAX_TITLE_LEN) {
+            throw new ApiException(400, OfficeErrorCode.OFFICE_FIELD_TOO_LONG, "title exceeds maximum length",
+                    Map.of(OfficeResponseKey.FIELD.key(), "title", OfficeResponseKey.MAX_LENGTH.key(), MAX_TITLE_LEN));
+        }
         String filename = trim(request.originalFilename());
         if (filename == null || filename.isBlank()) {
-            throw new ApiException(400, OfficeErrorCode.OFFICE_TITLE_REQUIRED, "original_filename is required");
+            throw new ApiException(400, OfficeErrorCode.OFFICE_FILENAME_REQUIRED, "original_filename is required",
+                    Map.of(OfficeResponseKey.FIELD.key(), "original_filename"));
         }
+        if (filename.length() > MAX_FILENAME_LEN) {
+            throw new ApiException(400, OfficeErrorCode.OFFICE_FIELD_TOO_LONG,
+                    "original_filename exceeds maximum length",
+                    Map.of(OfficeResponseKey.FIELD.key(), "original_filename",
+                            OfficeResponseKey.MAX_LENGTH.key(), MAX_FILENAME_LEN));
+        }
+
         String extension = validateExtension(request.fileExtension(), filename);
-        String docType = trim(request.docType());
-        if (docType == null) {
-            docType = docTypeOf(extension);
+        String filenameExt = extensionOf(filename);
+        if (filenameExt != null && !filenameExt.equalsIgnoreCase(extension)) {
+            throw new ApiException(400, OfficeErrorCode.OFFICE_DOC_EXTENSION_MISMATCH,
+                    "file_extension does not match original_filename");
         }
-        docType = docType == null ? null : docType.toUpperCase();
+
+        String expectedDocType = docTypeOf(extension);
+        String docType = trim(request.docType());
+        if (docType == null || docType.isBlank()) {
+            docType = expectedDocType;
+        } else {
+            docType = docType.toUpperCase(Locale.ROOT);
+            if (!DOC_TYPES.contains(docType) || !docType.equals(expectedDocType)) {
+                throw new ApiException(400, OfficeErrorCode.OFFICE_DOC_TYPE_INVALID, "Invalid doc_type");
+            }
+        }
         if (docType == null || !DOC_TYPES.contains(docType)) {
             throw new ApiException(400, OfficeErrorCode.OFFICE_DOC_TYPE_INVALID, "Invalid doc_type");
         }
@@ -82,8 +153,8 @@ public class OfficeDocumentService {
         params.put("original_filename", filename);
         params.put("file_extension", extension);
         params.put("doc_type", docType);
-        params.put("mime_type", defaultMime(request.mimeType(), extension));
-        params.put("size_bytes", request.sizeBytes() == null ? 0L : Math.max(0L, request.sizeBytes()));
+        params.put("mime_type", defaultMime(null, extension));
+        params.put("size_bytes", 0L);
         params.put("storage_key", "");
         params.put("checksum_sha256", "");
         params.put("current_version", 1);
@@ -99,23 +170,35 @@ public class OfficeDocumentService {
         requireWrite(id);
         String title = trim(request == null ? null : request.title());
         String status = trim(request == null ? null : request.status());
-        if (title == null && status == null) {
+        if ((title == null || title.isBlank()) && (status == null || status.isBlank())) {
             throw new ApiException(400, OfficeErrorCode.OFFICE_TITLE_REQUIRED, "title or status is required");
         }
-        if (status != null && !STATUSES.contains(status.toUpperCase())) {
-            throw new ApiException(400, OfficeErrorCode.OFFICE_STATUS_INVALID, "Invalid status");
+        if (title != null && title.length() > MAX_TITLE_LEN) {
+            throw new ApiException(400, OfficeErrorCode.OFFICE_FIELD_TOO_LONG, "title exceeds maximum length",
+                    Map.of(OfficeResponseKey.FIELD.key(), "title", OfficeResponseKey.MAX_LENGTH.key(), MAX_TITLE_LEN));
+        }
+        String normalizedStatus = null;
+        if (status != null) {
+            normalizedStatus = status.toUpperCase(Locale.ROOT);
+            if (!UPDATE_STATUSES.contains(normalizedStatus)) {
+                throw new ApiException(400, OfficeErrorCode.OFFICE_STATUS_INVALID, "Invalid status");
+            }
         }
         Map<String, Object> params = new HashMap<>();
-        if (title != null) params.put("title", title);
-        if (status != null) params.put("status", status.toUpperCase());
+        if (title != null && !title.isBlank()) params.put("title", title);
+        if (normalizedStatus != null) params.put("status", normalizedStatus);
         params.put("updated_by", context.userId());
         params.put("updated_at", Instant.now());
         params.put("id", id);
-        return OfficeDocumentDto.from(client.write("office.document.update", params).first());
+        var result = client.write("office.document.update", params);
+        if (result.isEmpty()) {
+            throw new ApiException(404, OfficeErrorCode.OFFICE_DOCUMENT_NOT_FOUND, "Document not found");
+        }
+        return OfficeDocumentDto.from(result.first());
     }
 
     public OfficeDocumentDto delete(UUID id) {
-        requireWrite(id);
+        requireOwner(id);
         Instant now = Instant.now();
         Map<String, Object> params = new HashMap<>();
         params.put("status", "DELETED");
@@ -123,12 +206,16 @@ public class OfficeDocumentService {
         params.put("updated_by", context.userId());
         params.put("updated_at", now);
         params.put("id", id);
-        return OfficeDocumentDto.from(client.write("office.document.delete", params).first());
+        var result = client.write("office.document.delete", params);
+        if (result.isEmpty()) {
+            throw new ApiException(404, OfficeErrorCode.OFFICE_DOCUMENT_NOT_FOUND, "Document not found");
+        }
+        return OfficeDocumentDto.from(result.first());
     }
 
     public List<OfficeDocumentVersionDto> versions(UUID id) {
         requireRead(id);
-        return client.query("office.version.list", Map.of("document_id", id)).rows().stream()
+        return listAllPages("office.version.list", Map.of("document_id", id)).stream()
                 .map(OfficeDocumentVersionDto::from)
                 .toList();
     }
@@ -137,26 +224,33 @@ public class OfficeDocumentService {
                                            String changeNote, Integer expectedVersion) {
         OfficeDocumentDto document = requireWrite(id);
         if (expectedVersion != null && expectedVersion != document.currentVersion()) {
-            Map<String, Object> params = new HashMap<>();
-            params.put("expected_version", expectedVersion);
-            params.put("current_version", document.currentVersion());
-            throw new ApiException(409, OfficeErrorCode.OFFICE_VERSION_CONFLICT,
-                    "Document version conflict", params);
+            throw versionConflict(expectedVersion, document.currentVersion());
         }
         if (bytes == null || bytes.length == 0) {
             throw new ApiException(400, OfficeErrorCode.OFFICE_FILE_REQUIRED, "A file part is required");
         }
         if (bytes.length > MAX_CONTENT_BYTES) {
+            int actualMb = (int) Math.ceil(bytes.length / (1024.0 * 1024.0));
             throw new ApiException(400, OfficeErrorCode.OFFICE_FILE_TOO_LARGE,
-                    "Office file is too large", Map.of("max_mb", 25, "actual_mb", bytes.length / (1024 * 1024)));
+                    "Office file is too large",
+                    Map.of(OfficeResponseKey.MAX_MB.key(), 25, OfficeResponseKey.ACTUAL_MB.key(), actualMb));
+        }
+        String trimmedNote = trim(changeNote);
+        if (trimmedNote != null && trimmedNote.length() > MAX_CHANGE_NOTE_LEN) {
+            throw new ApiException(400, OfficeErrorCode.OFFICE_FIELD_TOO_LONG,
+                    "change_note exceeds maximum length",
+                    Map.of(OfficeResponseKey.FIELD.key(), "change_note",
+                            OfficeResponseKey.MAX_LENGTH.key(), MAX_CHANGE_NOTE_LEN));
         }
         validateMagic(document.fileExtension(), bytes);
 
-        int nextVersion = document.currentVersion() + 1;
+        int currentVersion = document.currentVersion();
+        int nextVersion = currentVersion + 1;
         UUID userId = context.userId();
         Instant now = Instant.now();
         OfficeBlobStore.StoredBinary stored = blobStore.put(
-                context.tenantId(), id, nextVersion, fileName == null ? document.originalFilename() : fileName, bytes);
+                context.tenantId(), id, nextVersion,
+                fileName == null || fileName.isBlank() ? document.originalFilename() : fileName, bytes);
 
         Map<String, Object> versionParams = new HashMap<>();
         versionParams.put("document_id", id);
@@ -164,10 +258,9 @@ public class OfficeDocumentService {
         versionParams.put("size_bytes", stored.sizeBytes());
         versionParams.put("storage_key", stored.storageKey());
         versionParams.put("checksum_sha256", stored.checksumSha256());
-        versionParams.put("change_note", changeNote);
+        versionParams.put("change_note", trimmedNote);
         versionParams.put("created_by", userId);
         versionParams.put("created_at", now);
-        client.write("office.version.insert", versionParams);
 
         Map<String, Object> documentParams = new HashMap<>();
         documentParams.put("size_bytes", stored.sizeBytes());
@@ -177,7 +270,26 @@ public class OfficeDocumentService {
         documentParams.put("updated_by", userId);
         documentParams.put("updated_at", now);
         documentParams.put("id", id);
-        return OfficeDocumentDto.from(client.write("office.document.update", documentParams).first());
+        documentParams.put("expected_version", currentVersion);
+
+        try {
+            List<PluginQueryResult> results = client.executeBatch(List.of(
+                    new PluginDataClient.BatchStatement("office.document.update", documentParams),
+                    new PluginDataClient.BatchStatement("office.version.insert", versionParams)));
+            PluginQueryResult updateResult = results.isEmpty() ? null : results.get(0);
+            if (updateResult == null || updateResult.isEmpty()) {
+                blobStore.delete(stored.storageKey());
+                throw versionConflict(expectedVersion != null ? expectedVersion : currentVersion,
+                        loadCurrentVersionOr(id, currentVersion));
+            }
+            return OfficeDocumentDto.from(updateResult.first());
+        } catch (ApiException e) {
+            blobStore.delete(stored.storageKey());
+            throw e;
+        } catch (RuntimeException e) {
+            blobStore.delete(stored.storageKey());
+            throw e;
+        }
     }
 
     public StoredContent downloadContent(UUID id, Integer requestedVersion) {
@@ -188,16 +300,17 @@ public class OfficeDocumentService {
                 "version_number", versionNumber));
         if (result.isEmpty()) {
             throw new ApiException(404, OfficeErrorCode.OFFICE_DOCUMENT_NOT_FOUND,
-                    "Document version not found", Map.of("version", versionNumber));
+                    "Document version not found", Map.of(OfficeResponseKey.VERSION.key(), versionNumber));
         }
         OfficeDocumentVersionDto version = OfficeDocumentVersionDto.from(result.first());
-        byte[] bytes = blobStore.get(version.storageKey());
-        return new StoredContent(bytes, document.originalFilename(), document.mimeType(),
+        byte[] bytes = blobStore.get(version.storageKey(), context.tenantId());
+        String safeMime = defaultMime(null, document.fileExtension());
+        return new StoredContent(bytes, document.originalFilename(), safeMime,
                 version.versionNumber(), version.checksumSha256());
     }
 
     public List<OfficeDocumentPermissionDto> permissions(UUID id) {
-        requireWrite(id);
+        requireOwner(id);
         return permissionsOf(id);
     }
 
@@ -205,19 +318,30 @@ public class OfficeDocumentService {
         OfficeDocumentDto document = requireOwner(id);
         String subjectType = trim(request == null ? null : request.subjectType());
         String permission = trim(request == null ? null : request.permission());
-        subjectType = subjectType == null ? null : subjectType.toUpperCase();
-        permission = permission == null ? null : permission.toUpperCase();
+        subjectType = subjectType == null ? null : subjectType.toUpperCase(Locale.ROOT);
+        permission = permission == null ? null : permission.toUpperCase(Locale.ROOT);
         if (!"USER".equals(subjectType) && !"ROLE".equals(subjectType)) {
-            throw new ApiException(400, OfficeErrorCode.OFFICE_DOCUMENT_NOT_FOUND, "subject_type must be USER or ROLE");
+            throw new ApiException(400, OfficeErrorCode.OFFICE_SUBJECT_TYPE_INVALID, "subject_type must be USER or ROLE",
+                    Map.of(OfficeResponseKey.FIELD.key(), "subject_type"));
         }
         if (!"READ".equals(permission) && !"WRITE".equals(permission)) {
-            throw new ApiException(400, OfficeErrorCode.OFFICE_STATUS_INVALID, "permission must be READ or WRITE");
+            throw new ApiException(400, OfficeErrorCode.OFFICE_PERMISSION_INVALID, "permission must be READ or WRITE",
+                    Map.of(OfficeResponseKey.FIELD.key(), "permission"));
         }
         if (request.subjectId() == null) {
-            throw new ApiException(400, OfficeErrorCode.OFFICE_DOCUMENT_NOT_FOUND, "subject_id is required");
+            throw new ApiException(400, OfficeErrorCode.OFFICE_SUBJECT_ID_REQUIRED, "subject_id is required",
+                    Map.of(OfficeResponseKey.FIELD.key(), "subject_id"));
         }
-        if (request.subjectId().equals(document.createdBy())) {
-            throw new ApiException(400, OfficeErrorCode.OFFICE_DOCUMENT_NOT_FOUND, "owner already has full access");
+        if ("USER".equals(subjectType) && request.subjectId().equals(document.createdBy())) {
+            throw new ApiException(400, OfficeErrorCode.OFFICE_OWNER_SHARE_REDUNDANT, "owner already has full access");
+        }
+        String finalSubjectType = subjectType;
+        boolean exists = permissionsOf(id).stream().anyMatch(existing ->
+                finalSubjectType.equalsIgnoreCase(existing.subjectType())
+                        && request.subjectId().equals(existing.subjectId()));
+        if (exists) {
+            throw new ApiException(409, OfficeErrorCode.OFFICE_PERMISSION_DUPLICATE,
+                    "Permission already exists for this subject");
         }
         Map<String, Object> params = new HashMap<>();
         params.put("document_id", id);
@@ -231,6 +355,9 @@ public class OfficeDocumentService {
 
     public PermissionRevocation revoke(UUID id, UUID permissionId) {
         requireOwner(id);
+        if (permissionId == null) {
+            throw new ApiException(404, OfficeErrorCode.OFFICE_DOCUMENT_NOT_FOUND, "Permission not found");
+        }
         var result = client.write("office.permission.delete", Map.of("id", permissionId, "document_id", id));
         if (result.affectedRows() == 0) {
             throw new ApiException(404, OfficeErrorCode.OFFICE_DOCUMENT_NOT_FOUND, "Permission not found");
@@ -241,14 +368,32 @@ public class OfficeDocumentService {
     public record PermissionRevocation(UUID id, boolean revoked) {}
 
     private List<OfficeDocumentPermissionDto> permissionsOf(UUID id) {
-        return client.query("office.permission.list", Map.of("document_id", id)).rows().stream()
+        return listAllPages("office.permission.list", Map.of("document_id", id)).stream()
                 .map(OfficeDocumentPermissionDto::from)
                 .toList();
     }
 
+    private List<Map<String, Object>> listAllPages(String queryId, Map<String, Object> baseParams) {
+        List<Map<String, Object>> all = new ArrayList<>();
+        for (int page = 0; page < MAX_FETCH_PAGES; page++) {
+            Map<String, Object> params = new HashMap<>(baseParams);
+            params.put("page", page);
+            params.put("size", PAGE_FETCH_SIZE);
+            List<Map<String, Object>> rows = client.query(queryId, params).rows();
+            all.addAll(rows);
+            if (rows.size() < PAGE_FETCH_SIZE) {
+                break;
+            }
+        }
+        return all;
+    }
+
     private OfficeDocumentDto requireRead(UUID id) {
         OfficeDocumentDto document = loadDocument(id);
-        if (!OfficeAccessPolicy.canRead(document, context.userId(), context.platform(), permissionsOf(id))) {
+        List<OfficeDocumentPermissionDto> perms = (context.platform() || OfficeAccessPolicy.isOwner(document, context.userId()))
+                ? List.of()
+                : permissionsOf(id);
+        if (!OfficeAccessPolicy.canRead(document, context.userId(), context.roleIds(), context.platform(), perms)) {
             throw new ApiException(403, OfficeErrorCode.OFFICE_FORBIDDEN, "Office document access denied");
         }
         return document;
@@ -256,7 +401,10 @@ public class OfficeDocumentService {
 
     private OfficeDocumentDto requireWrite(UUID id) {
         OfficeDocumentDto document = loadDocument(id);
-        if (!OfficeAccessPolicy.canWrite(document, context.userId(), context.platform(), permissionsOf(id))) {
+        List<OfficeDocumentPermissionDto> perms = (context.platform() || OfficeAccessPolicy.isOwner(document, context.userId()))
+                ? List.of()
+                : permissionsOf(id);
+        if (!OfficeAccessPolicy.canWrite(document, context.userId(), context.roleIds(), context.platform(), perms)) {
             throw new ApiException(403, OfficeErrorCode.OFFICE_FORBIDDEN, "Office document write denied");
         }
         return document;
@@ -278,7 +426,27 @@ public class OfficeDocumentService {
         if (result.isEmpty()) {
             throw new ApiException(404, OfficeErrorCode.OFFICE_DOCUMENT_NOT_FOUND, "Document not found");
         }
-        return OfficeDocumentDto.from(result.first());
+        OfficeDocumentDto document = OfficeDocumentDto.from(result.first());
+        if ("DELETED".equalsIgnoreCase(document.status())) {
+            throw new ApiException(404, OfficeErrorCode.OFFICE_DOCUMENT_NOT_FOUND, "Document not found");
+        }
+        return document;
+    }
+
+    private int loadCurrentVersionOr(UUID id, int fallback) {
+        try {
+            var result = client.query("office.document.get", Map.of("id", id));
+            return result.isEmpty() ? fallback : OfficeDocumentDto.from(result.first()).currentVersion();
+        } catch (RuntimeException ignored) {
+            return fallback;
+        }
+    }
+
+    private static ApiException versionConflict(int expectedVersion, int currentVersion) {
+        Map<String, Object> params = new HashMap<>();
+        params.put(OfficeResponseKey.EXPECTED_VERSION.key(), expectedVersion);
+        params.put(OfficeResponseKey.CURRENT_VERSION.key(), currentVersion);
+        return new ApiException(409, OfficeErrorCode.OFFICE_VERSION_CONFLICT, "Document version conflict", params);
     }
 
     static String validateExtension(String rawExtension, String filename) {
@@ -289,7 +457,8 @@ public class OfficeDocumentService {
         extension = extension == null ? null : extension.toLowerCase(Locale.ROOT);
         if (extension != null && MACRO_EXTENSIONS.contains(extension)) {
             throw new ApiException(400, OfficeErrorCode.OFFICE_MACRO_FILE_UNSUPPORTED,
-                    "Macro-enabled Word documents are not supported", Map.of("extension", extension));
+                    "Macro-enabled office documents are not supported",
+                    Map.of(OfficeResponseKey.EXTENSION.key(), extension));
         }
         if (extension == null || !EXTENSIONS.contains(extension)) {
             throw new ApiException(400, OfficeErrorCode.OFFICE_UNSUPPORTED_EXTENSION,
@@ -324,7 +493,51 @@ public class OfficeDocumentService {
         };
         if (!valid) {
             throw new ApiException(400, OfficeErrorCode.OFFICE_INVALID_MAGIC_BYTES,
-                    "File signature does not match its extension", Map.of("extension", ext));
+                    "File signature does not match its extension",
+                    Map.of(OfficeResponseKey.EXTENSION.key(), ext));
+        }
+        if (zip && (ext.equals("docx") || ext.equals("dotx") || ext.equals("odt")
+                || ext.equals("xlsx") || ext.equals("pptx") || ext.equals("doc"))) {
+            inspectZipArchive(ext, bytes);
+        }
+    }
+
+    private static void inspectZipArchive(String ext, byte[] bytes) {
+        long totalUncompressed = 0L;
+        int entryCount = 0;
+        byte[] buffer = new byte[8192];
+        try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(bytes))) {
+            ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                entryCount++;
+                if (entryCount > MAX_ZIP_ENTRIES) {
+                    throw new ApiException(400, OfficeErrorCode.OFFICE_FILE_TOO_LARGE,
+                            "Zip archive exceeds maximum entry count");
+                }
+                String name = entry.getName() == null ? "" : entry.getName().toLowerCase(Locale.ROOT);
+                if (name.endsWith("vbaproject.bin")) {
+                    throw new ApiException(400, OfficeErrorCode.OFFICE_MACRO_FILE_UNSUPPORTED,
+                            "Macro-enabled office documents are not supported",
+                            Map.of(OfficeResponseKey.EXTENSION.key(), ext));
+                }
+                int read;
+                while ((read = zis.read(buffer)) > 0) {
+                    totalUncompressed += read;
+                    if (totalUncompressed > MAX_ZIP_UNCOMPRESSED_BYTES
+                            || (bytes.length > 0 && totalUncompressed / bytes.length > MAX_ZIP_RATIO
+                            && totalUncompressed > 1024 * 1024)) {
+                        throw new ApiException(400, OfficeErrorCode.OFFICE_FILE_TOO_LARGE,
+                                "Archive uncompressed size exceeds limit");
+                    }
+                }
+            }
+        } catch (IOException | IllegalArgumentException e) {
+            throw new ApiException(400, OfficeErrorCode.OFFICE_INVALID_MAGIC_BYTES,
+                    "Malformed zip container", Map.of(OfficeResponseKey.EXTENSION.key(), ext));
+        }
+        if (entryCount == 0 && !(bytes.length == 22 && bytes[2] == 0x05 && bytes[3] == 0x06)) {
+            throw new ApiException(400, OfficeErrorCode.OFFICE_INVALID_MAGIC_BYTES,
+                    "Archive contains no readable entries", Map.of(OfficeResponseKey.EXTENSION.key(), ext));
         }
     }
 
@@ -367,10 +580,8 @@ public class OfficeDocumentService {
         };
     }
 
-    static String defaultMime(String mime, String extension) {
-        String value = trim(mime);
-        if (value != null && !value.isBlank()) return value;
-        return switch (extension) {
+    static String defaultMime(String ignoredClientMime, String extension) {
+        return switch (extension == null ? "" : extension.toLowerCase(Locale.ROOT)) {
             case "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
             case "dotx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.template";
             case "doc" -> "application/msword";
@@ -379,7 +590,7 @@ public class OfficeDocumentService {
             case "xml" -> "application/xml";
             case "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
             case "pptx" -> "application/vnd.openxmlformats-officedocument.presentationml.presentation";
-            case "csv" -> "text/csv";
+            case "csv" -> "text/csv; charset=utf-8";
             case "pdf" -> "application/pdf";
             default -> "application/octet-stream";
         };

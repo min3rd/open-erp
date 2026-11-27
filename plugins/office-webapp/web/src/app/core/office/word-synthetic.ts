@@ -82,11 +82,87 @@ export function buildSyntheticWordPackage(doc: WordDocument): { xmlRoot: XmlNode
   };
   if (widthTwips > heightTwips) pgSzAttrs['w:orient'] = 'landscape';
 
+  const sectChildren: XmlNode[] = [];
+  // Materialize headers/footers from sections so legacy conversion preserves them in OOXML
+  let hfSeq = 1;
+  const sec0 = doc.sections?.[0];
+  for (const h of sec0?.headers ?? []) {
+    const partPath = `word/header${hfSeq}.xml`;
+    const target = `header${hfSeq}.xml`;
+    const rId = `rIdHdr${hfSeq}`;
+    hfSeq++;
+    const hdrRoot = h.xmlRoot?.children?.length
+      ? h.xmlRoot
+      : {
+        name: 'w:hdr', attrs: { 'xmlns:w': W_NS }, text: '',
+        children: [{ name: 'w:p', attrs: {}, text: '', children: [{ name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:t', attrs: { 'xml:space': 'preserve' }, text: h.text ?? '', children: [] }] }] }],
+      };
+    if (!hdrRoot.attrs['xmlns:w']) hdrRoot.attrs['xmlns:w'] = W_NS;
+    h.path = partPath;
+    h.relId = rId;
+    h.xmlRoot = hdrRoot;
+    entries.set(partPath, encoder.encode(XML_DECL + serializeXml(hdrRoot)));
+    rels.push({ id: rId, type: `${R_NS}/header`, target });
+    sectChildren.push({ name: 'w:headerReference', attrs: { 'w:type': h.type ?? 'default', 'r:id': rId }, text: '', children: [] });
+  }
+  for (const f of sec0?.footers ?? []) {
+    const partPath = `word/footer${hfSeq}.xml`;
+    const target = `footer${hfSeq}.xml`;
+    const rId = `rIdFtr${hfSeq}`;
+    hfSeq++;
+    const ftrRoot = f.xmlRoot?.children?.length
+      ? f.xmlRoot
+      : {
+        name: 'w:ftr', attrs: { 'xmlns:w': W_NS }, text: '',
+        children: [{ name: 'w:p', attrs: {}, text: '', children: [{ name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:t', attrs: { 'xml:space': 'preserve' }, text: f.text ?? '', children: [] }] }] }],
+      };
+    if (!ftrRoot.attrs['xmlns:w']) ftrRoot.attrs['xmlns:w'] = W_NS;
+    f.path = partPath;
+    f.relId = rId;
+    f.xmlRoot = ftrRoot;
+    entries.set(partPath, encoder.encode(XML_DECL + serializeXml(ftrRoot)));
+    rels.push({ id: rId, type: `${R_NS}/footer`, target });
+    sectChildren.push({ name: 'w:footerReference', attrs: { 'w:type': f.type ?? 'default', 'r:id': rId }, text: '', children: [] });
+  }
+  if (doc.notes?.footnotes?.length) {
+    const fnRoot: XmlNode = {
+      name: 'w:footnotes', attrs: { 'xmlns:w': W_NS }, text: '',
+      children: [
+        { name: 'w:footnote', attrs: { 'w:type': 'separator', 'w:id': '-1' }, text: '', children: [{ name: 'w:p', attrs: {}, text: '', children: [{ name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:separator', attrs: {}, text: '', children: [] }] }] }] },
+        { name: 'w:footnote', attrs: { 'w:type': 'continuationSeparator', 'w:id': '0' }, text: '', children: [{ name: 'w:p', attrs: {}, text: '', children: [{ name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:continuationSeparator', attrs: {}, text: '', children: [] }] }] }] },
+        ...doc.notes.footnotes.map((n): XmlNode => ({
+          name: 'w:footnote', attrs: { 'w:id': String(n.id) }, text: '',
+          children: [{ name: 'w:p', attrs: {}, text: '', children: [{ name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:t', attrs: { 'xml:space': 'preserve' }, text: n.text, children: [] }] }] }],
+        })),
+      ],
+    };
+    doc.notes.roots.footnote = fnRoot;
+    entries.set('word/footnotes.xml', encoder.encode(XML_DECL + serializeXml(fnRoot)));
+    rels.push({ id: 'rIdFootnotes', type: `${R_NS}/footnotes`, target: 'footnotes.xml' });
+  }
+  if (doc.notes?.endnotes?.length) {
+    const enRoot: XmlNode = {
+      name: 'w:endnotes', attrs: { 'xmlns:w': W_NS }, text: '',
+      children: [
+        { name: 'w:endnote', attrs: { 'w:type': 'separator', 'w:id': '-1' }, text: '', children: [{ name: 'w:p', attrs: {}, text: '', children: [{ name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:separator', attrs: {}, text: '', children: [] }] }] }] },
+        { name: 'w:endnote', attrs: { 'w:type': 'continuationSeparator', 'w:id': '0' }, text: '', children: [{ name: 'w:p', attrs: {}, text: '', children: [{ name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:continuationSeparator', attrs: {}, text: '', children: [] }] }] }] },
+        ...doc.notes.endnotes.map((n): XmlNode => ({
+          name: 'w:endnote', attrs: { 'w:id': String(n.id) }, text: '',
+          children: [{ name: 'w:p', attrs: {}, text: '', children: [{ name: 'w:r', attrs: {}, text: '', children: [{ name: 'w:t', attrs: { 'xml:space': 'preserve' }, text: n.text, children: [] }] }] }],
+        })),
+      ],
+    };
+    doc.notes.roots.endnote = enRoot;
+    entries.set('word/endnotes.xml', encoder.encode(XML_DECL + serializeXml(enRoot)));
+    rels.push({ id: 'rIdEndnotes', type: `${R_NS}/endnotes`, target: 'endnotes.xml' });
+  }
+
   const sectPr: XmlNode = {
     name: 'w:sectPr',
     attrs: {},
     text: '',
     children: [
+      ...sectChildren,
       { name: 'w:pgSz', attrs: pgSzAttrs, text: '', children: [] },
       {
         name: 'w:pgMar',
@@ -104,6 +180,7 @@ export function buildSyntheticWordPackage(doc: WordDocument): { xmlRoot: XmlNode
       },
     ],
   };
+  if (sec0) sec0.node = sectPr;
   bodyChildren.push(sectPr);
 
   const xmlRoot: XmlNode = {
@@ -211,7 +288,11 @@ function buildParagraphNode(
     const attrs: Record<string, string> = {};
     if (paragraph.indent) attrs['w:left'] = String(Math.round(paragraph.indent));
     if (paragraph.indentRight) attrs['w:right'] = String(Math.round(paragraph.indentRight));
-    if (paragraph.firstLineIndent) attrs['w:firstLine'] = String(Math.round(paragraph.firstLineIndent));
+    if (paragraph.firstLineIndent && paragraph.firstLineIndent > 0) {
+      attrs['w:firstLine'] = String(Math.round(paragraph.firstLineIndent));
+    } else if (paragraph.firstLineIndent && paragraph.firstLineIndent < 0) {
+      attrs['w:hanging'] = String(Math.round(Math.abs(paragraph.firstLineIndent)));
+    }
     if (paragraph.hangingIndent) attrs['w:hanging'] = String(Math.round(paragraph.hangingIndent));
     pPrChildren.push({ name: 'w:ind', attrs, text: '', children: [] });
   }
@@ -289,6 +370,9 @@ function buildRunNode(
   if (run.highlight && run.highlight !== 'none') {
     rPr.push({ name: 'w:highlight', attrs: { 'w:val': run.highlight }, text: '', children: [] });
   }
+  if (run.underline) {
+    rPr.push({ name: 'w:u', attrs: { 'w:val': run.underlineStyle ?? 'single' }, text: '', children: [] });
+  }
   if (run.shading) {
     rPr.push({
       name: 'w:shd',
@@ -296,9 +380,6 @@ function buildRunNode(
       text: '',
       children: [],
     });
-  }
-  if (run.underline) {
-    rPr.push({ name: 'w:u', attrs: { 'w:val': run.underlineStyle ?? 'single' }, text: '', children: [] });
   }
   if (run.vertAlign) {
     rPr.push({ name: 'w:vertAlign', attrs: { 'w:val': run.vertAlign }, text: '', children: [] });
@@ -309,6 +390,12 @@ function buildRunNode(
 
   if (run.pageBreak) {
     children.push({ name: 'w:br', attrs: { 'w:type': 'page' }, text: '', children: [] });
+  } else if (run.noteRef) {
+    children.push({
+      name: run.noteRef.kind === 'footnote' ? 'w:footnoteReference' : 'w:endnoteReference',
+      attrs: { 'w:id': String(run.noteRef.id) },
+      text: '', children: [],
+    });
   } else if (run.imagePath && !run.unsupportedImageFormat) {
     const relId = ensureMediaRel(run.imagePath);
     const cx = String(Math.max(9525, Math.round((run.imageWidth ?? 240) * EMU_PER_PX)));
@@ -438,6 +525,8 @@ function buildTableNode(
           children: [],
         });
       }
+      const tcBorders = buildCellBordersNode(cellStyle);
+      if (tcBorders) tcPrChildren.push(tcBorders);
       if (cellStyle?.fill) {
         tcPrChildren.push({
           name: 'w:shd',
@@ -449,17 +538,40 @@ function buildTableNode(
       if (cellStyle?.valign) {
         tcPrChildren.push({ name: 'w:vAlign', attrs: { 'w:val': cellStyle.valign }, text: '', children: [] });
       }
-      const tcBorders = buildCellBordersNode(cellStyle);
-      if (tcBorders) tcPrChildren.push(tcBorders);
 
       const pNodes = cellParagraphs.length
-        ? cellParagraphs.map((paragraph) => buildParagraphNode(paragraph, ensureMediaRel, ensureHyperlinkRel, nextDocPrId))
+        ? cellParagraphs.map((paragraph) => {
+          const pNode = buildParagraphNode(paragraph, ensureMediaRel, ensureHyperlinkRel, nextDocPrId);
+          paragraph.xmlNode = pNode;
+          return pNode;
+        })
         : [{ name: 'w:p', attrs: {}, text: '', children: [] }];
+      const nestedForCell = (block.nested ?? []).filter(
+        (n) => n.row === rowIndex && n.cell === cellIndex,
+      );
+      const cellChildren: XmlNode[] = [{ name: 'w:tcPr', attrs: {}, text: '', children: tcPrChildren }];
+      if (nestedForCell.length) {
+        cellChildren.push(...pNodes);
+        for (const nt of nestedForCell) {
+          cellChildren.push(buildTableNode({
+            kind: 'table',
+            rows: nt.rows,
+            colWidthsPx: nt.colWidthsPx,
+            cellStyles: nt.cellStyles,
+            cellSpans: nt.cellSpans,
+            headerRows: nt.headerRows,
+            nested: nt.nested,
+          }, ensureMediaRel, ensureHyperlinkRel, nextDocPrId));
+        }
+        cellChildren.push({ name: 'w:p', attrs: {}, text: '', children: [] });
+      } else {
+        cellChildren.push(...pNodes);
+      }
       return {
         name: 'w:tc',
         attrs: {},
         text: '',
-        children: [{ name: 'w:tcPr', attrs: {}, text: '', children: tcPrChildren }, ...pNodes],
+        children: cellChildren,
       };
     });
 
@@ -517,9 +629,15 @@ function defaultStylesXml(): string {
 }
 
 function defaultNumberingXml(): string {
+  const levels = (bullet: boolean): string => [0, 1, 2].map((lvl) => {
+    const fmt = bullet ? 'bullet' : lvl === 0 ? 'decimal' : lvl === 1 ? 'lowerLetter' : 'lowerRoman';
+    const txt = bullet ? (lvl === 0 ? '•' : lvl === 1 ? '◦' : '▪') : (lvl === 0 ? '%1.' : lvl === 1 ? '%2.' : '%3.');
+    return `<w:lvl w:ilvl="${lvl}"><w:start w:val="1"/><w:numFmt w:val="${fmt}"/><w:lvlText w:val="${txt}"/><w:lvlJc w:val="left"/>`
+      + `<w:pPr><w:ind w:left="${720 * (lvl + 1)}" w:hanging="360"/></w:pPr></w:lvl>`;
+  }).join('');
   return `${XML_DECL}<w:numbering xmlns:w="${W_NS}">`
-    + `<w:abstractNum w:abstractNumId="9001"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`
-    + `<w:abstractNum w:abstractNumId="9002"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`
+    + `<w:abstractNum w:abstractNumId="9001">${levels(true)}</w:abstractNum>`
+    + `<w:abstractNum w:abstractNumId="9002">${levels(false)}</w:abstractNum>`
     + `<w:num w:numId="9001"><w:abstractNumId w:val="9001"/></w:num>`
     + `<w:num w:numId="9002"><w:abstractNumId w:val="9002"/></w:num>`
     + `</w:numbering>`;
@@ -539,13 +657,22 @@ function buildContentTypesXml(entries: Map<string, Uint8Array>): string {
     .filter(([ext]) => [...entries.keys()].some((name) => name.toLowerCase().endsWith(`.${ext}`)))
     .map(([ext, mime]) => `<Default Extension="${ext}" ContentType="${mime}"/>`)
     .join('');
+  const overrides = [
+    `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>`,
+    `<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>`,
+    `<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>`,
+  ];
+  for (const name of entries.keys()) {
+    if (/^word\/header\d+\.xml$/i.test(name)) overrides.push(`<Override PartName="/${name}" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>`);
+    else if (/^word\/footer\d+\.xml$/i.test(name)) overrides.push(`<Override PartName="/${name}" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>`);
+    else if (name === 'word/footnotes.xml') overrides.push(`<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>`);
+    else if (name === 'word/endnotes.xml') overrides.push(`<Override PartName="/word/endnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.endnotes+xml"/>`);
+  }
   return `${XML_DECL}<Types xmlns="${CT_NS}">`
     + `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>`
     + `<Default Extension="xml" ContentType="application/xml"/>`
     + extras
-    + `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>`
-    + `<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>`
-    + `<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>`
+    + overrides.join('')
     + `</Types>`;
 }
 

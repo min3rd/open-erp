@@ -3,6 +3,7 @@ import { attr, decodeXmlEntities, descendants, findChild, findChildren, parseXml
 import { parseDocxEntries } from './docx';
 import type { WordBlock, WordCellSpan, WordCellStyle, WordDocument, WordParagraph, WordRun } from './types';
 import { buildSyntheticWordPackage } from './word-synthetic';
+import { sanitizeLinkUrl } from './url-safety';
 
 const XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const encoder = new TextEncoder();
@@ -13,9 +14,19 @@ const encoder = new TextEncoder();
  * parsed with full fidelity; Word 2003 ML is converted to a `WordDocument` and
  * materialized into a synthetic OOXML package.
  */
+function decodeTextBuffer(bytes: Uint8Array): string {
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return new TextDecoder('utf-16le', { fatal: false }).decode(bytes.subarray(2));
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    return new TextDecoder('utf-16be', { fatal: false }).decode(bytes.subarray(2));
+  }
+  return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+}
+
 export function parseWordXml(buffer: ArrayBuffer | Uint8Array): WordDocument {
   const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
-  const text = new TextDecoder('utf-8').decode(bytes);
+  const text = decodeTextBuffer(bytes);
   const parsed = parseXml(text);
   const pkgRoot = findChild(parsed, 'pkg:package');
   if (pkgRoot) {
@@ -163,7 +174,8 @@ function parseWord2003Xml(root: XmlNode): WordDocument {
           const run = parseRun2003(child, link);
           if (run) runs.push(run);
         } else if (child.name === 'w:hlink') {
-          const dest = attr(child, 'w:dest') ?? attr(child, 'w:bookmark');
+          const bm = attr(child, 'w:bookmark');
+          const dest = sanitizeLinkUrl(attr(child, 'w:dest') ?? (bm ? `#${bm}` : undefined));
           walkInline(child, dest);
         }
       }
@@ -275,7 +287,7 @@ function parseWord2003Xml(root: XmlNode): WordDocument {
  */
 export function parseWordHtml(buffer: ArrayBuffer | Uint8Array): WordDocument {
   const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
-  let raw = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  let raw = decodeTextBuffer(bytes);
   if (raw.charCodeAt(0) === 0xfeff) raw = raw.slice(1);
 
   const mediaByLocation = new Map<string, Uint8Array>();
@@ -389,7 +401,8 @@ function parseHtmlFragmentToBlocks(
     cellSpans: (WordCellSpan | undefined)[][];
     currentRowSpans: (WordCellSpan | undefined)[];
   }
-  let tableCollector: TableCollector | null = null;
+  const tableStack: TableCollector[] = [];
+  const currentTable = (): TableCollector | null => tableStack[tableStack.length - 1] ?? null;
 
   const flushParagraph = (force = false): void => {
     const hasContent = currentRuns.some((r) => r.text.length > 0 || r.imagePath || r.pageBreak);
@@ -402,8 +415,9 @@ function parseHtmlFragmentToBlocks(
       ...currentParagraphStyle,
       runs: currentRuns.length ? currentRuns : [{ text: '' }],
     };
-    if (tableCollector?.inCell && tableCollector.currentCell) {
-      tableCollector.currentCell.push(paragraph);
+    const tc = currentTable();
+    if (tc?.inCell && tc.currentCell) {
+      tc.currentCell.push(paragraph);
     } else {
       blocks.push({ kind: 'paragraph', paragraph });
     }
@@ -446,17 +460,19 @@ function parseHtmlFragmentToBlocks(
     if (!closing) {
       if (tag === 'table') {
         flushParagraph();
-        tableCollector = { rows: [], currentRow: null, currentCell: null, inCell: false, cellSpans: [], currentRowSpans: [] };
-      } else if (tag === 'tr' && tableCollector) {
+        tableStack.push({ rows: [], currentRow: null, currentCell: null, inCell: false, cellSpans: [], currentRowSpans: [] });
+      } else if (tag === 'tr' && currentTable()) {
+        const tc = currentTable()!;
         flushParagraph();
-        tableCollector.currentRow = [];
-        tableCollector.currentRowSpans = [];
-      } else if ((tag === 'td' || tag === 'th') && tableCollector && tableCollector.currentRow) {
+        tc.currentRow = [];
+        tc.currentRowSpans = [];
+      } else if ((tag === 'td' || tag === 'th') && currentTable()?.currentRow) {
+        const tc = currentTable()!;
         flushParagraph();
-        tableCollector.currentCell = [];
-        tableCollector.inCell = true;
+        tc.currentCell = [];
+        tc.inCell = true;
         const colSpan = Number(attrs['colspan'] ?? 1);
-        tableCollector.currentRowSpans.push(colSpan > 1 ? { colSpan } : undefined);
+        tc.currentRowSpans.push(colSpan > 1 ? { colSpan } : undefined);
         stateStack.push({ ...stateStack[stateStack.length - 1], ...(tag === 'th' ? { bold: true } : {}) });
       } else if (tag === 'ul' || tag === 'ol') {
         flushParagraph();
@@ -490,10 +506,17 @@ function parseHtmlFragmentToBlocks(
         if (dataMatch) {
           ext = dataMatch[1].toLowerCase() === 'jpeg' ? 'jpg' : dataMatch[1].toLowerCase().replace('+xml', '');
           imgBytes = base64ToBytes(dataMatch[2]);
-        } else if (mediaByLocation.has(src)) {
-          imgBytes = mediaByLocation.get(src);
-          const m = /\.(png|jpe?g|gif|webp)$/i.exec(src);
-          if (m) ext = m[1].toLowerCase();
+        } else {
+          const directImg = mediaByLocation.get(src);
+          const baseName = src.split(/[\\/]/).pop()?.toLowerCase();
+          const fallbackImg = directImg ?? (baseName
+            ? [...mediaByLocation.entries()].find(([k]) => k.split(/[\\/]/).pop()?.toLowerCase() === baseName)?.[1]
+            : undefined);
+          if (fallbackImg) {
+            imgBytes = fallbackImg;
+            const m = /\.(png|jpe?g|gif|webp)$/i.exec(src);
+            if (m) ext = m[1].toLowerCase();
+          }
         }
         if (imgBytes && imgBytes.length > 0) {
           const path = `word/media/image${mediaCounter++}.${ext}`;
@@ -515,7 +538,7 @@ function parseHtmlFragmentToBlocks(
         if (tag === 's' || tag === 'strike' || tag === 'del' || (styleMap['text-decoration'] ?? '').includes('line-through')) next.strike = true;
         if (tag === 'sup') next.vertAlign = 'superscript';
         if (tag === 'sub') next.vertAlign = 'subscript';
-        if (tag === 'a' && attrs['href']) next.link = attrs['href'];
+        if (tag === 'a' && attrs['href']) next.link = sanitizeLinkUrl(attrs['href']);
         const color = styleMap['color'] ?? attrs['color'];
         if (color && /^#[0-9a-f]{3,6}$/i.test(color)) next.color = color;
         const font = styleMap['font-family'] ?? attrs['face'];
@@ -527,25 +550,31 @@ function parseHtmlFragmentToBlocks(
         if (!selfClosing) stateStack.push(next);
       }
     } else {
-      if (tag === 'table' && tableCollector) {
+      const tc = currentTable();
+      if (tag === 'table' && tc) {
         flushParagraph();
-        if (tableCollector.rows.length) {
+        const popped = tableStack.pop()!;
+        const parentTc = currentTable();
+        if (parentTc?.inCell && parentTc.currentCell) {
+          for (const nestedRow of popped.rows) {
+            for (const nestedCell of nestedRow) parentTc.currentCell.push(...nestedCell);
+          }
+        } else if (popped.rows.length) {
           blocks.push({
             kind: 'table',
-            rows: tableCollector.rows,
-            cellSpans: tableCollector.cellSpans,
+            rows: popped.rows,
+            cellSpans: popped.cellSpans,
           });
         }
-        tableCollector = null;
-      } else if (tag === 'tr' && tableCollector?.currentRow) {
-        tableCollector.rows.push(tableCollector.currentRow);
-        tableCollector.cellSpans.push(tableCollector.currentRowSpans);
-        tableCollector.currentRow = null;
-      } else if ((tag === 'td' || tag === 'th') && tableCollector?.currentRow && tableCollector.currentCell) {
-        flushParagraph(tableCollector.currentCell.length === 0);
-        tableCollector.currentRow.push(tableCollector.currentCell.length ? tableCollector.currentCell : [{ runs: [{ text: '' }] }]);
-        tableCollector.currentCell = null;
-        tableCollector.inCell = false;
+      } else if (tag === 'tr' && tc?.currentRow) {
+        tc.rows.push(tc.currentRow);
+        tc.cellSpans.push(tc.currentRowSpans);
+        tc.currentRow = null;
+      } else if ((tag === 'td' || tag === 'th') && tc?.currentRow && tc.currentCell) {
+        flushParagraph(tc.currentCell.length === 0);
+        tc.currentRow.push(tc.currentCell.length ? tc.currentCell : [{ runs: [{ text: '' }] }]);
+        tc.currentCell = null;
+        tc.inCell = false;
         if (stateStack.length > 1) stateStack.pop();
       } else if (tag === 'ul' || tag === 'ol') {
         flushParagraph();
@@ -594,10 +623,14 @@ function decodeHtmlEntities(input: string): string {
 
 function base64ToBytes(value: string): Uint8Array {
   const clean = value.replace(/\s+/g, '');
-  const bin = atob(clean);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
+  try {
+    const bin = atob(clean);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  } catch {
+    return new Uint8Array(0);
+  }
 }
 
 function countDocumentWords(blocks: WordBlock[]): number {

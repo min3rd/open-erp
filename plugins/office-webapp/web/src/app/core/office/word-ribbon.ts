@@ -20,13 +20,22 @@ export interface WordRibbonItem {
   control?: 'fontName' | 'fontSize' | 'fontColor' | 'highlight' | 'style' | 'spacing'
   | 'margins' | 'orientation' | 'pageSize' | 'columns' | 'lineNumbers' | 'zoom' | 'shading' | 'hyphenation' | 'borderLine'
   | 'tableGrid' | 'alignMenu' | 'spacingMenu' | 'bordersMenu' | 'stylePicker' | 'marginsMenu' | 'orientationMenu'
-  | 'pageSizeMenu' | 'columnsMenu' | 'breaksMenu' | 'markupMenu' | 'commentFilterMenu' | 'zoomMenu' | 'pageColorMenu' | 'moreHome';
+  | 'pageSizeMenu' | 'columnsMenu' | 'breaksMenu' | 'markupMenu' | 'commentFilterMenu' | 'zoomMenu' | 'pageColorMenu' | 'moreHome'
+  | 'metricSpin' | 'lineNumbersMenu' | 'layoutMore'
+  | 'tableStyleMore' | 'tableColor' | 'styleOptions' | 'cellShading' | 'tableMore'
+  | 'lockAspect' | 'pictureBorder' | 'pictureCrop' | 'pictureStylesMore' | 'specialIndent' | 'multilevelList';
   /** Office command shown but unavailable in the browser implementation. */
   disabled?: boolean;
+  /** Kept for Alt+Q only: Word web's ribbon does not show it (e.g. Sort in Paragraph). */
+  hiddenFromRibbon?: boolean;
   /** Small button that keeps its icon next to the label (Word's Find/Replace). */
   labeled?: boolean;
   /** Ribbon row this item belongs to (1-based); items without a row share row 1. */
   row?: number;
+  /** Compact 24 px row (icon beside the label) instead of Word's big 74 px button. */
+  compactRow?: boolean;
+  /** Gallery thumbnail treatment (picture styles). */
+  kind?: string;
   /** Word shows a caret on split buttons (Paste, Find, Replace, Select). */
   caret?: boolean;
   /** Tooltip explaining why a disabled command is unavailable. */
@@ -63,6 +72,10 @@ export const WORD_RIBBON: WordRibbonTab[] = [
         labelKey: 'office.rb.group.clipboard',
         launcher: 'clipboard',
         items: [
+          // One row: the classic grid in styles.css puts Paste across three rows
+          // and stacks Cut/Copy/Format Painter beside it. Separate row numbers
+          // made each button a full-height row, so the group grew to 226 px and
+          // Copy / Format Painter were clipped out of the ribbon.
           { id: 'paste', labelKey: 'office.rb.paste', large: true, caret: true },
           it('cut', 'office.rb.cut', undefined, false, undefined, true),
           it('copy', 'office.rb.copy', undefined, false, undefined, true),
@@ -78,6 +91,7 @@ export const WORD_RIBBON: WordRibbonTab[] = [
           it('fontSize', 'office.rb.fontSize', undefined, false, 'fontSize', undefined, undefined, undefined, 1),
           it('growFont', 'office.word.growFont', undefined, false, undefined, true, undefined, undefined, 1),
           it('shrinkFont', 'office.word.shrinkFont', undefined, false, undefined, true, undefined, undefined, 1),
+          it('clearFormat', 'office.word.clearFormat', undefined, false, undefined, true, undefined, undefined, 1),
           it('bold', 'office.word.bold', undefined, false, undefined, true, undefined, undefined, 2),
           it('italic', 'office.word.italic', undefined, false, undefined, true, undefined, undefined, 2),
           it('underline', 'office.word.underline', undefined, false, undefined, true, undefined, undefined, 2),
@@ -87,7 +101,6 @@ export const WORD_RIBBON: WordRibbonTab[] = [
           { id: 'changeCase', labelKey: 'office.word.changeCase', row: 2, caret: true, compact: true },
           it('highlight', 'office.word.highlight', undefined, false, 'highlight', undefined, undefined, undefined, 2),
           it('fontColor', 'office.rb.fontColor', undefined, false, 'fontColor', undefined, undefined, undefined, 2),
-          it('clearFormat', 'office.word.clearFormat', undefined, false, undefined, true, undefined, undefined, 2),
         ],
       },
       {
@@ -96,20 +109,21 @@ export const WORD_RIBBON: WordRibbonTab[] = [
         launcher: 'paragraph',
         items: [
           { id: 'bullets', labelKey: 'office.word.list.bullet', compact: true, row: 1, caret: true },
-          { id: 'numbering', labelKey: 'office.word.list.number', compact: true, row: 1, caret: true }, it('checklist', 'office.rb.checklist', undefined, false, undefined, true, undefined, undefined, 1),
+          { id: 'numbering', labelKey: 'office.word.list.number', compact: true, row: 1, caret: true }, { id: 'multilevelList', labelKey: 'office.word.list.multilevel', compact: true, row: 1, control: 'multilevelList' }, it('checklist', 'office.rb.checklist', undefined, false, undefined, true, undefined, undefined, 1),
           it('indentDec', 'office.rb.indentDec', undefined, false, undefined, true, undefined, undefined, 1),
           it('indentInc', 'office.rb.indentInc', undefined, false, undefined, true, undefined, undefined, 1),
-          it('sortParagraphs', 'office.rb.sort', undefined, false, undefined, true, undefined, undefined, 1),
+          it('textDirectionLtr', 'office.word.textDirection.ltr', undefined, false, undefined, true, undefined, undefined, 1),
+          it('textDirectionRtl', 'office.word.textDirection.rtl', undefined, false, undefined, true, undefined, undefined, 1),
           it('showMarks', 'office.rb.showMarks', undefined, false, undefined, true, undefined, undefined, 1),
           it('alignLeft', 'office.word.align.left', undefined, false, undefined, true, undefined, undefined, 2),
           it('alignCenter', 'office.word.align.center', undefined, false, undefined, true, undefined, undefined, 2),
           it('alignRight', 'office.word.align.right', undefined, false, undefined, true, undefined, undefined, 2),
           it('alignJustify', 'office.word.align.justify', undefined, false, undefined, true, undefined, undefined, 2),
           it('spacing', 'office.word.lineSpacing', undefined, false, 'spacing', undefined, undefined, undefined, 2),
-          it('shading', 'office.rb.shading', undefined, false, 'shading', undefined, undefined, undefined, 2),
+          { id: 'specialIndent', labelKey: 'office.word.specialIndent', compact: true, row: 2, control: 'specialIndent', caret: true },
           { id: 'paragraphBorders', labelKey: 'office.rb.paragraphBorders', compact: true, row: 2, caret: true },
-          it('paragraphOptions', 'office.rb.paragraphOptions', undefined, false, undefined, true, undefined, undefined, 2),
-        ],
+          it('shading', 'office.rb.shading', undefined, false, 'shading', undefined, undefined, undefined, 2),
+          { id: 'sortParagraphs', labelKey: 'office.rb.sort', compact: true, row: 2, hiddenFromRibbon: true },          { id: 'paragraphOptions', labelKey: 'office.rb.paragraphOptions', compact: true, row: 2, hiddenFromRibbon: true },        ],
       },
       {
         id: 'styles',
@@ -124,9 +138,9 @@ export const WORD_RIBBON: WordRibbonTab[] = [
         labelKey: 'office.rb.group.editing',
         launcher: 'find',
         items: [
-          { id: 'find', labelKey: 'office.rb.find', labeled: true, caret: true },
-          { id: 'replace', labelKey: 'office.rb.replace', labeled: true },
-          { id: 'selectAll', labelKey: 'office.rb.selectAll', labeled: true, caret: true },
+          { id: 'find', labelKey: 'office.rb.find', labeled: true, caret: true, row: 1 },
+          { id: 'replace', labelKey: 'office.rb.replace', labeled: true, row: 2 },
+          { id: 'selectAll', labelKey: 'office.word.select', labeled: true, caret: true, row: 3 },
         ],
       },
     ],
@@ -164,7 +178,7 @@ export const WORD_RIBBON: WordRibbonTab[] = [
       {
         id: 'media',
         labelKey: 'office.rb.group.media',
-        items: [it('video', 'office.word.videoInsert', undefined, true)],
+        items: [it('video', 'office.word.video', undefined, true)],
       },
       {
         id: 'links',
@@ -293,6 +307,15 @@ export const WORD_RIBBON: WordRibbonTab[] = [
           it('tableAlignLeft', 'office.word.table.alignLeft', undefined, false, undefined, true),
           it('tableAlignCenter', 'office.word.table.alignCenter', undefined, false, undefined, true),
           it('tableAlignRight', 'office.word.table.alignRight', undefined, false, undefined, true),
+        ],
+      },
+      {
+        id: 'tableData',
+        labelKey: 'office.rb.group.tableData',
+        items: [
+          it('tableSort', 'office.word.table.sort', undefined, false, undefined, true),
+          it('tableAutoFit', 'office.word.table.autoFit', undefined, false, undefined, true),
+          it('tableProperties', 'office.word.table.properties', undefined, false, undefined, true),
         ],
       },
     ],
@@ -437,6 +460,7 @@ export const WORD_RIBBON: WordRibbonTab[] = [
         labelKey: 'office.rb.group.breaks',
         items: [
           it('breakPage', 'office.rb.breakPage'),
+          it('breakColumn', 'office.rb.breakColumn'),
           it('breakSection', 'office.rb.breakSection'),
         ],
       },
@@ -698,7 +722,6 @@ export const WORD_RIBBON: WordRibbonTab[] = [
         items: [
           it('help', 'office.rb.help', undefined, true),
           it('shortcuts', 'office.rb.shortcuts', undefined, true),
-          it('feedback', 'office.rb.feedback'),
         ],
       },
     ],
@@ -712,33 +735,28 @@ export function wordRibbonTab(id: WordRibbonTabId): WordRibbonTab | undefined {
 const sl = (
   id: string,
   labelKey: string,
-  opts?: { control?: WordRibbonItem['control']; compact?: boolean; labeled?: boolean; caret?: boolean; disabled?: boolean; hintKey?: string },
+  opts?: { control?: WordRibbonItem['control']; compact?: boolean; labeled?: boolean; caret?: boolean; disabled?: boolean; hintKey?: string; row?: number; compactRow?: boolean },
 ): WordRibbonItem => ({
   id,
   labelKey,
-  compact: opts?.compact ?? true,
+  compact: opts?.compact ?? !opts?.labeled,
   labeled: opts?.labeled ?? false,
   caret: opts?.caret ?? false,
   control: opts?.control,
   disabled: opts?.disabled,
   hintKey: opts?.hintKey,
+  row: opts?.row,
+  compactRow: opts?.compactRow,
 });
 
 /** Curated Word for the Web Single-Line (Simplified) Ribbon definition per tab. */
 export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbonGroup[]>> = {
   home: [
     {
-      id: 'undoRedo',
+      id: 'clipboard',
       labelKey: 'office.rb.group.undo',
       items: [
-        sl('undo', 'office.word.undo'),
-        sl('redo', 'office.word.redo'),
-      ],
-    },
-    {
-      id: 'clipboard',
-      labelKey: 'office.rb.group.clipboard',
-      items: [
+        sl('undo', 'office.word.undo', { caret: true }),
         sl('paste', 'office.rb.paste', { caret: true }),
         sl('cut', 'office.rb.cut'),
         sl('copy', 'office.rb.copy'),
@@ -748,6 +766,7 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
     {
       id: 'font',
       labelKey: 'office.rb.group.font',
+      launcher: 'format',
       items: [
         sl('fontName', 'office.rb.fontName', { control: 'fontName', compact: false }),
         sl('fontSize', 'office.rb.fontSize', { control: 'fontSize', compact: false }),
@@ -764,33 +783,31 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
     {
       id: 'paragraph',
       labelKey: 'office.rb.group.paragraph',
+      launcher: 'paragraph',
       items: [
         sl('bullets', 'office.word.list.bullet', { caret: true }),
         sl('numbering', 'office.word.list.number', { caret: true }),
+        sl('checklist', 'office.rb.checklist'),
+        sl('indentDec', 'office.rb.indentDec'),
+        sl('indentInc', 'office.rb.indentInc'),
         sl('alignMenu', 'office.word.alignment', { control: 'alignMenu', compact: false }),
         sl('spacingMenu', 'office.word.lineSpacing', { control: 'spacingMenu', compact: false }),
-        sl('shading', 'office.rb.shading', { control: 'shading', compact: false }),
         sl('bordersMenu', 'office.rb.paragraphBorders', { control: 'bordersMenu', compact: false }),
+        sl('shading', 'office.rb.shading', { control: 'shading', compact: false }),
       ],
     },
     {
       id: 'styles',
       labelKey: 'office.rb.group.styles',
       items: [
-        sl('stylePicker', 'office.word.style', { control: 'stylePicker', compact: false }),
+        { id: 'style', labelKey: 'office.word.style', compact: false, control: 'style' },
       ],
     },
     {
       id: 'editing',
       labelKey: 'office.rb.group.editing',
       items: [
-        sl('find', 'office.rb.find', { caret: true }),
-      ],
-    },
-    {
-      id: 'more',
-      labelKey: 'office.rb.moreOptions',
-      items: [
+        sl('find', 'office.rb.find', { caret: true, labeled: true }),
         sl('moreHome', 'office.rb.moreOptions', { control: 'moreHome', compact: false }),
       ],
     },
@@ -801,8 +818,6 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       labelKey: 'office.rb.group.pages',
       items: [
         sl('pageBreak', 'office.word.pageBreak', { compact: false, labeled: true }),
-        sl('blankPage', 'office.rb.blankPage'),
-        sl('coverPage', 'office.rb.coverPage'),
       ],
     },
     {
@@ -817,12 +832,8 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       labelKey: 'office.rb.group.illustrations',
       items: [
         sl('picture', 'office.word.insertImage', { compact: false, labeled: true }),
-        sl('shapes', 'office.rb.shapes'),
-        sl('icons', 'office.rb.icons'),
-        sl('chart', 'office.rb.chart'),
-        sl('smartArt', 'office.rb.smartArt'),
-        sl('drawing', 'office.rb.drawing'),
-        sl('video', 'office.word.videoInsert'),
+        sl('drawing', 'office.rb.drawing', { labeled: true }),
+        sl('video', 'office.word.video', { labeled: true }),
       ],
     },
     {
@@ -830,8 +841,20 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       labelKey: 'office.rb.group.links',
       items: [
         sl('link', 'office.word.link', { compact: false, labeled: true }),
-        sl('bookmark', 'office.rb.bookmark'),
-        sl('insertTocInsert', 'office.word.toc'),
+      ],
+    },
+    {
+      id: 'tocInsert',
+      labelKey: 'office.rb.group.toc',
+      items: [
+        sl('insertTocInsert', 'office.word.toc', { labeled: true }),
+      ],
+    },
+    {
+      id: 'bookmarks',
+      labelKey: 'office.rb.group.bookmarks',
+      items: [
+        sl('bookmark', 'office.rb.bookmark', { labeled: true }),
       ],
     },
     {
@@ -845,19 +868,23 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       id: 'headerFooter',
       labelKey: 'office.rb.group.headerFooter',
       items: [
-        sl('header', 'office.rb.header'),
-        sl('footer', 'office.rb.footer'),
-        sl('pageNumber', 'office.rb.pageNumber'),
+        sl('headerFooterMenu', 'office.rb.group.headerFooter', { caret: true, labeled: true }),
+        sl('pageNumber', 'office.rb.pageNumber', { labeled: true }),
       ],
     },
     {
-      id: 'text',
-      labelKey: 'office.rb.group.text',
+      id: 'symbols',
+      labelKey: 'office.rb.group.symbols',
       items: [
-        sl('textBox', 'office.rb.textBox'),
-        sl('equation', 'office.word.equation'),
-        sl('symbol', 'office.word.symbol'),
-        sl('emoji', 'office.rb.emoji'),
+        sl('equation', 'office.word.equation', { labeled: true }),
+        sl('symbol', 'office.word.symbol', { labeled: true }),
+      ],
+    },
+    {
+      id: 'emojis',
+      labelKey: 'office.rb.group.emojis',
+      items: [
+        sl('emoji', 'office.rb.emoji', { labeled: true }),
       ],
     },
   ],
@@ -866,23 +893,89 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       id: 'tableStyle',
       labelKey: 'office.rb.group.tableStyle',
       items: [
-        sl('tableStyleGrid', 'office.word.table.styleGrid', { compact: false, labeled: true }),
-        sl('tableStyleHeader', 'office.word.table.styleHeader'),
-        sl('tableStyleBanded', 'office.word.table.styleBanded'),
-        sl('tableStyleAccentHeader', 'office.word.table.styleAccentHeader'),
-        sl('tableStyleNone', 'office.word.table.styleNone'),
+        sl('tableStyleWordGrid', 'office.word.table.styleTableGrid', { compact: false }),
+        sl('tableStyleGridLight', 'office.word.table.styleGridLight', { compact: false }),
+        sl('tableStyleNone', 'office.word.table.stylePlain', { compact: false }),
+        sl('tableStylePlain2', 'office.word.table.stylePlain2', { compact: false }),
+        sl('tableStylePlain3', 'office.word.table.stylePlain3', { compact: false }),
+        sl('tableStylePlain4', 'office.word.table.stylePlain4', { compact: false }),
+        sl('tableStylePlain5', 'office.word.table.stylePlain5', { compact: false }),
+        sl('tableStyleMore', 'office.word.table.moreStyles', { control: 'tableStyleMore', compact: false }),
+      ],
+    },
+    {
+      id: 'tableFormat',
+      labelKey: 'office.rb.group.tableColor',
+      items: [
+        sl('tableColor', 'office.word.table.tableColor', { control: 'tableColor', compact: false }),
+      ],
+    },
+    {
+      id: 'tableStyleOptions',
+      labelKey: 'office.word.table.styleOptions',
+      items: [
+        sl('tableStyleHeaderRow', 'office.word.table.headerRow', { labeled: true }),
+        sl('tableStyleFirstColumn', 'office.word.table.styleFirstCol', { labeled: true }),
+        sl('tableStyleLastColumn', 'office.word.table.styleLastColumn', { labeled: true }),
+        sl('tableStyleBandedRows', 'office.word.table.styleBanded', { labeled: true }),
+        sl('tableStyleBandedColumns', 'office.word.table.styleBandedColumns', { labeled: true }),
+        sl('tableStyleLastRow', 'office.word.table.styleLastRow', { labeled: true }),
       ],
     },
     {
       id: 'tableBorders',
       labelKey: 'office.rb.group.tableBorders',
       items: [
-        sl('tableBorderTop', 'office.word.table.borderTop'),
-        sl('tableBorderBottom', 'office.word.table.borderBottom'),
-        sl('tableBorderLeft', 'office.word.table.borderLeft'),
-        sl('tableBorderRight', 'office.word.table.borderRight'),
-        sl('tableBorderNone', 'office.word.table.borderNone'),
-        sl('borderLine', 'office.word.table.borderLine', { control: 'borderLine', compact: false }),
+        sl('tableBordersMenu', 'office.word.table.borders', { caret: true, labeled: true }),
+        sl('cellShading', 'office.word.table.cellShading', { control: 'cellShading', compact: false }),
+      ],
+    },
+    {
+      id: 'tableRows',
+      labelKey: 'office.rb.group.tableRows',
+      items: [
+        sl('tableSelectMenu', 'office.word.table.select', { caret: true }),
+        sl('tableDeleteMenu', 'office.word.table.delete', { caret: true }),
+        sl('tableInsertMenu', 'office.word.table.insert', { caret: true }),
+      ],
+    },
+    {
+      id: 'tableMerge',
+      labelKey: 'office.rb.group.tableMerge',
+      items: [
+        sl('tableMergeCells', 'office.word.table.mergeCells', { labeled: true }),
+        sl('tableSplitCells', 'office.word.table.splitCells', { labeled: true }),
+      ],
+    },
+    {
+      id: 'tableMetrics',
+      labelKey: 'office.rb.group.tableCellSize',
+      items: [
+        sl('tableRowHeight', 'office.word.table.height', { control: 'metricSpin', compact: false }),
+        sl('tableColWidth', 'office.word.table.width', { control: 'metricSpin', compact: false }),
+        sl('tableDistributeColumns', 'office.word.table.distribute'),
+      ],
+    },
+    {
+      id: 'tableAlign',
+      labelKey: 'office.rb.group.tableAlign',
+      items: [
+        sl('tableAlignMenu', 'office.word.table.align', { caret: true, labeled: true }),
+      ],
+    },
+    {
+      id: 'tablePin',
+      labelKey: 'office.rb.group.tableData',
+      items: [
+        sl('tablePinRows', 'office.word.table.pinRows', { labeled: true }),
+        sl('tableUnpinRows', 'office.word.table.unpinRows', { labeled: true }),
+      ],
+    },
+    {
+      id: 'tableMore',
+      labelKey: 'office.rb.moreOptions',
+      items: [
+        sl('tableMore', 'office.rb.moreOptions', { control: 'tableMore', compact: false }),
       ],
     },
   ],
@@ -928,35 +1021,76 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
         sl('tableAlignRight', 'office.word.table.alignRight'),
       ],
     },
-  ],
-  picture: [
     {
-      id: 'pictureAdjust',
-      labelKey: 'office.rb.group.adjust',
+      id: 'tableData',
+      labelKey: 'office.rb.group.tableData',
       items: [
-        sl('altText', 'office.rb.altText', { compact: false, labeled: true }),
-        sl('resetPicture', 'office.rb.resetPicture'),
-        sl('deleteObject', 'office.rb.deleteObject'),
+        sl('tableSort', 'office.word.table.sort'),
+        sl('tableAutoFit', 'office.word.table.autoFit'),
+        sl('tableProperties', 'office.word.table.properties'),
       ],
     },
+  ],
+  picture: [
     {
       id: 'pictureStyles',
       labelKey: 'office.rb.group.pictureStyles',
       items: [
-        sl('objectSize', 'office.rb.objectSize'),
-        sl('position', 'office.rb.position'),
-        sl('wrapText', 'office.rb.wrapText'),
+        { id: 'simpleFrame', labelKey: 'office.word.picture.styleSimpleFrame', compact: true, kind: 'frameWhite' },
+        { id: 'beveledMatte', labelKey: 'office.word.picture.styleBeveledMatte', compact: true, kind: 'bevel' },
+        { id: 'metalFrame', labelKey: 'office.word.picture.styleMetalFrame', compact: true, kind: 'frameGray' },
+        { id: 'dropShadow', labelKey: 'office.word.picture.styleDropShadow', compact: true, kind: 'shadow' },
+        { id: 'reflectedRounded', labelKey: 'office.word.picture.styleReflectedRounded', compact: true, kind: 'reflect' },
+        sl('pictureStylesMore', 'office.word.picture.stylesMore', { control: 'pictureStylesMore' }),
+      ],
+    },
+    {
+      // Word keeps Border in its own 73 px group after the style gallery.
+      id: 'pictureBorder',
+      labelKey: 'office.word.picture.border',
+      items: [
+        sl('pictureBorder', 'office.word.picture.border', { control: 'pictureBorder', labeled: true }),
       ],
     },
     {
       id: 'pictureArrange',
       labelKey: 'office.rb.group.arrange',
       items: [
-        sl('bringForward', 'office.rb.bringForward'),
-        sl('sendBackward', 'office.rb.sendBackward'),
-        sl('alignObjects', 'office.rb.alignObjects'),
-        sl('rotateObjects', 'office.rb.rotateObjects'),
-        sl('selectionPane', 'office.rb.selectionPane'),
+        sl('wrapText', 'office.rb.wrapText', { labeled: true }),
+        sl('alignObjects', 'office.rb.alignObjects', { labeled: true }),
+        sl('rotateObjects', 'office.rb.rotateObjects', { labeled: true }),
+      ],
+    },
+    {
+      id: 'pictureSize',
+      labelKey: 'office.rb.group.size',
+      items: [
+        sl('pictureCrop', 'office.word.picture.crop', { control: 'pictureCrop', compact: false }),
+        sl('pictureHeight', 'office.word.table.height', { control: 'metricSpin', compact: false }),
+        sl('pictureWidth', 'office.word.table.width', { control: 'metricSpin', compact: false }),
+        sl('lockAspectRatio', 'office.word.picture.lockAspect', { control: 'lockAspect', compact: false }),
+      ],
+    },
+    {
+      id: 'pictureAdjust',
+      labelKey: 'office.rb.group.adjust',
+      items: [
+        sl('formatPicture', 'office.word.picture.format', { compact: false, labeled: true }),
+        sl('resetPicture', 'office.word.picture.reset', { compact: false, labeled: true }),
+      ],
+    },
+    {
+      id: 'pictureDraw',
+      labelKey: 'office.rb.group.draw',
+      items: [
+        sl('drawing', 'office.word.picture.draw', { compact: false, labeled: true }),
+      ],
+    },
+    {
+      id: 'pictureAccessibility',
+      labelKey: 'office.rb.group.accessibility',
+      items: [
+        sl('altText', 'office.word.picture.altText', { compact: false, labeled: true }),
       ],
     },
   ],
@@ -1001,45 +1135,48 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
         sl('pageSizeMenu', 'office.rb.pageSize', { control: 'pageSizeMenu', compact: false }),
         sl('columnsMenu', 'office.rb.columns', { control: 'columnsMenu', compact: false }),
         sl('breaksMenu', 'office.rb.group.breaks', { control: 'breaksMenu', compact: false }),
-        sl('lineNumbers', 'office.word.lineNumbers', { control: 'lineNumbers', compact: false }),
-        sl('hyphenation', 'office.word.hyphenation', { control: 'hyphenation', compact: false }),
+        sl('lineNumbersMenu', 'office.word.lineNumbers', { control: 'lineNumbersMenu', compact: false }),
       ],
     },
     {
       id: 'paragraphLayout',
       labelKey: 'office.rb.group.paragraph',
       items: [
-        sl('layoutIndentDec', 'office.rb.indentDec'),
-        sl('layoutIndentInc', 'office.rb.indentInc'),
-        sl('spacingMenu', 'office.word.lineSpacing', { control: 'spacingMenu', compact: false }),
+        sl('metricIndentLeft', 'office.word.indentLeft', { control: 'metricSpin', compact: false }),
+        sl('metricIndentRight', 'office.word.indentRight', { control: 'metricSpin', compact: false }),
+        sl('metricSpaceBefore', 'office.word.spacingBefore', { control: 'metricSpin', compact: false }),
+        sl('metricSpaceAfter', 'office.word.spacingAfter', { control: 'metricSpin', compact: false }),
       ],
     },
     {
       id: 'pageBackgroundLayout',
       labelKey: 'office.rb.group.pageBackground',
       items: [
+        sl('layoutPageBorders', 'office.rb.pageBorders', { labeled: true }),
         sl('pageColorMenu', 'office.word.pageColor', { control: 'pageColorMenu', compact: false }),
-        sl('layoutPageBorders', 'office.rb.pageBorders'),
-        sl('watermark', 'office.rb.watermark'),
       ],
     },
-  ],
+    {
+      id: 'moreLayout',
+      labelKey: 'office.rb.moreOptions',
+      items: [
+        sl('layoutMore', 'office.rb.moreOptions', { control: 'layoutMore', compact: false }),
+      ],
+    },  ],
   references: [
     {
       id: 'toc',
       labelKey: 'office.rb.group.toc',
       items: [
-        sl('insertToc', 'office.word.toc', { compact: false, labeled: true }),
-        sl('updateToc', 'office.rb.updateToc'),
+        sl('insertToc', 'office.word.toc', { compact: false, labeled: true, caret: true }),
       ],
     },
     {
       id: 'notes',
       labelKey: 'office.rb.group.notes',
       items: [
-        sl('insertFootnote', 'office.word.footnote', { compact: false, labeled: true }),
-        sl('insertEndnote', 'office.word.endnote', { compact: false, labeled: true }),
-        sl('nextNote', 'office.rb.nextNote'),
+        sl('insertFootnote', 'office.word.footnote', { compact: false, labeled: true, row: 1 }),
+        sl('insertEndnote', 'office.word.endnote', { compact: false, labeled: true, row: 2, compactRow: true }),
       ],
     },
     {
@@ -1047,26 +1184,6 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       labelKey: 'office.rb.group.citations',
       items: [
         sl('insertCitation', 'office.rb.insertCitation', { compact: false, labeled: true }),
-        sl('bibliography', 'office.rb.bibliography'),
-      ],
-    },
-    {
-      id: 'captions',
-      labelKey: 'office.rb.group.captions',
-      items: [
-        sl('insertCaption', 'office.rb.insertCaption'),
-        sl('tableOfFigures', 'office.rb.tableOfFigures'),
-        sl('bookmarkRef', 'office.rb.bookmark'),
-        sl('crossRef', 'office.rb.crossReference'),
-      ],
-    },
-    {
-      id: 'index',
-      labelKey: 'office.rb.group.index',
-      items: [
-        sl('markEntry', 'office.rb.markEntry'),
-        sl('insertIndex', 'office.rb.insertIndex'),
-        sl('updateIndex', 'office.rb.updateIndex'),
       ],
     },
   ],
@@ -1077,8 +1194,8 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       items: [
         sl('spelling', 'office.word.spellcheck', { compact: false, labeled: true }),
         sl('wordCount', 'office.rb.wordCount', { compact: false, labeled: true }),
-        sl('thesaurus', 'office.rb.thesaurus'),
-        sl('accessibility', 'office.word.accessibility'),
+        sl('accessibility', 'office.word.accessibility', { compact: false, labeled: true }),
+        sl('markAllRead', 'office.rb.markAllRead', { labeled: true }),
       ],
     },
     {
@@ -1086,12 +1203,18 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       labelKey: 'office.rb.group.comments',
       items: [
         sl('reviewCommentNew', 'office.rb.newComment', { compact: false, labeled: true }),
-        sl('reviewCommentDelete', 'office.rb.deleteComment'),
+        sl('reviewCommentDelete', 'office.rb.deleteComment', { labeled: true }),
         sl('reviewCommentPrev', 'office.rb.prevComment'),
         sl('reviewCommentNext', 'office.rb.nextComment'),
         sl('showComments', 'office.rb.showComments', { compact: false, labeled: true }),
+      ],
+    },
+    {
+      id: 'markupView',
+      labelKey: 'office.rb.group.markupView',
+      items: [
         sl('filterComments', 'office.rb.filterComments', { control: 'commentFilterMenu', compact: false }),
-        sl('markAllRead', 'office.rb.markAllRead'),
+        sl('markup', 'office.rb.markup', { control: 'markupMenu', compact: false }),
       ],
     },
     {
@@ -1099,17 +1222,8 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       labelKey: 'office.rb.group.tracking',
       items: [
         sl('trackChanges', 'office.track.toggle', { compact: false, labeled: true }),
-        sl('markup', 'office.rb.markup', { control: 'markupMenu', compact: false }),
-        sl('acceptAll', 'office.rb.acceptAll', { caret: true }),
-        sl('rejectAll', 'office.rb.rejectAll', { caret: true }),
-        sl('reviewPane', 'office.track.title'),
-      ],
-    },
-    {
-      id: 'protect',
-      labelKey: 'office.rb.group.protect',
-      items: [
-        sl('restrictEditing', 'office.rb.restrictEditing'),
+        sl('acceptAll', 'office.rb.acceptAll', { caret: true, labeled: true }),
+        sl('rejectAll', 'office.rb.rejectAll', { caret: true, labeled: true }),
       ],
     },
   ],
@@ -1118,19 +1232,17 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       id: 'views',
       labelKey: 'office.rb.group.views',
       items: [
-        sl('printLayout', 'office.rb.printLayout', { compact: false, labeled: true }),
+        sl('separatePages', 'office.rb.separatePages', { compact: false, labeled: true }),
         sl('readMode', 'office.word.reading', { compact: false, labeled: true }),
-        sl('webLayout', 'office.rb.webLayout', { compact: false, labeled: true }),
-        sl('immersive', 'office.word.immersive'),
+        sl('immersive', 'office.word.immersive', { labeled: true }),
       ],
     },
     {
-      id: 'pageMovement',
-      labelKey: 'office.rb.group.pageMovement',
+      id: 'zoomGroup',
+      labelKey: 'office.rb.group.zoom',
       items: [
-        sl('separatePages', 'office.rb.separatePages', { compact: false, labeled: true }),
-        sl('darkMode', 'office.word.dark', { compact: false, labeled: true }),
-        sl('switchBackground', 'office.rb.switchBackground', { compact: false, labeled: true }),
+        sl('zoom', 'office.status.zoom', { control: 'zoomMenu', compact: false }),
+        sl('zoom100', 'office.rb.zoom100', { labeled: true }),
       ],
     },
     {
@@ -1139,20 +1251,17 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       items: [
         sl('ruler', 'office.word.ruler', { compact: false, labeled: true }),
         sl('navigation', 'office.word.navigation', { compact: false, labeled: true }),
-        sl('viewHeaderFooter', 'office.rb.viewHeaderFooter'),
-        sl('viewFootnotes', 'office.rb.viewFootnotes'),
-        sl('viewEndnotes', 'office.rb.viewEndnotes'),
+        sl('viewHeaderFooter', 'office.rb.viewHeaderFooter', { labeled: true }),
+        sl('viewFootnotes', 'office.rb.viewFootnotes', { labeled: true }),
+        sl('viewEndnotes', 'office.rb.viewEndnotes', { labeled: true }),
       ],
     },
     {
-      id: 'zoomGroup',
-      labelKey: 'office.rb.group.zoom',
+      id: 'pageMovement',
+      labelKey: 'office.rb.group.darkMode',
       items: [
-        sl('zoom', 'office.status.zoom', { control: 'zoomMenu', compact: false }),
-        sl('zoom100', 'office.rb.zoom100'),
-        sl('pageWidth', 'office.rb.pageWidth'),
-        sl('wholePage', 'office.rb.wholePage'),
-        sl('fullscreen', 'office.rb.fullscreen'),
+        sl('darkMode', 'office.word.dark', { compact: false, labeled: true }),
+        sl('switchBackground', 'office.rb.switchBackground', { compact: false, labeled: true }),
       ],
     },
   ],
@@ -1163,7 +1272,6 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       items: [
         sl('help', 'office.rb.help', { compact: false, labeled: true }),
         sl('shortcuts', 'office.rb.shortcuts', { compact: false, labeled: true }),
-        sl('feedback', 'office.rb.feedback'),
       ],
     },
   ],
@@ -1172,6 +1280,57 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
 export function wordSingleLineGroups(id: WordRibbonTabId): WordRibbonGroup[] {
   return WORD_SINGLE_LINE_RIBBON[id] ?? WORD_RIBBON.find((tab) => tab.id === id)?.groups ?? [];
 }
+
+/**
+ * Word's Classic Ribbon exposes the same commands as the Single-Line ribbon, just
+ * with group captions and icon-over-label buttons. It therefore reuses the web
+ * item set instead of the desktop-class WORD_RIBBON definitions.
+ */
+export function wordClassicGroups(id: WordRibbonTabId): WordRibbonGroup[] {
+  // Word's classic Home ribbon keeps the fuller formatting group (rows + inline
+  // subscript/superscript/change case and sort/marks) that the single line hides.
+  if (id === 'home') {
+    const home = WORD_RIBBON.find((tab) => tab.id === 'home');
+    return [
+      {
+        id: 'undoClassic',
+        labelKey: 'office.rb.group.undo',
+        items: [
+          { id: 'undo', labelKey: 'office.word.undo', compact: true },
+          { id: 'redo', labelKey: 'office.word.redo', compact: true },
+        ],
+      },
+      ...(home?.groups.map((group) => ({
+        ...group,
+        items: group.items.map((item) => ({ ...item })).filter((item) => !item.hiddenFromRibbon),
+      })) ?? []),
+    ];
+  }
+  return wordSingleLineGroups(id)
+    .filter((group) => group.id !== 'moreLayout')
+    .map((group) => {
+      const extras = CLASSIC_EXTRA_ITEMS[id]?.[group.id] ?? [];
+      return {
+        ...group,
+        items: [
+          ...group.items.map((item) => (
+            !item.control && item.labeled ? { ...item, large: true, compact: false } : item
+          )),
+          ...extras,
+        ],
+      };
+    });
+}
+
+/** Controls Word's classic ribbon adds on top of the single-line command set. */
+const CLASSIC_EXTRA_ITEMS: Partial<Record<WordRibbonTabId, Record<string, WordRibbonItem[]>>> = {
+  references: {
+    notes: [
+      { id: 'viewFootnotes', labelKey: 'office.rb.viewFootnotes', compact: false, labeled: true, row: 2, compactRow: true },
+      { id: 'viewEndnotes', labelKey: 'office.rb.viewEndnotes', compact: false, labeled: true, row: 2, compactRow: true },
+    ],
+  },
+};
 
 /** Icon name for ribbon commands, mapped 1:1 to Microsoft Word 365 Web Fluent UI icons. */
 export const WORD_COMMAND_ICONS: Record<string, string> = {
@@ -1198,6 +1357,10 @@ export const WORD_COMMAND_ICONS: Record<string, string> = {
   selectAll: 'select_all_on',
   indentDec: 'text-indent-dec',
   indentInc: 'text-indent-inc',
+  multilevelList: 'multilevel_list',
+  textDirectionLtr: 'text_direction_ltr',
+  textDirectionRtl: 'text_direction_rtl',
+  specialIndent: 'special_indent',
   shading: 'color_fill',
   paste: 'clipboard',
   pasteKeep: 'clipboard',
@@ -1273,6 +1436,24 @@ export const WORD_COMMAND_ICONS: Record<string, string> = {
   blankPage: 'document_add',
   pageBreak: 'document_page_break',
   table: 'table',
+  tableColor: 'color_fill',
+  cellShading: 'color_fill',
+  styleOptions: 'options',
+  tableStyleMore: 'chevron_down',
+  tableMore: 'options',
+  tableSelectMenu: 'cursor',
+  tableDeleteMenu: 'delete',
+  tableInsertMenu: 'table',
+  tableRowHeight: 'table',
+  tableColWidth: 'table',
+  tableAlignMenu: 'align-left',
+  tableBordersMenu: 'grid',
+  pictureStylesMore: 'chevron_down',
+  pictureBorder: 'border_outside',
+  pictureCrop: 'image',
+  formatPicture: 'image',
+  tablePinRows: 'bookmark',
+  tableUnpinRows: 'bookmark',
   tableInsertRowAbove: 'table-stack-above',
   tableInsertRowBelow: 'table-stack-below',
   tableInsertColumnLeft: 'table-stack-left',
@@ -1314,6 +1495,12 @@ export const WORD_COMMAND_ICONS: Record<string, string> = {
   newComment: 'comment_add',
   header: 'header',
   footer: 'footer',
+  headerFooterMenu: 'document_header_footer',
+  removeHeader: 'delete',
+  removeFooter: 'delete',
+  tableSort: 'sortParagraphs',
+  tableAutoFit: 'table-resize-column',
+  tableProperties: 'options',
   pageNumber: 'document_page_number',
   textBox: 'textbox',
   equation: 'sigma',
@@ -1381,6 +1568,7 @@ export const WORD_COMMAND_ICONS: Record<string, string> = {
   columnsMore: 'column_triple',
   breaksMenu: 'document_split_hint',
   breakPage: 'document_page_break',
+  breakColumn: 'column_double_compare',
   breakSection: 'document_split_hint',
   layoutIndentDec: 'text-indent-dec',
   layoutIndentInc: 'text-indent-inc',
@@ -1403,14 +1591,49 @@ export const WORD_COMMAND_ICONS: Record<string, string> = {
   tableBorderNone: 'border_none',
 };
 
+import { WORD_MS_ICON_PATHS } from './word-ms-icons';
+import { WORD_MS_ICON_FILLS, WORD_MS_ICON_VIEWBOX } from './word-ms-icon-fills';
+
 /** Fluent UI System Icons (the icon set used by Office for the web). */
 export function wordIconPaths(commandId: string): string[] {
   const name = WORD_COMMAND_ICONS[commandId];
   return name ? OFFICE_ICON_PATHS[name] ?? FLUENT_ICON_PATHS[name] ?? [] : [];
 }
 
+/** Microsoft icons lifted from Word (2048x2048 viewBox) keyed by our command ids. */
+const MS_ICON_ALIASES: Record<string, string> = {
+  // Word's Insert Table button uses the Microsoft artwork (grid with the dark blue
+  // header row), not the plain Fluent grid the plugin used to draw.
+  table: 'tableGrid',
+  spacingMenu: 'lineSpacing',
+  bordersMenu: 'paragraphBorders',
+  marginsMenu: 'margins',
+  orientationMenu: 'orientation',
+  pageSizeMenu: 'pageSize',
+  columnsMenu: 'columns',
+  columnsMore: 'columns',
+  lineNumbersMenu: 'lineNumbers',
+  layoutPageBorders: 'pageBorders',
+  layoutPageColor: 'pageColor',
+  pageColorMenu: 'pageColor',
+  insertTocInsert: 'insertToc',
+  viewEndnotes: 'insertEndnote',
+  reviewCommentNew: 'newComment',
+  trackChanges: 'markup',
+};
+
 /** Full Office SVG markup for a command, so multiple paths/fills render intact. */
 export function wordIconSvg(commandId: string): string {
+  const resolved = MS_ICON_ALIASES[commandId] ?? commandId;
+  const filled = WORD_MS_ICON_FILLS[commandId] ?? WORD_MS_ICON_FILLS[resolved];
+  if (filled?.length) {
+    const box = WORD_MS_ICON_VIEWBOX[commandId] ?? WORD_MS_ICON_VIEWBOX[resolved] ?? '0 0 2048 2048';
+    return `<svg viewBox="${box}" aria-hidden="true">${filled.map((p) => `<path d="${p.d}" fill="${p.fill}"/>`).join('')}</svg>`;
+  }
+  const ms = WORD_MS_ICON_PATHS[commandId] ?? WORD_MS_ICON_PATHS[resolved];
+  if (ms?.length) {
+    return `<svg viewBox="0 0 2048 2048" fill="currentColor" aria-hidden="true">${ms.map((d) => `<path d="${d}"/>`).join('')}</svg>`;
+  }
   const name = WORD_COMMAND_ICONS[commandId];
   const body = name ? OFFICE_ICON_SVG[name] ?? null : null;
   if (!body) {
@@ -1428,3 +1651,8 @@ export function wordLayeredIconSvg(baseKey: string, accentKey: string): string {
   const accentLayer = accent ? `<g class="op-icon-accent">${accent}</g>` : '';
   return `<svg viewBox="0 0 20 20" aria-hidden="true">${accentLayer}${base}</svg>`;
 }
+
+/** Word's strip shows six table styles plus the expander; the rest live in "More". */
+export const TABLE_STYLE_MORE_ITEMS: WordRibbonItem[] = [
+  sl('tableStylePlain5', 'office.word.table.stylePlain5', { compact: false }),
+];

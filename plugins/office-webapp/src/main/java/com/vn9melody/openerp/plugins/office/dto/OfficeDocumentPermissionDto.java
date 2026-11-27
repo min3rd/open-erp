@@ -1,17 +1,19 @@
 package com.vn9melody.openerp.plugins.office.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
 public record OfficeDocumentPermissionDto(
-        UUID id,
-        UUID documentId,
-        String subjectType,
-        UUID subjectId,
-        String permission,
-        UUID createdBy,
-        Instant createdAt) {
+        @JsonProperty("id") UUID id,
+        @JsonProperty("document_id") UUID documentId,
+        @JsonProperty("subject_type") String subjectType,
+        @JsonProperty("subject_id") UUID subjectId,
+        @JsonProperty("permission") String permission,
+        @JsonProperty("created_by") UUID createdBy,
+        @JsonProperty("created_at") Instant createdAt) {
 
     public static OfficeDocumentPermissionDto from(Map<String, Object> row) {
         return new OfficeDocumentPermissionDto(

@@ -12,6 +12,7 @@ const MAX_STREAM_BYTES = 100 * 1024 * 1024;
 const FREESECT = 0xffffffff;
 const ENDOFCHAIN = 0xfffffffe;
 const SPECIAL_SECTOR = 0xfffffffc;
+const NOSTREAM = 0xffffffff;
 
 /**
  * Pure TypeScript reader for Microsoft Compound File Binary Format ([MS-CFB]),
@@ -43,14 +44,24 @@ export function readOle2(buffer: ArrayBuffer | Uint8Array): Ole2Archive {
   const numDifatSectors = view.getUint32(72, true);
 
   const maxDataSectors = Math.floor(Math.max(0, bytes.byteLength - sectorSize) / sectorSize) + 1;
-  if (numFatSectors === 0 || numFatSectors > MAX_SECTORS || numDifatSectors > MAX_SECTORS) {
+  if (numFatSectors === 0 || numFatSectors > MAX_SECTORS || numDifatSectors > MAX_SECTORS
+    || numFatSectors > maxDataSectors) {
     throw new OfficeBinaryError('OFFICE_OLE2_TOO_LARGE');
   }
 
   const fatSectorIds: number[] = [];
+  const seenFat = new Set<number>();
+  const pushFatSector = (sectorId: number): void => {
+    if (sectorId >= SPECIAL_SECTOR) return;
+    if (seenFat.has(sectorId) || sectorId >= maxDataSectors) {
+      throw new OfficeBinaryError('OFFICE_OLE2_CORRUPT', { reason: 'fat-sector-invalid', sectorId });
+    }
+    seenFat.add(sectorId);
+    fatSectorIds.push(sectorId);
+  };
+
   for (let index = 0; index < 109 && fatSectorIds.length < numFatSectors; index++) {
-    const sector = view.getUint32(76 + index * 4, true);
-    if (sector < SPECIAL_SECTOR) fatSectorIds.push(sector);
+    pushFatSector(view.getUint32(76 + index * 4, true));
   }
   if (firstDifatSector < SPECIAL_SECTOR && numDifatSectors > 0) {
     let difatSector = firstDifatSector;
@@ -63,8 +74,7 @@ export function readOle2(buffer: ArrayBuffer | Uint8Array): Ole2Archive {
       seenDifat.add(difatSector);
       const offset = sectorOffset(difatSector, sectorSize, bytes.byteLength);
       for (let slot = 0; slot < perDifat && fatSectorIds.length < numFatSectors; slot++) {
-        const entry = view.getUint32(offset + slot * 4, true);
-        if (entry < SPECIAL_SECTOR) fatSectorIds.push(entry);
+        pushFatSector(view.getUint32(offset + slot * 4, true));
       }
       difatSector = view.getUint32(offset + perDifat * 4, true);
     }
@@ -131,22 +141,33 @@ export function readOle2(buffer: ArrayBuffer | Uint8Array): Ole2Archive {
     throw new OfficeBinaryError('OFFICE_OLE2_CORRUPT', { reason: 'directory-empty' });
   }
   const dirView = new DataView(dirBytes.buffer, dirBytes.byteOffset, dirBytes.byteLength);
-  interface DirEntry { name: string; objectType: number; startSector: number; size: number }
+  interface DirEntry {
+    index: number;
+    name: string;
+    objectType: number;
+    leftSiblingId: number;
+    rightSiblingId: number;
+    childId: number;
+    startSector: number;
+    size: number;
+  }
   const dirEntries: DirEntry[] = [];
-  for (let offset = 0; offset + 128 <= dirBytes.byteLength; offset += 128) {
+  for (let offset = 0, idx = 0; offset + 128 <= dirBytes.byteLength; offset += 128, idx++) {
     const objectType = dirBytes[offset + 66];
-    if (objectType === 0) continue;
     const nameLen = dirView.getUint16(offset + 64, true);
     const charBytes = Math.max(0, Math.min(64, nameLen) - 2);
-    const name = decodeUtf16Le(dirBytes.subarray(offset, offset + charBytes));
+    const name = objectType === 0 ? '' : decodeUtf16Le(dirBytes.subarray(offset, offset + charBytes));
+    const leftSiblingId = dirView.getUint32(offset + 68, true);
+    const rightSiblingId = dirView.getUint32(offset + 72, true);
+    const childId = dirView.getUint32(offset + 76, true);
     const startSector = dirView.getUint32(offset + 116, true);
     const lowSize = dirView.getUint32(offset + 120, true);
     const highSize = majorVersion === 4 ? dirView.getUint32(offset + 124, true) : 0;
-    const size = highSize * 0x100000000 + lowSize;
+    const size = objectType === 0 ? 0 : highSize * 0x100000000 + lowSize;
     if (size > MAX_STREAM_BYTES) {
       throw new OfficeBinaryError('OFFICE_OLE2_TOO_LARGE');
     }
-    dirEntries.push({ name, objectType, startSector, size });
+    dirEntries.push({ index: idx, name, objectType, leftSiblingId, rightSiblingId, childId, startSector, size });
   }
 
   const rootEntry = dirEntries.find((entry) => entry.objectType === 5);
@@ -189,22 +210,55 @@ export function readOle2(buffer: ArrayBuffer | Uint8Array): Ole2Archive {
     return output;
   };
 
+  // Walk root storage BST first so nested embedded objects never overwrite root streams.
+  const rootStreamIndices = new Set<number>();
+  if (rootEntry && rootEntry.childId !== NOSTREAM) {
+    const queue = [rootEntry.childId];
+    const visited = new Set<number>();
+    while (queue.length) {
+      const curIdx = queue.pop()!;
+      if (curIdx === NOSTREAM || curIdx >= dirEntries.length || visited.has(curIdx)) continue;
+      visited.add(curIdx);
+      const node = dirEntries[curIdx];
+      if (node.objectType === 2) rootStreamIndices.add(curIdx);
+      if (node.leftSiblingId !== NOSTREAM) queue.push(node.leftSiblingId);
+      if (node.rightSiblingId !== NOSTREAM) queue.push(node.rightSiblingId);
+    }
+  }
+
   const entries = new Map<string, Uint8Array>();
   const lowerLookup = new Map<string, string>();
   let totalStreamBytes = 0;
-  for (const entry of dirEntries) {
-    if (entry.objectType !== 2) continue;
+  const readEntryBytes = (entry: DirEntry): Uint8Array => {
     totalStreamBytes += entry.size;
     if (totalStreamBytes > MAX_STREAM_BYTES) {
       throw new OfficeBinaryError('OFFICE_OLE2_TOO_LARGE');
     }
-    const data = entry.size === 0
+    return entry.size === 0
       ? new Uint8Array(0)
       : entry.size < miniStreamCutoff && miniStream.byteLength > 0 && miniFat.length > 0
         ? readMiniChain(entry.startSector, entry.size)
         : readFatChain(entry.startSector, entry.size);
+  };
+
+  // First pass: root-level streams
+  for (const idx of rootStreamIndices) {
+    const entry = dirEntries[idx];
+    const data = readEntryBytes(entry);
     entries.set(entry.name, data);
     lowerLookup.set(entry.name.toLowerCase(), entry.name);
+  }
+  // Second pass: remaining streams (do not overwrite root-level stream keys)
+  for (const entry of dirEntries) {
+    if (entry.objectType !== 2 || rootStreamIndices.has(entry.index)) continue;
+    const data = readEntryBytes(entry);
+    const key = rootStreamIndices.size === 0 || (!entries.has(entry.name) && !lowerLookup.has(entry.name.toLowerCase()))
+      ? entry.name
+      : `embedded/${entry.index}/${entry.name}`;
+    entries.set(key, data);
+    if (!lowerLookup.has(key.toLowerCase())) {
+      lowerLookup.set(key.toLowerCase(), key);
+    }
   }
 
   return {

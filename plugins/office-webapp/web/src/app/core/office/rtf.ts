@@ -1,4 +1,5 @@
 import type { WordBlock, WordCellSpan, WordCellStyle, WordDocument, WordParagraph, WordRun } from './types';
+import { sanitizeLinkUrl } from './url-safety';
 import { buildSyntheticWordPackage } from './word-synthetic';
 
 interface RtfGroupState {
@@ -14,6 +15,7 @@ interface RtfGroupState {
   colorIndex: number;
   highlightIndex: number;
   uc: number;
+  skipAnsi: number;
   dest: string;
   skip: boolean;
 }
@@ -77,9 +79,10 @@ const IGNORED_DESTINATIONS = new Set([
  * Unicode (`\uN`), codepages (1252/1258), headings, lists, merged/shaded tables,
  * inline PNG/JPEG pictures, hyperlinks, headers/footers, and footnotes.
  */
-export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
-  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
-  const src = new TextDecoder('latin1').decode(bytes);
+export function parseRtf(buffer: ArrayBuffer | Uint8Array | string): WordDocument {
+  const src = typeof buffer === 'string'
+    ? buffer
+    : new TextDecoder('latin1').decode(buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer));
   if (!src.trimStart().startsWith('{\\rtf')) {
     throw new Error('OFFICE_DOCX_PARSE_FAILED');
   }
@@ -144,9 +147,11 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
     colorIndex: 0,
     highlightIndex: 0,
     uc: 1,
+    skipAnsi: 0,
     dest: 'body',
     skip: false,
   }];
+  let lastBorderEdge: 'top' | 'bottom' | 'left' | 'right' | null = null;
   const top = () => stack[stack.length - 1];
 
   const nearestStop = (stops: number[], val: number): number => {
@@ -381,19 +386,19 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
     }
   };
 
+  const CTRL_RE = /([a-zA-Z]+)(-?\d+)? ?/y;
   let i = 0;
-  let skipAnsi = 0;
   const len = src.length;
   while (i < len) {
     const ch = src[i];
     if (ch === '{') {
       const parent = top();
-      stack.push({ ...parent });
+      stack.push({ ...parent, skipAnsi: 0 });
       i++;
       continue;
     }
     if (ch === '}') {
-      const popped = stack.pop();
+      const popped = stack.length > 1 ? stack.pop() : undefined;
       const parentState = stack[stack.length - 1];
       if (popped?.dest === 'pict' && parentState?.dest !== 'pict' && pictHex.length > 0 && pictKind) {
         const imgBytes = hexToBytes(pictHex);
@@ -416,7 +421,7 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
       }
       if (popped?.dest === 'fldinst' && parentState?.dest !== 'fldinst') {
         const linkMatch = /HYPERLINK\s+(?:"([^"]+)"|(\S+))/i.exec(fieldInstrBuf);
-        if (linkMatch) activeFieldLink = linkMatch[1] ?? linkMatch[2];
+        if (linkMatch) activeFieldLink = sanitizeLinkUrl(linkMatch[1] ?? linkMatch[2]);
         fieldInstrBuf = '';
       }
       if (popped?.dest === 'footnote' && parentState?.dest !== 'footnote' && footnoteBuf.trim()) {
@@ -448,34 +453,43 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
         continue;
       }
       if (next === '\\' || next === '{' || next === '}') {
-        if (skipAnsi > 0) skipAnsi--;
+        if (top().skipAnsi > 0) top().skipAnsi--;
         else appendText(next);
         i++;
         continue;
       }
       if (next === '~') {
-        if (skipAnsi > 0) skipAnsi--;
+        if (top().skipAnsi > 0) top().skipAnsi--;
         else appendText('\u00A0');
         i++;
         continue;
       }
       if (next === '_' || next === '-') {
-        if (skipAnsi > 0) skipAnsi--;
+        if (top().skipAnsi > 0) top().skipAnsi--;
         else appendText(next === '_' ? '\u2011' : '\u00AD');
         i++;
         continue;
       }
       if (next === '\'') {
-        const hex = src.slice(i + 1, i + 3);
-        const byte = /^[0-9a-fA-F]{2}$/.test(hex) ? parseInt(hex, 16) : -1;
-        if (byte >= 0) {
-          if (skipAnsi > 0) {
-            skipAnsi--;
-          } else {
+        const bytesBuf: number[] = [];
+        let cpPos = i - 1;
+        while (cpPos < len) {
+          let look = cpPos;
+          while (look < len && (src[look] === '\r' || src[look] === '\n')) look++;
+          if (look + 4 > len || src[look] !== '\\' || src[look + 1] !== '\'') break;
+          const hex = src.slice(look + 2, look + 4);
+          if (!/^[0-9a-fA-F]{2}$/.test(hex)) break;
+          const byte = parseInt(hex, 16);
+          if (top().skipAnsi > 0) top().skipAnsi--;
+          else bytesBuf.push(byte);
+          cpPos = look + 4;
+        }
+        if (cpPos > i) {
+          if (bytesBuf.length) {
             const effectiveCp = fontCharsets.get(top().fontIndex) ?? codePage;
-            appendText(decodeRtfByte(byte, effectiveCp));
+            appendText(decodeRtfBytes(bytesBuf, effectiveCp));
           }
-          i += 3;
+          i = cpPos;
           continue;
         }
       }
@@ -485,7 +499,8 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
         continue;
       }
 
-      const wordMatch = /^([a-zA-Z]+)(-?\d+)? ?/.exec(src.slice(i));
+      CTRL_RE.lastIndex = i;
+      const wordMatch = CTRL_RE.exec(src);
       if (!wordMatch) {
         i++;
         continue;
@@ -497,7 +512,7 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
       if (ctrl === 'u' && param !== undefined) {
         const code = param < 0 ? param + 65536 : param;
         appendText(String.fromCharCode(code));
-        skipAnsi = top().uc;
+        top().skipAnsi = top().uc;
         continue;
       }
       if (ctrl === 'uc' && param !== undefined) {
@@ -507,7 +522,7 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
 
       // Check destination controls
       if (ctrl === 'fldinst') {
-        if (top().dest === 'body' || top().dest === 'fldrslt') {
+        if (top().dest === 'body' || top().dest === 'fldrslt' || top().dest === 'ignorable') {
           top().dest = 'fldinst';
           top().skip = false;
           fieldInstrBuf = '';
@@ -528,7 +543,7 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
         inFieldDepth = stack.length - 1;
         continue;
       }
-      if (ctrl === 'shppict') {
+      if (ctrl === 'shppict' || ctrl === 'shpinst') {
         if (top().dest === 'body' || top().dest === 'ignorable' || top().dest === 'fldrslt') {
           top().dest = 'body';
           top().skip = false;
@@ -591,8 +606,16 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
         continue;
       }
       if (st.skip && st.dest !== 'body' && st.dest !== 'fldrslt') {
-        if ((st.dest === 'footnote' || st.dest.startsWith('header') || st.dest.startsWith('footer')) && ctrl === 'f' && param !== undefined) {
-          st.fontIndex = param;
+        if (st.dest === 'footnote' || st.dest.startsWith('header') || st.dest.startsWith('footer')) {
+          if (ctrl === 'f' && param !== undefined) st.fontIndex = param;
+          else if (ctrl === 'par' || ctrl === 'line') appendText('\n');
+          else if (ctrl === 'tab') appendText('\t');
+          else if (ctrl === 'emdash') appendText('—');
+          else if (ctrl === 'endash') appendText('–');
+          else if (ctrl === 'lquote') appendText('‘');
+          else if (ctrl === 'rquote') appendText('’');
+          else if (ctrl === 'ldblquote') appendText('“');
+          else if (ctrl === 'rdblquote') appendText('”');
         }
         continue;
       }
@@ -649,7 +672,7 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
             pProps.style = `Heading${lvl}`;
           }
           break;
-        case 'ls': pProps.listType = 'bullet'; break;
+        case 'ls': pProps.listType = param === 0 ? undefined : 'bullet'; break;
         case 'pn': pProps.listType = 'bullet'; break;
         case 'par': commitParagraph(true); break;
         case 'line': appendText('\n'); break;
@@ -668,6 +691,7 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
         case 'trowd':
           currentRowDefs = [];
           currentCellDef = {};
+          lastBorderEdge = null;
           currentRowHeightPx = undefined;
           break;
         case 'trrh':
@@ -680,14 +704,21 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
         case 'clmrg': currentCellDef.hMerge = 'cont'; break;
         case 'clvmgf': currentCellDef.vMerge = 'restart'; break;
         case 'clvmrg': currentCellDef.vMerge = 'continue'; break;
-        case 'clbrdrt': currentCellDef.borderTop = true; break;
-        case 'clbrdrb': currentCellDef.borderBottom = true; break;
-        case 'clbrdrl': currentCellDef.borderLeft = true; break;
-        case 'clbrdrr': currentCellDef.borderRight = true; break;
+        case 'clbrdrt': currentCellDef.borderTop = true; lastBorderEdge = 'top'; break;
+        case 'clbrdrb': currentCellDef.borderBottom = true; lastBorderEdge = 'bottom'; break;
+        case 'clbrdrl': currentCellDef.borderLeft = true; lastBorderEdge = 'left'; break;
+        case 'clbrdrr': currentCellDef.borderRight = true; lastBorderEdge = 'right'; break;
+        case 'brdrnone':
+          if (lastBorderEdge === 'top') currentCellDef.borderTop = false;
+          else if (lastBorderEdge === 'bottom') currentCellDef.borderBottom = false;
+          else if (lastBorderEdge === 'left') currentCellDef.borderLeft = false;
+          else if (lastBorderEdge === 'right') currentCellDef.borderRight = false;
+          break;
         case 'cellx':
           if (param !== undefined) {
             currentRowDefs.push({ ...currentCellDef, rightTwips: param });
             currentCellDef = {};
+            lastBorderEdge = null;
           }
           break;
         case 'cell':
@@ -714,8 +745,8 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
       continue;
     }
 
-    if (skipAnsi > 0) {
-      skipAnsi--;
+    if (top().skipAnsi > 0) {
+      top().skipAnsi--;
       i++;
       continue;
     }
@@ -724,9 +755,9 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
       j++;
     }
     const slice = src.slice(i, j);
-    if (skipAnsi > 0 && slice.length > 0) {
-      const consume = Math.min(skipAnsi, slice.length);
-      skipAnsi -= consume;
+    if (top().skipAnsi > 0 && slice.length > 0) {
+      const consume = Math.min(top().skipAnsi, slice.length);
+      top().skipAnsi -= consume;
       appendText(slice.slice(consume));
     } else {
       appendText(slice);
@@ -772,8 +803,8 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
       roots: { footnote: null, endnote: null },
     };
   }
-  const resolvedHeader = (headerText || headerAltText).trim();
-  const resolvedFooter = (footerText || footerAltText).trim();
+  const resolvedHeader = (headerText || headerAltText).trim().normalize('NFC');
+  const resolvedFooter = (footerText || footerAltText).trim().normalize('NFC');
   if (resolvedHeader || resolvedFooter) {
     const dummyNode = { name: 'w:sectPr', attrs: {}, text: '', children: [] };
     document.sections = [{
@@ -805,7 +836,6 @@ export function parseRtf(buffer: ArrayBuffer | Uint8Array): WordDocument {
 
 function charsetToCodePage(charset: number): number | undefined {
   const table: Record<number, number> = {
-    0: 1252,
     163: 1258,
     238: 1250,
     204: 1251,
@@ -817,6 +847,23 @@ function charsetToCodePage(charset: number): number | undefined {
     222: 874,
   };
   return table[charset];
+}
+
+function decodeRtfBytes(rawBytes: number[], codePage: number): string {
+  if (rawBytes.length === 1 && rawBytes[0] < 0x80) return String.fromCharCode(rawBytes[0]);
+  if (codePage === 65001) {
+    try { return new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(rawBytes)); } catch { /* fallback */ }
+  }
+  const charsetMap: Record<number, string> = {
+    932: 'shift_jis',
+    936: 'gbk',
+    949: 'euc-kr',
+    950: 'big5',
+  };
+  if (charsetMap[codePage]) {
+    try { return new TextDecoder(charsetMap[codePage], { fatal: false }).decode(new Uint8Array(rawBytes)); } catch { /* fallback */ }
+  }
+  return rawBytes.map((b) => decodeRtfByte(b, codePage)).join('');
 }
 
 function decodeRtfByte(byte: number, codePage: number): string {

@@ -120,7 +120,7 @@ const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     </w:p>
     <w:p>
       <w:r><w:t>Công thức toán: </w:t></w:r>
-      <m:oMath><m:r><m:t>E</m:t></m:r><m:r><m:t>=</m:t></m:r><m:f><m:num><m:r><m:t>a+b</m:t></m:r></m:num><m:den><m:r><m:t>c</m:t></m:r></m:den></m:f><m:sSup><m:e><m:r><m:t>x</m:t></m:r></m:e><m:sup><m:r><m:t>2</c:t></m:r></m:sup></m:sSup></m:oMath>
+      <m:oMath><m:r><m:t>E</m:t></m:r><m:r><m:t>=</m:t></m:r><m:f><m:num><m:r><m:t>a+b</m:t></m:r></m:num><m:den><m:r><m:t>c</m:t></m:r></m:den></m:f><m:sSup><m:e><m:r><m:t>x</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup></m:oMath>
     </w:p>
     <w:p>
       <w:r>

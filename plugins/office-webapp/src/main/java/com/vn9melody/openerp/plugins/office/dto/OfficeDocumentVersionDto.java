@@ -1,19 +1,22 @@
 package com.vn9melody.openerp.plugins.office.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
 public record OfficeDocumentVersionDto(
-        UUID id,
-        UUID documentId,
-        int versionNumber,
-        long sizeBytes,
-        String storageKey,
-        String checksumSha256,
-        String changeNote,
-        UUID createdBy,
-        Instant createdAt) {
+        @JsonProperty("id") UUID id,
+        @JsonProperty("document_id") UUID documentId,
+        @JsonProperty("version_number") int versionNumber,
+        @JsonProperty("size_bytes") long sizeBytes,
+        @JsonIgnore String storageKey,
+        @JsonProperty("checksum_sha256") String checksumSha256,
+        @JsonProperty("change_note") String changeNote,
+        @JsonProperty("created_by") UUID createdBy,
+        @JsonProperty("created_at") Instant createdAt) {
 
     public static OfficeDocumentVersionDto from(Map<String, Object> row) {
         return new OfficeDocumentVersionDto(

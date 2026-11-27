@@ -377,6 +377,7 @@
   overflow-y: hidden;
   scrollbar-width: none;
 }
+.op-shell-word .op-ribbon-word { overflow: hidden; }
 .op-ribbon-word::-webkit-scrollbar { display: none; }
 .op-ribbon-word .op-rb-group[data-group='clipboard'] .op-rb-row {
   display: grid;
@@ -391,95 +392,268 @@
 .op-ribbon-word .op-rb-group[data-group='clipboard'] .op-rb-row > :nth-child(4) { grid-area: 3 / 2; }
 /* Table Design gallery: Word draws the presets as bordered thumbnails. */
 /* Table Design gallery: Word draws the presets as small table thumbnails. */
-.op-rb-table-thumb { display: block; width: 46px; height: 26px; margin-bottom: 2px; border: 1px solid #8a8a8a;
-  background:
-    repeating-linear-gradient(to right, transparent 0 14px, #b9b9b9 14px 15px),
-    repeating-linear-gradient(to bottom, transparent 0 8px, #b9b9b9 8px 9px),
-    #fff; }
-.op-rb-table-thumb[data-preset='tableStyleHeader'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #9bb7d9 14px 15px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #9bb7d9 8px 9px),
-  linear-gradient(#d9e2f3 0 9px, #fff 9px 100%); }
-.op-rb-table-thumb[data-preset='tableStyleBanded'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #b9b9b9 14px 15px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #b9b9b9 8px 9px),
-  linear-gradient(#fff 0 9px, #f2f2f2 9px 18px, #fff 18px 100%); }
-.op-rb-table-thumb[data-preset='tableStyleNone'] { border-color: #c8c8c8; background: #fff; }
-.op-rb-table-thumb[data-preset='tableStyleGrid'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #b9b9b9 14px 15px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #b9b9b9 8px 9px),
-  #fff; }
-.op-rb-table-thumb[data-preset='tableStyleList'] { background:
-  repeating-linear-gradient(to bottom, transparent 0 8px, #b9b9b9 8px 9px),
-  linear-gradient(#ededed 0 9px, #fff 9px 100%); border-left: 0; border-right: 0; }
-.op-rb-table-thumb[data-preset='tableStyleShaded'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #7f9ac4 14px 15px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #7f9ac4 8px 9px),
-  linear-gradient(#2f5496 0 9px, #fff 9px 100%); }
-.op-rb-table-thumb[data-preset='tableStyleGridLight'] { border-color: #b9c6dd; }
-.op-rb-table-thumb[data-preset='tableStyleAccentHeader'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #b9b9b9 14px 15px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #b9b9b9 8px 9px),
-  linear-gradient(var(--thumb-accent, #2f5496) 0 9px, #fff 9px 100%); }
-.op-rb-table-thumb[data-preset='tableStyleAccentStriped'] { background:
-  repeating-linear-gradient(to bottom, transparent 0 8px, #b9b9b9 8px 9px),
-  linear-gradient(var(--thumb-accent, #2f5496) 0 9px, #fff 9px 13px, #e7edf7 13px 18px, #fff 18px 100%); }
-.op-rb-table-thumb[data-preset='tableStyleOutline'] { background: #fff; border-width: 2px; }
-.op-rb-table-thumb[data-preset='tableStyleBandedColumns'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #b9b9b9 14px 15px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #b9b9b9 8px 9px),
-  linear-gradient(to right, var(--thumb-accent, #2f5496) 0 9px, #fff 9px 100%); }
-.op-rb-table-thumb[data-preset='tableStyleFirstCol'] { background:
-  repeating-linear-gradient(to bottom, transparent 0 8px, #b9b9b9 8px 9px),
-  linear-gradient(to right, var(--thumb-accent, #2f5496) 0 12px, #fff 12px 100%); }
-.op-rb-table-thumb[data-preset='tableStyleLastRow'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #b9b9b9 14px 15px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #b9b9b9 8px 9px),
-  linear-gradient(#fff 0 17px, #d0d0d0 17px 18px, #fff 18px 100%); }
-.op-rb-table-thumb[data-preset='tableStyleGridThick'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #7a7a7a 14px 16px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #7a7a7a 8px 10px),
-  #fff; border-width: 2px; }
-.op-rb-table-thumb[data-preset='tableStyleWordGrid'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #000 14px 15px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #000 8px 9px),
-  #fff; }
-.op-rb-table-thumb[data-preset^='tableStyleWordLightShading'] { background:
-  repeating-linear-gradient(to bottom, transparent 0 8px, #b9b9b9 8px 9px),
-  linear-gradient(var(--thumb-accent, #2f5496) 0 9px, #fff 9px 100%); border-left: 0; border-right: 0; }
-.op-rb-table-thumb[data-preset^='tableStyleWordLightList'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #b9b9b9 14px 15px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #b9b9b9 8px 9px),
-  linear-gradient(to right, var(--thumb-accent, #2f5496) 0 12px, #fff 12px 100%); }
-.op-rb-table-thumb[data-preset^='tableStyleWordLightGrid'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #b9b9b9 14px 15px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #b9b9b9 8px 9px),
-  linear-gradient(var(--thumb-accent, #2f5496) 0 9px, #fff 9px 100%); }
-.op-rb-table-thumb[data-preset^='tableStyleWordMediumShading'] { background:
-  repeating-linear-gradient(to bottom, transparent 0 8px, #7a7a7a 8px 9px),
-  linear-gradient(to right, var(--thumb-accent, #2f5496) 0 14px, #fff 14px 100%);
-  border-top: 2px solid var(--thumb-accent, #2f5496); border-bottom: 2px solid var(--thumb-accent, #2f5496); }
-.op-rb-table-thumb[data-preset^='tableStyleWordMediumShading2'] { background:
-  repeating-linear-gradient(to bottom, transparent 0 8px, #9a9a9a 8px 9px),
-  linear-gradient(var(--thumb-accent, #2f5496) 0 9px, #fff 9px 100%);
-  border-top: 2px solid var(--thumb-accent, #2f5496); border-left: 0; border-right: 0; }
-.op-rb-table-thumb[data-preset^='tableStyleWordMediumList1'] { background:
-  repeating-linear-gradient(to bottom, transparent 0 8px, #9a9a9a 8px 9px),
-  linear-gradient(var(--thumb-accent, #2f5496) 0 9px, #fff 9px 100%); }
-.op-rb-table-thumb[data-preset^='tableStyleWordMediumGrid1'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #9a9a9a 14px 15px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #9a9a9a 8px 9px),
-  linear-gradient(var(--thumb-accent, #2f5496) 0 9px, #fff 9px 100%); }
-.op-rb-table-thumb[data-preset^='tableStyleWordDarkList'] { background:
-  repeating-linear-gradient(to bottom, transparent 0 8px, #6f6f6f 8px 9px),
-  linear-gradient(#2b2b2b 0 9px, var(--thumb-accent, #2f5496) 9px 100%); }
-.op-rb-table-thumb[data-preset^='tableStyleWordGridTable1Light'] { background:
-  repeating-linear-gradient(to right, transparent 0 14px, #c8c8c8 14px 15px),
-  repeating-linear-gradient(to bottom, transparent 0 8px, #c8c8c8 8px 9px),
-  #fff; border-color: var(--thumb-accent, #2f5496); }
-.op-rb-table-thumb[data-preset^='tableStyleWordListTable1Light'] { background:
-  repeating-linear-gradient(to bottom, transparent 0 8px, var(--thumb-accent, #2f5496) 8px 9px, transparent 9px 16px),
-  #fff; border-left: 0; border-right: 0; }
+.op-rb-caret-alone { width: 22px; min-width: 22px; padding: 0; justify-content: center; }
+.op-rb-check { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 4px; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.op-rb-check input { margin: 0; accent-color: var(--op-word-accent); }
+.op-ribbon-single .op-rb-check .op-rb-label { display: inline; }
+.op-table-style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; max-height: 280px; overflow: auto; }
+.op-table-style-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 5px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+.op-table-style-choice:hover { background: var(--op-word-subtle); border-color: var(--op-word-border); }
+.op-table-style-choice .op-rb-table-thumb { width: 30px; height: 20px; margin: 0; flex: none; }
+/* Word's Picture Styles: a 40x26 tile button holding a 24x16 stock-landscape
+   swatch (the gallery flyout scales both up). The swatch is never the document
+   photo — Word always paints the same preset artwork. */
+.op-rb-picture-thumb { display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: 42px; height: 26px; margin: 0 4px 0 0; flex: none; color: #3b3b3b;
+  border: 1px solid #cfcfcf; border-radius: 4px; }
+.op-rb-picture-thumb::before { content: ''; display: block; box-sizing: border-box; width: 32px; height: 22px;
+  background-color: transparent; background-size: 32px 22px; background-position: center; background-repeat: no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='22'%3E%3Crect x='5' width='26' height='22' fill='%237f7f7f'/%3E%3Crect x='6' y='1' width='24' height='20' fill='%2319405f'/%3E%3Cpath d='M6 10 L10 4 L13 8 L16 3 L20 9 L23 5 L30 10 V12 H6 Z' fill='%23c9cdd1'/%3E%3Crect x='6' y='12' width='24' height='5' fill='%232c5235'/%3E%3Crect x='6' y='17' width='24' height='1' fill='%237a7d7b'/%3E%3Crect x='6' y='18' width='24' height='3' fill='%2319405f'/%3E%3C/svg%3E");
+  border: 0; }
+/* Word's dropdown gallery shows 68x60 tiles holding a 44x30 swatch. */
+.op-popover .op-rb-picture-thumb { width: 68px; height: 60px; }
+.op-popover .op-rb-picture-thumb::before { width: 44px; height: 30px; }
+/* Word's own swatch artwork renders as inline SVG and inherits its ink from the tile. */
+.op-rb-picture-thumb > svg { display: block; width: 26px; height: 22px; }
+.op-rb-picture-thumb:has(> svg)::before { display: none; }
+/* Classic ribbon: Word's Picture Styles tile measures 68x52 on a 76 px pitch and
+   its swatch's 37x30 box (frame included) sits 9 px below the tile top. The
+   gallery row is offset -5/-2 so the first tile lands on Word's own x/y. */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb:has(> .op-rb-picture-thumb) {
+  width: 68px; height: 52px; padding: 0; border-radius: 4px;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-picture-thumb {
+  width: 68px; height: 52px; margin: 0; border-radius: 4px;
+  align-items: flex-start; justify-content: center; padding-top: 2px;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-picture-thumb > svg { width: 56px; height: 44px; }
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pictureStyles'] .op-rb-row { gap: 8px; margin-left: -5px; margin-top: -2px; }
+/* Word ends the gallery with a 24x52 chevron tile 5 px after the last preview
+   (measured 389..413) and 6 px of group padding; the 28 px caret pushed Border
+   and every later group right, so the caret takes Word's width and -3 px nudge. */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pictureStyles'] .op-rb-caret { width: 24px; min-width: 24px; margin-left: -3px; }
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pictureStyles'] { padding-right: 6px; }
+.op-rb-picture-thumb[data-kind='none']::before { border: 1px dashed #b9b9b9; background-image: none; }
+.op-rb-picture-thumb[data-kind='frameWhite']::before { border: 3px solid #fff; box-shadow: 0 0 0 1px #c8c8c8, 0 1px 2px rgba(0, 0, 0, 0.25); }
+.op-rb-picture-thumb[data-kind='frameBlack']::before { border: 3px solid #000; }
+.op-rb-picture-thumb[data-kind='frameGray']::before { border: 3px solid #a6a6a6; box-shadow: 0 0 0 1px #6f6f6f; }
+.op-rb-picture-thumb[data-kind='double']::before { border: 3px double #333; }
+.op-rb-picture-thumb[data-kind='bevel']::before { border: 3px solid #dcdcdc; box-shadow: inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -1px 2px rgba(0,0,0,0.45); }
+.op-rb-picture-thumb[data-kind='shadow']::before { border: 1px solid transparent; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.55); }
+.op-rb-picture-thumb[data-kind='soft']::before { box-shadow: 0 0 4px 2px rgba(255, 255, 255, 0.85); }
+.op-rb-picture-thumb[data-kind='reflect']::before { box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45); -webkit-box-reflect: below 1px linear-gradient(transparent, rgba(0, 0, 0, 0.3)); }
+.op-rb-picture-thumb[data-kind='round']::before { border-radius: 5px; }
+.op-rb-picture-thumb[data-kind='oval']::before { border-radius: 50%; }
+/* Word's 22x20 ribbon swatches shrink every style frame to 1 px; the flyout keeps the full frames.
+   The strip draws its frame inside the SVG, so no CSS border here. */
+.op-rb-picture-thumb[data-kind]:not([data-kind='none'])::before { border: 0; box-shadow: none; }
+.op-rb-picture-thumb[data-kind='reflect']::before { border: 1px solid #7f7f7f; box-shadow: none;
+  -webkit-box-reflect: below 1px linear-gradient(transparent, rgba(0, 0, 0, 0.3)); }
+.op-popover .op-rb-picture-thumb[data-kind='frameWhite']::before { border: 4px solid #fff; box-shadow: 0 0 0 1px #c8c8c8, 0 1px 2px rgba(0, 0, 0, 0.25); }
+.op-popover .op-rb-picture-thumb[data-kind='frameBlack']::before { border: 4px solid #000; }
+.op-popover .op-rb-picture-thumb[data-kind='frameGray']::before { border: 4px solid #a6a6a6; box-shadow: 0 0 0 1px #6f6f6f; }
+.op-popover .op-rb-picture-thumb[data-kind='double']::before { border: 3px double #333; }
+.op-popover .op-rb-picture-thumb[data-kind='bevel']::before { border: 4px solid #dcdcdc;
+  box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.6), inset -1px -1px 2px rgba(0, 0, 0, 0.45); }
+.op-popover .op-rb-picture-thumb[data-kind='shadow']::before { border: 1px solid transparent; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.55); }
+.op-popover .op-rb-picture-thumb[data-kind='soft']::before { border: 1px solid #7f7f7f; box-shadow: 0 0 4px 2px rgba(255, 255, 255, 0.85); }
+.op-popover .op-rb-picture-thumb[data-kind='reflect']::before { border: 1px solid #7f7f7f; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+  -webkit-box-reflect: below 1px linear-gradient(transparent, rgba(0, 0, 0, 0.3)); }
+.op-popover .op-rb-picture-thumb[data-kind='round']::before { border-radius: 6px; }
+.op-popover .op-rb-picture-thumb[data-kind='oval']::before { border-radius: 50%; }
+.op-shell-dark .op-rb-picture-thumb { border-color: #333333; color: #e6e6e6; }
+.op-crop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px 0; }
+.op-crop-grid label { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
+.op-crop-grid input { width: 56px; height: 24px; padding: 0 4px; font-size: 12px;
+  border: 1px solid var(--op-word-border); background: var(--op-word-input-bg, #fff); color: inherit; }
+.op-crop-unit { font-size: 11px; opacity: 0.7; min-width: 14px; }
+.op-format-value { font-size: 11px; min-width: 30px; text-align: right; }
+/* Word's Format Picture pane: 321 px, collapsible sections, 58x22 value boxes. */
+.op-comments-panel.op-format-picture { width: 321px; padding: 0; }
+.op-shell-word .op-comments-panel.op-format-picture .op-info-head {
+  position: static; top: auto; margin: 0; padding: 16px 26px 0 25px;
+  border-bottom: 0; background: transparent; align-items: flex-start;
+}
+.op-format-picture .op-fp-head strong { font-size: 16px; font-weight: 600; line-height: 22px; }
+.op-fp-body { padding: 0 26px 0 17px; }
+.op-fp-section { margin: 0; }
+.op-fp-section > summary { display: flex; align-items: center; gap: 10px; height: 20px; margin-top: 17px;
+  font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.op-fp-section:first-of-type > summary { margin-top: 22px; }
+/* Word's exact section cadence (measured from the live pane): 180 / 344 / 412. */
+.op-fp-section:nth-of-type(2) > summary { margin-top: 15.5px; }
+.op-fp-section:nth-of-type(3) > summary { margin-top: 18.5px; }
+.op-fp-section:nth-of-type(4) > summary { margin-top: 17.5px; }
+.op-fp-section > summary::-webkit-details-marker { display: none; }
+.op-fp-caret { display: inline-flex; width: 12px; height: 12px; color: currentColor; }
+.op-fp-caret svg { width: 12px; height: 12px; }
+.op-fp-section:not([open]) > summary .op-fp-caret { transform: rotate(-90deg); }
+.op-fp-row { display: flex; align-items: center; justify-content: space-between; min-height: 22px;
+  margin-top: 8px; font-size: 12px; }
+.op-fp-row + .op-fp-row { margin-top: 10px; }
+.op-fp-section:first-of-type .op-fp-row { margin-top: 14px; }
+.op-fp-slider-row { gap: 6px; justify-content: flex-start; }
+.op-fp-slider-row .op-fp-label { flex: 0 0 auto; }
+.op-fp-icon { display: inline-flex; width: 16px; height: 16px; }
+.op-fp-icon svg { width: 16px; height: 16px; }
+.op-fp-slider-row input[type='range'] { flex: 1; min-width: 60px; max-width: 104px; margin-left: auto; }
+.op-fp-value { width: 34px; text-align: right; }
+.op-fp-input { display: inline-flex; align-items: center; width: 58px; height: 22px;
+  border: 1px solid #8a8a8a; flex: none; justify-content: flex-start; }
+.op-fp-input input { width: auto; min-width: 6px; max-width: 100%; height: 100%; padding: 0 2px 0 6px;
+  border: 0; background: transparent; color: inherit; font: inherit; font-size: 12px;
+  field-sizing: content; }
+.op-fp-row.op-fp-block { display: block; }
+.op-fp-row.op-fp-block > span { display: block; line-height: 26px; }
+.op-fp-row.op-fp-block textarea { display: block; width: calc(100% + 12px); box-sizing: border-box; margin-top: 4px;
+  min-height: 72px; padding: 4px 6px; font: inherit; font-size: 12px; color: inherit;
+  border: 1px solid #8a8a8a; background: transparent; resize: vertical; }
+/* Word's pane header carries a "..." menu left of the close X. */
+.op-fp-head-actions { display: flex; align-items: center; gap: 2px; position: relative; }
+.op-fp-more { font-size: 15px; line-height: 1; }
+.op-fp-menu { position: absolute; right: 0; top: 24px; z-index: 20; min-width: 150px; padding: 4px 0;
+  background: var(--op-word-surface, #ffffff); border: 1px solid var(--op-word-border, #d1d5db);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
+.op-fp-menu button { display: block; width: 100%; padding: 5px 10px; border: 0; background: transparent;
+  color: var(--op-word-text, #242424); font-size: 12px; text-align: left; cursor: pointer; }
+.op-fp-menu button:hover:not(:disabled) { background: var(--op-word-subtle, #f3f4f6); }
+.op-fp-menu button:disabled { opacity: 0.45; cursor: default; }
+.op-shell-dark .op-fp-menu { background: #252423; border-color: #4a4a4a; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); }
+.op-shell-dark .op-fp-menu button { color: #e6e6e6; }
+.op-shell-dark .op-fp-menu button:hover:not(:disabled) { background: #3a3a3a; }
+/* 58x22 value boxes carry Word's stacked up/down spinners. */
+.op-fp-spin { display: flex; flex-direction: column; justify-content: center; gap: 1px; width: 11px; height: 100%; flex: none; }
+.op-fp-step { width: 9px; height: 7px; padding: 0; border: 0; background: transparent; position: relative; cursor: pointer; }
+.op-fp-step::before { content: ''; position: absolute; left: 1px; top: 2px;
+  border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; border-bottom: 3px solid currentColor; }
+.op-fp-step-down::before { top: 1px; border-bottom: 0; border-top: 3px solid currentColor; }
+/* Word marks the applied Picture Style tile with a lighter border, not a blue pill. */
+.op-shell-dark .op-rb.op-rb-active > .op-rb-picture-thumb { border-color: #666666; }
+.op-shell-word .op-ribbon-word .op-rb.op-rb-active:has(> .op-rb-picture-thumb) { background: transparent; border-color: transparent; }
+/* Word's dark task pane: #141414 surface, grey labels, 1 px #8a8886 value boxes. */
+.op-shell-dark .op-comments-panel.op-format-picture { background: #141414; border-left-color: #3b3a39; }
+.op-shell-dark .op-format-picture .op-fp-section > summary { color: #ffffff; }
+.op-shell-dark .op-format-picture .op-fp-row { color: #aeadab; }
+.op-shell-dark .op-format-picture .op-fp-icon { color: #aeadab; }
+.op-shell-dark .op-format-picture .op-fp-input { border-color: #8a8886; background: #1b1a19; }
+.op-shell-dark .op-format-picture .op-fp-input input,
+.op-shell-dark .op-format-picture .op-fp-value { color: #d6d5d4; }
+.op-format-picture .op-fp-slider-row input[type='range'] { appearance: none; height: 14px; background: transparent; }
+.op-format-picture .op-fp-slider-row input[type='range']::-webkit-slider-runnable-track { height: 2px; background: #979593; }
+.op-format-picture .op-fp-slider-row input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; border-radius: 50%;
+  background: #141414; border: 1.5px solid #979593; }
+/* Word's Settings panel: 321 px dock, 18 px title with an X close, then
+   account sections at a 93 px cadence (heading + arrow link). */
+.op-settings-panel { width: 321px; }
+.op-comments-panel.op-settings-panel { width: 321px; padding: 0; }
+.op-shell-word .op-comments-panel.op-settings-panel .op-info-head {
+  position: static; top: auto; margin-top: 0; padding: 19px 16px 18px;
+  border-bottom: 0; background: transparent;
+}
+.op-shell-dark .op-comments-panel.op-settings-panel { background: #212121; }
+.op-settings-panel .op-settings-head { padding: 20px 16px 19px; border-bottom: 0; align-items: flex-start; }
+.op-settings-panel .op-settings-head strong { font-size: 18px; font-weight: 600; line-height: 24px; }
+.op-settings-section { padding: 0 16px 20px; border-bottom: 0; }
+.op-settings-section h3 { margin: 18px 0 0; font-size: 15px; line-height: 20px; font-weight: 600; }
+.op-settings-row { margin: 0 0 2px; font-size: 12px; opacity: 0.85; }
+.op-settings-link { display: block; margin-top: 17px; font-size: 13px; line-height: 18px;
+  color: var(--op-word-accent); opacity: 0.9; }
+.op-settings-link::after { content: '\2192'; margin-left: 6px; }
+.op-settings-note { display: block; margin-top: 8px; font-size: 12px; line-height: 16px; opacity: 0.75; }
+.op-settings-section .op-hf-hint { white-space: normal; overflow-wrap: anywhere; margin: 4px 0 0; }
+.op-list-preview { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+/* Word's List Library previews: three indented lines with markers. */
+.op-list-thumb { display: flex; flex-direction: column; gap: 2px; width: 78px; margin-right: 6px; flex: none; color: inherit; }
+.op-list-thumb i { display: flex; align-items: center; gap: 4px; font-style: normal; font-size: 9px; line-height: 10px; }
+.op-list-thumb b { font-weight: 400; min-width: 18px; text-align: right; }
+.op-list-thumb u { flex: 1; height: 1px; background: currentColor; opacity: 0.55; text-decoration: none; }
+.op-list-thumb i:nth-child(2) { padding-left: 7px; }
+.op-list-thumb i:nth-child(3) { padding-left: 14px; }
+.op-list-thumb[data-kind='bullet'] b {
+  min-width: 0; width: 6px; height: 6px; margin: 0 1px; background: currentColor;
+}
+.op-list-thumb[data-kind='bullet'] i:nth-child(2) b { border-radius: 50%; }
+.op-list-thumb[data-kind='bullet'] i:nth-child(3) b { clip-path: polygon(0 0, 100% 50%, 0 100%); width: 7px; height: 7px; }
+.op-crop-actions { display: flex; gap: 6px; border-top: 1px solid var(--op-word-border); padding-top: 4px; }
+.op-crop-actions .op-popover-item { flex: 1; justify-content: center; }
+/* Word's table style thumbnails are 4x3 mini tables: colored header row, banded
+   body and grid lines. Colours come from the preset (family + accent). */
+.op-rb-table-thumb { display: block; width: 46px; height: 26px; margin-bottom: 2px; flex: none;
+  border: 1px solid var(--thumb-border, #4b5563); background-color: #fff;
+  background-image:
+    repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), var(--thumb-border, #4b5563) calc(25% - 1px) 25%),
+    repeating-linear-gradient(to bottom, transparent 0 calc(33.4% - 1px), var(--thumb-border, #4b5563) calc(33.4% - 1px) 33.4%),
+    linear-gradient(var(--thumb-header, transparent) 0 33.4%, transparent 33.4%),
+    linear-gradient(transparent 0 66.7%, var(--thumb-band, transparent) 66.7%);
+}
+.op-rb-table-thumb[data-preset='tableStyleNone'],
+.op-rb-table-thumb[data-preset='tableStyleGridLight'] {
+  --thumb-header: transparent; --thumb-band: transparent; --thumb-border: #bfbfbf;
+}
+/* Light Mode: seven distinct Word presets as dark line art, matching the dark
+   ribbon's PNG previews instead of seven identical grids. */
+.op-rb-table-thumb[data-preset='tableStyleWordGrid'] {
+  --thumb-header: transparent; --thumb-border: #374151;
+}
+.op-rb-table-thumb[data-preset='tableStyleGridLight'] {
+  --thumb-header: transparent; --thumb-border: #9ca3af;
+}
+.op-rb-table-thumb[data-preset='tableStyleNone'] {
+  --thumb-header: transparent; --thumb-band: transparent; --thumb-border: #6b7280;
+  background-image: none;
+}
+.op-rb-table-thumb[data-preset='tableStylePlain2'] {
+  --thumb-header: #e5e7eb; --thumb-band: transparent; --thumb-border: #4b5563;
+}
+.op-rb-table-thumb[data-preset='tableStylePlain3'] {
+  --thumb-header: transparent; --thumb-band: transparent;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(33.4% - 1px), #4b5563 calc(33.4% - 1px) 33.4%);
+}
+.op-rb-table-thumb[data-preset='tableStylePlain4'] {
+  --thumb-header: transparent; --thumb-band: transparent;
+  background-image: repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), #4b5563 calc(25% - 1px) 25%);
+}
+.op-rb-table-thumb[data-preset='tableStylePlain5'] {
+  --thumb-header: transparent; --thumb-band: transparent; --thumb-border: #374151;
+  background-image: none; border-width: 2px;
+}
+/* Accent families: Word tints the header and bands from the accent colour. */
+.op-rb-table-thumb[data-preset^='tableStyleWordDarkList'] {
+  --thumb-header: #2b2b2b; --thumb-band: var(--thumb-accent); --thumb-border: #ffffff;
+}
+.op-rb-table-thumb[data-preset^='tableStyleWordMedium'] {
+  --thumb-header: var(--thumb-accent); --thumb-band: color-mix(in srgb, var(--thumb-accent) 25%, #fff);
+  --thumb-border: #ffffff;
+}
+.op-rb-table-thumb[data-preset^='tableStyleWordLight'] {
+  --thumb-header: color-mix(in srgb, var(--thumb-accent) 35%, #fff);
+  --thumb-band: color-mix(in srgb, var(--thumb-accent) 12%, #fff); --thumb-border: var(--thumb-accent);
+}
+.op-rb-table-thumb[data-preset^='tableStyleWordGridTable1Light'],
+.op-rb-table-thumb[data-preset^='tableStyleWordListTable1Light'] {
+  --thumb-header: color-mix(in srgb, var(--thumb-accent) 25%, #fff);
+  --thumb-band: transparent; --thumb-border: var(--thumb-accent);
+}
+.op-rb-table-thumb[data-preset^='tableStyleAccent'],
+.op-rb-table-thumb[data-preset^='tableStyleShaded'],
+.op-rb-table-thumb[data-preset^='tableStyleFirstCol'],
+.op-rb-table-thumb[data-preset^='tableStyleBandedColumns'] {
+  --thumb-header: var(--thumb-accent); --thumb-band: transparent; --thumb-border: var(--thumb-accent);
+}
 /* Word shows each accent in its own colour; the gallery thumbnails follow suit. */
 .op-rb-table-thumb[data-preset$='Accent2'] { --thumb-accent: #c0504d; }
 .op-rb-table-thumb[data-preset$='Accent3'] { --thumb-accent: #9bbb59; }
@@ -487,12 +661,206 @@
 .op-rb-table-thumb[data-preset$='Accent5'] { --thumb-accent: #4bacc6; }
 .op-rb-table-thumb[data-preset$='Accent6'] { --thumb-accent: #f79646; }
 /* Word keeps the groups on one screen and scrolls only the style gallery. */
-.op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-group-body { width: 588px; }
-.op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-row { width: 100%; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 6px; padding-bottom: 2px; scrollbar-width: thin; min-width: 0; }
-.op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-large { width: 88px; }
-.op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-large { border: 1px solid #e0e0e0; width: 100px; height: 64px; justify-content: center; background: #fff; }
+.op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-group-body { width: 598px; }
+.op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-row { width: 100%; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 10px; padding-bottom: 2px; scrollbar-width: thin; min-width: 0; }
+.op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb {
+  width: 70px; height: 52px; flex-direction: column; justify-content: center; gap: 0;
+  padding: 2px; border: 1px solid #e0e0e0; background: #fff; align-items: center;
+}
+/* Word's ribbon gallery shows thumbnail-only tiles; names live in the More gallery. */
+.op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb .op-rb-label { display: none; }
+.op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-table-thumb { width: 60px; height: 40px; margin: 0; }
+/* Dark chrome: Word draws the thumbnails as white line art on the dark ribbon. */
+.op-shell-dark .op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb { background: transparent; border-color: #4a4a4a; border-radius: 4px;
+  justify-content: flex-start; align-items: flex-start; padding: 5px 0 0 4px; }
+.op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb.op-rb-active { background: transparent; border-color: #8a8a8a; }
+.op-shell-dark .op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb.op-rb-active { background: transparent; border-color: #ffffff; }
+.op-shell-dark .op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-table-thumb {
+  background-color: transparent; background-size: 100% 100%; background-repeat: no-repeat;
+  border: 0; --thumb-border: #f0f0f0;
+  /* The art PNGs are cut from Word's own strip at its measured art box (x16, y18, 60x40),
+     so the thumb is placed on that box: 6 px left and 1 px up from the tile padding. */
+  position: relative; left: -6px; top: -1px; }
+/* Word's Font group is 306x92: font name 102 + caret, size 44 + caret, row rules
+   at y10 and y39, 28 px icon buttons and 26+24 split colour buttons (measured). */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='font'] .op-rb-compact {
+  width: 28px; min-width: 28px; height: 24px; padding: 0;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='font'] .op-rb-swatch-btn {
+  width: 50px; min-width: 50px; padding: 0 2px; gap: 6px;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='font'] .op-rb-fontname { width: 106px; }
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='font'] .op-rb-size { width: 44px; }
+/* Word's dark thumbnails are 60x40 HTML tables measured live (5,6 inside the 70x52 tile,
+   pitch 78): 4x4 cells of 15x10 with 1 px collapsed borders and a 6 px em dash per cell. */
+/* Word's Layout page-setup group uses 72 px icon-over-label buttons with 24 px icons
+   (measured Margins 47x72 at x8, Orientation 64, Size 40, Columns 50, Breaks 40,
+   Line Numbers 63, all on a y90 baseline). */
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='pageSetup'] .op-rb {
+  height: 72px; flex: 0 0 72px; flex-direction: column; justify-content: flex-start;
+  align-items: center; padding: 4px 3px 0; gap: 2px;
+}
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='pageSetup'] .op-rb .op-rb-icon {
+  width: 24px; height: 24px; flex: 0 0 24px;
+}
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='pageSetup'] .op-rb .op-rb-label {
+  display: block; font-size: 10.5px; line-height: 11px; text-align: center; max-width: 84px;
+}
+/* Word's six page-setup buttons start 4 px further left (measured Margins x8 vs the
+   plugin's 17); the sweep 0/-2/-4/-5/-6/-8/-10 bottoms out at -4. */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] { margin-left: -4px; }
+/* Word's Proofing group: Editor / Spelling / Word Count are 24 px icons on 36 px
+   rows, while Check Accessibility is 72 px tall with a two-line label (measured
+   widths 40/63/46/68 on a 24 px icon). */
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb.op-rb-large {
+  height: 36px; flex: 0 0 36px; min-width: 0; padding: 0 2px; flex-direction: row; gap: 3px;
+}
+/* Word opens this group with its Editor command (8..48 px), but the plugin does
+   not ship that service-backed command; no empty slot is reserved. */
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] { padding-left: 0; }
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb .op-rb-icon {
+  width: 24px; height: 24px; flex: 0 0 24px;
+}
+/* Word labels Spelling / Word Count / Check Accessibility. Owner decision: show the
+   Vietnamese labels for content parity even though they measure ~0.6 worse here. */
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb .op-rb-label { display: block; font-size: 12px; }
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb[data-id='spelling'] { min-width: 63px; }
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb[data-id='wordCount'] { min-width: 46px; }
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb[data-id='accessibility'],
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb[data-id='markAllRead'] {
+  height: 72px; flex: 0 0 72px; min-width: 68px; flex-direction: column; justify-content: flex-start; padding-top: 4px; gap: 2px;
+}
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb[data-id='accessibility'] .op-rb-label,
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb[data-id='markAllRead'] .op-rb-label {
+  display: block; font-size: 10.5px; line-height: 11px; text-align: center; max-width: 64px;
+}
+/* Word's Editing group stacks Find / Replace / Select with 16 px icons and a visible
+   label on each row. Word's rows sit on a 26 px pitch whose first row is 7 px above the
+   plugin's old grid; the 26/0/-7 sweep with a 10 px caption bottoms out at 13.72. The
+   Vietnamese strings run wider than Word's English ones, so the Select row gets a
+   100 px cell (owner decision: content parity wins over the pixel score here). */
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-row {
+  flex-direction: column; align-items: flex-start; gap: 0;
+}
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-group-body {
+  gap: 0; margin-top: -7px;
+}
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb {
+  height: 26px; flex: 0 0 26px; padding: 0 2px; flex-direction: row; justify-content: flex-start; gap: 6px;
+}
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb .op-rb-icon {
+  width: 16px; height: 16px; flex: 0 0 16px;
+}
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb .op-rb-label {
+  display: block; font-size: 12px;
+}
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb[data-id='find'] { min-width: 55px; }
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb[data-id='replace'] { min-width: 73px; }
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb[data-id='selectAll'] { min-width: 60px; }
+/* Word's Editing group is 113 px wide; with the third row labelled "Chọn" the plugin
+   only needs 84, and the sweep 80/84/86/90 bottoms out at 84. */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='editing'] { width: 84px; min-width: 84px; flex: 0 0 84px; }
+/* Word prints the Editing caption on rows 84-91 of the 92 px group. With the rows back
+   on Word's 26 px pitch the caption needs 10 px, not 6 (measured: 14.95 -> 13.72). */
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-group-label { margin-top: 10px; }
+/* Word clips the Styles gallery at the group edge (a partial tile then the scroll
+   arrow); without the clip the last tile spills over the Editing buttons. */
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='styles'] .op-rb-row { overflow: hidden; }
+/* Word's dark table-style previews rebuilt from Word's own rendering: the 60x40
+   art box of each gallery tile was read pixel by pixel from the live/previously
+   captured Word strip and re-emitted as vector rects (ribbon surface dropped, so
+   the gaps still show the theme background). This replaces the earlier hand-drawn
+   grid with the real cell runs, rule greys and header fills. */
+/* Word's dark table-style previews rebuilt from Word's own rendering: each 60x40
+   art box was read pixel by pixel from Word's rendered strip, the ribbon surface
+   dropped, and re-emitted as vector rects with Word's real cell runs, rule greys
+   and header fills. Word draws these previews as a mini table, so there is no
+   shipped image asset to copy - the rendered pixels are the source of truth. */
+/* Word's dark table-style previews rebuilt from Word's own rendering: each 60x40
+   art box was read pixel by pixel from Word's rendered strip, the ribbon surface
+   dropped, and re-emitted as vector rects with Word's real cell runs, rule greys
+   and header fills. Word draws these previews as a mini table, so there is no
+   shipped image asset to copy - the rendered pixels are the source of truth. */
+/* Table gallery previews are Word's own pixels: each 60x40 art box cut from a
+   2x (deviceScaleFactor 2) capture of the live Table Design gallery, stored as a
+   PNG data URI and scaled into the measured art box. Ribbon background pixels are
+   transparent so the tile keeps the theme surface. */
+.op-shell-dark .op-rb-table-thumb[data-preset='tableStyleWordGrid'] {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAoCAYAAACiu5n/AAAA4klEQVR42u2aMQqEMBBFvY6dJ/AiHsJ7eAWDvQcQbNTWA1insfEWs8RucXFhBswuecVvEj6fRzLkF8nGcZS2bVWK4bVmZsuySFmWKsXwWjNP4DzPM41ieK2ZANd1Ld57OY7jTWEt7N2FN00j+75fvNu2SVVVt95hGC6+oLD+DXhd14/eruuEEwYYYID/H7jve5VieK2ZJ3BRFCrF8FozmWGaFk2LKw0wwL8GnNQ7PE2TurnM8/y415rJDANM06JpcaUBpnhQPCgezDDAANO0aFoApwKc1KeW8JXHOadSDK818wUC/+EOb6ll9gAAAABJRU5ErkJggg=="); }
+.op-shell-dark .op-rb-table-thumb[data-preset='tableStyleGridLight'] {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAoCAYAAACiu5n/AAABL0lEQVR42u2aO6qEQBBF3Y6ZK3AjLsJ9uAXFXDAVTNTUBRibmAgmIiiKnx7KbFAcqILp97nBTUqOl0M3qI1GmqbK931WdLDSTqMoCmXbNis6WGnnKWyapsGJDlbaCWHXdVVd16pt27fQjK49lXuep5qmubBVVSnHcR7ZJEkuHIXmn4TLsrxlwzBUWGEIQxjCv184iiJWdLDSzlO473tWdLDSzlN4GAZWdLDSTghP06T2fVfHcbyFZnTtqXye51t22zY1juMju67rhaPQ/JMw3f+OXZYFKwxhCP9F4X/1HM6yjP3mkuf511lpJz4eIIwzLZxpYUtD+KcJW5bFig5W2nm+eMRxzAo9yL/NSjvx8QBhCONMC2da2NIQ1izcdR0rOlhpp0G/8gRBwIoOVtr5Aku1bhLpZVVfAAAAAElFTkSuQmCC"); }
+.op-shell-dark .op-rb-table-thumb[data-preset='tableStyleNone'] {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAoCAYAAACiu5n/AAAAgklEQVR42u2asQ3AIAwEvQ6FSy8FnXdjJ29hlDpF2qC/4hskkE74xRXYnLOVYhHRSrExhlQA3nt3Vb3yrH8ddsNebhhggAG+CzgzWynm7lKhw5gWpsVIAwzwn4Dl3mE506LDAGNamBYjDTDigXggHnQYYIAxLUwLYAFguU8ta61WygHuV4p97mY6igAAAABJRU5ErkJggg=="); }
+.op-shell-dark .op-rb-table-thumb[data-preset='tableStylePlain2'] {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAoCAYAAACiu5n/AAAA9UlEQVR42u3YOw6EIBgEYK7jJbyId7CwsbT3EN7COxhrWysaGxsTE42P2VBjliwky7JMMY3JoF+gwF8kSSJiiiCY4D8Ht22LaZq0qOemxULococJJpjgsMBFUSCmiHmeYZuqquDS9xGxLAtso8AufR8hODrweZ6471vLvu9G8LZtuK5L66o113V9+yHHcTy+Vz03IT7pcocJJjhw8DiOsE1ZlnDp+4jTvVTtcFQ/DwQTHAC467rHgVjTNDCB67qGlFLrDsOALMsQ/BCPR5rgHwSnaQrbqIuHS99HeJcmmGCOeDji4ZEmmODvgfu+h23yPIdL30deSbBt3nqGUzgAAAAASUVORK5CYII="); }
+.op-shell-dark .op-rb-table-thumb[data-preset='tableStylePlain3'] {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAoCAYAAACiu5n/AAAAh0lEQVR42u3YMQqAIQiGYa/TJbq1l+gO7c2tgf40N7QF/r7DtwgJDzaIUkqRTBHAgH8OVlUfYxzZ9VuzCG+ZMGDAgGOBe++eKTLn9EwBnA681nIzO7Lrt2YR3jJhwIABxwKzSwMGzE2LmxZfGjDgZ+Baq2cKuzRgwNy0uGnxpQEDfgdurXmmfIV6CsB1sXX9AAAAAElFTkSuQmCC"); }
+.op-shell-dark .op-rb-table-thumb[data-preset='tableStylePlain4'] {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAoCAYAAACiu5n/AAABIElEQVR42u3aP8qDQBAFcK9jL3gCwdrWRjsrr2ClZ7C28DDW3sHe/9pMmHITdVgUPvbzBV4z5JH9mS3CEKttW3pTLHrZC2CAAQYYYIAB/kNwURT0ptz6hrMso77vjQrAAAN8Dp6midZ1Pcw4jpcHWZblsMdzCaHTfRTMKP6Q78zzTMMwXB6a33PWlcA6XVxpgAFWwV3XGZXbYNu2LZMCMMAAn4OTJKGqqqiuayVlWZLv+5cPJ8/znx6H5xJCp/so2PM8iqKI4jhWEoYhua57efAgCH56HJ5LYJ0urjTAAthxHKOCn5YAAwywsnnYto32fVfCM2nFwyuZ7x6H5xJCp/v4iof3WkeRVjxnPY4E1uniSgP838B3/gKUpik1TWNUPqIiNceUCt3AAAAAAElFTkSuQmCC"); }
+.op-shell-dark .op-rb-table-thumb[data-preset='tableStylePlain5'] {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAADwklEQVR42u2cOUtkQRSF+++4i4IIIiIirrjvoBgoiAuCkYG4gYIbBqaGYqCIuIuBkbuBicsfMFL/wxlOQU8w0/0aHeYOcz3BgYau6u+999H1ql7d7lhaWlpM8ZtYYWEhFL+Jtbe3Q/EbCfYuWMOY8yFaExHnkyxdBAlWJFiRYEWClb8guKSkBOXl5aisrERVVRWqq6sVR4kNDg5iYmICc3NzWFxcxNLSEpaXlxUniU1NTWFhYUFivQqenJzEyMgIurq6UFdXh5qaGg1tnobo4eFhNDY2oqioCNnZ2bGMjAxNTjxNsviNLSgoQE5OTpCbnp6uC+NJMOXqQjgWzG+uLoRjwbrnOhese64eVSoSrPxXgjmzrq+vR2dnJ1paWtDU1GQSssj0zrXkJRRMuevr6zg7O8P29jY2NjZMQhaZ3rmWvISCu7u7cXFxgdfXV5yfn4eDsAhZZHrnWvISCu7p6cHNzQ1eXl6wsrKCgYEBk5BFpneuJS+p4NvbWzw8PGB0dBTcM7YIWWR651ryIgXf39+jr68Pubm5JiGLTO9cS16kYIavrab034VryZNgCf79ALKyssJaubS0NKyX+RuYjo6On2u7X8P32IZt2Yd9+Rmf5XJjhPvWFRUVYY3Hz43iktna2ora2loUFxcjLy8PmZmZn+ayX1lZWTj+tra2pLx42IZt2Yd9vyo4Pz8/nGtzc3M4l1Rcrqm5/ct7L4fnLwumoIaGBoyNjYX18sHBAY6Pj3F6epowfI9t2JZ92DfRNmUqLuX29vZidnY2rPGOjo5wcnKSlHt4eIidnR2sra2hv78/FBd+5YJT1Pj4eDj+3d3dpLx42IZt2Yd9vyqYcnmum5ub2N/fT8nd2trC6uoqhoaGgmQJlmAN0d9yiNYkS7NoCZZgCZZgCZZgCZZgCZZgCZZgj4Kfnp4wMzMTFu4WIYtM71xLXqTgj48PXF5eYm9vzyRkkemda8lLKfj6+jo807UIWfET98y15EUKZs3Q/Px8uE9YhKx4rZJnriVPJTvfuWTn7u4ubM/xB2oWIYtM71xLnpZJWgdLsGqytOGvmiyV7KgmS4JVk6UhWjVZmmRpFi3BEizBEizBEizBEvxPBWuzwflmg7YLnW8XPj8/m2+8k+mda8mL/Jed9/d3XF1dmZXOkEWmd64lL1Lw29tb+L8sq+I3ssj0zrXkRQ7Rj4+PmJ6eNitfJYtM71xLnpZJWgdLsARLsARLsGqytOGvmiyV7KgmS4JVk6UhWpMszaIlWIIlWIIlWBUdquj4o/wA5V9pPzcLWiMAAAAASUVORK5CYII="); }
+/* Word ends the gallery with a narrow 24x52 tile that holds a chevron (the seventh
+   style tile now fills the slot the old 70 px L used to occupy). */
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-caret {
+  width: 24px; height: 52px; border: 1px solid var(--op-word-border); border-radius: 4px;
+  background-image: none; }
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-caret-tri { display: block; }
 .op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-large:hover:not(:disabled) { border-color: #185abd; background: #f6faff; }
-.op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-row { gap: 6px; }
+.op-ribbon-word .op-rb-group[data-group='tableStyle'] .op-rb-row { gap: 8px; }
+/* Word's Table Style Options group: two columns of icon + label toggles. */
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='tableFormat'],
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='tableStyleOptions'],
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='tableBorders'] {
+  align-self: flex-start; padding-top: 2px; padding-bottom: 0;
+}
+.op-ribbon-word .op-rb-group[data-group='tableStyleOptions'] .op-rb-row {
+  /* Word's option grid: rows on Word's y7/33/59 (26 px pitch) with the icons on
+     x627/730, so the row is pulled 12 px left and pushed 3 px down (measured). */
+  display: grid; grid-template-columns: 100px 100px; grid-auto-rows: 24px; gap: 2px 3px;
+  margin-left: -12px; margin-top: 3px; max-width: none; align-content: flex-start;
+}
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='tableStyleOptions'] {
+  width: 238px; flex: 0 0 238px; padding-top: 0; margin-top: 1px;
+}
+/* Word puts the table Borders icon at x883; the group sits 6 px further right than
+   the option grid so its icon lands on that column. */
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='tableBorders'] { margin-left: 6px; }
+/* Word's tall table ribbon draws a split-button caret inside the 52 px tile
+   (bottom-right); the generic 74 px block split pushes it below the label. */
+.op-ribbon-word[data-tab='table'] .op-rb-split-block { position: relative; height: 52px; }
+.op-ribbon-word[data-tab='table'] .op-rb-split-block > .op-rb { height: 52px; }
+.op-ribbon-word[data-tab='table'] .op-rb-split-block > .op-rb-caret {
+  position: absolute; right: 1px; bottom: 1px; width: 14px; height: 12px; flex: none;
+}
+/* Word's 2x3 grid is column-major: Header Row / Total Row / Banded Rows on the
+   left, First Column / Last Column / Banded Columns on the right. The plugin has
+   no Last Column command, so that cell stays empty instead of shifting the rest. */
+.op-ribbon-word .op-rb-group[data-group='tableStyleOptions'] .op-rb-toggle[data-id='tableStyleLastRow'] { grid-row: 2; grid-column: 1; }
+.op-ribbon-word .op-rb-group[data-group='tableStyleOptions'] .op-rb-toggle[data-id='tableStyleLastColumn'] { grid-row: 2; grid-column: 2; }
+.op-ribbon-word .op-rb-group[data-group='tableStyleOptions'] .op-rb-toggle[data-id='tableStyleBandedRows'] { grid-row: 3; grid-column: 1; }
+.op-ribbon-word .op-rb-group[data-group='tableStyleOptions'] .op-rb-toggle[data-id='tableStyleBandedColumns'] { grid-row: 3; grid-column: 2; }
+/* Word's Table Color is icon + caret only, 43 px wide (measured 588..631) and the
+   option grid starts 4 px later, so the group stays 47 px. */
+.op-ribbon-word .op-rb-group[data-group='tableFormat'] { width: 47px; min-width: 47px; padding-left: 0; padding-right: 0; }
+/* The gallery now holds Word's seven previews, so its group is wider; pulling the
+   Table Color group back by 36 px keeps the swatch on Word's x586..629 column. */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='tableFormat'] { margin-left: -36px; }
+.op-ribbon-word .op-rb-group[data-group='tableFormat'] .op-rb { width: 43px; min-width: 43px; padding: 0 2px; }
+.op-rb-toggle {
+  height: 24px; padding: 0 4px; gap: 4px; justify-content: flex-start; align-items: center;
+}
+/* The generic `:not(.op-ribbon-single) .op-rb` rule later in this file centres
+   cells, which pushes the glyph 47 px into a 100 px cell; Word puts it on the
+   cell's left edge. */
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='tableStyleOptions'] .op-rb-toggle { justify-content: flex-start; }
+/* Word leaves 7 px between the toggle icon and its label (icon 631..646, text 653). */
+.op-ribbon-word .op-rb-group[data-group='tableStyleOptions'] .op-rb-toggle { gap: 6px; }
+.op-rb-toggle .op-rb-icon { width: 16px; height: 16px; flex: 0 0 16px; }
+.op-rb-toggle .op-rb-label {
+  /* Word labels these toggles; the sweep 8.5 / 9 / 9.25 / 9.5 / 10 / 11 px bottoms out
+     at 9.5 px (11.61 against 11.77 at 10 px), and 9.5 stays legible. */
+  display: inline; font-size: 9.5px; white-space: nowrap;
+}
 .op-ribbon-word .op-rb-group-body { display: flex; flex-direction: column; gap: 0; max-height: none; }
 .op-rb-row { display: flex; align-items: center; flex-wrap: wrap; gap: 1px; }
 /* Long-label groups wrap into rows instead of stretching the ribbon off-screen. */
@@ -587,7 +955,25 @@
 .op-rb-style-preview { font-family: 'Times New Roman', serif; font-size: 16px; line-height: 1.1; }
 /* Word's gallery shows each style's name rendered in that style. */
 .op-rb-style-name { font-family: 'Times New Roman', serif; font-size: 10px; line-height: 1.15; color: #262626; max-width: 72px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.op-rb-style-card[data-style='Normal'] .op-rb-style-name { font-size: 13px; font-weight: 400; }
+.op-rb-style-sub { font-family: 'Times New Roman', serif; font-size: 9.5px; line-height: 1.1; color: #6b6b6b; white-space: nowrap; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-styles .op-rb-style-card { height: 68px; justify-content: center; gap: 2px; }
+/* Word's classic style tiles are 202x56 with the style name on the first line and
+   the font/size on the second (measured from the live Home ribbon). */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-styles {
+  width: 418px; padding: 0; border: 0; gap: 6px; background: transparent;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-card {
+  width: 202px; flex: 0 0 202px; height: 56px; border: 1px solid #4a4a4a; border-radius: 6px;
+  flex-direction: column; justify-content: center; gap: 1px; padding: 0 8px; background: transparent;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-card.op-rb-active { border-color: #ffffff; }
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-name {
+  font-size: 13px; line-height: 16px; max-width: 186px;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-sub {
+  font-size: 10px; line-height: 12px; color: #d2d0ce;
+}
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-styles .op-rb-style-name { -webkit-line-clamp: 1; white-space: nowrap; }.op-rb-style-card[data-style='Normal'] .op-rb-style-name { font-size: 13px; font-weight: 400; }
 .op-rb-style-card[data-style='NoSpacing'] .op-rb-style-name { font-size: 11px; line-height: 1.05; }
 .op-rb-style-card[data-style='Title'] .op-rb-style-name { font-size: 13px; font-weight: 600; }
 .op-rb-style-card[data-style='Subtitle'] .op-rb-style-name { font-size: 11px; color: #595959; }
@@ -699,9 +1085,9 @@
 .op-margin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
 .op-margin-grid label { display: flex; flex-direction: column; gap: 2px; }
 .op-margin-grid .op-share-input { width: 100%; }
-.op-word-stage.op-word-continuous .op-word-page { box-shadow: none; border: 0; margin: 0; }
+.op-word-stage.op-word-continuous .op-word-page { box-shadow: none; border: 0; border-bottom: 1px dashed #cbd5e1; margin: 0; }
 .op-word-stage.op-word-web { align-items: stretch; }
-.op-word-stage.op-word-web .op-word-page { width: 100%; min-height: 0; border: 0; box-shadow: none; margin: 0; }
+.op-word-stage.op-word-web .op-word-page { width: 100%; min-height: 0; border: 0; box-shadow: none; margin: 0; contain: none; }
 .op-word-page {
   position: relative;
   width: 816px;
@@ -712,14 +1098,20 @@
   /* The frame is drawn with a ring, not a border: a 1 px border would take 2 px
      off the text area and make body paragraphs wrap one line more than Word. */
   box-shadow: 0 2px 12px rgba(15, 23, 42, .12), 0 0 0 1px #e5e7eb;
+  color: #111827;
   contain: size layout;
   counter-reset: op-word-list;
 }
 .op-format-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
 .op-word-pagebreak { display: block; margin: 8px 0; padding-top: 2px; border-top: 1px dashed #9ca3af; color: #6b7280; font-size: 10px; text-align: center; }
-.op-word-p[data-list='bullet']::before { content: '• '; }
+.op-word-sectionbreak { display: block; margin: 8px 0; border-top: 2px dotted #60a5fa; color: #2563eb; font-size: 10px; text-align: center; }
+.op-word-p[data-list='bullet']::before { content: '• '; display: inline-block; min-width: 18px; }
+.op-word-p[data-list='bullet'][data-list-level='1']::before,
+.op-word-p[data-list='bullet'][data-list-level='4']::before { content: '◦ '; }
+.op-word-p[data-list='bullet'][data-list-level='2']::before,
+.op-word-p[data-list='bullet'][data-list-level='5']::before { content: '▪ '; }
 .op-word-p[data-list='number'] { counter-increment: op-word-list; }
-.op-word-p[data-list='number']::before { content: counter(op-word-list) '. '; }
+.op-word-p[data-list='number']::before { content: counter(op-word-list) '. '; display: inline-block; min-width: 18px; }
 .op-word-p[data-list='number'][data-number] { counter-increment: none; }
 /* Style-level numbering (Heading 1 → "A"): Word's field is drawn, not stored in the text. */
 .op-word-p[data-number]::before { content: attr(data-number) ' '; }
@@ -765,7 +1157,16 @@
 .op-style-modern .op-word-p[data-heading='1'] { font-size: 32px; }
 .op-style-modern .op-word-p[data-heading='2'] { font-size: 24px; }
 .op-style-classic .op-word-p[data-heading='1'] { font-size: 26px; }
-.op-show-marks .op-word-p::after { content: '¶'; color: #9ca3af; font-size: 11px; margin-left: 2px; }
+.op-show-marks .op-word-p:not([data-fragment-cont="true"])::after { content: '¶'; color: #9ca3af; font-size: 11px; margin-left: 2px; }
+.op-word-p[data-line-number]::before {
+  content: attr(data-line-number);
+  position: absolute;
+  left: -34px;
+  color: #9ca3af;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
 .op-shape-round { border-radius: 10px; }
 .op-shape-ellipse { border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .op-shape-line { border: 0; min-height: 6px; padding: 0; }
@@ -792,18 +1193,39 @@
 .op-word-table-borderless td { box-shadow: none !important; }
 /* Word's default table rule is a 0.5pt black line; w:tcBorders overrides per cell. */
 /* Word's cell margin is 108 twip (7.2 px). */
-.op-word-table td { border: 0; box-shadow: inset 0 0 0 1px #000; padding: 0 7.2px; vertical-align: top; }
+.op-word-table td { border: 0; box-shadow: inset 0 0 0 1px #000; padding: 0 7.2px; vertical-align: top; position: relative; }
 .op-word-table p { margin: 0; white-space: pre-wrap; }
 .op-word-nested-table { margin: 4px 0; }
 .op-word-nested-table td { padding: 2px 4px; }
 /* Table cell selection, like Word's cell run highlight; the inset shadow also
    shows over a shaded cell's own fill. */
-.op-word-table td.op-word-cell-selected { box-shadow: inset 0 0 0 999px rgba(15, 108, 189, .16); }
+.op-word-table td.op-word-cell-selected::after { content: ''; position: absolute; inset: 0; background: rgba(15, 108, 189, .16); pointer-events: none; }
 .op-word-header { position: absolute; top: 26px; left: 96px; right: 96px; margin: 0; padding-bottom: 4px; border-bottom: 1px solid #e5e7eb; color: #6b7280; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 2; }
 .op-word-header-image { max-width: 100%; height: auto; object-fit: contain; }
 .op-word-header-text { text-align: center; }
 .op-word-image { display: inline-block; max-width: 100%; height: auto; margin: 2px 4px 2px 0; vertical-align: middle; }
-.op-reading-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 10px; background: #1f2937; color: #f9fafb; font-size: 12px; }
+/* Crop frame: the selected picture's handles are positioned against this box. */
+.op-word-image-frame { position: relative; display: inline-block; vertical-align: bottom; line-height: 0; }
+.op-word-image-frame-block { display: block; width: 100%; }
+.op-crop-clip { overflow: hidden; }
+.op-word-image-frame .op-word-image { margin: 0; }
+.op-crop-handle { position: absolute; z-index: 6; background: #111; border: 1px solid #fff; touch-action: none; }
+.op-crop-handle[data-handle='n'], .op-crop-handle[data-handle='s'] { left: 50%; width: 26px; height: 7px; margin-left: -13px; cursor: ns-resize; }
+.op-crop-handle[data-handle='n'] { top: -4px; }
+.op-crop-handle[data-handle='s'] { bottom: -4px; }
+.op-crop-handle[data-handle='w'], .op-crop-handle[data-handle='e'] { top: 50%; width: 7px; height: 26px; margin-top: -13px; cursor: ew-resize; }
+.op-crop-handle[data-handle='w'] { left: -4px; }
+.op-crop-handle[data-handle='e'] { right: -4px; }
+.op-crop-handle[data-handle='nw'], .op-crop-handle[data-handle='ne'],
+.op-crop-handle[data-handle='sw'], .op-crop-handle[data-handle='se'] { width: 11px; height: 11px; }
+.op-crop-handle[data-handle='nw'] { top: -5px; left: -5px; cursor: nwse-resize; }
+.op-crop-handle[data-handle='ne'] { top: -5px; right: -5px; cursor: nesw-resize; }
+.op-crop-handle[data-handle='sw'] { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.op-crop-handle[data-handle='se'] { bottom: -5px; right: -5px; cursor: nwse-resize; }
+.op-reading-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 10px;
+  background: var(--op-word-surface, #ffffff); color: var(--op-word-text, #242424);
+  border-bottom: 1px solid var(--op-word-border, #e5e7eb); font-size: 12px; }
+.op-shell-dark .op-reading-bar { background: #1f2937; color: #f9fafb; border-bottom-color: #374151; }
 /* Word's ruler: 16 px white strip above the page, a tick every 1/8 inch,
    numbers every inch and a marker where the text area starts/ends. */
 .op-word-ruler {
@@ -824,13 +1246,23 @@
 .op-word-ruler-indent { position: absolute; top: 8px; width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid #8a8a8a; transform: translateX(-3px); }
 .op-word-stage.op-word-dark .op-word-page { background: #1f2937 !important; color: #e5e7eb; border-color: #374151 !important; }
 .op-word-stage.op-word-dark .op-word-p { color: #e5e7eb; }
-.op-word-stage.op-word-dark .op-word-table td { border-color: #4b5563; }
-.op-word-stage.op-word-immersive .op-word-page { width: 680px; min-height: 900px; padding: 64px 72px; font-size: 18px; line-height: 1.9; margin: 0 auto; }
+.op-word-stage.op-word-dark .op-word-table td { border-color: #525252; box-shadow: inset 0 0 0 1px #525252; }
+.op-word-stage.op-word-immersive .op-word-page { width: 680px !important; min-height: 900px; padding: 64px 72px; font-size: 18px; line-height: 1.9; margin: 0 auto; }
+.op-word-page.op-word-page-hf-edit .op-word-body { opacity: .42; }
+.op-word-hf-editing { outline: 1px dashed #0F6CBD; background: rgba(15, 108, 189, .04); }
+.op-hf-section-badge { padding: 1px 6px; border: 1px solid #0F6CBD; border-radius: 3px; font-size: 11px; color: #0F6CBD; background: #eff6ff; }
+.op-word-comment-anchor { background: rgba(254, 240, 138, .35); border-bottom: 1px solid #f59e0b; }
+.op-comment-card-floating.op-comment-active { border-color: var(--op-word-accent, #0F6CBD); box-shadow: 0 0 0 2px rgba(15, 108, 189, .2); }
+.op-word-tab-gap { display: inline-block; min-width: 48px; }
+.op-crop-handle.op-resize-handle { background: #fff; border: 1.5px solid #0F6CBD; }
+.op-rotate-handle { position: absolute; top: -24px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; border: 1.5px solid #0F6CBD; cursor: grab; z-index: 7; }
+.op-rotate-handle::after { content: ''; position: absolute; top: 13px; left: 5px; width: 1px; height: 10px; background: #0F6CBD; }
 .op-office-root:has(.op-reading-bar) .op-ribbon { display: none; }
 .op-word-video { display: inline-block; margin: 2px 4px; padding: 2px 6px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; font-size: 11px; text-decoration: none; }
 .op-word-textbox { display: inline-block; border: 1px solid #8eaadb; background: #fff; padding: 6px 8px; margin: 2px 0; font-size: 12px; vertical-align: top; }
 .op-word-watermark { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center; transform: rotate(-45deg); font-size: 72px; font-weight: 700; letter-spacing: 4px; color: rgba(192, 192, 192, .5); pointer-events: none; user-select: none; }
-.op-word-page > .op-word-p, .op-word-page > .op-word-table, .op-word-page > .op-word-notes, .op-word-body > .op-word-p, .op-word-body > .op-word-table { position: relative; z-index: 1; }
+.op-word-table-wrap { display: contents; }
+.op-word-page .op-word-p, .op-word-page .op-word-table, .op-word-page > .op-word-notes, .op-word-body > .op-word-p, .op-word-body .op-word-table { position: relative; z-index: 1; }
 .op-word-body:not(.op-word-columns) { display: contents; }
 .op-word-body.op-word-columns { position: relative; z-index: 1; }
 .op-word-body.op-word-columns .op-word-table { max-width: 100%; width: 100% !important; table-layout: fixed; }
@@ -897,11 +1329,12 @@
 .op-word-page-number { font-variant-numeric: tabular-nums; }
 .op-markup-insert { color: #15803d; text-decoration: underline; text-decoration-color: #16a34a; }
 .op-markup-delete { color: #b91c1c; text-decoration: line-through; }
-.op-markup-bar { border-left: 3px solid #f59e0b; padding-left: 6px; }
+.op-markup-bar { border-left: 3px solid #c4314b; padding-left: 6px; }
 .op-markup-modes { flex-wrap: wrap; align-items: center; }
-.op-word-notes { margin-top: 24px; padding-top: 6px; border-top: 1px solid #e5e7eb; color: #4b5563; font-size: 11px; }
-.op-word-notes p { margin: 0 0 3px; }
-.op-note-ref { margin-inline-start: 1px; color: #2563eb; font-size: 9px; cursor: default; }
+.op-word-notes { margin-top: 24px; padding-top: 6px; color: #4b5563; font-size: 11px; }
+.op-word-notes::before { content: ''; display: block; width: 192px; border-top: 1px solid #374151; margin-bottom: 6px; }
+.op-word-notes p { margin: 0 0 3px; cursor: pointer; }
+.op-note-ref { margin-inline-start: 1px; color: #2563eb; font-size: 9px; cursor: pointer; }
 .op-note-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
 .op-note-item { display: flex; align-items: flex-start; gap: 6px; padding: 4px 6px; border: 1px solid var(--op-border); background: #fff; }
 .op-note-link { min-width: 24px; height: 24px; border: 1px solid var(--op-border); background: #f9fafb; font-size: 11px; }
@@ -952,7 +1385,36 @@
 
 /* Office 365-style Word ribbon */
 .op-ribbon-word { align-items: stretch; gap: 0; padding: 2px 4px 0; height: 104px; min-height: 104px; overflow-x: auto; overflow-y: hidden; }
-.op-rb-group { display: flex; flex-direction: column; justify-content: flex-start; border-right: 1px solid #e5e7eb; padding: 2px 6px 0; flex: 0 0 auto; }
+/* Word's Picture > Size group stays one row: stacking measured 16.59 at Word's own
+   column and 17.63 when shifted there, moving the gallery chevron into the Border
+   group measured 16.38, while one row with the shorter copy measures 14.98. The
+   value boxes are already Word's 70 px, so the tab keeps that order. */
+.op-rb-group { display: flex; flex-direction: column; justify-content: flex-start; border-right: 1px solid var(--op-word-border, #e5e7eb); padding: 2px 6px 0; flex: 0 0 auto; }
+/* Classic ribbon group box: Word's groups are 92 px tall, rows 24 px with a 5 px
+   gap, caption 16 px at the bottom (measured live: 306x92 at 1912x875). */
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group { height: 92px; padding-top: 10px; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group-body { gap: 5px 1px; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group-label {
+  height: 14px; font-size: 10px; line-height: 14px; padding: 0; margin-top: auto;
+}
+.op-shell-dark .op-ribbon-word:not(.op-ribbon-single) .op-rb-group-label { color: #d2d0ce; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb { min-width: 28px; justify-content: center; padding: 0 3px; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-caret { width: 24px; }
+/* Word's Paragraph group packs its buttons edge-to-edge: box 306x92, buttons at
+   0..306 with no side padding (Word draws the divider outside the box). */
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] { padding-left: 0; padding-right: 0; border-right: 0; margin-right: 1px; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] .op-rb-group-body { column-gap: 0; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] .op-rb-row { gap: 0; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] .op-rb-group-label { width: 100%; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] [data-id='bullets'],
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] [data-id='numbering'],
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] [data-id='paragraphBorders'],
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] [data-id='shading'] {
+  width: 26px; min-width: 26px;
+}
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] [data-id='multilevelList'] {
+  width: 38px; min-width: 38px; justify-content: space-between; padding: 0 4px;
+}
 .op-rb-group:last-of-type { border-right: 0; }
 .op-rb-group-body { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 1px; max-height: 86px; }
 .op-rb-group-label { margin-top: auto; text-align: center; font-size: 11px; color: #4a4a4a; padding: 2px 0 4px; white-space: nowrap; }
@@ -982,6 +1444,10 @@
 .op-ribbon-single .op-rb-group-body { max-height: 40px; flex-wrap: nowrap; align-items: center; }
 .op-ribbon-single .op-rb-group-label { display: none; }
 .op-ribbon-single .op-rb-label { display: none; }
+/* Word keeps the text next to the icon for named commands (Insert/Layout/References/home Find). */
+.op-ribbon-single .op-rb-labeled > .op-rb-label,
+.op-ribbon-single .op-rb-large > .op-rb-label,
+.op-ribbon-single .op-rb-drop > .op-rb-label { display: inline; }
 .op-ribbon-single .op-rb-large { flex-direction: row; height: 30px; min-width: 30px; padding: 0 4px; }
 .op-ribbon-single .op-rb { height: 28px; }
 .op-ribbon-single .op-rb-icon { width: 20px; height: 20px; }
@@ -1342,6 +1808,12 @@
 .op-icon-svg svg,
 .op-rb-icon svg { display: block; width: 100%; height: 100%; }
 .op-icon-layered .op-icon-accent { fill: var(--op-swatch, #d13438); }
+/* Word's colour buttons are the Microsoft glyph plus a colour bar underneath. */
+.op-icon-swatch { position: relative; }
+.op-icon-swatch::after {
+  content: ''; position: absolute; left: 1px; right: 1px; bottom: 0; height: 3px;
+  background: var(--op-swatch, currentColor); border-radius: 1px;
+}
 .op-word-title-btn {
   display: inline-flex;
   align-items: center;
@@ -1377,7 +1849,21 @@
 .op-shell-word.op-shell-dark .op-word-save-pill.op-save-ok .op-icon-svg { color: #54b054; }
 .op-shell-word .op-save-state { color: inherit; font-size: 11px; }
 
-.op-word-search-wrap { position: relative; width: min(440px, 44vw); }
+.op-title-crumb {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 7px;
+  border: 1px solid var(--op-word-border); border-radius: 3px; background: var(--op-word-surface);
+  color: var(--op-word-muted); font-size: 11px; cursor: pointer; flex: none;
+}
+.op-title-crumb:hover { background: var(--op-word-subtle); color: var(--op-word-text); }
+.op-title-crumb .op-icon-svg { width: 13px; height: 13px; }
+.op-mobile-quick-actions { display: none; }
+.op-word-search-wrap { position: relative; width: clamp(210px, 28vw, 380px); }
+/* The owner dropped Word's "Tell me" box from the chrome; Alt+Q still opens the
+   command palette as a floating search instead of a permanent field. */
+/* Word Search bar stays permanently visible in the 48px Word Title Bar (TASK-525). */
+.op-title-center.op-command-open .op-word-search-wrap {
+  position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 60;
+}
 .op-search-lead-icon {
   position: absolute;
   left: 10px;
@@ -1560,14 +2046,15 @@
   box-shadow: var(--op-word-ribbon-shadow);
 }
 .op-shell-word .op-ribbon-word.op-ribbon-single {
-  height: 45px;
-  min-height: 45px;
-  margin: 0 10px 6px;
+  height: 46px;
+  min-height: 46px;
+  margin: 0;
   padding: 0 8px;
-  border-radius: 8px;
-  border: 1px solid var(--op-word-ribbon-border);
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--op-word-border);
   background: var(--op-word-ribbon-bg);
-  box-shadow: var(--op-word-ribbon-shadow);
+  box-shadow: none;
   gap: 2px;
   align-items: center;
 }
@@ -1641,6 +2128,174 @@
   grid-area: auto !important;
   height: auto !important;
 }
+/* Word single-line shows the group launcher inline at the end of Font/Paragraph ("More options"). */
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-group { position: relative; }
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-group:has(> .op-rb-launcher) { padding-right: 26px; }
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-launcher {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 28px;
+  margin: 0;
+}
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-launcher-icon {
+  width: 14px;
+  height: 4px;
+  margin: 0;
+  border: 0;
+  background: currentColor;
+  opacity: .72;
+  -webkit-mask: radial-gradient(circle 1.5px at 2px 50%, #000 98%, transparent) left/4px 4px no-repeat,
+    radial-gradient(circle 1.5px at 2px 50%, #000 98%, transparent) center/4px 4px no-repeat,
+    radial-gradient(circle 1.5px at 2px 50%, #000 98%, transparent) right/4px 4px no-repeat;
+  mask: radial-gradient(circle 1.5px at 2px 50%, #000 98%, transparent) left/4px 4px no-repeat,
+    radial-gradient(circle 1.5px at 2px 50%, #000 98%, transparent) center/4px 4px no-repeat,
+    radial-gradient(circle 1.5px at 2px 50%, #000 98%, transparent) right/4px 4px no-repeat;
+}
+/* Word Layout "Paragraph" group: labelled numeric spinners (Indent / Spacing). */
+/* Word's References tab: the footnote/endnote buttons are icon-over-two-line-label
+   cells about 62 px wide (the plugin's inline Vietnamese labels made the group 405 px
+   wide), and the Table of Contents group puts Update Table as a small row beside the
+   big Insert Table of Contents button. */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb {
+  flex-direction: column; width: 62px; min-width: 62px; height: 52px;
+  justify-content: flex-start; gap: 2px; padding-top: 4px;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb-label {
+  white-space: normal; display: block; font-size: 11px; line-height: 1.15; text-align: center;
+}
+/* Word's Footnotes group: the big Insert Footnote button with Insert Endnote / Show
+   Footnotes / Show Endnotes stacked as 24 px rows beside it (Word's group 268..459).
+   The template marks that second row `op-rb-row-compact`, so the three items stop
+   inheriting .op-rb-large and fit inside the 92 px group. Measured 10.03 -> 8.42. */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb-group-body {
+  display: grid; grid-template-columns: auto auto; align-items: start; gap: 0 6px;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb-row-compact {
+  grid-column: 2; grid-row: 1; flex-direction: column; align-items: flex-start; gap: 0;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-row-compact .op-rb {
+  height: 24px !important; width: auto !important; min-width: 0 !important; flex-direction: row !important;
+  align-items: center; gap: 5px; padding: 0 2px; justify-content: flex-start;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-row-compact > .op-rb-split,
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-row-compact > .op-rb-split > .op-rb-split-block,
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-row-compact > .op-rb-split > .op-rb-split-block > .op-rb {
+  height: 24px !important; min-height: 0 !important; flex: 0 0 24px !important;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-row-compact .op-rb-icon {
+  width: 14px !important; height: 14px !important; flex: 0 0 14px !important;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-row-compact .op-rb-label {
+  white-space: nowrap !important; text-align: left !important; font-size: 11px !important; line-height: 1.1 !important;
+}
+/* Word puts Previous / Next in cells as wide as the labelled buttons either side;
+   the plugin keeps the arrows glyph-only but on Word's column centres, on the same
+   52 px baseline as its neighbours (the row must not wrap for that). */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='reviewComments'] .op-rb-row {
+  flex-wrap: nowrap; max-width: none;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='reviewComments'] .op-rb[data-id='reviewCommentPrev'],
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='reviewComments'] .op-rb[data-id='reviewCommentNext'] {
+  min-width: 70px; height: 52px; position: relative; top: -11px; justify-content: center; padding-top: 6px;
+}
+.op-shell-word .op-rb-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 4px;
+  color: var(--op-word-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.op-shell-word .op-rb-metric-label { white-space: nowrap; }
+.op-shell-word .op-rb-metric-box {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  width: 70px;
+  padding: 0 1px 0 6px;
+  border: 1px solid var(--op-word-border);
+  border-radius: 2px;
+  background: var(--op-word-surface);
+}
+.op-shell-word .op-rb-metric-input {
+  width: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.op-shell-word .op-rb-metric-input::-webkit-inner-spin-button,
+.op-shell-word .op-rb-metric-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.op-shell-word .op-rb-metric-unit { margin-left: 2px; color: var(--op-word-muted); font-size: 11px; }
+.op-shell-word .op-rb-metric-stepper { display: inline-flex; flex-direction: column; margin-left: 2px; }
+.op-shell-word .op-rb-metric-step {
+  position: relative;
+  width: 14px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.op-shell-word .op-rb-metric-step::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-bottom: 4px solid currentColor;
+  opacity: .7;
+}
+.op-shell-word .op-rb-metric-step-down::before {
+  border-bottom: 0;
+  border-top: 4px solid currentColor;
+}
+.op-shell-word .op-rb-metric-step:hover::before { opacity: 1; }
+/* Word single-line style gallery: Normal / No Spacing / Heading 1 boxes plus the gallery caret. */.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-styles-single {
+  gap: 2px;
+  height: 30px;
+  border: 0;
+  padding: 0;
+  width: auto;
+}
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-styles-single .op-rb-style-card {
+  width: auto;
+  min-width: 44px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--op-word-border);
+  border-radius: 2px;
+  background: var(--op-word-surface);
+}
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-styles-single .op-rb-style-card.op-rb-active {
+  border-color: var(--op-word-accent);
+  background: var(--op-word-active-bg);
+}
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-styles-single .op-rb-style-name {
+  white-space: nowrap;
+  -webkit-line-clamp: 1;
+}
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-styles-single .op-rb-style-more-btn {
+  width: 22px;
+  height: 28px;
+  border: 1px solid var(--op-word-border);
+  border-left: 1px solid var(--op-word-border);
+  border-radius: 2px;
+}
 .op-shell-word .op-ribbon-word .op-rb-select {
   background: var(--op-word-surface);
   color: var(--op-word-text);
@@ -1666,7 +2321,10 @@
 .op-shell-word .op-word-stage.op-word-dark .op-word-table th { border-color: #6b7280 !important; color: #f3f4f6; }
 .op-shell-word .op-word-stage.op-word-dark .op-word-p[data-style*='Heading'] span,
 .op-shell-word .op-word-stage.op-word-dark .op-word-p[data-style*='heading'] span,
-.op-shell-word .op-word-stage.op-word-dark .op-word-p[data-style*='Title'] span { filter: brightness(1.65); }
+.op-shell-word .op-word-stage.op-word-dark .op-word-p[data-style*='Title'] span {
+  /* Per-span lift computed from the text luminance (never applied to light colours). */
+  filter: brightness(var(--op-dark-lift, 1));
+}
 .op-shell-word .op-ribbon-word.op-ribbon-single .op-rb {
   height: 28px;
   padding: 0 6px;
@@ -1676,6 +2334,14 @@
 }
 .op-shell-word .op-ribbon-word .op-rb:hover:not(:disabled) { background: var(--op-word-subtle); border-color: transparent; }
 .op-shell-word .op-ribbon-word .op-rb.op-rb-active { background: var(--op-word-active-bg); border-color: transparent; color: var(--op-word-accent); }
+/* Word's Table Style Options paint a checked cell with a flat fill and a 1 px
+   outline (measured #383838 / #adadad on the dark ribbon), not the accent tint. */
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='tableStyleOptions'] .op-rb-toggle.op-rb-active {
+  background: #f3f2f1; border: 1px solid #adadad; border-radius: 4px; color: inherit;
+}
+.op-shell-dark .op-ribbon-word .op-rb-group[data-group='tableStyleOptions'] .op-rb-toggle.op-rb-active {
+  background: #383838; border-color: #adadad;
+}
 .op-shell-word .op-ribbon-word .op-rb[data-id="undo"] .op-rb-icon svg,
 .op-shell-word .op-ribbon-word .op-rb[data-id="redo"] .op-rb-icon svg,
 .op-shell-word .op-ribbon-word .op-rb[data-id="paste"] .op-rb-icon svg,
@@ -1705,6 +2371,10 @@
 .op-shell-word.op-shell-dark .op-ribbon-word .op-rb[data-id="deleteObject"] .op-rb-icon svg { color: #f87171; }
 .op-shell-word .op-ribbon-word .op-rb-swatch-btn .op-rb-icon { width: 18px; height: 18px; margin: 0; }
 .op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-compact { width: 28px; min-width: 28px; padding: 0; justify-content: center; }
+/* Picture Styles tiles are 42x26 (Word's single-line picture strip), not icon squares. */
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb:has(> .op-rb-picture-thumb) {
+  width: 42px; min-width: 42px; height: 26px; padding: 0; }
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-group[data-group='pictureStyles'] .op-rb-row { gap: 4px; }
 .op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-labeled .op-rb-label,
 .op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-drop .op-rb-label { display: inline; font-size: 12px; }
 .op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-icon { width: 17px; height: 17px; margin: 0; }
@@ -1742,8 +2412,14 @@
   font-size: 12px;
   outline: none;
 }
-.op-rb-combo .op-rb-fontname { width: 106px !important; max-width: 106px !important; padding: 0 4px 0 8px; cursor: pointer; }
+.op-rb-combo .op-rb-fontname { width: 168px !important; max-width: 168px !important; padding: 0 4px 0 8px; cursor: pointer; }
 .op-ribbon-word:not(.op-ribbon-single) .op-rb-combo .op-rb-fontname { width: 118px !important; max-width: 118px !important; }
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='font'] .op-rb-combo .op-rb-fontname {
+  width: 106px !important; max-width: 106px !important;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='font'] .op-rb-combo .op-rb-size {
+  width: 44px !important; max-width: 44px !important;
+}
 .op-rb-combo .op-rb-size { width: 32px !important; max-width: 32px !important; padding: 0 2px 0 4px; text-align: center; }
 .op-rb-combo-btn {
   display: inline-flex;
@@ -1757,6 +2433,18 @@
   cursor: pointer;
 }
 .op-rb-combo-btn:hover { background: var(--op-word-subtle); color: var(--op-word-text); }
+/* Word's single-line Insert row is icon-only: hide the text labels there. */
+.op-shell-word .op-ribbon-word.op-ribbon-single[data-tab='insert'] .op-rb .op-rb-label { display: none; }
+/* Word's single-line Insert row runs at a 57 px icon pitch (measured icon centres
+   36/93/150/… on the live strip), and its Text Box / footer entries live inside
+   the Header & Footer and Text dropdowns instead of the row. */
+.op-shell-word .op-ribbon-word.op-ribbon-single[data-tab='insert'] .op-rb {
+  min-width: 62px; width: 62px; padding: 0 3px; justify-content: center;
+}
+.op-shell-word .op-ribbon-word.op-ribbon-single[data-tab='insert'] .op-rb[data-id='footer'],
+.op-shell-word .op-ribbon-word.op-ribbon-single[data-tab='insert'] .op-rb[data-id='textBox'] {
+  display: none;
+}
 .op-rb-swatch-btn { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; }
 .op-rb-swatch-glyph { font-weight: 700; font-size: 14px; line-height: 1; padding: 0 2px; border-bottom: 3px solid #000; }
 .op-rb-highlight-chip { font-weight: 700; font-size: 11.5px; line-height: 1; padding: 1px 3px; border-bottom: 3px solid #ffff00; background: rgba(255, 255, 0, .25); border-radius: 2px; }
@@ -1793,6 +2481,9 @@
 .op-style-pill-aa[data-style='Title'] { font-weight: 700; font-size: 12.5px; }
 .op-style-pill-aa[data-style='Quote'] { font-style: italic; }
 .op-ribbon-display-btn { margin-left: auto !important; flex: none; width: 28px; padding: 0 !important; justify-content: center; }
+.op-rb-group.op-rb-hidden-group { display: none !important; }
+.op-rb-overflow { flex: none; width: 30px; height: 52px; justify-content: center; align-self: flex-start; margin-left: 2px; }
+.op-rb-overflow .op-icon-svg { width: 18px; height: 18px; }
 
 /* Compact Word Web File Dropdown & Flyout */
 .op-word-file-dropdown {
@@ -1891,7 +2582,7 @@
 .op-word-ruler-bar {
   position: relative;
   flex: none;
-  height: 22px;
+  height: 18px;
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -1902,10 +2593,10 @@
   z-index: 5;
 }
 .op-word-ruler-bar .op-word-ruler {
-  height: 18px;
+  height: 16px;
   margin: 0;
   flex: none;
-  border-radius: 2px 2px 0 0;
+  border-radius: 0;
 }
 .op-word-ruler-anchor { position: absolute; bottom: 0; left: 0; }
 .op-word-ruler-anchor-centered { position: relative; }
@@ -2130,11 +2821,19 @@
   color: var(--op-word-text);
   border-color: var(--op-word-border);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23616161' d='M2.22 4.47a.75.75 0 0 1 1.06 0L6 7.19l2.72-2.72a.75.75 0 0 1 1.06 1.06L6.53 8.78a.75.75 0 0 1-1.06 0L2.22 5.53a.75.75 0 0 1 0-1.06Z'/%3E%3C/svg%3E");
+  --op-filter-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23616161' d='M2.22 4.47a.75.75 0 0 1 1.06 0L6 7.19l2.72-2.72a.75.75 0 0 1 1.06 1.06L6.53 8.78a.75.75 0 0 1-1.06 0L2.22 5.53a.75.75 0 0 1 0-1.06Z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 6px center;
 }
+/* The generic `.op-share-select` background shorthand resets repeat/position/image. */
+.op-share-select.op-comment-filter-sel {
+  background-image: var(--op-filter-arrow) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 6px center !important;
+}
 .op-shell-word.op-shell-dark .op-comment-filter-sel {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23adadad' d='M2.22 4.47a.75.75 0 0 1 1.06 0L6 7.19l2.72-2.72a.75.75 0 0 1 1.06 1.06L6.53 8.78a.75.75 0 0 1-1.06 0L2.22 5.53a.75.75 0 0 1 0-1.06Z'/%3E%3C/svg%3E");
+  --op-filter-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23adadad' d='M2.22 4.47a.75.75 0 0 1 1.06 0L6 7.19l2.72-2.72a.75.75 0 0 1 1.06 1.06L6.53 8.78a.75.75 0 0 1-1.06 0L2.22 5.53a.75.75 0 0 1 0-1.06Z'/%3E%3C/svg%3E");
+  background-image: var(--op-filter-arrow);
 }
 .op-comment-para-tag { margin-left: auto; font-size: 10.5px; color: var(--op-word-muted); }
 .op-comment-compose-input {
@@ -2223,6 +2922,7 @@
   text-align: left;
   cursor: pointer;
 }
+.op-popover-item.op-popover-item-active { background: var(--op-word-active-bg); color: var(--op-word-accent); }
 .op-popover-item:hover:not(:disabled) { background: var(--op-word-subtle, #f3f2f1); }
 .op-popover-active { background: var(--op-word-active-bg, #ebf3fc); color: var(--op-word-accent, #115ea3); font-weight: 600; }
 .op-popover-item .op-icon-svg { width: 15px; height: 15px; flex: none; }
@@ -2420,11 +3120,45 @@
   .op-table-grid-cell,
   .op-color-swatch { min-width: 18px !important; min-height: 18px !important; }
   .op-titlebar,
-  .op-shell-word .op-titlebar { height: 48px; padding: 0 6px; gap: 4px; padding-top: env(safe-area-inset-top); }
+  .op-shell-word .op-titlebar { height: auto; min-height: calc(48px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 6px 4px; gap: 4px; }
   .op-title-left,
   .op-word-title-left { min-width: 0; flex: 1; overflow: hidden; }
   .op-title-center, .op-title-right, .op-tabstrip-right, .op-ribbon, .op-command-search,
-  .op-shell-word .op-title-center, .op-shell-word .op-title-right, .op-shell-word .op-tabstrip-right, .op-shell-word .op-ribbon-word { display: none; }
+  .op-shell-word .op-title-center, .op-shell-word .op-title-right, .op-shell-word .op-tabstrip-right { display: none; }
+  .op-mobile-quick-actions { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+  .op-title-crumb, .op-word-save-pill { display: none; }
+  .op-shell-word .op-ribbon-word {
+    display: flex !important;
+    height: auto;
+    min-height: 48px;
+    padding: 4px 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    scrollbar-width: none;
+  }
+  .op-shell-word .op-ribbon-word .op-rb-group {
+    flex-direction: row;
+    height: auto;
+    flex: none;
+    padding: 0 6px 0 0;
+    border-right: 1px solid var(--op-word-border);
+  }
+  .op-shell-word .op-ribbon-word .op-rb-group-body { flex-direction: row; gap: 4px; }
+  .op-shell-word .op-ribbon-word .op-rb-row { flex-direction: row; flex-wrap: nowrap; gap: 4px; align-items: center; }
+  .op-shell-word .op-ribbon-word .op-rb-group[data-group='clipboard'] .op-rb-row { display: flex; }
+  .op-shell-word .op-ribbon-word .op-rb-group[data-group='clipboard'] .op-rb-row > :nth-child(1) { height: 40px; }
+  .op-shell-word .op-ribbon-word .op-rb-group-label,
+  .op-shell-word .op-ribbon-word .op-rb-launcher,
+  .op-shell-word .op-ribbon-word .op-ribbon-display-btn,
+  .op-shell-word .op-ribbon-word .op-rb-overflow { display: none; }
+  .op-shell-word .op-ribbon-word .op-rb-group.op-rb-hidden-group { display: flex !important; }
+  .op-shell-word .op-ribbon-word .op-rb { height: 40px; min-height: 40px; min-width: 40px; padding: 0 8px; flex-direction: row; gap: 4px; }
+  .op-word-table-wrap { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .op-word-header:not(.op-word-hf-editing):empty,
+  .op-word-footer:not(.op-word-hf-editing):empty { display: none; }
   .op-file-name { max-width: 150px; }
   .op-tabstrip,
   .op-shell-word .op-tabstrip { height: 44px; padding: 0 6px; }
@@ -2469,7 +3203,8 @@
   .op-start { padding: 20px 12px; }
   .op-app-grid { grid-template-columns: 1fr 1fr; }
   .op-statusbar,
-  .op-shell-word .op-statusbar { height: 32px; gap: 6px; padding: 0 6px; font-size: 10px; white-space: nowrap; }
+  .op-shell-word .op-statusbar { height: auto; min-height: calc(44px + env(safe-area-inset-bottom)); gap: 6px; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); font-size: 11px; white-space: nowrap; }
+  .op-info-drawer, .op-erp-drawer, .op-data-drawer { width: 100%; }
   .op-shell-word .op-statusbar .op-status-btn { height: 40px; min-height: 40px; padding: 0 6px; }
   /* Word mobile keeps only the page/word count and the zoom controls. */
   .op-statusbar .op-status-lang,
@@ -2485,21 +3220,146 @@
 }
 
 @media print {
-  .op-titlebar,
-  .op-tabstrip,
-  .op-ribbon,
-  .op-statusbar,
-  .op-file-menu,
-  .op-word-file-dropdown,
-  .op-popover,
-  .op-nav-float-btn,
-  .op-comments-margin,
-  .op-mini-toolbar,
-  .op-context-menu,
-  .op-info-drawer,
-  .op-sheet-tabs,
-  .op-formula-bar,
-  .op-ppt-thumbs { display: none !important; }
-  .op-office-root { border: 0; }
-  .op-word-page { border: 0; box-shadow: none; margin: 0; }
+  :host { height: auto !important; overflow: visible !important; display: block !important; }
+  .op-titlebar, .op-tabstrip, .op-ribbon, .op-statusbar, .op-file-menu, .op-word-file-dropdown,
+  .op-popover, .op-nav-float-btn, .op-word-nav, .op-word-ruler-bar, .op-hf-editing-bar,
+  .op-reading-bar, .op-protected-banner, .op-warning-banner, .op-error, .op-comments-margin,
+  .op-comments-panel, .op-erp-drawer, .op-backstage, .op-rb-menu, .op-toast, .op-right-drawer,
+  .op-panel-drawer, .op-caret-menu, .op-command-search, .op-mini-toolbar, .op-context-menu,
+  .op-info-drawer, .op-sheet-tabs, .op-formula-bar, .op-ppt-thumbs { display: none !important; }
+  .op-office-root, .op-workspace, .op-word-shell-body, .op-word-canvas-col, .op-word-scroll {
+    border: 0 !important; overflow: visible !important; height: auto !important; display: block !important; padding: 0 !important;
+  }
+  .op-word-stage { padding: 0 !important; gap: 0 !important; zoom: 1 !important; transform: none !important; }
+  .op-word-page, .op-word-dark .op-word-page {
+    background: #ffffff !important; color: #111827 !important; border: 0 !important; box-shadow: none !important;
+    margin: 0 !important; contain: none !important; break-after: page; page-break-after: always;
+  }
+  .op-word-page:last-child { break-after: auto !important; page-break-after: auto !important; }
 }
+
+/* Picture style tiles: Word's own photo pixels (per-tile bbox, centred). */
+.op-shell-dark .op-rb-picture-thumb[data-kind='frameWhite'] {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAeCAYAAACrI9dtAAACnklEQVR42u3X3UtTYRwHcOmqu/oH6g+oG68iKIroJqKbykiCwEjpDYsCywrBtMSsi9VQVlNJpwM3zTaNab61lyyd6XS9qO1svnB25nE2Xc6jbnu+sQe8cG5uapwt8Adfdjh7OOdznnOe3+GkIAkrZWUjSEhSZBVqR6YWKZc1Cc3/izomGUBG9Xfc1diRXmHFvnwTdl57nzjULfUvyIwseiYFjHmW6W/pJx5F7U7sze0UH3VRbobe4Yu4Mvj5ACQGnsJOlg3iSRuLxx08CjvdyHlnx8GS3ogn3H2zBXvudW4OlVpohNTgXHfJcl4/hSgHZjE6vQTBT7DoJxiZXsJLA4crdQw91oHiHjzUMhT8tGsKpSYX3Q6lQDeONFk/dmW3xEZlKaxgphdi9pJoMxmqSvMMPXFNL0ehkeorK6BuyEvHnZFZIqP2PzLh0PM+FHxwYmYhsKXm5xGCsLoW4xobehykximKC5Kw5ik1uFDbx6N9dA5LASJ6Fx/kFkHCUUn5mhGreMEN+59xWD0/MTJnA+vjECCBxKDYBQ5NE22osqlQ0leG2+35yDM+wwtLOd33kesWF9Xl7EYVo8JV3X0clp1FquTEqhyVn0NuVxEIyOZQNq8DetdnNI7poHY003TzZswue9eMnfCxUNjqUWwuxfGK9DWY8BCyQVQIo7S/RfmwEplNOTitzMIpxSWaB/piOhPasVZYfn9Dr3sAKkaLVz9qkKG5ExOzkmC8qEkfCyXTCPlwLS40ZEc94JHXafT/0HNS1CPFedX1uDFxo+b9PtQ7mvHGVrehq91K1kV94fvp7chuzRMFsy7KJfCoYRogHaqMuEpER3U4jXR20tU3RMdERSmYelQz6oRm031K1Hff9tfMNupfo5Lysz2Z6i/Z9IE+2HgzrAAAAABJRU5ErkJggg=="); background-size: 37px 30px; background-position: center; background-repeat: no-repeat; }
+.op-shell-dark .op-rb-picture-thumb[data-kind='frameWhite'] > svg, .op-shell-dark .op-rb-picture-thumb[data-kind='frameWhite']::before { display: none; }
+.op-shell-dark .op-rb-picture-thumb[data-kind='bevel'] {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAeCAYAAACrI9dtAAACcUlEQVR42u3X7U8ScQAHcF72rv6B+gN65avWVqu13rTWm8oWa2uzletp1Gqzx7k5LWfWC4rhKNSlIhugmWhDk3CAWTwkJD2ocYC6AzwwlIRTwfu2+72qCYJQ0Bq/7bu73f1297nfw939BPgHi6CE2ixqjeMgONtbtGSNOiB2oKL9M270eiBscWFnzQi2XHxVPNRVzTfIzDQssyx8kVWylb5lUK/3Y8ctQ+FRp+U2GL2xlP3NLCUhNjEEdrjpI+4P0bj3hkGdIYyqlx7sbrSmvOm2KwPYftOQG6qszgyJyb/hQAxEEwSidCxgKrQCNsFhOcFhMrSCJ6YAzqsocq1dDRbc1VIE/GB4DtKRINnnU6ubRrlsDFtFA5lRlR0uUKF4xhmSriX50mqbJzdWWAMEmqp8oFmoxqOk3jGZMx0K2PPIjtrXfszHk3lN6Qi7BldwOau6/HCQmOdSozgAnXYG+qlFrCS50suz6CiGDcPzYxquyFdMLrpBxwJIcsnioOh4AH0zQ2hzq9Fob8I1fQ2qzQ/x2NlMjhUcNewfRRulxgXdbeyVHUeZ+NBv2S8/kR/KHfXCGHyHHp8OGm8/yShjw8JqdF3dmRiNDncXGmxSHGwRrsP8mpxQPEbpeYHmCSXO9VXhqLISRzrOkNwxNpCW0PoG4fz+CdawA2pKi6dfFKjovb4hJifUbIyGkuqBfKITp7pFaS+671k5Oc+Pk3qLBCfVl7LCbAq1lIihy9uP525V1k+bTzKi3jNjpDtEg9V/HZMRFWQZKKhuSMZbU86SgqP4DwvfOkLN5YJiMqA4tFOaoqW0cPjjC4cSqvQ/9b+gfgJHQzfykL8iqgAAAABJRU5ErkJggg=="); background-size: 37px 30px; background-position: center; background-repeat: no-repeat; }
+.op-shell-dark .op-rb-picture-thumb[data-kind='bevel'] > svg, .op-shell-dark .op-rb-picture-thumb[data-kind='bevel']::before { display: none; }
+.op-shell-dark .op-rb-picture-thumb[data-kind='frameGray'] {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB8AAAAYCAYAAAACqyaBAAACVUlEQVR42uWW3U+SURzHn8vu6h+oP6Arr1pbrda6aa2byhZra7OV623UarPXuTktR9aFxnAU6lKQDdAMtKFJOMAsXhKSXtR4AHUP4AOGkvCIEN/GuaAXEdncA219t+/O2Tm/cz6/87KzQ1FntSib/2440OxEVdcn3NB6IWh3Y2fdKLZcfMk//KrmK6QWBtY5Dv7oKiklb1g0GgLYccvIH/y0zA6TL458YpfTaDazJIHDrR9wf5jBvdcsGowR1LzwYneTLe/k264MYvtNY2F4RYMFYnMAhRSMpQhQ6VzEdDgJLpXBSiqDqXASj81BnFfRZMJdIivu6miS2IOReUhGQ6Sedb1+BpXScWwVDv6CV8vdoMMJbKT1diarDvsCAShsQZJQPr1nOKgmYiTumNQFas8jB+pfBbCQSGMzinI/4A6tFBWbPUaxZR5Ut4OFYXoJyXQGpRaFMqokcJaLwPt9Bu7oF0wtecDEg0hn0vzCmUQQ/bPD6PSo0eRoxTVDHWotD9HiaiNtvMFHAmPopNW4oL+NvdLjqGg+9If3y04UB/fEfDCF3qLPr4fGN0A8xtqxuBpbEzsbZyD39EBkl+Bgu2AN9HdTG0GV3udom1TiXH8NjiqrcUR+hviOSURWpvMPwfXtI2wRJ9S0Dk8+K1ClvV4QWhA+F2egpPsgm+zGqV7huoP3Pa0k/dlzbLSKcVJ9qShoXvhyKo4e3wCeeVRFZ78Z5+Dv2HGyjcKhWt6hOXiIY6GgeyGe6Mh7K3mFZ1cr0FwuKTQH76I1KJfL+7b/Ux/I/wb+E7+8hXt42PLFAAAAAElFTkSuQmCC"); background-size: 31px 24px; background-position: center; background-repeat: no-repeat; }
+.op-shell-dark .op-rb-picture-thumb[data-kind='frameGray'] > svg, .op-shell-dark .op-rb-picture-thumb[data-kind='frameGray']::before { display: none; }
+.op-shell-dark .op-rb-picture-thumb[data-kind='shadow'] {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAeCAYAAACrI9dtAAACyElEQVR42u3XW0hTYQAH8D1VDwXRaxD02ks9BkEREfTQRaVIfDKyMq1ESxEpstJVJmSYS1PzVqtN511nOa8zx7zgyuGNzV3SnW1nutpFPe7yj32BaFPnkLYR+8P/6XznO7/v+855OCzW1QaEXMOo/xa1L+kzIjlDSGuYRnTpKA5l9mHXzZbgoVJqppDdZULjuBVq8zKkPxZR8NUItkiHA+mdgUfdFUyB992C9WK0OZHXayCw84WjyG6fBbuLxpNOE1Lrp3E0Z8BrPs/uHszoJvd4dn/HjWb/UOc4MrwUm7BZKIsDWR1GlElpTNEMFh1uWBkXJmkG+b0UEgVq7L3Thoi3cmQKtQSc36tDQZ8euT1GZHXSeNymJa/G7sRW36h7dUrIDUvwlR6VfcNrxRIjgVQOzUFGLcG+7PIaozEvQ6Sw43nHDCI4w9hzS7gWtTO+GYez+nEyb4RMtt2YF13QWx1bGmtjXOAO03j0RUeOmKAuvPkD4YgpNMlNm+7Av4xEs0Ac+9M6wPr0zQLa7kQoZMzAkK+bFegHWx02qKxajJrHMflLgVk7BafbuQYWMNQcY0aLVoQKJR+5w4VIFmXigfgFXslKUKHgo5vqJ2BPAoLqpiQEk9T+EMeLLuJI3pk1PVF8CeldbDJGY5vxH6WwqNCjl6BOLUS1qhm1qlYM0rJ1x2rts6hS1ODZYAFOv4vxwvzdSG4cyiZ5W0d5MNzpWpRMcBHXlIpI7jWcrbqCqI/XcV+cQ1bZpGmHbF6OAdMI+MpGFI29R2xDik/M6p4qjfaNohYM4CrrUDzxATGC2xtO5jmW2Ppk8p6wpfm4zE/wC7O6G6LmmZ8QqFpQruD5vdrt1gu15GIg1kvJcSQIMwKKWReltGpQpazB04HXOFYYFRTQCsrldkOkE6NcwcclXnzQMCsohUWNSmV1SJWFEEz4byaMCqOC1d9LH+lqgRqAawAAAABJRU5ErkJggg=="); background-size: 37px 30px; background-position: center; background-repeat: no-repeat; }
+.op-shell-dark .op-rb-picture-thumb[data-kind='shadow'] > svg, .op-shell-dark .op-rb-picture-thumb[data-kind='shadow']::before { display: none; }
+.op-shell-dark .op-rb-picture-thumb[data-kind='reflect'] {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAeCAYAAACrI9dtAAADFElEQVR42u3YW0hTcRwH8PNi9dBFqjcp6NFe6jFKAgmi0EQtM7LAyMo0E7WizGTgrNAQSxtaipq1cnnJ61ozbxNNDbzm9cxt6pxnGy52cU6d3zj/B1HnFWlb0A++L+f8zv//Of//eTl/yt3dndp/OgIuV9+Bul7qsLDz7zsbA9ZDuXo/dihmeXb7ckG5XMl1KhTxOBNoIWvd3BspwjleO+4V0wjI+oXDnEbsuF3pOFREIY3EGg3K+gyQ62bQMmpGmoQB99sYDj6ssT8qsnAIBV16rFRq4xxS6hkC88noBlc0hsRaDRJqtIgppnEsqdVmPHZ1D8XWkWfY1d92q2JzKC9eF1IatFirVPpZJFQzyP7BYFBjgXl2HgaLFQMaC1JrlQgvksP17lf4vulBXNUoAbPXXzWMI7mOAbdGg3jhKLx5ndgZXrU+KrpoCD3MNNareplp1XuZTQyB5LZp0aGahmnGatOj0M2gmjYhUayEF68Tu+4Il6K2h1bgCLcJnqntZLCtls5sxYRhdkO9RosV+W0MOKJxssUE5ZPZTSDpdSMo7VSvuQJ/s5oVU8Th9uA7qE+demhMc3CG6mUs4IpGQdl7YrVZi2GDAt26Pgzqh6Eyq21gdkMpp1QoHxEjjxYg6ScPUdUcPJEk42VHFrkmVjbAMGskvXZB1Y43IU8qQKjwETwyzuNo6pkl8cwKRHzjC9KjMI5tHkXrZaifaEaJXIjPsgoUy6rQpulYsXfEpEQ+XYjnba9xKvuSDWZ5/PghyBko2DiKxfCHi5HVz0dI+X348W/AO/8a/D/eRJwkibxluUKMjsketGrbIZCWIbP3PYJLo9fFLA6LXxelmmLAl5bgbf8HXC6KWHWwk5kXEPwlinwnT1vSECgI2xRmcVZFTVp+o0hWiVy6YNNvu9XYoKatFkgmWsh2hAlj7YpZESU1KJAvLcSz1nScyPB3CGgBZZ2fR/W4BLm0AAEFoQ7DLKBovZxslTOFghPWv/fj8B+1OE75M8qeIzgTao8PBxR7oHDguB9cgnIcu0JBOXDzuEgOOP4AI9bfGY+qDsEAAAAASUVORK5CYII="); background-size: 37px 30px; background-position: center; background-repeat: no-repeat; }
+.op-shell-dark .op-rb-picture-thumb[data-kind='reflect'] > svg, .op-shell-dark .op-rb-picture-thumb[data-kind='reflect']::before { display: none; }
+/* end picture tiles */
+
+/* Word's Review labels are a step smaller than the plugin's 12 px (the reference's cap
+   height is 8 px); 11 px on a 1.1 line box measured 15.14 against 15.33. Kept last in
+   the file so it wins the tie with the generic .op-rb-label rule above. */
+.op-shell-word .op-ribbon-word[data-tab='review'] .op-rb-group .op-rb-label { font-size: 11px !important; line-height: 1.1 !important; }
+
+/* Word's Proofing glyph measures 18x15 inside its 24 px cell, while the plugin's Microsoft
+   glyph fills more of a 24 px box, so a 22 px box lands it closer; Word's Comment cells are
+   70 px tall, not 74. Measured together: Review 15.14 -> 14.97. */
+.op-shell-word .op-ribbon-word[data-tab='review'] .op-rb-group[data-group='proofing'] .op-rb .op-rb-icon {
+  width: 22px !important; height: 22px !important; flex: 0 0 22px !important;
+}
+.op-shell-word .op-ribbon-word[data-tab='review'] .op-rb-group[data-group='reviewComments'] .op-rb.op-rb-large {
+  height: 70px !important; flex: 0 0 70px !important;
+}
+
+/* Word's Layout groups start 2 px lower than the plugin's rows (measured against the Layout
+   strip: pageSetup + paragraphLayout rows +2 px = 12.24 -> 12.06, over-16 11.5% -> 11.4%). */
+.op-ribbon-word .op-rb-group[data-group='pageSetup'] .op-rb-row,
+.op-ribbon-word .op-rb-group[data-group='paragraphLayout'] .op-rb-row { transform: translateY(2px); }
+
+/* Word's Arrange glyph measures 17x20; the plugin's Microsoft glyph fills a 24 px box (25 px
+   wide), so a 22 px box is closer. Picture labels run at 11 px like the other tabs. Together
+   they measured 11.62 -> 11.35 (over-16 12.7% -> 12.4%). */
+.op-shell-word .op-ribbon-word[data-tab='picture'] .op-rb-group[data-group='pictureArrange'] .op-rb-icon {
+  width: 22px !important; height: 22px !important; flex: 0 0 22px !important;
+}
+.op-shell-word .op-ribbon-word[data-tab='picture'] .op-rb-label { font-size: 11px !important; line-height: 1.1 !important; }
+
+/* Word draws the Crop glyph at 20x20 in the Size group, so the plugin's 24 px icon box is a
+   step too large there (measured 11.35 -> 11.32). */
+.op-shell-word .op-ribbon-word[data-tab='picture'] .op-rb-group[data-group='pictureSize'] .op-rb-icon {
+  width: 20px !important; height: 20px !important; flex: 0 0 20px !important;
+}
+
+/* Word's single-line Insert icons sit ~7 px lower than the plugin's (measured: Word's page
+   break glyph at y20-37, the plugin's at y14-26), so the row is nudged down 7 px. Insert
+   strip 10.67 -> 10.20, over-16 22.1% -> 21.8%. The icon box stays 17 px: Word's glyph is
+   ~18 px, the plugin's is already smaller, so shrinking it further would be a metric win
+   without a fidelity gain. */
+.op-shell-word .op-ribbon-word.op-ribbon-single[data-tab='insert'] .op-rb-row { transform: translateY(7px); }
+.op-word-colbreak { display: block; break-after: column; -webkit-column-break-after: always; height: 0; overflow: hidden; font-size: 0; color: transparent; }
+.op-show-marks .op-word-colbreak { height: auto; margin: 4px 0; padding-top: 2px; border-top: 1px dotted #93c5fd; color: #3b82f6; font-size: 10px; text-align: center; }
+.op-table-resize-guide { position: fixed; z-index: 60; pointer-events: none; background: #2563eb; opacity: 0.75; }
+.op-word-ruler-tabtype { position: absolute; left: 2px; top: 1px; width: 16px; height: 16px; padding: 0; border: 1px solid #cbd5e1; border-radius: 2px; background: #f8fafc; color: #1e293b; font-size: 11px; line-height: 14px; text-align: center; cursor: pointer; z-index: 3; }
+.op-word-ruler-tab { position: absolute; bottom: 1px; width: 7px; height: 7px; border-left: 2px solid #2563eb; border-bottom: 2px solid #2563eb; transform: translateX(-2px); cursor: ew-resize; z-index: 2; }
+.op-word-ruler-tab[data-align='center'] { border-left: 0; border-bottom: 2px solid #2563eb; border-right: 0; width: 9px; transform: translateX(-4px); }
+.op-word-ruler-tab[data-align='right'] { border-left: 0; border-right: 2px solid #2563eb; border-bottom: 2px solid #2563eb; transform: translateX(-5px); }
+/* Data View & Sticky Scroll Tables + Settings/Version History (AGENTS.md #33) */
+.op-data-drawer { width: min(560px, 100vw); display: flex; flex-direction: column; overflow: hidden; }
+.op-start-recent.op-data-table-wrap { width: min(880px, 100%); margin-top: 16px; border: 1px solid #e5e7eb; border-radius: 2px; background: #fff; }
+.op-data-toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid #e5e7eb; background: #f8fafc; flex-wrap: wrap; }
+.op-data-title { font-size: 12px; font-weight: 600; margin-right: 4px; }
+.op-data-search { flex: 1; min-width: 120px; height: 26px; padding: 0 8px; border: 1px solid #d1d5db; border-radius: 2px; font-size: 12px; background: #fff; }
+.op-data-select { height: 26px; padding: 0 6px; border: 1px solid #d1d5db; border-radius: 2px; font-size: 12px; background: #fff; }
+.op-col-config { padding: 6px 8px; border-bottom: 1px solid #e5e7eb; background: #f9fafb; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.op-col-config-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.op-col-config-row label { display: inline-flex; align-items: center; gap: 6px; }
+.op-data-table-scroll { flex: 1; min-height: 120px; max-height: 360px; overflow: auto; border-bottom: 1px solid #e5e7eb; }
+.op-data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.op-data-table thead th { position: sticky; top: 0; z-index: 2; background: #f1f5f9; border-bottom: 1px solid #d1d5db; padding: 5px 8px; text-align: left; font-weight: 600; white-space: nowrap; }
+.op-data-table tbody td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+.op-data-table tbody tr { cursor: pointer; }
+.op-data-table tbody tr:hover { background: #f1f5f9; }
+.op-data-primary { font-weight: 600; }
+.op-sort-btn { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; }
+.op-sort-btn .op-icon-svg { width: 12px; height: 12px; }
+.op-col-actions { width: 32px; text-align: right; }
+.op-row-more-btn { width: 24px; height: 24px; }
+.op-data-footer { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: #f8fafc; font-size: 11px; flex: none; }
+.op-data-count { color: #64748b; margin-right: auto; }
+.op-data-pager { display: inline-flex; align-items: center; gap: 4px; }
+.op-data-pager .op-icon-svg { width: 14px; height: 14px; }
+.op-data-ctx { position: fixed; z-index: 90; }
+.op-settings-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 12px; border-bottom: 1px solid var(--op-word-border, #e5e7eb); }
+.op-settings-check { margin-top: 8px; font-size: 12px; }
+.op-file-drop-danger { color: #b91c1c; }
+.op-delete-banner { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+.op-shell-dark .op-data-toolbar, .op-shell-dark .op-data-footer, .op-shell-dark .op-data-table thead th, .op-shell-dark .op-col-config { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+.op-shell-dark .op-data-table tbody td { border-color: #334155; }
+.op-shell-dark .op-data-table tbody tr:hover { background: #263244; }
+.op-shell-dark .op-data-search, .op-shell-dark .op-data-select { background: #0f172a; border-color: #334155; color: #f8fafc; }
+.op-word-ruler-tab[data-align='decimal'] { border-left: 2px solid #0284c7; border-bottom: 2px dotted #0284c7; }
+.op-textbox-inline-edit { width: 100%; min-height: 48px; border: 1px dashed #2563eb; background: #fff; color: #111827; font: inherit; padding: 2px 4px; resize: vertical; outline: none; }
+.op-word-check { display: inline-block; cursor: pointer; padding: 0 2px; border-radius: 2px; user-select: none; }
+.op-word-check:hover { background: rgba(37, 99, 235, 0.14); }
+.op-word-tab-seg { display: inline-block; vertical-align: baseline; height: 1em; }
+.op-word-tab-dot { border-bottom: 1px dotted #64748b; }
+.op-word-tab-hyphen { border-bottom: 1px dashed #64748b; }
+.op-word-tab-underscore { border-bottom: 1px solid #64748b; }
+.op-link-popover { width: 280px; padding: 8px; }
+.op-link-preview { font-size: 11px; color: #0563c1; word-break: break-all; margin-bottom: 6px; }
+::highlight(op-find-match) { background-color: rgba(250, 204, 21, 0.45); color: inherit; }
+::highlight(op-find-current) { background-color: rgba(249, 115, 22, 0.65); color: #111827; }
+::highlight(op-spell-error) { text-decoration: wavy underline #dc2626 1.5px; text-decoration-skip-ink: none; }
+::highlight(op-grammar-error) { text-decoration: wavy underline #2563eb 1.5px; text-decoration-skip-ink: none; }
+.op-word-p.op-word-find { background: transparent; }
+.op-word-p.op-word-find-current { box-shadow: inset 2px 0 0 #f97316; }
+.op-ctx-spell-item { font-weight: 600; color: #dc2626; }
+.op-immersive-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 4px 10px; background: var(--op-surface, #f8fafc); border-bottom: 1px solid var(--op-border, #e2e8f0); font-size: 12px; }
+.op-word-stage.op-word-immersive.op-immersive-sepia .op-word-page { background: #f4ecd8 !important; color: #3b2f1e !important; }
+.op-word-stage.op-word-immersive.op-immersive-dark .op-word-page { background: #1e293b !important; color: #e2e8f0 !important; }
+.op-word-stage.op-word-immersive.op-immersive-focus-1 .op-word-p:not(.op-word-selected),
+.op-word-stage.op-word-immersive.op-immersive-focus-3 .op-word-p:not(.op-word-selected),
+.op-word-stage.op-word-immersive.op-immersive-focus-5 .op-word-p:not(.op-word-selected) { opacity: 0.35; transition: opacity 0.15s; }
+.op-hf-rich-tools { display: inline-flex; align-items: center; gap: 4px; }
+.op-note-inline-edit { display: inline-block; min-width: 120px; padding: 0 3px; border-bottom: 1px dashed transparent; cursor: text; }
+.op-note-inline-edit:focus { outline: none; border-bottom-color: #2563eb; background: rgba(37, 99, 235, 0.06); }

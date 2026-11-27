@@ -83,31 +83,51 @@ const action = `(async () => {
   };
   const button = (label) => [...document.querySelectorAll('.op-ribbon button')]
     .find((item) => item.title === label || item.textContent.trim() === label);
-  const click = (label) => { const item = button(label); item?.click(); return Boolean(item); };
-  const active = (label) => Boolean(button(label)?.classList.contains('op-rb-active'));
+  const runCmdSearch = async (query) => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'q', altKey: true, bubbles: true, cancelable: true }));
+    await wait(180);
+    const input = document.querySelector('.op-command-search');
+    if (!input) return false;
+    input.value = query;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(200);
+    const hit = [...document.querySelectorAll('#op-command-results .op-command-item')]
+      .find((el) => el.textContent?.toLowerCase().includes(query.toLowerCase()));
+    hit?.click();
+    return Boolean(hit);
+  };
   const stage = () => document.querySelector('.op-word-stage');
 
   clickTab('Xem');
   await wait(300);
-  const webFound = click('Bố cục Web');
+  const webFound = await runCmdSearch('Bố cục Web');
   await wait(900);
   const webOn = stage()?.classList.contains('op-word-web') ?? false;
   const webContinuous = stage()?.classList.contains('op-word-continuous') ?? false;
-  const webActive = active('Bố cục Web');
+  const webActive = !(button('Tách trang')?.classList.contains('op-rb-active') ?? true);
   const pagesBefore = document.querySelectorAll('.op-word-page').length;
   const pageBox = document.querySelector('.op-word-page')?.getBoundingClientRect();
   const stageBox = stage()?.getBoundingClientRect();
   const pageFillsStage = Boolean(pageBox && stageBox && pageBox.width >= stageBox.width - 30);
 
-  const printFound = click('Bố cục in');
+  const printFound = await runCmdSearch('Bố cục in');
   await wait(900);
   const printOffWeb = !(stage()?.classList.contains('op-word-web') ?? true);
   const printSeparate = !(stage()?.classList.contains('op-word-continuous') ?? true);
-  const printActive = active('Bố cục in');
+  const printActive = Boolean(button('Tách trang')?.classList.contains('op-rb-active'));
 
   clickTab('Bố cục');
   await wait(300);
-  const hyphenSelect = [...document.querySelectorAll('.op-ribbon select')].find((node) => node.title === 'Ngắt từ');
+  if (![...document.querySelectorAll('.op-ribbon select')].find((node) => node.title === 'Ngắt từ')) {
+    document.querySelector('.op-ribbon-display-btn')?.click();
+    await wait(200);
+    [...document.querySelectorAll('.op-popover-item')].find((b) => /một dòng|Single-line/i.test(b.textContent || ''))?.click();
+    await wait(300);
+    document.querySelector('[data-id="layoutMore"]')?.click();
+    await wait(250);
+  }
+  const hyphenSelect = [...document.querySelectorAll('.op-ribbon select, aside select')]
+    .find((node) => node.title === 'Ngắt từ' || [...node.options].some((o) => o.value === 'automatic'));
   hyphenSelect.value = 'automatic';
   hyphenSelect.dispatchEvent(new Event('change', { bubbles: true }));
   await wait(700);

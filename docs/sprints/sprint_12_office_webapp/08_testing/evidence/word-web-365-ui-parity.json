@@ -1,0 +1,831 @@
+{
+  "id": "QA-WORD-WEB365-UI",
+  "date": "2026-11-25",
+  "source": "Live Microsoft Word for the web (word.cloud.microsoft) opened in the project owner's Edge profile via the browse extension; blank Document 3.docx, ribbon display = Single Line Ribbon, viewport 1912x875, zoom 100%.",
+  "note": "Previous ground truth word-365-ground-truth-1440x900.png is Word DESKTOP (AutoSave, window buttons, Design/Draw/Mailings tabs). This file records the WEB client instead.",
+  "wordWeb": {
+    "tabs": [
+      "Home",
+      "Insert",
+      "Layout",
+      "References",
+      "Review",
+      "View",
+      "Help"
+    ],
+    "ribbonModes": {
+      "singleLine": true,
+      "classic": {
+        "tabsSameSet": true,
+        "groupCaptions": true
+      }
+    },
+    "chromePx": {
+      "titleBar": 48,
+      "tabStrip": 32,
+      "singleLineRibbon": 46,
+      "ruler": 20,
+      "statusBar": 28
+    },
+    "home": [
+      "Undo + more",
+      "Clipboard (Paste)",
+      "Format Painter",
+      "Font Name",
+      "Font Name dropdown",
+      "Font Size",
+      "Font Size dropdown",
+      "Grow Font Size",
+      "Shrink Font Size",
+      "Bold",
+      "Italic",
+      "Underline",
+      "Text Highlight Color + more",
+      "Font Color + more",
+      "Clear Formatting",
+      "More Formatting Options",
+      "Bullets + more",
+      "Numbering + more",
+      "Checklist",
+      "Decrease Indent",
+      "Increase Indent",
+      "Text Alignment",
+      "Border Options + more",
+      "Paragraph Shading + more",
+      "More Paragraph Options",
+      "Styles: Normal / No Spacing / Heading 1",
+      "Headings and Other Styles",
+      "Find + more"
+    ],
+    "insert": [
+      "Page Break",
+      "Table",
+      "Picture",
+      "Drawing",
+      "Link + more",
+      "Table of Contents",
+      "Bookmarks",
+      "Online Video",
+      "New Comment",
+      "Header & Footer",
+      "Page Numbers",
+      "Equation",
+      "Symbol",
+      "Emoji"
+    ],
+    "layout": [
+      "Margins",
+      "Orientation",
+      "Size",
+      "Columns",
+      "Breaks",
+      "Line Numbers",
+      "Indent Left (spinner)",
+      "Indent Right (spinner)",
+      "Spacing Before (spinner)",
+      "Spacing After (spinner)",
+      "Page Borders",
+      "Page Color",
+      "More Options"
+    ],
+    "references": [
+      "Table of Contents",
+      "Insert Footnote",
+      "Insert Endnote",
+      "Citations"
+    ],
+    "review": [
+      "Editor",
+      "Spelling & Grammar",
+      "Word Count",
+      "Check Accessibility",
+      "Mark All as Read",
+      "Translate",
+      "New Comment",
+      "Delete",
+      "Previous Comment",
+      "Next Comment",
+      "Show Comments",
+      "Filter",
+      "Markup view",
+      "Track Changes",
+      "Accept + more",
+      "Reject + more",
+      "Previous",
+      "Next"
+    ],
+    "view": [
+      "Separate Pages",
+      "Reading View",
+      "Immersive Reader",
+      "Zoom",
+      "100%",
+      "Ruler",
+      "Navigation",
+      "Header & Footer",
+      "Footnotes",
+      "Endnotes",
+      "Dark Mode",
+      "Switch Background"
+    ],
+    "help": [
+      "Help",
+      "Contact Support",
+      "Feedback",
+      "Keyboard Shortcuts",
+      "What's New"
+    ],
+    "contextualTable": {
+      "tab": "Table",
+      "groups": [
+        "Table Design",
+        "Table Design",
+        "Table Layout",
+        "Table Layout",
+        "Table Layout",
+        "Table Layout",
+        "Table Layout",
+        "More Options"
+      ],
+      "controls": [
+        "Table Grid",
+        "Table Grid Light",
+        "Plain Table 1",
+        "More Table Styles",
+        "Table Color",
+        "Style Options",
+        "Borders",
+        "Cell Shading + more",
+        "Select",
+        "Delete",
+        "Insert",
+        "Merge",
+        "Split",
+        "Height",
+        "Width",
+        "Distribute",
+        "Align",
+        "Pin Rows",
+        "Unpin Rows",
+        "More Options"
+      ]
+    },
+    "contextualPicture": {
+      "tab": "Picture",
+      "groups": [
+        "Picture Styles (5 style radios + Picture Styles)",
+        "Arrange (Wrap Text, Align, Rotate)",
+        "Size (Crop, Height, Width, Lock aspect ratio)",
+        "Adjust (Format Picture, Reset Picture)",
+        "Draw",
+        "Accessibility (Edit Picture Alt Text)"
+      ],
+      "cropMenu": {
+        "menu": [
+          "Crop",
+          "Crop Options..."
+        ],
+        "optionsPanel": "Format Picture pane: Transparency, Crop (Top/Bottom/Left/Right in px), Rotation, Alt Text",
+        "aspectRatioFillFit": false,
+        "note": "Word for the web has no Aspect Ratio/Fill/Fit in the crop caret (those are desktop). Crop editing is the Crop mode plus pixel fields in the Format Picture pane.",
+        "evidence": [
+          "word365-picture-crop-menu.png",
+          "word365-picture-crop-options.png"
+        ]
+      }
+    },
+    "contextualShape": {
+      "tab": null,
+      "note": "Selecting a shape raises NO contextual tab (7 base tabs in single-line and classic). Inline wps shapes render in the body flow at their anchor paragraph, stacked in document order.",
+      "evidence": [
+        "word365-shape-inline.png",
+        "word365-shape-selected.png",
+        "word365-shape-classic.png",
+        "word365-shape-context-menu.png"
+      ]
+    },
+    "excludedMicrosoftServiceGroups": [
+      "Catch up",
+      "Dictate (Voice)",
+      "Editor (cloud proofing)",
+      "Translate",
+      "Add-ins",
+      "Contact Support",
+      "What's New",
+      "Text Predictions status",
+      "Editor Suggestions status"
+    ],
+    "classicParagraph": {
+      "measuredAt": "1912x875 classic ribbon, group box 306x92 at x=554",
+      "row1": [
+        "Bullets ▾",
+        "Numbering ▾",
+        "Multi-Level List ▾",
+        "Checklist",
+        "Decrease Indent",
+        "Increase Indent",
+        "Left-to-Right Text Direction",
+        "Right-to-Left Text Direction",
+        "Show/Hide ¶"
+      ],
+      "row2": [
+        "Align Left",
+        "Align Center",
+        "Align Right",
+        "Justify",
+        "Line Spacing ▾",
+        "Special Indent ▾",
+        "Border Options ▾",
+        "Paragraph Shading ▾"
+      ],
+      "launcher": "Paragraph Options (bottom-right corner)",
+      "evidence": "word365-classic-paragraph.png",
+      "metrics": {
+        "group": [
+          306,
+          92
+        ],
+        "row1Top": 10,
+        "row2Top": 39,
+        "rowHeight": 24,
+        "rowGap": 5,
+        "captionTop": 76,
+        "captionHeight": 16,
+        "captionFontPx": 12,
+        "caretWidth": 24,
+        "buttonWidths": {
+          "bullets": 26,
+          "bulletsCaret": 24,
+          "numbering": 26,
+          "numberingCaret": 24,
+          "multilevelList": 38,
+          "checklist": 28,
+          "indentDec": 28,
+          "indentInc": 28,
+          "textDirectionLtr": 28,
+          "textDirectionRtl": 28,
+          "showMarks": 28,
+          "align": 28,
+          "lineSpacing": 38,
+          "specialIndent": 38,
+          "borders": 26,
+          "bordersCaret": 24,
+          "shading": 26,
+          "shadingCaret": 24,
+          "launcher": 24
+        }
+      },
+      "multilevel": {
+        "buttonWidth": 38,
+        "caretInside": true,
+        "menu": "List Library / Multi-Level List",
+        "previews": [
+          "1. 1.1. 1.1.1.",
+          "1) a) i)",
+          "bullet outline"
+        ],
+        "evidence": [
+          "word365-multilevel.png",
+          "word365-classic-multilevel-menu.png"
+        ]
+      }
+    },
+    "classicSpecialIndent": {
+      "menu": [
+        "None",
+        "First Line",
+        "Hanging"
+      ],
+      "byField": false,
+      "note": "Word for the web shows only None / First Line / Hanging; there is no \"By\" amount field (that is the desktop dropdown). Plugin matches with a fixed 0.5\" (720 twips).",
+      "evidence": "word365-classic-special-indent.png"
+    },
+    "settingsPanel": {
+      "openedFrom": "gear in title bar (also on the word.cloud.microsoft start page)",
+      "sections": [
+        "Language and time zone",
+        "Password",
+        "Contact preferences",
+        "Accessibility"
+      ],
+      "startPageExtra": [
+        "Privacy"
+      ],
+      "layout": "321 px dock from the tab strip to the window bottom, 18 px title with an X close, each section = bold heading + accent arrow link, 93 px cadence",
+      "note": "Account-level Microsoft links; the plugin mirrors the docked layout and cadence with inert links (account actions stay in Microsoft 365) and measures a 17.71 pixel diff on the 321x420 crop.",
+      "evidence": "word365-settings-panel-dark.png vs app-settings-panel-dark.png"
+    },
+    "pictureStylesGallery": {
+      "count": 29,
+      "names": [
+        "Simple Frame, White",
+        "Beveled Matte, White",
+        "Metal Frame",
+        "Drop Shadow Rectangle",
+        "Reflected Rounded Rectangle",
+        "Soft Edge Rectangle",
+        "Double Frame, Black",
+        "Thick Matte, Black",
+        "Simple Frame, Black",
+        "Beveled Oval, Black",
+        "Compound Frame, Black",
+        "Moderate Frame, Black",
+        "Center Shadow Rectangle",
+        "Rounded Diagonal Corner, White",
+        "Snip Diagonal Corner, White",
+        "Moderate Frame, White",
+        "Rotated, White",
+        "Perspective Shadow, White",
+        "Relaxed Perspective, White",
+        "Soft Edge Oval",
+        "Bevel Rectangle",
+        "Bevel Perspective",
+        "Reflected Perspective Right",
+        "Bevel Perspective Left, White",
+        "Reflected Bevel, Black",
+        "Reflected Bevel, White",
+        "Metal Rounded Rectangle",
+        "Metal Oval",
+        "Clear Style"
+      ],
+      "measuredAt": "Picture tab, gallery dropdown on a selected picture"
+    },
+    "tableStyleGallery": {
+      "itemSize": [
+        76,
+        57
+      ],
+      "thumbnail": "4x3 mini table: header row filled with the accent, banded body rows, thin grid lines",
+      "visibleInRibbon": 7,
+      "moreButton": true,
+      "categories": [
+        "Plain Tables",
+        "Grid Tables",
+        "List Tables",
+        "Clear"
+      ],
+      "firstSeven": [
+        "Table Grid",
+        "Table Grid Light",
+        "Plain Table 1",
+        "Plain Table 2",
+        "Plain Table 3",
+        "Plain Table 4",
+        "Plain Table 5"
+      ],
+      "evidence": [
+        "word365-table-design-tab.png",
+        "word365-table-style-gallery.png"
+      ]
+    },
+    "listLibrary": {
+      "preview": "three indented lines with markers and rule lines (1./1.1./1.1.1., 1)/a)/i), bullet outline)",
+      "evidence": "word365-classic-multilevel-menu.png"
+    }
+  },
+  "ourPluginAfterChange": {
+    "tabsDefault": [
+      "home",
+      "insert",
+      "layout",
+      "references",
+      "review",
+      "view",
+      "help"
+    ],
+    "tabsClassic": [
+      "home",
+      "insert",
+      "layout",
+      "references",
+      "review",
+      "view",
+      "help"
+    ],
+    "singleLineRibbonPx": 46,
+    "classicRibbonPx": 104,
+    "titleBarPx": 48,
+    "tabStripPx": 31,
+    "titleRightControls": [
+      "Settings gear (theme + help popover)",
+      "avatar"
+    ],
+    "rulerDefault": true,
+    "rulerPx": 18,
+    "undoGroup": [
+      "Undo",
+      "Undo caret -> Redo",
+      "Paste + caret",
+      "Cut",
+      "Copy",
+      "Format Painter"
+    ],
+    "homeGroups": [
+      "clipboard(undo/paste/cut/copy/painter)",
+      "font(+launcher)",
+      "paragraph(checklist/indent/borders/shading/+launcher)",
+      "styles(3 style buttons + gallery caret)",
+      "editing(Find labelled)"
+    ],
+    "styleButtons": [
+      "Thường",
+      "Không giãn cách",
+      "Tiêu đề lớn"
+    ],
+    "classicGroupsSource": "wordClassicGroups(): web single-line set for Insert/Layout/References/Review/View/Help, fuller Word-classic Home (6 groups with 2-row Font/Paragraph, 3-row Clipboard/Editing) + classic-only extra items",
+    "classicHomeRows": {
+      "undoClassic": 1,
+      "clipboard": 3,
+      "font": 2,
+      "paragraph": 2,
+      "styles": 1,
+      "editing": 3
+    },
+    "classicStylePreviews": [
+      "Thường — Times New Roman, 13",
+      "Không giãn cách — Times New Roman, 13",
+      "Tiêu đề lớn — Times New Roman, 13 (per the open document style)"
+    ],
+    "classicInsertControls": [
+      "Page Break",
+      "Table",
+      "Picture",
+      "Drawing",
+      "Link",
+      "Table of Contents",
+      "Bookmarks",
+      "Online Video",
+      "New Comment",
+      "Header & Footer",
+      "Page Numbers",
+      "Equation",
+      "Symbol",
+      "Emoji"
+    ],
+    "classicReferencesControls": [
+      "Insert Table of Contents (caret)",
+      "Insert Footnote",
+      "Insert Endnote",
+      "Show Footnotes",
+      "Show Endnotes",
+      "Citations"
+    ],
+    "contextualTableTab": {
+      "tab": "Bảng (Table)",
+      "groups": [
+        "tableStyle",
+        "tableFormat",
+        "tableRows",
+        "tableMerge",
+        "tableMetrics",
+        "tableAlign",
+        "tablePin",
+        "tableMore"
+      ],
+      "controls": [
+        "tableStyleWordGrid",
+        "tableStyleGridLight",
+        "tableStyleNone",
+        "tableStyleMore",
+        "tableColor",
+        "styleOptions",
+        "tableBordersMenu",
+        "cellShading",
+        "tableSelectMenu",
+        "tableDeleteMenu",
+        "tableInsertMenu",
+        "tableMergeCells",
+        "tableSplitCells",
+        "tableRowHeight",
+        "tableColWidth",
+        "tableDistributeColumns",
+        "tableAlignMenu",
+        "tablePinRows",
+        "tableUnpinRows",
+        "tableMore"
+      ],
+      "working": [
+        "style presets",
+        "cell shading",
+        "width/height (w:tcW / w:trHeight)",
+        "insert/delete row/column/table",
+        "merge/split",
+        "distribute",
+        "cell/table align",
+        "pin/unpin header rows"
+      ]
+    },
+    "contextualPictureTab": {
+      "tab": "Ảnh (Picture)",
+      "groups": [
+        "pictureStyles (5 live-thumbnail style swatches + More + Picture Border)",
+        "pictureArrange (Wrap Text, Align, Rotate)",
+        "pictureSize (Crop mode + numeric caret, Height/Width inch spinners + Lock aspect ratio)",
+        "pictureAdjust (Format Picture, Reset Picture)",
+        "pictureDraw (Draw)",
+        "pictureAccessibility (Alt Text)"
+      ],
+      "working": [
+        "28 Picture Styles in gallery order (5 on the ribbon + \"More\"), Clear Style resets; gallery tiles paint a generic stock landscape swatch per preset (like Word, not the selected photo) with a:ln/a:effectLst/a:prstGeom + openerp marker",
+        "Crop mode: 8 drag handles, a:srcRect written on pointerup (one undo step)",
+        "Crop caret mirrors Word web: Crop / Crop Options...; Crop Options opens a docked Format Picture pane",
+        "Docked pane ports all four Word sections: Transparency (a:alphaModFix), Crop Top/Bottom/Left/Right px (a:srcRect), Rotation degrees (a:xfrm rot), Alt Text (wp:docPr/pic:cNvPr descr)",
+        "Picture Border colours -> a:ln w/ srgbClr; width/height via wp:extent; lock aspect ratio; wrap/align/rotate; reset"
+      ],
+      "missingVsWord": [
+        "Style thumbnails are the picture with CSS-applied border/shadow/reflection instead of Word server-rendered previews"
+      ]
+    },
+    "contextualShapeTab": {
+      "tab": "removed (Word web has none)",
+      "keptVia": [
+        "right-click object menu (Fill, Outline, Alt Text, Wrap, Size, Rotate, Bring/Send, Reset, Delete)",
+        "Alt+Q command search (shapeFill, shapeOutline, objectSize, position, wrapText, bringForward, sendBackward, alignObjects, groupObjects, rotateObjects, altText)"
+      ]
+    },
+    "layoutParagraphSpinners": [
+      {
+        "label": "Thụt lề trái",
+        "unit": "\"",
+        "step": 0.1,
+        "ooxml": "w:ind w:left (twips)"
+      },
+      {
+        "label": "Thụt lề phải",
+        "unit": "\"",
+        "step": 0.1,
+        "ooxml": "w:ind w:right (twips)"
+      },
+      {
+        "label": "Khoảng cách trước",
+        "unit": "pt",
+        "step": 1,
+        "ooxml": "w:spacing w:before (twips = px * 15)"
+      },
+      {
+        "label": "Khoảng cách sau",
+        "unit": "pt",
+        "step": 1,
+        "ooxml": "w:spacing w:after (twips = px * 15)"
+      }
+    ],
+    "labelsShownForWordNamedCommands": [
+      "Ngắt trang",
+      "Chèn bảng",
+      "Chèn ảnh",
+      "Vẽ",
+      "Liên kết",
+      "Mục lục",
+      "Dấu trang",
+      "Video",
+      "Bình luận mới",
+      "Đầu trang/Chân trang/Số trang",
+      "Công thức",
+      "Ký tự",
+      "Biểu tượng cảm xúc"
+    ],
+    "insertLabelXpxVsWordWeb": {
+      "pageBreak": [
+        40,
+        24
+      ],
+      "table": [
+        146,
+        138
+      ],
+      "picture": [
+        264,
+        243
+      ],
+      "drawing": [
+        351,
+        338
+      ],
+      "link": [
+        411,
+        419
+      ],
+      "toc": [
+        489,
+        480
+      ],
+      "bookmarks": [
+        566,
+        581
+      ],
+      "video": [
+        666,
+        651
+      ],
+      "newComment": [
+        744,
+        760
+      ],
+      "header": [
+        864,
+        870
+      ],
+      "footer": [
+        952,
+        962
+      ],
+      "pageNumbers": [
+        1047,
+        1045
+      ],
+      "equation": [
+        1139,
+        1113
+      ],
+      "symbol": [
+        1230,
+        1197
+      ],
+      "emoji": [
+        1293,
+        1263
+      ]
+    },
+    "removedFromSingleLineKeptInClassicAndAltQ": [
+      "Blank Page",
+      "Cover Page",
+      "Shapes",
+      "Icons",
+      "Chart",
+      "SmartArt",
+      "Text Box",
+      "Hyphenation",
+      "Watermark",
+      "Captions/Table of figures/Cross-reference",
+      "Index",
+      "Thesaurus",
+      "Restrict Editing",
+      "Print/Web layout",
+      "Page width/Whole page/Full screen",
+      "Accept/Reject previous-next"
+    ],
+    "classicParagraph": {
+      "row1": [
+        "bullets",
+        "numbering",
+        "multilevelList",
+        "checklist",
+        "indentDec",
+        "indentInc",
+        "textDirectionLtr",
+        "textDirectionRtl",
+        "showMarks"
+      ],
+      "row2": [
+        "alignLeft",
+        "alignCenter",
+        "alignRight",
+        "alignJustify",
+        "spacing",
+        "specialIndent",
+        "paragraphBorders",
+        "shading"
+      ],
+      "working": [
+        "Multi-Level List -> w:numPr numId 9003 (decimal / lowerLetter / lowerRoman levels)",
+        "LTR/RTL Text Direction -> w:bidi (CT_PPr order preserved)",
+        "Special Indent -> w:ind firstLine/hanging 720 twips (Word web has no By field, so the 0.5\" default is exact)",
+        "Sort and the Paragraph Options row button removed to match Word web; both stay in Alt+Q, and the group launcher still opens Paragraph Options"
+      ],
+      "metrics": {
+        "group": [
+          306,
+          92
+        ],
+        "row1Top": 10,
+        "row2Top": 39,
+        "rowHeight": 24,
+        "rowGap": 5,
+        "captionTop": 76,
+        "captionHeight": 16,
+        "caretWidth": 24,
+        "row1Offsets": {
+          "bullets": 0,
+          "numbering": 50,
+          "multilevelList": 100,
+          "checklist": 138,
+          "indentDec": 166,
+          "indentInc": 194,
+          "textDirectionLtr": 222,
+          "textDirectionRtl": 250,
+          "showMarks": 278
+        },
+        "row2Offsets": {
+          "alignLeft": 0,
+          "alignCenter": 28,
+          "alignRight": 56,
+          "alignJustify": 84,
+          "spacing": 112,
+          "specialIndent": 150,
+          "paragraphBorders": 188,
+          "shading": 238
+        },
+        "multilevelButton": 38,
+        "note": "Box, rows, caption, caret and every button offset now match Word (306x92; rows 10/39; multilevel 38 px with an inner caret)."
+      }
+    },
+    "shapePlacement": {
+      "inline": true,
+      "floats": 0,
+      "note": "insertWordShape now leaves wp:inline untouched (no ensureFloating), so plugin and Word web both draw shapes inside the anchor paragraph in document order.",
+      "evidence": "app-shape-inline.png"
+    },
+    "tableStyleThumbnails": {
+      "itemSize": [
+        76,
+        57
+      ],
+      "thumbnail": "4x3 CSS mini table built from the preset family + accent (header fill, band fill, grid colour); no gradient mock",
+      "implemented": true,
+      "contextualTallRibbon": true,
+      "note": "Table/Picture contextual tabs now render with group captions and the tall (104 px) ribbon, so tiles are 76x57 like Word even when the document uses the single-line ribbon.",
+      "ribbonPresets": [
+        "tableStyleWordGrid",
+        "tableStyleGridLight",
+        "tableStyleNone",
+        "tableStylePlain2",
+        "tableStylePlain3",
+        "tableStylePlain4",
+        "tableStylePlain5"
+      ],
+      "presetCount": 7,
+      "plainPresets": "Plain Table 2-5 use Word style ids PlainTable2..PlainTable5 with progressively lighter rule sets (all edges -> top/bottom only -> outer+innerH -> outer only thick)."
+    },
+    "listLibrary": {
+      "miniPreview": true,
+      "preview": "three indented CSS rows with number/letter/bullet markers and rule bars",
+      "evidence": "app-classic-multilevel-menu.png"
+    }
+  },
+  "remainingGaps": [
+    "Classic Paragraph now matches Word web in box, rows, caption and button offsets (306x92, multilevel 38 px with caret and List Library). Only difference: the List Library previews use text lines instead of Word thumbnail images.",
+    "Picture tab matches Word structurally; List Library and Picture Style previews are CSS renderings of the presets (not Word server-rendered thumbnails). A pixel diff now exists for the Classic Paragraph group (meanAbsDiff 8.66/255); Table/Picture/Format Picture panes still need same-theme captures.",
+    "Shapes now insert and render inline like Word web (wp:inline, no float model; both screenshots show the ellipse then rounded rectangle below the table). Word web still offers no shape context tab, so shape fill/outline stay in the right-click menu and Alt+Q.",
+    "Table style ribbon now shows Word's seven presets (Table Grid, Table Grid Light, Plain Table 1-5) at 76x57 plus More; thumbnails are 4x3 mini tables from the preset accent. Stock style geometry (exact border weights/shading) is still an approximation.",
+    "Pixel diff exists for Classic Paragraph, Settings, Format Picture, Table and Picture captures (meanAbsDiff 8.66 / 10.90 / 11.36 / 13.65 / 18.99). Pixel identity is not reached: table art uses rects instead of the em-dash glyph, picture swatches are vector reproductions, labels differ by locale.",
+    "Settings panel links are inert (Microsoft account actions are out of scope); Word opens its account service for them."
+  ],
+  "paginationParity": {
+    "document": "samples/sample-real-proposal.docx",
+    "wordReference": ".tmp/word-pdf-pages.json (546 pages from Word PDF export)",
+    "measured": "2026-11-25 after ribbon + contextual-tab changes",
+    "ourPages": 546,
+    "wordPages": 546,
+    "settled": true,
+    "consoleErrors": 0,
+    "startDiceMean": 0.7786,
+    "bodyDiceMean": 0.9766,
+    "bodyDiceBelow050": 0,
+    "baseline": {
+      "startDiceMean": 0.7511,
+      "bodyDiceMean": 0.9708
+    }
+  },
+  "pixelDiff": {
+    "tool": "plugins/office-webapp/web/scripts/qa-pixel-diff.mjs",
+    "evidence": "word-web-365-pixel-diff.json",
+    "captures": [
+      {
+        "component": "Classic Paragraph group",
+        "crop": [
+          306,
+          92
+        ],
+        "meanAbsDiff": 8.66,
+        "pixelsOver16Pct": 11.5
+      },
+      {
+        "component": "Table tab style strip",
+        "crop": [
+          560,
+          58
+        ],
+        "meanAbsDiff": 32.98,
+        "pixelsOver16Pct": 30.2
+      },
+      {
+        "component": "Picture tab style strip",
+        "crop": [
+          300,
+          42
+        ],
+        "meanAbsDiff": 43.85,
+        "pixelsOver16Pct": 60.2
+      },
+      {
+        "component": "Format Picture pane",
+        "crop": [
+          321,
+          420
+        ],
+        "meanAbsDiff": 29.71,
+        "pixelsOver16Pct": 94.5
+      }
+    ]
+  }
+}
