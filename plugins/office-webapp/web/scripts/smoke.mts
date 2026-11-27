@@ -80,7 +80,8 @@ import { setAutoHyphenation } from '../src/app/core/office/word-settings.ts';
 import { applyStyleSet, applyWordTheme, WORD_THEMES } from '../src/app/core/office/word-theme.ts';
 import { synonymsFor } from '../src/app/core/office/word-thesaurus.ts';
 import { restoreWord, snapshotWord } from '../src/app/core/office/word-history.ts';
-import { applyParagraphFormat, insertBlankPage, insertColumnBreak, insertPageBreak, parseNumbering, setParagraphBorders, sortBodyParagraphs, toggleParagraphBorders } from '../src/app/core/office/word-format.ts';
+import { applyParagraphFormat, decodeNumberingBulletText, insertBlankPage, insertColumnBreak, insertPageBreak, parseNumbering, setParagraphBorders, sortBodyParagraphs, toggleParagraphBorders } from '../src/app/core/office/word-format.ts';
+import { normalizeWordFontName } from '../src/app/core/office/word-styles.ts';
 import {
   applyFormatToParagraph, applyParagraphFragmentTexts, applyRunFormat, clearRunFormat, paragraphPlainText, replaceParagraphRange,
   replaceRangeInParagraph, rewriteParagraphRuns, splitRunsAtOffset,
@@ -5302,6 +5303,90 @@ async function main(): Promise<void> {
     extSpellIssues.every((item) => !item.word.includes('.'))
     && spaceDotIssues.some((item) => item.word === ' .'),
     JSON.stringify({ extSpellIssues, spaceDotIssues }));
+
+  check('Wingdings/Symbol/Courier bullet decoder maps PUA codepoints and symbols cleanly',
+    decodeNumberingBulletText('Wingdings', '\uf0fc') === '✓'
+    && decodeNumberingBulletText('Wingdings', '\uf0a7') === '▪'
+    && decodeNumberingBulletText('Symbol', '\uf0b7') === '•'
+    && decodeNumberingBulletText('Courier New', 'o') === '○'
+    && decodeNumberingBulletText('Times New Roman', '-') === '-');
+
+  const normBold = normalizeWordFontName('Times New Roman Bold');
+  const normBI = normalizeWordFontName('Arial Bold Italic');
+  check('normalizeWordFontName extracts weight/italic suffixes cleanly',
+    normBold.fontFamily === 'Times New Roman' && normBold.impliedBold === true && !normBold.impliedItalic
+    && normBI.fontFamily === 'Arial' && normBI.impliedBold === true && normBI.impliedItalic === true);
+
+  const enc = new TextEncoder();
+  const fidBytes = await writeZip([
+    {
+      name: '[Content_Types].xml',
+      data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/></Types>'),
+    },
+    {
+      name: '_rels/.rels',
+      data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'),
+    },
+    {
+      name: 'word/_rels/document.xml.rels',
+      data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdN" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>'),
+    },
+    {
+      name: 'word/styles.xml',
+      data: enc.encode(`<?xml version="1.0" encoding="UTF-8"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="28"/></w:rPr></w:style>
+  <w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:numPr><w:numId w:val="1"/></w:numPr><w:ind w:hanging="540"/></w:pPr><w:rPr><w:rFonts w:ascii="Times New Roman Bold" w:hAnsi="Times New Roman Bold"/><w:color w:val="000000"/><w:sz w:val="32"/></w:rPr></w:style>
+  <w:style w:type="paragraph" w:styleId="0List"><w:name w:val="0. List"/><w:basedOn w:val="Normal"/><w:pPr><w:numPr><w:numId w:val="4"/></w:numPr><w:ind w:left="340" w:hanging="340"/></w:pPr></w:style>
+  <w:style w:type="paragraph" w:styleId="a0"><w:name w:val="__"/><w:basedOn w:val="Normal"/><w:pPr><w:numPr><w:numId w:val="4"/></w:numPr></w:pPr></w:style>
+</w:styles>`),
+    },
+    {
+      name: 'word/numbering.xml',
+      data: enc.encode(`<?xml version="1.0" encoding="UTF-8"?>
+<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="upperRoman"/><w:lvlText w:val="%1."/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>
+  <w:abstractNum w:abstractNumId="1"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="-"/><w:pPr><w:ind w:left="1080" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>
+  <w:abstractNum w:abstractNumId="2"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="\uf0fc"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr><w:rPr><w:rFonts w:ascii="Wingdings" w:hAnsi="Wingdings"/></w:rPr></w:lvl></w:abstractNum>
+  <w:abstractNum w:abstractNumId="5">
+    <w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="-"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl>
+    <w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%2."/><w:pPr><w:ind w:left="1440" w:hanging="360"/></w:pPr></w:lvl>
+  </w:abstractNum>
+  <w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>
+  <w:num w:numId="9"><w:abstractNumId w:val="0"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>
+  <w:num w:numId="3"><w:abstractNumId w:val="1"/></w:num>
+  <w:num w:numId="4"><w:abstractNumId w:val="2"/></w:num>
+  <w:num w:numId="10"><w:abstractNumId w:val="5"/></w:num>
+</w:numbering>`),
+    },
+    {
+      name: 'word/document.xml',
+      data: enc.encode(`<?xml version="1.0" encoding="UTF-8"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+  <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Sec One</w:t></w:r></w:p>
+  <w:p><w:pPr><w:pStyle w:val="0List"/></w:pPr><w:r><w:t>Check Item</w:t></w:r></w:p>
+  <w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="3"/></w:numPr><w:ind w:left="0" w:firstLine="360"/></w:pPr><w:r><w:t>Dash Item</w:t></w:r></w:p>
+  <w:p><w:pPr><w:numPr><w:ilvl w:val="1"/><w:numId w:val="10"/></w:numPr></w:pPr><w:r><w:t>Sub Step</w:t></w:r></w:p>
+  <w:p><w:pPr><w:pStyle w:val="a0"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="0"/></w:numPr></w:pPr><w:r><w:t>No Bullet</w:t></w:r></w:p>
+  <w:p><w:pPr><w:pStyle w:val="Heading1"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="9"/></w:numPr></w:pPr></w:p>
+  <w:sectPr><w:pgSz w:w="12240" w:h="15840"/></w:sectPr>
+</w:body></w:document>`),
+    },
+  ]);
+  const fidDoc = await parseDocx(fidBytes);
+  const f0 = fidDoc.blocks[0]?.kind === 'paragraph' ? fidDoc.blocks[0].paragraph : undefined;
+  const f1 = fidDoc.blocks[1]?.kind === 'paragraph' ? fidDoc.blocks[1].paragraph : undefined;
+  const f2 = fidDoc.blocks[2]?.kind === 'paragraph' ? fidDoc.blocks[2].paragraph : undefined;
+  const f3 = fidDoc.blocks[3]?.kind === 'paragraph' ? fidDoc.blocks[3].paragraph : undefined;
+  const f4 = fidDoc.blocks[4]?.kind === 'paragraph' ? fidDoc.blocks[4].paragraph : undefined;
+  check('DOCX parser preserves style numPr indent, normalized Bold font, per-level hybrid lists, numId=0 suppression, and PUA bullets',
+    f0?.fontFamily === 'Times New Roman' && f0?.indent === 720 && f0?.hangingIndent === 540 && f0?.styledHeading === true
+    && fidDoc.numberingFormats?.get('4')?.levels.get(0)?.text === '✓'
+    && f2?.firstLineIndent === 360 && !f2?.hangingIndent && f2?.listType === 'bullet'
+    && f3?.listType === 'number' && f3?.listLevel === 1
+    && !f4?.numbering && !f4?.listNumId
+    && fidDoc.numberingFormats?.get('9')?.levels.get(0)?.hasStartOverride === true,
+    JSON.stringify({ f0: { f: f0?.fontFamily, i: f0?.indent, h: f0?.hangingIndent, sh: f0?.styledHeading }, f2, f3, f4 }));
 
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);

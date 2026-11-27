@@ -1,5 +1,5 @@
 import { attr, descendants, findChild, parseXml, type XmlNode } from '../binary/xml';
-import type { WordBlock, WordDocument, WordParagraph, WordNumberingFormat } from './types';
+import type { WordBlock, WordDocument, WordParagraph, WordNumberingFormat, WordNumberingLevel } from './types';
 import { ensureContentTypeXml, insertRelationshipXml } from './word-ooxml-util';
 
 export type WordStyle = 'Normal' | 'NoSpacing' | 'Title' | 'Subtitle' | 'Heading1' | 'Heading2' | 'Heading3'
@@ -68,6 +68,35 @@ export function parseNumbering(entries: Map<string, Uint8Array>): Map<string, 'b
   return result;
 }
 
+/** Decode Wingdings/Symbol/Courier PUA bullet glyphs from w:lvlText into clean Unicode. */
+export function decodeNumberingBulletText(fontName: string | undefined, rawText: string): string {
+  if (!rawText) return '';
+  const font = (fontName ?? '').toLowerCase();
+  const wingdingsMap: Record<number, string> = {
+    0x6c: '●', 0x6d: '○', 0x6e: '■', 0x6f: '□', 0x70: '▪', 0x71: '▫',
+    0x76: '❖', 0xa7: '▪', 0xa8: '❑', 0xd8: '➢', 0xe0: '➔', 0xe8: '➔',
+    0xfc: '✓', 0xfd: '✗', 0xfe: '☑',
+  };
+  const symbolMap: Record<number, string> = {
+    0x2d: '-', 0x6f: '○', 0xb0: '°', 0xb7: '•',
+  };
+  if (font.includes('courier') && rawText === 'o') return '○';
+  let out = '';
+  for (const ch of rawText) {
+    const code = ch.codePointAt(0) ?? 0;
+    const low = code & 0xff;
+    if (code >= 0xf000 && code <= 0xf0ff) {
+      if (font.includes('wingdings') && wingdingsMap[low]) out += wingdingsMap[low];
+      else if (font.includes('symbol') && symbolMap[low]) out += symbolMap[low];
+      else if (wingdingsMap[low]) out += wingdingsMap[low];
+      else out += '•';
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
 /**
  * Level formats of every numbered list, so a paragraph whose numbering comes
  * from its style (headings) can be labelled the way Word labels it.
@@ -77,21 +106,29 @@ export function parseNumberingFormats(entries: Map<string, Uint8Array>): Map<str
   const bytes = entries.get('word/numbering.xml');
   if (!bytes) return result;
   const root = parseXml(new TextDecoder('utf-8').decode(bytes));
-  const abstract = new Map<string, Map<number, { format: string; text: string; start: number; indentTwips?: number; hangingTwips?: number }>>();
+  const abstract = new Map<string, Map<number, WordNumberingLevel>>();
   for (const node of descendants(root, 'w:abstractNum')) {
     const id = attr(node, 'w:abstractNumId');
     if (!id) continue;
-    const levels = new Map<number, { format: string; text: string; start: number; indentTwips?: number; hangingTwips?: number }>();
+    const levels = new Map<number, WordNumberingLevel>();
     for (const lvl of descendants(node, 'w:lvl')) {
       const ind = findChild(findChild(lvl, 'w:pPr'), 'w:ind');
       const left = Number(attr(ind, 'w:left') ?? attr(ind, 'w:start') ?? 0);
       const hanging = Number(attr(ind, 'w:hanging') ?? 0);
+      const firstLine = Number(attr(ind, 'w:firstLine') ?? 0);
+      const format = attr(findChild(lvl, 'w:numFmt'), 'w:val') ?? 'decimal';
+      const rFonts = findChild(findChild(lvl, 'w:rPr'), 'w:rFonts');
+      const font = attr(rFonts, 'w:ascii') ?? attr(rFonts, 'w:hAnsi') ?? attr(rFonts, 'w:cs') ?? undefined;
+      const rawText = attr(findChild(lvl, 'w:lvlText'), 'w:val') ?? '';
+      const text = format === 'bullet' ? decodeNumberingBulletText(font, rawText) : rawText;
       levels.set(Number(attr(lvl, 'w:ilvl') ?? 0), {
-        format: attr(findChild(lvl, 'w:numFmt'), 'w:val') ?? 'decimal',
-        text: attr(findChild(lvl, 'w:lvlText'), 'w:val') ?? '',
+        format,
+        text,
         start: Number(attr(findChild(lvl, 'w:start'), 'w:val') ?? 1),
         indentTwips: left > 0 ? left : undefined,
         hangingTwips: hanging > 0 ? hanging : undefined,
+        firstLineTwips: firstLine > 0 ? firstLine : undefined,
+        font,
       });
     }
     abstract.set(id, levels);
@@ -101,7 +138,7 @@ export function parseNumberingFormats(entries: Map<string, Uint8Array>): Map<str
     const abstractId = attr(findChild(node, 'w:abstractNumId'), 'w:val');
     if (!id || !abstractId) continue;
     const baseLevels = abstract.get(abstractId);
-    const levels = new Map<number, { format: string; text: string; start: number; indentTwips?: number; hangingTwips?: number }>();
+    const levels = new Map<number, WordNumberingLevel>();
     if (baseLevels) {
       for (const [lvl, cfg] of baseLevels) levels.set(lvl, { ...cfg });
     }
@@ -111,6 +148,7 @@ export function parseNumberingFormats(entries: Map<string, Uint8Array>): Map<str
       const existing = levels.get(ilvl);
       if (existing && startOverride !== undefined) {
         existing.start = Number(startOverride);
+        existing.hasStartOverride = true;
       }
     }
     result.set(id, { abstractId, levels });

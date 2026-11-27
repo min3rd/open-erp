@@ -1393,6 +1393,7 @@
           }
           <div class="op-word-scroll" (scroll)="onWordScroll($event)" (wheel)="onWordWheel($event)">
       <section class="op-word-stage"
+               [attr.contenteditable]="wordEditEnabled && !wordLocked() ? 'true' : 'false'"
                [class.op-word-dark]="wordDark()"
                [class.op-word-immersive]="immersive()"
                [class.op-immersive-sepia]="immersive() && immersiveTheme() === 'sepia'"
@@ -1404,6 +1405,16 @@
                [style.font-family]="immersive() ? immersiveFont() : null"
                [style.line-height]="immersive() ? immersiveSpacing() : null"
                [class.op-word-continuous]="!separatePages()" [class.op-word-web]="webLayout()" [class.op-word-hyphenate]="hyphenationMode() === 'automatic'" [attr.lang]="documentLang()" [style.zoom]="zoom() / 100"
+               (mousedown)="onWordStageMouseDown($event)"
+               (mouseup)="captureWordSelection()"
+               (input)="onWordPageInput($event)"
+               (compositionstart)="onWordComposition(true)"
+               (compositionend)="onWordComposition(false, $event)"
+               (copy)="onWordNativeCopy($event)"
+               (cut)="onWordNativeCut($event)"
+               (paste)="onWordNativePaste($event)"
+               (keydown)="onWordPageKeydown($event)"
+               (focusout)="onWordPageFocusOut($event)"
                (contextmenu)="openWordContextMenu($event)" (click)="onWordStageClick($event)"
                [attr.data-measured]="measuredParagraphs()" [attr.data-settled]="wordSettled() ? 'true' : 'false'" [attr.data-measure-attempts]="wordMeasureAttempts()">
         <ng-template #floatContent let-run="run">
@@ -1655,6 +1666,7 @@
                                [style.tab-size]="wordParagraphTabSize(paragraph)"
                                [attr.data-list]="paragraph.listType ?? null"
                                [attr.data-list-level]="paragraph.listLevel ?? 0"
+                               [attr.data-number]="wordCellNumberingLabel(paragraph)"
                                [attr.data-cell-block]="blockIndex"
                                [attr.data-cell-row]="rowMap?.[rowIndex] ?? (rowOffset + rowIndex)"
                                [attr.data-cell-col]="cellIndex"
@@ -1683,6 +1695,7 @@
                              [style.tab-size]="wordParagraphTabSize(paragraph)"
                              [attr.data-list]="paragraph.listType ?? null"
                              [attr.data-list-level]="paragraph.listLevel ?? 0"
+                             [attr.data-number]="wordCellNumberingLabel(paragraph)"
                              [attr.data-nested-path]="nestedPath"
                              [attr.data-cell-row]="rowIndex"
                              [attr.data-cell-col]="cellIndex"
@@ -1707,21 +1720,13 @@
         </ng-template>
         @for (page of wordPages(); track page.index + ':' + page.domVer) {
         <article class="op-word-page"
+                 tabindex="-1"
                  [attr.data-page]="page.index"
-                 [attr.contenteditable]="wordEditEnabled && !wordLocked() ? 'true' : 'false'"
                  [class.op-word-page-hf-edit]="headerFooterEdit() !== null"
                  (click)="focusWordPage(page, $event); captureWordTable($event)"
                  (keyup)="captureWordTable($event)"
-                 (input)="onWordPageInput($event)"
-                 (compositionstart)="onWordComposition(true)"
-                 (compositionend)="onWordComposition(false, $event)"
-                 (copy)="onWordNativeCopy($event)"
-                 (cut)="onWordNativeCut($event)"
-                 (paste)="onWordNativePaste($event)"
                  (mousedown)="beginWordCellDrag($event)"
                  (mousemove)="extendWordCellDrag($event)"
-                 (keydown)="onWordPageKeydown($event)"
-                 (focusout)="onWordPageFocusOut($event)"
                  [style.width.px]="webLayout() || narrowWordPage() ? null : wordPageWidth(page)"
                  [style.min-height.px]="webLayout() || narrowWordPage() ? null : wordPageHeight(page)"
                  [style.background]="pageColor()"
@@ -1784,11 +1789,11 @@
               }
             </div>
           }
-          <canvas #inkCanvas class="op-word-ink" [class.op-ink-active]="inkOpen()" [attr.data-page]="page.index"
+          <canvas #inkCanvas class="op-word-ink" contenteditable="false" [class.op-ink-active]="inkOpen()" [attr.data-page]="page.index"
                   (pointerdown)="onInkPointerDown($event, page.index)" (pointermove)="onInkPointerMove($event)"
                   (pointerup)="onInkPointerUp($event)" (pointercancel)="onInkPointerUp($event)"></canvas>
           @for (float of wordPageOverlayFloats(page); track float.key) {
-            <div class="op-word-float" [class.op-float-selected]="isWordFloatSelected(float.run)"
+            <div class="op-word-float" contenteditable="false" [class.op-float-selected]="isWordFloatSelected(float.run)"
                  [class.op-float-hidden]="float.run.float!.hidden"
                  [style.left.px]="wordPageMargin('left', page) + float.run.float!.x" [style.top.px]="wordPageMargin('top', page) + float.run.float!.y"
                  [style.width.px]="floatWidth(float.run)"
@@ -1805,7 +1810,7 @@
             </div>
           }
           @for (float of wordPageWrapFloats(page); track float.key) {
-            <div class="op-word-float-wrap" [class.op-wrap-right]="wrapSide(float.run) === 'right'"
+            <div class="op-word-float-wrap" contenteditable="false" [class.op-wrap-right]="wrapSide(float.run) === 'right'"
                  [class.op-float-selected]="isWordFloatSelected(float.run)"
                  [class.op-float-hidden]="float.run.float!.hidden"
                  [style.width.px]="floatWidth(float.run)"
@@ -1826,9 +1831,9 @@
           @for (item of page.items; track item.blockIndex + ':' + (item.rowStart ?? 0); let itemIndex = $index) {
             @for (entry of blockFloatsBefore(page, itemIndex); track entry.key) {
               @if (entry.margin > 0) {
-                <div class="op-word-float-gap" [style.height.px]="entry.margin" aria-hidden="true"></div>
+                <div class="op-word-float-gap" contenteditable="false" [style.height.px]="entry.margin" aria-hidden="true"></div>
               }
-              <div class="op-word-float-block"
+              <div class="op-word-float-block" contenteditable="false"
                    [class.op-float-selected]="isWordFloatSelected(entry.run)"
                    [class.op-float-hidden]="entry.run.float!.hidden"
                    [style.width.px]="floatWidth(entry.run)"
@@ -1870,7 +1875,7 @@
                      (mouseup)="captureWordSelection()" (keyup)="captureWordSelection()"
                      (blur)="onMarkupBlur(item.blockIndex, item.block, $event)"></div>
               } @else {
-                <p class="op-word-p" [attr.data-heading]="item.block.paragraph.headingLevel ?? null" [attr.data-paragraph]="item.blockIndex"
+                <p class="op-word-p" [attr.data-heading]="item.block.paragraph.headingLevel ?? null" [attr.data-styled-heading]="item.block.paragraph.styledHeading ? 'true' : null" [attr.data-paragraph]="item.blockIndex"
                    [class.op-word-selected]="selectedParagraph() === item.blockIndex"
                    [class.op-word-comment-anchor]="commentedParagraphSet().has(item.blockIndex)"
                    [class.op-word-borders]="item.block.paragraph.borders && !item.block.paragraph.borderSides"
@@ -1941,9 +1946,9 @@
           </div>
           @for (entry of blockFloatsAfter(page); track entry.key) {
             @if (entry.margin > 0) {
-              <div class="op-word-float-gap" [style.height.px]="entry.margin" aria-hidden="true"></div>
+              <div class="op-word-float-gap" contenteditable="false" [style.height.px]="entry.margin" aria-hidden="true"></div>
             }
-            <div class="op-word-float-block"
+            <div class="op-word-float-block" contenteditable="false"
                  [class.op-float-selected]="isWordFloatSelected(entry.run)"
                  [class.op-float-hidden]="entry.run.float!.hidden"
                  [style.width.px]="floatWidth(entry.run)"

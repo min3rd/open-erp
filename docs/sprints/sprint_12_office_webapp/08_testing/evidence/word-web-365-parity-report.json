@@ -8,7 +8,7 @@
   "loaded": {
     "titleH": 48,
     "tabH": 31,
-    "ribbonH": 46,
+    "ribbonH": 44,
     "statusH": 25,
     "hasAutosave": false,
     "hasAppIcon": true,
@@ -47,7 +47,8 @@
     "hasNavFloat": true,
     "hasFit": true,
     "hasBgToggle": true,
-    "ribbonSingle": true
+    "ribbonSingle": true,
+    "ribbonRadius": 8
   },
   "darkCheck": {
     "chromeDark": true,
@@ -164,7 +165,7 @@
   "scrollPinCheck": {
     "pagesDom": 1,
     "navPageCards": 1,
-    "scrollTop": 389,
+    "scrollTop": 394,
     "rulerTopDelta": 0,
     "navTopDelta": 0,
     "rightTopDelta": 0,
@@ -238,14 +239,14 @@
     "spacingMenu": true,
     "moreHome": true,
     "overflowBtn": true,
-    "overflowDeltaY": 1,
+    "overflowDeltaY": 0,
     "hiddenGroups": [
       "styles",
       "editing"
     ],
     "menu": {
       "right": 1200,
-      "bottom": 213,
+      "bottom": 214,
       "vw": 1280,
       "vh": 800
     },
@@ -300,6 +301,11 @@
     "outsideAfterCutText": "Báo cáo Sprint 12",
     "outsideAfterCutIntact": true
   },
+  "multiSelectDragCheck": {
+    "sameOk": true,
+    "boldToggled": true,
+    "crossPageOk": true
+  },
   "urlStateCheck": {
     "written": {
       "tab": "view",
@@ -342,7 +348,7 @@
     "innerWidth": 390,
     "scrollWidth": 390,
     "overflow": 0,
-    "visibleBtnCount": 19,
+    "visibleBtnCount": 18,
     "minTouchH": 40,
     "minTouchW": 40,
     "minQuickLuma": 245

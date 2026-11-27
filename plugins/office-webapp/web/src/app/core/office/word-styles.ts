@@ -204,15 +204,53 @@ function readToggle(node: XmlNode | null): boolean | undefined {
   return val !== '0' && val !== 'false';
 }
 
+/** Strip weight/style suffixes like "Times New Roman Bold" into family + style flags. */
+export function normalizeWordFontName(raw: string | undefined): {
+  fontFamily?: string;
+  impliedBold?: boolean;
+  impliedItalic?: boolean;
+} {
+  if (!raw) return {};
+  let name = raw.trim();
+  if (!name) return {};
+  let impliedBold = false;
+  let impliedItalic = false;
+  const bi = /\s+(Bold\s+Italic|BoldItalic)$/i.exec(name);
+  if (bi) {
+    impliedBold = true;
+    impliedItalic = true;
+    name = name.slice(0, bi.index).trim();
+  } else {
+    const b = /\s+Bold$/i.exec(name);
+    if (b) {
+      impliedBold = true;
+      name = name.slice(0, b.index).trim();
+    } else {
+      const it = /\s+(Italic|Oblique)$/i.exec(name);
+      if (it) {
+        impliedItalic = true;
+        name = name.slice(0, it.index).trim();
+      }
+    }
+  }
+  return {
+    fontFamily: name || raw.trim(),
+    impliedBold: impliedBold || undefined,
+    impliedItalic: impliedItalic || undefined,
+  };
+}
+
 function readRunMetrics(rPr: XmlNode | null, theme?: ParsedWordTheme): ResolvedParagraphStyle {
   if (!rPr) return {};
   const size = Number(attr(findChild(rPr, 'w:sz'), 'w:val') ?? 0);
   const rFonts = findChild(rPr, 'w:rFonts');
-  const fontFamily = attr(rFonts, 'w:ascii')
+  const rawFontFamily = attr(rFonts, 'w:ascii')
     ?? attr(rFonts, 'w:hAnsi')
     ?? resolveThemeFont(theme, attr(rFonts, 'w:asciiTheme') ?? attr(rFonts, 'w:hAnsiTheme'))
     ?? attr(rFonts, 'w:cs')
     ?? undefined;
+  const normalizedFont = normalizeWordFontName(rawFontFamily);
+  const fontFamily = normalizedFont.fontFamily;
   const uNode = findChild(rPr, 'w:u');
   const uVal = attr(uNode, 'w:val');
   const underline = uNode ? (uVal ? uVal !== 'none' && uVal !== '0' && uVal !== 'false' : true) : undefined;
@@ -232,8 +270,8 @@ function readRunMetrics(rPr: XmlNode | null, theme?: ParsedWordTheme): ResolvedP
     fontFamily,
     caps: readToggle(findChild(rPr, 'w:caps')),
     smallCaps: readToggle(findChild(rPr, 'w:smallCaps')),
-    bold: readToggle(findChild(rPr, 'w:b')),
-    italic: readToggle(findChild(rPr, 'w:i')),
+    bold: readToggle(findChild(rPr, 'w:b')) ?? normalizedFont.impliedBold,
+    italic: readToggle(findChild(rPr, 'w:i')) ?? normalizedFont.impliedItalic,
     underline,
     strike: readToggle(findChild(rPr, 'w:strike')),
     color,

@@ -160,6 +160,8 @@ export interface WordParagraph {
   keepLines?: boolean;
   widowControl?: boolean;
   contextualSpacing?: boolean;
+  /** True when the document provides styles.xml so heading colors come from styles instead of fallback accent. */
+  styledHeading?: boolean;
   tabs?: Array<{ posPx: number; align: 'left' | 'center' | 'right' | 'decimal'; leader?: 'none' | 'dot' | 'hyphen' | 'underscore' }>;
   runs: WordRun[];
   xmlNode?: XmlNode;
@@ -289,9 +291,20 @@ export interface WordDocument {
 }
 
 /** One numbering definition: which abstract list it points at and its level text. */
+export interface WordNumberingLevel {
+  format: string;
+  text: string;
+  start: number;
+  indentTwips?: number;
+  hangingTwips?: number;
+  firstLineTwips?: number;
+  font?: string;
+  hasStartOverride?: boolean;
+}
+
 export interface WordNumberingFormat {
   abstractId: string;
-  levels: Map<number, { format: string; text: string; start: number; indentTwips?: number; hangingTwips?: number }>;
+  levels: Map<number, WordNumberingLevel>;
 }
 
 export interface ExcelCell {

@@ -560,7 +560,7 @@ export class OfficeWebappComponent implements OnDestroy {
 
   private measureWordHeights(): void {
     const active = document.activeElement as HTMLElement | null;
-    if (active?.closest('.op-word-page')) return;
+    if (active?.closest('.op-word-stage, .op-word-page')) return;
     const stage = this.hostRef.nativeElement.querySelector('.op-word-stage');
     if (!stage) return;
     let changed = false;
@@ -1816,6 +1816,7 @@ export class OfficeWebappComponent implements OnDestroy {
   /** Cell run picked with the mouse, for Merge/Split Cells. */
   readonly wordCellSelection = signal<{ block: number; row: number; cell: number; row2: number; cell2: number } | null>(null);
   private wordCellDragAnchor: { block: number; row: number; cell: number } | null = null;
+  private wordPointerDownPt: { x: number; y: number } | null = null;
   readonly splitCellsOpen = signal(false);
   readonly splitCellRows = signal(1);
   readonly splitCellColumns = signal(1);
@@ -3104,7 +3105,8 @@ export class OfficeWebappComponent implements OnDestroy {
 
   readonly word = computed<WordDocument | null>(() => this.doc()?.word ?? null);
   /**
-   * Labels Word draws from a style's numbering (`Heading 1` → "A", "B", …).
+   * Labels Word draws from a style's numbering (`Heading 1` → "A", "B", …) or
+   * list numbering (`numId` → "✓", "-", "1.1.", …).
    * The counter lives per abstract list, exactly like Word's outline numbering.
    */
   readonly wordNumberingLabels = computed<Map<number, string>>(() => {
@@ -3114,10 +3116,11 @@ export class OfficeWebappComponent implements OnDestroy {
     const formats = doc?.numberingFormats;
     if (!doc || !formats) return labels;
     const counters = new Map<string, number[]>();
+    const appliedOverrides = new Set<string>();
     doc.blocks.forEach((block, index) => {
       if (block.kind !== 'paragraph') return;
       const numbering = block.paragraph.numbering
-        ?? (!block.paragraph.numbering && block.paragraph.listNumId && block.paragraph.listType === 'number'
+        ?? (block.paragraph.listNumId
           ? { id: block.paragraph.listNumId, level: block.paragraph.listLevel ?? 0 }
           : undefined);
       if (!numbering) return;
@@ -3126,8 +3129,19 @@ export class OfficeWebappComponent implements OnDestroy {
       const level = numbering.level;
       const levelFormat = format.levels.get(level);
       if (!levelFormat) return;
+      if (levelFormat.format === 'bullet') {
+        const bulletText = levelFormat.text.trim();
+        if (bulletText) labels.set(index, bulletText);
+        return;
+      }
       const counts = counters.get(format.abstractId) ?? [];
-      counts[level] = (counts[level] ?? (levelFormat.start - 1)) + 1;
+      const overrideKey = `${numbering.id}:${level}`;
+      if (levelFormat.hasStartOverride && !appliedOverrides.has(overrideKey)) {
+        counts[level] = levelFormat.start;
+        appliedOverrides.add(overrideKey);
+      } else {
+        counts[level] = (counts[level] ?? (levelFormat.start - 1)) + 1;
+      }
       counts.length = level + 1;
       counters.set(format.abstractId, counts);
       const text = formatNumberingLabel(levelFormat, counts, format.levels);
@@ -3135,6 +3149,16 @@ export class OfficeWebappComponent implements OnDestroy {
     });
     return labels;
   });
+
+  wordCellNumberingLabel(paragraph: WordParagraph): string | null {
+    const formats = this.word()?.numberingFormats;
+    const numId = paragraph.numbering?.id ?? paragraph.listNumId;
+    if (!formats || !numId) return null;
+    const level = paragraph.numbering?.level ?? paragraph.listLevel ?? 0;
+    const levelFormat = formats.get(numId)?.levels.get(level);
+    if (!levelFormat || levelFormat.format !== 'bullet') return null;
+    return levelFormat.text.trim() || null;
+  }
   readonly wordBlocks = computed(() => {
     this.wordRenderKey();
     return [...(this.word()?.blocks ?? [])];
@@ -3813,7 +3837,7 @@ export class OfficeWebappComponent implements OnDestroy {
   async saveToErp(): Promise<void> {
     this.flushPendingWordDomSync(true);
     const active = document.activeElement as HTMLElement | null;
-    if (active?.isContentEditable && active.closest('.op-word-page')) active.blur();
+    if (active?.isContentEditable && active.closest('.op-word-stage, .op-word-page')) active.blur();
     const doc = this.doc();
     const bytes = await this.currentBytes();
     if (!doc || !bytes || this.erpBusy()) return;
@@ -4523,7 +4547,7 @@ export class OfficeWebappComponent implements OnDestroy {
   onKeydown(event: KeyboardEvent): void {
     const active = document.activeElement as HTMLElement | null;
     const inFormField = !!active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT');
-    const inSecondaryEditable = Boolean(active?.isContentEditable && !active.closest('.op-word-page, .op-word-header-edit, .op-word-footer-edit'));
+    const inSecondaryEditable = Boolean(active?.isContentEditable && !active.closest('.op-word-stage, .op-word-page, .op-word-header-edit, .op-word-footer-edit'));
     const inAnyInput = inFormField || inSecondaryEditable;
     const inFindPane = Boolean(active?.closest('.op-word-nav'));
 
@@ -4659,8 +4683,8 @@ export class OfficeWebappComponent implements OnDestroy {
           this.runWordCommand(key === 'b' ? 'bold' : key === 'i' ? 'italic' : 'underline');
           return;
         }
-        if (!this.wordLocked() && key === 'z' && (!editing || active?.closest('.op-word-page'))) {
-          if (!event.shiftKey && this.typingSyncTimer !== null && active?.closest('.op-word-page')) {
+        if (!this.wordLocked() && key === 'z' && (!editing || active?.closest('.op-word-stage, .op-word-page'))) {
+          if (!event.shiftKey && this.typingSyncTimer !== null && active?.closest('.op-word-stage, .op-word-page')) {
             this.flushPendingWordDomSync(false);
           }
           if (event.shiftKey ? this.canRedoWord() : this.canUndoWord()) {
@@ -4670,7 +4694,7 @@ export class OfficeWebappComponent implements OnDestroy {
             return;
           }
         }
-        if (!this.wordLocked() && key === 'y' && (!editing || active?.closest('.op-word-page'))) {
+        if (!this.wordLocked() && key === 'y' && (!editing || active?.closest('.op-word-stage, .op-word-page'))) {
           if (this.canRedoWord()) {
             event.preventDefault();
             this.wordTypingUndoPushed = false;
@@ -4718,6 +4742,12 @@ export class OfficeWebappComponent implements OnDestroy {
     this.handleWordParagraphKey(index, paragraph, event);
   }
 
+  onWordStageMouseDown(event: MouseEvent): void {
+    if (event.button === 0) {
+      this.wordPointerDownPt = { x: event.clientX, y: event.clientY };
+    }
+  }
+
   onWordPageKeydown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
     let paragraph = target?.closest<HTMLElement>('.op-word-p, p[data-cell-block], p[data-nested-path]') ?? null;
@@ -4726,6 +4756,12 @@ export class OfficeWebappComponent implements OnDestroy {
       const anchor = selection?.anchorNode ?? null;
       const element = anchor?.nodeType === Node.TEXT_NODE ? anchor.parentElement : anchor as HTMLElement | null;
       paragraph = element?.closest<HTMLElement>('.op-word-p, p[data-cell-block], p[data-nested-path]') ?? null;
+    }
+    if (!paragraph) {
+      const multi = this.wordMultiSelection();
+      if (multi) {
+        paragraph = this.findWordParagraphElementForOffset(multi.startParagraph, multi.startOffset);
+      }
     }
     if (!paragraph) return;
     if (paragraph.hasAttribute('data-nested-path')) {
@@ -5695,7 +5731,8 @@ export class OfficeWebappComponent implements OnDestroy {
     this.wordComposing = composing;
     if (!composing && event?.currentTarget) {
       this.onWordPageInput(event);
-      this.syncWordPageFromDom(event.currentTarget as HTMLElement, false);
+      const article = this.activeWordPageEl(event) ?? (event.currentTarget as HTMLElement);
+      this.syncWordPageFromDom(article, false);
     }
   }
 
@@ -5914,13 +5951,28 @@ export class OfficeWebappComponent implements OnDestroy {
     this.syncDomSelectionCaret('paragraph', index, start + pastedLen);
   }
 
+  private activeWordPageEl(event?: Event): HTMLElement | null {
+    const sel = window.getSelection();
+    const selNode = sel?.rangeCount ? sel.getRangeAt(0).startContainer : null;
+    const selEl = selNode ? (selNode.nodeType === 1 ? selNode as HTMLElement : selNode.parentElement) : null;
+    const targetEl = event?.target instanceof HTMLElement
+      ? event.target
+      : (event?.target as Node | null)?.parentElement ?? null;
+    const paraIdx = this.selectedParagraph();
+    return selEl?.closest<HTMLElement>('.op-word-page')
+      ?? targetEl?.closest<HTMLElement>('.op-word-page')
+      ?? (paraIdx !== null
+        ? this.hostRef.nativeElement.querySelector<HTMLElement>(`.op-word-p[data-paragraph="${paraIdx}"]`)?.closest<HTMLElement>('.op-word-page') ?? null
+        : null);
+  }
+
   onWordPageInput(event: Event): void {
     if (this.wordComposing) return;
     this.wordDomDirty = true;
     this.dirty.set(true);
     const pending = this.pendingRunFormat();
     const word = this.word();
-    const article = event.currentTarget as HTMLElement | null;
+    const article = this.activeWordPageEl(event) ?? (event.currentTarget as HTMLElement | null);
     if (pending && word && article) {
       const sel = window.getSelection();
       const anchor = sel?.rangeCount ? sel.getRangeAt(0).startContainer : null;
@@ -6008,7 +6060,9 @@ export class OfficeWebappComponent implements OnDestroy {
     if (this.typingSyncTimer) clearTimeout(this.typingSyncTimer);
     this.typingSyncTimer = setTimeout(() => {
       this.typingSyncTimer = null;
-      if (!this.wordComposing && article) this.syncWordPageFromDom(article, false);
+      if (this.wordComposing) return;
+      if (article?.classList.contains('op-word-page')) this.syncWordPageFromDom(article, false);
+      else this.flushPendingWordDomSync(false);
     }, 250);
   }
 
@@ -6024,15 +6078,15 @@ export class OfficeWebappComponent implements OnDestroy {
 
   onWordPageFocusOut(event: FocusEvent): void {
     if (this.wordStructureEdit || this.wordComposing || !this.wordDomDirty) return;
-    const article = event.currentTarget as HTMLElement | null;
+    const container = event.currentTarget as HTMLElement | null;
     const next = event.relatedTarget as Node | null;
-    if (!article || !article.isConnected || (next && article.contains(next))) return;
+    if (!container || !container.isConnected || (next && container.contains(next))) return;
     if (this.typingSyncTimer) {
       clearTimeout(this.typingSyncTimer);
       this.typingSyncTimer = null;
     }
     this.wordTypingUndoPushed = false;
-    this.syncWordPageFromDom(article, true);
+    this.flushPendingWordDomSync(true);
   }
 
   private isIgnoredDomEl(el: HTMLElement): boolean {
@@ -9751,7 +9805,7 @@ export class OfficeWebappComponent implements OnDestroy {
         if (flag) style[`border-${edge}-width`] = `${cell.borderWidthPx ?? 1}px`;
         if (flag && cell.borderColor) style[`border-${edge}-color`] = cell.borderColor;
       }
-      if (cell.borderPainter || (cell.hasExplicitBorders && hasExplicitOff)) {
+      if (cell.borderPainter || cell.hasExplicitBorders) {
         style['box-shadow'] = 'none';
       }
     }
@@ -9820,6 +9874,11 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   focusWordPage(page: WordPageModel, event: MouseEvent): void {
+    const curSel = window.getSelection();
+    if (curSel && !curSel.isCollapsed) return;
+    if (this.wordPointerDownPt && Math.hypot(event.clientX - this.wordPointerDownPt.x, event.clientY - this.wordPointerDownPt.y) > 4) {
+      return;
+    }
     const target = event.target as HTMLElement | null;
     if (!target || target.closest('.op-word-p, .op-word-table, .op-word-header, .op-word-footer')) return;
     const article = target.closest<HTMLElement>('.op-word-page');
@@ -10036,20 +10095,22 @@ export class OfficeWebappComponent implements OnDestroy {
       return;
     }
 
-    const localStart = Math.max(0, startOffset - startBase);
-    const domEnd = this.domOffsetAt(startEl, range.endContainer, range.endOffset);
-    const localEnd = Math.min(this.readWordDomText(startEl).length, Math.max(localStart, domEnd));
-    this.wordCaretOffset.set({ paragraphIndex: startIndex, offset: startOffset });
+    const endBase = Number(endP.getAttribute('data-char-start') ?? 0) || 0;
+    const absEnd = endBase + this.domOffsetAt(endP, range.endContainer, range.endOffset);
+    const fragMax = endBase + this.readWordDomText(endP).length;
+    const absStart = Math.max(0, startOffset);
+    const clampedEnd = Math.min(fragMax, Math.max(absStart, absEnd));
+    this.wordCaretOffset.set({ paragraphIndex: startIndex, offset: absStart });
     this.wordMultiSelection.set(null);
-    if (localEnd <= localStart) {
+    if (clampedEnd <= absStart) {
       this.wordSelection.set(null);
       this.selectedParagraph.set(startIndex);
       return;
     }
     this.wordSelection.set({
       paragraphIndex: startIndex,
-      start: startBase + localStart,
-      end: startBase + localEnd,
+      start: absStart,
+      end: clampedEnd,
       text: range.toString(),
     });
     this.selectedParagraph.set(startIndex);
@@ -10163,11 +10224,18 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   currentWordFont(): string {
-    return this.selectedWordRun()?.font ?? 'Calibri';
+    return this.selectedWordRun()?.font
+      ?? this.selectedWordParagraph()?.fontFamily
+      ?? this.word()?.theme?.font
+      ?? 'Calibri';
   }
 
   currentWordFontSize(): number {
-    return Math.round(this.selectedWordRun()?.sizePt ?? 11);
+    return Math.round(
+      this.selectedWordRun()?.sizePt
+      ?? this.selectedWordParagraph()?.fontSizePt
+      ?? 11,
+    );
   }
 
   currentWordColor(): string {
@@ -11871,6 +11939,10 @@ export class OfficeWebappComponent implements OnDestroy {
   selectParagraph(index: number): void {
     if (this.wordPainter() && this.wordPainter()?.sourceIndex !== index) {
       this.applyWordPainter(index);
+      return;
+    }
+    const domSel = window.getSelection();
+    if (domSel && !domSel.isCollapsed && this.wordMultiSelection()) {
       return;
     }
     if (this.selectedParagraph() !== index) this.pendingRunFormat.set(null);
@@ -15185,6 +15257,7 @@ function formatNumberingLabel(
     if (format === 'bullet' || format === 'none') return '';
     return String(value);
   };
+  if (level.format === 'bullet') return (level.text || '•').trim();
   const text = level.text || `%${counts.length}`;
   const label = text.replace(/%(\d)/g, (_match, index: string) => {
     const position = Number(index) - 1;

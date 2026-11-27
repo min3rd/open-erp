@@ -101,6 +101,9 @@ const consoleErrors = [];
 
 socket.addEventListener('message', (event) => {
   const msg = JSON.parse(event.data);
+  if (msg.method === 'Page.javascriptDialogOpening') {
+    void send('Page.handleJavaScriptDialog', { accept: true });
+  }
   if (msg.method === 'Runtime.exceptionThrown') {
     pageErrors.push(msg.params?.exceptionDetails?.exception?.description ?? msg.params?.exceptionDetails?.text ?? 'exception');
   }
@@ -235,6 +238,10 @@ const loaded = await evalExpr(`(async () => {
       hasFit: Boolean(document.querySelector('.op-status-fit')),
       hasBgToggle: Boolean(document.querySelector('.op-status-bg-toggle')),
       ribbonSingle: Boolean(document.querySelector('.op-ribbon-single')),
+      ribbonRadius: Math.round(parseFloat((() => {
+        const el = document.querySelector('.op-ribbon-word');
+        return el ? getComputedStyle(el).borderRadius || '0' : '0';
+      })())),
     };
   })()`);
 await snap('word-web-365-home-light.png');
@@ -1169,6 +1176,104 @@ const tableCellCheck = await evalExpr(`(async () => {
   return out;
 })()`);
 
+// 9g. Multi-paragraph drag selection on same page AND across pages (Ctrl+Enter -> drag Page 1 to Page 2 -> Ctrl+Z)
+const multiDragSameCoords = await evalExpr(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const home = [...document.querySelectorAll('.op-tab')].find((t) => /Trang chủ|Home/i.test(t.textContent || ''));
+  home?.click();
+  await wait(200);
+  const ps = [...document.querySelectorAll('.op-word-p[data-paragraph]')];
+  const p0 = ps[0];
+  const p2 = ps[2] ?? ps[ps.length - 1];
+  if (!p0 || !p2) return null;
+  p0.scrollIntoView({ block: 'center' });
+  const r0 = p0.getBoundingClientRect();
+  const r2 = p2.getBoundingClientRect();
+  return { x1: r0.left + 8, y1: r0.top + r0.height / 2, x2: r2.left + 110, y2: r2.top + r2.height / 2, minLen: ps.length };
+})()`);
+let multiSelectDragCheck = { sameOk: false, boldToggled: false, crossPageOk: false };
+if (multiDragSameCoords && multiDragSameCoords.minLen >= 3) {
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: multiDragSameCoords.x1, y: multiDragSameCoords.y1, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: multiDragSameCoords.x2, y: multiDragSameCoords.y2, button: 'left', buttons: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: multiDragSameCoords.x2, y: multiDragSameCoords.y2, button: 'left', clickCount: 1 });
+  await sleep(250);
+  const sameRes = await evalExpr(`(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const sel = window.getSelection();
+    const text = sel?.toString() ?? '';
+    const ok = Boolean(sel && !sel.isCollapsed && text.includes('\\n'));
+    document.querySelector('.op-ribbon-word [data-id="underline"]')?.click();
+    await wait(200);
+    const secondPara = document.querySelectorAll('.op-word-p[data-paragraph]')[1];
+    const p1SpanFmt = [...(secondPara?.querySelectorAll('span[data-run-index]') ?? [])]
+      .some((s) => getComputedStyle(s).textDecorationLine.includes('underline') || s.style.textDecoration.includes('underline'));
+    document.querySelector('.op-ribbon-word [data-id="undo"]')?.click();
+    await wait(200);
+    window.getSelection()?.removeAllRanges();
+    // Zoom out to 50% and create a second page by inserting a page break after para 0 so both pages fit on screen
+    const zoomInput = document.querySelector('.op-status-zoom');
+    if (zoomInput) {
+      zoomInput.value = '50';
+      zoomInput.dispatchEvent(new Event('input', { bubbles: true }));
+      await wait(150);
+    }
+    const p0 = document.querySelector('.op-word-p[data-paragraph="0"]');
+    if (p0) {
+      const r = document.createRange();
+      r.selectNodeContents(p0);
+      r.collapse(false);
+      const s = window.getSelection();
+      s?.removeAllRanges();
+      s?.addRange(r);
+      document.dispatchEvent(new Event('selectionchange'));
+      await wait(120);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true }));
+      await wait(450);
+    }
+    const pages = [...document.querySelectorAll('.op-word-page')];
+    const topP = pages[0]?.querySelector('.op-word-p[data-paragraph="0"]');
+    const botP = pages[1]?.querySelector('.op-word-p[data-paragraph]');
+    if (!topP || !botP) return { ok, boldToggled: p1SpanFmt, pages: pages.length, coords: null };
+    const rTop = topP.getBoundingClientRect();
+    const rBot = botP.getBoundingClientRect();
+    return {
+      ok,
+      boldToggled: p1SpanFmt,
+      pages: pages.length,
+      coords: { x1: rTop.left + 8, y1: rTop.top + rTop.height / 2, x2: rBot.left + 90, y2: rBot.top + rBot.height / 2 },
+    };
+  })()`);
+  multiSelectDragCheck.sameOk = sameRes.ok;
+  multiSelectDragCheck.boldToggled = sameRes.boldToggled;
+  if (sameRes.coords) {
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: sameRes.coords.x1, y: sameRes.coords.y1, button: 'left', clickCount: 1 });
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: sameRes.coords.x2, y: sameRes.coords.y2, button: 'left', buttons: 1 });
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: sameRes.coords.x2, y: sameRes.coords.y2, button: 'left', clickCount: 1 });
+    await sleep(250);
+    const crossRes = await evalExpr(`(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const sel = window.getSelection();
+      const pages = [...document.querySelectorAll('.op-word-page')];
+      const ok = Boolean(
+        sel && !sel.isCollapsed && sel.rangeCount
+        && pages[0]?.contains(sel.getRangeAt(0).startContainer)
+        && pages[1]?.contains(sel.getRangeAt(0).endContainer)
+      );
+      window.getSelection()?.removeAllRanges();
+      document.querySelector('.op-ribbon-word [data-id="undo"]')?.click();
+      await wait(350);
+      const zoomInput = document.querySelector('.op-status-zoom');
+      if (zoomInput) {
+        zoomInput.value = '100';
+        zoomInput.dispatchEvent(new Event('input', { bubbles: true }));
+        await wait(150);
+      }
+      return { ok };
+    })()`);
+    multiSelectDragCheck.crossPageOk = crossRes.ok;
+  }
+}
+
 // 10. Mobile 390x844 Dual-Mode Verification
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 await sleep(700);
@@ -1381,6 +1486,7 @@ const report = {
   ribbonOverflowCheck,
   viewingModeCheck,
   tableCellCheck,
+  multiSelectDragCheck,
   urlStateCheck,
   urlHydrateCheck,
   newDocCheck,
@@ -1404,6 +1510,10 @@ const failed =
   startCheck.actionSvgs < 2 ||
   !loaded.hasAppIcon ||
   !loaded.hasUserAvatar ||
+  (loaded.ribbonRadius ?? 0) < 6 ||
+  !multiSelectDragCheck.sameOk ||
+  !multiSelectDragCheck.boldToggled ||
+  !multiSelectDragCheck.crossPageOk ||
   !loaded.hasProofingSvg ||
   !loaded.hasA11ySvg ||
   loaded.tellMeSvgCount < 3 ||

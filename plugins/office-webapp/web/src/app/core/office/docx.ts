@@ -11,7 +11,7 @@ import { parseWordSmartArt } from './word-smartart';
 import { parseWordChart } from './word-chart';
 import { parseNumbering, parseNumberingFormats } from './word-format';
 import {
-  parseWordStyles, readParagraphBorders, readTableBordersNode, resolveCharacterStyle,
+  normalizeWordFontName, parseWordStyles, readParagraphBorders, readTableBordersNode, resolveCharacterStyle,
   resolveParagraphStyle, resolveTableStyle, resolveTableVisual,
   type ResolvedParagraphStyle, type TableVisualDefinition, type WordStyleSheet,
 } from './word-styles';
@@ -274,18 +274,28 @@ function parseParagraph(
   const markSize = Number(attr(findChild(markRPr, 'w:sz'), 'w:val') ?? 0);
   const markSizePt = markSize > 0 ? markSize / 2 : undefined;
   const markRFonts = findChild(markRPr, 'w:rFonts');
-  const markFont = attr(markRFonts, 'w:ascii')
+  const rawMarkFont = attr(markRFonts, 'w:ascii')
     ?? attr(markRFonts, 'w:hAnsi')
     ?? resolveThemeFont(theme, attr(markRFonts, 'w:asciiTheme') ?? attr(markRFonts, 'w:hAnsiTheme'))
     ?? undefined;
+  const normalizedMarkFont = normalizeWordFontName(rawMarkFont);
+  const markFont = normalizedMarkFont.fontFamily;
   const headingLevel = headingMatch
     ? Number(headingMatch[1])
     : (effectiveOutline !== undefined ? effectiveOutline + 1 : undefined);
   const numPr = findChild(pPr, 'w:numPr');
   const numId = attr(findChild(numPr, 'w:numId'), 'w:val');
   const numIlvl = Number(attr(findChild(numPr, 'w:ilvl'), 'w:val') ?? 0);
-  const listType = numId ? numbering.get(numId) : undefined;
-  const listFmtLvl = listType && numId ? numberingFormats?.get(numId)?.levels.get(numIlvl) : undefined;
+  const suppressedNum = numId === '0';
+  const directNumId = numId && numId !== '0' ? numId : undefined;
+  const effectiveNumId = directNumId ?? (suppressedNum ? undefined : resolved.numId);
+  const effectiveIlvl = directNumId ? numIlvl : (resolved.numLevel ?? 0);
+  const effectiveFmtLvl = effectiveNumId ? numberingFormats?.get(effectiveNumId)?.levels.get(effectiveIlvl) : undefined;
+  const listType: 'bullet' | 'number' | undefined = directNumId
+    ? (effectiveFmtLvl?.format
+      ? (effectiveFmtLvl.format === 'bullet' ? 'bullet' : effectiveFmtLvl.format === 'none' ? undefined : 'number')
+      : numbering.get(directNumId))
+    : undefined;
   const indNode = findChild(pPr, 'w:ind');
   const rawLeft = attr(indNode, 'w:left') ?? attr(indNode, 'w:start');
   const rawRight = attr(indNode, 'w:right') ?? attr(indNode, 'w:end');
@@ -293,12 +303,14 @@ function parseParagraph(
   const rawHanging = attr(indNode, 'w:hanging');
   const indent = rawLeft !== undefined
     ? (Number(rawLeft) || undefined)
-    : (resolved.indentTwips || (listType ? (listFmtLvl?.indentTwips ?? (720 * (numIlvl + 1))) : undefined));
+    : (resolved.indentTwips ?? effectiveFmtLvl?.indentTwips ?? (listType ? 720 * (effectiveIlvl + 1) : undefined));
   const indentRight = rawRight !== undefined ? (Number(rawRight) || undefined) : (resolved.indentRightTwips || undefined);
-  const firstLineIndent = rawFirst !== undefined ? (Number(rawFirst) || undefined) : (resolved.firstLineTwips || undefined);
+  const firstLineIndent = rawFirst !== undefined
+    ? (Number(rawFirst) || undefined)
+    : (rawHanging !== undefined ? undefined : (resolved.firstLineTwips ?? (resolved.hangingTwips ? undefined : effectiveFmtLvl?.firstLineTwips)));
   const hangingIndent = rawHanging !== undefined
     ? (Number(rawHanging) || undefined)
-    : (resolved.hangingTwips || (listType && rawFirst === undefined && !resolved.firstLineTwips ? (listFmtLvl?.hangingTwips ?? 360) : undefined));
+    : (rawFirst !== undefined ? undefined : (resolved.hangingTwips ?? (resolved.firstLineTwips ? undefined : (effectiveFmtLvl?.hangingTwips ?? (listType ? 360 : undefined)))));
   const tabsNode = findChild(pPr, 'w:tabs');
   const parsedTabs = tabsNode
     ? findChildren(tabsNode, 'w:tab')
@@ -333,8 +345,9 @@ function parseParagraph(
     ? Math.round((Number(directAfter) / 20) * (96 / 72) * 100) / 100
     : resolved.spaceAfterPx;
   // A heading takes its numbering from the style (Heading1 declares numId 14),
-  // not from the paragraph, so lists and headings stay separate.
-  const numberingSource = numId ? undefined : resolved.numId;
+  // not from the paragraph, so lists and headings stay separate. If pPr sets
+  // numId="0", numbering inherited from the style is suppressed.
+  const numberingSource = suppressedNum ? undefined : (directNumId ? undefined : resolved.numId);
   const shdNode = findChild(pPr, 'w:shd');
   const shadingVal = attr(shdNode, 'w:fill');
   const shading = shadingVal && shadingVal !== 'auto'
@@ -551,8 +564,8 @@ function parseParagraph(
     spaceBeforePx, spaceAfterPx,
     pageBreakBefore: pageBreakBefore || undefined,
     listType,
-    listLevel: listType ? numIlvl : undefined,
-    listNumId: listType && numId ? numId : undefined,
+    listLevel: listType ? effectiveIlvl : undefined,
+    listNumId: listType && directNumId ? directNumId : undefined,
     shading,
     borders: borders || undefined,
     borderSides,
@@ -563,6 +576,7 @@ function parseParagraph(
     keepLines: (keepLinesToggle !== undefined ? keepLinesToggle : resolved.keepLines) || undefined,
     widowControl: widowToggle !== undefined ? widowToggle : resolved.widowControl,
     contextualSpacing: (ctxSpacingToggle !== undefined ? ctxSpacingToggle : resolved.contextualSpacing) || undefined,
+    styledHeading: headingLevel && styles.styles.size > 0 ? true : undefined,
     storedPageBreak: hasStoredPageBreak(node) || undefined,
     runs, xmlNode: node,
   };
@@ -743,11 +757,13 @@ function parseRun(
     ? (uVal === 'double' ? 'double' : uVal === 'dotted' ? 'dotted' : uVal === 'dash' || uVal === 'dashed' ? 'dashed' : uVal === 'wave' ? 'wavy' : 'single')
     : undefined;
   const rFonts = findChild(rPr, 'w:rFonts');
-  const font = attr(rFonts, 'w:ascii')
+  const rawFont = attr(rFonts, 'w:ascii')
     ?? attr(rFonts, 'w:hAnsi')
     ?? resolveThemeFont(theme, attr(rFonts, 'w:asciiTheme') ?? attr(rFonts, 'w:hAnsiTheme'))
     ?? attr(rFonts, 'w:cs')
     ?? charStyle.fontFamily;
+  const normalizedRunFont = normalizeWordFontName(rawFont);
+  const font = normalizedRunFont.fontFamily;
   const float = parseWordFloat(node);
 
   const rStyle = attr(findChild(rPr, 'w:rStyle'), 'w:val') || undefined;
@@ -755,8 +771,8 @@ function parseRun(
   return {
     text: parts.join(''),
     rStyle,
-    bold: readTriToggle(rPr, 'w:b') ?? charStyle.bold,
-    italic: readTriToggle(rPr, 'w:i') ?? charStyle.italic,
+    bold: readTriToggle(rPr, 'w:b') ?? charStyle.bold ?? normalizedRunFont.impliedBold,
+    italic: readTriToggle(rPr, 'w:i') ?? charStyle.italic ?? normalizedRunFont.impliedItalic,
     underline,
     underlineStyle,
     strike: readTriToggle(rPr, 'w:strike') ?? charStyle.strike,
