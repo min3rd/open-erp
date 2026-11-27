@@ -1907,6 +1907,8 @@
 .op-shell-word .op-command-group { color: var(--op-word-muted); }
 .op-word-theme-btn,
 .op-word-help-btn { width: 28px; height: 28px; border-radius: 4px; color: var(--op-word-text) !important; }
+.op-shell-word .op-titlebar .op-icon-btn { color: var(--op-word-text); border-radius: 4px; }
+.op-shell-word .op-titlebar .op-icon-btn:hover { background: var(--op-word-subtle); }
 .op-word-theme-btn:hover,
 .op-word-help-btn:hover { background: var(--op-word-subtle); }
 .op-user-avatar {
@@ -2482,7 +2484,8 @@
 .op-style-pill-aa[data-style='Quote'] { font-style: italic; }
 .op-ribbon-display-btn { margin-left: auto !important; flex: none; width: 28px; padding: 0 !important; justify-content: center; }
 .op-rb-group.op-rb-hidden-group { display: none !important; }
-.op-rb-overflow { flex: none; width: 30px; height: 52px; justify-content: center; align-self: flex-start; margin-left: 2px; }
+.op-rb-overflow { flex: none; width: 30px; height: 52px; justify-content: center; align-self: center; margin-left: 2px; }
+.op-ribbon-single .op-rb-overflow { height: 28px; align-self: center; }
 .op-rb-overflow .op-icon-svg { width: 18px; height: 18px; }
 
 /* Compact Word Web File Dropdown & Flyout */
@@ -3063,7 +3066,7 @@
 .op-shell-word .op-status-active { background: var(--op-word-active-bg); color: var(--op-word-accent); border-color: transparent; }
 .op-shell-word .op-status-lang { color: var(--op-word-muted); }
 .op-shell-word .op-status-btn .op-icon-svg { width: 14px; height: 14px; }
-.op-shell-word .op-status-zoom-btn { width: 22px; padding: 0; justify-content: center; }
+.op-shell-word .op-status-zoom-btn { width: 22px; padding: 0; justify-content: center; color: var(--op-word-text); }
 .op-status-sep { width: 1px; height: 13px; background: var(--op-word-border); flex: none; margin: 0 2px; }
 .op-shell-word .op-status-zoom {
   -webkit-appearance: none;
@@ -3331,6 +3334,26 @@
 .op-data-ctx { position: fixed; z-index: 90; }
 .op-settings-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 12px; border-bottom: 1px solid var(--op-word-border, #e5e7eb); }
 .op-settings-check { margin-top: 8px; font-size: 12px; }
+.op-shell-word .op-hf-check,
+.op-shell-word .op-settings-check { color: var(--op-word-text); }
+.op-shell-word .op-comments-panel select.op-share-select,
+.op-shell-word .op-erp-drawer select.op-share-select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0 24px 0 8px;
+  background-color: var(--op-word-surface);
+  color: var(--op-word-text);
+  border-color: var(--op-word-border);
+  border-radius: 4px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23616161' d='M2.22 4.47a.75.75 0 0 1 1.06 0L6 7.19l2.72-2.72a.75.75 0 1 1 1.06 1.06L6.53 8.78a.75.75 0 0 1-1.06 0L2.22 5.53a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  background-size: 10px 10px;
+}
+.op-shell-word.op-shell-dark .op-comments-panel select.op-share-select,
+.op-shell-word.op-shell-dark .op-erp-drawer select.op-share-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23b8b8b8' d='M2.22 4.47a.75.75 0 0 1 1.06 0L6 7.19l2.72-2.72a.75.75 0 1 1 1.06 1.06L6.53 8.78a.75.75 0 0 1-1.06 0L2.22 5.53a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E");
+}
 .op-file-drop-danger { color: #b91c1c; }
 .op-delete-banner { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
 .op-shell-dark .op-data-toolbar, .op-shell-dark .op-data-footer, .op-shell-dark .op-data-table thead th, .op-shell-dark .op-col-config { background: #1e293b; border-color: #334155; color: #e2e8f0; }

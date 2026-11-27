@@ -2029,6 +2029,10 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly fpMenuOpen = signal(false);
 
   openWordSettings(): void {
+    if (this.settingsOpen()) {
+      this.settingsOpen.set(false);
+      return;
+    }
     this.activePopover.set(null);
     this.closeRightWordPanels('wordSettings');
     this.settingsOpen.set(true);

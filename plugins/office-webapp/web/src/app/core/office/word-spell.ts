@@ -327,6 +327,9 @@ export function checkWordSpelling(source: WordBlock[] | WordDocument, ignored: S
       push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], ' ', 'grammar');
     }
     for (const match of text.matchAll(/\s+([,.;:!?])/g)) {
+      if (match[1] === '.' && /^(?:docx?|dot[xm]?|xlsx?|xlsm|pptx?|pptm|pdf|odt|ods|odp|rtf|txt|csv|xml|json|html?|md|zip|png|jpe?g|gif|webp|svg)(?:[^a-z0-9]|$)/.test(text.slice((match.index ?? 0) + match[0].length))) {
+        continue;
+      }
       push(coords, match.index ?? 0, (match.index ?? 0) + match[0].length, match[0], match[1], 'grammar');
     }
     for (const match of text.matchAll(/([.,;:!?])(?=[A-Z][a-z])/g)) {

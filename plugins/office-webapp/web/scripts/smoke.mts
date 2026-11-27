@@ -5292,6 +5292,17 @@ async function main(): Promise<void> {
       cs: cantSplitPages.map((p) => p.items.length),
     }));
 
+  const extSpellIssues = checkWordSpelling([
+    { kind: 'paragraph', paragraph: { align: 'left', runs: [{ text: 'Office WebApp đọc trực tiếp .docx và .pdf trên trình duyệt.' }] } },
+  ]);
+  const spaceDotIssues = checkWordSpelling([
+    { kind: 'paragraph', paragraph: { align: 'left', runs: [{ text: 'Xin chào .' }] } },
+  ]);
+  check('Word spellcheck ignores space before file extension (.docx/.pdf) while catching stray space before period',
+    extSpellIssues.every((item) => !item.word.includes('.'))
+    && spaceDotIssues.some((item) => item.word === ' .'),
+    JSON.stringify({ extSpellIssues, spaceDotIssues }));
+
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }

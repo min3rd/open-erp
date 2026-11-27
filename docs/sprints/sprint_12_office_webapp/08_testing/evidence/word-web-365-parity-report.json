@@ -76,6 +76,15 @@
     "pageDarkAfterToggle": false,
     "chromeStillDark": true
   },
+  "settingsCheck": {
+    "open": true,
+    "selectCount": 3,
+    "allNoRepeat": true,
+    "allHasPadding": true,
+    "checkLuma": 245,
+    "gearLuma": 245,
+    "themeText": "Tối"
+  },
   "fileCheck": {
     "dropWidth": 268,
     "hasBackstage": false,
@@ -229,13 +238,14 @@
     "spacingMenu": true,
     "moreHome": true,
     "overflowBtn": true,
+    "overflowDeltaY": 1,
     "hiddenGroups": [
       "styles",
       "editing"
     ],
     "menu": {
       "right": 1200,
-      "bottom": 204,
+      "bottom": 213,
       "vw": 1280,
       "vh": 800
     },
@@ -334,7 +344,8 @@
     "overflow": 0,
     "visibleBtnCount": 19,
     "minTouchH": 40,
-    "minTouchW": 40
+    "minTouchW": 40,
+    "minQuickLuma": 245
   },
   "pageErrors": [],
   "consoleErrors": []

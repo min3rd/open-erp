@@ -333,12 +333,39 @@ const bgToggleCheck = await evalExpr(`(async () => {
   await wait(250);
   const pageDarkAfterToggle = document.querySelector('.op-word-stage')?.classList.contains('op-word-dark') ?? false;
   const chromeStillDark = document.querySelector('.op-office-root')?.classList.contains('op-shell-dark') ?? false;
-  // Back to light mode
-  document.querySelector('.op-word-settings-btn')?.click();
-  await wait(200);
-  document.querySelector('.op-popover[data-kind="wordSettings"] button')?.click();
-  await wait(250);
   return { pageDarkAfterToggle, chromeStillDark };
+})()`);
+
+// 2b. Verify Settings panel in Dark Mode (select dropdowns, checkbox contrast, toggle close)
+await evalExpr(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  document.querySelector('.op-word-settings-btn')?.click();
+  await wait(250);
+})()`);
+const settingsCheck = await evalExpr(`(() => {
+  const panel = document.querySelector('.op-settings-panel');
+  const selects = [...(panel?.querySelectorAll('select') ?? [])];
+  const check = panel?.querySelector('.op-settings-check');
+  const gear = document.querySelector('.op-word-settings-btn');
+  const rgbLuma = (cssColor) => {
+    const m = (cssColor || '').match(/\\d+/g);
+    return m && m.length >= 3 ? (Number(m[0]) + Number(m[1]) + Number(m[2])) / 3 : 0;
+  };
+  return {
+    open: Boolean(panel),
+    selectCount: selects.length,
+    allNoRepeat: selects.every((s) => getComputedStyle(s).backgroundRepeat === 'no-repeat'),
+    allHasPadding: selects.every((s) => Number.parseFloat(getComputedStyle(s).paddingRight || '0') >= 22),
+    checkLuma: rgbLuma(check ? getComputedStyle(check).color : ''),
+    gearLuma: rgbLuma(gear ? getComputedStyle(gear).color : ''),
+    themeText: panel?.querySelector('.op-settings-field .op-text-btn')?.textContent?.trim() ?? '',
+  };
+})()`);
+await snap('word-web-365-settings-dark.png');
+await evalExpr(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  document.querySelector('.op-settings-close')?.click();
+  await wait(200);
 })()`);
 
 // 3. Compact File Menu & Export flyout + ODT download
@@ -969,12 +996,18 @@ const ribbonOverflowCheck = await evalExpr(`(async () => {
   home?.click();
   await wait(500);
   const ribbon = document.querySelector('.op-ribbon-word');
+  const overflowBtnEl = document.querySelector('[data-id="ribbonOverflow"]');
+  const ribbonRect = ribbon?.getBoundingClientRect();
+  const overflowRect = overflowBtnEl?.getBoundingClientRect();
   const out = {
     overflow: Math.max(0, (ribbon?.scrollWidth ?? 0) - (ribbon?.clientWidth ?? 0)),
     displayOptions: Boolean(document.querySelector('.op-ribbon-display-btn')),
     spacingMenu: Boolean(document.querySelector('[data-id="spacingMenu"]')),
     moreHome: Boolean(document.querySelector('[data-id="moreHome"]')),
-    overflowBtn: Boolean(document.querySelector('[data-id="ribbonOverflow"]')),
+    overflowBtn: Boolean(overflowBtnEl),
+    overflowDeltaY: ribbonRect && overflowRect
+      ? Math.round(Math.abs((overflowRect.top + overflowRect.height / 2) - (ribbonRect.top + ribbonRect.height / 2)))
+      : 99,
     hiddenGroups: [...document.querySelectorAll('.op-ribbon-word .op-rb-group.op-rb-hidden-group')].map((g) => g.getAttribute('data-group')),
   };
   document.querySelector('[data-id="ribbonOverflow"]')?.click();
@@ -1147,6 +1180,10 @@ const mobileCheck = await evalExpr(`(() => {
     });
   const minTouchH = Math.min(...btns.map((b) => Math.round(b.getBoundingClientRect().height)));
   const minTouchW = Math.min(...btns.map((b) => Math.round(b.getBoundingClientRect().width)));
+  const quickColors = [...document.querySelectorAll('.op-mobile-quick-actions .op-icon-btn')].map((b) => {
+    const m = (getComputedStyle(b).color || '').match(/\\d+/g);
+    return m && m.length >= 3 ? (Number(m[0]) + Number(m[1]) + Number(m[2])) / 3 : 0;
+  });
   return {
     innerWidth: window.innerWidth,
     scrollWidth: document.documentElement.scrollWidth,
@@ -1154,6 +1191,7 @@ const mobileCheck = await evalExpr(`(() => {
     visibleBtnCount: btns.length,
     minTouchH,
     minTouchW,
+    minQuickLuma: quickColors.length ? Math.min(...quickColors) : 0,
   };
 })()`);
 await snap('word-web-365-mobile-390x844.png');
@@ -1321,6 +1359,7 @@ const report = {
   bannerDismissCheck,
   autoSelectAndFormatCheck,
   bgToggleCheck,
+  settingsCheck,
   fileCheck,
   odtMagicOk,
   tableGridCheck,
@@ -1498,7 +1537,15 @@ const failed =
   findReplaceCheck.navW !== 280 ||
   commentCheck.cards < 1 ||
   !pdfMagicOk ||
+  !settingsCheck.open ||
+  settingsCheck.selectCount < 3 ||
+  !settingsCheck.allNoRepeat ||
+  !settingsCheck.allHasPadding ||
+  settingsCheck.checkLuma < 150 ||
+  settingsCheck.gearLuma < 150 ||
+  (ribbonOverflowCheck.overflowDeltaY ?? 99) > 4 ||
   mobileCheck.overflow !== 0 ||
-  mobileCheck.minTouchH < 40;
+  mobileCheck.minTouchH < 40 ||
+  mobileCheck.minQuickLuma < 150;
 
 process.exit(failed ? 1 : 0);
