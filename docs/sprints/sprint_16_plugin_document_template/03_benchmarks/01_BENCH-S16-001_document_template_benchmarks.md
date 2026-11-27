@@ -5,7 +5,7 @@
 | ID | BENCH-S16-001 |
 | Sprint | Sprint 16 (`sprint_16_plugin_document_template`) |
 | Tác giả | AI Business Analyst (BA) |
-| Trạng thái | Draft / Chờ review |
+| Trạng thái | Approved (Baseline — chốt tại CONF-S16-001 ngày 2026-11-15) |
 | Phiên bản | 0.1 |
 | Tài liệu liên quan | [00_READING_GUIDE.md](../00_READING_GUIDE.md) · [RAW-S16-001](../01_raw_notes/01_RAW-S16-001_document_template_requirements.md) · [ANL-S16-001](../02_analysis/01_ANL-S16-001_document_template_workflows.md) |
 

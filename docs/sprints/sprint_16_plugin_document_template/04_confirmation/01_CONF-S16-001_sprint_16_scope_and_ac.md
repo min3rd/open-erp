@@ -5,12 +5,12 @@
 | ID | CONF-S16-001 |
 | Sprint | Sprint 16 (`sprint_16_plugin_document_template` — **Ưu tiên trước Sprint 13, 14, 15**) |
 | Tác giả | AI Business Analyst (BA) |
-| Trạng thái | APPROVED 1.0 — Đã chốt 12/12 câu hỏi (`Q1`–`Q12`) & `AC-01`..`AC-22` bởi Chủ dự án (2026-11-15) |
-| Phiên bản | 1.0 |
-| Tài liệu đầu vào | [00_READING_GUIDE.md](../00_READING_GUIDE.md) · [RAW-S16-001](../01_raw_notes/01_RAW-S16-001_document_template_requirements.md) · [BENCH-S16-001](../03_benchmarks/01_BENCH-S16-001_document_template_benchmarks.md) · [ANL-S16-001](../02_analysis/01_ANL-S16-001_document_template_workflows.md) |
+| Trạng thái | APPROVED 1.1 — Chốt 12/12 câu (`Q1`–`Q12`) ngày 2026-11-15; cập nhật wording AC theo biên bản chốt `OPENQ-S16-001` (`APPROVED 1.0`, 2026-11-27 bởi Chủ dự án) |
+| Phiên bản | 1.1 |
+| Tài liệu đầu vào | [00_READING_GUIDE.md](../00_READING_GUIDE.md) · [RAW-S16-001](../01_raw_notes/01_RAW-S16-001_document_template_requirements.md) · [BENCH-S16-001](../03_benchmarks/01_BENCH-S16-001_document_template_benchmarks.md) · [ANL-S16-001](../02_analysis/01_ANL-S16-001_document_template_workflows.md) · [OPENQ-S16-001](./02_OPENQ-S16-001_pre_solution_gap_analysis.md) 1.0 |
 
 > [!NOTE]
-> **Gate `CONF-S16-001` đã được Chủ dự án PHÊ DUYỆT (`APPROVED 1.0`) ngày `2026-11-15`**: toàn bộ 12 quyết định nghiệp vụ (`Q1`–`Q12`) và 22 tiêu chí `AC-01`–`AC-22` đã chốt theo Đề xuất BA. Bước 05 (`SOL-S16-*`) và Bước 06 (`DES-S16-*`) chính thức mở khóa cho Architect (và được ưu tiên thực hiện trước Sprint 13, 14, 15).
+> **Gate `CONF-S16-001` đã được Chủ dự án PHÊ DUYỆT (`APPROVED 1.0`) ngày `2026-11-15` và cập nhật làm rõ AC (`APPROVED 1.1`) ngày `2026-11-27`** theo 14 quyết định `Q-S16-13`–`Q-S16-26` trong [OPENQ-S16-001](./02_OPENQ-S16-001_pre_solution_gap_analysis.md) 1.0 (`AC-01`, `AC-04`, `AC-06`, `AC-09`, `AC-11`, `AC-13`, `AC-21`). Bước 05 (`SOL-S16-*`) và Bước 06 (`DES-S16-*`) được ưu tiên thực hiện trước Sprint 13, 14, 15.
 
 ---
 
@@ -66,19 +66,19 @@
 
 | Mã AC | Nhóm | Mô tả tiêu chí nghiệm thu cụ thể & đo lường được |
 | :--- | :--- | :--- |
-| **`AC-01`** | Multi-Tenant & Bảo mật MinIO | Cô lập `tenant_id` nghiêm ngặt mọi mẫu, lịch sử xuất file, log email; file lưu MinIO theo tiền tố tenant và chỉ tải qua Signed URL có thời hạn. |
+| **`AC-01`** | Multi-Tenant & Bảo mật File Tải Xuống | Cô lập `tenant_id` nghiêm ngặt mọi mẫu, lịch sử xuất file, log email; file lưu MinIO/Object Storage (hoặc local fallback dev) theo tiền tố tenant và chỉ tải qua **Signed URL HMAC + TTL của Core Gateway** (`/signed-documents/...`) kèm kiểm tra quyền/chữ ký (`Q-S16-23`). |
 | **`AC-02`** | Phân giải Mẫu 3 Tầng (`System -> Tenant -> Branch`) | Khi in/gửi mail tại Chi nhánh có cấu hình `Branch Override`, hệ thống chọn đúng mẫu Chi nhánh; Chi nhánh không Override tự rơi về `Tenant` hoặc `System Default`. |
 | **`AC-03`** | Hợp nhất Biến Trộn (`Entity + Form + Workflow`) | Cây Biến Trộn tự động hiển thị đủ Trường Lõi, toàn bộ 32 loại trường động (`custom_fields_data` + `GRID` + `IMAGE_UPLOAD` + `SIGNATURE`) từ `plugins/form` và bước duyệt từ `plugins/workflow`. |
-| **`AC-04`** | Thiết kế File `.docx / .xlsx` & Tích hợp `office-webapp` | Upload hoặc mở chỉnh sửa trực tiếp `.docx/.xlsx` qua `plugins/office-webapp`; XML runs bị Word cắt vụn vẫn match `{{tag}}` chính xác; có Validator báo biến sai cú pháp. |
+| **`AC-04`** | Thiết kế File `.docx / .xlsx` & Ủy Thác `office-webapp` | Upload hoặc mở sửa online qua mô hình **ủy thác lưu trữ `plugins/office-webapp`** (`OfficeDocument` + `?docId=` + API S12 đồng bộ về nháp); chèn biến `{{tag}}` bằng **copy/paste** từ Merge Field Picker; XML runs bị Word cắt vụn vẫn match `{{tag}}` chính xác; có Validator báo biến sai cú pháp (`Q-S16-24`). |
 | **`AC-05`** | Visual Print & Label Studio (`A4/A5/K80/Tem mm`) | Thiết kế được mẫu khổ `A4`, `A5`, cuộn `K80` và Tem nhãn kích thước `mm` kèm `Barcode 1D / QR Code`; Live Preview PDF đúng kích thước thiết kế. |
-| **`AC-06`** | Kết xuất PDF Chuẩn Unicode & Đa Trang | Xuất PDF tiếng Việt 100% không lỗi font/mất dấu; bảng `>= 100` dòng tự lặp `thead` ở trang mới; **Khối Chữ Ký không bị tách đôi qua 2 trang** (`break-inside: avoid`). |
+| **`AC-06`** | Kết xuất PDF Chuẩn Unicode & Đa Trang (In-House Engine) | Xuất PDF tiếng Việt 100% không lỗi font/mất dấu bằng **engine layout tự xây** (`Q-S16-15`, `Q-S16-22`); bảng `>= 100` dòng tự lặp `thead` ở trang mới; **Khối Chữ Ký không bị tách đôi qua 2 trang** (`keep-together`); nghiệm thu theo bộ fixture `.docx/.xlsx` và tiêu chí sai lệch đã thống nhất tại `ADR-S16-001`. |
 | **`AC-07`** | Kết xuất `DOCX` & `XLSX` Giữ Công Thức | Xuất `.docx` mở chỉnh sửa sạch; xuất `.xlsx` nhiều dòng tự động dịch chuyển dòng tổng bên dưới và cập nhật đúng dải công thức (`=SUM(...)`). |
 | **`AC-08`** | Hàm Nghiệp vụ VN & `VietQR` | `num2words_vi` / `num2words_en` đọc chính xác tới hàng tỷ và phần lẻ; ảnh `IMAGE_UPLOAD` và `SIGNATURE` từ Form hiển thị đúng kích thước; tạo được `VietQR` động đúng số tài khoản & số tiền. |
-| **`AC-09`** | `Watermark` Trạng thái & `Bản Gốc vs Bản Sao #N` | Chứng từ `DRAFT/PENDING/CANCELLED` bắt buộc dính `Watermark` trên PDF; lần in 1 ghi `ORIGINAL`, từ lần in 2 ghi `REPRINT COPY #N` trừ khi có duyệt Ngoại lệ. |
+| **`AC-09`** | `Watermark` Trạng thái & Đếm Bản In (`ORIGINAL` vs `COPY #N`) | Chứng từ `DRAFT/PENDING/CANCELLED` bắt buộc dính `Watermark` trên PDF; định nghĩa **1 lần in = 1 lần server render với `action_mode = PRINT`** (`Q-S16-17`): lần 1 (`copy_number = 0`) ghi `ORIGINAL / BẢN GỐC`, từ lần 2 (`copy_number = N >= 1`) ghi `REPRINT COPY #N / BẢN SAO LẦN N` trừ khi có duyệt Ngoại lệ. |
 | **`AC-10`** | `QR Verify` Xác Thực Bản Giấy | Quét QR in trên PDF gọi đúng endpoint xác thực trả về metadata chứng từ gốc & khớp `SHA-256`; nếu chứng từ đã chỉnh sửa/hủy sau giờ in, màn hình xác thực cảnh báo đỏ rõ ràng. |
-| **`AC-11`** | Trộn & Gửi Email Đối tác / Khách hàng | Trộn `Subject + HTML Body` đa ngôn ngữ + đính kèm `PDF/DOCX/XLSX` gửi được cả **thủ công trên Drawer** và **tự động qua Kafka từ `plugins/workflow`**; log đủ `SENT/FAILED/BOUNCED` + `Resend`. |
-| **`AC-12`** | In Gộp `Merged PDF` & Xuất `.zip` Hàng Loạt | Chọn `<= 20` phiếu tạo `Merged PDF` tức thì (hỗ trợ chèn trang trắng in 2 mặt); chọn `> 20` phiếu đẩy vào Kafka Worker xuất `.zip` và gửi `in-app-notification` khi xong. |
-| **`AC-13`** | Kho Mẫu Chuẩn Dựng Sẵn & Nút Gắn Cho S13/14/15 | Có sẵn `System Seeded Templates` cho Kho, CRM, Purchasing, Form/Employee; cung cấp Drawer dùng chung cho phép Sprint 13/14/15 gắn chỉ bằng `(entityType, recordId, branchId)`. |
+| **`AC-11`** | Trộn & Gửi Email Đối tác / Khách hàng | Trộn `Subject + HTML Body` đa ngôn ngữ + đính kèm `PDF/DOCX/XLSX` gửi được cả **thủ công trên Drawer** và **tự động từ `plugins/workflow`**; trạng thái `DELIVERED/BOUNCED/COMPLAINT` hỗ trợ qua **Email Provider Webhook theo tenant** (`Q-S16-26`), còn tenant dùng SMTP thuần cam kết tới `QUEUED/SENT/FAILED` + `Resend`. |
+| **`AC-12`** | In Gộp `Merged PDF` & Xuất `.zip` Hàng Loạt | Chọn `<= 20` phiếu tạo `Merged PDF` tức thì (hỗ trợ chèn trang trắng in 2 mặt); chọn `> 20` phiếu đẩy vào Kafka Worker (hoặc DB Job Scheduler fallback khi không bật Kafka — `Q-S16-16`) xuất `.zip` và gửi `in-app-notification` khi xong. |
+| **`AC-13`** | Kho Mẫu Chuẩn Dựng Sẵn & Slot Dùng Chung Cho S13/14/15 | Sprint 16 seed **2 mẫu chuẩn cho plugin đã tồn tại** (`HR_LABOR_CONTRACT` cho `employee`, `FORM_DYNAMIC_REQUEST` cho `form`); Sprint 13/14/15 tự đóng góp mẫu chuẩn qua migration của chính plugin đó (`Q-S16-25`); cung cấp Core Slot `core.document.print-actions` + `<op-doctpl-output-drawer>` để S13–S15 gắn qua `(entityType, recordId, branchId)` và kiểm chứng tích hợp khi S13–S15 triển khai. |
 | **`AC-14`** | Bảo toàn Phiên bản Cũ (`Immutable Published Snapshot`) | Nâng cấp Form lên `v2` hoặc sửa Mẫu lên `v3` không làm sai lệch hoặc không xem lại được bản `PDF + SHA-256` đã xuất trước đó từ chứng từ lịch sử. |
 | **`AC-15`** | Kiến trúc Liên Plugin Sạch & Zero Rest Chéo | Mọi dữ liệu từ `organization`, `catalog`, `employee`, `form`, `workflow`, `inventory`, `crm`, `purchasing` nạp qua `PluginDataServiceGrpc` (dùng `pageThrough`, cấm `size = 100` cứng) & Kafka. |
 | **`AC-16`** | Hiệu năng Render & Nén Ảnh Tự động | Ảnh `IMAGE_UPLOAD` dung lượng lớn tự nén hợp lý khi xuất PDF (không gây lỗi > giới hạn dung lượng Email); xử lý lỗi biến rỗng không in ra chuỗi thô `{{...}}` hay `null`. |
@@ -86,7 +86,7 @@
 | **`AC-18`** | Data View, Sticky Table & Context Menu | Tất cả danh sách (*Kho Mẫu*, *Lịch sử Xuất/In*, *Hàng đợi Email*, *Batch Jobs*) dùng Table `@shared/*` cố định Header/Footer (chỉ cuộn Content), ẩn/hiện & đổi thứ tự cột, lọc đồng bộ URL & **Context Menu chuột phải** (fallback `>= 40px` trên Mobile). |
 | **`AC-19`** | Anti-Modal, Route-State, i18n & Zero-Emoji | Dùng Split-View Studio, Nested Routes và Stacked Drawers (`?drawer=doc-output|audit`) thay Modal popup; 100% i18n `vi.json`/`en.json`, **0 emoji Unicode**, **0 file `.spec.ts`**. |
 | **`AC-20`** | Kiểm thử Thực dụng & Dual-Mode QA | Backend vượt qua JUnit 5 + RestAssured trên **PostgreSQL, Redis & MinIO thật** (test render `.docx/.xlsx -> .pdf` có tiếng Việt & Batch Kafka Job); QA chạy Dual-Mode Browser Testing (`>= 1280px` & Ionic `390x844 px`, `overflow = 0`, `touch >= 40px`, **0 `console.error`**) kèm ảnh chụp nghiệm thu. |
-| **`AC-21`** | Phê duyệt `SoD` & Lưu vết 4 Tầng (`SHA-256`) | Chặn `Maker` tự duyệt `Publish` mẫu hoặc tự duyệt `Reprint Original Override` với `403 SOD_VIOLATION`; `Approval History`, `Template Diff`, `Document Output Lineage + SHA-256` và `Print/Email Ledger` bất biến dưới DB và hiển thị đủ trong Drawer `Audit & Lineage`. |
+| **`AC-21`** | Phê duyệt `SoD` (Cấu hình theo Tenant) & Lưu vết 4 Tầng (`SHA-256`) | Mặc định chặn `Maker` tự duyệt `Publish` mẫu hoặc tự duyệt `Reprint Original Override` với `403 SOD_VIOLATION`; cho phép cấu hình `SoD` theo tenant (`RELAXED_SINGLE_APPROVER` chỉ khi `< 2` người duyệt, yêu cầu quyền `doctpl:sod:configure` và bắt buộc ghi Audit Log — `Q-S16-21`); `Approval History`, `Template Diff`, `Document Output Lineage + SHA-256` và `Print/Email Ledger` bất biến dưới DB và hiển thị đủ trong Drawer `Audit & Lineage`. |
 | **`AC-22`** | Form Tham số Động (`plugins/form`) Đa tầng | Phân giải 3 tầng (`Branch -> Tenant -> System`) hoạt động đúng trên Form Tham số In/Email; dữ liệu `runtime_params_data` truyền đúng vào `{{params.*}}` và xem lại được từ lịch sử Output. |
 
 ---
@@ -102,3 +102,12 @@
 | In Gộp / Xuất Hàng Loạt & Batch Jobs | Đầy đủ (Context Menu Sticky Table + Kafka Job) | Chỉ xem trạng thái hoàn tất của Job cá nhân | `?tab=batch-jobs&status=...` |
 | Quét `QR Verify` Bản Giấy | Kiểm tra từ URL xác thực | **Đầy đủ**: Camera quét QR đối chiếu bản gốc ERP (`>= 40px`) | `/document-template/verify/:token` |
 | Phê duyệt (`DOA/SoD`) & Drawer `Audit & Lineage` | Đầy đủ (Timeline + Diff + `SHA-256` Lineage + Print Log) | Duyệt Publish/Reprint trên `Workflow` & Xem lịch sử | `?drawer=audit&auditTab=approval|diff|lineage|print-log` |
+
+---
+
+## 5. Lịch Sử Thay Đổi
+
+| Phiên bản | Ngày | Nội dung | Nguồn |
+| :--- | :--- | :--- | :--- |
+| `1.0` | `2026-11-15` | Chủ dự án phê duyệt `Q1`–`Q12` & `AC-01`–`AC-22` | Chủ dự án |
+| `1.1` | `2026-11-27` | Cập nhật wording làm rõ `AC-01`, `AC-04`, `AC-06`, `AC-09`, `AC-11`, `AC-13`, `AC-21` theo 14 quyết định đã chốt tại [OPENQ-S16-001](./02_OPENQ-S16-001_pre_solution_gap_analysis.md) `APPROVED 1.0` | Chủ dự án (`Q-S16-13`..`Q-S16-26`) |

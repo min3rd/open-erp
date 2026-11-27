@@ -14,7 +14,7 @@
 
 1. **Gói tài liệu Sprint 16 đã đủ bước 00–06** (SOL, 4 ADR, 4 DES, TRACE 22 AC, HANDOFF). Không thiếu artifact quy trình.
 2. **Đã chốt xong 14 quyết định nghiệp vụ/kỹ thuật** với Chủ dự án. Không còn câu hỏi mở.
-3. **Gói `05`–`06` hiện tại chưa phản ánh 4 quyết định mới** (`engine tự làm toàn bộ`, `2 seed`, `ủy thác lưu trữ cho office-webapp`, `bắt buộc provider webhook`) và **thiếu 1 quyết định** (`SoD` theo tenant). Gate Design Ready giữ **Pending Revision** tới khi Architect cập nhật xong Mục 6.
+3. **Gói `05`–`06` đã được Architect cập nhật lên `0.2`** theo đủ 7/7 hạng mục Mục 6 (engine tự làm, 16 bảng + 2 seed, ủy thác `office-webapp`, provider webhook, `SoD` theo tenant, Core slot). Gate Design Ready hiện là **Ready for Review (v0.2)**, chờ Chủ dự án duyệt; chưa mở `07_items/`.
 4. **Rủi ro lớn nhất đã được ghi nhận:** tự làm toàn bộ layout Word/Excel → PDF là khối lượng ngang một sprint riêng. Đề xuất kiểm chứng bằng spike 3 file thật trước khi khóa `M3` (không đổi scope, chỉ đặt cổng kỹ thuật).
 
 ---
@@ -115,4 +115,4 @@ Chọn tự làm toàn bộ nghĩa là S16 tự chịu trách nhiệm cả **lay
 | 0.1 | 2026-11-27 | Lập phân tích khoảng trống trước `SOL`, 9 câu hỏi `Q-S16-13`..`Q-S16-21` | Đọc 5 tài liệu Sprint 16 + khảo sát `docker-compose`, `core/storage`, `plugins/*`, `ADR-S06-001`, Sprint 12 |
 | 0.2 | 2026-11-27 | Ghi 9 phản hồi đầu tiên; thêm mô tả phụ thuộc `office-webapp`, worker chuyển đổi, bounce | Trả lời trực tiếp của Chủ dự án |
 | 0.3 | 2026-11-27 | Đối chiếu gói `05`–`06` với 9 quyết định; thêm `F-01`..`F-09`; 5 câu còn mở `Q-S16-22`..`26` | Rà `SOL`, 4 `ADR`, 4 `DES`, `TRACE`, `HANDOFF`; đối chiếu code `office-webapp`, `V6.0.0`, `ObjectStorage`, `plugin.json` |
-| 1.0 | 2026-11-27 | Chốt 14/14 câu; ghi hệ quả engine tự làm; chốt danh sách việc Architect/BA/PM phải sửa trước Gate Design Ready | Trả lời trực tiếp của Chủ dự án trong phiên phân tích |
+| 1.0 | 2026-11-27 | Chốt 14/14 câu; ghi hệ quả engine tự làm; chốt danh sách việc Architect/BA/PM phải sửa trước Gate Design Ready. Ghi chú cùng ngày: Architect đã cập nhật gói `05`–`06` lên `0.2` đủ 7/7 hạng mục, Gate chuyển `Ready for Review (v0.2)` | Trả lời trực tiếp của Chủ dự án + `HANDOFF-S16-001` 0.2 |

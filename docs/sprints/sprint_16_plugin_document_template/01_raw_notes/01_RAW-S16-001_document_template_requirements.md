@@ -5,7 +5,7 @@
 | ID | RAW-S16-001 |
 | Sprint | Sprint 16 (`sprint_16_plugin_document_template`) |
 | Tác giả | AI Business Analyst (BA) |
-| Trạng thái | Draft / Chờ review |
+| Trạng thái | Approved (Baseline — chốt tại CONF-S16-001 ngày 2026-11-15) |
 | Phiên bản | 0.1 |
 | Ngày tạo | 2026-11-15 |
 
