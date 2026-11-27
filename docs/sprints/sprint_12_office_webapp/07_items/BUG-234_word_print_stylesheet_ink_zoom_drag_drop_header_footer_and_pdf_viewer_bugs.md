@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `Medium` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md), [TASK-529](./TASK-529_word_canvas_objects_ruler_tabs_and_inline_links.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -53,3 +53,9 @@ Tổng hợp 7 lỗi UX/rendering thực tế đã xác minh trên Desktop Web C
 - **AC-1**: Sửa `@media print` ẩn toàn bộ UI/drawer phụ, reset `:host`, `zoom: 1`, nền trang trắng và `.op-word-page:last-child { break-after: auto }`.
 - **AC-2**: Sửa Ink đọc `this.zoom()` + tỷ lệ stroke chuẩn, cho phép kéo Eraser/Lasso ở `onInkPointerMove`; cache danh sách `SafeResourceUrl` cho PDF thumbnails; chuyển `pdfBase` sang signal ở Mobile Viewer.
 - **AC-3**: Sửa `onDragOver`/`onDrop` chỉ `preventDefault()` khi `types` chứa `'Files'`; `finishHeaderFooterEdit` đọc đúng phần tử đang sửa (`document.activeElement` / page ref); `editWordTextBox` dọn sạch `tNodes[1..n]` khi ghi XML.
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: `styles.css` chuẩn hóa `@media print` (ẩn UI/drawer phụ, reset `:host`, `zoom: 1`, nền trang trắng, `.op-word-page:last-child { break-after: auto }`); `office-webapp.component.ts` sửa tỷ lệ stroke Ink theo `this.zoom()`, cho phép kéo Eraser/Lasso ở `onInkPointerMove`, cache `SafeResourceUrl` cho PDF thumbnails, chỉ `preventDefault()` kéo-thả khi `types` chứa `'Files'`, đọc đúng element Header/Footer đang sửa và dọn `tNodes[1..n]` trong `editWordTextBox`; `office-viewer.page.ts` chuyển `pdfBase` sang signal an toàn qua file thứ 2+.
+- **Kiểm chứng**: `npm run office:test` (**568/568**), `npm run office:ui:build` & `npm run mobile:build` PASS; `qa-word-web-365-parity.mjs` & `qa-word-authoring-e2e.mjs` exit `0`, `0` lỗi console. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

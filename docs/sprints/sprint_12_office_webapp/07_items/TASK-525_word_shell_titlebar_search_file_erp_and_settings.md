@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin (Next Phase) |
 | **Loại** | Task (Shell & ERP Workspace Parity with Word 365 Web) |
 | **Ưu tiên** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
 | **Phụ thuộc** | [TASK-523](./TASK-523_word_365_web_ui_and_interactions.md), [TASK-473](./TASK-473_office_shell_ribbon_file_menu_storage_bridge.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng tham chiếu** | [02_BENCH-S12-002_m365_live_ui_verification.md](../03_benchmarks/02_BENCH-S12-002_m365_live_ui_verification.md), [04_AUDIT-S12-001_m365_web_command_coverage.md](../03_benchmarks/04_AUDIT-S12-001_m365_web_command_coverage.md), [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/04_TR-S12-004_word_365_web_audit_and_tickets.md) |
@@ -31,3 +31,9 @@
 - **AC-2**: Menu `Tệp` có đủ 11 mục gồm `Lịch sử phiên bản` và `Xóa` hoạt động với backend ERP / mock service không lỗi console.
 - **AC-3**: Pane `Cài đặt` lưu và áp dụng ngay ít nhất Theme, Đơn vị đo (inch/cm), và Chế độ Ribbon.
 - **AC-4**: Bảng `Recent` / ERP Documents đạt 100% quy chuẩn `Data View & Sticky Scroll Table Invariant` (`AGENTS.md` #33), i18n 100%, zero-emoji, đồng bộ filter/sort/page lên URL.
+
+
+## 4. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Title Bar `48px` hiển thị thường trực `op-word-search-wrap` (`Alt+Q`) và trạng thái lưu cloud; Menu `Tệp` (`268px`) có đủ mục gồm `versionHistory` và xóa tài liệu ERP; Pane `Cài đặt` lưu/áp dụng Theme, đơn vị đo (inch/cm) và chế độ Ribbon; màn hình Bắt đầu có bảng `op-start-recent op-data-table-wrap` theo chuẩn sắp xếp/lọc/ẩn-hiện cột/menu ngữ cảnh và đồng bộ URL; Status Bar mở popover Proofing Language, trạng thái Accessibility & nút Web Layout.
+- **Kiểm chứng**: `qa-word-web-365-parity.mjs` (`startCheck`, `loaded`, `fileCheck`) & `qa-word-authoring-e2e.mjs` exit `0`, `0` lỗi console; `qa-i18n-keys.mjs` `1222` khóa `0` missing; `office:ui:build` PASS. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

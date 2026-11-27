@@ -81,3 +81,15 @@ Theo chỉ đạo trực tiếp của chủ dự án (**tự xây dựng từ đ
 3. **Excel In-House Engine (`.xlsx`, `.csv`)**: Tự dựng **Tiled `<canvas>` Grid** (tách tile header cột, header hàng, lưới ô ảo hóa) + **Web Worker** tính toán & render + **Formula Engine** tự viết (Tokenizer + AST Parser + Evaluator) + **Overlay `[contenteditable]`** khi sửa ô & Formula Bar giống hệt kiến trúc Excel Web.
 4. **Word In-House Engine (`.docx`)**: Tự dựng **DOM Page Container** (`816×1056px`, `contain: size layout`, `div.Section` margin) + **Canvas/DOM Hybrid renderer** + bộ nhập liệu, chọn vùng, Undo/Redo và xuất ngược ra `word/document.xml`.
 5. **PowerPoint In-House Engine (`.pptx`)**: Tự dựng **Split-Screen** (Thumbnail Pane trái thu gọn được + Slide Stage 16:9 Canvas/SVG ở giữa + Notes đáy + Slideshow Fullscreen) + **SVG Selection Overlay** (`selectionsvgggroup` khung chọn & tay nắm resize) + `[contenteditable]` text layer giống hệt kiến trúc PowerPoint Web.
+
+
+## 6. Đối chiếu kỹ thuật xử lý file Office từ ONLYOFFICE (thuần TypeScript, 0 thư viện ngoài)
+
+Để giữ giao diện giống Microsoft Word for the Web (Office 365) đồng thời giải quyết triệt để các vướng mắc xử lý OOXML, phân trang và xuất PDF trên trình duyệt mà không cài thư viện ngoài (`ADR-S12-001`), Sprint 12 đã tham chiếu và chuyển thể các cơ chế cốt lõi từ **ONLYOFFICE** (`sdkjs/word`, `core/PdfWriter`, `DocxFormat`) vào lõi TypeScript:
+
+| Vướng mắc xử lý file | Cơ chế tham khảo từ ONLYOFFICE | Áp dụng thuần TS trong `office-webapp` |
+| :--- | :--- | :--- |
+| **Bảng tách trang vẫn cho sửa liền mạch** (`BUG-207`) | Chia hàng bảng theo từng lát trang (`flowRow`) và gắn khoảng offset đoạn gốc (`charStart`, `charEnd`, `sourceIndex`) để khâu lại khi serialize | `sliceCellParagraphs()` (`word-paginate.ts`) + `#tableTemplate` + `applyParagraphFragmentTexts` (`office-webapp.component.{html,ts}`) bảo toàn lát sửa đầu/cuối và run styles |
+| **Xuất PDF tiếng Việt chuẩn & tìm/bôi đen chữ** (`BUG-230`, `BUG-217`) | Nhúng SFNT Type0 CIDFont (`/FontFile2`, `/CIDToGIDMap`, mảng độ rộng `/W`), `ToUnicode` CMap từng ký tự (`beginbfchar`), và co giãn ngang `Tz` khớp hộp chữ | `buildMinimalTrueTypeFont()` & `imagesToPdf()` (`word-pdf.ts`) + `buildCommentsExportPages()` & tọa độ `pt` (`x * 0.75`); trích text `pypdf` tiếng Việt chuẩn 100% |
+| **Quy tắc ngắt trang/dòng chuẩn DOCX** (`TASK-527`) | Tuân thủ `w:cantSplit` cho hàng bảng và `w:keepLines` / `w:widowControl` (không bỏ 1 dòng côi/góa, giữ 3 dòng với `fits === 2`) | `word-styles.ts`, `docx.ts`, `word-paginate.ts` — giữ nguyên **546 = 546 trang** trên `sample-real-proposal.docx` (`errors: 0`) |
+| **Round-trip OOXML sạch** (`BUG-217`, `BUG-232`) | Xuất đầy đủ `w:eastAsia`, `<w:footnoteRef/>`/`<w:endnoteRef/>`, bỏ thẻ trống chuẩn tự đóng `<tag/>`, không nhân bản `w:sectPr`/bookmark/comment ID khi tách đoạn | `word-runs.ts`, `word-notes.ts`, `office-webapp.component.ts` (`splitWordParagraph`), `docx-save.ts` |

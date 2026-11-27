@@ -569,7 +569,7 @@ function runNode(run: WordRun): XmlNode {
     rPr.push({ name: 'w:rStyle', attrs: { 'w:val': run.rStyle }, text: '', children: [] });
   }
   if (run.font) {
-    rPr.push({ name: 'w:rFonts', attrs: { 'w:ascii': run.font, 'w:hAnsi': run.font, 'w:cs': run.font }, text: '', children: [] });
+    rPr.push({ name: 'w:rFonts', attrs: { 'w:ascii': run.font, 'w:eastAsia': run.font, 'w:hAnsi': run.font, 'w:cs': run.font }, text: '', children: [] });
   }
   if (run.bold === true) rPr.push({ name: 'w:b', attrs: {}, text: '', children: [] });
   else if (run.bold === false) rPr.push({ name: 'w:b', attrs: { 'w:val': '0' }, text: '', children: [] });

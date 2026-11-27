@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-50](./FEAT-50_word_excel_powerpoint_editors.md) |
 | **Loại** | Frontend Domain Editor (Word `.docx`, `.doc` read-only) |
 | **Ưu tiên** | Critical |
-| **Trạng thái** | `Open` — đặc tả chi tiết 0.2, chờ chủ dự án review |
+| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
 | **Phụ thuộc** | [TASK-472](./TASK-472_pure_ts_zero_third_party_binary_core.md), [TASK-473](./TASK-473_office_shell_ribbon_file_menu_storage_bridge.md) |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md), [ADR-S12-002](../05_solutions/03_ADR-S12-002_m365_hybrid_canvas_dom_rendering.md), [BENCH-S12-002](../03_benchmarks/02_BENCH-S12-002_m365_live_ui_verification.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |
@@ -243,3 +243,15 @@
 | 0.2 | 2026-11-15 | Đặc tả 28 FR, mô hình dữ liệu, 13 AC, i18n và phạm vi loại trừ | Architect; BENCH-S12-002/003 |
 | 0.3 | 2026-11-15 | Thêm Comment (`F29–F36`, `AC-14–AC-17`) theo quyết định R3; Track Changes vẫn ngoài phạm vi | Chủ dự án; 8 câu hỏi tương tác |
 | 0.4 | 2026-11-15 | Phủ sóng đầy đủ client: Track Changes, header/footer, footnote/endnote, citation, TOC/bookmark/cross-ref, columns/breaks/line numbers, page border/color, equation, symbol/emoji content, ink, online video, checklist, spellcheck/accessibility, immersive/dark (`F37–F52`, `AC-18–AC-25`) | Chủ dự án; AUDIT-S12-001 |
+
+| 0.5 | 2026-11-27 | Hoàn thiện toàn bộ nhóm Word (AC-474-01..25 & các ticket P1–P5: `BUG-205..235`, `TASK-525..532`), áp dụng cơ chế xử lý file từ ONLYOFFICE (`sliceCellParagraphs` fragment split-row, `PdfWriter` `/FontFile2` SFNT + `/CIDToGIDMap` + `/W` + `ToUnicode` + `Tz`, `w:cantSplit`/`w:keepLines`/`w:widowControl`, OOXML round-trip) kết hợp giao diện Word 365 Web; kiểm chứng `npm run office:test` **568/568**, `npm run office:server:test` **19/19** trên PostgreSQL+Redis thật, `office:ui:build` & `mobile:build` PASS, `qa-i18n-keys` **1222/0**, `qa-word-authoring-e2e.mjs` & `qa-word-web-365-parity.mjs` exit `0` (`COM_OK=True paras=14 tables=1`), parity `sample-real-proposal.docx` **546 = 546 trang** (`errors: 0`). Giữ `QA Sign-off: Pending` | Developer Agent |
+
+## 10. Tổng hợp Hoàn thiện & Kiểm chứng Word (`2026-11-27`)
+
+- **Phạm vi hoàn tất**: Toàn bộ nhánh Word thuộc `TASK-474` (bao gồm các task mở rộng `TASK-520..532` và các bug Word/Backend liên quan `BUG-205..235`) đã được xử lý trên mã nguồn thuần TypeScript + Java Quarkus.
+- **Điểm kiểm chứng trọng tâm (Developer)**:
+  - Binary/OOXML & Layout Engine: `npm run office:test` — **568 passed, 0 failed**.
+  - Backend PostgreSQL & Redis thật: `npm run office:server:test` — **Tests run: 19, Failures: 0, Errors: 0, Skipped: 0**.
+  - Build & i18n: `npm run office:ui:build` PASS; `npm run mobile:build` PASS; `qa-i18n-keys.mjs` **1222** khóa (`0` missing ở 13 locale + standalone `vi`/`en`); `npm run i18n:check:strict` **0** missing trên Web & Mobile.
+  - Browser & Word COM E2E: `qa-word-authoring-e2e.mjs` PASS (`clearedOk: true`, `undoRestoredCell: true`, `redoClearedCell: true`, `COM_OK=True paras=14 tables=1`, `0` console/page error); `qa-word-web-365-parity.mjs` PASS (Desktop + Mobile `390x844` `overflow: 0`, `minTouch 40x40`, `0` error); `qa-parity-capture.mjs verify546 base` giữ nguyên **546 = 546 trang** (`settled: "true"`, `errors: 0`).
+  - **Cổng nghiệm thu**: `QA Sign-off: Pending` (chờ QA/PM đối soát độc lập và đóng Sprint Gate).

@@ -3,6 +3,7 @@ import { findZipEntry } from '../binary/zip';
 import type { WordDocument, WordNestedTable, WordParagraph } from './types';
 import { CT_SECTPR_ORDER, ensureContentTypeXml, insertInSchemaOrder, insertRelationshipXml } from './word-ooxml-util';
 import type { WordSectionInfo } from './word-section';
+import { rewriteParagraphRuns } from './word-runs';
 
 export type NoteKind = 'footnote' | 'endnote';
 export type NoteNumberFormat = 'decimal' | 'lowerRoman' | 'upperRoman' | 'lowerLetter' | 'upperLetter';
@@ -62,6 +63,8 @@ export function ensureNote(
   const list = kind === 'footnote' ? notes.footnotes : notes.endnotes;
   const id = list.reduce((max, note) => Math.max(max, note.id), 0) + 1;
   const numbering = list.length + 1;
+  const refMarkerTag = kind === 'footnote' ? 'w:footnoteRef' : 'w:endnoteRef';
+  const refStyleVal = kind === 'footnote' ? 'FootnoteReference' : 'EndnoteReference';
   const noteNode: XmlNode = {
     name: kind === 'footnote' ? 'w:footnote' : 'w:endnote',
     attrs: { 'w:id': String(id) },
@@ -70,7 +73,13 @@ export function ensureNote(
       name: 'w:p', attrs: {}, text: '', children: [
         {
           name: 'w:r', attrs: {}, text: '', children: [
-            { name: 'w:t', attrs: { 'xml:space': 'preserve' }, text, children: [] },
+            { name: 'w:rPr', attrs: {}, text: '', children: [{ name: 'w:rStyle', attrs: { 'w:val': refStyleVal }, text: '', children: [] }] },
+            { name: refMarkerTag, attrs: {}, text: '', children: [] },
+          ],
+        },
+        {
+          name: 'w:r', attrs: {}, text: '', children: [
+            { name: 'w:t', attrs: { 'xml:space': 'preserve' }, text: ` ${text}`, children: [] },
           ],
         },
       ],
@@ -83,11 +92,10 @@ export function ensureNote(
     attrs: {},
     text: '',
     children: [
-      { name: 'w:rPr', attrs: {}, text: '', children: [{ name: 'w:rStyle', attrs: { 'w:val': kind === 'footnote' ? 'FootnoteReference' : 'EndnoteReference' }, text: '', children: [] }] },
+      { name: 'w:rPr', attrs: {}, text: '', children: [{ name: 'w:rStyle', attrs: { 'w:val': refStyleVal }, text: '', children: [] }] },
       { name: kind === 'footnote' ? 'w:footnoteReference' : 'w:endnoteReference', attrs: { 'w:id': String(id) }, text: '', children: [] },
     ],
   };
-  block.paragraph.xmlNode.children.push(reference);
   const noteRun = {
     text: '',
     noteRef: { kind, id, label: String(numbering) },
@@ -115,6 +123,7 @@ export function ensureNote(
   } else {
     block.paragraph.runs.push(noteRun);
   }
+  rewriteParagraphRuns(block.paragraph, document);
 
   const note: WordNote = {
     id,
@@ -443,7 +452,7 @@ function serialize(node: XmlNode): string {
   if (node.name === '#document') return node.children.map(serialize).join('');
   const attrs = Object.entries(node.attrs).map(([key, value]) => ` ${key}="${escapeAttr(value)}"`).join('');
   const body = `${escapeText(node.text)}${node.children.map(serialize).join('')}`;
-  return `<${node.name}${attrs}>${body}</${node.name}>`;
+  return body ? `<${node.name}${attrs}>${body}</${node.name}>` : `<${node.name}${attrs}/>`;
 }
 
 function escapeText(value: string): string {

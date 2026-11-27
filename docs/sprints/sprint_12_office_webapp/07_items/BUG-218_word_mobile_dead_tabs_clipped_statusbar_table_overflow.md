@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [TASK-522](./TASK-522_word_multiformat_reader_and_rendering_parity.md), [TASK-523](./TASK-523_word_365_web_ui_and_interactions.md) |
 | **Owner** | Developer Agent |
 | **Người báo cáo** | QA Audit (`2026-11-26`) |
@@ -51,3 +51,9 @@ Kiểm thử trực tiếp ở chế độ Mobile Web (`390×844 px`) và rà so
 - **AC-2**: Bọc bảng trong container cuộn ngang nội bộ (`overflow-x: auto`) trên màn hình hẹp và ẩn vạch trang trí header/footer rỗng không có nội dung.
 - **AC-3**: Giải quyết tab chết trên Web Mobile (hiển thị thanh công cụ nhanh / compact mobile ribbon khi chọn tab, hoặc chuyển sang thanh thao tác Mobile chuẩn Word Web).
 - **AC-4**: Hoàn thiện a11y, context `tableBorders`/`borderless` của bảng lồng, thay `style.zoom`, và dịch mã lỗi i18n trong `office-viewer.page.html`.
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Chuẩn hóa CSS mobile (`styles.css`: compact ribbon hỗ trợ mọi tab active trên `<= 640px`, `.op-statusbar` `min-height: calc(44px + env(safe-area-inset-bottom))`, bảng cuộn ngang nội bộ không phá khung trang) và hoàn thiện `office-viewer.page.{html,ts}` (signal cho `pdfBase`/outline/search, CSS transform thay `style.zoom`, i18n mã lỗi thân thiện, `tableBorders`/`borderless` trên `WordNestedTable`).
+- **Kiểm chứng**: `qa-word-web-365-parity.mjs` trên viewport Mobile `390x844` đạt `overflow: 0`, `visibleBtnCount: 19`, `minTouchH: 40`, `minTouchW: 40`, `0` lỗi console; smoke `TASK-532 docx parser populates borderless and tableBorders on WordNestedTable` PASS (**568/568**); `npm run mobile:build` & `npm run office:ui:build` PASS; `npm run i18n:check:strict` `0` missing trên Web & Mobile. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

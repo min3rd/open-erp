@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (Security / DoS) |
 | **Mức độ** | `Critical` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md), [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Backend & Binary Core Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -47,3 +47,9 @@ Hệ thống phân tích file nhị phân (Frontend) và xác thực upload (Bac
 - **AC-1**: `inflateRaw()` trong `zip.ts` giới hạn cứng kích thước giải nén thực trên từng entry và tổng toàn file trước khi ghép buffer hoàn chỉnh.
 - **AC-2**: `ole2.ts` và `doc.ts` chặn mọi cấu trúc lặp sector / piece amplification vượt ngưỡng an toàn (trả lỗi đọc file sạch, không OOM), đồng thời giữ khớp offset `cp` với `fullText`.
 - **AC-3**: Backend `OfficeDocumentService.validateMagic()` đọc cấu trúc ZIP an toàn để từ chối file chứa `vbaProject.bin` (mã lỗi `OFFICE_MACRO_FILE_UNSUPPORTED`), chặn zip bomb, và đồng bộ kiểm tra extension/docType ở `create()`.
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: `zip.ts` giới hạn kích thước giải nén thực trên từng entry và tổng package trước khi ghép buffer; `ole2.ts`/`doc.ts` chặn vòng lặp sector / piece amplification vượt ngưỡng và giữ đúng ánh xạ offset `cp`; Backend `OfficeDocumentService` kiểm tra cấu trúc ZIP từ chối `vbaProject.bin` (`OFFICE_MACRO_FILE_UNSUPPORTED`), zip bomb và đồng bộ phần mở rộng.
+- **Kiểm chứng**: `npm run office:test` **568/568** PASS; `npm run office:server:test` (`OfficeDocumentValidationTest` và integration test) **19/19** PASS. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

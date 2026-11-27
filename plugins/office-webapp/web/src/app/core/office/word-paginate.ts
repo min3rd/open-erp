@@ -65,7 +65,9 @@ export function sliceCellParagraphs(
 ): WordParagraph[] {
   const starts = info.paragraphStarts;
   if (!starts || starts.length !== paragraphs.length) {
-    return paragraphs.length ? [sliceParagraph(paragraphs[0], start, end)] : [];
+    if (!paragraphs.length) return [];
+    const sliced = sliceParagraph(paragraphs[0], start, end);
+    return [{ ...sliced, sourceIndex: 0, charStart: start, charEnd: end }];
   }
   const sliced: WordParagraph[] = [];
   paragraphs.forEach((paragraph, index) => {
@@ -73,8 +75,14 @@ export function sliceCellParagraphs(
     const length = paragraph.runs.reduce((sum, run) => sum + (run.text ?? '').length, 0);
     const from = Math.max(0, start - base);
     const to = Math.min(length, end - base);
+    if (length === 0) {
+      if (base >= start && base <= end && (sliced.length === 0 || base < end)) {
+        sliced.push({ ...sliceParagraph(paragraph, 0, 0), sourceIndex: index, charStart: 0, charEnd: 0 });
+      }
+      return;
+    }
     if (to <= from) return;
-    sliced.push({ ...sliceParagraph(paragraph, from, to), sourceIndex: index });
+    sliced.push({ ...sliceParagraph(paragraph, from, to), sourceIndex: index, charStart: from, charEnd: to });
   });
   return sliced;
 }
@@ -341,9 +349,10 @@ export function paginateBlocks(
       const splits = measured?.paragraphLines?.get(blockIndex);
       const textLength = block.paragraph.runs.reduce((sum, run) => sum + (run.text ?? '').length, 0);
       // A paragraph flows across the page boundary line by line like Word; only
-      // keepNext blocks (headings) stay whole so they stay with what follows.
+      // keepNext / keepLines blocks stay whole on one page (unless taller than a page).
       const canSplit = Boolean(splits && splits.offsets.length > 1 && splits.lineHeight > 0
-        && !block.paragraph.keepNext);
+        && !block.paragraph.keepNext
+        && !(block.paragraph.keepLines && height <= effectiveContentHeight()));
       if (!canSplit || !splits) {
         const page = ensure(height);
         page.items.push({ block, blockIndex });
@@ -357,19 +366,26 @@ export function paginateBlocks(
           const available = effectiveHeight(pages.length) - used;
           const fits = Math.floor((available - marginTop) / splits.lineHeight);
           const remaining = splits.offsets.length - line;
-          if (fits < 1 && currentPage.items.length) {
+          const calibration = firstPart ? measured?.paragraphBreaks?.get(blockIndex) : undefined;
+          const enforceWidow = Boolean(block.paragraph.widowControl && calibration === undefined);
+          const widowReject = enforceWidow && firstPart && (
+            (fits === 1 && remaining >= 2)
+            || (fits === 2 && remaining === 3)
+          );
+          if ((fits < 1 || widowReject) && currentPage.items.length) {
             pushPage();
             continue;
           }
           const take = Math.max(1, Math.min(fits < 1 ? 1 : fits, remaining));
           // Calibrated page boundary inside a paragraph: Word ended the page at
           // this character offset, so the fragment stops at that line.
-          const calibration = firstPart ? measured?.paragraphBreaks?.get(blockIndex) : undefined;
           let limit = take;
           if (calibration !== undefined) {
             const boundary = splits.offsets.findIndex((value, index) =>
               value <= calibration && (splits.offsets[index + 1] ?? textLength) > calibration);
             if (boundary > 0) limit = Math.min(limit, boundary);
+          } else if (enforceWidow && remaining - limit === 1 && limit >= 3) {
+            limit -= 1;
           }
           const start = splits.offsets[line];
           const end = line + limit < splits.offsets.length ? splits.offsets[line + limit] : textLength;
@@ -452,6 +468,22 @@ export function paginateBlocks(
           const started = (states[rowIndex] ?? []).some((state) => (state?.pagesCount ?? 0) > 0);
           if (!started && effectiveHeight(pages.length) - used < rowFloor && pages[pages.length - 1].items.length) pushPage();
         }
+        // w:cantSplit: keep the entire row together on the next page when it
+        // overflows the current page but fits within a full fresh page.
+        if (block.cantSplitRows?.[rowIndex] && used > 0 && pages[pages.length - 1].items.length) {
+          const rowFullHeight = Math.max(
+            sizeOf(rowIndex),
+            flowRows[rowIndex].reduce((maxH, cell) => {
+              const pad = (cell.paddingTop ?? 0) + (cell.paddingBottom ?? 0);
+              const contentH = cell.lines.reduce((s, l) => s + l.height, 0);
+              return Math.max(maxH, contentH + (contentH > 0 ? pad : 0));
+            }, 0),
+          );
+          const freshCapacity = effectiveContentHeight() - (repeatHeaderRows > 0 && rowIndex >= repeatHeaderRows ? headerHeight : 0);
+          if (rowFullHeight > (effectiveHeight(pages.length) - used) && rowFullHeight <= freshCapacity) {
+            pushPage();
+          }
+        }
         // Recomputed after a page break: the header only repeats on a page
         // where the table continues, not on the page where it starts.
         const repeatHeader = repeatHeaderRows > 0 && rowIndex >= repeatHeaderRows && used === 0;
@@ -472,16 +504,23 @@ export function paginateBlocks(
           && hintBudget < available + hintSlack) {
           available = hintBudget;
         }
+        const rowStartedBefore = states[rowIndex].some((state) => (state?.pagesCount ?? 0) > 0);
         const fragment = flowRow(flowRows[rowIndex], states[rowIndex], available, breakGate);
         const cells = block.rows[rowIndex].map((cellParagraphs, cellIndex) => {
           const content = flowRows[rowIndex][cellIndex];
-          if (!content || !content.lines.length) return [{ runs: [] }];
+          if (!content || !content.lines.length) {
+            return !rowStartedBefore
+              ? cellParagraphs.map((p, idx) => ({ ...p, sourceIndex: idx, charStart: 0, charEnd: 0 }))
+              : [{ runs: [] }];
+          }
           const slice = fragment.slices[cellIndex];
           // A cell already finished on an earlier page has an empty slice;
           // showing its full text again would duplicate it and overflow.
           if (!slice || slice.end <= slice.start) return [{ runs: [] }];
           const info = measured?.cellLines?.get(`${blockIndex}:${rowIndex}:${cellIndex}:0`);
-          if (!info || !cellParagraphs.length) return cellParagraphs;
+          if (!info || !cellParagraphs.length) {
+            return cellParagraphs.map((p, idx) => ({ ...p, sourceIndex: idx }));
+          }
           return sliceCellParagraphs(cellParagraphs, info, info.offsets[slice.start], info.offsets[slice.end]);
         });
         const fragmentRows = repeatHeader ? [...block.rows.slice(0, repeatHeaderRows), cells] : [cells];

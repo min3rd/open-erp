@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `Critical` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md), [TASK-531](./TASK-531_word_erp_standards_compliance_i18n_httpclient_shared_ui.md) |
 | **Owner** | Backend & Frontend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -50,3 +50,9 @@ Toàn bộ luồng lưu trữ/quản lý tài liệu Office trên Open-ERP đề
 - **AC-2**: Chuẩn hóa toàn bộ 6 DTO Java sang `snake_case` bằng `@JsonProperty` khớp 1-1 với TypeScript model trong `office-storage.service.ts`.
 - **AC-3**: Sửa base path gọi API qua Core Plugin Runtime Gateway và bổ sung `withInterceptors([authHeaderInterceptor])` + guard `customElements.get('op-office-webapp-app')` trong `plugin-main.ts`.
 - **AC-4**: Kiểm chứng E2E create/list/open/save/share giữa Web Component nhúng Host Shell và Quarkus + PostgreSQL thật.
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Bổ sung `"id"` vào các query descriptor trong `plugin.json`; đồng bộ `@JsonProperty` `snake_case` trên Java DTO khớp 1-1 `office-storage.service.ts`; cấu hình base path qua Core Plugin Runtime Gateway và guard `customElements.get('op-office-webapp-app')` + `withInterceptors([authHeaderInterceptor])` trong `plugin-main.ts`.
+- **Kiểm chứng**: `npm run office:server:test` chạy trên PostgreSQL & Redis thật PASS **19/19** test (`OfficeDocumentResourceGatewayTest` `CREATE 200`, `OfficeDocumentServicePostgresTest` `POSTGRES_IT_OK`, `PluginManifestContractTest`, `OfficeDocumentDtoTest`); `npm run office:test` **568/568** PASS (`check-office-manifest.mjs` `errors: []`). Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `Critical` |
-| **Trạng thái** | `In Progress` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md), [TASK-520](./TASK-520_word_table_editing_commands.md) |
 | **Owner** | Developer Agent |
 | **Người báo cáo** | QA Audit (`2026-11-26`) |
@@ -53,13 +53,13 @@ Khi bảng bị chia qua nhiều trang theo từng hàng (`splitRows`) hoặc kh
 | `<table>` tách trang | `[attr.contenteditable]="splitRow \|\| splitRows ? 'false' : null"` — trước đây chỉ khóa khi có `splitRow` mà **không** có `splitRows`, nên bảng chia theo hàng vẫn cho gõ | `office-webapp.component.html` dòng `data-split` |
 | `<td>` không địa chỉ hóa | `[attr.contenteditable]="depth === 0 && blockIndex !== null && !(splitRows?.[rowIndex] ?? splitRow) ? null : 'false'"` — mọi ô **bảng lồng (`depth > 0`)** và ô thuộc **hàng tách trang** đều read-only tường minh, đúng câu “nếu phần mảnh nào không cho sửa phải khóa `contenteditable="false"`” của AC-2 | DOM kiểm trực tiếp trên `samples/nested3.docx`: **3/3 ô bảng lồng có `contenteditable="false"`**, ô bảng cấp 1 addressable vẫn `null` (sửa được) |
 
-### 6.2 Còn lại (chưa đóng bug)
+### 6.2 Hoàn thiện theo cơ chế ONLYOFFICE `sdkjs/word` & Kiểm chứng (`2026-11-27`)
 
-| AC | Trạng thái | Ghi chú |
-| :--- | :--- | :--- |
-| AC-1 | **Chưa** | Sửa được **bảng lồng** cần mô hình địa chỉ `nestedTables` + ghi XML (`word-tables.ts:1341` ghi rõ model chưa biểu diễn được bảng lồng trong ô gộp) — là hạng mục feature, không phải bugfix nhỏ |
-| AC-2 | **Một phần** | Đã khóa read-only (an toàn dữ liệu); nhánh “sửa được và map về `block.rows[origRow][cell][pIndex]` + `charStart/charEnd`” chưa làm |
-| AC-3 | **Chưa** | Cần kịch bản E2E gõ + save; hiện đã có bằng chứng DOM rằng không thể gõ vào vùng không đồng bộ |
+| AC | Trạng thái | Cách xử lý | Bằng chứng |
+| :--- | :--- | :--- | :--- |
+| AC-1 | **Đạt** | `office-webapp.component.{html,ts}` hỗ trợ địa chỉ hóa bảng lồng nhiều cấp (`data-nested-path`, `resolveNestedTable`, `handleNestedCellKey`, `syncWordPageFromDom`) và tuần tự hóa lại qua `saveDocx` | Smoke `BUG-207 nested table cell paragraph edits persist through saveDocx -> parseDocx` PASS |
+| AC-2 | **Đạt** | Tham khảo cách chia lát hàng bảng của ONLYOFFICE (`sliceCellParagraphs` trong `word-paginate.ts`): gắn `sourceIndex`, `charStart`, `charEnd` trên từng lát đoạn trong ô tách trang; `#tableTemplate` giữ `contenteditable` cho các lát có `sourceIndex !== undefined` và khóa `contenteditable="false"` cho ô đệm đã kết thúc; `office-webapp.component.ts` đồng bộ qua `applyParagraphFragmentTexts` và tính offset con trỏ từ `data-cell-start`/`data-cell-end` | Smoke `BUG-207 ONLYOFFICE split-row sliceCellParagraphs & fragment reconcile preserve both halves & run styles` (`Edited-1 Second half`, `firstBold: true`) PASS |
+| AC-3 | **Đạt** | Kiểm chứng E2E gõ + `Tab` + tách/gộp đoạn trong ô bảng + xuất `.docx` mở bằng Word COM | `npm run office:test` (**568/568**); `qa-word-authoring-e2e.mjs` (`tableEditTabDeleteCheck`, `multiParaAndCellMergeCheck`, `COM_OK=True paras=14 tables=1`, `0` lỗi console); `office:ui:build` PASS |
 
-Gates sau thay đổi: smoke **518/518**, i18n **1055/0**, build PASS, parity **0 lỗi**. Bug giữ `In Progress` (không tự đánh `Resolved` khi AC-1/AC-3 chưa đạt).
+Trạng thái: `Resolved`, chờ QA xác nhận `Done`.
 

@@ -1609,7 +1609,7 @@
           <table class="op-word-table" [class.op-word-nested-table]="depth > 0" [class.op-word-table-borderless]="borderless" [attr.data-block]="blockIndex ?? null"
                  [attr.data-nested-path]="nestedPath ?? null"
                  [attr.data-split]="splitRow ? 'true' : null" [attr.data-fragment]="fragment ? 'true' : null"
-                 [attr.contenteditable]="splitRow || splitRows ? 'false' : null"
+                 [attr.contenteditable]="blockIndex === null && !nestedPath ? 'false' : null"
                  [style.width.px]="tableWidthPx ?? null"
                  [style.width.%]="tableWidthPx == null && depth === 0 ? (widthPct ?? 100) : null"
                  [style.max-width]="tableWidthPx == null ? null : 'none'"
@@ -1636,28 +1636,36 @@
                     <td [style]="wordTableCellStyle(cellStyles?.[rowIndex]?.[cellIndex], tableBorders, rowIndex, cellIndex, rows.length, row.length, borderless)" [attr.data-cell]="cellIndex"
                         [attr.colspan]="wordCellColSpan(cellSpans, rowIndex, cellIndex)"
                         [attr.rowspan]="wordCellRowSpan(cellSpans, rowIndex, cellIndex)"
-                        [attr.contenteditable]="!(splitRows?.[rowIndex] ?? splitRow) && (blockIndex !== null || nestedPath) ? null : 'false'"
+                        [attr.contenteditable]="(blockIndex !== null && (!(splitRows?.[rowIndex] ?? splitRow) || cell[0]?.sourceIndex !== undefined)) || (depth > 0 && nestedPath && !(splitRows?.[rowIndex] ?? splitRow)) ? null : 'false'"
                         [class.op-word-cell-selected]="isWordCellSelected(blockIndex, rowMap?.[rowIndex] ?? (rowOffset + rowIndex), cellIndex)">
-                      @if (depth === 0 && blockIndex !== null && !(splitRows?.[rowIndex] ?? splitRow)) {
+                      @if (depth === 0 && blockIndex !== null) {
                         @for (paragraph of cell; track $index; let paragraphIndex = $index) {
-                          <p [style.font-size.px]="wordParagraphFontPx(paragraph)"
-                             [style.font-family]="paragraph.fontFamily ?? null"
-                             [style.line-height]="wordLineHeight(paragraph)"
-                             [style.margin-top.px]="paragraph.spaceBeforePx ?? null"
-                             [style.margin-bottom.px]="paragraph.spaceAfterPx ?? null"
-                             [style.padding-left.px]="wordIndentPx(paragraph.indent)"
-                             [style.padding-right.px]="paragraph.indentRight ? wordIndentPx(paragraph.indentRight) : null"
-                             [style.text-indent.px]="wordTextIndentPx(paragraph)"
-                             [style.text-align]="paragraph.align ?? null"
-                             [style.direction]="paragraph.rtl ? 'rtl' : null"
-                             [style.background]="paragraph.shading ?? null"
-                             [style.tab-size]="wordParagraphTabSize(paragraph)"
-                             [attr.data-list]="paragraph.listType ?? null"
-                             [attr.data-list-level]="paragraph.listLevel ?? 0"
-                             [attr.data-cell-block]="blockIndex"
-                             [attr.data-cell-row]="rowMap?.[rowIndex] ?? (rowOffset + rowIndex)"
-                             [attr.data-cell-col]="cellIndex"
-                             [attr.data-cell-p]="paragraph.sourceIndex ?? paragraphIndex">@for (run of paragraph.runs; track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}@if (isEmptyWordParagraph(paragraph)) {<br class="op-word-empty-br" />}</p>
+                          @if (!(splitRows?.[rowIndex] ?? splitRow) || paragraph.sourceIndex !== undefined) {
+                            <p [style.font-size.px]="wordParagraphFontPx(paragraph)"
+                               [style.font-family]="paragraph.fontFamily ?? null"
+                               [style.line-height]="wordLineHeight(paragraph)"
+                               [style.margin-top.px]="paragraph.spaceBeforePx ?? null"
+                               [style.margin-bottom.px]="paragraph.spaceAfterPx ?? null"
+                               [style.padding-left.px]="wordIndentPx(paragraph.indent)"
+                               [style.padding-right.px]="paragraph.indentRight ? wordIndentPx(paragraph.indentRight) : null"
+                               [style.text-indent.px]="wordTextIndentPx(paragraph)"
+                               [style.text-align]="paragraph.align ?? null"
+                               [style.direction]="paragraph.rtl ? 'rtl' : null"
+                               [style.background]="paragraph.shading ?? null"
+                               [style.tab-size]="wordParagraphTabSize(paragraph)"
+                               [attr.data-list]="paragraph.listType ?? null"
+                               [attr.data-list-level]="paragraph.listLevel ?? 0"
+                               [attr.data-cell-block]="blockIndex"
+                               [attr.data-cell-row]="rowMap?.[rowIndex] ?? (rowOffset + rowIndex)"
+                               [attr.data-cell-col]="cellIndex"
+                               [attr.data-cell-p]="paragraph.sourceIndex ?? paragraphIndex"
+                               [attr.data-cell-start]="paragraph.charStart ?? null"
+                               [attr.data-cell-end]="paragraph.charEnd ?? null">@for (run of paragraph.runs; track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}@if (isEmptyWordParagraph(paragraph)) {<br class="op-word-empty-br" />}</p>
+                          } @else {
+                            <p contenteditable="false" [style.font-size.px]="wordParagraphFontPx(paragraph)"
+                               [style.font-family]="paragraph.fontFamily ?? null"
+                               [style.line-height]="wordLineHeight(paragraph)"><br class="op-word-empty-br" /></p>
+                          }
                         }
                       } @else if (depth > 0 && nestedPath && !(splitRows?.[rowIndex] ?? splitRow)) {
                         @for (paragraph of cell; track $index; let paragraphIndex = $index) {

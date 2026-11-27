@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -47,3 +47,9 @@
 - **AC-1**: Gọi `this.flushPendingWordDomSync(true)` ở đầu `saveToErp()`, `exportOriginal()`, `exportMarkdown()`, `exportOdt()`, `exportPdf()`.
 - **AC-2**: Thêm cơ chế `loadSeq` chống async race condition trên cả Desktop và Mobile Viewer; bổ sung guard xác nhận trước khi hủy tài liệu đang `dirty()`.
 - **AC-3**: Dọn đầy đủ listener (`narrowQuery`), timers, `revokePdf()`, `revokeMedia()` trong `ngOnDestroy()`, trì hoãn `revokeObjectURL` (`setTimeout(..., 1000)`), encode `docId` bằng `encodeURIComponent`, và loại bỏ `fetch(floorsUrl)` tùy ý (chỉ chấp nhận tài nguyên nội bộ an toàn qua `HttpClient`).
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Gọi `flushPendingWordDomSync(true)` trước `saveToErp()`, `exportOriginal()`, `exportMarkdown()`, `exportOdt()`, `exportPdf()`; bổ sung `loadSeq` chống race condition tải tài liệu bất đồng bộ ở Web & Mobile Viewer, guard xác nhận trước khi hủy tài liệu đang `dirty()`, dọn tài nguyên/timer/`revokePdf()`/`revokeMedia()` trong `ngOnDestroy()`, và `encodeURIComponent(docId)`.
+- **Kiểm chứng**: `npm run office:test` (**568/568**), `npm run office:ui:build` & `npm run mobile:build` PASS; `qa-word-web-365-parity.mjs` & `qa-word-authoring-e2e.mjs` exit `0` (`0` page/console error). Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

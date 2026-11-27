@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `Medium` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md), [TASK-530](./TASK-530_word_find_highlight_spellcheck_squiggles_and_authoring_tools.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -57,3 +57,9 @@ Tổng hợp các lỗi logic đã xác minh trên nhóm module phụ trợ và 
 - **AC-1**: Sửa `WRAP_PATTERN` & reset `lastIndex` trong `word-text-metrics.ts`; sửa `word-chart.ts`/`chart.ts` cho 6 lỗi biểu đồ; sửa `word-markdown.ts` xử lý `\n`, escape markdown và inline object.
 - **AC-2**: Đồng bộ xóa `word-equation.ts`; sửa bước nhảy `at + 1` trong `word-find.ts`; sửa biên từ, URL exemption và bilingual detection ở `word-spell.ts` + exact match trong `word-thesaurus.ts`.
 - **AC-3**: Sửa chuẩn `ST_OnOff` & verify mật khẩu ở `word-protect.ts`, đồng bộ `wp:docPr`/`pic:cNvPr` ở `word-accessibility.ts`, hoàn thiện `word-index.ts`/`word-extra.ts`/`word-citations.ts` và sửa các lỗi `zip.ts`/`doc.ts`/`word-ooxml-util.ts` kèm unit test regression.
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Khắc phục đồng bộ các module phụ trợ (`word-text-metrics.ts`, `word-chart.ts`/`chart.ts`, `word-markdown.ts`, `word-equation.ts`, `word-find.ts`, `word-spell.ts`, `word-thesaurus.ts`, `word-protect.ts`, `word-accessibility.ts`, `word-index.ts`, `word-extra.ts`, `word-citations.ts`, `zip.ts`, `doc.ts`, `word-ooxml-util.ts`) đúng spec `ST_OnOff`, mật khẩu hash, `wp:docPr`/`pic:cNvPr`, quét chính tả song ngữ & bỏ qua URL, bước nhảy `wholeWord`, equation đa tầng trong bảng và index/TOC/watermark.
+- **Kiểm chứng**: Đầy đủ smoke tests hồi quy `BUG-235` PASS trong `npm run office:test` (**568/568**, `0` failed); `office:ui:build` PASS; `qa-word-web-365-parity.mjs` & `qa-word-authoring-e2e.mjs` exit `0`. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

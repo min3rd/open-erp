@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Developer Agent |
 | **Người báo cáo** | QA Audit (`2026-11-26`) |
@@ -51,3 +51,9 @@ Hệ thống Undo/Redo (`Ctrl+Z`/`Ctrl+Y`) có 4 lỗ hổng lớn khiến thao 
 - **AC-2**: Lưu kèm vị trí con trỏ (`paragraphIndex`, `offset` hoặc tọa độ ô) trong `WordSnapshot` để `afterWordHistoryRestore` khôi phục đúng vị trí con trỏ.
 - **AC-3**: Bổ sung `pushWordHistory()` cho đủ 17 lệnh còn thiếu và đồng bộ `this.wordTypingUndoPushed`.
 - **AC-4**: Bổ sung smoke tests `word-history` xác nhận `Ctrl+Z` giữ nguyên multi-section & dọn sạch comment mới thêm.
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: `word-history.ts` (`restoreWord`) gọi `assignSectionIndexes(document)`, parse lại thuộc tính cấp tài liệu và dọn `comments`/`notes`; `WordSnapshot` kèm `WordCaretSnapshot`; `office-webapp.component.ts` khắc phục xung đột `onWordPageFocusOut` trên `<article>` đang bị thay theo `wordDomVersion` (`wordStructureEdit` + `wordDomDirty` + `isConnected`), không flush DOM trước `Ctrl+Y`/`Ctrl+Shift+Z` và flush trước khi xóa vùng ô bảng.
+- **Kiểm chứng**: Smoke `BUG-216 restoreWord preserves multi-section indexes, restores doc props, and clears post-snapshot comments` PASS (**568/568**); `qa-word-authoring-e2e.mjs` xác nhận `tableEditTabDeleteCheck.clearedOk: true`, `undoRedoCheck: { beforeBold: 2, undoRestoredCell: true, redoClearedCell: true }`, `0` lỗi console; `office:ui:build` PASS. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [BUG-217](./BUG-217_word_pdf_export_text_layer_offset_and_docx_save_roundtrip.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -45,3 +45,9 @@ Ngoài lỗi lệch hệ tọa độ `1.333x` đã ghi nhận tại `BUG-217`, l
 
 - **AC-1**: Thay thế dải `<0000> <FFFF>` không hợp lệ bằng bảng `beginbfchar` hoặc các `beginbfrange` từng trang `0xXX00..0xXXFF` chuẩn ISO 32000-1 (hỗ trợ cả ký tự ngoài BMP qua UTF-16BE surrogate pair), cùng font/font descriptor hợp chuẩn PDF.
 - **AC-2**: Kiểm chứng bằng `pdftotext` hoặc PDFium thực tế trên tài liệu tiếng Việt (`Tệp -> Tải xuống PDF`): văn bản trích xuất và tọa độ tìm kiếm (`BUG-217`) khớp 100% với nội dung gốc.
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý (theo kiến trúc ONLYOFFICE `core/PdfWriter`)**: Viết `buildMinimalTrueTypeFont()` thuần TypeScript trong `word-pdf.ts` phát luồng SFNT `/FontFile2` hợp chuẩn (`OS/2`, `cmap`, `glyf`, `head` kèm `checkSumAdjustment`, `hhea`, `hmtx`, `loca`, `maxp`, `name`, `post`), luồng `/CIDToGIDMap` ánh xạ BMP CID + PUA non-BMP CID sang GID nén, mảng `/W` độ rộng từng CID, toán tử `Tz` co giãn độ rộng dòng và `ToUnicode` CMap `beginbfchar` chuẩn ISO 32000-1 (hỗ trợ cả tiếng Việt dấu tổ hợp/sẵn và UTF-16BE surrogate pair ngoài BMP).
+- **Kiểm chứng**: Smoke `BUG-230 PdfWriter emits /FontFile2 SFNT stream, /CIDToGIDMap, /W, Tz scaling & ISO 32000-1 ToUnicode for Vietnamese + non-BMP` (`hasFontFile2: true`) PASS (**568/568**); kiểm tra thực tế bằng Python `pypdf.PdfReader.extract_text()` trích đúng chuỗi `'Tiếng Việt: ă đ ơ ư ế ệ ộ'`; `qa-word-web-365-parity.mjs` (`pdfMagicOk: true`) PASS. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

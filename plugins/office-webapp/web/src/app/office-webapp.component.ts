@@ -145,7 +145,7 @@ import { parseCsv } from './core/office/csv';
 import { wordToMarkdown } from './core/office/word-markdown';
 import { resizeRunObject, setRunAlt, setShapeColor, setPictureStyle, setPictureBorder, setPictureCrop, setPictureTransparency, setPictureRotation, cropFromDrag, cropToPixels, cropFromPixels, PICTURE_STYLE_CATALOG, type PictureStyleId, type PictureCropHandle } from './core/office/word-object';
 import { insertWordSmartArt, updateWordSmartArt } from './core/office/word-smartart';
-import { imagesToPdf, type PdfRasterPage } from './core/office/word-pdf';
+import { imagesToPdf, type PdfRasterPage, type PdfTextLine } from './core/office/word-pdf';
 
 type RibbonTab = 'home' | 'insert' | 'table' | 'tableLayout' | 'picture' | 'shape' | 'draw' | 'design' | 'layout' | 'references' | 'mailings' | 'review'
   | 'view' | 'help' | 'formulas' | 'data' | 'slideshow';
@@ -3488,13 +3488,15 @@ export class OfficeWebappComponent implements OnDestroy {
         if (image) raster.push(image);
       }
       if (includeComments) {
-        const summary = this.buildCommentsExportPage(doc.fileName);
-        document.body.appendChild(summary);
-        try {
-          const commentImage = await this.rasterizeWordPage(summary);
-          if (commentImage) raster.push(commentImage);
-        } finally {
-          summary.remove();
+        const summaryPages = this.buildCommentsExportPages(doc.fileName);
+        for (const summary of summaryPages) {
+          document.body.appendChild(summary);
+          try {
+            const commentImage = await this.rasterizeWordPage(summary);
+            if (commentImage) raster.push(commentImage);
+          } finally {
+            summary.remove();
+          }
         }
       }
       if (!raster.length) {
@@ -3511,41 +3513,62 @@ export class OfficeWebappComponent implements OnDestroy {
     }
   }
 
-  private buildCommentsExportPage(fileName: string): HTMLElement {
-    const page = document.createElement('article');
-    page.style.cssText = 'position:fixed;left:-99999px;top:0;width:816px;min-height:1056px;padding:72px;box-sizing:border-box;background:#ffffff;color:#111827;font-family:"Segoe UI",sans-serif;font-size:12px;line-height:1.45;';
-    const title = document.createElement('h2');
-    title.style.cssText = 'margin:0 0 14px;font-size:18px;font-weight:600;color:#115ea3;border-bottom:1px solid #d1d5db;padding-bottom:6px;';
-    title.textContent = `${this.i18n.t('office.comments.title')} — ${fileName}`;
-    page.appendChild(title);
+  private buildCommentsExportPages(fileName: string): HTMLElement[] {
+    const newPage = (withTitle: boolean): HTMLElement => {
+      const page = document.createElement('article');
+      page.style.cssText = 'position:fixed;left:-99999px;top:0;width:816px;height:1056px;padding:72px;box-sizing:border-box;background:#ffffff;color:#111827;font-family:"Segoe UI",sans-serif;font-size:12px;line-height:1.45;overflow:hidden;';
+      if (withTitle) {
+        const title = document.createElement('h2');
+        title.style.cssText = 'margin:0 0 14px;font-size:18px;font-weight:600;color:#115ea3;border-bottom:1px solid #d1d5db;padding-bottom:6px;';
+        title.textContent = `${this.i18n.t('office.comments.title')} — ${fileName}`;
+        page.appendChild(title);
+      }
+      return page;
+    };
+    const pages: HTMLElement[] = [newPage(true)];
     const threads = this.commentThreads();
     if (!threads.length) {
       const empty = document.createElement('p');
       empty.style.color = '#6b7280';
       empty.textContent = this.i18n.t('office.comments.empty');
-      page.appendChild(empty);
-      return page;
+      pages[0].appendChild(empty);
+      return pages;
     }
-    for (const thread of threads) {
-      const card = document.createElement('div');
-      card.style.cssText = 'margin-bottom:12px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;';
-      const head = document.createElement('div');
-      head.style.cssText = 'font-weight:600;margin-bottom:4px;color:#1f2937;';
-      const status = thread.root.resolved ? ` [${this.i18n.t('office.comments.filter.resolved')}]` : '';
-      head.textContent = `${thread.root.author} · #${thread.root.paragraphIndex + 1} · ${thread.root.date.slice(0, 16).replace('T', ' ')}${status}`;
-      const body = document.createElement('p');
-      body.style.cssText = 'margin:0 0 4px;white-space:pre-wrap;';
-      body.textContent = thread.root.text;
-      card.append(head, body);
-      for (const reply of thread.replies) {
-        const rep = document.createElement('div');
-        rep.style.cssText = 'margin:6px 0 0 14px;padding-left:8px;border-left:2px solid #0f6cbd;font-size:11.5px;color:#374151;';
-        rep.textContent = `${reply.author}: ${reply.text}`;
-        card.appendChild(rep);
+    const maxBodyH = 1056 - 72;
+    let currentPage = pages[0];
+    document.body.appendChild(currentPage);
+    try {
+      for (const thread of threads) {
+        const card = document.createElement('div');
+        card.style.cssText = 'margin-bottom:12px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;';
+        const head = document.createElement('div');
+        head.style.cssText = 'font-weight:600;margin-bottom:4px;color:#1f2937;';
+        const status = thread.root.resolved ? ` [${this.i18n.t('office.comments.filter.resolved')}]` : '';
+        head.textContent = `${thread.root.author} · #${thread.root.paragraphIndex + 1} · ${thread.root.date.slice(0, 16).replace('T', ' ')}${status}`;
+        const body = document.createElement('p');
+        body.style.cssText = 'margin:0 0 4px;white-space:pre-wrap;';
+        body.textContent = thread.root.text;
+        card.append(head, body);
+        for (const reply of thread.replies) {
+          const rep = document.createElement('div');
+          rep.style.cssText = 'margin:6px 0 0 14px;padding-left:8px;border-left:2px solid #0f6cbd;font-size:11.5px;color:#374151;';
+          rep.textContent = `${reply.author}: ${reply.text}`;
+          card.appendChild(rep);
+        }
+        currentPage.appendChild(card);
+        if (currentPage.scrollHeight > maxBodyH && currentPage.children.length > 1) {
+          currentPage.removeChild(card);
+          currentPage.remove();
+          currentPage = newPage(false);
+          pages.push(currentPage);
+          document.body.appendChild(currentPage);
+          currentPage.appendChild(card);
+        }
       }
-      page.appendChild(card);
+    } finally {
+      currentPage.remove();
     }
-    return page;
+    return pages;
   }
 
   private async rasterizeWordPage(element: HTMLElement): Promise<PdfRasterPage | null> {
@@ -3605,7 +3628,7 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   /** Invisible selectable text positioned per rendered line over the rasterized page. */
-  private pdfTextLines(element: HTMLElement, width: number, height: number): Array<{ text: string; x: number; y: number; size: number }> {
+  private pdfTextLines(element: HTMLElement, width: number, height: number): PdfTextLine[] {
     const pageRect = element.getBoundingClientRect();
     const factor = pageRect.width && element.offsetWidth ? pageRect.width / element.offsetWidth : 1;
     const lines: Array<{ text: string; x: number; y: number; size: number; top: number; right: number }> = [];
@@ -3639,11 +3662,12 @@ export class OfficeWebappComponent implements OnDestroy {
       }
       node = walker.nextNode() as Text | null;
     }
-    return lines.map(({ text, x, top, size }) => ({
+    return lines.map(({ text, x, top, right, size }) => ({
       text,
       x: Math.max(0, x * 0.75),
       y: Math.max(0, (height - top) * 0.75 - size),
       size,
+      width: Math.max(1, (right - x) * 0.75),
     }));
   }
 
@@ -4632,7 +4656,9 @@ export class OfficeWebappComponent implements OnDestroy {
           return;
         }
         if (!this.wordLocked() && key === 'z' && (!editing || active?.closest('.op-word-page'))) {
-          if (active?.closest('.op-word-page')) this.flushPendingWordDomSync(false);
+          if (!event.shiftKey && this.typingSyncTimer !== null && active?.closest('.op-word-page')) {
+            this.flushPendingWordDomSync(false);
+          }
           if (event.shiftKey ? this.canRedoWord() : this.canUndoWord()) {
             event.preventDefault();
             this.wordTypingUndoPushed = false;
@@ -4641,7 +4667,6 @@ export class OfficeWebappComponent implements OnDestroy {
           }
         }
         if (!this.wordLocked() && key === 'y' && (!editing || active?.closest('.op-word-page'))) {
-          if (active?.closest('.op-word-page')) this.flushPendingWordDomSync(false);
           if (this.canRedoWord()) {
             event.preventDefault();
             this.wordTypingUndoPushed = false;
@@ -5227,13 +5252,16 @@ export class OfficeWebappComponent implements OnDestroy {
       return;
     }
     const text = this.readWordDomText(paragraph);
-    const offset = this.caretOffset(paragraph);
+    const cellBase = Number(paragraph.getAttribute('data-cell-start') ?? 0) || 0;
+    const localOffset = this.caretOffset(paragraph);
+    const offset = cellBase + localOffset;
     const cellSel = this.wordCellSelection();
     if ((event.key === 'Delete' || event.key === 'Backspace') && cellSel) {
       const word = this.word();
       const tbl = word?.blocks[cellSel.block];
       if (word && tbl?.kind === 'table') {
         event.preventDefault();
+        if (this.typingSyncTimer) this.flushPendingWordDomSync(false);
         this.pushWordHistory();
         const r0 = Math.min(cellSel.row, cellSel.row2);
         const r1 = Math.max(cellSel.row, cellSel.row2);
@@ -5257,7 +5285,12 @@ export class OfficeWebappComponent implements OnDestroy {
             cellPs.length = 1;
           }
         }
+        this.wordTypingUndoPushed = false;
+        this.wordDomDirty = false;
+        this.wordStructureEdit = true;
+        this.wordDomVersion.update((value) => value + 1);
         this.afterWordTextChange();
+        requestAnimationFrame(() => { this.wordStructureEdit = false; });
         return;
       }
     }
@@ -5269,7 +5302,7 @@ export class OfficeWebappComponent implements OnDestroy {
       const dir: -1 | 1 = event.key === 'ArrowUp' ? -1 : 1;
       const block = this.word()?.blocks[blockIndex];
       const onBoundary = this.isCaretOnBoundaryVisualLine(paragraph, dir)
-        || (dir < 0 ? offset === 0 : offset >= text.length);
+        || (dir < 0 ? localOffset === 0 : localOffset >= text.length);
       if (onBoundary) {
         const siblingP = this.hostRef.nativeElement.querySelector<HTMLElement>(
           `[data-cell-block="${blockIndex}"][data-cell-row="${row}"][data-cell-col="${cell}"][data-cell-p="${pIdx + dir}"]`);
@@ -5324,15 +5357,22 @@ export class OfficeWebappComponent implements OnDestroy {
       const tbl = word?.blocks[blockIndex];
       const cellP = tbl?.kind === 'table' ? tbl.rows[row]?.[cell]?.[pIdx] : undefined;
       if (word && cellP) {
-        this.syncParagraphRunsFromDom(paragraph, cellP, word);
+        const hasSplit = paragraph.hasAttribute('data-cell-start');
+        if (hasSplit) {
+          const endAttr = paragraph.getAttribute('data-cell-end');
+          const cellEnd = endAttr === null || endAttr === '' ? paragraphPlainText(cellP).length : (Number(endAttr) || 0);
+          applyParagraphFragmentTexts(word, cellP, [{ start: cellBase, end: cellEnd, text }]);
+        } else {
+          this.syncParagraphRunsFromDom(paragraph, cellP, word);
+        }
         const selObj = window.getSelection();
         let from = offset;
         let to = offset;
         if (selObj && selObj.rangeCount && !selObj.isCollapsed) {
           const rng = selObj.getRangeAt(0);
           if (paragraph.contains(rng.startContainer) && paragraph.contains(rng.endContainer)) {
-            const a = this.domOffsetAt(paragraph, rng.startContainer, rng.startOffset);
-            const b = this.domOffsetAt(paragraph, rng.endContainer, rng.endOffset);
+            const a = cellBase + this.domOffsetAt(paragraph, rng.startContainer, rng.startOffset);
+            const b = cellBase + this.domOffsetAt(paragraph, rng.endContainer, rng.endOffset);
             from = Math.min(a, b);
             to = Math.max(a, b);
           }
@@ -5347,29 +5387,34 @@ export class OfficeWebappComponent implements OnDestroy {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       const selObj = window.getSelection();
-      let splitText = text;
+      const word = this.word();
+      const blockIndex = Number(paragraph.getAttribute('data-cell-block'));
+      const row = Number(paragraph.getAttribute('data-cell-row'));
+      const cell = Number(paragraph.getAttribute('data-cell-col'));
+      const pIdx = Number(paragraph.getAttribute('data-cell-p')) || 0;
+      const tbl = word?.blocks[blockIndex];
+      const cellP = tbl?.kind === 'table' ? tbl.rows[row]?.[cell]?.[pIdx] : undefined;
+      const hasSplit = paragraph.hasAttribute('data-cell-start');
+      let splitText = hasSplit && cellP ? paragraphPlainText(cellP) : text;
       let splitAt = offset;
       if (selObj && selObj.rangeCount && !selObj.isCollapsed) {
         const rng = selObj.getRangeAt(0);
         if (paragraph.contains(rng.startContainer) && paragraph.contains(rng.endContainer)) {
-          const a = this.domOffsetAt(paragraph, rng.startContainer, rng.startOffset);
-          const b = this.domOffsetAt(paragraph, rng.endContainer, rng.endOffset);
+          const a = cellBase + this.domOffsetAt(paragraph, rng.startContainer, rng.startOffset);
+          const b = cellBase + this.domOffsetAt(paragraph, rng.endContainer, rng.endOffset);
           const from = Math.min(a, b);
           const to = Math.max(a, b);
-          if (to > from) {
-            const word = this.word();
-            const blockIndex = Number(paragraph.getAttribute('data-cell-block'));
-            const row = Number(paragraph.getAttribute('data-cell-row'));
-            const cell = Number(paragraph.getAttribute('data-cell-col'));
-            const pIdx = Number(paragraph.getAttribute('data-cell-p')) || 0;
-            const tbl = word?.blocks[blockIndex];
-            const cellP = tbl?.kind === 'table' ? tbl.rows[row]?.[cell]?.[pIdx] : undefined;
-            if (word && cellP) {
+          if (to > from && word && cellP) {
+            if (hasSplit) {
+              const endAttr = paragraph.getAttribute('data-cell-end');
+              const cellEnd = endAttr === null || endAttr === '' ? paragraphPlainText(cellP).length : (Number(endAttr) || 0);
+              applyParagraphFragmentTexts(word, cellP, [{ start: cellBase, end: cellEnd, text }]);
+            } else {
               this.syncParagraphRunsFromDom(paragraph, cellP, word);
-              replaceRangeInParagraph(word, cellP, from, to, '');
-              splitText = paragraphPlainText(cellP);
-              splitAt = from;
             }
+            replaceRangeInParagraph(word, cellP, from, to, '');
+            splitText = paragraphPlainText(cellP);
+            splitAt = from;
           }
         }
       }
@@ -5398,8 +5443,24 @@ export class OfficeWebappComponent implements OnDestroy {
     const prevEl = this.hostRef.nativeElement.querySelector<HTMLElement>(
       `[data-cell-block="${blockIndex}"][data-cell-row="${row}"][data-cell-col="${cell}"][data-cell-p="${paragraphIndex - 1}"]`,
     );
-    if (prevEl) this.syncParagraphRunsFromDom(prevEl, previous, word);
-    this.syncParagraphRunsFromDom(element, current, word);
+    if (prevEl) {
+      if (prevEl.hasAttribute('data-cell-start')) {
+        const base = Number(prevEl.getAttribute('data-cell-start') ?? 0) || 0;
+        const endAttr = prevEl.getAttribute('data-cell-end');
+        const end = endAttr === null || endAttr === '' ? paragraphPlainText(previous).length : (Number(endAttr) || 0);
+        applyParagraphFragmentTexts(word, previous, [{ start: base, end, text: this.readWordDomText(prevEl) }]);
+      } else {
+        this.syncParagraphRunsFromDom(prevEl, previous, word);
+      }
+    }
+    if (element.hasAttribute('data-cell-start')) {
+      const base = Number(element.getAttribute('data-cell-start') ?? 0) || 0;
+      const endAttr = element.getAttribute('data-cell-end');
+      const end = endAttr === null || endAttr === '' ? paragraphPlainText(current).length : (Number(endAttr) || 0);
+      applyParagraphFragmentTexts(word, current, [{ start: base, end, text: this.readWordDomText(element) }]);
+    } else {
+      this.syncParagraphRunsFromDom(element, current, word);
+    }
     const prevLen = paragraphPlainText(previous).length;
     this.pushWordHistory();
     const tailRuns = current.runs.filter((r) => (r.text && r.text.length > 0) || this.isPreservedNonTextRun(r));
@@ -5426,8 +5487,16 @@ export class OfficeWebappComponent implements OnDestroy {
     const paragraphs = block.rows[row]?.[cell];
     const paragraph = paragraphs?.[paragraphIndex];
     if (!paragraphs || !paragraph) return;
-    this.syncParagraphRunsFromDom(element, paragraph, word);
-    const cut = Math.max(0, Math.min(offset, text.length));
+    if (element.hasAttribute('data-cell-start')) {
+      const base = Number(element.getAttribute('data-cell-start') ?? 0) || 0;
+      const endAttr = element.getAttribute('data-cell-end');
+      const end = endAttr === null || endAttr === '' ? paragraphPlainText(paragraph).length : (Number(endAttr) || 0);
+      applyParagraphFragmentTexts(word, paragraph, [{ start: base, end, text: this.readWordDomText(element) }]);
+    } else {
+      this.syncParagraphRunsFromDom(element, paragraph, word);
+    }
+    const fullText = paragraphPlainText(paragraph);
+    const cut = Math.max(0, Math.min(offset, fullText.length));
     const [headRuns, tailRuns] = splitRunsAtOffset(paragraph.runs, cut);
     this.pushWordHistory();
     paragraph.runs = headRuns.length ? headRuns : [{ text: '' }];
@@ -5506,6 +5575,29 @@ export class OfficeWebappComponent implements OnDestroy {
     return best;
   }
 
+  private findWordCellElementForOffset(
+    blockIndex: number,
+    row: number,
+    cell: number,
+    paragraphIndex: number,
+    offset: number,
+  ): HTMLElement | null {
+    const list = [...this.hostRef.nativeElement.querySelectorAll<HTMLElement>(
+      `[data-cell-block="${blockIndex}"][data-cell-row="${row}"][data-cell-col="${cell}"][data-cell-p="${paragraphIndex}"]`,
+    )];
+    if (!list.length) return null;
+    if (list.length === 1) return list[0];
+    let best = list[0];
+    for (const el of list) {
+      if (!el.hasAttribute('data-cell-start')) continue;
+      const base = Number(el.getAttribute('data-cell-start') ?? 0) || 0;
+      const len = this.readWordDomText(el).length;
+      if (offset >= base && offset <= base + len) return el;
+      if (offset >= base) best = el;
+    }
+    return best;
+  }
+
   private syncDomSelectionCaret(
     kind: 'paragraph' | 'cell',
     blockIndex: number,
@@ -5521,9 +5613,7 @@ export class OfficeWebappComponent implements OnDestroy {
     this.cdr.detectChanges();
     if (scroller && savedScroll !== null) scroller.scrollTop = savedScroll;
     const el = kind === 'cell'
-      ? this.hostRef.nativeElement.querySelector<HTMLElement>(
-          `[data-cell-block="${blockIndex}"][data-cell-row="${row}"][data-cell-col="${cell}"][data-cell-p="${paragraphIndex}"]`,
-        )
+      ? this.findWordCellElementForOffset(blockIndex, row, cell, paragraphIndex, offset)
       : this.findWordParagraphElementForOffset(blockIndex, offset);
     if (!el) {
       this.wordStructureEdit = false;
@@ -5533,12 +5623,16 @@ export class OfficeWebappComponent implements OnDestroy {
     article?.focus({ preventScroll: true });
     el.scrollIntoView({ block: 'nearest' });
     if (kind === 'cell') {
+      const len = this.readWordDomText(el).length;
+      const base = Number(el.getAttribute('data-cell-start') ?? 0) || 0;
+      const totalTarget = offset === Number.MAX_SAFE_INTEGER ? base + len : offset;
+      const local = Math.max(0, totalTarget - base);
       this.activeWordTable.set(blockIndex);
       this.activeWordTableRow.set(row);
       this.activeWordTableCell.set(cell);
       this.activeWordCellParagraph.set({ blockIndex, row, cell, paragraphIndex });
-      this.activeWordCellSelection.set({ blockIndex, row, cell, paragraphIndex, start: offset, end: offset });
-      this.placeCaret(el, offset);
+      this.activeWordCellSelection.set({ blockIndex, row, cell, paragraphIndex, start: totalTarget, end: totalTarget });
+      this.placeCaret(el, local);
     } else {
       const len = this.readWordDomText(el).length;
       const base = Number(el.getAttribute('data-char-start') ?? 0) || 0;
@@ -5838,20 +5932,31 @@ export class OfficeWebappComponent implements OnDestroy {
         if (cellP) {
           const oldText = paragraphPlainText(cellP);
           const newText = this.readWordDomText(cellEl);
-          if (newText.length > oldText.length) {
-            const insertedLen = newText.length - oldText.length;
-            const afterOffset = this.caretOffset(cellEl);
-            const from = Math.max(0, afterOffset - insertedLen);
+          const cellBase = Number(cellEl.getAttribute('data-cell-start') ?? 0) || 0;
+          const cellEndAttr = cellEl.getAttribute('data-cell-end');
+          const splitCell = cellEl.hasAttribute('data-cell-start');
+          const cellEnd = splitCell && cellEndAttr !== null && cellEndAttr !== ''
+            ? Math.min(oldText.length, Number(cellEndAttr))
+            : oldText.length;
+          const oldSlice = splitCell ? oldText.slice(cellBase, cellEnd) : oldText;
+          if (newText.length > oldSlice.length) {
+            const insertedLen = newText.length - oldSlice.length;
+            const localAfter = this.caretOffset(cellEl);
+            const from = cellBase + Math.max(0, localAfter - insertedLen);
+            const to = cellBase + localAfter;
             this.pendingRunFormat.set(null);
-            if (this.syncParagraphRunsFromDom(cellEl, cellP, word)) {
-              if (pending.clear) applyFormatToParagraph(word, cellP, from, afterOffset, { clear: true });
-              else applyFormatToParagraph(word, cellP, from, afterOffset, pending);
+            const synced = splitCell
+              ? applyParagraphFragmentTexts(word, cellP, [{ start: cellBase, end: cellEnd, text: newText }])
+              : this.syncParagraphRunsFromDom(cellEl, cellP, word);
+            if (synced) {
+              if (pending.clear) applyFormatToParagraph(word, cellP, from, to, { clear: true });
+              else applyFormatToParagraph(word, cellP, from, to, pending);
               this.wordDomDirty = false;
               this.cleanupWordPageTextNodes();
               this.recomputeWordCount();
               this.wordDomVersion.update((v) => v + 1);
               this.wordRenderKey.update((v) => v + 1);
-              this.syncDomSelectionCaret('cell', b, afterOffset, r, c, pIdx);
+              this.syncDomSelectionCaret('cell', b, to, r, c, pIdx);
               return;
             }
           }
@@ -5914,10 +6019,10 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   onWordPageFocusOut(event: FocusEvent): void {
-    if (this.wordStructureEdit || this.wordComposing) return;
+    if (this.wordStructureEdit || this.wordComposing || !this.wordDomDirty) return;
     const article = event.currentTarget as HTMLElement | null;
     const next = event.relatedTarget as Node | null;
-    if (!article || (next && article.contains(next))) return;
+    if (!article || !article.isConnected || (next && article.contains(next))) return;
     if (this.typingSyncTimer) {
       clearTimeout(this.typingSyncTimer);
       this.typingSyncTimer = null;
@@ -6016,6 +6121,10 @@ export class OfficeWebappComponent implements OnDestroy {
       }
     }
     const cellChanges: Array<{ paragraph: WordParagraph; element: HTMLElement; text: string }> = [];
+    const cellFragmentsMap = new Map<string, {
+      paragraph: WordParagraph;
+      fragments: Array<{ element: HTMLElement; text: string }>;
+    }>();
     for (const element of article.querySelectorAll<HTMLElement>('p[data-cell-block]')) {
       const blockIndex = Number(element.getAttribute('data-cell-block'));
       const row = Number(element.getAttribute('data-cell-row'));
@@ -6026,8 +6135,29 @@ export class OfficeWebappComponent implements OnDestroy {
       const paragraph = block.rows[row]?.[cell]?.[index];
       if (!paragraph) continue;
       const text = this.readWordDomText(element);
-      const current = paragraph.runs.filter((run) => !run.imagePath).map((run) => run.text).join('');
-      if (text !== current) cellChanges.push({ paragraph, element, text });
+      if (element.hasAttribute('data-cell-start')) {
+        const key = `${blockIndex}:${row}:${cell}:${index}`;
+        const entry = cellFragmentsMap.get(key) ?? { paragraph, fragments: [] };
+        entry.fragments.push({ element, text });
+        cellFragmentsMap.set(key, entry);
+      } else {
+        const current = paragraph.runs.filter((run) => !run.imagePath).map((run) => run.text).join('');
+        if (text !== current) cellChanges.push({ paragraph, element, text });
+      }
+    }
+    for (const { paragraph, fragments } of cellFragmentsMap.values()) {
+      const slices = fragments.map((fragment) => {
+        const start = Number(fragment.element.getAttribute('data-cell-start') ?? 0) || 0;
+        const endAttr = fragment.element.getAttribute('data-cell-end');
+        const end = endAttr === null || endAttr === '' ? paragraphPlainText(paragraph).length : Number(endAttr) || 0;
+        return { start, end, text: fragment.text };
+      });
+      const current = paragraphPlainText(paragraph);
+      const needsSync = slices.some((s) => current.slice(s.start, Math.min(current.length, s.end)) !== s.text);
+      if (needsSync) {
+        ensureHistory();
+        if (applyParagraphFragmentTexts(word, paragraph, slices)) anyChanged = true;
+      }
     }
     for (const element of article.querySelectorAll<HTMLElement>('p[data-nested-path]')) {
       const path = element.getAttribute('data-nested-path') ?? '';
@@ -6469,10 +6599,18 @@ export class OfficeWebappComponent implements OnDestroy {
     let clone: XmlNode | undefined;
     if (node) {
       clone = this.cloneXmlNode(node);
-      if (isHeadingEnd) {
-        const clonePPr = clone.children.find((child) => child.name === 'w:pPr');
-        if (clonePPr) clonePPr.children = clonePPr.children.filter((child) => child.name !== 'w:pStyle');
+      const clonePPr = clone.children.find((child) => child.name === 'w:pPr');
+      if (clonePPr) {
+        clonePPr.children = clonePPr.children.filter((child) =>
+          child.name !== 'w:sectPr' && (!isHeadingEnd || child.name !== 'w:pStyle'));
       }
+      clone.children = clone.children.filter((child) =>
+        child.name !== 'w:bookmarkStart'
+        && child.name !== 'w:bookmarkEnd'
+        && child.name !== 'w:commentRangeStart'
+        && child.name !== 'w:commentRangeEnd'
+        && !(child.name === 'w:r' && child.children.some((c) => c.name === 'w:commentReference')
+          && !child.children.some((c) => c.name === 'w:t' || c.name === 'w:drawing' || c.name === 'w:pict')));
       if (parent) {
         const position = parent.children.indexOf(node);
         parent.children.splice(position >= 0 ? position + 1 : parent.children.length, 0, clone);
@@ -9785,10 +9923,11 @@ export class OfficeWebappComponent implements OnDestroy {
       const c = Number(cellEl.getAttribute('data-cell-col'));
       const pIdx = Number(cellEl.getAttribute('data-cell-p'));
       if (Number.isFinite(b) && Number.isFinite(r) && Number.isFinite(c) && Number.isFinite(pIdx)) {
-        const startOffset = this.domOffsetAt(cellEl, range.startContainer, range.startOffset);
+        const cellBase = Number(cellEl.getAttribute('data-cell-start') ?? 0) || 0;
+        const startOffset = cellBase + this.domOffsetAt(cellEl, range.startContainer, range.startOffset);
         const endOffset = selection.isCollapsed
           ? startOffset
-          : Math.max(startOffset, this.domOffsetAt(cellEl, range.endContainer, range.endOffset));
+          : Math.max(startOffset, cellBase + this.domOffsetAt(cellEl, range.endContainer, range.endOffset));
         this.activeWordCellParagraph.set({ blockIndex: b, row: r, cell: c, paragraphIndex: pIdx });
         this.activeWordCellSelection.set({ blockIndex: b, row: r, cell: c, paragraphIndex: pIdx, start: startOffset, end: endOffset });
         this.wordSelection.set(null);
@@ -10602,7 +10741,7 @@ export class OfficeWebappComponent implements OnDestroy {
       text = cached.text;
       html = mode === 'plain' ? '' : cached.html;
     }
-    this.pastePayloadIntoWord(text, mode === 'plain' ? '' : html);
+    void this.pastePayloadIntoWord(mode === 'plain' ? '' : html, text);
     this.wordClipboardStatus.set('ok');
   }
 
@@ -11590,6 +11729,12 @@ export class OfficeWebappComponent implements OnDestroy {
   private afterWordHistoryRestore(caret?: WordCaretSnapshot): void {
     const word = this.word();
     if (!word) return;
+    if (this.typingSyncTimer) {
+      clearTimeout(this.typingSyncTimer);
+      this.typingSyncTimer = null;
+    }
+    this.wordDomDirty = false;
+    this.wordStructureEdit = true;
     this.keepWordScroll();
     this.wordSelection.set(null);
     this.wordMultiSelection.set(null);
@@ -11630,7 +11775,11 @@ export class OfficeWebappComponent implements OnDestroy {
       if (word.blocks[targetIdx]?.kind === 'paragraph') {
         const offset = Math.max(0, Math.min(paragraphPlainText(word.blocks[targetIdx].paragraph).length, caret.offset ?? 0));
         requestAnimationFrame(() => this.syncDomSelectionCaret('paragraph', targetIdx, offset));
+      } else {
+        requestAnimationFrame(() => { this.wordStructureEdit = false; });
       }
+    } else {
+      requestAnimationFrame(() => { this.wordStructureEdit = false; });
     }
     this.dirty.set(true);
   }

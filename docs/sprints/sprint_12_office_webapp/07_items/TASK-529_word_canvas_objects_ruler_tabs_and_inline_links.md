@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin (Next Phase) |
 | **Loại** | Task (Canvas Objects, Ruler Tabs & Inline Links/Checklist) |
 | **Ưu tiên** | `Medium` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md), [TASK-523](./TASK-523_word_365_web_ui_and_interactions.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng tham chiếu** | [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/04_TR-S12-004_word_365_web_audit_and_tickets.md) |
@@ -34,3 +34,9 @@ Loại bỏ hộp thoại trình duyệt `window.prompt()` (vi phạm Anti-Modal
 - **AC-2**: Kéo bất kỳ tay nắm nào trong 8 hướng đều giữ đúng cạnh/góc neo đối diện và khóa tỉ lệ khi bật Lock Aspect Ratio.
 - **AC-3**: Kéo First-Line Indent và Tab Stops trên thước lưu vào OOXML (`w:firstLine`, `w:tabs`) và giữ nguyên sau `saveDocx` -> `parseDocx`.
 - **AC-4**: Hyperlink hỗ trợ mở/sửa/xóa qua popover inline; Checklist bật/tắt bằng 1 click chuột giữ nguyên style chữ.
+
+
+## 4. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Loại bỏ `window.prompt/alert/confirm`; hỗ trợ sửa TextBox nhiều đoạn lưu XML sạch, kéo tay nắm 8 hướng đúng neo đối diện & `Lock Aspect Ratio`, kéo `firstLine` Indent & Tab Stops trên Ruler lưu vào OOXML (`w:firstLine`, `w:tabs`), popover inline sửa/mở/xóa Hyperlink và bật/tắt Checklist 1-click giữ nguyên style run.
+- **Kiểm chứng**: Smoke `TASK-529 firstLineIndent, tabs & updated hyperlink persist across saveDocx -> parseDocx` PASS (**568/568**); `qa-word-web-365-parity.mjs` & `qa-word-authoring-e2e.mjs` exit `0`, `0` lỗi console; `office:ui:build` PASS. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

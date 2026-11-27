@@ -157,12 +157,18 @@ export interface WordParagraph {
   sectionBreakAfter?: boolean;
   storedPageBreak?: boolean;
   keepNext?: boolean;
+  keepLines?: boolean;
+  widowControl?: boolean;
   contextualSpacing?: boolean;
   tabs?: Array<{ posPx: number; align: 'left' | 'center' | 'right' | 'decimal'; leader?: 'none' | 'dot' | 'hyphen' | 'underscore' }>;
   runs: WordRun[];
   xmlNode?: XmlNode;
   /** Model paragraph index when this paragraph is a cell slice on a table page. */
   sourceIndex?: number;
+  /** Inclusive character offset when a cell paragraph is sliced across pages. */
+  charStart?: number;
+  /** Exclusive character offset when a cell paragraph is sliced across pages. */
+  charEnd?: number;
 }
 
 /**
@@ -214,7 +220,7 @@ export interface WordTableBorders {
 
 export type WordBlock =
   | { kind: 'paragraph'; paragraph: WordParagraph; sectionIndex?: number }
-  | { kind: 'table'; rows: WordParagraph[][][]; nested?: WordNestedTable[]; grid?: number[]; rowHeights?: number[]; headerRows?: number; cellStyles?: (WordCellStyle | undefined)[][]; cellSpans?: (WordCellSpan | undefined)[][]; splitRow?: boolean; splitRows?: boolean[]; sectionIndex?: number; align?: 'left' | 'center' | 'right'; widthPct?: number; rowMap?: number[]; fragment?: boolean; breakHints?: TableBreakHint[]; xmlNode?: XmlNode; tableWidthPx?: number; colWidthsPx?: number[]; borderless?: boolean; tableBorders?: WordTableBorders; tableLook?: WordTableLook };
+  | { kind: 'table'; rows: WordParagraph[][][]; nested?: WordNestedTable[]; grid?: number[]; rowHeights?: number[]; cantSplitRows?: boolean[]; headerRows?: number; cellStyles?: (WordCellStyle | undefined)[][]; cellSpans?: (WordCellSpan | undefined)[][]; splitRow?: boolean; splitRows?: boolean[]; sectionIndex?: number; align?: 'left' | 'center' | 'right'; widthPct?: number; rowMap?: number[]; fragment?: boolean; breakHints?: TableBreakHint[]; xmlNode?: XmlNode; tableWidthPx?: number; colWidthsPx?: number[]; borderless?: boolean; tableBorders?: WordTableBorders; tableLook?: WordTableLook };
 
 /** Word's w:tblLook flags: each Table Style Option toggles its own bit. */
 export interface WordTableLook {

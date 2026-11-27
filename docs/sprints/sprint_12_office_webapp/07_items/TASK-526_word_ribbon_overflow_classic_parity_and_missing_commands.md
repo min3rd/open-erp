@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin (Next Phase) |
 | **Loại** | Task (Ribbon Architecture & Command Completeness) |
 | **Ưu tiên** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
 | **Phụ thuộc** | [BUG-209](./BUG-209_word_table_ribbon_split_buttons_noop_and_drawing_dump.md), [BUG-212](./BUG-212_word_ribbon_overflow_clipping_and_missing_home_controls.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng tham chiếu** | [word-audit-1280-home-light.png](../08_testing/evidence/word-audit-1280-home-light.png), [word-web-365-classic-ribbon.png](../08_testing/evidence/word-web-365-classic-ribbon.png), [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/04_TR-S12-004_word_365_web_audit_and_tickets.md) |
@@ -33,3 +33,9 @@ Xây dựng Ribbon Responsive chuẩn Office 365 Web (không cắt xén ở `128
 - **AC-1**: Kiểm thử ở cả `1280×800`, `1440×900` và khi mở cả Nav Pane + Comment Pane cho kết quả `scrollWidth <= clientWidth` trên 100% tab (các nút tràn gom sạch vào menu `...`).
 - **AC-2**: `Online Video`, `Line Spacing` (Single-Line Home), `More (...)` (Single-Line Home), `Header & Footer` hợp nhất, `Table Color` (đổi palette style bảng) và thư viện Bullet/Numbering hoạt động thực tế, có test E2E.
 - **AC-3**: Sửa/xóa `hidden` CSS hacks và đảm bảo cả `vi` và `en` không bị rớt chữ/chồng lấn nút ở cả Light & Dark mode.
+
+
+## 4. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Responsive Ribbon Overflow (`scheduleRibbonOverflowMeasure` + nút `...`), Classic vs Single-Line parity (`Online Video`, `Line Spacing`, `More (...)`, `headerFooterMenu`, `Table Color`, Bullet/Numbering gallery và `applyTableStyle` giữ style ô tùy chỉnh, sửa CSS `hidden`).
+- **Kiểm chứng**: Smoke tests `TASK-526` PASS (`npm run office:test` **568/568**); `qa-word-web-365-parity.mjs` (`ribbonOverflowCheck` `overflow: 0`, `classicOverflow: 0`, `spacingMenu: true`, `moreHome: true`, `overflowBtn: true`; `ribbonCommandCheck`) exit `0`; `office:ui:build` PASS. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

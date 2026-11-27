@@ -175,7 +175,7 @@ export function parseWordBlocks(
       blocks.push({ kind: 'paragraph', paragraph: parseParagraph(child, relationships, entries, numbering, styles, theme, baseDir, undefined, warnings, numberingFormats) });
     } else if (child.name === 'w:tbl') {
       const parsed = parseTable(child, relationships, entries, numbering, styles, theme, baseDir, warnings, numberingFormats);
-      blocks.push({ kind: 'table', rows: parsed.rows, nested: parsed.nested, grid: parsed.grid, rowHeights: parsed.rowHeights, headerRows: parsed.headerRows || undefined, cellStyles: parsed.cellStyles, cellSpans: parsed.cellSpans, align: parsed.align, widthPct: parsed.widthPct, breakHints: parsed.breakHints, tableWidthPx: parsed.tableWidthPx, colWidthsPx: parsed.colWidthsPx, borderless: parsed.borderless, tableBorders: parsed.tableBorders, tableLook: parsed.tableLook, xmlNode: child });
+      blocks.push({ kind: 'table', rows: parsed.rows, nested: parsed.nested, grid: parsed.grid, rowHeights: parsed.rowHeights, cantSplitRows: parsed.cantSplitRows, headerRows: parsed.headerRows || undefined, cellStyles: parsed.cellStyles, cellSpans: parsed.cellSpans, align: parsed.align, widthPct: parsed.widthPct, breakHints: parsed.breakHints, tableWidthPx: parsed.tableWidthPx, colWidthsPx: parsed.colWidthsPx, borderless: parsed.borderless, tableBorders: parsed.tableBorders, tableLook: parsed.tableLook, xmlNode: child });
     } else if (child.name === 'w:sdt') {
       const content = findChild(child, 'w:sdtContent');
       for (const nested of content?.children ?? []) append(nested);
@@ -540,6 +540,8 @@ function parseParagraph(
   }
   const bidiToggle = readTriToggle(pPr, 'w:bidi');
   const keepNextToggle = readTriToggle(pPr, 'w:keepNext');
+  const keepLinesToggle = readTriToggle(pPr, 'w:keepLines');
+  const widowToggle = readTriToggle(pPr, 'w:widowControl');
   const ctxSpacingToggle = readTriToggle(pPr, 'w:contextualSpacing');
   return {
     style, headingLevel, align, indent, indentRight, firstLineIndent, hangingIndent,
@@ -558,6 +560,8 @@ function parseParagraph(
     numbering: numberingSource ? { id: numberingSource, level: resolved.numLevel ?? 0 } : undefined,
     sectionBreakAfter: sectionBreakAfter || undefined,
     keepNext: (keepNextToggle !== undefined ? keepNextToggle : resolved.keepNext) || undefined,
+    keepLines: (keepLinesToggle !== undefined ? keepLinesToggle : resolved.keepLines) || undefined,
+    widowControl: widowToggle !== undefined ? widowToggle : resolved.widowControl,
     contextualSpacing: (ctxSpacingToggle !== undefined ? ctxSpacingToggle : resolved.contextualSpacing) || undefined,
     storedPageBreak: hasStoredPageBreak(node) || undefined,
     runs, xmlNode: node,
@@ -1201,11 +1205,12 @@ function parseTable(
   baseDir = 'word',
   warnings?: string[],
   numberingFormats?: Map<string, WordNumberingFormat>,
-): { rows: WordParagraph[][][]; nested: WordNestedTable[]; grid?: number[]; rowHeights: number[]; headerRows: number; cellStyles: (WordCellStyle | undefined)[][]; cellSpans: (WordCellSpan | undefined)[][]; align?: 'left' | 'center' | 'right'; widthPct?: number; breakHints: TableBreakHint[]; tableWidthPx?: number; colWidthsPx?: number[]; borderless?: boolean; tableBorders?: WordTableBorders; tableLook?: WordTableLook } {
+): { rows: WordParagraph[][][]; nested: WordNestedTable[]; grid?: number[]; rowHeights: number[]; cantSplitRows?: boolean[]; headerRows: number; cellStyles: (WordCellStyle | undefined)[][]; cellSpans: (WordCellSpan | undefined)[][]; align?: 'left' | 'center' | 'right'; widthPct?: number; breakHints: TableBreakHint[]; tableWidthPx?: number; colWidthsPx?: number[]; borderless?: boolean; tableBorders?: WordTableBorders; tableLook?: WordTableLook } {
   const rows: WordParagraph[][][] = [];
   const nested: WordNestedTable[] = [];
   const breakHints: TableBreakHint[] = [];
   const rowHeights: number[] = [];
+  const cantSplitRows: boolean[] = [];
   const cellStyles: (WordCellStyle | undefined)[][] = [];
   const cellSpans = readTableSpans(node);
   let headerRows = 0;
@@ -1278,6 +1283,8 @@ function parseTable(
     const rowStyles: (WordCellStyle | undefined)[] = [];
     const trPr = findChild(row, 'w:trPr');
     if (rowIndex === headerRows && findChild(trPr, 'w:tblHeader')) headerRows++;
+    const cantSplitNode = findChild(trPr, 'w:cantSplit');
+    cantSplitRows.push(Boolean(cantSplitNode && attr(cantSplitNode, 'w:val') !== '0' && attr(cantSplitNode, 'w:val') !== 'false'));
     const heightNode = findChild(trPr, 'w:trHeight');
     const heightTwips = Number(attr(heightNode, 'w:val') ?? 0);
     // w:trHeight is a minimum unless hRule=exact; CSS height on a table row is
@@ -1363,7 +1370,9 @@ function parseTable(
     });
   const borderless = allDirectNil || (!directBorders && allResolvedNone) ? true : undefined;
   return {
-    rows, nested, grid, rowHeights, headerRows, cellStyles, cellSpans,
+    rows, nested, grid, rowHeights,
+    cantSplitRows: cantSplitRows.some(Boolean) ? cantSplitRows : undefined,
+    headerRows, cellStyles, cellSpans,
     align: layout.align, widthPct: layout.widthPct, breakHints,
     tableWidthPx, colWidthsPx,
     borderless,

@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md) |
 | **Owner** | Backend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -54,3 +54,9 @@
 - **AC-1**: Khai báo `"page"` chuẩn và `PagedData` cho `GET /api/v1/office/documents`; đảm bảo `permissionsOf()` và `versions()` không bị cắt ở 20 bản ghi; thêm SQL FK và index `(tenant_id, document_id, created_at)`.
 - **AC-2**: Biến `uploadContent()` thành atomic qua `executeBatch` với CAS `current_version`, đặt unique token vào `storageKey`, có rollback xóa blob khi lỗi DB, và xử lý `NumberFormatException` trên `expected_version` thành `400`.
 - **AC-3**: Dùng singleton `HttpClient` có timeout trong `OfficeBlobStore`, cấu hình `max-body-size` đồng nhất giữa Gateway và Plugin, validate độ dài chuỗi và conflict `409`/`400`, chuẩn hóa mã code/`ResponseKey`, ẩn `storageKey` khỏi Version DTO, và sửa `describeError()` đọc `error.error?.code`.
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Hỗ trợ phân trang đầy đủ chuẩn `PagedData` cho danh sách tài liệu, bỏ cắt ngầm 20 dòng trên `permissionsOf()`/`versions()`; dùng atomic CAS `current_version` + `storageKey` duy nhất + rollback blob khi lỗi DB; dùng singleton `HttpClient` có timeout trong `OfficeBlobStore` và ẩn `storageKey` khỏi DTO phiên bản.
+- **Kiểm chứng**: `npm run office:server:test` **19/19** PASS trên PostgreSQL + Redis thật (`OfficeDocumentServicePostgresTest`, `OfficeBlobStoreTest`, `OfficeDocumentDtoTest`, `OfficeDocumentResourceGatewayTest`); `npm run office:ui:build` PASS. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

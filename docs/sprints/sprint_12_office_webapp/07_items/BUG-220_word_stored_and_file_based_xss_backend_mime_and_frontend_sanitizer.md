@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (Security) |
 | **Mức độ** | `Critical` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md), [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Backend & Frontend Security Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -52,3 +52,9 @@ Phát hiện nhiều vector **Stored XSS / File-Based XSS** nghiêm trọng cho 
 - **AC-1**: Backend chỉ cho phép allowlist MIME an toàn ánh xạ 1-1 từ extension (cấm `text/html`, `image/svg+xml`, MIME không hợp lệ khi trả response), đặt `X-Content-Type-Options: nosniff` và bảo toàn `Content-Disposition: attachment` qua `PluginRuntimeGatewayService`.
 - **AC-2**: Bổ sung helper chuẩn hóa URL an toàn (chỉ cho phép `http:`, `https:`, `mailto:`, `#bookmark`) dùng chung cho mọi parser, `insertWordVideo`, `ensureHyperlinkRel`, renderer, `word-markdown` và `odt-save`.
 - **AC-3**: Sửa `escapeHtml` thoát cả `"` (`&quot;`) và `'` (`&#39;`); loại bỏ nội suy thô `run.font`/`run.color`/`run.highlight` trong `selectionHtml`; loại bỏ vector XSS SVG `blob:`; kiểm tra `0` script thực thi trên bộ test vector XSS (unit + browser test).
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Backend allowlist MIME ánh xạ theo phần mở rộng, gắn `X-Content-Type-Options: nosniff` & giữ `Content-Disposition: attachment`; Frontend chuẩn hóa sanitizer URL an toàn và `escapeHtml` thoát `&quot;`/`&#39;`, lọc CSS token không hợp lệ và loại bỏ phần tử SVG/script chủ động.
+- **Kiểm chứng**: Smoke `BUG-220 XSS sanitizers escape quotes, reject bad CSS tokens, and strip active SVG payloads` PASS (**568/568**); `npm run office:server:test` (`OfficeDocumentValidationTest`, `OfficeBlobStoreTest`) **19/19** PASS trên PostgreSQL + Redis thật. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

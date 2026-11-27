@@ -29,6 +29,8 @@ export interface ResolvedParagraphStyle {
   pageBreakBefore?: boolean;
   borderSides?: WordParagraph['borderSides'];
   keepNext?: boolean;
+  keepLines?: boolean;
+  widowControl?: boolean;
   contextualSpacing?: boolean;
   /** Numbering declared by the style's w:numPr (heading letters, outline numbers). */
   numId?: string;
@@ -273,6 +275,13 @@ function readParagraphMetrics(pPr: XmlNode | null): ResolvedParagraphStyle {
     numId: attr(findChild(findChild(pPr, 'w:numPr'), 'w:numId'), 'w:val') ?? undefined,
     numLevel: Number(attr(findChild(findChild(pPr, 'w:numPr'), 'w:ilvl'), 'w:val') ?? 0),
     keepNext: findChild(pPr, 'w:keepNext') ? true : undefined,
+    keepLines: findChild(pPr, 'w:keepLines') ? true : undefined,
+    widowControl: (() => {
+      const wc = findChild(pPr, 'w:widowControl');
+      if (!wc) return undefined;
+      const val = attr(wc, 'w:val');
+      return val !== '0' && val !== 'false';
+    })(),
     contextualSpacing: findChild(pPr, 'w:contextualSpacing') ? true : undefined,
   };
 }

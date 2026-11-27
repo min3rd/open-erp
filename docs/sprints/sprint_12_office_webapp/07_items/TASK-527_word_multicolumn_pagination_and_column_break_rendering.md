@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin (Next Phase) |
 | **Loại** | Task (Pagination & Section Architecture) |
 | **Ưu tiên** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng tham chiếu** | [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/04_TR-S12-004_word_365_web_audit_and_tickets.md) |
@@ -32,3 +32,9 @@ Khắc phục triệt để việc phân trang bỏ sót bố cục nhiều cộ
 - **AC-2**: `run.columnBreak` được render đúng, giữ lại khi lưu `.docx` và có thể chèn/xóa từ `Layout > Breaks`.
 - **AC-3**: `Layout > Columns` tác động đúng section chứa con trỏ; `insertSectionBreak` chia đúng section tại vị trí con trỏ theo loại break đã chọn.
 - **AC-4**: Không làm thay đổi kết quả parity **546 = 546 trang** của `sample-real-proposal.docx` (vốn dùng 1 cột cho phần nội dung chính).
+
+
+## 4. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: `word-paginate.ts` & `word-section.ts` phân trang đa cột lấp đầy từng cột theo chiều cao thực tế và độ rộng wrap cột, hỗ trợ `run.columnBreak` (`<w:br w:type="column"/>`), `Layout > Columns` và `insertSectionBreak` tại con trỏ; đồng thời chuẩn hóa các quy tắc ONLYOFFICE `w:cantSplit`, `w:keepLines`, `w:widowControl`.
+- **Kiểm chứng**: Smoke `TASK-527 2-col pagination fills 2x height, columnBreak advances column, insertSectionBreak splits at caret` & `ONLYOFFICE layout rules: cantSplit, keepLines, widowControl` PASS (**568/568**); `qa-parity-capture.mjs verify546 base` trên `sample-real-proposal.docx` giữ nguyên **546 = 546 trang** (`settled: "true"`, `errors: 0`). Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

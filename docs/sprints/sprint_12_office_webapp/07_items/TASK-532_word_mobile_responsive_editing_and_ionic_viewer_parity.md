@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin (Next Phase) |
 | **Loại** | Task (Mobile Web Editing & Ionic Viewer Parity) |
 | **Ưu tiên** | `Medium` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
 | **Phụ thuộc** | [BUG-218](./BUG-218_word_mobile_dead_tabs_clipped_statusbar_table_overflow.md), [TASK-522](./TASK-522_word_multiformat_reader_and_rendering_parity.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng tham chiếu** | [word-audit-mobile-390.png](../08_testing/evidence/word-audit-mobile-390.png), [word-web-365-mobile-390x844.png](../08_testing/evidence/word-web-365-mobile-390x844.png) |
@@ -30,3 +30,9 @@
 - **AC-1**: Kiểm thử Dual-Mode Browser ở `390×844 px` cho cả Web Mobile và Ionic Viewer: `scrollWidth <= innerWidth` (`overflow = 0`), **100% nút bấm có kích thước >= 40px** không bị cắt bởi Status Bar hay Safe Area, **0 tab chết**.
 - **AC-2**: Bảng 4+ cột trên Mobile cuộn ngang gọn trong khung trang mà không phá viền giấy.
 - **AC-3**: Ionic Viewer tìm được chữ, xem được Outline/Comments, đổi Dark Mode và hiển thị thông báo lỗi i18n thân thiện (không lộ raw code), `0 console.error`.
+
+
+## 4. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Compact ribbon hỗ trợ mọi tab trên viewport `<= 640px`, `.op-statusbar` `min-height: calc(44px + env(safe-area-inset-bottom))`, bảng nhiều cột cuộn ngang nội bộ không phá khung trang, hoàn thiện `WordNestedTable` (`borderless`/`tableBorders`) và nâng cấp Mobile Ionic Viewer (`office-viewer.page.{html,ts}`).
+- **Kiểm chứng**: `qa-word-web-365-parity.mjs` Mobile `390x844` đạt `overflow: 0`, `visibleBtnCount: 19`, `minTouchH: 40`, `minTouchW: 40`, `0` lỗi console; smoke `TASK-532 docx parser populates borderless and tableBorders on WordNestedTable` PASS (**568/568**); `npm run mobile:build` & `npm run office:ui:build` PASS; `npm run i18n:check:strict` `0` missing. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

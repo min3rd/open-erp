@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (Security / Authorization) |
 | **Mức độ** | `Critical` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md) |
 | **Owner** | Backend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -50,3 +50,9 @@ Phân quyền và vòng đời tài liệu trên Backend có 4 lỗ hổng bảo
 - **AC-1**: Chặn chuyển sang `DELETED` qua `PATCH /{id}` và chặn mọi thao tác trên tài liệu đã `DELETED` (trả `404 OFFICE_DOCUMENT_NOT_FOUND`), đồng thời lọc bỏ bản ghi `DELETED` ở `office.document.list`.
 - **AC-2**: Chuyển guard của `delete()` và `permissions()` sang `requireOwner(id)` (giữ nguyên cho `share`/`revokePermission`).
 - **AC-3**: Triển khai đầy đủ đánh giá quyền `ROLE` trong `OfficeAccessPolicy` (hoặc đồng bộ role IDs trong `TenantContext` / role lookup hợp lệ) kèm test Postgres/RestAssured chứng minh user theo `ROLE` đọc/ghi được và bị từ chối khi thu hồi.
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Chặn gán `DELETED` qua `PATCH` và lọc bản ghi `DELETED` trong `list`; chuyển guard `delete()` & `permissions()` sang `requireOwner(id)`; triển khai kiểm tra quyền `ROLE` đầy đủ trong `OfficeAccessPolicy`.
+- **Kiểm chứng**: `npm run office:server:test` **19/19** PASS trên PostgreSQL & Redis thật (`OfficeAccessPolicyTest` 6/6, `OfficeDocumentServicePostgresTest` 2/2, `OfficeDocumentResourceGatewayTest` 1/1). Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

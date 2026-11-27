@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -43,3 +43,9 @@ Hàm xử lý `document:keydown` toàn cục tại `OfficeWebappComponent` có n
 
 - **AC-1**: Khoanh vùng rõ danh sách shortcut mutating của Word và danh sách global shell (`Ctrl+F`, `Ctrl+H`, `Alt+Q`); không bao giờ chặn `Ctrl+Shift+I`/`R`/`C`/`T`/`N`.
 - **AC-2**: Đảm bảo mọi lệnh sửa tài liệu (`Ctrl+Alt+*`, `F7`, `Delete`, `Ctrl+Z/Y/A/S`) không cướp thao tác khi focus ở `<input>`, `<textarea>`, `<select>` hoặc `contenteditable` phụ bên ngoài vùng soạn thảo; kiểm thử thực tế trên trình duyệt.
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: `office-webapp.component.ts` (`document:keydown`) khoanh vùng rõ danh sách shortcut mutating của Word vs global shell (`Ctrl+F`, `Ctrl+H`, `Alt+Q`), bỏ chặn phím trình duyệt `Ctrl+Shift+I/R/C/T/N`, kiểm tra `AltGraph` chống xung đột AltGr, và khóa mọi lệnh sửa tài liệu khi focus nằm trong `<input>`, `<textarea>`, `<select>` hoặc phần tử `contenteditable` phụ bên ngoài vùng trang Word.
+- **Kiểm chứng**: `qa-word-authoring-e2e.mjs` & `qa-word-web-365-parity.mjs` (bao gồm `findReplaceCheck`, `viewingModeCheck`, `wordBehaviorCheck`, `undoRedoCheck`) PASS exit `0` với `0` lỗi console; `npm run office:test` **568/568**, `office:ui:build` PASS. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

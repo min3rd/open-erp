@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Developer Agent |
 | **Người báo cáo** | QA Audit (`2026-11-26`) |
@@ -51,3 +51,11 @@ Hai nhóm lỗi xuất file (Export PDF & Save DOCX):
 - **AC-2**: `docx-save.ts` dọn sạch `<Relationship>` và `<Override>` tương ứng khi xóa part `comments.xml`/`commentsExtended.xml`.
 - **AC-3**: `runNode` ghi đầy đủ `w:rStyle`, `w:eastAsia`, và `<w:b w:val="0"/>` / `<w:i w:val="0"/>` khi định dạng bị tắt đè so với style đoạn.
 - **AC-4**: `ensureNote` chèn `w:footnoteReference` đúng offset run + `<w:footnoteRef/>` trong `footnotes.xml`; `splitWordParagraph` chỉ giữ `<w:sectPr>` ở đoạn thứ 2 (hoặc gốc tùy chuẩn Word) và không nhân bản trùng ID `bookmark`/`commentRange`.
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**:
+  - **PDF Export (`office-webapp.component.ts`, `word-pdf.ts`)**: quy đổi chuẩn `px * 0.75` + `width` dòng để xuất `Tz` horizontal scaling chuẩn `PdfWriter` và phân trang danh sách bình luận nhiều trang (`buildCommentsExportPages`, khổ `816x1056`).
+  - **DOCX Round-trip (`docx-save.ts`, `word-runs.ts`, `word-notes.ts`)**: dọn `comments*.xml` rels/ContentTypes khi rỗng; `runNode()` xuất đủ `w:rStyle`, `w:eastAsia`, `w:b val="0"`/`w:i val="0"`; `ensureNote()` thêm `<w:footnoteRef/>`/`<w:endnoteRef/>` và chèn `w:footnoteReference` đúng offset qua `rewriteParagraphRuns`; `splitWordParagraph()` loại bỏ `<w:sectPr>` và ID `bookmark`/`commentRange` trùng khỏi đoạn tách.
+- **Kiểm chứng**: Smoke `BUG-217 saveDocx cleans orphan comment refs, writes w:eastAsia/w:b val=0, places footnote mid-paragraph + w:footnoteRef` PASS (**568/568**); `qa-word-web-365-parity.mjs` (`pdfMagicOk: true`) & `qa-word-authoring-e2e.mjs` (`COM_OK=True paras=14 tables=1`) exit `0`. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

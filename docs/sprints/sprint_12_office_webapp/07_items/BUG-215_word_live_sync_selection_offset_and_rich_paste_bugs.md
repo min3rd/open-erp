@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Developer Agent |
 | **Người báo cáo** | QA Audit (`2026-11-26`) |
@@ -49,3 +49,9 @@ Bốn lỗi làm hỏng định dạng và sai lệch vị trí vùng chọn tro
 - **AC-2**: `captureWordSelection` dùng chung hàm đếm offset DOM chuẩn (bỏ `.op-note-ref`/`.op-equation`/floating objects, đếm `<br>` = 1), và dọn sạch `activeWordCellSelection` khi chọn vượt ra ngoài 1 ô.
 - **AC-3**: `pastePayloadIntoWord`, `runsFromHtml`, `cutWordText`, `pasteWordText` hỗ trợ HTML đa đoạn/danh sách/bảng/hyperlink, xóa vùng chọn trong ô bảng và đồng bộ đa đoạn.
 - **AC-4**: `sliceParagraph` và `mergeWordParagraph`/`mergeWordCellParagraph` bảo toàn mọi loại non-text run.
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: `office-webapp.component.ts` & `word-paginate.ts` bảo toàn non-text run tại ranh giới trang (`BUG-215 sliceParagraph preserves zero-length special run at start=0 without duplicating into fragment 2`), đồng bộ thứ tự tham số `(html, text)` trong `pasteWordText` (`void this.pastePayloadIntoWord(mode === 'plain' ? '' : html, text)`), xử lý `<br>`/`runsFromHtml`/multi-para cut-paste và chuẩn hóa `domOffsetAt`/`captureWordSelection`.
+- **Kiểm chứng**: `npm run office:test` **568/568** PASS (bao gồm smoke test `BUG-215`); `qa-word-authoring-e2e.mjs` (`subRangeCheck`, `shiftEnterAndArrowCheck`, `multiParaAndCellMergeCheck`) & `qa-word-web-365-parity.mjs` (`wordBehaviorCheck`) exit `0`, `0` lỗi console; `office:ui:build` PASS. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

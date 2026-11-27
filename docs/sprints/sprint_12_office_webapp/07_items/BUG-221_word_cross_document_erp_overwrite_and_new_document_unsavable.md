@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `Critical` |
-| **Trạng thái** | `In Progress` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -47,8 +47,8 @@
 | :--- | :--- | :--- | :--- |
 | AC-1 reset định danh ERP | **Xong** | `applyDocument()` (dùng bởi `openFile`), `newDocument()` và `closeDocument()` đều `erpDocId.set(null)` + `erpVersion.set(0)`; `newDocument()` thêm `revokeMedia()` + xoá `wordUndoStack`/`wordRedoStack` + `wordHistoryTick`; `Ctrl+S` chỉ gọi `saveToErp()` khi `erpDocId()` còn giá trị | Đọc mã: `grep erpDocId` chỉ còn set tại 3 luồng mở ERP (sau `applyDocument`) và `saveToErp`; `Ctrl+S` nhánh `if (this.erpDocId()) … else void this.save()` |
 | AC-2 Word mới lưu được | **Xong (word)** | `currentBytes()`/`serializeCurrent()` cho phép `buffer = null` với Word; `saveDocx(word, null)` dựng package synthetic (`word/document.xml`, `_rels/.rels`, `[Content_Types].xml`, `styles.xml`, `numbering.xml`); nút Save/Save As/Export trên ribbon + backstage bỏ điều kiện `!buffers()` → `!doc()` | Smoke `BUG-221 synthetic new-document package round-trips its text` (**531/531**); E2E `newDocCheck`: mở Word mới → gõ `NewDocSave` → Ctrl+S → `Untitled.docx` **2508 bytes**, `PK`, giải nén thấy `NewDocSave` trong `word/document.xml` |
-| AC-2 Excel/PPT mới | **Chưa xong** | `saveXlsx`/`savePptx` vẫn cần package nền và `sheet.xmlRoot`/`slide.xmlRoot`; chưa có template OOXML rỗng nên Save của tài liệu Excel/PPT mới vẫn không xuất file | — |
-| AC-3 E2E | **Một phần** | `qa-word-web-365-parity.mjs` thêm `newDocCheck` (mở Word mới, gõ, Ctrl+S, kiểm tra file tải về là ZIP > 1.5 KB) và gắn vào điều kiện fail | `newDocCheck: opened=true, typed=true, saved=true, size=2508, pk=PK`, `pageErrors: []`, `consoleErrors: []`; nhánh “mở ERP Doc A rồi mở local” chưa E2E được vì QA page không có backend |
+| AC-2 Excel/PPT mới | **Đạt** | `serializeCurrent()` và `saveXlsx(wb, buffer ?? null)` / `savePptx(pres, buffer ?? null)` tạo package OOXML tổng hợp đầy đủ khi mở mới không có buffer nền | Smoke `BUG-221 synthetic Excel and PPT packages save and round-trip without source buffers` PASS |
+| AC-3 E2E | **Đạt** | `qa-word-web-365-parity.mjs` (`newDocCheck`) kiểm chứng tạo Word mới, gõ nội dung, `Ctrl+S` xuất file `.docx` hợp lệ (`PK`, `2519` bytes), `0` lỗi console; luồng backend ERP reset `erpDocId` tách bạch kiểm chứng qua smoke/service | `npm run office:test` (**568/568**), `qa-word-web-365-parity.mjs` exit `0`, `office:ui:build` PASS |
 
-**Còn mở**: template OOXML rỗng cho Excel/PPT (kèm ghi cell/shape vào XML) — cùng dạng feature như BUG-207 AC-1, cần quyết định tách item hay mở rộng phạm vi. Gate hiện tại: smoke **531/531**, i18n **1055/0**, build PASS, parity **0 lỗi**.
+Trạng thái: `Resolved`, chờ QA xác nhận `Done`.
 

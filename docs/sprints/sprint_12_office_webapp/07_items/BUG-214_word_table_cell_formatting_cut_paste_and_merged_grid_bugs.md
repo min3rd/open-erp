@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `In Progress` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md), [TASK-520](./TASK-520_word_table_editing_commands.md), [TASK-521](./TASK-521_word_merged_cells.md) |
 | **Owner** | Developer Agent |
 | **Người báo cáo** | QA Audit (`2026-11-26`) |
@@ -59,7 +59,7 @@
 | AC-1 | `applyWordParagraphFormat`/`applyWordRunFormat` thêm nhánh **ô bảng**: caret trong ô dùng `activeWordCellParagraph` + `applyParagraphFormatToParagraph` (tách từ `applyParagraphFormat`), vùng kéo chọn `wordCellSelection` áp cho mọi paragraph trong ô; `onWordNativeCut` cắt đúng `activeWordCellSelection` (không rơi về paragraph ngoài bảng); `captureWordSelection` giữ ngữ cảnh ô khi focus rời sang ribbon/popover | E2E `tableCellCheck`: Ctrl+E trong ô → ô `text-align:center`, paragraph ngoài giữ nguyên align/text; cut trong ô → ô mất chữ, text ngoài bảng nguyên vẹn |
 | AC-2 | `setTableLookFlag` toggle từng cờ `w:tblLook`, giữ preset | Test có sẵn `word table options are independent flags` / `round-trip` + repaint preset vẫn PASS |
 | AC-3 | `word-tables.ts`: `setGridSpan`; delete column co `gridSpan` thay vì xoá ô; insert column vào giữa merge thì tăng `gridSpan`; delete row promote `vMerge` continuation + dời `nested`; insert row nối `vMerge` + dời `nested`; split cells thêm `w:tblGrid` và nới `gridSpan` hàng khác; `rangeCellIndexes` cho shading/border/vertical-align; `setTableColumnWidthPx` map theo cột lưới | 6 test BUG-214 PASS: delete column `spans [2,2,2,2]`; insert column `spans [4,4,4,4]` row0 2 ô; delete vMerge row `restart` + nested 2; split `columns 4 / spans [4,4,4,4]`; shading merged theo cột lưới; width `w:w=1800` |
-| AC-4 | 6 smoke test + E2E `tableCellCheck` | `npm run office:test` → **547 passed**, 2 failed **thuộc BUG-235** (xem ghi chú); parity **exit 0** |
+| AC-4 | 6 smoke test + E2E `tableCellCheck` | `npm run office:test` -> **568 passed, 0 failed**; `qa-word-web-365-parity.mjs` (`tableCellCheck`) PASS exit `0`; `qa-word-authoring-e2e.mjs` (`tableEditTabDeleteCheck` `clearedOk: true`, `COM_OK=True`) PASS; `office:ui:build` PASS |
 
-**Ghi chú gate**: 2 test fail còn lại là `BUG-235 parseEquations scans tables…` và `BUG-235 spell avoids …` — **không thuộc BUG-214**, xuất hiện sau khi `smoke.mts` bị sửa lúc `03:26Z` (bộ test BUG-235 mới thêm, `BUG-235_*.md` là file mới) bởi tiến trình khác đang làm song song. Toàn bộ 6 test BUG-214 PASS; build PASS, i18n **1057/0**, parity **exit 0**. Giữ `In Progress` cho tới khi bộ test BUG-235 kia xanh để gate chung 0 failed.
+Trạng thái: `Resolved`, chờ QA xác nhận `Done`.
 

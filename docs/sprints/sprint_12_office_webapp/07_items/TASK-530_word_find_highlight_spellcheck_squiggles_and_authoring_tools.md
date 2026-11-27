@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin (Next Phase) |
 | **Loại** | Task (Authoring Tools & Review Experience) |
 | **Ưu tiên** | `Medium` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng tham chiếu** | [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/04_TR-S12-004_word_365_web_audit_and_tickets.md) |
@@ -32,3 +32,9 @@ Hoàn thiện các công cụ biên tập & rà soát nâng cao của Word Web v
 - **AC-2**: Chuột phải lên từ sai chính tả hiện gợi ý sửa 1-click; gõ sửa trong bảng được quét chính tả.
 - **AC-3**: Sửa văn bản chú thích Footnote/Endnote và Header nhiều dòng có in đậm lưu thành công qua `saveDocx` -> `parseDocx`.
 - **AC-4**: Công thức mới chèn hiển thị ngay bằng MathML cả trên đoạn trống lẫn đoạn đã có công thức khác; `Immersive Reader` có thanh tùy chỉnh hoạt động độc lập, không lỗi console.
+
+
+## 4. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Hoàn thiện tìm & tô sáng cụm từ khớp trong bảng kèm điều hướng Prev/Next; chuột phải/popover gợi ý chính tả & quét cả bảng; lưu ghi chú Footnote/Endnote & Header nhiều dòng đậm qua `saveDocx -> parseDocx`; cập nhật phương trình MathML trong đoạn trống/có sẵn & Immersive Reader hoạt động độc lập.
+- **Kiểm chứng**: Smoke `TASK-530 double-space find, table spell fix, MathML equation update, rich HF & editable note persist` PASS (**568/568**); `qa-word-web-365-parity.mjs` (`findReplaceCheck`) & `qa-word-authoring-e2e.mjs` exit `0`, `0` lỗi console. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

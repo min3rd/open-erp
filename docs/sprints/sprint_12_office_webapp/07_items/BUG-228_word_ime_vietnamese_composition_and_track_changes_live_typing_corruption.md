@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md), [BUG-208](./BUG-208_word_edits_destroy_track_changes_comments_hyperlinks.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -52,3 +52,9 @@ Trải nghiệm gõ văn bản tiếng Việt (IME Telex/VNI/IBus/macOS) và ch�
 - **AC-1**: Chặn `typingSyncTimer` sync khi `wordComposing === true` (lùi lịch sau `compositionend`) và thêm guard `wordComposing || event.isComposing` vào `handleWordCellKey` và `onHeaderFooterKeydown`.
 - **AC-2**: Sửa luồng Track Changes live editing không thay thế phần tử DOM đang focus gây mất con trỏ, không đọc `.op-rev-del` thành text mới, và bảo toàn format run.
 - **AC-3**: Sửa toàn bộ 4 lỗi trong `track-changes.ts` (`syncParagraphModel` cập nhật cả mảng rỗng, cấp `w:id` duy nhất tuần tự, đồng nhất định vị node thiếu `w:id`, giữ `<w:sectPr>` trong `restoreFormat`, đệ quy `block.nested`).
+
+
+## 6. Ghi nhận xử lý & Kiểm chứng (Developer — 2026-11-27)
+
+- **Cách xử lý**: Hoãn `typingSyncTimer` khi `wordComposing === true` và guard `wordComposing || event.isComposing` ở cả cell bảng và header/footer; sửa luồng gõ trực tiếp khi bật Track Changes (`trackWordDiffEdit`, `syncParagraphModel`) không đọc `.op-rev-del` và bảo toàn run formatting; `track-changes.ts` cấp `w:id` đơn điệu, giữ `w:sectPr` khi `restoreFormat` và duyệt đệ quy `block.nested`.
+- **Kiểm chứng**: Smoke `BUG-228 reject sole ins clears ghost runs, pPrChange keeps sectPr, nested level-2 listRevisions, fallback id & monotonic seq` PASS (**568/568**); `qa-word-authoring-e2e.mjs` (`liveTypingContainsVn`, `trackChangesCheck`, `trackAcceptCheck`) exit `0`. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.

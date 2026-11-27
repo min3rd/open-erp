@@ -5142,6 +5142,156 @@ async function main(): Promise<void> {
     Boolean(styledTbl && styledTbl.cellStyles?.[0]?.[0]?.fill === '#0F6CBD' && styledTbl.cellStyles?.[1]?.[0]?.fill?.startsWith('#')),
     JSON.stringify(styledTbl?.cellStyles?.map((row) => row.map((cell) => cell?.fill))));
 
+  // Step 1 (BUG-207 ONLYOFFICE split-row live editing): sliceCellParagraphs exposes sourceIndex/charStart/charEnd and reconciles edits across pages
+  const splitCellDoc = await parseDocx(toBuffer(await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:tbl><w:tr><w:tc><w:p><w:r><w:rPr><w:b/></w:rPr><w:t>First half </w:t></w:r><w:r><w:t>Second half</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>') },
+  ])));
+  const splitCellBlock = splitCellDoc.blocks[0];
+  if (splitCellBlock?.kind === 'table') {
+    const cellParas = splitCellBlock.rows[0][0];
+    const slices1 = sliceCellParagraphs(cellParas, { offsets: [0, 11, 22], paragraphStarts: [0] }, 0, 11);
+    const slices2 = sliceCellParagraphs(cellParas, { offsets: [0, 11, 22], paragraphStarts: [0] }, 11, 22);
+    applyParagraphFragmentTexts(splitCellDoc, cellParas[0], [
+      { start: slices1[0].charStart ?? 0, end: slices1[0].charEnd ?? 0, text: 'Edited-1 ' },
+    ]);
+    const splitSaved = await parseDocx(toBuffer(await saveDocx(splitCellDoc, null)));
+    const splitSavedText = splitSaved.blocks[0]?.kind === 'table'
+      ? splitSaved.blocks[0].rows[0][0][0].runs.map((r) => r.text).join('')
+      : '';
+    const firstBold = splitSaved.blocks[0]?.kind === 'table' ? splitSaved.blocks[0].rows[0][0][0].runs[0]?.bold === true : false;
+    check('BUG-207 ONLYOFFICE split-row sliceCellParagraphs & fragment reconcile preserve both halves & run styles',
+      slices1[0]?.sourceIndex === 0 && slices1[0]?.charStart === 0 && slices1[0]?.charEnd === 11
+      && slices2[0]?.sourceIndex === 0 && slices2[0]?.charStart === 11 && slices2[0]?.charEnd === 22
+      && splitSavedText === 'Edited-1 Second half' && firstBold,
+      JSON.stringify({ slices1: slices1[0], slices2: slices2[0], splitSavedText, firstBold }));
+  }
+
+  // Step 2 (BUG-230 & BUG-217 ONLYOFFICE PdfWriter + OOXML round-trip)
+  const pdf230 = imagesToPdf([{
+    jpeg: rasterJpeg,
+    width: 1632,
+    height: 2112,
+    pageWidth: 612,
+    pageHeight: 792,
+    textLines: [
+      { text: 'Tiếng Việt: ă đ ơ ư ế ệ ộ 🚀', x: 72, y: 700, size: 12, width: 220 },
+    ],
+  }]);
+  const pdf230Text = new TextDecoder('latin1').decode(pdf230);
+  const sfntIdx = pdf230Text.indexOf('stream\n\x00\x01\x00\x00');
+  check('BUG-230 PdfWriter emits /FontFile2 SFNT stream, /CIDToGIDMap, /W, Tz scaling & ISO 32000-1 ToUnicode for Vietnamese + non-BMP',
+    pdf230Text.includes('/FontFile2')
+    && sfntIdx >= 0
+    && pdf230Text.includes('/CIDToGIDMap')
+    && pdf230Text.includes('/W [')
+    && pdf230Text.includes(' Tz ')
+    && pdf230Text.includes('beginbfchar')
+    && pdf230Text.includes('<1ebf>') // ệ
+    && pdf230Text.includes('<d83dde80>'), // 🚀 UTF-16BE surrogate pair
+    JSON.stringify({ hasFontFile2: pdf230Text.includes('/FontFile2'), sfntIdx }));
+
+  const b217Zip = await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/></Types>') },
+    { name: 'word/_rels/document.xml.rels', data: text('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdCmt" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/></Relationships>') },
+    { name: 'word/comments.xml', data: text('<?xml version="1.0"?><w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:comment w:id="1" w:author="QA" w:initials="Q" w:date="2026-11-27T00:00:00Z"><w:p><w:r><w:t>Old</w:t></w:r></w:p></w:comment></w:comments>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Alpha Beta</w:t></w:r></w:p><w:sectPr/></w:body></w:document>') },
+  ]);
+  const b217Doc = await parseDocx(toBuffer(b217Zip));
+  b217Doc.comments = [];
+  if (b217Doc.blocks[0]?.kind === 'paragraph') {
+    b217Doc.blocks[0].paragraph.runs[0].font = 'Calibri';
+    b217Doc.blocks[0].paragraph.runs[0].bold = false;
+  }
+  ensureNote(b217Doc, b217Doc.notes!, 'footnote', 'Mid note', 0, 5);
+  const b217Bytes = await saveDocx(b217Doc, toBuffer(b217Zip));
+  const b217Archive = await readZip(toBuffer(b217Bytes));
+  const b217DocXml = new TextDecoder().decode(b217Archive.entries.get('word/document.xml')!);
+  const b217FnXml = new TextDecoder().decode(b217Archive.entries.get('word/footnotes.xml')!);
+  const b217RelsXml = new TextDecoder().decode(b217Archive.entries.get('word/_rels/document.xml.rels')!);
+  const b217CtXml = new TextDecoder().decode(b217Archive.entries.get('[Content_Types].xml')!);
+  const fnRefPos = b217DocXml.indexOf('w:footnoteReference');
+  const betaPos = b217DocXml.indexOf('Beta');
+  const b217Details = {
+    noCommentsPart: !b217Archive.entries.has('word/comments.xml'),
+    noCommentsRel: !b217RelsXml.includes('comments.xml'),
+    noCommentsCt: !b217CtXml.includes('comments.xml'),
+    eastAsia: b217DocXml.includes('w:eastAsia="Calibri"'),
+    boldZero: b217DocXml.includes('<w:b w:val="0"'),
+    fnRefTag: b217FnXml.includes('<w:footnoteRef/>'),
+    fnRefPos,
+    betaPos,
+  };
+  check('BUG-217 saveDocx cleans orphan comment refs, writes w:eastAsia/w:b val=0, places footnote mid-paragraph + w:footnoteRef',
+    b217Details.noCommentsPart && b217Details.noCommentsRel && b217Details.noCommentsCt
+    && b217Details.eastAsia && b217Details.boldZero && b217Details.fnRefTag
+    && fnRefPos > 0 && betaPos > fnRefPos,
+    JSON.stringify(b217Details));
+
+  // Step 3 (ONLYOFFICE layout rules): cantSplit, keepLines, widowControl
+  const ooLayoutDoc = await parseDocx(toBuffer(await writeZip([
+    { name: '[Content_Types].xml', data: text('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>') },
+    { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+      + '<w:body>'
+      + '<w:p><w:r><w:t>Filler</w:t></w:r></w:p>'
+      + '<w:p><w:pPr><w:keepLines/></w:pPr><w:r><w:t>Keep together</w:t></w:r></w:p>'
+      + '<w:p><w:pPr><w:widowControl/></w:pPr><w:r><w:t>Line1 Line2 Line3</w:t></w:r></w:p>'
+      + '<w:tbl><w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:p><w:r><w:t>RowA</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+      + '<w:sectPr/></w:body></w:document>') },
+  ])));
+  const wcPages = paginateBlocks(
+    [
+      { kind: 'paragraph', paragraph: { runs: [{ text: 'Top' }] } },
+      { kind: 'paragraph', paragraph: { runs: [{ text: 'L1L2L3' }], widowControl: true } },
+    ],
+    {
+      contentHeight: 100,
+      paragraphs: new Map([[0, 60], [1, 60]]),
+      paragraphLines: new Map([
+        [1, { offsets: [0, 2, 4], lineHeight: 20, marginTop: 0, marginBottom: 0 }],
+      ]),
+    },
+  );
+  const keepLinesPages = paginateBlocks(
+    [
+      { kind: 'paragraph', paragraph: { runs: [{ text: 'Top' }] } },
+      { kind: 'paragraph', paragraph: { runs: [{ text: 'K1K2' }], keepLines: true } },
+    ],
+    {
+      contentHeight: 100,
+      paragraphs: new Map([[0, 70], [1, 40]]),
+      paragraphLines: new Map([
+        [1, { offsets: [0, 2], lineHeight: 20, marginTop: 0, marginBottom: 0 }],
+      ]),
+    },
+  );
+  const cantSplitPages = paginateBlocks(
+    [
+      { kind: 'paragraph', paragraph: { runs: [{ text: 'Top' }] } },
+      { kind: 'table', rows: [[[{ runs: [{ text: 'R1\nR2\nR3' }] }]]], cantSplitRows: [true] },
+    ],
+    {
+      contentHeight: 100,
+      paragraphs: new Map([[0, 60]]),
+      tableRows: new Map([[1, [60]]]),
+      rowFlow: new Map([[1, [[{ lines: [{ start: 0, end: 2, height: 20 }, { start: 3, end: 5, height: 20 }, { start: 6, end: 8, height: 20 }], paddingTop: 0, paddingBottom: 0 }]]]]),
+    },
+  );
+  const p2Keep = ooLayoutDoc.blocks[1]?.kind === 'paragraph' && ooLayoutDoc.blocks[1].paragraph.keepLines === true;
+  const p3Widow = ooLayoutDoc.blocks[2]?.kind === 'paragraph' && ooLayoutDoc.blocks[2].paragraph.widowControl === true;
+  const tCant = ooLayoutDoc.blocks[3]?.kind === 'table' && ooLayoutDoc.blocks[3].cantSplitRows?.[0] === true;
+  check('ONLYOFFICE layout rules: cantSplit, keepLines, widowControl parsed and enforced without orphan/split',
+    p2Keep && p3Widow && tCant
+    && wcPages.length === 2 && wcPages[0].items.length === 1 && wcPages[1].items[0]?.charStart === 0
+    && keepLinesPages.length === 2 && keepLinesPages[0].items.length === 1
+    && cantSplitPages.length === 2 && cantSplitPages[0].items.length === 1 && cantSplitPages[1].items[0]?.block.kind === 'table',
+    JSON.stringify({
+      p2Keep, p3Widow, tCant,
+      wc: wcPages.map((p) => p.items.length),
+      kl: keepLinesPages.map((p) => p.items.length),
+      cs: cantSplitPages.map((p) => p.items.length),
+    }));
+
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }
