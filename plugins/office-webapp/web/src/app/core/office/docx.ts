@@ -578,6 +578,7 @@ function parseParagraph(
     contextualSpacing: (ctxSpacingToggle !== undefined ? ctxSpacingToggle : resolved.contextualSpacing) || undefined,
     styledHeading: headingLevel && styles.styles.size > 0 ? true : undefined,
     storedPageBreak: hasStoredPageBreak(node) || undefined,
+    storedBreakOffsets: storedBreakOffsets(node),
     runs, xmlNode: node,
   };
 }

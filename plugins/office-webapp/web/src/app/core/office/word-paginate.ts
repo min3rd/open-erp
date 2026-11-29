@@ -201,6 +201,12 @@ export function paginateBlocks(
     hintSlack?: number;
     /** Minimum fill of the page before a paragraph's stored break ends the page. */
     storedBreakFloor?: number;
+    /**
+     * True while the document still matches the layout Word saved. In that case
+     * the stored w:lastRenderedPageBreak markers are exact page starts, not
+     * hints that need a "nearly full page" gate.
+     */
+    storedBreaksValid?: boolean;
     /** Per-block minimum row heights (px) from Word's own layout. */
     rowFloors?: Map<number, number[]>;
     /** Rows where Word's layout starts a page (calibrated per document). */
@@ -221,6 +227,10 @@ export function paginateBlocks(
   const defaultContentHeight = measured?.contentHeight ?? CONTENT_HEIGHT;
   const breakGate = measured?.breakGate ?? 0.85;
   const storedBreakFloor = measured?.storedBreakFloor ?? 0.75;
+  // A pristine document carries Word's real layout. The markers are still
+  // gated by how full the page is: Word writes one marker per cell that crosses
+  // a page, so honouring every marker would split the document many times.
+  const storedBreaksValid = measured?.storedBreaksValid !== false;
   const pageStartGate = measured?.pageStartGate ?? 0.85;
   let currentSection = blocks[0] ? currentSectionIndex(blocks[0]) : 0;
   let contentHeight = measured?.sectionHeights?.[currentSection] ?? defaultContentHeight;
@@ -294,7 +304,10 @@ export function paginateBlocks(
         if (pages[pages.length - 1].items.length) pushPage();
         return;
       }
-      if (block.paragraph.storedPageBreak && pages[pages.length - 1].items.length
+      const storedBreakAtStart = storedBreaksValid
+        ? (block.paragraph.storedBreakOffsets?.includes(0) ?? false)
+        : block.paragraph.storedPageBreak === true;
+      if (storedBreakAtStart && pages[pages.length - 1].items.length
         && used > contentHeight * storedBreakFloor) pushPage();
       // A trailing empty paragraph (the one Word leaves after the last table)
       // must not claim a page of its own unless actively focused for authoring.
@@ -362,6 +375,15 @@ export function paginateBlocks(
         let firstPart = true;
         while (line < splits.offsets.length) {
           const currentPage = pages[pages.length - 1];
+          // Word wrote the exact page start into the paragraph. Only take it
+          // once the page is nearly full; the same marker appears on several
+          // paragraphs of a page.
+          if (storedBreaksValid && line > 0 && used > contentHeight * storedBreakFloor
+            && (block.paragraph.storedBreakOffsets ?? []).includes(splits.offsets[line])
+            && currentPage.items.length) {
+            pushPage();
+            continue;
+          }
           const marginTop = firstPart ? splits.marginTop : 0;
           const available = effectiveHeight(pages.length) - used;
           const fits = Math.floor((available - marginTop) / splits.lineHeight);
@@ -386,6 +408,15 @@ export function paginateBlocks(
             if (boundary > 0) limit = Math.min(limit, boundary);
           } else if (enforceWidow && remaining - limit === 1 && limit >= 3) {
             limit -= 1;
+          }
+          // Never flow past the next page start Word stored for this paragraph.
+          if (storedBreaksValid && used > contentHeight * storedBreakFloor) {
+            const nextMarker = (block.paragraph.storedBreakOffsets ?? [])
+              .find((marker) => marker > splits.offsets[line]);
+            if (nextMarker !== undefined) {
+              const boundary = splits.offsets.findIndex((value) => value >= nextMarker);
+              if (boundary > line) limit = Math.min(limit, boundary - line);
+            }
           }
           const start = splits.offsets[line];
           const end = line + limit < splits.offsets.length ? splits.offsets[line + limit] : textLength;

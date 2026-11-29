@@ -41,6 +41,10 @@ export interface WordSectionInfo {
   pageHeight: number;
   orientation: 'portrait' | 'landscape';
   margins: { top: number; right: number; bottom: number; left: number };
+  /** w:pgMar/@w:header in twips; Word starts the header this far from the page edge. */
+  headerDistance?: number;
+  /** w:pgMar/@w:footer in twips. */
+  footerDistance?: number;
   pageBorder?: { style: string; size: number; color: string };
   lineNumbering?: { restart: 'continuous' | 'newPage' | 'newSection'; countBy: number };
 }
@@ -103,6 +107,8 @@ export function parseSections(document: WordDocument, entries: Map<string, Uint8
         bottom: Math.max(0, numAttr(pgMar, 'w:bottom', 1440)),
         left: Math.max(0, numAttr(pgMar, 'w:left', 1440)),
       },
+      headerDistance: Math.max(0, numAttr(pgMar, 'w:header', 720)),
+      footerDistance: Math.max(0, numAttr(pgMar, 'w:footer', 720)),
       pageBorder: borderTop && borderVal !== 'none' && borderVal !== 'nil'
         ? {
           style: borderVal ?? 'single',

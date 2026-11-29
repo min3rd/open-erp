@@ -92,6 +92,8 @@
 | :--- | :--- |
 | FEAT-48..51 | Feature cha; chỉ đóng khi P1–P5 và phần Excel/PPT/QA gate hoàn tất |
 | TASK-471..478 | `TASK-474` (Word) đã `Resolved` chờ QA xác nhận; `TASK-475`/`TASK-476` (Excel/PPT) & QA gate giữ nguyên trạng thái riêng |
+| BUG-236 | Nested table order + chiều cao ô bảng — `Resolved 2026-11-28` (trang 1 khớp XML/Word) |
+| TASK-533 | W-A21 final parity — `Resolved 2026-11-28`; body trang 2/27/545 lệch Word ≤ 0,5 px, 546 trang, bodyDice 0,9759; chờ QA |
 
 **DoD P6**: mỗi FEAT/TASK có bảng đối chiếu AC ↔ bằng chứng (test/build/screenshot) trước khi chuyển `Done` (QA/PM Gate).
 
@@ -105,7 +107,7 @@
 | 4 | P3 (BUG-217, 221, 223, 224, 228..230) | **Resolved (7/7)** | `BUG-230` SFNT `/FontFile2` + `/CIDToGIDMap` + `/W` + `ToUnicode` + `Tz`; `BUG-217` multi-page comments PDF & OOXML fixes; `BUG-221` synthetic Word/Excel/PPT; `pypdf` trích tiếng Việt chuẩn; smoke **568/568** |
 | 5 | P4 (BUG-209..216, 233..235) | **Resolved (11/11)** | Sửa dứt điểm `onWordPageFocusOut`/`wordStructureEdit` race cho multi-cell Delete & Undo/Redo (`clearedOk: true`, `undoRestoredCell: true`, `redoClearedCell: true`); `qa-word-authoring-e2e.mjs` & `qa-word-web-365-parity.mjs` exit **0** |
 | 6 | P5 (TASK-525..532, BUG-218) | **Resolved (9/9)** | Quy tắc layout ONLYOFFICE (`w:cantSplit`, `w:keepLines`, `w:widowControl`), **546 = 546 trang** (`errors: 0`), `qa-i18n-keys` **1222/0**, `i18n:check:strict` **0** missing, `mobile:build` & `office:ui:build` PASS |
-| 7 | P6 (TASK-474 & QA Gate) | **TASK-474 Resolved; QA Pending** | Đủ chứng cứ Developer toàn bộ nhóm Word; giữ nguyên `QA Sign-off: Pending` chờ QA/PM nghiệm thu; không chạm `TASK-475`/`TASK-476` |
+| 7 | P6 (TASK-474, BUG-236, TASK-533 & QA Gate) | **Resolved; QA Pending** | BUG-236 nested order + TASK-533 header/body alignment: 546 trang, bodyDice **0,9759**, trang 2/27/545 lệch ≤ **0,5 px**; `office:test` **572/572**, parity & authoring E2E PASS; giữ `QA Sign-off: Pending` |
 
 ## 4. Cách kiểm chứng mỗi gói (gate chung)
 

@@ -101,3 +101,15 @@ Nguồn số liệu tự động lưu tại [word-365-gap-audit-report.json](evi
 
 1. **Đợt 0–3 (31 Bug + 8 Task Word đã `Resolved` ở phía Developer)**: `office:test` **568/568** PASS, `office:server:test` **19/19** PASS trên PostgreSQL + Redis thật, `qa-i18n-keys` **1222/0**, `i18n:check:strict` **0**, `office:ui:build` & `mobile:build` PASS, `qa-word-authoring-e2e.mjs` (`COM_OK=True paras=14 tables=1`, `clearedOk: true`, `undoRestoredCell: true`, `redoClearedCell: true`) & `qa-word-web-365-parity.mjs` exit `0`, parity `sample-real-proposal.docx` **546 = 546 trang** (`errors: 0`).
 2. **Sprint DoD Gate**: Toàn bộ 39 ticket trong báo cáo này đã chuyển sang `Resolved` (Developer), **giữ nguyên `QA Sign-off: Pending`** để QA/PM kiểm chứng độc lập và đóng Sprint Gate theo đúng quy trình `AGENTS.md`.
+
+## 5. Hoàn thiện bố cục từng trang Word — W-A21 (Developer, `2026-11-28`)
+
+- **Ticket mới**: [BUG-236](../07_items/BUG-236_word_nested_table_order_and_cell_layout.md) (nested table order) và [TASK-533](../07_items/TASK-533_word_per_page_layout_parity_final.md) (W-A21 final parity), trạng thái `Resolved (chờ QA)`.
+- **Sửa gốc**:
+  1. Nested table trong ô bảng render xen kẽ theo `afterParagraph` thay vì dồn cuối ô; trang 1 khớp XML/Word.
+  2. Header cao hơn `w:pgMar/@header` đẩy body xuống: `wordPagePaddingTop = max(margin-top, headerDistance + headerHeight)`; header/footer đặt đúng `w:header`/`w:footer`.
+  3. Kế thừa header/footer giữa section: `first` fallback qua section chỉ có `default`; `default` tôn trọng section đã khai báo header khác (trang 546 không lấy letterhead).
+- **Đo lại** (Word PDF vs DOM, cùng khổ `816×1056`): body bắt đầu trang 2/27/545 lệch **≤ 0,5 px** (trước là 35,5 px); trang 1 title +4,1 px, signature +2,3 px, “Hà Nội” +6,4 px; 546 = 546 trang, `errors=0`.
+- **Gate**: `office:test` **572/572**, `qa-word-authoring-e2e` PASS (`COM_OK=True`), `qa-word-web-365-parity` exit 0, `bodyDice` mean **0,9759** (532/546 trang ≥ 0,90; 546/546 ≥ 0,80).
+- **Ghi chú metric**: `startDice` (0,7792) bị chi phối bởi dot leader TOC và PDF extraction; trang 2/3 có `bodyDice = 1,0`. Nghiệm thu dùng `bodyDice` + đo vị trí dọc. Evidence: [word-page-layout-final.json](evidence/word-page-layout-final.json), ảnh `word-web-365-page01-final.png`, `word-web-365-page545-final.png`.
+- **Residual**: trang bảng rộng 510–520 `bodyDice` 0,838–0,847 (PDF/Word wrap khác vài ký tự), vẫn ≥ 0,80; `QA Sign-off: Pending`.

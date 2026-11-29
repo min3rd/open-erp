@@ -295,6 +295,12 @@ export class OfficeWebappComponent implements OnDestroy {
   private settingsHydrated = false;
   private ribbonPreAutoMode: RibbonMode = 'single';
   private wordDomDirty = false;
+  /**
+   * Word's stored page breaks describe the file on disk. They stay valid until
+   * the user edits a block; from then on pagination must fall back to measured
+   * layout so stale breaks from the old layout cannot misplace content.
+   */
+  private wordStoredBreaksValid = true;
   private docLoadSeq = 0;
   readonly pendingDiscardAction = signal<{ labelKey: string; run: () => void } | null>(null);
   private activeHeaderFooterEl: HTMLElement | null = null;
@@ -1150,17 +1156,17 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   /** Header/footer for the section that owns a rendered page. */
-  headerForPage(page: WordPageModel): HeaderFooterRef | null {
-    return this.inheritedHeaderFooter(page, 'header');
+  headerForPage(page: WordPageModel, pages?: WordPageModel[]): HeaderFooterRef | null {
+    return this.inheritedHeaderFooter(page, 'header', pages);
   }
 
-  footerForPage(page: WordPageModel): HeaderFooterRef | null {
-    return this.inheritedHeaderFooter(page, 'footer');
+  footerForPage(page: WordPageModel, pages?: WordPageModel[]): HeaderFooterRef | null {
+    return this.inheritedHeaderFooter(page, 'footer', pages);
   }
 
-  private isFirstPageOfSection(page: WordPageModel): boolean {
+  private isFirstPageOfSection(page: WordPageModel, pages?: WordPageModel[]): boolean {
     if (page.index === 0) return true;
-    const prev = this.wordPages()[page.index - 1];
+    const prev = (pages ?? this.wordPages())[page.index - 1];
     return !prev || (prev.sectionIndex ?? 0) !== (page.sectionIndex ?? 0);
   }
 
@@ -1168,19 +1174,26 @@ export class OfficeWebappComponent implements OnDestroy {
    * Word links a section to the previous one when it declares no header/footer
    * of its own: honors section.titlePg ('first') and word.evenAndOddHeaders ('even').
    */
-  private inheritedHeaderFooter(page: WordPageModel, kind: 'header' | 'footer'): HeaderFooterRef | null {
+  private inheritedHeaderFooter(
+    page: WordPageModel,
+    kind: 'header' | 'footer',
+    pages?: WordPageModel[],
+  ): HeaderFooterRef | null {
     const sections = this.word()?.sections ?? [];
     if (!sections.length) return null;
     const startIdx = Math.min(page.sectionIndex ?? 0, sections.length - 1);
     const currentSection = sections[startIdx];
-    const isFirst = Boolean(currentSection?.titlePg) && this.isFirstPageOfSection(page);
+    const isFirst = Boolean(currentSection?.titlePg) && this.isFirstPageOfSection(page, pages);
     const isEven = Boolean(this.word()?.evenAndOddHeaders) && !isFirst && ((page.index + 1) % 2 === 0);
     const pickType = (targetType: 'first' | 'even' | 'default'): HeaderFooterRef | null => {
       for (let index = startIdx; index >= 0; index--) {
         const list = kind === 'header' ? sections[index].headers : sections[index].footers;
         const found = list.find((entry) => entry.type === targetType);
         if (found) return found;
-        if (list.length) return null;
+        // A section that declares another header type unlinks the missing ones
+        // (page 546 of the proposal has no letterhead), but Word still falls
+        // back to the previous first-page header when a first page has none.
+        if (list.length && targetType !== 'first') return null;
       }
       return null;
     };
@@ -2469,17 +2482,16 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly wordDomVersion = signal(0);
   readonly wordMeasureAttempts = signal(0);
 
-  readonly wordPages = computed<Array<WordPageModel & { domVer: number }>>(() => {
-    const domVer = this.wordDomVersion();
-    this.wordRenderKey();
-    this.wordHeightsTick();
+  private buildWordPages(): WordPageModel[] {
     const blocks = this.word()?.blocks ?? [];
+    const pageContentHeight = this.wordPageContentHeight() ?? undefined;
     const options = {
       paragraphs: this.paragraphHeights,
       tableRows: this.tableRowHeights,
       cellLines: this.cellLines,
       rowFlow: this.wordRowFlowEnabled ? this.rowFlow : undefined,
       paragraphLines: this.paragraphLines,
+      storedBreaksValid: this.wordStoredBreaksValid,
       breakGate: this.wordBreakGate,
       hintFloor: this.wordHintFloor,
       hintSlack: this.wordHintSlack,
@@ -2488,7 +2500,7 @@ export class OfficeWebappComponent implements OnDestroy {
       rowPageStarts: this.wordRowPageStarts() ?? undefined,
       pageStartGate: this.wordPageStartGate,
       paragraphBreaks: this.wordParagraphBreaks() ?? undefined,
-      pageContentHeight: this.wordPageContentHeight() ?? undefined,
+      pageContentHeight,
       paragraphStarts: this.wordParagraphStarts() ?? undefined,
       sectionHeights: this.wordSectionHeights(),
       sectionColumns: (this.word()?.sections ?? []).map((s) => Math.max(1, s.columns ?? 1)),
@@ -2499,13 +2511,21 @@ export class OfficeWebappComponent implements OnDestroy {
     const base = paginateBlocks(blocks, options);
     const target = this.wordTargetDisabled || this.wordRowFlowEnabled
       || (this.word()?.sections?.length ?? 0) > 1 ? undefined : this.word()?.appPages;
-    const pages = (!target || target < 1 || Math.abs(base.length - target) > Math.max(6, base.length * 0.12))
+    return (!target || target < 1 || Math.abs(base.length - target) > Math.max(6, base.length * 0.12))
       ? base
       : paginateToTarget(blocks, target, options);
-    return pages.map((page) => ({ ...page, domVer }));
+  }
+
+  readonly wordPages = computed<Array<WordPageModel & { domVer: number }>>(() => {
+    const domVer = this.wordDomVersion();
+    this.wordRenderKey();
+    this.wordHeightsTick();
+    return this.buildWordPages().map((page) => ({ ...page, domVer }));
   });
 
   readonly wordContentHeight = computed(() => {
+    const sectionHeights = this.wordSectionHeights();
+    if (sectionHeights?.length) return sectionHeights[0];
     const word = this.word();
     const margins = word?.pageMargins;
     const pageHeight = word?.pageSize.height ?? 1056;
@@ -2556,6 +2576,36 @@ export class OfficeWebappComponent implements OnDestroy {
     const border = 1;
     if (section) return Math.max(0, Math.round(section.margins[side] / 15) - border);
     return Math.max(0, (this.word()?.pageMargins?.[side] ?? 96) - border);
+  }
+
+  /** Height of a header's images/table/text stack in CSS pixels. */
+  private wordHeaderContentHeight(header: HeaderFooterRef | null): number {
+    if (!header) return 0;
+    const images = this.wordHeaderImages(header).reduce((sum, image) => sum + (image.height || 0), 0);
+    const rows = header.tableRows?.length ?? 0;
+    const textLines = header.lines?.filter((line) => line.text.trim()).length ?? (header.text?.trim() ? 1 : 0);
+    const lines = rows ? rows * 18 : textLines * 18;
+    return Math.max(18, images + lines + (images > 0 && lines > 0 ? 4 : 0));
+  }
+
+  /** Word pushes the body below the header when the header is taller than pgMar/@header. */
+  wordPagePaddingTop(page: WordPageModel, pages?: WordPageModel[]): number {
+    const section = this.word()?.sections?.[page.sectionIndex ?? 0];
+    const top = this.wordPageMargin('top', page);
+    if (!section) return top;
+    const headerTop = Math.round((section.headerDistance ?? 720) / 15);
+    const headerHeight = this.wordHeaderContentHeight(this.headerForPage(page, pages));
+    return Math.max(top, headerTop + headerHeight);
+  }
+
+  wordHeaderTop(page: WordPageModel): number {
+    const section = this.word()?.sections?.[page.sectionIndex ?? 0];
+    return section ? Math.round((section.headerDistance ?? 720) / 15) : 26;
+  }
+
+  wordFooterBottom(page: WordPageModel): number {
+    const section = this.word()?.sections?.[page.sectionIndex ?? 0];
+    return section ? Math.round((section.footerDistance ?? 720) / 15) : 26;
   }
 
   readonly wordSectionHeights = computed<number[] | undefined>(() => {
@@ -7981,6 +8031,72 @@ export class OfficeWebappComponent implements OnDestroy {
       .sort((left, right) => left.afterParagraph - right.afterParagraph);
   }
 
+  /**
+   * Word stores a nested table between the cell paragraphs it followed
+   * (`afterParagraph`), not at the end of the cell. Rendering it after every
+   * paragraph moves signatures/tables to the wrong place and changes the row
+   * height, so the template walks the cell in document order.
+   */
+  nestedTablesBeforeParagraph(
+    nested: WordNestedTable[] | undefined,
+    rowIndex: number,
+    cellIndex: number,
+    paragraph: WordParagraph | undefined,
+  ): WordNestedTable[] {
+    if (paragraph?.sourceIndex !== undefined && paragraph.sourceIndex > 0) return [];
+    return this.nestedTablesIn(nested, rowIndex, cellIndex)
+      .filter((item) => item.afterParagraph === 0);
+  }
+
+  nestedTablesAfterParagraph(
+    nested: WordNestedTable[] | undefined,
+    rowIndex: number,
+    cellIndex: number,
+    paragraph: WordParagraph,
+    paragraphIndex: number,
+  ): WordNestedTable[] {
+    const source = paragraph.sourceIndex ?? paragraphIndex;
+    return this.nestedTablesIn(nested, rowIndex, cellIndex)
+      .filter((item) => item.afterParagraph === source + 1);
+  }
+
+  nestedTablesAfterCell(
+    nested: WordNestedTable[] | undefined,
+    rowIndex: number,
+    cellIndex: number,
+    cell: WordParagraph[],
+  ): WordNestedTable[] {
+    if (cell.some((paragraph) => paragraph.sourceIndex !== undefined)) return [];
+    return this.nestedTablesIn(nested, rowIndex, cellIndex)
+      .filter((item) => item.afterParagraph > cell.length);
+  }
+
+  nestedTableContext(
+    blockIndex: number | null,
+    parentPath: string | null | undefined,
+    list: WordNestedTable[] | undefined,
+    item: WordNestedTable,
+    depth: number,
+  ): Record<string, unknown> {
+    return {
+      rows: item.rows,
+      nested: item.nested,
+      depth: depth + 1,
+      rowOffset: 0,
+      blockIndex: null,
+      nestedPath: this.nestedTablePath(blockIndex, parentPath, list, item),
+      grid: item.grid,
+      rowHeights: item.rowHeights,
+      cellStyles: item.cellStyles,
+      cellSpans: item.cellSpans,
+      splitRow: false,
+      tableWidthPx: item.tableWidthPx,
+      colWidthsPx: item.colWidthsPx,
+      borderless: item.borderless,
+      tableBorders: item.tableBorders,
+    };
+  }
+
   nestedTablePath(
     blockIndex: number | null,
     parentPath: string | null | undefined,
@@ -11750,6 +11866,7 @@ export class OfficeWebappComponent implements OnDestroy {
   private pushWordHistory(): void {
     const word = this.word();
     if (!word) return;
+    this.wordStoredBreaksValid = false;
     const snapshot = snapshotWord(word, this.captureCaretSnapshot());
     if (!snapshot) return;
     this.wordUndoStack.push(snapshot);
@@ -11759,6 +11876,7 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   private afterWordTextChange(): void {
+    this.wordStoredBreaksValid = false;
     this.recomputeWordCount();
     this.refreshRevisions();
     this.refreshAccessibility();
@@ -14913,6 +15031,7 @@ export class OfficeWebappComponent implements OnDestroy {
   private applyDocument(doc: OfficeDocument, buffer: ArrayBuffer): void {
     this.revokePdf();
     this.revokeMedia();
+    this.wordStoredBreaksValid = true;
     this.erpDocId.set(null);
     this.erpVersion.set(0);
     this.doc.set(doc);

@@ -1,0 +1,73 @@
+{
+  "id": "QA-WA21-FINAL-LAYOUT",
+  "date": "2026-11-28",
+  "document": "plugins/office-webapp/web/samples/sample-real-proposal.docx",
+  "wordReference": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/word-real-proposal.pdf",
+  "capture": {
+    "settled": true,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "ourPages": 546,
+    "wordPages": 546
+  },
+  "dice": {
+    "startMean": 0.7792,
+    "startGe080": 48,
+    "startTokens30Mean": 0.8352,
+    "startTokens30Ge080": 546,
+    "bodyMean": 0.9759,
+    "bodyGe090": 532,
+    "bodyGe080": 546,
+    "bodyLt050": 0
+  },
+  "startDiceCaveat": "startDice compares only the first 160 characters of Word's PDF text. TOC dot leaders and PDF word splitting (e.g. 'Nhó m') consume that budget, so pages 2/3 report 0.63/0.56 despite their full-page bodyDice being 1.0. Page assignment is accepted on bodyDice plus the direct y-position diff below.",
+  "verticalParityCssPx": {
+    "page1": {
+      "tableTop": { "app": 132.0, "word": 130.7, "delta": 1.3 },
+      "title": { "app": 290.83, "word": 286.7, "delta": 4.1 },
+      "bidNumber": { "app": 406.16, "word": 399.8, "delta": 6.4 },
+      "quote": { "app": 457.75, "word": 451.5, "delta": 6.3 },
+      "signature": { "app": 619.75, "word": 617.5, "delta": 2.3 },
+      "haNoi": { "app": 927.3, "word": 920.9, "delta": 6.4 }
+    },
+    "page2FirstLine": { "app": 132.0, "word": 131.5, "delta": 0.5 },
+    "page27FirstLine": { "app": 132.0, "word": 132.1, "delta": -0.1 },
+    "page545FirstLine": { "app": 132.0, "word": 131.5, "delta": 0.5 }
+  },
+  "headerLayout": {
+    "headerDistanceTwips": 720,
+    "headerHeightPx": 83,
+    "bodyTopWithLetterhead": 131,
+    "page544": { "hasLetterhead": false, "appPaddingTop": 95, "wordBodyTopPt": 74.39 },
+    "page545": { "hasLetterhead": true, "appPaddingTop": 131, "wordBodyTopPt": 98.63 },
+    "page546": { "hasLetterhead": false, "appPaddingTop": 95, "wordBodyTopPt": 73.07 }
+  },
+  "rowLayoutPage1": {
+    "row1": { "app": 39.63, "word": 37.6, "delta": 2.0 },
+    "row2": { "app": 158.94, "word": 154.9, "delta": 4.0 },
+    "row3": { "app": 619.22, "word": 631.1, "delta": -11.9 },
+    "table": { "app": 817.74, "word": 823.7, "delta": -6.0 }
+  },
+  "footerOverlap": [
+    { "page": 27, "contentBottom": 985.64, "footerTop": 1005.16, "gap": 19.52, "overlap": false },
+    { "page": 511, "contentBottom": 987.5, "footerTop": 1005.13, "gap": 17.63, "overlap": false },
+    { "page": 519, "contentBottom": 987.5, "footerTop": 1005.13, "gap": 17.63, "overlap": false },
+    { "page": 520, "contentBottom": 987.5, "footerTop": 1005.13, "gap": 17.63, "overlap": false }
+  ],
+  "nestedTableOrder": {
+    "xml": "quote → empty → nested table (signature) → empty → 'Hà Nội, 06/2026'",
+    "appDom": "quote → empty → nested table (signature, y=619.75) → empty → 'Hà Nội, 06/2026' (y=927.3)",
+    "status": "matches"
+  },
+  "gates": {
+    "office:test": "572 passed, 0 failed",
+    "office:server:test": "16 tests, 0 failures (Maven BUILD SUCCESS; PostgreSQL/MinIO IT skipped because Docker daemon is unavailable in this session)",
+    "qa-word-authoring-e2e": "PASS, COM_OK=True paras=14 tables=1",
+    "qa-word-web-365-parity": "exit 0, pageErrors 0, consoleErrors 0",
+    "pageCount": "546 = 546"
+  },
+  "residual": [
+    "Wide table pages 510-520: bodyDice 0.838-0.847 because Word PDF wraps a few cell lines differently; all pages remain >= 0.80.",
+    "startDice is not used as the acceptance metric because it is dominated by TOC dot leaders and PDF extraction."
+  ]
+}

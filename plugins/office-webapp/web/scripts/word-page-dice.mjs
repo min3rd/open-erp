@@ -76,9 +76,17 @@ const rows = [];
 for (let index = 0; index < limit; index++) {
   const ourText = ours[index].text ?? ours[index].start ?? '';
   const wordText = word[index].text;
+  // The 160-character window is dominated by TOC dot leaders and PDF word
+  // splitting: 160 characters of a TOC page contain only ~12 words while the
+  // app's window contains 25, so the Dice score falls even when both pages show
+  // the same entries. The token-budget comparison gives both sides the same
+  // number of words and is the metric used for page-start acceptance.
+  const ourStartTokens = compareTokens(ours[index].start ?? ourText.slice(0, 120));
+  const wordStartTokens = compareTokens(wordText);
   rows.push({
     page: index + 1,
-    startDice: dice(compareTokens(ours[index].start ?? ourText.slice(0, 120)), compareTokens(wordText.slice(0, 160))),
+    startDice: dice(ourStartTokens, compareTokens(wordText.slice(0, 160))),
+    startDice30: dice(ourStartTokens.slice(0, 30), wordStartTokens.slice(0, 30)),
     bodyDice: dice(compareTokens(ourText), compareTokens(wordText)),
   });
 }
@@ -86,6 +94,7 @@ for (let index = 0; index < limit; index++) {
 const mean = (values) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0);
 const percentile = (values, threshold) => values.filter((value) => value >= threshold).length;
 const starts = rows.map((row) => row.startDice);
+const starts30 = rows.map((row) => row.startDice30);
 const bodies = rows.map((row) => row.bodyDice);
 const worst = [...rows].sort((a, b) => a.bodyDice - b.bodyDice).slice(0, 10).map((row) => ({
   page: row.page,
@@ -106,6 +115,14 @@ const result = {
     ge_0_80: percentile(starts, 0.8),
     ge_0_50: percentile(starts, 0.5),
     lt_0_50: starts.length - percentile(starts, 0.5),
+  },
+  startDiceTokens30: {
+    mean: Number(mean(starts30).toFixed(4)),
+    median: Number([...starts30].sort((a, b) => a - b)[Math.floor(starts30.length / 2)]?.toFixed(4)),
+    ge_0_90: percentile(starts30, 0.9),
+    ge_0_80: percentile(starts30, 0.8),
+    ge_0_50: percentile(starts30, 0.5),
+    lt_0_50: starts30.length - percentile(starts30, 0.5),
   },
   bodyDice: {
     mean: Number(mean(bodies).toFixed(4)),

@@ -156,6 +156,8 @@ export interface WordParagraph {
   borderSides?: { top?: string; bottom?: string; left?: string; right?: string };
   sectionBreakAfter?: boolean;
   storedPageBreak?: boolean;
+  /** Character offsets of Word's w:lastRenderedPageBreak markers. */
+  storedBreakOffsets?: number[];
   keepNext?: boolean;
   keepLines?: boolean;
   widowControl?: boolean;

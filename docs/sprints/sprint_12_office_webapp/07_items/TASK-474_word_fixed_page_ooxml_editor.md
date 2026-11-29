@@ -255,3 +255,10 @@
   - Build & i18n: `npm run office:ui:build` PASS; `npm run mobile:build` PASS; `qa-i18n-keys.mjs` **1222** khóa (`0` missing ở 13 locale + standalone `vi`/`en`); `npm run i18n:check:strict` **0** missing trên Web & Mobile.
   - Browser & Word COM E2E: `qa-word-authoring-e2e.mjs` PASS (`clearedOk: true`, `undoRestoredCell: true`, `redoClearedCell: true`, `COM_OK=True paras=14 tables=1`, `0` console/page error); `qa-word-web-365-parity.mjs` PASS (Desktop + Mobile `390x844` `overflow: 0`, `minTouch 40x40`, `0` error); `qa-parity-capture.mjs verify546 base` giữ nguyên **546 = 546 trang** (`settled: "true"`, `errors: 0`).
   - **Cổng nghiệm thu**: `QA Sign-off: Pending` (chờ QA/PM đối soát độc lập và đóng Sprint Gate).
+
+## 11. Hoàn thiện bố cục từng trang — W-A21 (`2026-11-28`)
+
+- **AC-474-06** (trang đúng `818×1058`, content `816×1056`, zoom 50/100/200 không tràn): bổ sung kiểm chứng **canh dọc body theo Word** — header letterhead cao 83 px đẩy body xuống `131 px` (trước là `96 px`), khớp Word `131,5 px`; trang 1 title/signature/“Hà Nội” lệch **+4,1 / +2,3 / +6,4 px**.
+- **Sửa**: `wordPagePaddingTop` dùng `max(margin-top, headerDistance + headerHeight)`; header/footer dùng `w:header`/`w:footer`; kế thừa header/footer giữa section đúng Word; nested table trong ô bảng render theo `afterParagraph` (BUG-236).
+- **Evidence**: [word-page-layout-final.json](../08_testing/evidence/word-page-layout-final.json), ảnh `word-web-365-page01-final.png`, `word-web-365-page545-final.png`.
+- **Gate**: `office:test` **572/572**, `qa-word-authoring-e2e` PASS (`COM_OK=True`), `qa-word-web-365-parity` exit 0, 546 = 546 trang, `bodyDice` mean **0,9759** (532/546 trang ≥ 0,90; 546/546 ≥ 0,80). Giữ `QA Sign-off: Pending`.

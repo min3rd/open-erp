@@ -1650,6 +1650,9 @@
                         [attr.contenteditable]="(blockIndex !== null && (!(splitRows?.[rowIndex] ?? splitRow) || cell[0]?.sourceIndex !== undefined)) || (depth > 0 && nestedPath && !(splitRows?.[rowIndex] ?? splitRow)) ? null : 'false'"
                         [class.op-word-cell-selected]="isWordCellSelected(blockIndex, rowMap?.[rowIndex] ?? (rowOffset + rowIndex), cellIndex)">
                       @if (depth === 0 && blockIndex !== null) {
+                        @for (child of nestedTablesBeforeParagraph(nested, rowOffset + rowIndex, cellIndex, cell[0]); track $index) {
+                          <ng-container *ngTemplateOutlet="tableTemplate; context: nestedTableContext(blockIndex, nestedPath, nested, child, depth)"></ng-container>
+                        }
                         @for (paragraph of cell; track $index; let paragraphIndex = $index) {
                           @if (!(splitRows?.[rowIndex] ?? splitRow) || paragraph.sourceIndex !== undefined) {
                             <p [style.font-size.px]="wordParagraphFontPx(paragraph)"
@@ -1678,8 +1681,17 @@
                                [style.font-family]="paragraph.fontFamily ?? null"
                                [style.line-height]="wordLineHeight(paragraph)"><br class="op-word-empty-br" /></p>
                           }
+                          @for (child of nestedTablesAfterParagraph(nested, rowOffset + rowIndex, cellIndex, paragraph, paragraphIndex); track $index) {
+                            <ng-container *ngTemplateOutlet="tableTemplate; context: nestedTableContext(blockIndex, nestedPath, nested, child, depth)"></ng-container>
+                          }
+                        }
+                        @for (child of nestedTablesAfterCell(nested, rowOffset + rowIndex, cellIndex, cell); track $index) {
+                          <ng-container *ngTemplateOutlet="tableTemplate; context: nestedTableContext(blockIndex, nestedPath, nested, child, depth)"></ng-container>
                         }
                       } @else if (depth > 0 && nestedPath && !(splitRows?.[rowIndex] ?? splitRow)) {
+                        @for (child of nestedTablesBeforeParagraph(nested, rowOffset + rowIndex, cellIndex, cell[0]); track $index) {
+                          <ng-container *ngTemplateOutlet="tableTemplate; context: nestedTableContext(blockIndex, nestedPath, nested, child, depth)"></ng-container>
+                        }
                         @for (paragraph of cell; track $index; let paragraphIndex = $index) {
                           <p [style.font-size.px]="wordParagraphFontPx(paragraph)"
                              [style.font-family]="paragraph.fontFamily ?? null"
@@ -1700,14 +1712,26 @@
                              [attr.data-cell-row]="rowIndex"
                              [attr.data-cell-col]="cellIndex"
                              [attr.data-cell-p]="paragraphIndex">@for (run of paragraph.runs; track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}@if (isEmptyWordParagraph(paragraph)) {<br class="op-word-empty-br" />}</p>
+                          @for (child of nestedTablesAfterParagraph(nested, rowOffset + rowIndex, cellIndex, paragraph, paragraphIndex); track $index) {
+                            <ng-container *ngTemplateOutlet="tableTemplate; context: nestedTableContext(blockIndex, nestedPath, nested, child, depth)"></ng-container>
+                          }
+                        }
+                        @for (child of nestedTablesAfterCell(nested, rowOffset + rowIndex, cellIndex, cell); track $index) {
+                          <ng-container *ngTemplateOutlet="tableTemplate; context: nestedTableContext(blockIndex, nestedPath, nested, child, depth)"></ng-container>
                         }
                       } @else {
-                        @for (paragraph of cell; track $index) {
-                          <ng-container *ngTemplateOutlet="paragraphTpl; context: { paragraph }"></ng-container>
+                        @for (child of nestedTablesBeforeParagraph(nested, rowOffset + rowIndex, cellIndex, cell[0]); track $index) {
+                          <ng-container *ngTemplateOutlet="tableTemplate; context: nestedTableContext(blockIndex, nestedPath, nested, child, depth)"></ng-container>
                         }
-                      }
-                      @for (child of nestedTablesIn(nested, rowOffset + rowIndex, cellIndex); track $index) {
-                        <ng-container *ngTemplateOutlet="tableTemplate; context: { rows: child.rows, nested: child.nested, depth: depth + 1, rowOffset: 0, blockIndex: null, nestedPath: nestedTablePath(blockIndex, nestedPath, nested, child), grid: child.grid, rowHeights: child.rowHeights, cellStyles: child.cellStyles, cellSpans: child.cellSpans, splitRow: false, tableWidthPx: child.tableWidthPx, colWidthsPx: child.colWidthsPx, borderless: child.borderless, tableBorders: child.tableBorders }"></ng-container>
+                        @for (paragraph of cell; track $index; let paragraphIndex = $index) {
+                          <ng-container *ngTemplateOutlet="paragraphTpl; context: { paragraph }"></ng-container>
+                          @for (child of nestedTablesAfterParagraph(nested, rowOffset + rowIndex, cellIndex, paragraph, paragraphIndex); track $index) {
+                            <ng-container *ngTemplateOutlet="tableTemplate; context: nestedTableContext(blockIndex, nestedPath, nested, child, depth)"></ng-container>
+                          }
+                        }
+                        @for (child of nestedTablesAfterCell(nested, rowOffset + rowIndex, cellIndex, cell); track $index) {
+                          <ng-container *ngTemplateOutlet="tableTemplate; context: nestedTableContext(blockIndex, nestedPath, nested, child, depth)"></ng-container>
+                        }
                       }
                     </td>
                     }
@@ -1730,7 +1754,7 @@
                  [style.width.px]="webLayout() || narrowWordPage() ? null : wordPageWidth(page)"
                  [style.min-height.px]="webLayout() || narrowWordPage() ? null : wordPageHeight(page)"
                  [style.background]="pageColor()"
-                 [style.padding-top.px]="narrowWordPage() ? null : wordPageMargin('top', page)"
+                 [style.padding-top.px]="narrowWordPage() ? null : wordPagePaddingTop(page)"
                  [style.padding-bottom.px]="narrowWordPage() ? null : wordPageMargin('bottom', page)"
                  [style.padding-left.px]="narrowWordPage() ? null : wordPageMargin('left', page)"
                  [style.padding-right.px]="narrowWordPage() ? null : wordPageMargin('right', page)"
@@ -1747,6 +1771,7 @@
           }
           @if (headerForPage(page); as header) {
             <div class="op-word-header" contenteditable="false"
+                 [style.top.px]="wordHeaderTop(page)"
                  [style.left.px]="wordPageMargin('left', page)"
                  [style.right.px]="wordPageMargin('right', page)"
                  [class.op-word-hf-editing]="headerFooterEdit() === 'header' && headerFooterEditSection() === (page.sectionIndex ?? 0)"
@@ -1777,6 +1802,7 @@
             </div>
           } @else if (!isSuppressedTitlePg(page, 'header')) {
             <div class="op-word-header op-word-hf-empty" contenteditable="false"
+                 [style.top.px]="wordHeaderTop(page)"
                  [style.left.px]="wordPageMargin('left', page)"
                  [style.right.px]="wordPageMargin('right', page)"
                  [class.op-word-hf-editing]="headerFooterEdit() === 'header' && headerFooterEditSection() === (page.sectionIndex ?? 0)"
@@ -1984,6 +2010,7 @@
           }
           @if (footerForPage(page); as footer) {
             <div class="op-word-footer" contenteditable="false"
+                 [style.bottom.px]="wordFooterBottom(page)"
                  [style.left.px]="wordPageMargin('left', page)"
                  [style.right.px]="wordPageMargin('right', page)"
                  [class.op-word-hf-editing]="headerFooterEdit() === 'footer' && headerFooterEditSection() === (page.sectionIndex ?? 0)"
@@ -2017,6 +2044,7 @@
             </div>
           } @else if (!isSuppressedTitlePg(page, 'footer')) {
             <div class="op-word-footer" contenteditable="false"
+                 [style.bottom.px]="wordFooterBottom(page)"
                  [style.left.px]="wordPageMargin('left', page)"
                  [style.right.px]="wordPageMargin('right', page)"
                  [class.op-word-hf-editing]="headerFooterEdit() === 'footer' && headerFooterEditSection() === (page.sectionIndex ?? 0)"
