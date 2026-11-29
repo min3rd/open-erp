@@ -2481,6 +2481,7 @@
   "office.rb.nextNote": "Next footnote",
   "office.rb.noSynonyms": "No synonyms",
   "office.rb.objectHeight": "Height",
+  "office.rb.notOnWeb": "Not available in the web app",
   "office.rb.objectSize": "Size",
   "office.rb.objectWidth": "Width",
   "office.rb.orientation": "Orientation",
@@ -3285,5 +3286,12 @@
   "office.word.table.props.borderColor": "Colour",
   "office.word.table.props.allowBreak": "Allow row to break across pages",
   "office.word.table.props.apply": "Apply",
-  "office.word.table.props.hint": "Changes apply to the selected table."
+  "office.word.table.props.hint": "Changes apply to the selected table.",
+  "office.rb.group.drawSelect": "Select",
+  "office.mailMerge.step.start": "Start",
+  "office.mailMerge.step.recipients": "Recipients",
+  "office.mailMerge.step.fields": "Fields",
+  "office.mailMerge.step.preview": "Preview",
+  "office.mailMerge.back": "Back",
+  "office.mailMerge.forward": "Next"
 }

@@ -2473,6 +2473,7 @@
   "office.rb.mergeRules": "Quy tắc",
   "office.rb.mode": "Chế độ chỉnh sửa",
   "office.rb.moreOptions": "Tùy chọn khác",
+  "office.rb.notOnWeb": "Ch?a h? tr? tr?n b?n web",
   "office.rb.newComment": "Bình luận mới",
   "office.rb.newWindow": "Cửa sổ mới",
   "office.rb.newWindow.blocked": "Trình duyệt chặn cửa sổ mới — hãy cho phép popup",
@@ -3285,5 +3286,12 @@
   "office.word.table.props.borderColor": "Màu",
   "office.word.table.props.allowBreak": "Cho phép hàng ngắt qua trang",
   "office.word.table.props.apply": "Áp dụng",
-  "office.word.table.props.hint": "Thay đổi áp dụng cho bảng đang chọn."
+  "office.word.table.props.hint": "Thay đổi áp dụng cho bảng đang chọn.",
+  "office.rb.group.drawSelect": "Chọn",
+  "office.mailMerge.step.start": "Bắt đầu",
+  "office.mailMerge.step.recipients": "Người nhận",
+  "office.mailMerge.step.fields": "Trường",
+  "office.mailMerge.step.preview": "Xem trước",
+  "office.mailMerge.back": "Quay lại",
+  "office.mailMerge.forward": "Tiếp"
 }

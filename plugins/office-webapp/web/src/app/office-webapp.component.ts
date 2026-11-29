@@ -126,6 +126,7 @@ import { WORD_RIBBON, WORD_COMMAND_ICONS, wordRibbonTab, wordSingleLineGroups, w
 import { WORD_MS_PICTURE_SWATCH } from './core/office/word-ms-picture';
 import { OFFICE_ICON_SVG } from './core/office/word-office-icons';
 import { WORD_RIBBON_ICONS, WORD_UI_ICONS } from './core/office/word-ribbon-icons';
+import { WORD_RIGHT_PANELS, WORD_PANEL_WIDTH, wordPanelReserve } from './core/office/word-panels';
 import { saveOdt } from './core/office/odt-save';
 import { paginateBlocks, paginateToTarget, pageOfBlock, sliceParagraph, type WordPageItem, type WordPageModel } from './core/office/word-paginate';
 import { wrapTextLines } from './core/office/word-text-metrics';
@@ -163,7 +164,14 @@ type WordPopoverKind =
   | 'cellShading' | 'tableStyles' | 'tableStyleOptions' | 'tableOptions'
   | 'pictureBorder' | 'pictureCrop' | 'pictureCropMenu' | 'pictureStyles' | 'specialIndent' | 'multilevelList';
 
-const WORD_WEB_BASE_TABS: RibbonTab[] = ['home', 'insert', 'layout', 'references', 'review', 'view', 'help'];
+/**
+ * Word's web ribbon tabs. The plugin also ships Draw, Design and Mailings because
+ * the browser build implements their commands (pens, themes, mail merge), so the
+ * tab strip mirrors the desktop ribbon set instead of Word-on-the-web's subset.
+ */
+const WORD_WEB_BASE_TABS: RibbonTab[] = [
+  'home', 'insert', 'draw', 'design', 'layout', 'references', 'mailings', 'review', 'view', 'help',
+];
 
 /**
  * Ribbon controls that open a popover instead of running a command. The ribbon
@@ -182,11 +190,38 @@ const RIBBON_CONTROL_POPOVERS: Partial<Record<NonNullable<WordRibbonItem['contro
   cellShading: { kind: 'cellShading', width: 236 },
   alignMenu: { kind: 'align', width: 184 },
   spacingMenu: { kind: 'spacing', width: 196 },
+  spacing: { kind: 'spacing', width: 196 },
   bordersMenu: { kind: 'borders', width: 200 },
   tableGrid: { kind: 'tableGrid', width: 224 },
   specialIndent: { kind: 'specialIndent', width: 220 },
   multilevelList: { kind: 'multilevelList', width: 240 },
+  marginsMenu: { kind: 'margins', width: 200 },
+  orientationMenu: { kind: 'orientation', width: 172 },
+  pageSizeMenu: { kind: 'pageSize', width: 200 },
+  columnsMenu: { kind: 'columns', width: 200 },
+  breaksMenu: { kind: 'breaks', width: 172 },
+  lineNumbersMenu: { kind: 'lineNumbers', width: 200 },
+  markupMenu: { kind: 'markup', width: 200 },
+  commentFilterMenu: { kind: 'commentFilter', width: 184 },
+  zoomMenu: { kind: 'zoom', width: 200 },
+  pageColorMenu: { kind: 'pageColor', width: 200 },
+  tableColor: { kind: 'tableColor', width: 236 },
+  tableStyleMore: { kind: 'tableStyles', width: 296 },
+  tableMore: { kind: 'tableOptions', width: 220 },
+  pictureBorder: { kind: 'pictureBorder', width: 236 },
+  pictureStylesMore: { kind: 'pictureStyles', width: 240 },
 };
+
+/** Ribbon controls that toggle state instead of opening a popover or running a command. */
+const RIBBON_CONTROL_ACTIONS: ReadonlyArray<NonNullable<WordRibbonItem['control']>> = [
+  'layoutMore', 'pictureCrop', 'lockAspect', 'hyphenation',
+];
+
+/**
+ * Classic-ribbon galleries keep their own horizontal scrolling flow instead of the
+ * column-major packing Word uses for command groups.
+ */
+const RIBBON_FLOW_EXCLUDED_GROUPS = new Set(['styles', 'tableStyle', 'tableStyleOptions', 'pictureStyle', 'pictureStyles']);
 
 const WORD_METRIC_SCALE = 1;
 /**
@@ -210,7 +245,7 @@ interface OfficeCommandEntry {
 }
 
 const APP_TABS: Record<OfficeApp, RibbonTab[]> = {
-  word: ['home', 'insert', 'layout', 'references', 'review', 'view', 'help'],
+  word: ['home', 'insert', 'draw', 'design', 'layout', 'references', 'mailings', 'review', 'view', 'help'],
   excel: ['home', 'insert', 'formulas', 'data', 'view'],
   ppt: ['home', 'insert', 'slideshow', 'view'],
   pdf: ['home', 'view'],
@@ -875,33 +910,73 @@ export class OfficeWebappComponent implements OnDestroy {
     }
   }
 
+  /**
+   * Panel open/close handles, keyed by the ids declared in `WORD_RIGHT_PANELS`.
+   * Keeping them in one map is what lets `hasRightWordPanel`, `closeRightWordPanels`
+   * and `urlDrawers` stay in sync when a panel is added or removed.
+   */
+  private readonly wordPanelHandles: ReadonlyMap<string, { isOpen: () => boolean; set: (open: boolean) => void }> = new Map([
+    ['info', { isOpen: () => this.infoOpen(), set: (v) => this.infoOpen.set(v) }],
+    ['comments', { isOpen: () => this.commentsOpen(), set: (v) => { this.commentsOpen.set(v); if (!v) this.commentComposeOpen.set(false); } }],
+    ['revisions', { isOpen: () => this.revisionsOpen(), set: (v) => this.revisionsOpen.set(v) }],
+    ['find', { isOpen: () => this.findOpen(), set: (v) => this.findOpen.set(v) }],
+    ['insertTable', { isOpen: () => this.insertTableOpen(), set: (v) => this.insertTableOpen.set(v) }],
+    ['format', { isOpen: () => this.formatOpen(), set: (v) => this.formatOpen.set(v) }],
+    ['layout', { isOpen: () => this.layoutOpen(), set: (v) => this.layoutOpen.set(v) }],
+    ['tableProps', { isOpen: () => this.tablePropsOpen(), set: (v) => this.tablePropsOpen.set(v) }],
+    ['pageSetup', { isOpen: () => this.pageSetupOpen(), set: (v) => this.pageSetupOpen.set(v) }],
+    ['headerFooter', { isOpen: () => this.headerFooterOpen(), set: (v) => this.headerFooterOpen.set(v) }],
+    ['notes', { isOpen: () => this.notesPanelOpen(), set: (v) => this.notesPanelOpen.set(v) }],
+    ['citations', { isOpen: () => this.citationsOpen(), set: (v) => this.citationsOpen.set(v) }],
+    ['toc', { isOpen: () => this.tocOpen(), set: (v) => this.tocOpen.set(v) }],
+    ['mailMerge', { isOpen: () => this.mailMergeOpen(), set: (v) => this.mailMergeOpen.set(v) }],
+    ['access', { isOpen: () => this.accessOpen(), set: (v) => this.accessOpen.set(v) }],
+    ['link', { isOpen: () => this.linkOpen(), set: (v) => this.linkOpen.set(v) }],
+    ['symbol', { isOpen: () => this.symbolOpen(), set: (v) => this.symbolOpen.set(v) }],
+    ['video', { isOpen: () => this.videoOpen(), set: (v) => this.videoOpen.set(v) }],
+    ['spell', { isOpen: () => this.spellOpen(), set: (v) => this.spellOpen.set(v) }],
+    ['clipboardPane', { isOpen: () => this.clipboardPaneOpen(), set: (v) => this.clipboardPaneOpen.set(v) }],
+    ['stylesPane', { isOpen: () => this.stylesPaneOpen(), set: (v) => this.stylesPaneOpen.set(v) }],
+    ['cover', { isOpen: () => this.coverOpen(), set: (v) => this.coverOpen.set(v) }],
+    ['textBox', { isOpen: () => this.textBoxOpen(), set: (v) => this.textBoxOpen.set(v) }],
+    ['watermark', { isOpen: () => this.watermarkOpen(), set: (v) => this.watermarkOpen.set(v) }],
+    ['caption', { isOpen: () => this.captionOpen(), set: (v) => this.captionOpen.set(v) }],
+    ['shapes', { isOpen: () => this.shapesOpen(), set: (v) => this.shapesOpen.set(v) }],
+    ['icons', { isOpen: () => this.iconsOpen(), set: (v) => this.iconsOpen.set(v) }],
+    ['wordChart', { isOpen: () => this.wordChartOpen(), set: (v) => this.wordChartOpen.set(v) }],
+    ['themes', { isOpen: () => this.themesOpen(), set: (v) => this.themesOpen.set(v) }],
+    ['styleSets', { isOpen: () => this.styleSetsOpen(), set: (v) => this.styleSetsOpen.set(v) }],
+    ['thesaurus', { isOpen: () => this.thesaurusOpen(), set: (v) => this.thesaurusOpen.set(v) }],
+    ['index', { isOpen: () => this.indexOpen(), set: (v) => this.indexOpen.set(v) }],
+    ['arrange', { isOpen: () => this.arrangePanel() !== null, set: (v) => this.arrangePanel.set(v ? (this.arrangePanel() ?? 'position') : null) }],
+    ['altText', { isOpen: () => this.altTextOpen(), set: (v) => this.altTextOpen.set(v) }],
+    ['objectSize', { isOpen: () => this.objectSizeOpen(), set: (v) => this.objectSizeOpen.set(v) }],
+    ['shapeFill', { isOpen: () => this.shapeFillOpen(), set: (v) => this.shapeFillOpen.set(v) }],
+    ['shapeOutline', { isOpen: () => this.shapeOutlineOpen(), set: (v) => this.shapeOutlineOpen.set(v) }],
+    ['formatPicture', { isOpen: () => this.formatPictureOpen(), set: (v) => this.formatPictureOpen.set(v) }],
+    ['settings', { isOpen: () => this.settingsOpen(), set: (v) => this.settingsOpen.set(v) }],
+    ['versionHistory', { isOpen: () => this.versionHistoryOpen(), set: (v) => this.versionHistoryOpen.set(v) }],
+    ['wordSmartArt', { isOpen: () => this.wordSmartArtOpen(), set: (v) => this.wordSmartArtOpen.set(v) }],
+    ['paragraphOptions', { isOpen: () => this.paragraphOptionsOpen(), set: (v) => this.paragraphOptionsOpen.set(v) }],
+    ['emoji', { isOpen: () => this.emojiOpen(), set: (v) => this.emojiOpen.set(v) }],
+    ['help', { isOpen: () => this.helpOpen(), set: (v) => this.helpOpen.set(v) }],
+    ['wordCount', { isOpen: () => this.wordCountOpen(), set: (v) => this.wordCountOpen.set(v) }],
+    ['splitCells', { isOpen: () => this.splitCellsOpen(), set: (v) => this.splitCellsOpen.set(v) }],
+    ['erp', { isOpen: () => this.erpOpen(), set: (v) => this.erpOpen.set(v) }],
+    ['share', { isOpen: () => this.shareOpen(), set: (v) => this.shareOpen.set(v) }],
+    ['equation', { isOpen: () => this.equationOpen(), set: (v) => this.equationOpen.set(v) }],
+    ['ink', { isOpen: () => this.inkOpen(), set: (v) => this.inkOpen.set(v) }],
+  ]);
+
   private urlDrawers(): Array<{ name: string; isOpen: () => boolean; set: (value: boolean) => void }> {
-    return [
-      { name: 'comments', isOpen: () => this.commentsOpen(), set: (v) => this.commentsOpen.set(v) },
-      { name: 'revisions', isOpen: () => this.revisionsOpen(), set: (v) => this.revisionsOpen.set(v) },
-      { name: 'info', isOpen: () => this.infoOpen(), set: (v) => this.infoOpen.set(v) },
-      { name: 'erp', isOpen: () => this.erpOpen(), set: (v) => this.erpOpen.set(v) },
-      { name: 'share', isOpen: () => this.shareOpen(), set: (v) => this.shareOpen.set(v) },
-      { name: 'settings', isOpen: () => this.settingsOpen(), set: (v) => this.settingsOpen.set(v) },
-      { name: 'versionHistory', isOpen: () => this.versionHistoryOpen(), set: (v) => this.versionHistoryOpen.set(v) },
-      { name: 'format', isOpen: () => this.formatOpen(), set: (v) => this.formatOpen.set(v) },
-      { name: 'layout', isOpen: () => this.layoutOpen(), set: (v) => this.layoutOpen.set(v) },
-      { name: 'tableProps', isOpen: () => this.tablePropsOpen(), set: (v) => this.tablePropsOpen.set(v) },
-      { name: 'pageSetup', isOpen: () => this.pageSetupOpen(), set: (v) => this.pageSetupOpen.set(v) },
-      { name: 'headerFooter', isOpen: () => this.headerFooterOpen(), set: (v) => this.headerFooterOpen.set(v) },
-      { name: 'notes', isOpen: () => this.notesPanelOpen(), set: (v) => this.notesPanelOpen.set(v) },
-      { name: 'citations', isOpen: () => this.citationsOpen(), set: (v) => this.citationsOpen.set(v) },
-      { name: 'toc', isOpen: () => this.tocOpen(), set: (v) => this.tocOpen.set(v) },
-      { name: 'equation', isOpen: () => this.equationOpen(), set: (v) => this.equationOpen.set(v) },
-      { name: 'ink', isOpen: () => this.inkOpen(), set: (v) => this.inkOpen.set(v) },
-      { name: 'mailMerge', isOpen: () => this.mailMergeOpen(), set: (v) => this.mailMergeOpen.set(v) },
-      { name: 'index', isOpen: () => this.indexOpen(), set: (v) => this.indexOpen.set(v) },
-      { name: 'formatPicture', isOpen: () => this.formatPictureOpen(), set: (v) => this.formatPictureOpen.set(v) },
-      { name: 'spell', isOpen: () => this.spellOpen(), set: (v) => this.spellOpen.set(v) },
-      { name: 'wordCount', isOpen: () => this.wordCountOpen(), set: (v) => this.wordCountOpen.set(v) },
-      { name: 'access', isOpen: () => this.accessOpen(), set: (v) => this.accessOpen.set(v) },
-      { name: 'help', isOpen: () => this.helpOpen(), set: (v) => this.helpOpen.set(v) },
-    ];
+    return WORD_RIGHT_PANELS.filter((panel) => panel.url).map((panel) => {
+      const handle = this.wordPanelHandles.get(panel.id);
+      return {
+        name: panel.id,
+        isOpen: () => handle?.isOpen() ?? false,
+        set: (value: boolean) => handle?.set(value),
+      };
+    });
   }
 
   /** Applies URL query params to the UI (F5 hydration and Back/Forward). */
@@ -947,6 +1022,10 @@ export class OfficeWebappComponent implements OnDestroy {
     }
     const drawer = params.get('drawer');
     for (const entry of this.urlDrawers()) entry.set(entry.name === drawer);
+    const mergeStep = Number(params.get('mergeStep'));
+    if (Number.isFinite(mergeStep) && mergeStep >= 1 && mergeStep <= 4) {
+      this.mergeStep.set(mergeStep as 1 | 2 | 3 | 4);
+    }
   }
 
   /** Writes the route-driven UI state back to the URL without adding history entries. */
@@ -968,6 +1047,7 @@ export class OfficeWebappComponent implements OnDestroy {
       set('ribbon', this.ribbonMode() === 'single' ? null : this.ribbonMode());
       const activeDrawer = this.urlDrawers().find((entry) => entry.isOpen())?.name ?? null;
       set('drawer', activeDrawer);
+      set('mergeStep', activeDrawer === 'mailMerge' && this.mergeStep() !== 1 ? String(this.mergeStep()) : null);
       set('erpSearch', activeDrawer === 'erp' && this.erpSearch() ? this.erpSearch() : null);
       set('erpType', activeDrawer === 'erp' && this.erpTypeFilter() !== 'all' ? this.erpTypeFilter() : null);
       set('erpSort', activeDrawer === 'erp' && this.erpSortKey() !== 'updated_at' ? this.erpSortKey() : null);
@@ -1622,6 +1702,8 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly insertCols = signal(3);
   readonly formatOpen = signal(false);
   readonly navPaneOpen = signal(false);
+  /** True below the desktop dock breakpoint: right panels overlay the canvas instead of shrinking it. */
+  readonly compactShell = signal(typeof window !== 'undefined' ? window.innerWidth < 1180 : false);
   readonly navTab = signal<'headings' | 'find' | 'replace' | 'pages' | 'results'>('headings');
   readonly linkOpen = signal(false);
   readonly linkText = signal('');
@@ -1737,71 +1819,41 @@ export class OfficeWebappComponent implements OnDestroy {
   private typingSyncTimer: ReturnType<typeof setTimeout> | null = null;
   private typingUndoTimer: ReturnType<typeof setTimeout> | null = null;
   private wordTypingUndoPushed = false;
-  readonly hasRightWordPanel = computed(() => (
-    this.infoOpen() || this.commentsOpen() || this.revisionsOpen() || this.findOpen()
-    || this.insertTableOpen() || this.formatOpen() || this.layoutOpen() || this.pageSetupOpen()
-    || this.headerFooterOpen() || this.notesPanelOpen() || this.citationsOpen() || this.tocOpen()
-    || this.mailMergeOpen() || this.accessOpen() || this.linkOpen() || this.symbolOpen()
-    || this.videoOpen() || this.spellOpen() || this.clipboardPaneOpen() || this.stylesPaneOpen()
-    || this.coverOpen() || this.textBoxOpen() || this.watermarkOpen() || this.captionOpen()
-    || this.shapesOpen() || this.iconsOpen() || this.wordChartOpen() || this.themesOpen()
-    || this.styleSetsOpen() || this.thesaurusOpen() || this.indexOpen() || this.arrangePanel() !== null
-    || this.altTextOpen() || this.objectSizeOpen() || this.shapeFillOpen() || this.shapeOutlineOpen()
-    || this.wordSmartArtOpen() || this.paragraphOptionsOpen() || this.emojiOpen() || this.helpOpen()
-    || this.wordCountOpen() || this.splitCellsOpen() || this.erpOpen() || this.shareOpen()
-    || this.settingsOpen() || this.versionHistoryOpen()
-  ));
+  /** Any docked Word panel currently open (drives the canvas reserve). */
+  readonly hasRightWordPanel = computed(() => {
+    for (const handle of this.wordPanelHandles.values()) {
+      if (handle.isOpen()) return true;
+    }
+    return false;
+  });
+
+  /** Id of the open docked panel, or null. Panels are mutually exclusive. */
+  readonly activePanelId = computed(() => {
+    for (const panel of WORD_RIGHT_PANELS) {
+      if (this.wordPanelHandles.get(panel.id)?.isOpen()) return panel.id;
+    }
+    return null;
+  });
+
+  /** Reserved canvas width for the open panel (0 when none is docked). */
+  readonly rightPanelWidth = computed(() => (this.hasRightWordPanel() ? wordPanelReserve(this.activePanelId()) : 0));
 
   closeRightWordPanels(except?: string): void {
-    if (except !== 'info') this.infoOpen.set(false);
-    if (except !== 'comments') { this.commentsOpen.set(false); this.commentComposeOpen.set(false); }
-    if (except !== 'revisions') this.revisionsOpen.set(false);
-    if (except !== 'find') this.findOpen.set(false);
-    if (except !== 'insertTable') this.insertTableOpen.set(false);
-    if (except !== 'format') this.formatOpen.set(false);
-    if (except !== 'layout') this.layoutOpen.set(false);
-    if (except !== 'tableProps') this.tablePropsOpen.set(false);
-    if (except !== 'pageSetup') this.pageSetupOpen.set(false);
-    if (except !== 'headerFooter') this.headerFooterOpen.set(false);
-    if (except !== 'notes') this.notesPanelOpen.set(false);
-    if (except !== 'citations') this.citationsOpen.set(false);
-    if (except !== 'toc') this.tocOpen.set(false);
-    if (except !== 'mailMerge') this.mailMergeOpen.set(false);
-    if (except !== 'access') this.accessOpen.set(false);
-    if (except !== 'link') this.linkOpen.set(false);
-    if (except !== 'symbol') this.symbolOpen.set(false);
-    if (except !== 'video') this.videoOpen.set(false);
-    if (except !== 'spell') this.spellOpen.set(false);
-    if (except !== 'clipboardPane') this.clipboardPaneOpen.set(false);
-    if (except !== 'stylesPane') this.stylesPaneOpen.set(false);
-    if (except !== 'cover') this.coverOpen.set(false);
-    if (except !== 'textBox') this.textBoxOpen.set(false);
-    if (except !== 'watermark') this.watermarkOpen.set(false);
-    if (except !== 'caption') this.captionOpen.set(false);
-    if (except !== 'shapes') this.shapesOpen.set(false);
-    if (except !== 'icons') this.iconsOpen.set(false);
-    if (except !== 'wordChart') this.wordChartOpen.set(false);
-    if (except !== 'themes') this.themesOpen.set(false);
-    if (except !== 'styleSets') this.styleSetsOpen.set(false);
-    if (except !== 'thesaurus') this.thesaurusOpen.set(false);
-    if (except !== 'index') this.indexOpen.set(false);
-    if (except !== 'arrange') this.arrangePanel.set(null);
-    if (except !== 'altText') this.altTextOpen.set(false);
-    if (except !== 'objectSize') this.objectSizeOpen.set(false);
-    if (except !== 'shapeFill') this.shapeFillOpen.set(false);
-    if (except !== 'shapeOutline') this.shapeOutlineOpen.set(false);
-    if (except !== 'formatPicture') this.formatPictureOpen.set(false);
-    if (except !== 'wordSettings') this.settingsOpen.set(false);
-    if (except !== 'versionHistory') this.versionHistoryOpen.set(false);
-    if (except !== 'wordSmartArt') this.wordSmartArtOpen.set(false);
-    if (except !== 'paragraphOptions') this.paragraphOptionsOpen.set(false);
-    if (except !== 'emoji') this.emojiOpen.set(false);
-    if (except !== 'help') this.helpOpen.set(false);
-    if (except !== 'wordCount') this.wordCountOpen.set(false);
-    if (except !== 'splitCells') this.splitCellsOpen.set(false);
-    if (except !== 'erp') this.erpOpen.set(false);
-    if (except !== 'share') this.shareOpen.set(false);
+    for (const [id, handle] of this.wordPanelHandles) {
+      if (id !== except && handle.isOpen()) handle.set(false);
+    }
     this.scheduleRulerAlign();
+  }
+
+  /** Trigger that opened the docked panel; focus returns here on ESC/scrim close. */
+  private panelFocusReturn: HTMLElement | null = null;
+
+  /** Closes the docked panel and restores focus to its trigger (ESC / scrim click). */
+  closeActiveWordPanel(): void {
+    const trigger = this.panelFocusReturn;
+    this.closeRightWordPanels();
+    this.panelFocusReturn = null;
+    if (trigger?.isConnected) trigger.focus();
   }
   readonly miniToolbar = signal<{ x: number; y: number } | null>(null);
   readonly wordContextMenu = signal<{ x: number; y: number; table: boolean; object?: boolean } | null>(null);
@@ -2027,6 +2079,14 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly mergeFind = signal('');
   readonly mergeMessage = signal<string | null>(null);
   readonly mergePanelMode = signal<'main' | 'rules' | 'match' | 'start'>('main');
+  /** Wizard step of the Mail Merge pane (1 start, 2 recipients, 3 fields, 4 preview/finish). */
+  readonly mergeStep = signal<1 | 2 | 3 | 4>(1);
+  readonly mergeSteps: ReadonlyArray<{ id: 1 | 2 | 3 | 4; labelKey: string }> = [
+    { id: 1, labelKey: 'office.mailMerge.step.start' },
+    { id: 2, labelKey: 'office.mailMerge.step.recipients' },
+    { id: 3, labelKey: 'office.mailMerge.step.fields' },
+    { id: 4, labelKey: 'office.mailMerge.step.preview' },
+  ];
   readonly indexOpen = signal(false);
   readonly indexTerm = signal('');
   readonly paragraphOptionsOpen = signal(false);
@@ -2100,7 +2160,7 @@ export class OfficeWebappComponent implements OnDestroy {
       return;
     }
     this.activePopover.set(null);
-    this.closeRightWordPanels('wordSettings');
+    this.closeRightWordPanels('settings');
     this.settingsOpen.set(true);
   }
 
@@ -2268,9 +2328,8 @@ export class OfficeWebappComponent implements OnDestroy {
       ? [...WORD_WEB_BASE_TABS]
       : [...APP_TABS[app]];
     if (app === 'word') {
-      // Word for the web has no Design, Draw or Mailings tab; those command
-      // groups stay reachable through Alt+Q only.
-      // Contextual tabs follow the current selection, like Word 365.
+      // The web ribbon mirrors Word's tab set (Home → Help) including Draw, Design
+      // and Mailings; contextual tabs follow the current selection like Word 365.
       if (this.activeWordObjectTab()) base.splice(2, 0, this.activeWordObjectTab()!);
       if (this.activeWordTable() !== null) base.splice(2, 0, 'table');
     }
@@ -2285,13 +2344,12 @@ export class OfficeWebappComponent implements OnDestroy {
 
   readonly wordRibbonGroups = computed(() => {
     const raw = this.activeTab();
-    // A stale ?tab=draw|design|mailings URL must not resurrect a tab Word for
-    // the web does not have.
+    // Unknown ids (a stale ?tab= bookmark, or another app's tab) fall back to Home.
     const tab = WORD_WEB_BASE_TABS.includes(raw) || raw === 'table' || raw === this.activeWordObjectTab()
       ? raw
       : 'home';
-    // Word's Table Design tab uses the tall ribbon with group captions; the
-    // Picture tab stays on the single-line layout even in single-line mode.
+    // Word's classic ribbon is the tall, captioned layout for every tab; the Table
+    // Design tab always uses it. Every other tab follows the ribbon display mode.
     if (this.ribbonMode() === 'classic' || tab === 'table') return wordClassicGroups(tab as WordRibbonTabId);
     return wordSingleLineGroups(tab as WordRibbonTabId);
   });
@@ -2311,6 +2369,17 @@ export class OfficeWebappComponent implements OnDestroy {
       rows.set(row, bucket);
     }
     return [...rows.entries()].sort((a, b) => a[0] - b[0]).map(([, items]) => items);
+  }
+
+  /**
+   * Word's classic ribbon lays a command group out column-major (a large button or
+   * three small rows per 74 px column). Groups that declare `row` numbers keep their
+   * authored rows; galleries and the single-line ribbon keep their own flow.
+   */
+  ribbonRowFlow(group: WordRibbonGroup): boolean {
+    if (this.ribbonMode() === 'single') return false;
+    if (RIBBON_FLOW_EXCLUDED_GROUPS.has(group.id)) return false;
+    return !group.items.some((item) => item.row);
   }
 
   /** Word 365 Alt+Q searches every Ribbon command plus the File menu actions. */
@@ -4616,6 +4685,13 @@ export class OfficeWebappComponent implements OnDestroy {
   @HostListener('document:pointerdown', ['$event'])
   onDocumentPointerDown(event: PointerEvent): void {
     const target = event.target as HTMLElement | null;
+    if (target && !target.closest('aside')) {
+      const trigger = target.closest('button, [role="button"]') as HTMLElement | null;
+      if (trigger) this.panelFocusReturn = trigger;
+      // Below the dock breakpoint panels float over the canvas, so a click on the
+      // document dismisses them the way a scrim tap does.
+      if (this.compactShell() && this.activePanelId()) this.closeRightWordPanels();
+    }
     if (target?.closest('.op-word-stage')
       && !target.closest('.op-word-image, .op-word-textbox, .op-word-float, .op-word-float-image, .op-word-float-box')
       && (this.selectedWordInline() || this.selectedWordFloats().length)) {
@@ -4651,6 +4727,7 @@ export class OfficeWebappComponent implements OnDestroy {
 
   @HostListener('window:resize')
   onWindowResize(): void {
+    this.compactShell.set(window.innerWidth < 1180);
     this.scheduleRulerAlign();
     this.scheduleRibbonOverflowMeasure();
   }
@@ -4680,6 +4757,7 @@ export class OfficeWebappComponent implements OnDestroy {
       if (this.wordContextMenu()) { this.wordContextMenu.set(null); return; }
       if (this.pictureCropMode()) { this.pictureCropMode.set(false); this.pictureCropDraft.set(null); return; }
       if (this.commandSearchOpen()) { this.toggleCommandSearch(false); return; }
+      if (this.activePanelId()) { this.closeActiveWordPanel(); return; }
     }
     if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'q' && this.doc() && !inAnyInput) {
       event.preventDefault();
@@ -7353,6 +7431,7 @@ export class OfficeWebappComponent implements OnDestroy {
       return;
     }
     this.mailMergeOpen.set(true);
+    this.mergeStep.set(1);
     this.citationsOpen.set(false);
     this.tocOpen.set(false);
     this.mergePanelMode.set('main');
@@ -7450,6 +7529,16 @@ export class OfficeWebappComponent implements OnDestroy {
     const next = current + delta;
     if (next < 0 || next >= state.recipients.length) return;
     this.mailMerge.set({ ...state, previewIndex: next });
+  }
+
+  mergeStepNext(): void {
+    const next = Math.min(4, this.mergeStep() + 1) as 1 | 2 | 3 | 4;
+    this.mergeStep.set(next);
+  }
+
+  mergeStepPrev(): void {
+    const prev = Math.max(1, this.mergeStep() - 1) as 1 | 2 | 3 | 4;
+    this.mergeStep.set(prev);
   }
 
   private mergeInsertIndex(): number {
@@ -11678,7 +11767,7 @@ export class OfficeWebappComponent implements OnDestroy {
         let used = 0;
         for (const group of groups) {
           const id = group.getAttribute('data-group') ?? '';
-          const width = group.offsetWidth + 6;
+          const width = group.offsetWidth + 2;
           if (used + width > available) overflowed.push(id);
           else used += width;
         }
@@ -11699,11 +11788,17 @@ export class OfficeWebappComponent implements OnDestroy {
       .filter((group) => hidden.has(group.id))
       .flatMap((group) => group.items)
       .filter((item) => !item.disabled && !item.hiddenFromRibbon)
+      // A control only reaches the overflow menu when it can be re-dispatched:
+      // popovers reopen their panel, toggles flip their state. Numeric spin boxes
+      // have no menu form, so they are skipped instead of rendering a dead entry.
+      .filter((item) => !item.control || RIBBON_CONTROL_POPOVERS[item.control] !== undefined
+        || RIBBON_CONTROL_ACTIONS.includes(item.control))
       .map((item) => ({
         labelKey: item.labelKey,
         // Controls render no `[data-id]` of their own when their group is hidden,
-        // so dispatch them to the popover they own instead of clicking nothing.
-        command: item.control && RIBBON_CONTROL_POPOVERS[item.control]
+        // so dispatch them through their popover/toggle handler instead of
+        // clicking a node that is not in the document.
+        command: item.control && (RIBBON_CONTROL_POPOVERS[item.control] || RIBBON_CONTROL_ACTIONS.includes(item.control))
           ? `ribbonControl:${item.control}`
           : `ribbonItem:${item.id}`,
         icon: item.id,
@@ -11821,7 +11916,17 @@ export class OfficeWebappComponent implements OnDestroy {
     if (command.startsWith('ribbonControl:')) {
       const control = command.slice('ribbonControl:'.length) as NonNullable<WordRibbonItem['control']>;
       const popover = RIBBON_CONTROL_POPOVERS[control];
-      if (popover) this.openPopoverAt(popover.kind, popover.alignRight ?? true, popover.width);
+      if (popover) {
+        this.openPopoverAt(popover.kind, popover.alignRight ?? true, popover.width);
+        return;
+      }
+      switch (control) {
+        case 'layoutMore': this.toggleLayout(); break;
+        case 'pictureCrop': this.togglePictureCropMode(); break;
+        case 'lockAspect': this.wordLockAspect.set(!this.wordLockAspect()); break;
+        case 'hyphenation': this.applyWordHyphenation(this.hyphenationMode() === 'automatic' ? 'none' : 'automatic'); break;
+        default: break;
+      }
       return;
     }
     if (command.startsWith('ribbonItem:')) {
@@ -13264,6 +13369,27 @@ export class OfficeWebappComponent implements OnDestroy {
       ? Math.max(8, Math.round(rect.top - 220))
       : Math.min(Math.max(8, Math.round(rect.bottom + 4)), Math.max(8, window.innerHeight - maxBottom));
     this.activePopover.set({ kind, x, y: preferTop });
+    this.keepPopoverInViewport(kind);
+  }
+
+  /**
+   * Long popovers (font picker, galleries) can be taller than the fixed 340/370 px
+   * assumption used above; after render, lift the panel so it never leaves the viewport.
+   */
+  private keepPopoverInViewport(kind: WordPopoverKind): void {
+    queueMicrotask(() => {
+      const popover = this.hostRef.nativeElement.querySelector<HTMLElement>('.op-popover');
+      if (!popover) return;
+      const current = this.activePopover();
+      if (!current || current.kind !== kind) return;
+      const height = popover.getBoundingClientRect().height;
+      const viewport = window.innerHeight;
+      if (height <= 0) return;
+      if (current.y + height > viewport - 8) {
+        const y = Math.max(8, viewport - height - 8);
+        if (y < current.y) this.activePopover.set({ ...current, y: Math.round(y) });
+      }
+    });
   }
 
   commitFontSizeInput(raw: string): void {

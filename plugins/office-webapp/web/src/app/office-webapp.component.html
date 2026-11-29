@@ -399,7 +399,7 @@
             <div class="op-rb-group" [attr.data-group]="group.id" [class.op-rb-hidden-group]="isRibbonGroupHidden(group.id)" [style.--thumb-accent]="word()?.theme?.accent ?? null">
               <div class="op-rb-group-body">
                 @for (row of ribbonRows(group); track $index) {
-                <div class="op-rb-row" [class.op-rb-row-compact]="row[0]?.compactRow">
+                <div class="op-rb-row" [class.op-rb-row-flow]="ribbonRowFlow(group)" [class.op-rb-row-compact]="row[0]?.compactRow">
                 @for (item of row; track item.id) {
                   @switch (item.control ?? item.id) {
                     @case ('fontName') {
@@ -553,7 +553,7 @@
                       }
                     }
                     @case ('marginsMenu') {
-                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'marginsMenu'"
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [class.op-rb-large]="item.large" [attr.data-id]="'marginsMenu'"
                               (click)="openPopover('margins', $event, false, 210)" [title]="'office.rb.margins' | translate">
                         <span class="op-rb-icon" [innerHTML]="iconHtml('marginsMenu')"></span>
                         <span class="op-rb-label">{{ 'office.rb.margins' | translate }}</span>
@@ -561,7 +561,7 @@
                       </button>
                     }
                     @case ('orientationMenu') {
-                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'orientationMenu'"
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [class.op-rb-large]="item.large" [attr.data-id]="'orientationMenu'"
                               (click)="openPopover('orientation', $event, false, 180)" [title]="'office.rb.orientation' | translate">
                         <span class="op-rb-icon" [innerHTML]="iconHtml('orientationMenu')"></span>
                         <span class="op-rb-label">{{ 'office.rb.orientation' | translate }}</span>
@@ -569,7 +569,7 @@
                       </button>
                     }
                     @case ('pageSizeMenu') {
-                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'pageSizeMenu'"
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [class.op-rb-large]="item.large" [attr.data-id]="'pageSizeMenu'"
                               (click)="openPopover('pageSize', $event, false, 180)" [title]="'office.rb.pageSize' | translate">
                         <span class="op-rb-icon" [innerHTML]="iconHtml('pageSizeMenu')"></span>
                         <span class="op-rb-label">{{ 'office.rb.pageSize' | translate }}</span>
@@ -577,7 +577,7 @@
                       </button>
                     }
                     @case ('columnsMenu') {
-                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'columnsMenu'"
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [class.op-rb-large]="item.large" [attr.data-id]="'columnsMenu'"
                               (click)="openPopover('columns', $event, false, 184)" [title]="'office.rb.columns' | translate">
                         <span class="op-rb-icon" [innerHTML]="iconHtml('columnsMenu')"></span>
                         <span class="op-rb-label">{{ 'office.rb.columns' | translate }}</span>
@@ -585,7 +585,7 @@
                       </button>
                     }
                     @case ('breaksMenu') {
-                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'breaksMenu'"
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [class.op-rb-large]="item.large" [attr.data-id]="'breaksMenu'"
                               (click)="openPopover('breaks', $event, false, 200)" [title]="'office.rb.group.breaks' | translate">
                         <span class="op-rb-icon" [innerHTML]="iconHtml('breaksMenu')"></span>
                         <span class="op-rb-label">{{ 'office.rb.group.breaks' | translate }}</span>
@@ -593,7 +593,7 @@
                       </button>
                     }
                     @case ('pageColorMenu') {
-                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'pageColorMenu'"
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [class.op-rb-large]="item.large" [attr.data-id]="'pageColorMenu'"
                               (click)="openPopover('pageColor', $event, false, 236)" [title]="'office.word.pageColor' | translate">
                         <span class="op-rb-icon op-icon-layered" [style.--op-swatch]="pageColor() || '#ffffff'" [innerHTML]="layeredIcon('color_background', 'color_background_accent')"></span>
                         <span class="op-rb-label">{{ 'office.word.pageColor' | translate }}</span>
@@ -601,7 +601,7 @@
                       </button>
                     }
                     @case ('markupMenu') {
-                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'markup'"
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [class.op-rb-large]="item.large" [attr.data-id]="'markup'"
                               (click)="openPopover('markup', $event, false, 200)" [title]="'office.rb.markup' | translate">
                         <span class="op-rb-icon" [innerHTML]="iconHtml('markup')"></span>
                         <span class="op-rb-label">{{ 'office.rb.markup' | translate }}</span>
@@ -609,7 +609,7 @@
                       </button>
                     }
                     @case ('zoomMenu') {
-                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [attr.data-id]="'zoom'"
+                      <button type="button" class="op-rb op-rb-drop op-rb-pop-trigger" [class.op-rb-large]="item.large" [attr.data-id]="'zoom'"
                               (click)="openPopover('zoom', $event, false, 180)" [title]="'office.status.zoom' | translate">
                         <span class="op-rb-icon" [innerHTML]="uiIcon('zoom_in')"></span>
                         <span class="op-rb-label">{{ zoom() }}%</span>
@@ -680,7 +680,7 @@
                     @case ('zoom') {
                       <select class="op-rb-select" [value]="zoom()" (change)="setWordZoom(+$any($event.target).value)"
                               [title]="'office.status.zoom' | translate" [attr.aria-label]="'office.status.zoom' | translate">
-                        @for (value of [50, 75, 100, 125, 150, 200]; track value) { <option [value]="value">{{ value }}%</option> }
+                        @for (value of [50, 75, 100, 125, 150, 200]; track value) { <option [value]="value" [selected]="value === zoom()">{{ value }}%</option> }
                       </select>
                     }
                     @case ('borderLine') {
@@ -1001,7 +1001,12 @@
 
   <main class="op-workspace" [class.op-workspace-nav]="navPaneOpen() && app() === 'word'"
         [class.op-workspace-comments]="commentsOpen() && app() === 'word'"
-        [class.op-workspace-panel-right]="hasRightWordPanel() && app() === 'word'">
+        [class.op-workspace-panel-right]="hasRightWordPanel() && app() === 'word'"
+        [attr.data-panel]="app() === 'word' ? activePanelId() : null"
+        [style.--op-word-panel-w]="app() === 'word' && rightPanelWidth() ? rightPanelWidth() + 'px' : null">
+    @if (app() === 'word' && compactShell() && activePanelId()) {
+      <div class="op-panel-scrim" aria-hidden="true" (click)="closeActiveWordPanel()"></div>
+    }
     @if (error()) {
       <div class="op-error" role="alert">
         <span>{{ errorMessageKey(error()!) | translate }}</span>
@@ -3145,6 +3150,20 @@
           <strong>{{ 'office.mailMerge.title' | translate }}</strong>
           <button type="button" class="op-text-btn" (click)="toggleMailMerge()">{{ 'office.action.close' | translate }}</button>
         </div>
+        <div class="op-merge-steps" role="tablist">
+          @for (step of mergeSteps; track step.id) {
+            <button type="button" role="tab" class="op-merge-step"
+                    [class.op-merge-step-active]="mergeStep() === step.id"
+                    [attr.aria-selected]="mergeStep() === step.id"
+                    (click)="mergeStep.set(step.id)"
+                    [title]="step.labelKey | translate" [attr.aria-label]="step.labelKey | translate">
+              <span class="op-merge-step-num">{{ step.id }}</span>
+              <span class="op-merge-step-text">{{ step.labelKey | translate }}</span>
+            </button>
+          }
+        </div>
+        <input #mergeFileInput type="file" accept=".csv,.xlsx,.txt" hidden (change)="loadMergeData($event)" />
+        @if (mergeStep() === 1) {
         <label class="op-hf-field">
           <span>{{ 'office.mailMerge.target' | translate }}</span>
           <select class="op-share-select" [value]="mailMerge().target" (change)="setMergeTarget($any($event.target).value)">
@@ -3153,12 +3172,18 @@
             <option value="labels">{{ 'office.mailMerge.labels' | translate }}</option>
           </select>
         </label>
-        <input #mergeFileInput type="file" accept=".csv,.xlsx,.txt" hidden (change)="loadMergeData($event)" />
+        }
+        @if (mergeStep() === 2) {
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" (click)="pickMergeData()">{{ 'office.mailMerge.choose' | translate }}</button>
         </div>
         @if (mailMerge().sourceName) {
           <p class="op-hf-hint">{{ mailMerge().sourceName }} — {{ mailMerge().recipients.length }} {{ 'office.mailMerge.recipients' | translate }}</p>
+        }
+        }
+        @if (mergeStep() === 3) {
+        @if (!mailMerge().sourceName) {
+          <p class="op-hf-hint">{{ 'office.mailMerge.noData' | translate }}</p>
         }
         @if (mailMerge().fields.length) {
           <label class="op-hf-field">
@@ -3185,6 +3210,11 @@
             </select>
           </label>
         }
+        }
+        @if (mergeStep() === 4) {
+        @if (!mailMerge().sourceName) {
+          <p class="op-hf-hint">{{ 'office.mailMerge.noData' | translate }}</p>
+        }
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" [class.op-rb-active]="mailMerge().highlight" (click)="toggleMergeHighlight()">{{ 'office.mailMerge.highlight' | translate }}</button>
           <button type="button" class="op-text-btn" [class.op-rb-active]="mailMerge().previewIndex !== null" (click)="toggleMergePreview()">{{ 'office.mailMerge.preview' | translate }}</button>
@@ -3202,6 +3232,8 @@
             </button>
           </div>
         }
+        }
+        @if (mergeStep() === 3) {
         <div class="op-track-actions">
           <button type="button" class="op-text-btn" [class.op-rb-active]="mergePanelMode() === 'rules'"
                   (click)="mergePanelMode.set(mergePanelMode() === 'rules' ? 'main' : 'rules')">{{ 'office.mailMerge.rules' | translate }}</button>
@@ -3251,6 +3283,8 @@
             <button type="button" class="op-text-btn" (click)="insertMergeRuleNow()">{{ 'office.mailMerge.insertRule' | translate }}</button>
           </div>
         }
+        }
+        @if (mergeStep() === 2) {
         @if (mailMerge().recipients.length) {
           <label class="op-hf-field">
             <span>{{ 'office.mailMerge.find' | translate }}</span>
@@ -3272,6 +3306,8 @@
             }
           </div>
         }
+        }
+        @if (mergeStep() === 4) {
         @if (mailMerge().errors.length) {
           <div class="op-note-list">
             @for (error of mailMerge().errors; track error) {
@@ -3282,6 +3318,18 @@
         @if (mergeMessage()) {
           <p class="op-hf-hint">{{ mergeMessage()! | translate }}</p>
         }
+        }
+        <div class="op-merge-nav">
+          <button type="button" class="op-text-btn" (click)="mergeStepPrev()" [disabled]="mergeStep() === 1">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
+            <span>{{ 'office.mailMerge.back' | translate }}</span>
+          </button>
+          <span class="op-hf-hint">{{ mergeStep() }} / {{ mergeSteps.length }}</span>
+          <button type="button" class="op-text-btn" (click)="mergeStepNext()" [disabled]="mergeStep() === mergeSteps.length">
+            <span>{{ 'office.mailMerge.forward' | translate }}</span>
+            <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_right')"></span>
+          </button>
+        </div>
       </aside>
     }
 

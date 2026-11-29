@@ -19,6 +19,18 @@
   --op-surface: #ffffff;
   --op-subtle: #f3f4f6;
   --op-accent: #2563eb;
+  /* Overlay stacking ladder: every floating layer uses one of these tokens. */
+  --op-z-scrim: 15;
+  --op-z-panel: 20;
+  --op-z-nav: 22;
+  --op-z-mini-toolbar: 55;
+  --op-z-context: 60;
+  --op-z-ribbon-overlay: 65;
+  --op-z-backstage: 70;
+  --op-z-menu: 80;
+  --op-z-popover: 90;
+  --op-z-toast: 95;
+  --op-z-present: 100;
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -134,7 +146,7 @@
 
 .op-context-menu {
   position: fixed;
-  z-index: 60;
+  z-index: var(--op-z-context, 60);
   width: 224px;
   padding: 4px 0;
   border: 1px solid var(--op-border);
@@ -167,7 +179,7 @@
 
 .op-mini-toolbar {
   position: fixed;
-  z-index: 55;
+  z-index: var(--op-z-mini-toolbar, 55);
   display: flex;
   align-items: center;
   gap: 2px;
@@ -325,7 +337,7 @@
 }
 
 /* Word's File tab opens a full-page backstage, not a dropdown. */
-.op-backstage { position: fixed; inset: 0; z-index: 70; display: grid; grid-template-columns: 258px 1fr; background: #fff; }
+.op-backstage { position: fixed; inset: 0; z-index: var(--op-z-backstage, 70); display: grid; grid-template-columns: 258px 1fr; background: #fff; }
 .op-backstage-rail { display: flex; flex-direction: column; gap: 1px; padding: 10px 8px; background: #f3f2f1; border-right: 1px solid #e0e0e0; overflow: auto; }
 .op-backstage-back { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 2px 8px 14px; border: 0; border-radius: 50%; background: #185abd; color: #fff; cursor: pointer; }
 .op-backstage-back:hover { background: #124a9e; }
@@ -373,11 +385,11 @@
   overflow: hidden;
 }
 .op-ribbon-word {
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   scrollbar-width: none;
 }
-.op-shell-word .op-ribbon-word { overflow: hidden; }
+.op-shell-word .op-ribbon-word { overflow-x: clip; overflow-y: visible; }
 .op-ribbon-word::-webkit-scrollbar { display: none; }
 .op-ribbon-word .op-rb-group[data-group='clipboard'] .op-rb-row {
   display: grid;
@@ -696,55 +708,55 @@
 /* Word's Layout page-setup group uses 72 px icon-over-label buttons with 24 px icons
    (measured Margins 47x72 at x8, Orientation 64, Size 40, Columns 50, Breaks 40,
    Line Numbers 63, all on a y90 baseline). */
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='pageSetup'] .op-rb {
-  height: 72px; flex: 0 0 72px; flex-direction: column; justify-content: flex-start;
-  align-items: center; padding: 4px 3px 0; gap: 2px;
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] .op-rb-large {
+  height: 72px; flex: 0 0 72px; flex-direction: column; justify-content: center;
+  align-items: center; align-content: center; padding: 0 3px; gap: 2px;
 }
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='pageSetup'] .op-rb .op-rb-icon {
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] .op-rb-large .op-rb-icon {
   width: 24px; height: 24px; flex: 0 0 24px;
 }
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='pageSetup'] .op-rb .op-rb-label {
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] .op-rb-large .op-rb-label {
   display: block; font-size: 10.5px; line-height: 11px; text-align: center; max-width: 84px;
+}
+/* Word keeps Breaks / Line Numbers / Hyphenation as 24 px rows in the same group. */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] .op-rb:not(.op-rb-large) {
+  height: 24px; padding: 0 3px; gap: 4px; justify-content: flex-start;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] .op-rb:not(.op-rb-large) .op-rb-icon {
+  width: 16px; height: 16px; flex: 0 0 16px;
+}
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] .op-rb:not(.op-rb-large) .op-rb-label {
+  font-size: 11.5px;
 }
 /* Word's six page-setup buttons start 4 px further left (measured Margins x8 vs the
    plugin's 17); the sweep 0/-2/-4/-5/-6/-8/-10 bottoms out at -4. */
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] { margin-left: -4px; }
-/* Word's Proofing group: Editor / Spelling / Word Count are 24 px icons on 36 px
-   rows, while Check Accessibility is 72 px tall with a two-line label (measured
-   widths 40/63/46/68 on a 24 px icon). */
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb.op-rb-large {
-  height: 36px; flex: 0 0 36px; min-width: 0; padding: 0 2px; flex-direction: row; gap: 3px;
+/* Word's Proofing group: Spelling / Thesaurus / Word Count are 24 px rows, while
+   Check Accessibility is a 72 px tile with a two-line label. */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='proofing'] .op-rb.op-rb-large {
+  height: 24px; min-width: 0; padding: 0 2px; flex-direction: row; gap: 3px;
 }
 /* Word opens this group with its Editor command (8..48 px), but the plugin does
    not ship that service-backed command; no empty slot is reserved. */
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] { padding-left: 0; }
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb .op-rb-icon {
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='proofing'] .op-rb .op-rb-icon {
   width: 24px; height: 24px; flex: 0 0 24px;
 }
 /* Word labels Spelling / Word Count / Check Accessibility. Owner decision: show the
    Vietnamese labels for content parity even though they measure ~0.6 worse here. */
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb .op-rb-label { display: block; font-size: 12px; }
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb[data-id='spelling'] { min-width: 63px; }
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb[data-id='wordCount'] { min-width: 46px; }
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb[data-id='accessibility'],
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb[data-id='markAllRead'] {
-  height: 72px; flex: 0 0 72px; min-width: 68px; flex-direction: column; justify-content: flex-start; padding-top: 4px; gap: 2px;
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='proofing'] .op-rb .op-rb-label { display: block; font-size: 12px; }
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='proofing'] .op-rb[data-id='spelling'] { min-width: 63px; }
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='proofing'] .op-rb[data-id='wordCount'] { min-width: 46px; }
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='proofing'] .op-rb[data-id='accessibility'] {
+  height: 72px; min-width: 68px; flex-direction: column; justify-content: flex-start; padding-top: 4px; gap: 2px;
 }
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb[data-id='accessibility'] .op-rb-label,
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='proofing'] .op-rb[data-id='markAllRead'] .op-rb-label {
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='proofing'] .op-rb[data-id='accessibility'] .op-rb-label {
   display: block; font-size: 10.5px; line-height: 11px; text-align: center; max-width: 64px;
 }
 /* Word's Editing group stacks Find / Replace / Select with 16 px icons and a visible
-   label on each row. Word's rows sit on a 26 px pitch; the rows must track the group
-   box (width: 100%) or the split's 24 px caret pushes them past the group border. */
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-row {
-  flex-direction: column; align-items: flex-start; gap: 0; width: 100%; min-width: 0;
-}
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-group-body {
-  gap: 0; margin-top: -7px;
-}
+   label on each 24 px row (three rows fill the 74 px group body). */
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb {
-  height: 26px; flex: 0 0 26px; padding: 0 2px; flex-direction: row; justify-content: flex-start; gap: 6px;
+  height: 24px; padding: 0 2px; flex-direction: row; justify-content: flex-start; gap: 6px;
 }
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb .op-rb-icon {
   width: 16px; height: 16px; flex: 0 0 16px;
@@ -758,7 +770,7 @@
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb[data-id='selectAll'] { min-width: 60px; }
 /* Word's Editing group is 113 px wide in English; the Vietnamese rows need 76 px of
    button plus the group's 12 px padding, so the box is 88 px wide. */
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='editing'] { width: 88px; min-width: 88px; flex: 0 0 88px; }
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='editing'] { width: auto; min-width: 88px; flex: 0 0 auto; }
 /* The classic group is a 92 px box with a 10 px top pad; three 26 px rows plus the
    14 px caption only fit when the rows start on the box edge, so this group alone
    pulls its body up by the full pad instead of overlapping the caption. */
@@ -868,31 +880,26 @@
 }
 .op-ribbon-word .op-rb-group-body { display: flex; flex-direction: column; gap: 0; max-height: none; }
 .op-rb-row { display: flex; align-items: center; flex-wrap: wrap; gap: 1px; }
-/* Long-label groups wrap into rows instead of stretching the ribbon off-screen. */
-.op-ribbon-word .op-rb-group[data-group='tracking'] .op-rb-row,
-.op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-row,
-.op-ribbon-word .op-rb-group[data-group='show'] .op-rb-row,
-.op-ribbon-word .op-rb-group[data-group='reviewComments'] .op-rb-row { flex-wrap: wrap; max-width: 310px; }
 .op-rb-group { padding: 2px 3px 0; }
 .op-rb-large { min-width: 44px; padding: 3px 2px; }
-.op-rb-large .op-rb-label { font-size: 10.5px; max-width: 50px; }
-/* Insert has 8 groups; Word still shows them all at 1440, so tighten this tab alone. */
-.op-ribbon-word[data-tab='insert'] .op-rb-group { padding: 2px 2px 0; }
+.op-rb-large .op-rb-label { font-size: 10.5px; max-width: 62px; }
+.op-ribbon-word .op-rb-group[data-group='pageSetup'] .op-rb[data-id='columnsMore'] {
+  height: 26px; padding: 0 8px; border: 1px solid var(--op-word-border); border-radius: 2px;
+}/* Insert has 8 groups; Word still shows them all at 1440, so tighten this tab alone. */
+.op-ribbon-word[data-tab='insert'] .op-rb-group { padding: 2px 1px 0; }
 .op-ribbon-word[data-tab='insert'] .op-rb-large { min-width: 40px; padding: 2px 1px; }
-.op-ribbon-word[data-tab='insert'] .op-rb-large .op-rb-label { max-width: 46px; }
 .op-rb { padding: 0 4px; }
 /* Narrow laptop screens (1280): Word still shows every group, so tighten the metrics. */
 @media (max-width: 1366px) {
   .op-rb-group { padding: 2px 2px 0; }
   .op-rb-large { min-width: 40px; padding: 2px 1px; }
-  .op-rb-large .op-rb-label { max-width: 46px; }
+  .op-rb-large .op-rb-label { max-width: 58px; }
   .op-rb { padding: 0 3px; }
   .op-ribbon-word .op-rb-select { max-width: 68px; }
   .op-ribbon-word .op-rb { padding: 0 2px; font-size: 10.5px; }
 }
-/* Arrange: Word keeps these as small rows (Align/Group/Rotate/Selection Pane),
-   not eight 60 px tiles, so the group fits inside the 104 px ribbon band. */
-.op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-row { max-width: 344px; }
+/* Arrange: Word keeps these as small icon+label rows (Align/Group/Rotate/Selection
+   Pane), not eight 60 px tiles, so the column flow stacks three per 74 px column. */
 .op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-split-block { height: 18px; }
 .op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-large {
   flex-direction: row; justify-content: flex-start; gap: 3px;
@@ -900,12 +907,16 @@
 }
 .op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-large .op-rb-icon { width: 14px; height: 14px; flex: 0 0 14px; }
 .op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-large .op-rb-label {
-  max-width: 68px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 78px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 @media (max-width: 1366px) {
-  .op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-row { max-width: 322px; }
   .op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-large { min-width: 68px; }
 }
+/* Layout > Paragraph: Word's indents and spacing are compact 24 px spinner rows that
+   stack two per column; the label sits left of the 60 px value box. */
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-metric { height: 24px; gap: 4px; padding: 0 2px; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-metric-box { width: 62px; height: 22px; padding-left: 4px; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-metric-input { width: 26px; }
 /* Split buttons (Paste/Find/Replace/Select) keep Word's caret on the right. */
 .op-rb-split { display: inline-flex; align-items: stretch; }
 .op-rb-split > .op-rb { flex: 1 1 auto; }
@@ -920,7 +931,7 @@
 .op-rb-launcher { position: absolute; right: 3px; bottom: 3px; width: 12px; height: 12px; padding: 0; border: 0; background: none; cursor: pointer; }
 .op-rb-launcher-icon { display: block; width: 7px; height: 7px; margin: 2px; border-right: 1px solid #7a7a7a; border-bottom: 1px solid #7a7a7a; }
 .op-rb-launcher:hover .op-rb-launcher-icon { border-color: #185abd; }
-.op-rb-menu { position: fixed; z-index: 80; min-width: 168px; padding: 3px 0; border: 1px solid #d0d0d0; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .14); }
+.op-rb-menu { position: fixed; z-index: var(--op-z-menu, 80); min-width: 168px; padding: 3px 0; border: 1px solid #d0d0d0; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .14); }
 .op-rb-menu button { display: block; width: 100%; padding: 5px 12px; border: 0; background: none; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
 .op-rb-menu button:hover { background: #f3f2f1; }
 .op-ribbon-word .op-rb-group[data-group='font'] .op-rb-row { width: auto; flex-wrap: nowrap; gap: 1px; }
@@ -933,7 +944,6 @@
 .op-rb-highlight-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; appearance: none; }
 .op-ribbon-word .op-rb-group[data-group='paragraph'] .op-rb-row { flex-wrap: nowrap; }
 .op-ribbon-word .op-rb-group[data-group='paragraph'] .op-rb-select { width: 34px; max-width: 34px; }
-.op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-row { flex-direction: column; align-items: stretch; width: 108px; flex-wrap: nowrap; }
 .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb { justify-content: flex-start; height: 26px; font-size: 12px; }
 .op-ribbon-word .op-rb-styles { border: 1px solid #e0e0e0; padding: 1px; width: 396px; }
 .op-ribbon-word .op-rb-style-card { border: 0; width: 74px; height: 68px; }.op-ribbon-word .op-rb-style-card:hover { background: #f3f2f1; border: 0; }
@@ -1252,8 +1262,9 @@
 .op-word-ruler {
   position: relative;
   width: 816px;
-  height: 16px;
+  height: 18px;
   margin: 0 auto 2px;
+  overflow: hidden;
   /* Word hangs its ticks from the top edge: 1/8", 1/4", 1/2" and 1" get longer. */
   background:
     repeating-linear-gradient(to right, #8a8a8a 0 1px, transparent 1px 12px) 0 0/100% 3px no-repeat,
@@ -1287,7 +1298,7 @@
 .op-word-body:not(.op-word-columns) { display: contents; }
 .op-word-body.op-word-columns { position: relative; z-index: 1; }
 .op-word-body.op-word-columns .op-word-table { max-width: 100%; width: 100% !important; table-layout: fixed; }
-.op-toast { position: fixed; right: 16px; bottom: 48px; z-index: 60; padding: 6px 12px; background: #111827; color: #f9fafb; font-size: 12px; border: 1px solid #374151; }
+.op-toast { position: fixed; right: 16px; bottom: 48px; z-index: var(--op-z-toast, 95); padding: 6px 12px; background: #111827; color: #f9fafb; font-size: 12px; border: 1px solid #374151; }
 .op-word-link { color: #0563c1; text-decoration: underline; }
 .op-word-anchor { color: inherit; text-decoration: none; }
 .op-merge-field { background: #fff2cc; }
@@ -1365,6 +1376,27 @@
 .op-table-props .op-table-props-check input[type='checkbox'] { width: 14px; height: 14px; }
 .op-hf-check { display: flex; align-items: center; gap: 6px; margin: 8px 0; font-size: 12px; color: #374151; }
 .op-hf-hint { margin: 8px 0 0; color: #6b7280; font-size: 11px; }
+.op-merge-steps { display: flex; align-items: stretch; gap: 2px; margin: 0 0 8px; }
+.op-merge-step {
+  display: flex; flex: 1 1 0; min-width: 0; min-height: 34px; align-items: flex-start; gap: 4px;
+  padding: 4px 5px; border: 1px solid var(--op-border); background: #fff;
+  color: #374151; cursor: pointer; text-align: start;
+}
+.op-merge-step:hover { background: #f3f4f6; }
+.op-merge-step-active { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+.op-merge-step-num {
+  display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+  width: 16px; height: 16px; border-radius: 999px; background: #e5e7eb;
+  color: #374151; font-size: 10px; font-weight: 600;
+}
+.op-merge-step-active .op-merge-step-num { background: #2563eb; color: #fff; }
+.op-merge-step-text {
+  display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  font-size: 10px; line-height: 1.15; overflow-wrap: anywhere;
+}
+.op-merge-nav { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--op-border); }
+.op-merge-nav .op-text-btn { display: inline-flex; align-items: center; gap: 2px; }
+.op-merge-nav .op-text-btn[disabled] { cursor: default; opacity: .45; }
 
 .op-excel-stage { padding: 8px 12px 24px; }
 .op-formula-bar {
@@ -1407,22 +1439,43 @@
 .op-ppt-notes { min-height: 120px; resize: vertical; font: inherit; }
 
 /* Office 365-style Word ribbon */
-.op-ribbon-word { align-items: stretch; gap: 0; padding: 2px 4px 0; height: 104px; min-height: 104px; overflow-x: auto; overflow-y: hidden; }
+.op-ribbon-word { align-items: stretch; gap: 0; padding: 2px 4px 0; height: auto; min-height: 104px; overflow-x: clip; overflow-y: visible; }
 /* Word's Picture > Size group stays one row: stacking measured 16.59 at Word's own
    column and 17.63 when shifted there, moving the gallery chevron into the Border
    group measured 16.38, while one row with the shorter copy measures 14.98. The
    value boxes are already Word's 70 px, so the tab keeps that order. */
 .op-rb-group { display: flex; flex-direction: column; justify-content: flex-start; border-right: 1px solid var(--op-word-border, #e5e7eb); padding: 2px 6px 0; flex: 0 0 auto; }
 /* Classic ribbon group box: Word's groups are 92 px tall, rows 24 px with a 5 px
-   gap, caption 16 px at the bottom (measured live: 306x92 at 1912x875). */
-.op-ribbon-word:not(.op-ribbon-single) .op-rb-group { height: 92px; padding-top: 10px; }
-.op-ribbon-word:not(.op-ribbon-single) .op-rb-group-body { gap: 5px 1px; }
+   gap, caption 16 px pinned to the bottom (measured live: 306x92 at 1912x875).
+   The height is a minimum so a taller group grows instead of clipping its rows. */
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group { height: auto; min-height: 92px; padding-top: 2px; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group-body { gap: 3px 1px; max-height: none; flex: 0 0 auto; }
 .op-ribbon-word:not(.op-ribbon-single) .op-rb-group-label {
-  height: 14px; font-size: 10px; line-height: 14px; padding: 0; margin-top: auto;
+  height: 16px; font-size: 10px; line-height: 16px; padding: 0; margin-top: auto;
 }
 .op-shell-dark .op-ribbon-word:not(.op-ribbon-single) .op-rb-group-label { color: #d2d0ce; }
-.op-ribbon-word:not(.op-ribbon-single) .op-rb { min-width: 28px; justify-content: center; padding: 0 3px; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb { min-width: 28px; justify-content: center; padding: 0 3px; flex: 0 0 auto; }
 .op-ribbon-word:not(.op-ribbon-single) .op-rb-caret { width: 24px; }
+/* Word's classic ribbon packs a group column-major: one 74 px column holds either a
+   large button or three 24 px rows. Groups that mix both (Review > Comments, Layout >
+   Page Setup) therefore keep their small buttons stacked beside the big ones instead
+   of shrinking until the labels collide. */
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-row-flow {
+  display: flex; flex-flow: column wrap; align-content: flex-start; align-items: flex-start;
+  gap: 1px; height: 74px;
+}
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-row-flow > * { flex: 0 0 auto; }
+/* Authored rows (Home > Font/Paragraph) stay one row each; they are already sized. */
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-row:not(.op-rb-row-flow) { flex-wrap: nowrap; }
+/* Word's large dropdown tiles (Layout > Margins/Orientation/Size/Columns) put the icon
+   above a label that keeps its caret on the same line. */
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-large.op-rb-drop {
+  display: grid; grid-template-columns: 1fr auto; grid-auto-rows: min-content;
+  align-content: start; justify-items: center; column-gap: 2px; row-gap: 2px;
+}
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-large.op-rb-drop > .op-rb-icon { grid-column: 1 / 3; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-large.op-rb-drop > .op-rb-label { justify-self: end; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-large.op-rb-drop > .op-rb-caret-tri { justify-self: start; align-self: center; }
 /* Word's Paragraph group packs its buttons edge-to-edge: box 306x92, buttons at
    0..306 with no side padding (Word draws the divider outside the box). */
 .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] { padding-left: 0; padding-right: 0; border-right: 0; margin-right: 1px; }
@@ -1439,7 +1492,7 @@
   width: 38px; min-width: 38px; justify-content: space-between; padding: 0 4px;
 }
 .op-rb-group:last-of-type { border-right: 0; }
-.op-rb-group-body { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 1px; max-height: 86px; }
+.op-rb-group-body { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 1px; max-height: none; }
 .op-rb-group-label { margin-top: auto; text-align: center; font-size: 11px; color: #4a4a4a; padding: 2px 0 4px; white-space: nowrap; }
 .op-rb { display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 5px; border: 1px solid transparent; border-radius: 2px; background: none; font-size: 11.5px; color: inherit; cursor: pointer; white-space: nowrap; }
 .op-rb:hover:not(:disabled) { background: #f3f4f6; border-color: #e5e7eb; }
@@ -1462,20 +1515,37 @@
 .op-rb-color:hover { border-color: #d1d5db; background: #f3f4f6; }
 .op-rb-color .op-rb-glyph { border-bottom: 3px solid #000; line-height: 1; }
 .op-rb-color input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.op-ribbon-single { height: 48px; gap: 6px; padding: 4px 8px; align-items: center; }
-.op-ribbon-single .op-rb-group { padding: 0 5px; justify-content: center; }
-.op-ribbon-single .op-rb-group-body { max-height: 40px; flex-wrap: nowrap; align-items: center; }
+.op-ribbon-single { height: auto; min-height: 44px; gap: 0; padding: 4px 8px; align-items: center; }
+.op-ribbon-single .op-rb-group { height: auto; min-height: 36px; padding: 0 6px; justify-content: center; border-right: 1px solid var(--op-word-border, #e5e7eb); }
+.op-ribbon-single .op-rb-group:last-of-type { border-right: 0; }
+.op-ribbon-single .op-rb-group-body { max-height: none; flex-wrap: nowrap; align-items: center; }
+.op-ribbon-single .op-rb-row { flex-wrap: nowrap; }
 .op-ribbon-single .op-rb-group-label { display: none; }
 .op-ribbon-single .op-rb-label { display: none; }
 /* Word keeps the text next to the icon for named commands (Insert/Layout/References/home Find). */
 .op-ribbon-single .op-rb-labeled > .op-rb-label,
 .op-ribbon-single .op-rb-large > .op-rb-label,
 .op-ribbon-single .op-rb-drop > .op-rb-label { display: inline; }
-.op-ribbon-single .op-rb-large { flex-direction: row; height: 30px; min-width: 30px; padding: 0 4px; }
-.op-ribbon-single .op-rb { height: 28px; }
-.op-ribbon-single .op-rb-icon { width: 20px; height: 20px; }
+.op-ribbon-single .op-rb-labeled { flex-direction: row; gap: 6px; max-width: 168px; }
+.op-ribbon-single .op-rb-labeled > .op-rb-label,
+.op-ribbon-single .op-rb-large > .op-rb-label,
+.op-ribbon-single .op-rb-drop > .op-rb-label {
+  font-size: 12px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.op-ribbon-single .op-rb-large { flex-direction: row; height: 28px; min-width: 30px; padding: 0 4px; }
+.op-ribbon-single .op-rb { height: 28px; border-color: transparent; }
+.op-ribbon-single .op-rb-icon { width: 20px; height: 20px; margin: 0; }
 .op-ribbon-single .op-rb-select { height: 28px; }
 .op-ribbon-single .op-rb-color { height: 28px; width: 30px; }
+/* Split buttons keep Word's single-row height: the main button and its caret
+   sit side by side instead of stacking into the classic 74 px block. */
+.op-ribbon-single .op-rb-split-block { flex-direction: row; height: auto; align-items: center; }
+.op-ribbon-single .op-rb-split-block > .op-rb { height: 28px; flex: 0 0 auto; }
+.op-ribbon-single .op-rb-split-block > .op-rb-caret { width: 14px; height: 28px; flex: 0 0 14px; }
+/* Dropdown buttons stack label over caret in the classic ribbon; the single line
+   keeps icon, label and caret on one row. */
+.op-ribbon-single .op-rb-drop { flex-direction: row; height: 28px; gap: 4px; }
+.op-ribbon-single .op-rb-drop > .op-rb-caret { height: 28px; }
 .op-ribbon-single .op-rb-group[data-group='clipboard'] .op-rb-group-body { display: flex; }
 .op-ribbon-single .op-rb-group[data-group='clipboard'] .op-rb-group-body > * { grid-area: auto; height: 28px; }
 .op-ribbon-single .op-rb-group[data-group='clipboard'] .op-rb-group-body > .op-rb-large { height: 30px; }
@@ -1593,7 +1663,7 @@
   background: #fff;
   box-shadow: -6px 0 18px rgba(15, 23, 42, .08);
   overflow: auto;
-  z-index: 10;
+  z-index: var(--op-z-panel, 20);
 }
 .op-erp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .op-erp-item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px; border: 1px solid var(--op-border); background: #fff; text-align: left; cursor: pointer; }
@@ -1680,7 +1750,7 @@
   background: #fff;
   box-shadow: -6px 0 18px rgba(15, 23, 42, .08);
   overflow: auto;
-  z-index: 12;
+  z-index: var(--op-z-panel, 20);
 }
 .op-comment-nav { display: flex; gap: 2px; }
 .op-comment-compose { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
@@ -1707,7 +1777,7 @@
 .op-present-overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: var(--op-z-present, 100);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1887,7 +1957,7 @@
    command palette as a floating search instead of a permanent field. */
 /* Word Search bar stays permanently visible in the 48px Word Title Bar (TASK-525). */
 .op-title-center.op-command-open .op-word-search-wrap {
-  position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 60;
+  position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: var(--op-z-menu, 80);
 }
 .op-search-lead-icon {
   position: absolute;
@@ -1994,6 +2064,11 @@
 }
 .op-shell-word .op-tab-contextual { color: var(--op-word-accent); font-weight: 600; }
 .op-shell-word .op-tabstrip-right { display: flex; align-items: center; gap: 6px; padding-right: 0; }
+/* Tab labels must never wrap: the strip scrolls horizontally instead, so the
+   30 px tab row (and the ribbon below it) keeps its height on tablets. */
+.op-shell-word .op-tabs { flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.op-shell-word .op-tabs::-webkit-scrollbar { height: 0; width: 0; }
+.op-shell-word .op-tab { flex: 0 0 auto; white-space: nowrap; }
 .op-tab-action-btn,
 .op-mode-trigger {
   display: inline-flex;
@@ -2105,7 +2180,7 @@
   left: 0;
   right: 0;
   top: 79px;
-  z-index: 65;
+  z-index: var(--op-z-ribbon-overlay, 65);
   box-shadow: var(--op-word-shadow);
 }
 .op-rb-style-more-btn {
@@ -2170,52 +2245,33 @@
 .op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-group:has(> .op-rb-launcher) { padding-right: 0; }
 .op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-launcher { display: none; }
 /* Word Layout "Paragraph" group: labelled numeric spinners (Indent / Spacing). */
-/* Word's References tab: the footnote/endnote buttons are icon-over-two-line-label
-   cells about 62 px wide (the plugin's inline Vietnamese labels made the group 405 px
-   wide), and the Table of Contents group puts Update Table as a small row beside the
-   big Insert Table of Contents button. */
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb {
-  flex-direction: column; width: 62px; min-width: 62px; height: 52px;
-  justify-content: flex-start; gap: 2px; padding-top: 4px;
+/* Word's References tab: the footnote/endnote tiles are about 62 px wide and stack
+   their two-line label under the icon; the show/next commands stay 24 px rows. */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb[data-id='insertFootnote'],
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb[data-id='insertEndnote'] {
+  flex-direction: column; width: 62px; min-width: 62px; height: 72px;
+  justify-content: flex-start; gap: 3px; padding-top: 6px;
 }
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb-label {
-  white-space: normal; display: block; font-size: 11px; line-height: 1.15; text-align: center;
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb[data-id='insertFootnote'] .op-rb-icon,
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb[data-id='insertEndnote'] .op-rb-icon {
+  width: 24px; height: 24px; flex: 0 0 24px;
 }
-/* Word's Footnotes group: the big Insert Footnote button with Insert Endnote / Show
-   Footnotes / Show Endnotes stacked as 24 px rows beside it (Word's group 268..459).
-   The template marks that second row `op-rb-row-compact`, so the three items stop
-   inheriting .op-rb-large and fit inside the 92 px group. Measured 10.03 -> 8.42. */
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb-group-body {
-  display: grid; grid-template-columns: auto auto; align-items: start; gap: 0 6px;
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb[data-id='insertFootnote'] .op-rb-label,
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb[data-id='insertEndnote'] .op-rb-label {
+  white-space: normal; display: block; font-size: 11px; line-height: 1.15; text-align: center; max-width: 60px;
 }
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb-row-compact {
-  grid-column: 2; grid-row: 1; flex-direction: column; align-items: flex-start; gap: 0;
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb:not([data-id='insertFootnote']):not([data-id='insertEndnote']) {
+  height: 24px; padding: 0 3px; gap: 4px; justify-content: flex-start;
 }
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-row-compact .op-rb {
-  height: 24px !important; width: auto !important; min-width: 0 !important; flex-direction: row !important;
-  align-items: center; gap: 5px; padding: 0 2px; justify-content: flex-start;
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb:not([data-id='insertFootnote']):not([data-id='insertEndnote']) .op-rb-icon {
+  width: 16px; height: 16px; flex: 0 0 16px;
 }
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-row-compact > .op-rb-split,
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-row-compact > .op-rb-split > .op-rb-split-block,
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-row-compact > .op-rb-split > .op-rb-split-block > .op-rb {
-  height: 24px !important; min-height: 0 !important; flex: 0 0 24px !important;
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb:not([data-id='insertFootnote']):not([data-id='insertEndnote']) .op-rb-label {
+  display: inline; font-size: 11.5px; white-space: nowrap;
 }
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-row-compact .op-rb-icon {
-  width: 14px !important; height: 14px !important; flex: 0 0 14px !important;
-}
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-row-compact .op-rb-label {
-  white-space: nowrap !important; text-align: left !important; font-size: 11px !important; line-height: 1.1 !important;
-}
-/* Word puts Previous / Next in cells as wide as the labelled buttons either side;
-   the plugin keeps the arrows glyph-only but on Word's column centres, on the same
-   52 px baseline as its neighbours (the row must not wrap for that). */
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='reviewComments'] .op-rb-row {
-  flex-wrap: nowrap; max-width: none;
-}
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='reviewComments'] .op-rb[data-id='reviewCommentPrev'],
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='reviewComments'] .op-rb[data-id='reviewCommentNext'] {
-  min-width: 70px; height: 52px; position: relative; top: -11px; justify-content: center; padding-top: 6px;
-}
+/* Word puts Previous / Next in cells as wide as the labelled buttons either side; the
+   plugin keeps the arrows glyph-only but on Word's column centres. The classic column
+   flow stacks them as 24 px rows next to the big New/Delete comment tiles. */
 .op-shell-word .op-rb-metric {
   display: inline-flex;
   align-items: center;
@@ -2448,17 +2504,10 @@
   cursor: pointer;
 }
 .op-rb-combo-btn:hover { background: var(--op-word-subtle); color: var(--op-word-text); }
-/* Word's single-line Insert row is icon-only: hide the text labels there. */
-.op-shell-word .op-ribbon-word.op-ribbon-single[data-tab='insert'] .op-rb .op-rb-label { display: none; }
-/* Word's single-line Insert row runs at a 57 px icon pitch (measured icon centres
-   36/93/150/… on the live strip), and its Text Box / footer entries live inside
-   the Header & Footer and Text dropdowns instead of the row. */
+/* Word's single-line Insert row keeps named commands readable: the label sits to
+   the right of the icon, so the row is sized by its content (no fixed pitch). */
 .op-shell-word .op-ribbon-word.op-ribbon-single[data-tab='insert'] .op-rb {
-  min-width: 62px; width: 62px; padding: 0 3px; justify-content: center;
-}
-.op-shell-word .op-ribbon-word.op-ribbon-single[data-tab='insert'] .op-rb[data-id='footer'],
-.op-shell-word .op-ribbon-word.op-ribbon-single[data-tab='insert'] .op-rb[data-id='textBox'] {
-  display: none;
+  min-width: 0; width: auto; padding: 0 4px; justify-content: flex-start;
 }
 .op-rb-swatch-btn { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; }
 .op-rb-swatch-glyph { font-weight: 700; font-size: 14px; line-height: 1; padding: 0 2px; border-bottom: 3px solid #000; }
@@ -2504,7 +2553,7 @@
 /* Compact Word Web File Dropdown & Flyout */
 .op-word-file-dropdown {
   position: fixed;
-  z-index: 80;
+  z-index: var(--op-z-menu, 80);
   top: 79px;
   left: 10px;
   width: 268px;
@@ -2609,7 +2658,7 @@
   z-index: 5;
 }
 .op-word-ruler-bar .op-word-ruler {
-  height: 16px;
+  height: 18px;
   margin: 0;
   flex: none;
   border-radius: 0;
@@ -2694,11 +2743,22 @@
   background: var(--op-word-surface);
   color: var(--op-word-text);
   border-right: 1px solid var(--op-word-border);
-  z-index: 15;
+  z-index: var(--op-z-nav, 22);
 }
 .op-shell-word .op-workspace-nav { padding-left: 280px; }
 @media (min-width: 1180px) {
-  .op-shell-word .op-workspace-panel-right { padding-right: 344px; }
+  .op-shell-word .op-workspace-panel-right { padding-right: calc(var(--op-word-panel-w, 344px) + 8px); }
+}
+
+/* Docked panel reserve: the shell binds --op-word-panel-w from core/office/word-panels.ts. */
+
+/* Scrim for the floating (below dock breakpoint) panel mode. */
+.op-panel-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--op-z-scrim, 15);
+  background: rgba(15, 23, 42, .28);
+  cursor: pointer;
 }
 .op-nav-header { height: 32px; margin-bottom: 6px; }
 .op-nav-title-row { display: flex; align-items: center; gap: 4px; }
@@ -2736,7 +2796,7 @@
 .op-shell-word .op-erp-drawer,
 .op-shell-word .op-comments-panel:not(.op-word-nav):not(.op-comments-margin) {
   border-radius: 8px 0 0 8px;
-  z-index: 16;
+  z-index: var(--op-z-panel, 20);
 }
 .op-shell-word .op-info-drawer .op-info-head,
 .op-shell-word .op-erp-drawer .op-info-head,
@@ -2881,7 +2941,7 @@
 .op-shell-word .op-share-select { background: var(--op-word-surface); color: var(--op-word-text); border-color: var(--op-word-border); border-radius: 4px; }
 
 @media (min-width: 1180px) {
-  .op-shell-word .op-workspace-comments { padding-right: 344px; }
+  .op-shell-word .op-workspace-comments { padding-right: calc(var(--op-word-panel-w, 344px) + 8px); }
   .op-shell-word .op-comments-margin {
     position: absolute;
     top: 8px;
@@ -2911,9 +2971,12 @@
 /* Unified Interactive Popovers (10x8 Table, Color Swatches, Style Gallery, Mode, Ribbon Options) */
 .op-popover {
   position: fixed;
-  z-index: 90;
+  z-index: var(--op-z-popover, 90);
   min-width: 176px;
   max-width: 320px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 8px;
   border: 1px solid var(--op-word-border, #d1d5db);
   border-radius: 6px;
@@ -3067,13 +3130,15 @@
 
 /* Status Bar (25px matching Word Web) */
 .op-shell-word .op-statusbar {
-  height: 25px;
+  height: 26px;
+  min-height: 26px;
   padding: 0 12px;
   gap: 8px;
   border-top: 1px solid var(--op-word-border);
   background: var(--op-word-chrome-bg);
   color: var(--op-word-muted);
   font-size: 11.5px;
+  white-space: nowrap;
 }
 .op-shell-word .op-status-btn { border-radius: 3px; color: var(--op-word-muted); height: 21px; padding: 0 5px; display: inline-flex; align-items: center; gap: 4px; }
 .op-shell-word .op-status-btn:hover { background: var(--op-word-subtle); color: var(--op-word-text); }
@@ -3127,6 +3192,22 @@
   .op-shell-word .op-workspace-panel-right { padding-right: 0; }
   .op-word-nav,
   .op-shell-word .op-word-nav { width: 100% !important; }
+  /* Panels float full-screen below the dock breakpoint; `!important` must beat
+     per-panel widths such as `.op-comments-panel.op-settings-panel`. */
+  .op-shell-word .op-comments-panel,
+  .op-shell-word .op-info-drawer,
+  .op-shell-word .op-erp-drawer {
+    width: 100% !important;
+    max-width: 100vw;
+  }
+  .op-shell-word .op-comments-panel .op-info-head,
+  .op-shell-word .op-comments-rail-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--op-word-surface, #fff);
+  }
+  .op-shell-word .op-panel-scrim { background: rgba(15, 23, 42, .38); }
   .op-nav-float-btn,
   .op-word-ruler-bar { display: none; }
   .op-backstage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
@@ -3280,7 +3361,7 @@
 /* Word's Review labels are a step smaller than the plugin's 12 px (the reference's cap
    height is 8 px); 11 px on a 1.1 line box measured 15.14 against 15.33. Kept last in
    the file so it wins the tie with the generic .op-rb-label rule above. */
-.op-shell-word .op-ribbon-word[data-tab='review'] .op-rb-group .op-rb-label { font-size: 11px !important; line-height: 1.1 !important; }
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single)[data-tab='review'] .op-rb-group .op-rb-label { font-size: 11px !important; line-height: 1.1 !important; }
 
 /* Word's Proofing glyph measures 18x15 inside its 24 px cell, while the plugin's Microsoft
    glyph fills more of a 24 px box, so a 22 px box lands it closer; Word's Comment cells are
@@ -3288,14 +3369,9 @@
 .op-shell-word .op-ribbon-word[data-tab='review'] .op-rb-group[data-group='proofing'] .op-rb .op-rb-icon {
   width: 22px !important; height: 22px !important; flex: 0 0 22px !important;
 }
-.op-shell-word .op-ribbon-word[data-tab='review'] .op-rb-group[data-group='reviewComments'] .op-rb.op-rb-large {
-  height: 70px !important; flex: 0 0 70px !important;
-}
 
-/* Word's Layout groups start 2 px lower than the plugin's rows (measured against the Layout
-   strip: pageSetup + paragraphLayout rows +2 px = 12.24 -> 12.06, over-16 11.5% -> 11.4%). */
-.op-ribbon-word .op-rb-group[data-group='pageSetup'] .op-rb-row,
-.op-ribbon-word .op-rb-group[data-group='paragraphLayout'] .op-rb-row { transform: translateY(2px); }
+/* Classic rows sit on the group's own grid; no per-tab vertical nudge (it pushed
+   rows out of the group body once the group height became content-driven). */
 
 /* Word's Arrange glyph measures 17x20; the plugin's Microsoft glyph fills a 24 px box (25 px
    wide), so a 22 px box is closer. Picture labels run at 11 px like the other tabs. Together
@@ -3311,15 +3387,12 @@
   width: 20px !important; height: 20px !important; flex: 0 0 20px !important;
 }
 
-/* Word's single-line Insert icons sit ~7 px lower than the plugin's (measured: Word's page
-   break glyph at y20-37, the plugin's at y14-26), so the row is nudged down 7 px. Insert
-   strip 10.67 -> 10.20, over-16 22.1% -> 21.8%. The icon box stays 17 px: Word's glyph is
-   ~18 px, the plugin's is already smaller, so shrinking it further would be a metric win
-   without a fidelity gain. */
-.op-shell-word .op-ribbon-word.op-ribbon-single[data-tab='insert'] .op-rb-row { transform: translateY(7px); }
+/* Insert's single-row cells align to the band's centre line like every other tab, so
+   no per-tab vertical nudge is needed (the old +7 px nudge pushed labels out of the
+   band once the row became a single line). */
 .op-word-colbreak { display: block; break-after: column; -webkit-column-break-after: always; height: 0; overflow: hidden; font-size: 0; color: transparent; }
 .op-show-marks .op-word-colbreak { height: auto; margin: 4px 0; padding-top: 2px; border-top: 1px dotted #93c5fd; color: #3b82f6; font-size: 10px; text-align: center; }
-.op-table-resize-guide { position: fixed; z-index: 60; pointer-events: none; background: #2563eb; opacity: 0.75; }
+.op-table-resize-guide { position: fixed; z-index: var(--op-z-context, 60); pointer-events: none; background: #2563eb; opacity: 0.75; }
 .op-word-ruler-tabtype { position: absolute; left: 2px; top: 1px; width: 16px; height: 16px; padding: 0; border: 1px solid #cbd5e1; border-radius: 2px; background: #f8fafc; color: #1e293b; font-size: 11px; line-height: 14px; text-align: center; cursor: pointer; z-index: 3; }
 .op-word-ruler-tab { position: absolute; bottom: 1px; width: 7px; height: 7px; border-left: 2px solid #2563eb; border-bottom: 2px solid #2563eb; transform: translateX(-2px); cursor: ew-resize; z-index: 2; }
 .op-word-ruler-tab[data-align='center'] { border-left: 0; border-bottom: 2px solid #2563eb; border-right: 0; width: 9px; transform: translateX(-4px); }
@@ -3349,7 +3422,7 @@
 .op-data-count { color: #64748b; margin-right: auto; }
 .op-data-pager { display: inline-flex; align-items: center; gap: 4px; }
 .op-data-pager .op-icon-svg { width: 14px; height: 14px; }
-.op-data-ctx { position: fixed; z-index: 90; }
+.op-data-ctx { position: fixed; z-index: var(--op-z-menu, 80); }
 .op-settings-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 12px; border-bottom: 1px solid var(--op-word-border, #e5e7eb); }
 .op-settings-check { margin-top: 8px; font-size: 12px; }
 .op-shell-word .op-hf-check,

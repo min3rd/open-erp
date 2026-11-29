@@ -564,18 +564,72 @@ const classicCheck = await evalExpr(`(async () => {
     row1Top: boxButtons[0]?.top ?? null,
     row2Top: boxButtons.find((b) => b.id === 'alignLeft')?.top ?? null } : null;
   const tabCount = document.querySelectorAll('.op-tab').length;
-  // Classic must expose the web command set: no desktop-only Insert controls.
+  // Classic must expose Word's Insert command set (the desktop-class groups the
+  // reference capture shows), so the seven named commands are all present.
   const insertTab = [...document.querySelectorAll('.op-tab')].find((b) => /^Chèn$|^Insert$/i.test((b.textContent || '').trim()));
   insertTab?.click();
   await wait(250);
-  const classicNoDesktopExtras = !['blankPage', 'coverPage', 'shapes', 'icons', 'chart', 'smartArt', 'textBox']
-    .some((id) => document.querySelector('.op-ribbon-word [data-id="' + id + '"]'));
+  const classicInsertCommands = ['blankPage', 'coverPage', 'shapes', 'icons', 'chart', 'smartArt', 'textBox']
+    .filter((id) => document.querySelector('.op-ribbon-word [data-id="' + id + '"]')).length;
   const insertHasWebControls = ['pageBreak', 'picture', 'link', 'newComment'].filter((id) => document.querySelector('.op-ribbon-word [data-id="' + id + '"]')).length;
   homeTab?.click();
   await wait(200);
-  return { classicH, classicRadius, groupLabels, fontNoOverlap, fontChildrenInside, tabCount, classicNoDesktopExtras, insertHasWebControls, classicAlignIsBtn, paraMetrics };
+  return { classicH, classicRadius, groupLabels, fontNoOverlap, fontChildrenInside, tabCount, classicInsertCommands, insertHasWebControls, classicAlignIsBtn, paraMetrics };
 })()`);
 await snap('word-web-365-classic-ribbon.png');
+
+// 8a-2. Every tab in both ribbon modes: no group may clip or overlap its rows,
+// no label may be truncated, and the band may not hide content vertically.
+const ribbonTabsCheck = await evalExpr(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const setMode = async (re) => {
+    document.querySelector('.op-ribbon-display-btn')?.click();
+    await wait(200);
+    [...document.querySelectorAll('.op-popover-item')].find((b) => re.test(b.textContent || ''))?.click();
+    await wait(400);
+  };
+  const measure = () => {
+    const ribbon = document.querySelector('.op-ribbon-word');
+    const bad = [];
+    let labelClip = 0;
+    for (const group of document.querySelectorAll('.op-rb-group')) {
+      const rect = group.getBoundingClientRect();
+      const body = group.querySelector('.op-rb-group-body');
+      const caption = group.querySelector('.op-rb-group-label');
+      const captionRect = caption && getComputedStyle(caption).display !== 'none' ? caption.getBoundingClientRect() : null;
+      const rows = [...(body?.children ?? [])].map((c) => c.getBoundingClientRect()).filter((r) => r.height > 0);
+      const overBottom = rows.filter((r) => r.bottom > rect.bottom + 1).length;
+      const overRight = rows.filter((r) => r.right > rect.right + 1).length;
+      const captionOverlap = captionRect ? rows.filter((r) => r.bottom > captionRect.top + 1).length : 0;
+      const clipped = [...group.querySelectorAll('.op-rb-label')]
+        .filter((l) => getComputedStyle(l).display !== 'none' && l.scrollWidth > l.clientWidth + 1).length;
+      labelClip += clipped;
+      if (overBottom || overRight || captionOverlap || clipped) {
+        bad.push({ group: group.getAttribute('data-group'), overBottom, overRight, captionOverlap, clipped });
+      }
+    }
+    return { height: Math.round(ribbon.getBoundingClientRect().height), clip: ribbon.scrollHeight > ribbon.clientHeight + 1, bad };
+  };
+  const tabs = [...document.querySelectorAll('.op-tab')].map((b) => (b.textContent || '').trim());
+  const result = { tabs: tabs.length, modes: {}, labelClip: 0, bad: [] };
+  for (const mode of ['classic', 'single']) {
+    await setMode(mode === 'classic' ? /cổ điển|Classic ribbon/i : /một dòng|Single-line/i);
+    const groups = [];
+    for (const name of tabs) {
+      [...document.querySelectorAll('.op-tab')].find((b) => (b.textContent || '').trim() === name)?.click();
+      await wait(360);
+      const m = measure();
+      result.labelClip += m.bad.reduce((sum, b) => sum + b.clipped, 0);
+      for (const b of m.bad) result.bad.push({ mode, tab: name, ...b });
+      groups.push({ tab: name, height: m.height, clip: m.clip });
+    }
+    result.modes[mode] = groups;
+  }
+  await setMode(/một dòng|Single-line/i);
+  return result;
+})()`);
+await snap('word-web-365-ribbon-tabs.png');
+
 await evalExpr(`(async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   document.querySelector('.op-ribbon-display-btn')?.click();
@@ -1475,6 +1529,7 @@ const report = {
   commentCheck,
   pdfMagicOk,
   classicCheck,
+  ribbonTabsCheck,
   rulerCheck,
   miniCtxCheck,
   editKeyCheck,
@@ -1543,8 +1598,11 @@ const failed =
   !classicCheck.fontNoOverlap ||
   !classicCheck.fontChildrenInside ||
   classicCheck.classicRadius < 6 ||
-  classicCheck.tabCount !== 7 ||
-  !classicCheck.classicNoDesktopExtras ||
+  classicCheck.tabCount !== 10 ||
+  classicCheck.classicInsertCommands < 5 ||
+  ribbonTabsCheck.tabs !== 10 ||
+  ribbonTabsCheck.bad.length > 0 ||
+  ribbonTabsCheck.labelClip > 0 ||
   classicCheck.insertHasWebControls < 4 ||
   !classicCheck.classicAlignIsBtn ||
   !rulerCheck.hasRuler ||

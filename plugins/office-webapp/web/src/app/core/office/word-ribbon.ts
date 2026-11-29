@@ -399,19 +399,31 @@ export const WORD_RIBBON: WordRibbonTab[] = [
         id: 'pens',
         labelKey: 'office.rb.group.pens',
         items: [
-          it('drawSelect', 'office.rb.drawSelect', undefined, true),
           it('drawPen', 'office.word.ink', undefined, true),
-          it('drawHighlighter', 'office.word.highlighter', undefined, true),
-          it('drawEraser', 'office.rb.drawEraser', undefined, true),
-          it('eraserSmall', 'office.word.eraserSmall', undefined, true),
-          it('eraserMedium', 'office.word.eraserMedium', undefined, true),
-          it('lassoSelect', 'office.word.lasso', undefined, true),
+          it('drawHighlighter', 'office.word.highlighter'),
+          it('drawEraser', 'office.rb.drawEraser'),
+          it('eraserSmall', 'office.word.eraserSmall'),
+          it('eraserMedium', 'office.word.eraserMedium'),
+          it('penFavorite', 'office.word.favoritePen'),
+          it('addPenFavorite', 'office.word.addFavorite'),
+        ],
+      },
+      {
+        id: 'drawSelection',
+        labelKey: 'office.rb.group.drawSelect',
+        items: [
+          it('drawSelect', 'office.rb.drawSelect', undefined, true),
+          it('lassoSelect', 'office.word.lasso'),
+        ],
+      },
+      {
+        id: 'drawTools',
+        labelKey: 'office.rb.group.ink',
+        items: [
           it('drawInkMode', 'office.word.mouseInk', undefined, true),
-          it('fingerPainting', 'office.word.touchInk', undefined, true),
-          it('penFavorite', 'office.word.favoritePen', undefined, true),
-          it('addPenFavorite', 'office.word.addFavorite', undefined, true),
-          it('drawClear', 'office.rb.drawClear', undefined, true),
-          it('drawRuler', 'office.word.ruler', undefined, true),
+          it('fingerPainting', 'office.word.touchInk'),
+          it('drawRuler', 'office.word.ruler'),
+          it('drawClear', 'office.rb.drawClear'),
         ],
       },
     ],
@@ -426,6 +438,14 @@ export const WORD_RIBBON: WordRibbonTab[] = [
         items: [
           it('themes', 'office.rb.themes', undefined, true),
           it('styleSets', 'office.rb.styleSets', undefined, true),
+          { id: 'designSpacing', labelKey: 'office.word.lineSpacing', control: 'spacing' },
+        ],
+      },
+      {
+        id: 'documentStyles',
+        labelKey: 'office.rb.group.styles',
+        items: [
+          { id: 'style', labelKey: 'office.rb.group.styles', control: 'style', large: true },
         ],
       },
       {
@@ -645,13 +665,13 @@ export const WORD_RIBBON: WordRibbonTab[] = [
         id: 'tracking',
         labelKey: 'office.rb.group.tracking',
         items: [
-          it('trackChanges', 'office.track.toggle', undefined, true),
+          it('trackChanges', 'office.track.toggle'),
           it('markup', 'office.rb.markup'),
-          it('reviewPane', 'office.track.title', undefined, true),
+          it('reviewPane', 'office.track.title'),
           it('acceptAll', 'office.rb.acceptAll'),
-          it('rejectAll', 'office.rb.rejectAll'),
           it('acceptPrev', 'office.rb.acceptPrev'),
           it('acceptNext', 'office.rb.acceptNext'),
+          it('rejectAll', 'office.rb.rejectAll'),
           it('rejectPrev', 'office.rb.rejectPrev'),
           it('rejectNext', 'office.rb.rejectNext'),
         ],
@@ -685,9 +705,9 @@ export const WORD_RIBBON: WordRibbonTab[] = [
         id: 'show',
         labelKey: 'office.rb.group.show',
         items: [
-          it('ruler', 'office.word.ruler', undefined, true),
-          it('navigation', 'office.word.navigation', undefined, true),
-          it('viewHeaderFooter', 'office.rb.viewHeaderFooter', undefined, true),
+          it('ruler', 'office.word.ruler'),
+          it('navigation', 'office.word.navigation'),
+          it('viewHeaderFooter', 'office.rb.viewHeaderFooter'),
           it('viewFootnotes', 'office.rb.viewFootnotes'),
           it('viewEndnotes', 'office.rb.viewEndnotes'),
         ],
@@ -1277,8 +1297,99 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       labelKey: 'office.rb.group.help',
       items: [
         sl('help', 'office.rb.help', { compact: false, labeled: true }),
+        sl('feedback', 'office.rb.feedback', { compact: false, labeled: true }),
         sl('shortcuts', 'office.rb.shortcuts', { compact: false, labeled: true }),
       ],
+    },
+  ],
+  draw: [
+    {
+      id: 'pens',
+      labelKey: 'office.rb.group.pens',
+      items: [
+        sl('drawSelect', 'office.rb.drawSelect', { compact: false, labeled: true }),
+        sl('lassoSelect', 'office.rb.lassoSelect', { labeled: true }),
+        sl('drawPen', 'office.rb.drawPen', { compact: false, labeled: true, caret: true }),
+        sl('drawHighlighter', 'office.rb.drawHighlighter', { labeled: true }),
+        sl('drawEraser', 'office.rb.drawEraser', { labeled: true }),
+        sl('eraserSmall', 'office.rb.eraserSmall', { labeled: true }),
+        sl('eraserMedium', 'office.rb.eraserMedium', { labeled: true }),
+        sl('penFavorite', 'office.rb.penFavorite', { labeled: true }),
+        sl('addPenFavorite', 'office.rb.addPenFavorite', { labeled: true }),
+      ],
+    },
+    {
+      id: 'drawTools',
+      labelKey: 'office.rb.group.ink',
+      items: [
+        sl('drawInkMode', 'office.rb.drawInkMode', { compact: false, labeled: true }),
+        sl('fingerPainting', 'office.rb.fingerPainting', { labeled: true }),
+        sl('drawRuler', 'office.rb.drawRuler', { labeled: true }),
+        sl('drawClear', 'office.rb.drawClear', { labeled: true }),
+      ],
+    },
+  ],
+  design: [
+    {
+      id: 'documentFormatting',
+      labelKey: 'office.rb.group.documentFormatting',
+      items: [
+        sl('themes', 'office.rb.themes', { compact: false, labeled: true }),
+        sl('styleSets', 'office.rb.styleSets', { labeled: true }),
+      ],
+    },
+    {
+      id: 'pageBackground',
+      labelKey: 'office.rb.group.pageBackground',
+      items: [
+        sl('watermark', 'office.rb.watermark', { compact: false, labeled: true }),
+        sl('pageColor', 'office.rb.pageColor', { labeled: true }),
+        sl('pageBorders', 'office.rb.pageBorders', { labeled: true }),
+      ],
+    },
+  ],
+  mailings: [
+    {
+      id: 'mailCreate',
+      labelKey: 'office.rb.group.mailCreate',
+      items: [
+        sl('envelopes', 'office.rb.envelopes', { compact: false, labeled: true }),
+        sl('labels', 'office.rb.labels', { labeled: true }),
+      ],
+    },
+    {
+      id: 'mailStart',
+      labelKey: 'office.rb.group.mailStart',
+      items: [
+        sl('startMailMerge', 'office.rb.startMailMerge', { compact: false, labeled: true }),
+        sl('selectRecipients', 'office.rb.selectRecipients', { labeled: true }),
+        sl('editRecipients', 'office.rb.editRecipients', { labeled: true }),
+      ],
+    },
+    {
+      id: 'mailFields',
+      labelKey: 'office.rb.group.mailFields',
+      items: [
+        sl('insertMergeField', 'office.rb.insertMergeField', { compact: false, labeled: true }),
+        sl('highlightMergeFields', 'office.rb.highlightMergeFields', { labeled: true }),
+        sl('addressBlock', 'office.rb.addressBlock', { labeled: true }),
+        sl('greetingLine', 'office.rb.greetingLine', { labeled: true }),
+        sl('mergeRules', 'office.rb.mergeRules', { labeled: true }),
+      ],
+    },
+    {
+      id: 'mailPreview',
+      labelKey: 'office.rb.group.mailPreview',
+      items: [
+        sl('previewResults', 'office.rb.previewResults', { compact: false, labeled: true }),
+        sl('findRecipient', 'office.rb.findRecipient', { labeled: true }),
+        sl('checkErrors', 'office.rb.checkErrors', { labeled: true }),
+      ],
+    },
+    {
+      id: 'mailFinish',
+      labelKey: 'office.rb.group.mailFinish',
+      items: [sl('finishMerge', 'office.rb.finishMerge', { compact: false, labeled: true })],
     },
   ],
 };
@@ -1288,52 +1399,80 @@ export function wordSingleLineGroups(id: WordRibbonTabId): WordRibbonGroup[] {
 }
 
 /**
- * Word's Classic Ribbon exposes the same commands as the Single-Line ribbon, just
- * with group captions and icon-over-label buttons. It therefore reuses the web
- * item set instead of the desktop-class WORD_RIBBON definitions.
+ * Word's Classic Ribbon renders the desktop-class command sets in `WORD_RIBBON`
+ * (8 groups on Insert, 5 on Layout/References/Review/View) with group captions and
+ * icon-over-label buttons. The single-line ribbon keeps its own denser item sets.
  */
 export function wordClassicGroups(id: WordRibbonTabId): WordRibbonGroup[] {
-  // Word's classic Home ribbon keeps the fuller formatting group (rows + inline
-  // subscript/superscript/change case and sort/marks) that the single line hides.
-  if (id === 'home') {
-    const home = WORD_RIBBON.find((tab) => tab.id === 'home');
-    return [
-      {
-        id: 'undoClassic',
-        labelKey: 'office.rb.group.undo',
-        items: [
-          { id: 'undo', labelKey: 'office.word.undo', compact: true },
-          { id: 'redo', labelKey: 'office.word.redo', compact: true },
-        ],
-      },
-      ...(home?.groups.map((group) => ({
+  // Contextual tabs (Table, Picture, Shape) keep their curated web item set: their
+  // commands are single-line controls whose menus the template renders only there.
+  if (CONTEXTUAL_CLASSIC_FALLBACK.has(id)) {
+    return wordSingleLineGroups(id)
+      .filter((group) => group.id !== 'moreLayout')
+      .map((group) => ({
         ...group,
-        items: group.items.map((item) => ({ ...item })).filter((item) => !item.hiddenFromRibbon),
-      })) ?? []),
-    ];
+        items: group.items.map((item) => (!item.control && item.labeled ? { ...item, large: true, compact: false } : item)),
+      }));
   }
-  return wordSingleLineGroups(id)
+  const tab = WORD_RIBBON.find((entry) => entry.id === id);
+  if (!tab) return wordSingleLineGroups(id).filter((group) => group.id !== 'moreLayout');
+  const groups: WordRibbonGroup[] = tab.groups
     .filter((group) => group.id !== 'moreLayout')
-    .map((group) => {
-      const extras = CLASSIC_EXTRA_ITEMS[id]?.[group.id] ?? [];
-      return {
-        ...group,
-        items: [
-          ...group.items.map((item) => (
-            !item.control && item.labeled ? { ...item, large: true, compact: false } : item
-          )),
-          ...extras,
-        ],
-      };
+    .map((group) => ({
+      ...group,
+      items: (CLASSIC_GROUP_OVERRIDES[id]?.[group.id] ?? group.items.filter((item) => !item.hiddenFromRibbon))
+        .map((item) => (item.id === 'macros' ? { ...item, disabled: true, hintKey: 'office.rb.notOnWeb' } : item)),
+    }));
+  // Word's classic Home ribbon opens with the Undo/Redo group; every other tab
+  // starts with its own first group.
+  if (id === 'home') {
+    groups.unshift({
+      id: 'undoClassic',
+      labelKey: 'office.rb.group.undo',
+      items: [
+        { id: 'undo', labelKey: 'office.word.undo', compact: true },
+        { id: 'redo', labelKey: 'office.word.redo', compact: true },
+      ],
     });
+  }
+  return groups;
 }
 
-/** Controls Word's classic ribbon adds on top of the single-line command set. */
-const CLASSIC_EXTRA_ITEMS: Partial<Record<WordRibbonTabId, Record<string, WordRibbonItem[]>>> = {
+/** Contextual tabs whose classic layout reuses the curated single-line item set. */
+const CONTEXTUAL_CLASSIC_FALLBACK = new Set<WordRibbonTabId>(['table', 'tableLayout', 'picture', 'shape']);
+
+/**
+ * Word's classic ribbon for a group that the desktop app lays out differently from the
+ * compact web command set: Page Setup shows four labelled dropdown tiles plus its three
+ * secondary menus, Paragraph shows the four spacing/indent spinners with the line
+ * spacing dropdown, and Footnotes keeps the show-nav commands beside the two tiles.
+ */
+const CLASSIC_GROUP_OVERRIDES: Partial<Record<WordRibbonTabId, Record<string, WordRibbonItem[]>>> = {
+  layout: {
+    pageSetup: [
+      { id: 'marginsMenu', labelKey: 'office.rb.margins', control: 'marginsMenu', large: true, caret: true },
+      { id: 'orientationMenu', labelKey: 'office.rb.orientation', control: 'orientationMenu', large: true, caret: true },
+      { id: 'pageSizeMenu', labelKey: 'office.rb.pageSize', control: 'pageSizeMenu', large: true, caret: true },
+      { id: 'columnsMenu', labelKey: 'office.rb.columns', control: 'columnsMenu', large: true, caret: true },
+      { id: 'breaksMenu', labelKey: 'office.rb.group.breaks', control: 'breaksMenu' },
+      { id: 'lineNumbersMenu', labelKey: 'office.word.lineNumbers', control: 'lineNumbersMenu' },
+      { id: 'hyphenation', labelKey: 'office.word.hyphenation', control: 'hyphenation' },
+    ],
+    paragraphLayout: [
+      { id: 'metricIndentLeft', labelKey: 'office.word.indentLeft', control: 'metricSpin' },
+      { id: 'metricIndentRight', labelKey: 'office.word.indentRight', control: 'metricSpin' },
+      { id: 'metricSpaceBefore', labelKey: 'office.word.spacingBefore', control: 'metricSpin' },
+      { id: 'metricSpaceAfter', labelKey: 'office.word.spacingAfter', control: 'metricSpin' },
+      { id: 'spacing', labelKey: 'office.word.lineSpacing', control: 'spacing', caret: true },
+    ],
+  },
   references: {
     notes: [
-      { id: 'viewFootnotes', labelKey: 'office.rb.viewFootnotes', compact: false, labeled: true, row: 2, compactRow: true },
-      { id: 'viewEndnotes', labelKey: 'office.rb.viewEndnotes', compact: false, labeled: true, row: 2, compactRow: true },
+      { id: 'insertFootnote', labelKey: 'office.word.footnote', large: true },
+      { id: 'insertEndnote', labelKey: 'office.word.endnote', large: true },
+      { id: 'nextNote', labelKey: 'office.rb.nextNote' },
+      { id: 'viewFootnotes', labelKey: 'office.rb.viewFootnotes' },
+      { id: 'viewEndnotes', labelKey: 'office.rb.viewEndnotes' },
     ],
   },
 };
