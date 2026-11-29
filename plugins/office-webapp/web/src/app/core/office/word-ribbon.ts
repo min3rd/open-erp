@@ -776,6 +776,9 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
         sl('bold', 'office.word.bold'),
         sl('italic', 'office.word.italic'),
         sl('underline', 'office.word.underline'),
+        sl('strike', 'office.word.strike'),
+        sl('subscript', 'office.word.subscript'),
+        sl('superscript', 'office.word.superscript'),
         sl('highlight', 'office.word.highlight', { control: 'highlight', compact: false }),
         sl('fontColor', 'office.rb.fontColor', { control: 'fontColor', compact: false }),
         sl('clearFormat', 'office.word.clearFormat'),
@@ -1597,9 +1600,11 @@ export const WORD_COMMAND_ICONS: Record<string, string> = {
 
 import { WORD_MS_ICON_PATHS } from './word-ms-icons';
 import { WORD_MS_ICON_FILLS, WORD_MS_ICON_VIEWBOX } from './word-ms-icon-fills';
+import { WORD_RIBBON_ICONS } from './word-ribbon-icons';
 
 /** Fluent UI System Icons (the icon set used by Office for the web). */
 export function wordIconPaths(commandId: string): string[] {
+  if (WORD_RIBBON_ICONS[commandId]) return [WORD_RIBBON_ICONS[commandId].body];
   const name = WORD_COMMAND_ICONS[commandId];
   return name ? OFFICE_ICON_PATHS[name] ?? FLUENT_ICON_PATHS[name] ?? [] : [];
 }
@@ -1628,6 +1633,12 @@ const MS_ICON_ALIASES: Record<string, string> = {
 
 /** Full Office SVG markup for a command, so multiple paths/fills render intact. */
 export function wordIconSvg(commandId: string): string {
+  // Ribbon glyphs come from the 16 px Fluent grid: Word's own 2048 (and the
+  // pixel-traced 13x14) artwork turns to grey mush inside the 16 px ribbon box.
+  const fluent = WORD_RIBBON_ICONS[commandId];
+  if (fluent) {
+    return `<svg viewBox="${fluent.box}" fill="currentColor" aria-hidden="true">${fluent.body}</svg>`;
+  }
   const resolved = MS_ICON_ALIASES[commandId] ?? commandId;
   const filled = WORD_MS_ICON_FILLS[commandId] ?? WORD_MS_ICON_FILLS[resolved];
   if (filled?.length) {

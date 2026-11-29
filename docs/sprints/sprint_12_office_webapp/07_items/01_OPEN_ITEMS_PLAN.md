@@ -5,7 +5,7 @@
 | **ID** | `PLAN-S12-OPEN` |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ngày lập** | `2026-11-27` |
-| **Nguồn số liệu** | 58 item trong `07_items/`: **47 Done** (toàn bộ nhóm Word sau QA backend 2026-11-29), **0 Resolved**, **11 Open** (FEAT/TASK ngoài Word) |
+| **Nguồn số liệu** | 59 item trong `07_items/`: **47 Done** (nhóm Word sau QA backend 2026-11-29), **1 Resolved** (`BUG-237` — fix ribbon Trang chủ, chờ QA ký `Done`), **11 Open** (FEAT/TASK ngoài Word) |
 | **Owner** | Điều phối viên (Developer Agent thực thi từng gói) |
 | **Liên quan** | [00_ITEM_REVIEW_S12.md](./00_ITEM_REVIEW_S12.md), [00_READING_GUIDE.md](../00_READING_GUIDE.md) |
 
@@ -84,6 +84,7 @@
 | TASK-531 | High | Chuẩn ERP: i18n, HttpClient, shared UI | **Resolved 2026-11-27** |
 | TASK-532 | Medium | Mobile responsive + Ionic viewer parity | **Resolved 2026-11-27** |
 | BUG-218 | High | Mobile: tab chết, statusbar bị cắt, bảng tràn | **Resolved 2026-11-27** |
+| BUG-237 | High | Ribbon Trang chủ: entry overflow chết, popover neo sai, gallery/Editing bị cắt, thiếu strike/sub/sup, icon mờ | **Resolved 2026-11-29** (QA evidence gắn, chờ QA ký) |
 
 **DoD P5**: dual-mode browser test (desktop ≥1280, mobile 390×844) 0 `console.error`, screenshot lưu; `qa-i18n-keys` 1222/0; pixel-diff 12 capture có bảng số cập nhật.
 
@@ -134,4 +135,6 @@ Riêng P5 thêm: `qa-parity-capture.mjs verify546 base` giữ nguyên `546` tran
 | 2026-11-27 | Lập kế hoạch 6 gói; P0 baseline xanh; P1..P4 khởi đầu với BUG-205..214, BUG-221..224, BUG-231..232. |
 | 2026-11-29 | **QA SIGN-OFF NHÓM WORD**: hoàn thiện Table Properties + Split Table + gộp ô chứa bảng lồng; 42 item Word frontend chuyển `Done`, 5 bug backend chờ integration; gate `office:test` 578/578, i18n 1243/0, backend 16/16 (PG/MinIO skip), 5 E2E Word PASS; residual trang 510–520 chấp nhận. Chi tiết: [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md). |
 | 2026-11-29 | **BACKEND INTEGRATION THẬT — 47/47 item Word `Done`**: PostgreSQL 16 + MinIO thật; `office:server:test` **20/20, 0 skip** (`POSTGRES_IT_OK`, `MINIO_IT_OK`); 5 bug backend `BUG-219/220/225/226/227` chuyển `Done`; evidence [office-backend-it-2026-11-29.txt](../08_testing/evidence/office-backend-it-2026-11-29.txt). |
+| 2026-11-29 | **BUG-237 — Ribbon Trang chủ (yêu cầu trực tiếp của chủ dự án)**: sửa 13 lỗi UI/chức năng của tab Home. Entry menu `...` hoạt động lại (`ribbonControl:*` + neo popover theo trigger, hết popover ở `(8,8)`); single-line đủ 5 nhóm ở 1440 với style pill, bỏ launcher giả, thêm strike/sub/sup (font box 118 px); classic 5 style card 64×56 + nhóm Editing 88×92 không tràn border/caption; Format Painter armed (`cursor: copy`); hết 404 calibration (manifest index); bỏ 2 mục thụt lề trùng; sửa 2 key i18n. Gates: `office:ui:build` PASS, `office:test` **578/578**, `i18n:check:strict` **0 missing**, `qa-word-web-365-parity.mjs` exit **0** (0 `console.error`, mobile 390×844 `overflow 0`, `minTouchH 40`); 6 screenshot `word-home-ribbon-*.png`. Chi tiết: [BUG-237](./BUG-237_word_home_ribbon_ui_and_command_gaps.md). |
+| 2026-11-29 | **BUG-237 (bổ sung) — icon ribbon sắc nét**: thay artwork Word 2048×2048 và ảnh pixel-trace 13×14 bằng **Fluent UI System Icons (MIT)** trên lưới 16 px — 94 glyph ribbon + 57 glyph shell vendored trong `word-ribbon-icons.ts`, sinh bằng `npm run icons:word`; `currentColor` cho cả light/dark. Quét DOM 7 tab: 0 svg off-grid/pixel-trace. Gates lại: `office:test` **578/578**, parity exit **0** (0 `console.error`), `i18n:check:strict` **0 missing**; before/after 2× trong `word-home-icons-*.png`. |
 | 2026-11-27 | Tham khảo kiến trúc **ONLYOFFICE** (`sdkjs/word` split-row fragment slicing + `w:cantSplit`/`w:keepLines`/`w:widowControl`, `core/PdfWriter` SFNT `/FontFile2` + `/CIDToGIDMap` + `/W` + `ToUnicode` + `Tz`) hoàn thiện **toàn bộ 31 Bug + 8 Task Word + `TASK-474`** thành `Resolved` (chờ QA): `BUG-207`, `BUG-214..221`, `BUG-225..230`, `BUG-233..235`, `TASK-525..532`, `TASK-474`. Sửa lỗi `onWordPageFocusOut`/`wordStructureEdit` khi `wordDomVersion` tái tạo trang khiến multi-cell `Delete` & `Ctrl+Z/Y` ổn định. Gates: `office:test` **568/568**, `office:server:test` **19/19** (Postgres+Redis), `qa-i18n-keys` **1222/0**, `i18n:check:strict` **0**, `office:ui:build` & `mobile:build` PASS, `qa-word-authoring-e2e.mjs` (`clearedOk: true`, `undoRestoredCell: true`, `redoClearedCell: true`, `COM_OK=True`), `qa-word-web-365-parity.mjs` exit **0**, `qa-parity-capture.mjs` **546/546** (`errors: 0`). `QA Sign-off: Pending`. |

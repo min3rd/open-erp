@@ -64,6 +64,7 @@
     "build:images": "node scripts/run.mjs build-images",
     "deploy:staging": "node scripts/run.mjs deploy-docker",
     "deploy:prod": "node scripts/run.mjs deploy-k8s",
-    "clean": "node scripts/run.mjs clean"
+    "clean": "node scripts/run.mjs clean",
+    "icons:word": "node scripts/gen-word-ribbon-icons.mjs"
   }
 }

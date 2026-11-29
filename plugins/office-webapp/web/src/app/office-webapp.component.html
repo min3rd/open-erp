@@ -521,28 +521,19 @@
                       </button>
                     }
                     @case ('style') {
-                      @if (ribbonMode() === 'single') {
-                        <div class="op-rb-styles op-rb-styles-single">
-                          @for (option of wordStyleOptions.slice(0, 3); track option.value) {
-                            <button type="button" class="op-rb-style-card"
-                                    [attr.data-style]="option.value"
-                                    [class.op-rb-active]="currentWordStyle() === option.value"
-                                    [title]="option.labelKey | translate"
-                                    (click)="setWordStyle(option.value)">
-                              <span class="op-rb-style-name">{{ option.labelKey | translate }}</span>
-                            </button>
-                          }
-                          <button type="button" class="op-rb-style-more-btn op-rb-pop-trigger" [attr.data-id]="'styles'"
-                                  [class.op-rb-active]="activePopover()?.kind === 'styles'"
-                                  (click)="openPopover('styles', $event, false, 296)"
-                                  [title]="'office.word.headingsAndOtherStyles' | translate"
-                                  [attr.aria-label]="'office.word.headingsAndOtherStyles' | translate">
-                            <span class="op-rb-caret-tri"></span>
-                          </button>
-                        </div>
+                      @if (ribbonSingleLayout()) {
+                        <button type="button" class="op-rb-style-pill op-rb-pop-trigger" [attr.data-id]="'styles'"
+                                data-style-pill="1"
+                                [class.op-rb-active]="activePopover()?.kind === 'styles'"
+                                (click)="openPopover('styles', $event, false, 296)"
+                                [title]="'office.word.style' | translate" [attr.aria-label]="'office.word.style' | translate">
+                          <span class="op-style-pill-aa" [attr.data-style]="currentWordStyle()">Aa</span>
+                          <span class="op-rb-style-pill-text">{{ currentStyleLabelKey() | translate }}</span>
+                          <span class="op-rb-caret-tri"></span>
+                        </button>
                       } @else {
                         <div class="op-rb-styles">
-                          @for (option of wordStyleOptions.slice(0, 3); track option.value) {
+                          @for (option of wordStyleOptions.slice(0, 5); track option.value) {
                             <button type="button" class="op-rb-style-card"
                                     [attr.data-style]="option.value"
                                     [class.op-rb-active]="currentWordStyle() === option.value"
@@ -1395,6 +1386,7 @@
       <section class="op-word-stage"
                [attr.contenteditable]="wordEditEnabled && !wordLocked() ? 'true' : 'false'"
                [class.op-word-dark]="wordDark()"
+                     [class.op-word-painter-armed]="!!wordPainter()"
                [class.op-word-immersive]="immersive()"
                [class.op-immersive-sepia]="immersive() && immersiveTheme() === 'sepia'"
                [class.op-immersive-dark]="immersive() && immersiveTheme() === 'dark'"
@@ -5560,13 +5552,6 @@
           <button type="button" class="op-popover-item" [class.op-popover-active]="selectedWordParagraph()?.align === 'justify'" (click)="applyWordAlignment('justify'); closePopover()">
             <span class="op-icon-svg" [innerHTML]="iconHtml('alignJustify')"></span><span>{{ 'office.word.align.justify' | translate }}</span><kbd>Ctrl+J</kbd>
           </button>
-          <div class="op-menu-sep"></div>
-          <button type="button" class="op-popover-item" (click)="indentWordParagraph(-720); closePopover()">
-            <span class="op-icon-svg" [innerHTML]="iconHtml('indentDec')"></span><span>{{ 'office.rb.indentDec' | translate }}</span>
-          </button>
-          <button type="button" class="op-popover-item" (click)="indentWordParagraph(720); closePopover()">
-            <span class="op-icon-svg" [innerHTML]="iconHtml('indentInc')"></span><span>{{ 'office.rb.indentInc' | translate }}</span>
-          </button>
         }
         @case ('spacing') {
           <div class="op-popover-head"><span>{{ 'office.word.lineSpacing' | translate }}</span></div>
@@ -5758,6 +5743,7 @@
         }
         @case ('moreHome') {
           <div class="op-popover-head"><span>{{ 'office.rb.moreOptions' | translate }}</span></div>
+          <button type="button" class="op-popover-item" (click)="closePopover(); toggleFormat()"><span class="op-icon-svg" [innerHTML]="iconHtml('fontName')"></span><span>{{ 'office.rb.fontName' | translate }}</span></button>
           <button type="button" class="op-popover-item" (click)="runWordCommand('strike'); closePopover()"><span class="op-icon-svg" [innerHTML]="iconHtml('strike')"></span><span>{{ 'office.word.strike' | translate }}</span></button>
           <button type="button" class="op-popover-item" (click)="runWordCommand('subscript'); closePopover()"><span class="op-icon-svg" [innerHTML]="iconHtml('subscript')"></span><span>{{ 'office.word.subscript' | translate }}</span></button>
           <button type="button" class="op-popover-item" (click)="runWordCommand('superscript'); closePopover()"><span class="op-icon-svg" [innerHTML]="iconHtml('superscript')"></span><span>{{ 'office.word.superscript' | translate }}</span></button>

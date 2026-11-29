@@ -735,12 +735,10 @@
   display: block; font-size: 10.5px; line-height: 11px; text-align: center; max-width: 64px;
 }
 /* Word's Editing group stacks Find / Replace / Select with 16 px icons and a visible
-   label on each row. Word's rows sit on a 26 px pitch whose first row is 7 px above the
-   plugin's old grid; the 26/0/-7 sweep with a 10 px caption bottoms out at 13.72. The
-   Vietnamese strings run wider than Word's English ones, so the Select row gets a
-   100 px cell (owner decision: content parity wins over the pixel score here). */
+   label on each row. Word's rows sit on a 26 px pitch; the rows must track the group
+   box (width: 100%) or the split's 24 px caret pushes them past the group border. */
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-row {
-  flex-direction: column; align-items: flex-start; gap: 0;
+  flex-direction: column; align-items: flex-start; gap: 0; width: 100%; min-width: 0;
 }
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-group-body {
   gap: 0; margin-top: -7px;
@@ -756,13 +754,20 @@
 }
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb[data-id='find'] { min-width: 55px; }
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb[data-id='replace'] { min-width: 73px; }
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-caret { width: 16px; min-width: 16px; }
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb[data-id='selectAll'] { min-width: 60px; }
-/* Word's Editing group is 113 px wide; with the third row labelled "Chọn" the plugin
-   only needs 84, and the sweep 80/84/86/90 bottoms out at 84. */
-.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='editing'] { width: 84px; min-width: 84px; flex: 0 0 84px; }
+/* Word's Editing group is 113 px wide in English; the Vietnamese rows need 76 px of
+   button plus the group's 12 px padding, so the box is 88 px wide. */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='editing'] { width: 88px; min-width: 88px; flex: 0 0 88px; }
+/* The classic group is a 92 px box with a 10 px top pad; three 26 px rows plus the
+   14 px caption only fit when the rows start on the box edge, so this group alone
+   pulls its body up by the full pad instead of overlapping the caption. */
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='editing'] .op-rb-group-body {
+  margin-top: -10px;
+}
 /* Word prints the Editing caption on rows 84-91 of the 92 px group. With the rows back
    on Word's 26 px pitch the caption needs 10 px, not 6 (measured: 14.95 -> 13.72). */
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-group-label { margin-top: 10px; }
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-group-label { margin-top: 0; }
 /* Word clips the Styles gallery at the group edge (a partial tile then the scroll
    arrow); without the clip the last tile spills over the Editing buttons. */
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='styles'] .op-rb-row { overflow: hidden; }
@@ -931,8 +936,7 @@
 .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-row { flex-direction: column; align-items: stretch; width: 108px; flex-wrap: nowrap; }
 .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb { justify-content: flex-start; height: 26px; font-size: 12px; }
 .op-ribbon-word .op-rb-styles { border: 1px solid #e0e0e0; padding: 1px; width: 396px; }
-.op-ribbon-word .op-rb-style-card { border: 0; width: 74px; height: 68px; }
-.op-ribbon-word .op-rb-style-card:hover { background: #f3f2f1; border: 0; }
+.op-ribbon-word .op-rb-style-card { border: 0; width: 74px; height: 68px; }.op-ribbon-word .op-rb-style-card:hover { background: #f3f2f1; border: 0; }
 .op-ribbon-word .op-rb-style-card.op-rb-active { border: 1px solid #0f6cbd; background: #dce9f8; }
 .op-ribbon-word .op-rb-style-more { width: 22px; max-width: 22px; height: 68px; padding: 0; }
 .op-rb-styles { display: flex; align-items: stretch; gap: 3px; }
@@ -957,23 +961,25 @@
 .op-rb-style-name { font-family: 'Times New Roman', serif; font-size: 10px; line-height: 1.15; color: #262626; max-width: 72px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .op-rb-style-sub { font-family: 'Times New Roman', serif; font-size: 9.5px; line-height: 1.1; color: #6b6b6b; white-space: nowrap; }
 .op-ribbon-word:not(.op-ribbon-single) .op-rb-styles .op-rb-style-card { height: 68px; justify-content: center; gap: 2px; }
-/* Word's classic style tiles are 202x56 with the style name on the first line and
-   the font/size on the second (measured from the live Home ribbon). */
+/* Word's classic gallery shows five 64x56 tiles plus the gallery caret (measured
+   from the live Home ribbon at 1280/1440), not two oversized tiles. */
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-styles {
-  width: 418px; padding: 0; border: 0; gap: 6px; background: transparent;
+  width: 362px; padding: 0; border: 0; gap: 4px; background: transparent;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-card {
-  width: 202px; flex: 0 0 202px; height: 56px; border: 1px solid #4a4a4a; border-radius: 6px;
-  flex-direction: column; justify-content: center; gap: 1px; padding: 0 8px; background: transparent;
+  width: 64px; flex: 0 0 64px; height: 56px; border: 1px solid #4a4a4a; border-radius: 6px;
+  flex-direction: column; justify-content: center; gap: 1px; padding: 0 3px; background: transparent;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-card.op-rb-active { border-color: #ffffff; }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-name {
-  font-size: 13px; line-height: 16px; max-width: 186px;
+  font-size: 11.5px; line-height: 13px; max-width: 56px;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-sub {
-  font-size: 10px; line-height: 12px; color: #d2d0ce;
+  font-size: 9px; line-height: 11px; color: #d2d0ce; max-width: 56px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.op-ribbon-word:not(.op-ribbon-single) .op-rb-styles .op-rb-style-name { -webkit-line-clamp: 1; white-space: nowrap; }.op-rb-style-card[data-style='Normal'] .op-rb-style-name { font-size: 13px; font-weight: 400; }
+.op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-styles .op-rb-style-more-btn { height: 56px; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-styles .op-rb-style-name { -webkit-line-clamp: 2; }.op-rb-style-card[data-style='Normal'] .op-rb-style-name { font-size: 13px; font-weight: 400; }
 .op-rb-style-card[data-style='NoSpacing'] .op-rb-style-name { font-size: 11px; line-height: 1.05; }
 .op-rb-style-card[data-style='Title'] .op-rb-style-name { font-size: 13px; font-weight: 600; }
 .op-rb-style-card[data-style='Subtitle'] .op-rb-style-name { font-size: 11px; color: #595959; }
@@ -1074,6 +1080,10 @@
 .op-error .op-text-btn { margin-left: auto; }
 
 .op-word-stage { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 16px; padding: 24px 12px 40px; }
+/* Format Painter is armed: Word swaps the pointer for a paintbrush until the
+   user paints a target (or cancels with Esc). */
+.op-word-stage.op-word-painter-armed,
+.op-word-stage.op-word-painter-armed * { cursor: copy !important; }
 .op-word-stage.op-word-continuous { gap: 0; }
 .op-word-stage.op-word-hyphenate .op-word-p,
 .op-word-stage.op-word-hyphenate .op-word-table td,
@@ -2154,35 +2164,11 @@
   grid-area: auto !important;
   height: auto !important;
 }
-/* Word single-line shows the group launcher inline at the end of Font/Paragraph ("More options"). */
-.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-group { position: relative; }
-.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-group:has(> .op-rb-launcher) { padding-right: 26px; }
-.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-launcher {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 28px;
-  margin: 0;
-}
-.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-launcher-icon {
-  width: 14px;
-  height: 4px;
-  margin: 0;
-  border: 0;
-  background: currentColor;
-  opacity: .72;
-  -webkit-mask: radial-gradient(circle 1.5px at 2px 50%, #000 98%, transparent) left/4px 4px no-repeat,
-    radial-gradient(circle 1.5px at 2px 50%, #000 98%, transparent) center/4px 4px no-repeat,
-    radial-gradient(circle 1.5px at 2px 50%, #000 98%, transparent) right/4px 4px no-repeat;
-  mask: radial-gradient(circle 1.5px at 2px 50%, #000 98%, transparent) left/4px 4px no-repeat,
-    radial-gradient(circle 1.5px at 2px 50%, #000 98%, transparent) center/4px 4px no-repeat,
-    radial-gradient(circle 1.5px at 2px 50%, #000 98%, transparent) right/4px 4px no-repeat;
-}
+/* Word's single-line ribbon has no group launchers: the same dialogs stay
+   reachable from the "More options" popover, so the inline "..." glyph does not
+   compete with the real ribbon overflow button. */
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-group:has(> .op-rb-launcher) { padding-right: 0; }
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-launcher { display: none; }
 /* Word Layout "Paragraph" group: labelled numeric spinners (Indent / Spacing). */
 /* Word's References tab: the footnote/endnote buttons are icon-over-two-line-label
    cells about 62 px wide (the plugin's inline Vietnamese labels made the group 405 px
@@ -2439,6 +2425,9 @@
   outline: none;
 }
 .op-rb-combo .op-rb-fontname { width: 168px !important; max-width: 168px !important; padding: 0 4px 0 8px; cursor: pointer; }
+/* The single-line band also carries strike/sub/sup plus the Editing group, so the font
+   box gives back the 50 px that keeps all five Home groups inside a 1440 px ribbon. */
+.op-ribbon-single .op-rb-combo .op-rb-fontname { width: 118px !important; max-width: 118px !important; }
 .op-ribbon-word:not(.op-ribbon-single) .op-rb-combo .op-rb-fontname { width: 118px !important; max-width: 118px !important; }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='font'] .op-rb-combo .op-rb-fontname {
   width: 106px !important; max-width: 106px !important;

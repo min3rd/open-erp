@@ -1587,7 +1587,7 @@ const failed =
   ribbonOverflowCheck.menu.right > ribbonOverflowCheck.menu.vw ||
   ribbonOverflowCheck.menu.bottom > ribbonOverflowCheck.menu.vh ||
   ribbonOverflowCheck.classicOverflow !== 0 ||
-  (ribbonOverflowCheck.classicCards?.length ?? 0) !== 3 ||
+  (ribbonOverflowCheck.classicCards?.length ?? 0) !== 5 ||
   !ribbonOverflowCheck.classicCards.some((card) => card.style === 'Normal' && /, 11$/.test(card.meta)) ||
   !ribbonOverflowCheck.classicCards.some((card) => card.style === 'Title' && /, 28$/.test(card.meta)) ||
   viewingModeCheck.mode !== 'viewing' ||

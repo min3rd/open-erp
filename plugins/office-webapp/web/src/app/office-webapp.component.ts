@@ -125,6 +125,7 @@ import type { CellStyle, ExcelCell, ExcelDocument, ExcelSheet, OfficeApp, Office
 import { WORD_RIBBON, WORD_COMMAND_ICONS, wordRibbonTab, wordSingleLineGroups, wordClassicGroups, wordIconPaths, wordIconSvg, wordLayeredIconSvg, TABLE_STYLE_MORE_ITEMS, type WordRibbonGroup, type WordRibbonItem, type WordRibbonTabId } from './core/office/word-ribbon';
 import { WORD_MS_PICTURE_SWATCH } from './core/office/word-ms-picture';
 import { OFFICE_ICON_SVG } from './core/office/word-office-icons';
+import { WORD_RIBBON_ICONS, WORD_UI_ICONS } from './core/office/word-ribbon-icons';
 import { saveOdt } from './core/office/odt-save';
 import { paginateBlocks, paginateToTarget, pageOfBlock, sliceParagraph, type WordPageItem, type WordPageModel } from './core/office/word-paginate';
 import { wrapTextLines } from './core/office/word-text-metrics';
@@ -163,6 +164,29 @@ type WordPopoverKind =
   | 'pictureBorder' | 'pictureCrop' | 'pictureCropMenu' | 'pictureStyles' | 'specialIndent' | 'multilevelList';
 
 const WORD_WEB_BASE_TABS: RibbonTab[] = ['home', 'insert', 'layout', 'references', 'review', 'view', 'help'];
+
+/**
+ * Ribbon controls that open a popover instead of running a command. The ribbon
+ * overflow menu re-dispatches them through this map because the original
+ * trigger lives inside a hidden group and has no measurable anchor.
+ */
+const RIBBON_CONTROL_POPOVERS: Partial<Record<NonNullable<WordRibbonItem['control']>, { kind: WordPopoverKind; width: number; alignRight?: boolean }>> = {
+  style: { kind: 'styles', width: 296, alignRight: true },
+  stylePicker: { kind: 'styles', width: 296, alignRight: true },
+  moreHome: { kind: 'moreHome', width: 240, alignRight: true },
+  fontName: { kind: 'fontPicker', width: 236 },
+  fontSize: { kind: 'fontSizePicker', width: 84 },
+  highlight: { kind: 'highlight', width: 196 },
+  fontColor: { kind: 'fontColor', width: 236 },
+  shading: { kind: 'shading', width: 236 },
+  cellShading: { kind: 'cellShading', width: 236 },
+  alignMenu: { kind: 'align', width: 184 },
+  spacingMenu: { kind: 'spacing', width: 196 },
+  bordersMenu: { kind: 'borders', width: 200 },
+  tableGrid: { kind: 'tableGrid', width: 224 },
+  specialIndent: { kind: 'specialIndent', width: 220 },
+  multilevelList: { kind: 'multilevelList', width: 240 },
+};
 
 const WORD_METRIC_SCALE = 1;
 /**
@@ -304,6 +328,7 @@ export class OfficeWebappComponent implements OnDestroy {
    */
   private wordStoredBreaksValid = true;
   private docLoadSeq = 0;
+  private calibrationManifest: Promise<Set<string>> | null = null;
   readonly pendingDiscardAction = signal<{ labelKey: string; run: () => void } | null>(null);
   private activeHeaderFooterEl: HTMLElement | null = null;
   private headerFooterEditPageIndex = 0;
@@ -981,6 +1006,8 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly activeTab = signal<RibbonTab>(tabFromUrl());
   readonly ribbonMode = signal<RibbonMode>('single');
   readonly activePopover = signal<{ kind: WordPopoverKind; x: number; y: number } | null>(null);
+  /** Last caret-menu trigger rect: anchors popovers re-dispatched from the ribbon overflow. */
+  readonly ribbonMenuAnchor = signal<{ x: number; y: number; width: number; height: number } | null>(null);
   readonly tableGridHover = signal<{ rows: number; cols: number }>({ rows: 0, cols: 0 });
   readonly tableGridRows = [1, 2, 3, 4, 5, 6, 7, 8];
   readonly tableGridCols = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -3392,21 +3419,29 @@ export class OfficeWebappComponent implements OnDestroy {
     try {
       // Shipped calibrations live in the plugin keyed by the file hash, so a
       // fresh import of a known document is page-exact with no external file.
+      // The manifest keeps the browser from requesting (and logging a 404 for)
+      // a calibration that was never shipped.
       if (buffer) {
         const digest = await crypto.subtle.digest('SHA-256', buffer);
         if (seq !== this.docLoadSeq) return;
         const hash = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-        try {
-          const shipped = await firstValueFrom(this.http.get<Parameters<OfficeWebappComponent['applyCalibration']>[0]>(`/word-calibration/${hash}.json`));
-          if (seq !== this.docLoadSeq) return;
-          this.applyCalibration(shipped);
-          return;
-        } catch {
-          // fall through to sample calibration lookup
+        const shipped = await this.loadCalibrationManifest();
+        if (seq !== this.docLoadSeq) return;
+        if (shipped.has(hash)) {
+          try {
+            const data = await firstValueFrom(this.http.get<Parameters<OfficeWebappComponent['applyCalibration']>[0]>(`word-calibration/${hash}.json`));
+            if (seq !== this.docLoadSeq) return;
+            this.applyCalibration(data);
+            return;
+          } catch {
+            // A listed calibration that fails to load still falls through.
+          }
         }
       }
+      // Sample-side calibrations are QA artifacts; load them only on request.
+      if (new URLSearchParams(location.search).get('calib') !== '1') return;
       if (!/^[A-Za-z0-9._-]+$/.test(stem)) return;
-      const data = await firstValueFrom(this.http.get<Parameters<OfficeWebappComponent['applyCalibration']>[0]>(`/samples/${encodeURIComponent(stem)}-calibration.json`));
+      const data = await firstValueFrom(this.http.get<Parameters<OfficeWebappComponent['applyCalibration']>[0]>(`samples/${encodeURIComponent(stem)}-calibration.json`));
       if (seq !== this.docLoadSeq) return;
       // A calibration is only valid for the exact file it was measured from.
       if (data.documentSha256 && buffer) {
@@ -3419,6 +3454,14 @@ export class OfficeWebappComponent implements OnDestroy {
     } catch {
       /* no calibration for this document */
     }
+  }
+
+  /** Shipped calibration index; requested once per session. */
+  private loadCalibrationManifest(): Promise<Set<string>> {
+    this.calibrationManifest ??= firstValueFrom(this.http.get<{ hashes?: string[] }>('word-calibration/manifest.json'))
+      .then((data) => new Set(data.hashes ?? []))
+      .catch(() => new Set<string>());
+    return this.calibrationManifest;
   }
 
   newDocument(app: OfficeApp, force = false): void {
@@ -11270,8 +11313,13 @@ export class OfficeWebappComponent implements OnDestroy {
     const key = `ui:${name}`;
     const cached = this.iconHtmlCache.get(key);
     if (cached) return cached;
+    const crisp = WORD_UI_ICONS[name];
     const body = OFFICE_ICON_SVG[name];
-    const html = this.sanitizer.bypassSecurityTrustHtml(body ? `<svg viewBox="0 0 20 20" aria-hidden="true">${body}</svg>` : '');
+    const html = this.sanitizer.bypassSecurityTrustHtml(
+      crisp
+        ? `<svg viewBox="${crisp.box}" fill="currentColor" aria-hidden="true">${crisp.body}</svg>`
+        : body ? `<svg viewBox="0 0 20 20" aria-hidden="true">${body}</svg>` : '',
+    );
     this.iconHtmlCache.set(key, html);
     return html;
   }
@@ -11575,6 +11623,7 @@ export class OfficeWebappComponent implements OnDestroy {
     const target = event ? event.currentTarget as HTMLElement : document.querySelector<HTMLElement>(`[data-id="${id}"]`);
     if (!target) return;
     const rect = target.getBoundingClientRect();
+    this.ribbonMenuAnchor.set({ x: rect.left, y: rect.top, width: rect.width, height: rect.height });
     const width = 240;
     const x = Math.round(Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - width - 8)));
     const y = Math.round(Math.min(rect.bottom + 2, Math.max(8, window.innerHeight - 260)));
@@ -11620,15 +11669,23 @@ export class OfficeWebappComponent implements OnDestroy {
     this.cdr.detectChanges();
     requestAnimationFrame(() => {
       const groups = [...ribbon.querySelectorAll<HTMLElement>('.op-rb-group')];
-      const available = ribbon.clientWidth - 76;
-      const hidden: string[] = [];
-      let used = 0;
-      for (const group of groups) {
-        const id = group.getAttribute('data-group') ?? '';
-        const width = group.offsetWidth + 6;
-        if (used + width > available) hidden.push(id);
-        else used += width;
-      }
+      // Reserve the always-present ribbon display button only. When something
+      // has to be hidden the overflow button appears, so the second pass pays
+      // for it and keeps the ribbon from clipping horizontally.
+      const fit = (reserve: number): string[] => {
+        const available = ribbon.clientWidth - reserve;
+        const overflowed: string[] = [];
+        let used = 0;
+        for (const group of groups) {
+          const id = group.getAttribute('data-group') ?? '';
+          const width = group.offsetWidth + 6;
+          if (used + width > available) overflowed.push(id);
+          else used += width;
+        }
+        return overflowed;
+      };
+      let hidden = fit(46);
+      if (hidden.length) hidden = fit(80);
       if (!hidden.length) return;
       const order = this.wordRibbonGroups().map((group) => group.id);
       const start = Math.max(0, order.indexOf(hidden[0]));
@@ -11642,7 +11699,15 @@ export class OfficeWebappComponent implements OnDestroy {
       .filter((group) => hidden.has(group.id))
       .flatMap((group) => group.items)
       .filter((item) => !item.disabled && !item.hiddenFromRibbon)
-      .map((item) => ({ labelKey: item.labelKey, command: `ribbonItem:${item.id}`, icon: item.id }));
+      .map((item) => ({
+        labelKey: item.labelKey,
+        // Controls render no `[data-id]` of their own when their group is hidden,
+        // so dispatch them to the popover they own instead of clicking nothing.
+        command: item.control && RIBBON_CONTROL_POPOVERS[item.control]
+          ? `ribbonControl:${item.control}`
+          : `ribbonItem:${item.id}`,
+        icon: item.id,
+      }));
   }
 
   caretEntries(id: string): Array<{ labelKey: string; command: string; icon?: string; uiIcon?: string }> {
@@ -11753,6 +11818,12 @@ export class OfficeWebappComponent implements OnDestroy {
 
   runCaretEntry(command: string): void {
     this.caretMenu.set(null);
+    if (command.startsWith('ribbonControl:')) {
+      const control = command.slice('ribbonControl:'.length) as NonNullable<WordRibbonItem['control']>;
+      const popover = RIBBON_CONTROL_POPOVERS[control];
+      if (popover) this.openPopoverAt(popover.kind, popover.alignRight ?? true, popover.width);
+      return;
+    }
     if (command.startsWith('ribbonItem:')) {
       const id = command.slice('ribbonItem:'.length);
       this.hostRef.nativeElement.querySelector<HTMLElement>(`[data-id="${id}"]`)?.click();
@@ -13147,6 +13218,35 @@ export class OfficeWebappComponent implements OnDestroy {
       this.activePopover.set(null);
       return;
     }
+    const trigger = event.currentTarget as HTMLElement | null;
+    const rect = trigger?.getBoundingClientRect();
+    // A trigger inside a hidden ribbon group measures 0x0; anchor the popover to
+    // the ribbon overflow button instead of the viewport origin.
+    const anchor = rect && (rect.width > 0 || rect.height > 0) ? rect : this.ribbonAnchorRect();
+    this.positionPopover(kind, anchor, alignRight, width);
+  }
+
+  /** Opens a ribbon control's popover for an entry re-dispatched from a caret menu. */
+  openPopoverAt(kind: WordPopoverKind, alignRight = true, width = 264): void {
+    this.positionPopover(kind, this.ribbonAnchorRect(), alignRight, width);
+  }
+
+  private ribbonAnchorRect(): DOMRect {
+    const anchor = this.ribbonMenuAnchor();
+    if (anchor) return new DOMRect(anchor.x, anchor.y, anchor.width, anchor.height);
+    const ribbon = this.hostRef.nativeElement.querySelector<HTMLElement>('.op-ribbon-word');
+    const rect = ribbon?.getBoundingClientRect();
+    return rect
+      ? new DOMRect(rect.right - 36, rect.bottom - 34, 30, 28)
+      : new DOMRect(8, 40, 30, 28);
+  }
+
+  private positionPopover(
+    kind: WordPopoverKind,
+    rect: { left: number; right: number; top: number; bottom: number },
+    alignRight: boolean,
+    width: number,
+  ): void {
     this.fileMenuOpen.set(false);
     this.fileSubmenu.set(null);
     this.caretMenu.set(null);
@@ -13157,7 +13257,6 @@ export class OfficeWebappComponent implements OnDestroy {
     if (kind === 'fontPicker') {
       this.fontSearchQuery.set('');
     }
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const rawX = alignRight ? rect.right - width : rect.left;
     const x = Math.round(Math.min(Math.max(8, rawX), Math.max(8, window.innerWidth - width - 8)));
     const maxBottom = kind === 'fontPicker' ? 370 : 340;

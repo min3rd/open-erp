@@ -268,6 +268,14 @@
       {
         "style": "Title",
         "meta": "Calibri, 28"
+      },
+      {
+        "style": "Subtitle",
+        "meta": "Calibri, 15"
+      },
+      {
+        "style": "Heading1",
+        "meta": "Calibri, 16"
       }
     ]
   },
