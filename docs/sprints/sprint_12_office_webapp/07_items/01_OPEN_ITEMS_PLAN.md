@@ -5,7 +5,7 @@
 | **ID** | `PLAN-S12-OPEN` |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ngày lập** | `2026-11-27` |
-| **Nguồn số liệu** | 56 item trong `07_items/`: **51 Open**, **5 Done** (TASK-520..524) |
+| **Nguồn số liệu** | 58 item trong `07_items/`: **47 Done** (toàn bộ nhóm Word sau QA backend 2026-11-29), **0 Resolved**, **11 Open** (FEAT/TASK ngoài Word) |
 | **Owner** | Điều phối viên (Developer Agent thực thi từng gói) |
 | **Liên quan** | [00_ITEM_REVIEW_S12.md](./00_ITEM_REVIEW_S12.md), [00_READING_GUIDE.md](../00_READING_GUIDE.md) |
 
@@ -34,13 +34,13 @@
 ### P2 — An toàn & Backend (5 item, 4 Critical)
 | Item | Mức độ | Nội dung ngắn | Trạng thái |
 | :--- | :--- | :--- | :--- |
-| BUG-219 | Critical | plugin.json thiếu id, JSON casing, gateway auth | **Resolved 2026-11-27** |
-| BUG-220 | Critical | XSS lưu/file, MIME backend, sanitizer frontend | **Resolved 2026-11-27** |
-| BUG-225 | Critical | Zip bomb & OLE2 OOM (DoS) | **Resolved 2026-11-27** |
-| BUG-226 | Critical | RBAC/ownership/soft-delete/share bypass | **Resolved 2026-11-27** |
-| BUG-227 | High | List cắt 20 dòng, race upload, OOM 25MB vs gateway 10MB | **Resolved 2026-11-27** |
+| BUG-219 | Critical | plugin.json thiếu id, JSON casing, gateway auth | **Done (QA 2026-11-29)** |
+| BUG-220 | Critical | XSS lưu/file, MIME backend, sanitizer frontend | **Done (QA 2026-11-29)** |
+| BUG-225 | Critical | Zip bomb & OLE2 OOM (DoS) | **Done (QA 2026-11-29)** |
+| BUG-226 | Critical | RBAC/ownership/soft-delete/share bypass | **Done (QA 2026-11-29)** |
+| BUG-227 | High | List cắt 20 dòng, race upload, OOM 25MB vs gateway 10MB | **Done (QA 2026-11-29)** |
 
-**DoD P2**: backend test trên PostgreSQL/Redis thật (không H2); có test cho từng bypass/limit; API trả đúng 4 khuôn mẫu + `code` UPPER_SNAKE_CASE.
+**DoD P2**: backend test trên PostgreSQL/Redis thật (không H2); có test cho từng bypass/limit; API trả đúng 4 khuôn mẫu + `code` UPPER_SNAKE_CASE. **ĐẠT 2026-11-29**: `office:server:test` 20/20, 0 skip trên PostgreSQL 16 + MinIO thật.
 
 ### P3 — Lưu, xuất & tài liệu (7 item, 3 Critical)
 | Item | Mức độ | Nội dung ngắn | Trạng thái |
@@ -91,37 +91,40 @@
 | Item | Ghi chú |
 | :--- | :--- |
 | FEAT-48..51 | Feature cha; chỉ đóng khi P1–P5 và phần Excel/PPT/QA gate hoàn tất |
-| TASK-471..478 | `TASK-474` (Word) đã `Resolved` chờ QA xác nhận; `TASK-475`/`TASK-476` (Excel/PPT) & QA gate giữ nguyên trạng thái riêng |
-| BUG-236 | Nested table order + chiều cao ô bảng — `Resolved 2026-11-28` (trang 1 khớp XML/Word) |
-| TASK-533 | W-A21 final parity — `Resolved 2026-11-28`; body trang 2/27/545 lệch Word ≤ 0,5 px, 546 trang, bodyDice 0,9759; chờ QA |
+| TASK-471..478 | `TASK-474` (Word) đã **`Done` (QA 2026-11-29)**; `TASK-475`/`TASK-476` (Excel/PPT) & QA gate giữ nguyên trạng thái riêng |
+| BUG-236 | Nested table order + chiều cao ô bảng — **`Done` (QA 2026-11-29)** (trang 1 khớp XML/Word) |
+| TASK-533 | W-A21 final parity — **`Done` (QA 2026-11-29)**; body trang 2/27/545 lệch Word ≤ 0,5 px, 546 trang, bodyDice 0,9759; residual trang 510–520 được chấp nhận trong `TR-S12-005` |
 
-**DoD P6**: mỗi FEAT/TASK có bảng đối chiếu AC ↔ bằng chứng (test/build/screenshot) trước khi chuyển `Done` (QA/PM Gate).
+**DoD P6**: mỗi FEAT/TASK có bảng đối chiếu AC ↔ bằng chứng (test/build/screenshot) trước khi chuyển `Done` (QA/PM Gate). Nhóm Word đã ký QA **47/47 `Done`**; backend đã chạy thật trên PostgreSQL 16 + MinIO (`office:server:test` 20/20, 0 skip).
 
 ## 3. Thứ tự thực thi & tiến độ
 
 | Bước | Gói | Trạng thái | Bằng chứng |
 | :--- | :--- | :--- | :--- |
 | 1 | P0 baseline | **Xong** | smoke **516/516**, i18n **1055/0**, build PASS, parity **0 lỗi** |
-| 2 | P1 (BUG-205..208, 222, 231, 232) | **Resolved (7/7)** | `BUG-207` hoàn thiện split-row live edit theo `sliceCellParagraphs` (`charStart`/`charEnd`) + nested table; smoke **568/568**, authoring E2E PASS (`COM_OK=True`) |
-| 3 | P2 (BUG-219, 220, 225, 226, 227) | **Resolved (5/5)** | `npm run office:server:test` **19/19** trên PostgreSQL + Redis thật (`OfficeDocumentResourceGatewayTest` `CREATE 200`, `OfficeDocumentServicePostgresTest` `POSTGRES_IT_OK`); smoke **568/568** |
-| 4 | P3 (BUG-217, 221, 223, 224, 228..230) | **Resolved (7/7)** | `BUG-230` SFNT `/FontFile2` + `/CIDToGIDMap` + `/W` + `ToUnicode` + `Tz`; `BUG-217` multi-page comments PDF & OOXML fixes; `BUG-221` synthetic Word/Excel/PPT; `pypdf` trích tiếng Việt chuẩn; smoke **568/568** |
-| 5 | P4 (BUG-209..216, 233..235) | **Resolved (11/11)** | Sửa dứt điểm `onWordPageFocusOut`/`wordStructureEdit` race cho multi-cell Delete & Undo/Redo (`clearedOk: true`, `undoRestoredCell: true`, `redoClearedCell: true`); `qa-word-authoring-e2e.mjs` & `qa-word-web-365-parity.mjs` exit **0** |
-| 6 | P5 (TASK-525..532, BUG-218) | **Resolved (9/9)** | Quy tắc layout ONLYOFFICE (`w:cantSplit`, `w:keepLines`, `w:widowControl`), **546 = 546 trang** (`errors: 0`), `qa-i18n-keys` **1222/0**, `i18n:check:strict` **0** missing, `mobile:build` & `office:ui:build` PASS |
-| 7 | P6 (TASK-474, BUG-236, TASK-533 & QA Gate) | **Resolved; QA Pending** | BUG-236 nested order + TASK-533 header/body alignment: 546 trang, bodyDice **0,9759**, trang 2/27/545 lệch ≤ **0,5 px**; `office:test` **572/572**, parity & authoring E2E PASS; giữ `QA Sign-off: Pending` |
+| 2 | P1 (BUG-205..208, 222, 231, 232) | **Done (7/7; QA 2026-11-29)** | `BUG-207` hoàn thiện split-row live edit theo `sliceCellParagraphs` (`charStart`/`charEnd`) + nested table; smoke **568/568**, authoring E2E PASS (`COM_OK=True`) |
+| 3 | P2 (BUG-219, 220, 225, 226, 227) | **Done (5/5; QA 2026-11-29)** | `npm run office:server:test` **20/20, 0 skip** trên PostgreSQL 16 + MinIO thật (`OfficeDocumentResourceGatewayTest` `CREATE 200`, `OfficeDocumentServicePostgresTest` `POSTGRES_IT_OK`); smoke **568/568** |
+| 4 | P3 (BUG-217, 221, 223, 224, 228..230) | **Done (7/7; QA 2026-11-29)** | `BUG-230` SFNT `/FontFile2` + `/CIDToGIDMap` + `/W` + `ToUnicode` + `Tz`; `BUG-217` multi-page comments PDF & OOXML fixes; `BUG-221` synthetic Word/Excel/PPT; `pypdf` trích tiếng Việt chuẩn; smoke **568/568** |
+| 5 | P4 (BUG-209..216, 233..235) | **Done (11/11; QA 2026-11-29)** | Sửa dứt điểm `onWordPageFocusOut`/`wordStructureEdit` race cho multi-cell Delete & Undo/Redo (`clearedOk: true`, `undoRestoredCell: true`, `redoClearedCell: true`); `qa-word-authoring-e2e.mjs` & `qa-word-web-365-parity.mjs` exit **0** |
+| 6 | P5 (TASK-525..532, BUG-218) | **Done (9/9; QA 2026-11-29)** | Quy tắc layout ONLYOFFICE (`w:cantSplit`, `w:keepLines`, `w:widowControl`), **546 = 546 trang** (`errors: 0`), `qa-i18n-keys` **1222/0**, `i18n:check:strict` **0** missing, `mobile:build` & `office:ui:build` PASS |
+| 7 | P6 (TASK-474, BUG-236, TASK-533 & QA Gate) | **QA ACCEPTED — Word 47/47 `Done` (32 Bug + 15 Task)** | BUG-236 nested order + TASK-533 header/body alignment: 546 trang, bodyDice **0,9759**, trang 2/27/545 lệch ≤ **0,5 px**; bổ sung Table Properties/Split/nested merge; `office:test` **578/578**, `office:server:test` **20/20** trên PostgreSQL 16 + MinIO thật, 0 skip, i18n **1243/0**, authoring/parity/formats/table-props/merged-cells E2E PASS; sign-off [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md) |
 
 ## 4. Cách kiểm chứng mỗi gói (gate chung)
 
 ```bash
-npm run office:test                                         # 568 passed, 0 failed
-npm run office:server:test                                  # 19 passed trên PostgreSQL + Redis thật
-node plugins/office-webapp/web/scripts/qa-i18n-keys.mjs     # 1222 key x 13 locale + standalone, 0 missing
+npm run office:test                                         # 578 passed, 0 failed
+npm run office:server:test                                  # 16 passed; PostgreSQL/MinIO skip khi Docker tắt
+node plugins/office-webapp/web/scripts/qa-i18n-keys.mjs     # 1243 key x 13 locale + standalone, 0 missing
 npm run i18n:check:strict                                   # web & mobile 3266 keys, 0 missing
 npm run office:ui:build && npm run mobile:build             # build Web + Mobile PASS
 node plugins/office-webapp/web/scripts/qa-word-authoring-e2e.mjs   # exit 0, COM_OK=True
 node plugins/office-webapp/web/scripts/qa-word-web-365-parity.mjs  # exit 0, desktop + mobile 390x844
+node plugins/office-webapp/web/scripts/qa-word-formats.mjs         # 10 desktop + 5 mobile PASS
+node plugins/office-webapp/web/scripts/qa-word-table-props-e2e.mjs # Table Properties/Split/nested merge PASS
+node plugins/office-webapp/web/scripts/qa-word-merged-cells.mjs    # cần static server 4352; merge/split + 546 trang PASS
 ```
 
-Riêng P2 thêm: `./mvnw -pl plugins/office-webapp test` trên PostgreSQL + Redis thật (`npm run infra`).
+Riêng P2 thêm: `npm run office:server:test` trên PostgreSQL + MinIO thật (`docker compose up -d postgres-primary minio`). Gate backend 2026-11-29 đạt **20/20, 0 skip**; không còn bug backend `Resolved`.
 Riêng P5 thêm: `qa-parity-capture.mjs verify546 base` giữ nguyên `546` trang (`errors: 0`).
 
 ## 5. Lịch sử cập nhật
@@ -129,4 +132,6 @@ Riêng P5 thêm: `qa-parity-capture.mjs verify546 base` giữ nguyên `546` tran
 | Ngày | Nội dung |
 | :--- | :--- |
 | 2026-11-27 | Lập kế hoạch 6 gói; P0 baseline xanh; P1..P4 khởi đầu với BUG-205..214, BUG-221..224, BUG-231..232. |
+| 2026-11-29 | **QA SIGN-OFF NHÓM WORD**: hoàn thiện Table Properties + Split Table + gộp ô chứa bảng lồng; 42 item Word frontend chuyển `Done`, 5 bug backend chờ integration; gate `office:test` 578/578, i18n 1243/0, backend 16/16 (PG/MinIO skip), 5 E2E Word PASS; residual trang 510–520 chấp nhận. Chi tiết: [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md). |
+| 2026-11-29 | **BACKEND INTEGRATION THẬT — 47/47 item Word `Done`**: PostgreSQL 16 + MinIO thật; `office:server:test` **20/20, 0 skip** (`POSTGRES_IT_OK`, `MINIO_IT_OK`); 5 bug backend `BUG-219/220/225/226/227` chuyển `Done`; evidence [office-backend-it-2026-11-29.txt](../08_testing/evidence/office-backend-it-2026-11-29.txt). |
 | 2026-11-27 | Tham khảo kiến trúc **ONLYOFFICE** (`sdkjs/word` split-row fragment slicing + `w:cantSplit`/`w:keepLines`/`w:widowControl`, `core/PdfWriter` SFNT `/FontFile2` + `/CIDToGIDMap` + `/W` + `ToUnicode` + `Tz`) hoàn thiện **toàn bộ 31 Bug + 8 Task Word + `TASK-474`** thành `Resolved` (chờ QA): `BUG-207`, `BUG-214..221`, `BUG-225..230`, `BUG-233..235`, `TASK-525..532`, `TASK-474`. Sửa lỗi `onWordPageFocusOut`/`wordStructureEdit` khi `wordDomVersion` tái tạo trang khiến multi-cell `Delete` & `Ctrl+Z/Y` ổn định. Gates: `office:test` **568/568**, `office:server:test` **19/19** (Postgres+Redis), `qa-i18n-keys` **1222/0**, `i18n:check:strict` **0**, `office:ui:build` & `mobile:build` PASS, `qa-word-authoring-e2e.mjs` (`clearedOk: true`, `undoRestoredCell: true`, `redoClearedCell: true`, `COM_OK=True`), `qa-word-web-365-parity.mjs` exit **0**, `qa-parity-capture.mjs` **546/546** (`errors: 0`). `QA Sign-off: Pending`. |

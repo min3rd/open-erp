@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin (Next Phase) |
 | **Loại** | Task (Shell & ERP Workspace Parity with Word 365 Web) |
 | **Ưu tiên** | `High` |
-| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
+| **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [TASK-523](./TASK-523_word_365_web_ui_and_interactions.md), [TASK-473](./TASK-473_office_shell_ribbon_file_menu_storage_bridge.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng tham chiếu** | [02_BENCH-S12-002_m365_live_ui_verification.md](../03_benchmarks/02_BENCH-S12-002_m365_live_ui_verification.md), [04_AUDIT-S12-001_m365_web_command_coverage.md](../03_benchmarks/04_AUDIT-S12-001_m365_web_command_coverage.md), [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/04_TR-S12-004_word_365_web_audit_and_tickets.md) |

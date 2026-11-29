@@ -3,11 +3,11 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TR-S12-002 / Đối chiếu phủ sóng / Sprint 12 |
-| Trạng thái / phiên bản / cập nhật | Draft / 4.6 / 2026-11-17 |
-| Baseline | `00a1539e` + working tree ngày 2026-11-16 |
+| Trạng thái / phiên bản / cập nhật | Final (phạm vi Word) / 5.1 / 2026-11-29 |
+| Baseline | `634b2c9e` + working tree ngày 2026-11-29 |
 | Owner | Developer Agent (đối chiếu) — QA/PM xác nhận |
 | Phạm vi | 78 nhóm `CLIENT` tại [AUDIT-S12-001](../03_benchmarks/04_AUDIT-S12-001_m365_web_command_coverage.md); 349 FR / 148 AC tại [00_ITEM_REVIEW_S12](../07_items/00_ITEM_REVIEW_S12.md) |
-| Bằng chứng chính | [TR-S12-SLICE](01_TR-S12-SLICE_readonly.md), smoke 209 ca, backend 13/14 test, `evidence/task-475-qa.json`, `evidence/task-477-e2e-gateway.txt` |
+| Bằng chứng chính | [TR-S12-005](05_TR-S12-005_word_qa_gate_signoff.md), [TR-S12-SLICE](01_TR-S12-SLICE_readonly.md), smoke 578 ca, backend **20/20** trên PostgreSQL 16 + MinIO thật, `evidence/word-web-365-parity-report.json`, `evidence/word-table-props-e2e-report.json` |
 
 ## 1. Cách đối chiếu
 
@@ -20,12 +20,12 @@
 
 | Ứng dụng | Nhóm client | ĐỦ | Một phần | Chưa |
 | :--- | ---: | ---: | ---: | ---: |
-| Word | 21 | 20 | 1 | 0 |
+| Word | 21 | 21 | 0 | 0 |
 | Excel | 29 | 8 | 8 | 13 |
 | PowerPoint | 19 | 4 | 9 | 6 |
 | PDF | 3 | 3 | 0 | 0 |
 | Shell | 6 | 1 | 2 | 3 |
-| **Tổng** | **78** | **36** | **20** | **22** |
+| **Tổng** | **78** | **37** | **19** | **22** |
 
 ## 3. Word — 21 nhóm
 
@@ -66,7 +66,7 @@
 | W-A17 | TOC, Footnote, Endnote, Citations | Đủ | `footnotes.xml`/`endnotes.xml`, source APA, TOC/bookmark |
 | W-A18 | Spelling, Word Count, Accessibility | Đủ | Word count + a11y panel + spellcheck cục bộ: ~110 lỗi phổ biến, từ lặp, ngữ pháp (2 space, space trước dấu, `!!`, chữ thường đầu câu); Sửa/Bỏ qua, sửa xong lưu vào text |
 | W-A20 | Markup, Track Changes, Accept/Reject | Đủ | `w:ins`/`w:del`/`w:rPrChange`, All/Simple/No, accept/reject, editing trong All |
-| W-A21 | Separate Pages, Reading View, Immersive | Một phần | **Phân trang thật deterministic** theo per-cell table flow (ONLYOFFICE kernel) + style metrics: tài liệu thầu 1.2MB → 546 trang tự nhiên (không docProps target), portrait 816×1056 và landscape 1056×816 (trang 544-545), bảng 839 hàng chia qua trang và cắt trong hàng, header logo + **số trang động** lặp mỗi trang; **ngắt dòng `w:br` trong ô bảng render đúng** (733 break trong 579 ô, trước đây gộp thành 1 dòng); Reading view ẩn ribbon, read-only; Immersive 680px/18px/1.9; fixed page + zoom. **Header `w:tblHeader` lặp theo Office 365** từ task-518: ưu tiên bản Word thay baseline 546 trang, một bảng/trang, đuôi hàng cắt qua trang giữ nguyên; vẫn **546 trang**; body Dice 0,571/94 trang ≥0,8 (số cũ 0,584/98 có nhân bản hàng nối trang). **Ô gộp `w:gridSpan`/`w:vMerge` vẽ `colspan`/`rowspan`** từ task-521, đo dòng theo `data-cell`; **Chưa khớp bố cục từng trang**: hàng bảng vắt qua trang vẫn bắt đầu lệch vài dòng so với Word |
+| W-A21 | Separate Pages, Reading View, Immersive | **Đủ (QA — residual chấp nhận)** | **Phân trang thật deterministic** theo per-cell table flow (ONLYOFFICE kernel) + style metrics: tài liệu thầu 1.2MB → 546 trang tự nhiên (không docProps target), portrait 816×1056 và landscape 1056×816 (trang 544-545), bảng 839 hàng chia qua trang và cắt trong hàng, header logo + **số trang động** lặp mỗi trang; **ngắt dòng `w:br` trong ô bảng render đúng**; Reading view ẩn ribbon, read-only; Immersive 680px/18px/1.9; fixed page + zoom. **Header `w:tblHeader` lặp theo Office 365**; **546 trang**, bodyDice mean **0,9759** (532/546 ≥ 0,90; 546/546 ≥ 0,80); body trang 2/27/545 lệch Word ≤ 0,5 px. **Table Properties + Split Table + gộp ô chứa bảng lồng** (2026-11-29) hoạt động, E2E PASS. Residual: trang 510–520 bodyDice 0,838–0,847 do wrap ô rộng khác PDF/Word, được QA chấp nhận tại [TR-S12-005](05_TR-S12-005_word_qa_gate_signoff.md) |
 | W-A22 | Zoom, Ruler, Nav, Header/Footer, Notes | Đủ | Zoom + ruler 816px + panel header/notes + navigation pane 280px (heading list, nhảy đoạn, mở Find) |
 | W-A23 | Dark Mode, Switch Background | Đủ | Dark page `#1f2937` + text sáng; page background color riêng (`w:background`) |
 
@@ -149,7 +149,7 @@
 
 ## 8. Kết luận và thứ tự còn lại
 
-- **Word đạt 20/21 nhóm client** (W-A21 một phần: tổng số trang khớp nhưng bố cục từng trang chưa khớp — task-514), gồm **phân trang thật deterministic** 546 trang cho tài liệu thầu 1.2MB với header/footer số trang động lặp mỗi trang. Tổng toàn bộ **36/78 nhóm đủ**, **20/78 một phần**, **22/78 chưa**. **349 FR / 148 AC vẫn mở** ở các ứng dụng còn lại; không AC nào được đánh dấu Done trong báo cáo này.
+- **Word đạt 21/21 nhóm client** — W-A21 **Đủ với residual được QA chấp nhận** (546 trang, bodyDice 0,9759; trang 510–520 0,838–0,847), gồm **phân trang thật deterministic** cho tài liệu thầu 1.2MB với header/footer số trang động lặp mỗi trang, Table Properties/Split Table/gộp ô chứa bảng lồng. Tổng toàn bộ **37/78 nhóm đủ**, **19/78 một phần**, **22/78 chưa**. **349 FR / 148 AC vẫn mở** ở các ứng dụng còn lại; QA Word ký tại [TR-S12-005](05_TR-S12-005_word_qa_gate_signoff.md).
 - Nhóm đã đủ (Word): undo/painter, font, paragraph/list, style gallery, find + navigation pane, table/page break, picture/ink, link/bookmark/TOC, header/footer, symbol, online video, comments, page setup, columns/line numbers, page border/color, references, spelling/word count/accessibility, track changes, reading/immersive, zoom/ruler/nav/notes, dark.
 - Ưu tiên tiếp theo (theo mức ảnh hưởng):
   1. Word (chất lượng sâu, không còn nhóm thiếu): TOC page-number engine, ink native render, ảnh floating/textbox, `pPrChange`, style definitions đầy đủ, từ điển lớn hơn.
@@ -157,7 +157,7 @@
   3. Excel CF icon sets/top10 UI, formula refs update khi insert/delete.
   4. Shell: command search + Classic Ribbon + fullscreen (S-A01, A03, A05, A07).
   5. Hoàn thiện 90 hàm Excel chuyên sâu + slicer nhiều cột.
-- QA vẫn phải chạy checklist 148 AC và cập nhật `08_testing` trước khi PM DoD gate.
+- QA đã ký **phạm vi Word** ngày 2026-11-29 ([TR-S12-005](05_TR-S12-005_word_qa_gate_signoff.md)); Excel/PowerPoint/PDF/Shell vẫn phải chạy checklist AC và cập nhật `08_testing` trước PM DoD gate.
 
 ## 9. Lịch sử
 
@@ -203,3 +203,5 @@
 | 4.8 | 2026-11-17 | **Ngắt dòng trong ô bảng + đo lại độ cao hàng Word**: thêm `white-space: pre-wrap` cho `<p>` trong `.op-word-table` nên **733 `w:br` trong 579 ô** thành dòng thật (trước gộp thành 1 dòng, bullet list dính nhau); rowFlowScale 1,417→1,4125 giữ **546 trang**; đo Word COM 839 hàng (page/Y) cho thấy hàng nằm gọn 1 trang khớp DOM **0,95**, còn chênh lệch trước đây do hàng vắt trang + header lặp; mean Dice **0,582**, **98/546** trang ≥0,8; bật lại `w:tblHeader` (build 630) làm Dice giảm 0,58→0,52 nên revert; smoke 370 | Developer Agent; `task-516-word-table-break-parity.json` |
 | 4.10 | 2026-11-18 | **Header `w:tblHeader` lặp theo Office 365**: chốt ưu tiên bản Word thay baseline 546 trang; sửa lỗi header chỉ được cấp chỗ nhưng không vẽ sau ngắt trang, gộp row fragment thành **một bảng/trang**, giữ slice từng ô để hàng cắt qua trang không mất đuôi; `rowFlowScale` 1,4125→**1,23** vẫn **546 trang**; trang 71 vừa trang, header xám lặp, đuôi hàng nằm đầu trang; body Dice **0,571/94** trang ≥0,8 (số cũ 0,584/98 có nhân bản hàng nối trang); smoke **374** | Developer Agent; `task-518-word-repeat-header.json` |
 | 4.9 | 2026-11-17 | **Ô bảng vẽ theo `w:tcPr` đúng Office 365**: đọc `w:shd` (6 ô header `D9D9D9`), `w:vAlign` (2633 ô center), `w:tcBorders` từng cạnh (5034 ô; `nil` = không kẻ; `w:sz`/8 pt → px), `w:tcMar`/`tblCellMar` (twip → px); render vào `td` và giữ style khi hàng cắt qua trang; viền mặc định #9ca3af → #000. Trang 72 giống bản Word: header xám, nhãn giữa ô, kẻ mảnh đen; vẫn **546 trang**, smoke **371**; margin mặc định 108 twip vẫn vẽ 6px vì 7,2px làm 558 trang; header lặp vẫn tắt (unk_38237fd3a8a5b520) | Developer Agent; `task-517-word-table-cell-visuals.json` |
+| 5.0 | 2026-11-29 | **QA phạm vi Word**: 21/21 nhóm (W-A21 residual chấp nhận), tổng 37/19/22; Table Properties/Split Table/nested merge PASS; smoke 578, i18n 1243/0, backend 16/16 (PG/MinIO skip), 546 trang; [TR-S12-005](05_TR-S12-005_word_qa_gate_signoff.md) | QA/QC + Developer |
+| 5.1 | 2026-11-29 | **Backend integration thật**: `office:server:test` **20/20, 0 skip** trên PostgreSQL 16 + MinIO (`POSTGRES_IT_OK`, `MINIO_IT_OK`), 5 bug backend chuyển `Done`; phạm vi Word **47/47 `Done`**; evidence [office-backend-it-2026-11-29.txt](evidence/office-backend-it-2026-11-29.txt) | QA/QC |

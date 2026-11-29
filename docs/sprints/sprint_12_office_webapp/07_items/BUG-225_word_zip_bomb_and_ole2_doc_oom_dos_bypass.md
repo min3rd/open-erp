@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (Security / DoS) |
 | **Mức độ** | `Critical` |
-| **Trạng thái** | `Resolved` |
+| **Trạng thái** | `Done` |
 | **Phụ thuộc** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md), [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Backend & Binary Core Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -53,3 +53,4 @@ Hệ thống phân tích file nhị phân (Frontend) và xác thực upload (Bac
 
 - **Cách xử lý**: `zip.ts` giới hạn kích thước giải nén thực trên từng entry và tổng package trước khi ghép buffer; `ole2.ts`/`doc.ts` chặn vòng lặp sector / piece amplification vượt ngưỡng và giữ đúng ánh xạ offset `cp`; Backend `OfficeDocumentService` kiểm tra cấu trúc ZIP từ chối `vbaProject.bin` (`OFFICE_MACRO_FILE_UNSUPPORTED`), zip bomb và đồng bộ phần mở rộng.
 - **Kiểm chứng**: `npm run office:test` **568/568** PASS; `npm run office:server:test` (`OfficeDocumentValidationTest` và integration test) **19/19** PASS. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.
+- **QA (`2026-11-29`)**: `npm run office:test` **578/578** gồm giới hạn inflate thực tế, chặn sector/piece OLE2 và giữ offset `cp`; `npm run office:server:test` **20/20, 0 skip** — `OfficeDocumentValidationTest` từ chối `vbaProject.bin`, zip bomb, magic sai; `OfficeDocumentServicePostgresTest` từ chối `.docm`/`.dotm` bằng `OFFICE_MACRO_FILE_UNSUPPORTED` và magic OLE2/RTF sai bằng `OFFICE_INVALID_MAGIC_BYTES`. Ký tại [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md).

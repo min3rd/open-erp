@@ -1,0 +1,198 @@
+{
+  "before": {
+    "rows": [
+      [
+        {
+          "text": "Alpha",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "0"
+        },
+        {
+          "text": "Beta",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "1"
+        },
+        {
+          "text": "Gamma",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "2"
+        }
+      ],
+      [
+        {
+          "text": "Tall",
+          "colspan": null,
+          "rowspan": "2",
+          "cell": "0"
+        },
+        {
+          "text": "One",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "1"
+        },
+        {
+          "text": "Two",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "2"
+        }
+      ],
+      [
+        {
+          "text": "Three",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "1"
+        },
+        {
+          "text": "Four",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "2"
+        }
+      ]
+    ]
+  },
+  "selected": {
+    "selected": 2,
+    "tabs": [
+      "Trang chủ",
+      "Chèn",
+      "Bảng",
+      "Bố cục",
+      "Tham chiếu",
+      "Xem lại",
+      "Xem",
+      "Trợ giúp"
+    ]
+  },
+  "merged": true,
+  "afterMerge": {
+    "rows": [
+      [
+        {
+          "text": "Alpha Beta",
+          "colspan": "2",
+          "rowspan": null,
+          "cell": "0"
+        },
+        {
+          "text": "Gamma",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "1"
+        }
+      ],
+      [
+        {
+          "text": "Tall",
+          "colspan": null,
+          "rowspan": "2",
+          "cell": "0"
+        },
+        {
+          "text": "One",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "1"
+        },
+        {
+          "text": "Two",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "2"
+        }
+      ],
+      [
+        {
+          "text": "Three",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "1"
+        },
+        {
+          "text": "Four",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "2"
+        }
+      ]
+    ]
+  },
+  "splitOpened": true,
+  "panel": true,
+  "afterSplit": {
+    "rows": [
+      [
+        {
+          "text": "Alpha Beta",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "0"
+        },
+        {
+          "text": "Gamma",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "1"
+        }
+      ],
+      [
+        {
+          "text": "Tall",
+          "colspan": null,
+          "rowspan": "2",
+          "cell": "0"
+        },
+        {
+          "text": "One",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "1"
+        },
+        {
+          "text": "Two",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "2"
+        }
+      ],
+      [
+        {
+          "text": "Three",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "1"
+        },
+        {
+          "text": "Four",
+          "colspan": null,
+          "rowspan": null,
+          "cell": "2"
+        }
+      ]
+    ]
+  },
+  "real": {
+    "pages": 546
+  },
+  "realMerges": {
+    "pages": 546,
+    "rowspans": [
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "colspans": [
+      "6",
+      "6"
+    ],
+    "rows": 1975
+  },
+  "errors": []
+}

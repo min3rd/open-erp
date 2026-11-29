@@ -956,7 +956,7 @@
       @if (caretMenu(); as menu) {
         <div class="op-rb-menu" role="menu" [style.left.px]="menu.x" [style.top.px]="menu.y" (mousedown)="onChromeMouseDown($event)">
           @for (entry of caretEntries(menu.id); track entry.command) {
-            <button type="button" role="menuitem" (click)="runCaretEntry(entry.command)">
+            <button type="button" role="menuitem" [attr.data-command]="entry.command" (click)="runCaretEntry(entry.command)">
               @if (entry.uiIcon) { <span class="op-icon-svg" [innerHTML]="uiIcon(entry.uiIcon)"></span> }
               @else if (entry.icon) { <span class="op-icon-svg" [innerHTML]="iconHtml(entry.icon)"></span> }
               <span>{{ entry.labelKey | translate }}</span>
@@ -1621,8 +1621,7 @@
                  [attr.data-nested-path]="nestedPath ?? null"
                  [attr.data-split]="splitRow ? 'true' : null" [attr.data-fragment]="fragment ? 'true' : null"
                  [attr.contenteditable]="blockIndex === null && !nestedPath ? 'false' : null"
-                 [style.width.px]="tableWidthPx ?? null"
-                 [style.width.%]="tableWidthPx == null && depth === 0 ? (widthPct ?? 100) : null"
+                 [style.width]="tableWidthPx != null ? tableWidthPx + 'px' : (depth === 0 ? (widthPct ?? 100) + '%' : null)"
                  [style.max-width]="tableWidthPx == null ? null : 'none'"
                  [style.margin-left]="depth === 0 && (align === 'center' || align === 'right') ? 'auto' : null"
                  [style.margin-right]="depth === 0 && align === 'center' ? 'auto' : null">
@@ -3820,6 +3819,84 @@
       </aside>
     }
 
+    @if (tablePropsOpen() && app() === 'word') {
+      <aside class="op-comments-panel op-table-props">
+        <div class="op-info-head">
+          <strong>{{ 'office.word.table.properties' | translate }}</strong>
+          <button type="button" class="op-icon-btn" (click)="tablePropsOpen.set(false)" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
+          </button>
+        </div>
+        <label class="op-hf-field">
+          <span>{{ 'office.word.table.props.width' | translate }}</span>
+          <select class="op-share-select" data-tp="widthMode" [value]="tablePropsWidthMode()" (change)="tablePropsWidthMode.set($any($event.target).value)">
+            <option value="auto">{{ 'office.word.table.props.widthAuto' | translate }}</option>
+            <option value="px">{{ 'office.word.table.props.widthPx' | translate }}</option>
+          </select>
+        </label>
+        @if (tablePropsWidthMode() === 'px') {
+          <label class="op-hf-field">
+            <span>{{ 'office.word.table.props.widthValue' | translate }} (px)</span>
+            <input class="op-share-input" data-tp="widthValue" type="number" min="60" max="2000" step="10" [value]="tablePropsWidthPx()"
+                   (input)="tablePropsWidthPx.set(+$any($event.target).value || 0)" />
+          </label>
+        }
+        <label class="op-hf-field">
+          <span>{{ 'office.word.table.props.alignment' | translate }}</span>
+          <select class="op-share-select" data-tp="align" [value]="tablePropsAlign()" (change)="tablePropsAlign.set($any($event.target).value)">
+            <option value="left">{{ 'office.word.align.left' | translate }}</option>
+            <option value="center">{{ 'office.word.align.center' | translate }}</option>
+            <option value="right">{{ 'office.word.align.right' | translate }}</option>
+          </select>
+        </label>
+        <div class="op-hf-field">
+          <span>{{ 'office.word.table.props.margins' | translate }} (px)</span>
+          <div class="op-margin-grid">
+            <label><span>{{ 'office.word.table.props.marginTop' | translate }}</span>
+              <input class="op-share-input" data-tp="marginTop" type="number" min="0" max="200" step="0.5" [value]="tablePropsMarginTop()"
+                     (input)="tablePropsMarginTop.set(+$any($event.target).value || 0)" /></label>
+            <label><span>{{ 'office.word.table.props.marginBottom' | translate }}</span>
+              <input class="op-share-input" data-tp="marginBottom" type="number" min="0" max="200" step="0.5" [value]="tablePropsMarginBottom()"
+                     (input)="tablePropsMarginBottom.set(+$any($event.target).value || 0)" /></label>
+            <label><span>{{ 'office.word.table.props.marginLeft' | translate }}</span>
+              <input class="op-share-input" data-tp="marginLeft" type="number" min="0" max="200" step="0.5" [value]="tablePropsMarginLeft()"
+                     (input)="tablePropsMarginLeft.set(+$any($event.target).value || 0)" /></label>
+            <label><span>{{ 'office.word.table.props.marginRight' | translate }}</span>
+              <input class="op-share-input" data-tp="marginRight" type="number" min="0" max="200" step="0.5" [value]="tablePropsMarginRight()"
+                     (input)="tablePropsMarginRight.set(+$any($event.target).value || 0)" /></label>
+          </div>
+        </div>
+        <label class="op-hf-field">
+          <span>{{ 'office.word.table.props.borders' | translate }}</span>
+          <select class="op-share-select" data-tp="borderPreset" [value]="tablePropsBorderPreset()" (change)="tablePropsBorderPreset.set($any($event.target).value)">
+            <option value="all">{{ 'office.word.table.props.bordersAll' | translate }}</option>
+            <option value="outside">{{ 'office.word.table.props.bordersOutside' | translate }}</option>
+            <option value="none">{{ 'office.word.table.props.bordersNone' | translate }}</option>
+          </select>
+        </label>
+        <div class="op-hf-field">
+          <span>{{ 'office.word.table.props.borderStyle' | translate }}</span>
+          <div class="op-margin-grid">
+            <label><span>{{ 'office.word.table.props.borderWidth' | translate }}</span>
+              <input class="op-share-input" data-tp="borderWidth" type="number" min="0.25" max="6" step="0.25" [value]="tablePropsBorderWidth()"
+                     (input)="tablePropsBorderWidth.set(+$any($event.target).value || 0.75)" /></label>
+            <label><span>{{ 'office.word.table.props.borderColor' | translate }}</span>
+              <input class="op-share-input" data-tp="borderColor" type="color" [value]="tablePropsBorderColor()"
+                     (input)="tablePropsBorderColor.set($any($event.target).value)" /></label>
+          </div>
+        </div>
+        <label class="op-hf-field op-table-props-check">
+          <input type="checkbox" data-tp="allowBreak" [checked]="tablePropsAllowBreak()"
+                 (change)="tablePropsAllowBreak.set($any($event.target).checked)" />
+          <span>{{ 'office.word.table.props.allowBreak' | translate }}</span>
+        </label>
+        <div class="op-track-actions">
+          <button type="button" class="op-text-btn" data-tp="apply" (click)="applyTableProperties()">{{ 'office.word.table.props.apply' | translate }}</button>
+        </div>
+        <p class="op-hf-hint">{{ 'office.word.table.props.hint' | translate }}</p>
+      </aside>
+    }
+
     @if (accessOpen() && app() === 'word') {
       <aside class="op-comments-panel">
         <div class="op-info-head">
@@ -5766,7 +5843,7 @@
       }
       @for (item of wordContextItems(); track item.id) {
         @if (item.sep) { <div class="op-menu-sep"></div> }
-        <button type="button" role="menuitem" (click)="runWordContextCommand(item.id)">
+        <button type="button" role="menuitem" [attr.data-id]="item.id" (click)="runWordContextCommand(item.id)">
           @if (item.icon) { <span class="op-icon-svg" [innerHTML]="iconHtml(item.icon)"></span> }
           <span class="op-ctx-label">{{ item.labelKey | translate }}</span>
           @if (item.shortcut) { <kbd class="op-ctx-key">{{ item.shortcut }}</kbd> }

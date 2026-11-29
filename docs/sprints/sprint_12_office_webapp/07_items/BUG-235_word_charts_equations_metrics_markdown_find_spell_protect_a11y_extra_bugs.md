@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `Medium` |
-| **Trạng thái** | `Resolved` |
+| **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md), [TASK-530](./TASK-530_word_find_highlight_spellcheck_squiggles_and_authoring_tools.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |

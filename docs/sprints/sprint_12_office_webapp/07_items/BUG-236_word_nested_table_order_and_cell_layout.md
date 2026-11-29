@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
+| **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [TASK-474](./TASK-474_word_fixed_page_ooxml_editor.md), [TASK-514](#) (W-A21) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | Điều phối viên (theo yêu cầu chủ dự án `2026-11-28`) |
@@ -59,4 +59,5 @@ Lỗi ảnh hưởng mọi tài liệu Word có bảng lồng trong ô (proposal
   - `Đai diện hợp pháp của nhà thầu`: app **619,75 px** / Word **617,48 px** (Δ +2,3 px), đúng thứ tự trước `Hà Nội`.
   - `Hà Nội, 06/2026`: app **927,30 px** / Word **920,89 px** (Δ +6,4 px).
   - Hàng 3 bảng bìa: **619,2 px** / Word **631,1 px** (Δ −11,9 px); cả bảng **817,7 px** / Word **823,7 px** (Δ −6 px).
-- **Kiểm chứng**: `npm run office:test` **572/572**; `qa-word-web-365-parity.mjs` exit **0**; `qa-word-authoring-e2e.mjs` PASS (`COM_OK=True`); 546 trang, `errors=0`. Trạng thái `Resolved`, chờ QA xác nhận `Done`.
+- **Kiểm chứng**: `npm run office:test` **572/572**; `qa-word-web-365-parity.mjs` exit **0**; `qa-word-authoring-e2e.mjs` PASS (`COM_OK=True`); 546 trang, `errors=0`.
+- **QA (`2026-11-29`)**: `office:test` **578/578**, authoring/parity/formats/merged-cells PASS, 546 trang, 0 lỗi console; nested merge E2E PASS; ký tại [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md).

@@ -23,6 +23,7 @@
   @if (error()) {
     <div class="op-mv-error" role="alert">
       <span>{{ errorMessageKey(error()!) | translate }}</span>
+      <code>{{ error() }}</code>
       <button type="button" class="op-mv-btn" (click)="error.set(null)">{{ 'office.viewer.dismiss' | translate }}</button>
     </div>
   }

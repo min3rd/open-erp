@@ -377,7 +377,7 @@ try {
   assert(richRes.hfTableCount >= 1, `rich.docx missing header/footer table: ${JSON.stringify(richRes)}`);
   assert(richRes.columnContainerCount >= 1, `rich.docx missing multi-column container: ${JSON.stringify(richRes)}`);
   assert(richRes.noteCount >= 1, `rich.docx missing footnotes container: ${JSON.stringify(richRes)}`);
-  assert(richRes.warningCount >= 1, 'rich.docx missing vector image warning');
+  assert(richRes.warningCount >= 1, `rich.docx missing vector image warning: ${JSON.stringify(richRes)}`);
   assert(!richRes.rawI18nLeaks, 'rich.docx raw i18n key leak');
   await capturePng('qa-desktop-rich.png');
   report.desktop['qa-formats-rich.docx'] = richRes;

@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `Critical` |
-| **Trạng thái** | `Resolved` |
+| **Trạng thái** | `Done` |
 | **Phụ thuộc** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md), [TASK-531](./TASK-531_word_erp_standards_compliance_i18n_httpclient_shared_ui.md) |
 | **Owner** | Backend & Frontend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -56,3 +56,4 @@ Toàn bộ luồng lưu trữ/quản lý tài liệu Office trên Open-ERP đề
 
 - **Cách xử lý**: Bổ sung `"id"` vào các query descriptor trong `plugin.json`; đồng bộ `@JsonProperty` `snake_case` trên Java DTO khớp 1-1 `office-storage.service.ts`; cấu hình base path qua Core Plugin Runtime Gateway và guard `customElements.get('op-office-webapp-app')` + `withInterceptors([authHeaderInterceptor])` trong `plugin-main.ts`.
 - **Kiểm chứng**: `npm run office:server:test` chạy trên PostgreSQL & Redis thật PASS **19/19** test (`OfficeDocumentResourceGatewayTest` `CREATE 200`, `OfficeDocumentServicePostgresTest` `POSTGRES_IT_OK`, `PluginManifestContractTest`, `OfficeDocumentDtoTest`); `npm run office:test` **568/568** PASS (`check-office-manifest.mjs` `errors: []`). Trạng thái: `Resolved`, chờ QA xác nhận `Done`.
+- **QA (`2026-11-29`)**: `npm run office:server:test` PASS **20/20, 0 skip** trên PostgreSQL 16 + MinIO thật. `PluginManifestContractTest` xác nhận 11/11 query có `id`, list có `page`; `OfficeDocumentResourceGatewayTest` chạy HTTP → gRPC → PostgreSQL (create 200 không NPE, upload v2, list `items/page/size/total_items/total_pages`, download `attachment` + `nosniff`); `OfficeDocumentServicePostgresTest` xác nhận `share` READ/WRITE/ROLE. `plugin-main.ts` có `authHeaderInterceptor` và guard `customElements.get`. AC-4 đạt ở mức hợp đồng HTTP → gRPC → PostgreSQL + service share; harness không có host-shell runtime nên phần nhúng được xác nhận bằng smoke/build + cấu hình. Ký tại [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md).

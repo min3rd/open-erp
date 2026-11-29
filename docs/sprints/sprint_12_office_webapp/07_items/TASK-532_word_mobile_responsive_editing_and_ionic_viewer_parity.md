@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin (Next Phase) |
 | **Loại** | Task (Mobile Web Editing & Ionic Viewer Parity) |
 | **Ưu tiên** | `Medium` |
-| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
+| **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [BUG-218](./BUG-218_word_mobile_dead_tabs_clipped_statusbar_table_overflow.md), [TASK-522](./TASK-522_word_multiformat_reader_and_rendering_parity.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng tham chiếu** | [word-audit-mobile-390.png](../08_testing/evidence/word-audit-mobile-390.png), [word-web-365-mobile-390x844.png](../08_testing/evidence/word-web-365-mobile-390x844.png) |

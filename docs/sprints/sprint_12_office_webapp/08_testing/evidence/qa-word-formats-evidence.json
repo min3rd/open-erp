@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-26T06:31:41.867Z",
+  "date": "2026-11-29T03:51:01.653Z",
   "desktop": {
     "qa-formats-real.docx": {
       "docName": "qa-formats-real.docx",
@@ -281,7 +281,7 @@
       "rawI18nLeaks": false,
       "hasExpectedViHeading": false,
       "hasExpectedViBody": false,
-      "textPreview": "Character Style + Theme Color + SmallCaps1Công thức toán: E=a+bcx2Doanh thu theo quý060120180240Q1Q2Q3Hộp VML cổ điểnẢnh vector không hỗ trợ hiển thị (EMF)Mục cấp mộtMục cấp hai AMục cấp hai BCột 1Cột 2Giá trị AGiá trị BĐoạn bố cục 2 cột cột trái và cột phải.1"
+      "textPreview": "Character Style + Theme Color + SmallCaps1Công thức toán: E=a+bcx2Doanh thu theo quý060120180240Q1Q2Q3 Hộp VML cổ điển Ảnh vector không hỗ trợ hiển thị (EMF)Mục cấp mộtMục cấp hai AMục cấp hai BCột 1Cột 2Giá trị AGiá trị BĐoạn bố cục 2 cột cột trái và cột phải"
     },
     "qa-formats-macro.docm": {
       "docName": "Office WebApp",
@@ -313,7 +313,7 @@
       "overflowX": 0,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "buttonCount": 4,
+      "buttonCount": 8,
       "smallTargets": [],
       "tables": 1,
       "imgs": [
@@ -336,7 +336,7 @@
       "overflowX": 0,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "buttonCount": 4,
+      "buttonCount": 8,
       "smallTargets": [],
       "tables": 1,
       "imgs": [
@@ -359,7 +359,7 @@
       "overflowX": 0,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "buttonCount": 4,
+      "buttonCount": 8,
       "smallTargets": [],
       "tables": 1,
       "imgs": [
@@ -382,7 +382,7 @@
       "overflowX": 0,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "buttonCount": 4,
+      "buttonCount": 8,
       "smallTargets": [],
       "tables": 1,
       "imgs": [

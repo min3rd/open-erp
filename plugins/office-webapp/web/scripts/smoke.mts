@@ -12,6 +12,8 @@ import {
   insertTableRow, mergeTableCells, setRowVerticalAlign, setTableAlignment, setTableHeaderRow, splitTableCells,
   applyTableStyle, applyTableCellBorder, applyTableCellShading, setTableColumnWidthPx, setTableRowHeightPx,
   tableCellLayout, tableColumnCount, setTableLookFlag, tableLookOf, tableStylePresetOf,
+  readWordTableProperties, setTableWidth, setTableCellMargins, setTableBordersPreset, setTableAllowRowBreak,
+  splitWordTable,
 } from '../src/app/core/office/word-tables.ts';
 import { parseXlsx } from '../src/app/core/office/xlsx.ts';
 import { parsePptx } from '../src/app/core/office/pptx.ts';
@@ -5029,6 +5031,115 @@ async function main(): Promise<void> {
   const rTbl = rTblIdx >= 0 ? tblResizeDoc.blocks[rTblIdx] : null;
   check('TASK-528 table col width and row height resize update model',
     wOk && hOk && rTbl?.kind === 'table' && rTbl.colWidthsPx?.[0] === 215 && rTbl.rowHeights?.[0] === 56);
+
+  // TASK-520/521 completion: Table Properties, Split Table and nested-table merge.
+  const tableSamplePath = path.join(process.cwd(), 'plugins/office-webapp/web/samples/sample.docx');
+  const tableSampleBytes = fs.readFileSync(tableSamplePath);
+  const propsDoc = await parseDocx(tableSampleBytes);
+  const propsIdx = propsDoc.blocks.findIndex((block) => block.kind === 'table');
+  const propsBlock = propsIdx >= 0 ? propsDoc.blocks[propsIdx] : null;
+  const propsBefore = propsBlock?.kind === 'table' ? readWordTableProperties(propsBlock) : null;
+  const propsSet = propsBlock?.kind === 'table'
+    && setTableWidth(propsDoc, propsIdx, 'px', 520)
+    && setTableCellMargins(propsDoc, propsIdx, { top: 2, bottom: 3, left: 9, right: 10 })
+    && setTableBordersPreset(propsDoc, propsIdx, 'outside', 1.5, '#1A2B3C')
+    && setTableAllowRowBreak(propsDoc, propsIdx, false);
+  const propsAfter = propsBlock?.kind === 'table' ? readWordTableProperties(propsBlock) : null;
+  const propsTablePr = findChild(propsBlock?.kind === 'table' ? propsBlock.xmlNode ?? null : null, 'w:tblPr');
+  const propsTblW = findChild(propsTablePr, 'w:tblW');
+  const propsCellMar = findChild(propsTablePr, 'w:tblCellMar');
+  const propsBorders = findChild(propsTablePr, 'w:tblBorders');
+  const propsFirstRow = findChildren(propsBlock?.kind === 'table' ? propsBlock.xmlNode ?? null : null, 'w:tr')[0];
+  const propsCantSplit = findChild(findChild(propsFirstRow ?? null, 'w:trPr'), 'w:cantSplit');
+  check('TASK-520 Table Properties writes w:tblW/w:tblCellMar/w:tblBorders/w:cantSplit',
+    Boolean(propsBefore) && propsSet
+    && attr(propsTblW, 'w:type') === 'dxa' && attr(propsTblW, 'w:w') === '7800'
+    && attr(findChild(propsCellMar, 'w:left'), 'w:w') === '135'
+    && attr(findChild(propsCellMar, 'w:right'), 'w:w') === '150'
+    && attr(findChild(propsBorders, 'w:top'), 'w:sz') === '9'
+    && attr(findChild(propsBorders, 'w:top'), 'w:color') === '1A2B3C'
+    && attr(findChild(propsBorders, 'w:insideH'), 'w:val') === 'nil'
+    && Boolean(propsCantSplit)
+    && propsAfter?.widthPx === 520
+    && propsAfter?.margins.top === 2 && propsAfter?.margins.bottom === 3
+    && propsAfter?.margins.left === 9 && propsAfter?.margins.right === 10
+    && propsAfter?.borders?.top === '2px solid #1A2B3C'
+    && propsAfter?.borders?.insideH === 'none'
+    && propsAfter?.allowRowBreak === false
+    && propsBlock?.kind === 'table' && propsBlock.widthPct === undefined,
+    JSON.stringify({ before: propsBefore, after: propsAfter, set: propsSet }));
+  const savedProps = await parseDocx(toBuffer(await saveDocx(propsDoc, tableSampleBytes)));
+  const savedPropsBlock = propsIdx >= 0 ? savedProps.blocks[propsIdx] : null;
+  const savedPropsRead = savedPropsBlock?.kind === 'table' ? readWordTableProperties(savedPropsBlock) : null;
+  check('TASK-520 Table Properties round-trips through saveDocx -> parseDocx',
+    savedPropsRead?.widthPx === 520
+    && savedPropsRead?.margins.top === 2 && savedPropsRead?.margins.bottom === 3
+    && savedPropsRead?.margins.left === 9 && savedPropsRead?.margins.right === 10
+    && savedPropsRead?.borders?.top?.toLowerCase() === '2px solid #1a2b3c'
+    && savedPropsRead?.borders?.insideH === 'none'
+    && savedPropsRead?.allowRowBreak === false,
+    JSON.stringify(savedPropsRead));
+
+  const splitDoc = await parseDocx(tableSampleBytes);
+  const splitIdx = splitDoc.blocks.findIndex((block) => block.kind === 'table');
+  const splitBlock = splitIdx >= 0 ? splitDoc.blocks[splitIdx] : null;
+  const splitTablesBefore = descendants(splitDoc.xmlRoot ?? null, 'w:tbl').length;
+  const splitRowsBefore = splitBlock?.kind === 'table' ? splitBlock.rows.length : 0;
+  const splitRow = Math.min(2, Math.max(1, splitRowsBefore - 1));
+  const splitTextBefore = splitBlock?.kind === 'table'
+    ? splitBlock.rows.flat(2).map((paragraph) => paragraph.runs.map((run) => run.text).join('')).join('|')
+    : '';
+  const splitOk = splitIdx >= 0 && splitWordTable(splitDoc, splitIdx, splitRow);
+  const splitFirst = splitIdx >= 0 ? splitDoc.blocks[splitIdx] : null;
+  const splitSecond = splitIdx >= 0 ? splitDoc.blocks[splitIdx + 1] : null;
+  const splitTextAfter = [splitFirst, splitSecond]
+    .filter((block): block is Extract<WordBlock, { kind: 'table' }> => block?.kind === 'table')
+    .flatMap((block) => block.rows.flat(2).map((paragraph) => paragraph.runs.map((run) => run.text).join('')))
+    .join('|');
+  check('TASK-521 Split Table moves rows into a second w:tbl without losing order',
+    splitOk && splitFirst?.kind === 'table' && splitSecond?.kind === 'table'
+    && splitFirst.rows.length === splitRow && splitSecond.rows.length === splitRowsBefore - splitRow
+    && descendants(splitDoc.xmlRoot ?? null, 'w:tbl').length === splitTablesBefore + 1
+    && splitTextAfter === splitTextBefore,
+    JSON.stringify({ rows: splitRow, tables: descendants(splitDoc.xmlRoot ?? null, 'w:tbl').length, before: splitTablesBefore }));
+  const savedSplit = await parseDocx(toBuffer(await saveDocx(splitDoc, tableSampleBytes)));
+  const savedSplitBlocks = savedSplit.blocks.filter((block) => block.kind === 'table');
+  const savedSplitRows = savedSplitBlocks.reduce((sum, block) => sum + (block.kind === 'table' ? block.rows.length : 0), 0);
+  check('TASK-521 Split Table round-trips as two tables',
+    savedSplitBlocks.length === 2 && savedSplitRows === splitRowsBefore,
+    JSON.stringify({ tables: savedSplitBlocks.length, rows: savedSplitRows }));
+
+  const nestedSamplePath = path.join(process.cwd(), 'plugins/office-webapp/web/samples/nested3.docx');
+  const nestedSampleBytes = fs.readFileSync(nestedSamplePath);
+  const nestedMergeDoc = await parseDocx(nestedSampleBytes);
+  const nestedMergeIdx = nestedMergeDoc.blocks.findIndex((block) => block.kind === 'table');
+  insertTableRow(nestedMergeDoc, nestedMergeIdx, 0, 'below');
+  insertTableColumn(nestedMergeDoc, nestedMergeIdx, 0, 0, 'right');
+  const nestedMergeOk = mergeTableCells(nestedMergeDoc, nestedMergeIdx, { row: 0, cell: 0 }, { row: 0, cell: 1 });
+  const mergedBlock = nestedMergeDoc.blocks[nestedMergeIdx];
+  const mergedNestedText = mergedBlock?.kind === 'table'
+    ? mergedBlock.nested?.[0]?.rows[0]?.[0]?.[0]?.runs[0]?.text
+    : undefined;
+  const mergedKeptCell = mergedBlock?.kind === 'table'
+    ? findChildren(mergedBlock.xmlNode ?? null, 'w:tr')[0]
+    : undefined;
+  const mergedKeptTables = mergedKeptCell ? findChildren(findChildren(mergedKeptCell, 'w:tc')[0] ?? null, 'w:tbl').length : 0;
+  check('TASK-521 merge cells with a nested table keeps the nested model and XML',
+    nestedMergeOk && mergedNestedText === 'Level2' && mergedKeptTables === 1
+    && mergedBlock?.kind === 'table' && mergedBlock.nested?.length === 1,
+    JSON.stringify({ nested: mergedNestedText, tables: mergedKeptTables }));
+  const savedNestedMerge = await parseDocx(toBuffer(await saveDocx(nestedMergeDoc, nestedSampleBytes)));
+  const savedNestedIdx = savedNestedMerge.blocks.findIndex((block) => block.kind === 'table');
+  const savedNestedBlock = savedNestedIdx >= 0 ? savedNestedMerge.blocks[savedNestedIdx] : null;
+  const savedNestedText = savedNestedBlock?.kind === 'table'
+    ? savedNestedBlock.nested?.[0]?.rows[0]?.[0]?.[0]?.runs[0]?.text
+    : undefined;
+  const savedNestedDeep = savedNestedBlock?.kind === 'table'
+    ? savedNestedBlock.nested?.[0]?.nested?.[0]?.rows[0]?.[0]?.[0]?.runs[0]?.text
+    : undefined;
+  check('TASK-521 nested table merge round-trips through saveDocx -> parseDocx',
+    savedNestedText === 'Level2' && savedNestedDeep === 'Level3',
+    JSON.stringify({ text: savedNestedText, deep: savedNestedDeep }));
 
   // TASK-529: firstLineIndent + tabs + hyperlinks round-trip through saveDocx -> parseDocx
   const rulerDoc = await parseDocx(fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/sample.docx')));

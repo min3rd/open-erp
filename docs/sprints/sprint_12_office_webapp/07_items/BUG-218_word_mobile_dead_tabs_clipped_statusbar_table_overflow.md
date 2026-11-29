@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Resolved` |
+| **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [TASK-522](./TASK-522_word_multiformat_reader_and_rendering_parity.md), [TASK-523](./TASK-523_word_365_web_ui_and_interactions.md) |
 | **Owner** | Developer Agent |
 | **Người báo cáo** | QA Audit (`2026-11-26`) |

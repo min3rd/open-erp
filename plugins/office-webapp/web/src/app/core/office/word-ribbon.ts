@@ -287,6 +287,7 @@ export const WORD_RIBBON: WordRibbonTab[] = [
         items: [
           it('tableMergeCells', 'office.word.table.mergeCells', undefined, false, undefined, true),
           it('tableSplitCells', 'office.word.table.splitCells', undefined, false, undefined, true),
+          it('tableSplit', 'office.word.table.splitTable', undefined, false, undefined, true),
         ],
       },
       {
@@ -945,6 +946,7 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       items: [
         sl('tableMergeCells', 'office.word.table.mergeCells', { labeled: true }),
         sl('tableSplitCells', 'office.word.table.splitCells', { labeled: true }),
+        sl('tableSplit', 'office.word.table.splitTable', { labeled: true }),
       ],
     },
     {
@@ -999,6 +1001,7 @@ export const WORD_SINGLE_LINE_RIBBON: Partial<Record<WordRibbonTabId, WordRibbon
       items: [
         sl('tableMergeCells', 'office.word.table.mergeCells'),
         sl('tableSplitCells', 'office.word.table.splitCells'),
+        sl('tableSplit', 'office.word.table.splitTable'),
       ],
     },
     {
@@ -1479,6 +1482,7 @@ export const WORD_COMMAND_ICONS: Record<string, string> = {
   tableStyleWordGrid: 'grid',
   tableMergeCells: 'table-merge-cells',
   tableSplitCells: 'table-split-cells',
+  tableSplit: 'table-split-cells',
   tableDistributeColumns: 'table-resize-column',
   tableCellTop: 'textbox-align-top',
   tableCellCenter: 'textbox-align-middle',

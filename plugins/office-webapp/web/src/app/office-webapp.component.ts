@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, type OnDestroy, QueryList, ViewChild, ViewChildren, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, type OnDestroy, QueryList, ViewChild, ViewChildren, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DomSanitizer, type SafeHtml, type SafeResourceUrl } from '@angular/platform-browser';
 import { I18nService, TranslatePipe } from '@shared';
 import { firstValueFrom } from 'rxjs';
@@ -98,7 +98,9 @@ import {
   deleteTableColumn, deleteTableRow, deleteWordTable, distributeTableColumns, insertTableColumn,
   insertTableRow, mergeTableCells, setRowVerticalAlign, setTableAlignment, setTableHeaderRow, splitTableCells,
   applyTableStyle, applyTableCellBorder, applyTableCellShading, setTableColumnWidthPx, setTableRowHeightPx, tableCellLayout,
-  setTableLookFlag, tableLookOf, tableStylePresetOf, DEFAULT_TABLE_LOOK, type WordTableStylePreset,
+  setTableLookFlag, tableLookOf, tableStylePresetOf, DEFAULT_TABLE_LOOK, readWordTableProperties,
+  setTableWidth, setTableCellMargins, setTableBordersPreset, setTableAllowRowBreak, splitWordTable,
+  type WordTableMargins, type WordTableStylePreset,
 } from './core/office/word-tables';
 import { insertHyperlink, removeHyperlink, updateHyperlink } from './core/office/word-link';
 import { applySpellSuggestion, checkWordSpelling, type SpellIssue } from './core/office/word-spell';
@@ -373,6 +375,13 @@ export class OfficeWebappComponent implements OnDestroy {
     this.applyUrlState(params);
     this.applyAutoAdjustRibbon();
     effect(() => this.syncUrlState());
+    // A drawer restored from the URL must show the current table's values, not
+    // the defaults that existed before the document finished loading.
+    effect(() => {
+      if (!this.tablePropsOpen()) return;
+      if (!this.doc()) return;
+      untracked(() => this.loadTableProperties());
+    });
     effect(() => {
       if (!this.settingsHydrated) return;
       const pref: OfficeSettingsPref = {
@@ -852,6 +861,7 @@ export class OfficeWebappComponent implements OnDestroy {
       { name: 'versionHistory', isOpen: () => this.versionHistoryOpen(), set: (v) => this.versionHistoryOpen.set(v) },
       { name: 'format', isOpen: () => this.formatOpen(), set: (v) => this.formatOpen.set(v) },
       { name: 'layout', isOpen: () => this.layoutOpen(), set: (v) => this.layoutOpen.set(v) },
+      { name: 'tableProps', isOpen: () => this.tablePropsOpen(), set: (v) => this.tablePropsOpen.set(v) },
       { name: 'pageSetup', isOpen: () => this.pageSetupOpen(), set: (v) => this.pageSetupOpen.set(v) },
       { name: 'headerFooter', isOpen: () => this.headerFooterOpen(), set: (v) => this.headerFooterOpen.set(v) },
       { name: 'notes', isOpen: () => this.notesPanelOpen(), set: (v) => this.notesPanelOpen.set(v) },
@@ -1034,7 +1044,7 @@ export class OfficeWebappComponent implements OnDestroy {
   /** Only real compatibility/security warnings justify the yellow banner. */
   readonly compatibilityWarnings = computed(() =>
     (this.doc()?.warnings ?? []).filter((code) =>
-      /^OFFICE_(LEGACY|DOC_|TEMPLATE_|MACRO_|OLE2_|PARTIAL_RECOVERY)/.test(code)));
+      /^OFFICE_(LEGACY|DOC_|TEMPLATE_|MACRO_|OLE2_|PARTIAL_RECOVERY|VECTOR_IMAGE_UNSUPPORTED)/.test(code)));
   readonly wordLocked = computed(() => this.readingView() || this.wordProtected() || this.wordReadOnlyLegacy());
   readonly legacyToast = signal<string | null>(null);
   private legacyToastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -1536,6 +1546,18 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly differentFirstPage = signal(false);
   readonly footerPageNumber = signal(false);
   readonly layoutOpen = signal(false);
+  readonly tablePropsOpen = signal(false);
+  readonly tablePropsWidthMode = signal<'auto' | 'px'>('auto');
+  readonly tablePropsWidthPx = signal(600);
+  readonly tablePropsAlign = signal<'left' | 'center' | 'right'>('left');
+  readonly tablePropsMarginTop = signal(0);
+  readonly tablePropsMarginBottom = signal(0);
+  readonly tablePropsMarginLeft = signal(7.2);
+  readonly tablePropsMarginRight = signal(7.2);
+  readonly tablePropsBorderPreset = signal<'all' | 'none' | 'outside'>('all');
+  readonly tablePropsBorderWidth = signal(0.75);
+  readonly tablePropsBorderColor = signal('#000000');
+  readonly tablePropsAllowBreak = signal(true);
   readonly sectionCount = signal(1);
   readonly columnCount = signal(1);
   readonly columnSpace = signal(720);
@@ -1711,6 +1733,7 @@ export class OfficeWebappComponent implements OnDestroy {
     if (except !== 'insertTable') this.insertTableOpen.set(false);
     if (except !== 'format') this.formatOpen.set(false);
     if (except !== 'layout') this.layoutOpen.set(false);
+    if (except !== 'tableProps') this.tablePropsOpen.set(false);
     if (except !== 'pageSetup') this.pageSetupOpen.set(false);
     if (except !== 'headerFooter') this.headerFooterOpen.set(false);
     if (except !== 'notes') this.notesPanelOpen.set(false);
@@ -1786,6 +1809,8 @@ export class OfficeWebappComponent implements OnDestroy {
         { id: 'tableDelete', labelKey: 'office.word.table.deleteTable', icon: 'tableDelete' },
         { id: 'tableMergeCells', labelKey: 'office.word.table.mergeCells', sep: true, icon: 'tableMergeCells' },
         { id: 'tableSplitCells', labelKey: 'office.word.table.splitCells', icon: 'tableSplitCells' },
+        { id: 'tableSplit', labelKey: 'office.word.table.splitTable', icon: 'tableSplit' },
+        { id: 'tableProperties', labelKey: 'office.word.table.properties', sep: true, icon: 'tableProperties' },
         { id: 'tableHeaderRow', labelKey: 'office.word.table.headerRow', sep: true, icon: 'tableHeaderRow' },
         { id: 'tableCellTop', labelKey: 'office.word.table.cellTop', icon: 'tableCellTop' },
         { id: 'tableCellCenter', labelKey: 'office.word.table.cellCenter', icon: 'tableCellCenter' },
@@ -5207,6 +5232,20 @@ export class OfficeWebappComponent implements OnDestroy {
       this.splitCellRows.set(1);
       this.splitCellColumns.set(1);
       this.splitCellsOpen.set(true);
+      return true;
+    }
+    if (id === 'tableSplit') {
+      this.pushWordHistory();
+      if (!splitWordTable(word, args.block, args.row)) {
+        this.wordUndoStack.pop();
+        return true;
+      }
+      this.activeWordTable.set(args.block + 1);
+      this.activeWordTableRow.set(0);
+      this.activeWordTableCell.set(0);
+      this.wordCellSelection.set(null);
+      this.keepWordScroll();
+      this.afterWordStructureChange();
       return true;
     }
     this.pushWordHistory();
@@ -9183,6 +9222,78 @@ export class OfficeWebappComponent implements OnDestroy {
     this.closeRightWordPanels('pageSetup');
     this.loadLayout();
     this.pageSetupOpen.set(true);
+  }
+
+  /** Word's Table Properties dialog, docked instead of a modal. */
+  toggleTableProperties(): void {
+    if (this.tablePropsOpen()) {
+      this.tablePropsOpen.set(false);
+      this.scheduleRulerAlign();
+      return;
+    }
+    if (this.activeWordTable() === null) return;
+    this.closeRightWordPanels('tableProps');
+    this.loadTableProperties();
+    this.tablePropsOpen.set(true);
+  }
+
+  private loadTableProperties(): void {
+    const word = this.word();
+    const blockIndex = this.activeWordTable();
+    if (!word || blockIndex === null) return;
+    const block = word.blocks[blockIndex];
+    if (block?.kind !== 'table') return;
+    const props = readWordTableProperties(block);
+    const fallbackWidth = Math.round((block.colWidthsPx ?? []).reduce((sum, value) => sum + value, 0)) || 600;
+    this.tablePropsWidthMode.set(props.widthMode);
+    this.tablePropsWidthPx.set(Math.max(60, Math.min(2000, Math.round(props.widthPx ?? fallbackWidth))));
+    this.tablePropsAlign.set(props.align ?? 'left');
+    this.tablePropsMarginTop.set(props.margins.top);
+    this.tablePropsMarginBottom.set(props.margins.bottom);
+    this.tablePropsMarginLeft.set(props.margins.left);
+    this.tablePropsMarginRight.set(props.margins.right);
+    const edges = props.borders;
+    const preset = !edges || Object.values(edges).every((value) => !value || value === 'none')
+      ? 'none'
+      : edges.insideH === 'none' && edges.insideV === 'none' ? 'outside' : 'all';
+    this.tablePropsBorderPreset.set(preset);
+    const spec = edges?.top && edges.top !== 'none' ? edges.top : undefined;
+    const match = spec ? /^(\d+(?:\.\d+)?)px\s+\S+\s+(#[0-9a-fA-F]{3,6})/.exec(spec) : null;
+    this.tablePropsBorderWidth.set(match ? Number(match[1]) : 0.75);
+    this.tablePropsBorderColor.set(match ? match[2] : '#000000');
+    this.tablePropsAllowBreak.set(props.allowRowBreak);
+  }
+
+  applyTableProperties(): void {
+    const word = this.word();
+    const blockIndex = this.activeWordTable();
+    if (!word || blockIndex === null) return;
+    const block = word.blocks[blockIndex];
+    if (block?.kind !== 'table') return;
+    const margins: WordTableMargins = {
+      top: Math.max(0, Number(this.tablePropsMarginTop()) || 0),
+      bottom: Math.max(0, Number(this.tablePropsMarginBottom()) || 0),
+      left: Math.max(0, Number(this.tablePropsMarginLeft()) || 0),
+      right: Math.max(0, Number(this.tablePropsMarginRight()) || 0),
+    };
+    this.pushWordHistory();
+    let changed = false;
+    changed = setTableWidth(word, blockIndex, this.tablePropsWidthMode(), this.tablePropsWidthPx()) || changed;
+    changed = setTableAlignment(word, blockIndex, this.tablePropsAlign()) || changed;
+    changed = setTableCellMargins(word, blockIndex, margins) || changed;
+    changed = setTableBordersPreset(
+      word, blockIndex, this.tablePropsBorderPreset(),
+      this.tablePropsBorderWidth(), this.tablePropsBorderColor(),
+    ) || changed;
+    changed = setTableAllowRowBreak(word, blockIndex, this.tablePropsAllowBreak()) || changed;
+    if (!changed) {
+      this.wordUndoStack.pop();
+      return;
+    }
+    this.tablePropsOpen.set(false);
+    this.keepWordScroll();
+    this.afterWordStructureChange();
+    this.scheduleRulerAlign();
   }
 
   applyPageBorder(): void {
@@ -14234,7 +14345,7 @@ export class OfficeWebappComponent implements OnDestroy {
       case 'selectTableRow': case 'selectTableColumn': case 'selectTable':
       case 'tableCellTop': case 'tableCellCenter': case 'tableCellBottom':
       case 'tableAlignLeft': case 'tableAlignCenter': case 'tableAlignRight':
-      case 'tableMergeCells': case 'tableSplitCells':
+      case 'tableMergeCells': case 'tableSplitCells': case 'tableSplit':
         this.runWordTableCommand(id);
         break;
       case 'picture': this.pickWordImage(); break;
@@ -14250,7 +14361,7 @@ export class OfficeWebappComponent implements OnDestroy {
       case 'removeFooter': this.removeHeaderFooter('footer'); break;
       case 'tableSort': this.sortActiveTableRows(); break;
       case 'tableAutoFit': this.runWordTableCommand('tableDistributeColumns'); break;
-      case 'tableProperties': this.closeRightWordPanels('layout'); this.loadLayout(); this.layoutOpen.set(true); break;
+      case 'tableProperties': this.toggleTableProperties(); break;
       case 'acceptCurrent': this.acceptOrRejectCurrentRevision('accept'); break;
       case 'rejectCurrent': this.acceptOrRejectCurrentRevision('reject'); break;
       case 'selectSimilarFormatting': this.selectSimilarFormattingWord(); break;

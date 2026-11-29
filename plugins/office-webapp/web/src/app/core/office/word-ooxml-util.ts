@@ -26,6 +26,12 @@ export const CT_TBLPR_ORDER = [
   'w:tblDescription', 'w:tblPrChange',
 ] as const;
 
+export const CT_TRPR_ORDER = [
+  'w:cnfStyle', 'w:divId', 'w:gridBefore', 'w:gridAfter', 'w:wBefore', 'w:wAfter',
+  'w:cantSplit', 'w:trHeight', 'w:tblHeader', 'w:tblCellSpacing', 'w:jc', 'w:hidden',
+  'w:ins', 'w:del', 'w:trPrChange',
+] as const;
+
 export const CT_TCPR_ORDER = [
   'w:cnfStyle', 'w:tcW', 'w:gridSpan', 'w:hMerge', 'w:vMerge', 'w:tcBorders',
   'w:shd', 'w:noWrap', 'w:tcMar', 'w:textDirection', 'w:tcFitText', 'w:vAlign',

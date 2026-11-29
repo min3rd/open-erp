@@ -1,0 +1,39 @@
+Office WebApp — backend integration evidence (PostgreSQL + MinIO)
+Date: 2026-11-29
+Baseline: 634b2c9e + working tree
+
+Environment
+- Docker Engine 29.6.2 (Docker Desktop, WSL2 docker-desktop distro)
+- PostgreSQL: container openerp-postgres-primary, image postgres:16-alpine, localhost:5432/openerp_dev
+- MinIO: container openerp-minio, image pgsty/minio:RELEASE.2026-08-04T00-00-00Z,
+  http://localhost:9000, bucket tenant-files
+- Credentials from docker-compose.yml; both containers stopped after the run.
+
+Command
+- npm run office:server:test
+
+Result
+- Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+- Maven: BUILD SUCCESS (plugin-office-webapp 49.787 s; reactor 01:14 min)
+
+Real PostgreSQL / gRPC paths
+- OfficeDocumentServicePostgresTest: 2/2 PASS
+  POSTGRES_IT_OK document=<uuid> version=2 bytes=184 checksum=<sha256> versions=1
+  Covers: create/list/get/update, upload + 409 OFFICE_VERSION_CONFLICT, download v2/v3,
+  READ/WRITE share, ACL 403 for collaborator delete/permissions, PATCH status=DELETED rejected 400,
+  ROLE share access, cross-tenant 404, 21 ACL rows without 20-row truncation, revoke, soft delete.
+- OfficeDocumentResourceGatewayTest: 1/1 PASS
+  CREATE 200 free of NPE; Upload 200 OFFICE_DOCUMENT_SAVED v2; list page 0/size 10/total_items 1;
+  download 200 X-Document-Version 2 + X-Content-Type-Options nosniff + Content-Disposition attachment;
+  storage_key <tenant>/office/<doc>/v2_* persisted. Path: HTTP -> PluginDataClient gRPC ->
+  in-process PluginDataService contract server -> real PostgreSQL.
+- OfficeDocumentValidationTest: 3/3 PASS (MIME allowlist, macro/zip-bomb/OLE2 magic, extension/docType sync).
+
+Real MinIO path
+- OfficeBlobStoreMinioTest: 1/1 PASS
+  MINIO_IT_OK key=<tenant>/office/<doc>/v1_<hash>_report.docx bytes=15 checksum=<sha256>
+  Health 200; bucket tenant-files created/verified; v1/v2 put/get with distinct keys; cleanup DELETE.
+
+Other suites in the same run
+- OfficeDocumentDtoTest 2/2, PluginManifestContractTest 1/1 (11/11 query id + list page),
+  OfficeAccessPolicyTest 6/6, OfficeBlobStoreTest 4/4.

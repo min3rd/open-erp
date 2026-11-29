@@ -1351,6 +1351,8 @@
 .op-note-link { min-width: 24px; height: 24px; border: 1px solid var(--op-border); background: #f9fafb; font-size: 11px; }
 .op-note-text { flex: 1; font-size: 12px; }
 .op-hf-field { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; font-size: 11px; color: #374151; }
+.op-table-props .op-table-props-check { flex-direction: row; align-items: center; gap: 6px; }
+.op-table-props .op-table-props-check input[type='checkbox'] { width: 14px; height: 14px; }
 .op-hf-check { display: flex; align-items: center; gap: 6px; margin: 8px 0; font-size: 12px; color: #374151; }
 .op-hf-hint { margin: 8px 0 0; color: #6b7280; font-size: 11px; }
 

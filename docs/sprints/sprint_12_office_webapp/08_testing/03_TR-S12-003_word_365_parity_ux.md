@@ -3,8 +3,8 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TR-S12-003 / Biên bản kiểm thử / Sprint 12 |
-| Trạng thái / phiên bản / cập nhật | Draft / 1.87 / 2026-11-20 |
-| Owner / reviewer | Developer Agent / QA (chưa sign-off) |
+| Trạng thái / phiên bản / cập nhật | Final (phạm vi Word) / 2.0 / 2026-11-29 |
+| Owner / reviewer | Developer Agent / QA đã ký phạm vi Word ([TR-S12-005](05_TR-S12-005_word_qa_gate_signoff.md)) |
 | Phạm vi | Word editor trong `plugins/office-webapp` (đối chiếu Word for the web, loại trừ dịch vụ Microsoft) |
 | Đầu vào | [AUDIT-S12-001](../03_benchmarks/04_AUDIT-S12-001_m365_web_command_coverage.md), [CONF-S12-001 1.2](../04_confirmation/01_CONF-S12-001_sprint_12_scope_and_ac.md), [TASK-473](../07_items/TASK-473_office_shell_ribbon_file_menu_storage_bridge.md), [TASK-474](../07_items/TASK-474_word_fixed_page_ooxml_editor.md), [TASK-522](../07_items/TASK-522_word_multiformat_reader_and_rendering_parity.md), [TASK-523](../07_items/TASK-523_word_365_web_ui_and_interactions.md) |
 | Đọc tiếp | [TR-S12-SLICE](01_TR-S12-SLICE_readonly.md), [TR-S12-002](02_TR-S12-002_coverage_reconcile.md) |
@@ -419,7 +419,20 @@ Ba phương án đã thử và **loại bằng số đo** (giữ nguyên cấu h
 | G6 | Control web client còn partial | **Đã xong**: 578/578 mapped, 0 partial; 25 desktop-only và 77 service đã loại theo scope |
 | G7 | Số tự động của heading (A/B/C…) | **Đã xong (v1.26)**: `parseNumberingFormats` đọc `numbering.xml`, `parseParagraph` lấy `numPr` từ style, component đếm theo abstract list và vẽ nhãn bằng `::before`; Heading 1 ra A/B/C, Heading 2 ra 1/2/3 như Word — kiểm chứng bằng ảnh trang 5 và trang 8 |
 
-## 4. Lịch sử
+## 5. QA Gate 2026-11-29 — chốt phạm vi Word
+
+| Hạng mục | Kết quả |
+| :--- | :--- |
+| Smoke / i18n | `office:test` **578/578**; `qa-i18n-keys` **1243/0**; `i18n:check:strict` PASS |
+| Desktop + mobile parity | `qa-word-web-365-parity.mjs` PASS; `mobile 390×844` `overflow=0`, touch ≥ 40 px, 0 `console.error` |
+| Authoring | `qa-word-authoring-e2e.mjs` PASS, `COM_OK=True` (`paras=14 tables=1`) |
+| Đa định dạng | `qa-word-formats.mjs` PASS 10 desktop + 5 mobile, 0 console error |
+| Bảng | Table Properties/Split/nested merge E2E PASS; `qa-word-merged-cells` PASS (546 trang, 4 `rowspan=2`, 2 `colspan=6`) |
+| Word 16 COM | `verify-exported-docx-word.ps1` PASS 3/3 |
+| W-A21 | **Đủ, residual chấp nhận**: 546 trang, bodyDice **0,9759**, 546/546 ≥ 0,80, trang 510–520 0,838–0,847 |
+| Kết luận | QA ký phạm vi Word tại [TR-S12-005](05_TR-S12-005_word_qa_gate_signoff.md); G1 chuyển từ "tạm dừng" sang **residual được chấp nhận**, không còn chặn task Word |
+
+## 6. Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Nguồn |
 | :--- | :--- | :--- | :--- |
@@ -513,3 +526,4 @@ Ba phương án đã thử và **loại bằng số đo** (giữ nguyên cấu h
 | 1.87 | 2026-11-20 | **Giao diện & tương tác Word Web 100% Office 365 Web (P-105, TASK-523)**: Single-Line Ribbon mặc định `45px` + Classic `104px`, TitleBar `48px`, TabStrip `31px` (7 tab), StatusBar `25px` (`Fit` + `Switch Background`), File dropdown `268px` + `odt-save.ts` (`.odt`) & PDF kèm bình luận, Nav Find/Replace `280px` (`Ctrl+F`/`Ctrl+H`), Floating Comment Cards (`Ctrl+Alt+M`), Light/Dark theme, picker bảng 10×8 & 70 màu & Style Gallery & Context Menu Fluent (`17` mục / `9` shortcut); `qa-word-web-365-parity.mjs` PASS (10 ảnh `word-web-365-*.png`, 0 `pageErrors`/`consoleErrors`), smoke **447/447**, `office:ui:build` + `mobile:build` + `office:server:build` PASS, `qa-word-formats.mjs` (10D+5M PASS), `qa-word-views.mjs` PASS, `qa-ribbon-gaps.mjs` PASS, i18n `13/13` (**948 khóa / 0 thiếu**), parity **546 = 546, body 0,9766 / compact 0,9916, 0 trang <0,5** | Developer Agent |
 | 1.88 | 2026-11-26 | **Hoàn thiện đồng bộ Đọc + Hiển thị + Soạn thảo Word 365 Web (TASK-524)**: XML/ZIP (`escapeXml`, `parseXml`, `writeZip store`), OOXML schema ordering (`word-ooxml-util.ts`) + `_rels/.rels` trong `docx-save.ts`, hex RTF & `tblLook`, `word-runs`/`word-find`/`track-changes`/`word-history`/`word-paginate` (`splitRows`, `nested`, `keepTrailingBlockIndex`), Switch Background trang trắng chữ `#111827`, Mobile Ionic (`smartArt`/`group`/`videoUrl`/crop/borders/SVG icons), IME/clipboard/Enter-Backspace/bảng/Track Changes/Comments/Undo-Redo/Ruler/beforeunload `userActivation`; **479/479** smoke (`npm run office:test`), `office:ui:build` (`1.93 MB`) + `mobile:build` + `office:server:build` (`14/14` test, `POSTGRES_IT_SKIP`) PASS, i18n strict `13/13` (`3656` Web / `2009` Mobile / `1053` plugin `missing=0`), `qa-word-web-365-parity.mjs` PASS (`0` lỗi), `qa-word-formats.mjs` PASS (`0` lỗi), `qa-word-views.mjs` PASS (`0` lỗi), `qa-ribbon-gaps.mjs` PASS (`0` lỗi), `qa-word-authoring-e2e.mjs` PASS (cả `WINWORD.EXE` Word 16 COM **`COM_OK=True paras=14 tables=1`**), proposal **546 = 546, bodyDice `0.9767`, `536/546 >= 0.90`, `0` trang `< 0.50`** | Developer Agent |
 | 1.89 | 2026-11-26 | **Sửa triệt để hiển thị & vùng soạn thảo Word (TASK-524)**: Sửa viền hộp giả quanh đoạn văn từ template LibreOffice/Word (`w:pBdr` `none`/`nil`/`sz="0"` trong `word-styles.ts`/`docx.ts`), nhận diện Heading qua `w:name` & `w:outlineLvl` + kế thừa màu số đầu mục, kế thừa thụt lề list `numbering.xml` & mặc định `720`/`360`, thước kẻ `ResizeObserver` căn `0px` khi đóng/mở Nav Pane, `fontWeight`/`fontStyle` `'inherit'`, `<br class="op-word-empty-br">` trong đoạn trống; sửa vùng soạn thảo: `syncDomSelectionCaret` + `domVer` trên `wordPages` (bỏ `setTimeout` gây rớt ký tự sau Enter, tách đúng run mới khi gõ sau `Ctrl+B`/`I`/`U` tại con trỏ mà không lặp DOM text), nối `selectedWordRun` cuối run `pos <= end`, `Shift+Enter` (`w:br` ↔ `\n`), `Shift+Arrow` giữ vùng chọn, gộp multi-run (`mergeRuns`) khi `Delete`/`Backspace` và trong ô bảng, `moveWordCaretBoundary`, copy/paste đa đoạn & ô bảng; **484/484** smoke (`npm run office:test`), `office:ui:build` (`1.94 MB`) + `mobile:build` PASS, `qa-word-authoring-e2e.mjs` PASS (`word-libreoffice-render-clean.png`, `word-authoring-e2e.png`, Word 16 COM **`COM_OK=True paras=14 tables=1`**), `qa-word-web-365-parity.mjs`, `qa-word-formats.mjs`, `qa-word-views.mjs`, `qa-ribbon-gaps.mjs` PASS (`0` lỗi console/page), proposal **546 = 546, `bodyDice = 0.9767` (`median = 0.9826`, `536/546 >= 0.90`, `0` trang `< 0.50`)**, i18n strict `13/13` PASS | Developer Agent |
+| 2.0 | 2026-11-29 | **QA phạm vi Word**: Table Properties/Split/nested merge E2E PASS; office:test 578/578, i18n 1243/0, backend 16/16 (PG/MinIO skip), formats 10 desktop + 5 mobile, authoring COM_OK=True, Word COM 3/3; W-A21 Đủ với residual trang 510–520; ký tại [TR-S12-005](05_TR-S12-005_word_qa_gate_signoff.md) | QA/QC + Developer |

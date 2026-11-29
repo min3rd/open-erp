@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-50](./FEAT-50_word_excel_powerpoint_editors.md) |
 | **Loại** | Frontend Domain Editor (Word `.docx`, `.doc` read-only) |
 | **Ưu tiên** | Critical |
-| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
+| **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [TASK-472](./TASK-472_pure_ts_zero_third_party_binary_core.md), [TASK-473](./TASK-473_office_shell_ribbon_file_menu_storage_bridge.md) |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md), [ADR-S12-002](../05_solutions/03_ADR-S12-002_m365_hybrid_canvas_dom_rendering.md), [BENCH-S12-002](../03_benchmarks/02_BENCH-S12-002_m365_live_ui_verification.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |
@@ -261,4 +261,9 @@
 - **AC-474-06** (trang đúng `818×1058`, content `816×1056`, zoom 50/100/200 không tràn): bổ sung kiểm chứng **canh dọc body theo Word** — header letterhead cao 83 px đẩy body xuống `131 px` (trước là `96 px`), khớp Word `131,5 px`; trang 1 title/signature/“Hà Nội” lệch **+4,1 / +2,3 / +6,4 px**.
 - **Sửa**: `wordPagePaddingTop` dùng `max(margin-top, headerDistance + headerHeight)`; header/footer dùng `w:header`/`w:footer`; kế thừa header/footer giữa section đúng Word; nested table trong ô bảng render theo `afterParagraph` (BUG-236).
 - **Evidence**: [word-page-layout-final.json](../08_testing/evidence/word-page-layout-final.json), ảnh `word-web-365-page01-final.png`, `word-web-365-page545-final.png`.
-- **Gate**: `office:test` **572/572**, `qa-word-authoring-e2e` PASS (`COM_OK=True`), `qa-word-web-365-parity` exit 0, 546 = 546 trang, `bodyDice` mean **0,9759** (532/546 trang ≥ 0,90; 546/546 ≥ 0,80). Giữ `QA Sign-off: Pending`.
+- **Gate**: `office:test` **572/572**, `qa-word-authoring-e2e` PASS (`COM_OK=True`), `qa-word-web-365-parity` exit 0, 546 = 546 trang, `bodyDice` mean **0,9759** (532/546 trang ≥ 0,90; 546/546 ≥ 0,80).
+
+## 12. QA Gate (`2026-11-29`)
+
+- **QA SIGNED** phạm vi Word tại [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md): `office:test` **578/578**, `office:server:test` **20/20, 0 skip** trên PostgreSQL 16 + MinIO thật, i18n **1243/0**, authoring (`COM_OK=True`), parity, formats, Table Properties/Split/nested merge và merged-cells (546 trang) đều PASS; Word 16 COM mở 3/3 DOCX export.
+- Residual trang 510–520 (`bodyDice` 0,838–0,847) được chấp nhận; **47/47 item Word `Done`** (32 Bug + 15 Task), không còn bug backend `Resolved`.

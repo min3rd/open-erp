@@ -237,6 +237,11 @@
   font-size: 12px;
 }
 
+.op-mv-error code {
+  font-size: 11px;
+  word-break: break-all;
+}
+
 .op-mv-erp {
   margin-right: auto;
   padding: 2px 6px;

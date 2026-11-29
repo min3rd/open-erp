@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Resolved` |
+| **Trạng thái** | `Done` |
 | **Phụ thuộc** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md) |
 | **Owner** | Backend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
@@ -60,3 +60,4 @@
 
 - **Cách xử lý**: Hỗ trợ phân trang đầy đủ chuẩn `PagedData` cho danh sách tài liệu, bỏ cắt ngầm 20 dòng trên `permissionsOf()`/`versions()`; dùng atomic CAS `current_version` + `storageKey` duy nhất + rollback blob khi lỗi DB; dùng singleton `HttpClient` có timeout trong `OfficeBlobStore` và ẩn `storageKey` khỏi DTO phiên bản.
 - **Kiểm chứng**: `npm run office:server:test` **19/19** PASS trên PostgreSQL + Redis thật (`OfficeDocumentServicePostgresTest`, `OfficeBlobStoreTest`, `OfficeDocumentDtoTest`, `OfficeDocumentResourceGatewayTest`); `npm run office:ui:build` PASS. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.
+- **QA (`2026-11-29`)**: `npm run office:server:test` **20/20, 0 skip** trên PostgreSQL 16 + MinIO thật. `PluginManifestContractTest` xác nhận list khai báo `page`; `OfficeDocumentServicePostgresTest` tạo **21 ACL row** và user thứ 21 vẫn đọc được (không cắt 20), upload sai `expected_version` trả `409 OFFICE_VERSION_CONFLICT`; `OfficeDocumentResourceGatewayTest` trả `items/page/size/total_items/total_pages`; `OfficeBlobStoreMinioTest` xác nhận `storageKey` duy nhất theo version và v1/v2 đọc lại đúng bytes. Ký tại [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md).

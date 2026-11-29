@@ -3,8 +3,8 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TR-S12-SLICE / Test report / Sprint 12 |
-| Trạng thái / phiên bản / cập nhật | Draft / 6.13 / 2026-11-18 |
-| Baseline | `00a1539e` + working tree ngày 2026-11-16 |
+| Trạng thái / phiên bản / cập nhật | Final (phạm vi Word) / 7.0 / 2026-11-29 |
+| Baseline | `634b2c9e` + working tree ngày 2026-11-29 |
 | Owner | Developer Agent |
 | Phạm vi | Vertical slice: OOXML client đọc/sửa/lưu + **Word ribbon 11 tab/45 nhóm/173 lệnh + tab Bảng theo ngữ cảnh + sửa chữ trong ô + gộp/tách ô (`w:gridSpan`/`w:vMerge`), chỉ còn Macros disabled** + **kiểm chứng tài liệu thầu thực 1.2MB** + Excel 410 hàm/CF-DV/Table-Slicer/format-edit-ops/names-protection-comments + PPT slide-ops/comments/SmartArt/media + PDF annotation/search + mobile QA/ERP docId |
 
@@ -12,9 +12,9 @@
 
 | Hạng mục | Lệnh / cách chạy | Kết quả |
 | :--- | :--- | :--- |
-| Smoke test lõi | `npm run office:test` | **385 passed, 0 failed** + manifest 0 lỗi (gồm round-trip tài liệu thầu thực 1.2MB, phân trang deterministic, style/metrics, PAGE field, mail merge NEXT theo run, index, nested table đệ quy, wpg group, reflow, pPrChange, spellcheck/grammar Editor rules + uncountable/comparative, TOC auto page sync, InkML part + differential trace + DrawingML ink anchor) |
+| Smoke test lõi | `npm run office:test` | **578 passed, 0 failed** + manifest 0 lỗi (gồm round-trip tài liệu thầu thực 1.2MB, phân trang deterministic, style/metrics, PAGE field, mail merge NEXT theo run, index, nested table đệ quy, wpg group, reflow, pPrChange, spellcheck/grammar Editor rules + uncountable/comparative, TOC auto page sync, InkML part + differential trace + DrawingML ink anchor) |
 | Build backend plugin | `npm run office:server:build` | **BUILD SUCCESS**, `plugin-office-webapp-1.0.0.jar` |
-| Backend unit test | `npm run office:server:test` | **14 tests, 0 failures** khi bật MinIO (13 khi MinIO tắt) — 11 unit + PostgreSQL + MinIO + E2E gateway |
+| Backend unit test | `npm run office:server:test` | **16 tests, 0 failures** (PostgreSQL/MinIO skip khi Docker tắt) — 11 unit + PostgreSQL + MinIO + E2E gateway |
 | Formula catalogue | Smoke test | **410 hàm**: 252 cũ + 158 mới (CEILING/FLOOR.MATH, GAMMA/ERF, distribution NORM/BINOM/POISSON/BETA/T/F/CHISQ/GAMMA + legacy aliases, AVERAGEA/STDEVA/COVARIANCE/STEYX/PERCENTRANK, complex IM*, CONVERT, CUMIPMT/CUMPRINC/XNPV/MIRR/VDB/DURATION, SUBTOTAL/AGGREGATE, ADDRESS/COLUMN(S)/ROW(S), WORKDAY/NETWORKDAYS.INTL, LEFTB/FINDB); sửa tokenizer tên hàm chứa số |
 | Dependency recalculation | Smoke + UI | Chain `A1→B1→C1→D1` cập nhật đúng; sửa `B2` UI đổi `D2=-74.999.750`, `B4=150.000.250` |
 | Pivot engine | Smoke + UI | Row/column field, SUM/COUNT/AVERAGE/MIN/MAX, row/column/grand totals |

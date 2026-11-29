@@ -43,6 +43,9 @@ socket.addEventListener('message', (event) => {
   if (message.method === 'Runtime.consoleAPICalled' && message.params?.type === 'error') {
     errors.push((message.params.args ?? []).map((arg) => arg.value ?? arg.description ?? '').join(' '));
   }
+  if (message.method === 'Page.javascriptDialogOpening') {
+    socket.send(JSON.stringify({ id: ++counter, method: 'Page.handleJavaScriptDialog', params: { accept: true } }));
+  }
   if (message.id && pending.has(message.id)) {
     const { resolve, reject } = pending.get(message.id);
     pending.delete(message.id);
@@ -168,10 +171,12 @@ const real = await load('sample-real-proposal.docx');const realMerges = await ev
   rows: [...document.querySelectorAll('.op-word-page table.op-word-table tr[data-row]')].length,
 }))()`);
 
-console.log(JSON.stringify({
+const report = {
   before, selected, merged, afterMerge, splitOpened, panel, afterSplit, real, realMerges,
   errors: errors.slice(0, 8),
-}, null, 2));
+};
+fs.writeFileSync(shotPath.replace(/\.png$/i, '-report.json'), JSON.stringify(report, null, 2));
+console.log(JSON.stringify(report, null, 2));
 
 socket.close();
 child.kill();

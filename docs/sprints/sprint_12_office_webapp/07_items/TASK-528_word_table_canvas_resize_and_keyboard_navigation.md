@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin (Next Phase) |
 | **Loại** | Task (Table Authoring & Navigation UX) |
 | **Ưu tiên** | `Medium` |
-| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
+| **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [BUG-214](./BUG-214_word_table_cell_formatting_cut_paste_and_merged_grid_bugs.md), [TASK-520](./TASK-520_word_table_editing_commands.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng tham chiếu** | [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/04_TR-S12-004_word_365_web_audit_and_tickets.md) |

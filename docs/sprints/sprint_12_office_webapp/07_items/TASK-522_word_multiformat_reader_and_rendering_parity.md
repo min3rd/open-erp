@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Task (Word Multi-Format Reader & Rendering) |
 | **Ưu tiên** | High |
-| **Trạng thái** | `Done` (chờ QA xác nhận) |
+| **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [TASK-521](./TASK-521_word_merged_cells.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng** | [qa-word-formats-evidence.json](../08_testing/evidence/qa-word-formats-evidence.json), [qa-desktop-doc.png](../08_testing/evidence/qa-desktop-doc.png), [qa-desktop-rtf.png](../08_testing/evidence/qa-desktop-rtf.png), [qa-desktop-odt.png](../08_testing/evidence/qa-desktop-odt.png), [qa-desktop-rich.png](../08_testing/evidence/qa-desktop-rich.png), [qa-desktop-macro-error.png](../08_testing/evidence/qa-desktop-macro-error.png), [qa-mobile-doc-390x844.png](../08_testing/evidence/qa-mobile-doc-390x844.png), [qa-mobile-rtf-390x844.png](../08_testing/evidence/qa-mobile-rtf-390x844.png), [qa-mobile-odt-390x844.png](../08_testing/evidence/qa-mobile-odt-390x844.png) |

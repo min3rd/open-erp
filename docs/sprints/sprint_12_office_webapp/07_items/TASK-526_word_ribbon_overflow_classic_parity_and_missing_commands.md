@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin (Next Phase) |
 | **Loại** | Task (Ribbon Architecture & Command Completeness) |
 | **Ưu tiên** | `High` |
-| **Trạng thái** | `Resolved` (chờ QA xác nhận) |
+| **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [BUG-209](./BUG-209_word_table_ribbon_split_buttons_noop_and_drawing_dump.md), [BUG-212](./BUG-212_word_ribbon_overflow_clipping_and_missing_home_controls.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng tham chiếu** | [word-audit-1280-home-light.png](../08_testing/evidence/word-audit-1280-home-light.png), [word-web-365-classic-ribbon.png](../08_testing/evidence/word-web-365-classic-ribbon.png), [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/04_TR-S12-004_word_365_web_audit_and_tickets.md) |

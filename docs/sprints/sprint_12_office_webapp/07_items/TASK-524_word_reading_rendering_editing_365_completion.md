@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Task (Word Reading / Rendering / Authoring 365 Parity Completion) |
 | **Ưu tiên** | High |
-| **Trạng thái** | `Done` (chờ QA xác nhận) |
+| **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [TASK-523](./TASK-523_word_365_web_ui_and_interactions.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng** | [word-authoring-e2e-report.json](../08_testing/evidence/word-authoring-e2e-report.json), [word-authoring-e2e.png](../08_testing/evidence/word-authoring-e2e.png), [word-libreoffice-render-clean.png](../08_testing/evidence/word-libreoffice-render-clean.png), [word-web-365-parity-report.json](../08_testing/evidence/word-web-365-parity-report.json), [word-web-365-context-mini.png](../08_testing/evidence/word-web-365-context-mini.png), [word-view-layout.json](../08_testing/evidence/word-view-layout.json), [word-view-layout.png](../08_testing/evidence/word-view-layout.png) |

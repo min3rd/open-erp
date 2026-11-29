@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Task (Word 365 Web UI & UX Parity) |
 | **Ưu tiên** | High |
-| **Trạng thái** | `Done` (chờ QA xác nhận) |
+| **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [TASK-522](./TASK-522_word_multiformat_reader_and_rendering_parity.md) |
 | **Owner** | Developer Agent |
 | **Bằng chứng** | [word-web-365-parity-report.json](../08_testing/evidence/word-web-365-parity-report.json), [word-web-365-home-light.png](../08_testing/evidence/word-web-365-home-light.png), [word-web-365-home-dark.png](../08_testing/evidence/word-web-365-home-dark.png), [word-web-365-file-export.png](../08_testing/evidence/word-web-365-file-export.png), [word-web-365-table-grid.png](../08_testing/evidence/word-web-365-table-grid.png), [word-web-365-color-styles.png](../08_testing/evidence/word-web-365-color-styles.png), [word-web-365-find-replace.png](../08_testing/evidence/word-web-365-find-replace.png), [word-web-365-comment-card.png](../08_testing/evidence/word-web-365-comment-card.png), [word-web-365-classic-ribbon.png](../08_testing/evidence/word-web-365-classic-ribbon.png), [word-web-365-context-mini.png](../08_testing/evidence/word-web-365-context-mini.png), [word-web-365-mobile-390x844.png](../08_testing/evidence/word-web-365-mobile-390x844.png) |

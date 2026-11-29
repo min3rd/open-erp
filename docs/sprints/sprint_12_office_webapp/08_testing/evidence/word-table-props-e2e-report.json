@@ -1,0 +1,152 @@
+{
+  "diag": {
+    "focused": true,
+    "tabOpened": true,
+    "openedVia": "context",
+    "dom": {
+      "hasTableProps": false,
+      "hasSplit": true,
+      "hasTableMerge": true,
+      "cells": 6
+    }
+  },
+  "open": {
+    "opened": true,
+    "openedVia": "context",
+    "panel": {
+      "widthMode": "auto",
+      "widthValue": null,
+      "align": "left",
+      "marginTop": "0",
+      "marginBottom": "0",
+      "marginLeft": "7.2",
+      "marginRight": "7.2",
+      "borderPreset": "none",
+      "borderWidth": "0.75",
+      "borderColor": "#000000",
+      "allowBreak": true,
+      "box": {
+        "x": 1576,
+        "y": 191,
+        "width": 344,
+        "height": 864,
+        "top": 191,
+        "right": 1920,
+        "bottom": 1055,
+        "left": 1576
+      }
+    }
+  },
+  "apply": {
+    "closed": true,
+    "dom": {
+      "tableWidth": "520px",
+      "paddingTop": "2px",
+      "paddingLeft": "9px",
+      "boxShadow": "rgb(26, 43, 60) 0px 2px 0px 0px inset, rgb(26, 43, 60) 2px 0px 0px 0px inset"
+    },
+    "reopened": {
+      "widthMode": "px",
+      "widthValue": "520",
+      "align": "center",
+      "marginTop": "2",
+      "marginBottom": "3",
+      "marginLeft": "9",
+      "marginRight": "10",
+      "borderPreset": "outside",
+      "borderWidth": "2",
+      "borderColor": "#1a2b3c",
+      "allowBreak": false,
+      "box": {
+        "x": 1576,
+        "y": 191,
+        "width": 344,
+        "height": 864,
+        "top": 191,
+        "right": 1920,
+        "bottom": 1055,
+        "left": 1576
+      }
+    }
+  },
+  "split": {
+    "clicked": true,
+    "tables": [
+      {
+        "block": "3",
+        "styleWidth": "520px",
+        "rows": 1,
+        "cells": [
+          {
+            "cell": "0",
+            "colspan": null,
+            "text": "Hạng mục"
+          },
+          {
+            "cell": "1",
+            "colspan": null,
+            "text": "Trạng thái"
+          }
+        ]
+      },
+      {
+        "block": "4",
+        "styleWidth": "520px",
+        "rows": 2,
+        "cells": [
+          {
+            "cell": "0",
+            "colspan": null,
+            "text": "Word parser"
+          },
+          {
+            "cell": "1",
+            "colspan": null,
+            "text": "Hoàn thành"
+          }
+        ]
+      }
+    ]
+  },
+  "nestedMerge": {
+    "insertMenu": true,
+    "insertColumn": true,
+    "mergeClicked": true,
+    "tables": [
+      {
+        "block": "0",
+        "styleWidth": "100%",
+        "rows": 3,
+        "cells": [
+          {
+            "cell": "0",
+            "colspan": null,
+            "text": "Level1\n\nLevel2\n\nLevel3"
+          },
+          {
+            "cell": "1",
+            "colspan": null,
+            "text": ""
+          }
+        ]
+      }
+    ],
+    "after": [
+      {
+        "block": "0",
+        "styleWidth": "100%",
+        "rows": 3,
+        "cells": [
+          {
+            "cell": "0",
+            "colspan": "2",
+            "text": "Level1\n\nLevel2\n\nLevel3"
+          }
+        ]
+      }
+    ],
+    "nestedText": true
+  },
+  "pageErrors": [],
+  "consoleErrors": []
+}
