@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Task / Improvement |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Resolved` (Developer — 2026-11-29; chờ QA Agent ký `Done`) |
+| **Trạng thái** | `Done` (QA ký `2026-11-30`, xem kết luận cuối tài liệu) |
 | **Phụ thuộc** | [BUG-238](./BUG-238_word_ribbon_tabs_layout_and_command_parity.md) §8, [BUG-239](./BUG-239_word_panel_shell_overlay_and_editor_layout.md) |
 | **Owner** | Frontend Developer Agent |
 | **Bằng chứng** | `word-panels-modals-report.json` (`ribbon` + `merge`), `word-mailmerge-wizard.png` |
@@ -67,3 +67,9 @@
 
 - Trộn thư chưa có bước **lọc/sắp xếp người nhận nâng cao** (chỉ tìm + chọn/bỏ chọn) và chưa xuất từng bản cho mail merge hàng loạt.
 - Tab Vẽ chưa có **canvas nét độc lập** và **replay nét** như Word 365; tab Thiết kế chưa có dữ liệu theme thật (Designer).
+
+## Kết luận QA (2026-11-30)
+
+- Trạng thái: `Done` — QA chạy lại toàn bộ ma trận Word trên bundle mới nhất.
+- Bằng chứng: `08_testing/evidence/word-full-qa-report.json` (p6 14/14, p3 65/65), `08_testing/evidence/word-visual-qa-report.json`, `plugins/office-webapp/web/scripts/qa-word-visual-regression.mjs`.
+- Ghi chú: các vi phạm còn lại chỉ ở mức `Low` do mật độ ribbon bám Word (nút 20×12, hàng Arrange 18 px) và đã ghi trong baseline thị giác; không còn `Critical`/`High`/`Medium`.

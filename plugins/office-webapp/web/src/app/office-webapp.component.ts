@@ -369,6 +369,8 @@ export class OfficeWebappComponent implements OnDestroy {
   private wordDomEpoch = 0;
   /** True while the caret lives in the Word page, so a re-render can restore it. */
   private wordEditorFocused = false;
+  /** Caret to place after the next render, e.g. the paragraph Enter creates. */
+  private pendingWordCaret: { paragraphIndex: number; offset: number } | null = null;
   /** Mobile page-fit factor mirrored into `--op-word-fit` (BUG-251). */
   readonly wordPageFit = signal(1);
   /**
@@ -3935,13 +3937,18 @@ export class OfficeWebappComponent implements OnDestroy {
       }
       node = walker.nextNode() as Text | null;
     }
-    return lines.map(({ text, x, top, right, size }) => ({
-      text,
-      x: Math.max(0, x * 0.75),
-      y: Math.max(0, (height - top) * 0.75 - size),
-      size,
-      width: Math.max(1, (right - x) * 0.75),
-    }));
+    // Positions are divided by the page zoom (rect / offsetWidth); the glyph size
+    // has to be normalised the same way or the text boxes drift from the raster.
+    return lines.map(({ text, x, top, right, size }) => {
+      const sizePt = Math.max(1, size / factor);
+      return {
+        text,
+        x: Math.max(0, x * 0.75),
+        y: Math.max(0, (height - top) * 0.75 - sizePt),
+        size: sizePt,
+        width: Math.max(1, (right - x) * 0.75),
+      };
+    });
   }
 
   private inlineComputedStyles(source: HTMLElement, clone: HTMLElement): void {
@@ -6237,6 +6244,9 @@ export class OfficeWebappComponent implements OnDestroy {
   onWordPageInput(event: Event): void {
     if (this.wordComposing) return;
     this.wordDomDirty = true;
+    // Typing replaces whatever range was highlighted, so a multi-selection left
+    // over from Ctrl+A would otherwise hijack the next Enter (BUG-242).
+    if (this.wordMultiSelection()) this.wordMultiSelection.set(null);
     // Capture the caret while the browser still has it: the debounced sync
     // re-renders the page, and typing must continue where the user left it.
     this.rememberWordCaretFromDom();
@@ -6347,15 +6357,21 @@ export class OfficeWebappComponent implements OnDestroy {
    */
   private rememberWordCaretFromDom(): void {
     const sel = window.getSelection();
-    if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
-    const node = sel.getRangeAt(0).startContainer;
-    const host = node.nodeType === Node.ELEMENT_NODE ? node as HTMLElement : node.parentElement;
+    if (!sel || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    // Typing over a selection leaves the caret at the end of the range, so the
+    // range end is the only safe anchor for both collapsed and extended cases.
+    const anchorNode = range.endContainer;
+    const host = anchorNode.nodeType === Node.ELEMENT_NODE ? anchorNode as HTMLElement : anchorNode.parentElement;
     const el = host?.closest<HTMLElement>('.op-word-p[data-paragraph]');
     if (!el) return;
     const index = Number(el.getAttribute('data-paragraph'));
     if (!Number.isFinite(index)) return;
     const base = Number(el.getAttribute('data-char-start') ?? 0) || 0;
-    this.wordCaretOffset.set({ paragraphIndex: index, offset: base + this.caretOffset(el) });
+    this.wordCaretOffset.set({
+      paragraphIndex: index,
+      offset: base + this.domOffsetAt(el, range.endContainer, range.endOffset),
+    });
   }
 
   flushPendingWordDomSync(cleanupDom = false): void {
@@ -6400,6 +6416,15 @@ export class OfficeWebappComponent implements OnDestroy {
     // the run spans Angular renders. Reading it again would duplicate the text
     // (BUG-241), so the rendered page always wins.
     if (!this.wordComposing) this.cleanupWordPageTextNodes();
+    const pendingCaret = this.pendingWordCaret;
+    if (pendingCaret) {
+      const target = this.hostRef.nativeElement.querySelector<HTMLElement>(`.op-word-p[data-paragraph="${pendingCaret.paragraphIndex}"]`);
+      if (target) {
+        this.pendingWordCaret = null;
+        this.syncDomSelectionCaret('paragraph', pendingCaret.paragraphIndex, pendingCaret.offset);
+        return;
+      }
+    }
     if (!this.wordEditorFocused || this.app() !== 'word') return;
     if (this.wordLocked() || this.wordComposing || this.wordStructureEdit) return;
     const sel = window.getSelection();
@@ -6407,8 +6432,12 @@ export class OfficeWebappComponent implements OnDestroy {
     const caret = this.wordCaretOffset()
       ?? (this.selectedParagraph() !== null ? { paragraphIndex: this.selectedParagraph()!, offset: 0 } : null);
     if (!caret) return;
-    const active = document.activeElement as HTMLElement | null;
-    if (active?.isContentEditable && sel?.rangeCount) return;
+    // The stage itself is contenteditable, so `activeElement` being the stage
+    // proves nothing. Only leave the selection alone when the caret really is
+    // inside a paragraph; otherwise Enter lands on the stage and is lost.
+    const anchor = sel && sel.rangeCount ? sel.anchorNode : null;
+    const anchorEl = anchor ? (anchor.nodeType === Node.ELEMENT_NODE ? anchor as Element : anchor.parentElement) : null;
+    if (anchorEl?.closest('.op-word-p[data-paragraph]')) return;
     this.syncDomSelectionCaret('paragraph', caret.paragraphIndex, caret.offset);
   }
 
@@ -7034,6 +7063,9 @@ export class OfficeWebappComponent implements OnDestroy {
     this.recomputeWordCount();
     this.scheduleWordMeasure(60);
     this.dirty.set(true);
+    this.wordCaretOffset.set({ paragraphIndex: index + 1, offset: 0 });
+    this.pendingWordCaret = { paragraphIndex: index + 1, offset: 0 };
+    this.selectedParagraph.set(index + 1);
     this.syncDomSelectionCaret('paragraph', index + 1, 0);
   }
 
@@ -10751,11 +10783,28 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   currentWordFontSize(): number {
-    return Math.round(
-      this.selectedWordRun()?.sizePt
-      ?? this.selectedWordParagraph()?.fontSizePt
-      ?? 11,
-    );
+    const runPt = this.selectedWordRun()?.sizePt;
+    if (runPt && Number.isFinite(runPt) && runPt > 0) return Math.round(runPt);
+    const paragraphPt = this.selectedWordParagraph()?.fontSizePt;
+    if (paragraphPt && Number.isFinite(paragraphPt) && paragraphPt > 0) return Math.round(paragraphPt);
+    // Text without an explicit size renders at the document CSS size, so the
+    // ladder has to start from what the user actually sees (BUG-247).
+    const renderedPt = this.renderedWordFontSizePt();
+    return Math.round(renderedPt ?? 11);
+  }
+
+  /** Font size in points of the run under the DOM selection, or null when unknowable. */
+  private renderedWordFontSizePt(): number | null {
+    if (typeof window === 'undefined') return null;
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return null;
+    const node = selection.getRangeAt(0).startContainer;
+    const element = node.nodeType === 1 ? node as HTMLElement : node.parentElement;
+    if (!element?.closest('.op-word-p[data-paragraph], p[data-cell-block]')) return null;
+    const run = (element.closest('span') ?? element) as HTMLElement;
+    const px = parseFloat(getComputedStyle(run).fontSize);
+    // The renderer converts points with the same 4/3 factor.
+    return Number.isFinite(px) && px > 0 ? px / 1.333 : null;
   }
 
   currentWordColor(): string {
@@ -10804,10 +10853,6 @@ export class OfficeWebappComponent implements OnDestroy {
     const block = word.blocks[index];
     if (block?.kind !== 'paragraph') return;
     const paragraph = block.paragraph;
-    if (Math.round(paragraph.fontSizePt ?? before) !== Math.round(before)
-      || paragraph.runs.some((run) => Math.round(run.sizePt ?? before) !== Math.round(before))) {
-      return;
-    }
     if (!paragraph.runs.some((run) => run.text)) {
       paragraph.runs.push({ text: paragraphPlainText(paragraph) });
     }

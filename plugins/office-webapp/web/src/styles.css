@@ -1,4 +1,4 @@
-@import '../../../../src/frontend/web/src/styles.css';
+﻿@import '../../../../src/frontend/web/src/styles.css';
 
 @source './';
 
@@ -96,7 +96,7 @@
   white-space: nowrap;
 }
 
-.op-save-state { color: #6b7280; font-size: 11px; }
+.op-save-state { color: #4b5563; font-size: 11px; }
 
 .op-command-search {
   width: min(420px, 48vw);
@@ -307,7 +307,7 @@
 .op-tab:hover,
 .op-file-tab:hover { background: #f3f2f1; }
 .op-tab-active { color: #262626; background: #f3f2f1; box-shadow: none; }
-/* Word paints contextual tabs (Table Design / Table Layout …) in the accent colour. */
+/* Word paints contextual tabs (Table Design / Table Layout â€¦) in the accent colour. */
 .op-tab-contextual { color: #185abd; }
 .op-tabstrip-right { padding-right: 8px; color: #6b7280; }
 /* Word's Share button is the one filled button on the tab strip. */
@@ -427,7 +427,7 @@
 .op-table-style-choice .op-rb-table-thumb { width: 30px; height: 20px; margin: 0; flex: none; }
 /* Word's Picture Styles: a 40x26 tile button holding a 24x16 stock-landscape
    swatch (the gallery flyout scales both up). The swatch is never the document
-   photo — Word always paints the same preset artwork. */
+   photo â€” Word always paints the same preset artwork. */
 .op-rb-picture-thumb { display: flex; align-items: center; justify-content: center; box-sizing: border-box;
   width: 42px; height: 26px; margin: 0 4px 0 0; flex: none; color: #3b3b3b;
   border: 1px solid #cfcfcf; border-radius: 4px; }
@@ -578,7 +578,7 @@
 }
 .op-shell-dark .op-comments-panel.op-settings-panel { background: #212121; }
 .op-settings-panel .op-settings-head { padding: 20px 16px 19px; border-bottom: 0; align-items: flex-start; }
-.op-settings-panel .op-settings-head strong { font-size: 18px; font-weight: 600; line-height: 24px; }
+.op-settings-panel .op-settings-head strong { font-size: 13px; font-weight: 600; line-height: 18px; }
 .op-settings-section { padding: 0 16px 20px; border-bottom: 0; }
 .op-settings-section h3 { margin: 18px 0 0; font-size: 15px; line-height: 20px; font-weight: 600; }
 .op-settings-row { margin: 0 0 2px; font-size: 12px; opacity: 0.85; }
@@ -979,7 +979,7 @@
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-card {
   width: 64px; flex: 0 0 64px; height: 56px; border: 1px solid #c8c6c4; border-radius: 2px;
-  flex-direction: column; justify-content: center; gap: 1px; padding: 0 2px; background: var(--op-word-surface, #fff);
+  flex-direction: column; justify-content: center; gap: 2px; padding: 0 2px; background: var(--op-word-surface, #fff);
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-card.op-rb-active { border-color: #ffffff; }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-name {
@@ -1032,7 +1032,7 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
 }
 .op-start-brand { display: flex; align-items: center; gap: 14px; }
-.op-start-emblem { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 8px; background: #ebf3fc; flex: none; }
+.op-start-emblem { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 2px; background: #ebf3fc; flex: none; }
 .op-start-head h1 { margin: 0 0 2px; font-size: 20px; font-weight: 600; color: #242424; }
 .op-start-head p { margin: 0; color: #616161; font-size: 13px; }
 .op-start-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -1126,15 +1126,15 @@
 .op-format-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
 .op-word-pagebreak { display: block; margin: 8px 0; padding-top: 2px; border-top: 1px dashed #9ca3af; color: #6b7280; font-size: 10px; text-align: center; }
 .op-word-sectionbreak { display: block; margin: 8px 0; border-top: 2px dotted #60a5fa; color: #2563eb; font-size: 10px; text-align: center; }
-.op-word-p[data-list='bullet']::before { content: '• '; display: inline-block; min-width: 18px; text-indent: 0; }
+.op-word-p[data-list='bullet']::before { content: 'â€¢ '; display: inline-block; min-width: 18px; text-indent: 0; }
 .op-word-p[data-list='bullet'][data-list-level='1']::before,
-.op-word-p[data-list='bullet'][data-list-level='4']::before { content: '◦ '; }
+.op-word-p[data-list='bullet'][data-list-level='4']::before { content: 'â—¦ '; }
 .op-word-p[data-list='bullet'][data-list-level='2']::before,
-.op-word-p[data-list='bullet'][data-list-level='5']::before { content: '▪ '; }
+.op-word-p[data-list='bullet'][data-list-level='5']::before { content: 'â–ª '; }
 .op-word-p[data-list='number'] { counter-increment: op-word-list; }
 .op-word-p[data-list='number']::before { content: counter(op-word-list) '. '; display: inline-block; min-width: 18px; text-indent: 0; }
 .op-word-p[data-list='number'][data-number] { counter-increment: none; }
-/* Style-level numbering (Heading 1 → "A") or explicit bullet lvlText ("✓", "-"): Word draws the field outside stored text. */
+/* Style-level numbering (Heading 1 â†’ "A") or explicit bullet lvlText ("âœ“", "-"): Word draws the field outside stored text. */
 .op-word-p[data-number]::before,
 .op-word-p[data-list][data-list-level][data-number]::before {
   content: attr(data-number) ' ';
@@ -1143,7 +1143,7 @@
   text-indent: 0;
 }
 .op-word-p[data-heading][data-number]::before { min-width: auto; margin-right: 6px; }
-.op-word-table p[data-list='bullet']::before { content: '• '; display: inline-block; min-width: 16px; text-indent: 0; }
+.op-word-table p[data-list='bullet']::before { content: 'â€¢ '; display: inline-block; min-width: 16px; text-indent: 0; }
 .op-word-table p[data-number]::before { content: attr(data-number) ' '; display: inline-block; min-width: 16px; text-indent: 0; }
 /* Word's TOC tab stop: the title, a dot leader filling the gap, the page number. */
 .op-word-p[data-toc='true'] { display: flex; align-items: baseline; }
@@ -1189,7 +1189,7 @@
 .op-style-modern .op-word-p[data-heading='1'] { font-size: 32px; }
 .op-style-modern .op-word-p[data-heading='2'] { font-size: 24px; }
 .op-style-classic .op-word-p[data-heading='1'] { font-size: 26px; }
-.op-show-marks .op-word-p:not([data-fragment-cont="true"])::after { content: '¶'; color: #9ca3af; font-size: 11px; margin-left: 2px; }
+.op-show-marks .op-word-p:not([data-fragment-cont="true"])::after { content: 'Â¶'; color: #9ca3af; font-size: 11px; margin-left: 2px; }
 .op-word-p[data-line-number]::before {
   content: attr(data-line-number);
   position: absolute;
@@ -1654,7 +1654,7 @@
 }
 
 /* Status bar keeps short, icon-led items: long sentences are tooltips now. */
-.op-status-hint { color: var(--op-word-muted, #6b7280); }
+.op-status-hint { color: var(--op-word-muted, #4b5563); }
 .op-status-badge {
   display: inline-flex;
   align-items: center;
@@ -1887,16 +1887,30 @@
   --op-word-ribbon-border: #3d3d3d;
   --op-word-ribbon-shadow: 0 2px 8px rgba(0, 0, 0, .42);
   --op-word-surface: #292929;
-  --op-word-subtle: #383838;
+  --op-word-subtle: #333333;
   --op-word-border: #3d3d3d;
   --op-word-text: #f5f5f5;
   --op-word-muted: #b8b8b8;
-  --op-word-accent: #479ef5;
+  --op-word-accent: #4fa8f7;
   --op-word-accent-hover: #2886de;
-  --op-word-active-bg: #14375c;
+  --op-word-active-bg: #0e2740;
   --op-word-canvas: #1f1f1f;
   --op-word-shadow: 0 10px 28px rgba(0, 0, 0, .52), 0 0 1px rgba(255, 255, 255, .1);
 }
+
+/* Dark-theme contrast fixes for hardcoded ink/blue accents (TASK-538). */
+.op-shell-word.op-shell-dark .op-rb-style-sub,
+.op-shell-word.op-shell-dark .op-ribbon-word .op-rb-style-sub,
+.op-shell-word.op-shell-dark .op-hf-field,
+.op-shell-word.op-shell-dark .op-hf-check,
+.op-shell-word.op-shell-dark .op-hf-hint { color: var(--op-word-muted); }
+.op-shell-word.op-shell-dark .op-note-text,
+.op-shell-word.op-shell-dark .op-comment-date,
+.op-shell-word.op-shell-dark .op-comments-empty,
+.op-shell-word.op-shell-dark .op-empty,
+.op-shell-word.op-shell-dark .op-track-summary { color: var(--op-word-text); }
+.op-shell-word.op-shell-dark .op-comment-badge,
+.op-shell-word.op-shell-dark .op-status-badge { background: #0f548c; }
 
 .op-shell-word .op-titlebar {
   height: 48px;
@@ -2042,7 +2056,7 @@
   flex: none;
   user-select: none;
 }
-.op-shell-word.op-shell-dark .op-user-avatar { background: #2886de; }
+.op-shell-word.op-shell-dark .op-user-avatar { background: #1b6cb5; }
 
 /* Tab strip (31px, crisp bottom accent indicator) */
 .op-shell-word .op-tabstrip {
@@ -2057,7 +2071,7 @@
 .op-shell-word .op-file-tab {
   position: relative;
   height: 30px;
-  padding: 0 11px;
+  padding: 0 10px;
   border-radius: 4px;
   font-size: 13px;
   color: var(--op-word-text);
@@ -2092,7 +2106,7 @@
 .op-mode-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   height: 24px;
   padding: 0 8px;
   border: 1px solid #d1d1d1;
@@ -2121,7 +2135,7 @@
 }
 .op-comment-badge {
   padding: 0 5px;
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--op-word-accent);
   color: #fff;
   font-size: 10px;
@@ -2131,7 +2145,7 @@
 .op-shell-word .op-share-primary {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   height: 24px;
   padding: 0 10px;
   border: 0;
@@ -2170,7 +2184,7 @@
   min-height: 104px;
   margin: 2px 12px 6px;
   padding: 4px 10px 0;
-  border-radius: 8px;
+  border-radius: 2px;
   border: 1px solid var(--op-word-ribbon-border);
   background: var(--op-word-ribbon-bg);
   box-shadow: var(--op-word-ribbon-shadow);
@@ -2181,7 +2195,7 @@
   min-height: 44px;
   margin: 2px 12px 6px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 2px;
   border: 1px solid var(--op-word-ribbon-border);
   background: var(--op-word-ribbon-bg);
   box-shadow: var(--op-word-ribbon-shadow);
@@ -2973,14 +2987,14 @@
   }
   .op-shell-word .op-comments-rail-head {
     padding: 6px 10px;
-    border-radius: 8px;
+    border-radius: 2px;
     border: 1px solid var(--op-word-border);
     background: var(--op-word-surface);
     box-shadow: var(--op-word-shadow);
   }
   .op-shell-word .op-comments-empty {
     padding: 10px 12px;
-    border-radius: 8px;
+    border-radius: 2px;
     border: 1px solid var(--op-word-border);
     background: var(--op-word-surface);
   }
@@ -3039,10 +3053,10 @@
   cursor: pointer;
 }
 .op-table-grid-hot { border-color: #115ea3; background: rgba(17, 94, 163, .22); }
-.op-color-grid { display: grid; grid-template-columns: repeat(10, 18px); gap: 2px; padding: 2px 4px 4px; }
+.op-color-grid { display: grid; grid-template-columns: repeat(10, 20px); gap: 2px; padding: 2px 4px 4px; }
 .op-color-swatch {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   padding: 0;
   border: 1px solid rgba(0, 0, 0, .18);
   border-radius: 2px;
@@ -3158,7 +3172,7 @@
   font-size: 12px;
   white-space: nowrap;
 }
-.op-shell-word .op-status-btn { border-radius: 3px; color: var(--op-word-muted); height: 21px; padding: 0 5px; display: inline-flex; align-items: center; gap: 4px; }
+.op-shell-word .op-status-btn { border-radius: 2px; color: var(--op-word-muted); height: 21px; padding: 0 4px; display: inline-flex; align-items: center; gap: 4px; }
 .op-shell-word .op-status-btn:hover { background: var(--op-word-subtle); color: var(--op-word-text); }
 .op-shell-word .op-status-active { background: var(--op-word-active-bg); color: var(--op-word-accent); border-color: transparent; }
 .op-shell-word .op-status-lang { color: var(--op-word-muted); }
@@ -3263,7 +3277,8 @@
   .op-backstage-body { padding: 16px; }
   .op-office-root button { min-height: 40px; min-width: 40px; }
   .op-table-grid-cell,
-  .op-color-swatch { min-width: 18px !important; min-height: 18px !important; }
+  .op-color-grid { grid-template-columns: repeat(auto-fit, minmax(40px, 1fr)); }
+  .op-color-swatch { min-width: 40px !important; min-height: 40px !important; }
   .op-titlebar,
   .op-shell-word .op-titlebar { height: auto; min-height: calc(48px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 6px 4px; gap: 4px; }
   .op-title-left,
@@ -3347,6 +3362,19 @@
   .op-tab, .op-file-tab,
   .op-shell-word .op-tab,
   .op-shell-word .op-file-tab { height: 40px; padding: 0 10px; white-space: nowrap; flex-shrink: 0; }
+  /* BUG-254: split-button halves and the comment filter keep a 40 px touch target. */
+  .op-ribbon .op-rb-split > .op-rb { min-width: 40px; }
+  .op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-compact { width: 40px; min-width: 40px; }
+  .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='font'] .op-rb-compact { width: 40px; min-width: 40px; }
+  .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] [data-id='bullets'],
+  .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] [data-id='numbering'],
+  .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] [data-id='paragraphBorders'],
+  .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] [data-id='shading'],
+  .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='paragraph'] [data-id='multilevelList'] { width: 40px; min-width: 40px; }
+  .op-shell-word .op-ribbon-word .op-rb-caret { width: 40px; min-width: 40px; }
+  .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-caret { width: 40px; min-width: 40px; }
+  .op-shell-word .op-ribbon-word .op-rb-group[data-group='font'] .op-rb-row { gap: 4px; }
+  .op-shell-word .op-comment-filter-sel { height: 40px; min-height: 40px; }
   .op-word-stage { padding: 6px; justify-content: flex-start; }
   /* BUG-251: keep the 816 px A4 text column and scale the whole page with
      `--op-word-fit` (set from TS). Re-flowing the page into a 360 px column
@@ -3484,7 +3512,7 @@
 .op-word-colbreak { display: block; break-after: column; -webkit-column-break-after: always; height: 0; overflow: hidden; font-size: 0; color: transparent; }
 .op-show-marks .op-word-colbreak { height: auto; margin: 4px 0; padding-top: 2px; border-top: 1px dotted #93c5fd; color: #3b82f6; font-size: 10px; text-align: center; }
 .op-table-resize-guide { position: fixed; z-index: var(--op-z-context, 60); pointer-events: none; background: #2563eb; opacity: 0.75; }
-.op-word-ruler-tabtype { position: absolute; left: 2px; top: 0; width: 20px; height: 18px; padding: 0; border: 1px solid var(--op-word-border, #cbd5e1); border-radius: 2px; background: var(--op-word-surface, #f8fafc); color: var(--op-word-text, #1e293b); font-size: 12px; line-height: 16px; text-align: center; cursor: pointer; z-index: 3; }
+.op-word-ruler-tabtype { position: absolute; left: 2px; top: 0; width: 20px; height: 20px; padding: 0; border: 1px solid var(--op-word-border, #cbd5e1); border-radius: 2px; background: var(--op-word-surface, #f8fafc); color: var(--op-word-text, #1e293b); font-size: 12px; line-height: 18px; text-align: center; cursor: pointer; z-index: 3; }
 .op-word-ruler-tab { position: absolute; bottom: 1px; width: 7px; height: 7px; border-left: 2px solid #2563eb; border-bottom: 2px solid #2563eb; transform: translateX(-2px); cursor: ew-resize; z-index: 2; }
 .op-word-ruler-tab[data-align='center'] { border-left: 0; border-bottom: 2px solid #2563eb; border-right: 0; width: 9px; transform: translateX(-4px); }
 .op-word-ruler-tab[data-align='right'] { border-left: 0; border-right: 2px solid #2563eb; border-bottom: 2px solid #2563eb; transform: translateX(-5px); }

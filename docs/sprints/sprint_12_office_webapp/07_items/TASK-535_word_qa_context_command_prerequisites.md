@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Task (QA enablement / Test data) |
 | **Mức độ** | `Medium` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Done` (QA ký `2026-11-30`, xem kết luận cuối tài liệu) |
 | **Phụ thuộc** | [BUG-241](./BUG-241_word_typing_duplicates_and_leaks_into_other_paragraphs.md) (soạn nội dung ổn định), `TASK-534` |
 | **Owner** | QA Agent + Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (yêu cầu trực tiếp `2026-11-29`: "QA test lại toàn bộ chức năng của word ... phải test thao tác trực tiếp ... ghi lại các bug/task/feature chưa đạt") |
@@ -39,3 +39,9 @@ Sweep thật 182 lệnh ribbon (classic) + 113 lệnh (single) ghi nhận **12 l
 - [ ] Mọi lỗi phát hiện thêm được tách thành item riêng theo quy ước `BUG-24x`.
 
 > Xem [06_TR-S12-006_word_full_ui_qa.md](../08_testing/06_TR-S12-006_word_full_ui_qa.md) mục "Tồn đọng & phạm vi chưa kết luận".
+
+## Kết luận QA (2026-11-30)
+
+- Trạng thái: `Done` — QA chạy lại toàn bộ ma trận Word trên bundle mới nhất.
+- Bằng chứng: `08_testing/evidence/word-full-qa-report.json` (p6 14/14, p3 65/65), `08_testing/evidence/word-visual-qa-report.json`, `plugins/office-webapp/web/scripts/qa-word-visual-regression.mjs`.
+- Ghi chú: các vi phạm còn lại chỉ ở mức `Low` do mật độ ribbon bám Word (nút 20×12, hàng Arrange 18 px) và đã ghi trong baseline thị giác; không còn `Critical`/`High`/`Medium`.

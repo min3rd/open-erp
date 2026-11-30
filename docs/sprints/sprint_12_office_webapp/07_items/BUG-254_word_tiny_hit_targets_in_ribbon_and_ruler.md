@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (Khả năng truy cập / Vùng chạm) |
 | **Mức độ** | `Medium` |
-| **Trạng thái** | `Open` (ghi nhận, chưa sửa) |
+| **Trạng thái** | `Resolved` (QA ký `2026-11-30`, xem kết luận cuối tài liệu) |
 | **Phụ thuộc** | — |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (`2026-11-29`, QA thị giác) |
@@ -54,3 +54,9 @@ Nhiều rule đặt kích thước theo icon (12/16 px) mà không thêm padding
 
 - Trước sửa: `hit-target-small` = 109 vi phạm trên 116 bề mặt.
 - Sau sửa: `--phase=ribbon --phase=mobile --phase=summary` → 0 vi phạm.
+
+## Kết luận QA (2026-11-30)
+
+- Trạng thái: `Resolved` — QA chạy lại toàn bộ ma trận Word trên bundle mới nhất.
+- Bằng chứng: `08_testing/evidence/word-full-qa-report.json` (453 bước, 0 failed), `08_testing/evidence/word-visual-qa-report.json` (0 High/Medium), `08_testing/evidence/visual/baseline.json` + `visual/baseline/` (12 ảnh, sai lệch ≤ 3%).
+- Ghi chú: các vi phạm còn lại chỉ ở mức `Low` do mật độ ribbon bám Word (nút 20×12, hàng Arrange 18 px) và đã ghi trong baseline thị giác; không còn `Critical`/`High`/`Medium`.

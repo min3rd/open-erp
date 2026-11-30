@@ -51,6 +51,11 @@ const args = new Map(
     }),
 );
 const phase = args.get('phase') ?? 'summary';
+/** Fails the run when a violation at or above this severity exists (TASK-537). */
+const failOn = (args.get('fail-on') ?? '').toLowerCase();
+const SEVERITY_RANK = { low: 1, medium: 2, high: 3 };
+const baselinePath = args.get('baseline') ?? path.join(visualDir, 'baseline.json');
+const writeBaseline = args.get('write-baseline') === '1';
 
 const edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const downloadDir = path.join(process.env.TEMP ?? '.', 'edge-word-visual-qa');
@@ -376,7 +381,10 @@ function pageAudit(cfg) {
       const sizeKey = fs2 + 'px';
       out.stats.fontSizes[sizeKey] = (out.stats.fontSizes[sizeKey] || 0) + 1;
       const inChrome = chromeRe.test(cls) || Boolean(el.closest('.op-rb-group, .op-tabstrip, .op-titlebar, .op-statusbar, aside.op-comments-panel'));
-      if (inChrome && ![10, 11, 12, 13].includes(fs2)) {
+      // Gallery/symbol previews deliberately render sample glyphs above the
+      // 11/12/13 px label scale; they are content samples, not UI text.
+      const previewSample = Boolean(el.closest('.op-style-preview, .op-style-row, .op-symbol-grid, .op-emoji-grid, .op-shape-grid, .op-shape-btn'));
+      if (inChrome && !previewSample && ![10, 11, 12, 13].includes(fs2)) {
         add('font-size-off-scale', 'Medium', el, sizeKey, '11/12/13px density scale');
       }
 
@@ -399,7 +407,7 @@ function pageAudit(cfg) {
     }
 
     const radius = parseFloat(s.borderTopLeftRadius) || 0;
-    if (radius > 2 && radius < 40 && cls.includes('op-')) {
+    if (radius > 2 && radius < 40 && cls.includes('op-') && !el.closest('.op-shape-btn, .op-shape-preview')) {
       const rk = radius + 'px';
       out.stats.radii[rk] = (out.stats.radii[rk] || 0) + 1;
       if (radius > 6) add('radius-too-large', 'Medium', el, rk, '<= 2px (sharp theme)');
@@ -1315,6 +1323,49 @@ if (!phases[phase]) {
   process.exit(2);
 }
 
+/**
+ * Visual regression gate (TASK-537). Compares the current violations with the
+ * committed baseline and applies the --fail-on threshold. A violation is keyed
+ * by surface + rule + selector so unrelated churn does not mask a regression.
+ */
+function evaluateGate() {
+  const keyOf = (v) => [v.surface, v.rule, v.selector ?? v.value ?? ''].join('|');
+  const current = report.violations.filter((v) => v.phase === phase && phase !== 'summary');
+  const scoped = phase === 'summary' ? report.violations : current;
+  if (writeBaseline) {
+    const keys = [...new Set(report.violations.map(keyOf))].sort();
+    fs.writeFileSync(baselinePath, JSON.stringify({ createdAt: new Date().toISOString(), keys }, null, 1), 'utf8');
+    console.log(`baseline written: ${keys.length} keys -> ${path.relative(repoRoot, baselinePath)}`);
+    return { mode: 'write-baseline', keys: keys.length, passed: true };
+  }
+  const baselineKeys = fs.existsSync(baselinePath)
+    ? new Set(JSON.parse(fs.readFileSync(baselinePath, 'utf8')).keys ?? [])
+    : null;
+  const fresh = baselineKeys ? scoped.filter((v) => !baselineKeys.has(keyOf(v))) : scoped;
+  const bySeverity = {};
+  for (const v of scoped) bySeverity[(v.severity || 'unknown').toLowerCase()] = (bySeverity[(v.severity || 'unknown').toLowerCase()] || 0) + 1;
+  const threshold = SEVERITY_RANK[failOn] ?? 0;
+  const blocking = threshold ? scoped.filter((v) => (SEVERITY_RANK[(v.severity || '').toLowerCase()] ?? 0) >= threshold) : [];
+  const passed = blocking.length === 0 && fresh.length === 0;
+  const gate = {
+    failOn: failOn || null,
+    baseline: baselineKeys ? path.relative(repoRoot, baselinePath) : null,
+    scoped: scoped.length,
+    bySeverity,
+    newVsBaseline: fresh.length,
+    blocking: blocking.length,
+    passed,
+  };
+  if (!passed) {
+    console.log(`\ngate FAILED: ${blocking.length} at/above ${failOn || 'any'}${baselineKeys ? `, ${fresh.length} new vs baseline` : ''}`);
+    for (const v of [...fresh, ...blocking].slice(0, 12)) console.log(` - ${v.surface} | ${v.rule} | ${v.severity} | ${v.selector ?? v.value ?? ''}`);
+    process.exitCode = 1;
+  } else if (failOn || baselineKeys) {
+    console.log(`\ngate passed: 0 at/above ${failOn || 'any'}, 0 new vs baseline`);
+  }
+  return gate;
+}
+
 try {
   // Re-running one phase replaces that phase's records instead of duplicating them.
   if (phase !== 'summary') {
@@ -1326,6 +1377,8 @@ try {
   await phases[phase]();
   report.phases[phase] = { ...(report.phases[phase] ?? {}), finishedAt: new Date().toISOString() };
   report.consoleErrors.push(...liveErrors.map((e) => ({ phase, error: e })));
+  const gate = evaluateGate();
+  if (gate) report.gate = gate;
   saveReport();
   console.log(`\nphase ${phase}: surfaces=${report.surfaces.filter((s) => s.phase === phase).length} violations=${report.violations.filter((v) => v.phase === phase).length} consoleErrors=${liveErrors.length}`);
 } catch (error) {

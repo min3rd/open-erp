@@ -206,3 +206,19 @@ Toàn bộ 25 item `Open` ở §6–§7 đã được rà và sửa trong đợt
 | Khung QA / tính năng lớn | `TASK-530`, `TASK-532`…`TASK-535`, `TASK-537`, `TASK-538` | Chưa làm — khối lượng là tính năng mới, không phải lỗi hồi quy |
 
 **Sprint DoD vẫn chưa đạt** vì còn `probe-007`, `probe-008` (mức `High`) và các `TASK` tính năng ở trên.
+
+---
+
+## 9. Chốt đợt 3 — `2026-11-30` (Word)
+
+Bảng trạng thái ở §8 đã cũ; số liệu cuối cùng nằm trong [TR-S12-008 §7](../08_testing/08_TR-S12-008_word_defect_fix_signoff.md).
+
+| Nhóm | Item | Trạng thái cuối |
+| :--- | :--- | :--- |
+| Mất dữ liệu khi chèn/ngắt trang | `BUG-243`, `BUG-244`, `BUG-245` | `Resolved` — `p1` 20/20, `verify` 9/9, `probe` 12/12 |
+| Bình luận / caret / cỡ chữ | `BUG-242`, `BUG-246`, `BUG-247` | `Resolved` — `probe`/`comments`/`persist` PASS |
+| Ribbon / theme / responsive | `BUG-248`, `BUG-249`, `BUG-250`…`BUG-260` | `Resolved` — QA thị giác 0 High/Medium |
+| QA enablement | `TASK-534`, `TASK-535`, `TASK-536` | `Done` — `p6` 14/14, tooltip i18n |
+| Gate tự động | `TASK-537`, `TASK-538` | `Done` — `office:ui:visual` + baseline đo/ảnh, 12/12 ảnh ≤ 3% |
+
+Tổng ma trận chức năng: **453 bước, 0 failed**. QA thị giác: **117 surface, 135 Low, 0 Critical/High/Medium**. **Sprint DoD phần Word đạt** (0 item `Critical`/`High`).

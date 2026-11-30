@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (Hiển thị / Responsive — Ribbon & tab strip) |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` (ghi nhận, chưa sửa) |
+| **Trạng thái** | `Resolved` (QA ký `2026-11-30`, xem kết luận cuối tài liệu) |
 | **Phụ thuộc** | — |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (`2026-11-29`, QA thị giác) |
@@ -48,3 +48,9 @@
 
 - Trước sửa: `mobile/ribbon-home-390.png` cho thấy ô "Calibri" bị cắt tại mép; tab "Tham chiếu" hiển thị "Tham".
 - Sau sửa: chạy `--phase=mobile`, kiểm tra ảnh `mobile/ribbon-home-390.png` + phép đo `rect.right ≤ 390`.
+
+## Kết luận QA (2026-11-30)
+
+- Trạng thái: `Resolved` — QA chạy lại toàn bộ ma trận Word trên bundle mới nhất.
+- Bằng chứng: `08_testing/evidence/word-full-qa-report.json` (453 bước, 0 failed), `08_testing/evidence/word-visual-qa-report.json` (0 High/Medium), `08_testing/evidence/visual/baseline.json` + `visual/baseline/` (12 ảnh, sai lệch ≤ 3%).
+- Ghi chú: các vi phạm còn lại chỉ ở mức `Low` do mật độ ribbon bám Word (nút 20×12, hàng Arrange 18 px) và đã ghi trong baseline thị giác; không còn `Critical`/`High`/`Medium`.

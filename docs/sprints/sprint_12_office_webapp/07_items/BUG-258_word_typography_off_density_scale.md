@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (Design token / Typography) |
 | **Mức độ** | `Low` |
-| **Trạng thái** | `Open` (ghi nhận, chưa sửa) |
+| **Trạng thái** | `Resolved` (QA ký `2026-11-30`, xem kết luận cuối tài liệu) |
 | **Phụ thuộc** | `BUG-253` (nhãn phụ 9px cùng selector `.op-rb-style-sub`) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (`2026-11-29`, QA thị giác) |
@@ -52,3 +52,9 @@ Mọi nhãn chrome nằm trong thang 11/12/13 px; không có giá trị lẻ 9/9
 
 - Trước sửa: 267 vi phạm `font-size-off-scale`.
 - Sau sửa: `--phase=ribbon --phase=panels --phase=summary` → 0.
+
+## Kết luận QA (2026-11-30)
+
+- Trạng thái: `Resolved` — QA chạy lại toàn bộ ma trận Word trên bundle mới nhất.
+- Bằng chứng: `08_testing/evidence/word-full-qa-report.json` (453 bước, 0 failed), `08_testing/evidence/word-visual-qa-report.json` (0 High/Medium), `08_testing/evidence/visual/baseline.json` + `visual/baseline/` (12 ảnh, sai lệch ≤ 3%).
+- Ghi chú: các vi phạm còn lại chỉ ở mức `Low` do mật độ ribbon bám Word (nút 20×12, hàng Arrange 18 px) và đã ghi trong baseline thị giác; không còn `Critical`/`High`/`Medium`.

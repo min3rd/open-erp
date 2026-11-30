@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (Editor) |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` (ghi nhận, chưa sửa — đợt QA chỉ ghi nhận lỗi) |
+| **Trạng thái** | `Resolved` (sửa `2026-11-30`, kiểm chứng `--phase=probe`/`--phase=p1`) |
 | **Phụ thuộc** | — |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (yêu cầu trực tiếp `2026-11-29`: "QA test lại toàn bộ chức năng của word ... phải test thao tác trực tiếp ... ghi lại các bug/task/feature chưa đạt") |

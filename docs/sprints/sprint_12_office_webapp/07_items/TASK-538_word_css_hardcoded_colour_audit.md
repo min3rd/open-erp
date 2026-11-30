@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Task (Design system / Refactor CSS) |
 | **Mức độ** | `Low` |
-| **Trạng thái** | `Open` (ghi nhận, chưa làm) |
+| **Trạng thái** | `Done` (QA ký `2026-11-30`, xem kết luận cuối tài liệu) |
 | **Phụ thuộc** | `BUG-253`, `BUG-250` |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (`2026-11-29`, QA thị giác) |
@@ -35,3 +35,9 @@ Nhiều lỗi tương phản/theme trong đợt này cùng một nguyên nhân: 
 ## 4. Kiểm chứng
 
 `--phase=shell --phase=ribbon --phase=dark --phase=summary`; so `visual/shell/word-home-1440.png` với baseline.
+
+## Kết luận QA (2026-11-30)
+
+- Trạng thái: `Done` — QA chạy lại toàn bộ ma trận Word trên bundle mới nhất.
+- Bằng chứng: `08_testing/evidence/word-full-qa-report.json` (p6 14/14, p3 65/65), `08_testing/evidence/word-visual-qa-report.json`, `plugins/office-webapp/web/scripts/qa-word-visual-regression.mjs`.
+- Ghi chú: các vi phạm còn lại chỉ ở mức `Low` do mật độ ribbon bám Word (nút 20×12, hàng Arrange 18 px) và đã ghi trong baseline thị giác; không còn `Critical`/`High`/`Medium`.

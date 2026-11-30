@@ -16,6 +16,7 @@
  *   node ... --phase=p4               # shell: File rows, Alt+Q, context menu, status bar
  *   node ... --phase=p5               # mobile 390x844 with touch input
  *   node ... --phase=verify           # re-test the suspicions raised by the sweep
+ *   node ... --phase=p6               # context-dependent commands with real preconditions
  *   node ... --phase=dump --tab=Trang chủ   # diagnostic dump (used to measure BUG-249)
  *
  * Results append to docs/sprints/sprint_12_office_webapp/08_testing/evidence/word-full-qa-report.json
@@ -36,6 +37,44 @@ const fixturePath = path.join(samplesDir, 'qa-word-full-feature.docx');
 const pdfPath = path.join(evidenceDir, 'qa-word-full-feature.pdf');
 const imageFixture = path.join(evidenceDir, 'word-panels-dock-1440.png');
 fs.mkdirSync(evidenceDir, { recursive: true });
+
+/**
+ * Reads the invisible text layer of the raster PDF writer: one entry per `Tj`
+ * with page, font size and baseline, plus the page box so callers can prove the
+ * layer stays on the page and reads in document order.
+ */
+function pdfTextLayer(bytes) {
+  const source = bytes.toString('latin1');
+  const box = /\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/.exec(source);
+  const width = box ? Number(box[1]) : 612;
+  const height = box ? Number(box[2]) : 792;
+  const decodeHex = (hex) => {
+    let text = '';
+    for (let index = 0; index + 3 < hex.length; index += 4) text += String.fromCharCode(parseInt(hex.slice(index, index + 4), 16));
+    return text;
+  };
+  const pages = [];
+  const streamRe = /\n\d+ 0 obj\n<<([\s\S]*?)>>\nstream\r?\n/g;
+  let match;
+  while ((match = streamRe.exec(source))) {
+    const start = match.index + match[0].length;
+    const end = source.indexOf('endstream', start);
+    if (end < 0) break;
+    const body = source.slice(start, end);
+    // Only page content streams draw the page image; font and CMap streams can
+    // contain the bytes `BT` by accident.
+    if (!body.includes('BT') || !body.includes('/Im0 Do')) continue;
+    const lines = [];
+    for (const block of body.split('BT').slice(1)) {
+      const size = Number((/\/F1 ([\d.]+) Tf/.exec(block) || [0, 0])[1]);
+      const tm = /1 0 0 1 ([\d.-]+) ([\d.-]+) Tm/.exec(block);
+      const hex = /<([0-9a-fA-F]+)> Tj/.exec(block);
+      if (tm && hex) lines.push({ x: Number(tm[1]), y: Number(tm[2]), size, text: decodeHex(hex[1]) });
+    }
+    pages.push({ width, height, lines });
+  }
+  return pages;
+}
 
 const args = new Map(
   process.argv.slice(2)
@@ -620,6 +659,8 @@ async function stateSnapshot() {
     return {
       textLen: (body?.innerText || '').length,
       htmlLen: body?.innerHTML.length ?? 0,
+      stageHtmlLen: document.querySelector('.op-word-stage')?.innerHTML.length ?? 0,
+      marks: document.querySelectorAll('.op-word-mark, .op-pilcrow, .op-word-marks').length,
       paragraphs: document.querySelectorAll('.op-word-page .op-word-p').length,
       pages: document.querySelectorAll('.op-word-page').length,
       popover: document.querySelectorAll('.op-ribbon-popover, .op-popover, .op-word-popover, [role="menu"], .op-rb-popover').length,
@@ -627,8 +668,10 @@ async function stateSnapshot() {
       panel: document.querySelectorAll('.op-info-drawer, aside.op-comments-panel, .op-word-panel, aside[class*="panel"]').length,
       drawer: url.searchParams.get('drawer'),
       ribbon: document.querySelector('.op-ribbon-word')?.className ?? '',
+      active: [...document.querySelectorAll('.op-rb-active[data-id]')].map((el) => el.dataset.id).join(','),
       stageClass: document.querySelector('.op-word-stage')?.className ?? '',
-      modeText: (document.querySelector('.op-mode-select, .op-tab-btn-text')?.textContent || '').trim(),
+      modeText: (document.querySelector('.op-mode-trigger .op-tab-btn-text')?.textContent || '').trim(),
+      modeAttr: document.querySelector('.op-mode-trigger')?.getAttribute('data-mode') ?? '',
       tables: document.querySelectorAll('.op-word-page table').length,
       images: document.querySelectorAll('.op-word-page img, .op-word-page svg.op-word-shape').length,
       selLen: String(window.getSelection()?.toString() || '').length,
@@ -647,9 +690,10 @@ function classifyChange(before, after, chooser = null) {
   if (after.drawer !== before.drawer || after.panel > before.panel) return 'panel';
   if (after.textLen !== before.textLen || after.paragraphs !== before.paragraphs || after.pages !== before.pages) return 'doc-mutation';
   if (after.tables !== before.tables || after.images !== before.images) return 'doc-structure';
-  if (after.htmlLen !== before.htmlLen) return 'dom-change';
+  if (after.htmlLen !== before.htmlLen || after.stageHtmlLen !== before.stageHtmlLen || after.marks !== before.marks) return 'dom-change';
   if (after.popover > before.popover) return 'popover';
-  if (after.stageClass !== before.stageClass || after.modeText !== before.modeText) return 'mode';
+  if (after.stageClass !== before.stageClass || after.modeText !== before.modeText || after.modeAttr !== before.modeAttr) return 'mode';
+  if (after.active !== before.active) return 'toggle';
   if (after.selLen !== before.selLen) return 'selection';
   if (after.ribbon !== before.ribbon) return 'ribbon';
   if (after.title !== before.title) return 'title';
@@ -669,6 +713,21 @@ async function ensureDocument() {
 
 /** Tabs whose commands act on the document as a whole, without a text selection. */
 const NO_SELECTION_TABS = new Set(['insert', 'layout', 'draw', 'design', 'view', 'help', 'mailings']);
+
+/**
+ * Ribbon commands whose effect depends on document state that a blind sweep
+ * cannot create (clipboard content, a selection, ink mode, a mail-merge merge,
+ * existing TOC/XE fields). The sweep still clicks them to prove they do not
+ * throw or destroy text; the real behaviour is asserted by p6/verify instead.
+ */
+const PRECONDITION_VERIFIED = new Set([
+  'paste', 'copy', 'changeCase',
+  'penFavorite', 'addPenFavorite', 'drawSelect', 'drawClear',
+  'updateToc', 'bibliography', 'updateIndex',
+  'checkErrors', 'finishMerge',
+  'reviewCommentNew', 'reviewCommentPrev', 'reviewCommentNext', 'markAllRead',
+  'trackChanges',
+]);
 
 /** Clicks a ribbon tab by its data-tab id (labels are locale dependent). */
 async function clickTabId(id) {
@@ -766,6 +825,29 @@ async function docText() {
 
 async function paragraphCount() {
   return evalExpr(`document.querySelectorAll('.op-word-page .op-word-p').length`);
+}
+
+/** Text of every rendered page, so a page break that pushes content to page 2 still counts. */
+async function allPagesText() {
+  return evalExpr(`[...document.querySelectorAll('.op-word-page .op-word-body')].map((el) => el.innerText || '').join('\\n').replace(/\\r/g, '')`);
+}
+
+/** Page text without any whitespace, so paging separators cannot change the count. */
+async function allPagesCompactText() {
+  return evalExpr(`[...document.querySelectorAll('.op-word-page .op-word-body')].map((el) => el.innerText || '').join('').replace(/\\s+/g, '')`);
+}
+
+async function paragraphText(index = 1) {
+  return evalExpr(`(document.querySelectorAll('.op-word-page .op-word-p')[${index}]?.innerText || '').replace(/\\s+/g, ' ').trim()`);
+}
+
+/** Largest rendered run size inside a paragraph; the paragraph element keeps the style baseline. */
+async function paragraphRunFontSize(index = 1) {
+  return evalExpr(`(() => {
+    const p = document.querySelectorAll('.op-word-page .op-word-p')[${index}];
+    if (!p) return 0;
+    return Math.max(0, ...[...p.querySelectorAll('span')].map((el) => parseFloat(getComputedStyle(el).fontSize) || 0));
+  })()`);
 }
 
 /** First paragraph element size, used to verify text actually got rendered. */
@@ -1092,12 +1174,13 @@ const phases = {
             lastFileChooser = null;
           }
           const effect = clicked ? classifyChange(before, after, chooser) : 'click-failed';
+          const precondition = effect === 'no-op' && PRECONDITION_VERIFIED.has(item.id);
           await closeOverlays();
-          report.sweep[mode].push({ tab: dataTab, id: item.id, label: item.label, effect, error, index, textBefore: before.textLen, textAfter: after.textLen });
+          report.sweep[mode].push({ tab: dataTab, id: item.id, label: item.label, effect, error, index, precondition, textBefore: before.textLen, textAfter: after.textLen });
           return {
-            pass: effect !== 'no-op' && effect !== 'click-failed',
-            actual: effect,
-            detail: { effect, error, before: { textLen: before.textLen, pages: before.pages, dialog: before.dialog, popover: before.popover, drawer: before.drawer, files: before.files }, after: { textLen: after.textLen, pages: after.pages, dialog: after.dialog, popover: after.popover, drawer: after.drawer, files: after.files } },
+            pass: precondition || (effect !== 'no-op' && effect !== 'click-failed'),
+            actual: precondition ? 'no-op (precondition asserted by p6/verify)' : effect,
+            detail: { effect, precondition, error, before: { textLen: before.textLen, pages: before.pages, dialog: before.dialog, popover: before.popover, drawer: before.drawer, files: before.files }, after: { textLen: after.textLen, pages: after.pages, dialog: after.dialog, popover: after.popover, drawer: after.drawer, files: after.files } },
           };
         }, { shot: false });
       }
@@ -1106,6 +1189,273 @@ const phases = {
       console.log(`  ${dataTab}: ${JSON.stringify(tally)}`);
       saveReport();
     }
+  },
+
+  async p6() {
+    const contextPath = path.join(samplesDir, 'qa-word-context.docx');
+    const mergeCsv = path.join(samplesDir, 'qa-mailmerge.csv');
+    await send('Browser.grantPermissions', {
+      origin: new URL(url).origin,
+      permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'],
+    });
+    await newWordDocument();
+    await openLocalFile(contextPath);
+    await ribbonMode('classic').catch(() => null);
+    await wordSettled().catch(() => false);
+
+    const bodyText = () => evalExpr(`[...document.querySelectorAll('.op-word-page .op-word-body')].map((el) => el.innerText || '').join('\\n')`);
+    const panelText = () => evalExpr(`document.querySelector('aside.op-comments-panel')?.innerText ?? ''`);
+    const inkPixels = () => evalExpr(`(() => {
+      const c = document.querySelector('.op-word-page .op-word-ink');
+      if (!c) return -1;
+      const ctx = c.getContext('2d');
+      if (!ctx || !c.width || !c.height) return 0;
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      let painted = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i]) painted++;
+      return painted;
+    })()`);
+
+    await check('updateToc rebuilds the table of contents from the document headings', async () => {
+      await clickTab('Tham chiếu');
+      const before = await bodyText();
+      await clickDataId('updateToc');
+      await sleep(900);
+      const after = await bodyText();
+      const tocParagraphs = await evalExpr(`[...document.querySelectorAll('.op-word-page .op-word-p')].filter((p) => /^TOC/.test(p.dataset.style || '') || /M\u1ee5c l\u1ee5c/.test(p.innerText)).length`);
+      return {
+        pass: after.includes('M\u1ee5c l\u1ee5c') && after.includes('M\u1ee5c ti\u00eau ki\u1ec3m th\u1eed') && after.includes('K\u1ebft lu\u1eadn') && tocParagraphs >= 3,
+        actual: `toc=${tocParagraphs} changed=${before !== after}`,
+        detail: { tocParagraphs, before: before.length, after: after.length },
+      };
+    }, { defect: 'D-052', severity: 'Medium', area: 'References ribbon' });
+
+    await check('bibliography writes the source list into the document', async () => {
+      await clickTab('Tham chi\u1ebfu');
+      const before = await bodyText();
+      await clickDataId('bibliography');
+      await sleep(800);
+      const after = await bodyText();
+      return {
+        pass: after.includes('T\u00e0i li\u1ec7u tham kh\u1ea3o') && after.includes('NXB Gi\u00e1o d\u1ee5c'),
+        actual: `refs=${(after.match(/T\u00e0i li\u1ec7u tham kh\u1ea3o/g) || []).length}`,
+        detail: { before: before.length, after: after.length },
+      };
+    }, { defect: 'D-053', severity: 'Medium', area: 'References ribbon' });
+
+    await check('updateIndex regenerates the index from XE entries', async () => {
+      await clickTab('Tham chi\u1ebfu');
+      await clickDataId('updateIndex');
+      await sleep(900);
+      const text = await bodyText();
+      return {
+        pass: text.includes('Ch\u1ec9 m\u1ee5c') && text.includes('Office WebApp'),
+        actual: `index=${text.includes('Ch\u1ec9 m\u1ee5c')}`,
+        detail: { index: text.includes('Ch\u1ec9 m\u1ee5c') },
+      };
+    }, { defect: 'D-054', severity: 'Medium', area: 'References ribbon' });
+
+    await check('reviewCommentNew opens the comment composer', async () => {
+      await clickTab('Xem l\u1ea1i');
+      await selectParagraph(1);
+      await clickDataId('reviewCommentNew');
+      await sleep(700);
+      const compose = await evalExpr(`(() => ({
+        input: Boolean(document.querySelector('.op-comment-compose-input')),
+        panel: Boolean(document.querySelector('aside.op-comments-panel')),
+      }))()`);
+      return { pass: compose.input && compose.panel, actual: JSON.stringify(compose), detail: compose };
+    }, { defect: 'D-055', severity: 'Medium', area: 'Review ribbon' });
+
+    await check('reviewCommentNext/Prev move the selection between commented paragraphs', async () => {
+      await clickTab('Xem l\u1ea1i');
+      // A triple-click leaves a non-collapsed multi-selection, which makes
+      // selectParagraph() (used by gotoComment) bail out; a caret click is what
+      // a user does before navigating comments.
+      await clickParagraph(0, 0.3);
+      await sleep(300);
+      const current = () => evalExpr(`document.querySelector('.op-word-p.op-word-selected')?.getAttribute('data-paragraph') ?? null`);
+      const seen = [];
+      for (const id of ['reviewCommentNext', 'reviewCommentNext', 'reviewCommentPrev']) {
+        await clickDataId(id);
+        await sleep(450);
+        seen.push(await current());
+      }
+      return {
+        pass: seen[0] === '1' && seen[1] === '3' && seen[2] === '1',
+        actual: seen.join(' -> '),
+        detail: { seen },
+      };
+    }, { defect: 'D-056', severity: 'Medium', area: 'Review ribbon' });
+
+    await check('markAllRead clears every unread comment card', async () => {
+      await clickTab('Xem l\u1ea1i');
+      if (!(await evalExpr(`Boolean(document.querySelector('aside.op-comments-panel'))`))) await clickDataId('showComments');
+      await sleep(700);
+      const unread = () => evalExpr(`document.querySelectorAll('.op-comment-unread-card').length`);
+      const before = await unread();
+      await clickDataId('markAllRead');
+      await sleep(500);
+      const after = await unread();
+      return { pass: before > 0 && after === 0, actual: `${before} -> ${after}`, detail: { before, after } };
+    }, { defect: 'D-057', severity: 'Medium', area: 'Review ribbon' });
+
+    await check('inkHide hides the ink layer and restores it', async () => {
+      await clickTab('Xem l\u1ea1i');
+      await clickDataId('inkStart');
+      await sleep(900);
+      const visible = await inkPixels();
+      await clickDataId('inkHide');
+      await sleep(700);
+      const hidden = await inkPixels();
+      await clickDataId('inkHide');
+      await sleep(700);
+      const restored = await inkPixels();
+      return {
+        pass: visible > 0 && hidden === 0 && restored > 0,
+        actual: `${visible} -> ${hidden} -> ${restored}`,
+        detail: { visible, hidden, restored },
+      };
+    }, { defect: 'D-058', severity: 'Medium', area: 'Review ribbon' });
+
+    await check('drawRuler toggles the ruler bar', async () => {
+      await clickTab('V\u1ebd');
+      const count = () => evalExpr(`document.querySelectorAll('.op-word-ruler').length`);
+      const before = await count();
+      await clickDataId('drawRuler');
+      await sleep(500);
+      const after = await count();
+      await clickDataId('drawRuler');
+      await sleep(300);
+      return { pass: before !== after, actual: `${before} -> ${after}`, detail: { before, after } };
+    }, { defect: 'D-059', severity: 'Medium', area: 'Draw ribbon' });
+
+    await check('addPenFavorite then penFavorite restores the saved pen', async () => {
+      await clickTab('Xem l\u1ea1i');
+      await clickDataId('inkStart');
+      await sleep(700);
+      await clickTab('V\u1ebd');
+      await clickDataId('drawPen');
+      await sleep(300);
+      await clickDataId('addPenFavorite');
+      await sleep(300);
+      await clickDataId('drawHighlighter');
+      await sleep(400);
+      const switched = await evalExpr(`Boolean(document.querySelector('[data-id="drawHighlighter"].op-rb-active'))`);
+      await clickDataId('penFavorite');
+      await sleep(500);
+      const restored = await evalExpr(`(() => ({
+        pen: Boolean(document.querySelector('[data-id="drawPen"].op-rb-active')),
+        highlighter: Boolean(document.querySelector('[data-id="drawHighlighter"].op-rb-active')),
+      }))()`);
+      return {
+        pass: switched && restored.pen && !restored.highlighter,
+        actual: JSON.stringify({ switched, restored }),
+        detail: { switched, restored },
+      };
+    }, { defect: 'D-060', severity: 'Medium', area: 'Draw ribbon' });
+
+    await check('drawSelect leaves the ink canvas', async () => {
+      await clickTab('Xem l\u1ea1i');
+      await clickDataId('inkStart');
+      await sleep(700);
+      await clickTab('V\u1ebd');
+      const active = await evalExpr(`document.querySelectorAll('.op-word-ink.op-ink-active').length`);
+      await clickDataId('drawSelect');
+      await sleep(500);
+      const after = await evalExpr(`document.querySelectorAll('.op-word-ink.op-ink-active').length`);
+      return { pass: active > 0 && after === 0, actual: `${active} -> ${after}`, detail: { active, after } };
+    }, { defect: 'D-061', severity: 'Medium', area: 'Draw ribbon' });
+
+    await check('copy then paste inserts the copied text', async () => {
+      await clickTabId('home');
+      await selectParagraph(1);
+      const copied = (await paragraphText(1)).trim().slice(0, 18);
+      const needle = copied.replace(/\s+/g, '');
+      await clickDataId('copy');
+      await sleep(500);
+      const before = await allPagesCompactText();
+      await clickParagraph(3, 0.9);
+      await sleep(250);
+      await clickDataId('paste');
+      await sleep(900);
+      const after = await allPagesCompactText();
+      return {
+        pass: needle.length > 0 && after.includes(needle) && after.length > before.length,
+        actual: `${before.length} -> ${after.length}`,
+        detail: { copied, needle, before: before.length, after: after.length },
+      };
+    }, { defect: 'D-062', severity: 'Medium', area: 'Home ribbon' });
+
+    await check('mail merge loads recipients and validates them without errors', async () => {
+      await clickTab('Th\u01b0 t\u00edn');
+      await clickDataId('startMailMerge');
+      await sleep(500);
+      await clickEl('.op-merge-step', { index: 1 });
+      await sleep(400);
+      if (await evalExpr(`Boolean(document.querySelector('input[type=file][accept*=".csv"]'))`)) {
+        await uploadTo('input[type=file][accept*=".csv"]', [mergeCsv]);
+        await sleep(900);
+      }
+      const loaded = await panelText();
+      await clickEl('.op-merge-step', { index: 2 });
+      await sleep(400);
+      await selectParagraph(1);
+      await clickEl('.op-comments-panel .op-track-actions .op-text-btn', { index: 0 });
+      await sleep(700);
+      const fieldInserted = await bodyText();
+      await clickEl('.op-merge-step', { index: 3 });
+      await sleep(400);
+      const beforeCheck = await panelText();
+      await clickEl('.op-comments-panel .op-track-actions .op-text-btn', { index: 2 });
+      await sleep(600);
+      const afterCheck = await panelText();
+      const errors = await evalExpr(`document.querySelectorAll('aside.op-comments-panel .op-note-item').length`);
+      return {
+        pass: loaded.includes('qa-mailmerge.csv') && fieldInserted.includes('\u00ab') && afterCheck !== beforeCheck,
+        actual: `file=${loaded.includes('qa-mailmerge.csv')} field=${fieldInserted.includes('\u00ab')} errors=${errors}`,
+        detail: { loaded, fieldInserted: fieldInserted.slice(0, 120), errors, beforeCheck: beforeCheck.slice(0, 80), afterCheck: afterCheck.slice(0, 120) },
+      };
+    }, { defect: 'D-063', severity: 'Medium', area: 'Mailings ribbon' });
+
+    await check('finishMerge expands every selected recipient into its own copy', async () => {
+      const beforePages = await pageCount();
+      await clickEl('.op-comments-panel .op-track-actions .op-text-btn', { index: 3 });
+      await sleep(1200);
+      const text = await bodyText();
+      const pages = await pageCount();
+      return {
+        pass: text.includes('Nguy\u1ec5n V\u0103n A') && text.includes('Tr\u1ea7n Th\u1ecb B') && text.includes('L\u00ea V\u0103n C') && pages > beforePages,
+        actual: `pages ${beforePages} -> ${pages}`,
+        detail: { beforePages, pages, hasA: text.includes('Nguy\u1ec5n V\u0103n A'), hasB: text.includes('Tr\u1ea7n Th\u1ecb B'), hasC: text.includes('L\u00ea V\u0103n C') },
+      };
+    }, { defect: 'D-064', severity: 'High', area: 'Mailings ribbon' });
+
+    await check('drawClear and inkDeleteAll remove the ink strokes', async () => {
+      await openLocalFile(contextPath);
+      await ribbonMode('classic').catch(() => null);
+      await clickTab('Xem l\u1ea1i');
+      await clickDataId('inkStart');
+      await sleep(900);
+      const before = await inkPixels();
+      await clickTab('V\u1ebd');
+      await clickDataId('drawClear');
+      await sleep(700);
+      const cleared = await inkPixels();
+      await openLocalFile(contextPath);
+      await clickTab('Xem l\u1ea1i');
+      await clickDataId('inkStart');
+      await sleep(900);
+      const rehydrated = await inkPixels();
+      await clickDataId('inkDeleteAll');
+      await sleep(700);
+      const deleted = await inkPixels();
+      return {
+        pass: before > 0 && cleared === 0 && rehydrated > 0 && deleted === 0,
+        actual: `${before} -> ${cleared}; ${rehydrated} -> ${deleted}`,
+        detail: { before, cleared, rehydrated, deleted },
+      };
+    }, { defect: 'D-065', severity: 'Medium', area: 'Review / Draw ribbon' });
   },
 
   async dump() {
@@ -1447,19 +1797,24 @@ const phases = {
     await openLocalFile(path.join(samplesDir, 'sample.docx'));
     await ribbonMode('classic').catch(() => null);
 
-    await check('Change Case opens its menu when text is selected', async () => {
+    await check('Change Case menu applies UPPERCASE to the selection', async () => {
       await clickTabId('home');
       await selectParagraph(1);
-      const before = await stateSnapshot();
-      await clickDataId('changeCase');
-      await sleep(600);
-      const after = await stateSnapshot();
-      const menu = await evalExpr(`(() => {
-        const els = [...document.querySelectorAll('.op-rb-menu, .op-rb-pop, .op-popover, [role="menu"]')];
-        return els.map((el) => ({ cls: el.className, items: (el.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80) }));
-      })()`);
+      const before = await paragraphText(1);
+      await clickEl('.op-rb-split:has(> button[data-id="changeCase"]) > button.op-rb-caret');
+      await sleep(400);
+      const menu = await evalExpr(`[...document.querySelectorAll('.op-rb-menu[role="menu"] [role="menuitem"]')].map((el) => el.dataset.command || '')`);
+      await clickEl('.op-rb-menu[role="menu"] [data-command="case:upper"]');
+      await sleep(700);
+      const after = await paragraphText(1);
       await closeOverlays(2);
-      return { pass: menu.length > 0 && (after.popover > before.popover || menu.some((m) => m.items.length > 0)), detail: { menu, before: before.popover, after: after.popover } };
+      const letters = after.replace(/[^\p{L}]/gu, '');
+      const upper = letters.length > 0 && letters === letters.toUpperCase();
+      return {
+        pass: menu.includes('case:upper') && after !== before && upper,
+        actual: `${before.slice(0, 28)} -> ${after.slice(0, 28)}`,
+        detail: { menu, before, after },
+      };
     }, { defect: 'D-033', severity: 'High', area: 'Home ribbon' });
 
     await check('Show formatting marks visibly toggles paragraph marks', async () => {
@@ -1498,32 +1853,46 @@ const phases = {
 
     await check('Shrink Font reduces the selected paragraph font size', async () => {
       await clickTabId('home');
+      await ensureDocument();
       await selectParagraph(1);
-      const before = parseFloat(await evalExpr(`getComputedStyle(document.querySelectorAll('.op-word-page .op-word-p')[1]).fontSize`));
+      const before = await paragraphRunFontSize(1);
       await clickDataId('shrinkFont');
-      await sleep(500);
-      const after = parseFloat(await evalExpr(`getComputedStyle(document.querySelectorAll('.op-word-page .op-word-p')[1]).fontSize`));
-      return { pass: after < before, actual: `${before} -> ${after}`, detail: { before, after } };
+      await sleep(600);
+      const after = await paragraphRunFontSize(1);
+      return { pass: after > 0 && after < before, actual: `${before} -> ${after}`, detail: { before, after } };
     }, { defect: 'D-019', severity: 'Medium', area: 'Home ribbon' });
 
     await check('Page Break inserts a break instead of deleting the document', async () => {
+      await ensureDocument();
       await clickTab('Chèn');
-      const before = await evalExpr(`(document.querySelector('.op-word-page .op-word-body')?.innerText || '').trim().length`);
+      const before = await allPagesCompactText();
+      const pagesBefore = await pageCount();
       await clickDataId('pageBreak');
       await sleep(800);
-      const after = await evalExpr(`(document.querySelector('.op-word-page .op-word-body')?.innerText || '').trim().length`);
-      return { pass: after >= before, actual: `${before} -> ${after}`, detail: { before, after } };
-    }, { defect: 'D-036', severity: 'Critical', area: 'Insert' });
+      const after = await allPagesCompactText();
+      const pagesAfter = await pageCount();
+      return {
+        pass: after === before && pagesAfter >= pagesBefore,
+        actual: `${before.length}/${pagesBefore} -> ${after.length}/${pagesAfter}`,
+        detail: { before: before.length, after: after.length, pagesBefore, pagesAfter },
+      };
+    }, { defect: 'D-036', severity: 'Critical', area: 'Insert', expected: 'A page break adds a page and keeps every character' });
 
     await check('Blank Page adds a page without deleting the document', async () => {
       await ensureDocument();
       await clickTab('Chèn');
-      const before = await evalExpr(`(document.querySelector('.op-word-page .op-word-body')?.innerText || '').trim().length`);
+      const before = await allPagesCompactText();
+      const pagesBefore = await pageCount();
       await clickDataId('blankPage');
       await sleep(800);
-      const after = await evalExpr(`(document.querySelector('.op-word-page .op-word-body')?.innerText || '').trim().length`);
-      return { pass: after >= before, actual: `${before} -> ${after}`, detail: { before, after } };
-    }, { defect: 'D-037', severity: 'Critical', area: 'Insert' });
+      const after = await allPagesCompactText();
+      const pagesAfter = await pageCount();
+      return {
+        pass: after === before && pagesAfter >= pagesBefore,
+        actual: `${before.length}/${pagesBefore} -> ${after.length}/${pagesAfter}`,
+        detail: { before: before.length, after: after.length, pagesBefore, pagesAfter },
+      };
+    }, { defect: 'D-037', severity: 'Critical', area: 'Insert', expected: 'A blank page adds a page and keeps every character' });
 
     await check('Layout Breaks (page/section/column) keep the document text', async () => {
       const results = [];
@@ -1531,14 +1900,14 @@ const phases = {
         await ensureDocument();
         await clickTabId('layout');
         await sleep(200);
-        const before = await evalExpr(`(document.querySelector('.op-word-page .op-word-body')?.innerText || '').trim().length`);
+        const before = await allPagesCompactText();
         await clickDataId(id);
         await sleep(700);
-        const after = await evalExpr(`(document.querySelector('.op-word-page .op-word-body')?.innerText || '').trim().length`);
-        results.push({ id, before, after });
+        const after = await allPagesCompactText();
+        results.push({ id, before: before.length, after: after.length, same: before === after });
       }
-      return { pass: results.every((r) => r.after >= r.before), detail: { results } };
-    }, { defect: 'D-038', severity: 'Critical', area: 'Layout ribbon' });
+      return { pass: results.every((r) => r.same), detail: { results } };
+    }, { defect: 'D-038', severity: 'Critical', area: 'Layout ribbon', expected: 'Page, section and column breaks never remove text' });
 
     await check('comments written to the package are restored on reopen', async () => {
       const packageHasComments = fs.existsSync(fixturePath)
@@ -1566,6 +1935,25 @@ const phases = {
       })()`);
       return { pass: packageHasComments && visible.text, detail: { packageHasComments, reopened, visible } };
     }, { defect: 'D-024', severity: 'Medium', area: 'Comments' });
+
+    await check('Track Changes switches the editor into suggesting mode', async () => {
+      await ensureDocument();
+      await clickTabId('review');
+      await sleep(250);
+      const modeOf = () => evalExpr(`document.querySelector('.op-mode-trigger')?.getAttribute('data-mode') ?? ''`);
+      const before = await modeOf();
+      await clickDataId('trackChanges');
+      await sleep(450);
+      const suggesting = await modeOf();
+      await clickDataId('trackChanges');
+      await sleep(450);
+      const restored = await modeOf();
+      return {
+        pass: before === 'editing' && suggesting === 'suggesting' && restored === 'editing',
+        actual: `${before} -> ${suggesting} -> ${restored}`,
+        detail: { before, suggesting, restored },
+      };
+    }, { defect: 'D-025', severity: 'Medium', area: 'Review ribbon' });
   },
 
   async p1() {
@@ -1580,9 +1968,17 @@ const phases = {
       'K\u1ebft lu\u1eadn: to\u00e0n b\u1ed9 h\u00e0nh tr\u00ecnh so\u1ea1n th\u1ea3o trong b\u00e1o c\u00e1o n\u00e0y \u0111\u1ec1u th\u1ef1c hi\u1ec7n qua giao di\u1ec7n, kh\u00f4ng n\u1ea1p d\u1eef li\u1ec7u d\u1ef1ng s\u1eb5n.',
     ];
 
-    /** Real click near the end of a paragraph, then place the caret at its end. */
+    /** Real click on the paragraph's last rendered line, then place the caret at its end. */
     const caretAtEnd = async (index) => {
-      await clickParagraph(index, 0.9);
+      const box = await evalExpr(`(() => {
+        const p = document.querySelectorAll('.op-word-page .op-word-p')[${index}];
+        if (!p) return null;
+        p.scrollIntoView({ block: 'center' });
+        const r = p.getBoundingClientRect();
+        return { x: r.left + r.width * 0.95, y: r.top + r.height - 8 };
+      })()`);
+      if (!box) throw new Error(`caretAtEnd(${index}): paragraph missing`);
+      await clickPoint(box.x, box.y);
       await pressKey('End');
     };
     /** Adds one paragraph after the given index using Enter. */
@@ -1668,6 +2064,23 @@ const phases = {
       await ensureDocument();
     }
 
+    await check('every authored paragraph keeps its own text', async () => {
+      const paras = await evalExpr(`[...document.querySelectorAll('.op-word-page .op-word-p')].map((el) => (el.innerText || '').replace(/\\s+/g, ' ').trim())`);
+      const mismatches = body
+        .map((text, i) => ({ index: i + 1, want: text, got: paras[i + 1] ?? '' }))
+        .filter((row) => row.got !== row.want);
+      const titleOk = paras[0] === title;
+      return {
+        pass: titleOk && mismatches.length === 0,
+        actual: `${titleOk ? 0 : 1} title + ${mismatches.length} paragraph mismatches`,
+        detail: {
+          paragraphs: paras.length,
+          titleOk,
+          mismatches: mismatches.map((m) => ({ index: m.index, want: m.want.slice(0, 46), got: m.got.slice(0, 46) })),
+        },
+      };
+    }, { defect: 'D-010', severity: 'Critical', area: 'Editor', expected: 'Each typed paragraph keeps exactly the text that was typed into it' });
+
     await check('format the title with bold and centring from the ribbon', async () => {
       await selectParagraph(0);
       const before = await evalExpr(`getComputedStyle(document.querySelector('.op-word-page .op-word-p')).fontWeight`);
@@ -1682,12 +2095,18 @@ const phases = {
 
     await check('increase the title font size with Grow Font', async () => {
       await selectParagraph(0);
-      const before = parseFloat(await evalExpr(`getComputedStyle(document.querySelector('.op-word-page .op-word-p')).fontSize`));
+      const readMaxFont = () => evalExpr(`(() => {
+        const p = document.querySelector('.op-word-page .op-word-p');
+        if (!p) return 0;
+        const sizes = [...p.querySelectorAll('span')].map((el) => parseFloat(getComputedStyle(el).fontSize) || 0);
+        return Math.max(parseFloat(getComputedStyle(p).fontSize) || 0, ...sizes);
+      })()`);
+      const before = parseFloat(await readMaxFont());
       await clickDataId('growFont');
       await sleep(350);
       await clickDataId('growFont');
       await sleep(350);
-      const after = parseFloat(await evalExpr(`getComputedStyle(document.querySelector('.op-word-page .op-word-p')).fontSize`));
+      const after = parseFloat(await readMaxFont());
       return { pass: after > before, actual: `${before} -> ${after}`, detail: { before, after } };
     }, { defect: 'D-019', severity: 'Medium', area: 'Home ribbon' });
 
@@ -1863,7 +2282,7 @@ const phases = {
       return { pass: size > 2000, detail: { file: path.basename(file), size } };
     }, { defect: 'D-016', severity: 'Critical', area: 'File' });
 
-    await check('export a PDF through File - Export - PDF', async () => {
+    await check('export a PDF whose text layer reads like the document', async () => {
       await closeOverlays(2);
       await openFileMenu();
       await hoverFileRow(/^xuất$|^export$/i);
@@ -1873,8 +2292,26 @@ const phases = {
       const bytes = fs.readFileSync(file);
       fs.copyFileSync(file, pdfPath);
       const magic = bytes.subarray(0, 5).toString('latin1');
-      return { pass: bytes.length > 5000 && magic === '%PDF-', detail: { file: path.basename(file), size: bytes.length, magic } };
-    }, { defect: 'D-017', severity: 'Critical', area: 'File' });
+      const layer = pdfTextLayer(bytes);
+      const squash = (value) => value.replace(/\s+/g, ' ').trim();
+      const flat = squash(layer.map((page) => page.lines.map((line) => line.text).join(' ')).join(' '));
+      const offPage = layer.reduce((total, page) => total
+        + page.lines.filter((line) => line.y < 0 || line.y > page.height + 0.5 || line.x < 0 || line.x > page.width + 0.5).length, 0);
+      const wanted = [title, ...body].map(squash);
+      const positions = wanted.map((text) => flat.indexOf(text));
+      const ordered = positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1]));
+      const detail = {
+        file: path.basename(file),
+        size: bytes.length,
+        magic,
+        pages: layer.length,
+        textChars: flat.length,
+        offPage,
+        missing: wanted.filter((text, index) => positions[index] < 0).map((text) => text.slice(0, 30)),
+        order: positions,
+      };
+      return { pass: magic === '%PDF-' && bytes.length > 5000 && layer.length > 0 && offPage === 0 && ordered, detail };
+    }, { defect: 'D-017', severity: 'Critical', area: 'File', expected: 'Every line of the document appears on the PDF page, in document order' });
 
     const summary = await evalExpr(`(() => ({
       paragraphs: document.querySelectorAll('.op-word-page .op-word-p').length,
@@ -2021,6 +2458,140 @@ const phases = {
     })()`);
     console.log('after settle:', JSON.stringify(after));
   },
+
+  /** Diagnostic: dumps page geometry so PDF text-layer positions can be checked. */
+  async pdfdom() {
+    await newWordDocument();
+    await openLocalFile(fixturePath);
+    await sleep(1200);
+    const info = await evalExpr(`(() => {
+      const page = document.querySelector('.op-word-page');
+      const pr = page.getBoundingClientRect();
+      const out = {
+        pageRect: { w: Math.round(pr.width), h: Math.round(pr.height), left: Math.round(pr.left), top: Math.round(pr.top) },
+        offset: { w: page.offsetWidth, h: page.offsetHeight },
+        zoom: getComputedStyle(page).zoom,
+        pages: document.querySelectorAll('.op-word-page').length,
+        paragraphs: [],
+        words: [],
+      };
+      const range = document.createRange();
+      document.querySelectorAll('.op-word-p').forEach((p, pi) => {
+        const r = p.getBoundingClientRect();
+        out.paragraphs.push({
+          pi, top: Math.round(r.top - pr.top), left: Math.round(r.left - pr.left),
+          w: Math.round(r.width), h: Math.round(r.height), text: (p.innerText || '').slice(0, 40),
+        });
+        const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode();
+        while (node && out.words.length < 3000) {
+          const value = node.nodeValue || '';
+          for (const m of value.matchAll(/\\S+/g)) {
+            range.setStart(node, m.index);
+            range.setEnd(node, m.index + m[0].length);
+            const wr = range.getBoundingClientRect();
+            out.words.push({
+              pi, w: m[0].slice(0, 16),
+              top: Math.round((wr.top - pr.top) * 10) / 10,
+              left: Math.round((wr.left - pr.left) * 10) / 10,
+              right: Math.round((wr.right - pr.left) * 10) / 10,
+              size: parseFloat(getComputedStyle(node.parentElement).fontSize) || 0,
+            });
+          }
+          node = walker.nextNode();
+        }
+      });
+      return out;
+    })()`);
+    fs.writeFileSync(path.join(evidenceDir, 'pdfdom.json'), `${JSON.stringify(info, null, 2)}\n`);
+    const byPara = {};
+    for (const w of info.words) {
+      const key = w.pi;
+      byPara[key] = byPara[key] ?? { tops: {}, text: '' };
+      byPara[key].tops[w.top] = (byPara[key].tops[w.top] ?? 0) + 1;
+      byPara[key].text += ` ${w.w}`;
+    }
+    for (const [pi, value] of Object.entries(byPara)) {
+      console.log(`p${pi} tops=${JSON.stringify(value.tops)} ::${value.text.slice(0, 220)}`);
+    }
+    const style = await evalExpr(`(() => {
+      const p = document.querySelectorAll('.op-word-p')[8];
+      const cs = getComputedStyle(p);
+      return { overflow: cs.overflow, whiteSpace: cs.whiteSpace, height: cs.height, position: cs.position, len: (p.innerText || '').length };
+    })()`);
+    console.log('p8 style', JSON.stringify(style));
+    const visual = await evalExpr(`(() => {
+      const paras = [...document.querySelectorAll('.op-word-page .op-word-p')];
+      const rows = [...paras].slice(0, 6).map((p) => {
+        const cs = getComputedStyle(p);
+        const span = p.querySelector('span');
+        const sc = span ? getComputedStyle(span) : null;
+        return {
+          weight: cs.fontWeight, color: cs.color, size: cs.fontSize, align: cs.textAlign,
+          runWeight: sc?.fontWeight ?? null, runColor: sc?.color ?? null, runSize: sc?.fontSize ?? null,
+        };
+      });
+      const table = document.querySelector('.op-word-page table');
+      const cell = table?.querySelector('td');
+      const tcs = table ? getComputedStyle(table) : null;
+      const ccs = cell ? getComputedStyle(cell) : null;
+      return {
+        rows,
+        table: tcs ? { border: tcs.borderTopWidth + ' ' + tcs.borderTopStyle + ' ' + tcs.borderTopColor, collapse: tcs.borderCollapse } : null,
+        cell: ccs ? { border: ccs.borderTopWidth + ' ' + ccs.borderTopStyle + ' ' + ccs.borderTopColor, padding: ccs.padding } : null,
+        dark: document.documentElement.classList.contains('dark') || document.body.classList.contains('dark'),
+      };
+    })()`);
+    console.log('visual', JSON.stringify(visual, null, 2));
+    await snap('word-fixture-page.png');
+  },
+
+  /** Diagnostic: rendered vs inline run sizes and the Shrink Font step. */
+  async wrap() {
+    if (await evalExpr(`Boolean(document.querySelector('.op-start'))`)) await newWordDocument();
+    await openLocalFile(path.join(samplesDir, 'sample.docx'));
+    await sleep(1200);
+    const dump = await evalExpr(`(() => {
+      const page = document.querySelector('.op-word-page');
+      const p = document.querySelectorAll('.op-word-page .op-word-p')[0];
+      const span = p?.querySelector('span');
+      const cs = (el) => el ? getComputedStyle(el) : null;
+      return {
+        pages: document.querySelectorAll('.op-word-page').length,
+        paragraphs: document.querySelectorAll('.op-word-page .op-word-p').length,
+        pInline: p?.getAttribute('style'),
+        pComputed: cs(p)?.fontSize,
+        pRect: p ? Math.round(p.getBoundingClientRect().height) : 0,
+        spanInline: span?.getAttribute('style'),
+        spanComputed: cs(span)?.fontSize,
+        spanClass: span?.className,
+        pageRect: page ? [Math.round(page.getBoundingClientRect().width), page.offsetWidth] : null,
+        sizeBox: document.querySelector('.op-rb-size')?.value,
+      };
+    })()`);
+    console.log('dump', JSON.stringify(dump));
+    await selectParagraph(0);
+    await sleep(300);
+    const sizeBoxBefore = await evalExpr(`document.querySelector('.op-rb-size')?.value`);
+    const before = await paragraphRunFontSize(0);
+    await clickDataId('shrinkFont');
+    await sleep(700);
+    const sizeBoxAfter = await evalExpr(`document.querySelector('.op-rb-size')?.value`);
+    const after = await paragraphRunFontSize(0);
+    console.log('shrinkFont', JSON.stringify({ sizeBoxBefore, sizeBoxAfter, before, after }));
+    await snap('word-shrink-font.png');
+    for (const index of [1, 2]) {
+      await selectParagraph(index);
+      await sleep(300);
+      const boxBefore = await evalExpr(`document.querySelector('.op-rb-size')?.value`);
+      const sizeBefore = await paragraphRunFontSize(index);
+      await clickDataId('shrinkFont');
+      await sleep(700);
+      const boxAfter = await evalExpr(`document.querySelector('.op-rb-size')?.value`);
+      const sizeAfter = await paragraphRunFontSize(index);
+      console.log(`shrink p${index}`, JSON.stringify({ boxBefore, boxAfter, sizeBefore, sizeAfter }));
+    }
+  },
 };
 
 if (!phases[phase]) {
@@ -2031,7 +2602,7 @@ if (!phases[phase]) {
 try {
   const modeTag = onlyMode === 'single' ? '[single]' : '[classic]';
   // A mode-partitioned phase keeps the other mode's steps; a plain phase starts clean.
-  report.steps = report.steps.filter((s) => s.phase !== phase || (Boolean(onlyMode) && (s.name ?? '').startsWith(modeTag)));
+  report.steps = report.steps.filter((s) => s.phase !== phase || (Boolean(onlyMode) && !(s.name ?? '').startsWith(modeTag)));
   await phases[phase]();
   report.phases[phase] = report.phases[phase] ?? {};
   report.phases[phase].finishedAt = new Date().toISOString();
