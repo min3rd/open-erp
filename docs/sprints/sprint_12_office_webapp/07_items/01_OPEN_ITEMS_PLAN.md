@@ -144,6 +144,7 @@ Riêng P5 thêm: `qa-parity-capture.mjs verify546 base` giữ nguyên `546` tran
 | 2026-11-29 | **BUG-239 — Vỏ panel phải + lớp phủ + bố cục editor (yêu cầu trực tiếp của chủ dự án: "hoàn thiện layout tổng thể của word từ editor đến cách bố trí panel, modal")**: gom **3 danh sách panel lệch nhau** (48/47/24) về **một registry** `core/office/word-panels.ts` (50 panel: id, width, inset, url); reserve canvas bind từ TS (`--op-word-panel-w` = width + inset) và padding = reserve **+ 8 px** → hết hở 20–32 px và hết panel ERP phủ 208 px lên trang; `Escape` đóng panel + xoá `?drawer=` + trả focus; thêm `.op-panel-scrim` cho chế độ trôi dưới 1180 px (click ngoài đóng); mobile 390×844 panel **100 %** (hết 321 px lệch x=69), touch target ≥ 40 px; `?drawer=` round-trip **46/46** panel URL (4 panel vùng chọn cố ý không lên URL); sửa khoá chết `wordSettings`; **thang token z-index** (`--op-z-*` 15…100, toast > popover); popover `max-height` + `keepPopoverInViewport()`; Trộn thư thành **wizard 4 bước** đồng bộ `?mergeStep=`. Gate mới `qa-word-panels-modals.mjs` (50 panel + ESC + scrim 1024 + mobile 390 + z-index + popover + wizard). Gates: `office:ui:build` PASS, `office:test` **578/578**, `i18n:check:strict` **100 %**, `qa-ribbon-audit.mjs` OK, `qa-word-panels-modals.mjs` **PASS**, parity exit **0**; 4 screenshot `word-panels-*.png` + `word-mailmerge-wizard.png`. Chi tiết: [BUG-239](./BUG-239_word_panel_shell_overlay_and_editor_layout.md). |
 | 2026-11-29 | **TASK-534 — Đào sâu Vẽ / Thiết kế / Thư tín**: tab Vẽ **3 nhóm** (Bút 7 / Chọn 2 / Công cụ nét 4), tab Thiết kế **3 nhóm** + gallery **6 kiểu** + control giãn cách dòng, nhóm `text` của tab Chèn hiển thị đủ tại 1440 px (đo gap 6 → 2, padding nhóm 2 → 1), Trộn thư wizard 4 bước. Gates: audit `failures []`, parity `overflow 0`, `office:test` **578/578**, i18n 13/13 100 %. Chi tiết: [TASK-534](./TASK-534_word_draw_design_mailings_depth_and_insert_overflow.md). |
 | 2026-11-29 | **QA Word toàn chức năng (yêu cầu trực tiếp của chủ dự án)**: soạn 1 tài liệu Word đầy đủ bằng thao tác thật, sweep 182 lệnh ribbon (classic) + 113 lệnh (single), 41 panel, shell + mobile 390; ghi nhận **10 BUG + 1 TASK** (`BUG-240..249`, `TASK-535`) — 4 lỗi `Critical` đều là mất dữ liệu khi soạn. Bundle bằng chứng: `08_testing/evidence/word-full-qa-report.json`, `qa-word-full-feature.docx`, `qa-word-full-feature.pdf`, 25 ảnh chụp. |
+| 2026-11-29 | **QA thị giác Word (yêu cầu trực tiếp: "ngoài kiểm tra tính năng pass/fail còn phải kiểm tra xem hiển thị đã phù hợp và đẹp chưa")**: driver mới `qa-word-visual-audit.mjs` (10 phase, 2 lớp đo + chấm ảnh), **117 bề mặt / 116 ảnh / 676 vi phạm**, phát hiện 3 `High` (dark mode 1.68:1, mobile chồng & cắt nội dung, mobile cắt ribbon/tab) + 8 `Medium`/`Low`; **0 tràn ngang, 0 lỗi console**; điểm thẩm mỹ TB **3.1/5**. Items `BUG-250..260`, `TASK-536..538`; báo cáo [TR-S12-007](../08_testing/07_TR-S12-007_word_visual_ui_audit.md). |
 | 2026-11-27 | Tham khảo kiến trúc **ONLYOFFICE** (`sdkjs/word` split-row fragment slicing + `w:cantSplit`/`w:keepLines`/`w:widowControl`, `core/PdfWriter` SFNT `/FontFile2` + `/CIDToGIDMap` + `/W` + `ToUnicode` + `Tz`) hoàn thiện **toàn bộ 31 Bug + 8 Task Word + `TASK-474`** thành `Resolved` (chờ QA): `BUG-207`, `BUG-214..221`, `BUG-225..230`, `BUG-233..235`, `TASK-525..532`, `TASK-474`. Sửa lỗi `onWordPageFocusOut`/`wordStructureEdit` khi `wordDomVersion` tái tạo trang khiến multi-cell `Delete` & `Ctrl+Z/Y` ổn định. Gates: `office:test` **568/568**, `office:server:test` **19/19** (Postgres+Redis), `qa-i18n-keys` **1222/0**, `i18n:check:strict` **0**, `office:ui:build` & `mobile:build` PASS, `qa-word-authoring-e2e.mjs` (`clearedOk: true`, `undoRestoredCell: true`, `redoClearedCell: true`, `COM_OK=True`), `qa-word-web-365-parity.mjs` exit **0**, `qa-parity-capture.mjs` **546/546** (`errors: 0`). `QA Sign-off: Pending`. |
 
 ## 6. Đợt QA "Word toàn chức năng" — 2026-11-29 (ghi nhận, chưa sửa)
@@ -163,3 +164,26 @@ Nguồn: [TR-S12-006](../08_testing/06_TR-S12-006_word_full_ui_qa.md). Phương 
 | `BUG-248` | `High` | Change Case không mở menu | `Open` |
 | `BUG-249` | `Medium` | Launcher hộp thoại nhóm bị ẩn ở ribbon rút gọn | `Open` |
 | `TASK-535` | `Medium` | Bổ sung tiền điều kiện cho 12 lệnh ribbon phụ thuộc ngữ cảnh | `Open` |
+
+## 7. Đợt QA **thị giác** Word — 2026-11-29 (ghi nhận, chưa sửa)
+
+Nguồn: [TR-S12-007](../08_testing/07_TR-S12-007_word_visual_ui_audit.md). Phương pháp: 2 lớp — (A) đo computed style + hình học qua CDP trên **117 bề mặt** (116 ảnh, 65 ảnh chú thích) với ngưỡng token/typography/spacing/hit-target/bo góc/tương phản; (B) agent mở ảnh chấm rubric 1–5 và đối chiếu ảnh Word 365 Web thật. Driver: `plugins/office-webapp/web/scripts/qa-word-visual-audit.mjs` (10 phase). Điểm thẩm mỹ trung bình **3.1/5**.
+
+| ID | Mức độ | Nội dung | Trạng thái |
+| :--- | :--- | :--- | :--- |
+| `BUG-250` | `High` | Dark mode không đổi màu chữ tài liệu → tương phản 1.68:1, không đọc được | `Open` |
+| `BUG-251` | `High` | Mobile 390: header chồng đoạn văn đầu (186×35 px) + nội dung bị cắt hai bên | `Open` |
+| `BUG-252` | `High` | Mobile 390: ribbon cắt cụt control ở mép, tab cắt giữa từ, không có overflow | `Open` |
+| `BUG-253` | `Medium` | Gallery Kiểu: nhãn phụ `#d2d0ce`/9 px (1.54:1) | `Open` |
+| `BUG-254` | `Medium` | Vùng chạm quá nhỏ (stepper 14×9, launcher 12×12, ô lưới bảng 18×18) | `Open` |
+| `BUG-255` | `Medium` | Thước mờ, nút "L" không rõ nghĩa, phủ toàn editor thay vì bám trang | `Open` |
+| `BUG-256` | `Medium` | Nút nav float 32×32 đè thanh thước | `Open` |
+| `BUG-257` | `Low` | Bo góc 6/8/10 px trái theme SHARP | `Open` |
+| `BUG-258` | `Low` | Cỡ chữ 12.5/11.5/9 px trái thang 11/12/13 px | `Open` |
+| `BUG-259` | `Low` | Padding 3/7 px trái lưới 2 px | `Open` |
+| `BUG-260` | `Low` | Start screen: khoảng trống lớn, subtitle dài, zoom vô nghĩa | `Open` |
+| `TASK-536` | `Low` | Thay chuỗi dài bằng icon + tooltip i18n | `Open` |
+| `TASK-537` | `Low` | Đưa QA thị giác vào gate tự động + baseline ảnh | `Open` |
+| `TASK-538` | `Low` | Rà soát hex cứng trong `styles.css` → token sáng/tối | `Open` |
+
+**Ưu tiên khi sửa**: `BUG-250` + `BUG-253` (cùng gốc hex cứng/theme, sửa chung với `TASK-538`) → `BUG-251` + `BUG-252` (responsive) → `BUG-254`…`BUG-256` (khả năng truy cập/editor chrome) → `BUG-257`…`BUG-260` (token hoá).
