@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T02:04:56.270Z",
+  "generatedAt": "2026-11-30T04:00:47.461Z",
   "tool": "qa-word-visual-audit.mjs",
   "rules": {
     "text-clipped": "Text must be fully visible or elided with an ellipsis",
@@ -10238,1388 +10238,6 @@
       ]
     },
     {
-      "key": "mobile/start-screen-390",
-      "phase": "mobile",
-      "at": "2026-11-30T01:48:29.107Z",
-      "viewport": "390x844",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/start-screen-390.png",
-      "error": null,
-      "nodeCount": 68,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "20px": 1,
-          "13px": 1,
-          "12px": 2,
-          "13.5px": 4,
-          "11.5px": 4,
-          "12.5px": 1
-        },
-        "radii": {
-          "10px": 1,
-          "8px": 6,
-          "6px": 2
-        },
-        "checked": {
-          "text": 13,
-          "contrast": 13
-        }
-      },
-      "violations": [
-        {
-          "rule": "radius-too-large",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root > main.op-workspace > section.op-start > div.op-start-head:nth-of-type(1)",
-          "value": "10px",
-          "expected": "<= 2px (sharp theme)",
-          "text": "Office WebAppMở hoặc kéo-thả tệp .docx, .doc, .dotx, .rtf, .odt, .xml, .xlsx, .c",
-          "rect": {
-            "x": 13,
-            "y": 69,
-            "w": 364,
-            "h": 162
-          }
-        },
-        {
-          "rule": "radius-too-large",
-          "severity": "Medium",
-          "selector": "div.op-office-root > main.op-workspace > section.op-start > div.op-start-head:nth-of-type(1) > div.op-start-brand:nth-of-type(1) > span.op-start-emblem",
-          "value": "8px",
-          "expected": "<= 2px (sharp theme)",
-          "text": "",
-          "rect": {
-            "x": 38,
-            "y": 101,
-            "w": 42,
-            "h": 42
-          }
-        },
-        {
-          "rule": "radius-too-large",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root > main.op-workspace > section.op-start > div.op-app-grid:nth-of-type(2) > button.op-app-card:nth-of-type(1)",
-          "value": "8px",
-          "expected": "<= 2px (sharp theme)",
-          "text": "Word.docx .doc .dotx .rtf .odt",
-          "rect": {
-            "x": 13,
-            "y": 251,
-            "w": 176,
-            "h": 85
-          }
-        },
-        {
-          "rule": "radius-too-large",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root > main.op-workspace > section.op-start > div.op-app-grid:nth-of-type(2) > button.op-app-card:nth-of-type(2)",
-          "value": "8px",
-          "expected": "<= 2px (sharp theme)",
-          "text": "Excel.xlsx .csv",
-          "rect": {
-            "x": 201,
-            "y": 251,
-            "w": 176,
-            "h": 85
-          }
-        },
-        {
-          "rule": "radius-too-large",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root > main.op-workspace > section.op-start > div.op-app-grid:nth-of-type(2) > button.op-app-card:nth-of-type(3)",
-          "value": "8px",
-          "expected": "<= 2px (sharp theme)",
-          "text": "PowerPoint.pptx",
-          "rect": {
-            "x": 13,
-            "y": 348,
-            "w": 176,
-            "h": 70
-          }
-        },
-        {
-          "rule": "radius-too-large",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root > main.op-workspace > section.op-start > div.op-app-grid:nth-of-type(2) > button.op-app-card:nth-of-type(4)",
-          "value": "8px",
-          "expected": "<= 2px (sharp theme)",
-          "text": "PDF.pdf",
-          "rect": {
-            "x": 201,
-            "y": 348,
-            "w": 176,
-            "h": 70
-          }
-        }
-      ]
-    },
-    {
-      "key": "mobile/word-home-390",
-      "phase": "mobile",
-      "at": "2026-11-30T01:48:48.939Z",
-      "viewport": "390x844",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/word-home-390.png",
-      "error": null,
-      "nodeCount": 400,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "13px": 1,
-          "12.5px": 11,
-          "11px": 6,
-          "11.5px": 5,
-          "9px": 5,
-          "12px": 13,
-          "29px": 1,
-          "24px": 6
-        },
-        "radii": {
-          "4px": 50,
-          "8px": 1,
-          "6px": 5,
-          "3px": 5
-        },
-        "checked": {
-          "text": 48,
-          "contrast": 42
-        }
-      },
-      "violations": [
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-          "value": "paddingTop: 3px",
-          "expected": "even px (2px grid)",
-          "text": "qa-word-full-feature.docx",
-          "rect": {
-            "x": 34,
-            "y": 2,
-            "w": 150,
-            "h": 40
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-          "value": "paddingBottom: 3px",
-          "expected": "even px (2px grid)",
-          "text": "qa-word-full-feature.docx",
-          "rect": {
-            "x": 34,
-            "y": 2,
-            "w": 150,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-file-tab:nth-of-type(1)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Tệp",
-          "rect": {
-            "x": 6,
-            "y": 50,
-            "w": 41,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab.op-tab-active:nth-of-type(2)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Trang chủ",
-          "rect": {
-            "x": 49,
-            "y": 50,
-            "w": 76,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(3)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Chèn",
-          "rect": {
-            "x": 127,
-            "y": 50,
-            "w": 48,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(4)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Vẽ",
-          "rect": {
-            "x": 177,
-            "y": 50,
-            "w": 40,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(5)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Thiết kế",
-          "rect": {
-            "x": 219,
-            "y": 50,
-            "w": 64,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(6)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Bố cục",
-          "rect": {
-            "x": 285,
-            "y": 50,
-            "w": 57,
-            "h": 40
-          }
-        },
-        {
-          "rule": "radius-too-large",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word",
-          "value": "8px",
-          "expected": "<= 2px (sharp theme)",
-          "text": "Hoàn tácDánBảng tạmPhông chữĐoạn vănThườngCalibri, 11Không giãn cáchCalibri, 11T",
-          "rect": {
-            "x": 12,
-            "y": 94,
-            "w": 366,
-            "h": 104
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
-          "value": "gap: 1px",
-          "expected": "even px (2px grid)",
-          "text": "",
-          "rect": {
-            "x": 333,
-            "y": 102,
-            "w": 322,
-            "h": 40
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
-          "value": "28x40",
-          "expected": ">= 40px",
-          "text": "",
-          "rect": {
-            "x": 569,
-            "y": 102,
-            "w": 28,
-            "h": 40
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
-          "value": "28x40",
-          "expected": ">= 40px",
-          "text": "",
-          "rect": {
-            "x": 598,
-            "y": 102,
-            "w": 28,
-            "h": 40
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
-          "value": "28x40",
-          "expected": ">= 40px",
-          "text": "",
-          "rect": {
-            "x": 627,
-            "y": 102,
-            "w": 28,
-            "h": 40
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
-          "value": "28x40",
-          "expected": ">= 40px",
-          "text": "",
-          "rect": {
-            "x": 659,
-            "y": 102,
-            "w": 28,
-            "h": 40
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
-          "value": "28x40",
-          "expected": ">= 40px",
-          "text": "",
-          "rect": {
-            "x": 688,
-            "y": 102,
-            "w": 28,
-            "h": 40
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
-          "value": "28x40",
-          "expected": ">= 40px",
-          "text": "",
-          "rect": {
-            "x": 717,
-            "y": 102,
-            "w": 28,
-            "h": 40
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(1)",
-          "value": "paddingLeft: 3px",
-          "expected": "even px (2px grid)",
-          "text": "ThườngCalibri, 11",
-          "rect": {
-            "x": 1781,
-            "y": 102,
-            "w": 64,
-            "h": 56
-          }
-        },
-        {
-          "rule": "contrast-low",
-          "severity": "High",
-          "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(1) > span.op-rb-style-sub:nth-of-type(",
-          "value": "1.54:1 (#d2d0ce on #ffffff)",
-          "expected": ">= 4.5:1",
-          "text": "Calibri, 11",
-          "rect": {
-            "x": 1793,
-            "y": 132,
-            "w": 38,
-            "h": 11
-          }
-        },
-        {
-          "rule": "contrast-low",
-          "severity": "High",
-          "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(2) > span.op-rb-style-sub:nth-of-type(",
-          "value": "1.54:1 (#d2d0ce on #ffffff)",
-          "expected": ">= 4.5:1",
-          "text": "Calibri, 11",
-          "rect": {
-            "x": 1861,
-            "y": 138,
-            "w": 38,
-            "h": 11
-          }
-        },
-        {
-          "rule": "contrast-low",
-          "severity": "High",
-          "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(3) > span.op-rb-style-sub:nth-of-type(",
-          "value": "1.54:1 (#d2d0ce on #ffffff)",
-          "expected": ">= 4.5:1",
-          "text": "Calibri, 28",
-          "rect": {
-            "x": 1929,
-            "y": 132,
-            "w": 39,
-            "h": 11
-          }
-        },
-        {
-          "rule": "contrast-low",
-          "severity": "High",
-          "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(4) > span.op-rb-style-sub:nth-of-type(",
-          "value": "1.54:1 (#d2d0ce on #ffffff)",
-          "expected": ">= 4.5:1",
-          "text": "Calibri, 15",
-          "rect": {
-            "x": 1997,
-            "y": 132,
-            "w": 39,
-            "h": 11
-          }
-        },
-        {
-          "rule": "contrast-low",
-          "severity": "High",
-          "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card.op-rb-active:nth-of-type(5) > span.op-rb-style-sub",
-          "value": "1.54:1 (#d2d0ce on #ffffff)",
-          "expected": ">= 4.5:1",
-          "text": "Calibri, 16",
-          "rect": {
-            "x": 2065,
-            "y": 132,
-            "w": 39,
-            "h": 11
-          }
-        }
-      ],
-      "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/word-home-390-annotated.png"
-    },
-    {
-      "key": "mobile/titlebar-390",
-      "phase": "mobile",
-      "at": "2026-11-30T01:48:50.121Z",
-      "viewport": "390x844",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/titlebar-390.png",
-      "error": null,
-      "nodeCount": 31,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "13px": 1
-        },
-        "radii": {
-          "4px": 5
-        },
-        "checked": {
-          "text": 1,
-          "contrast": 1
-        }
-      },
-      "violations": [
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-          "value": "paddingTop: 3px",
-          "expected": "even px (2px grid)",
-          "text": "qa-word-full-feature.docx",
-          "rect": {
-            "x": 34,
-            "y": 2,
-            "w": 150,
-            "h": 40
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-          "value": "paddingBottom: 3px",
-          "expected": "even px (2px grid)",
-          "text": "qa-word-full-feature.docx",
-          "rect": {
-            "x": 34,
-            "y": 2,
-            "w": 150,
-            "h": 40
-          }
-        }
-      ]
-    },
-    {
-      "key": "mobile/statusbar-390",
-      "phase": "mobile",
-      "at": "2026-11-30T01:48:51.303Z",
-      "viewport": "390x844",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/statusbar-390.png",
-      "error": null,
-      "nodeCount": 10,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "11px": 3
-        },
-        "radii": {
-          "3px": 5
-        },
-        "checked": {
-          "text": 3,
-          "contrast": 3
-        }
-      },
-      "violations": []
-    },
-    {
-      "key": "mobile/ribbon-home-390",
-      "phase": "mobile",
-      "at": "2026-11-30T01:48:52.089Z",
-      "viewport": "390x844",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-home-390.png",
-      "error": null,
-      "nodeCount": 400,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "13px": 1,
-          "12.5px": 11,
-          "11px": 6,
-          "11.5px": 5,
-          "9px": 5,
-          "12px": 13,
-          "29px": 1,
-          "24px": 6
-        },
-        "radii": {
-          "4px": 50,
-          "8px": 1,
-          "6px": 5,
-          "3px": 5
-        },
-        "checked": {
-          "text": 48,
-          "contrast": 42
-        }
-      },
-      "violations": [
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-          "value": "paddingTop: 3px",
-          "expected": "even px (2px grid)",
-          "text": "qa-word-full-feature.docx",
-          "rect": {
-            "x": 34,
-            "y": 2,
-            "w": 150,
-            "h": 40
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-          "value": "paddingBottom: 3px",
-          "expected": "even px (2px grid)",
-          "text": "qa-word-full-feature.docx",
-          "rect": {
-            "x": 34,
-            "y": 2,
-            "w": 150,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-file-tab:nth-of-type(1)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Tệp",
-          "rect": {
-            "x": 6,
-            "y": 50,
-            "w": 41,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab.op-tab-active:nth-of-type(2)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Trang chủ",
-          "rect": {
-            "x": 49,
-            "y": 50,
-            "w": 76,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(3)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Chèn",
-          "rect": {
-            "x": 127,
-            "y": 50,
-            "w": 48,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(4)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Vẽ",
-          "rect": {
-            "x": 177,
-            "y": 50,
-            "w": 40,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(5)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Thiết kế",
-          "rect": {
-            "x": 219,
-            "y": 50,
-            "w": 64,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(6)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Bố cục",
-          "rect": {
-            "x": 285,
-            "y": 50,
-            "w": 57,
-            "h": 40
-          }
-        },
-        {
-          "rule": "radius-too-large",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word",
-          "value": "8px",
-          "expected": "<= 2px (sharp theme)",
-          "text": "Hoàn tácDánBảng tạmPhông chữĐoạn vănThườngCalibri, 11Không giãn cáchCalibri, 11T",
-          "rect": {
-            "x": 12,
-            "y": 94,
-            "w": 366,
-            "h": 104
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
-          "value": "gap: 1px",
-          "expected": "even px (2px grid)",
-          "text": "",
-          "rect": {
-            "x": 333,
-            "y": 102,
-            "w": 322,
-            "h": 40
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
-          "value": "28x40",
-          "expected": ">= 40px",
-          "text": "",
-          "rect": {
-            "x": 569,
-            "y": 102,
-            "w": 28,
-            "h": 40
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
-          "value": "28x40",
-          "expected": ">= 40px",
-          "text": "",
-          "rect": {
-            "x": 598,
-            "y": 102,
-            "w": 28,
-            "h": 40
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
-          "value": "28x40",
-          "expected": ">= 40px",
-          "text": "",
-          "rect": {
-            "x": 627,
-            "y": 102,
-            "w": 28,
-            "h": 40
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
-          "value": "28x40",
-          "expected": ">= 40px",
-          "text": "",
-          "rect": {
-            "x": 659,
-            "y": 102,
-            "w": 28,
-            "h": 40
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
-          "value": "28x40",
-          "expected": ">= 40px",
-          "text": "",
-          "rect": {
-            "x": 688,
-            "y": 102,
-            "w": 28,
-            "h": 40
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
-          "value": "28x40",
-          "expected": ">= 40px",
-          "text": "",
-          "rect": {
-            "x": 717,
-            "y": 102,
-            "w": 28,
-            "h": 40
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(1)",
-          "value": "paddingLeft: 3px",
-          "expected": "even px (2px grid)",
-          "text": "ThườngCalibri, 11",
-          "rect": {
-            "x": 1781,
-            "y": 102,
-            "w": 64,
-            "h": 56
-          }
-        },
-        {
-          "rule": "contrast-low",
-          "severity": "High",
-          "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(1) > span.op-rb-style-sub:nth-of-type(",
-          "value": "1.54:1 (#d2d0ce on #ffffff)",
-          "expected": ">= 4.5:1",
-          "text": "Calibri, 11",
-          "rect": {
-            "x": 1793,
-            "y": 132,
-            "w": 38,
-            "h": 11
-          }
-        },
-        {
-          "rule": "contrast-low",
-          "severity": "High",
-          "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(2) > span.op-rb-style-sub:nth-of-type(",
-          "value": "1.54:1 (#d2d0ce on #ffffff)",
-          "expected": ">= 4.5:1",
-          "text": "Calibri, 11",
-          "rect": {
-            "x": 1861,
-            "y": 138,
-            "w": 38,
-            "h": 11
-          }
-        },
-        {
-          "rule": "contrast-low",
-          "severity": "High",
-          "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(3) > span.op-rb-style-sub:nth-of-type(",
-          "value": "1.54:1 (#d2d0ce on #ffffff)",
-          "expected": ">= 4.5:1",
-          "text": "Calibri, 28",
-          "rect": {
-            "x": 1929,
-            "y": 132,
-            "w": 39,
-            "h": 11
-          }
-        },
-        {
-          "rule": "contrast-low",
-          "severity": "High",
-          "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(4) > span.op-rb-style-sub:nth-of-type(",
-          "value": "1.54:1 (#d2d0ce on #ffffff)",
-          "expected": ">= 4.5:1",
-          "text": "Calibri, 15",
-          "rect": {
-            "x": 1997,
-            "y": 132,
-            "w": 39,
-            "h": 11
-          }
-        },
-        {
-          "rule": "contrast-low",
-          "severity": "High",
-          "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card.op-rb-active:nth-of-type(5) > span.op-rb-style-sub",
-          "value": "1.54:1 (#d2d0ce on #ffffff)",
-          "expected": ">= 4.5:1",
-          "text": "Calibri, 16",
-          "rect": {
-            "x": 2065,
-            "y": 132,
-            "w": 39,
-            "h": 11
-          }
-        }
-      ],
-      "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-home-390-annotated.png"
-    },
-    {
-      "key": "mobile/ribbon-insert-390",
-      "phase": "mobile",
-      "at": "2026-11-30T01:48:54.002Z",
-      "viewport": "390x844",
-      "query": "?ribbon=classic&tab=insert",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-insert-390.png",
-      "error": null,
-      "nodeCount": 307,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "13px": 1,
-          "12.5px": 11,
-          "11px": 28,
-          "29px": 1,
-          "24px": 6,
-          "12px": 10
-        },
-        "radii": {
-          "4px": 38,
-          "8px": 1,
-          "3px": 5
-        },
-        "checked": {
-          "text": 57,
-          "contrast": 51
-        }
-      },
-      "violations": [
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-          "value": "paddingTop: 3px",
-          "expected": "even px (2px grid)",
-          "text": "qa-word-full-feature.docx",
-          "rect": {
-            "x": 34,
-            "y": 2,
-            "w": 150,
-            "h": 40
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-          "value": "paddingBottom: 3px",
-          "expected": "even px (2px grid)",
-          "text": "qa-word-full-feature.docx",
-          "rect": {
-            "x": 34,
-            "y": 2,
-            "w": 150,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-file-tab:nth-of-type(1)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Tệp",
-          "rect": {
-            "x": 6,
-            "y": 50,
-            "w": 41,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(2)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Trang chủ",
-          "rect": {
-            "x": 49,
-            "y": 50,
-            "w": 74,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab.op-tab-active:nth-of-type(3)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Chèn",
-          "rect": {
-            "x": 125,
-            "y": 50,
-            "w": 49,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(4)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Vẽ",
-          "rect": {
-            "x": 176,
-            "y": 50,
-            "w": 40,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(5)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Thiết kế",
-          "rect": {
-            "x": 218,
-            "y": 50,
-            "w": 64,
-            "h": 40
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(6)",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Bố cục",
-          "rect": {
-            "x": 284,
-            "y": 50,
-            "w": 57,
-            "h": 40
-          }
-        },
-        {
-          "rule": "radius-too-large",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word",
-          "value": "8px",
-          "expected": "<= 2px (sharp theme)",
-          "text": "Trang bìaTrang trốngNgắt trangTrangChèn bảngBảngChèn ảnhHình khốiBiểu tượngSmart",
-          "rect": {
-            "x": 12,
-            "y": 94,
-            "w": 366,
-            "h": 104
-          }
-        }
-      ]
-    },
-    {
-      "key": "mobile/file-menu-390",
-      "phase": "mobile",
-      "at": "2026-11-30T01:48:55.650Z",
-      "viewport": "390x844",
-      "query": "?ribbon=classic&tab=insert",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/file-menu-390.png",
-      "error": null,
-      "nodeCount": 78,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "11.5px": 1,
-          "12.5px": 11
-        },
-        "radii": {},
-        "checked": {
-          "text": 12,
-          "contrast": 12
-        }
-      },
-      "violations": [
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-word-file-dropdown:nth-of-type(1) > div.op-menu-row-wrap:nth-of-type(2) > button.op-file-drop-item > span.op-file-d",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Tạo mới",
-          "rect": {
-            "x": 46,
-            "y": 145,
-            "w": 207,
-            "h": 17
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-word-file-dropdown:nth-of-type(1) > div.op-menu-row-wrap:nth-of-type(3) > button.op-file-drop-item > span.op-file-d",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Mở",
-          "rect": {
-            "x": 46,
-            "y": 185,
-            "w": 207,
-            "h": 17
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-word-file-dropdown:nth-of-type(1) > button.op-file-drop-item:nth-of-type(1) > span.op-file-drop-label:nth-of-type(2",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Chia sẻ",
-          "rect": {
-            "x": 46,
-            "y": 234,
-            "w": 229,
-            "h": 17
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-word-file-dropdown:nth-of-type(1) > div.op-menu-row-wrap:nth-of-type(5) > button.op-file-drop-item > span.op-file-d",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Tạo bản sao",
-          "rect": {
-            "x": 46,
-            "y": 274,
-            "w": 207,
-            "h": 17
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-word-file-dropdown:nth-of-type(1) > div.op-menu-row-wrap:nth-of-type(6) > button.op-file-drop-item > span.op-file-d",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Xuất",
-          "rect": {
-            "x": 46,
-            "y": 314,
-            "w": 207,
-            "h": 17
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-word-file-dropdown:nth-of-type(1) > button.op-file-drop-item:nth-of-type(2) > span.op-file-drop-label:nth-of-type(2",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "In",
-          "rect": {
-            "x": 46,
-            "y": 354,
-            "w": 229,
-            "h": 17
-          }
-        }
-      ]
-    },
-    {
-      "key": "mobile/panel-comments-390",
-      "phase": "mobile",
-      "at": "2026-11-30T01:48:58.231Z",
-      "viewport": "390x844",
-      "query": "?ribbon=classic&drawer=comments",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-comments-390.png",
-      "error": null,
-      "nodeCount": 41,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "12px": 4,
-          "10px": 1,
-          "10.5px": 1
-        },
-        "radii": {
-          "4px": 7,
-          "8px": 1,
-          "6px": 1
-        },
-        "checked": {
-          "text": 6,
-          "contrast": 6
-        }
-      },
-      "violations": [
-        {
-          "rule": "hit-target-small",
-          "severity": "High",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > main.op-workspace.op-workspace-comments.op-workspace-panel-right > aside.op-comments-panel.op-comments-margin > div.op-com",
-          "value": "111x24",
-          "expected": ">= 40px",
-          "text": "Tất cảChưa giải quyếtĐã giải quyết",
-          "rect": {
-            "x": 97,
-            "y": 222,
-            "w": 111,
-            "h": 24
-          }
-        },
-        {
-          "rule": "radius-too-large",
-          "severity": "Medium",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > main.op-workspace.op-workspace-comments.op-workspace-panel-right > aside.op-comments-panel.op-comments-margin > article.op",
-          "value": "8px",
-          "expected": "<= 2px (sharp theme)",
-          "text": "EUERP User2026-11-29 15:50Bình luận kiểm thử: nội dung này do QA nhập trực tiếp.",
-          "rect": {
-            "x": 11,
-            "y": 264,
-            "w": 369,
-            "h": 134
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "main.op-workspace.op-workspace-comments.op-workspace-panel-right > aside.op-comments-panel.op-comments-margin > article.op-comment-card.op-comment-card-floating.op-comment-unread-c",
-          "value": "10.5px",
-          "expected": "11/12/13px density scale",
-          "text": "2026-11-29 15:50",
-          "rect": {
-            "x": 54,
-            "y": 298,
-            "w": 225,
-            "h": 14
-          }
-        }
-      ]
-    },
-    {
-      "key": "mobile/panel-find-390",
-      "phase": "mobile",
-      "at": "2026-11-30T01:49:00.481Z",
-      "viewport": "390x844",
-      "query": "?ribbon=classic&drawer=find",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-find-390.png",
-      "error": null,
-      "nodeCount": 28,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "12px": 5,
-          "11px": 3
-        },
-        "radii": {
-          "4px": 7
-        },
-        "checked": {
-          "text": 8,
-          "contrast": 8
-        }
-      },
-      "violations": []
-    },
-    {
-      "key": "mobile/panel-stylesPane-390",
-      "phase": "mobile",
-      "at": "2026-11-30T01:49:02.113Z",
-      "viewport": "390x844",
-      "query": "?ribbon=classic&drawer=stylesPane",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-stylesPane-390.png",
-      "error": null,
-      "nodeCount": 37,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "12px": 2,
-          "15px": 8,
-          "12.5px": 11,
-          "18px": 1,
-          "17px": 1,
-          "16px": 1
-        },
-        "radii": {
-          "4px": 1
-        },
-        "checked": {
-          "text": 24,
-          "contrast": 24
-        }
-      },
-      "violations": [
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
-          "value": "15px",
-          "expected": "11/12/13px density scale",
-          "text": "Aa",
-          "rect": {
-            "x": 18,
-            "y": 285,
-            "w": 34,
-            "h": 20
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Thường",
-          "rect": {
-            "x": 62,
-            "y": 287,
-            "w": 43,
-            "h": 17
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
-          "value": "18px",
-          "expected": "11/12/13px density scale",
-          "text": "Aa",
-          "rect": {
-            "x": 18,
-            "y": 365,
-            "w": 34,
-            "h": 24
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row.op-s",
-          "value": "17px",
-          "expected": "11/12/13px density scale",
-          "text": "Aa",
-          "rect": {
-            "x": 18,
-            "y": 448,
-            "w": 34,
-            "h": 23
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row.op-s",
-          "value": "12.5px",
-          "expected": "11/12/13px density scale",
-          "text": "Tiêu đề 1",
-          "rect": {
-            "x": 62,
-            "y": 451,
-            "w": 51,
-            "h": 17
-          }
-        },
-        {
-          "rule": "font-size-off-scale",
-          "severity": "Medium",
-          "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
-          "value": "16px",
-          "expected": "11/12/13px density scale",
-          "text": "Aa",
-          "rect": {
-            "x": 18,
-            "y": 489,
-            "w": 34,
-            "h": 22
-          }
-        }
-      ]
-    },
-    {
-      "key": "mobile/editor-page-390",
-      "phase": "mobile",
-      "at": "2026-11-30T01:49:03.666Z",
-      "viewport": "390x844",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/editor-page-390.png",
-      "error": null,
-      "nodeCount": 79,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "11px": 2,
-          "29px": 1,
-          "24px": 6,
-          "12px": 10
-        },
-        "radii": {},
-        "checked": {
-          "text": 19,
-          "contrast": 13
-        }
-      },
-      "violations": []
-    },
-    {
       "key": "dark/word-home-1440",
       "phase": "dark",
       "at": "2026-11-30T01:49:33.245Z",
@@ -12849,6 +11467,711 @@
           }
         }
       ]
+    },
+    {
+      "key": "mobile/start-screen-390",
+      "phase": "mobile",
+      "at": "2026-11-30T04:00:14.507Z",
+      "viewport": "390x844",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/start-screen-390.png",
+      "error": null,
+      "nodeCount": 64,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "20px": 1,
+          "13px": 6,
+          "12px": 2
+        },
+        "radii": {
+          "8px": 1,
+          "6px": 2
+        },
+        "checked": {
+          "text": 9,
+          "contrast": 9
+        }
+      },
+      "violations": [
+        {
+          "rule": "radius-too-large",
+          "severity": "Medium",
+          "selector": "div.op-office-root > main.op-workspace > section.op-start > div.op-start-head:nth-of-type(1) > div.op-start-brand:nth-of-type(1) > span.op-start-emblem",
+          "value": "8px",
+          "expected": "<= 2px (sharp theme)",
+          "text": "",
+          "rect": {
+            "x": 38,
+            "y": 249,
+            "w": 42,
+            "h": 42
+          }
+        }
+      ],
+      "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/start-screen-390-annotated.png"
+    },
+    {
+      "key": "mobile/word-home-390",
+      "phase": "mobile",
+      "at": "2026-11-30T04:00:34.288Z",
+      "viewport": "390x844",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/word-home-390.png",
+      "error": null,
+      "nodeCount": 400,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "13px": 12,
+          "11px": 11,
+          "12px": 18,
+          "29px": 1,
+          "24px": 6
+        },
+        "radii": {
+          "4px": 38,
+          "8px": 1
+        },
+        "checked": {
+          "text": 48,
+          "contrast": 31
+        }
+      },
+      "violations": [
+        {
+          "rule": "radius-too-large",
+          "severity": "Medium",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word",
+          "value": "8px",
+          "expected": "<= 2px (sharp theme)",
+          "text": "Hoàn tácDánBảng tạmPhông chữĐoạn vănThườngCalibri, 11Không giãn cáchCalibri, 11T",
+          "rect": {
+            "x": 12,
+            "y": 94,
+            "w": 366,
+            "h": 104
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
+          "value": "gap: 1px",
+          "expected": "even px (2px grid)",
+          "text": "",
+          "rect": {
+            "x": 333,
+            "y": 102,
+            "w": 322,
+            "h": 40
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
+          "value": "28x40",
+          "expected": ">= 40px",
+          "text": "",
+          "rect": {
+            "x": 569,
+            "y": 102,
+            "w": 28,
+            "h": 40
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
+          "value": "28x40",
+          "expected": ">= 40px",
+          "text": "",
+          "rect": {
+            "x": 598,
+            "y": 102,
+            "w": 28,
+            "h": 40
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
+          "value": "28x40",
+          "expected": ">= 40px",
+          "text": "",
+          "rect": {
+            "x": 627,
+            "y": 102,
+            "w": 28,
+            "h": 40
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
+          "value": "28x40",
+          "expected": ">= 40px",
+          "text": "",
+          "rect": {
+            "x": 659,
+            "y": 102,
+            "w": 28,
+            "h": 40
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
+          "value": "28x40",
+          "expected": ">= 40px",
+          "text": "",
+          "rect": {
+            "x": 688,
+            "y": 102,
+            "w": 28,
+            "h": 40
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
+          "value": "28x40",
+          "expected": ">= 40px",
+          "text": "",
+          "rect": {
+            "x": 717,
+            "y": 102,
+            "w": 28,
+            "h": 40
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(1)",
+          "value": "gap: 1px",
+          "expected": "even px (2px grid)",
+          "text": "ThườngCalibri, 11",
+          "rect": {
+            "x": 1781,
+            "y": 102,
+            "w": 64,
+            "h": 56
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(2)",
+          "value": "gap: 1px",
+          "expected": "even px (2px grid)",
+          "text": "Không giãn cáchCalibri, 11",
+          "rect": {
+            "x": 1849,
+            "y": 102,
+            "w": 64,
+            "h": 56
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(3)",
+          "value": "gap: 1px",
+          "expected": "even px (2px grid)",
+          "text": "Tiêu đề lớnCalibri, 28",
+          "rect": {
+            "x": 1917,
+            "y": 102,
+            "w": 64,
+            "h": 56
+          }
+        }
+      ],
+      "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/word-home-390-annotated.png"
+    },
+    {
+      "key": "mobile/titlebar-390",
+      "phase": "mobile",
+      "at": "2026-11-30T04:00:35.504Z",
+      "viewport": "390x844",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/titlebar-390.png",
+      "error": null,
+      "nodeCount": 31,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "13px": 1
+        },
+        "radii": {
+          "4px": 4
+        },
+        "checked": {
+          "text": 1,
+          "contrast": 1
+        }
+      },
+      "violations": []
+    },
+    {
+      "key": "mobile/statusbar-390",
+      "phase": "mobile",
+      "at": "2026-11-30T04:00:36.238Z",
+      "viewport": "390x844",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/statusbar-390.png",
+      "error": null,
+      "nodeCount": 10,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "11px": 3
+        },
+        "radii": {},
+        "checked": {
+          "text": 3,
+          "contrast": 3
+        }
+      },
+      "violations": []
+    },
+    {
+      "key": "mobile/ribbon-home-390",
+      "phase": "mobile",
+      "at": "2026-11-30T04:00:36.981Z",
+      "viewport": "390x844",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-home-390.png",
+      "error": null,
+      "nodeCount": 400,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "13px": 12,
+          "11px": 11,
+          "12px": 18,
+          "29px": 1,
+          "24px": 6
+        },
+        "radii": {
+          "4px": 38,
+          "8px": 1
+        },
+        "checked": {
+          "text": 48,
+          "contrast": 31
+        }
+      },
+      "violations": [
+        {
+          "rule": "radius-too-large",
+          "severity": "Medium",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word",
+          "value": "8px",
+          "expected": "<= 2px (sharp theme)",
+          "text": "Hoàn tácDánBảng tạmPhông chữĐoạn vănThườngCalibri, 11Không giãn cáchCalibri, 11T",
+          "rect": {
+            "x": 12,
+            "y": 94,
+            "w": 366,
+            "h": 104
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
+          "value": "gap: 1px",
+          "expected": "even px (2px grid)",
+          "text": "",
+          "rect": {
+            "x": 333,
+            "y": 102,
+            "w": 322,
+            "h": 40
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
+          "value": "28x40",
+          "expected": ">= 40px",
+          "text": "",
+          "rect": {
+            "x": 569,
+            "y": 102,
+            "w": 28,
+            "h": 40
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
+          "value": "28x40",
+          "expected": ">= 40px",
+          "text": "",
+          "rect": {
+            "x": 598,
+            "y": 102,
+            "w": 28,
+            "h": 40
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
+          "value": "28x40",
+          "expected": ">= 40px",
+          "text": "",
+          "rect": {
+            "x": 627,
+            "y": 102,
+            "w": 28,
+            "h": 40
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
+          "value": "28x40",
+          "expected": ">= 40px",
+          "text": "",
+          "rect": {
+            "x": 659,
+            "y": 102,
+            "w": 28,
+            "h": 40
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
+          "value": "28x40",
+          "expected": ">= 40px",
+          "text": "",
+          "rect": {
+            "x": 688,
+            "y": 102,
+            "w": 28,
+            "h": 40
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
+          "value": "28x40",
+          "expected": ">= 40px",
+          "text": "",
+          "rect": {
+            "x": 717,
+            "y": 102,
+            "w": 28,
+            "h": 40
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(1)",
+          "value": "gap: 1px",
+          "expected": "even px (2px grid)",
+          "text": "ThườngCalibri, 11",
+          "rect": {
+            "x": 1781,
+            "y": 102,
+            "w": 64,
+            "h": 56
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(2)",
+          "value": "gap: 1px",
+          "expected": "even px (2px grid)",
+          "text": "Không giãn cáchCalibri, 11",
+          "rect": {
+            "x": 1849,
+            "y": 102,
+            "w": 64,
+            "h": 56
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(3)",
+          "value": "gap: 1px",
+          "expected": "even px (2px grid)",
+          "text": "Tiêu đề lớnCalibri, 28",
+          "rect": {
+            "x": 1917,
+            "y": 102,
+            "w": 64,
+            "h": 56
+          }
+        }
+      ],
+      "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-home-390-annotated.png"
+    },
+    {
+      "key": "mobile/ribbon-insert-390",
+      "phase": "mobile",
+      "at": "2026-11-30T04:00:38.860Z",
+      "viewport": "390x844",
+      "query": "?ribbon=classic&tab=insert",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-insert-390.png",
+      "error": null,
+      "nodeCount": 307,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "13px": 12,
+          "11px": 28,
+          "29px": 1,
+          "24px": 6,
+          "12px": 10
+        },
+        "radii": {
+          "4px": 26,
+          "8px": 1
+        },
+        "checked": {
+          "text": 57,
+          "contrast": 41
+        }
+      },
+      "violations": [
+        {
+          "rule": "radius-too-large",
+          "severity": "Medium",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word",
+          "value": "8px",
+          "expected": "<= 2px (sharp theme)",
+          "text": "Trang bìaTrang trốngNgắt trangTrangChèn bảngBảngChèn ảnhHình khốiBiểu tượngSmart",
+          "rect": {
+            "x": 12,
+            "y": 94,
+            "w": 366,
+            "h": 104
+          }
+        }
+      ],
+      "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-insert-390-annotated.png"
+    },
+    {
+      "key": "mobile/file-menu-390",
+      "phase": "mobile",
+      "at": "2026-11-30T04:00:40.516Z",
+      "viewport": "390x844",
+      "query": "?ribbon=classic&tab=insert",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/file-menu-390.png",
+      "error": null,
+      "nodeCount": 78,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "12px": 1,
+          "13px": 11
+        },
+        "radii": {},
+        "checked": {
+          "text": 12,
+          "contrast": 12
+        }
+      },
+      "violations": []
+    },
+    {
+      "key": "mobile/panel-comments-390",
+      "phase": "mobile",
+      "at": "2026-11-30T04:00:42.369Z",
+      "viewport": "390x844",
+      "query": "?ribbon=classic&drawer=comments",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-comments-390.png",
+      "error": null,
+      "nodeCount": 41,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "12px": 4,
+          "10px": 1,
+          "11px": 1
+        },
+        "radii": {
+          "4px": 5,
+          "6px": 1
+        },
+        "checked": {
+          "text": 6,
+          "contrast": 6
+        }
+      },
+      "violations": [
+        {
+          "rule": "hit-target-small",
+          "severity": "High",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > main.op-workspace.op-workspace-comments.op-workspace-panel-right > aside.op-comments-panel.op-comments-margin > div.op-com",
+          "value": "111x24",
+          "expected": ">= 40px",
+          "text": "Tất cảChưa giải quyếtĐã giải quyết",
+          "rect": {
+            "x": 97,
+            "y": 222,
+            "w": 111,
+            "h": 24
+          }
+        }
+      ],
+      "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-comments-390-annotated.png"
+    },
+    {
+      "key": "mobile/panel-find-390",
+      "phase": "mobile",
+      "at": "2026-11-30T04:00:44.421Z",
+      "viewport": "390x844",
+      "query": "?ribbon=classic&drawer=find",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-find-390.png",
+      "error": null,
+      "nodeCount": 28,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "12px": 5,
+          "11px": 3
+        },
+        "radii": {
+          "4px": 2
+        },
+        "checked": {
+          "text": 8,
+          "contrast": 8
+        }
+      },
+      "violations": []
+    },
+    {
+      "key": "mobile/panel-stylesPane-390",
+      "phase": "mobile",
+      "at": "2026-11-30T04:00:45.983Z",
+      "viewport": "390x844",
+      "query": "?ribbon=classic&drawer=stylesPane",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-stylesPane-390.png",
+      "error": null,
+      "nodeCount": 37,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "12px": 2,
+          "15px": 8,
+          "13px": 11,
+          "18px": 1,
+          "17px": 1,
+          "16px": 1
+        },
+        "radii": {},
+        "checked": {
+          "text": 24,
+          "contrast": 24
+        }
+      },
+      "violations": [
+        {
+          "rule": "font-size-off-scale",
+          "severity": "Medium",
+          "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
+          "value": "15px",
+          "expected": "11/12/13px density scale",
+          "text": "Aa",
+          "rect": {
+            "x": 18,
+            "y": 285,
+            "w": 34,
+            "h": 20
+          }
+        },
+        {
+          "rule": "font-size-off-scale",
+          "severity": "Medium",
+          "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
+          "value": "18px",
+          "expected": "11/12/13px density scale",
+          "text": "Aa",
+          "rect": {
+            "x": 18,
+            "y": 365,
+            "w": 34,
+            "h": 24
+          }
+        },
+        {
+          "rule": "font-size-off-scale",
+          "severity": "Medium",
+          "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row.op-s",
+          "value": "17px",
+          "expected": "11/12/13px density scale",
+          "text": "Aa",
+          "rect": {
+            "x": 18,
+            "y": 448,
+            "w": 34,
+            "h": 23
+          }
+        },
+        {
+          "rule": "font-size-off-scale",
+          "severity": "Medium",
+          "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
+          "value": "16px",
+          "expected": "11/12/13px density scale",
+          "text": "Aa",
+          "rect": {
+            "x": 18,
+            "y": 489,
+            "w": 34,
+            "h": 22
+          }
+        }
+      ],
+      "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-stylesPane-390-annotated.png"
+    },
+    {
+      "key": "mobile/editor-page-390",
+      "phase": "mobile",
+      "at": "2026-11-30T04:00:47.446Z",
+      "viewport": "390x844",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/editor-page-390.png",
+      "error": null,
+      "nodeCount": 79,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "11px": 2,
+          "29px": 1,
+          "24px": 6,
+          "12px": 10
+        },
+        "radii": {},
+        "checked": {
+          "text": 19,
+          "contrast": 13
+        }
+      },
+      "violations": []
     }
   ],
   "violations": [
@@ -21253,1222 +20576,6 @@
       "phase": "states"
     },
     {
-      "rule": "radius-too-large",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root > main.op-workspace > section.op-start > div.op-start-head:nth-of-type(1)",
-      "value": "10px",
-      "expected": "<= 2px (sharp theme)",
-      "text": "Office WebAppMở hoặc kéo-thả tệp .docx, .doc, .dotx, .rtf, .odt, .xml, .xlsx, .c",
-      "rect": {
-        "x": 13,
-        "y": 69,
-        "w": 364,
-        "h": 162
-      },
-      "surface": "mobile/start-screen-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "radius-too-large",
-      "severity": "Medium",
-      "selector": "div.op-office-root > main.op-workspace > section.op-start > div.op-start-head:nth-of-type(1) > div.op-start-brand:nth-of-type(1) > span.op-start-emblem",
-      "value": "8px",
-      "expected": "<= 2px (sharp theme)",
-      "text": "",
-      "rect": {
-        "x": 38,
-        "y": 101,
-        "w": 42,
-        "h": 42
-      },
-      "surface": "mobile/start-screen-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "radius-too-large",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root > main.op-workspace > section.op-start > div.op-app-grid:nth-of-type(2) > button.op-app-card:nth-of-type(1)",
-      "value": "8px",
-      "expected": "<= 2px (sharp theme)",
-      "text": "Word.docx .doc .dotx .rtf .odt",
-      "rect": {
-        "x": 13,
-        "y": 251,
-        "w": 176,
-        "h": 85
-      },
-      "surface": "mobile/start-screen-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "radius-too-large",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root > main.op-workspace > section.op-start > div.op-app-grid:nth-of-type(2) > button.op-app-card:nth-of-type(2)",
-      "value": "8px",
-      "expected": "<= 2px (sharp theme)",
-      "text": "Excel.xlsx .csv",
-      "rect": {
-        "x": 201,
-        "y": 251,
-        "w": 176,
-        "h": 85
-      },
-      "surface": "mobile/start-screen-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "radius-too-large",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root > main.op-workspace > section.op-start > div.op-app-grid:nth-of-type(2) > button.op-app-card:nth-of-type(3)",
-      "value": "8px",
-      "expected": "<= 2px (sharp theme)",
-      "text": "PowerPoint.pptx",
-      "rect": {
-        "x": 13,
-        "y": 348,
-        "w": 176,
-        "h": 70
-      },
-      "surface": "mobile/start-screen-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "radius-too-large",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root > main.op-workspace > section.op-start > div.op-app-grid:nth-of-type(2) > button.op-app-card:nth-of-type(4)",
-      "value": "8px",
-      "expected": "<= 2px (sharp theme)",
-      "text": "PDF.pdf",
-      "rect": {
-        "x": 201,
-        "y": 348,
-        "w": 176,
-        "h": 70
-      },
-      "surface": "mobile/start-screen-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-      "value": "paddingTop: 3px",
-      "expected": "even px (2px grid)",
-      "text": "qa-word-full-feature.docx",
-      "rect": {
-        "x": 34,
-        "y": 2,
-        "w": 150,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-      "value": "paddingBottom: 3px",
-      "expected": "even px (2px grid)",
-      "text": "qa-word-full-feature.docx",
-      "rect": {
-        "x": 34,
-        "y": 2,
-        "w": 150,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-file-tab:nth-of-type(1)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Tệp",
-      "rect": {
-        "x": 6,
-        "y": 50,
-        "w": 41,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab.op-tab-active:nth-of-type(2)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Trang chủ",
-      "rect": {
-        "x": 49,
-        "y": 50,
-        "w": 76,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(3)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Chèn",
-      "rect": {
-        "x": 127,
-        "y": 50,
-        "w": 48,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(4)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Vẽ",
-      "rect": {
-        "x": 177,
-        "y": 50,
-        "w": 40,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(5)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Thiết kế",
-      "rect": {
-        "x": 219,
-        "y": 50,
-        "w": 64,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(6)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Bố cục",
-      "rect": {
-        "x": 285,
-        "y": 50,
-        "w": 57,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "radius-too-large",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word",
-      "value": "8px",
-      "expected": "<= 2px (sharp theme)",
-      "text": "Hoàn tácDánBảng tạmPhông chữĐoạn vănThườngCalibri, 11Không giãn cáchCalibri, 11T",
-      "rect": {
-        "x": 12,
-        "y": 94,
-        "w": 366,
-        "h": 104
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
-      "value": "gap: 1px",
-      "expected": "even px (2px grid)",
-      "text": "",
-      "rect": {
-        "x": 333,
-        "y": 102,
-        "w": 322,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
-      "value": "28x40",
-      "expected": ">= 40px",
-      "text": "",
-      "rect": {
-        "x": 569,
-        "y": 102,
-        "w": 28,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
-      "value": "28x40",
-      "expected": ">= 40px",
-      "text": "",
-      "rect": {
-        "x": 598,
-        "y": 102,
-        "w": 28,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
-      "value": "28x40",
-      "expected": ">= 40px",
-      "text": "",
-      "rect": {
-        "x": 627,
-        "y": 102,
-        "w": 28,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
-      "value": "28x40",
-      "expected": ">= 40px",
-      "text": "",
-      "rect": {
-        "x": 659,
-        "y": 102,
-        "w": 28,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
-      "value": "28x40",
-      "expected": ">= 40px",
-      "text": "",
-      "rect": {
-        "x": 688,
-        "y": 102,
-        "w": 28,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
-      "value": "28x40",
-      "expected": ">= 40px",
-      "text": "",
-      "rect": {
-        "x": 717,
-        "y": 102,
-        "w": 28,
-        "h": 40
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(1)",
-      "value": "paddingLeft: 3px",
-      "expected": "even px (2px grid)",
-      "text": "ThườngCalibri, 11",
-      "rect": {
-        "x": 1781,
-        "y": 102,
-        "w": 64,
-        "h": 56
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "contrast-low",
-      "severity": "High",
-      "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(1) > span.op-rb-style-sub:nth-of-type(",
-      "value": "1.54:1 (#d2d0ce on #ffffff)",
-      "expected": ">= 4.5:1",
-      "text": "Calibri, 11",
-      "rect": {
-        "x": 1793,
-        "y": 132,
-        "w": 38,
-        "h": 11
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "contrast-low",
-      "severity": "High",
-      "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(2) > span.op-rb-style-sub:nth-of-type(",
-      "value": "1.54:1 (#d2d0ce on #ffffff)",
-      "expected": ">= 4.5:1",
-      "text": "Calibri, 11",
-      "rect": {
-        "x": 1861,
-        "y": 138,
-        "w": 38,
-        "h": 11
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "contrast-low",
-      "severity": "High",
-      "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(3) > span.op-rb-style-sub:nth-of-type(",
-      "value": "1.54:1 (#d2d0ce on #ffffff)",
-      "expected": ">= 4.5:1",
-      "text": "Calibri, 28",
-      "rect": {
-        "x": 1929,
-        "y": 132,
-        "w": 39,
-        "h": 11
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "contrast-low",
-      "severity": "High",
-      "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(4) > span.op-rb-style-sub:nth-of-type(",
-      "value": "1.54:1 (#d2d0ce on #ffffff)",
-      "expected": ">= 4.5:1",
-      "text": "Calibri, 15",
-      "rect": {
-        "x": 1997,
-        "y": 132,
-        "w": 39,
-        "h": 11
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "contrast-low",
-      "severity": "High",
-      "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card.op-rb-active:nth-of-type(5) > span.op-rb-style-sub",
-      "value": "1.54:1 (#d2d0ce on #ffffff)",
-      "expected": ">= 4.5:1",
-      "text": "Calibri, 16",
-      "rect": {
-        "x": 2065,
-        "y": 132,
-        "w": 39,
-        "h": 11
-      },
-      "surface": "mobile/word-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-      "value": "paddingTop: 3px",
-      "expected": "even px (2px grid)",
-      "text": "qa-word-full-feature.docx",
-      "rect": {
-        "x": 34,
-        "y": 2,
-        "w": 150,
-        "h": 40
-      },
-      "surface": "mobile/titlebar-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-      "value": "paddingBottom: 3px",
-      "expected": "even px (2px grid)",
-      "text": "qa-word-full-feature.docx",
-      "rect": {
-        "x": 34,
-        "y": 2,
-        "w": 150,
-        "h": 40
-      },
-      "surface": "mobile/titlebar-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-      "value": "paddingTop: 3px",
-      "expected": "even px (2px grid)",
-      "text": "qa-word-full-feature.docx",
-      "rect": {
-        "x": 34,
-        "y": 2,
-        "w": 150,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-      "value": "paddingBottom: 3px",
-      "expected": "even px (2px grid)",
-      "text": "qa-word-full-feature.docx",
-      "rect": {
-        "x": 34,
-        "y": 2,
-        "w": 150,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-file-tab:nth-of-type(1)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Tệp",
-      "rect": {
-        "x": 6,
-        "y": 50,
-        "w": 41,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab.op-tab-active:nth-of-type(2)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Trang chủ",
-      "rect": {
-        "x": 49,
-        "y": 50,
-        "w": 76,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(3)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Chèn",
-      "rect": {
-        "x": 127,
-        "y": 50,
-        "w": 48,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(4)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Vẽ",
-      "rect": {
-        "x": 177,
-        "y": 50,
-        "w": 40,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(5)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Thiết kế",
-      "rect": {
-        "x": 219,
-        "y": 50,
-        "w": 64,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(6)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Bố cục",
-      "rect": {
-        "x": 285,
-        "y": 50,
-        "w": 57,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "radius-too-large",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word",
-      "value": "8px",
-      "expected": "<= 2px (sharp theme)",
-      "text": "Hoàn tácDánBảng tạmPhông chữĐoạn vănThườngCalibri, 11Không giãn cáchCalibri, 11T",
-      "rect": {
-        "x": 12,
-        "y": 94,
-        "w": 366,
-        "h": 104
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
-      "value": "gap: 1px",
-      "expected": "even px (2px grid)",
-      "text": "",
-      "rect": {
-        "x": 333,
-        "y": 102,
-        "w": 322,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
-      "value": "28x40",
-      "expected": ">= 40px",
-      "text": "",
-      "rect": {
-        "x": 569,
-        "y": 102,
-        "w": 28,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
-      "value": "28x40",
-      "expected": ">= 40px",
-      "text": "",
-      "rect": {
-        "x": 598,
-        "y": 102,
-        "w": 28,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
-      "value": "28x40",
-      "expected": ">= 40px",
-      "text": "",
-      "rect": {
-        "x": 627,
-        "y": 102,
-        "w": 28,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
-      "value": "28x40",
-      "expected": ">= 40px",
-      "text": "",
-      "rect": {
-        "x": 659,
-        "y": 102,
-        "w": 28,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
-      "value": "28x40",
-      "expected": ">= 40px",
-      "text": "",
-      "rect": {
-        "x": 688,
-        "y": 102,
-        "w": 28,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
-      "value": "28x40",
-      "expected": ">= 40px",
-      "text": "",
-      "rect": {
-        "x": 717,
-        "y": 102,
-        "w": 28,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(1)",
-      "value": "paddingLeft: 3px",
-      "expected": "even px (2px grid)",
-      "text": "ThườngCalibri, 11",
-      "rect": {
-        "x": 1781,
-        "y": 102,
-        "w": 64,
-        "h": 56
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "contrast-low",
-      "severity": "High",
-      "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(1) > span.op-rb-style-sub:nth-of-type(",
-      "value": "1.54:1 (#d2d0ce on #ffffff)",
-      "expected": ">= 4.5:1",
-      "text": "Calibri, 11",
-      "rect": {
-        "x": 1793,
-        "y": 132,
-        "w": 38,
-        "h": 11
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "contrast-low",
-      "severity": "High",
-      "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(2) > span.op-rb-style-sub:nth-of-type(",
-      "value": "1.54:1 (#d2d0ce on #ffffff)",
-      "expected": ">= 4.5:1",
-      "text": "Calibri, 11",
-      "rect": {
-        "x": 1861,
-        "y": 138,
-        "w": 38,
-        "h": 11
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "contrast-low",
-      "severity": "High",
-      "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(3) > span.op-rb-style-sub:nth-of-type(",
-      "value": "1.54:1 (#d2d0ce on #ffffff)",
-      "expected": ">= 4.5:1",
-      "text": "Calibri, 28",
-      "rect": {
-        "x": 1929,
-        "y": 132,
-        "w": 39,
-        "h": 11
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "contrast-low",
-      "severity": "High",
-      "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(4) > span.op-rb-style-sub:nth-of-type(",
-      "value": "1.54:1 (#d2d0ce on #ffffff)",
-      "expected": ">= 4.5:1",
-      "text": "Calibri, 15",
-      "rect": {
-        "x": 1997,
-        "y": 132,
-        "w": 39,
-        "h": 11
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "contrast-low",
-      "severity": "High",
-      "selector": "div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card.op-rb-active:nth-of-type(5) > span.op-rb-style-sub",
-      "value": "1.54:1 (#d2d0ce on #ffffff)",
-      "expected": ">= 4.5:1",
-      "text": "Calibri, 16",
-      "rect": {
-        "x": 2065,
-        "y": 132,
-        "w": 39,
-        "h": 11
-      },
-      "surface": "mobile/ribbon-home-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-      "value": "paddingTop: 3px",
-      "expected": "even px (2px grid)",
-      "text": "qa-word-full-feature.docx",
-      "rect": {
-        "x": 34,
-        "y": 2,
-        "w": 150,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-insert-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-name.op-rb-pop",
-      "value": "paddingBottom: 3px",
-      "expected": "even px (2px grid)",
-      "text": "qa-word-full-feature.docx",
-      "rect": {
-        "x": 34,
-        "y": 2,
-        "w": 150,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-insert-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-file-tab:nth-of-type(1)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Tệp",
-      "rect": {
-        "x": 6,
-        "y": 50,
-        "w": 41,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-insert-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(2)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Trang chủ",
-      "rect": {
-        "x": 49,
-        "y": 50,
-        "w": 74,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-insert-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab.op-tab-active:nth-of-type(3)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Chèn",
-      "rect": {
-        "x": 125,
-        "y": 50,
-        "w": 49,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-insert-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(4)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Vẽ",
-      "rect": {
-        "x": 176,
-        "y": 50,
-        "w": 40,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-insert-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(5)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Thiết kế",
-      "rect": {
-        "x": 218,
-        "y": 50,
-        "w": 64,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-insert-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > nav.op-tabstrip > div.op-tabs:nth-of-type(1) > button.op-tab:nth-of-type(6)",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Bố cục",
-      "rect": {
-        "x": 284,
-        "y": 50,
-        "w": 57,
-        "h": 40
-      },
-      "surface": "mobile/ribbon-insert-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "radius-too-large",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word",
-      "value": "8px",
-      "expected": "<= 2px (sharp theme)",
-      "text": "Trang bìaTrang trốngNgắt trangTrangChèn bảngBảngChèn ảnhHình khốiBiểu tượngSmart",
-      "rect": {
-        "x": 12,
-        "y": 94,
-        "w": 366,
-        "h": 104
-      },
-      "surface": "mobile/ribbon-insert-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-word-file-dropdown:nth-of-type(1) > div.op-menu-row-wrap:nth-of-type(2) > button.op-file-drop-item > span.op-file-d",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Tạo mới",
-      "rect": {
-        "x": 46,
-        "y": 145,
-        "w": 207,
-        "h": 17
-      },
-      "surface": "mobile/file-menu-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-word-file-dropdown:nth-of-type(1) > div.op-menu-row-wrap:nth-of-type(3) > button.op-file-drop-item > span.op-file-d",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Mở",
-      "rect": {
-        "x": 46,
-        "y": 185,
-        "w": 207,
-        "h": 17
-      },
-      "surface": "mobile/file-menu-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-word-file-dropdown:nth-of-type(1) > button.op-file-drop-item:nth-of-type(1) > span.op-file-drop-label:nth-of-type(2",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Chia sẻ",
-      "rect": {
-        "x": 46,
-        "y": 234,
-        "w": 229,
-        "h": 17
-      },
-      "surface": "mobile/file-menu-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-word-file-dropdown:nth-of-type(1) > div.op-menu-row-wrap:nth-of-type(5) > button.op-file-drop-item > span.op-file-d",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Tạo bản sao",
-      "rect": {
-        "x": 46,
-        "y": 274,
-        "w": 207,
-        "h": 17
-      },
-      "surface": "mobile/file-menu-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-word-file-dropdown:nth-of-type(1) > div.op-menu-row-wrap:nth-of-type(6) > button.op-file-drop-item > span.op-file-d",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Xuất",
-      "rect": {
-        "x": 46,
-        "y": 314,
-        "w": 207,
-        "h": 17
-      },
-      "surface": "mobile/file-menu-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-word-file-dropdown:nth-of-type(1) > button.op-file-drop-item:nth-of-type(2) > span.op-file-drop-label:nth-of-type(2",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "In",
-      "rect": {
-        "x": 46,
-        "y": 354,
-        "w": 229,
-        "h": 17
-      },
-      "surface": "mobile/file-menu-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "High",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > main.op-workspace.op-workspace-comments.op-workspace-panel-right > aside.op-comments-panel.op-comments-margin > div.op-com",
-      "value": "111x24",
-      "expected": ">= 40px",
-      "text": "Tất cảChưa giải quyếtĐã giải quyết",
-      "rect": {
-        "x": 97,
-        "y": 222,
-        "w": 111,
-        "h": 24
-      },
-      "surface": "mobile/panel-comments-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "radius-too-large",
-      "severity": "Medium",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > main.op-workspace.op-workspace-comments.op-workspace-panel-right > aside.op-comments-panel.op-comments-margin > article.op",
-      "value": "8px",
-      "expected": "<= 2px (sharp theme)",
-      "text": "EUERP User2026-11-29 15:50Bình luận kiểm thử: nội dung này do QA nhập trực tiếp.",
-      "rect": {
-        "x": 11,
-        "y": 264,
-        "w": 369,
-        "h": 134
-      },
-      "surface": "mobile/panel-comments-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "main.op-workspace.op-workspace-comments.op-workspace-panel-right > aside.op-comments-panel.op-comments-margin > article.op-comment-card.op-comment-card-floating.op-comment-unread-c",
-      "value": "10.5px",
-      "expected": "11/12/13px density scale",
-      "text": "2026-11-29 15:50",
-      "rect": {
-        "x": 54,
-        "y": 298,
-        "w": 225,
-        "h": 14
-      },
-      "surface": "mobile/panel-comments-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
-      "value": "15px",
-      "expected": "11/12/13px density scale",
-      "text": "Aa",
-      "rect": {
-        "x": 18,
-        "y": 285,
-        "w": 34,
-        "h": 20
-      },
-      "surface": "mobile/panel-stylesPane-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Thường",
-      "rect": {
-        "x": 62,
-        "y": 287,
-        "w": 43,
-        "h": 17
-      },
-      "surface": "mobile/panel-stylesPane-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
-      "value": "18px",
-      "expected": "11/12/13px density scale",
-      "text": "Aa",
-      "rect": {
-        "x": 18,
-        "y": 365,
-        "w": 34,
-        "h": 24
-      },
-      "surface": "mobile/panel-stylesPane-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row.op-s",
-      "value": "17px",
-      "expected": "11/12/13px density scale",
-      "text": "Aa",
-      "rect": {
-        "x": 18,
-        "y": 448,
-        "w": 34,
-        "h": 23
-      },
-      "surface": "mobile/panel-stylesPane-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row.op-s",
-      "value": "12.5px",
-      "expected": "11/12/13px density scale",
-      "text": "Tiêu đề 1",
-      "rect": {
-        "x": 62,
-        "y": 451,
-        "w": 51,
-        "h": 17
-      },
-      "surface": "mobile/panel-stylesPane-390",
-      "phase": "mobile"
-    },
-    {
-      "rule": "font-size-off-scale",
-      "severity": "Medium",
-      "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
-      "value": "16px",
-      "expected": "11/12/13px density scale",
-      "text": "Aa",
-      "rect": {
-        "x": 18,
-        "y": 489,
-        "w": 34,
-        "h": 22
-      },
-      "surface": "mobile/panel-stylesPane-390",
-      "phase": "mobile"
-    },
-    {
       "rule": "spacing-off-grid",
       "severity": "Low",
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word.op-shell-dark > header.op-titlebar > div.op-title-left.op-word-title-left:nth-of-type(1) > button.op-word-title-btn.op-file-",
@@ -23667,6 +21774,470 @@
       },
       "surface": "dark/editor-page-1440",
       "phase": "dark"
+    },
+    {
+      "rule": "radius-too-large",
+      "severity": "Medium",
+      "selector": "div.op-office-root > main.op-workspace > section.op-start > div.op-start-head:nth-of-type(1) > div.op-start-brand:nth-of-type(1) > span.op-start-emblem",
+      "value": "8px",
+      "expected": "<= 2px (sharp theme)",
+      "text": "",
+      "rect": {
+        "x": 38,
+        "y": 249,
+        "w": 42,
+        "h": 42
+      },
+      "surface": "mobile/start-screen-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "radius-too-large",
+      "severity": "Medium",
+      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word",
+      "value": "8px",
+      "expected": "<= 2px (sharp theme)",
+      "text": "Hoàn tácDánBảng tạmPhông chữĐoạn vănThườngCalibri, 11Không giãn cáchCalibri, 11T",
+      "rect": {
+        "x": 12,
+        "y": 94,
+        "w": 366,
+        "h": 104
+      },
+      "surface": "mobile/word-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
+      "value": "gap: 1px",
+      "expected": "even px (2px grid)",
+      "text": "",
+      "rect": {
+        "x": 333,
+        "y": 102,
+        "w": 322,
+        "h": 40
+      },
+      "surface": "mobile/word-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
+      "value": "28x40",
+      "expected": ">= 40px",
+      "text": "",
+      "rect": {
+        "x": 569,
+        "y": 102,
+        "w": 28,
+        "h": 40
+      },
+      "surface": "mobile/word-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
+      "value": "28x40",
+      "expected": ">= 40px",
+      "text": "",
+      "rect": {
+        "x": 598,
+        "y": 102,
+        "w": 28,
+        "h": 40
+      },
+      "surface": "mobile/word-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
+      "value": "28x40",
+      "expected": ">= 40px",
+      "text": "",
+      "rect": {
+        "x": 627,
+        "y": 102,
+        "w": 28,
+        "h": 40
+      },
+      "surface": "mobile/word-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
+      "value": "28x40",
+      "expected": ">= 40px",
+      "text": "",
+      "rect": {
+        "x": 659,
+        "y": 102,
+        "w": 28,
+        "h": 40
+      },
+      "surface": "mobile/word-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
+      "value": "28x40",
+      "expected": ">= 40px",
+      "text": "",
+      "rect": {
+        "x": 688,
+        "y": 102,
+        "w": 28,
+        "h": 40
+      },
+      "surface": "mobile/word-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
+      "value": "28x40",
+      "expected": ">= 40px",
+      "text": "",
+      "rect": {
+        "x": 717,
+        "y": 102,
+        "w": 28,
+        "h": 40
+      },
+      "surface": "mobile/word-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(1)",
+      "value": "gap: 1px",
+      "expected": "even px (2px grid)",
+      "text": "ThườngCalibri, 11",
+      "rect": {
+        "x": 1781,
+        "y": 102,
+        "w": 64,
+        "h": 56
+      },
+      "surface": "mobile/word-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(2)",
+      "value": "gap: 1px",
+      "expected": "even px (2px grid)",
+      "text": "Không giãn cáchCalibri, 11",
+      "rect": {
+        "x": 1849,
+        "y": 102,
+        "w": 64,
+        "h": 56
+      },
+      "surface": "mobile/word-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(3)",
+      "value": "gap: 1px",
+      "expected": "even px (2px grid)",
+      "text": "Tiêu đề lớnCalibri, 28",
+      "rect": {
+        "x": 1917,
+        "y": 102,
+        "w": 64,
+        "h": 56
+      },
+      "surface": "mobile/word-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "radius-too-large",
+      "severity": "Medium",
+      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word",
+      "value": "8px",
+      "expected": "<= 2px (sharp theme)",
+      "text": "Hoàn tácDánBảng tạmPhông chữĐoạn vănThườngCalibri, 11Không giãn cáchCalibri, 11T",
+      "rect": {
+        "x": 12,
+        "y": 94,
+        "w": 366,
+        "h": 104
+      },
+      "surface": "mobile/ribbon-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
+      "value": "gap: 1px",
+      "expected": "even px (2px grid)",
+      "text": "",
+      "rect": {
+        "x": 333,
+        "y": 102,
+        "w": 322,
+        "h": 40
+      },
+      "surface": "mobile/ribbon-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
+      "value": "28x40",
+      "expected": ">= 40px",
+      "text": "",
+      "rect": {
+        "x": 569,
+        "y": 102,
+        "w": 28,
+        "h": 40
+      },
+      "surface": "mobile/ribbon-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
+      "value": "28x40",
+      "expected": ">= 40px",
+      "text": "",
+      "rect": {
+        "x": 598,
+        "y": 102,
+        "w": 28,
+        "h": 40
+      },
+      "surface": "mobile/ribbon-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
+      "value": "28x40",
+      "expected": ">= 40px",
+      "text": "",
+      "rect": {
+        "x": 627,
+        "y": 102,
+        "w": 28,
+        "h": 40
+      },
+      "surface": "mobile/ribbon-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(1) > button.op-rb.",
+      "value": "28x40",
+      "expected": ">= 40px",
+      "text": "",
+      "rect": {
+        "x": 659,
+        "y": 102,
+        "w": 28,
+        "h": 40
+      },
+      "surface": "mobile/ribbon-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(2) > button.op-rb.",
+      "value": "28x40",
+      "expected": ">= 40px",
+      "text": "",
+      "rect": {
+        "x": 688,
+        "y": 102,
+        "w": 28,
+        "h": 40
+      },
+      "surface": "mobile/ribbon-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(3) > button.op-rb.",
+      "value": "28x40",
+      "expected": ">= 40px",
+      "text": "",
+      "rect": {
+        "x": 717,
+        "y": 102,
+        "w": 28,
+        "h": 40
+      },
+      "surface": "mobile/ribbon-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(1)",
+      "value": "gap: 1px",
+      "expected": "even px (2px grid)",
+      "text": "ThườngCalibri, 11",
+      "rect": {
+        "x": 1781,
+        "y": 102,
+        "w": 64,
+        "h": 56
+      },
+      "surface": "mobile/ribbon-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(2)",
+      "value": "gap: 1px",
+      "expected": "even px (2px grid)",
+      "text": "Không giãn cáchCalibri, 11",
+      "rect": {
+        "x": 1849,
+        "y": 102,
+        "w": 64,
+        "h": 56
+      },
+      "surface": "mobile/ribbon-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-styles > button.op-rb-style-card:nth-of-type(3)",
+      "value": "gap: 1px",
+      "expected": "even px (2px grid)",
+      "text": "Tiêu đề lớnCalibri, 28",
+      "rect": {
+        "x": 1917,
+        "y": 102,
+        "w": 64,
+        "h": 56
+      },
+      "surface": "mobile/ribbon-home-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "radius-too-large",
+      "severity": "Medium",
+      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word",
+      "value": "8px",
+      "expected": "<= 2px (sharp theme)",
+      "text": "Trang bìaTrang trốngNgắt trangTrangChèn bảngBảngChèn ảnhHình khốiBiểu tượngSmart",
+      "rect": {
+        "x": 12,
+        "y": 94,
+        "w": 366,
+        "h": 104
+      },
+      "surface": "mobile/ribbon-insert-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "High",
+      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > main.op-workspace.op-workspace-comments.op-workspace-panel-right > aside.op-comments-panel.op-comments-margin > div.op-com",
+      "value": "111x24",
+      "expected": ">= 40px",
+      "text": "Tất cảChưa giải quyếtĐã giải quyết",
+      "rect": {
+        "x": 97,
+        "y": 222,
+        "w": 111,
+        "h": 24
+      },
+      "surface": "mobile/panel-comments-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "font-size-off-scale",
+      "severity": "Medium",
+      "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
+      "value": "15px",
+      "expected": "11/12/13px density scale",
+      "text": "Aa",
+      "rect": {
+        "x": 18,
+        "y": 285,
+        "w": 34,
+        "h": 20
+      },
+      "surface": "mobile/panel-stylesPane-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "font-size-off-scale",
+      "severity": "Medium",
+      "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
+      "value": "18px",
+      "expected": "11/12/13px density scale",
+      "text": "Aa",
+      "rect": {
+        "x": 18,
+        "y": 365,
+        "w": 34,
+        "h": 24
+      },
+      "surface": "mobile/panel-stylesPane-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "font-size-off-scale",
+      "severity": "Medium",
+      "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row.op-s",
+      "value": "17px",
+      "expected": "11/12/13px density scale",
+      "text": "Aa",
+      "rect": {
+        "x": 18,
+        "y": 448,
+        "w": 34,
+        "h": 23
+      },
+      "surface": "mobile/panel-stylesPane-390",
+      "phase": "mobile"
+    },
+    {
+      "rule": "font-size-off-scale",
+      "severity": "Medium",
+      "selector": "div.op-office-root.op-shell-word > main.op-workspace.op-workspace-panel-right > aside.op-comments-panel.op-styles-pane > div.op-style-list:nth-of-type(2) > button.op-style-row:nth-",
+      "value": "16px",
+      "expected": "11/12/13px density scale",
+      "text": "Aa",
+      "rect": {
+        "x": 18,
+        "y": 489,
+        "w": 34,
+        "h": 22
+      },
+      "surface": "mobile/panel-stylesPane-390",
+      "phase": "mobile"
     }
   ],
   "scores": [
@@ -24369,12 +22940,12 @@
     "states": {
       "finishedAt": "2026-11-30T01:48:22.630Z"
     },
-    "mobile": {
-      "finishedAt": "2026-11-30T01:49:03.702Z"
-    },
     "dark": {
       "shellDark": true,
       "finishedAt": "2026-11-30T01:49:43.502Z"
+    },
+    "mobile": {
+      "finishedAt": "2026-11-30T04:00:47.461Z"
     }
   },
   "summary": {

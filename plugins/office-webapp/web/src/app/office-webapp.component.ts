@@ -120,6 +120,7 @@ import {
   insertFormattedRunsInParagraph, mergeRuns, paragraphPlainText, replaceParagraphRange, replaceRangeInParagraph,
   rewriteParagraphRuns, splitRunsAtOffset, type RunFormatInput,
 } from './core/office/word-runs';
+import { ensureContrast } from './core/office/word-dark-contrast';
 import { OfficeStorageService, type OfficeDocumentMeta, type OfficeDocumentPermission, type OfficeDocumentVersion } from './core/persistence/office-storage.service';
 import type { CellStyle, ExcelCell, ExcelDocument, ExcelSheet, OfficeApp, OfficeDocument, PptDocument, PptShape, WordBlock, WordCellSpan, WordCellStyle, WordDocument, WordNestedTable, WordParagraph, WordRun, WordTableBorders, WordTableLook } from './core/office/types';
 import { WORD_RIBBON, WORD_COMMAND_ICONS, wordRibbonTab, wordSingleLineGroups, wordClassicGroups, wordIconPaths, wordIconSvg, wordLayeredIconSvg, TABLE_STYLE_MORE_ITEMS, type WordRibbonGroup, type WordRibbonItem, type WordRibbonTabId } from './core/office/word-ribbon';
@@ -357,6 +358,20 @@ export class OfficeWebappComponent implements OnDestroy {
   private ribbonPreAutoMode: RibbonMode = 'single';
   private wordDomDirty = false;
   /**
+   * Model/DOM epochs. A model-first mutation (insert picture, page break, blank
+   * page, layout break, format command) bumps the model epoch and invalidates
+   * any pending DOM to model sync: the DOM still shows the previous layout, so
+   * syncing it back would delete or duplicate text (BUG-241/243/244/245).
+   * The render effect copies the model epoch into the DOM epoch once Angular
+   * has rebuilt the pages.
+   */
+  private wordModelEpoch = 0;
+  private wordDomEpoch = 0;
+  /** True while the caret lives in the Word page, so a re-render can restore it. */
+  private wordEditorFocused = false;
+  /** Mobile page-fit factor mirrored into `--op-word-fit` (BUG-251). */
+  readonly wordPageFit = signal(1);
+  /**
    * Word's stored page breaks describe the file on disk. They stay valid until
    * the user edits a block; from then on pagination must fall back to measured
    * layout so stale breaks from the old layout cannot misplace content.
@@ -426,7 +441,10 @@ export class OfficeWebappComponent implements OnDestroy {
       this.ribbonPreAutoMode = savedPrefs.ribbonMode;
     }
     this.settingsHydrated = true;
-    this.windowResizeListener = () => this.applyAutoAdjustRibbon();
+    this.windowResizeListener = () => {
+      this.applyAutoAdjustRibbon();
+      this.syncWordPageFit();
+    };
     window.addEventListener('resize', this.windowResizeListener);
     this.wordRowFlowScale = numberParam('rowFlowScale', 1);
     if (params.get('mode') === 'view') {
@@ -461,6 +479,14 @@ export class OfficeWebappComponent implements OnDestroy {
       this.wordFindMatches();
       this.spellIssues();
       queueMicrotask(() => this.syncWordHighlights());
+    });
+    // After every render the DOM matches the model again; restore the caret the
+    // re-created page element dropped (BUG-242).
+    effect(() => {
+      this.wordRenderKey();
+      this.wordDomVersion();
+      if (this.app() !== 'word') return;
+      queueMicrotask(() => this.afterWordDomRender());
     });
     effect(() => {
       this.wordDark();
@@ -2863,6 +2889,30 @@ export class OfficeWebappComponent implements OnDestroy {
     });
   }
 
+  /**
+   * Mobile page fit (BUG-251). The page keeps Word's 816 px text column and is
+   * scaled down with the `--op-word-fit` variable (CSS `zoom`), so margins,
+   * indents, tables and header/footer insets stay identical to print instead of
+   * being re-flowed into a narrow column.
+   */
+  private syncWordPageFit(): void {
+    const host = this.hostRef?.nativeElement as HTMLElement | undefined;
+    const stage = host?.querySelector<HTMLElement>('.op-word-stage') ?? null;
+    if (!stage) return;
+    const page = stage.querySelector<HTMLElement>('.op-word-page');
+    if (!page || stage.classList.contains('op-word-web')) {
+      stage.style.removeProperty('--op-word-fit');
+      return;
+    }
+    const available = stage.clientWidth - 12;
+    // offsetWidth ignores the CSS zoom, so the ratio stays stable across calls.
+    const pageWidth = page.offsetWidth || 816;
+    if (available <= 0 || pageWidth <= 0) return;
+    const fit = Math.min(1, Math.max(0.2, available / pageWidth));
+    stage.style.setProperty('--op-word-fit', fit >= 0.999 ? '1' : fit.toFixed(4));
+    this.wordPageFit.set(Number(fit.toFixed(4)));
+  }
+
   private syncWordRulerAlign(): void {
     if (!this.rulerOpen() || this.app() !== 'word') {
       this.rulerLeftPx.set(null);
@@ -3567,6 +3617,14 @@ export class OfficeWebappComponent implements OnDestroy {
       return;
     }
     this.resetView();
+    if (app === 'word') {
+      // A new document starts in its first (empty) paragraph: the caret has to
+      // be there so the first keystroke lands in the page (BUG-240).
+      this.wordKeepTrailingBlock = true;
+      this.selectedParagraph.set(0);
+      this.wordCaretOffset.set({ paragraphIndex: 0, offset: 0 });
+      this.wordRenderKey.update((value) => value + 1);
+    }
   }
 
   closeDocument(force = false): void {
@@ -6179,6 +6237,9 @@ export class OfficeWebappComponent implements OnDestroy {
   onWordPageInput(event: Event): void {
     if (this.wordComposing) return;
     this.wordDomDirty = true;
+    // Capture the caret while the browser still has it: the debounced sync
+    // re-renders the page, and typing must continue where the user left it.
+    this.rememberWordCaretFromDom();
     this.dirty.set(true);
     const pending = this.pendingRunFormat();
     const word = this.word();
@@ -6271,9 +6332,30 @@ export class OfficeWebappComponent implements OnDestroy {
     this.typingSyncTimer = setTimeout(() => {
       this.typingSyncTimer = null;
       if (this.wordComposing) return;
-      if (article?.classList.contains('op-word-page')) this.syncWordPageFromDom(article, false);
+      this.rememberWordCaretFromDom();
+      // Cleanup + re-render, so the page is rebuilt from the model and the bare
+      // text node the browser created is dropped instead of read twice (BUG-241).
+      if (article?.classList.contains('op-word-page')) this.syncWordPageFromDom(article, true);
       else this.flushPendingWordDomSync(false);
     }, 250);
+  }
+
+  /**
+   * Typing happens in the DOM, so the tracked caret must follow it before the
+   * model sync re-renders the page (BUG-242). Absolute offsets also account for
+   * split fragments, whose element only covers part of the paragraph.
+   */
+  private rememberWordCaretFromDom(): void {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
+    const node = sel.getRangeAt(0).startContainer;
+    const host = node.nodeType === Node.ELEMENT_NODE ? node as HTMLElement : node.parentElement;
+    const el = host?.closest<HTMLElement>('.op-word-p[data-paragraph]');
+    if (!el) return;
+    const index = Number(el.getAttribute('data-paragraph'));
+    if (!Number.isFinite(index)) return;
+    const base = Number(el.getAttribute('data-char-start') ?? 0) || 0;
+    this.wordCaretOffset.set({ paragraphIndex: index, offset: base + this.caretOffset(el) });
   }
 
   flushPendingWordDomSync(cleanupDom = false): void {
@@ -6284,6 +6366,50 @@ export class OfficeWebappComponent implements OnDestroy {
     for (const article of this.hostRef.nativeElement.querySelectorAll<HTMLElement>('.op-word-page')) {
       this.syncWordPageFromDom(article, cleanupDom);
     }
+  }
+
+  /**
+   * Marks the model as authoritative. Called by every command that mutates the
+   * document directly (insert picture/table/page break, format, paste, history
+   * restore) so a pending DOM to model sync cannot write the previous layout
+   * back over the new model.
+   */
+  private markWordModelFirst(): void {
+    this.wordModelEpoch += 1;
+    this.wordDomDirty = false;
+    if (this.typingSyncTimer) {
+      clearTimeout(this.typingSyncTimer);
+      this.typingSyncTimer = null;
+    }
+  }
+
+  onWordEditorFocusIn(): void {
+    this.wordEditorFocused = true;
+  }
+
+  /**
+   * Runs once Angular has rebuilt the pages. Records that the DOM now matches
+   * the model and puts the caret back: a re-render replaces the page element,
+   * which drops the browser selection and swallows the next Enter or keystroke
+   * (BUG-242).
+   */
+  private afterWordDomRender(): void {
+    this.wordDomEpoch = this.wordModelEpoch;
+    this.syncWordPageFit();
+    // Typing into an empty paragraph leaves a bare text node in the DOM next to
+    // the run spans Angular renders. Reading it again would duplicate the text
+    // (BUG-241), so the rendered page always wins.
+    if (!this.wordComposing) this.cleanupWordPageTextNodes();
+    if (!this.wordEditorFocused || this.app() !== 'word') return;
+    if (this.wordLocked() || this.wordComposing || this.wordStructureEdit) return;
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount && !sel.isCollapsed) return;
+    const caret = this.wordCaretOffset()
+      ?? (this.selectedParagraph() !== null ? { paragraphIndex: this.selectedParagraph()!, offset: 0 } : null);
+    if (!caret) return;
+    const active = document.activeElement as HTMLElement | null;
+    if (active?.isContentEditable && sel?.rangeCount) return;
+    this.syncDomSelectionCaret('paragraph', caret.paragraphIndex, caret.offset);
   }
 
   onWordPageFocusOut(event: FocusEvent): void {
@@ -6334,6 +6460,11 @@ export class OfficeWebappComponent implements OnDestroy {
   private syncWordPageFromDom(article: HTMLElement, cleanupDom = true): void {
     const word = this.word();
     if (!word) return;
+    // The page element records the render key it was built from. If the model
+    // has been rendered again since (insert, break, format), this DOM is stale
+    // and syncing it would overwrite the new model with the old text.
+    const renderedKey = article.getAttribute('data-render-key');
+    if (renderedKey !== null && renderedKey !== String(this.wordRenderKey())) return;
     const fragmentsMap = new Map<number, Array<{ element: HTMLElement; text: string }>>();
     for (const element of article.querySelectorAll<HTMLElement>('.op-word-p[data-paragraph]')) {
       const index = Number(element.getAttribute('data-paragraph'));
@@ -10244,7 +10375,18 @@ export class OfficeWebappComponent implements OnDestroy {
     if (!article) return;
     const paragraphs = article.querySelectorAll<HTMLElement>('.op-word-p');
     const paragraph = paragraphs?.[paragraphs.length - 1];
-    if (!paragraph) return;
+    if (!paragraph) {
+      // Empty document: make sure the model has an editable paragraph, then put
+      // the caret in it once the render has produced the element (BUG-240).
+      const index = this.ensureWordEditableParagraph();
+      if (index !== null) {
+        this.wordCaretOffset.set({ paragraphIndex: index, offset: 0 });
+        this.wordSelection.set(null);
+        this.wordMultiSelection.set(null);
+        queueMicrotask(() => this.syncDomSelectionCaret('paragraph', index, 0));
+      }
+      return;
+    }
     article.focus();
     const index = Number(paragraph.getAttribute('data-paragraph'));
     if (Number.isFinite(index)) this.selectedParagraph.set(index);
@@ -10260,6 +10402,25 @@ export class OfficeWebappComponent implements OnDestroy {
       this.wordSelection.set(null);
       this.wordMultiSelection.set(null);
     }
+  }
+
+  /** Makes sure the model has a paragraph the caret can enter (empty document). */
+  private ensureWordEditableParagraph(): number | null {
+    const word = this.word();
+    if (!word) return null;
+    const lastIndex = word.blocks.length - 1;
+    const last = word.blocks[lastIndex];
+    if (last?.kind === 'paragraph' && this.isEmptyWordParagraph(last.paragraph)) {
+      this.wordKeepTrailingBlock = true;
+      this.selectedParagraph.set(lastIndex);
+      this.wordRenderKey.update((value) => value + 1);
+      return lastIndex;
+    }
+    word.blocks.push({ kind: 'paragraph', paragraph: { runs: [] } });
+    this.wordKeepTrailingBlock = true;
+    this.selectedParagraph.set(word.blocks.length - 1);
+    this.afterWordStructureChange();
+    return word.blocks.length - 1;
   }
 
   private applyWordParagraphFormat(input: ParagraphFormatInput): void {
@@ -10628,6 +10789,36 @@ export class OfficeWebappComponent implements OnDestroy {
       ? ladder.find((sz) => sz > current) ?? 72
       : [...ladder].reverse().find((sz) => sz < current) ?? 8;
     this.setWordFontSize(next);
+    this.ensureWordFontSizeApplied(next, current);
+  }
+
+  /**
+   * Grow/shrink must change the paragraph even when the DOM selection was lost
+   * by a re-render (the command would otherwise only arm the format for the
+   * next keystroke) or when the paragraph has no text run yet (BUG-247).
+   */
+  private ensureWordFontSizeApplied(next: number, before: number): void {
+    const word = this.word();
+    const index = this.selectedParagraph();
+    if (!word || index === null) return;
+    const block = word.blocks[index];
+    if (block?.kind !== 'paragraph') return;
+    const paragraph = block.paragraph;
+    if (Math.round(paragraph.fontSizePt ?? before) !== Math.round(before)
+      || paragraph.runs.some((run) => Math.round(run.sizePt ?? before) !== Math.round(before))) {
+      return;
+    }
+    if (!paragraph.runs.some((run) => run.text)) {
+      paragraph.runs.push({ text: paragraphPlainText(paragraph) });
+    }
+    const length = Math.max(1, paragraphPlainText(paragraph).length);
+    this.pushWordHistory();
+    if (applyRunFormat(word, index, 0, length, { sizePt: next })) {
+      this.pendingRunFormat.set(null);
+      this.afterWordFormatChange();
+      const caret = this.wordCaretOffset();
+      this.syncDomSelectionCaret('paragraph', index, caret?.paragraphIndex === index ? caret.offset : length);
+    }
   }
 
   setWordColor(color: string): void {
@@ -10993,10 +11184,10 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   /** Word remembers the last Change Case choice and reuses it on the main button. */
-  readonly lastCaseMode = signal<'upper' | 'lower' | 'sentence' | 'capitalize'>('sentence');
+  readonly lastCaseMode = signal<'upper' | 'lower' | 'sentence' | 'capitalize' | 'toggle'>('sentence');
 
   /** Word's Change Case rewrites the characters (not a display-only transform). */
-  changeWordCase(mode: 'upper' | 'lower' | 'sentence' | 'capitalize'): void {
+  changeWordCase(mode: 'upper' | 'lower' | 'sentence' | 'capitalize' | 'toggle'): void {
     this.flushPendingWordDomSync(false);
     const word = this.word();
     if (!word) return;
@@ -11058,9 +11249,16 @@ export class OfficeWebappComponent implements OnDestroy {
     if (prevSel) this.restoreWordDomSelection({ ...prevSel, text: next });
   }
 
-  private applyCase(text: string, mode: 'upper' | 'lower' | 'sentence' | 'capitalize'): string {
+  private applyCase(text: string, mode: 'upper' | 'lower' | 'sentence' | 'capitalize' | 'toggle'): string {
     if (mode === 'upper') return text.toLocaleUpperCase('vi');
     if (mode === 'lower') return text.toLocaleLowerCase('vi');
+    if (mode === 'toggle') {
+      // Word's tOGGLE cASE: flip every letter and leave the rest alone.
+      return text.replace(/\p{L}/gu, (letter) => {
+        const upper = letter.toLocaleUpperCase('vi');
+        return letter === upper ? letter.toLocaleLowerCase('vi') : upper;
+      });
+    }
     const lower = text.toLocaleLowerCase('vi');
     if (mode === 'capitalize') return lower.replace(/(^|\s)(\p{L})/gu, (_match, space: string, letter: string) => space + letter.toLocaleUpperCase('vi'));
     // Sentence case: capitalise after a full stop, lower the rest.
@@ -11859,6 +12057,7 @@ export class OfficeWebappComponent implements OnDestroy {
         { labelKey: 'office.word.caseLower', command: 'case:lower', icon: 'changeCase' },
         { labelKey: 'office.word.caseUpper', command: 'case:upper', icon: 'changeCase' },
         { labelKey: 'office.word.caseCapitalize', command: 'case:capitalize', icon: 'changeCase' },
+        { labelKey: 'office.word.caseToggle', command: 'case:toggle', icon: 'changeCase' },
       ];
       case 'bullets': return [
         { labelKey: 'office.word.list.bulletDisc', command: 'list:bullet:disc', icon: 'bullets' },
@@ -11935,7 +12134,7 @@ export class OfficeWebappComponent implements OnDestroy {
       return;
     }
     if (command.startsWith('case:')) {
-      this.changeWordCase(command.slice(5) as 'upper' | 'lower' | 'sentence' | 'capitalize');
+      this.changeWordCase(command.slice(5) as 'upper' | 'lower' | 'sentence' | 'capitalize' | 'toggle');
       return;
     }
     if (command.startsWith('border:')) {
@@ -12163,6 +12362,11 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   private afterWordTextChange(): void {
+    this.markWordModelFirst();
+    // A paragraph typed into while it had no run leaves a bare text node next
+    // to the run spans Angular renders; keeping it makes the next DOM read
+    // duplicate the text (BUG-241).
+    this.cleanupWordPageTextNodes();
     this.wordStoredBreaksValid = false;
     this.recomputeWordCount();
     this.refreshRevisions();
@@ -12192,6 +12396,7 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   private afterWordStructureChange(): void {
+    this.markWordModelFirst();
     this.resetWordHeights();
     this.recomputeWordCount();
     this.refreshRevisions();
@@ -15157,23 +15362,29 @@ export class OfficeWebappComponent implements OnDestroy {
     };
   }
 
-  private isVeryDarkHex(hex: string | undefined): boolean {
-    if (!hex || !hex.startsWith('#')) return false;
-    const raw = hex.slice(1);
-    const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw;
-    if (full.length !== 6) return false;
-    const r = parseInt(full.slice(0, 2), 16);
-    const g = parseInt(full.slice(2, 4), 16);
-    const b = parseInt(full.slice(4, 6), 16);
-    return (0.299 * r + 0.587 * g + 0.114 * b) < 55;
+  /** The dark canvas background the document body is painted on. */
+  private static readonly WORD_DARK_PAGE_BG = '#292929';
+
+  /** A document colour lifted to AA against the dark page (BUG-250). */
+  private wordDarkRunColor(color: string | undefined): string | undefined {
+    if (!this.wordDark() || !color) return color;
+    return ensureContrast(color, OfficeWebappComponent.WORD_DARK_PAGE_BG, 4.5);
+  }
+
+  /** Heading colour binding: the model colour stays, the view maps it in dark mode. */
+  wordParagraphColor(paragraph: WordParagraph): string | null {
+    if (!paragraph.headingLevel) return null;
+    const color = paragraph.runs[0]?.color;
+    if (!color) return null;
+    return this.wordDark() ? ensureContrast(color, OfficeWebappComponent.WORD_DARK_PAGE_BG, 4.5) : color;
   }
 
   runStyle(run: { bold?: boolean; italic?: boolean; underline?: boolean; underlineStyle?: string; strike?: boolean; caps?: boolean; smallCaps?: boolean; vertAlign?: 'superscript' | 'subscript'; color?: string; shading?: string; sizePt?: number; font?: string; highlight?: string }): Record<string, string> {
     const highlight: Record<string, string> = {
       yellow: '#fef08a', green: '#bbf7d0', cyan: '#bae6fd', magenta: '#fbcfe8', red: '#fecaca', blue: '#bfdbfe',
     };
-    const darkAdjustedColor = !run.highlight && !run.shading && this.wordDark() && this.isVeryDarkHex(run.color)
-      ? '#e5e7eb'
+    const darkAdjustedColor = !run.highlight && !run.shading && this.wordDark()
+      ? this.wordDarkRunColor(run.color)
       : run.color;
     const style: Record<string, string> = {
       'font-weight': run.bold ? '700' : (run.bold === false ? '400' : 'inherit'),

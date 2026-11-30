@@ -183,7 +183,7 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 3px 5px;
+  padding: 2px 5px;
   border: 1px solid #cbd5e1;
   border-radius: 3px;
   background: #fff;
@@ -277,7 +277,7 @@
 .op-icon-btn { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; }
 .op-titlebar .op-icon-btn { width: 24px; height: 24px; color: #262626; }
 .op-titlebar .op-icon-btn svg { width: 16px; height: 16px; }
-.op-text-btn { padding: 3px 8px; border-color: var(--op-border); border-radius: 2px; background: #fff; }
+.op-text-btn { padding: 2px 8px; border-color: var(--op-border); border-radius: 2px; background: #fff; }
 .op-text-btn:has(.op-icon-svg) { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 .op-text-btn .op-icon-svg { width: 14px; height: 14px; }
 .op-text-btn:disabled,
@@ -355,7 +355,7 @@
 .op-backstage-tile strong { font-size: 13px; font-weight: 600; }
 .op-backstage-tile span { font-size: 11px; color: #6b6b6b; }
 .op-backstage-meta { display: grid; gap: 8px; max-width: 560px; margin: 0 0 20px; }
-.op-backstage-meta > div { display: grid; grid-template-columns: 150px 1fr; gap: 10px; font-size: 12.5px; }
+.op-backstage-meta > div { display: grid; grid-template-columns: 150px 1fr; gap: 10px; font-size: 13px; }
 .op-backstage-meta dt { color: #6b6b6b; }
 .op-backstage-meta dd { margin: 0; }
 .op-backstage-actions { display: flex; gap: 8px; }
@@ -413,7 +413,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 5px;
+  padding: 2px 5px;
   border: 1px solid transparent;
   border-radius: 3px;
   background: transparent;
@@ -593,7 +593,7 @@
 .op-list-thumb i { display: flex; align-items: center; gap: 4px; font-style: normal; font-size: 9px; line-height: 10px; }
 .op-list-thumb b { font-weight: 400; min-width: 18px; text-align: right; }
 .op-list-thumb u { flex: 1; height: 1px; background: currentColor; opacity: 0.55; text-decoration: none; }
-.op-list-thumb i:nth-child(2) { padding-left: 7px; }
+.op-list-thumb i:nth-child(2) { padding-left: 8px; }
 .op-list-thumb i:nth-child(3) { padding-left: 14px; }
 .op-list-thumb[data-kind='bullet'] b {
   min-width: 0; width: 6px; height: 6px; margin: 0 1px; background: currentColor;
@@ -710,23 +710,23 @@
    Line Numbers 63, all on a y90 baseline). */
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] .op-rb-large {
   height: 72px; flex: 0 0 72px; flex-direction: column; justify-content: center;
-  align-items: center; align-content: center; padding: 0 3px; gap: 2px;
+  align-items: center; align-content: center; padding: 0 2px; gap: 2px;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] .op-rb-large .op-rb-icon {
   width: 24px; height: 24px; flex: 0 0 24px;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] .op-rb-large .op-rb-label {
-  display: block; font-size: 10.5px; line-height: 11px; text-align: center; max-width: 84px;
+  display: block; font-size: 11px; line-height: 11px; text-align: center; max-width: 84px;
 }
 /* Word keeps Breaks / Line Numbers / Hyphenation as 24 px rows in the same group. */
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] .op-rb:not(.op-rb-large) {
-  height: 24px; padding: 0 3px; gap: 4px; justify-content: flex-start;
+  height: 24px; padding: 0 2px; gap: 4px; justify-content: flex-start;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] .op-rb:not(.op-rb-large) .op-rb-icon {
   width: 16px; height: 16px; flex: 0 0 16px;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='pageSetup'] .op-rb:not(.op-rb-large) .op-rb-label {
-  font-size: 11.5px;
+  font-size: 12px;
 }
 /* Word's six page-setup buttons start 4 px further left (measured Margins x8 vs the
    plugin's 17); the sweep 0/-2/-4/-5/-6/-8/-10 bottoms out at -4. */
@@ -734,7 +734,7 @@
 /* Word's Proofing group: Spelling / Thesaurus / Word Count are 24 px rows, while
    Check Accessibility is a 72 px tile with a two-line label. */
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='proofing'] .op-rb.op-rb-large {
-  height: 24px; min-width: 0; padding: 0 2px; flex-direction: row; gap: 3px;
+  height: 24px; min-width: 0; padding: 0 2px; flex-direction: row; gap: 2px;
 }
 /* Word opens this group with its Editor command (8..48 px), but the plugin does
    not ship that service-backed command; no empty slot is reserved. */
@@ -751,7 +751,7 @@
   height: 72px; min-width: 68px; flex-direction: column; justify-content: flex-start; padding-top: 4px; gap: 2px;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='proofing'] .op-rb[data-id='accessibility'] .op-rb-label {
-  display: block; font-size: 10.5px; line-height: 11px; text-align: center; max-width: 64px;
+  display: block; font-size: 11px; line-height: 11px; text-align: center; max-width: 64px;
 }
 /* Word's Editing group stacks Find / Replace / Select with 16 px icons and a visible
    label on each 24 px row (three rows fill the 74 px group body). */
@@ -766,7 +766,7 @@
 }
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb[data-id='find'] { min-width: 55px; }
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb[data-id='replace'] { min-width: 73px; }
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-caret { width: 16px; min-width: 16px; }
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-caret { width: 20px; min-width: 20px; }
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb[data-id='selectAll'] { min-width: 60px; }
 /* Word's Editing group is 113 px wide in English; the Vietnamese rows need 76 px of
    button plus the group's 12 px padding, so the box is 88 px wide. */
@@ -833,7 +833,7 @@
 .op-ribbon-word .op-rb-group[data-group='tableStyleOptions'] .op-rb-row {
   /* Word's option grid: rows on Word's y7/33/59 (26 px pitch) with the icons on
      x627/730, so the row is pulled 12 px left and pushed 3 px down (measured). */
-  display: grid; grid-template-columns: 100px 100px; grid-auto-rows: 24px; gap: 2px 3px;
+  display: grid; grid-template-columns: 100px 100px; grid-auto-rows: 24px; gap: 2px 2px;
   margin-left: -12px; margin-top: 3px; max-width: none; align-content: flex-start;
 }
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='tableStyleOptions'] {
@@ -876,13 +876,13 @@
 .op-rb-toggle .op-rb-label {
   /* Word labels these toggles; the sweep 8.5 / 9 / 9.25 / 9.5 / 10 / 11 px bottoms out
      at 9.5 px (11.61 against 11.77 at 10 px), and 9.5 stays legible. */
-  display: inline; font-size: 9.5px; white-space: nowrap;
+  display: inline; font-size: 11px; white-space: nowrap;
 }
 .op-ribbon-word .op-rb-group-body { display: flex; flex-direction: column; gap: 0; max-height: none; }
 .op-rb-row { display: flex; align-items: center; flex-wrap: wrap; gap: 1px; }
-.op-rb-group { padding: 2px 3px 0; }
-.op-rb-large { min-width: 44px; padding: 3px 2px; }
-.op-rb-large .op-rb-label { font-size: 10.5px; max-width: 62px; }
+.op-rb-group { padding: 2px 2px 0; }
+.op-rb-large { min-width: 44px; padding: 2px 2px; }
+.op-rb-large .op-rb-label { font-size: 11px; max-width: 62px; }
 .op-ribbon-word .op-rb-group[data-group='pageSetup'] .op-rb[data-id='columnsMore'] {
   height: 26px; padding: 0 8px; border: 1px solid var(--op-word-border); border-radius: 2px;
 }/* Insert has 8 groups; Word still shows them all at 1440, so tighten this tab alone. */
@@ -894,20 +894,20 @@
   .op-rb-group { padding: 2px 2px 0; }
   .op-rb-large { min-width: 40px; padding: 2px 1px; }
   .op-rb-large .op-rb-label { max-width: 58px; }
-  .op-rb { padding: 0 3px; }
+  .op-rb { padding: 0 2px; }
   .op-ribbon-word .op-rb-select { max-width: 68px; }
-  .op-ribbon-word .op-rb { padding: 0 2px; font-size: 10.5px; }
+  .op-ribbon-word .op-rb { padding: 0 2px; font-size: 11px; }
 }
 /* Arrange: Word keeps these as small icon+label rows (Align/Group/Rotate/Selection
    Pane), not eight 60 px tiles, so the column flow stacks three per 74 px column. */
 .op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-split-block { height: 18px; }
 .op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-large {
-  flex-direction: row; justify-content: flex-start; gap: 3px;
-  min-width: 76px; height: 18px; padding: 0 3px;
+  flex-direction: row; justify-content: flex-start; gap: 2px;
+  min-width: 76px; height: 18px; padding: 0 2px;
 }
 .op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-large .op-rb-icon { width: 14px; height: 14px; flex: 0 0 14px; }
 .op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-large .op-rb-label {
-  max-width: 78px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 78px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 @media (max-width: 1366px) {
   .op-ribbon-word .op-rb-group[data-group='arrange'] .op-rb-large { min-width: 68px; }
@@ -922,21 +922,22 @@
 .op-rb-split > .op-rb { flex: 1 1 auto; }
 .op-rb-split-block { flex-direction: column; height: 74px; }
 .op-rb-split-block > .op-rb { height: auto; flex: 1 1 auto; }
-.op-rb-split-block > .op-rb-caret { width: 100%; height: 12px; flex: 0 0 12px; }
-.op-rb-caret { display: inline-flex; align-items: center; justify-content: center; width: 13px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.op-rb-split-block > .op-rb-caret { width: 100%; height: 20px; flex: 0 0 20px; }
+.op-rb-caret { display: inline-flex; align-items: center; justify-content: center; width: 20px; min-width: 20px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .op-rb-caret:hover { background: #f3f4f6; }
 .op-rb-caret-tri { width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid currentColor; }
 .op-rb-group { position: relative; }
-/* Word's dialog launcher: a small corner glyph at the group's bottom-right. */
-.op-rb-launcher { position: absolute; right: 3px; bottom: 3px; width: 12px; height: 12px; padding: 0; border: 0; background: none; cursor: pointer; }
-.op-rb-launcher-icon { display: block; width: 7px; height: 7px; margin: 2px; border-right: 1px solid #7a7a7a; border-bottom: 1px solid #7a7a7a; }
+/* Word's dialog launcher: a 20 px corner glyph at the group's bottom-right.
+   It is the mouse route to the Format/Paragraph panels in every ribbon mode. */
+.op-rb-launcher { position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 2px; background: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.op-rb-launcher-icon { display: block; width: 7px; height: 7px; margin: 0; border-right: 1px solid var(--op-word-muted, #6b6b6b); border-bottom: 1px solid var(--op-word-muted, #6b6b6b); }
 .op-rb-launcher:hover .op-rb-launcher-icon { border-color: #185abd; }
-.op-rb-menu { position: fixed; z-index: var(--op-z-menu, 80); min-width: 168px; padding: 3px 0; border: 1px solid #d0d0d0; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .14); }
+.op-rb-menu { position: fixed; z-index: var(--op-z-menu, 80); min-width: 168px; padding: 2px 0; border: 1px solid #d0d0d0; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .14); }
 .op-rb-menu button { display: block; width: 100%; padding: 5px 12px; border: 0; background: none; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
 .op-rb-menu button:hover { background: #f3f2f1; }
 .op-ribbon-word .op-rb-group[data-group='font'] .op-rb-row { width: auto; flex-wrap: nowrap; gap: 1px; }
 .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='font'] .op-rb-compact { width: 22px; min-width: 22px; padding: 0; }
-.op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='font'] .op-rb-swatch-btn { padding: 0 3px; gap: 2px; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='font'] .op-rb-swatch-btn { padding: 0 2px; gap: 2px; }
 .op-rb-fontname { width: 150px; max-width: 150px; }
 .op-ribbon-word .op-rb-group[data-group='font'] .op-rb-size { width: 54px; }
 .op-rb-highlight { position: relative; }
@@ -949,7 +950,7 @@
 .op-ribbon-word .op-rb-style-card { border: 0; width: 74px; height: 68px; }.op-ribbon-word .op-rb-style-card:hover { background: #f3f2f1; border: 0; }
 .op-ribbon-word .op-rb-style-card.op-rb-active { border: 1px solid #0f6cbd; background: #dce9f8; }
 .op-ribbon-word .op-rb-style-more { width: 22px; max-width: 22px; height: 68px; padding: 0; }
-.op-rb-styles { display: flex; align-items: stretch; gap: 3px; }
+.op-rb-styles { display: flex; align-items: stretch; gap: 2px; }
 .op-rb-style-card {
   display: flex;
   flex-direction: column;
@@ -968,8 +969,8 @@
 .op-rb-style-card.op-rb-active { border-color: #0f6cbd; background: #eff6ff; }
 .op-rb-style-preview { font-family: 'Times New Roman', serif; font-size: 16px; line-height: 1.1; }
 /* Word's gallery shows each style's name rendered in that style. */
-.op-rb-style-name { font-family: 'Times New Roman', serif; font-size: 10px; line-height: 1.15; color: #262626; max-width: 72px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.op-rb-style-sub { font-family: 'Times New Roman', serif; font-size: 9.5px; line-height: 1.1; color: #6b6b6b; white-space: nowrap; }
+.op-rb-style-name { font-family: 'Times New Roman', serif; font-size: 11px; line-height: 1.15; color: #262626; max-width: 72px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.op-rb-style-sub { font-family: 'Times New Roman', serif; font-size: 11px; line-height: 1.1; color: #605e5c; white-space: nowrap; }
 .op-ribbon-word:not(.op-ribbon-single) .op-rb-styles .op-rb-style-card { height: 68px; justify-content: center; gap: 2px; }
 /* Word's classic gallery shows five 64x56 tiles plus the gallery caret (measured
    from the live Home ribbon at 1280/1440), not two oversized tiles. */
@@ -977,15 +978,15 @@
   width: 362px; padding: 0; border: 0; gap: 4px; background: transparent;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-card {
-  width: 64px; flex: 0 0 64px; height: 56px; border: 1px solid #4a4a4a; border-radius: 6px;
-  flex-direction: column; justify-content: center; gap: 1px; padding: 0 3px; background: transparent;
+  width: 64px; flex: 0 0 64px; height: 56px; border: 1px solid #c8c6c4; border-radius: 2px;
+  flex-direction: column; justify-content: center; gap: 1px; padding: 0 2px; background: var(--op-word-surface, #fff);
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-card.op-rb-active { border-color: #ffffff; }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-name {
-  font-size: 11.5px; line-height: 13px; max-width: 56px;
+  font-size: 12px; line-height: 13px; max-width: 56px;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-sub {
-  font-size: 9px; line-height: 11px; color: #d2d0ce; max-width: 56px;
+  font-size: 11px; line-height: 12px; color: #605e5c; max-width: 56px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-styles .op-rb-style-more-btn { height: 56px; }
@@ -1000,7 +1001,7 @@
 .op-rb-style-card[data-style='Quote'] .op-rb-style-name { font-size: 11px; font-style: italic; }
 .op-rb-style-card .op-rb-style-more { max-width: 92px; height: 68px; }
 .op-rb-style-buttons { display: flex; align-items: center; gap: 2px; }
-.op-rb-style-text { height: 28px; padding: 0 7px; border: 1px solid transparent; border-radius: 2px; background: none; color: inherit; font-size: 11px; white-space: nowrap; cursor: pointer; }
+.op-rb-style-text { height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: 2px; background: none; color: inherit; font-size: 11px; white-space: nowrap; cursor: pointer; }
 .op-rb-style-text:hover { background: #f3f4f6; border-color: #e5e7eb; }
 .op-rb-style-text.op-rb-active { background: #dbeafe; border-color: #93c5fd; }
 .op-rb-style-buttons .op-rb-style-more { height: 28px; max-width: 38px; }
@@ -1017,7 +1018,7 @@
 
 .op-workspace { position: relative; flex: 1; min-height: 0; overflow: auto; background: #f3f2f1; overscroll-behavior: contain; }
 
-.op-start { max-width: 1040px; margin: 0 auto; padding: 36px 28px; }
+.op-start { max-width: 1040px; min-height: 100%; margin: 0 auto; padding: 36px 28px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
 .op-start-head {
   display: flex;
   flex-wrap: wrap;
@@ -1059,8 +1060,8 @@
 .op-app-card:hover { border-color: #115ea3; box-shadow: 0 4px 14px rgba(17, 94, 163, .12); transform: translateY(-1px); }
 .op-app-svg { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; grid-row: span 2; }
 .op-app-letter { width: 34px; height: 34px; grid-row: span 2; }
-.op-app-name { font-weight: 600; font-size: 13.5px; color: #242424; }
-.op-app-desc { color: #616161; font-size: 11.5px; }
+.op-app-name { font-weight: 600; font-size: 13px; color: #242424; }
+.op-app-desc { color: #616161; font-size: 12px; }
 .op-drop-hint {
   margin-top: 20px;
   padding: 20px;
@@ -1072,7 +1073,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .op-drop-hint .op-icon-svg { width: 16px; height: 16px; color: #115ea3; }
 
@@ -1164,7 +1165,7 @@
 .op-style-preview[data-style='NoSpacing'] { line-height: 1; }
 .op-word-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; display: block; touch-action: none; }
 .op-word-ink.op-ink-active { pointer-events: auto; cursor: crosshair; }
-.op-equation { margin-inline-start: 4px; padding: 0 3px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; font-size: 11px; white-space: nowrap; }
+.op-equation { margin-inline-start: 4px; padding: 0 2px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; font-size: 11px; white-space: nowrap; }
 .op-equation-inline { display: inline-flex; align-items: center; gap: 2px; padding: 1px 4px; border-color: #dbeafe; background: #f8fafc; color: #111827; vertical-align: baseline; }
 .op-equation math { font-family: 'Cambria Math', 'Times New Roman', serif; font-size: 13px; color: #111827; }
 .op-word-chart { display: inline-block; max-width: 100%; margin: 4px 0; padding: 4px 6px; border: 1px solid #e5e7eb; background: #fff; vertical-align: top; }
@@ -1267,15 +1268,15 @@
   overflow: hidden;
   /* Word hangs its ticks from the top edge: 1/8", 1/4", 1/2" and 1" get longer. */
   background:
-    repeating-linear-gradient(to right, #8a8a8a 0 1px, transparent 1px 12px) 0 0/100% 3px no-repeat,
-    repeating-linear-gradient(to right, #8a8a8a 0 1px, transparent 1px 24px) 0 0/100% 4px no-repeat,
-    repeating-linear-gradient(to right, #8a8a8a 0 1px, transparent 1px 48px) 0 0/100% 5px no-repeat,
-    repeating-linear-gradient(to right, #8a8a8a 0 1px, transparent 1px 96px) 0 0/100% 6px no-repeat,
+    repeating-linear-gradient(to right, #6b6b6b 0 1px, transparent 1px 12px) 0 0/100% 3px no-repeat,
+    repeating-linear-gradient(to right, #6b6b6b 0 1px, transparent 1px 24px) 0 0/100% 4px no-repeat,
+    repeating-linear-gradient(to right, #6b6b6b 0 1px, transparent 1px 48px) 0 0/100% 5px no-repeat,
+    repeating-linear-gradient(to right, #6b6b6b 0 1px, transparent 1px 96px) 0 0/100% 6px no-repeat,
     #fff;
 }
-.op-word-ruler-num { position: absolute; top: 6px; font-size: 9px; line-height: 1; color: #6b6b6b; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
-.op-word-ruler-margin { position: absolute; top: 0; width: 6px; height: 6px; border: 1px solid #8a8a8a; background: #fff; transform: translateX(-3px); }
-.op-word-ruler-indent { position: absolute; top: 8px; width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid #8a8a8a; transform: translateX(-3px); }
+.op-word-ruler-num { position: absolute; top: 5px; font-size: 11px; line-height: 1; color: #4b4b4b; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.op-word-ruler-margin { position: absolute; top: 0; width: 6px; height: 6px; border: 1px solid #6b6b6b; background: #fff; transform: translateX(-3px); }
+.op-word-ruler-indent { position: absolute; top: 8px; width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid #6b6b6b; transform: translateX(-3px); }
 .op-word-stage.op-word-dark .op-word-page { background: #1f2937 !important; color: #e5e7eb; border-color: #374151 !important; }
 .op-word-stage.op-word-dark .op-word-p { color: #e5e7eb; }
 .op-word-stage.op-word-dark .op-word-table td { border-color: #525252; box-shadow: inset 0 0 0 1px #525252; }
@@ -1341,7 +1342,7 @@
 .op-word-nav .op-nav-tabs { border-bottom: 1px solid #e5e5e5; margin-bottom: 6px; }
 .op-word-nav .op-nav-tab { height: 26px; }
 /* Word's Navigation tree is plain text indented by level, no H1/H2 chips. */
-.op-word-nav .op-note-item { border: 0; background: none; padding: 3px 6px; font-size: 12px; }
+.op-word-nav .op-note-item { border: 0; background: none; padding: 2px 6px; font-size: 12px; }
 .op-word-nav .op-note-item:hover { background: #f3f2f1; }
 .op-word-nav .op-nav-level-2 { padding-left: 20px; }
 .op-word-nav .op-nav-level-3 { padding-left: 34px; }
@@ -1435,7 +1436,7 @@
 .op-ppt-shape[data-kind='image'] { background: repeating-linear-gradient(45deg, #f3f4f6, #f3f4f6 6px, #e5e7eb 6px, #e5e7eb 12px); }
 .op-ppt-shape[data-kind='video'], .op-ppt-shape[data-kind='audio'] { display: flex; align-items: center; justify-content: center; background: #111827; color: #fff; }
 .op-ppt-thumb-hidden { opacity: .45; }
-.op-ppt-thumb-badge { position: absolute; right: 2px; top: 2px; padding: 0 3px; background: #991b1b; color: #fff; font-size: 9px; }
+.op-ppt-thumb-badge { position: absolute; right: 2px; top: 2px; padding: 0 2px; background: #991b1b; color: #fff; font-size: 9px; }
 .op-ppt-notes { min-height: 120px; resize: vertical; font: inherit; }
 
 /* Office 365-style Word ribbon */
@@ -1449,12 +1450,12 @@
    gap, caption 16 px pinned to the bottom (measured live: 306x92 at 1912x875).
    The height is a minimum so a taller group grows instead of clipping its rows. */
 .op-ribbon-word:not(.op-ribbon-single) .op-rb-group { height: auto; min-height: 92px; padding-top: 2px; }
-.op-ribbon-word:not(.op-ribbon-single) .op-rb-group-body { gap: 3px 1px; max-height: none; flex: 0 0 auto; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb-group-body { gap: 2px 1px; max-height: none; flex: 0 0 auto; }
 .op-ribbon-word:not(.op-ribbon-single) .op-rb-group-label {
   height: 16px; font-size: 10px; line-height: 16px; padding: 0; margin-top: auto;
 }
 .op-shell-dark .op-ribbon-word:not(.op-ribbon-single) .op-rb-group-label { color: #d2d0ce; }
-.op-ribbon-word:not(.op-ribbon-single) .op-rb { min-width: 28px; justify-content: center; padding: 0 3px; flex: 0 0 auto; }
+.op-ribbon-word:not(.op-ribbon-single) .op-rb { min-width: 28px; justify-content: center; padding: 0 2px; flex: 0 0 auto; }
 .op-ribbon-word:not(.op-ribbon-single) .op-rb-caret { width: 24px; }
 /* Word's classic ribbon packs a group column-major: one 74 px column holds either a
    large button or three 24 px rows. Groups that mix both (Review > Comments, Layout >
@@ -1494,11 +1495,11 @@
 .op-rb-group:last-of-type { border-right: 0; }
 .op-rb-group-body { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 1px; max-height: none; }
 .op-rb-group-label { margin-top: auto; text-align: center; font-size: 11px; color: #4a4a4a; padding: 2px 0 4px; white-space: nowrap; }
-.op-rb { display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 5px; border: 1px solid transparent; border-radius: 2px; background: none; font-size: 11.5px; color: inherit; cursor: pointer; white-space: nowrap; }
+.op-rb { display: inline-flex; align-items: center; gap: 2px; height: 24px; padding: 0 5px; border: 1px solid transparent; border-radius: 2px; background: none; font-size: 12px; color: inherit; cursor: pointer; white-space: nowrap; }
 .op-rb:hover:not(:disabled) { background: #f3f4f6; border-color: #e5e7eb; }
 .op-rb.op-rb-active { background: #dbeafe; border-color: #93c5fd; }
 .op-rb:disabled { opacity: .45; cursor: default; }
-.op-rb-large { flex-direction: column; justify-content: flex-start; height: 74px; min-width: 60px; padding: 3px 6px; line-height: 1.15; text-align: center; }
+.op-rb-large { flex-direction: column; justify-content: flex-start; height: 74px; min-width: 60px; padding: 2px 6px; line-height: 1.15; text-align: center; }
 .op-rb-compact { padding: 0 4px; min-width: 24px; justify-content: center; }
 .op-rb-large .op-rb-label { white-space: normal; font-size: 11px; line-height: 1.15; }
 .op-rb-glyph { font-weight: 600; font-size: 12px; }
@@ -1508,7 +1509,7 @@
 .op-icon-btn .op-icon-svg { width: 15px; height: 15px; }
 .op-rb-large .op-rb-icon { width: 32px; height: 32px; margin-bottom: 2px; }
 .op-rb-large .op-rb-glyph { font-size: 22px; }
-.op-rb-select { height: 24px; border: 1px solid #d1d5db; border-radius: 2px; background: #fff; font-size: 11px; padding: 0 3px; max-width: 118px; }
+.op-rb-select { height: 24px; border: 1px solid #d1d5db; border-radius: 2px; background: #fff; font-size: 11px; padding: 0 2px; max-width: 118px; }
 .op-rb-size { max-width: 58px; }
 .op-rb-style { max-width: 136px; }
 .op-rb-color { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 24px; cursor: pointer; border: 1px solid transparent; border-radius: 2px; }
@@ -1541,7 +1542,7 @@
    sit side by side instead of stacking into the classic 74 px block. */
 .op-ribbon-single .op-rb-split-block { flex-direction: row; height: auto; align-items: center; }
 .op-ribbon-single .op-rb-split-block > .op-rb { height: 28px; flex: 0 0 auto; }
-.op-ribbon-single .op-rb-split-block > .op-rb-caret { width: 14px; height: 28px; flex: 0 0 14px; }
+.op-ribbon-single .op-rb-split-block > .op-rb-caret { width: 20px; height: 28px; flex: 0 0 20px; }
 /* Dropdown buttons stack label over caret in the classic ribbon; the single line
    keeps icon, label and caret on one row. */
 .op-ribbon-single .op-rb-drop { flex-direction: row; height: 28px; gap: 4px; }
@@ -1560,7 +1561,7 @@
 .op-word-count-list > div { display: flex; justify-content: space-between; border-bottom: 1px dashed #e5e7eb; padding: 2px 0; font-size: 12px; }
 .op-word-count-list dt { color: #4b5563; }
 .op-word-count-list dd { margin: 0; font-weight: 600; }
-.op-shortcut-list { display: grid; gap: 3px; margin: 4px 0; }
+.op-shortcut-list { display: grid; gap: 2px; margin: 4px 0; }
 .op-shortcut-list > div { display: flex; align-items: center; gap: 4px; font-size: 12px; }
 .op-shortcut-list kbd { padding: 0 4px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 10px; }
 .op-shortcut-list span { margin-left: auto; color: #4b5563; }
@@ -1590,7 +1591,7 @@
 .op-effects-duration input { width: 70px; height: 24px; border: 1px solid var(--op-border); font: inherit; }
 .op-effects-selected { color: #6b7280; font-size: 11px; }
 .op-animation-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.op-animation-list li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 6px; border: 1px solid var(--op-border); background: #fff; }
+.op-animation-list li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 6px; border: 1px solid var(--op-border); background: #fff; }
 
 .op-pdf-stage { display: flex; flex-direction: column; height: 100%; min-height: 560px; background: #525659; }
 .op-pdf-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--op-border); background: #f3f4f6; }
@@ -1652,6 +1653,24 @@
   color: #4b5563;
 }
 
+/* Status bar keeps short, icon-led items: long sentences are tooltips now. */
+.op-status-hint { color: var(--op-word-muted, #6b7280); }
+.op-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: var(--op-word-accent, #115ea3);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
 .op-erp-drawer {
   position: absolute;
   top: 0;
@@ -1691,7 +1710,7 @@
 .op-style-row:hover { background: #f3f2f1; border-color: #e5e5e5; }
 .op-style-row-active { background: #dce9f8; border-color: #b7d3f2; }
 .op-style-row-preview { width: 34px; font-family: 'Times New Roman', serif; font-size: 15px; }
-.op-style-row-name { font-size: 12.5px; }
+.op-style-row-name { font-size: 13px; }
 .op-style-row[data-style='Title'] .op-style-row-preview { font-size: 18px; font-weight: 600; }
 .op-style-row[data-style='Subtitle'] .op-style-row-preview { color: #595959; }
 .op-style-row[data-style='Heading1'] .op-style-row-preview { font-size: 17px; font-weight: 700; color: #2f5496; }
@@ -1732,7 +1751,7 @@
 .op-chart-svg { width: 100%; max-width: 480px; height: auto; display: block; }
 .op-pivot-table { border-collapse: collapse; width: 100%; font-size: 12px; }
 .op-pivot-table th,
-.op-pivot-table td { border: 1px solid var(--op-border); padding: 3px 6px; text-align: left; }
+.op-pivot-table td { border: 1px solid var(--op-border); padding: 2px 6px; text-align: left; }
 .op-pivot-table thead th { background: #f3f4f6; color: #374151; }
 .op-pivot-total th,
 .op-pivot-total td { font-weight: 600; background: #f9fafb; }
@@ -1914,7 +1933,7 @@
   border: 0;
   background: transparent;
   color: var(--op-word-text);
-  padding: 3px 6px;
+  padding: 2px 6px;
   border-radius: 4px;
   font-size: 13px;
   font-weight: 600;
@@ -1930,7 +1949,7 @@
   align-items: center;
   gap: 4px;
   height: 24px;
-  padding: 0 7px;
+  padding: 0 8px;
   border: 0;
   border-radius: 4px;
   background: transparent;
@@ -1945,7 +1964,7 @@
 .op-shell-word .op-save-state { color: inherit; font-size: 11px; }
 
 .op-title-crumb {
-  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 7px;
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px;
   border: 1px solid transparent; border-radius: 4px; background: transparent;
   color: var(--op-word-muted); font-size: 11px; cursor: pointer; flex: none;
 }
@@ -2040,7 +2059,7 @@
   height: 30px;
   padding: 0 11px;
   border-radius: 4px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--op-word-text);
 }
 .op-shell-word .op-file-tab { font-weight: 500; }
@@ -2201,7 +2220,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 2px;
   width: 100%;
   padding: 8px 10px;
   margin-bottom: 6px;
@@ -2214,7 +2233,7 @@
 }
 .op-nav-page-card:hover { border-color: var(--op-word-accent); background: var(--op-word-subtle); }
 .op-nav-page-card.op-nav-page-active { border-color: var(--op-word-accent); background: var(--op-word-active-bg); }
-.op-nav-page-num { font-weight: 600; font-size: 11.5px; color: var(--op-word-accent); }
+.op-nav-page-num { font-weight: 600; font-size: 12px; color: var(--op-word-accent); }
 .op-nav-page-snippet { font-size: 11px; color: var(--op-word-muted); line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-group {
   border-right: 1px solid var(--op-word-border);
@@ -2239,18 +2258,17 @@
   grid-area: auto !important;
   height: auto !important;
 }
-/* Word's single-line ribbon has no group launchers: the same dialogs stay
-   reachable from the "More options" popover, so the inline "..." glyph does not
-   compete with the real ribbon overflow button. */
-.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-group:has(> .op-rb-launcher) { padding-right: 0; }
-.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-launcher { display: none; }
+/* Word's single-line ribbon keeps the group launcher: it is the only mouse
+   route to the Format/Paragraph panels there (BUG-249). The group reserves the
+   corner so the 20 px target never sits on top of a control. */
+.op-shell-word .op-ribbon-word.op-ribbon-single .op-rb-group:has(> .op-rb-launcher) { padding-right: 20px; }
 /* Word Layout "Paragraph" group: labelled numeric spinners (Indent / Spacing). */
 /* Word's References tab: the footnote/endnote tiles are about 62 px wide and stack
    their two-line label under the icon; the show/next commands stay 24 px rows. */
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb[data-id='insertFootnote'],
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb[data-id='insertEndnote'] {
   flex-direction: column; width: 62px; min-width: 62px; height: 72px;
-  justify-content: flex-start; gap: 3px; padding-top: 6px;
+  justify-content: flex-start; gap: 2px; padding-top: 6px;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb[data-id='insertFootnote'] .op-rb-icon,
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb[data-id='insertEndnote'] .op-rb-icon {
@@ -2261,13 +2279,13 @@
   white-space: normal; display: block; font-size: 11px; line-height: 1.15; text-align: center; max-width: 60px;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb:not([data-id='insertFootnote']):not([data-id='insertEndnote']) {
-  height: 24px; padding: 0 3px; gap: 4px; justify-content: flex-start;
+  height: 24px; padding: 0 2px; gap: 4px; justify-content: flex-start;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb:not([data-id='insertFootnote']):not([data-id='insertEndnote']) .op-rb-icon {
   width: 16px; height: 16px; flex: 0 0 16px;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-group[data-group='notes'] .op-rb:not([data-id='insertFootnote']):not([data-id='insertEndnote']) .op-rb-label {
-  display: inline; font-size: 11.5px; white-space: nowrap;
+  display: inline; font-size: 12px; white-space: nowrap;
 }
 /* Word puts Previous / Next in cells as wide as the labelled buttons either side; the
    plugin keeps the arrows glyph-only but on Word's column centres. The classic column
@@ -2310,8 +2328,8 @@
 .op-shell-word .op-rb-metric-stepper { display: inline-flex; flex-direction: column; margin-left: 2px; }
 .op-shell-word .op-rb-metric-step {
   position: relative;
-  width: 14px;
-  height: 9px;
+  width: 20px;
+  height: 12px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -2509,9 +2527,9 @@
 .op-shell-word .op-ribbon-word.op-ribbon-single[data-tab='insert'] .op-rb {
   min-width: 0; width: auto; padding: 0 4px; justify-content: flex-start;
 }
-.op-rb-swatch-btn { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; }
+.op-rb-swatch-btn { display: inline-flex; align-items: center; gap: 2px; padding: 0 5px; }
 .op-rb-swatch-glyph { font-weight: 700; font-size: 14px; line-height: 1; padding: 0 2px; border-bottom: 3px solid #000; }
-.op-rb-highlight-chip { font-weight: 700; font-size: 11.5px; line-height: 1; padding: 1px 3px; border-bottom: 3px solid #ffff00; background: rgba(255, 255, 0, .25); border-radius: 2px; }
+.op-rb-highlight-chip { font-weight: 700; font-size: 12px; line-height: 1; padding: 1px 2px; border-bottom: 3px solid #ffff00; background: rgba(255, 255, 0, .25); border-radius: 2px; }
 .op-rb-drop { gap: 4px; }
 .op-rb-style-pill {
   display: inline-flex;
@@ -2537,12 +2555,12 @@
   border-radius: 3px;
   background: var(--op-word-subtle);
   font-family: 'Times New Roman', serif;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 .op-style-pill-aa[data-style^='Heading'] { color: #2f5496; font-weight: 700; }
 .op-shell-word.op-shell-dark .op-style-pill-aa[data-style^='Heading'] { color: #70b7ff; }
-.op-style-pill-aa[data-style='Title'] { font-weight: 700; font-size: 12.5px; }
+.op-style-pill-aa[data-style='Title'] { font-weight: 700; font-size: 13px; }
 .op-style-pill-aa[data-style='Quote'] { font-style: italic; }
 .op-ribbon-display-btn { margin-left: auto !important; flex: none; width: 28px; padding: 0 !important; justify-content: center; }
 .op-rb-group.op-rb-hidden-group { display: none !important; }
@@ -2569,7 +2587,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 12px 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--op-word-muted);
   border-bottom: 1px solid var(--op-word-border);
   margin-bottom: 4px;
@@ -2587,7 +2605,7 @@
   background: transparent;
   color: var(--op-word-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   text-align: left;
   cursor: pointer;
 }
@@ -2615,12 +2633,12 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 7px 14px;
+  padding: 8px 14px;
   border: 0;
   background: transparent;
   color: var(--op-word-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   text-align: left;
   cursor: pointer;
 }
@@ -2651,8 +2669,8 @@
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  background: var(--op-word-canvas);
-  border-bottom: 1px solid var(--op-word-border);
+  background: transparent;
+  border-bottom: 0;
   overflow: hidden;
   user-select: none;
   z-index: 5;
@@ -2720,7 +2738,7 @@
 
 .op-nav-float-btn {
   position: absolute;
-  top: 12px;
+  top: 24px;
   left: 14px;
   margin: 0;
   z-index: 8;
@@ -2730,7 +2748,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--op-word-border);
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--op-word-surface);
   color: var(--op-word-text);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
@@ -2770,12 +2788,12 @@
 }
 .op-shell-word .op-nav-search-icon { color: var(--op-word-muted); }
 .op-shell-word .op-nav-tabs { border-bottom: 1px solid var(--op-word-border); margin-bottom: 8px; }
-.op-shell-word .op-nav-tab { color: var(--op-word-muted); font-size: 11.5px; padding: 2px 4px; height: 28px; white-space: nowrap; }
+.op-shell-word .op-nav-tab { color: var(--op-word-muted); font-size: 12px; padding: 2px 4px; height: 28px; white-space: nowrap; }
 .op-shell-word .op-nav-tab:hover { background: var(--op-word-subtle); }
 .op-shell-word .op-nav-tab-active { color: var(--op-word-accent); box-shadow: inset 0 -2px 0 var(--op-word-accent); font-weight: 600; }
-.op-nav-filter-row { display: flex; align-items: center; gap: 10px; margin: 4px 0 6px; font-size: 11.5px; color: var(--op-word-muted); }
-.op-nav-filter-row .op-hf-check { margin: 0; color: inherit; font-size: 11.5px; }
-.op-nav-match-bar { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--op-word-muted); margin-bottom: 6px; }
+.op-nav-filter-row { display: flex; align-items: center; gap: 10px; margin: 4px 0 6px; font-size: 12px; color: var(--op-word-muted); }
+.op-nav-filter-row .op-hf-check { margin: 0; color: inherit; font-size: 12px; }
+.op-nav-match-bar { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--op-word-muted); margin-bottom: 6px; }
 .op-nav-match-btns { display: flex; gap: 2px; }
 .op-nav-replace-actions { display: flex; gap: 6px; margin-bottom: 8px; }
 .op-nav-replace-all { height: 26px; padding: 0 10px; border-radius: 4px; font-size: 12px; }
@@ -2821,7 +2839,7 @@
 }
 .op-comment-unread-card { border-left: 3px solid var(--op-word-accent) !important; }
 .op-comment-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.op-comment-meta .op-comment-date { margin-left: 0; font-size: 10.5px; }
+.op-comment-meta .op-comment-date { margin-left: 0; font-size: 11px; }
 .op-comment-head-actions { display: flex; gap: 2px; opacity: .65; transition: opacity .15s; flex: none; }
 .op-comment-card-floating:hover .op-comment-head-actions { opacity: 1; }
 .op-comment-head-actions .op-icon-btn { width: 24px; height: 24px; border-radius: 4px; color: var(--op-word-muted); }
@@ -2912,7 +2930,7 @@
   --op-filter-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23adadad' d='M2.22 4.47a.75.75 0 0 1 1.06 0L6 7.19l2.72-2.72a.75.75 0 0 1 1.06 1.06L6.53 8.78a.75.75 0 0 1-1.06 0L2.22 5.53a.75.75 0 0 1 0-1.06Z'/%3E%3C/svg%3E");
   background-image: var(--op-filter-arrow);
 }
-.op-comment-para-tag { margin-left: auto; font-size: 10.5px; color: var(--op-word-muted); }
+.op-comment-para-tag { margin-left: auto; font-size: 11px; color: var(--op-word-muted); }
 .op-comment-compose-input {
   border-radius: 6px;
   border: 1.5px solid var(--op-word-accent);
@@ -3007,21 +3025,21 @@
 .op-popover-active { background: var(--op-word-active-bg, #ebf3fc); color: var(--op-word-accent, #115ea3); font-weight: 600; }
 .op-popover-item .op-icon-svg { width: 15px; height: 15px; flex: none; }
 .op-popover-item kbd { margin-left: auto; font-size: 10px; color: var(--op-word-muted, #6b7280); border: 0; background: none; }
-.op-popover-desc-item { align-items: flex-start; padding: 7px 8px; }
+.op-popover-desc-item { align-items: flex-start; padding: 8px 8px; }
 .op-popover-col { display: flex; flex-direction: column; gap: 2px; }
 .op-popover-col strong { font-size: 12px; font-weight: 600; }
 .op-popover-col small { font-size: 11px; color: var(--op-word-muted, #6b7280); line-height: 1.25; }
-.op-table-grid { display: grid; grid-template-columns: repeat(10, 18px); gap: 2px; padding: 2px 4px 6px; }
+.op-table-grid { display: grid; grid-template-columns: repeat(10, 20px); gap: 2px; padding: 2px 4px 6px; }
 .op-table-grid-cell {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   padding: 0;
   border: 1px solid var(--op-word-border, #c8c6c4);
   background: var(--op-word-surface, #fff);
   cursor: pointer;
 }
 .op-table-grid-hot { border-color: #115ea3; background: rgba(17, 94, 163, .22); }
-.op-color-grid { display: grid; grid-template-columns: repeat(10, 18px); gap: 3px; padding: 2px 4px 4px; }
+.op-color-grid { display: grid; grid-template-columns: repeat(10, 18px); gap: 2px; padding: 2px 4px 4px; }
 .op-color-swatch {
   width: 18px;
   height: 18px;
@@ -3104,7 +3122,7 @@
 .op-shell-word .op-context-menu button:hover { background: var(--op-word-subtle); }
 .op-shell-word .op-context-menu .op-icon-svg { width: 15px; height: 15px; color: var(--op-word-muted); flex: none; }
 .op-ctx-label { flex: 1; }
-.op-ctx-key { font-size: 10.5px; color: var(--op-word-muted); border: 0; background: none; font-family: inherit; }
+.op-ctx-key { font-size: 11px; color: var(--op-word-muted); border: 0; background: none; font-family: inherit; }
 
 .op-mini-select {
   height: 24px;
@@ -3112,8 +3130,8 @@
   border-radius: 3px;
   background: var(--op-word-surface, #fff);
   color: var(--op-word-text, #1f2937);
-  font-size: 11.5px;
-  padding: 0 3px;
+  font-size: 12px;
+  padding: 0 2px;
 }
 .op-mini-font { width: 92px; }
 .op-mini-size { width: 44px; }
@@ -3137,7 +3155,7 @@
   border-top: 1px solid var(--op-word-border);
   background: var(--op-word-chrome-bg);
   color: var(--op-word-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .op-shell-word .op-status-btn { border-radius: 3px; color: var(--op-word-muted); height: 21px; padding: 0 5px; display: inline-flex; align-items: center; gap: 4px; }
@@ -3179,6 +3197,35 @@
 .op-shell-word ::-webkit-scrollbar-track { background: transparent; }
 .op-shell-word ::-webkit-scrollbar-thumb { background: rgba(120, 120, 120, .35); border-radius: 4px; }
 .op-shell-word ::-webkit-scrollbar-thumb:hover { background: rgba(120, 120, 120, .55); }
+
+/* SHARP theme (BUG-257): chrome in the Word shell uses the 2 px radius scale.
+   Document shape/picture previews keep their own radii because they depict the
+   object, not the UI. */
+.op-shell-word .op-rb,
+.op-shell-word .op-rb-split,
+.op-shell-word .op-rb-caret,
+.op-shell-word .op-rb-launcher,
+.op-shell-word .op-rb-style-card,
+.op-shell-word .op-rb-menu,
+.op-shell-word .op-popover,
+.op-shell-word .op-popover-item,
+.op-shell-word .op-icon-btn,
+.op-shell-word .op-status-btn,
+.op-shell-word .op-tab,
+.op-shell-word .op-file-tab,
+.op-shell-word .op-titlebar button,
+.op-shell-word .op-comment-card,
+.op-shell-word .op-comments-panel,
+.op-shell-word .op-info-drawer,
+.op-shell-word .op-warning-banner,
+.op-shell-word .op-primary,
+.op-shell-word .op-text-btn,
+.op-office-root .op-start-head,
+.op-office-root .op-app-card,
+.op-office-root .op-drop-hint,
+.op-office-root .op-start-card {
+  border-radius: 2px;
+}
 
 @media (max-width: 1179px) {
   .op-shell-word .op-workspace-panel-right { padding-right: 0; }
@@ -3225,6 +3272,7 @@
   .op-shell-word .op-title-center, .op-shell-word .op-title-right, .op-shell-word .op-tabstrip-right { display: none; }
   .op-mobile-quick-actions { display: inline-flex; align-items: center; gap: 2px; flex: none; }
   .op-title-crumb, .op-word-save-pill { display: none; }
+  .op-status-lang { display: none; }
   .op-shell-word .op-ribbon-word {
     display: flex !important;
     height: auto;
@@ -3258,6 +3306,37 @@
   .op-shell-word .op-ribbon-word .op-rb-overflow { display: none; }
   .op-shell-word .op-ribbon-word .op-rb-group.op-rb-hidden-group { display: flex !important; }
   .op-shell-word .op-ribbon-word .op-rb { height: 40px; min-height: 40px; min-width: 40px; padding: 0 8px; flex-direction: row; gap: 4px; }
+  /* BUG-252: the ribbon scrolls sideways on phones but gave no hint that more
+     commands exist. Scroll shadows appear only on a side that can scroll. */
+  .op-shell-word .op-ribbon-word {
+    background-image:
+      linear-gradient(to right, var(--op-word-ribbon-bg, #fff) 30%, rgb(255 255 255 / 0)),
+      linear-gradient(to left, var(--op-word-ribbon-bg, #fff) 30%, rgb(255 255 255 / 0)),
+      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / .18), rgb(0 0 0 / 0)),
+      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / .18), rgb(0 0 0 / 0));
+    background-position: 0 0, 100% 0, 0 0, 100% 0;
+    background-repeat: no-repeat;
+    background-size: 28px 100%, 28px 100%, 10px 100%, 10px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+  .op-shell-word.op-shell-dark .op-ribbon-word {
+    background-image:
+      linear-gradient(to right, var(--op-word-ribbon-bg, #292929) 30%, rgb(41 41 41 / 0)),
+      linear-gradient(to left, var(--op-word-ribbon-bg, #292929) 30%, rgb(41 41 41 / 0)),
+      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / .5), rgb(0 0 0 / 0)),
+      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / .5), rgb(0 0 0 / 0));
+  }
+  /* Same affordance for the document tab strip and the sheet tabs. */
+  .op-tabs,
+  .op-sheet-tabs {
+    background-image:
+      linear-gradient(to right, var(--op-word-surface, #fff) 30%, rgb(255 255 255 / 0)),
+      linear-gradient(to left, var(--op-word-surface, #fff) 30%, rgb(255 255 255 / 0));
+    background-position: 0 0, 100% 0;
+    background-repeat: no-repeat;
+    background-size: 20px 100%, 20px 100%;
+    background-attachment: local, local;
+  }
   .op-word-table-wrap { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .op-word-header:not(.op-word-hf-editing):empty,
   .op-word-footer:not(.op-word-hf-editing):empty { display: none; }
@@ -3269,7 +3348,19 @@
   .op-shell-word .op-tab,
   .op-shell-word .op-file-tab { height: 40px; padding: 0 10px; white-space: nowrap; flex-shrink: 0; }
   .op-word-stage { padding: 6px; justify-content: flex-start; }
-  .op-word-page { width: 100%; min-height: auto; padding: 20px 14px; contain: none; }
+  /* BUG-251: keep the 816 px A4 text column and scale the whole page with
+     `--op-word-fit` (set from TS). Re-flowing the page into a 360 px column
+     broke margins, indents, tables and header/footer insets. */
+  .op-word-page {
+    width: 816px;
+    min-height: 1056px;
+    padding: 96px;
+    zoom: var(--op-word-fit, 1);
+    contain: none;
+  }
+  @supports not (zoom: 1) {
+    .op-word-page { zoom: normal; transform: scale(var(--op-word-fit, 1)); transform-origin: top left; }
+  }
   .op-excel-stage { padding: 4px; overflow-x: auto; }
   .op-grid { max-width: 100%; height: auto; }
   .op-sheet-tabs { height: 44px; overflow-x: auto; }
@@ -3393,7 +3484,7 @@
 .op-word-colbreak { display: block; break-after: column; -webkit-column-break-after: always; height: 0; overflow: hidden; font-size: 0; color: transparent; }
 .op-show-marks .op-word-colbreak { height: auto; margin: 4px 0; padding-top: 2px; border-top: 1px dotted #93c5fd; color: #3b82f6; font-size: 10px; text-align: center; }
 .op-table-resize-guide { position: fixed; z-index: var(--op-z-context, 60); pointer-events: none; background: #2563eb; opacity: 0.75; }
-.op-word-ruler-tabtype { position: absolute; left: 2px; top: 1px; width: 16px; height: 16px; padding: 0; border: 1px solid #cbd5e1; border-radius: 2px; background: #f8fafc; color: #1e293b; font-size: 11px; line-height: 14px; text-align: center; cursor: pointer; z-index: 3; }
+.op-word-ruler-tabtype { position: absolute; left: 2px; top: 0; width: 20px; height: 18px; padding: 0; border: 1px solid var(--op-word-border, #cbd5e1); border-radius: 2px; background: var(--op-word-surface, #f8fafc); color: var(--op-word-text, #1e293b); font-size: 12px; line-height: 16px; text-align: center; cursor: pointer; z-index: 3; }
 .op-word-ruler-tab { position: absolute; bottom: 1px; width: 7px; height: 7px; border-left: 2px solid #2563eb; border-bottom: 2px solid #2563eb; transform: translateX(-2px); cursor: ew-resize; z-index: 2; }
 .op-word-ruler-tab[data-align='center'] { border-left: 0; border-bottom: 2px solid #2563eb; border-right: 0; width: 9px; transform: translateX(-4px); }
 .op-word-ruler-tab[data-align='right'] { border-left: 0; border-right: 2px solid #2563eb; border-bottom: 2px solid #2563eb; transform: translateX(-5px); }
@@ -3475,5 +3566,5 @@
 .op-word-stage.op-word-immersive.op-immersive-focus-3 .op-word-p:not(.op-word-selected),
 .op-word-stage.op-word-immersive.op-immersive-focus-5 .op-word-p:not(.op-word-selected) { opacity: 0.35; transition: opacity 0.15s; }
 .op-hf-rich-tools { display: inline-flex; align-items: center; gap: 4px; }
-.op-note-inline-edit { display: inline-block; min-width: 120px; padding: 0 3px; border-bottom: 1px dashed transparent; cursor: text; }
+.op-note-inline-edit { display: inline-block; min-width: 120px; padding: 0 2px; border-bottom: 1px dashed transparent; cursor: text; }
 .op-note-inline-edit:focus { outline: none; border-bottom-color: #2563eb; background: rgba(37, 99, 235, 0.06); }

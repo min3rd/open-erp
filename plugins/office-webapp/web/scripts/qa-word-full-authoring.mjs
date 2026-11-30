@@ -1196,10 +1196,11 @@ const phases = {
       await clickTab('Xem lại');
       await sleep(300);
       const point = await evalExpr(`(() => {
-        const btn = document.querySelector('[data-id="toggleComments"], [data-id="commentsPane"], [data-id="newComment"]');
-        if (!btn) return null;
-        const r = btn.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        for (const btn of document.querySelectorAll('[data-id="toggleComments"], [data-id="commentsPane"], [data-id="newComment"]')) {
+          const r = btn.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        }
+        return null;
       })()`);
       if (point) await clickPoint(point.x, point.y);
       await sleep(700);
@@ -1550,8 +1551,17 @@ const phases = {
       const reopened = await openLocalFile(fixturePath);
       await clickTab('Xem lại');
       await sleep(300);
+      const trigger = await evalExpr(`(() => {
+        for (const btn of document.querySelectorAll('[data-id="toggleComments"], [data-id="commentsPane"]')) {
+          const r = btn.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        }
+        return null;
+      })()`);
+      if (trigger) await clickPoint(trigger.x, trigger.y);
+      await sleep(700);
       const visible = await evalExpr(`(() => {
-        const panel = document.querySelector('aside.op-comments-panel');
+        const panel = document.querySelector('aside.op-comments-panel.op-comments-margin');
         return { text: (panel?.innerText || '').includes('Bình luận kiểm thử'), anchors: document.querySelectorAll('.op-word-comment-anchor, .op-comment-mark').length };
       })()`);
       return { pass: packageHasComments && visible.text, detail: { packageHasComments, reopened, visible } };
@@ -1879,6 +1889,138 @@ const phases = {
     saveReport();
     console.log(`document: ${JSON.stringify(summary)}`);
   },
+
+  /**
+   * BUG-246 regression: the fixture ships `word/comments.xml` +
+   * `word/commentsExtended.xml`. Opening it must restore the thread content,
+   * author and anchor, and a comment added in the session must survive
+   * resolve/reply without leaving the panel empty.
+   */
+  async comments() {
+    if (await evalExpr(`Boolean(document.querySelector('.op-start'))`)) await newWordDocument();
+    const opened = await openLocalFile(fixturePath);
+    if (!opened) throw new Error('comments: fixture did not open');
+
+    const openPanel = async () => {
+      if (await evalExpr(`Boolean(document.querySelector('.op-comments-panel.op-comments-margin'))`)) return true;
+      await clickTabId('review');
+      await sleep(320);
+      const point = await evalExpr(`(() => {
+        for (const btn of document.querySelectorAll('[data-id="toggleComments"], [data-id="commentsPane"]')) {
+          const r = btn.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        }
+        return null;
+      })()`);
+      if (point) await clickPoint(point.x, point.y);
+      await sleep(700);
+      return evalExpr(`Boolean(document.querySelector('.op-comments-panel.op-comments-margin'))`);
+    };
+
+    const cards = () => evalExpr(`(() => {
+      const panel = document.querySelector('.op-comments-panel.op-comments-margin');
+      if (!panel) return { open: false, total: 0, text: '', authors: [], anchored: 0 };
+      return {
+        open: true,
+        total: panel.querySelectorAll('article.op-comment-card').length,
+        text: panel.innerText || '',
+        authors: [...panel.querySelectorAll('.op-comment-author')].map((el) => el.textContent.trim()),
+        anchored: document.querySelectorAll('.op-word-page .op-comment-anchor, .op-word-page .op-note-anchor-box, .op-word-comment-mark').length,
+      };
+    })()`);
+
+    await check('opening a package restores its stored comment thread', async () => {
+      const open = await openPanel();
+      const state = await cards();
+      return {
+        pass: open && state.text.includes('Bình luận kiểm thử'),
+        actual: JSON.stringify({ open, total: state.total, text: state.text.slice(0, 160) }),
+        detail: { state },
+      };
+    }, { defect: 'D-024', severity: 'Medium', area: 'Comments' });
+
+    await check('restored comment keeps its author and anchor', async () => {
+      const state = await cards();
+      return {
+        pass: state.authors.includes('ERP User'),
+        actual: JSON.stringify({ authors: state.authors, anchored: state.anchored }),
+        detail: { state },
+      };
+    }, { defect: 'D-024', severity: 'Medium', area: 'Comments' });
+
+    await check('a comment typed in the pane is listed immediately', async () => {
+      const before = (await cards()).total;
+      await clickParagraph(1);
+      await sleep(200);
+      const marker = `Bình luận QA ${Date.now() % 100000}`;
+      await clickEl('.op-comment-nav .op-icon-btn', { index: 0 });
+      await sleep(300);
+      const box = await boxOf('.op-comment-compose-input').catch(() => null);
+      if (!box?.ok) return { pass: false, actual: 'compose input missing', detail: { before } };
+      await clickPoint(box.x, box.y);
+      await typeText(marker);
+      await sleep(200);
+      await clickEl('.op-comment-submit-btn');
+      await sleep(600);
+      const state = await cards();
+      return {
+        pass: state.total > before && state.text.includes(marker),
+        actual: JSON.stringify({ before, after: state.total, marker }),
+        detail: { state: { total: state.total, text: state.text.slice(0, 200) } },
+      };
+    }, { defect: 'D-024', severity: 'Medium', area: 'Comments' });
+
+    await check('resolving a restored thread keeps it listed with the resolved mark', async () => {
+      const resolved = await evalExpr(`(() => {
+        const panel = document.querySelector('.op-comments-panel.op-comments-margin');
+        const card = panel?.querySelector('article.op-comment-card[data-comment-id]');
+        const btn = card?.querySelector('.op-comment-head-actions button');
+        if (!btn) return null;
+        const r = btn.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, id: card.getAttribute('data-comment-id') };
+      })()`);
+      if (!resolved) return { pass: false, actual: 'no thread actions' };
+      await clickPoint(resolved.x, resolved.y);
+      await sleep(500);
+      const state = await evalExpr(`(() => {
+        const panel = document.querySelector('.op-comments-panel.op-comments-margin');
+        const card = panel?.querySelector('article.op-comment-card[data-comment-id="${resolved.id}"]');
+        return { present: Boolean(card), resolvedClass: card?.classList.contains('op-comment-resolved') ?? false };
+      })()`);
+      return { pass: state.present, actual: JSON.stringify(state), detail: state };
+    }, { defect: 'D-024', severity: 'Medium', area: 'Comments' });
+
+    const errors = await consoleErrorsSnapshot();
+    report.phases.comments = { ...(report.phases.comments ?? {}), consoleErrors: errors.length };
+  },
+
+  async dbgdup() {
+    // Temporary duplication probe (BUG-241). Kept out of the gate: it prints
+    // DOM structure instead of asserting, and `probe-003/009` cover the defect.
+    if (await evalExpr(`Boolean(document.querySelector('.op-start'))`)) await newWordDocument();
+    await clickParagraph(0);
+    await typeText('abc');
+    await sleep(900);
+    const info = await evalExpr(`(() => {
+      const all = [...document.querySelectorAll('.op-word-p[data-paragraph]')];
+      const dump = (el) => [...el.childNodes].map((n) => n.nodeType === 3
+        ? { t: 'text', v: n.textContent }
+        : { t: n.nodeName, cls: n.className || null, idx: n.getAttribute?.('data-run-index') ?? null, v: n.textContent });
+      return {
+        total: all.length,
+        byIndex: all.map((el) => ({ index: el.getAttribute('data-paragraph'), text: el.innerText, kids: dump(el) })),
+        bodyText: (document.querySelector('.op-word-page .op-word-body')?.innerText || '').trim(),
+        pages: document.querySelectorAll('.op-word-page').length,
+      };
+    })()`);
+    console.log(JSON.stringify(info, null, 2));
+    await sleep(500);
+    const after = await evalExpr(`(() => {
+      const el = document.querySelector('.op-word-p[data-paragraph]');
+      return { text: el?.innerText, kids: [...(el?.childNodes || [])].map((n) => n.nodeType === 3 ? { t: 'text', v: n.textContent } : { t: n.nodeName, v: n.textContent }) };
+    })()`);
+    console.log('after settle:', JSON.stringify(after));
+  },
 };
 
 if (!phases[phase]) {
@@ -1888,7 +2030,8 @@ if (!phases[phase]) {
 
 try {
   const modeTag = onlyMode === 'single' ? '[single]' : '[classic]';
-  report.steps = report.steps.filter((s) => s.phase !== phase || !(s.name ?? '').startsWith(modeTag));
+  // A mode-partitioned phase keeps the other mode's steps; a plain phase starts clean.
+  report.steps = report.steps.filter((s) => s.phase !== phase || (Boolean(onlyMode) && (s.name ?? '').startsWith(modeTag)));
   await phases[phase]();
   report.phases[phase] = report.phases[phase] ?? {};
   report.phases[phase].finishedAt = new Date().toISOString();

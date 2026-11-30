@@ -255,6 +255,8 @@ export function paginateBlocks(
     else used = nextCol * colH;
   };
   const pages: WordPageModel[] = [{ index: 0, items: [], sectionIndex: currentSection }];
+  const hasVisibleDocumentContent = blocks.some((block) => block.kind === 'table'
+    || hasVisibleRunContent(block.paragraph.runs));
   let used = 0;
   const pushPage = (): WordPageModel => {
     const page = { index: pages.length, items: [] as WordPageItem[], sectionIndex: currentSection };
@@ -311,9 +313,12 @@ export function paginateBlocks(
         && used > contentHeight * storedBreakFloor) pushPage();
       // A trailing empty paragraph (the one Word leaves after the last table)
       // must not claim a page of its own unless actively focused for authoring.
+      // A document that has no visible content at all still has to render that
+      // paragraph, otherwise a new document has no editable element (BUG-240).
       const trailingEmpty = blockIndex === blocks.length - 1
         && measured?.keepTrailingBlockIndex !== blockIndex
-        && !hasVisibleRunContent(block.paragraph.runs);
+        && !hasVisibleRunContent(block.paragraph.runs)
+        && hasVisibleDocumentContent;
       if (trailingEmpty) return;
       // Calibrated page start: Word begins a page at this paragraph.
       if (measured?.paragraphStarts?.has(blockIndex) && pages[pages.length - 1].items.length

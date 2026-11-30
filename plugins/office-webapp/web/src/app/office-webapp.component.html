@@ -48,7 +48,7 @@
                 [title]="'office.rb.find' | translate" [attr.aria-label]="'office.rb.find' | translate">
           <span class="op-icon-svg" [innerHTML]="uiIcon('find')"></span>
         </button>
-        <button type="button" class="op-icon-btn" [class.op-tab-action-active]="commentsOpen()" (click)="toggleComments()"
+        <button type="button" class="op-icon-btn" data-id="toggleComments" [class.op-tab-action-active]="commentsOpen()" (click)="toggleComments()"
                 [title]="'office.comments.title' | translate" [attr.aria-label]="'office.comments.title' | translate">
           <span class="op-icon-svg" [innerHTML]="uiIcon('comment_multiple')"></span>
         </button>
@@ -147,7 +147,7 @@
       </div>
       <div class="op-tabstrip-right">
         @if (app() === 'word') {
-          <button type="button" class="op-tab-action-btn" [class.op-tab-action-active]="commentsOpen()" (click)="toggleComments()" [title]="'office.comments.title' | translate">
+          <button type="button" class="op-tab-action-btn" data-id="toggleComments" [class.op-tab-action-active]="commentsOpen()" (click)="toggleComments()" [title]="'office.comments.title' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('comment_multiple')"></span>
             <span class="op-tab-btn-text">{{ 'office.comments.title' | translate }}</span>
             @if (comments().length) { <span class="op-comment-badge">{{ comments().length }}</span> }
@@ -1070,7 +1070,7 @@
           </div>
         </div>
         <div class="op-app-grid">
-          <button type="button" class="op-app-card" (click)="newDocument('word')">
+          <button type="button" class="op-app-card" (click)="newDocument('word')" [title]="'office.workspace.wordFormats' | translate">
             <span class="op-app-svg" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="32" height="32">
                 <rect x="6" y="2" width="16" height="5" rx="1.2" fill="#41a5ee"/>
@@ -1082,9 +1082,8 @@
               </svg>
             </span>
             <span class="op-app-name">{{ 'office.app.word' | translate }}</span>
-            <span class="op-app-desc">.docx .doc .dotx .rtf .odt</span>
           </button>
-          <button type="button" class="op-app-card" (click)="newDocument('excel')">
+          <button type="button" class="op-app-card" (click)="newDocument('excel')" [title]="'office.workspace.excelFormats' | translate">
             <span class="op-app-svg" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="32" height="32">
                 <rect x="6" y="2" width="16" height="6" rx="1.2" fill="#33c481"/>
@@ -1095,9 +1094,8 @@
               </svg>
             </span>
             <span class="op-app-name">{{ 'office.app.excel' | translate }}</span>
-            <span class="op-app-desc">.xlsx .csv</span>
           </button>
-          <button type="button" class="op-app-card" (click)="newDocument('ppt')">
+          <button type="button" class="op-app-card" (click)="newDocument('ppt')" [title]="'office.workspace.pptFormats' | translate">
             <span class="op-app-svg" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="32" height="32">
                 <circle cx="13" cy="12" r="9.5" fill="#d24726"/>
@@ -1107,9 +1105,8 @@
               </svg>
             </span>
             <span class="op-app-name">{{ 'office.app.ppt' | translate }}</span>
-            <span class="op-app-desc">.pptx</span>
           </button>
-          <button type="button" class="op-app-card" (click)="pickFile()">
+          <button type="button" class="op-app-card" (click)="pickFile()" [title]="'office.workspace.pdfFormats' | translate">
             <span class="op-app-svg" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="32" height="32">
                 <rect x="5" y="2" width="14" height="20" rx="2" fill="#ef4444"/>
@@ -1118,7 +1115,6 @@
               </svg>
             </span>
             <span class="op-app-name">{{ 'office.app.pdf' | translate }}</span>
-            <span class="op-app-desc">.pdf</span>
           </button>
         </div>
         <div class="op-drop-hint">
@@ -1411,6 +1407,7 @@
                (cut)="onWordNativeCut($event)"
                (paste)="onWordNativePaste($event)"
                (keydown)="onWordPageKeydown($event)"
+               (focusin)="onWordEditorFocusIn()"
                (focusout)="onWordPageFocusOut($event)"
                (contextmenu)="openWordContextMenu($event)" (click)="onWordStageClick($event)"
                [attr.data-measured]="measuredParagraphs()" [attr.data-settled]="wordSettled() ? 'true' : 'false'" [attr.data-measure-attempts]="wordMeasureAttempts()">
@@ -1740,6 +1737,7 @@
         </ng-template>
         @for (page of wordPages(); track page.index + ':' + page.domVer) {
         <article class="op-word-page"
+                 [attr.data-render-key]="wordRenderKey()"
                  tabindex="-1"
                  [attr.data-page]="page.index"
                  [class.op-word-page-hf-edit]="headerFooterEdit() !== null"
@@ -1927,7 +1925,7 @@
                    [style.margin-top.px]="item.charStart ? 0 : (item.block.paragraph.spaceBeforePx ?? null)"
                    [style.margin-bottom.px]="item.charEnd !== undefined && item.charEnd < wordParagraphTextLength(item.block.paragraph) ? 0 : (item.block.paragraph.spaceAfterPx ?? null)"
                    [style.background]="item.block.paragraph.shading ?? null"
-                   [style.color]="item.block.paragraph.headingLevel && item.block.paragraph.runs[0]?.color ? item.block.paragraph.runs[0].color : null"
+                   [style.color]="wordParagraphColor(item.block.paragraph)"
                    [style.text-align]="item.block.paragraph.align"
                    [style.letter-spacing.px]="wordParagraphLetterSpacing(item.blockIndex)"
                    [attr.data-char-start]="item.charStart || null"
@@ -1935,7 +1933,7 @@
                    [attr.data-toc]="isTocParagraph(item.block.paragraph) ? 'true' : null"
                    [attr.data-number]="item.charStart === undefined ? (wordNumberingLabels().get(item.blockIndex) ?? null) : null"
                    (click)="selectParagraph(item.blockIndex); focusCommentAnchor(item.blockIndex)"
-                   (mouseup)="captureWordSelection()" (keyup)="captureWordSelection()">@if (item.charStart !== undefined) {@for (run of paragraphFragmentRuns(item.block.paragraph, item.charStart, item.charEnd ?? 0); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}} @else if (isTocParagraph(item.block.paragraph)) {<span class="op-word-toc-title">@for (run of tocRuns(item.block.paragraph, 'before'); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}</span><span class="op-word-toc-leader" aria-hidden="true"></span><span class="op-word-toc-page">@for (run of tocRuns(item.block.paragraph, 'after'); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}</span>} @else if (inlineSplitFor(item.blockIndex); as split) {@for (run of splitRunsFor(item.block, item.blockIndex, 'before'); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run }"></ng-container>}<span class="op-word-float-inline" contenteditable="false" [class.op-float-selected]="isWordFloatSelected(split.run)" [style.height.px]="floatHeight(split.run)" [style.margin-left.px]="blockMarginLeft(split.run)" (click)="selectWordFloat($event, split.run)"><ng-container *ngTemplateOutlet="floatContent; context: { run: split.run }"></ng-container></span>@for (run of splitRunsFor(item.block, item.blockIndex, 'after'); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run }"></ng-container>}} @else {@for (run of item.block.paragraph.runs; track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}@if (isEmptyWordParagraph(item.block.paragraph)) {<br class="op-word-empty-br" />}}@for (note of notesFor(item.blockIndex); track note.kind + '-' + note.id) {<sup class="op-note-ref" [title]="note.text" (click)="jumpToNoteFromRef(note, $event)">{{ formattedNoteNumber(note) }}</sup>}@for (equation of equationsFor(item.blockIndex); track $index) {<span class="op-equation" [title]="equation.kind">{{ equation.label }}</span>}</p>
+                   (mouseup)="captureWordSelection()" (keyup)="captureWordSelection()">@if (item.charStart !== undefined) {@for (run of paragraphFragmentRuns(item.block.paragraph, item.charStart, item.charEnd ?? 0); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}@if (isEmptyWordParagraph(item.block.paragraph)) {<br class="op-word-empty-br" />}} @else if (isTocParagraph(item.block.paragraph)) {<span class="op-word-toc-title">@for (run of tocRuns(item.block.paragraph, 'before'); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}</span><span class="op-word-toc-leader" aria-hidden="true"></span><span class="op-word-toc-page">@for (run of tocRuns(item.block.paragraph, 'after'); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}</span>} @else if (inlineSplitFor(item.blockIndex); as split) {@for (run of splitRunsFor(item.block, item.blockIndex, 'before'); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run }"></ng-container>}<span class="op-word-float-inline" contenteditable="false" [class.op-float-selected]="isWordFloatSelected(split.run)" [style.height.px]="floatHeight(split.run)" [style.margin-left.px]="blockMarginLeft(split.run)" (click)="selectWordFloat($event, split.run)"><ng-container *ngTemplateOutlet="floatContent; context: { run: split.run }"></ng-container></span>@for (run of splitRunsFor(item.block, item.blockIndex, 'after'); track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run }"></ng-container>}} @else {@for (run of item.block.paragraph.runs; track $index) {<ng-container *ngTemplateOutlet="wordRunTpl; context: { run, index: $index }"></ng-container>}@if (isEmptyWordParagraph(item.block.paragraph)) {<br class="op-word-empty-br" />}}@for (note of notesFor(item.blockIndex); track note.kind + '-' + note.id) {<sup class="op-note-ref" [title]="note.text" (click)="jumpToNoteFromRef(note, $event)">{{ formattedNoteNumber(note) }}</sup>}@for (equation of equationsFor(item.blockIndex); track $index) {<span class="op-equation" [title]="equation.kind">{{ equation.label }}</span>}</p>
               }
               @if (showMarks() && item.block.paragraph.sectionBreakAfter) {
                 <span class="op-word-sectionbreak" contenteditable="false">{{ 'office.word.sectionBreak' | translate }}</span>
@@ -5952,9 +5950,11 @@
         <span>{{ currentLanguageLabel() }}</span>
       </button>
       <button type="button" class="op-status-btn op-status-a11y" [class.op-status-active]="accessOpen()"
-              (click)="runWordCommand('accessibility')" [title]="'office.word.accessibility' | translate" [attr.aria-label]="'office.word.accessibility' | translate">
+              (click)="runWordCommand('accessibility')"
+              [title]="accessIssues().length === 0 ? ('office.a11y.good' | translate) : ('office.a11y.issuesCount' | translate: { count: accessIssues().length })"
+              [attr.aria-label]="accessIssues().length === 0 ? ('office.a11y.good' | translate) : ('office.a11y.issuesCount' | translate: { count: accessIssues().length })">
         <span class="op-icon-svg" [innerHTML]="iconHtml('accessibility')"></span>
-        <span>{{ accessIssues().length === 0 ? ('office.a11y.good' | translate) : ('office.a11y.issuesCount' | translate: { count: accessIssues().length }) }}</span>
+        @if (accessIssues().length > 0) { <span class="op-status-badge">{{ accessIssues().length }}</span> }
       </button>
     }
     @if (app() === 'ppt') { <span>{{ 'office.status.slide' | translate }} {{ selectedSlide() + 1 }} / {{ ppt()?.slides?.length ?? 0 }}</span> }
@@ -5990,7 +5990,7 @@
         <span class="op-icon-svg" [innerHTML]="iconHtml('switchBackground')"></span>
       </button>
     } @else {
-      <span>{{ 'office.status.zoom' | translate }} {{ zoom() }}%</span>
+      <span class="op-status-hint">{{ 'office.status.ready' | translate }}</span>
     }
   </footer>
 

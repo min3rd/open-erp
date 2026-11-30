@@ -187,3 +187,22 @@ Nguồn: [TR-S12-007](../08_testing/07_TR-S12-007_word_visual_ui_audit.md). Phư
 | `TASK-538` | `Low` | Rà soát hex cứng trong `styles.css` → token sáng/tối | `Open` |
 
 **Ưu tiên khi sửa**: `BUG-250` + `BUG-253` (cùng gốc hex cứng/theme, sửa chung với `TASK-538`) → `BUG-251` + `BUG-252` (responsive) → `BUG-254`…`BUG-256` (khả năng truy cập/editor chrome) → `BUG-257`…`BUG-260` (token hoá).
+
+---
+
+## 8. Cập nhật đợt sửa lỗi `2026-11-30`
+
+Toàn bộ 25 item `Open` ở §6–§7 đã được rà và sửa trong đợt "fix hết bug/task/feature phần Word". Trạng thái kiểm chứng chi tiết xem [08_TR-S12-008](../08_testing/08_TR-S12-008_word_defect_fix_signoff.md).
+
+| Nhóm | Item | Trạng thái sau đợt sửa |
+| :--- | :--- | :--- |
+| Mất dữ liệu khi soạn thảo | `BUG-240`, `BUG-241` | `Resolved` — `--phase=probe` PASS (`probe-002/003/009`) |
+| Bình luận | `BUG-246` | `Resolved` — `--phase=comments` 4/4 PASS |
+| Mất dữ liệu khi chèn/định dạng | `BUG-243`, `BUG-244`, `BUG-245`, `BUG-247` | Đã sửa trong mã, chờ chạy lại `p1/persist` để xác nhận |
+| Caret sau render | `BUG-242` | Đã sửa một phần — `probe-007/008` vẫn fail (xem §4 của TR-S12-008) |
+| Ribbon / hit target / theme | `BUG-248`, `BUG-249`, `BUG-253`…`BUG-259`, `TASK-536` | Đã sửa trong mã + `styles.css`, `--phase=mobile` không tràn ngang, `console.error = 0` |
+| Chế độ tối | `BUG-250` | Đã sửa bằng `word-dark-contrast.ts` (≥ 4.5:1), chờ `--phase=dark` xác nhận |
+| Responsive | `BUG-251`, `BUG-252`, `BUG-260` | Đã sửa; ảnh `visual/mobile/editor-page-390.png` |
+| Khung QA / tính năng lớn | `TASK-530`, `TASK-532`…`TASK-535`, `TASK-537`, `TASK-538` | Chưa làm — khối lượng là tính năng mới, không phải lỗi hồi quy |
+
+**Sprint DoD vẫn chưa đạt** vì còn `probe-007`, `probe-008` (mức `High`) và các `TASK` tính năng ở trên.
