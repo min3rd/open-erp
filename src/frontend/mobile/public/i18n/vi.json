@@ -2638,7 +2638,7 @@
   "office.status.empty": "Chưa mở tệp",
   "office.status.language": "Ngôn ngữ",
   "office.status.page": "Trang",
-  "office.status.ready": "S?n s?ng",
+  "office.status.ready": "Sẵn sàng",
   "office.status.saved": "Đã lưu",
   "office.status.slide": "Slide",
   "office.status.unsaved": "Chưa lưu",
@@ -3299,5 +3299,17 @@
   "office.mailMerge.step.fields": "Trường",
   "office.mailMerge.step.preview": "Xem trước",
   "office.mailMerge.back": "Quay lại",
-  "office.mailMerge.forward": "Tiếp"
+  "office.mailMerge.forward": "Tiếp",
+  "office.excel.nameBox": "Hộp tên",
+  "office.rb.addPenFavorite": "Add pen to favorites",
+  "office.rb.drawHighlighter": "Highlighter",
+  "office.rb.drawInkMode": "Ink mode",
+  "office.rb.drawPen": "Pen",
+  "office.rb.drawRuler": "Ruler",
+  "office.rb.eraserMedium": "Medium eraser",
+  "office.rb.eraserSmall": "Small eraser",
+  "office.rb.fingerPainting": "Finger painting",
+  "office.rb.lassoSelect": "Lasso select",
+  "office.rb.pageColor": "Page color",
+  "office.rb.penFavorite": "Favorite pen"
 }

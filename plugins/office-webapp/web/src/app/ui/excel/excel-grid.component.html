@@ -1,0 +1,24 @@
+<div class="op-xl" [class.op-xl-readonly]="readOnly" [class.op-xl-dark]="dark" [class.op-xl-headings-hidden]="!showHeadings" (contextmenu)="onContextMenu($event)">
+  <div class="op-xl-corner" [class.op-xl-corner-hidden]="!showHeadings" (pointerdown)="onCornerDown()">
+    <svg class="op-xl-corner-tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M10 2v8H2z"/></svg>
+  </div>
+  <canvas #colHeader class="op-xl-colheader" [class.op-xl-hidden]="!showHeadings" (pointerdown)="onColHeaderDown($event)" (pointermove)="onColHeaderHover($event)"></canvas>
+  <canvas #rowHeader class="op-xl-rowheader" [class.op-xl-hidden]="!showHeadings" (pointerdown)="onRowHeaderDown($event)" (pointermove)="onRowHeaderHover($event)"></canvas>
+  <canvas #gridCanvas class="op-xl-grid"></canvas>
+  <div #scroller class="op-xl-scroller" tabindex="0"
+       (scroll)="onScroll()" (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
+       (pointerup)="onPointerUp($event)" (keydown)="onKeydown($event)">
+    <div #spacer class="op-xl-spacer"></div>
+  </div>
+  <div class="op-xl-editor-layer" [class.op-xl-editor-open]="editing()">
+    @if (editing(); as edit) {
+      <div #editor class="op-xl-editor" contenteditable="true" [style.left.px]="edit.left" [style.top.px]="edit.top"
+           [style.width.px]="edit.width" [style.height.px]="edit.height" [style.font-size.px]="edit.fontSize"
+           [style.font-family]="edit.fontFamily" [style.font-weight]="edit.bold ? 700 : 400"
+           [style.font-style]="edit.italic ? 'italic' : 'normal'"
+           [style.text-align]="edit.align"
+           (input)="onEditorInput($event)"
+           (keydown)="onEditorKeydown($event)" (blur)="commitEditor('none')"></div>
+    }
+  </div>
+</div>

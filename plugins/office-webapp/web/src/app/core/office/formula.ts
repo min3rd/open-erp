@@ -1943,3 +1943,8 @@ export function columnName(value: number): string {
 export function catalogueSize(): number {
   return Object.keys(FUNCTIONS).length;
 }
+
+/** F23/F24: the implemented function names, for the catalogue coverage gate. */
+export function catalogueNames(): string[] {
+  return Object.keys(FUNCTIONS).sort();
+}

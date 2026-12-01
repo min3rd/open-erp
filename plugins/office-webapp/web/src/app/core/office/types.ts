@@ -319,6 +319,19 @@ export interface ExcelCell {
   xmlNode?: XmlNode;
   styleIndex?: number;
   style?: CellStyle;
+  /** External/internal link carried by the worksheet hyperlink list. */
+  hyperlink?: ExcelHyperlink;
+  /** F52/F47: legacy note or threaded comment anchor. */
+  note?: string;
+  /** F36/F44: structured-table checkbox cell. */
+  checkbox?: boolean;
+}
+
+export interface ExcelHyperlink {
+  target?: string;
+  location?: string;
+  display?: string;
+  tooltip?: string;
 }
 
 export interface CellStyle {
@@ -351,6 +364,83 @@ export interface ExcelSheet {
   freeze?: { row: number; col: number };
   comments?: Map<string, ExcelComment>;
   protected?: boolean;
+  /** 1-based column widths in CSS px; absent = default (120). */
+  colWidths?: Map<number, number>;
+  /** 1-based row heights in CSS px; absent = default (20). */
+  rowHeights?: Map<number, number>;
+  hiddenRows?: Set<number>;
+  hiddenCols?: Set<number>;
+  /** F15: sheet view flags (gridlines/headings zoom/RTL). */
+  view?: ExcelSheetView;
+  /** F34: data-validation rules parsed from the worksheet part. */
+  validations?: ExcelDataValidation[];
+  hyperlinks?: Map<string, ExcelHyperlink>;
+  /** F48: outline levels per 1-based row/column. */
+  outline?: { rows?: Map<number, number>; cols?: Map<number, number> };
+  /** F57: page setup/print options. */
+  pageSetup?: ExcelPageSetup;
+  /** F47: threaded comments (modern) vs legacy notes in `comments`. */
+  threads?: Map<string, ExcelCommentThread>;
+  tabColor?: string;
+}
+
+export interface ExcelSheetView {
+  showGridLines?: boolean;
+  showHeadings?: boolean;
+  zoomScale?: number;
+  rightToLeft?: boolean;
+  tabSelected?: boolean;
+  view?: 'normal' | 'pageBreakPreview' | 'pageLayout';
+}
+
+export interface ExcelDataValidation {
+  sqref: string[];
+  type?: string;
+  operator?: string;
+  allowBlank?: boolean;
+  showInputMessage?: boolean;
+  promptTitle?: string;
+  prompt?: string;
+  showErrorMessage?: boolean;
+  errorTitle?: string;
+  error?: string;
+  errorStyle?: 'stop' | 'warning' | 'information';
+  formula1?: string;
+  formula2?: string;
+}
+
+export interface ExcelPageSetup {
+  orientation?: 'portrait' | 'landscape';
+  paperSize?: number;
+  scale?: number;
+  fitToWidth?: number;
+  fitToHeight?: number;
+  margins?: { left: number; right: number; top: number; bottom: number; header: number; footer: number };
+  printArea?: string;
+  printTitles?: string;
+  header?: string;
+  footer?: string;
+  centerHorizontally?: boolean;
+  centerVertically?: boolean;
+}
+
+export interface ExcelCommentThread {
+  ref: string;
+  author: string;
+  authorId?: string;
+  date?: string;
+  text: string;
+  replies?: ExcelCommentReply[];
+  resolved?: boolean;
+  parentId?: string;
+}
+
+export interface ExcelCommentReply {
+  author: string;
+  authorId?: string;
+  date?: string;
+  text: string;
+  id?: string;
 }
 
 export interface ExcelComment {

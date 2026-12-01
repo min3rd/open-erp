@@ -1,0 +1,431 @@
+{
+  "date": "2026-11-30",
+  "scope": "TASK-475 Excel full completion",
+  "baseline": {
+    "smoke": {
+      "passed": 578,
+      "failed": 0
+    },
+    "catalogueSize": 410
+  },
+  "catalogue": {
+    "total": 506,
+    "implemented": 394,
+    "missing": 112,
+    "serviceBound": [
+      "CALL",
+      "REGISTER.ID",
+      "RTD",
+      "WEBSERVICE",
+      "STOCKHISTORY",
+      "IMAGE",
+      "TRANSLATE",
+      "DETECTLANGUAGE",
+      "CUBEKPIMEMBER",
+      "CUBEMEMBER",
+      "CUBEMEMBERPROPERTY",
+      "CUBERANKEDMEMBER",
+      "CUBESET",
+      "CUBESETCOUNT",
+      "CUBEVALUE",
+      "GETPIVOTDATA",
+      "FILTERXML"
+    ],
+    "missingClient": [
+      {
+        "name": "ACCRINT",
+        "category": "Financial"
+      },
+      {
+        "name": "ACCRINTM",
+        "category": "Financial"
+      },
+      {
+        "name": "AMORDEGRC",
+        "category": "Financial"
+      },
+      {
+        "name": "AMORLINC",
+        "category": "Financial"
+      },
+      {
+        "name": "AREAS",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "BAHTTEXT",
+        "category": "Text"
+      },
+      {
+        "name": "BESSELI",
+        "category": "Engineering"
+      },
+      {
+        "name": "BESSELJ",
+        "category": "Engineering"
+      },
+      {
+        "name": "BESSELK",
+        "category": "Engineering"
+      },
+      {
+        "name": "BESSELY",
+        "category": "Engineering"
+      },
+      {
+        "name": "BINOM.DIST.RANGE",
+        "category": "Statistical"
+      },
+      {
+        "name": "BYCOL",
+        "category": "Logical"
+      },
+      {
+        "name": "BYROW",
+        "category": "Logical"
+      },
+      {
+        "name": "CELL",
+        "category": "Information"
+      },
+      {
+        "name": "CHITEST",
+        "category": "Compatibility"
+      },
+      {
+        "name": "CHOOSECOLS",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "CHOOSEROWS",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "COUPDAYBS",
+        "category": "Financial"
+      },
+      {
+        "name": "COUPDAYS",
+        "category": "Financial"
+      },
+      {
+        "name": "COUPDAYSNC",
+        "category": "Financial"
+      },
+      {
+        "name": "COUPNCD",
+        "category": "Financial"
+      },
+      {
+        "name": "COUPNUM",
+        "category": "Financial"
+      },
+      {
+        "name": "COUPPCD",
+        "category": "Financial"
+      },
+      {
+        "name": "CRITBINOM",
+        "category": "Compatibility"
+      },
+      {
+        "name": "DBCS",
+        "category": "Text"
+      },
+      {
+        "name": "DCOUNTA",
+        "category": "Database"
+      },
+      {
+        "name": "DGET",
+        "category": "Database"
+      },
+      {
+        "name": "DROP",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "DSTDEV",
+        "category": "Database"
+      },
+      {
+        "name": "DSTDEVP",
+        "category": "Database"
+      },
+      {
+        "name": "EUROCONVERT",
+        "category": "Add-in and Automation"
+      },
+      {
+        "name": "EXPAND",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "FILTER",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "FORECAST.ETS",
+        "category": "Statistical"
+      },
+      {
+        "name": "FORECAST.ETS.CONFINT",
+        "category": "Statistical"
+      },
+      {
+        "name": "FORECAST.ETS.SEASONALITY",
+        "category": "Statistical"
+      },
+      {
+        "name": "FORECAST.ETS.STAT",
+        "category": "Statistical"
+      },
+      {
+        "name": "FORMULATEXT",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "FREQUENCY",
+        "category": "Statistical"
+      },
+      {
+        "name": "GAUSS",
+        "category": "Statistical"
+      },
+      {
+        "name": "GROUPBY",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "GROWTH",
+        "category": "Statistical"
+      },
+      {
+        "name": "HSTACK",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "IMCOT",
+        "category": "Engineering"
+      },
+      {
+        "name": "IMCSC",
+        "category": "Engineering"
+      },
+      {
+        "name": "IMCSCH",
+        "category": "Engineering"
+      },
+      {
+        "name": "IMSEC",
+        "category": "Engineering"
+      },
+      {
+        "name": "IMSECH",
+        "category": "Engineering"
+      },
+      {
+        "name": "INDIRECT",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "ISNONTEXT",
+        "category": "Information"
+      },
+      {
+        "name": "ISOMITTED",
+        "category": "Information"
+      },
+      {
+        "name": "LAMBDA",
+        "category": "Logical"
+      },
+      {
+        "name": "LET",
+        "category": "Logical"
+      },
+      {
+        "name": "LINEST",
+        "category": "Statistical"
+      },
+      {
+        "name": "LOGEST",
+        "category": "Statistical"
+      },
+      {
+        "name": "MAKEARRAY",
+        "category": "Logical"
+      },
+      {
+        "name": "MAP",
+        "category": "Logical"
+      },
+      {
+        "name": "MINVERSE",
+        "category": "Math and trigonometry"
+      },
+      {
+        "name": "MMULT",
+        "category": "Math and trigonometry"
+      },
+      {
+        "name": "MODE.MULT",
+        "category": "Statistical"
+      },
+      {
+        "name": "MUNIT",
+        "category": "Math and trigonometry"
+      },
+      {
+        "name": "ODDFPRICE",
+        "category": "Financial"
+      },
+      {
+        "name": "ODDFYIELD",
+        "category": "Financial"
+      },
+      {
+        "name": "ODDLPRICE",
+        "category": "Financial"
+      },
+      {
+        "name": "ODDLYIELD",
+        "category": "Financial"
+      },
+      {
+        "name": "OFFSET",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "PERCENTOF",
+        "category": "Math and trigonometry"
+      },
+      {
+        "name": "PHI",
+        "category": "Statistical"
+      },
+      {
+        "name": "PIVOTBY",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "PRICE",
+        "category": "Financial"
+      },
+      {
+        "name": "PRICEMAT",
+        "category": "Financial"
+      },
+      {
+        "name": "RANDARRAY",
+        "category": "Math and trigonometry"
+      },
+      {
+        "name": "REDUCE",
+        "category": "Logical"
+      },
+      {
+        "name": "REGEXEXTRACT",
+        "category": "Text"
+      },
+      {
+        "name": "REGEXREPLACE",
+        "category": "Text"
+      },
+      {
+        "name": "REGEXTEST",
+        "category": "Text"
+      },
+      {
+        "name": "SCAN",
+        "category": "Logical"
+      },
+      {
+        "name": "SEQUENCE",
+        "category": "Math and trigonometry"
+      },
+      {
+        "name": "SORT",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "SORTBY",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "TAKE",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "TEXTSPLIT",
+        "category": "Text"
+      },
+      {
+        "name": "TOCOL",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "TOROW",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "TRANSPOSE",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "TREND",
+        "category": "Statistical"
+      },
+      {
+        "name": "TRIMRANGE",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "UNIQUE",
+        "category": "Lookup and reference"
+      },
+      {
+        "name": "VSTACK",
+        "category": "Look and reference"
+      },
+      {
+        "name": "WEIBULL.DIST",
+        "category": "Statistical"
+      },
+      {
+        "name": "WRAPCOLS",
+        "category": "Look and reference"
+      },
+      {
+        "name": "WRAPROWS",
+        "category": "Look and reference"
+      },
+      {
+        "name": "YIELD",
+        "category": "Financial"
+      },
+      {
+        "name": "YIELDMAT",
+        "category": "Financial"
+      },
+      {
+        "name": "ZTEST",
+        "category": "Compatibility"
+      }
+    ]
+  },
+  "ui": {
+    "ribbon": "legacy 13 buttons shared with PPT/PDF; 5 tabs only change hint text",
+    "grid": "single fixed canvas 1000x540, 20 rows x 10 cols, no tiling/headers/editor overlay",
+    "recalc": "main thread recalculateSheet; no worker/dependency graph",
+    "persistence": "pivot/chart/slicer stored in customXml/analysis.xml, not native OOXML"
+  },
+  "environment": {
+    "excelCom": "16.0",
+    "node": "v24.15.0"
+  },
+  "standards": {
+    "functionsCsv": "08_testing/evidence/task-475-functions.csv",
+    "perf": "08_testing/evidence/task-475-perf.json"
+  }
+}

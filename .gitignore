@@ -65,6 +65,7 @@ backups/
 
 # Local Tool State (Command Code)
 .commandcode/
+.playwright-mcp/
 
 # Local Side Projects (không thuộc repo chính)
 tools/affiliate-auto/

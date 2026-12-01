@@ -127,6 +127,8 @@ import { WORD_RIBBON, WORD_COMMAND_ICONS, wordRibbonTab, wordSingleLineGroups, w
 import { WORD_MS_PICTURE_SWATCH } from './core/office/word-ms-picture';
 import { OFFICE_ICON_SVG } from './core/office/word-office-icons';
 import { WORD_RIBBON_ICONS, WORD_UI_ICONS } from './core/office/word-ribbon-icons';
+import { EXCEL_UI_ICONS } from './core/office/excel-fluent-icons';
+import { ExcelGridComponent, type ExcelGridEdit, type ExcelGridResize } from './ui/excel/excel-grid.component';
 import { WORD_RIGHT_PANELS, WORD_PANEL_WIDTH, wordPanelReserve } from './core/office/word-panels';
 import { saveOdt } from './core/office/odt-save';
 import { paginateBlocks, paginateToTarget, pageOfBlock, sliceParagraph, type WordPageItem, type WordPageModel } from './core/office/word-paginate';
@@ -163,7 +165,10 @@ type WordPopoverKind =
   | 'breaks' | 'markup' | 'commentFilter' | 'zoom' | 'ribbonOptions' | 'moreHome' | 'modeMenu'
   | 'shareMenu' | 'fileStatus' | 'goToPage' | 'lineNumbers' | 'tableColor' | 'proofingLang'
   | 'cellShading' | 'tableStyles' | 'tableStyleOptions' | 'tableOptions'
-  | 'pictureBorder' | 'pictureCrop' | 'pictureCropMenu' | 'pictureStyles' | 'specialIndent' | 'multilevelList';
+  | 'pictureBorder' | 'pictureCrop' | 'pictureCropMenu' | 'pictureStyles' | 'specialIndent' | 'multilevelList'
+  | 'excelFontPicker' | 'excelFontSizePicker' | 'excelFontColor' | 'excelFillColor' | 'excelBorders'
+  | 'excelNumberFormat' | 'excelCellStyles' | 'excelFreeze' | 'excelClear' | 'excelInsertMenu'
+  | 'excelDeleteMenu' | 'excelAutoSum' | 'excelSortMenu' | 'excelAllSheets';
 
 /**
  * Word's web ribbon tabs. The plugin also ships Draw, Design and Mailings because
@@ -247,7 +252,7 @@ interface OfficeCommandEntry {
 
 const APP_TABS: Record<OfficeApp, RibbonTab[]> = {
   word: ['home', 'insert', 'draw', 'design', 'layout', 'references', 'mailings', 'review', 'view', 'help'],
-  excel: ['home', 'insert', 'formulas', 'data', 'view'],
+  excel: ['home', 'insert', 'layout', 'formulas', 'data', 'review', 'view', 'help'],
   ppt: ['home', 'insert', 'slideshow', 'view'],
   pdf: ['home', 'view'],
 };
@@ -338,7 +343,7 @@ function readInkFavorite(): { color: string; width: number; style: 'pen' | 'high
   templateUrl: './office-webapp.component.html',
   styleUrl: './office-webapp.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, NgTemplateOutlet],
+  imports: [TranslatePipe, NgTemplateOutlet, ExcelGridComponent],
 })
 export class OfficeWebappComponent implements OnDestroy {
   private readonly http = inject(HttpClient);
@@ -356,6 +361,7 @@ export class OfficeWebappComponent implements OnDestroy {
   private narrowListener?: (event: MediaQueryListEvent) => void;
   private settingsHydrated = false;
   private ribbonPreAutoMode: RibbonMode = 'single';
+  private userPinnedRibbonMode = false;
   private wordDomDirty = false;
   /**
    * Model/DOM epochs. A model-first mutation (insert picture, page break, blank
@@ -441,6 +447,7 @@ export class OfficeWebappComponent implements OnDestroy {
     if (!params.has('ribbon') && (savedPrefs.ribbonMode === 'single' || savedPrefs.ribbonMode === 'classic' || savedPrefs.ribbonMode === 'tabs')) {
       this.ribbonMode.set(savedPrefs.ribbonMode);
       this.ribbonPreAutoMode = savedPrefs.ribbonMode;
+      this.userPinnedRibbonMode = true;
     }
     this.settingsHydrated = true;
     this.windowResizeListener = () => {
@@ -467,7 +474,7 @@ export class OfficeWebappComponent implements OnDestroy {
       const pref: OfficeSettingsPref = {
         darkMode: this.wordDark(),
         rulerUnit: this.rulerUnit(),
-        ribbonMode: this.ribbonAutoAdjust() ? this.ribbonPreAutoMode : this.ribbonMode(),
+        ribbonMode: this.userPinnedRibbonMode ? (this.ribbonAutoAdjust() ? this.ribbonPreAutoMode : this.ribbonMode()) : undefined,
         autoSaveDraft: this.autoSaveDraft(),
         ribbonAutoAdjust: this.ribbonAutoAdjust(),
         proofingLanguage: this.proofingLanguage(),
@@ -996,8 +1003,20 @@ export class OfficeWebappComponent implements OnDestroy {
     ['ink', { isOpen: () => this.inkOpen(), set: (v) => this.inkOpen.set(v) }],
   ]);
 
+  private readonly excelPanelHandles: ReadonlyMap<string, { isOpen: () => boolean; set: (open: boolean) => void }> = new Map([
+    ['excelFormat', { isOpen: () => this.excelFormatOpen(), set: (v) => this.excelFormatOpen.set(v) }],
+    ['excelData', { isOpen: () => this.excelDataOpen(), set: (v) => this.excelDataOpen.set(v) }],
+    ['chart', { isOpen: () => this.chartOpen(), set: (v) => this.chartOpen.set(v) }],
+    ['pivot', { isOpen: () => this.pivotOpen(), set: (v) => this.pivotOpen.set(v) }],
+    ['table', { isOpen: () => this.tableOpen(), set: (v) => this.tableOpen.set(v) }],
+    ['cf', { isOpen: () => this.cfOpen(), set: (v) => this.cfOpen.set(v) }],
+    ['dv', { isOpen: () => this.dvOpen(), set: (v) => this.dvOpen.set(v) }],
+    ['excelComments', { isOpen: () => this.excelCommentsOpen(), set: (v) => this.excelCommentsOpen.set(v) }],
+    ['excelStats', { isOpen: () => this.excelStatsOpen(), set: (v) => this.excelStatsOpen.set(v) }],
+  ]);
+
   private urlDrawers(): Array<{ name: string; isOpen: () => boolean; set: (value: boolean) => void }> {
-    return WORD_RIGHT_PANELS.filter((panel) => panel.url).map((panel) => {
+    const wordDrawers = WORD_RIGHT_PANELS.filter((panel) => panel.url).map((panel) => {
       const handle = this.wordPanelHandles.get(panel.id);
       return {
         name: panel.id,
@@ -1005,6 +1024,12 @@ export class OfficeWebappComponent implements OnDestroy {
         set: (value: boolean) => handle?.set(value),
       };
     });
+    const excelDrawers = [...this.excelPanelHandles.entries()].map(([name, handle]) => ({
+      name,
+      isOpen: handle.isOpen,
+      set: handle.set,
+    }));
+    return [...wordDrawers, ...excelDrawers];
   }
 
   /** Applies URL query params to the UI (F5 hydration and Back/Forward). */
@@ -1014,6 +1039,14 @@ export class OfficeWebappComponent implements OnDestroy {
       const tab = params.get('tab') as RibbonTab | null;
       const allowed = APP_TABS[app] ?? ALL_RIBBON_TABS;
       this.activeTab.set(tab && allowed.includes(tab) ? tab : 'home');
+    }
+    if (app === 'excel' && params.has('sheet')) {
+      const sheets = this.excel()?.sheets ?? [];
+      const rawSheet = Number(params.get('sheet'));
+      if (Number.isFinite(rawSheet) && sheets.length) {
+        const clamped = Math.max(0, Math.min(sheets.length - 1, Math.round(rawSheet) - 1));
+        this.selectedSheet.set(clamped);
+      }
     }
     const mode = params.get('mode');
     this.readingView.set(mode === 'view' || params.get('view') === '1');
@@ -1028,10 +1061,16 @@ export class OfficeWebappComponent implements OnDestroy {
       if (Number.isFinite(zoom)) this.zoom.set(Math.min(200, Math.max(50, zoom)));
     }
     if (params.has('ruler')) this.rulerOpen.set(params.get('ruler') !== '0');
-    if (params.has('dark')) this.wordDark.set(params.get('dark') !== '0');
-    else if (params.has('bg')) this.wordDark.set(params.get('bg') !== '0');
+    if (params.has('dark')) {
+      this.wordDark.set(params.get('dark') !== '0');
+      if (app === 'excel') this.wordChromeDark.set(this.wordDark());
+    } else if (params.has('bg')) {
+      this.wordDark.set(params.get('bg') !== '0');
+      if (app === 'excel') this.wordChromeDark.set(this.wordDark());
+    }
     const ribbon = params.get('ribbon');
     if (ribbon === 'single' || ribbon === 'tabs' || ribbon === 'classic') this.ribbonMode.set(ribbon);
+    else if (app === 'excel' && !this.userPinnedRibbonMode) this.ribbonMode.set('classic');
     if (params.has('erpSearch')) this.erpSearch.set(params.get('erpSearch') ?? '');
     if (params.has('erpType')) this.erpTypeFilter.set(params.get('erpType') ?? 'all');
     const erpSort = params.get('erpSort');
@@ -1064,7 +1103,9 @@ export class OfficeWebappComponent implements OnDestroy {
         if (value === null) url.searchParams.delete(name);
         else url.searchParams.set(name, value);
       };
+      const defaultRibbon: RibbonMode = this.app() === 'excel' ? 'classic' : 'single';
       set('tab', this.activeTab() === 'home' ? null : this.activeTab());
+      set('sheet', this.app() === 'excel' && this.selectedSheet() > 0 ? String(this.selectedSheet() + 1) : null);
       set('mode', this.readingView() ? 'view' : null);
       set('nav', this.navPaneOpen() ? '1' : null);
       set('navTab', this.navPaneOpen() && this.navTab() !== 'headings' ? this.navTab() : null);
@@ -1072,7 +1113,7 @@ export class OfficeWebappComponent implements OnDestroy {
       set('zoom', this.zoom() === 100 ? null : String(this.zoom()));
       set('ruler', this.rulerOpen() ? null : '0');
       set('dark', this.wordDark() ? '1' : null);
-      set('ribbon', this.ribbonMode() === 'single' ? null : this.ribbonMode());
+      set('ribbon', this.ribbonMode() === defaultRibbon ? null : this.ribbonMode());
       const activeDrawer = this.urlDrawers().find((entry) => entry.isOpen())?.name ?? null;
       set('drawer', activeDrawer);
       set('mergeStep', activeDrawer === 'mailMerge' && this.mergeStep() !== 1 ? String(this.mergeStep()) : null);
@@ -1091,12 +1132,8 @@ export class OfficeWebappComponent implements OnDestroy {
   @ViewChild('fileInput') private fileInput?: ElementRef<HTMLInputElement>;
   @ViewChild('wordImageInput') private wordImageInput?: ElementRef<HTMLInputElement>;
   @ViewChild('mergeFileInput') private mergeFileInput?: ElementRef<HTMLInputElement>;
-  @ViewChild('gridCanvas') set gridCanvas(ref: ElementRef<HTMLCanvasElement> | undefined) {
-    this.canvasRef = ref;
-    setTimeout(() => this.drawGrid(), 0);
-  }
+  @ViewChild(ExcelGridComponent) private excelGrid?: ExcelGridComponent;
 
-  private canvasRef?: ElementRef<HTMLCanvasElement>;
   private pdfObjectUrl: string | null = null;
 
   readonly doc = signal<OfficeDocument | null>(null);
@@ -1592,6 +1629,8 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly excelFilter = signal<SheetFilter | null>(null);
   readonly excelFilterValue = signal('');
   readonly excelRange = signal('A1');
+  readonly excelContextMenu = signal<{ x: number; y: number; ref: string } | null>(null);
+  readonly excelEditing = signal(false);
   readonly excelSecondarySort = signal(0);
   readonly excelSortAscending = signal(true);
   readonly excelLastSort = signal<SortKey[] | null>(null);
@@ -1599,6 +1638,44 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly excelFormulaDraft = signal('Data!$B$2:$B$4');
   readonly excelShowFormulas = signal(false);
   readonly excelManualCalc = signal(false);
+  readonly excelShowGridLines = signal(true);
+  readonly excelShowHeadings = signal(true);
+  readonly excelShowFormulaBar = signal(true);
+  readonly excelFormulaExpanded = signal(false);
+  readonly excelFormulaDraftText = signal<string | null>(null);
+  readonly excelViewMode = signal<'normal' | 'pageLayout' | 'pageBreakPreview'>('normal');
+  readonly excelCommentsOpen = signal(false);
+  readonly excelStatsOpen = signal(false);
+  readonly excelFormatPainter = signal<CellStyle | null>(null);
+  readonly excelClipboardCut = signal<string | null>(null);
+  private excelInternalClipboard: string[][] = [];
+  readonly renamingSheetIndex = signal<number | null>(null);
+  readonly sheetNameDraft = signal('');
+  readonly sheetTabMenu = signal<{ x: number; y: number; index: number } | null>(null);
+  readonly excelSheetTabColors: string[] = ['#107c41', '#0078d4', '#ca5010', '#8764b8', '#c50f1f', '#ffb900', '#038387', '#5c5c5c'];
+  readonly excelHistoryTick = signal(0);
+  private excelUndoStack: Array<NonNullable<ReturnType<OfficeWebappComponent['captureExcelSnapshot']>>> = [];
+  private excelRedoStack: Array<NonNullable<ReturnType<OfficeWebappComponent['captureExcelSnapshot']>>> = [];
+  readonly canUndoExcel = computed(() => { this.excelHistoryTick(); return this.excelUndoStack.length > 0; });
+  readonly canRedoExcel = computed(() => { this.excelHistoryTick(); return this.excelRedoStack.length > 0; });
+  readonly excelReadOnly = computed(() => this.excelSheetProtected() || this.readingView());
+  readonly excelFindMatchSet = computed(() => new Set(this.excelFindMatches().map((cell) => cell.ref)));
+  readonly excelFilterColumns = computed(() => {
+    const filter = this.excelFilter();
+    return filter ? new Set<number>([filter.column]) : new Set<number>();
+  });
+  readonly excelFilterHiddenRows = computed<Set<number> | null>(() => {
+    const sheet = this.currentSheet();
+    const filter = this.excelFilter();
+    if (!sheet || !filter) return null;
+    const visible = visibleRows(sheet, filter);
+    if (!visible) return null;
+    const hidden = new Set<number>();
+    for (let row = 1; row <= Math.max(sheet.maxRow, 1); row++) {
+      if (!visible.has(row)) hidden.add(row);
+    }
+    return hidden;
+  });
   readonly excelCommentDraft = signal('');
   readonly excelCommentIndex = signal(0);
   readonly excelTick = signal(0);
@@ -1630,12 +1707,68 @@ export class OfficeWebappComponent implements OnDestroy {
     const excel = this.doc()?.excel;
     return excel ? workbookProtected(excel) : false;
   });
-  readonly excelFonts = ['Calibri', 'Arial', 'Times New Roman', 'Courier New'];
-  readonly excelFontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24];
-  readonly excelNumberFormats = ['General', '0', '0.00', '0.0', '0.000', '#,##0', '#,##0.00', '#,##0 "₫"', '0%', '0.00%', 'mm-dd-yy'];
+  readonly excelFonts = ['Calibri', 'Arial', 'Aptos Narrow', 'Cambria', 'Courier New', 'Georgia', 'Segoe UI', 'Tahoma', 'Times New Roman', 'Verdana'];
+  readonly excelFontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 28, 36, 48, 72];
+  readonly excelNumberFormats = ['General', '0', '0.00', '0.0', '0.000', '#,##0', '#,##0.00', '#,##0 "₫"', '$#,##0.00', '0%', '0.00%', 'mm-dd-yy'];
   readonly selectedExcelStyle = computed(() => {
     this.excelTick();
     return styleOfCell(this.currentSheet()?.cells.get(this.selectedCell()));
+  });
+  readonly excelSelectionStats = computed(() => {
+    this.excelTick();
+    const sheet = this.currentSheet();
+    const refs = this.selectedExcelRefs();
+    if (!sheet) return { count: 0, numericCount: 0, sum: 0, average: 0, min: 0, max: 0 };
+    let count = 0;
+    let numericCount = 0;
+    let sum = 0;
+    let min = Number.POSITIVE_INFINITY;
+    let max = Number.NEGATIVE_INFINITY;
+    for (const ref of refs) {
+      const cell = sheet.cells.get(ref);
+      const raw = cell?.value?.trim() ?? '';
+      if (!raw) continue;
+      count += 1;
+      const cleaned = raw.replace(/[,₫$%\s]/g, '');
+      const num = Number(cleaned);
+      if (cleaned !== '' && Number.isFinite(num)) {
+        numericCount += 1;
+        sum += num;
+        if (num < min) min = num;
+        if (num > max) max = num;
+      }
+    }
+    return {
+      count,
+      numericCount,
+      sum,
+      average: numericCount > 0 ? sum / numericCount : 0,
+      min: numericCount > 0 ? min : 0,
+      max: numericCount > 0 ? max : 0,
+    };
+  });
+  readonly excelWorkbookStats = computed(() => {
+    this.excelTick();
+    const excel = this.doc()?.excel;
+    const sheets = excel?.sheets ?? [];
+    let cells = 0;
+    let formulas = 0;
+    let comments = 0;
+    for (const sheet of sheets) {
+      for (const cell of sheet.cells.values()) {
+        if (cell.value !== '' || cell.formula) cells += 1;
+        if (cell.formula) formulas += 1;
+      }
+      comments += sheet.comments?.size ?? 0;
+    }
+    return {
+      sheets: sheets.length,
+      cells,
+      formulas,
+      tables: this.excelAnalysis().tables.length,
+      charts: this.excelAnalysis().charts.length,
+      comments,
+    };
   });
   readonly excelFindMatches = computed(() => {
     this.excelTick();
@@ -1855,6 +1988,15 @@ export class OfficeWebappComponent implements OnDestroy {
     return false;
   });
 
+  readonly activeExcelPanelId = computed(() => {
+    for (const [id, handle] of this.excelPanelHandles) {
+      if (handle.isOpen()) return id;
+    }
+    return this.activePanelId();
+  });
+
+  readonly hasRightExcelPanel = computed(() => this.activeExcelPanelId() !== null);
+
   /** Id of the open docked panel, or null. Panels are mutually exclusive. */
   readonly activePanelId = computed(() => {
     for (const panel of WORD_RIGHT_PANELS) {
@@ -1870,7 +2012,14 @@ export class OfficeWebappComponent implements OnDestroy {
     for (const [id, handle] of this.wordPanelHandles) {
       if (id !== except && handle.isOpen()) handle.set(false);
     }
+    for (const [id, handle] of this.excelPanelHandles) {
+      if (id !== except && handle.isOpen()) handle.set(false);
+    }
     this.scheduleRulerAlign();
+  }
+
+  closeExcelPanels(except?: string): void {
+    this.closeRightWordPanels(except);
   }
 
   /** Trigger that opened the docked panel; focus returns here on ESC/scrim close. */
@@ -2364,9 +2513,10 @@ export class OfficeWebappComponent implements OnDestroy {
     return base;
   });
 
-  /** Word labels the contextual table tab simply "Table". */
+  /** Word labels the contextual table tab simply "Table", Excel labels layout "Page Layout". */
   tabLabelKey(tab: RibbonTab): string {
     if (tab === 'table') return 'office.ribbon.table';
+    if (tab === 'layout' && this.app() === 'excel') return 'office.ribbon.pageLayout';
     return `office.ribbon.${tab}`;
   }
 
@@ -2432,15 +2582,51 @@ export class OfficeWebappComponent implements OnDestroy {
         }
       }
     }
+    if (app === 'excel') {
+      entries.push(
+        { id: 'excel.undo', labelKey: 'office.word.undo', groupKey: 'office.word.undo', tab: 'home' },
+        { id: 'excel.redo', labelKey: 'office.word.redo', groupKey: 'office.word.undo', tab: 'home' },
+        { id: 'excel.cut', labelKey: 'office.rb.cut', groupKey: 'office.excel.clipboard', tab: 'home' },
+        { id: 'excel.copy', labelKey: 'office.rb.copy', groupKey: 'office.excel.clipboard', tab: 'home' },
+        { id: 'excel.paste', labelKey: 'office.rb.paste', groupKey: 'office.excel.clipboard', tab: 'home' },
+        { id: 'excel.bold', labelKey: 'office.rb.bold', groupKey: 'office.rb.group.font', tab: 'home' },
+        { id: 'excel.italic', labelKey: 'office.rb.italic', groupKey: 'office.rb.group.font', tab: 'home' },
+        { id: 'excel.underline', labelKey: 'office.rb.underline', groupKey: 'office.rb.group.font', tab: 'home' },
+        { id: 'excel.merge', labelKey: 'office.excel.mergeCenter', groupKey: 'office.excel.alignment', tab: 'home' },
+        { id: 'excel.wrap', labelKey: 'office.excel.wrap', groupKey: 'office.excel.alignment', tab: 'home' },
+        { id: 'excel.autoSum', labelKey: 'office.excel.autoSum', groupKey: 'office.rb.group.editing', tab: 'home' },
+        { id: 'excel.sortAsc', labelKey: 'office.excel.sortAsc', groupKey: 'office.excel.sortFilter', tab: 'data' },
+        { id: 'excel.sortDesc', labelKey: 'office.excel.sortDesc', groupKey: 'office.excel.sortFilter', tab: 'data' },
+        { id: 'excel.filter', labelKey: 'office.excel.applyFilter', groupKey: 'office.excel.sortFilter', tab: 'data' },
+        { id: 'excel.freeze', labelKey: 'office.excel.freezeMenu', groupKey: 'office.rb.group.views', tab: 'view' },
+        { id: 'excel.chart', labelKey: 'office.ribbon.chart', groupKey: 'office.rb.group.illustrations', tab: 'insert' },
+        { id: 'excel.pivot', labelKey: 'office.ribbon.pivot', groupKey: 'office.rb.group.tables', tab: 'insert' },
+        { id: 'excel.table', labelKey: 'office.excel.formatAsTable', groupKey: 'office.excel.styles', tab: 'home' },
+        { id: 'excel.cf', labelKey: 'office.excel.conditionalFormatting', groupKey: 'office.excel.styles', tab: 'home' },
+        { id: 'excel.dv', labelKey: 'office.ribbon.dv', groupKey: 'office.excel.dataTools', tab: 'data' },
+        { id: 'excel.format', labelKey: 'office.excel.formatCell', groupKey: 'office.excel.cells', tab: 'home' },
+        { id: 'excel.data', labelKey: 'office.excel.findSelect', groupKey: 'office.excel.dataTools', tab: 'data' },
+        { id: 'excel.comments', labelKey: 'office.excel.showComments', groupKey: 'office.ribbon.review', tab: 'review' },
+        { id: 'excel.stats', labelKey: 'office.excel.stats.title', groupKey: 'office.excel.stats.title', tab: 'review' },
+        { id: 'excel.showFormulas', labelKey: 'office.excel.showFormulas', groupKey: 'office.ribbon.formulas', tab: 'formulas' },
+        { id: 'excel.gridlines', labelKey: 'office.excel.gridlines', groupKey: 'office.rb.group.show', tab: 'view' },
+        { id: 'excel.headings', labelKey: 'office.excel.headings', groupKey: 'office.rb.group.show', tab: 'view' },
+        { id: 'excel.darkMode', labelKey: 'office.rb.switchBackground', groupKey: 'office.rb.group.views', tab: 'view' },
+      );
+    }
     entries.push(
-      { id: 'file.new', labelKey: 'office.menu.newWord', groupKey: 'office.menu.file' },
+      { id: 'file.new', labelKey: app === 'excel' ? 'office.menu.newExcel' : 'office.menu.newWord', groupKey: 'office.menu.file' },
       { id: 'file.open', labelKey: 'office.menu.open', groupKey: 'office.menu.file' },
       { id: 'file.save', labelKey: 'office.menu.save', groupKey: 'office.menu.file' },
       { id: 'file.export', labelKey: 'office.menu.export', groupKey: 'office.menu.file' },
-      { id: 'file.exportPdf', labelKey: 'office.menu.exportPdf', groupKey: 'office.menu.file' },
-      { id: 'file.exportPdfComments', labelKey: 'office.word.export.pdfComments', groupKey: 'office.menu.file' },
-      { id: 'file.exportOdt', labelKey: 'office.word.export.odt', groupKey: 'office.menu.file' },
-      { id: 'file.exportMarkdown', labelKey: 'office.menu.exportMarkdown', groupKey: 'office.menu.file' },
+      ...(app === 'excel'
+        ? [{ id: 'file.exportCsv', labelKey: 'office.excel.export.csv', groupKey: 'office.menu.file' }]
+        : [
+            { id: 'file.exportPdf', labelKey: 'office.menu.exportPdf', groupKey: 'office.menu.file' },
+            { id: 'file.exportPdfComments', labelKey: 'office.word.export.pdfComments', groupKey: 'office.menu.file' },
+            { id: 'file.exportOdt', labelKey: 'office.word.export.odt', groupKey: 'office.menu.file' },
+            { id: 'file.exportMarkdown', labelKey: 'office.menu.exportMarkdown', groupKey: 'office.menu.file' },
+          ]),
       { id: 'file.print', labelKey: 'office.menu.print', groupKey: 'office.menu.file' },
       { id: 'file.rename', labelKey: 'office.menu.rename', groupKey: 'office.menu.file' },
       { id: 'file.share', labelKey: 'office.menu.share', groupKey: 'office.menu.file' },
@@ -2515,10 +2701,11 @@ export class OfficeWebappComponent implements OnDestroy {
     this.commandSearchQuery.set('');
     if (entry.id.startsWith('file.')) {
       switch (entry.id) {
-        case 'file.new': this.newDocument('word'); break;
+        case 'file.new': this.newDocument(this.app() === 'excel' ? 'excel' : 'word'); break;
         case 'file.open': this.pickFile(); break;
         case 'file.save': void this.save(); break;
         case 'file.export': void this.exportOriginal(); break;
+        case 'file.exportCsv': this.exportExcelCsv(); break;
         case 'file.exportPdf': void this.exportPdf(false); break;
         case 'file.exportPdfComments': void this.exportPdf(true); break;
         case 'file.exportOdt': void this.exportOdt(); break;
@@ -2527,6 +2714,41 @@ export class OfficeWebappComponent implements OnDestroy {
         case 'file.print': this.print(); break;
         case 'file.share': this.openShareAction(); break;
         case 'file.info': this.toggleInfo(); break;
+        default: break;
+      }
+      return;
+    }
+    if (entry.id.startsWith('excel.')) {
+      if (entry.tab) this.setTab(entry.tab);
+      switch (entry.id) {
+        case 'excel.undo': this.undoExcel(); break;
+        case 'excel.redo': this.redoExcel(); break;
+        case 'excel.cut': this.cutExcelSelection(); break;
+        case 'excel.copy': this.copyExcelSelection(); break;
+        case 'excel.paste': void this.pasteExcelSelection(); break;
+        case 'excel.bold': this.applyExcelFormat({ bold: !this.selectedExcelStyle().bold }); break;
+        case 'excel.italic': this.applyExcelFormat({ italic: !this.selectedExcelStyle().italic }); break;
+        case 'excel.underline': this.applyExcelFormat({ underline: !this.selectedExcelStyle().underline }); break;
+        case 'excel.merge': this.mergeExcelRange(); break;
+        case 'excel.wrap': this.toggleExcelWrap(); break;
+        case 'excel.autoSum': this.autoSumExcel(); break;
+        case 'excel.sortAsc': this.sortExcel(true); break;
+        case 'excel.sortDesc': this.sortExcel(false); break;
+        case 'excel.filter': this.applyExcelFilter(); break;
+        case 'excel.freeze': this.toggleFreezePane(); break;
+        case 'excel.chart': this.toggleChart(); break;
+        case 'excel.pivot': this.togglePivot(); break;
+        case 'excel.table': this.toggleTable(); break;
+        case 'excel.cf': this.toggleCf(); break;
+        case 'excel.dv': this.toggleDv(); break;
+        case 'excel.format': this.toggleExcelFormat(); break;
+        case 'excel.data': this.toggleExcelData(); break;
+        case 'excel.comments': this.toggleExcelComments(); break;
+        case 'excel.stats': this.toggleExcelStats(); break;
+        case 'excel.showFormulas': this.toggleExcelShowFormulas(); break;
+        case 'excel.gridlines': this.excelShowGridLines.set(!this.excelShowGridLines()); this.drawGrid(); break;
+        case 'excel.headings': this.excelShowHeadings.set(!this.excelShowHeadings()); this.drawGrid(); break;
+        case 'excel.darkMode': this.toggleWordDark(); break;
         default: break;
       }
       return;
@@ -2540,10 +2762,39 @@ export class OfficeWebappComponent implements OnDestroy {
   commandEntryIcon(entry: OfficeCommandEntry): SafeHtml {
     if (WORD_COMMAND_ICONS[entry.id]) return this.iconHtml(entry.id);
     switch (entry.id) {
+      case 'excel.undo': return this.iconHtml('undo');
+      case 'excel.redo': return this.iconHtml('redo');
+      case 'excel.cut': return this.iconHtml('cut');
+      case 'excel.copy': return this.iconHtml('copy');
+      case 'excel.paste': return this.iconHtml('paste');
+      case 'excel.bold': return this.iconHtml('bold');
+      case 'excel.italic': return this.iconHtml('italic');
+      case 'excel.underline': return this.iconHtml('underline');
+      case 'excel.merge': return this.uiIcon('merge_cells');
+      case 'excel.wrap': return this.uiIcon('wrapText');
+      case 'excel.autoSum': return this.uiIcon('auto_sum');
+      case 'excel.sortAsc':
+      case 'excel.sortDesc': return this.uiIcon('sortParagraphs');
+      case 'excel.filter': return this.uiIcon('filter');
+      case 'excel.freeze': return this.uiIcon('freeze_pane');
+      case 'excel.chart': return this.uiIcon('chart');
+      case 'excel.pivot': return this.uiIcon('pivot_table');
+      case 'excel.table': return this.uiIcon('format_as_table');
+      case 'excel.cf': return this.uiIcon('conditional_format');
+      case 'excel.dv': return this.uiIcon('restrictEditing');
+      case 'excel.format': return this.uiIcon('settings');
+      case 'excel.data': return this.uiIcon('filterComments');
+      case 'excel.comments': return this.uiIcon('comment_multiple');
+      case 'excel.stats': return this.uiIcon('workbook_stats');
+      case 'excel.showFormulas': return this.uiIcon('insert_function');
+      case 'excel.gridlines':
+      case 'excel.headings': return this.uiIcon('table');
+      case 'excel.darkMode': return this.uiIcon('switchBackground');
       case 'file.new': return this.uiIcon('document_add');
       case 'file.open': return this.uiIcon('folder_open');
       case 'file.save': return this.uiIcon('save');
-      case 'file.export': return this.uiIcon('arrow_export_ltr');
+      case 'file.export':
+      case 'file.exportCsv': return this.uiIcon('arrow_export_ltr');
       case 'file.exportPdf': return this.uiIcon('document_pdf');
       case 'file.exportPdfComments': return this.uiIcon('comment_multiple');
       case 'file.exportOdt': return this.uiIcon('document_text');
@@ -3607,8 +3858,14 @@ export class OfficeWebappComponent implements OnDestroy {
     } else if (app === 'excel') {
       this.doc.set({
         app, fileName: 'Untitled.xlsx', warnings: [],
-        excel: { sheets: [{ name: 'Sheet1', cells: new Map(), maxRow: 0, maxCol: 0, merges: [] }], warnings: [] },
+        excel: { sheets: [{ name: 'Sheet1', cells: new Map(), maxRow: 0, maxCol: 0, merges: [] }], packageEntries: new Map(), warnings: [] },
       });
+      this.excelUndoStack = [];
+      this.excelRedoStack = [];
+      this.excelHistoryTick.update((v) => v + 1);
+      if (!new URLSearchParams(location.search).has('ribbon') && !this.userPinnedRibbonMode) {
+        this.ribbonMode.set('classic');
+      }
     } else if (app === 'ppt') {
       this.doc.set({
         app, fileName: 'Untitled.pptx', warnings: [],
@@ -4768,13 +5025,19 @@ export class OfficeWebappComponent implements OnDestroy {
     if (this.wordContextMenu() && !target?.closest('.op-context-menu')) {
       this.wordContextMenu.set(null);
     }
+    if (this.excelContextMenu() && !target?.closest('.op-excel-ctx')) {
+      this.excelContextMenu.set(null);
+    }
+    if (this.sheetTabMenu() && !target?.closest('.op-sheet-ctx, .op-sheet-tab')) {
+      this.sheetTabMenu.set(null);
+    }
     if (this.activePopover() && !target?.closest('.op-popover, .op-rb-pop-trigger')) {
       this.activePopover.set(null);
     }
     if (this.caretMenu() && !target?.closest('.op-rb-menu, .op-rb-caret')) {
       this.caretMenu.set(null);
     }
-    if (this.ribbonOverlayOpen() && !target?.closest('.op-tabstrip, .op-ribbon-word, .op-popover, .op-rb-menu')) {
+    if (this.ribbonOverlayOpen() && !target?.closest('.op-tabstrip, .op-ribbon-word, .op-ribbon-excel, .op-popover, .op-rb-menu')) {
       this.ribbonOverlayOpen.set(false);
     }
     if (this.fileMenuOpen() && !target?.closest('.op-word-file-dropdown, .op-file-tab, .op-backstage')) {
@@ -4820,9 +5083,34 @@ export class OfficeWebappComponent implements OnDestroy {
       if (this.caretMenu()) { this.caretMenu.set(null); return; }
       if (this.fileMenuOpen()) { this.fileMenuOpen.set(false); return; }
       if (this.wordContextMenu()) { this.wordContextMenu.set(null); return; }
+      if (this.excelContextMenu()) { this.excelContextMenu.set(null); return; }
+      if (this.sheetTabMenu()) { this.sheetTabMenu.set(null); return; }
+      if (this.renamingSheetIndex() !== null) { this.cancelRenameSheet(); return; }
+      if (this.excelFormatPainter()) { this.excelFormatPainter.set(null); return; }
       if (this.pictureCropMode()) { this.pictureCropMode.set(false); this.pictureCropDraft.set(null); return; }
       if (this.commandSearchOpen()) { this.toggleCommandSearch(false); return; }
-      if (this.activePanelId()) { this.closeActiveWordPanel(); return; }
+      if (this.activePanelId() || this.activeExcelPanelId()) { this.closeActiveWordPanel(); return; }
+    }
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && this.app() === 'excel' && !inAnyInput && !this.excelEditing()) {
+      const ek = event.key.toLowerCase();
+      if (ek === 'z') {
+        event.preventDefault();
+        if (event.shiftKey) this.redoExcel();
+        else this.undoExcel();
+        return;
+      }
+      if (ek === 'y') { event.preventDefault(); this.redoExcel(); return; }
+      if (ek === 'f') {
+        event.preventDefault();
+        if (!this.excelDataOpen()) this.toggleExcelData();
+        return;
+      }
+      if (!this.excelReadOnly()) {
+        if (ek === 'b') { event.preventDefault(); this.applyExcelFormat({ bold: !this.selectedExcelStyle().bold }); return; }
+        if (ek === 'i') { event.preventDefault(); this.applyExcelFormat({ italic: !this.selectedExcelStyle().italic }); return; }
+        if (ek === 'u') { event.preventDefault(); this.applyExcelFormat({ underline: !this.selectedExcelStyle().underline }); return; }
+        if (ek === 'x') { event.preventDefault(); this.cutExcelSelection(); return; }
+      }
     }
     if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'q' && this.doc() && !inAnyInput) {
       event.preventDefault();
@@ -11645,7 +11933,7 @@ export class OfficeWebappComponent implements OnDestroy {
     const key = `ui:${name}`;
     const cached = this.iconHtmlCache.get(key);
     if (cached) return cached;
-    const crisp = WORD_UI_ICONS[name];
+    const crisp = EXCEL_UI_ICONS[name] ?? WORD_UI_ICONS[name];
     const body = OFFICE_ICON_SVG[name];
     const html = this.sanitizer.bypassSecurityTrustHtml(
       crisp
@@ -12840,7 +13128,7 @@ export class OfficeWebappComponent implements OnDestroy {
   commitFormula(value: string): void {
     const sheet = this.currentSheet();
     const ref = this.selectedCell();
-    if (!sheet) return;
+    if (!sheet || this.excelReadOnly()) return;
     const parsed = parseCellRef(ref);
     if (!parsed) return;
     const formula = value.startsWith('=') ? value : undefined;
@@ -12853,6 +13141,7 @@ export class OfficeWebappComponent implements OnDestroy {
         return;
       }
     }
+    this.pushExcelHistory();
     this.cellError.set(null);
     const existing = sheet.cells.get(ref);
     const cell: ExcelCell = existing ?? { ref, row: parsed.row, col: parsed.col, value: '', type: 'empty' };
@@ -12874,6 +13163,8 @@ export class OfficeWebappComponent implements OnDestroy {
         if (target && changed !== ref) this.updateCellNode(sheet, target);
       }
     }
+    this.excelFormulaDraftText.set(null);
+    this.excelTick.update((tick) => tick + 1);
     this.dirty.set(true);
     this.drawGrid();
   }
@@ -12883,8 +13174,8 @@ export class OfficeWebappComponent implements OnDestroy {
       this.chartOpen.set(false);
       return;
     }
+    this.closeExcelPanels('chart');
     this.chartOpen.set(true);
-    this.pivotOpen.set(false);
     const saved = this.excelAnalysis().charts[0];
     if (saved) this.applyChartConfig(saved);
     else this.buildChart(true);
@@ -12950,8 +13241,8 @@ export class OfficeWebappComponent implements OnDestroy {
       this.pivotOpen.set(false);
       return;
     }
+    this.closeExcelPanels('pivot');
     this.pivotOpen.set(true);
-    this.chartOpen.set(false);
     const saved = this.excelAnalysis().pivots[0];
     if (saved) {
       this.applyPivotConfig(saved);
@@ -13047,11 +13338,12 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   toggleCf(): void {
-    this.cfOpen.update((open) => !open);
-    this.dvOpen.set(false);
-    this.tableOpen.set(false);
-    this.chartOpen.set(false);
-    this.pivotOpen.set(false);
+    if (this.cfOpen()) {
+      this.cfOpen.set(false);
+      return;
+    }
+    this.closeExcelPanels('cf');
+    this.cfOpen.set(true);
   }
 
   applyConditionalFormatting(): void {
@@ -13074,11 +13366,12 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   toggleDv(): void {
-    this.dvOpen.update((open) => !open);
-    this.cfOpen.set(false);
-    this.tableOpen.set(false);
-    this.chartOpen.set(false);
-    this.pivotOpen.set(false);
+    if (this.dvOpen()) {
+      this.dvOpen.set(false);
+      return;
+    }
+    this.closeExcelPanels('dv');
+    this.dvOpen.set(true);
   }
 
   applyDataValidation(): void {
@@ -13100,13 +13393,8 @@ export class OfficeWebappComponent implements OnDestroy {
       this.tableOpen.set(false);
       return;
     }
+    this.closeExcelPanels('table');
     this.tableOpen.set(true);
-    this.cfOpen.set(false);
-    this.dvOpen.set(false);
-    this.chartOpen.set(false);
-    this.pivotOpen.set(false);
-    this.excelFormatOpen.set(false);
-    this.excelDataOpen.set(false);
     const analysis = this.excelAnalysis();
     this.tableList.set([...analysis.tables]);
     const first = analysis.tables[0];
@@ -13118,13 +13406,8 @@ export class OfficeWebappComponent implements OnDestroy {
       this.excelFormatOpen.set(false);
       return;
     }
+    this.closeExcelPanels('excelFormat');
     this.excelFormatOpen.set(true);
-    this.excelDataOpen.set(false);
-    this.cfOpen.set(false);
-    this.dvOpen.set(false);
-    this.tableOpen.set(false);
-    this.chartOpen.set(false);
-    this.pivotOpen.set(false);
   }
 
   toggleExcelData(): void {
@@ -13132,30 +13415,306 @@ export class OfficeWebappComponent implements OnDestroy {
       this.excelDataOpen.set(false);
       return;
     }
+    this.closeExcelPanels('excelData');
     this.excelDataOpen.set(true);
-    this.excelFormatOpen.set(false);
-    this.cfOpen.set(false);
-    this.dvOpen.set(false);
-    this.tableOpen.set(false);
-    this.chartOpen.set(false);
-    this.pivotOpen.set(false);
+  }
+
+  toggleExcelComments(): void {
+    if (this.excelCommentsOpen()) {
+      this.excelCommentsOpen.set(false);
+      return;
+    }
+    this.closeExcelPanels('excelComments');
+    this.excelCommentsOpen.set(true);
+    this.excelCommentDraft.set(this.currentSheet()?.comments?.get(this.selectedCell())?.text ?? '');
+  }
+
+  toggleExcelStats(): void {
+    if (this.excelStatsOpen()) {
+      this.excelStatsOpen.set(false);
+      return;
+    }
+    this.closeExcelPanels('excelStats');
+    this.excelStatsOpen.set(true);
+  }
+
+  selectedExcelRefs(): string[] {
+    const raw = normalizeRange(this.excelRange());
+    if (!raw) return [this.selectedCell()];
+    const [a, b] = raw.split(':');
+    const start = parseCellRef(a);
+    const end = parseCellRef(b ?? a);
+    if (!start || !end) return [this.selectedCell()];
+    const r1 = Math.min(start.row, end.row);
+    const r2 = Math.max(start.row, end.row);
+    const c1 = Math.min(start.col, end.col);
+    const c2 = Math.max(start.col, end.col);
+    const refs: string[] = [];
+    const maxCells = 2500;
+    for (let r = r1; r <= r2; r++) {
+      for (let c = c1; c <= c2; c++) {
+        refs.push(`${numberToColumn(c)}${r}`);
+        if (refs.length >= maxCells) return refs;
+      }
+    }
+    return refs.length ? refs : [this.selectedCell()];
+  }
+
+  private captureExcelSnapshot() {
+    const excel = this.doc()?.excel;
+    if (!excel) return null;
+    return {
+      sheets: excel.sheets.map((sheet) => ({
+        name: sheet.name,
+        cells: [...sheet.cells.entries()].map(([ref, cell]) => [
+          ref,
+          { ...cell, style: cell.style ? { ...cell.style } : undefined },
+        ] as [string, ExcelCell]),
+        merges: [...sheet.merges],
+        maxRow: sheet.maxRow,
+        maxCol: sheet.maxCol,
+        colWidths: sheet.colWidths ? [...sheet.colWidths.entries()] : undefined,
+        rowHeights: sheet.rowHeights ? [...sheet.rowHeights.entries()] : undefined,
+        freeze: sheet.freeze ? { ...sheet.freeze } : undefined,
+        tabColor: sheet.tabColor,
+        protected: sheet.protected,
+      })),
+      selectedSheet: this.selectedSheet(),
+      selectedCell: this.selectedCell(),
+      excelRange: this.excelRange(),
+    };
+  }
+
+  private pushExcelHistory(): void {
+    const snap = this.captureExcelSnapshot();
+    if (!snap) return;
+    this.excelUndoStack.push(snap);
+    if (this.excelUndoStack.length > 40) this.excelUndoStack.shift();
+    this.excelRedoStack = [];
+    this.excelHistoryTick.update((v) => v + 1);
+  }
+
+  private restoreExcelSnapshot(snap: ReturnType<OfficeWebappComponent['captureExcelSnapshot']>): void {
+    const doc = this.doc();
+    const excel = doc?.excel;
+    if (!doc || !excel || !snap) return;
+    const restoredSheets: ExcelSheet[] = snap.sheets.map((item, idx) => {
+      const existing = excel.sheets[idx];
+      const sheet: ExcelSheet = existing
+        ? { ...existing }
+        : { name: item.name, cells: new Map(), merges: [], maxRow: 0, maxCol: 0 };
+      sheet.name = item.name;
+      sheet.cells = new Map(item.cells.map(([ref, cell]) => [ref, { ...cell, style: cell.style ? { ...cell.style } : undefined }]));
+      sheet.merges = [...item.merges];
+      sheet.maxRow = item.maxRow;
+      sheet.maxCol = item.maxCol;
+      sheet.colWidths = item.colWidths ? new Map(item.colWidths) : undefined;
+      sheet.rowHeights = item.rowHeights ? new Map(item.rowHeights) : undefined;
+      sheet.freeze = item.freeze ? { ...item.freeze } : undefined;
+      sheet.tabColor = item.tabColor;
+      sheet.protected = item.protected;
+      rebuildSheetData(sheet);
+      recalculateSheet(sheet);
+      return sheet;
+    });
+    excel.sheets = restoredSheets;
+    this.doc.set({ ...doc, excel: { ...excel, sheets: restoredSheets } });
+    this.selectedSheet.set(Math.min(snap.selectedSheet, Math.max(0, restoredSheets.length - 1)));
+    this.selectedCell.set(snap.selectedCell);
+    this.excelRange.set(snap.excelRange);
+    this.excelFormulaDraftText.set(null);
+    this.excelHistoryTick.update((v) => v + 1);
+    this.afterExcelChange();
+  }
+
+  undoExcel(): void {
+    const snap = this.excelUndoStack.pop();
+    if (!snap) return;
+    const current = this.captureExcelSnapshot();
+    if (current) this.excelRedoStack.push(current);
+    this.restoreExcelSnapshot(snap);
+  }
+
+  redoExcel(): void {
+    const snap = this.excelRedoStack.pop();
+    if (!snap) return;
+    const current = this.captureExcelSnapshot();
+    if (current) this.excelUndoStack.push(current);
+    this.restoreExcelSnapshot(snap);
   }
 
   applyExcelFormat(input: Partial<CellStyle>): void {
     const doc = this.doc()?.excel;
     const sheet = this.currentSheet();
-    if (!doc || !sheet) return;
-    const ref = this.selectedCell();
-    const position = parseCellRef(ref);
-    if (!position) return;
-    if (!sheet.cells.has(ref)) {
-      sheet.cells.set(ref, {
-        ref, row: position.row, col: position.col, value: '', type: 'empty',
-      });
+    if (!doc || !sheet || this.excelReadOnly()) return;
+    const refs = this.selectedExcelRefs();
+    if (!refs.length) return;
+    this.pushExcelHistory();
+    for (const ref of refs) {
+      const position = parseCellRef(ref);
+      if (!position) continue;
+      if (!sheet.cells.has(ref)) {
+        sheet.cells.set(ref, {
+          ref, row: position.row, col: position.col, value: '', type: 'empty',
+        });
+      }
+      applyCellStyle(doc, sheet, ref, input);
     }
-    applyCellStyle(doc, sheet, ref, input);
     rebuildSheetData(sheet);
     this.afterExcelChange();
+  }
+
+  applyExcelBorderPreset(preset: 'all' | 'outside' | 'bottom' | 'top' | 'none'): void {
+    this.applyExcelFormat({ border: preset !== 'none' });
+    this.activePopover.set(null);
+  }
+
+  toggleExcelFormatPainter(): void {
+    if (this.excelFormatPainter()) {
+      this.excelFormatPainter.set(null);
+      return;
+    }
+    this.excelFormatPainter.set({ ...this.selectedExcelStyle() });
+  }
+
+  private buildExcelClipboardMatrix(): string[][] {
+    const sheet = this.currentSheet();
+    if (!sheet) return [];
+    const raw = normalizeRange(this.excelRange());
+    const [a, b] = (raw ?? this.selectedCell()).split(':');
+    const s = parseCellRef(a);
+    const e = parseCellRef(b ?? a);
+    if (!s || !e) return [];
+    const r1 = Math.min(s.row, e.row);
+    const r2 = Math.max(s.row, e.row);
+    const c1 = Math.min(s.col, e.col);
+    const c2 = Math.max(s.col, e.col);
+    const rows: string[][] = [];
+    for (let r = r1; r <= r2 && rows.length < 200; r++) {
+      const line: string[] = [];
+      for (let c = c1; c <= c2 && line.length < 52; c++) {
+        const cell = sheet.cells.get(`${numberToColumn(c)}${r}`);
+        line.push(cell?.formula ?? cell?.value ?? '');
+      }
+      rows.push(line);
+    }
+    return rows;
+  }
+
+  copyExcelSelection(): void {
+    this.excelInternalClipboard = this.buildExcelClipboardMatrix();
+    this.excelClipboardCut.set(null);
+    this.excelGrid?.copySelection();
+  }
+
+  cutExcelSelection(): void {
+    if (this.excelReadOnly()) return;
+    this.excelInternalClipboard = this.buildExcelClipboardMatrix();
+    this.excelGrid?.copySelection();
+    this.excelClipboardCut.set(this.excelRange());
+    this.clearExcelCell('contents');
+  }
+
+  async pasteExcelSelection(): Promise<void> {
+    if (this.excelReadOnly()) return;
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        this.excelGrid?.emitPaste(text);
+        this.excelClipboardCut.set(null);
+        return;
+      }
+    } catch {
+      // Clipboard API may be denied cleanly; fall back to internal buffer below.
+    }
+    if (this.excelInternalClipboard.length) {
+      this.onGridPaste({ ref: this.selectedCell(), rows: this.excelInternalClipboard });
+      this.excelClipboardCut.set(null);
+    }
+  }
+
+  formulaBarValue(): string {
+    return this.excelFormulaDraftText() ?? this.selectedCellValue();
+  }
+
+  onFormulaInput(value: string): void {
+    this.excelFormulaDraftText.set(value);
+  }
+
+  commitFormulaBar(): void {
+    this.commitFormula(this.formulaBarValue());
+    this.excelGrid?.focus();
+  }
+
+  cancelFormulaBar(): void {
+    this.excelFormulaDraftText.set(null);
+    this.excelGrid?.focus();
+  }
+
+  insertExcelFunction(fnName: string): void {
+    this.activePopover.set(null);
+    const current = this.formulaBarValue();
+    const next = current.startsWith('=') ? `${current}${fnName}(` : `=${fnName}(`;
+    this.excelFormulaDraftText.set(next);
+    setTimeout(() => {
+      const input = this.hostRef.nativeElement.querySelector<HTMLInputElement>('.op-formula-input');
+      input?.focus();
+    }, 0);
+  }
+
+  freezeExcelSelection(): void {
+    const sheet = this.currentSheet();
+    const position = parseCellRef(this.selectedCell());
+    if (!sheet || !position) return;
+    this.pushExcelHistory();
+    setFreezePane(sheet, Math.max(0, position.row - 1), Math.max(0, position.col - 1));
+    this.activePopover.set(null);
+    this.afterExcelChange();
+  }
+
+  freezeExcelTopRow(): void {
+    const sheet = this.currentSheet();
+    if (!sheet) return;
+    this.pushExcelHistory();
+    setFreezePane(sheet, 1, 0);
+    this.activePopover.set(null);
+    this.afterExcelChange();
+  }
+
+  freezeExcelFirstCol(): void {
+    const sheet = this.currentSheet();
+    if (!sheet) return;
+    this.pushExcelHistory();
+    setFreezePane(sheet, 0, 1);
+    this.activePopover.set(null);
+    this.afterExcelChange();
+  }
+
+  unfreezeExcelPanes(): void {
+    const sheet = this.currentSheet();
+    if (!sheet) return;
+    this.pushExcelHistory();
+    clearFreezePane(sheet);
+    this.activePopover.set(null);
+    this.afterExcelChange();
+  }
+
+  setExcelViewMode(mode: 'normal' | 'pageLayout' | 'pageBreakPreview'): void {
+    this.excelViewMode.set(mode);
+    this.drawGrid();
+  }
+
+  setExcelZoom(value: number): void {
+    this.setWordZoom(value);
+    setTimeout(() => this.drawGrid(), 0);
+  }
+
+  exportExcelCsv(): void {
+    this.fileMenuOpen.set(false);
+    const doc = this.doc();
+    if (!doc?.excel) return;
+    const base = doc.fileName.replace(/\.[^.]+$/, '');
+    this.downloadBytes(saveCsv(doc.excel), `${base}.csv`, 'text/csv;charset=utf-8');
   }
 
   setExcelNumberFormat(value: string): void {
@@ -13187,7 +13746,8 @@ export class OfficeWebappComponent implements OnDestroy {
   sortExcel(ascending: boolean): void {
     const sheet = this.currentSheet();
     const position = parseCellRef(this.selectedCell());
-    if (!sheet || !position) return;
+    if (!sheet || !position || this.excelReadOnly()) return;
+    this.pushExcelHistory();
     this.excelSortAscending.set(ascending);
     this.excelLastSort.set([{ column: position.col, ascending }]);
     sortSheetKeys(sheet, this.excelLastSort() ?? []);
@@ -13197,7 +13757,8 @@ export class OfficeWebappComponent implements OnDestroy {
   customSortExcel(): void {
     const sheet = this.currentSheet();
     const position = parseCellRef(this.selectedCell());
-    if (!sheet || !position) return;
+    if (!sheet || !position || this.excelReadOnly()) return;
+    this.pushExcelHistory();
     const keys: SortKey[] = [{ column: position.col, ascending: this.excelSortAscending() }];
     const secondary = this.excelSecondarySort();
     if (secondary > 0 && secondary !== position.col) keys.push({ column: secondary, ascending: this.excelSortAscending() });
@@ -13209,21 +13770,24 @@ export class OfficeWebappComponent implements OnDestroy {
   reapplyExcelSort(): void {
     const sheet = this.currentSheet();
     const keys = this.excelLastSort();
-    if (!sheet || !keys?.length) return;
+    if (!sheet || !keys?.length || this.excelReadOnly()) return;
+    this.pushExcelHistory();
     sortSheetKeys(sheet, keys);
     this.afterExcelChange();
   }
 
   insertExcelCells(direction: 'right' | 'down'): void {
     const sheet = this.currentSheet();
-    if (!sheet) return;
+    if (!sheet || this.excelReadOnly()) return;
+    this.pushExcelHistory();
     insertCells(sheet, this.selectedCell(), direction);
     this.afterExcelChange();
   }
 
   deleteExcelCells(direction: 'left' | 'up'): void {
     const sheet = this.currentSheet();
-    if (!sheet) return;
+    if (!sheet || this.excelReadOnly()) return;
+    this.pushExcelHistory();
     deleteCells(sheet, this.selectedCell(), direction);
     this.afterExcelChange();
   }
@@ -13231,7 +13795,8 @@ export class OfficeWebappComponent implements OnDestroy {
   insertExcelRow(): void {
     const sheet = this.currentSheet();
     const position = parseCellRef(this.selectedCell());
-    if (!sheet || !position) return;
+    if (!sheet || !position || this.excelReadOnly()) return;
+    this.pushExcelHistory();
     insertRow(sheet, position.row);
     this.afterExcelChange();
   }
@@ -13239,7 +13804,8 @@ export class OfficeWebappComponent implements OnDestroy {
   deleteExcelRow(): void {
     const sheet = this.currentSheet();
     const position = parseCellRef(this.selectedCell());
-    if (!sheet || !position) return;
+    if (!sheet || !position || this.excelReadOnly()) return;
+    this.pushExcelHistory();
     deleteRow(sheet, position.row);
     this.afterExcelChange();
   }
@@ -13247,7 +13813,8 @@ export class OfficeWebappComponent implements OnDestroy {
   insertExcelColumn(): void {
     const sheet = this.currentSheet();
     const position = parseCellRef(this.selectedCell());
-    if (!sheet || !position) return;
+    if (!sheet || !position || this.excelReadOnly()) return;
+    this.pushExcelHistory();
     insertColumn(sheet, position.col);
     this.afterExcelChange();
   }
@@ -13255,29 +13822,36 @@ export class OfficeWebappComponent implements OnDestroy {
   deleteExcelColumn(): void {
     const sheet = this.currentSheet();
     const position = parseCellRef(this.selectedCell());
-    if (!sheet || !position) return;
+    if (!sheet || !position || this.excelReadOnly()) return;
+    this.pushExcelHistory();
     deleteColumn(sheet, position.col);
     this.afterExcelChange();
   }
 
   autoSumExcel(): void {
     const sheet = this.currentSheet();
-    if (!sheet) return;
+    if (!sheet || this.excelReadOnly()) return;
+    this.pushExcelHistory();
     autoSum(sheet, this.selectedCell());
+    this.excelFormulaDraftText.set(null);
     this.afterExcelChange();
   }
 
   clearExcelCell(mode: 'contents' | 'formats' | 'all'): void {
     const sheet = this.currentSheet();
-    if (!sheet) return;
-    clearCell(sheet, this.selectedCell(), mode);
+    if (!sheet || this.excelReadOnly()) return;
+    this.pushExcelHistory();
+    for (const ref of this.selectedExcelRefs()) clearCell(sheet, ref, mode);
+    if (!this.excelManualCalc()) recalculateSheet(sheet);
+    this.activePopover.set(null);
     this.afterExcelChange();
   }
 
   mergeExcelRange(): void {
     const sheet = this.currentSheet();
     const doc = this.doc()?.excel;
-    if (!sheet || !doc) return;
+    if (!sheet || !doc || this.excelReadOnly()) return;
+    this.pushExcelHistory();
     const range = normalizeRange(this.excelRange()) ?? `${this.selectedCell()}:${this.selectedCell()}`;
     mergeAndCenter(doc, sheet, range);
     this.afterExcelChange();
@@ -13285,7 +13859,8 @@ export class OfficeWebappComponent implements OnDestroy {
 
   unmergeExcelRange(): void {
     const sheet = this.currentSheet();
-    if (!sheet) return;
+    if (!sheet || this.excelReadOnly()) return;
+    this.pushExcelHistory();
     unmergeRange(sheet, this.excelRange());
     this.afterExcelChange();
   }
@@ -13310,20 +13885,22 @@ export class OfficeWebappComponent implements OnDestroy {
   applyExcelStylePreset(preset: 'normal' | 'good' | 'bad' | 'neutral' | 'total'): void {
     const sheet = this.currentSheet();
     const doc = this.doc()?.excel;
-    if (!sheet || !doc) return;
-    const previousFormat = this.selectedExcelStyle().numberFormat;
-    clearCell(sheet, this.selectedCell(), 'formats');
-    const input: Partial<CellStyle> = preset === 'good'
-      ? { fill: '#C6EFCE', color: '#006100' }
-      : preset === 'bad' ? { fill: '#FFC7CE', color: '#9C0006' }
-        : preset === 'neutral' ? { fill: '#FFEB9C', color: '#9C6500' }
-          : preset === 'total' ? { fill: '#E2EFDA', color: '#1F4E79', bold: true, border: true }
-            : {};
-    if (previousFormat) input.numberFormat = previousFormat;
-    if (Object.keys(input).length) {
-      applyCellStyle(doc, sheet, this.selectedCell(), input);
-      rebuildSheetData(sheet);
+    if (!sheet || !doc || this.excelReadOnly()) return;
+    this.pushExcelHistory();
+    for (const ref of this.selectedExcelRefs()) {
+      const previousFormat = styleOfCell(sheet.cells.get(ref)).numberFormat;
+      clearCell(sheet, ref, 'formats');
+      const input: Partial<CellStyle> = preset === 'good'
+        ? { fill: '#C6EFCE', color: '#006100' }
+        : preset === 'bad' ? { fill: '#FFC7CE', color: '#9C0006' }
+          : preset === 'neutral' ? { fill: '#FFEB9C', color: '#9C6500' }
+            : preset === 'total' ? { fill: '#E2EFDA', color: '#1F4E79', bold: true, border: true }
+              : {};
+      if (previousFormat) input.numberFormat = previousFormat;
+      if (Object.keys(input).length) applyCellStyle(doc, sheet, ref, input);
     }
+    rebuildSheetData(sheet);
+    this.activePopover.set(null);
     this.afterExcelChange();
   }
 
@@ -13589,7 +14166,7 @@ export class OfficeWebappComponent implements OnDestroy {
   private ribbonAnchorRect(): DOMRect {
     const anchor = this.ribbonMenuAnchor();
     if (anchor) return new DOMRect(anchor.x, anchor.y, anchor.width, anchor.height);
-    const ribbon = this.hostRef.nativeElement.querySelector<HTMLElement>('.op-ribbon-word');
+    const ribbon = this.hostRef.nativeElement.querySelector<HTMLElement>('.op-ribbon-word, .op-ribbon-excel');
     const rect = ribbon?.getBoundingClientRect();
     return rect
       ? new DOMRect(rect.right - 36, rect.bottom - 34, 30, 28)
@@ -13760,6 +14337,7 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   setRibbonDisplay(mode: RibbonMode): void {
+    this.userPinnedRibbonMode = true;
     this.ribbonPreAutoMode = mode;
     this.ribbonMode.set(mode);
     this.activePopover.set(null);
@@ -14970,7 +15548,126 @@ export class OfficeWebappComponent implements OnDestroy {
   selectSheet(index: number): void {
     this.selectedSheet.set(index);
     this.selectedCell.set('A1');
+    this.excelRange.set('A1');
+    this.excelFormulaDraftText.set(null);
+    this.renamingSheetIndex.set(null);
+    this.sheetTabMenu.set(null);
+    this.excelContextMenu.set(null);
     setTimeout(() => this.drawGrid(), 0);
+  }
+
+  addExcelSheet(): void {
+    const doc = this.doc();
+    const excel = doc?.excel;
+    if (!doc || !excel || this.excelReadOnly()) return;
+    this.pushExcelHistory();
+    let idx = excel.sheets.length + 1;
+    const used = new Set(excel.sheets.map((s) => s.name));
+    while (used.has(`Sheet${idx}`)) idx += 1;
+    const sheets = [...excel.sheets, { name: `Sheet${idx}`, cells: new Map(), maxRow: 0, maxCol: 0, merges: [] }];
+    this.doc.set({ ...doc, excel: { ...excel, sheets } });
+    this.selectSheet(sheets.length - 1);
+    this.afterExcelChange();
+  }
+
+  duplicateExcelSheet(index = this.selectedSheet()): void {
+    const doc = this.doc();
+    const excel = doc?.excel;
+    const src = excel?.sheets[index];
+    if (!doc || !excel || !src) return;
+    this.sheetTabMenu.set(null);
+    this.pushExcelHistory();
+    const used = new Set(excel.sheets.map((s) => s.name));
+    let n = 2;
+    while (used.has(`${src.name} (${n})`)) n += 1;
+    const copy: ExcelSheet = {
+      name: `${src.name} (${n})`,
+      cells: new Map([...src.cells.entries()].map(([k, v]) => [k, { ...v, style: v.style ? { ...v.style } : undefined }])),
+      maxRow: src.maxRow,
+      maxCol: src.maxCol,
+      merges: [...src.merges],
+      colWidths: src.colWidths ? new Map(src.colWidths) : undefined,
+      rowHeights: src.rowHeights ? new Map(src.rowHeights) : undefined,
+      freeze: src.freeze ? { ...src.freeze } : undefined,
+      tabColor: src.tabColor,
+    };
+    const sheets = [...excel.sheets];
+    sheets.splice(index + 1, 0, copy);
+    this.doc.set({ ...doc, excel: { ...excel, sheets } });
+    this.selectSheet(index + 1);
+    this.afterExcelChange();
+  }
+
+  deleteExcelSheet(index = this.selectedSheet()): void {
+    const doc = this.doc();
+    const excel = doc?.excel;
+    if (!doc || !excel || excel.sheets.length <= 1) return;
+    this.sheetTabMenu.set(null);
+    this.pushExcelHistory();
+    const sheets = excel.sheets.filter((_, i) => i !== index);
+    this.doc.set({ ...doc, excel: { ...excel, sheets } });
+    const next = Math.max(0, Math.min(this.selectedSheet(), sheets.length - 1));
+    this.selectSheet(next);
+    this.afterExcelChange();
+  }
+
+  startRenameSheet(index: number): void {
+    const sheet = this.doc()?.excel?.sheets[index];
+    if (!sheet) return;
+    this.sheetTabMenu.set(null);
+    this.renamingSheetIndex.set(index);
+    this.sheetNameDraft.set(sheet.name);
+    setTimeout(() => {
+      const input = this.hostRef.nativeElement.querySelector<HTMLInputElement>('.op-sheet-rename-input');
+      input?.focus();
+      input?.select();
+    }, 0);
+  }
+
+  commitRenameSheet(): void {
+    const idx = this.renamingSheetIndex();
+    const doc = this.doc();
+    const excel = doc?.excel;
+    if (idx === null || !doc || !excel) {
+      this.renamingSheetIndex.set(null);
+      return;
+    }
+    const target = excel.sheets[idx];
+    const trimmed = this.sheetNameDraft().trim();
+    this.renamingSheetIndex.set(null);
+    if (!target || !trimmed || trimmed === target.name) return;
+    if (excel.sheets.some((s, i) => i !== idx && s.name.toLowerCase() === trimmed.toLowerCase())) return;
+    this.pushExcelHistory();
+    target.name = trimmed;
+    this.afterExcelChange();
+  }
+
+  cancelRenameSheet(): void {
+    this.renamingSheetIndex.set(null);
+  }
+
+  setExcelSheetTabColor(index: number, color: string | undefined): void {
+    const sheet = this.doc()?.excel?.sheets[index];
+    this.sheetTabMenu.set(null);
+    if (!sheet) return;
+    this.pushExcelHistory();
+    sheet.tabColor = color;
+    this.afterExcelChange();
+  }
+
+  openSheetTabMenu(index: number, event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const width = 200;
+    const height = 250;
+    const x = Math.max(4, Math.min(window.innerWidth - width - 4, event.clientX));
+    const y = Math.max(4, Math.min(window.innerHeight - height - 4, event.clientY - height));
+    this.sheetTabMenu.set({ x, y, index });
+  }
+
+  scrollSheetTabs(delta: number): void {
+    const list = this.hostRef.nativeElement.querySelector<HTMLElement>('.op-sheet-tabs');
+    if (list) list.scrollBy({ left: delta, behavior: 'smooth' });
   }
 
   selectSlide(index: number): void {
@@ -15369,19 +16066,182 @@ export class OfficeWebappComponent implements OnDestroy {
     if (!document.fullscreenElement && this.presenting()) this.presenting.set(false);
   }
 
-  onGridClick(event: MouseEvent): void {
-    const canvas = this.canvasRef?.nativeElement;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left - 43;
-    const y = event.clientY - rect.top - 26;
-    if (x < 0 || y < 0) return;
-    const col = Math.floor(x / 120) + 1;
-    const row = Math.floor(y / 24) + 1;
-    const ref = `${numberToColumn(col)}${row}`;
+  onGridSelection(range: string): void {
+    this.excelRange.set(range);
+    this.excelFormulaDraftText.set(null);
+    this.cellError.set(null);
+    this.excelContextMenu.set(null);
+    this.sheetTabMenu.set(null);
+    const painter = this.excelFormatPainter();
+    if (painter && !this.excelReadOnly()) {
+      this.excelFormatPainter.set(null);
+      this.applyExcelFormat(painter);
+    }
+  }
+
+  goToExcelRef(value: string): void {
+    const trimmed = value.trim().toUpperCase();
+    const range = normalizeRange(trimmed) ?? (parseCellRef(trimmed) ? trimmed : null);
+    if (!range) {
+      this.cellError.set('INVALID_REFERENCE');
+      return;
+    }
+    this.excelRange.set(range);
+    const active = range.split(':').pop() ?? range;
+    this.selectedCell.set(active);
+    this.excelFormulaDraftText.set(null);
+    this.excelCommentDraft.set(this.currentSheet()?.comments?.get(active)?.text ?? '');
+    this.excelGrid?.setSelection(range);
+    this.excelGrid?.focus();
+    this.cellError.set(null);
+  }
+
+  onGridActive(ref: string): void {
+    if (this.selectedCell() === ref) return;
     this.selectedCell.set(ref);
+    this.excelFormulaDraftText.set(null);
     this.excelCommentDraft.set(this.currentSheet()?.comments?.get(ref)?.text ?? '');
-    this.drawGrid();
+  }
+
+  onGridEditingText(text: string): void {
+    this.excelFormulaDraftText.set(text);
+  }
+
+  onGridCommit(edit: ExcelGridEdit): void {
+    this.selectedCell.set(edit.ref);
+    this.excelFormulaDraftText.set(null);
+    this.commitFormula(edit.value);
+    this.excelGrid?.redraw();
+  }
+
+  onGridClear(refs: string[]): void {
+    const sheet = this.currentSheet();
+    if (!sheet || !refs.length || this.excelReadOnly()) return;
+    this.pushExcelHistory();
+    for (const ref of refs) clearCell(sheet, ref, 'contents');
+    if (!this.excelManualCalc()) recalculateSheet(sheet);
+    this.excelFormulaDraftText.set(null);
+    this.afterExcelChange();
+  }
+
+  onGridPaste(event: { ref: string; rows: string[][] }): void {
+    const sheet = this.currentSheet();
+    const start = parseCellRef(event.ref);
+    if (!sheet || !start || !event.rows.length || this.excelReadOnly()) return;
+    this.pushExcelHistory();
+    for (let rowOffset = 0; rowOffset < event.rows.length; rowOffset++) {
+      const values = event.rows[rowOffset];
+      for (let colOffset = 0; colOffset < values.length; colOffset++) {
+        const ref = `${numberToColumn(start.col + colOffset)}${start.row + rowOffset}`;
+        this.writeGridCell(sheet, ref, values[colOffset]);
+      }
+    }
+    if (!this.excelManualCalc()) recalculateSheet(sheet);
+    this.excelFormulaDraftText.set(null);
+    this.afterExcelChange();
+  }
+
+  onGridColumnResize(event: ExcelGridResize): void {
+    const sheet = this.currentSheet();
+    if (!sheet || !event.col || this.excelReadOnly()) return;
+    this.pushExcelHistory();
+    if (!sheet.colWidths) sheet.colWidths = new Map();
+    sheet.colWidths.set(event.col, Math.max(8, Math.min(1000, Math.round(event.size))));
+    this.dirty.set(true);
+    this.excelGrid?.redraw();
+  }
+
+  onGridRowResize(event: ExcelGridResize): void {
+    const sheet = this.currentSheet();
+    if (!sheet || !event.row || this.excelReadOnly()) return;
+    this.pushExcelHistory();
+    if (!sheet.rowHeights) sheet.rowHeights = new Map();
+    sheet.rowHeights.set(event.row, Math.max(8, Math.min(1000, Math.round(event.size))));
+    this.dirty.set(true);
+    this.excelGrid?.redraw();
+  }
+
+  onGridContextMenu(event: { ref: string; x: number; y: number }): void {
+    const width = 236;
+    const height = 360;
+    const x = Math.max(4, Math.min(window.innerWidth - width - 4, event.x));
+    const y = Math.max(4, Math.min(window.innerHeight - height - 4, event.y));
+    this.excelContextMenu.set({ x, y, ref: event.ref });
+  }
+
+  onGridEditState(editing: boolean): void {
+    this.excelEditing.set(editing);
+    if (!editing) this.excelFormulaDraftText.set(null);
+  }
+
+  excelContextCut(): void {
+    this.excelContextMenu.set(null);
+    this.cutExcelSelection();
+  }
+
+  excelContextCopy(): void {
+    this.excelContextMenu.set(null);
+    this.copyExcelSelection();
+  }
+
+  async excelContextPaste(): Promise<void> {
+    this.excelContextMenu.set(null);
+    await this.pasteExcelSelection();
+  }
+
+  excelContextInsertRow(): void {
+    this.excelContextMenu.set(null);
+    this.insertExcelRow();
+  }
+
+  excelContextDeleteRow(): void {
+    this.excelContextMenu.set(null);
+    this.deleteExcelRow();
+  }
+
+  excelContextInsertColumn(): void {
+    this.excelContextMenu.set(null);
+    this.insertExcelColumn();
+  }
+
+  excelContextDeleteColumn(): void {
+    this.excelContextMenu.set(null);
+    this.deleteExcelColumn();
+  }
+
+  excelContextClear(): void {
+    this.excelContextMenu.set(null);
+    this.clearExcelCell('contents');
+  }
+
+  excelContextFormat(): void {
+    this.excelContextMenu.set(null);
+    this.toggleExcelFormat();
+  }
+
+  excelContextComment(): void {
+    this.excelContextMenu.set(null);
+    this.toggleExcelComments();
+  }
+
+  private writeGridCell(sheet: ExcelSheet, ref: string, value: string): void {
+    const parsed = parseCellRef(ref);
+    if (!parsed) return;
+    const formula = value.startsWith('=') ? value : undefined;
+    const display = formula ? evaluateFormula(sheet, formula) : value;
+    const existing = sheet.cells.get(ref);
+    const cell: ExcelCell = existing ?? { ref, row: parsed.row, col: parsed.col, value: '', type: 'empty' };
+    cell.formula = formula;
+    cell.value = display;
+    if (formula) {
+      cell.type = display.startsWith('#') ? 'error' : 'number';
+    } else {
+      cell.type = value.trim() !== '' && Number.isFinite(Number(value.replace(/,/g, ''))) ? 'number' : value.trim() ? 'string' : 'empty';
+    }
+    sheet.cells.set(ref, cell);
+    sheet.maxRow = Math.max(sheet.maxRow, parsed.row);
+    sheet.maxCol = Math.max(sheet.maxCol, parsed.col);
+    this.updateCellNode(sheet, cell);
   }
 
   selectedCellValue(): string {
@@ -15707,6 +16567,14 @@ export class OfficeWebappComponent implements OnDestroy {
     }
     if (doc.app === 'excel') {
       this.excelAnalysis.set(doc.excel?.analysis ?? { pivots: [], charts: [], tables: [], slicers: [] });
+      this.excelUndoStack = [];
+      this.excelRedoStack = [];
+      this.excelHistoryTick.update((v) => v + 1);
+      const urlRibbon = new URLSearchParams(location.search).get('ribbon');
+      if (!urlRibbon && !this.userPinnedRibbonMode) {
+        this.ribbonMode.set('classic');
+        this.ribbonPreAutoMode = 'classic';
+      }
       setTimeout(() => this.drawGrid(), 0);
     }
     if (doc.app === 'word') {
@@ -15745,6 +16613,16 @@ export class OfficeWebappComponent implements OnDestroy {
     this.selectedSheet.set(0);
     this.selectedSlide.set(0);
     this.selectedCell.set('A1');
+    this.excelRange.set('A1');
+    this.excelFormulaDraftText.set(null);
+    this.renamingSheetIndex.set(null);
+    this.sheetTabMenu.set(null);
+    this.excelFormatPainter.set(null);
+    this.excelClipboardCut.set(null);
+    this.excelCommentsOpen.set(false);
+    this.excelStatsOpen.set(false);
+    this.excelFormatOpen.set(false);
+    this.excelDataOpen.set(false);
     this.activeTab.set('home');
     this.infoOpen.set(false);
     this.fileMenuOpen.set(false);
@@ -15806,130 +16684,8 @@ export class OfficeWebappComponent implements OnDestroy {
     return error instanceof Error ? error.message : 'OFFICE_OPEN_FAILED';
   }
 
-  private drawGrid(): void {
-    const canvas = this.canvasRef?.nativeElement;
-    const sheet = this.currentSheet();
-    if (!canvas || !sheet) return;
-    const width = 1000;
-    const height = 540;
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, width, height);
-
-    const headerH = 26;
-    const headerW = 43;
-    const rowH = 24;
-    const colW = 120;
-    const rows = 20;
-    const cols = 10;
-
-    ctx.fillStyle = '#f3f4f6';
-    ctx.fillRect(0, 0, width, headerH);
-    ctx.fillRect(0, 0, headerW, height);
-    ctx.strokeStyle = '#d1d5db';
-    ctx.lineWidth = 1;
-    ctx.font = '12px sans-serif';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#374151';
-
-    for (let col = 1; col <= cols; col++) {
-      ctx.fillText(numberToColumn(col), headerW + (col - 1) * colW + 8, headerH / 2);
-    }
-    for (let row = 1; row <= rows; row++) {
-      ctx.fillText(String(row), 10, headerH + (row - 1) * rowH + rowH / 2);
-    }
-
-    const selected = parseCellRef(this.selectedCell());
-    const cfRules = parseConditionalRules(sheet);
-    const filtered = visibleRows(sheet, this.excelFilter());
-    for (let row = 1; row <= rows; row++) {
-      const rowVisible = !filtered || row === 1 || filtered.has(row);
-      for (let col = 1; col <= cols; col++) {
-        const ref = `${numberToColumn(col)}${row}`;
-        const cell = sheet.cells.get(ref);
-        const style = cell?.style;
-        const x = headerW + (col - 1) * colW;
-        const y = headerH + (row - 1) * rowH;
-        if (!rowVisible) {
-          ctx.fillStyle = '#f1f5f9';
-          ctx.fillRect(x + 1, y + 1, colW - 2, rowH - 2);
-          ctx.strokeStyle = '#e5e7eb';
-          ctx.strokeRect(x, y, colW, rowH);
-          continue;
-        }
-        if (selected && selected.row === row && selected.col === col) {
-          ctx.fillStyle = '#dbeafe';
-          ctx.fillRect(x + 1, y + 1, colW - 2, rowH - 2);
-        }
-        if (style?.fill) {
-          ctx.fillStyle = style.fill;
-          ctx.fillRect(x + 1, y + 1, colW - 2, rowH - 2);
-        }
-        const cf = cell ? styleFor(cfRules, ref, cell.type === 'number' ? Number(cell.value) : cell.value, sheet) : {};
-        if (cf.background) {
-          ctx.fillStyle = cf.background;
-          ctx.fillRect(x + 1, y + 1, colW - 2, rowH - 2);
-        }
-        if (cf.barRatio !== undefined && cf.barRatio > 0) {
-          ctx.globalAlpha = 0.35;
-          ctx.fillStyle = cf.barColor ?? '#638ec6';
-          ctx.fillRect(x + 1, y + 1, (colW - 2) * Math.min(1, cf.barRatio), rowH - 2);
-          ctx.globalAlpha = 1;
-        }
-        ctx.strokeStyle = style?.border ? '#374151' : '#e5e7eb';
-        ctx.lineWidth = style?.border ? 1.5 : 1;
-        ctx.strokeRect(x, y, colW, rowH);
-        ctx.lineWidth = 1;
-        if (cell) {
-          const display = this.excelShowFormulas() && cell.formula ? cell.formula : cellDisplayValue(cell);
-          if (display) {
-            const size = Math.round((style?.sizePt ?? 11) * 1.333);
-            ctx.font = `${style?.italic ? 'italic ' : ''}${style?.bold ? 'bold ' : ''}${size}px ${style?.font ? `"${style.font}", sans-serif` : 'sans-serif'}`;
-            ctx.fillStyle = cf.color ?? style?.color ?? (cell.type === 'number' ? '#1d4ed8' : '#111827');
-            const value = display.length > 18 ? `${display.slice(0, 17)}…` : display;
-            const textWidth = ctx.measureText(value).width;
-            const indentX = (style?.indent ?? 0) * 8;
-            const textX = style?.align === 'center' ? x + Math.max(4, (colW - textWidth) / 2) + indentX
-              : style?.align === 'right' ? x + colW - textWidth - 6 - indentX
-                : x + 6 + indentX;
-            ctx.fillText(value, textX, y + rowH / 2);
-          }
-          if (sheet.comments?.has(ref)) {
-            ctx.fillStyle = '#dc2626';
-            ctx.beginPath();
-            ctx.moveTo(x + colW - 1, y + 1);
-            ctx.lineTo(x + colW - 7, y + 1);
-            ctx.lineTo(x + colW - 1, y + 7);
-            ctx.closePath();
-            ctx.fill();
-          }
-        }
-      }
-    }
-    const freeze = sheet.freeze;
-    if (freeze) {
-      ctx.strokeStyle = '#1d4ed8';
-      ctx.lineWidth = 2;
-      if (freeze.col > 0) {
-        const x = headerW + freeze.col * colW;
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
-      }
-      if (freeze.row > 0) {
-        const y = headerH + freeze.row * rowH;
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
-      }
-      ctx.lineWidth = 1;
-    }
-    ctx.strokeStyle = '#9ca3af';
-    ctx.strokeRect(0, 0, width, height);
+  drawGrid(): void {
+    this.excelGrid?.redraw();
   }
 }
 

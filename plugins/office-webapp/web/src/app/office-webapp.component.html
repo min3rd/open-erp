@@ -1,20 +1,37 @@
 <div class="op-office-root"
      [class.op-shell-word]="app() === 'word' && !!doc()"
-     [class.op-shell-dark]="app() === 'word' && wordChromeDark()"
+     [class.op-shell-excel]="app() === 'excel' && !!doc()"
+     [class.op-shell-dark]="(app() === 'word' || app() === 'excel') && wordChromeDark()"
      (dragover)="onDragOver($event)" (drop)="onDrop($event)">
   <header class="op-titlebar">
-    @if (doc() && app() === 'word') {
+    @if (doc() && (app() === 'word' || app() === 'excel')) {
       <div class="op-title-left op-word-title-left">
-        <span class="op-word-app-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22">
-            <rect x="6" y="2" width="16" height="5" rx="1.2" fill="#41a5ee"/>
-            <rect x="6" y="7" width="16" height="5" fill="#2b7cd3"/>
-            <rect x="6" y="12" width="16" height="5" fill="#185abd"/>
-            <path d="M6 17h16v3.5A1.5 1.5 0 0 1 20.5 22H7.5A1.5 1.5 0 0 1 6 20.5V17z" fill="#103f91"/>
-            <rect x="1.5" y="5.5" width="12.5" height="12.5" rx="2" fill="#185abd"/>
-            <path d="M4.2 8.4h1.45l1.1 4.65 1.15-4.65h1.25l1.12 4.65 1.12-4.65h1.42l-1.85 6.8h-1.35l-1.08-4.38-1.1 4.38H6.05L4.2 8.4z" fill="#fff"/>
-          </svg>
-        </span>
+        @if (app() === 'word') {
+          <span class="op-word-app-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22">
+              <rect x="6" y="2" width="16" height="5" rx="1.2" fill="#41a5ee"/>
+              <rect x="6" y="7" width="16" height="5" fill="#2b7cd3"/>
+              <rect x="6" y="12" width="16" height="5" fill="#185abd"/>
+              <path d="M6 17h16v3.5A1.5 1.5 0 0 1 20.5 22H7.5A1.5 1.5 0 0 1 6 20.5V17z" fill="#103f91"/>
+              <rect x="1.5" y="5.5" width="12.5" height="12.5" rx="2" fill="#185abd"/>
+              <path d="M4.2 8.4h1.45l1.1 4.65 1.15-4.65h1.25l1.12 4.65 1.12-4.65h1.42l-1.85 6.8h-1.35l-1.08-4.38-1.1 4.38H6.05L4.2 8.4z" fill="#fff"/>
+            </svg>
+          </span>
+        } @else {
+          <span class="op-word-app-icon op-excel-app-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22">
+              <rect x="6" y="2" width="8" height="5" rx="1" fill="#33c481"/>
+              <rect x="14" y="2" width="8" height="5" rx="1" fill="#21a366"/>
+              <rect x="6" y="7" width="8" height="5" fill="#21a366"/>
+              <rect x="14" y="7" width="8" height="5" fill="#107c41"/>
+              <rect x="6" y="12" width="8" height="5" fill="#107c41"/>
+              <rect x="14" y="12" width="8" height="5" fill="#185c37"/>
+              <rect x="6" y="17" width="16" height="5" rx="1" fill="#185c37"/>
+              <rect x="1.5" y="5.5" width="12.5" height="12.5" rx="2" fill="#107c41"/>
+              <path d="M5 8.5h1.75l1.15 2.3 1.15-2.3H10.8L8.8 12l2.1 3.5H9.15l-1.25-2.4-1.25 2.4H4.9L7 12 5 8.5z" fill="#fff"/>
+            </svg>
+          </span>
+        }
         @if (renamingTitle()) {
           <input class="op-title-input" [value]="titleDraft()" (input)="titleDraft.set($any($event.target).value)"
                  (blur)="commitRenameTitle()" (keydown.enter)="commitRenameTitle()" (keydown.escape)="renamingTitle.set(false)"
@@ -44,22 +61,45 @@
         </button>
       </div>
       <div class="op-mobile-quick-actions">
-        <button type="button" class="op-icon-btn" (click)="openNavTab('find')"
-                [title]="'office.rb.find' | translate" [attr.aria-label]="'office.rb.find' | translate">
-          <span class="op-icon-svg" [innerHTML]="uiIcon('find')"></span>
-        </button>
-        <button type="button" class="op-icon-btn" data-id="toggleComments" [class.op-tab-action-active]="commentsOpen()" (click)="toggleComments()"
-                [title]="'office.comments.title' | translate" [attr.aria-label]="'office.comments.title' | translate">
-          <span class="op-icon-svg" [innerHTML]="uiIcon('comment_multiple')"></span>
-        </button>
-        <button type="button" class="op-icon-btn op-rb-pop-trigger" (click)="openPopover('modeMenu', $event, true, 240)"
-                [title]="'office.rb.mode' | translate" [attr.aria-label]="'office.rb.mode' | translate">
-          <span class="op-icon-svg" [innerHTML]="uiIcon(activeWordMode() === 'viewing' ? 'eye' : activeWordMode() === 'suggesting' ? 'document_edit' : 'edit')"></span>
-        </button>
-        <button type="button" class="op-icon-btn op-rb-pop-trigger" (click)="openShareAction($event)"
-                [title]="'office.rb.share' | translate" [attr.aria-label]="'office.rb.share' | translate">
-          <span class="op-icon-svg" [innerHTML]="uiIcon('share')"></span>
-        </button>
+        @if (app() === 'word') {
+          <button type="button" class="op-icon-btn" (click)="openNavTab('find')"
+                  [title]="'office.rb.find' | translate" [attr.aria-label]="'office.rb.find' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('find')"></span>
+          </button>
+          <button type="button" class="op-icon-btn" data-id="toggleComments" [class.op-tab-action-active]="commentsOpen()" (click)="toggleComments()"
+                  [title]="'office.comments.title' | translate" [attr.aria-label]="'office.comments.title' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('comment_multiple')"></span>
+          </button>
+          <button type="button" class="op-icon-btn op-rb-pop-trigger" (click)="openPopover('modeMenu', $event, true, 240)"
+                  [title]="'office.rb.mode' | translate" [attr.aria-label]="'office.rb.mode' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon(activeWordMode() === 'viewing' ? 'eye' : activeWordMode() === 'suggesting' ? 'document_edit' : 'edit')"></span>
+          </button>
+          <button type="button" class="op-icon-btn op-rb-pop-trigger" (click)="openShareAction($event)"
+                  [title]="'office.rb.share' | translate" [attr.aria-label]="'office.rb.share' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('share')"></span>
+          </button>
+        } @else {
+          <button type="button" class="op-icon-btn" (click)="undoExcel()" [disabled]="!canUndoExcel()"
+                  [title]="'office.word.undo' | translate" [attr.aria-label]="'office.word.undo' | translate">
+            <span class="op-icon-svg" [innerHTML]="iconHtml('undo')"></span>
+          </button>
+          <button type="button" class="op-icon-btn" (click)="redoExcel()" [disabled]="!canRedoExcel()"
+                  [title]="'office.word.redo' | translate" [attr.aria-label]="'office.word.redo' | translate">
+            <span class="op-icon-svg" [innerHTML]="iconHtml('redo')"></span>
+          </button>
+          <button type="button" class="op-icon-btn" [class.op-tab-action-active]="excelDataOpen()" (click)="toggleExcelData()"
+                  [title]="'office.rb.find' | translate" [attr.aria-label]="'office.rb.find' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('find')"></span>
+          </button>
+          <button type="button" class="op-icon-btn" [class.op-tab-action-active]="excelFormatOpen()" (click)="toggleExcelFormat()"
+                  [title]="'office.excel.formatCell' | translate" [attr.aria-label]="'office.excel.formatCell' | translate">
+            <span class="op-icon-svg" [innerHTML]="iconHtml('fontColor')"></span>
+          </button>
+          <button type="button" class="op-icon-btn op-rb-pop-trigger" (click)="openShareAction($event)"
+                  [title]="'office.rb.share' | translate" [attr.aria-label]="'office.rb.share' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('share')"></span>
+          </button>
+        }
       </div>
       <div class="op-title-center" [class.op-command-open]="commandSearchOpen()">
         <div class="op-command-wrap op-word-search-wrap">
@@ -171,13 +211,38 @@
               <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_down')"></span>
             </button>
           }
+        } @else if (app() === 'excel') {
+          <button type="button" class="op-tab-action-btn" data-id="toggleExcelComments" [class.op-tab-action-active]="excelCommentsOpen()" (click)="toggleExcelComments()" [title]="'office.comments.title' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('comment_multiple')"></span>
+            <span class="op-tab-btn-text">{{ 'office.comments.title' | translate }}</span>
+            @if (excelComments().length) { <span class="op-comment-badge">{{ excelComments().length }}</span> }
+          </button>
+          <button type="button" class="op-mode-trigger op-rb-pop-trigger"
+                  [attr.data-mode]="readingView() ? 'viewing' : 'editing'"
+                  (click)="openPopover('modeMenu', $event, true, 240)"
+                  [title]="'office.rb.mode' | translate" [attr.aria-label]="'office.rb.mode' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon(readingView() ? 'eye' : 'edit')"></span>
+            <span class="op-tab-btn-text">{{ (readingView() ? 'office.rb.viewing' : 'office.mode.editing') | translate }}</span>
+            <span class="op-icon-svg op-caret-icon" [innerHTML]="uiIcon('chevron_down')"></span>
+          </button>
+          <button type="button" class="op-share-primary op-rb-pop-trigger" (click)="openShareAction($event)" [title]="'office.rb.share' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('share')"></span>
+            <span>{{ 'office.rb.share' | translate }}</span>
+            <span class="op-icon-svg op-caret-icon" [innerHTML]="uiIcon('chevron_down')"></span>
+          </button>
+          @if (ribbonMode() === 'tabs') {
+            <button type="button" class="op-icon-btn op-rb-pop-trigger" (click)="openPopover('ribbonOptions', $event, true, 232)"
+                    [title]="'office.rb.ribbonMode' | translate" [attr.aria-label]="'office.rb.ribbonMode' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_down')"></span>
+            </button>
+          }
         } @else {
           <span class="op-mode">{{ 'office.mode.editing' | translate }}</span>
         }
       </div>
     </nav>
 
-    @if (fileMenuOpen() && app() === 'word') {
+    @if (fileMenuOpen() && (app() === 'word' || app() === 'excel')) {
       <div class="op-word-file-dropdown" role="menu" [attr.aria-label]="'office.menu.file' | translate">
         <div class="op-word-file-status">
           <span class="op-icon-svg" [innerHTML]="uiIcon(dirty() ? 'cloud_sync' : 'cloud_checkmark')"></span>
@@ -262,18 +327,27 @@
           </button>
           @if (fileSubmenu() === 'export') {
             <div class="op-word-file-flyout" role="menu">
-              <button type="button" role="menuitem" (click)="exportPdf(false)" [disabled]="saving()">
-                <span class="op-icon-svg" [innerHTML]="uiIcon('document_pdf')"></span><span>{{ 'office.word.export.pdf' | translate }}</span>
-              </button>
-              <button type="button" role="menuitem" (click)="exportPdf(true)" [disabled]="saving()">
-                <span class="op-icon-svg" [innerHTML]="uiIcon('comment_multiple')"></span><span>{{ 'office.word.export.pdfComments' | translate }}</span>
-              </button>
-              <button type="button" role="menuitem" (click)="exportOdt()" [disabled]="saving()">
-                <span class="op-icon-svg" [innerHTML]="uiIcon('document_text')"></span><span>{{ 'office.word.export.odt' | translate }}</span>
-              </button>
-              <button type="button" role="menuitem" (click)="exportMarkdown()">
-                <span class="op-icon-svg" [innerHTML]="uiIcon('code_text')"></span><span>{{ 'office.word.export.markdown' | translate }}</span>
-              </button>
+              @if (app() === 'word') {
+                <button type="button" role="menuitem" (click)="exportPdf(false)" [disabled]="saving()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('document_pdf')"></span><span>{{ 'office.word.export.pdf' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" (click)="exportPdf(true)" [disabled]="saving()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('comment_multiple')"></span><span>{{ 'office.word.export.pdfComments' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" (click)="exportOdt()" [disabled]="saving()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('document_text')"></span><span>{{ 'office.word.export.odt' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" (click)="exportMarkdown()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('code_text')"></span><span>{{ 'office.word.export.markdown' | translate }}</span>
+                </button>
+              } @else {
+                <button type="button" role="menuitem" (click)="exportOriginal(); fileMenuOpen.set(false)" [disabled]="!doc()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('document_table')"></span><span>{{ 'office.excel.export.xlsx' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" (click)="exportExcelCsv()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('code_text')"></span><span>{{ 'office.excel.export.csv' | translate }}</span>
+                </button>
+              }
             </div>
           }
         </div>
@@ -307,7 +381,7 @@
       </div>
     }
 
-    @if (fileMenuOpen() && app() !== 'word') {
+    @if (fileMenuOpen() && app() !== 'word' && app() !== 'excel') {
       <section class="op-backstage" role="dialog" [attr.aria-label]="'office.menu.file' | translate">
         <aside class="op-backstage-rail">
           <button type="button" class="op-backstage-back" (click)="fileMenuOpen.set(false)" [title]="'office.action.dismiss' | translate" [attr.aria-label]="'office.action.dismiss' | translate">
@@ -955,6 +1029,572 @@
           }
         </div>
       }
+    } @else if (app() === 'excel') {
+      <div class="op-ribbon op-ribbon-excel" role="toolbar"
+           [attr.data-tab]="activeTab()"
+           [class.op-ribbon-single]="ribbonMode() === 'single'"
+           [class.op-ribbon-tabs-only]="ribbonMode() === 'tabs' && !ribbonOverlayOpen()"
+           [class.op-ribbon-overlay]="ribbonMode() === 'tabs' && ribbonOverlayOpen()"
+           [attr.aria-label]="'office.app.excel' | translate"
+           (mousedown)="onChromeMouseDown($event)">
+        @if (ribbonMode() !== 'tabs' || ribbonOverlayOpen() || narrowWordPage()) {
+          @if (activeTab() === 'home') {
+            <div class="op-rb-group" data-group="undo">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb" data-id="excelUndo" [disabled]="!canUndoExcel()" (click)="undoExcel()" [title]="'office.word.undo' | translate" [attr.aria-label]="'office.word.undo' | translate">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('undo')"></span>
+                  </button>
+                  <button type="button" class="op-rb" data-id="excelRedo" [disabled]="!canRedoExcel()" (click)="redoExcel()" [title]="'office.word.redo' | translate" [attr.aria-label]="'office.word.redo' | translate">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('redo')"></span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.word.undo' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="clipboard">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" data-id="excelPaste" [disabled]="excelReadOnly()" (click)="pasteExcelSelection()" [title]="'office.excel.paste' | translate">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('paste')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.paste' | translate }}</span>
+                  </button>
+                  <div class="op-rb-stack">
+                    <button type="button" class="op-rb" data-id="excelCut" [disabled]="excelReadOnly()" (click)="cutExcelSelection()" [title]="'office.excel.cut' | translate" [attr.aria-label]="'office.excel.cut' | translate">
+                      <span class="op-rb-icon" [innerHTML]="iconHtml('cut')"></span>
+                    </button>
+                    <button type="button" class="op-rb" data-id="excelCopy" (click)="copyExcelSelection()" [title]="'office.rb.copy' | translate" [attr.aria-label]="'office.rb.copy' | translate">
+                      <span class="op-rb-icon" [innerHTML]="iconHtml('copy')"></span>
+                    </button>
+                    <button type="button" class="op-rb" data-id="excelPainter" [class.op-rb-active]="!!excelFormatPainter()" [attr.aria-pressed]="!!excelFormatPainter()" (click)="toggleExcelFormatPainter()" [title]="'office.excel.formatPainter' | translate" [attr.aria-label]="'office.excel.formatPainter' | translate">
+                      <span class="op-rb-icon" [innerHTML]="iconHtml('painter')"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.clipboard' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="font">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <div class="op-rb-combo op-rb-combo-font">
+                    <input type="text" class="op-rb-select op-rb-fontname op-rb-pop-trigger" [value]="selectedExcelStyle().font ?? 'Calibri'" readonly
+                           [style.font-family]="selectedExcelStyle().font ?? 'Calibri'"
+                           (click)="openPopover('excelFontPicker', $event, false, 220)"
+                           [title]="'office.excel.fontFamily' | translate" [attr.aria-label]="'office.excel.fontFamily' | translate" />
+                    <button type="button" class="op-rb-combo-btn op-rb-pop-trigger" (click)="openPopover('excelFontPicker', $event, false, 220)"
+                            [title]="'office.excel.fontFamily' | translate" [attr.aria-label]="'office.excel.fontFamily' | translate">
+                      <span class="op-rb-caret-tri"></span>
+                    </button>
+                  </div>
+                  <div class="op-rb-combo op-rb-combo-size">
+                    <input type="text" class="op-rb-select op-rb-size op-rb-pop-trigger" [value]="selectedExcelStyle().sizePt ?? 11" readonly
+                           (click)="openPopover('excelFontSizePicker', $event, false, 84)"
+                           [title]="'office.excel.fontSize' | translate" [attr.aria-label]="'office.excel.fontSize' | translate" />
+                    <button type="button" class="op-rb-combo-btn op-rb-pop-trigger" (click)="openPopover('excelFontSizePicker', $event, false, 84)"
+                            [title]="'office.excel.fontSize' | translate" [attr.aria-label]="'office.excel.fontSize' | translate">
+                      <span class="op-rb-caret-tri"></span>
+                    </button>
+                  </div>
+                  <button type="button" class="op-rb op-rb-compact" data-id="excelFontGrow" [disabled]="excelReadOnly()" (click)="growExcelFont(1)" [title]="'office.word.growFont' | translate" [attr.aria-label]="'office.word.growFont' | translate">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('fontGrow')"></span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-compact" data-id="excelFontShrink" [disabled]="excelReadOnly()" (click)="growExcelFont(-1)" [title]="'office.word.shrinkFont' | translate" [attr.aria-label]="'office.word.shrinkFont' | translate">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('fontShrink')"></span>
+                  </button>
+                </div>
+                <div class="op-rb-row op-rb-row-compact">
+                  <button type="button" class="op-rb op-rb-compact" data-id="excelBold" [class.op-rb-active]="selectedExcelStyle().bold" [attr.aria-pressed]="!!selectedExcelStyle().bold"
+                          [disabled]="excelReadOnly()" (click)="applyExcelFormat({ bold: !selectedExcelStyle().bold })" [title]="'office.word.bold' | translate" [attr.aria-label]="'office.word.bold' | translate">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('bold')"></span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-compact" data-id="excelItalic" [class.op-rb-active]="selectedExcelStyle().italic" [attr.aria-pressed]="!!selectedExcelStyle().italic"
+                          [disabled]="excelReadOnly()" (click)="applyExcelFormat({ italic: !selectedExcelStyle().italic })" [title]="'office.word.italic' | translate" [attr.aria-label]="'office.word.italic' | translate">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('italic')"></span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-compact" data-id="excelUnderline" [class.op-rb-active]="selectedExcelStyle().underline" [attr.aria-pressed]="!!selectedExcelStyle().underline"
+                          [disabled]="excelReadOnly()" (click)="applyExcelFormat({ underline: !selectedExcelStyle().underline })" [title]="'office.word.underline' | translate" [attr.aria-label]="'office.word.underline' | translate">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('underline')"></span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-compact" data-id="excelDoubleUnderline" [class.op-rb-active]="selectedExcelStyle().doubleUnderline" [attr.aria-pressed]="!!selectedExcelStyle().doubleUnderline"
+                          [disabled]="excelReadOnly()" (click)="applyExcelFormat({ doubleUnderline: !selectedExcelStyle().doubleUnderline })" [title]="'office.excel.doubleUnderline' | translate" [attr.aria-label]="'office.excel.doubleUnderline' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('double_underline')"></span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-compact" data-id="excelStrike" [class.op-rb-active]="selectedExcelStyle().strike" [attr.aria-pressed]="!!selectedExcelStyle().strike"
+                          [disabled]="excelReadOnly()" (click)="applyExcelFormat({ strike: !selectedExcelStyle().strike })" [title]="'office.word.strike' | translate" [attr.aria-label]="'office.word.strike' | translate">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('strike')"></span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-swatch-btn op-rb-pop-trigger" data-id="excelBorders" [class.op-rb-active]="selectedExcelStyle().border"
+                          [disabled]="excelReadOnly()" (click)="openPopover('excelBorders', $event, false, 196)" [title]="'office.excel.borders' | translate" [attr.aria-label]="'office.excel.borders' | translate">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('borders')"></span>
+                    <span class="op-rb-caret-tri"></span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-swatch-btn op-rb-pop-trigger" data-id="excelFillColor"
+                          [disabled]="excelReadOnly()" (click)="openPopover('excelFillColor', $event, false, 236)" [title]="'office.excel.fillColor' | translate" [attr.aria-label]="'office.excel.fillColor' | translate">
+                    <span class="op-rb-icon op-icon-layered" [style.--op-swatch]="selectedExcelStyle().fill ?? '#fff200'" [innerHTML]="layeredIcon('color_fill', 'color_fill_accent')"></span>
+                    <span class="op-rb-caret-tri"></span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-swatch-btn op-rb-pop-trigger" data-id="excelFontColor"
+                          [disabled]="excelReadOnly()" (click)="openPopover('excelFontColor', $event, false, 236)" [title]="'office.excel.fontColor' | translate" [attr.aria-label]="'office.excel.fontColor' | translate">
+                    <span class="op-rb-icon op-icon-layered" [style.--op-swatch]="selectedExcelStyle().color ?? '#d13438'" [innerHTML]="layeredIcon('text_color', 'text_color_accent')"></span>
+                    <span class="op-rb-caret-tri"></span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.rb.group.font' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="alignment">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <div class="op-rb-stack">
+                    <div class="op-rb-row op-rb-row-compact">
+                      <button type="button" class="op-rb op-rb-compact" data-id="excelVTop" [class.op-rb-active]="selectedExcelStyle().verticalAlign === 'top'"
+                              [disabled]="excelReadOnly()" (click)="applyExcelFormat({ verticalAlign: 'top' })" [title]="'office.excel.valign.top' | translate" [attr.aria-label]="'office.excel.valign.top' | translate">
+                        <span class="op-rb-icon" [innerHTML]="uiIcon('align_top')"></span>
+                      </button>
+                      <button type="button" class="op-rb op-rb-compact" data-id="excelVMiddle" [class.op-rb-active]="selectedExcelStyle().verticalAlign === 'middle'"
+                              [disabled]="excelReadOnly()" (click)="applyExcelFormat({ verticalAlign: 'middle' })" [title]="'office.excel.valign.middle' | translate" [attr.aria-label]="'office.excel.valign.middle' | translate">
+                        <span class="op-rb-icon" [innerHTML]="uiIcon('align_middle')"></span>
+                      </button>
+                      <button type="button" class="op-rb op-rb-compact" data-id="excelVBottom" [class.op-rb-active]="!selectedExcelStyle().verticalAlign || selectedExcelStyle().verticalAlign === 'bottom'"
+                              [disabled]="excelReadOnly()" (click)="applyExcelFormat({ verticalAlign: 'bottom' })" [title]="'office.excel.valign.bottom' | translate" [attr.aria-label]="'office.excel.valign.bottom' | translate">
+                        <span class="op-rb-icon" [innerHTML]="uiIcon('align_bottom')"></span>
+                      </button>
+                      <button type="button" class="op-rb op-rb-compact" data-id="excelIndentDec" [disabled]="excelReadOnly()" (click)="indentExcel(-1)" [title]="'office.rb.indentDec' | translate" [attr.aria-label]="'office.rb.indentDec' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('indentDec')"></span>
+                      </button>
+                      <button type="button" class="op-rb op-rb-compact" data-id="excelIndentInc" [disabled]="excelReadOnly()" (click)="indentExcel(1)" [title]="'office.rb.indentInc' | translate" [attr.aria-label]="'office.rb.indentInc' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('indentInc')"></span>
+                      </button>
+                    </div>
+                    <div class="op-rb-row op-rb-row-compact">
+                      <button type="button" class="op-rb op-rb-compact" data-id="excelAlignLeft" [class.op-rb-active]="selectedExcelStyle().align === 'left'"
+                              [disabled]="excelReadOnly()" (click)="applyExcelFormat({ align: 'left' })" [title]="'office.word.align.left' | translate" [attr.aria-label]="'office.word.align.left' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('alignLeft')"></span>
+                      </button>
+                      <button type="button" class="op-rb op-rb-compact" data-id="excelAlignCenter" [class.op-rb-active]="selectedExcelStyle().align === 'center'"
+                              [disabled]="excelReadOnly()" (click)="applyExcelFormat({ align: 'center' })" [title]="'office.word.align.center' | translate" [attr.aria-label]="'office.word.align.center' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('alignCenter')"></span>
+                      </button>
+                      <button type="button" class="op-rb op-rb-compact" data-id="excelAlignRight" [class.op-rb-active]="selectedExcelStyle().align === 'right'"
+                              [disabled]="excelReadOnly()" (click)="applyExcelFormat({ align: 'right' })" [title]="'office.word.align.right' | translate" [attr.aria-label]="'office.word.align.right' | translate">
+                        <span class="op-rb-icon" [innerHTML]="iconHtml('alignRight')"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="op-rb-stack">
+                    <button type="button" class="op-rb op-rb-drop" data-id="excelWrap" [class.op-rb-active]="selectedExcelStyle().wrapText" [attr.aria-pressed]="!!selectedExcelStyle().wrapText"
+                            [disabled]="excelReadOnly()" (click)="toggleExcelWrap()" [title]="'office.excel.wrap' | translate">
+                      <span class="op-rb-icon" [innerHTML]="uiIcon('wrapText')"></span>
+                      <span class="op-rb-label">{{ 'office.excel.wrap' | translate }}</span>
+                    </button>
+                    <button type="button" class="op-rb op-rb-drop" data-id="excelMerge" [disabled]="excelReadOnly()" (click)="mergeExcelRange()" [title]="'office.excel.mergeCenter' | translate">
+                      <span class="op-rb-icon" [innerHTML]="uiIcon('merge_cells')"></span>
+                      <span class="op-rb-label">{{ 'office.excel.mergeCenter' | translate }}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.alignment' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="number">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <div class="op-rb-combo op-rb-combo-number">
+                    <input type="text" class="op-rb-select op-rb-pop-trigger" [value]="selectedExcelStyle().numberFormat ?? 'General'" readonly
+                           (click)="openPopover('excelNumberFormat', $event, false, 200)"
+                           [title]="'office.excel.numberFormat' | translate" [attr.aria-label]="'office.excel.numberFormat' | translate" />
+                    <button type="button" class="op-rb-combo-btn op-rb-pop-trigger" (click)="openPopover('excelNumberFormat', $event, false, 200)"
+                            [title]="'office.excel.numberFormat' | translate" [attr.aria-label]="'office.excel.numberFormat' | translate">
+                      <span class="op-rb-caret-tri"></span>
+                    </button>
+                  </div>
+                </div>
+                <div class="op-rb-row op-rb-row-compact">
+                  <button type="button" class="op-rb op-rb-compact" data-id="excelCurrency" [disabled]="excelReadOnly()" (click)="setExcelNumberFormat('#,##0 &quot;₫&quot;')" [title]="'office.excel.currency' | translate" [attr.aria-label]="'office.excel.currency' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('currency')"></span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-compact" data-id="excelPercent" [disabled]="excelReadOnly()" (click)="setExcelNumberFormat('0%')" [title]="'office.excel.percent' | translate" [attr.aria-label]="'office.excel.percent' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('percent')"></span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-compact" data-id="excelComma" [disabled]="excelReadOnly()" (click)="setExcelNumberFormat('#,##0.00')" [title]="'office.excel.comma' | translate" [attr.aria-label]="'office.excel.comma' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('comma_fmt')"></span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-compact" data-id="excelDecInc" [disabled]="excelReadOnly()" (click)="changeExcelDecimals(1)" [title]="'office.excel.decInc' | translate" [attr.aria-label]="'office.excel.decInc' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('decimal_inc')"></span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-compact" data-id="excelDecDec" [disabled]="excelReadOnly()" (click)="changeExcelDecimals(-1)" [title]="'office.excel.decDec' | translate" [attr.aria-label]="'office.excel.decDec' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('decimal_dec')"></span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.numberFormat' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="styles">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" data-id="excelCf" [class.op-rb-active]="cfOpen()" (click)="toggleCf()" [title]="'office.excel.conditionalFormatting' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('conditional_format')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.conditionalFormatting' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large" data-id="excelTableFmt" [class.op-rb-active]="tableOpen()" (click)="toggleTable()" [title]="'office.excel.formatAsTable' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('format_as_table')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.formatAsTable' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large op-rb-pop-trigger" data-id="excelCellStyles" (click)="openPopover('excelCellStyles', $event, true, 220)" [title]="'office.excel.cellStyles' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('cell_styles')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.cellStyles' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.styles' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="cells">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large op-rb-pop-trigger" data-id="excelInsert" [disabled]="excelReadOnly()" (click)="openPopover('excelInsertMenu', $event, true, 196)" [title]="'office.excel.insert' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('add')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.insert' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large op-rb-pop-trigger" data-id="excelDelete" [disabled]="excelReadOnly()" (click)="openPopover('excelDeleteMenu', $event, true, 196)" [title]="'office.excel.delete' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('delete')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.delete' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large" data-id="excelFormat" [class.op-rb-active]="excelFormatOpen()" (click)="toggleExcelFormat()" [title]="'office.excel.formatCell' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('settings')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.format' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.cells' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="editing">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large op-rb-pop-trigger" data-id="excelAutoSum" [disabled]="excelReadOnly()" (click)="openPopover('excelAutoSum', $event, true, 184)" [title]="'office.excel.autoSum' | translate">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('auto_sum')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.autoSum' | translate }}</span>
+                  </button>
+                  <div class="op-rb-stack">
+                    <button type="button" class="op-rb op-rb-pop-trigger" data-id="excelClear" [disabled]="excelReadOnly()" (click)="openPopover('excelClear', $event, true, 184)" [title]="'office.excel.clear' | translate">
+                      <span class="op-rb-icon" [innerHTML]="uiIcon('clear_all')"></span>
+                      <span class="op-rb-label">{{ 'office.excel.clear' | translate }}</span>
+                    </button>
+                    <button type="button" class="op-rb op-rb-pop-trigger" data-id="excelSort" (click)="openPopover('excelSortMenu', $event, true, 200)" [title]="'office.excel.sortFilter' | translate">
+                      <span class="op-rb-icon" [innerHTML]="uiIcon('filter')"></span>
+                      <span class="op-rb-label">{{ 'office.excel.sortFilter' | translate }}</span>
+                    </button>
+                    <button type="button" class="op-rb" data-id="excelFind" [class.op-rb-active]="excelDataOpen()" (click)="toggleExcelData()" [title]="'office.excel.find' | translate">
+                      <span class="op-rb-icon" [innerHTML]="iconHtml('find')"></span>
+                      <span class="op-rb-label">{{ 'office.excel.findSelect' | translate }}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.rb.group.editing' | translate }}</span>
+            </div>
+          }
+          @if (activeTab() === 'insert') {
+            <div class="op-rb-group" data-group="tables">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="pivotOpen()" (click)="togglePivot()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('pivot_table')"></span>
+                    <span class="op-rb-label">{{ 'office.ribbon.pivot' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="tableOpen()" (click)="toggleTable()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('format_as_table')"></span>
+                    <span class="op-rb-label">{{ 'office.ribbon.table' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.rb.group.tables' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="illustrations">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="chartOpen()" (click)="toggleChart()">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('chart')"></span>
+                    <span class="op-rb-label">{{ 'office.ribbon.chart' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.rb.group.illustrations' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="comments">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="excelCommentsOpen()" (click)="toggleExcelComments()">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('newComment')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.newComment' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.comments.title' | translate }}</span>
+            </div>
+          }
+          @if (activeTab() === 'layout') {
+            <div class="op-rb-group" data-group="sheetOptions">
+              <div class="op-rb-group-body">
+                <div class="op-rb-stack">
+                  <button type="button" class="op-rb" [class.op-rb-active]="excelShowGridLines()" (click)="excelShowGridLines.set(!excelShowGridLines()); drawGrid()">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('borders')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.gridlines' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb" [class.op-rb-active]="excelShowHeadings()" (click)="excelShowHeadings.set(!excelShowHeadings()); drawGrid()">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('table')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.headings' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.sheetOptions' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="pageSetup">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="excelViewMode() === 'pageLayout'" (click)="setExcelViewMode('pageLayout')">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('separatePages')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.view.pageLayout' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large" (click)="print()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('print')"></span>
+                    <span class="op-rb-label">{{ 'office.menu.print' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.pageSetup' | translate }}</span>
+            </div>
+          }
+          @if (activeTab() === 'formulas') {
+            <div class="op-rb-group" data-group="functionLibrary">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" (click)="insertExcelFunction('SUM')">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('insert_function')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.formula.insertFn' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large op-rb-pop-trigger" (click)="openPopover('excelAutoSum', $event, false, 184)">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('auto_sum')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.autoSum' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.functionLibrary' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="definedNames">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="excelDataOpen()" (click)="toggleExcelData()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('rename')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.addName' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.definedNames' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="formulaAuditing">
+              <div class="op-rb-group-body">
+                <div class="op-rb-stack">
+                  <button type="button" class="op-rb" [class.op-rb-active]="excelShowFormulas()" (click)="toggleExcelShowFormulas()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('code_text')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.showFormulas' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb" (click)="calculateExcel()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('refresh')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.calculate' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb" [class.op-rb-active]="excelManualCalc()" (click)="toggleExcelManualCalc()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('options')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.manualCalc' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.calculation' | translate }}</span>
+            </div>
+          }
+          @if (activeTab() === 'data') {
+            <div class="op-rb-group" data-group="sortFilter">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" [disabled]="excelReadOnly()" (click)="sortExcel(true)">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('sortParagraphs')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.sortAsc' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large" [disabled]="excelReadOnly()" (click)="sortExcel(false)">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('sortParagraphs')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.sortDesc' | translate }}</span>
+                  </button>
+                  <div class="op-rb-stack">
+                    <div class="op-rb-inline-filter">
+                      <input class="op-excel-filter-input" [value]="excelFilterValue()"
+                             (input)="excelFilterValue.set($any($event.target).value)"
+                             [placeholder]="'office.excel.filterValue' | translate"
+                             [attr.aria-label]="'office.excel.filterValue' | translate" />
+                    </div>
+                    <div class="op-rb-row op-rb-row-compact">
+                      <button type="button" class="op-rb" (click)="applyExcelFilter()">
+                        <span class="op-rb-icon" [innerHTML]="uiIcon('filter')"></span>
+                        <span class="op-rb-label">{{ 'office.excel.applyFilter' | translate }}</span>
+                      </button>
+                      <button type="button" class="op-rb" (click)="clearExcelFilter()">
+                        <span class="op-rb-icon" [innerHTML]="uiIcon('dismiss')"></span>
+                        <span class="op-rb-label">{{ 'office.excel.clearFilter' | translate }}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.sortFilter' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="dataTools">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="dvOpen()" (click)="toggleDv()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('checkmark')"></span>
+                    <span class="op-rb-label">{{ 'office.ribbon.dv' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="excelDataOpen()" (click)="toggleExcelData()">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('find')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.find' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.dataTools' | translate }}</span>
+            </div>
+          }
+          @if (activeTab() === 'review') {
+            <div class="op-rb-group" data-group="comments">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="excelCommentsOpen()" (click)="toggleExcelComments()">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('newComment')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.showComments' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.comments.title' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="stats">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="excelStatsOpen()" (click)="toggleExcelStats()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('workbook_stats')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.stats.title' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.stats.title' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="protect">
+              <div class="op-rb-group-body">
+                <div class="op-rb-stack">
+                  <button type="button" class="op-rb" [class.op-rb-active]="excelSheetProtected()" (click)="toggleExcelSheetProtection()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('restrictEditing')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.protectSheet' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb" [class.op-rb-active]="excelWorkbookProtected()" (click)="toggleExcelWorkbookProtection()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('restrictEditing')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.protectWorkbook' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.protectSheet' | translate }}</span>
+            </div>
+          }
+          @if (activeTab() === 'view') {
+            <div class="op-rb-group" data-group="views">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="excelViewMode() === 'normal'" (click)="setExcelViewMode('normal')">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('table')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.view.normal' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="excelViewMode() === 'pageLayout'" (click)="setExcelViewMode('pageLayout')">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('separatePages')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.view.pageLayout' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="excelViewMode() === 'pageBreakPreview'" (click)="setExcelViewMode('pageBreakPreview')">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('page_break_preview')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.view.pageBreak' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.rb.group.views' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="show">
+              <div class="op-rb-group-body">
+                <div class="op-rb-stack">
+                  <button type="button" class="op-rb" [class.op-rb-active]="excelShowFormulaBar()" (click)="excelShowFormulaBar.set(!excelShowFormulaBar())">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('insert_function')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.formulaBar' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb" [class.op-rb-active]="excelShowGridLines()" (click)="excelShowGridLines.set(!excelShowGridLines()); drawGrid()">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('borders')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.gridlines' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb" [class.op-rb-active]="excelShowHeadings()" (click)="excelShowHeadings.set(!excelShowHeadings()); drawGrid()">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('table')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.headings' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.rb.group.show' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="window">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large op-rb-pop-trigger" [class.op-rb-active]="!!excelFreeze()" (click)="openPopover('excelFreeze', $event, false, 224)">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('freeze_pane')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.freezeMenu' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.rb.group.window' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="zoom">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" (click)="setExcelZoom(100)">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('zoom_fit')"></span>
+                    <span class="op-rb-label">100%</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="wordChromeDark()" (click)="toggleWordDark()">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('switchBackground')"></span>
+                    <span class="op-rb-label">{{ 'office.rb.switchBackground' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.rb.group.zoom' | translate }}</span>
+            </div>
+          }
+          @if (activeTab() === 'help') {
+            <div class="op-rb-group" data-group="help">
+              <div class="op-rb-group-body">
+                <div class="op-rb-row">
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="helpOpen()" (click)="toggleHelp()">
+                    <span class="op-rb-icon" [innerHTML]="iconHtml('help')"></span>
+                    <span class="op-rb-label">{{ 'office.ribbon.help' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="infoOpen()" (click)="toggleInfo()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('info')"></span>
+                    <span class="op-rb-label">{{ 'office.menu.info' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb op-rb-large" [class.op-rb-active]="excelStatsOpen()" (click)="toggleExcelStats()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('workbook_stats')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.stats.title' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.ribbon.help' | translate }}</span>
+            </div>
+          }
+          <button type="button" class="op-rb op-rb-pop-trigger op-ribbon-display-btn"
+                  (click)="openPopover('ribbonOptions', $event, true, 232)"
+                  [title]="'office.rb.ribbonMode' | translate" [attr.aria-label]="'office.rb.ribbonMode' | translate">
+            <span class="op-rb-icon" [innerHTML]="uiIcon('chevron_up')"></span>
+          </button>
+        }
+      </div>
     } @else {
       <div class="op-ribbon" role="toolbar">
         <div class="op-ribbon-group">
@@ -982,17 +1622,6 @@
           <span class="op-zoom-value">{{ zoom() }}%</span>
           <button type="button" class="op-ribbon-btn op-zoom-btn" (click)="zoomBy(10)">+</button>
         </div>
-        @if (app() === 'excel') {
-          <div class="op-ribbon-group">
-            <button type="button" class="op-ribbon-btn" [class.op-ribbon-active]="chartOpen()" (click)="toggleChart()">{{ 'office.ribbon.chart' | translate }}</button>
-            <button type="button" class="op-ribbon-btn" [class.op-ribbon-active]="pivotOpen()" (click)="togglePivot()">{{ 'office.ribbon.pivot' | translate }}</button>
-            <button type="button" class="op-ribbon-btn" [class.op-ribbon-active]="cfOpen()" (click)="toggleCf()">{{ 'office.ribbon.cf' | translate }}</button>
-            <button type="button" class="op-ribbon-btn" [class.op-ribbon-active]="dvOpen()" (click)="toggleDv()">{{ 'office.ribbon.dv' | translate }}</button>
-            <button type="button" class="op-ribbon-btn" [class.op-ribbon-active]="tableOpen()" (click)="toggleTable()">{{ 'office.ribbon.table' | translate }}</button>
-            <button type="button" class="op-ribbon-btn" [class.op-ribbon-active]="excelFormatOpen()" (click)="toggleExcelFormat()">{{ 'office.excel.formatCell' | translate }}</button>
-            <button type="button" class="op-ribbon-btn" [class.op-ribbon-active]="excelDataOpen()" (click)="toggleExcelData()">{{ 'office.excel.dataTools' | translate }}</button>
-          </div>
-        }
         <div class="op-ribbon-spacer"></div>
         <span class="op-ribbon-hint">{{ ('office.ribbon.' + activeTab()) | translate }}</span>
       </div>
@@ -2101,12 +2730,44 @@
     }
 
     @if (doc() && app() === 'excel') {
-      <section class="op-excel-stage" [style.zoom]="zoom() / 100" (touchstart)="onSwipeStart($event)" (touchend)="onSwipeEnd($event, 'sheet')">
-        <div class="op-formula-bar">
-          <span class="op-name-box">{{ selectedCell() }}</span>
-          <span class="op-fx">fx</span>
-          <input class="op-formula-input" [value]="selectedCellValue()" (keydown.enter)="commitFormula($any($event.target).value)" spellcheck="false" />
-        </div>
+      <section class="op-excel-stage" [class.op-excel-formula-expanded]="excelFormulaExpanded()" (touchstart)="onSwipeStart($event)" (touchend)="onSwipeEnd($event, 'sheet')">
+        @if (readingView()) {
+          <div class="op-reading-bar op-excel-reading-bar">
+            <span>{{ 'office.rb.viewing' | translate }}</span>
+            <button type="button" class="op-text-btn" (click)="readingView.set(false)">{{ 'office.mode.editing' | translate }}</button>
+          </div>
+        }
+        @if (excelShowFormulaBar()) {
+          <div class="op-formula-bar">
+            <input class="op-name-box" [value]="excelRange()" (keydown.enter)="goToExcelRef($any($event.target).value)"
+                   [attr.aria-label]="'office.excel.nameBox' | translate" spellcheck="false" />
+            <span class="op-formula-sep" aria-hidden="true"></span>
+            <div class="op-formula-actions">
+              <button type="button" class="op-formula-act-btn" [disabled]="excelReadOnly() || excelFormulaDraftText() === null"
+                      (click)="cancelFormulaBar()" [title]="'office.excel.formula.cancel' | translate" [attr.aria-label]="'office.excel.formula.cancel' | translate">
+                <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
+              </button>
+              <button type="button" class="op-formula-act-btn" [disabled]="excelReadOnly()"
+                      (click)="commitFormulaBar()" [title]="'office.excel.formula.enter' | translate" [attr.aria-label]="'office.excel.formula.enter' | translate">
+                <span class="op-icon-svg" [innerHTML]="uiIcon('checkmark')"></span>
+              </button>
+              <button type="button" class="op-formula-act-btn op-formula-fx-btn op-rb-pop-trigger" [disabled]="excelReadOnly()"
+                      (click)="openPopover('excelAutoSum', $event, false, 184)" [title]="'office.excel.formula.insertFn' | translate" [attr.aria-label]="'office.excel.formula.insertFn' | translate">
+                <span class="op-icon-svg" [innerHTML]="uiIcon('insert_function')"></span>
+              </button>
+            </div>
+            <input class="op-formula-input" [value]="formulaBarValue()" [disabled]="excelReadOnly()"
+                   (input)="onFormulaInput($any($event.target).value)"
+                   (keydown.enter)="commitFormulaBar()"
+                   (keydown.escape)="cancelFormulaBar()"
+                   [attr.aria-label]="'office.excel.formulaPlaceholder' | translate" spellcheck="false" />
+            <button type="button" class="op-formula-act-btn" (click)="excelFormulaExpanded.set(!excelFormulaExpanded())"
+                    [title]="(excelFormulaExpanded() ? 'office.excel.formula.collapse' : 'office.excel.formula.expand') | translate"
+                    [attr.aria-label]="(excelFormulaExpanded() ? 'office.excel.formula.collapse' : 'office.excel.formula.expand') | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon(excelFormulaExpanded() ? 'chevron_up' : 'chevron_down')"></span>
+            </button>
+          </div>
+        }
         @if (cellError()) {
           <div class="op-cell-error" role="alert">
             <span>{{ 'office.error.validation' | translate }}</span>
@@ -2114,7 +2775,83 @@
             <button type="button" class="op-text-btn" (click)="cellError.set(null)">{{ 'office.action.dismiss' | translate }}</button>
           </div>
         }
-        <canvas class="op-grid" #gridCanvas (click)="onGridClick($event)"></canvas>
+        <div class="op-excel-shell-body">
+          <div class="op-excel-grid-wrap">
+            <op-excel-grid
+              [sheet]="currentSheet()"
+              [selected]="excelRange()"
+              [zoom]="zoom()"
+              [showGridLines]="excelShowGridLines()"
+              [showHeadings]="excelShowHeadings()"
+              [readOnly]="excelReadOnly()"
+              [dark]="wordChromeDark()"
+              [viewMode]="excelViewMode()"
+              [hiddenRows]="excelFilterHiddenRows()"
+              [findMatches]="excelFindMatchSet()"
+              [findCurrent]="selectedCell()"
+              [filterColumns]="excelFilterColumns()"
+              [showFormulas]="excelShowFormulas()"
+              (selectionChange)="onGridSelection($event)"
+              (activeChange)="onGridActive($event)"
+              (cellCommit)="onGridCommit($event)"
+              (cellClear)="onGridClear($event)"
+              (cellsPaste)="onGridPaste($event)"
+              (columnResize)="onGridColumnResize($event)"
+              (rowResize)="onGridRowResize($event)"
+              (gridContextMenu)="onGridContextMenu($event)"
+              (editStateChange)="onGridEditState($event)"
+              (editingTextChange)="onGridEditingText($event)"></op-excel-grid>
+            @if (excelContextMenu(); as menu) {
+              <div class="op-context-menu op-excel-ctx" role="menu" [style.left.px]="menu.x" [style.top.px]="menu.y" (mousedown)="onChromeMouseDown($event)">
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextCut()">
+                  <span class="op-icon-svg" [innerHTML]="iconHtml('cut')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.cut' | translate }}</span>
+                  <kbd class="op-ctx-key">Ctrl+X</kbd>
+                </button>
+                <button type="button" role="menuitem" (click)="excelContextCopy()">
+                  <span class="op-icon-svg" [innerHTML]="iconHtml('copy')"></span>
+                  <span class="op-ctx-label">{{ 'office.rb.copy' | translate }}</span>
+                  <kbd class="op-ctx-key">Ctrl+C</kbd>
+                </button>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextPaste()">
+                  <span class="op-icon-svg" [innerHTML]="iconHtml('paste')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.paste' | translate }}</span>
+                  <kbd class="op-ctx-key">Ctrl+V</kbd>
+                </button>
+                <div class="op-menu-sep"></div>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextInsertRow()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('add')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.insertRow' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextDeleteRow()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.deleteRow' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextInsertColumn()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('add')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.insertColumn' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextDeleteColumn()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.deleteColumn' | translate }}</span>
+                </button>
+                <div class="op-menu-sep"></div>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextClear()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('clear_all')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.clearContents' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" (click)="excelContextFormat()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('settings')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.formatCell' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" (click)="excelContextComment()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('comment_multiple')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.comments' | translate }}</span>
+                </button>
+              </div>
+            }
+          </div>
+          <div class="op-excel-panes">
         @if (chartOpen()) {
           <div class="op-chart-panel">
             <div class="op-chart-head">
@@ -2586,13 +3323,118 @@
             <button type="button" class="op-text-btn" (click)="applyDataValidation()">{{ 'office.dv.apply' | translate }}</button>
           </div>
         }
-        <div class="op-sheet-tabs">
-          @for (sheet of excel()!.sheets; track sheet.name; let index = $index) {
-            <button type="button" class="op-sheet-tab" [class.op-sheet-active]="selectedSheet() === index" (click)="selectSheet(index)">
-              {{ sheet.name }}
-            </button>
-          }
+        @if (excelCommentsOpen()) {
+          <div class="op-pivot-panel op-excel-pane">
+            <div class="op-chart-head">
+              <strong>{{ 'office.comments.title' | translate }} ({{ excelComments().length }})</strong>
+              <button type="button" class="op-text-btn" (click)="toggleExcelComments()">{{ 'office.action.close' | translate }}</button>
+            </div>
+            <label class="op-hf-field">
+              <span>{{ selectedCell() }}</span>
+              <textarea class="op-comment-input" rows="3" [value]="excelCommentDraft()"
+                        (input)="excelCommentDraft.set($any($event.target).value)"
+                        [placeholder]="'office.excel.commentPlaceholder' | translate"></textarea>
+            </label>
+            <div class="op-track-actions">
+              <button type="button" class="op-text-btn" [disabled]="excelReadOnly()" (click)="saveExcelComment()">{{ 'office.excel.saveComment' | translate }}</button>
+              <button type="button" class="op-text-btn" [disabled]="excelReadOnly() || !selectedExcelComment()" (click)="deleteExcelComment()">{{ 'office.excel.sheet.delete' | translate }}</button>
+            </div>
+            <div class="op-note-list">
+              @for (item of excelComments(); track item.ref) {
+                <button type="button" class="op-note-item" [class.op-note-active]="selectedCell() === item.ref" (click)="goToExcelRef(item.ref)">
+                  <strong>{{ item.ref }}</strong> — {{ item.text }}
+                </button>
+              } @empty {
+                <div class="op-empty">{{ 'office.comments.empty' | translate }}</div>
+              }
+            </div>
+          </div>
+        }
+        @if (excelStatsOpen()) {
+          <div class="op-pivot-panel op-excel-pane">
+            <div class="op-chart-head">
+              <strong>{{ 'office.excel.stats.title' | translate }}</strong>
+              <button type="button" class="op-text-btn" (click)="toggleExcelStats()">{{ 'office.action.close' | translate }}</button>
+            </div>
+            <dl class="op-excel-stats-dl">
+              <dt>{{ 'office.excel.stats.sheets' | translate }}</dt><dd>{{ excelWorkbookStats().sheets }}</dd>
+              <dt>{{ 'office.excel.stats.cells' | translate }}</dt><dd>{{ excelWorkbookStats().cells }}</dd>
+              <dt>{{ 'office.excel.stats.formulas' | translate }}</dt><dd>{{ excelWorkbookStats().formulas }}</dd>
+              <dt>{{ 'office.excel.stats.tables' | translate }}</dt><dd>{{ excelWorkbookStats().tables }}</dd>
+              <dt>{{ 'office.excel.stats.charts' | translate }}</dt><dd>{{ excelWorkbookStats().charts }}</dd>
+              <dt>{{ 'office.comments.title' | translate }}</dt><dd>{{ excelWorkbookStats().comments }}</dd>
+            </dl>
+          </div>
+        }
+          </div>
         </div>
+        <div class="op-sheet-bar">
+          <div class="op-sheet-nav">
+            <button type="button" class="op-sheet-icon-btn" (click)="scrollSheetTabs(-120)"
+                    [title]="'office.excel.sheet.scrollLeft' | translate" [attr.aria-label]="'office.excel.sheet.scrollLeft' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
+            </button>
+            <button type="button" class="op-sheet-icon-btn" (click)="scrollSheetTabs(120)"
+                    [title]="'office.excel.sheet.scrollRight' | translate" [attr.aria-label]="'office.excel.sheet.scrollRight' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_right')"></span>
+            </button>
+            <button type="button" class="op-sheet-icon-btn op-rb-pop-trigger" (click)="openPopover('excelAllSheets', $event, false, 220)"
+                    [title]="'office.excel.sheet.allSheets' | translate" [attr.aria-label]="'office.excel.sheet.allSheets' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('list_sheets')"></span>
+            </button>
+          </div>
+          <div class="op-sheet-tabs">
+            @for (sheet of excel()!.sheets; track sheet.name; let index = $index) {
+              @if (renamingSheetIndex() === index) {
+                <input class="op-sheet-rename-input" [value]="sheetNameDraft()"
+                       (input)="sheetNameDraft.set($any($event.target).value)"
+                       (keydown.enter)="commitRenameSheet()" (keydown.escape)="cancelRenameSheet()" (blur)="commitRenameSheet()"
+                       [attr.aria-label]="'office.excel.sheet.rename' | translate" />
+              } @else {
+                <button type="button" class="op-sheet-tab" [class.op-sheet-active]="selectedSheet() === index"
+                        [style.--op-sheet-color]="sheet.tabColor ?? null"
+                        [attr.aria-pressed]="selectedSheet() === index" [attr.aria-label]="sheet.name"
+                        (click)="selectSheet(index)"
+                        (dblclick)="startRenameSheet(index)"
+                        (contextmenu)="openSheetTabMenu(index, $event)">
+                  <span>{{ sheet.name }}</span>
+                </button>
+              }
+            }
+          </div>
+          <button type="button" class="op-sheet-add-btn" [disabled]="excelReadOnly()" (click)="addExcelSheet()"
+                  [title]="'office.excel.sheet.add' | translate" [attr.aria-label]="'office.excel.sheet.add' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('add')"></span>
+          </button>
+        </div>
+        @if (sheetTabMenu(); as sMenu) {
+          <div class="op-context-menu op-sheet-ctx" role="menu" [style.left.px]="sMenu.x" [style.top.px]="sMenu.y" (mousedown)="onChromeMouseDown($event)">
+            <button type="button" role="menuitem" (click)="addExcelSheet(); sheetTabMenu.set(null)">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('add')"></span>
+              <span class="op-ctx-label">{{ 'office.excel.sheet.add' | translate }}</span>
+            </button>
+            <button type="button" role="menuitem" (click)="startRenameSheet(sMenu.index)">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('rename')"></span>
+              <span class="op-ctx-label">{{ 'office.excel.sheet.rename' | translate }}</span>
+            </button>
+            <button type="button" role="menuitem" (click)="duplicateExcelSheet(sMenu.index)">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('document_copy')"></span>
+              <span class="op-ctx-label">{{ 'office.excel.sheet.duplicate' | translate }}</span>
+            </button>
+            <button type="button" role="menuitem" [disabled]="(excel()?.sheets?.length ?? 1) <= 1" (click)="deleteExcelSheet(sMenu.index)">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span>
+              <span class="op-ctx-label">{{ 'office.excel.sheet.delete' | translate }}</span>
+            </button>
+            <div class="op-menu-sep"></div>
+            <div class="op-sheet-color-row">
+              @for (hex of excelSheetTabColors; track hex) {
+                <button type="button" class="op-color-swatch" [style.background]="hex" [title]="hex" [attr.aria-label]="hex"
+                        (click)="setExcelSheetTabColor(sMenu.index, hex)"></button>
+              }
+              <button type="button" class="op-text-btn" (click)="setExcelSheetTabColor(sMenu.index, undefined)">{{ 'office.excel.sheet.tabColorClear' | translate }}</button>
+            </div>
+          </div>
+        }
       </section>
     }
 
@@ -4012,7 +4854,7 @@
       </aside>
     }
 
-    @if (settingsOpen() && app() === 'word') {
+    @if (settingsOpen() && (app() === 'word' || app() === 'excel')) {
       <aside class="op-comments-panel op-settings-panel">
         <div class="op-info-head op-settings-head">
           <strong>{{ 'office.settings.title' | translate }}</strong>
@@ -4059,7 +4901,7 @@
       </aside>
     }
 
-    @if (versionHistoryOpen() && app() === 'word') {
+    @if (versionHistoryOpen() && (app() === 'word' || app() === 'excel')) {
       <aside class="op-erp-drawer">
         <div class="op-info-head">
           <strong>{{ 'office.file.versionHistory' | translate }}</strong>
@@ -4485,7 +5327,7 @@
       </aside>
     }
 
-    @if (helpOpen() && app() === 'word') {
+    @if (helpOpen() && (app() === 'word' || app() === 'excel')) {
       <aside class="op-comments-panel">
         <div class="op-info-head">
           <strong>{{ 'office.rb.help' | translate }}</strong>
@@ -5734,11 +6576,13 @@
               <span>{{ z }}%</span>
             </button>
           }
-          <div class="op-menu-sep"></div>
-          <button type="button" class="op-popover-item" (click)="fitWordPageToViewport(); closePopover()">
-            <span class="op-icon-svg" [innerHTML]="uiIcon('page_fit')"></span>
-            <span>{{ 'office.word.fit' | translate }}</span>
-          </button>
+          @if (app() === 'word') {
+            <div class="op-menu-sep"></div>
+            <button type="button" class="op-popover-item" (click)="fitWordPageToViewport(); closePopover()">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('page_fit')"></span>
+              <span>{{ 'office.word.fit' | translate }}</span>
+            </button>
+          }
         }
         @case ('goToPage') {
           <div class="op-popover-head"><span>{{ 'office.word.goToPage' | translate }}</span></div>
@@ -5761,7 +6605,7 @@
           </button>
           <div class="op-menu-sep"></div>
           <div class="op-popover-sub">{{ 'office.word.showRibbon' | translate }}</div>
-          <button type="button" class="op-popover-item" [class.op-popover-active]="ribbonMode() !== 'tabs'" (click)="setRibbonDisplay(ribbonMode() === 'tabs' ? 'single' : ribbonMode())">
+          <button type="button" class="op-popover-item" [class.op-popover-active]="ribbonMode() !== 'tabs'" (click)="setRibbonDisplay(ribbonMode() === 'tabs' ? (app() === 'excel' ? 'classic' : 'single') : ribbonMode())">
             <span>{{ 'office.word.showRibbonAlways' | translate }}</span>
           </button>
           <button type="button" class="op-popover-item" [class.op-popover-active]="ribbonMode() === 'tabs'" (click)="setRibbonDisplay('tabs')">
@@ -5774,18 +6618,29 @@
           </label>
         }
         @case ('modeMenu') {
-          <button type="button" class="op-popover-item op-popover-desc-item" [class.op-popover-active]="activeWordMode() === 'editing'" (click)="setWordMode('editing'); closePopover()">
-            <span class="op-icon-svg" [innerHTML]="uiIcon('edit')"></span>
-            <span class="op-popover-col"><strong>{{ 'office.mode.editing' | translate }}</strong><small>{{ 'office.word.mode.editingDesc' | translate }}</small></span>
-          </button>
-          <button type="button" class="op-popover-item op-popover-desc-item" [class.op-popover-active]="activeWordMode() === 'suggesting'" (click)="setWordMode('suggesting'); closePopover()">
-            <span class="op-icon-svg" [innerHTML]="uiIcon('document_edit')"></span>
-            <span class="op-popover-col"><strong>{{ 'office.rb.suggesting' | translate }}</strong><small>{{ 'office.word.mode.suggestingDesc' | translate }}</small></span>
-          </button>
-          <button type="button" class="op-popover-item op-popover-desc-item" [class.op-popover-active]="activeWordMode() === 'viewing'" (click)="setWordMode('viewing'); closePopover()">
-            <span class="op-icon-svg" [innerHTML]="uiIcon('eye')"></span>
-            <span class="op-popover-col"><strong>{{ 'office.rb.viewing' | translate }}</strong><small>{{ 'office.word.mode.viewingDesc' | translate }}</small></span>
-          </button>
+          @if (app() === 'word') {
+            <button type="button" class="op-popover-item op-popover-desc-item" [class.op-popover-active]="activeWordMode() === 'editing'" (click)="setWordMode('editing'); closePopover()">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('edit')"></span>
+              <span class="op-popover-col"><strong>{{ 'office.mode.editing' | translate }}</strong><small>{{ 'office.word.mode.editingDesc' | translate }}</small></span>
+            </button>
+            <button type="button" class="op-popover-item op-popover-desc-item" [class.op-popover-active]="activeWordMode() === 'suggesting'" (click)="setWordMode('suggesting'); closePopover()">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('document_edit')"></span>
+              <span class="op-popover-col"><strong>{{ 'office.rb.suggesting' | translate }}</strong><small>{{ 'office.word.mode.suggestingDesc' | translate }}</small></span>
+            </button>
+            <button type="button" class="op-popover-item op-popover-desc-item" [class.op-popover-active]="activeWordMode() === 'viewing'" (click)="setWordMode('viewing'); closePopover()">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('eye')"></span>
+              <span class="op-popover-col"><strong>{{ 'office.rb.viewing' | translate }}</strong><small>{{ 'office.word.mode.viewingDesc' | translate }}</small></span>
+            </button>
+          } @else {
+            <button type="button" class="op-popover-item op-popover-desc-item" [class.op-popover-active]="!readingView()" (click)="readingView.set(false); closePopover()">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('edit')"></span>
+              <span class="op-popover-col"><strong>{{ 'office.mode.editing' | translate }}</strong><small>{{ 'office.excel.mode.editingDesc' | translate }}</small></span>
+            </button>
+            <button type="button" class="op-popover-item op-popover-desc-item" [class.op-popover-active]="readingView()" (click)="readingView.set(true); closePopover()">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('eye')"></span>
+              <span class="op-popover-col"><strong>{{ 'office.rb.viewing' | translate }}</strong><small>{{ 'office.excel.mode.viewingDesc' | translate }}</small></span>
+            </button>
+          }
         }
         @case ('moreHome') {
           <div class="op-popover-head"><span>{{ 'office.rb.moreOptions' | translate }}</span></div>
@@ -5849,6 +6704,154 @@
             <div class="op-popover-meta">{{ 'office.word.location' | translate }}: {{ (erpDocId() ? 'office.word.savedErp' : 'office.word.savedLocal') | translate }}</div>
             <button type="button" class="op-primary op-popover-save-btn" (click)="closePopover(); save()" [disabled]="!doc() || saving()">{{ 'office.menu.save' | translate }}</button>
           </div>
+        }
+        @case ('excelFontPicker') {
+          <div class="op-popover-head"><span>{{ 'office.excel.fontFamily' | translate }}</span></div>
+          <div class="op-style-gallery-pop">
+            @for (font of excelFonts; track font) {
+              <button type="button" class="op-popover-item" [style.font-family]="font"
+                      [class.op-popover-active]="(selectedExcelStyle().font ?? 'Calibri') === font"
+                      (click)="applyExcelFormat({ font: font }); closePopover()">
+                <span>{{ font }}</span>
+              </button>
+            }
+          </div>
+        }
+        @case ('excelFontSizePicker') {
+          <div class="op-style-gallery-pop">
+            @for (size of excelFontSizes; track size) {
+              <button type="button" class="op-popover-item"
+                      [class.op-popover-active]="(selectedExcelStyle().sizePt ?? 11) === size"
+                      (click)="applyExcelFormat({ sizePt: size }); closePopover()">
+                <span>{{ size }}</span>
+              </button>
+            }
+          </div>
+        }
+        @case ('excelFontColor') {
+          <div class="op-popover-sub">{{ 'office.word.colors.theme' | translate }}</div>
+          <div class="op-color-grid">
+            @for (row of wordThemeColors; track $index) {
+              @for (hex of row; track hex) {
+                <button type="button" class="op-color-swatch" [style.background]="hex" [title]="hex" [attr.aria-label]="hex"
+                        (click)="applyExcelFormat({ color: hex }); closePopover()"></button>
+              }
+            }
+          </div>
+          <div class="op-popover-sub">{{ 'office.word.colors.standard' | translate }}</div>
+          <div class="op-color-grid">
+            @for (hex of wordStandardColors; track hex) {
+              <button type="button" class="op-color-swatch" [style.background]="hex" [title]="hex" [attr.aria-label]="hex"
+                      (click)="applyExcelFormat({ color: hex }); closePopover()"></button>
+            }
+          </div>
+        }
+        @case ('excelFillColor') {
+          <button type="button" class="op-popover-item" (click)="applyExcelFormat({ fill: undefined }); closePopover()">
+            <span class="op-color-chip op-color-none"></span>
+            <span>{{ 'office.excel.sheet.tabColorClear' | translate }}</span>
+          </button>
+          <div class="op-popover-sub">{{ 'office.word.colors.theme' | translate }}</div>
+          <div class="op-color-grid">
+            @for (row of wordThemeColors; track $index) {
+              @for (hex of row; track hex) {
+                <button type="button" class="op-color-swatch" [style.background]="hex" [title]="hex" [attr.aria-label]="hex"
+                        (click)="applyExcelFormat({ fill: hex }); closePopover()"></button>
+              }
+            }
+          </div>
+          <div class="op-popover-sub">{{ 'office.word.colors.standard' | translate }}</div>
+          <div class="op-color-grid">
+            @for (hex of wordStandardColors; track hex) {
+              <button type="button" class="op-color-swatch" [style.background]="hex" [title]="hex" [attr.aria-label]="hex"
+                      (click)="applyExcelFormat({ fill: hex }); closePopover()"></button>
+            }
+          </div>
+        }
+        @case ('excelBorders') {
+          <button type="button" class="op-popover-item" (click)="applyExcelBorderPreset('all')">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('border_all')"></span><span>{{ 'office.excel.borderAll' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="applyExcelBorderPreset('outside')">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('border_outside')"></span><span>{{ 'office.word.border.outside' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="applyExcelBorderPreset('bottom')">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('border_bottom')"></span><span>{{ 'office.word.border.bottom' | translate }}</span>
+          </button>
+          <button type="button" class="op-popover-item" (click)="applyExcelBorderPreset('top')">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('border_top')"></span><span>{{ 'office.word.border.top' | translate }}</span>
+          </button>
+          <div class="op-menu-sep"></div>
+          <button type="button" class="op-popover-item" (click)="applyExcelBorderPreset('none')">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('border_none')"></span><span>{{ 'office.excel.borderNone' | translate }}</span>
+          </button>
+        }
+        @case ('excelNumberFormat') {
+          <div class="op-style-gallery-pop">
+            @for (fmt of excelNumberFormats; track fmt) {
+              <button type="button" class="op-popover-item" [class.op-popover-active]="(selectedExcelStyle().numberFormat ?? 'General') === fmt"
+                      (click)="setExcelNumberFormat(fmt); closePopover()">
+                <span>{{ fmt }}</span>
+              </button>
+            }
+          </div>
+        }
+        @case ('excelCellStyles') {
+          <button type="button" class="op-popover-item" (click)="applyExcelStylePreset('normal')"><span>{{ 'office.excel.style.normal' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="applyExcelStylePreset('good')"><span>{{ 'office.excel.style.good' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="applyExcelStylePreset('bad')"><span>{{ 'office.excel.style.bad' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="applyExcelStylePreset('neutral')"><span>{{ 'office.excel.style.neutral' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="applyExcelStylePreset('total')"><span>{{ 'office.excel.style.total' | translate }}</span></button>
+        }
+        @case ('excelInsertMenu') {
+          <button type="button" class="op-popover-item" (click)="insertExcelRow(); closePopover()"><span class="op-icon-svg" [innerHTML]="uiIcon('add')"></span><span>{{ 'office.excel.insertRow' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="insertExcelColumn(); closePopover()"><span class="op-icon-svg" [innerHTML]="uiIcon('add')"></span><span>{{ 'office.excel.insertColumn' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="insertExcelCells('right'); closePopover()"><span>{{ 'office.excel.insertRight' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="insertExcelCells('down'); closePopover()"><span>{{ 'office.excel.insertDown' | translate }}</span></button>
+          <div class="op-menu-sep"></div>
+          <button type="button" class="op-popover-item" (click)="addExcelSheet(); closePopover()"><span class="op-icon-svg" [innerHTML]="uiIcon('document_add')"></span><span>{{ 'office.excel.sheet.add' | translate }}</span></button>
+        }
+        @case ('excelDeleteMenu') {
+          <button type="button" class="op-popover-item" (click)="deleteExcelRow(); closePopover()"><span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span><span>{{ 'office.excel.deleteRow' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="deleteExcelColumn(); closePopover()"><span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span><span>{{ 'office.excel.deleteColumn' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="deleteExcelCells('left'); closePopover()"><span>{{ 'office.excel.deleteLeft' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="deleteExcelCells('up'); closePopover()"><span>{{ 'office.excel.deleteUp' | translate }}</span></button>
+        }
+        @case ('excelClear') {
+          <button type="button" class="op-popover-item" (click)="clearExcelCell('all')"><span>{{ 'office.excel.clearAll' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="clearExcelCell('formats')"><span>{{ 'office.excel.clearFormats' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="clearExcelCell('contents')"><span>{{ 'office.excel.clearContents' | translate }}</span></button>
+        }
+        @case ('excelAutoSum') {
+          <button type="button" class="op-popover-item" (click)="autoSumExcel(); closePopover()"><span class="op-icon-svg" [innerHTML]="uiIcon('auto_sum')"></span><span>SUM</span></button>
+          <button type="button" class="op-popover-item" (click)="insertExcelFunction('AVERAGE')"><span>AVERAGE</span></button>
+          <button type="button" class="op-popover-item" (click)="insertExcelFunction('COUNT')"><span>COUNT</span></button>
+          <button type="button" class="op-popover-item" (click)="insertExcelFunction('MAX')"><span>MAX</span></button>
+          <button type="button" class="op-popover-item" (click)="insertExcelFunction('MIN')"><span>MIN</span></button>
+          <button type="button" class="op-popover-item" (click)="insertExcelFunction('IF')"><span>IF</span></button>
+        }
+        @case ('excelSortMenu') {
+          <button type="button" class="op-popover-item" (click)="sortExcel(true); closePopover()"><span>{{ 'office.excel.sortAsc' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="sortExcel(false); closePopover()"><span>{{ 'office.excel.sortDesc' | translate }}</span></button>
+          <div class="op-menu-sep"></div>
+          <button type="button" class="op-popover-item" (click)="closePopover(); toggleExcelData()"><span class="op-icon-svg" [innerHTML]="uiIcon('filter')"></span><span>{{ 'office.excel.applyFilter' | translate }}</span></button>
+        }
+        @case ('excelFreeze') {
+          <button type="button" class="op-popover-item" (click)="freezeExcelSelection()"><span>{{ 'office.excel.freezeSelection' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="freezeExcelTopRow()"><span>{{ 'office.excel.freezeTopRow' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="freezeExcelFirstCol()"><span>{{ 'office.excel.freezeFirstCol' | translate }}</span></button>
+          @if (excelFreeze()) {
+            <div class="op-menu-sep"></div>
+            <button type="button" class="op-popover-item" (click)="unfreezeExcelPanes()"><span>{{ 'office.excel.unfreeze' | translate }}</span></button>
+          }
+        }
+        @case ('excelAllSheets') {
+          <div class="op-popover-head"><span>{{ 'office.excel.sheet.allSheets' | translate }}</span></div>
+          @for (s of excel()?.sheets ?? []; track s.name; let i = $index) {
+            <button type="button" class="op-popover-item" [class.op-popover-active]="selectedSheet() === i" (click)="selectSheet(i); closePopover()">
+              <span>{{ s.name }}</span>
+            </button>
+          }
         }
       }
     </div>
@@ -5932,7 +6935,7 @@
       <button type="button" class="op-status-btn op-rb-pop-trigger" (click)="openPopover('goToPage', $event, false, 180)"
               [title]="'office.word.goToPage' | translate">{{ 'office.status.page' | translate }} {{ currentWordPage() }} / {{ wordPageCount() }}</button>
     }
-    @if (statusUnitKey()) {
+    @if (statusUnitKey() && app() !== 'excel') {
       @if (app() === 'word') {
         <button type="button" class="op-status-btn" (click)="toggleWordCount()">{{ statusCount() }} {{ statusUnitKey() | translate }}</button>
       } @else {
@@ -5986,6 +6989,55 @@
         <span>{{ 'office.word.fit' | translate }}</span>
       </button>
       <button type="button" class="op-status-btn op-status-bg-toggle" [class.op-status-active]="wordDark()" (click)="switchBackground()"
+              [title]="'office.rb.switchBackground' | translate" [attr.aria-label]="'office.rb.switchBackground' | translate">
+        <span class="op-icon-svg" [innerHTML]="iconHtml('switchBackground')"></span>
+      </button>
+    } @else if (app() === 'excel') {
+      <span class="op-status-hint">{{ (readingView() ? 'office.rb.viewing' : 'office.status.ready') | translate }}</span>
+      <button type="button" class="op-status-btn op-excel-stats-btn" [class.op-status-active]="excelStatsOpen()" (click)="toggleExcelStats()"
+              [title]="'office.excel.stats.title' | translate">
+        <span class="op-icon-svg" [innerHTML]="uiIcon('workbook_stats')"></span>
+        <span>{{ 'office.excel.stats.title' | translate }}</span>
+      </button>
+      @if (excelSelectionStats().count > 1 || excelSelectionStats().numericCount > 0) {
+        <div class="op-excel-aggregates">
+          @if (excelSelectionStats().numericCount > 1) {
+            <span>{{ 'office.excel.stats.avg' | translate }}: <strong>{{ excelSelectionStats().average.toFixed(2) }}</strong></span>
+          }
+          @if (excelSelectionStats().count > 1) {
+            <span>{{ 'office.excel.stats.count' | translate }}: <strong>{{ excelSelectionStats().count }}</strong></span>
+          }
+          @if (excelSelectionStats().numericCount > 0) {
+            <span>{{ 'office.excel.stats.sum' | translate }}: <strong>{{ excelSelectionStats().sum.toLocaleString() }}</strong></span>
+          }
+        </div>
+      }
+      <span class="op-status-spacer"></span>
+      <button type="button" class="op-status-btn op-status-view" [class.op-status-active]="excelViewMode() === 'normal'" (click)="setExcelViewMode('normal')"
+              [title]="'office.excel.view.normal' | translate" [attr.aria-label]="'office.excel.view.normal' | translate">
+        <span class="op-icon-svg" [innerHTML]="iconHtml('table')"></span>
+      </button>
+      <button type="button" class="op-status-btn op-status-view" [class.op-status-active]="excelViewMode() === 'pageLayout'" (click)="setExcelViewMode('pageLayout')"
+              [title]="'office.excel.view.pageLayout' | translate" [attr.aria-label]="'office.excel.view.pageLayout' | translate">
+        <span class="op-icon-svg" [innerHTML]="iconHtml('separatePages')"></span>
+      </button>
+      <button type="button" class="op-status-btn op-status-view" [class.op-status-active]="excelViewMode() === 'pageBreakPreview'" (click)="setExcelViewMode('pageBreakPreview')"
+              [title]="'office.excel.view.pageBreak' | translate" [attr.aria-label]="'office.excel.view.pageBreak' | translate">
+        <span class="op-icon-svg" [innerHTML]="uiIcon('page_break_preview')"></span>
+      </button>
+      <span class="op-status-sep" aria-hidden="true"></span>
+      <button type="button" class="op-status-btn op-status-zoom-btn" (click)="zoomBy(-10)" [title]="'office.rb.zoomOut' | translate" [attr.aria-label]="'office.rb.zoomOut' | translate">
+        <span class="op-icon-svg" [innerHTML]="uiIcon('subtract')"></span>
+      </button>
+      <input class="op-status-zoom" type="range" min="50" max="200" step="10" [value]="zoom()"
+             (input)="setExcelZoom(+$any($event.target).value)" [title]="'office.status.zoom' | translate"
+             [attr.aria-label]="'office.status.zoom' | translate" />
+      <button type="button" class="op-status-btn op-status-zoom-btn" (click)="zoomBy(10)" [title]="'office.rb.zoomIn' | translate" [attr.aria-label]="'office.rb.zoomIn' | translate">
+        <span class="op-icon-svg" [innerHTML]="uiIcon('add')"></span>
+      </button>
+      <button type="button" class="op-status-btn op-rb-pop-trigger" (click)="openPopover('zoom', $event, true, 160)"
+              [title]="'office.status.zoom' | translate">{{ zoom() }}%</button>
+      <button type="button" class="op-status-btn op-status-bg-toggle" [class.op-status-active]="wordChromeDark()" (click)="toggleWordDark()"
               [title]="'office.rb.switchBackground' | translate" [attr.aria-label]="'office.rb.switchBackground' | translate">
         <span class="op-icon-svg" [innerHTML]="iconHtml('switchBackground')"></span>
       </button>

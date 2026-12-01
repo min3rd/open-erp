@@ -1,6 +1,6 @@
 import { attr, descendants, findChild, findChildren, parseXml, textOf, type XmlNode } from '../binary/xml';
 import { readZip } from '../binary/zip';
-import type { CellStyle, ExcelCell, ExcelDocument, ExcelSheet } from './types';
+import type { CellStyle, ExcelCell, ExcelDataValidation, ExcelDocument, ExcelHyperlink, ExcelPageSetup, ExcelSheet, ExcelSheetView } from './types';
 import { parseExcelAnalysis } from './xlsx-analysis';
 import { parseCellStyleMap } from './excel-format';
 import { parseSheetComments } from './excel-comments';
@@ -43,9 +43,19 @@ function parseSheet(name: string, bytes: Uint8Array, sharedStrings: string[], pa
   const cells = new Map<string, ExcelCell>();
   let maxRow = 0;
   let maxCol = 0;
+  const rowHeights = new Map<number, number>();
+  const hiddenRows = new Set<number>();
+  const outlineRows = new Map<number, number>();
 
   for (const rowNode of findChildren(findChild(worksheet, 'sheetData'), 'row')) {
     const rowAttr = Number(attr(rowNode, 'r') ?? 0);
+    if (rowAttr) {
+      const height = Number(attr(rowNode, 'ht') ?? 0);
+      if (height > 0) rowHeights.set(rowAttr, Math.round((height * 4 / 3) * 100) / 100);
+      if (attr(rowNode, 'hidden') === '1' || attr(rowNode, 'hidden') === 'true') hiddenRows.add(rowAttr);
+      const level = Number(attr(rowNode, 'outlineLevel') ?? 0);
+      if (level > 0) outlineRows.set(rowAttr, level);
+    }
     for (const cellNode of findChildren(rowNode, 'c')) {
       const ref = attr(cellNode, 'r') ?? '';
       const position = parseCellRef(ref);
@@ -76,7 +86,156 @@ function parseSheet(name: string, bytes: Uint8Array, sharedStrings: string[], pa
   if (attr(pane, 'state') === 'frozen' && (freezeRow > 0 || freezeCol > 0)) {
     sheet.freeze = { row: freezeRow, col: freezeCol };
   }
+  const widths = parseColWidths(worksheet);
+  if (widths.colWidths.size) sheet.colWidths = widths.colWidths;
+  if (widths.hiddenCols.size) sheet.hiddenCols = widths.hiddenCols;
+  if (widths.outlineCols.size) sheet.outline = { ...(sheet.outline ?? {}), cols: widths.outlineCols };
+  if (rowHeights.size) sheet.rowHeights = rowHeights;
+  if (hiddenRows.size) sheet.hiddenRows = hiddenRows;
+  if (outlineRows.size) sheet.outline = { ...(sheet.outline ?? {}), rows: outlineRows };
+  sheet.view = parseSheetView(worksheet);
+  const validations = parseDataValidations(worksheet);
+  if (validations.length) sheet.validations = validations;
+  const hyperlinks = parseHyperlinks(worksheet, path, entries);
+  if (hyperlinks.size) {
+    sheet.hyperlinks = hyperlinks;
+    for (const [ref, link] of hyperlinks) {
+      const cell = cells.get(ref);
+      if (cell) cell.hyperlink = link;
+      else cells.set(ref, { ref, row: parseCellRef(ref)?.row ?? 0, col: parseCellRef(ref)?.col ?? 0, value: link.display ?? '', type: 'string', hyperlink: link });
+    }
+  }
+  const pageSetup = parsePageSetup(worksheet);
+  if (pageSetup) sheet.pageSetup = pageSetup;
+  const tabColor = attr(findChild(findChild(worksheet, 'sheetPr'), 'tabColor'), 'rgb');
+  if (tabColor) sheet.tabColor = argbToHex(tabColor);
   return sheet;
+}
+
+function argbToHex(value: string): string {
+  const hex = value.replace(/^#/, '');
+  return hex.length === 8 ? `#${hex.slice(2)}` : `#${hex}`;
+}
+
+function parseColWidths(worksheet: XmlNode): { colWidths: Map<number, number>; hiddenCols: Set<number>; outlineCols: Map<number, number> } {
+  const colWidths = new Map<number, number>();
+  const hiddenCols = new Set<number>();
+  const outlineCols = new Map<number, number>();
+  for (const col of findChildren(findChild(worksheet, 'cols'), 'col')) {
+    const min = Number(attr(col, 'min') ?? 0);
+    const max = Number(attr(col, 'max') ?? 0);
+    if (!min || !max || max < min) continue;
+    const width = Number(attr(col, 'width') ?? 0);
+    const px = width > 0 ? Math.round((width * 7 + 5) * 100) / 100 : 0;
+    const hidden = attr(col, 'hidden') === '1' || attr(col, 'hidden') === 'true';
+    const level = Number(attr(col, 'outlineLevel') ?? 0);
+    for (let index = min; index <= Math.min(max, min + 255); index++) {
+      if (px > 0) colWidths.set(index, px);
+      if (hidden) hiddenCols.add(index);
+      if (level > 0) outlineCols.set(index, level);
+    }
+  }
+  return { colWidths, hiddenCols, outlineCols };
+}
+
+function parseSheetView(worksheet: XmlNode): ExcelSheetView | undefined {
+  const view = descendants(findChild(worksheet, 'sheetViews'), 'sheetView')[0];
+  if (!view) return undefined;
+  const result: ExcelSheetView = {};
+  if (attr(view, 'showGridLines') === '0') result.showGridLines = false;
+  if (attr(view, 'showRowColHeaders') === '0') result.showHeadings = false;
+  const zoom = Number(attr(view, 'zoomScale') ?? 0);
+  if (zoom > 0) result.zoomScale = zoom;
+  if (attr(view, 'rightToLeft') === '1') result.rightToLeft = true;
+  if (attr(view, 'tabSelected') === '1') result.tabSelected = true;
+  const viewName = attr(view, 'view');
+  if (viewName === 'pageBreakPreview') result.view = 'pageBreakPreview';
+  else if (viewName === 'pageLayout') result.view = 'pageLayout';
+  return Object.keys(result).length ? result : undefined;
+}
+
+function parseDataValidations(worksheet: XmlNode): ExcelDataValidation[] {
+  const out: ExcelDataValidation[] = [];
+  for (const node of findChildren(findChild(worksheet, 'dataValidations'), 'dataValidation')) {
+    const sqref = (attr(node, 'sqref') ?? '').split(/\s+/).filter(Boolean);
+    if (!sqref.length) continue;
+    out.push({
+      sqref,
+      type: attr(node, 'type') ?? undefined,
+      operator: attr(node, 'operator') ?? undefined,
+      allowBlank: attr(node, 'allowBlank') === '1',
+      showInputMessage: attr(node, 'showInputMessage') === '1',
+      promptTitle: attr(node, 'promptTitle') ?? undefined,
+      prompt: attr(node, 'prompt') ?? undefined,
+      showErrorMessage: attr(node, 'showErrorMessage') === '1',
+      errorTitle: attr(node, 'errorTitle') ?? undefined,
+      error: attr(node, 'error') ?? undefined,
+      errorStyle: (attr(node, 'errorStyle') as ExcelDataValidation['errorStyle']) ?? undefined,
+      formula1: textOf(findChild(node, 'formula1')) || undefined,
+      formula2: textOf(findChild(node, 'formula2')) || undefined,
+    });
+  }
+  return out;
+}
+
+function parseHyperlinks(worksheet: XmlNode, sheetPath: string, entries: Map<string, Uint8Array>): Map<string, ExcelHyperlink> {
+  const links = new Map<string, ExcelHyperlink>();
+  const relsPath = sheetPath.replace(/([^/]+)$/, '_rels/$1.rels');
+  const rels = parseRelations(entries.get(relsPath));
+  for (const node of findChildren(findChild(worksheet, 'hyperlinks'), 'hyperlink')) {
+    const ref = attr(node, 'ref');
+    if (!ref) continue;
+    const relId = attr(node, 'r:id');
+    links.set(ref, {
+      target: relId ? rels.get(relId) : undefined,
+      location: attr(node, 'location') ?? undefined,
+      display: attr(node, 'display') ?? undefined,
+      tooltip: attr(node, 'tooltip') ?? undefined,
+    });
+  }
+  return links;
+}
+
+function parsePageSetup(worksheet: XmlNode): ExcelPageSetup | undefined {
+  const setup = findChild(worksheet, 'pageSetup');
+  const margins = findChild(worksheet, 'pageMargins');
+  const printOptions = findChild(worksheet, 'printOptions');
+  const headerFooter = findChild(worksheet, 'headerFooter');
+  if (!setup && !margins && !headerFooter && !printOptions) return undefined;
+  const page: ExcelPageSetup = {};
+  if (setup) {
+    const orientation = attr(setup, 'orientation');
+    if (orientation === 'landscape' || orientation === 'portrait') page.orientation = orientation;
+    const paper = Number(attr(setup, 'paperSize') ?? 0);
+    if (paper) page.paperSize = paper;
+    const scale = Number(attr(setup, 'scale') ?? 0);
+    if (scale) page.scale = scale;
+    const fitW = Number(attr(setup, 'fitToWidth') ?? 0);
+    if (fitW) page.fitToWidth = fitW;
+    const fitH = Number(attr(setup, 'fitToHeight') ?? 0);
+    if (fitH) page.fitToHeight = fitH;
+  }
+  if (margins) {
+    page.margins = {
+      left: Number(attr(margins, 'left') ?? 0.7),
+      right: Number(attr(margins, 'right') ?? 0.7),
+      top: Number(attr(margins, 'top') ?? 0.75),
+      bottom: Number(attr(margins, 'bottom') ?? 0.75),
+      header: Number(attr(margins, 'header') ?? 0.3),
+      footer: Number(attr(margins, 'footer') ?? 0.3),
+    };
+  }
+  if (printOptions) {
+    page.centerHorizontally = attr(printOptions, 'horizontalCentered') === '1';
+    page.centerVertically = attr(printOptions, 'verticalCentered') === '1';
+  }
+  if (headerFooter) {
+    const h = descendants(headerFooter, 'oddHeader')[0];
+    const f = descendants(headerFooter, 'oddFooter')[0];
+    if (h) page.header = textOf(h);
+    if (f) page.footer = textOf(f);
+  }
+  return page;
 }
 
 function parseCell(node: XmlNode, ref: string, row: number, col: number, sharedStrings: string[],

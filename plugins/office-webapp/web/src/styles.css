@@ -1,4 +1,4 @@
-﻿@import '../../../../src/frontend/web/src/styles.css';
+@import '../../../../src/frontend/web/src/styles.css';
 
 @source './';
 
@@ -1399,25 +1399,126 @@
 .op-merge-nav .op-text-btn { display: inline-flex; align-items: center; gap: 2px; }
 .op-merge-nav .op-text-btn[disabled] { cursor: default; opacity: .45; }
 
-.op-excel-stage { padding: 8px 12px 24px; }
+.op-excel-stage {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  background: #e6e6e6;
+}
+.op-excel-stage op-excel-grid {
+  display: block;
+  flex: 1;
+  min-height: 180px;
+  height: auto;
+  border: 1px solid var(--op-border);
+  background: #fff;
+}
 .op-formula-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  flex: 0 0 32px;
   height: 32px;
-  padding: 0 6px;
+  padding: 0 8px;
   border: 1px solid var(--op-border);
   border-bottom: 0;
   background: #fff;
 }
-.op-name-box { min-width: 70px; padding: 2px 6px; border: 1px solid var(--op-border); background: #f9fafb; text-align: center; }
-.op-fx { color: #6b7280; font-style: italic; }
+.op-name-box { min-width: 70px; padding: 2px 6px; border: 1px solid var(--op-border); background: #fff; text-align: center; font: inherit; font-size: 12px; }
+input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
+.op-name-box:focus,
+.op-formula-input:focus { border-color: #107c41; outline: 1px solid #107c41; outline-offset: -1px; }
+.op-fx { min-width: 22px; color: #555; font-family: Georgia, serif; font-style: italic; font-weight: 600; text-align: center; }
 .op-formula-value,
-.op-formula-input { flex: 1; height: 24px; line-height: 24px; padding: 0 6px; border: 1px solid var(--op-border); background: #fff; overflow: hidden; white-space: nowrap; font: inherit; }
+.op-formula-input { box-sizing: border-box; flex: 1; min-width: 0; height: 24px; line-height: 24px; padding: 0 8px; border: 1px solid var(--op-border); background: #fff; overflow: hidden; white-space: nowrap; font: inherit; }
 .op-grid { display: block; border: 1px solid var(--op-border); background: #fff; cursor: cell; }
-.op-sheet-tabs { display: flex; align-items: center; height: 32px; gap: 2px; border: 1px solid var(--op-border); border-top: 0; background: #f9fafb; padding: 0 4px; }
-.op-sheet-tab { height: 24px; padding: 0 10px; border-radius: 0; }
-.op-sheet-active { background: #fff; border-color: var(--op-border); border-bottom-color: var(--op-accent); }
+.op-sheet-tabs { display: flex; align-items: stretch; flex: 0 0 34px; height: 34px; gap: 2px; overflow-x: auto; border: 1px solid var(--op-border); border-top: 0; background: #f3f3f3; padding: 0 8px; scrollbar-width: thin; }
+.op-sheet-tab { position: relative; flex: 0 0 auto; height: 32px; padding: 0 14px; border: 1px solid transparent; border-radius: 0; background: transparent; color: #444; font-size: 12px; }
+.op-sheet-tab:hover { background: #e8e8e8; }
+.op-sheet-active { border-color: #d1d1d1; border-bottom-color: #fff; background: #fff; color: #107c41; font-weight: 600; }
+.op-sheet-active::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: #107c41; content: ''; }
+
+.op-excel-ribbon {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 98px;
+  min-height: 98px;
+  max-height: 98px;
+  padding: 4px 8px 2px;
+  overflow: hidden;
+  border-bottom: 1px solid #d1d1d1;
+  background: #fff;
+  color: #333;
+  font-size: 11px;
+}
+.op-excel-ribbon-groups { display: flex; flex: 1 1 auto; min-width: 0; gap: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.op-excel-ribbon-group { display: flex; flex: 0 0 auto; flex-direction: column; justify-content: space-between; min-width: 72px; padding: 2px 8px 0; border-right: 1px solid #e1e1e1; }
+.op-excel-font-group { min-width: 196px; }
+.op-excel-filter-group { min-width: 218px; }
+.op-excel-ribbon-tools { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; min-height: 0; }
+.op-excel-ribbon-stack { flex-direction: column; align-items: stretch; justify-content: center; gap: 2px; }
+.op-excel-font-tools { align-items: stretch; flex-direction: column; justify-content: center; gap: 4px; }
+.op-excel-align-tools { align-items: flex-start; flex-direction: column; justify-content: center; }
+.op-excel-number-tools { flex-direction: column; justify-content: center; }
+.op-excel-format-buttons { display: flex; align-items: center; gap: 2px; }
+.op-excel-tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 28px;
+  min-height: 24px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.op-excel-tool-button:hover { border-color: #c8c8c8; background: #f5f5f5; }
+.op-excel-tool-button:focus-visible,
+.op-excel-quick-button:focus-visible { outline: 2px solid #107c41; outline-offset: 1px; }
+.op-excel-tool-active { border-color: #b7d7c3; background: #e7f2eb; color: #0b5a2c; }
+.op-excel-tool-active:hover { background: #d8ebdf; }
+.op-excel-labeled-button { justify-content: flex-start; min-height: 22px; }
+.op-excel-tool-glyph { display: inline-flex; align-items: center; justify-content: center; width: 18px; font-size: 15px; font-weight: 600; }
+.op-excel-fill-glyph { border-bottom: 3px solid #d7b600; line-height: 1; }
+.op-excel-format-toggle { width: 28px; height: 24px; font-size: 13px; font-weight: 700; }
+.op-excel-color-control { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 24px; border: 1px solid transparent; cursor: pointer; }
+.op-excel-color-control:hover { border-color: #c8c8c8; background: #f5f5f5; }
+.op-excel-color-control input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.op-excel-font-select,
+.op-excel-size-select,
+.op-excel-number-select,
+.op-excel-filter-input {
+  box-sizing: border-box;
+  height: 24px;
+  border: 1px solid #c8c8c8;
+  border-radius: 0;
+  background: #fff;
+  color: #333;
+  font: inherit;
+}
+.op-excel-font-select { width: 132px; }
+.op-excel-size-select { width: 52px; }
+.op-excel-number-select { width: 132px; }
+.op-excel-filter-input { width: 100%; padding: 0 6px; }
+.op-excel-group-caption { display: block; min-height: 16px; padding: 2px 0 0; color: #666; font-size: 10px; line-height: 12px; text-align: center; white-space: nowrap; }
+.op-excel-ribbon-quick-actions { display: flex; flex: 0 0 auto; align-items: flex-start; gap: 2px; padding: 2px 0 0 6px; border-left: 1px solid #e1e1e1; }
+.op-excel-quick-button { min-height: 26px; padding: 2px 6px; border: 1px solid transparent; background: transparent; color: #333; font-size: 11px; cursor: pointer; }
+.op-excel-quick-button:hover:not(:disabled) { border-color: #c8c8c8; background: #f5f5f5; }
+.op-excel-quick-button:disabled { cursor: default; opacity: .5; }
+.op-excel-zoom-tools { gap: 4px; }
+.op-excel-zoom-value { min-width: 38px; color: #444; text-align: center; font-variant-numeric: tabular-nums; }
+
+.op-shell-excel .op-workspace { display: flex; flex-direction: column; overflow: hidden; background: #e6e6e6; }
+.op-shell-excel .op-excel-stage { flex: 1; min-height: 0; }
 
 .op-ppt-stage { display: grid; grid-template-columns: 256px 1fr; gap: 12px; padding: 12px; min-height: 0; }
 .op-ppt-thumbs { display: flex; flex-direction: column; gap: 6px; max-height: 640px; overflow: auto; padding-right: 4px; }
@@ -3243,6 +3344,7 @@
 
 @media (max-width: 1179px) {
   .op-shell-word .op-workspace-panel-right { padding-right: 0; }
+  .op-excel-ribbon-quick-actions { display: none; }
 }
 @media (max-width: 640px), (max-height: 500px) and (max-width: 1000px) {
   .op-office-root { min-height: 100dvh; }
@@ -3389,10 +3491,6 @@
   @supports not (zoom: 1) {
     .op-word-page { zoom: normal; transform: scale(var(--op-word-fit, 1)); transform-origin: top left; }
   }
-  .op-excel-stage { padding: 4px; overflow-x: auto; }
-  .op-grid { max-width: 100%; height: auto; }
-  .op-sheet-tabs { height: 44px; overflow-x: auto; }
-  .op-sheet-tab { height: 40px; }
   .op-ppt-stage { grid-template-columns: 1fr; padding: 4px; }
   .op-ppt-thumbs { flex-direction: row; max-height: 52px; overflow-x: auto; }
   .op-ppt-thumb { min-width: 120px; min-height: 40px; }
@@ -3596,3 +3694,456 @@
 .op-hf-rich-tools { display: inline-flex; align-items: center; gap: 4px; }
 .op-note-inline-edit { display: inline-block; min-width: 120px; padding: 0 2px; border-bottom: 1px dashed transparent; cursor: text; }
 .op-note-inline-edit:focus { outline: none; border-bottom-color: #2563eb; background: rgba(37, 99, 235, 0.06); }
+
+/* ============================================================================
+   Excel for the Web (Office 365 Web) Fluent 2 Chrome, Floating Ribbon,
+   Formula Bar, Docked Right Panes, Sheet Tab Bar & Full Dark Theme
+   ============================================================================ */
+.op-shell-excel {
+  --op-word-chrome-bg: #f5f5f5;
+  --op-word-ribbon-bg: #ffffff;
+  --op-word-ribbon-border: #e0e0e0;
+  --op-word-ribbon-shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 2px 8px rgba(0, 0, 0, .04);
+  --op-word-surface: #ffffff;
+  --op-word-subtle: #ebebeb;
+  --op-word-border: #e0e0e0;
+  --op-word-text: #242424;
+  --op-word-muted: #616161;
+  --op-word-accent: #107c41;
+  --op-word-accent-hover: #0b5a2c;
+  --op-word-active-bg: #e7f3ec;
+  --op-word-canvas: #f3f2f1;
+  --op-word-shadow: 0 8px 24px rgba(0, 0, 0, .14), 0 0 1px rgba(0, 0, 0, .12);
+  border: 0;
+  background: var(--op-word-chrome-bg);
+  color: var(--op-word-text);
+}
+.op-shell-excel.op-shell-dark {
+  --op-word-chrome-bg: #141414;
+  --op-word-ribbon-bg: #292929;
+  --op-word-ribbon-border: #3d3d3d;
+  --op-word-ribbon-shadow: 0 2px 8px rgba(0, 0, 0, .42);
+  --op-word-surface: #292929;
+  --op-word-subtle: #333333;
+  --op-word-border: #3d3d3d;
+  --op-word-text: #f5f5f5;
+  --op-word-muted: #b8b8b8;
+  --op-word-accent: #3ec47c;
+  --op-word-accent-hover: #2eb068;
+  --op-word-active-bg: #1b3a29;
+  --op-word-canvas: #1e1e1e;
+  --op-word-shadow: 0 10px 28px rgba(0, 0, 0, .52), 0 0 1px rgba(255, 255, 255, .1);
+}
+
+.op-shell-excel .op-titlebar {
+  height: 48px;
+  padding: 0 12px;
+  border-bottom: 0;
+  background: var(--op-word-chrome-bg);
+  color: var(--op-word-text);
+}
+.op-shell-excel .op-titlebar .op-icon-btn { color: var(--op-word-text); border-radius: 4px; }
+.op-shell-excel .op-titlebar .op-icon-btn:hover { background: var(--op-word-subtle); }
+.op-shell-excel .op-save-state { color: inherit; font-size: 11px; }
+.op-shell-excel .op-word-save-pill.op-save-ok .op-icon-svg { color: var(--op-word-accent); }
+.op-shell-excel .op-user-avatar { background: #107c41; }
+.op-shell-excel.op-shell-dark .op-user-avatar { background: #21a366; color: #052e16; }
+.op-shell-excel .op-command-results {
+  top: 34px; padding: 4px; border-radius: 8px;
+  border-color: var(--op-word-border); background: var(--op-word-surface);
+  color: var(--op-word-text); box-shadow: var(--op-word-shadow);
+}
+.op-shell-excel .op-command-item { border-radius: 4px; justify-content: flex-start; gap: 8px; }
+.op-shell-excel .op-command-icon { width: 15px; height: 15px; color: var(--op-word-accent); flex: none; }
+.op-shell-excel .op-command-label { flex: 1; }
+.op-shell-excel .op-command-item:hover,
+.op-shell-excel .op-command-active { background: var(--op-word-active-bg); }
+.op-shell-excel .op-command-group { color: var(--op-word-muted); }
+
+.op-shell-excel .op-tabstrip {
+  height: 31px; padding: 0 12px; border-bottom: 0;
+  background: var(--op-word-chrome-bg); color: var(--op-word-text);
+}
+.op-shell-excel .op-tabs {
+  gap: 2px; padding-left: 0; align-items: center;
+  flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+.op-shell-excel .op-tabs::-webkit-scrollbar { height: 0; width: 0; }
+.op-shell-excel .op-tab,
+.op-shell-excel .op-file-tab {
+  position: relative; height: 30px; padding: 0 10px; border-radius: 4px;
+  font-size: 13px; color: var(--op-word-text); flex: 0 0 auto; white-space: nowrap;
+}
+.op-shell-excel .op-file-tab { font-weight: 500; }
+.op-shell-excel .op-tab:hover,
+.op-shell-excel .op-file-tab:hover { background: var(--op-word-subtle); }
+.op-shell-excel .op-file-tab-open { background: var(--op-word-subtle); font-weight: 600; }
+.op-shell-excel .op-tab-active { background: transparent; font-weight: 600; color: var(--op-word-text); }
+.op-shell-excel .op-tab-active::after {
+  content: ''; position: absolute; left: 9px; right: 9px; bottom: 1px;
+  height: 2.5px; border-radius: 2px; background: var(--op-word-accent);
+}
+.op-shell-excel .op-tabstrip-right { display: flex; align-items: center; gap: 6px; padding-right: 0; }
+.op-shell-excel.op-shell-dark .op-tab-action-btn,
+.op-shell-excel.op-shell-dark .op-mode-trigger { border-color: #4d4d4d; box-shadow: none; }
+.op-shell-excel .op-share-primary {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px;
+  border: 0; border-radius: 4px; background: #107c41; color: #fff;
+  font-size: 12px; font-weight: 600; box-shadow: 0 1px 2px rgba(16, 124, 65, .28);
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+}
+.op-shell-excel .op-share-primary:hover { background: #0b5a2c; }
+.op-shell-excel .op-share-primary .op-icon-svg { width: 14px; height: 14px; }
+
+/* Fluent 2 Floating Rounded Excel Ribbon (Classic + Single-Line + Overlay) */
+.op-shell-excel .op-ribbon-excel {
+  display: flex; align-items: stretch; gap: 2px; box-sizing: border-box;
+  margin: 2px 12px 6px; border: 1px solid var(--op-word-ribbon-border);
+  border-radius: 8px; background: var(--op-word-ribbon-bg); color: var(--op-word-text);
+  box-shadow: var(--op-word-ribbon-shadow); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+}
+.op-shell-excel .op-ribbon-excel:not(.op-ribbon-single):not(.op-ribbon-tabs-only) {
+  min-height: 98px; padding: 4px 6px 2px;
+}
+.op-shell-excel .op-ribbon-excel.op-ribbon-single {
+  height: 44px; min-height: 44px; padding: 0 8px; align-items: center; gap: 2px;
+}
+.op-shell-excel .op-ribbon-excel.op-ribbon-tabs-only { display: none; }
+.op-shell-excel .op-ribbon-excel.op-ribbon-overlay {
+  position: absolute; left: 0; right: 0; top: 79px; z-index: var(--op-z-ribbon-overlay, 65);
+  box-shadow: var(--op-word-shadow);
+}
+.op-shell-excel .op-ribbon-excel .op-rb-group {
+  display: flex; flex-direction: column; justify-content: flex-start;
+  border-right: 1px solid var(--op-word-border); padding: 2px 5px 0; flex: 0 0 auto;
+}
+.op-shell-excel .op-ribbon-excel .op-rb-group:last-of-type { border-right: 0; }
+.op-shell-excel .op-ribbon-excel:not(.op-ribbon-single) .op-rb-group { min-height: 88px; }
+.op-shell-excel .op-ribbon-excel .op-rb-group-body { display: flex; flex-direction: column; gap: 2px; justify-content: center; flex: 1; }
+.op-shell-excel .op-ribbon-excel .op-rb-row { display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; }
+.op-shell-excel .op-ribbon-excel .op-rb-stack { display: flex; flex-direction: column; gap: 1px; justify-content: center; }
+.op-shell-excel .op-ribbon-excel .op-rb-group-label {
+  height: 16px; font-size: 10px; line-height: 16px; color: var(--op-word-muted);
+  text-align: center; white-space: nowrap; margin-top: auto;
+}
+.op-shell-excel .op-ribbon-excel .op-rb {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  height: 24px; min-width: 24px; padding: 0 4px; border: 1px solid transparent; border-radius: 4px;
+  background: transparent; color: var(--op-word-text); font-size: 11px; cursor: pointer; white-space: nowrap;
+}
+.op-shell-excel .op-ribbon-excel .op-rb:hover:not(:disabled) { background: var(--op-word-subtle); border-color: var(--op-word-border); }
+.op-shell-excel .op-ribbon-excel .op-rb:disabled { opacity: .45; cursor: default; }
+.op-shell-excel .op-ribbon-excel .op-rb.op-rb-active {
+  background: var(--op-word-active-bg); border-color: var(--op-word-accent); color: var(--op-word-accent);
+}
+.op-shell-excel .op-ribbon-excel .op-rb-icon { display: inline-flex; width: 16px; height: 16px; flex: none; }
+.op-shell-excel .op-ribbon-excel .op-rb-compact { width: 24px; min-width: 24px; padding: 0; }
+.op-shell-excel .op-ribbon-excel .op-rb-swatch-btn { width: auto; padding: 0 4px; gap: 2px; }
+.op-shell-excel .op-ribbon-excel .op-rb-caret-tri {
+  width: 10px; height: 10px; background: currentColor; opacity: .72;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.22 4.47a.75.75 0 0 1 1.06 0L6 7.19l2.72-2.72a.75.75 0 1 1 1.06 1.06L6.53 8.78a.75.75 0 0 1-1.06 0L2.22 5.53a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.22 4.47a.75.75 0 0 1 1.06 0L6 7.19l2.72-2.72a.75.75 0 1 1 1.06 1.06L6.53 8.78a.75.75 0 0 1-1.06 0L2.22 5.53a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E") center/contain no-repeat;
+  flex: none;
+}
+.op-shell-excel .op-ribbon-excel:not(.op-ribbon-single) .op-rb-large {
+  flex-direction: column; height: 64px; min-width: 44px; padding: 5px 5px 3px; gap: 3px;
+}
+.op-shell-excel .op-ribbon-excel:not(.op-ribbon-single) .op-rb-large .op-rb-icon { width: 20px; height: 20px; }
+.op-shell-excel .op-ribbon-excel:not(.op-ribbon-single) .op-rb-large .op-rb-label {
+  font-size: 11px; line-height: 1.12; max-width: 62px; white-space: normal; text-align: center;
+}
+.op-shell-excel .op-ribbon-excel .op-ribbon-display-btn {
+  position: sticky; right: 0; align-self: center; background: var(--op-word-ribbon-bg); z-index: 2;
+}
+.op-shell-excel .op-ribbon-excel.op-ribbon-single .op-rb-group { border-right: 1px solid var(--op-word-border); padding: 0 6px; flex-direction: row; align-items: center; }
+.op-shell-excel .op-ribbon-excel.op-ribbon-single .op-rb-group-body { flex-direction: row; align-items: center; gap: 2px; }
+.op-shell-excel .op-ribbon-excel.op-ribbon-single .op-rb-stack { flex-direction: row; gap: 2px; }
+.op-shell-excel .op-ribbon-excel.op-ribbon-single .op-rb-group-label { display: none; }
+.op-shell-excel .op-ribbon-excel .op-rb-combo {
+  display: inline-flex; align-items: center; height: 24px; border: 1px solid var(--op-word-border);
+  border-radius: 4px; background: var(--op-word-surface); overflow: hidden;
+}
+.op-shell-excel .op-ribbon-excel .op-rb-select {
+  height: 100%; border: 0; background: transparent; color: var(--op-word-text);
+  font-size: 12px; padding: 0 4px; outline: none; cursor: pointer;
+}
+.op-shell-excel .op-ribbon-excel .op-rb-combo-font .op-rb-fontname { width: 84px; }
+.op-shell-excel .op-ribbon-excel .op-rb-combo-size .op-rb-size { width: 30px; text-align: center; }
+.op-shell-excel .op-ribbon-excel .op-rb-combo-number .op-rb-select { width: 96px; }
+.op-shell-excel .op-excel-filter-input {
+  height: 24px; width: 112px; border: 1px solid var(--op-word-border); border-radius: 4px;
+  background: var(--op-word-surface); color: var(--op-word-text); font-size: 12px; padding: 0 6px;
+}
+
+/* Excel Workspace, Formula Bar, Docked Panes & Sheet Tab Bar */
+.op-shell-excel .op-workspace,
+.op-shell-excel .op-excel-stage {
+  background: var(--op-word-chrome-bg);
+  color: var(--op-word-text);
+  border: 0;
+  padding: 0;
+}
+.op-shell-excel .op-formula-bar {
+  display: flex; align-items: center; gap: 6px;
+  flex: 0 0 32px; height: 32px; margin: 0 12px 4px; padding: 0 8px;
+  border: 1px solid var(--op-word-border); border-radius: 6px;
+  background: var(--op-word-surface); color: var(--op-word-text);
+}
+.op-shell-excel .op-excel-formula-expanded .op-formula-bar { flex: 0 0 56px; height: 56px; align-items: flex-start; padding-top: 4px; }
+.op-shell-excel .op-excel-formula-expanded .op-formula-input { height: 46px; white-space: normal; }
+.op-shell-excel input.op-name-box {
+  width: 84px; height: 24px; border: 1px solid transparent; border-radius: 4px;
+  background: transparent; color: var(--op-word-text); font-size: 12px; font-weight: 500; text-align: left; padding: 0 6px;
+}
+.op-shell-excel input.op-name-box:hover,
+.op-shell-excel input.op-name-box:focus { border-color: var(--op-word-border); background: var(--op-word-subtle); outline: none; }
+.op-formula-sep { width: 1px; height: 18px; background: var(--op-word-border); flex: none; }
+.op-formula-actions { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.op-formula-act-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border: 0; border-radius: 4px; background: transparent; color: var(--op-word-muted); cursor: pointer;
+}
+.op-formula-act-btn:hover:not(:disabled) { background: var(--op-word-subtle); color: var(--op-word-text); }
+.op-formula-act-btn:disabled { opacity: .35; cursor: default; }
+.op-formula-act-btn .op-icon-svg { width: 14px; height: 14px; }
+.op-formula-fx-btn { color: var(--op-word-accent); }
+.op-shell-excel .op-formula-input {
+  flex: 1; min-width: 0; height: 24px; line-height: 24px; padding: 0 6px;
+  border: 0; background: transparent; color: var(--op-word-text); font-size: 12px; outline: none;
+}
+
+.op-excel-shell-body { display: flex; flex: 1; min-height: 0; overflow: hidden; margin: 0 12px; border: 1px solid var(--op-word-border); border-bottom: 0; border-radius: 6px 6px 0 0; background: var(--op-word-surface); }
+.op-excel-grid-wrap { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.op-excel-grid-wrap op-excel-grid { flex: 1; min-height: 0; height: 100%; border: 0; }
+.op-excel-panes { display: flex; flex: none; }
+.op-excel-panes > .op-chart-panel,
+.op-excel-panes > .op-pivot-panel,
+.op-excel-panes > .op-excel-pane {
+  width: 320px; height: 100%; max-height: none; overflow-y: auto; margin: 0; padding: 12px;
+  border: 0; border-left: 1px solid var(--op-word-border); border-radius: 0;
+  background: var(--op-word-surface); color: var(--op-word-text); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.op-excel-panes .op-chart-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--op-word-border); }
+.op-excel-panes .op-share-input,
+.op-excel-panes .op-share-select,
+.op-excel-panes .op-comment-input {
+  background: var(--op-word-surface); color: var(--op-word-text); border-color: var(--op-word-border); border-radius: 4px;
+}
+.op-excel-panes .op-text-btn {
+  border-radius: 4px; border-color: var(--op-word-border); color: var(--op-word-text); background: var(--op-word-surface);
+}
+.op-excel-panes .op-text-btn:hover:not(:disabled) { background: var(--op-word-subtle); }
+.op-excel-stats-dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; margin: 0; font-size: 12px; }
+.op-excel-stats-dl dt { color: var(--op-word-muted); }
+.op-excel-stats-dl dd { margin: 0; font-weight: 600; text-align: right; }
+
+/* Sheet Tab Bar (32px) */
+.op-sheet-bar {
+  display: flex; align-items: center; flex: 0 0 32px; height: 32px; gap: 4px;
+  margin: 0 12px; padding: 0 8px; border: 1px solid var(--op-word-border);
+  border-radius: 0 0 6px 6px; background: var(--op-word-chrome-bg); color: var(--op-word-text);
+}
+.op-sheet-nav { display: inline-flex; align-items: center; gap: 2px; flex: none; padding-right: 4px; border-right: 1px solid var(--op-word-border); }
+.op-sheet-icon-btn,
+.op-sheet-add-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border: 0; border-radius: 4px; background: transparent; color: var(--op-word-muted); cursor: pointer; flex: none;
+}
+.op-sheet-icon-btn:hover,
+.op-sheet-add-btn:hover:not(:disabled) { background: var(--op-word-subtle); color: var(--op-word-text); }
+.op-sheet-icon-btn .op-icon-svg,
+.op-sheet-add-btn .op-icon-svg { width: 14px; height: 14px; }
+.op-shell-excel .op-sheet-tabs {
+  display: flex; align-items: stretch; flex: 1; height: 30px; min-width: 0; gap: 2px;
+  overflow-x: auto; border: 0; background: transparent; padding: 0 4px; scrollbar-width: none;
+}
+.op-shell-excel .op-sheet-tab {
+  position: relative; height: 30px; padding: 0 12px; border: 0; border-radius: 4px 4px 0 0;
+  background: transparent; color: var(--op-word-muted); font-size: 12px; font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--op-sheet-color, transparent); cursor: pointer; white-space: nowrap;
+}
+.op-shell-excel .op-sheet-tab:hover { background: var(--op-word-subtle); color: var(--op-word-text); }
+.op-shell-excel .op-sheet-tab.op-sheet-active {
+  background: var(--op-word-surface); color: var(--op-sheet-color, var(--op-word-accent)); font-weight: 600;
+  box-shadow: inset 0 -2.5px 0 var(--op-sheet-color, var(--op-word-accent));
+}
+.op-shell-excel .op-sheet-tab.op-sheet-active::after { display: none; }
+.op-sheet-rename-input {
+  width: 110px; height: 24px; align-self: center; border: 1px solid var(--op-word-accent);
+  border-radius: 3px; background: var(--op-word-surface); color: var(--op-word-text); font-size: 12px; padding: 0 6px; outline: none;
+}
+.op-sheet-color-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px; }
+.op-sheet-color-row .op-color-swatch { width: 16px; height: 16px; min-width: 16px; min-height: 16px; border-radius: 3px; }
+
+/* Excel Shared Right Drawers, Popovers, Context Menu & Status Bar */
+.op-shell-excel .op-comments-panel,
+.op-shell-excel .op-info-drawer,
+.op-shell-excel .op-erp-drawer,
+.op-shell-excel .op-context-menu,
+.op-shell-excel .op-popover {
+  background: var(--op-word-surface); color: var(--op-word-text);
+  border-color: var(--op-word-border); box-shadow: var(--op-word-shadow);
+}
+.op-shell-excel .op-info-drawer,
+.op-shell-excel .op-erp-drawer,
+.op-shell-excel .op-comments-panel { border-radius: 8px 0 0 8px; z-index: var(--op-z-panel, 20); }
+.op-shell-excel .op-context-menu { width: 236px; padding: 4px; border-radius: 6px; }
+.op-shell-excel .op-context-menu button {
+  display: flex; align-items: center; gap: 8px; padding: 4px 8px; line-height: 18px;
+  border-radius: 4px; color: var(--op-word-text);
+}
+.op-shell-excel .op-context-menu button:hover:not(:disabled) { background: var(--op-word-subtle); }
+.op-shell-excel .op-context-menu .op-icon-svg { width: 15px; height: 15px; color: var(--op-word-muted); flex: none; }
+.op-shell-excel .op-statusbar {
+  height: 26px; min-height: 26px; padding: 0 12px; gap: 8px;
+  border-top: 1px solid var(--op-word-border); background: var(--op-word-chrome-bg);
+  color: var(--op-word-muted); font-size: 12px; white-space: nowrap;
+}
+.op-shell-excel .op-status-btn {
+  border-radius: 2px; color: var(--op-word-muted); height: 21px; padding: 0 4px;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.op-shell-excel .op-status-btn:hover { background: var(--op-word-subtle); color: var(--op-word-text); }
+.op-shell-excel .op-status-active { background: var(--op-word-active-bg); color: var(--op-word-accent); border-color: transparent; }
+.op-shell-excel .op-status-btn .op-icon-svg { width: 14px; height: 14px; }
+.op-shell-excel .op-status-zoom-btn { width: 22px; padding: 0; justify-content: center; color: var(--op-word-text); }
+.op-shell-excel .op-status-zoom {
+  -webkit-appearance: none; appearance: none; width: 96px; height: 16px; background: transparent; cursor: pointer;
+}
+.op-shell-excel .op-status-zoom::-webkit-slider-runnable-track { height: 2px; background: var(--op-word-border); border-radius: 2px; }
+.op-shell-excel .op-status-zoom::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--op-word-accent); border: 2px solid var(--op-word-surface);
+  box-shadow: 0 0 0 1px var(--op-word-accent); margin-top: -4.5px;
+}
+.op-excel-aggregates { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; color: var(--op-word-muted); }
+.op-excel-aggregates strong { color: var(--op-word-text); font-weight: 600; }
+.op-excel-reading-bar { margin: 0 12px 4px; border-radius: 4px; padding: 4px 10px; background: var(--op-word-active-bg); color: var(--op-word-accent); }
+
+@media (max-width: 1179px) {
+  .op-excel-panes > .op-chart-panel,
+  .op-excel-panes > .op-pivot-panel,
+  .op-excel-panes > .op-excel-pane {
+    position: fixed; right: 0; top: 79px; bottom: 26px; z-index: var(--op-z-panel, 20); box-shadow: var(--op-word-shadow);
+  }
+}
+
+@media (max-width: 640px), (max-height: 500px) and (max-width: 1000px) {
+  .op-shell-excel .op-titlebar {
+    min-height: calc(48px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 6px 0;
+  }
+  .op-shell-excel .op-title-center,
+  .op-shell-excel .op-title-right,
+  .op-shell-excel .op-tabstrip-right {
+    display: none !important;
+  }
+  .op-shell-excel .op-mobile-quick-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+  }
+  .op-shell-excel .op-tabstrip {
+    height: 44px;
+    padding: 0 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .op-shell-excel .op-tab,
+  .op-shell-excel .op-file-tab {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 10px;
+    flex: 0 0 auto;
+  }
+  .op-shell-excel .op-ribbon-excel {
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 4px 6px;
+    margin: 0 4px 4px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+    scrollbar-width: none;
+  }
+  .op-shell-excel .op-ribbon-excel .op-rb-group-label,
+  .op-shell-excel .op-ribbon-excel .op-ribbon-display-btn {
+    display: none;
+  }
+  .op-shell-excel .op-ribbon-excel .op-rb-group {
+    min-height: 0 !important;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 4px;
+  }
+  .op-shell-excel .op-ribbon-excel .op-rb-group-body,
+  .op-shell-excel .op-ribbon-excel .op-rb-row,
+  .op-shell-excel .op-ribbon-excel .op-rb-stack {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .op-shell-excel .op-ribbon-excel .op-rb,
+  .op-shell-excel .op-ribbon-excel .op-rb-large {
+    flex-direction: row !important;
+    height: 40px !important;
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0 8px !important;
+    gap: 4px;
+  }
+  .op-shell-excel .op-ribbon-excel .op-rb-label {
+    white-space: nowrap;
+    max-width: none;
+  }
+  .op-shell-excel .op-formula-bar {
+    height: 40px;
+    flex-basis: 40px;
+    padding: 0 4px;
+    margin: 0 4px 4px;
+    gap: 4px;
+  }
+  .op-shell-excel .op-excel-shell-body,
+  .op-shell-excel .op-sheet-bar {
+    margin: 0 4px;
+  }
+  .op-shell-excel .op-sheet-bar {
+    height: 44px;
+    flex-basis: 44px;
+  }
+  .op-shell-excel .op-sheet-tab,
+  .op-shell-excel .op-sheet-icon-btn,
+  .op-shell-excel .op-sheet-add-btn {
+    height: 40px;
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .op-shell-excel .op-statusbar {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 6px calc(env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+  .op-shell-excel .op-status-hint,
+  .op-shell-excel .op-excel-stats-btn,
+  .op-shell-excel .op-status-view,
+  .op-shell-excel .op-status-sep,
+  .op-shell-excel .op-status-zoom,
+  .op-shell-excel .op-status-zoom-btn {
+    display: none;
+  }
+  .op-shell-excel .op-status-zoom-pct,
+  .op-shell-excel .op-status-bg-toggle {
+    min-height: 40px;
+  }
+  .op-shell-excel .op-excel-panes > div {
+    position: fixed;
+    inset: 48px 0 44px 0;
+    width: 100% !important;
+    max-width: 100vw;
+    z-index: 30;
+  }
+}
