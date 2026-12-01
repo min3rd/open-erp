@@ -3,6 +3,7 @@ import type { ExcelCell, ExcelDocument, ExcelSheet } from './types';
 import { numberToColumn, parseCellRef } from './xlsx';
 import { rebuildSheetData } from './excel-sort';
 import { applyCellStyle } from './excel-format';
+import { adjustFormulaForStructuralEdit, evaluateFormula } from './formula';
 
 export type CellShift = 'right' | 'down' | 'left' | 'up';
 
@@ -75,27 +76,39 @@ export function deleteColumn(sheet: ExcelSheet, col: number): void {
   shiftColumns(sheet, col, -1);
 }
 
-export function autoSum(sheet: ExcelSheet, ref: string): string | null {
-  const position = parseCellRef(ref);
+export function autoSum(sheet: ExcelSheet, ref: string, selectionRange?: string): string | null {
+  let targetRef = ref;
+  let explicitRange: string | null = null;
+  if (selectionRange && selectionRange.includes(':')) {
+    const [sa, sb] = selectionRange.split(':');
+    const a = parseCellRef(sa);
+    const b = parseCellRef(sb);
+    if (a && b && (a.row !== b.row || a.col !== b.col)) {
+      const r1 = Math.min(a.row, b.row);
+      const r2 = Math.max(a.row, b.row);
+      const c1 = Math.min(a.col, b.col);
+      const c2 = Math.max(a.col, b.col);
+      targetRef = `${numberToColumn(c1)}${r2 + 1}`;
+      explicitRange = `${numberToColumn(c1)}${r1}:${numberToColumn(c2)}${r2}`;
+    }
+  }
+  const position = parseCellRef(targetRef);
   if (!position) return null;
   const above = contiguous(sheet, position.row - 1, position.col, -1, 'row');
   const left = contiguous(sheet, position.col - 1, position.row, -1, 'column');
-  const range = above.length >= 2 ? `${numberToColumn(position.col)}${above[0]}:${numberToColumn(position.col)}${above[above.length - 1]}`
-    : left.length >= 2 ? `${numberToColumn(left[0])}${position.row}:${numberToColumn(left[left.length - 1])}${position.row}`
-      : null;
+  const range = explicitRange
+    ?? (above.length >= 1 ? `${numberToColumn(position.col)}${above[0]}:${numberToColumn(position.col)}${above[above.length - 1]}`
+      : left.length >= 1 ? `${numberToColumn(left[0])}${position.row}:${numberToColumn(left[left.length - 1])}${position.row}`
+        : null);
   if (!range) return null;
-  const values = [...sheet.cells.values()]
-    .filter((cell) => inRange(cell, range) && cell.type === 'number')
-    .map((cell) => Number(cell.value.replace(/,/g, '')));
-  const total = values.reduce((sum, value) => sum + value, 0);
-  let cell = sheet.cells.get(ref);
+  let cell = sheet.cells.get(targetRef);
   if (!cell) {
-    cell = { ref, row: position.row, col: position.col, value: '', type: 'empty' };
-    sheet.cells.set(ref, cell);
+    cell = { ref: targetRef, row: position.row, col: position.col, value: '', type: 'empty' };
+    sheet.cells.set(targetRef, cell);
   }
-  cell.value = String(total);
   cell.formula = `=SUM(${range})`;
-  cell.type = 'number';
+  cell.value = evaluateFormula(sheet, cell.formula);
+  cell.type = cell.value.startsWith('#') ? 'error' : 'number';
   rebuildSheetData(sheet);
   return cell.formula;
 }
@@ -177,6 +190,12 @@ function shiftRows(sheet: ExcelSheet, row: number, delta: 1 | -1): void {
     cell.ref = `${numberToColumn(cell.col)}${cell.row}`;
     sheet.cells.set(cell.ref, cell);
   }
+  for (const cell of sheet.cells.values()) {
+    if (cell.formula) {
+      cell.formula = adjustFormulaForStructuralEdit(cell.formula, 'row', row, delta);
+    }
+  }
+  sheet.merges = shiftMergeCoords(sheet.merges, 'row', row, delta);
   rebuildSheetData(sheet);
 }
 
@@ -190,7 +209,37 @@ function shiftColumns(sheet: ExcelSheet, col: number, delta: 1 | -1): void {
     cell.ref = `${numberToColumn(cell.col)}${cell.row}`;
     sheet.cells.set(cell.ref, cell);
   }
+  for (const cell of sheet.cells.values()) {
+    if (cell.formula) {
+      cell.formula = adjustFormulaForStructuralEdit(cell.formula, 'col', col, delta);
+    }
+  }
+  sheet.merges = shiftMergeCoords(sheet.merges, 'col', col, delta);
   rebuildSheetData(sheet);
+}
+
+function shiftMergeCoords(merges: string[], axis: 'row' | 'col', index: number, delta: 1 | -1): string[] {
+  const out: string[] = [];
+  for (const m of merges) {
+    const [sa, sb] = m.split(':');
+    const a = parseCellRef(sa);
+    const b = parseCellRef(sb || sa);
+    if (!a || !b) continue;
+    let r1 = Math.min(a.row, b.row);
+    let r2 = Math.max(a.row, b.row);
+    let c1 = Math.min(a.col, b.col);
+    let c2 = Math.max(a.col, b.col);
+    if (axis === 'row') {
+      if (r1 >= index) r1 = Math.max(1, r1 + delta);
+      if (r2 >= index) r2 = Math.max(1, r2 + delta);
+    } else {
+      if (c1 >= index) c1 = Math.max(1, c1 + delta);
+      if (c2 >= index) c2 = Math.max(1, c2 + delta);
+    }
+    if (r1 === r2 && c1 === c2) continue;
+    out.push(`${numberToColumn(c1)}${r1}:${numberToColumn(c2)}${r2}`);
+  }
+  return out;
 }
 
 function contiguous(sheet: ExcelSheet, row: number, col: number, step: -1 | 1, axis: 'row' | 'column'): number[] {

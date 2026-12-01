@@ -342,6 +342,9 @@ export function styleOfCell(cell: ExcelCell | undefined): CellStyle {
 }
 
 export function cellDisplayValue(cell: ExcelCell): string {
+  if (cell.type === 'boolean') {
+    return cell.value.toUpperCase() === 'FALSE' || cell.value === '0' ? 'FALSE' : 'TRUE';
+  }
   const format = cell.style?.numberFormat;
   if (!format || format === 'General') return cell.value;
   const numeric = Number(cell.value.replace(/,/g, ''));
@@ -350,13 +353,39 @@ export function cellDisplayValue(cell: ExcelCell): string {
     const decimals = (format.split('.')[1] ?? '').replace(/[^0]/g, '').length;
     return `${(numeric * 100).toFixed(decimals)}%`;
   }
-  if (format.includes('0.00')) return `${numeric.toFixed(2)}${format.includes('₫') ? ' ₫' : ''}`;
-  if (format.includes('0.0')) return `${numeric.toFixed(1)}${format.includes('₫') ? ' ₫' : ''}`;
-  if (format.includes('#,##0')) return `${Math.round(numeric).toLocaleString('en-US')}${format.includes('₫') ? ' ₫' : ''}`;
-  if (format.toLowerCase().includes('yy') || format.toLowerCase().includes('dd')) {
-    const date = new Date((numeric - 25569) * 86400000);
-    if (!Number.isNaN(date.getTime())) return date.toISOString().slice(0, 10);
+  if (format.includes('$')) {
+    const decimals = format.includes('0.00') ? 2 : 0;
+    return `$${numeric.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
   }
+  if (format.includes('₫')) {
+    const decimals = format.includes('0.00') ? 2 : format.includes('0.0') ? 1 : 0;
+    return `${numeric.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} ₫`;
+  }
+  const lowerFmt = format.toLowerCase();
+  if (lowerFmt.includes('yy') || lowerFmt.includes('dd')) {
+    const date = new Date((numeric - 25569) * 86400000);
+    if (!Number.isNaN(date.getTime())) {
+      const yyyy = String(date.getUTCFullYear());
+      const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
+      const dd = String(date.getUTCDate()).padStart(2, '0');
+      if (lowerFmt.startsWith('dd/mm')) return `${dd}/${mm}/${yyyy}`;
+      return `${yyyy}-${mm}-${dd}`;
+    }
+  }
+  if (lowerFmt.includes('h:mm')) {
+    const totalSec = Math.round(((numeric % 1) + 1) % 1 * 86400);
+    const h = String(Math.floor(totalSec / 3600) % 24).padStart(2, '0');
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const s = String(totalSec % 60).padStart(2, '0');
+    return lowerFmt.includes(':ss') ? `${h}:${m}:${s}` : `${h}:${m}`;
+  }
+  if (format.includes('#,##0')) {
+    const decimals = (format.split('.')[1] ?? '').replace(/[^0]/g, '').length;
+    return numeric.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  }
+  if (format.includes('0.00')) return numeric.toFixed(2);
+  if (format.includes('0.0')) return numeric.toFixed(1);
+  if (format === '0') return String(Math.round(numeric));
   return cell.value;
 }
 

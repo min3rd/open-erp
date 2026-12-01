@@ -104,8 +104,21 @@ function buildSyntheticXlsxEntries(doc: ExcelDocument): ZipWriteEntry[] {
       let cellXml = '';
       if (cell.formula) {
         const cleanF = cell.formula.startsWith('=') ? cell.formula.slice(1) : cell.formula;
-        const val = cell.value !== '' && Number.isFinite(Number(cell.value)) ? `<v>${escapeAttr(cell.value)}</v>` : '';
-        cellXml = `<c r="${escapeAttr(ref)}"><f>${escapeAttr(cleanF)}</f>${val}</c>`;
+        if (cell.type === 'boolean') {
+          cellXml = `<c r="${escapeAttr(ref)}" t="b"><f>${escapeAttr(cleanF)}</f><v>${cell.value.toUpperCase() === 'TRUE' ? '1' : '0'}</v></c>`;
+        } else if (cell.type === 'error') {
+          cellXml = `<c r="${escapeAttr(ref)}" t="e"><f>${escapeAttr(cleanF)}</f><v>${escapeAttr(cell.value)}</v></c>`;
+        } else if (cell.type === 'number' && cell.value !== '' && Number.isFinite(Number(cell.value))) {
+          cellXml = `<c r="${escapeAttr(ref)}"><f>${escapeAttr(cleanF)}</f><v>${escapeAttr(cell.value)}</v></c>`;
+        } else if (cell.value !== '') {
+          cellXml = `<c r="${escapeAttr(ref)}" t="str"><f>${escapeAttr(cleanF)}</f><v>${escapeAttr(cell.value)}</v></c>`;
+        } else {
+          cellXml = `<c r="${escapeAttr(ref)}"><f>${escapeAttr(cleanF)}</f></c>`;
+        }
+      } else if (cell.type === 'boolean') {
+        cellXml = `<c r="${escapeAttr(ref)}" t="b"><v>${cell.value.toUpperCase() === 'TRUE' ? '1' : '0'}</v></c>`;
+      } else if (cell.type === 'error') {
+        cellXml = `<c r="${escapeAttr(ref)}" t="e"><v>${escapeAttr(cell.value)}</v></c>`;
       } else if (cell.type === 'number' && cell.value !== '' && Number.isFinite(Number(cell.value))) {
         cellXml = `<c r="${escapeAttr(ref)}"><v>${escapeAttr(cell.value)}</v></c>`;
       } else if (cell.value !== '') {

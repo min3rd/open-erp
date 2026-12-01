@@ -1,5 +1,8 @@
 import { attr, findChild, findChildren, textOf, type XmlNode } from '../binary/xml';
-import type { ExcelSheet } from './types';
+import { parseUserCellInput } from './excel-input';
+import { evaluateFormula } from './formula';
+import type { ExcelDocument, ExcelSheet } from './types';
+import { numberToColumn, parseCellRef } from './xlsx';
 
 export type ValidationType = 'list' | 'whole' | 'decimal' | 'date' | 'time' | 'textLength' | 'custom' | 'none';
 
@@ -42,13 +45,18 @@ export function parseValidations(sheet: ExcelSheet): ValidationRule[] {
   }));
 }
 
-export function validate(rule: ValidationRule, value: string): ValidationResult {
+export function validate(
+  rule: ValidationRule,
+  value: string,
+  sheet?: ExcelSheet,
+  workbook?: ExcelDocument,
+  ref?: string,
+): ValidationResult {
   if (value.trim() === '') return { valid: rule.allowBlank, code: rule.allowBlank ? undefined : 'VALIDATION_REQUIRED' };
   switch (rule.type) {
     case 'list': {
-      const items = listItems(rule);
-      const caseSensitive = false;
-      const valid = items.some((item) => caseSensitive ? item === value : item.toLowerCase() === value.trim().toLowerCase());
+      const items = listItems(rule, sheet, workbook);
+      const valid = items.some((item) => item.toLowerCase() === value.trim().toLowerCase());
       return valid ? { valid: true } : { valid: false, code: 'VALIDATION_LIST', params: { value } };
     }
     case 'whole': {
@@ -69,15 +77,23 @@ export function validate(rule: ValidationRule, value: string): ValidationResult 
     }
     case 'date': {
       const numeric = Number(value);
-      if (!Number.isFinite(numeric)) return { valid: false, code: 'VALIDATION_DATE', params: { value } };
-      return compare(numeric, rule, 'VALIDATION_DATE');
+      const resolved = Number.isFinite(numeric) ? numeric : Number(parseUserCellInput(value).value);
+      if (!Number.isFinite(resolved)) return { valid: false, code: 'VALIDATION_DATE', params: { value } };
+      return compare(resolved, rule, 'VALIDATION_DATE');
     }
     case 'time': {
       const numeric = Number(value);
-      if (!Number.isFinite(numeric)) return { valid: false, code: 'VALIDATION_TIME', params: { value } };
-      return compare(numeric, rule, 'VALIDATION_TIME');
+      const resolved = Number.isFinite(numeric) ? numeric : Number(parseUserCellInput(value).value);
+      if (!Number.isFinite(resolved)) return { valid: false, code: 'VALIDATION_TIME', params: { value } };
+      return compare(resolved, rule, 'VALIDATION_TIME');
     }
     case 'custom': {
+      if (sheet && rule.formula1) {
+        const expr = rule.formula1.startsWith('=') ? rule.formula1 : `=${rule.formula1}`;
+        const result = evaluateFormula(sheet, expr, workbook, ref);
+        const valid = result === 'TRUE' || result === '1';
+        return valid ? { valid: true } : { valid: false, code: 'VALIDATION_CUSTOM' };
+      }
       const valid = value.trim().toLowerCase() === 'true' || value.trim() === '1';
       return valid ? { valid: true } : { valid: false, code: 'VALIDATION_CUSTOM' };
     }
@@ -86,12 +102,36 @@ export function validate(rule: ValidationRule, value: string): ValidationResult 
   }
 }
 
-export function listItems(rule: ValidationRule): string[] {
-  const raw = rule.formula1 ?? '';
+export function listItems(rule: ValidationRule, sheet?: ExcelSheet, workbook?: ExcelDocument): string[] {
+  const raw = (rule.formula1 ?? '').trim();
   if (raw.startsWith('"') && raw.endsWith('"')) {
     return raw.slice(1, -1).split(',').map((item) => item.trim()).filter(Boolean);
   }
-  return [];
+  if (!raw.startsWith('=') && raw.includes(',')) {
+    return raw.split(',').map((item) => item.trim()).filter(Boolean);
+  }
+  const refExpr = raw.startsWith('=') ? raw.slice(1).trim() : raw;
+  const exIdx = refExpr.indexOf('!');
+  let targetSheet = sheet;
+  let rangePart = refExpr;
+  if (exIdx >= 0) {
+    const sName = refExpr.slice(0, exIdx).replace(/^'(.*)'$/, '$1').toLowerCase();
+    targetSheet = workbook?.sheets.find((s) => s.name.toLowerCase() === sName) ?? targetSheet;
+    rangePart = refExpr.slice(exIdx + 1);
+  }
+  const clean = rangePart.replace(/\$/g, '');
+  const parts = clean.split(':');
+  const a = parseCellRef(parts[0] ?? '');
+  const b = parts[1] ? parseCellRef(parts[1]) : a;
+  if (!targetSheet || !a || !b) return [];
+  const items: string[] = [];
+  for (let r = Math.min(a.row, b.row); r <= Math.max(a.row, b.row); r++) {
+    for (let c = Math.min(a.col, b.col); c <= Math.max(a.col, b.col); c++) {
+      const val = targetSheet.cells.get(`${numberToColumn(c)}${r}`)?.value;
+      if (val !== undefined && val !== '') items.push(val);
+    }
+  }
+  return items;
 }
 
 function compare(value: number, rule: ValidationRule, code: string): ValidationResult {

@@ -1369,7 +1369,8 @@
             <div class="op-rb-group" data-group="functionLibrary">
               <div class="op-rb-group-body">
                 <div class="op-rb-row">
-                  <button type="button" class="op-rb op-rb-large" (click)="insertExcelFunction('SUM')">
+                  <button type="button" class="op-rb op-rb-large op-rb-pop-trigger" data-id="excelInsertFn"
+                          (click)="openPopover('excelInsertFn', $event, false, 340)">
                     <span class="op-rb-icon" [innerHTML]="uiIcon('insert_function')"></span>
                     <span class="op-rb-label">{{ 'office.excel.formula.insertFn' | translate }}</span>
                   </button>
@@ -1393,6 +1394,25 @@
               <span class="op-rb-group-label">{{ 'office.excel.definedNames' | translate }}</span>
             </div>
             <div class="op-rb-group" data-group="formulaAuditing">
+              <div class="op-rb-group-body">
+                <div class="op-rb-stack">
+                  <button type="button" class="op-rb" data-id="excelTracePrecedents" (click)="traceExcelPrecedents()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('trace_precedents')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.tracePrecedents' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb" data-id="excelTraceDependents" (click)="traceExcelDependents()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('trace_dependents')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.traceDependents' | translate }}</span>
+                  </button>
+                  <button type="button" class="op-rb" data-id="excelRemoveArrows" (click)="clearExcelTraceArrows()">
+                    <span class="op-rb-icon" [innerHTML]="uiIcon('remove_arrows')"></span>
+                    <span class="op-rb-label">{{ 'office.excel.removeArrows' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <span class="op-rb-group-label">{{ 'office.excel.formulaAuditing' | translate }}</span>
+            </div>
+            <div class="op-rb-group" data-group="formulaCalculation">
               <div class="op-rb-group-body">
                 <div class="op-rb-stack">
                   <button type="button" class="op-rb" [class.op-rb-active]="excelShowFormulas()" (click)="toggleExcelShowFormulas()">
@@ -2738,34 +2758,68 @@
           </div>
         }
         @if (excelShowFormulaBar()) {
-          <div class="op-formula-bar">
-            <input class="op-name-box" [value]="excelRange()" (keydown.enter)="goToExcelRef($any($event.target).value)"
-                   [attr.aria-label]="'office.excel.nameBox' | translate" spellcheck="false" />
-            <span class="op-formula-sep" aria-hidden="true"></span>
-            <div class="op-formula-actions">
-              <button type="button" class="op-formula-act-btn" [disabled]="excelReadOnly() || excelFormulaDraftText() === null"
-                      (click)="cancelFormulaBar()" [title]="'office.excel.formula.cancel' | translate" [attr.aria-label]="'office.excel.formula.cancel' | translate">
-                <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
-              </button>
-              <button type="button" class="op-formula-act-btn" [disabled]="excelReadOnly()"
-                      (click)="commitFormulaBar()" [title]="'office.excel.formula.enter' | translate" [attr.aria-label]="'office.excel.formula.enter' | translate">
-                <span class="op-icon-svg" [innerHTML]="uiIcon('checkmark')"></span>
-              </button>
-              <button type="button" class="op-formula-act-btn op-formula-fx-btn op-rb-pop-trigger" [disabled]="excelReadOnly()"
-                      (click)="openPopover('excelAutoSum', $event, false, 184)" [title]="'office.excel.formula.insertFn' | translate" [attr.aria-label]="'office.excel.formula.insertFn' | translate">
-                <span class="op-icon-svg" [innerHTML]="uiIcon('insert_function')"></span>
+          <div class="op-formula-bar-wrap">
+            <div class="op-formula-bar" [class.op-formula-expanded]="excelFormulaExpanded()">
+              <input class="op-name-box" [value]="excelRange()" (keydown.enter)="goToExcelRef($any($event.target).value)"
+                     [attr.aria-label]="'office.excel.nameBox' | translate" spellcheck="false" />
+              <span class="op-formula-sep" aria-hidden="true"></span>
+              <div class="op-formula-actions">
+                <button type="button" class="op-formula-act-btn" [disabled]="excelReadOnly() || excelFormulaDraftText() === null"
+                        (click)="cancelFormulaBar()" [title]="'office.excel.formula.cancel' | translate" [attr.aria-label]="'office.excel.formula.cancel' | translate">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
+                </button>
+                <button type="button" class="op-formula-act-btn" [disabled]="excelReadOnly()"
+                        (click)="commitFormulaBar()" [title]="'office.excel.formula.enter' | translate" [attr.aria-label]="'office.excel.formula.enter' | translate">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('checkmark')"></span>
+                </button>
+                <button type="button" class="op-formula-act-btn op-formula-fx-btn op-rb-pop-trigger" [disabled]="excelReadOnly()"
+                        (click)="openPopover('excelInsertFn', $event, false, 340)" [title]="'office.excel.formula.insertFn' | translate" [attr.aria-label]="'office.excel.formula.insertFn' | translate">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('insert_function')"></span>
+                </button>
+              </div>
+              @if (excelFormulaExpanded()) {
+                <textarea class="op-formula-input op-formula-textarea" [value]="formulaBarValue()" [disabled]="excelReadOnly()"
+                          (input)="onFormulaInput($any($event.target).value)"
+                          (click)="onFormulaBarCursor()"
+                          (keyup)="onFormulaBarCursor()"
+                          (keydown)="onFormulaBarKeydown($event)"
+                          [attr.aria-label]="'office.excel.formulaPlaceholder' | translate" spellcheck="false" rows="3"></textarea>
+              } @else {
+                <input class="op-formula-input" [value]="formulaBarValue()" [disabled]="excelReadOnly()"
+                       (input)="onFormulaInput($any($event.target).value)"
+                       (click)="onFormulaBarCursor()"
+                       (keyup)="onFormulaBarCursor()"
+                       (keydown)="onFormulaBarKeydown($event)"
+                       [attr.aria-label]="'office.excel.formulaPlaceholder' | translate" spellcheck="false" />
+              }
+              <button type="button" class="op-formula-act-btn" (click)="excelFormulaExpanded.set(!excelFormulaExpanded())"
+                      [title]="(excelFormulaExpanded() ? 'office.excel.formula.collapse' : 'office.excel.formula.expand') | translate"
+                      [attr.aria-label]="(excelFormulaExpanded() ? 'office.excel.formula.collapse' : 'office.excel.formula.expand') | translate">
+                <span class="op-icon-svg" [innerHTML]="uiIcon(excelFormulaExpanded() ? 'chevron_up' : 'chevron_down')"></span>
               </button>
             </div>
-            <input class="op-formula-input" [value]="formulaBarValue()" [disabled]="excelReadOnly()"
-                   (input)="onFormulaInput($any($event.target).value)"
-                   (keydown.enter)="commitFormulaBar()"
-                   (keydown.escape)="cancelFormulaBar()"
-                   [attr.aria-label]="'office.excel.formulaPlaceholder' | translate" spellcheck="false" />
-            <button type="button" class="op-formula-act-btn" (click)="excelFormulaExpanded.set(!excelFormulaExpanded())"
-                    [title]="(excelFormulaExpanded() ? 'office.excel.formula.collapse' : 'office.excel.formula.expand') | translate"
-                    [attr.aria-label]="(excelFormulaExpanded() ? 'office.excel.formula.collapse' : 'office.excel.formula.expand') | translate">
-              <span class="op-icon-svg" [innerHTML]="uiIcon(excelFormulaExpanded() ? 'chevron_up' : 'chevron_down')"></span>
-            </button>
+            @if (excelFormulaAutocomplete().length) {
+              <div class="op-formula-ac" role="listbox" (mousedown)="$event.preventDefault()">
+                @for (item of excelFormulaAutocomplete(); track item.name; let i = $index) {
+                  <button type="button" role="option" class="op-formula-ac-item"
+                          [class.op-formula-ac-active]="excelFormulaAcIndex() === i"
+                          (click)="pickFormulaAutocomplete(item.name, item.kind)">
+                    <span class="op-formula-ac-badge">{{ item.kind === 'func' ? 'fx' : 'nm' }}</span>
+                    <strong>{{ item.name }}</strong>
+                    <small>{{ item.signature }}</small>
+                  </button>
+                }
+              </div>
+            } @else if (excelFormulaParamHint(); as hint) {
+              <div class="op-formula-hint" role="status">
+                <strong>{{ hint.name }}</strong><span>(</span>
+                @for (param of hint.params; track param; let i = $index) {
+                  @if (i > 0) { <span>, </span> }
+                  <span [class.op-formula-param-active]="i === hint.activeIndex">{{ param }}</span>
+                }
+                <span>)</span>
+              </div>
+            }
           </div>
         }
         @if (cellError()) {
@@ -2791,6 +2845,12 @@
               [findCurrent]="selectedCell()"
               [filterColumns]="excelFilterColumns()"
               [showFormulas]="excelShowFormulas()"
+              [formulaDraft]="excelFormulaDraftText()"
+              [formulaPointMode]="excelFormulaPointMode()"
+              [formulaAcOpen]="excelFormulaAutocomplete().length > 0"
+              [traceArrows]="excelTraceArrows()"
+              [clipboardRange]="excelClipboardRange()"
+              [validationItems]="excelActiveValidationItems()"
               (selectionChange)="onGridSelection($event)"
               (activeChange)="onGridActive($event)"
               (cellCommit)="onGridCommit($event)"
@@ -2800,7 +2860,16 @@
               (rowResize)="onGridRowResize($event)"
               (gridContextMenu)="onGridContextMenu($event)"
               (editStateChange)="onGridEditState($event)"
-              (editingTextChange)="onGridEditingText($event)"></op-excel-grid>
+              (editingTextChange)="onGridEditingText($event)"
+              (formulaCursorChange)="onGridFormulaCursor($event)"
+              (fillRange)="onGridFillRange($event)"
+              (formulaRefPick)="onGridFormulaRefPick($event)"
+              (validationPick)="onGridValidationPick($event)"
+              (fillShortcut)="$event === 'down' ? fillExcelDown() : fillExcelRight()"
+              (dateShortcut)="insertCurrentExcelDate($event)"
+              (clearClipboard)="clearExcelClipboard()"
+              (clipboardAction)="onGridClipboardAction($event)"
+              (autocompleteKey)="onGridAutocompleteKey($event)"></op-excel-grid>
             @if (excelContextMenu(); as menu) {
               <div class="op-context-menu op-excel-ctx" role="menu" [style.left.px]="menu.x" [style.top.px]="menu.y" (mousedown)="onChromeMouseDown($event)">
                 <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextCut()">
@@ -6852,6 +6921,29 @@
               <span>{{ s.name }}</span>
             </button>
           }
+        }
+        @case ('excelInsertFn') {
+          <div class="op-fn-picker" (mousedown)="$event.stopPropagation()">
+            <div class="op-popover-head"><span>{{ 'office.excel.formula.insertFn' | translate }}</span></div>
+            <input type="search" class="op-fn-search" [value]="excelFnSearch()"
+                   (input)="excelFnSearch.set($any($event.target).value)"
+                   [placeholder]="'office.excel.fnSearchPlaceholder' | translate"
+                   [attr.aria-label]="'office.excel.fnSearchPlaceholder' | translate" />
+            <div class="op-fn-cats">
+              @for (cat of excelFnCategories; track cat) {
+                <button type="button" class="op-fn-cat-btn" [class.op-fn-cat-active]="excelFnCategory() === cat"
+                        (click)="excelFnCategory.set(cat)">{{ ('office.excel.fnCategory.' + cat) | translate }}</button>
+              }
+            </div>
+            <div class="op-fn-list">
+              @for (fn of excelFnCatalogResults(); track fn.name) {
+                <button type="button" class="op-popover-item op-fn-item" (click)="insertExcelFunction(fn.name)">
+                  <strong>{{ fn.name }}</strong>
+                  <small>{{ fn.signature }}</small>
+                </button>
+              }
+            </div>
+          </div>
         }
       }
     </div>

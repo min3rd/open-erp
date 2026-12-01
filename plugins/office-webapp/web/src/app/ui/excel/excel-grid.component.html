@@ -7,18 +7,37 @@
   <canvas #gridCanvas class="op-xl-grid"></canvas>
   <div #scroller class="op-xl-scroller" tabindex="0"
        (scroll)="onScroll()" (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
-       (pointerup)="onPointerUp($event)" (keydown)="onKeydown($event)">
+       (pointerup)="onPointerUp($event)" (dblclick)="onScrollerDblClick($event)" (keydown)="onKeydown($event)">
     <div #spacer class="op-xl-spacer"></div>
   </div>
+  @if (validationAnchor(); as dvPos) {
+    <button type="button" class="op-xl-dv-btn" [style.left.px]="dvPos.left" [style.top.px]="dvPos.top"
+            [style.height.px]="dvPos.height" (pointerdown)="$event.stopPropagation(); $event.preventDefault(); toggleValidationMenu()">
+      <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5l3 3 3-3z" fill="currentColor"/></svg>
+    </button>
+    @if (validationMenuOpen()) {
+      <div class="op-xl-dv-menu" [style.left.px]="dvPos.menuLeft" [style.top.px]="dvPos.menuTop"
+           (pointerdown)="$event.stopPropagation()">
+        @for (item of validationItems; track item) {
+          <button type="button" class="op-xl-dv-item" (click)="pickValidationItem(item)">{{ item }}</button>
+        }
+      </div>
+    }
+  }
   <div class="op-xl-editor-layer" [class.op-xl-editor-open]="editing()">
     @if (editing(); as edit) {
       <div #editor class="op-xl-editor" contenteditable="true" [style.left.px]="edit.left" [style.top.px]="edit.top"
-           [style.width.px]="edit.width" [style.height.px]="edit.height" [style.font-size.px]="edit.fontSize"
+           [style.min-width.px]="edit.width" [style.min-height.px]="edit.height" [style.font-size.px]="edit.fontSize"
            [style.font-family]="edit.fontFamily" [style.font-weight]="edit.bold ? 700 : 400"
            [style.font-style]="edit.italic ? 'italic' : 'normal'"
            [style.text-align]="edit.align"
+           (compositionstart)="onCompositionStart()"
+           (compositionend)="onCompositionEnd($event)"
            (input)="onEditorInput($event)"
-           (keydown)="onEditorKeydown($event)" (blur)="commitEditor('none')"></div>
+           (click)="onEditorCaretMove()"
+           (keyup)="onEditorCaretMove()"
+           (keydown)="onEditorKeydown($event)"
+           (blur)="onEditorBlur()"></div>
     }
   </div>
 </div>

@@ -1,4 +1,7 @@
-import type { ExcelCell, ExcelSheet } from './types';
+import type { ExcelCell, ExcelDocument, ExcelSheet } from './types';
+import { parseDefinedNames } from './excel-names';
+import { tableRows } from './excel-table';
+import { registerExtraFormulaFunctions } from './formula-extra';
 
 export class FormulaError {
   constructor(readonly code: string) {}
@@ -10,11 +13,27 @@ export interface RangeValue {
   kind: 'range';
   rows: FormulaValue[][];
 }
-export type EvalValue = FormulaValue | RangeValue;
+export interface LambdaValue {
+  kind: 'lambda';
+  params: string[];
+  body: FormulaNode;
+  env: Map<string, EvalValue>;
+}
+export type EvalValue = FormulaValue | RangeValue | LambdaValue;
 
 export interface EvalContext {
-  getCell(ref: string): FormulaValue;
-  getRange(start: string, end: string): RangeValue;
+  getCell(ref: string, sheetName?: string): FormulaValue;
+  getRange(start: string, end: string, sheetName?: string): RangeValue;
+  getColRange?(startCol: string, endCol: string, sheetName?: string): RangeValue;
+  getRowRange?(startRow: number, endRow: number, sheetName?: string): RangeValue;
+  getSpill?(ref: string, sheetName?: string): RangeValue | FormulaError;
+  getCellFormula?(ref: string, sheetName?: string): string | null;
+  resolveName?(name: string, sheetName?: string): EvalValue | undefined;
+  resolveTableRef?(tableName: string, spec: string): EvalValue | undefined;
+  getCurrentRef?(): string | undefined;
+  getSheet?(): ExcelSheet;
+  getWorkbook?(): ExcelDocument | undefined;
+  env?: Map<string, EvalValue>;
 }
 
 const ERR = {
@@ -25,16 +44,74 @@ const ERR = {
   na: () => new FormulaError('#N/A'),
   num: () => new FormulaError('#NUM!'),
   circular: () => new FormulaError('#CIRCULAR!'),
+  spill: () => new FormulaError('#SPILL!'),
 };
 
 export function isFormulaError(value: unknown): value is FormulaError {
   return value instanceof FormulaError;
 }
 
+export function isLambdaValue(value: unknown): value is LambdaValue {
+  return typeof value === 'object' && value !== null && (value as LambdaValue).kind === 'lambda';
+}
+
 /* ------------------------------- tokenizer ------------------------------- */
 
-type TokenType = 'num' | 'str' | 'ref' | 'func' | 'bool' | 'op' | 'lparen' | 'rparen' | 'comma' | 'colon';
-interface Token { type: TokenType; value: string }
+type TokenType =
+  | 'num'
+  | 'str'
+  | 'ref'
+  | 'colrange'
+  | 'rowrange'
+  | 'func'
+  | 'ident'
+  | 'table'
+  | 'bool'
+  | 'err'
+  | 'op'
+  | 'lparen'
+  | 'rparen'
+  | 'lbrace'
+  | 'rbrace'
+  | 'comma'
+  | 'semi'
+  | 'colon'
+  | 'hash';
+
+interface Token {
+  type: TokenType;
+  value: string;
+  sheet?: string;
+  spec?: string;
+}
+
+function consumeSheetPrefix(slice: string): { sheet: string; length: number } | null {
+  if (slice.startsWith("'")) {
+    let i = 1;
+    let name = '';
+    while (i < slice.length) {
+      if (slice[i] === "'") {
+        if (slice[i + 1] === "'") {
+          name += "'";
+          i += 2;
+          continue;
+        }
+        i++;
+        break;
+      }
+      name += slice[i++];
+    }
+    if (slice[i] === '!') {
+      return { sheet: name, length: i + 1 };
+    }
+    return null;
+  }
+  const m = /^([A-Za-z0-9_.\u0080-\uFFFF]+)!/.exec(slice);
+  if (m && !/^(TRUE|FALSE)$/i.test(m[1])) {
+    return { sheet: m[1], length: m[0].length };
+  }
+  return null;
+}
 
 function tokenize(input: string): Token[] {
   const tokens: Token[] = [];
@@ -56,40 +133,128 @@ function tokenize(input: string): Token[] {
       tokens.push({ type: 'str', value });
       continue;
     }
+
+    const sheetMatch = consumeSheetPrefix(input.slice(index));
+    if (sheetMatch) {
+      const sheet = sheetMatch.sheet;
+      index += sheetMatch.length;
+      const rest = input.slice(index);
+      const cellRange = /^(\$?[A-Za-z]{1,3}\$?\d+):(\$?[A-Za-z]{1,3}\$?\d+)/.exec(rest);
+      if (cellRange) {
+        tokens.push({ type: 'ref', value: cellRange[1].replace(/\$/g, '').toUpperCase(), sheet });
+        tokens.push({ type: 'colon', value: ':' });
+        tokens.push({ type: 'ref', value: cellRange[2].replace(/\$/g, '').toUpperCase(), sheet });
+        index += cellRange[0].length;
+        continue;
+      }
+      const singleRef = /^\$?[A-Za-z]{1,3}\$?\d+/.exec(rest);
+      if (singleRef) {
+        tokens.push({ type: 'ref', value: singleRef[0].replace(/\$/g, '').toUpperCase(), sheet });
+        index += singleRef[0].length;
+        continue;
+      }
+      const colRange = /^(\$?[A-Za-z]{1,3}):(\$?[A-Za-z]{1,3})(?![A-Za-z0-9_])/.exec(rest);
+      if (colRange) {
+        tokens.push({
+          type: 'colrange',
+          value: `${colRange[1].replace(/\$/g, '').toUpperCase()}:${colRange[2].replace(/\$/g, '').toUpperCase()}`,
+          sheet,
+        });
+        index += colRange[0].length;
+        continue;
+      }
+      const rowRange = /^(\$?\d+):(\$?\d+)(?!\d)/.exec(rest);
+      if (rowRange) {
+        tokens.push({
+          type: 'rowrange',
+          value: `${rowRange[1].replace(/\$/g, '')}:${rowRange[2].replace(/\$/g, '')}`,
+          sheet,
+        });
+        index += rowRange[0].length;
+        continue;
+      }
+      const ident = /^[A-Za-z_][A-Za-z0-9_.]*/.exec(rest);
+      if (ident) {
+        tokens.push({ type: 'ident', value: ident[0], sheet });
+        index += ident[0].length;
+        continue;
+      }
+      tokens.push({ type: 'err', value: '#REF!' });
+      continue;
+    }
+
+    if (char === '#') {
+      const errMatch = /^#(?:DIV\/0!|VALUE!|REF!|NAME\?|N\/A|NUM!|NULL!|SPILL!|CALC!)/i.exec(input.slice(index));
+      if (errMatch) {
+        tokens.push({ type: 'err', value: errMatch[0].toUpperCase() });
+        index += errMatch[0].length;
+      } else {
+        tokens.push({ type: 'hash', value: '#' });
+        index++;
+      }
+      continue;
+    }
+
+    const rowRange = /^(\$?\d+):(\$?\d+)(?!\d)/.exec(input.slice(index));
+    if (rowRange) {
+      tokens.push({
+        type: 'rowrange',
+        value: `${rowRange[1].replace(/\$/g, '')}:${rowRange[2].replace(/\$/g, '')}`,
+      });
+      index += rowRange[0].length;
+      continue;
+    }
+
     const number = /^\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(input.slice(index));
     if (number) {
       tokens.push({ type: 'num', value: number[0] });
       index += number[0].length;
       continue;
     }
-    const fn = /^[A-Za-z_][A-Za-z0-9_.]*\s*\(/.exec(input.slice(index));
-    if (fn) {
-      const name = /^[A-Za-z_][A-Za-z0-9_.]*/.exec(input.slice(index))![0];
-      tokens.push({ type: 'func', value: name.toUpperCase() });
-      index += name.length;
+
+    const tableRef = /^([A-Za-z_][A-Za-z0-9_.]*)\[((?:[^\[\]]|\[[^\]]*\])*)\]/.exec(input.slice(index));
+    if (tableRef) {
+      tokens.push({ type: 'table', value: tableRef[1], spec: tableRef[2] });
+      index += tableRef[0].length;
       continue;
     }
+
+    const fn = /^[A-Za-z_][A-Za-z0-9_.]*(?=\s*\()/.exec(input.slice(index));
+    if (fn) {
+      tokens.push({ type: 'func', value: fn[0].toUpperCase() });
+      index += fn[0].length;
+      continue;
+    }
+
+    const colRange = /^(\$?[A-Za-z]{1,3}):(\$?[A-Za-z]{1,3})(?![A-Za-z0-9_])/.exec(input.slice(index));
+    if (colRange) {
+      tokens.push({
+        type: 'colrange',
+        value: `${colRange[1].replace(/\$/g, '').toUpperCase()}:${colRange[2].replace(/\$/g, '').toUpperCase()}`,
+      });
+      index += colRange[0].length;
+      continue;
+    }
+
     const ref = /^\$?[A-Za-z]{1,3}\$?\d+/.exec(input.slice(index));
     if (ref) {
       tokens.push({ type: 'ref', value: ref[0].replace(/\$/g, '').toUpperCase() });
       index += ref[0].length;
       continue;
     }
+
     const ident = /^[A-Za-z_][A-Za-z0-9_.]*/.exec(input.slice(index));
     if (ident) {
       const name = ident[0];
       index += name.length;
-      let cursor = index;
-      while (cursor < input.length && /\s/.test(input[cursor])) cursor++;
-      if (input[cursor] === '(') {
-        tokens.push({ type: 'func', value: name.toUpperCase() });
-      } else if (/^(TRUE|FALSE)$/i.test(name)) {
+      if (/^(TRUE|FALSE)$/i.test(name)) {
         tokens.push({ type: 'bool', value: name.toUpperCase() });
       } else {
-        tokens.push({ type: 'func', value: name.toUpperCase() });
+        tokens.push({ type: 'ident', value: name });
       }
       continue;
     }
+
     const pair = input.slice(index, index + 2);
     if (['<=', '>=', '<>'].includes(pair)) {
       tokens.push({ type: 'op', value: pair });
@@ -103,8 +268,10 @@ function tokenize(input: string): Token[] {
     }
     if (char === '(') { tokens.push({ type: 'lparen', value: char }); index++; continue; }
     if (char === ')') { tokens.push({ type: 'rparen', value: char }); index++; continue; }
+    if (char === '{') { tokens.push({ type: 'lbrace', value: char }); index++; continue; }
+    if (char === '}') { tokens.push({ type: 'rbrace', value: char }); index++; continue; }
     if (char === ',') { tokens.push({ type: 'comma', value: char }); index++; continue; }
-    if (char === ';') { tokens.push({ type: 'comma', value: char }); index++; continue; }
+    if (char === ';') { tokens.push({ type: 'semi', value: char }); index++; continue; }
     if (char === ':') { tokens.push({ type: 'colon', value: char }); index++; continue; }
     index++;
   }
@@ -113,21 +280,30 @@ function tokenize(input: string): Token[] {
 
 /* --------------------------------- parser -------------------------------- */
 
-type Node =
+export type FormulaNode =
   | { t: 'num'; v: number }
   | { t: 'str'; v: string }
   | { t: 'bool'; v: boolean }
-  | { t: 'ref'; v: string }
-  | { t: 'range'; a: string; b: string }
-  | { t: 'func'; name: string; args: Node[] }
-  | { t: 'unary'; op: string; v: Node }
-  | { t: 'binary'; op: string; a: Node; b: Node };
+  | { t: 'err'; v: string }
+  | { t: 'omitted' }
+  | { t: 'ref'; v: string; sheet?: string }
+  | { t: 'range'; a: string; b: string; sheet?: string }
+  | { t: 'colrange'; a: string; b: string; sheet?: string }
+  | { t: 'rowrange'; a: number; b: number; sheet?: string }
+  | { t: 'ident'; v: string; sheet?: string }
+  | { t: 'table'; table: string; spec: string }
+  | { t: 'array'; rows: FormulaNode[][] }
+  | { t: 'spill'; target: FormulaNode }
+  | { t: 'call'; callee: FormulaNode; args: FormulaNode[] }
+  | { t: 'func'; name: string; args: FormulaNode[] }
+  | { t: 'unary'; op: string; v: FormulaNode }
+  | { t: 'binary'; op: string; a: FormulaNode; b: FormulaNode };
 
 class Parser {
   private index = 0;
   constructor(private readonly tokens: Token[]) {}
 
-  parse(): Node {
+  parse(): FormulaNode {
     const node = this.expression();
     if (this.index !== this.tokens.length) throw ERR.value();
     return node;
@@ -139,13 +315,16 @@ class Parser {
     const token = this.peek();
     return !!token && token.type === type && (value === undefined || token.value === value);
   }
+  private matchArgSep(): boolean {
+    return this.match('comma') || this.match('semi');
+  }
   private expect(type: TokenType): Token {
     const token = this.next();
     if (!token || token.type !== type) throw ERR.value();
     return token;
   }
 
-  private expression(): Node {
+  private expression(): FormulaNode {
     let left = this.concat();
     while (this.match('op') && ['=', '<>', '<', '<=', '>', '>='].includes(this.peek()!.value)) {
       const op = this.next()!.value;
@@ -154,7 +333,7 @@ class Parser {
     return left;
   }
 
-  private concat(): Node {
+  private concat(): FormulaNode {
     let left = this.additive();
     while (this.match('op', '&')) {
       this.next();
@@ -163,7 +342,7 @@ class Parser {
     return left;
   }
 
-  private additive(): Node {
+  private additive(): FormulaNode {
     let left = this.multiplicative();
     while (this.match('op') && ['+', '-'].includes(this.peek()!.value)) {
       const op = this.next()!.value;
@@ -172,7 +351,7 @@ class Parser {
     return left;
   }
 
-  private multiplicative(): Node {
+  private multiplicative(): FormulaNode {
     let left = this.power();
     while (this.match('op') && ['*', '/'].includes(this.peek()!.value)) {
       const op = this.next()!.value;
@@ -181,7 +360,7 @@ class Parser {
     return left;
   }
 
-  private power(): Node {
+  private power(): FormulaNode {
     let left = this.unary();
     if (this.match('op', '^')) {
       this.next();
@@ -190,12 +369,12 @@ class Parser {
     return left;
   }
 
-  private unary(): Node {
+  private unary(): FormulaNode {
     if (this.match('op') && ['+', '-'].includes(this.peek()!.value)) {
       const op = this.next()!.value;
       return { t: 'unary', op, v: this.unary() };
     }
-    let node = this.primary();
+    let node = this.postfix();
     while (this.match('op', '%')) {
       this.next();
       node = { t: 'binary', op: '%', a: node, b: { t: 'num', v: 100 } };
@@ -203,35 +382,96 @@ class Parser {
     return node;
   }
 
-  private primary(): Node {
+  private postfix(): FormulaNode {
+    let node = this.primary();
+    while (true) {
+      if (this.match('hash')) {
+        this.next();
+        node = { t: 'spill', target: node };
+        continue;
+      }
+      if (this.match('lparen')) {
+        this.next();
+        const args = this.parseArgList();
+        this.expect('rparen');
+        node = { t: 'call', callee: node, args };
+        continue;
+      }
+      break;
+    }
+    return node;
+  }
+
+  private parseArgList(): FormulaNode[] {
+    const args: FormulaNode[] = [];
+    if (!this.match('rparen')) {
+      args.push(this.matchArgSep() ? { t: 'omitted' } : this.expression());
+      while (this.matchArgSep()) {
+        this.next();
+        if (this.matchArgSep() || this.match('rparen')) {
+          args.push({ t: 'omitted' });
+        } else {
+          args.push(this.expression());
+        }
+      }
+    }
+    return args;
+  }
+
+  private primary(): FormulaNode {
     const token = this.next();
     if (!token) throw ERR.value();
     if (token.type === 'num') return { t: 'num', v: Number(token.value) };
     if (token.type === 'str') return { t: 'str', v: token.value };
     if (token.type === 'bool') return { t: 'bool', v: token.value === 'TRUE' };
+    if (token.type === 'err') return { t: 'err', v: token.value };
+    if (token.type === 'table') return { t: 'table', table: token.value, spec: token.spec ?? '' };
+    if (token.type === 'colrange') {
+      const [a, b] = token.value.split(':');
+      return { t: 'colrange', a, b, sheet: token.sheet };
+    }
+    if (token.type === 'rowrange') {
+      const [a, b] = token.value.split(':');
+      return { t: 'rowrange', a: Number(a), b: Number(b), sheet: token.sheet };
+    }
     if (token.type === 'ref') {
       if (this.match('colon')) {
         this.next();
         const end = this.expect('ref');
-        return { t: 'range', a: token.value, b: end.value };
+        return { t: 'range', a: token.value, b: end.value, sheet: token.sheet ?? end.sheet };
       }
-      return { t: 'ref', v: token.value };
+      return { t: 'ref', v: token.value, sheet: token.sheet };
+    }
+    if (token.type === 'ident') {
+      return { t: 'ident', v: token.value, sheet: token.sheet };
     }
     if (token.type === 'lparen') {
       const node = this.expression();
       this.expect('rparen');
       return node;
     }
+    if (token.type === 'lbrace') {
+      const rows: FormulaNode[][] = [];
+      if (!this.match('rbrace')) {
+        let row: FormulaNode[] = [this.expression()];
+        while (this.match('comma') || this.match('semi')) {
+          const isRowSep = this.match('semi');
+          this.next();
+          if (isRowSep) {
+            rows.push(row);
+            row = [this.expression()];
+          } else {
+            row.push(this.expression());
+          }
+        }
+        rows.push(row);
+      }
+      this.expect('rbrace');
+      return { t: 'array', rows };
+    }
     if (token.type === 'func') {
       this.expect('lparen');
-      const args: Node[] = [];
-      if (!this.match('rparen')) {
-        args.push(this.expression());
-        while (this.match('comma')) {
-          this.next();
-          args.push(this.expression());
-        }
-      }
+      const args = this.parseArgList();
       this.expect('rparen');
       return { t: 'func', name: token.value, args };
     }
@@ -241,22 +481,108 @@ class Parser {
 
 /* ------------------------------- evaluation ------------------------------ */
 
-function evaluateNode(node: Node, ctx: EvalContext): EvalValue {
+export type SpecialFormFunction = (
+  argNodes: FormulaNode[],
+  ctx: EvalContext,
+  evalArg: (node: FormulaNode, innerCtx?: EvalContext) => EvalValue,
+) => EvalValue;
+
+const SPECIAL_FORMS: Record<string, SpecialFormFunction> = {};
+
+function withContextEnv(ctx: EvalContext, bindings: Record<string, EvalValue>): EvalContext {
+  const nextEnv = new Map(ctx.env ?? []);
+  for (const [k, v] of Object.entries(bindings)) {
+    nextEnv.set(k.toUpperCase(), v);
+  }
+  return { ...ctx, env: nextEnv };
+}
+
+function invokeLambdaValue(lambda: LambdaValue, callArgs: EvalValue[], ctx: EvalContext): EvalValue {
+  const bindings: Record<string, EvalValue> = {};
+  lambda.env.forEach((v, k) => { bindings[k] = v; });
+  lambda.params.forEach((param, idx) => {
+    bindings[param.toUpperCase()] = idx < callArgs.length ? callArgs[idx] : null;
+  });
+  return evaluateNode(lambda.body, withContextEnv(ctx, bindings));
+}
+
+function evaluateNode(node: FormulaNode, ctx: EvalContext): EvalValue {
   switch (node.t) {
     case 'num': return node.v;
     case 'str': return node.v;
     case 'bool': return node.v;
-    case 'ref': return ctx.getCell(node.v);
-    case 'range': return ctx.getRange(node.a, node.b);
+    case 'err': return new FormulaError(node.v);
+    case 'omitted': return null;
+    case 'ref': return ctx.getCell(node.v, node.sheet);
+    case 'range': return ctx.getRange(node.a, node.b, node.sheet);
+    case 'colrange': return ctx.getColRange ? ctx.getColRange(node.a, node.b, node.sheet) : ERR.ref();
+    case 'rowrange': return ctx.getRowRange ? ctx.getRowRange(node.a, node.b, node.sheet) : ERR.ref();
+    case 'table': return ctx.resolveTableRef ? (ctx.resolveTableRef(node.table, node.spec) ?? ERR.ref()) : ERR.ref();
+    case 'ident': {
+      const upper = node.v.toUpperCase();
+      if (ctx.env?.has(upper)) return ctx.env.get(upper)!;
+      if (ctx.resolveName) {
+        const resolved = ctx.resolveName(node.v, node.sheet);
+        if (resolved !== undefined) return resolved;
+      }
+      return ERR.name();
+    }
+    case 'array': {
+      const rows: FormulaValue[][] = node.rows.map((r) =>
+        r.map((cellNode) => scalar(evaluateNode(cellNode, ctx))),
+      );
+      return { kind: 'range', rows };
+    }
+    case 'spill': {
+      if (node.target.t === 'ref' && ctx.getSpill) {
+        return ctx.getSpill(node.target.v, node.target.sheet);
+      }
+      const val = evaluateNode(node.target, ctx);
+      return isRange(val) ? val : ERR.ref();
+    }
+    case 'call': {
+      const callee = evaluateNode(node.callee, ctx);
+      if (!isLambdaValue(callee)) return ERR.value();
+      const callArgs = node.args.map((a) => evaluateNode(a, ctx));
+      return invokeLambdaValue(callee, callArgs, ctx);
+    }
     case 'unary': {
-      const value = numeric(evaluateNode(node.v, ctx));
+      const val = evaluateNode(node.v, ctx);
+      if (isRange(val)) {
+        return {
+          kind: 'range',
+          rows: val.rows.map((r) => r.map((cell) => {
+            const n = numeric(cell);
+            return isFormulaError(n) ? n : (node.op === '-' ? -n : n);
+          })),
+        };
+      }
+      const value = numeric(val);
       if (isFormulaError(value)) return value;
       return node.op === '-' ? -value : value;
     }
     case 'binary': return evaluateBinary(node.op, evaluateNode(node.a, ctx), evaluateNode(node.b, ctx));
     case 'func': {
+      const special = SPECIAL_FORMS[node.name];
+      if (special) {
+        return special(node.args, ctx, (n, c) => evaluateNode(n, c ?? ctx));
+      }
+      const envFn = ctx.env?.get(node.name);
+      if (envFn && isLambdaValue(envFn)) {
+        const args = node.args.map((arg) => evaluateNode(arg, ctx));
+        return invokeLambdaValue(envFn, args, ctx);
+      }
       const fn = FUNCTIONS[node.name];
-      if (!fn) return ERR.name();
+      if (!fn) {
+        if (ctx.resolveName) {
+          const named = ctx.resolveName(node.name);
+          if (named && isLambdaValue(named)) {
+            const args = node.args.map((arg) => evaluateNode(arg, ctx));
+            return invokeLambdaValue(named, args, ctx);
+          }
+        }
+        return ERR.name();
+      }
       const args = node.args.map((arg) => evaluateNode(arg, ctx));
       return fn(args, ctx);
     }
@@ -264,26 +590,22 @@ function evaluateNode(node: Node, ctx: EvalContext): EvalValue {
   }
 }
 
-function evaluateBinary(op: string, left: EvalValue, right: EvalValue): FormulaValue {
-  if (isFormulaError(left)) return left;
-  if (isFormulaError(right)) return right;
-  if (op === '&') return text(left) + text(right);
+function evaluateScalarBinary(op: string, aVal: FormulaValue, bVal: FormulaValue): FormulaValue {
+  if (isFormulaError(aVal)) return aVal;
+  if (isFormulaError(bVal)) return bVal;
+  if (op === '&') return text(aVal) + text(bVal);
   if (['=', '<>', '<', '<=', '>', '>='].includes(op)) {
-    const a = scalar(left);
-    const b = scalar(right);
-    if (isFormulaError(a)) return a;
-    if (isFormulaError(b)) return b;
     switch (op) {
-      case '=': return compare(a, b) === 0;
-      case '<>': return compare(a, b) !== 0;
-      case '<': return compare(a, b) < 0;
-      case '<=': return compare(a, b) <= 0;
-      case '>': return compare(a, b) > 0;
-      default: return compare(a, b) >= 0;
+      case '=': return compare(aVal, bVal) === 0;
+      case '<>': return compare(aVal, bVal) !== 0;
+      case '<': return compare(aVal, bVal) < 0;
+      case '<=': return compare(aVal, bVal) <= 0;
+      case '>': return compare(aVal, bVal) > 0;
+      default: return compare(aVal, bVal) >= 0;
     }
   }
-  const a = numeric(left);
-  const b = numeric(right);
+  const a = numeric(aVal);
+  const b = numeric(bVal);
   if (isFormulaError(a)) return a;
   if (isFormulaError(b)) return b;
   switch (op) {
@@ -297,13 +619,38 @@ function evaluateBinary(op: string, left: EvalValue, right: EvalValue): FormulaV
   }
 }
 
+function evaluateBinary(op: string, left: EvalValue, right: EvalValue): EvalValue {
+  if (isFormulaError(left)) return left;
+  if (isFormulaError(right)) return right;
+  if (isRange(left) || isRange(right)) {
+    const lm = isRange(left) ? left.rows : [[scalar(left)]];
+    const rm = isRange(right) ? right.rows : [[scalar(right)]];
+    const rows = Math.max(lm.length, rm.length);
+    const cols = Math.max(lm[0]?.length ?? 1, rm[0]?.length ?? 1);
+    const out: FormulaValue[][] = [];
+    for (let r = 0; r < rows; r++) {
+      const row: FormulaValue[] = [];
+      for (let c = 0; c < cols; c++) {
+        const av = lm[lm.length === 1 ? 0 : r]?.[lm[0]?.length === 1 ? 0 : c] ?? ERR.na();
+        const bv = rm[rm.length === 1 ? 0 : r]?.[rm[0]?.length === 1 ? 0 : c] ?? ERR.na();
+        row.push(evaluateScalarBinary(op, av, bv));
+      }
+      out.push(row);
+    }
+    return { kind: 'range', rows: out };
+  }
+  return evaluateScalarBinary(op, scalar(left), scalar(right));
+}
+
 function isRange(value: unknown): value is RangeValue {
   return typeof value === 'object' && value !== null && (value as RangeValue).kind === 'range';
 }
 
 function scalar(value: EvalValue): FormulaValue {
   if (value === null) return null;
-  return isRange(value) ? ERR.value() : value as FormulaValue;
+  if (isLambdaValue(value)) return ERR.value();
+  if (isRange(value)) return value.rows[0]?.[0] ?? ERR.value();
+  return value as FormulaValue;
 }
 
 function numeric(value: EvalValue): number | FormulaError {
@@ -329,6 +676,9 @@ function text(value: EvalValue): string {
 
 function compare(a: FormulaValue, b: FormulaValue): number {
   if (typeof a === 'number' && typeof b === 'number') return a - b;
+  if (a === null && typeof b === 'number') return -b;
+  if (typeof a === 'number' && b === null) return a;
+  if (typeof a === 'boolean' && typeof b === 'boolean') return (a ? 1 : 0) - (b ? 1 : 0);
   const aText = String(a ?? '').toLowerCase();
   const bText = String(b ?? '').toLowerCase();
   return aText.localeCompare(bText);
@@ -394,10 +744,14 @@ function criteriaMatches(value: FormulaValue, criteria: FormulaValue): boolean {
 
 /* -------------------------------- functions ------------------------------ */
 
-type FormulaFunction = (args: EvalValue[], ctx: EvalContext) => FormulaValue;
+export type FormulaFunction = (args: EvalValue[], ctx: EvalContext) => EvalValue;
 
 const FUNCTIONS: Record<string, FormulaFunction> = {};
 function define(name: string, fn: FormulaFunction): void { FUNCTIONS[name] = fn; }
+function defineSpecial(name: string, fn: SpecialFormFunction): void {
+  SPECIAL_FORMS[name] = fn;
+  if (!FUNCTIONS[name]) FUNCTIONS[name] = () => ERR.value();
+}
 
 const round = (value: number, digits = 0): number => {
   const factor = Math.pow(10, digits);
@@ -547,15 +901,33 @@ define('SUMPRODUCT', (args) => {
   return total;
 });
 
-define('IF', (args) => {
-  const condition = one(args, 0);
-  return isFormulaError(condition) ? condition : condition ? (args[1] ?? true) as FormulaValue : (args[2] ?? false) as FormulaValue;
+defineSpecial('IF', (argNodes, ctx, evalArg) => {
+  const condVal = evalArg(argNodes[0], ctx);
+  if (isRange(condVal)) {
+    const tVal = argNodes[1] ? evalArg(argNodes[1], ctx) : true;
+    const fVal = argNodes[2] ? evalArg(argNodes[2], ctx) : false;
+    const tm = isRange(tVal) ? tVal.rows : [[scalar(tVal)]];
+    const fm = isRange(fVal) ? fVal.rows : [[scalar(fVal)]];
+    return {
+      kind: 'range',
+      rows: condVal.rows.map((row, r) => row.map((c, col) => {
+        if (isFormulaError(c)) return c;
+        return c
+          ? (tm[tm.length === 1 ? 0 : r]?.[tm[0]?.length === 1 ? 0 : col] ?? true)
+          : (fm[fm.length === 1 ? 0 : r]?.[fm[0]?.length === 1 ? 0 : col] ?? false);
+      })),
+    };
+  }
+  const condition = scalar(condVal);
+  if (isFormulaError(condition)) return condition;
+  if (condition) return argNodes[1] ? evalArg(argNodes[1], ctx) : true;
+  return argNodes[2] ? evalArg(argNodes[2], ctx) : false;
 });
-define('IFS', (args) => {
-  for (let index = 0; index + 1 < args.length; index += 2) {
-    const condition = one(args, index);
+defineSpecial('IFS', (argNodes, ctx, evalArg) => {
+  for (let index = 0; index + 1 < argNodes.length; index += 2) {
+    const condition = scalar(evalArg(argNodes[index], ctx));
     if (isFormulaError(condition)) return condition;
-    if (condition) return args[index + 1] as FormulaValue;
+    if (condition) return evalArg(argNodes[index + 1], ctx);
   }
   return ERR.na();
 });
@@ -565,14 +937,30 @@ define('XOR', (args) => flatten(args).filter((value) => !isFormulaError(value) &
 define('NOT', (args) => !Boolean(one(args)));
 define('TRUE', () => true);
 define('FALSE', () => false);
-define('IFERROR', (args) => isFormulaError(args[0]) ? (args[1] ?? null) as FormulaValue : (args[0] ?? null) as FormulaValue);
-define('IFNA', (args) => isFormulaError(args[0]) && (args[0] as FormulaError).code === '#N/A' ? (args[1] ?? null) as FormulaValue : (args[0] ?? null) as FormulaValue);
-define('SWITCH', (args) => {
-  const target = one(args, 0);
-  for (let index = 1; index + 1 < args.length; index += 2) {
-    if (compare(target, one(args, index)) === 0) return args[index + 1] as FormulaValue;
+defineSpecial('IFERROR', (argNodes, ctx, evalArg) => {
+  const val = argNodes[0] ? evalArg(argNodes[0], ctx) : null;
+  if (isFormulaError(val)) return argNodes[1] ? evalArg(argNodes[1], ctx) : null;
+  if (isRange(val)) {
+    const fallback = argNodes[1] ? scalar(evalArg(argNodes[1], ctx)) : null;
+    return {
+      kind: 'range',
+      rows: val.rows.map((r) => r.map((c) => (isFormulaError(c) ? fallback : c))),
+    };
   }
-  return args.length % 2 === 0 ? args[args.length - 1] as FormulaValue : ERR.na();
+  return val;
+});
+defineSpecial('IFNA', (argNodes, ctx, evalArg) => {
+  const val = argNodes[0] ? evalArg(argNodes[0], ctx) : null;
+  if (isFormulaError(val) && val.code === '#N/A') return argNodes[1] ? evalArg(argNodes[1], ctx) : null;
+  return val;
+});
+defineSpecial('SWITCH', (argNodes, ctx, evalArg) => {
+  const target = scalar(evalArg(argNodes[0], ctx));
+  if (isFormulaError(target)) return target;
+  for (let index = 1; index + 1 < argNodes.length; index += 2) {
+    if (compare(target, scalar(evalArg(argNodes[index], ctx))) === 0) return evalArg(argNodes[index + 1], ctx);
+  }
+  return argNodes.length % 2 === 0 ? evalArg(argNodes[argNodes.length - 1], ctx) : ERR.na();
 });
 
 define('CONCAT', (args) => flatten(args).map((value) => text(value)).join(''));
@@ -964,13 +1352,73 @@ define('FVSCHEDULE', (args) => { const principal = numeric(one(args, 0)) as numb
 
 define('ISERR', (args) => { const value = one(args); return isFormulaError(value) && value.code !== '#N/A'; });
 define('ISNA', (args) => { const value = one(args); return isFormulaError(value) && value.code === '#N/A'; });
-define('ISREF', () => false);
-define('ISFORMULA', () => false);
+defineSpecial('ISREF', (argNodes) => {
+  const n = argNodes[0];
+  if (!n) return false;
+  return n.t === 'ref' || n.t === 'range' || n.t === 'colrange' || n.t === 'rowrange' || n.t === 'table' || n.t === 'spill'
+    || (n.t === 'func' && ['INDIRECT', 'OFFSET', 'INDEX'].includes(n.name));
+});
+defineSpecial('ISFORMULA', (argNodes, ctx) => {
+  const n = argNodes[0];
+  if (!n || n.t !== 'ref') return false;
+  return Boolean(ctx.getCellFormula?.(n.v, n.sheet));
+});
 define('NA', () => ERR.na());
 define('TYPE', (args) => { const value = one(args); if (isFormulaError(value)) return 16; if (typeof value === 'number') return 1; if (typeof value === 'string') return 2; if (typeof value === 'boolean') return 4; return 1; });
 define('ERROR.TYPE', (args) => { const value = one(args); if (!isFormulaError(value)) return ERR.na(); const order = ['#NULL!', '#DIV/0!', '#VALUE!', '#REF!', '#NAME?', '#NUM!', '#N/A']; const index = order.indexOf(value.code); return index < 0 ? ERR.na() : index + 1; });
-define('SHEET', () => 1);
-define('SHEETS', () => 1);
+define('SHEET', (args, ctx) => {
+  const wb = ctx?.getWorkbook?.();
+  const cur = ctx?.getSheet?.();
+  if (!wb || !cur) return 1;
+  if (args.length) {
+    const name = text(one(args, 0)).toLowerCase();
+    const idx = wb.sheets.findIndex((s) => s.name.toLowerCase() === name);
+    return idx >= 0 ? idx + 1 : ERR.na();
+  }
+  const idx = wb.sheets.indexOf(cur);
+  return idx >= 0 ? idx + 1 : 1;
+});
+define('SHEETS', (_args, ctx) => ctx?.getWorkbook?.()?.sheets.length ?? 1);
+defineSpecial('ROW', (argNodes, ctx) => {
+  const n = argNodes[0];
+  if (!n || n.t === 'omitted') {
+    const p = parseRef(ctx.getCurrentRef?.() ?? 'A1');
+    return p?.row ?? 1;
+  }
+  if (n.t === 'ref') return parseRef(n.v)?.row ?? 1;
+  if (n.t === 'range') {
+    const a = parseRef(n.a); const b = parseRef(n.b);
+    if (!a || !b) return ERR.ref();
+    const out: FormulaValue[][] = [];
+    for (let r = Math.min(a.row, b.row); r <= Math.max(a.row, b.row); r++) out.push([r]);
+    return out.length === 1 ? out[0][0] : { kind: 'range', rows: out };
+  }
+  return ERR.value();
+});
+defineSpecial('COLUMN', (argNodes, ctx) => {
+  const n = argNodes[0];
+  if (!n || n.t === 'omitted') {
+    const p = parseRef(ctx.getCurrentRef?.() ?? 'A1');
+    return p?.col ?? 1;
+  }
+  if (n.t === 'ref') return parseRef(n.v)?.col ?? 1;
+  if (n.t === 'range') {
+    const a = parseRef(n.a); const b = parseRef(n.b);
+    if (!a || !b) return ERR.ref();
+    const out: FormulaValue[] = [];
+    for (let c = Math.min(a.col, b.col); c <= Math.max(a.col, b.col); c++) out.push(c);
+    return out.length === 1 ? out[0] : { kind: 'range', rows: [out] };
+  }
+  return ERR.value();
+});
+define('ROWS', (args) => {
+  const mat = matrix(args[0] ?? null);
+  return isFormulaError(mat) ? mat : mat.length;
+});
+define('COLUMNS', (args) => {
+  const mat = matrix(args[0] ?? null);
+  return isFormulaError(mat) ? mat : (mat[0]?.length ?? 1);
+});
 
 define('DELTA', (args) => (numeric(one(args, 0)) as number) === (one(args, 1) === null ? 0 : numeric(one(args, 1)) as number) ? 1 : 0);
 define('GESTEP', (args) => (numeric(one(args, 0)) as number) >= (one(args, 1) === null ? 0 : numeric(one(args, 1)) as number) ? 1 : 0);
@@ -1803,29 +2251,142 @@ define('CONVERT', (args) => {
   return !source || !target || source.unit !== target.unit ? ERR.na() : value * source.factor / target.factor;
 });
 
+/* ------------------------------ extra catalog ---------------------------- */
+
+registerExtraFormulaFunctions({
+  ERR,
+  isFormulaError,
+  isRange,
+  isLambda: isLambdaValue,
+  define,
+  defineSpecial,
+  one,
+  scalar,
+  numeric,
+  numArg,
+  strArg,
+  text,
+  flatten,
+  numbers,
+  matrix,
+  compare,
+  criteriaMatches,
+  dateArg,
+  toSerial,
+  fromSerial,
+  lnGamma,
+  gammaFn,
+  normCdf,
+  normPdf,
+  normInv,
+  erfFn,
+  parseRef,
+  columnName,
+  columnNameToNumber,
+  evaluateFormulaString: (sheet, formula, workbook, currentRef) => {
+    if (!formula.startsWith('=')) return formula;
+    const ctx = createContext(sheet, workbook, currentRef);
+    const ast = new Parser(tokenize(formula.slice(1))).parse();
+    return evaluateNode(ast, ctx);
+  },
+  invokeLambda: invokeLambdaValue,
+  withEnv: withContextEnv,
+});
+
 /* ------------------------------ public API ------------------------------- */
 
-export function evaluateFormula(sheet: ExcelSheet, formula: string): string {
+export interface DetailedFormulaResult {
+  value: string;
+  type: ExcelCell['type'];
+  matrix?: FormulaValue[][];
+  raw: EvalValue;
+}
+
+function classifyValueType(val: EvalValue): { value: string; type: ExcelCell['type'] } {
+  if (isFormulaError(val)) return { value: val.code, type: 'error' };
+  if (isLambdaValue(val)) return { value: '#CALC!', type: 'error' };
+  const single = scalar(val);
+  if (isFormulaError(single)) return { value: single.code, type: 'error' };
+  if (single === null) return { value: '0', type: 'number' };
+  if (typeof single === 'boolean') return { value: single ? 'TRUE' : 'FALSE', type: 'boolean' };
+  if (typeof single === 'number') return { value: Number.isFinite(single) ? String(single) : '#NUM!', type: Number.isFinite(single) ? 'number' : 'error' };
+  const s = String(single);
+  if (s.startsWith('#')) return { value: s, type: 'error' };
+  return { value: s, type: 'string' };
+}
+
+export function evaluateFormulaDetailed(
+  sheet: ExcelSheet,
+  formula: string,
+  workbook?: ExcelDocument,
+  currentRef?: string,
+): DetailedFormulaResult {
+  if (!formula.startsWith('=')) {
+    const trimmed = formula.trim();
+    const isNum = trimmed !== '' && Number.isFinite(Number(trimmed.replace(/,/g, '')));
+    return {
+      value: formula,
+      type: trimmed === '' ? 'empty' : isNum ? 'number' : 'string',
+      raw: formula,
+    };
+  }
+  const ctx = createContext(sheet, workbook, currentRef);
+  try {
+    const ast = new Parser(tokenize(formula.slice(1))).parse();
+    const val = evaluateNode(ast, ctx);
+    if (isRange(val)) {
+      const rows = val.rows.length ? val.rows : [[null]];
+      const topLeft = classifyValueType(rows[0]?.[0] ?? null);
+      return { value: topLeft.value, type: topLeft.type, matrix: rows, raw: val };
+    }
+    const cls = classifyValueType(val);
+    return { value: cls.value, type: cls.type, raw: val };
+  } catch (error) {
+    const code = isFormulaError(error) ? error.code : '#VALUE!';
+    return { value: code, type: 'error', raw: new FormulaError(code) };
+  }
+}
+
+export function evaluateFormula(
+  sheet: ExcelSheet,
+  formula: string,
+  workbook?: ExcelDocument,
+  currentRef?: string,
+): string {
   if (!formula.startsWith('=')) return formula;
-  const ctx = createContext(sheet);
+  const ctx = createContext(sheet, workbook, currentRef);
   try {
     const ast = new Parser(tokenize(formula.slice(1))).parse();
     const value = evaluateNode(ast, ctx);
     if (isFormulaError(value)) return value.code;
-    if (isRange(value)) return '#VALUE!';
+    if (isRange(value)) return text(value.rows[0]?.[0] ?? null);
+    if (isLambdaValue(value)) return '#VALUE!';
     return text(value);
   } catch (error) {
     return isFormulaError(error) ? error.code : '#VALUE!';
   }
 }
 
-export function createContext(sheet: ExcelSheet): EvalContext {
-  return {
-    getCell(ref: string): FormulaValue {
-      const cell = sheet.cells.get(ref);
+function findSheetByName(baseSheet: ExcelSheet, workbook: ExcelDocument | undefined, sheetName?: string): ExcelSheet | null {
+  if (!sheetName) return baseSheet;
+  if (!workbook) return sheetName.toLowerCase() === baseSheet.name.toLowerCase() ? baseSheet : null;
+  const clean = sheetName.replace(/^'(.*)'$/, '$1').trim().toLowerCase();
+  return workbook.sheets.find((s) => s.name.trim().toLowerCase() === clean) ?? null;
+}
+
+export function createContext(sheet: ExcelSheet, workbook?: ExcelDocument, currentRef?: string): EvalContext {
+  const resolveTargetSheet = (sheetName?: string) => findSheetByName(sheet, workbook, sheetName);
+
+  const ctx: EvalContext = {
+    getCell(ref: string, sheetName?: string): FormulaValue {
+      const target = resolveTargetSheet(sheetName);
+      if (!target) return ERR.ref();
+      const cell = target.cells.get(ref.toUpperCase());
       return cell ? cellValue(cell) : null;
     },
-    getRange(start: string, end: string): RangeValue {
+    getRange(start: string, end: string, sheetName?: string): RangeValue {
+      const target = resolveTargetSheet(sheetName);
+      if (!target) return { kind: 'range', rows: [[ERR.ref()]] };
       const a = parseRef(start);
       const b = parseRef(end);
       if (!a || !b) return { kind: 'range', rows: [] };
@@ -1833,14 +2394,110 @@ export function createContext(sheet: ExcelSheet): EvalContext {
       for (let row = Math.min(a.row, b.row); row <= Math.max(a.row, b.row); row++) {
         const values: FormulaValue[] = [];
         for (let col = Math.min(a.col, b.col); col <= Math.max(a.col, b.col); col++) {
-          const cell = sheet.cells.get(`${columnName(col)}${row}`);
+          const cell = target.cells.get(`${columnName(col)}${row}`);
           values.push(cell ? cellValue(cell) : null);
         }
         rows.push(values);
       }
       return { kind: 'range', rows };
     },
+    getColRange(startCol: string, endCol: string, sheetName?: string): RangeValue {
+      const target = resolveTargetSheet(sheetName);
+      if (!target) return { kind: 'range', rows: [[ERR.ref()]] };
+      const c1 = columnNameToNumber(startCol);
+      const c2 = columnNameToNumber(endCol);
+      const maxRow = Math.max(target.maxRow, 1);
+      const rows: FormulaValue[][] = [];
+      for (let row = 1; row <= maxRow; row++) {
+        const line: FormulaValue[] = [];
+        for (let col = Math.min(c1, c2); col <= Math.max(c1, c2); col++) {
+          const cell = target.cells.get(`${columnName(col)}${row}`);
+          line.push(cell ? cellValue(cell) : null);
+        }
+        rows.push(line);
+      }
+      return { kind: 'range', rows };
+    },
+    getRowRange(startRow: number, endRow: number, sheetName?: string): RangeValue {
+      const target = resolveTargetSheet(sheetName);
+      if (!target) return { kind: 'range', rows: [[ERR.ref()]] };
+      const maxCol = Math.max(target.maxCol, 1);
+      const rows: FormulaValue[][] = [];
+      for (let row = Math.min(startRow, endRow); row <= Math.max(startRow, endRow); row++) {
+        const line: FormulaValue[] = [];
+        for (let col = 1; col <= maxCol; col++) {
+          const cell = target.cells.get(`${columnName(col)}${row}`);
+          line.push(cell ? cellValue(cell) : null);
+        }
+        rows.push(line);
+      }
+      return { kind: 'range', rows };
+    },
+    getSpill(ref: string, sheetName?: string): RangeValue | FormulaError {
+      const target = resolveTargetSheet(sheetName);
+      if (!target) return ERR.ref();
+      const anchor = target.cells.get(ref.toUpperCase());
+      if (!anchor) return ERR.ref();
+      if (anchor.spillRange && anchor.spillRange.includes(':')) {
+        const [a, b] = anchor.spillRange.split(':');
+        return ctx.getRange(a, b, sheetName);
+      }
+      return { kind: 'range', rows: [[cellValue(anchor)]] };
+    },
+    getCellFormula(ref: string, sheetName?: string): string | null {
+      const target = resolveTargetSheet(sheetName);
+      if (!target) return null;
+      return target.cells.get(ref.toUpperCase())?.formula ?? null;
+    },
+    resolveName(name: string): EvalValue | undefined {
+      if (!workbook) return undefined;
+      const defined = parseDefinedNames(workbook).find(
+        (d) => d.name.toLowerCase() === name.toLowerCase(),
+      );
+      if (!defined) return undefined;
+      const expr = defined.formula.startsWith('=') ? defined.formula.slice(1) : defined.formula;
+      try {
+        const ast = new Parser(tokenize(expr)).parse();
+        return evaluateNode(ast, ctx);
+      } catch {
+        return ERR.value();
+      }
+    },
+    resolveTableRef(tableName: string, spec: string): EvalValue | undefined {
+      if (!workbook?.analysis?.tables?.length) return undefined;
+      const table = workbook.analysis.tables.find(
+        (t) => t.name.toLowerCase() === tableName.toLowerCase(),
+      );
+      if (!table) return undefined;
+      const colMatch = /\[([^\[\]#]+)\]$/.exec(spec) ?? /^([^#\[\]]+)$/.exec(spec.trim());
+      const rows = tableRows(sheet, table);
+      if (spec.includes('#Headers')) {
+        if (colMatch) return table.columns.find((c) => c.toLowerCase() === colMatch[1].toLowerCase()) ?? ERR.ref();
+        return { kind: 'range', rows: [table.columns] };
+      }
+      if (colMatch) {
+        const colIdx = table.columns.findIndex((c) => c.toLowerCase() === colMatch[1].toLowerCase());
+        if (colIdx < 0) return ERR.ref();
+        const colRows: FormulaValue[][] = rows.map((r) => {
+          const raw = r.cells[colIdx] ?? '';
+          const num = Number(raw.replace(/,/g, ''));
+          return [raw.trim() !== '' && Number.isFinite(num) ? num : raw];
+        });
+        return { kind: 'range', rows: colRows };
+      }
+      const dataRows: FormulaValue[][] = rows.map((r) =>
+        r.cells.map((raw) => {
+          const num = Number(raw.replace(/,/g, ''));
+          return raw.trim() !== '' && Number.isFinite(num) ? num : raw;
+        }),
+      );
+      return { kind: 'range', rows: dataRows };
+    },
+    getCurrentRef: () => currentRef,
+    getSheet: () => sheet,
+    getWorkbook: () => workbook,
   };
+  return ctx;
 }
 
 function cellValue(cell: ExcelCell): FormulaValue {
@@ -1848,12 +2505,81 @@ function cellValue(cell: ExcelCell): FormulaValue {
     const value = Number(cell.value.replace(/,/g, ''));
     return Number.isFinite(value) ? value : cell.value;
   }
-  if (cell.type === 'boolean') return cell.value === 'TRUE';
+  if (cell.type === 'boolean') return cell.value.toUpperCase() === 'TRUE';
+  if (cell.type === 'error') return new FormulaError(cell.value || '#VALUE!');
   if (cell.type === 'empty') return null;
   return cell.value;
 }
 
-export function recalculateSheet(sheet: ExcelSheet): string[] {
+function clearSpillChildren(sheet: ExcelSheet): void {
+  for (const [ref, cell] of [...sheet.cells.entries()]) {
+    if (cell.spillParent) {
+      sheet.cells.delete(ref);
+    } else if (cell.spillRange) {
+      delete cell.spillRange;
+    }
+  }
+}
+
+function applySpillResult(sheet: ExcelSheet, anchorRef: string, anchorCell: ExcelCell, res: DetailedFormulaResult, changed: string[]): void {
+  if (!res.matrix || (res.matrix.length <= 1 && (res.matrix[0]?.length ?? 1) <= 1)) {
+    if (anchorCell.value !== res.value || anchorCell.type !== res.type) {
+      anchorCell.value = res.value;
+      anchorCell.type = res.type;
+      changed.push(anchorRef);
+    }
+    return;
+  }
+  const pos = parseRef(anchorRef);
+  if (!pos) return;
+  const rows = res.matrix.length;
+  const cols = Math.max(1, ...res.matrix.map((r) => r.length));
+  // Check for obstructions (#SPILL!)
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (r === 0 && c === 0) continue;
+      const targetRef = `${columnName(pos.col + c)}${pos.row + r}`;
+      const existing = sheet.cells.get(targetRef);
+      if (existing && !existing.spillParent && (existing.formula || existing.value !== '')) {
+        anchorCell.value = '#SPILL!';
+        anchorCell.type = 'error';
+        delete anchorCell.spillRange;
+        changed.push(anchorRef);
+        return;
+      }
+    }
+  }
+  const endRef = `${columnName(pos.col + cols - 1)}${pos.row + rows - 1}`;
+  anchorCell.spillRange = `${anchorRef}:${endRef}`;
+  const topLeft = classifyValueType(res.matrix[0]?.[0] ?? null);
+  anchorCell.value = topLeft.value;
+  anchorCell.type = topLeft.type;
+  changed.push(anchorRef);
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (r === 0 && c === 0) continue;
+      const targetRow = pos.row + r;
+      const targetCol = pos.col + c;
+      const targetRef = `${columnName(targetCol)}${targetRow}`;
+      const cls = classifyValueType(res.matrix[r]?.[c] ?? null);
+      sheet.cells.set(targetRef, {
+        ref: targetRef,
+        row: targetRow,
+        col: targetCol,
+        value: cls.value,
+        type: cls.type,
+        spillParent: anchorRef,
+      });
+      sheet.maxRow = Math.max(sheet.maxRow, targetRow);
+      sheet.maxCol = Math.max(sheet.maxCol, targetCol);
+      changed.push(targetRef);
+    }
+  }
+}
+
+export function recalculateSheet(sheet: ExcelSheet, workbook?: ExcelDocument): string[] {
+  clearSpillChildren(sheet);
   const formulas = new Map<string, ExcelCell>();
   for (const [ref, cell] of sheet.cells) if (cell.formula) formulas.set(ref, cell);
   const dependencies = new Map<string, string[]>();
@@ -1880,7 +2606,6 @@ export function recalculateSheet(sheet: ExcelSheet): string[] {
   };
   for (const ref of formulas.keys()) visit(ref);
 
-  const ctx = createContext(sheet);
   const changed: string[] = [];
   for (const ref of sorted) {
     if (circular.has(ref)) {
@@ -1891,34 +2616,217 @@ export function recalculateSheet(sheet: ExcelSheet): string[] {
       continue;
     }
     const cell = formulas.get(ref)!;
-    const value = evaluateFormula(sheet, cell.formula ?? '');
-    if (cell.value !== value) {
-      cell.value = value;
-      cell.type = value.startsWith('#') ? 'error' : Number.isFinite(Number(value.replace(/,/g, ''))) ? 'number' : 'string';
-      changed.push(ref);
-    }
+    const res = evaluateFormulaDetailed(sheet, cell.formula ?? '', workbook, ref);
+    applySpillResult(sheet, ref, cell, res, changed);
   }
   return [...new Set(changed)];
 }
 
+export function recalculateWorkbook(workbook: ExcelDocument): Map<string, string[]> {
+  const result = new Map<string, string[]>();
+  // Two passes resolve cross-sheet chains cleanly even when Sheet1 references Sheet2 and vice versa
+  for (let pass = 0; pass < 2; pass++) {
+    for (const sheet of workbook.sheets) {
+      const changed = recalculateSheet(sheet, workbook);
+      const prev = result.get(sheet.name) ?? [];
+      result.set(sheet.name, [...new Set([...prev, ...changed])]);
+    }
+  }
+  return result;
+}
+
 function referencedCells(formula: string): string[] {
   const refs: string[] = [];
-  const range = /([A-Z]+\d+):([A-Z]+\d+)/gi;
+  const cleaned = formula.replace(/"(?:""|[^"])*"/g, '');
+  const range = /(?<![A-Z0-9_!'])(\$?[A-Z]{1,3}\$?\d+):(\$?[A-Z]{1,3}\$?\d+)/gi;
   let match: RegExpExecArray | null;
-  while ((match = range.exec(formula)) !== null) {
-    const a = parseRef(match[1]); const b = parseRef(match[2]);
+  while ((match = range.exec(cleaned)) !== null) {
+    const a = parseRef(match[1].replace(/\$/g, ''));
+    const b = parseRef(match[2].replace(/\$/g, ''));
     if (!a || !b) continue;
+    if ((Math.abs(a.row - b.row) + 1) * (Math.abs(a.col - b.col) + 1) > 10000) continue;
     for (let row = Math.min(a.row, b.row); row <= Math.max(a.row, b.row); row++) {
       for (let col = Math.min(a.col, b.col); col <= Math.max(a.col, b.col); col++) refs.push(`${columnName(col)}${row}`);
     }
   }
-  const single = /(?<![A-Z0-9])([A-Z]{1,3}\d+)(?![A-Z0-9])/gi;
-  while ((match = single.exec(formula)) !== null) refs.push(match[1].toUpperCase());
+  const single = /(?<![A-Z0-9_!'])(\$?[A-Z]{1,3}\$?\d+)(?![A-Z0-9_])/gi;
+  while ((match = single.exec(cleaned)) !== null) refs.push(match[1].replace(/\$/g, '').toUpperCase());
   return [...new Set(refs)];
 }
 
+export interface FormulaRefSpan {
+  raw: string;
+  sheet?: string;
+  startRow: number;
+  startCol: number;
+  endRow: number;
+  endCol: number;
+  startOffset: number;
+  endOffset: number;
+  color: string;
+}
+
+const REF_HIGHLIGHT_PALETTE = ['#2563eb', '#dc2626', '#7c3aed', '#0891b2', '#d97706', '#db2777'];
+
+export function extractFormulaReferences(formula: string): FormulaRefSpan[] {
+  if (!formula.startsWith('=')) return [];
+  const spans: FormulaRefSpan[] = [];
+  const maskStrings = formula.replace(/"(?:""|[^"])*"/g, (m) => ' '.repeat(m.length));
+  const rx = /((?:'(?:[^']|'')*'|[A-Za-z0-9_.\u0080-\uFFFF]+)!)?(\$?[A-Za-z]{1,3}\$?\d+)(?::(\$?[A-Za-z]{1,3}\$?\d+))?/g;
+  let m: RegExpExecArray | null;
+  while ((m = rx.exec(maskStrings)) !== null) {
+    const startPos = parseRef(m[2].replace(/\$/g, ''));
+    if (!startPos) continue;
+    const endPos = m[3] ? parseRef(m[3].replace(/\$/g, '')) : startPos;
+    if (!endPos) continue;
+    const sheet = m[1] ? m[1].slice(0, -1).replace(/^'(.*)'$/, '$1') : undefined;
+    spans.push({
+      raw: m[0],
+      sheet,
+      startRow: Math.min(startPos.row, endPos.row),
+      startCol: Math.min(startPos.col, endPos.col),
+      endRow: Math.max(startPos.row, endPos.row),
+      endCol: Math.max(startPos.col, endPos.col),
+      startOffset: m.index,
+      endOffset: m.index + m[0].length,
+      color: REF_HIGHLIGHT_PALETTE[spans.length % REF_HIGHLIGHT_PALETTE.length],
+    });
+  }
+  return spans;
+}
+
+export function tracePrecedents(sheet: ExcelSheet, ref: string): string[] {
+  const cell = sheet.cells.get(ref.toUpperCase());
+  if (!cell?.formula) return [];
+  return extractFormulaReferences(cell.formula)
+    .filter((s) => !s.sheet || s.sheet.toLowerCase() === sheet.name.toLowerCase())
+    .map((s) => `${columnName(s.startCol)}${s.startRow}`);
+}
+
+export function traceDependents(sheet: ExcelSheet, ref: string): string[] {
+  const target = parseRef(ref.toUpperCase());
+  if (!target) return [];
+  const out: string[] = [];
+  for (const [cellRef, cell] of sheet.cells) {
+    if (!cell.formula) continue;
+    const spans = extractFormulaReferences(cell.formula);
+    const hits = spans.some((s) =>
+      (!s.sheet || s.sheet.toLowerCase() === sheet.name.toLowerCase())
+      && target.row >= s.startRow && target.row <= s.endRow
+      && target.col >= s.startCol && target.col <= s.endCol,
+    );
+    if (hits) out.push(cellRef);
+  }
+  return out;
+}
+
+function shiftSingleRefToken(colAbs: string, colStr: string, rowAbs: string, rowStr: string, dRow: number, dCol: number): string {
+  const nextCol = colAbs ? columnNameToNumber(colStr) : Math.max(1, columnNameToNumber(colStr) + dCol);
+  const nextRow = rowAbs ? Number(rowStr) : Math.max(1, Number(rowStr) + dRow);
+  return `${colAbs}${columnName(nextCol)}${rowAbs}${nextRow}`;
+}
+
+export function shiftFormulaRefs(formula: string, dRow: number, dCol: number): string {
+  if (!formula.startsWith('=') || (dRow === 0 && dCol === 0)) return formula;
+  let out = '';
+  let i = 0;
+  while (i < formula.length) {
+    if (formula[i] === '"') {
+      const start = i++;
+      while (i < formula.length) {
+        if (formula[i] === '"' && formula[i + 1] === '"') { i += 2; continue; }
+        if (formula[i++] === '"') break;
+      }
+      out += formula.slice(start, i);
+      continue;
+    }
+    const rest = formula.slice(i);
+    const rx = /^(\$?)([A-Z]{1,3})(\$?)(\d+)(?![A-Z0-9_])/i.exec(rest);
+    if (rx && (i === 0 || !/[A-Z0-9_]/i.test(formula[i - 1]))) {
+      out += shiftSingleRefToken(rx[1], rx[2].toUpperCase(), rx[3], rx[4], dRow, dCol);
+      i += rx[0].length;
+      continue;
+    }
+    out += formula[i++];
+  }
+  return out;
+}
+
+export function adjustFormulaForStructuralEdit(
+  formula: string,
+  axis: 'row' | 'col',
+  index: number,
+  delta: 1 | -1,
+): string {
+  if (!formula.startsWith('=')) return formula;
+  let out = '';
+  let i = 0;
+  while (i < formula.length) {
+    if (formula[i] === '"') {
+      const start = i++;
+      while (i < formula.length) {
+        if (formula[i] === '"' && formula[i + 1] === '"') { i += 2; continue; }
+        if (formula[i++] === '"') break;
+      }
+      out += formula.slice(start, i);
+      continue;
+    }
+    const rest = formula.slice(i);
+    const rx = /^(\$?)([A-Z]{1,3})(\$?)(\d+)(?![A-Z0-9_])/i.exec(rest);
+    if (rx && (i === 0 || !/[A-Z0-9_]/i.test(formula[i - 1]))) {
+      const cAbs = rx[1];
+      let c = columnNameToNumber(rx[2]);
+      const rAbs = rx[3];
+      let r = Number(rx[4]);
+      if (axis === 'row') {
+        if (delta < 0 && r === index) { out += '#REF!'; i += rx[0].length; continue; }
+        if (delta > 0 && r >= index) r += 1;
+        else if (delta < 0 && r > index) r -= 1;
+      } else {
+        if (delta < 0 && c === index) { out += '#REF!'; i += rx[0].length; continue; }
+        if (delta > 0 && c >= index) c += 1;
+        else if (delta < 0 && c > index) c -= 1;
+      }
+      out += `${cAbs}${columnName(c)}${rAbs}${r}`;
+      i += rx[0].length;
+      continue;
+    }
+    out += formula[i++];
+  }
+  return out;
+}
+
+export function toggleRefAbsoluteAtCursor(
+  formula: string,
+  cursorPos: number,
+): { formula: string; start: number; end: number } {
+  const rx = /(\$?)([A-Z]{1,3})(\$?)(\d+)/gi;
+  let m: RegExpExecArray | null;
+  while ((m = rx.exec(formula)) !== null) {
+    const s = m.index;
+    const e = s + m[0].length;
+    if (cursorPos >= s && cursorPos <= e) {
+      const hasC = m[1] === '$';
+      const hasR = m[3] === '$';
+      const col = m[2].toUpperCase();
+      const row = m[4];
+      // Cycle: A1 -> $A$1 -> A$1 -> $A1 -> A1
+      const next = !hasC && !hasR ? `$${col}$${row}`
+        : hasC && hasR ? `${col}$${row}`
+        : !hasC && hasR ? `$${col}${row}`
+        : `${col}${row}`;
+      return {
+        formula: formula.slice(0, s) + next + formula.slice(e),
+        start: s,
+        end: s + next.length,
+      };
+    }
+  }
+  return { formula, start: cursorPos, end: cursorPos };
+}
+
 export function parseRef(value: string): { row: number; col: number } | null {
-  const match = /^([A-Z]+)(\d+)$/i.exec(value);
+  const match = /^\$?([A-Z]+)\$?(\d+)$/i.exec(value.trim());
   if (!match) return null;
   return { col: columnNameToNumber(match[1]), row: Number(match[2]) };
 }

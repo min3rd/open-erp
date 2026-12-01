@@ -325,6 +325,9 @@ export interface ExcelCell {
   note?: string;
   /** F36/F44: structured-table checkbox cell. */
   checkbox?: boolean;
+  /** Dynamic-array spill anchor or bounding range (e.g. A1:C3). */
+  spillParent?: string;
+  spillRange?: string;
 }
 
 export interface ExcelHyperlink {

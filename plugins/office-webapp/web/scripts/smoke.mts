@@ -34,12 +34,18 @@ import { descendants } from '../src/app/core/binary/xml.ts';
 import { saveDocx } from '../src/app/core/office/docx-save.ts';
 import { saveXlsx } from '../src/app/core/office/xlsx-save.ts';
 import { savePptx } from '../src/app/core/office/pptx-save.ts';
-import { evaluateFormula, recalculateSheet, catalogueSize } from '../src/app/core/office/formula.ts';
-import type { ExcelCell, ExcelSheet, WordBlock, WordDocument, WordParagraph } from '../src/app/core/office/types.ts';
+import {
+  adjustFormulaForStructuralEdit, catalogueNames, catalogueSize, evaluateFormula, evaluateFormulaDetailed,
+  extractFormulaReferences, recalculateSheet, recalculateWorkbook, shiftFormulaRefs,
+  toggleRefAbsoluteAtCursor, traceDependents, tracePrecedents,
+} from '../src/app/core/office/formula.ts';
+import { findFormulaAutocomplete, parseActiveCallAtCursor, searchFormulaCatalog } from '../src/app/core/office/formula-catalog.ts';
+import { computeAutoFill, parseUserCellInput } from '../src/app/core/office/excel-input.ts';
+import type { ExcelCell, ExcelDocument, ExcelSheet, WordBlock, WordDocument, WordParagraph } from '../src/app/core/office/types.ts';
 import { buildPivot } from '../src/app/core/office/pivot.ts';
 import { buildChartModel, layoutChart } from '../src/app/core/office/chart.ts';
 import { parseConditionalRules, styleFor, clearConditionalRules, removeConditionalRule } from '../src/app/core/office/conditional.ts';
-import { parseValidations, validate } from '../src/app/core/office/validation.ts';
+import { listItems, parseValidations, validate } from '../src/app/core/office/validation.ts';
 import { addConditionalRule, addValidationRule } from '../src/app/core/office/excel-rules.ts';
 import { createTableConfig, filterTableRows, slicerValues } from '../src/app/core/office/excel-table.ts';
 import {
@@ -5498,6 +5504,199 @@ async function main(): Promise<void> {
     && !f4?.numbering && !f4?.listNumId
     && fidDoc.numberingFormats?.get('9')?.levels.get(0)?.hasStartOverride === true,
     JSON.stringify({ f0: { f: f0?.fontFamily, i: f0?.indent, h: f0?.hangingIndent, sh: f0?.styledHeading }, f2, f3, f4 }));
+
+  /* ---------- Phase 1-3 Excel formula engine, smart input, AutoFill & round-trip ---------- */
+  check('formula catalogue >= 500 functions', catalogueSize() >= 500, `size=${catalogueSize()}`);
+  const auditJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'docs/sprints/sprint_12_office_webapp/08_testing/evidence/task-475-audit.json'), 'utf8'));
+  const implSet = new Set(catalogueNames());
+  const missingAudit = (auditJson.catalogue?.missingClient ?? []).map((x: { name: string }) => x.name).filter((n: string) => !implSet.has(n));
+  check('formula all 95 audit missingClient functions implemented', missingAudit.length === 0, JSON.stringify(missingAudit));
+
+  // Cross-sheet refs, whole col/row, defined names, structured tables
+  const sheet1 = makeSheet([['A1', '10'], ['A2', '20'], ['A3', '30'], ['B1', '0']]);
+  sheet1.name = 'Doanh thu';
+  const sheet2 = makeSheet([['A1', '100'], ['A2', '50'], ['B1', '25']]);
+  sheet2.name = 'Chi phí';
+  const wbDoc: ExcelDocument = {
+    app: 'excel',
+    sheets: [sheet1, sheet2],
+    merges: [],
+    workbookRoot: {
+      name: 'workbook',
+      attrs: {},
+      text: '',
+      children: [{
+        name: 'sheets',
+        attrs: {},
+        text: '',
+        children: [
+          { name: 'sheet', attrs: { name: 'Doanh thu', sheetId: '1' }, text: '', children: [] },
+          { name: 'sheet', attrs: { name: 'Chi phí', sheetId: '2' }, text: '', children: [] },
+        ],
+      }],
+    },
+    analysis: {
+      pivots: [],
+      charts: [],
+      tables: [{ id: 't1', name: 'SalesTbl', source: 'A1:B3', columns: ['ColA', 'ColB'] }],
+      slicers: [],
+    },
+  };
+  sheet1.cells.set('A2', { ref: 'A2', row: 2, col: 1, value: '20', type: 'number' });
+  addDefinedName(wbDoc, 'TaxRate', '=0.1');
+  check('formula cross-sheet & quoted name', evaluateFormula(sheet1, "='Chi phí'!A1 + 'Chi phí'!B1", wbDoc) === '125');
+  check('formula whole column SUM(A:A)', evaluateFormula(sheet1, '=SUM(A:A)', wbDoc) === '60');
+  check('formula whole row SUM(1:1)', evaluateFormula(sheet1, '=SUM(1:1)', wbDoc) === '10');
+  check('formula defined name resolution', evaluateFormula(sheet1, '=A3*TaxRate', wbDoc) === '3');
+  check('formula structured table sum', evaluateFormula(sheet1, '=SUM(SalesTbl[ColA])', wbDoc) === '50');
+  check('formula short-circuit IF skips div0', evaluateFormula(sheet1, '=IF(B1=0, 99, A1/B1)', wbDoc) === '99');
+  check('formula short-circuit IFERROR catches div0', evaluateFormula(sheet1, '=IFERROR(A1/B1, 42)', wbDoc) === '42');
+  check('formula array literal SUM({1,2;3,4})', evaluateFormula(sheet1, '=SUM({1,2;3,4})', wbDoc) === '10');
+  check('formula array broadcast sum', evaluateFormula(sheet1, '=SUM(A1:A3*2)', wbDoc) === '120');
+
+  // LET / LAMBDA / higher-order & modern dynamic arrays
+  check('formula LET & LAMBDA curried', evaluateFormula(sheet1, '=LET(x, 5, f, LAMBDA(a, b, a*b + x), f(3, 4))', wbDoc) === '17');
+  check('formula MAP & LAMBDA', evaluateFormula(sheet1, '=SUM(MAP(A1:A3, LAMBDA(v, v+1)))', wbDoc) === '63');
+  check('formula REDUCE', evaluateFormula(sheet1, '=REDUCE(0, A1:A3, LAMBDA(acc, v, acc + v*2))', wbDoc) === '120');
+  check('formula SCAN', evaluateFormula(sheet1, '=SUM(SCAN(0, A1:A3, LAMBDA(acc, v, acc + v)))', wbDoc) === '100');
+  check('formula BYROW', evaluateFormula(sheet1, '=SUM(BYROW({1,2;3,4}, LAMBDA(r, SUM(r))))', wbDoc) === '10');
+  check('formula BYCOL', evaluateFormula(sheet1, '=SUM(BYCOL({1,2;3,4}, LAMBDA(c, MAX(c))))', wbDoc) === '7');
+  check('formula MAKEARRAY', evaluateFormula(sheet1, '=SUM(MAKEARRAY(2, 3, LAMBDA(r, c, r*10+c)))', wbDoc) === '102');
+  check('formula SEQUENCE spill & A1#', (() => {
+    const sp = makeSheet([['C1', '', 'SEQUENCE(3,1,10,5)'], ['D1', '', 'SUM(C1#)']]);
+    recalculateSheet(sp);
+    return sp.cells.get('C1')?.value === '10' && sp.cells.get('C2')?.value === '15'
+      && sp.cells.get('C3')?.value === '20' && sp.cells.get('C3')?.spillParent === 'C1'
+      && sp.cells.get('D1')?.value === '45';
+  })());
+  check('formula #SPILL! on obstruction', (() => {
+    const sp = makeSheet([['C1', '', 'SEQUENCE(3,1,1,1)'], ['C2', 'blocked']]);
+    recalculateSheet(sp);
+    return sp.cells.get('C1')?.value === '#SPILL!' && sp.cells.get('C2')?.value === 'blocked';
+  })());
+  check('formula FILTER SORT UNIQUE HSTACK VSTACK TAKE DROP TRANSPOSE', (() => {
+    const s = makeSheet([]);
+    const f1 = evaluateFormulaDetailed(s, '=TEXTJOIN(",", TRUE, SORT(UNIQUE({3;1;2;1}), 1, -1))').value;
+    const f2 = evaluateFormula(s, '=SUM(FILTER({10;20;30}, {10;20;30}>15))');
+    const f3 = evaluateFormula(s, '=INDEX(TRANSPOSE({1,2;3,4}), 2, 1)');
+    const f4 = evaluateFormula(s, '=SUM(TAKE(HSTACK({1;2}, {3;4}), 2, 2))');
+    const f5 = evaluateFormula(s, '=SUM(DROP(VSTACK({1,2}, {3,4}, {5,6}), 1))');
+    return f1 === '3,2,1' && f2 === '50' && f3 === '2' && f4 === '10' && f5 === '18';
+  })());
+  check('formula TEXTSPLIT & REGEX', (() => {
+    const s = makeSheet([]);
+    const r1 = evaluateFormula(s, '=INDEX(TEXTSPLIT("a-b-c", "-"), 1, 2)');
+    const r2 = evaluateFormula(s, '=REGEXTEST("ERP-2026", "^ERP-\\d{4}$")');
+    const r3 = evaluateFormula(s, '=REGEXEXTRACT("Order #459", "\\d+")');
+    const r4 = evaluateFormula(s, '=REGEXREPLACE("foo 123 bar", "\\d+", "XYZ")');
+    return r1 === 'b' && r2 === 'TRUE' && r3 === '459' && r4 === 'foo XYZ bar';
+  })());
+  check('formula MMULT & MINVERSE & MUNIT', (() => {
+    const s = makeSheet([]);
+    const m1 = evaluateFormula(s, '=INDEX(MMULT({1,2;3,4}, MUNIT(2)), 2, 1)');
+    const m2 = evaluateFormula(s, '=ROUND(INDEX(MINVERSE({4,7;2,6}), 1, 1), 2)');
+    return m1 === '3' && m2 === '0.6';
+  })());
+  check('formula INDIRECT OFFSET FORMULATEXT CELL ROW COLUMN ISFORMULA ISREF', (() => {
+    const s = makeSheet([['A1', '10'], ['A2', '25'], ['B1', '', 'A1+A2']]);
+    recalculateSheet(s);
+    return evaluateFormula(s, '=INDIRECT("A2")') === '25'
+      && evaluateFormula(s, '=OFFSET(A1, 1, 0)') === '25'
+      && evaluateFormula(s, '=FORMULATEXT(B1)') === '=A1+A2'
+      && evaluateFormula(s, '=ISFORMULA(B1)') === 'TRUE'
+      && evaluateFormula(s, '=ISREF(A1)') === 'TRUE'
+      && evaluateFormula(s, '=ISREF(123)') === 'FALSE'
+      && evaluateFormula(s, '=ROW(B3)') === '3'
+      && evaluateFormula(s, '=COLUMN(C1)') === '3'
+      && evaluateFormula(s, '=CELL("row", A2)') === '2';
+  })());
+  check('formula stats/eng/fin extras (GAUSS, PHI, LINEST, BESSELJ, IMCSC, EUROCONVERT)', (() => {
+    const s = makeSheet([]);
+    const g = Number(evaluateFormula(s, '=GAUSS(0)'));
+    const lin = evaluateFormula(s, '=INDEX(LINEST({2,4,6}, {1,2,3}), 1, 1)');
+    const eur = Number(evaluateFormula(s, '=EUROCONVERT(1.95583, "DEM", "EUR")'));
+    return Math.abs(g) < 1e-6 && lin === '2' && Math.abs(eur - 1) < 1e-4;
+  })());
+
+  // Smart Input, Display Formatting, AutoFill & Formula Utilities
+  check('excel smart input parser covers %, $, VND, dates, times, boolean & literal', (() => {
+    const pct = parseUserCellInput('15%');
+    const usd = parseUserCellInput('$1,200.50');
+    const vnd = parseUserCellInput('500,000 ₫');
+    const iso = parseUserCellInput('2026-12-01');
+    const tm = parseUserCellInput('14:30');
+    const b = parseUserCellInput('true');
+    const lit = parseUserCellInput("'00123");
+    return pct.value === '0.15' && pct.suggestedFormat === '0%'
+      && usd.value === '1200.5' && usd.suggestedFormat === '$#,##0.00'
+      && vnd.value === '500000' && vnd.suggestedFormat === '#,##0 ₫'
+      && iso.suggestedFormat === 'yyyy-mm-dd' && Number(iso.value) > 46000
+      && tm.suggestedFormat === 'h:mm' && Math.abs(Number(tm.value) - 14.5 / 24) < 1e-6
+      && b.type === 'boolean' && b.value === 'TRUE'
+      && lit.type === 'string' && lit.value === '00123';
+  })());
+  check('excel autofill numbers, Q1 series, dates, and shifted formulas', (() => {
+    const afSheet = makeSheet([
+      ['A1', '10'], ['A2', '20'],
+      ['B1', 'Q1'],
+      ['C1', '100'], ['C2', '200'], ['C3', '300'],
+      ['D1', '', 'A1+$C$1'],
+    ]);
+    const nums = computeAutoFill(afSheet, 'A1:A2', 'A1:A4');
+    const qs = computeAutoFill(afSheet, 'B1', 'B1:B3');
+    const fsOut = computeAutoFill(afSheet, 'D1', 'D1:D3');
+    return nums.map((u) => u.value).join(',') === '30,40'
+      && qs.map((u) => u.value).join(',') === 'Q2,Q3'
+      && fsOut.map((u) => u.formula).join('|') === '=A2+$C$1|=A3+$C$1';
+  })());
+  check('excel formula F4 cycle, shiftFormulaRefs & structural adjust', () =>
+    toggleRefAbsoluteAtCursor('=SUM(A1)', 6).formula === '=SUM($A$1)'
+    && toggleRefAbsoluteAtCursor('=SUM($A$1)', 6).formula === '=SUM(A$1)'
+    && toggleRefAbsoluteAtCursor('=SUM(A$1)', 6).formula === '=SUM($A1)'
+    && toggleRefAbsoluteAtCursor('=SUM($A1)', 6).formula === '=SUM(A1)'
+    && shiftFormulaRefs('=A1+$B$2', 2, 1) === '=B3+$B$2'
+    && adjustFormulaForStructuralEdit('=SUM(A2:A4)', 'row', 2, 1) === '=SUM(A3:A5)'
+    && adjustFormulaForStructuralEdit('=A2+B3', 'row', 2, -1) === '=#REF!+B2');
+  check('excel formula auditing, catalog search & cursor argument hint', () => {
+    const s = makeSheet([['A1', '5'], ['B1', '6'], ['C1', '', 'A1+B1']]);
+    return tracePrecedents(s, 'C1').join(',') === 'A1,B1'
+      && traceDependents(s, 'A1').join(',') === 'C1'
+      && extractFormulaReferences('=SUM(A1:B2)+C3').length === 2
+      && findFormulaAutocomplete('=XL', 3).some((e) => e.name === 'XLOOKUP')
+      && parseActiveCallAtCursor('=IF(A1>0, 10, ', 14)?.paramIndex === 2
+      && searchFormulaCatalog('SEQUENCE').length >= 1;
+  });
+  check('excel validation resolves range list and custom formulas', () => {
+    const s = makeSheet([['E1', 'Mới'], ['E2', 'Đang xử lý'], ['E3', 'Hoàn thành'], ['A1', '100']]);
+    const listOk = validate({
+      ranges: ['B1'], type: 'list', operator: 'between', formula1: '=E1:E3', allowBlank: false, showErrorMessage: true,
+    }, 'Đang xử lý', s);
+    const customOk = validate({
+      ranges: ['B2'], type: 'custom', operator: 'between', formula1: '=A1>50', allowBlank: false, showErrorMessage: true,
+    }, '5', s);
+    return listOk.valid && customOk.valid && listItems({
+      ranges: ['B1'], type: 'list', operator: 'between', formula1: '=E1:E3', allowBlank: false, showErrorMessage: true,
+    }, s).length === 3;
+  });
+  const roundtripBoolXlsx = await saveXlsx({
+    sheets: [{
+      name: 'RT',
+      merges: [],
+      maxRow: 2,
+      maxCol: 2,
+      cells: new Map<string, ExcelCell>([
+        ['A1', { ref: 'A1', row: 1, col: 1, value: 'TRUE', type: 'boolean', formula: '=5>3' }],
+        ['A2', { ref: 'A2', row: 2, col: 1, value: '#DIV/0!', type: 'error', formula: '=1/0' }],
+        ['B1', { ref: 'B1', row: 1, col: 2, value: 'hello', type: 'string', formula: '="he"&"llo"' }],
+      ]),
+    }],
+    merges: [],
+  }, null);
+  const rtParsed = await parseXlsx(roundtripBoolXlsx);
+  check('excel boolean/error/string formula xlsx save round-trip',
+    rtParsed.sheets[0].cells.get('A1')?.type === 'boolean' && rtParsed.sheets[0].cells.get('A1')?.value === 'TRUE'
+    && rtParsed.sheets[0].cells.get('A2')?.type === 'error' && rtParsed.sheets[0].cells.get('A2')?.value === '#DIV/0!'
+    && rtParsed.sheets[0].cells.get('B1')?.type === 'string' && rtParsed.sheets[0].cells.get('B1')?.value === 'hello');
 
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);

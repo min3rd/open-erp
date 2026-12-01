@@ -15,7 +15,14 @@ import {
 import { saveDocx } from './core/office/docx-save';
 import { saveCsv, saveXlsx } from './core/office/xlsx-save';
 import { savePptx } from './core/office/pptx-save';
-import { evaluateFormula, recalculateSheet } from './core/office/formula';
+import {
+  evaluateFormula, evaluateFormulaDetailed, recalculateSheet, recalculateWorkbook,
+  shiftFormulaRefs, toggleRefAbsoluteAtCursor, traceDependents, tracePrecedents,
+} from './core/office/formula';
+import { computeAutoFill, parseUserCellInput } from './core/office/excel-input';
+import {
+  findFormulaAutocomplete, parseActiveCallAtCursor, searchFormulaCatalog, type FormulaCategory,
+} from './core/office/formula-catalog';
 import { buildPivot, parsePivotSource, type PivotAggregate, type PivotResult } from './core/office/pivot';
 import { buildChartModel, layoutChart, type ChartLayout, type ChartModel, type ChartSeriesConfig, type ChartType } from './core/office/chart';
 import {
@@ -25,7 +32,7 @@ import {
 import { addConditionalRule, addValidationRule, type ConditionalRuleInput, type ValidationRuleInput } from './core/office/excel-rules';
 import { createTableConfig, filterTableRows, slicerValues, type TableRow } from './core/office/excel-table';
 import { parseConditionalRules, styleFor, rangeContains, clearConditionalRules, removeConditionalRule } from './core/office/conditional';
-import { parseValidations, validate } from './core/office/validation';
+import { listItems, parseValidations, validate } from './core/office/validation';
 import {
   applyCellStyle, cellDisplayValue, clearFreezePane, freezeLabel, setFreezePane, styleOfCell,
 } from './core/office/excel-format';
@@ -128,7 +135,7 @@ import { WORD_MS_PICTURE_SWATCH } from './core/office/word-ms-picture';
 import { OFFICE_ICON_SVG } from './core/office/word-office-icons';
 import { WORD_RIBBON_ICONS, WORD_UI_ICONS } from './core/office/word-ribbon-icons';
 import { EXCEL_UI_ICONS } from './core/office/excel-fluent-icons';
-import { ExcelGridComponent, type ExcelGridEdit, type ExcelGridResize } from './ui/excel/excel-grid.component';
+import { ExcelGridComponent, type ExcelGridEdit, type ExcelGridResize, type TraceArrow } from './ui/excel/excel-grid.component';
 import { WORD_RIGHT_PANELS, WORD_PANEL_WIDTH, wordPanelReserve } from './core/office/word-panels';
 import { saveOdt } from './core/office/odt-save';
 import { paginateBlocks, paginateToTarget, pageOfBlock, sliceParagraph, type WordPageItem, type WordPageModel } from './core/office/word-paginate';
@@ -168,7 +175,7 @@ type WordPopoverKind =
   | 'pictureBorder' | 'pictureCrop' | 'pictureCropMenu' | 'pictureStyles' | 'specialIndent' | 'multilevelList'
   | 'excelFontPicker' | 'excelFontSizePicker' | 'excelFontColor' | 'excelFillColor' | 'excelBorders'
   | 'excelNumberFormat' | 'excelCellStyles' | 'excelFreeze' | 'excelClear' | 'excelInsertMenu'
-  | 'excelDeleteMenu' | 'excelAutoSum' | 'excelSortMenu' | 'excelAllSheets';
+  | 'excelDeleteMenu' | 'excelAutoSum' | 'excelSortMenu' | 'excelAllSheets' | 'excelInsertFn';
 
 /**
  * Word's web ribbon tabs. The plugin also ships Draw, Design and Mailings because
@@ -1643,6 +1650,20 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly excelShowFormulaBar = signal(true);
   readonly excelFormulaExpanded = signal(false);
   readonly excelFormulaDraftText = signal<string | null>(null);
+  readonly excelFormulaCursor = signal(0);
+  readonly excelFormulaAcIndex = signal(0);
+  readonly excelClipboardRange = signal<string | null>(null);
+  private excelClipboardSourceCell: { row: number; col: number } | null = null;
+  private pointPickSpan: { start: number; end: number } | null = null;
+  readonly excelTraceArrows = signal<TraceArrow[]>([]);
+  readonly excelFnSearch = signal('');
+  readonly excelFnCategory = signal<FormulaCategory>('all');
+  readonly excelFnCategories: FormulaCategory[] = [
+    'all', 'math', 'lookup', 'logical', 'text', 'date', 'statistical', 'financial', 'database', 'engineering', 'information',
+  ];
+  readonly excelFnCatalogResults = computed(() =>
+    searchFormulaCatalog(this.excelFnSearch(), this.excelFnCategory()).slice(0, 60),
+  );
   readonly excelViewMode = signal<'normal' | 'pageLayout' | 'pageBreakPreview'>('normal');
   readonly excelCommentsOpen = signal(false);
   readonly excelStatsOpen = signal(false);
@@ -1713,6 +1734,42 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly selectedExcelStyle = computed(() => {
     this.excelTick();
     return styleOfCell(this.currentSheet()?.cells.get(this.selectedCell()));
+  });
+  readonly excelActiveValidationItems = computed<string[]>(() => {
+    this.excelTick();
+    const sheet = this.currentSheet();
+    const excel = this.doc()?.excel;
+    const ref = this.selectedCell();
+    if (!sheet || !excel) return [];
+    const rule = parseValidations(sheet).find(
+      (item) => item.type === 'list' && item.ranges.some((range) => rangeContains(range, ref)),
+    );
+    return rule ? listItems(rule, sheet, excel) : [];
+  });
+  readonly excelFormulaPointMode = computed(() => {
+    const text = this.excelFormulaDraftText();
+    if (!text || !text.startsWith('=')) return false;
+    const pos = Math.max(0, Math.min(text.length, this.excelFormulaCursor()));
+    const tail = text.slice(0, pos).trimEnd().slice(-1);
+    return ['=', '(', ',', ';', '+', '-', '*', '/', '^', '&', '<', '>', ':'].includes(tail) || this.pointPickSpan !== null;
+  });
+  readonly excelFormulaAutocomplete = computed(() => {
+    const text = this.excelFormulaDraftText();
+    if (!text || !text.startsWith('=')) return [];
+    return findFormulaAutocomplete(text, this.excelFormulaCursor(), this.excelNames().map((n) => n.name));
+  });
+  readonly excelFormulaParamHint = computed<{ name: string; params: string[]; activeIndex: number } | null>(() => {
+    const text = this.excelFormulaDraftText();
+    if (!text || !text.startsWith('=')) return null;
+    const parsed = parseActiveCallAtCursor(text, this.excelFormulaCursor());
+    if (!parsed || !parsed.name) return null;
+    const entry = searchFormulaCatalog(parsed.name, 'all').find((e) => e.name === parsed.name);
+    if (!entry) return null;
+    return {
+      name: entry.name,
+      params: entry.params,
+      activeIndex: Math.min(entry.params.length - 1, Math.max(0, parsed.paramIndex)),
+    };
   });
   readonly excelSelectionStats = computed(() => {
     this.excelTick();
@@ -2609,6 +2666,11 @@ export class OfficeWebappComponent implements OnDestroy {
         { id: 'excel.comments', labelKey: 'office.excel.showComments', groupKey: 'office.ribbon.review', tab: 'review' },
         { id: 'excel.stats', labelKey: 'office.excel.stats.title', groupKey: 'office.excel.stats.title', tab: 'review' },
         { id: 'excel.showFormulas', labelKey: 'office.excel.showFormulas', groupKey: 'office.ribbon.formulas', tab: 'formulas' },
+        { id: 'excel.tracePrecedents', labelKey: 'office.excel.tracePrecedents', groupKey: 'office.excel.formulaAuditing', tab: 'formulas' },
+        { id: 'excel.traceDependents', labelKey: 'office.excel.traceDependents', groupKey: 'office.excel.formulaAuditing', tab: 'formulas' },
+        { id: 'excel.removeArrows', labelKey: 'office.excel.removeArrows', groupKey: 'office.excel.formulaAuditing', tab: 'formulas' },
+        { id: 'excel.fillDown', labelKey: 'office.excel.fillDown', groupKey: 'office.rb.group.editing', tab: 'home' },
+        { id: 'excel.fillRight', labelKey: 'office.excel.fillRight', groupKey: 'office.rb.group.editing', tab: 'home' },
         { id: 'excel.gridlines', labelKey: 'office.excel.gridlines', groupKey: 'office.rb.group.show', tab: 'view' },
         { id: 'excel.headings', labelKey: 'office.excel.headings', groupKey: 'office.rb.group.show', tab: 'view' },
         { id: 'excel.darkMode', labelKey: 'office.rb.switchBackground', groupKey: 'office.rb.group.views', tab: 'view' },
@@ -2746,6 +2808,11 @@ export class OfficeWebappComponent implements OnDestroy {
         case 'excel.comments': this.toggleExcelComments(); break;
         case 'excel.stats': this.toggleExcelStats(); break;
         case 'excel.showFormulas': this.toggleExcelShowFormulas(); break;
+        case 'excel.tracePrecedents': this.traceExcelPrecedents(); break;
+        case 'excel.traceDependents': this.traceExcelDependents(); break;
+        case 'excel.removeArrows': this.clearExcelTraceArrows(); break;
+        case 'excel.fillDown': this.fillExcelDown(); break;
+        case 'excel.fillRight': this.fillExcelRight(); break;
         case 'excel.gridlines': this.excelShowGridLines.set(!this.excelShowGridLines()); this.drawGrid(); break;
         case 'excel.headings': this.excelShowHeadings.set(!this.excelShowHeadings()); this.drawGrid(); break;
         case 'excel.darkMode': this.toggleWordDark(); break;
@@ -2787,6 +2854,11 @@ export class OfficeWebappComponent implements OnDestroy {
       case 'excel.comments': return this.uiIcon('comment_multiple');
       case 'excel.stats': return this.uiIcon('workbook_stats');
       case 'excel.showFormulas': return this.uiIcon('insert_function');
+      case 'excel.tracePrecedents': return this.uiIcon('trace_precedents');
+      case 'excel.traceDependents': return this.uiIcon('trace_dependents');
+      case 'excel.removeArrows': return this.uiIcon('remove_arrows');
+      case 'excel.fillDown':
+      case 'excel.fillRight': return this.uiIcon('arrow_down');
       case 'excel.gridlines':
       case 'excel.headings': return this.uiIcon('table');
       case 'excel.darkMode': return this.uiIcon('switchBackground');
@@ -13125,42 +13197,71 @@ export class OfficeWebappComponent implements OnDestroy {
     this.dirty.set(true);
   }
 
-  commitFormula(value: string): void {
+  commitFormula(value: string, targetRefs?: string[]): void {
     const sheet = this.currentSheet();
-    const ref = this.selectedCell();
+    const excelDoc = this.doc()?.excel;
+    const anchorRef = this.selectedCell();
     if (!sheet || this.excelReadOnly()) return;
-    const parsed = parseCellRef(ref);
-    if (!parsed) return;
-    const formula = value.startsWith('=') ? value : undefined;
-    const display = formula ? evaluateFormula(sheet, formula) : value;
-    const rule = parseValidations(sheet).find((item) => item.ranges.some((range) => rangeContains(range, ref)));
-    if (rule) {
-      const outcome = validate(rule, display);
+    const refs = targetRefs?.length ? targetRefs : [anchorRef];
+    const anchorPos = parseCellRef(anchorRef);
+    const rules = parseValidations(sheet);
+
+    const isFormula = value.startsWith('=');
+    const firstParsed = parseCellRef(refs[0]);
+    if (!firstParsed) return;
+    const firstCheckDisplay = isFormula
+      ? evaluateFormulaDetailed(sheet, value, excelDoc, anchorRef).value
+      : parseUserCellInput(value).value;
+    const matchedRule = rules.find((item) => item.ranges.some((range) => rangeContains(range, refs[0])));
+    if (matchedRule) {
+      const outcome = validate(matchedRule, firstCheckDisplay, sheet, excelDoc, refs[0]);
       if (!outcome.valid) {
         this.cellError.set(outcome.code ?? 'VALIDATION_FAILED');
         return;
       }
     }
+
     this.pushExcelHistory();
     this.cellError.set(null);
-    const existing = sheet.cells.get(ref);
-    const cell: ExcelCell = existing ?? { ref, row: parsed.row, col: parsed.col, value: '', type: 'empty' };
-    cell.formula = formula;
-    if (formula) {
-      cell.value = display;
-      cell.type = display.startsWith('#') ? 'error' : 'number';
-    } else {
-      cell.value = value;
-      cell.type = value.trim() !== '' && Number.isFinite(Number(value.replace(/,/g, ''))) ? 'number' : 'string';
+    this.pointPickSpan = null;
+    for (const ref of refs) {
+      const parsed = parseCellRef(ref);
+      if (!parsed) continue;
+      const cellFormula = isFormula && anchorPos
+        ? shiftFormulaRefs(value, parsed.row - anchorPos.row, parsed.col - anchorPos.col)
+        : undefined;
+      const existing = sheet.cells.get(ref);
+      const cell: ExcelCell = existing ?? { ref, row: parsed.row, col: parsed.col, value: '', type: 'empty' };
+      delete cell.spillParent;
+      if (cellFormula) {
+        const res = evaluateFormulaDetailed(sheet, cellFormula, excelDoc, ref);
+        cell.formula = cellFormula;
+        cell.value = res.value;
+        cell.type = res.type;
+      } else {
+        const parsedInput = parseUserCellInput(value);
+        cell.formula = undefined;
+        cell.value = parsedInput.value;
+        cell.type = parsedInput.type;
+        if (parsedInput.suggestedFormat && excelDoc && !cell.style?.numberFormat) {
+          sheet.cells.set(ref, cell);
+          applyCellStyle(excelDoc, sheet, ref, { numberFormat: parsedInput.suggestedFormat });
+        }
+      }
+      sheet.cells.set(ref, cell);
+      sheet.maxRow = Math.max(sheet.maxRow, parsed.row);
+      sheet.maxCol = Math.max(sheet.maxCol, parsed.col);
+      this.updateCellNode(sheet, cell);
     }
-    sheet.cells.set(ref, cell);
-    sheet.maxRow = Math.max(sheet.maxRow, parsed.row);
-    sheet.maxCol = Math.max(sheet.maxCol, parsed.col);
-    this.updateCellNode(sheet, cell);
+
     if (!this.excelManualCalc()) {
-      for (const changed of recalculateSheet(sheet)) {
-        const target = sheet.cells.get(changed);
-        if (target && changed !== ref) this.updateCellNode(sheet, target);
+      if (excelDoc) {
+        recalculateWorkbook(excelDoc);
+      } else {
+        recalculateSheet(sheet);
+      }
+      for (const updated of sheet.cells.values()) {
+        if (!updated.spillParent) this.updateCellNode(sheet, updated);
       }
     }
     this.excelFormulaDraftText.set(null);
@@ -13377,15 +13478,22 @@ export class OfficeWebappComponent implements OnDestroy {
   applyDataValidation(): void {
     const sheet = this.currentSheet();
     if (!sheet) return;
+    const rawF1 = this.dvFormula1().trim();
+    const normalizedF1 = this.dvType() === 'list' && rawF1 && !rawF1.startsWith('=') && !(rawF1.startsWith('"') && rawF1.endsWith('"'))
+      ? `"${rawF1}"`
+      : rawF1;
     const input: ValidationRuleInput = {
       ranges: this.dvRange(),
       type: this.dvType(),
       operator: this.dvOperator(),
-      formula1: this.dvFormula1(),
+      formula1: normalizedF1,
       formula2: this.dvFormula2(),
       errorMessage: this.dvMessage(),
     };
-    if (addValidationRule(sheet, input)) this.dirty.set(true);
+    this.pushExcelHistory();
+    if (addValidationRule(sheet, input)) {
+      this.afterExcelChange();
+    }
   }
 
   toggleTable(): void {
@@ -13514,7 +13622,7 @@ export class OfficeWebappComponent implements OnDestroy {
       sheet.tabColor = item.tabColor;
       sheet.protected = item.protected;
       rebuildSheetData(sheet);
-      recalculateSheet(sheet);
+      recalculateSheet(sheet, excel);
       return sheet;
     });
     excel.sheets = restoredSheets;
@@ -13603,63 +13711,285 @@ export class OfficeWebappComponent implements OnDestroy {
 
   copyExcelSelection(): void {
     this.excelInternalClipboard = this.buildExcelClipboardMatrix();
+    const active = parseCellRef(this.selectedCell());
+    const normalized = normalizeRange(this.excelRange()) ?? this.selectedCell();
+    const firstRef = normalized.split(':')[0];
+    this.excelClipboardSourceCell = parseCellRef(firstRef) ?? active;
     this.excelClipboardCut.set(null);
+    this.excelClipboardRange.set(normalized);
     this.excelGrid?.copySelection();
   }
 
   cutExcelSelection(): void {
     if (this.excelReadOnly()) return;
     this.excelInternalClipboard = this.buildExcelClipboardMatrix();
+    const normalized = normalizeRange(this.excelRange()) ?? this.selectedCell();
+    const firstRef = normalized.split(':')[0];
+    this.excelClipboardSourceCell = parseCellRef(firstRef);
     this.excelGrid?.copySelection();
     this.excelClipboardCut.set(this.excelRange());
+    this.excelClipboardRange.set(normalized);
     this.clearExcelCell('contents');
+  }
+
+  onGridClipboardAction(action: 'copy' | 'cut' | 'paste'): void {
+    if (action === 'copy') this.copyExcelSelection();
+    else if (action === 'cut') this.cutExcelSelection();
+    else void this.pasteExcelSelection();
   }
 
   async pasteExcelSelection(): Promise<void> {
     if (this.excelReadOnly()) return;
+    const wasCut = Boolean(this.excelClipboardCut());
+    const internalTsv = this.excelInternalClipboard.map((r) => r.join('\t')).join('\n');
+    let externalText = '';
     try {
-      const text = await navigator.clipboard.readText();
-      if (text) {
-        this.excelGrid?.emitPaste(text);
-        this.excelClipboardCut.set(null);
-        return;
-      }
+      externalText = await navigator.clipboard.readText();
     } catch {
       // Clipboard API may be denied cleanly; fall back to internal buffer below.
     }
-    if (this.excelInternalClipboard.length) {
+    const norm = externalText
+      ? externalText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n+$/, '')
+      : '';
+    if (norm && (!this.excelClipboardRange() || norm !== internalTsv)) {
+      this.excelClipboardSourceCell = null;
+      this.excelGrid?.emitPaste(externalText);
+    } else if (this.excelInternalClipboard.length) {
       this.onGridPaste({ ref: this.selectedCell(), rows: this.excelInternalClipboard });
-      this.excelClipboardCut.set(null);
     }
+    if (wasCut) {
+      this.excelClipboardCut.set(null);
+      this.excelClipboardRange.set(null);
+    }
+  }
+
+  clearExcelClipboard(): void {
+    this.excelClipboardRange.set(null);
+    this.excelClipboardCut.set(null);
   }
 
   formulaBarValue(): string {
     return this.excelFormulaDraftText() ?? this.selectedCellValue();
   }
 
-  onFormulaInput(value: string): void {
-    this.excelFormulaDraftText.set(value);
+  private formulaInputEl(): HTMLInputElement | HTMLTextAreaElement | null {
+    return this.hostRef.nativeElement.querySelector<HTMLInputElement | HTMLTextAreaElement>('.op-formula-input');
   }
 
-  commitFormulaBar(): void {
-    this.commitFormula(this.formulaBarValue());
+  onFormulaInput(value: string): void {
+    const input = this.formulaInputEl();
+    this.pointPickSpan = null;
+    this.excelFormulaDraftText.set(value);
+    this.excelFormulaCursor.set(input?.selectionStart ?? value.length);
+    this.excelFormulaAcIndex.set(0);
+  }
+
+  onFormulaBarCursor(): void {
+    const input = this.formulaInputEl();
+    if (!input) return;
+    this.pointPickSpan = null;
+    this.excelFormulaCursor.set(input.selectionStart ?? (input.value ?? '').length);
+  }
+
+  onFormulaBarKeydown(event: KeyboardEvent): void {
+    const acList = this.excelFormulaAutocomplete();
+    if (acList.length > 0 && ['ArrowUp', 'ArrowDown', 'Tab', 'Enter', 'Escape'].includes(event.key)) {
+      event.preventDefault();
+      this.handleFormulaAutocompleteKey(event.key as 'ArrowUp' | 'ArrowDown' | 'Tab' | 'Enter' | 'Escape', false);
+      return;
+    }
+    if (event.key === 'F4') {
+      event.preventDefault();
+      const text = this.formulaBarValue();
+      if (!text.startsWith('=')) return;
+      const input = this.formulaInputEl();
+      const cursor = input?.selectionStart ?? this.excelFormulaCursor();
+      const cycled = toggleRefAbsoluteAtCursor(text, cursor);
+      this.excelFormulaDraftText.set(cycled.formula);
+      this.excelFormulaCursor.set(cycled.end);
+      setTimeout(() => input?.setSelectionRange(cycled.end, cycled.end), 0);
+      return;
+    }
+    if (event.key === 'Enter' && !(this.excelFormulaExpanded() && event.altKey)) {
+      event.preventDefault();
+      this.commitFormulaBar(event.ctrlKey || event.metaKey);
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.cancelFormulaBar();
+    }
+  }
+
+  onGridAutocompleteKey(key: 'ArrowUp' | 'ArrowDown' | 'Tab' | 'Enter' | 'Escape'): void {
+    this.handleFormulaAutocompleteKey(key, true);
+  }
+
+  private handleFormulaAutocompleteKey(key: 'ArrowUp' | 'ArrowDown' | 'Tab' | 'Enter' | 'Escape', inline: boolean): void {
+    const list = this.excelFormulaAutocomplete();
+    if (!list.length) return;
+    if (key === 'ArrowDown') {
+      this.excelFormulaAcIndex.update((i) => (i + 1) % list.length);
+    } else if (key === 'ArrowUp') {
+      this.excelFormulaAcIndex.update((i) => (i - 1 + list.length) % list.length);
+    } else if (key === 'Escape') {
+      this.excelFormulaCursor.set(0);
+    } else if (key === 'Tab' || key === 'Enter') {
+      const picked = list[this.excelFormulaAcIndex()] ?? list[0];
+      if (picked) this.pickFormulaAutocomplete(picked.name, picked.kind, inline);
+    }
+  }
+
+  pickFormulaAutocomplete(name: string, kind: 'func' | 'name', fromInline = this.excelEditing()): void {
+    const text = this.formulaBarValue();
+    const cursor = Math.min(text.length, this.excelFormulaCursor());
+    const parsed = parseActiveCallAtCursor(text, cursor);
+    const start = parsed ? parsed.tokenStart : cursor;
+    const end = parsed ? parsed.tokenEnd : cursor;
+    const insertText = kind === 'func' ? `${name}(` : name;
+    const next = text.slice(0, start) + insertText + text.slice(end);
+    const nextCursor = start + insertText.length;
+    this.pointPickSpan = null;
+    this.excelFormulaDraftText.set(next);
+    this.excelFormulaCursor.set(nextCursor);
+    this.excelFormulaAcIndex.set(0);
+    if (fromInline && this.excelGrid) {
+      this.excelGrid.suppressBlurOnce();
+      this.excelGrid.setEditorText(next, nextCursor);
+    } else {
+      setTimeout(() => {
+        const input = this.formulaInputEl();
+        if (input) {
+          input.focus();
+          input.setSelectionRange(nextCursor, nextCursor);
+        }
+      }, 0);
+    }
+  }
+
+  commitFormulaBar(fillSelection = false): void {
+    this.commitFormula(this.formulaBarValue(), fillSelection ? this.selectedExcelRefs() : undefined);
+    this.excelGrid?.cancelEditor();
     this.excelGrid?.focus();
   }
 
   cancelFormulaBar(): void {
+    this.pointPickSpan = null;
     this.excelFormulaDraftText.set(null);
+    this.excelGrid?.cancelEditor();
     this.excelGrid?.focus();
   }
 
   insertExcelFunction(fnName: string): void {
     this.activePopover.set(null);
     const current = this.formulaBarValue();
-    const next = current.startsWith('=') ? `${current}${fnName}(` : `=${fnName}(`;
+    const cursor = this.excelFormulaCursor();
+    const next = current.startsWith('=')
+      ? `${current.slice(0, cursor)}${fnName}(${current.slice(cursor)}`
+      : `=${fnName}(`;
+    const nextCursor = current.startsWith('=') ? cursor + fnName.length + 1 : next.length;
+    this.pointPickSpan = null;
     this.excelFormulaDraftText.set(next);
-    setTimeout(() => {
-      const input = this.hostRef.nativeElement.querySelector<HTMLInputElement>('.op-formula-input');
-      input?.focus();
-    }, 0);
+    this.excelFormulaCursor.set(nextCursor);
+    if (this.excelEditing() && this.excelGrid) {
+      this.excelGrid.suppressBlurOnce();
+      this.excelGrid.setEditorText(next, nextCursor);
+    } else {
+      setTimeout(() => {
+        const input = this.formulaInputEl();
+        if (input) {
+          input.focus();
+          input.setSelectionRange(nextCursor, nextCursor);
+        }
+      }, 0);
+    }
+  }
+
+  traceExcelPrecedents(): void {
+    const sheet = this.currentSheet();
+    const ref = this.selectedCell();
+    if (!sheet) return;
+    const preds = tracePrecedents(sheet, ref);
+    this.excelTraceArrows.set(preds.map((from) => ({ from, to: ref, kind: 'precedent' as const })));
+    this.drawGrid();
+  }
+
+  traceExcelDependents(): void {
+    const sheet = this.currentSheet();
+    const ref = this.selectedCell();
+    if (!sheet) return;
+    const deps = traceDependents(sheet, ref);
+    this.excelTraceArrows.set(deps.map((to) => ({ from: ref, to, kind: 'dependent' as const })));
+    this.drawGrid();
+  }
+
+  clearExcelTraceArrows(): void {
+    this.excelTraceArrows.set([]);
+    this.drawGrid();
+  }
+
+  fillExcelDown(): void {
+    const sheet = this.currentSheet();
+    if (!sheet || this.excelReadOnly()) return;
+    const normalized = normalizeRange(this.excelRange());
+    if (normalized) {
+      const [sa, sb] = normalized.split(':');
+      const a = parseCellRef(sa);
+      const b = parseCellRef(sb);
+      if (a && b && Math.abs(a.row - b.row) >= 1) {
+        const r1 = Math.min(a.row, b.row);
+        const r2 = Math.max(a.row, b.row);
+        const c1 = Math.min(a.col, b.col);
+        const c2 = Math.max(a.col, b.col);
+        this.onGridFillRange({
+          source: `${numberToColumn(c1)}${r1}:${numberToColumn(c2)}${r1}`,
+          target: `${numberToColumn(c1)}${r1}:${numberToColumn(c2)}${r2}`,
+        });
+        return;
+      }
+    }
+    const pos = parseCellRef(this.selectedCell());
+    if (!pos || pos.row <= 1) return;
+    const above = `${numberToColumn(pos.col)}${pos.row - 1}`;
+    this.onGridFillRange({ source: above, target: `${above}:${this.selectedCell()}` });
+  }
+
+  fillExcelRight(): void {
+    const sheet = this.currentSheet();
+    if (!sheet || this.excelReadOnly()) return;
+    const normalized = normalizeRange(this.excelRange());
+    if (normalized) {
+      const [sa, sb] = normalized.split(':');
+      const a = parseCellRef(sa);
+      const b = parseCellRef(sb);
+      if (a && b && Math.abs(a.col - b.col) >= 1) {
+        const r1 = Math.min(a.row, b.row);
+        const r2 = Math.max(a.row, b.row);
+        const c1 = Math.min(a.col, b.col);
+        const c2 = Math.max(a.col, b.col);
+        this.onGridFillRange({
+          source: `${numberToColumn(c1)}${r1}:${numberToColumn(c1)}${r2}`,
+          target: `${numberToColumn(c1)}${r1}:${numberToColumn(c2)}${r2}`,
+        });
+        return;
+      }
+    }
+    const pos = parseCellRef(this.selectedCell());
+    if (!pos || pos.col <= 1) return;
+    const left = `${numberToColumn(pos.col - 1)}${pos.row}`;
+    this.onGridFillRange({ source: left, target: `${left}:${this.selectedCell()}` });
+  }
+
+  insertCurrentExcelDate(kind: 'date' | 'time'): void {
+    if (this.excelReadOnly()) return;
+    const now = new Date();
+    if (kind === 'date') {
+      const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      this.commitFormula(iso);
+    } else {
+      const tm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      this.commitFormula(tm);
+    }
   }
 
   freezeExcelSelection(): void {
@@ -13830,19 +14160,27 @@ export class OfficeWebappComponent implements OnDestroy {
 
   autoSumExcel(): void {
     const sheet = this.currentSheet();
+    const excel = this.doc()?.excel;
     if (!sheet || this.excelReadOnly()) return;
     this.pushExcelHistory();
-    autoSum(sheet, this.selectedCell());
+    autoSum(sheet, this.selectedCell(), this.excelRange());
+    if (excel) recalculateWorkbook(excel);
+    else recalculateSheet(sheet);
+    for (const c of sheet.cells.values()) { if (!c.spillParent) this.updateCellNode(sheet, c); }
     this.excelFormulaDraftText.set(null);
     this.afterExcelChange();
   }
 
   clearExcelCell(mode: 'contents' | 'formats' | 'all'): void {
     const sheet = this.currentSheet();
+    const excel = this.doc()?.excel;
     if (!sheet || this.excelReadOnly()) return;
     this.pushExcelHistory();
     for (const ref of this.selectedExcelRefs()) clearCell(sheet, ref, mode);
-    if (!this.excelManualCalc()) recalculateSheet(sheet);
+    if (!this.excelManualCalc()) {
+      if (excel) recalculateWorkbook(excel);
+      else recalculateSheet(sheet);
+    }
     this.activePopover.set(null);
     this.afterExcelChange();
   }
@@ -13954,14 +14292,18 @@ export class OfficeWebappComponent implements OnDestroy {
     const sheet = this.currentSheet();
     const doc = this.doc()?.excel;
     if (!sheet || !doc) return;
-    recalculateSheet(sheet);
+    recalculateSheet(sheet, doc);
+    for (const c of sheet.cells.values()) { if (!c.spillParent) this.updateCellNode(sheet, c); }
     this.afterExcelChange();
   }
 
   calculateExcelWorkbook(): void {
     const doc = this.doc()?.excel;
     if (!doc) return;
-    for (const sheet of doc.sheets) recalculateSheet(sheet);
+    recalculateWorkbook(doc);
+    for (const sheet of doc.sheets) {
+      for (const c of sheet.cells.values()) { if (!c.spillParent) this.updateCellNode(sheet, c); }
+    }
     this.afterExcelChange();
   }
 
@@ -15550,6 +15892,8 @@ export class OfficeWebappComponent implements OnDestroy {
     this.selectedCell.set('A1');
     this.excelRange.set('A1');
     this.excelFormulaDraftText.set(null);
+    this.pointPickSpan = null;
+    this.excelTraceArrows.set([]);
     this.renamingSheetIndex.set(null);
     this.sheetTabMenu.set(null);
     this.excelContextMenu.set(null);
@@ -16104,39 +16448,128 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   onGridEditingText(text: string): void {
+    this.pointPickSpan = null;
     this.excelFormulaDraftText.set(text);
+    this.excelFormulaAcIndex.set(0);
+  }
+
+  onGridFormulaCursor(cursor: number): void {
+    this.excelFormulaCursor.set(cursor);
+  }
+
+  onGridFormulaRefPick(pickedRef: string): void {
+    const text = this.formulaBarValue();
+    if (!text.startsWith('=')) return;
+    const span = this.pointPickSpan ?? { start: Math.min(text.length, this.excelFormulaCursor()), end: Math.min(text.length, this.excelFormulaCursor()) };
+    const next = text.slice(0, span.start) + pickedRef + text.slice(span.end);
+    const nextEnd = span.start + pickedRef.length;
+    this.pointPickSpan = { start: span.start, end: nextEnd };
+    this.excelFormulaDraftText.set(next);
+    this.excelFormulaCursor.set(nextEnd);
+    if (this.excelEditing() && this.excelGrid) {
+      this.excelGrid.setEditorText(next, nextEnd);
+    } else {
+      setTimeout(() => {
+        const input = this.formulaInputEl();
+        if (input) {
+          input.focus();
+          input.setSelectionRange(nextEnd, nextEnd);
+        }
+      }, 0);
+    }
+  }
+
+  onGridFillRange(event: { source: string; target: string }): void {
+    const sheet = this.currentSheet();
+    const excelDoc = this.doc()?.excel;
+    if (!sheet || !excelDoc || this.excelReadOnly()) return;
+    const updates = computeAutoFill(sheet, event.source, event.target);
+    if (!updates.length) return;
+    this.pushExcelHistory();
+    for (const u of updates) {
+      const cell: ExcelCell = {
+        ref: u.ref,
+        row: u.row,
+        col: u.col,
+        formula: u.formula,
+        value: u.formula ? evaluateFormulaDetailed(sheet, u.formula, excelDoc, u.ref).value : u.value,
+        type: u.type,
+        style: u.style,
+      };
+      sheet.cells.set(u.ref, cell);
+      if (u.style) applyCellStyle(excelDoc, sheet, u.ref, u.style);
+      sheet.maxRow = Math.max(sheet.maxRow, u.row);
+      sheet.maxCol = Math.max(sheet.maxCol, u.col);
+      this.updateCellNode(sheet, cell);
+    }
+    if (!this.excelManualCalc()) {
+      recalculateWorkbook(excelDoc);
+      for (const updated of sheet.cells.values()) {
+        if (!updated.spillParent) this.updateCellNode(sheet, updated);
+      }
+    }
+    this.excelRange.set(event.target);
+    this.excelGrid?.setSelection(event.target);
+    this.afterExcelChange();
+  }
+
+  onGridValidationPick(item: string): void {
+    this.commitFormula(item);
   }
 
   onGridCommit(edit: ExcelGridEdit): void {
     this.selectedCell.set(edit.ref);
     this.excelFormulaDraftText.set(null);
-    this.commitFormula(edit.value);
+    this.pointPickSpan = null;
+    if (edit.fillSelection) {
+      this.commitFormula(edit.value, this.selectedExcelRefs());
+    } else {
+      this.commitFormula(edit.value);
+    }
     this.excelGrid?.redraw();
   }
 
   onGridClear(refs: string[]): void {
     const sheet = this.currentSheet();
+    const excelDoc = this.doc()?.excel;
     if (!sheet || !refs.length || this.excelReadOnly()) return;
     this.pushExcelHistory();
     for (const ref of refs) clearCell(sheet, ref, 'contents');
-    if (!this.excelManualCalc()) recalculateSheet(sheet);
+    if (!this.excelManualCalc()) {
+      if (excelDoc) recalculateWorkbook(excelDoc);
+      else recalculateSheet(sheet);
+    }
     this.excelFormulaDraftText.set(null);
     this.afterExcelChange();
   }
 
   onGridPaste(event: { ref: string; rows: string[][] }): void {
     const sheet = this.currentSheet();
+    const excelDoc = this.doc()?.excel;
     const start = parseCellRef(event.ref);
     if (!sheet || !start || !event.rows.length || this.excelReadOnly()) return;
     this.pushExcelHistory();
+    const src = this.excelClipboardSourceCell;
+    const dRowBase = src ? start.row - src.row : 0;
+    const dColBase = src ? start.col - src.col : 0;
     for (let rowOffset = 0; rowOffset < event.rows.length; rowOffset++) {
       const values = event.rows[rowOffset];
       for (let colOffset = 0; colOffset < values.length; colOffset++) {
         const ref = `${numberToColumn(start.col + colOffset)}${start.row + rowOffset}`;
-        this.writeGridCell(sheet, ref, values[colOffset]);
+        let rawVal = values[colOffset];
+        if (src && rawVal.startsWith('=')) {
+          rawVal = shiftFormulaRefs(rawVal, dRowBase, dColBase);
+        }
+        this.writeGridCell(sheet, ref, rawVal, excelDoc);
       }
     }
-    if (!this.excelManualCalc()) recalculateSheet(sheet);
+    if (!this.excelManualCalc()) {
+      if (excelDoc) recalculateWorkbook(excelDoc);
+      else recalculateSheet(sheet);
+      for (const updated of sheet.cells.values()) {
+        if (!updated.spillParent) this.updateCellNode(sheet, updated);
+      }
+    }
     this.excelFormulaDraftText.set(null);
     this.afterExcelChange();
   }
@@ -16224,19 +16657,27 @@ export class OfficeWebappComponent implements OnDestroy {
     this.toggleExcelComments();
   }
 
-  private writeGridCell(sheet: ExcelSheet, ref: string, value: string): void {
+  private writeGridCell(sheet: ExcelSheet, ref: string, value: string, excelDoc?: ExcelDocument): void {
     const parsed = parseCellRef(ref);
     if (!parsed) return;
-    const formula = value.startsWith('=') ? value : undefined;
-    const display = formula ? evaluateFormula(sheet, formula) : value;
+    const isFormula = value.startsWith('=');
     const existing = sheet.cells.get(ref);
     const cell: ExcelCell = existing ?? { ref, row: parsed.row, col: parsed.col, value: '', type: 'empty' };
-    cell.formula = formula;
-    cell.value = display;
-    if (formula) {
-      cell.type = display.startsWith('#') ? 'error' : 'number';
+    delete cell.spillParent;
+    if (isFormula) {
+      const res = evaluateFormulaDetailed(sheet, value, excelDoc, ref);
+      cell.formula = value;
+      cell.value = res.value;
+      cell.type = res.type;
     } else {
-      cell.type = value.trim() !== '' && Number.isFinite(Number(value.replace(/,/g, ''))) ? 'number' : value.trim() ? 'string' : 'empty';
+      const p = parseUserCellInput(value);
+      cell.formula = undefined;
+      cell.value = p.value;
+      cell.type = p.type;
+      if (p.suggestedFormat && excelDoc && !cell.style?.numberFormat) {
+        sheet.cells.set(ref, cell);
+        applyCellStyle(excelDoc, sheet, ref, { numberFormat: p.suggestedFormat });
+      }
     }
     sheet.cells.set(ref, cell);
     sheet.maxRow = Math.max(sheet.maxRow, parsed.row);
@@ -16472,11 +16913,19 @@ export class OfficeWebappComponent implements OnDestroy {
     if (cell.formula) {
       cellNode.children.push({ name: 'f', attrs: {}, text: cell.formula.slice(1), children: [] });
     }
-    if (cell.value !== '') {
-      cellNode.children.push({ name: 'v', attrs: {}, text: cell.value, children: [] });
+    if (cell.type === 'boolean') {
+      cellNode.attrs['t'] = 'b';
+      cellNode.children.push({ name: 'v', attrs: {}, text: cell.value.toUpperCase() === 'TRUE' ? '1' : '0', children: [] });
+    } else if (cell.type === 'error') {
+      cellNode.attrs['t'] = 'e';
+      cellNode.children.push({ name: 'v', attrs: {}, text: cell.value || '#VALUE!', children: [] });
+    } else if (cell.type === 'string') {
+      cellNode.attrs['t'] = 'str';
+      if (cell.value !== '') cellNode.children.push({ name: 'v', attrs: {}, text: cell.value, children: [] });
+    } else {
+      delete cellNode.attrs['t'];
+      if (cell.value !== '') cellNode.children.push({ name: 'v', attrs: {}, text: cell.value, children: [] });
     }
-    if (cell.type === 'string') cellNode.attrs['t'] = 'str';
-    else delete cellNode.attrs['t'];
     cell.xmlNode = cellNode;
   }
 
@@ -16537,6 +16986,9 @@ export class OfficeWebappComponent implements OnDestroy {
     this.smartArtOpen.set(false);
     this.smartArtShape.set(null);
     this.smartArtDraft.set([]);
+    this.excelTraceArrows.set([]);
+    this.excelClipboardRange.set(null);
+    this.pointPickSpan = null;
     if (doc.word) this.loadHeaderFooter();
     this.resetView();
     if (doc.app === 'pdf') {
