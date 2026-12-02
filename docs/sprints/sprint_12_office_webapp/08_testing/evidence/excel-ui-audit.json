@@ -1,0 +1,2394 @@
+{
+  "generatedAt": "2026-12-02T01:58:09.965Z",
+  "ribbonTabsDesktop1440": [
+    {
+      "tab": "Trang chủ",
+      "mode": "classic-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 179,
+        "width": 1416,
+        "height": 98
+      },
+      "ribScrollW": 1439,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": true,
+      "horizontalScrollbarPx": 10,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [
+        {
+          "text": "Hoàn tác",
+          "lblBottom": 174,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1414
+        },
+        {
+          "text": "Bảng tạm",
+          "lblBottom": 178,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1414
+        },
+        {
+          "text": "Phông chữ",
+          "lblBottom": 174,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1414
+        },
+        {
+          "text": "Căn chỉnh",
+          "lblBottom": 174,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1414
+        },
+        {
+          "text": "Định dạng số",
+          "lblBottom": 174,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1414
+        },
+        {
+          "text": "Kiểu",
+          "lblBottom": 174,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1414
+        },
+        {
+          "text": "Ô",
+          "lblBottom": 174,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1414
+        },
+        {
+          "text": "Chỉnh sửa",
+          "lblBottom": 178,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1414
+        }
+      ],
+      "caretOcclusions": [
+        {
+          "dataId": "excelSort",
+          "text": "Sắp xếp & Lọc",
+          "btnRight": 1411,
+          "caretLeft": 1393
+        }
+      ],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Chèn",
+      "mode": "classic-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 179,
+        "width": 1416,
+        "height": 98
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Bố cục trang",
+      "mode": "classic-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 179,
+        "width": 1416,
+        "height": 98
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Công thức",
+      "mode": "classic-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 179,
+        "width": 1416,
+        "height": 98
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Dữ liệu",
+      "mode": "classic-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 179,
+        "width": 1416,
+        "height": 98
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Xem lại",
+      "mode": "classic-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 179,
+        "width": 1416,
+        "height": 98
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Xem",
+      "mode": "classic-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 179,
+        "width": 1416,
+        "height": 98
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Trợ giúp",
+      "mode": "classic-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 179,
+        "width": 1416,
+        "height": 98
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    }
+  ],
+  "ribbonTabsDesktop1280": [
+    {
+      "tab": "Trang chủ",
+      "mode": "classic-1280",
+      "vw": 1280,
+      "vh": 800,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1268,
+        "bottom": 179,
+        "width": 1256,
+        "height": 98
+      },
+      "ribScrollW": 1439,
+      "ribClientW": 1254,
+      "hasHorizontalOverflow": true,
+      "horizontalScrollbarPx": 10,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [
+        {
+          "text": "Hoàn tác",
+          "lblBottom": 174,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1254
+        },
+        {
+          "text": "Bảng tạm",
+          "lblBottom": 178,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1254
+        },
+        {
+          "text": "Phông chữ",
+          "lblBottom": 174,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1254
+        },
+        {
+          "text": "Căn chỉnh",
+          "lblBottom": 174,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1254
+        },
+        {
+          "text": "Định dạng số",
+          "lblBottom": 174,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1254
+        },
+        {
+          "text": "Kiểu",
+          "lblBottom": 174,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1254
+        },
+        {
+          "text": "Ô",
+          "lblBottom": 174,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1254
+        },
+        {
+          "text": "Chỉnh sửa",
+          "lblBottom": 178,
+          "ribClientBottom": 168,
+          "ribScrollW": 1439,
+          "ribClientW": 1254
+        }
+      ],
+      "caretOcclusions": [
+        {
+          "dataId": "excelFormat",
+          "text": "Định dạng",
+          "btnRight": 1240,
+          "caretLeft": 1233
+        },
+        {
+          "dataId": "excelAutoSum",
+          "text": "AutoSum",
+          "btnRight": 1310,
+          "caretLeft": 1233
+        }
+      ],
+      "clippedControls": [
+        {
+          "dataId": "excelAutoSum",
+          "text": "AutoSum",
+          "right": 1310,
+          "ribRight": 1268,
+          "vw": 1280
+        },
+        {
+          "dataId": "excelClear",
+          "text": "Xóa",
+          "right": 1411,
+          "ribRight": 1268,
+          "vw": 1280
+        },
+        {
+          "dataId": "excelSort",
+          "text": "Sắp xếp & Lọc",
+          "right": 1411,
+          "ribRight": 1268,
+          "vw": 1280
+        },
+        {
+          "dataId": "excelFind",
+          "text": "Tìm & Chọn",
+          "right": 1411,
+          "ribRight": 1268,
+          "vw": 1280
+        }
+      ],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Chèn",
+      "mode": "classic-1280",
+      "vw": 1280,
+      "vh": 800,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1268,
+        "bottom": 179,
+        "width": 1256,
+        "height": 98
+      },
+      "ribScrollW": 1254,
+      "ribClientW": 1254,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Bố cục trang",
+      "mode": "classic-1280",
+      "vw": 1280,
+      "vh": 800,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1268,
+        "bottom": 179,
+        "width": 1256,
+        "height": 98
+      },
+      "ribScrollW": 1254,
+      "ribClientW": 1254,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Công thức",
+      "mode": "classic-1280",
+      "vw": 1280,
+      "vh": 800,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1268,
+        "bottom": 179,
+        "width": 1256,
+        "height": 98
+      },
+      "ribScrollW": 1254,
+      "ribClientW": 1254,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Dữ liệu",
+      "mode": "classic-1280",
+      "vw": 1280,
+      "vh": 800,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1268,
+        "bottom": 179,
+        "width": 1256,
+        "height": 98
+      },
+      "ribScrollW": 1254,
+      "ribClientW": 1254,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Xem lại",
+      "mode": "classic-1280",
+      "vw": 1280,
+      "vh": 800,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1268,
+        "bottom": 179,
+        "width": 1256,
+        "height": 98
+      },
+      "ribScrollW": 1254,
+      "ribClientW": 1254,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Xem",
+      "mode": "classic-1280",
+      "vw": 1280,
+      "vh": 800,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1268,
+        "bottom": 179,
+        "width": 1256,
+        "height": 98
+      },
+      "ribScrollW": 1254,
+      "ribClientW": 1254,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Trợ giúp",
+      "mode": "classic-1280",
+      "vw": 1280,
+      "vh": 800,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1268,
+        "bottom": 179,
+        "width": 1256,
+        "height": 98
+      },
+      "ribScrollW": 1254,
+      "ribClientW": 1254,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    }
+  ],
+  "ribbonSingleLine1440": [
+    {
+      "tab": "Trang chủ",
+      "mode": "single-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 125,
+        "width": 1416,
+        "height": 44
+      },
+      "ribScrollW": 2120,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": true,
+      "horizontalScrollbarPx": 10,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [
+        {
+          "dataId": "excelDecInc",
+          "text": "Tăng số thập phân",
+          "btnRight": 1413,
+          "caretLeft": 1391
+        },
+        {
+          "dataId": "excelDecDec",
+          "text": "Giảm số thập phân",
+          "btnRight": 1439,
+          "caretLeft": 1391
+        }
+      ],
+      "clippedControls": [
+        {
+          "dataId": "excelDecDec",
+          "text": "Giảm số thập phân",
+          "right": 1439,
+          "ribRight": 1428,
+          "vw": 1440
+        },
+        {
+          "dataId": "excelCf",
+          "text": "Định dạng có điều kiện",
+          "right": 1545,
+          "ribRight": 1428,
+          "vw": 1440
+        },
+        {
+          "dataId": "excelTableFmt",
+          "text": "Định dạng bảng",
+          "right": 1638,
+          "ribRight": 1428,
+          "vw": 1440
+        },
+        {
+          "dataId": "excelCellStyles",
+          "text": "Kiểu ô",
+          "right": 1702,
+          "ribRight": 1428,
+          "vw": 1440
+        },
+        {
+          "dataId": "excelInsert",
+          "text": "Chèn",
+          "right": 1773,
+          "ribRight": 1428,
+          "vw": 1440
+        },
+        {
+          "dataId": "excelDelete",
+          "text": "Xóa",
+          "right": 1824,
+          "ribRight": 1428,
+          "vw": 1440
+        },
+        {
+          "dataId": "excelFormat",
+          "text": "Định dạng",
+          "right": 1911,
+          "ribRight": 1428,
+          "vw": 1440
+        },
+        {
+          "dataId": "excelAutoSum",
+          "text": "AutoSum",
+          "right": 2004,
+          "ribRight": 1428,
+          "vw": 1440
+        },
+        {
+          "dataId": "excelClear",
+          "text": "Xóa",
+          "right": 2032,
+          "ribRight": 1428,
+          "vw": 1440
+        },
+        {
+          "dataId": "excelSort",
+          "text": "Sắp xếp & Lọc",
+          "right": 2060,
+          "ribRight": 1428,
+          "vw": 1440
+        },
+        {
+          "dataId": "excelFind",
+          "text": "Tìm & Chọn",
+          "right": 2088,
+          "ribRight": 1428,
+          "vw": 1440
+        }
+      ],
+      "truncatedLabels": [
+        {
+          "text": "Định dạng có điều kiện",
+          "scrollW": 123,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "Định dạng bảng",
+          "scrollW": 86,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        }
+      ]
+    },
+    {
+      "tab": "Chèn",
+      "mode": "single-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 125,
+        "width": 1416,
+        "height": 44
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": [
+        {
+          "text": "Bình luận mới",
+          "scrollW": 73,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        }
+      ]
+    },
+    {
+      "tab": "Bố cục trang",
+      "mode": "single-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 125,
+        "width": 1416,
+        "height": 44
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": [
+        {
+          "text": "Bố cục trang",
+          "scrollW": 67,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        }
+      ]
+    },
+    {
+      "tab": "Công thức",
+      "mode": "single-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 125,
+        "width": 1416,
+        "height": 44
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Dữ liệu",
+      "mode": "single-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 125,
+        "width": 1416,
+        "height": 44
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": [
+        {
+          "text": "Kiểm tra dữ liệu",
+          "scrollW": 84,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "Tìm trong sheet",
+          "scrollW": 84,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        }
+      ]
+    },
+    {
+      "tab": "Xem lại",
+      "mode": "single-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 125,
+        "width": 1416,
+        "height": 44
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": [
+        {
+          "text": "Hiện bình luận",
+          "scrollW": 77,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "Thống kê Workbook",
+          "scrollW": 108,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        }
+      ]
+    },
+    {
+      "tab": "Xem",
+      "mode": "single-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 125,
+        "width": 1416,
+        "height": 44
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": [
+        {
+          "text": "Bình thường",
+          "scrollW": 66,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "Bố cục trang",
+          "scrollW": 67,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "Xem trước ngắt trang",
+          "scrollW": 114,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "Cố định ngăn",
+          "scrollW": 71,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        }
+      ]
+    },
+    {
+      "tab": "Trợ giúp",
+      "mode": "single-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 125,
+        "width": 1416,
+        "height": 44
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": [
+        {
+          "text": "Thông tin tệp",
+          "scrollW": 72,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "Thống kê Workbook",
+          "scrollW": 108,
+          "clientW": 62,
+          "scrollH": 15,
+          "clientH": 14,
+          "whiteSpace": "nowrap"
+        }
+      ]
+    }
+  ],
+  "ribbonOverlay1440": {
+    "tab": "Trang chủ",
+    "mode": "tabs-overlay-1440",
+    "vw": 1440,
+    "vh": 900,
+    "ribRect": {
+      "left": 12,
+      "top": 81,
+      "right": 1428,
+      "bottom": 179,
+      "width": 1416,
+      "height": 98
+    },
+    "ribScrollW": 1439,
+    "ribClientW": 1414,
+    "hasHorizontalOverflow": true,
+    "horizontalScrollbarPx": 10,
+    "hasOverflowBtn": false,
+    "isOverlay": true,
+    "overlapsTabstripPx": 0,
+    "overlapsFormulaBarPx": 100,
+    "groupLabelsOccluded": [
+      {
+        "text": "Hoàn tác",
+        "lblBottom": 174,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 1414
+      },
+      {
+        "text": "Bảng tạm",
+        "lblBottom": 178,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 1414
+      },
+      {
+        "text": "Phông chữ",
+        "lblBottom": 174,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 1414
+      },
+      {
+        "text": "Căn chỉnh",
+        "lblBottom": 174,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 1414
+      },
+      {
+        "text": "Định dạng số",
+        "lblBottom": 174,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 1414
+      },
+      {
+        "text": "Kiểu",
+        "lblBottom": 174,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 1414
+      },
+      {
+        "text": "Ô",
+        "lblBottom": 174,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 1414
+      },
+      {
+        "text": "Chỉnh sửa",
+        "lblBottom": 178,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 1414
+      }
+    ],
+    "caretOcclusions": [
+      {
+        "dataId": "excelSort",
+        "text": "Sắp xếp & Lọc",
+        "btnRight": 1411,
+        "caretLeft": 1393
+      }
+    ],
+    "clippedControls": [],
+    "truncatedLabels": []
+  },
+  "panelsDesktop1440": [
+    {
+      "panel": "excelFormat",
+      "viewport": "1440x900",
+      "className": "op-pivot-panel",
+      "position": "static",
+      "rect": {
+        "left": 1107,
+        "top": 222,
+        "right": 1427,
+        "bottom": 842,
+        "width": 320,
+        "height": 620
+      },
+      "scrollWidth": 319,
+      "clientWidth": 319,
+      "hasHorizontalOverflow": false,
+      "overflowingChildren": [],
+      "headerClass": "op-chart-head",
+      "headerPosition": "static",
+      "closeIsIconBtn": false,
+      "closeText": "Đóng",
+      "primaryCtaCount": 0,
+      "textBtnCount": 31,
+      "nativeInputs": 6,
+      "chartActiveIndicator": false,
+      "svgHardcodedColors": [],
+      "overlapsChrome": {
+        "titlebar": null,
+        "tabstrip": null,
+        "ribbon": null,
+        "formulaBar": null,
+        "sheetBar": null,
+        "statusbar": null
+      }
+    },
+    {
+      "panel": "excelData",
+      "viewport": "1440x900",
+      "className": "op-pivot-panel",
+      "position": "static",
+      "rect": {
+        "left": 1107,
+        "top": 222,
+        "right": 1427,
+        "bottom": 842,
+        "width": 320,
+        "height": 620
+      },
+      "scrollWidth": 304,
+      "clientWidth": 304,
+      "hasHorizontalOverflow": false,
+      "overflowingChildren": [],
+      "headerClass": "op-chart-head",
+      "headerPosition": "static",
+      "closeIsIconBtn": false,
+      "closeText": "Đóng",
+      "primaryCtaCount": 0,
+      "textBtnCount": 34,
+      "nativeInputs": 0,
+      "chartActiveIndicator": false,
+      "svgHardcodedColors": [],
+      "overlapsChrome": {
+        "titlebar": null,
+        "tabstrip": null,
+        "ribbon": null,
+        "formulaBar": null,
+        "sheetBar": null,
+        "statusbar": null
+      }
+    },
+    {
+      "panel": "cf",
+      "viewport": "1440x900",
+      "className": "op-pivot-panel",
+      "position": "static",
+      "rect": {
+        "left": 1107,
+        "top": 222,
+        "right": 1427,
+        "bottom": 842,
+        "width": 320,
+        "height": 620
+      },
+      "scrollWidth": 319,
+      "clientWidth": 319,
+      "hasHorizontalOverflow": false,
+      "overflowingChildren": [],
+      "headerClass": "op-chart-head",
+      "headerPosition": "static",
+      "closeIsIconBtn": false,
+      "closeText": "Đóng",
+      "primaryCtaCount": 0,
+      "textBtnCount": 3,
+      "nativeInputs": 2,
+      "chartActiveIndicator": false,
+      "svgHardcodedColors": [],
+      "overlapsChrome": {
+        "titlebar": null,
+        "tabstrip": null,
+        "ribbon": null,
+        "formulaBar": null,
+        "sheetBar": null,
+        "statusbar": null
+      }
+    },
+    {
+      "panel": "table",
+      "viewport": "1440x900",
+      "className": "op-pivot-panel",
+      "position": "static",
+      "rect": {
+        "left": 1107,
+        "top": 222,
+        "right": 1427,
+        "bottom": 842,
+        "width": 320,
+        "height": 620
+      },
+      "scrollWidth": 319,
+      "clientWidth": 319,
+      "hasHorizontalOverflow": false,
+      "overflowingChildren": [],
+      "headerClass": "op-chart-head",
+      "headerPosition": "static",
+      "closeIsIconBtn": false,
+      "closeText": "Đóng",
+      "primaryCtaCount": 0,
+      "textBtnCount": 2,
+      "nativeInputs": 0,
+      "chartActiveIndicator": false,
+      "svgHardcodedColors": [],
+      "overlapsChrome": {
+        "titlebar": null,
+        "tabstrip": null,
+        "ribbon": null,
+        "formulaBar": null,
+        "sheetBar": null,
+        "statusbar": null
+      }
+    },
+    {
+      "panel": "pivot",
+      "viewport": "1440x900",
+      "className": "op-pivot-panel",
+      "position": "static",
+      "rect": {
+        "left": 1107,
+        "top": 222,
+        "right": 1427,
+        "bottom": 842,
+        "width": 320,
+        "height": 620
+      },
+      "scrollWidth": 319,
+      "clientWidth": 319,
+      "hasHorizontalOverflow": false,
+      "overflowingChildren": [],
+      "headerClass": "op-chart-head",
+      "headerPosition": "static",
+      "closeIsIconBtn": false,
+      "closeText": "Đóng",
+      "primaryCtaCount": 0,
+      "textBtnCount": 2,
+      "nativeInputs": 1,
+      "chartActiveIndicator": false,
+      "svgHardcodedColors": [],
+      "overlapsChrome": {
+        "titlebar": null,
+        "tabstrip": null,
+        "ribbon": null,
+        "formulaBar": null,
+        "sheetBar": null,
+        "statusbar": null
+      }
+    },
+    {
+      "panel": "chart",
+      "viewport": "1440x900",
+      "className": "op-chart-panel",
+      "position": "static",
+      "rect": {
+        "left": 1107,
+        "top": 222,
+        "right": 1427,
+        "bottom": 842,
+        "width": 320,
+        "height": 620
+      },
+      "scrollWidth": 319,
+      "clientWidth": 319,
+      "hasHorizontalOverflow": false,
+      "overflowingChildren": [],
+      "headerClass": "op-chart-head",
+      "headerPosition": "static",
+      "closeIsIconBtn": false,
+      "closeText": "Đóng",
+      "primaryCtaCount": 0,
+      "textBtnCount": 8,
+      "nativeInputs": 1,
+      "chartActiveIndicator": false,
+      "svgHardcodedColors": [
+        {
+          "tag": "line",
+          "fill": null,
+          "stroke": "#9ca3af"
+        },
+        {
+          "tag": "line",
+          "fill": null,
+          "stroke": "#9ca3af"
+        },
+        {
+          "tag": "text",
+          "fill": "#6b7280",
+          "stroke": null
+        },
+        {
+          "tag": "text",
+          "fill": "#6b7280",
+          "stroke": null
+        },
+        {
+          "tag": "text",
+          "fill": "#6b7280",
+          "stroke": null
+        },
+        {
+          "tag": "text",
+          "fill": "#6b7280",
+          "stroke": null
+        },
+        {
+          "tag": "text",
+          "fill": "#6b7280",
+          "stroke": null
+        },
+        {
+          "tag": "text",
+          "fill": "#6b7280",
+          "stroke": null
+        }
+      ],
+      "overlapsChrome": {
+        "titlebar": null,
+        "tabstrip": null,
+        "ribbon": null,
+        "formulaBar": null,
+        "sheetBar": null,
+        "statusbar": null
+      }
+    },
+    {
+      "panel": "dv",
+      "viewport": "1440x900",
+      "className": "op-pivot-panel",
+      "position": "static",
+      "rect": {
+        "left": 1107,
+        "top": 222,
+        "right": 1427,
+        "bottom": 842,
+        "width": 320,
+        "height": 620
+      },
+      "scrollWidth": 319,
+      "clientWidth": 319,
+      "hasHorizontalOverflow": false,
+      "overflowingChildren": [],
+      "headerClass": "op-chart-head",
+      "headerPosition": "static",
+      "closeIsIconBtn": false,
+      "closeText": "Đóng",
+      "primaryCtaCount": 0,
+      "textBtnCount": 2,
+      "nativeInputs": 1,
+      "chartActiveIndicator": false,
+      "svgHardcodedColors": [],
+      "overlapsChrome": {
+        "titlebar": null,
+        "tabstrip": null,
+        "ribbon": null,
+        "formulaBar": null,
+        "sheetBar": null,
+        "statusbar": null
+      }
+    },
+    {
+      "panel": "excelComments",
+      "viewport": "1440x900",
+      "className": "op-pivot-panel op-excel-pane",
+      "position": "static",
+      "rect": {
+        "left": 1107,
+        "top": 222,
+        "right": 1427,
+        "bottom": 842,
+        "width": 320,
+        "height": 620
+      },
+      "scrollWidth": 319,
+      "clientWidth": 319,
+      "hasHorizontalOverflow": false,
+      "overflowingChildren": [],
+      "headerClass": "op-chart-head",
+      "headerPosition": "static",
+      "closeIsIconBtn": false,
+      "closeText": "Đóng",
+      "primaryCtaCount": 0,
+      "textBtnCount": 3,
+      "nativeInputs": 0,
+      "chartActiveIndicator": false,
+      "svgHardcodedColors": [],
+      "overlapsChrome": {
+        "titlebar": null,
+        "tabstrip": null,
+        "ribbon": null,
+        "formulaBar": null,
+        "sheetBar": null,
+        "statusbar": null
+      }
+    },
+    {
+      "panel": "excelStats",
+      "viewport": "1440x900",
+      "className": "op-pivot-panel op-excel-pane",
+      "position": "static",
+      "rect": {
+        "left": 1107,
+        "top": 222,
+        "right": 1427,
+        "bottom": 842,
+        "width": 320,
+        "height": 620
+      },
+      "scrollWidth": 319,
+      "clientWidth": 319,
+      "hasHorizontalOverflow": false,
+      "overflowingChildren": [],
+      "headerClass": "op-chart-head",
+      "headerPosition": "static",
+      "closeIsIconBtn": false,
+      "closeText": "Đóng",
+      "primaryCtaCount": 0,
+      "textBtnCount": 1,
+      "nativeInputs": 0,
+      "chartActiveIndicator": false,
+      "svgHardcodedColors": [],
+      "overlapsChrome": {
+        "titlebar": null,
+        "tabstrip": null,
+        "ribbon": null,
+        "formulaBar": null,
+        "sheetBar": null,
+        "statusbar": null
+      }
+    }
+  ],
+  "panelChartDark1440": {
+    "panel": "chart-dark",
+    "viewport": "1440x900-dark",
+    "className": "op-chart-panel",
+    "position": "static",
+    "rect": {
+      "left": 1107,
+      "top": 222,
+      "right": 1427,
+      "bottom": 842,
+      "width": 320,
+      "height": 620
+    },
+    "scrollWidth": 319,
+    "clientWidth": 319,
+    "hasHorizontalOverflow": false,
+    "overflowingChildren": [],
+    "headerClass": "op-chart-head",
+    "headerPosition": "static",
+    "closeIsIconBtn": false,
+    "closeText": "Đóng",
+    "primaryCtaCount": 0,
+    "textBtnCount": 8,
+    "nativeInputs": 1,
+    "chartActiveIndicator": false,
+    "svgHardcodedColors": [
+      {
+        "tag": "line",
+        "fill": null,
+        "stroke": "#9ca3af"
+      },
+      {
+        "tag": "line",
+        "fill": null,
+        "stroke": "#9ca3af"
+      },
+      {
+        "tag": "text",
+        "fill": "#6b7280",
+        "stroke": null
+      },
+      {
+        "tag": "text",
+        "fill": "#6b7280",
+        "stroke": null
+      },
+      {
+        "tag": "text",
+        "fill": "#6b7280",
+        "stroke": null
+      },
+      {
+        "tag": "text",
+        "fill": "#6b7280",
+        "stroke": null
+      },
+      {
+        "tag": "text",
+        "fill": "#6b7280",
+        "stroke": null
+      },
+      {
+        "tag": "text",
+        "fill": "#6b7280",
+        "stroke": null
+      }
+    ],
+    "overlapsChrome": {
+      "titlebar": null,
+      "tabstrip": null,
+      "ribbon": null,
+      "formulaBar": null,
+      "sheetBar": null,
+      "statusbar": null
+    }
+  },
+  "panelTablet1024": {
+    "panel": "excelFormat-tablet",
+    "viewport": "1024x768",
+    "className": "op-pivot-panel",
+    "position": "fixed",
+    "rect": {
+      "left": 704,
+      "top": 79,
+      "right": 1024,
+      "bottom": 847,
+      "width": 320,
+      "height": 768
+    },
+    "scrollWidth": 319,
+    "clientWidth": 319,
+    "hasHorizontalOverflow": false,
+    "overflowingChildren": [],
+    "headerClass": "op-chart-head",
+    "headerPosition": "static",
+    "closeIsIconBtn": false,
+    "closeText": "Đóng",
+    "primaryCtaCount": 0,
+    "textBtnCount": 31,
+    "nativeInputs": 6,
+    "chartActiveIndicator": false,
+    "svgHardcodedColors": [],
+    "overlapsChrome": {
+      "titlebar": null,
+      "tabstrip": null,
+      "ribbon": {
+        "ox": 308,
+        "oy": 98
+      },
+      "formulaBar": {
+        "ox": 308,
+        "oy": 32
+      },
+      "sheetBar": {
+        "ox": 308,
+        "oy": 32
+      },
+      "statusbar": {
+        "ox": 320,
+        "oy": 26
+      }
+    }
+  },
+  "panelMobile390": {
+    "panel": "dv-mobile",
+    "viewport": "390x844",
+    "className": "op-pivot-panel",
+    "position": "fixed",
+    "rect": {
+      "left": 0,
+      "top": 48,
+      "right": 390,
+      "bottom": 892,
+      "width": 390,
+      "height": 844
+    },
+    "scrollWidth": 389,
+    "clientWidth": 389,
+    "hasHorizontalOverflow": false,
+    "overflowingChildren": [],
+    "headerClass": "op-chart-head",
+    "headerPosition": "static",
+    "closeIsIconBtn": false,
+    "closeText": "Đóng",
+    "primaryCtaCount": 0,
+    "textBtnCount": 2,
+    "nativeInputs": 1,
+    "chartActiveIndicator": false,
+    "svgHardcodedColors": [],
+    "overlapsChrome": {
+      "titlebar": null,
+      "tabstrip": {
+        "ox": 390,
+        "oy": 44
+      },
+      "ribbon": {
+        "ox": 382,
+        "oy": 48
+      },
+      "formulaBar": {
+        "ox": 382,
+        "oy": 40
+      },
+      "sheetBar": {
+        "ox": 382,
+        "oy": 44
+      },
+      "statusbar": {
+        "ox": 390,
+        "oy": 44
+      }
+    }
+  },
+  "sharedDrawers1440": [
+    {
+      "kind": "fileMenu",
+      "drop": {
+        "left": 10,
+        "top": 79,
+        "right": 278,
+        "bottom": 498
+      },
+      "flyout": {
+        "left": 281,
+        "top": 117,
+        "right": 525,
+        "bottom": 232
+      }
+    },
+    {
+      "panel": "infoDrawer",
+      "viewport": "1440x900",
+      "className": "op-info-drawer",
+      "position": "absolute",
+      "rect": {
+        "left": 1120,
+        "top": 185,
+        "right": 1440,
+        "bottom": 874,
+        "width": 320,
+        "height": 689
+      },
+      "scrollWidth": 319,
+      "clientWidth": 319,
+      "hasHorizontalOverflow": false,
+      "overflowingChildren": [],
+      "headerClass": "op-info-head",
+      "headerPosition": "static",
+      "closeIsIconBtn": true,
+      "closeText": "",
+      "primaryCtaCount": 0,
+      "textBtnCount": 0,
+      "nativeInputs": 0,
+      "chartActiveIndicator": false,
+      "svgHardcodedColors": [],
+      "overlapsChrome": {
+        "titlebar": null,
+        "tabstrip": null,
+        "ribbon": null,
+        "formulaBar": {
+          "ox": 308,
+          "oy": 32
+        },
+        "sheetBar": {
+          "ox": 308,
+          "oy": 32
+        },
+        "statusbar": null
+      }
+    },
+    {
+      "panel": "settingsDrawer",
+      "viewport": "1440x900",
+      "className": "op-comments-panel op-settings-panel",
+      "position": "absolute",
+      "rect": {
+        "left": 1119,
+        "top": 185,
+        "right": 1440,
+        "bottom": 874,
+        "width": 321,
+        "height": 689
+      },
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "hasHorizontalOverflow": false,
+      "overflowingChildren": [],
+      "headerClass": "op-info-head op-settings-head",
+      "headerPosition": "static",
+      "closeIsIconBtn": true,
+      "closeText": "",
+      "primaryCtaCount": 0,
+      "textBtnCount": 1,
+      "nativeInputs": 4,
+      "chartActiveIndicator": false,
+      "svgHardcodedColors": [],
+      "overlapsChrome": {
+        "titlebar": null,
+        "tabstrip": null,
+        "ribbon": null,
+        "formulaBar": {
+          "ox": 309,
+          "oy": 32
+        },
+        "sheetBar": {
+          "ox": 309,
+          "oy": 32
+        },
+        "statusbar": null
+      }
+    }
+  ],
+  "statusBarDesktop1440": {
+    "barRect": {
+      "left": 0,
+      "top": 874,
+      "right": 1440,
+      "bottom": 900,
+      "width": 1440,
+      "height": 26
+    },
+    "spacerCount": 2,
+    "spacers": [
+      {
+        "left": 12,
+        "right": 446,
+        "width": 434
+      },
+      {
+        "left": 644,
+        "right": 1078,
+        "width": 434
+      }
+    ],
+    "children": [
+      {
+        "tag": "SPAN",
+        "cls": "op-status-spacer",
+        "text": "",
+        "left": 12,
+        "right": 446,
+        "width": 434,
+        "height": 0
+      },
+      {
+        "tag": "SPAN",
+        "cls": "op-status-hint",
+        "text": "Sẵn sàng",
+        "left": 454,
+        "right": 502,
+        "width": 48,
+        "height": 16
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "op-status-btn op-excel-stats-btn",
+        "text": "Thống kê Workbook",
+        "left": 510,
+        "right": 636,
+        "width": 127,
+        "height": 21
+      },
+      {
+        "tag": "SPAN",
+        "cls": "op-status-spacer",
+        "text": "",
+        "left": 644,
+        "right": 1078,
+        "width": 434,
+        "height": 0
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "op-status-btn op-status-view op-status-active",
+        "text": "",
+        "left": 1086,
+        "right": 1110,
+        "width": 24,
+        "height": 21
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "op-status-btn op-status-view",
+        "text": "",
+        "left": 1118,
+        "right": 1142,
+        "width": 24,
+        "height": 21
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "op-status-btn op-status-view",
+        "text": "",
+        "left": 1150,
+        "right": 1174,
+        "width": 24,
+        "height": 21
+      },
+      {
+        "tag": "SPAN",
+        "cls": "op-status-sep",
+        "text": "",
+        "left": 1184,
+        "right": 1185,
+        "width": 1,
+        "height": 13
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "op-status-btn op-status-zoom-btn",
+        "text": "",
+        "left": 1195,
+        "right": 1217,
+        "width": 22,
+        "height": 21
+      },
+      {
+        "tag": "INPUT",
+        "cls": "op-status-zoom",
+        "text": "",
+        "left": 1225,
+        "right": 1321,
+        "width": 96,
+        "height": 16
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "op-status-btn op-status-zoom-btn",
+        "text": "",
+        "left": 1329,
+        "right": 1351,
+        "width": 22,
+        "height": 21
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "op-status-btn op-rb-pop-trigger",
+        "text": "100%",
+        "left": 1359,
+        "right": 1396,
+        "width": 37,
+        "height": 21
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "op-status-btn op-status-bg-toggle",
+        "text": "",
+        "left": 1404,
+        "right": 1428,
+        "width": 24,
+        "height": 21
+      }
+    ]
+  },
+  "statusBarMobile390": {
+    "barRect": {
+      "left": 0,
+      "top": 800,
+      "right": 390,
+      "bottom": 844,
+      "height": 44
+    },
+    "visibleChildren": [
+      {
+        "tag": "SPAN",
+        "cls": "op-status-spacer",
+        "text": "",
+        "width": 137,
+        "height": 0,
+        "left": 6,
+        "right": 143
+      },
+      {
+        "tag": "SPAN",
+        "cls": "op-status-spacer",
+        "text": "",
+        "width": 137,
+        "height": 0,
+        "left": 151,
+        "right": 288
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "op-status-btn op-rb-pop-trigger",
+        "text": "100%",
+        "width": 40,
+        "height": 40,
+        "left": 296,
+        "right": 336
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "op-status-btn op-status-bg-toggle",
+        "text": "",
+        "width": 40,
+        "height": 40,
+        "left": 344,
+        "right": 384
+      }
+    ]
+  },
+  "formulaBar1440": {
+    "inputLeft": 200,
+    "ac": {
+      "left": 184,
+      "top": 249,
+      "right": 544,
+      "bottom": 469
+    },
+    "acOffsetFromInput": -16,
+    "bar": {
+      "left": 12,
+      "top": 185,
+      "bottom": 247,
+      "height": 62
+    },
+    "hint": {
+      "left": 184,
+      "top": 249,
+      "right": 366,
+      "bottom": 275,
+      "text": "SUM(number1, [number2], ...)"
+    },
+    "hintOffsetFromInput": -16
+  },
+  "popovers1440": [
+    {
+      "name": "excelFontPicker",
+      "opened": true,
+      "rect": {
+        "left": 320,
+        "top": 119,
+        "right": 496,
+        "bottom": 421,
+        "width": 176,
+        "height": 302
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 300,
+      "clientHeight": 300,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelFontSizePicker",
+      "opened": true,
+      "rect": {
+        "left": 376,
+        "top": 119,
+        "right": 552,
+        "bottom": 397,
+        "width": 176,
+        "height": 278
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 276,
+      "clientHeight": 276,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelBorders",
+      "opened": true,
+      "rect": {
+        "left": 281,
+        "top": 152,
+        "right": 457,
+        "bottom": 320,
+        "width": 176,
+        "height": 168
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 166,
+      "clientHeight": 166,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelFillColor",
+      "opened": true,
+      "rect": {
+        "left": 321,
+        "top": 152,
+        "right": 565,
+        "bottom": 406,
+        "width": 244,
+        "height": 254
+      },
+      "outOfViewport": false,
+      "scrollWidth": 242,
+      "clientWidth": 242,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 252,
+      "clientHeight": 252,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelFontColor",
+      "opened": true,
+      "rect": {
+        "left": 361,
+        "top": 152,
+        "right": 605,
+        "bottom": 378,
+        "width": 244,
+        "height": 226
+      },
+      "outOfViewport": false,
+      "scrollWidth": 242,
+      "clientWidth": 242,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 224,
+      "clientHeight": 224,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelNumberFormat",
+      "opened": true,
+      "rect": {
+        "left": 807,
+        "top": 119,
+        "right": 983,
+        "bottom": 397,
+        "width": 176,
+        "height": 278
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 276,
+      "clientHeight": 276,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelCellStyles",
+      "opened": true,
+      "rect": {
+        "left": 827,
+        "top": 159,
+        "right": 1003,
+        "bottom": 318,
+        "width": 176,
+        "height": 159
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 157,
+      "clientHeight": 157,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelInsertMenu",
+      "opened": true,
+      "rect": {
+        "left": 908,
+        "top": 159,
+        "right": 1084,
+        "bottom": 327,
+        "width": 176,
+        "height": 168
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 166,
+      "clientHeight": 166,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelDeleteMenu",
+      "opened": true,
+      "rect": {
+        "left": 954,
+        "top": 159,
+        "right": 1130,
+        "bottom": 290,
+        "width": 176,
+        "height": 131
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 129,
+      "clientHeight": 129,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelClear",
+      "opened": true,
+      "rect": {
+        "left": 1202,
+        "top": 116,
+        "right": 1378,
+        "bottom": 219,
+        "width": 176,
+        "height": 103
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 101,
+      "clientHeight": 101,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelAutoSum",
+      "opened": true,
+      "rect": {
+        "left": 1101,
+        "top": 161,
+        "right": 1277,
+        "bottom": 348,
+        "width": 176,
+        "height": 187
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 185,
+      "clientHeight": 185,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelSortMenu",
+      "opened": true,
+      "rect": {
+        "left": 1186,
+        "top": 141,
+        "right": 1362,
+        "bottom": 253,
+        "width": 176,
+        "height": 112
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 110,
+      "clientHeight": 110,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelFreeze",
+      "opened": true,
+      "rect": {
+        "left": 385,
+        "top": 160,
+        "right": 561,
+        "bottom": 263,
+        "width": 176,
+        "height": 103
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 101,
+      "clientHeight": 101,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelAllSheets",
+      "opened": true,
+      "rect": {
+        "left": 73,
+        "top": 560,
+        "right": 249,
+        "bottom": 659,
+        "width": 176,
+        "height": 99
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 97,
+      "clientHeight": 97,
+      "hasInternalYOverflow": false
+    },
+    {
+      "name": "excelInsertFn",
+      "opened": true,
+      "rect": {
+        "left": 24,
+        "top": 160,
+        "right": 344,
+        "bottom": 550,
+        "width": 320,
+        "height": 390
+      },
+      "outOfViewport": false,
+      "scrollWidth": 340,
+      "clientWidth": 318,
+      "hasInternalXOverflow": true,
+      "scrollHeight": 373,
+      "clientHeight": 373,
+      "hasInternalYOverflow": false
+    }
+  ],
+  "viewModes1440": [
+    {
+      "mode": "pageLayout",
+      "gridClass": "op-xl"
+    },
+    {
+      "mode": "pageBreakPreview",
+      "gridClass": "op-xl"
+    }
+  ],
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": []
+  },
+  "ribbonHomeTablet1024": {
+    "tab": "Trang chủ",
+    "mode": "classic-1024",
+    "vw": 1024,
+    "vh": 768,
+    "ribRect": {
+      "left": 12,
+      "top": 81,
+      "right": 1012,
+      "bottom": 179,
+      "width": 1000,
+      "height": 98
+    },
+    "ribScrollW": 1439,
+    "ribClientW": 998,
+    "hasHorizontalOverflow": true,
+    "horizontalScrollbarPx": 10,
+    "hasOverflowBtn": false,
+    "isOverlay": false,
+    "overlapsTabstripPx": 0,
+    "overlapsFormulaBarPx": 0,
+    "groupLabelsOccluded": [
+      {
+        "text": "Hoàn tác",
+        "lblBottom": 174,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 998
+      },
+      {
+        "text": "Bảng tạm",
+        "lblBottom": 178,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 998
+      },
+      {
+        "text": "Phông chữ",
+        "lblBottom": 174,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 998
+      },
+      {
+        "text": "Căn chỉnh",
+        "lblBottom": 174,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 998
+      },
+      {
+        "text": "Định dạng số",
+        "lblBottom": 174,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 998
+      },
+      {
+        "text": "Kiểu",
+        "lblBottom": 174,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 998
+      },
+      {
+        "text": "Ô",
+        "lblBottom": 174,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 998
+      },
+      {
+        "text": "Chỉnh sửa",
+        "lblBottom": 178,
+        "ribClientBottom": 168,
+        "ribScrollW": 1439,
+        "ribClientW": 998
+      }
+    ],
+    "caretOcclusions": [
+      {
+        "dataId": "excelTableFmt",
+        "text": "Định dạng bảng",
+        "btnRight": 1026,
+        "caretLeft": 977
+      }
+    ],
+    "clippedControls": [
+      {
+        "dataId": "excelTableFmt",
+        "text": "Định dạng bảng",
+        "right": 1026,
+        "ribRight": 1012,
+        "vw": 1024
+      },
+      {
+        "dataId": "excelCellStyles",
+        "text": "Kiểu ô",
+        "right": 1072,
+        "ribRight": 1012,
+        "vw": 1024
+      },
+      {
+        "dataId": "excelInsert",
+        "text": "Chèn",
+        "right": 1129,
+        "ribRight": 1012,
+        "vw": 1024
+      },
+      {
+        "dataId": "excelDelete",
+        "text": "Xóa",
+        "right": 1175,
+        "ribRight": 1012,
+        "vw": 1024
+      },
+      {
+        "dataId": "excelFormat",
+        "text": "Định dạng",
+        "right": 1240,
+        "ribRight": 1012,
+        "vw": 1024
+      },
+      {
+        "dataId": "excelAutoSum",
+        "text": "AutoSum",
+        "right": 1310,
+        "ribRight": 1012,
+        "vw": 1024
+      },
+      {
+        "dataId": "excelClear",
+        "text": "Xóa",
+        "right": 1411,
+        "ribRight": 1012,
+        "vw": 1024
+      },
+      {
+        "dataId": "excelSort",
+        "text": "Sắp xếp & Lọc",
+        "right": 1411,
+        "ribRight": 1012,
+        "vw": 1024
+      },
+      {
+        "dataId": "excelFind",
+        "text": "Tìm & Chọn",
+        "right": 1411,
+        "ribRight": 1012,
+        "vw": 1024
+      }
+    ],
+    "truncatedLabels": []
+  }
+}

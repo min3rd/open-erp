@@ -1,0 +1,3682 @@
+{
+  "generatedAt": "2026-12-01T15:44:08.052Z",
+  "phasesRun": "shell_and_modes",
+  "inventory": {
+    "tabLabels": [
+      "Trang chủ",
+      "Chèn",
+      "Bố cục trang",
+      "Công thức",
+      "Dữ liệu",
+      "Xem lại",
+      "Xem",
+      "Trợ giúp"
+    ],
+    "classicTabs": {
+      "Trang chủ": {
+        "tab": "Trang chủ",
+        "ribbonH": 98,
+        "ribbonW": 1416,
+        "scrollOverflow": 25,
+        "groups": [
+          "undo",
+          "clipboard",
+          "font",
+          "alignment",
+          "number",
+          "styles",
+          "cells",
+          "editing"
+        ],
+        "controlCount": 48,
+        "clippedControls": [],
+        "occludedControls": [],
+        "smallTargetsDesktop": [
+          {
+            "idx": 7,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Phông chữ ô",
+            "disabled": false,
+            "w": 20,
+            "h": 10,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 9,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Cỡ chữ ô",
+            "disabled": false,
+            "w": 20,
+            "h": 10,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 31,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Định dạng số",
+            "disabled": false,
+            "w": 20,
+            "h": 10,
+            "clippedRight": false,
+            "occluded": false
+          }
+        ],
+        "controls": [
+          {
+            "idx": 0,
+            "tag": "BUTTON",
+            "dataId": "excelUndo",
+            "label": "Hoàn tác",
+            "disabled": true,
+            "w": 26,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 1,
+            "tag": "BUTTON",
+            "dataId": "excelRedo",
+            "label": "Làm lại",
+            "disabled": true,
+            "w": 26,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 2,
+            "tag": "BUTTON",
+            "dataId": "excelPaste",
+            "label": "Dán",
+            "disabled": false,
+            "w": 44,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 3,
+            "tag": "BUTTON",
+            "dataId": "excelCut",
+            "label": "Cắt",
+            "disabled": false,
+            "w": 26,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 4,
+            "tag": "BUTTON",
+            "dataId": "excelCopy",
+            "label": "Sao chép",
+            "disabled": false,
+            "w": 26,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 5,
+            "tag": "BUTTON",
+            "dataId": "excelPainter",
+            "label": "Sao chép định dạng",
+            "disabled": false,
+            "w": 26,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 6,
+            "tag": "INPUT",
+            "dataId": null,
+            "label": "Phông chữ ô",
+            "disabled": false,
+            "w": 168,
+            "h": 22,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 7,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Phông chữ ô",
+            "disabled": false,
+            "w": 20,
+            "h": 10,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 8,
+            "tag": "INPUT",
+            "dataId": null,
+            "label": "Cỡ chữ ô",
+            "disabled": false,
+            "w": 32,
+            "h": 22,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 9,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Cỡ chữ ô",
+            "disabled": false,
+            "w": 20,
+            "h": 10,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 10,
+            "tag": "BUTTON",
+            "dataId": "excelFontGrow",
+            "label": "Tăng cỡ chữ",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 11,
+            "tag": "BUTTON",
+            "dataId": "excelFontShrink",
+            "label": "Giảm cỡ chữ",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 12,
+            "tag": "BUTTON",
+            "dataId": "excelBold",
+            "label": "Đậm",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 13,
+            "tag": "BUTTON",
+            "dataId": "excelItalic",
+            "label": "Nghiêng",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 14,
+            "tag": "BUTTON",
+            "dataId": "excelUnderline",
+            "label": "Gạch chân",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 15,
+            "tag": "BUTTON",
+            "dataId": "excelDoubleUnderline",
+            "label": "Gạch chân đôi",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 16,
+            "tag": "BUTTON",
+            "dataId": "excelStrike",
+            "label": "Gạch ngang",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 17,
+            "tag": "BUTTON",
+            "dataId": "excelBorders",
+            "label": "Đường viền",
+            "disabled": false,
+            "w": 38,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 18,
+            "tag": "BUTTON",
+            "dataId": "excelFillColor",
+            "label": "Màu nền",
+            "disabled": false,
+            "w": 38,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 19,
+            "tag": "BUTTON",
+            "dataId": "excelFontColor",
+            "label": "Màu chữ",
+            "disabled": false,
+            "w": 38,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 20,
+            "tag": "BUTTON",
+            "dataId": "excelVTop",
+            "label": "Trên",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 21,
+            "tag": "BUTTON",
+            "dataId": "excelVMiddle",
+            "label": "Giữa",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 22,
+            "tag": "BUTTON",
+            "dataId": "excelVBottom",
+            "label": "Dưới",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 23,
+            "tag": "BUTTON",
+            "dataId": "excelIndentDec",
+            "label": "Giảm thụt lề",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 24,
+            "tag": "BUTTON",
+            "dataId": "excelIndentInc",
+            "label": "Tăng thụt lề",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 25,
+            "tag": "BUTTON",
+            "dataId": "excelAlignLeft",
+            "label": "Trái",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 26,
+            "tag": "BUTTON",
+            "dataId": "excelAlignCenter",
+            "label": "Giữa",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 27,
+            "tag": "BUTTON",
+            "dataId": "excelAlignRight",
+            "label": "Phải",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 28,
+            "tag": "BUTTON",
+            "dataId": "excelWrap",
+            "label": "Xuống dòng",
+            "disabled": false,
+            "w": 105,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 29,
+            "tag": "BUTTON",
+            "dataId": "excelMerge",
+            "label": "Gộp & căn giữa",
+            "disabled": false,
+            "w": 105,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 30,
+            "tag": "INPUT",
+            "dataId": null,
+            "label": "Định dạng số",
+            "disabled": false,
+            "w": 96,
+            "h": 22,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 31,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Định dạng số",
+            "disabled": false,
+            "w": 20,
+            "h": 10,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 32,
+            "tag": "BUTTON",
+            "dataId": "excelCurrency",
+            "label": "Kế toán (₫)",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 33,
+            "tag": "BUTTON",
+            "dataId": "excelPercent",
+            "label": "Phần trăm (%)",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 34,
+            "tag": "BUTTON",
+            "dataId": "excelComma",
+            "label": "Dấu phân cách (,)",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 35,
+            "tag": "BUTTON",
+            "dataId": "excelDecInc",
+            "label": "Tăng số thập phân",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 36,
+            "tag": "BUTTON",
+            "dataId": "excelDecDec",
+            "label": "Giảm số thập phân",
+            "disabled": false,
+            "w": 24,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 37,
+            "tag": "BUTTON",
+            "dataId": "excelCf",
+            "label": "Định dạng có điều kiện",
+            "disabled": false,
+            "w": 74,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 38,
+            "tag": "BUTTON",
+            "dataId": "excelTableFmt",
+            "label": "Định dạng bảng",
+            "disabled": false,
+            "w": 74,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 39,
+            "tag": "BUTTON",
+            "dataId": "excelCellStyles",
+            "label": "Kiểu ô",
+            "disabled": false,
+            "w": 44,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 40,
+            "tag": "BUTTON",
+            "dataId": "excelInsert",
+            "label": "Chèn",
+            "disabled": false,
+            "w": 44,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 41,
+            "tag": "BUTTON",
+            "dataId": "excelDelete",
+            "label": "Xóa",
+            "disabled": false,
+            "w": 44,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 42,
+            "tag": "BUTTON",
+            "dataId": "excelFormat",
+            "label": "Định dạng",
+            "disabled": false,
+            "w": 63,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 43,
+            "tag": "BUTTON",
+            "dataId": "excelAutoSum",
+            "label": "AutoSum",
+            "disabled": false,
+            "w": 57,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 44,
+            "tag": "BUTTON",
+            "dataId": "excelClear",
+            "label": "Xóa",
+            "disabled": false,
+            "w": 99,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 45,
+            "tag": "BUTTON",
+            "dataId": "excelSort",
+            "label": "Sắp xếp & Lọc",
+            "disabled": false,
+            "w": 99,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 46,
+            "tag": "BUTTON",
+            "dataId": "excelFind",
+            "label": "Tìm & Chọn",
+            "disabled": false,
+            "w": 99,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 47,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Hiển thị ribbon",
+            "disabled": false,
+            "w": 28,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          }
+        ]
+      },
+      "Chèn": {
+        "tab": "Chèn",
+        "ribbonH": 98,
+        "ribbonW": 1416,
+        "scrollOverflow": 0,
+        "groups": [
+          "tables",
+          "illustrations",
+          "comments"
+        ],
+        "controlCount": 5,
+        "clippedControls": [],
+        "occludedControls": [],
+        "smallTargetsDesktop": [],
+        "controls": [
+          {
+            "idx": 0,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Pivot",
+            "disabled": false,
+            "w": 44,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 1,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Bảng",
+            "disabled": false,
+            "w": 44,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 2,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Biểu đồ",
+            "disabled": false,
+            "w": 49,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 3,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Bình luận mới",
+            "disabled": false,
+            "w": 74,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 4,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Hiển thị ribbon",
+            "disabled": false,
+            "w": 28,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          }
+        ]
+      },
+      "Bố cục trang": {
+        "tab": "Bố cục trang",
+        "ribbonH": 98,
+        "ribbonW": 1416,
+        "scrollOverflow": 0,
+        "groups": [
+          "sheetOptions",
+          "pageSetup"
+        ],
+        "controlCount": 5,
+        "clippedControls": [],
+        "occludedControls": [],
+        "smallTargetsDesktop": [],
+        "controls": [
+          {
+            "idx": 0,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Đường lưới",
+            "disabled": false,
+            "w": 112,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 1,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Tiêu đề cột/hàng",
+            "disabled": false,
+            "w": 112,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 2,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Bố cục trang",
+            "disabled": false,
+            "w": 73,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 3,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "In",
+            "disabled": false,
+            "w": 44,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 4,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Hiển thị ribbon",
+            "disabled": false,
+            "w": 28,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          }
+        ]
+      },
+      "Công thức": {
+        "tab": "Công thức",
+        "ribbonH": 98,
+        "ribbonW": 1416,
+        "scrollOverflow": 0,
+        "groups": [
+          "functionLibrary",
+          "definedNames",
+          "formulaAuditing",
+          "formulaCalculation"
+        ],
+        "controlCount": 10,
+        "clippedControls": [],
+        "occludedControls": [],
+        "smallTargetsDesktop": [],
+        "controls": [
+          {
+            "idx": 0,
+            "tag": "BUTTON",
+            "dataId": "excelInsertFn",
+            "label": "Chèn hàm",
+            "disabled": false,
+            "w": 61,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 1,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "AutoSum",
+            "disabled": false,
+            "w": 57,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 2,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Thêm tên",
+            "disabled": false,
+            "w": 58,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 3,
+            "tag": "BUTTON",
+            "dataId": "excelTracePrecedents",
+            "label": "Theo dõi tiền nhiệm",
+            "disabled": false,
+            "w": 127,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 4,
+            "tag": "BUTTON",
+            "dataId": "excelTraceDependents",
+            "label": "Theo dõi phụ thuộc",
+            "disabled": false,
+            "w": 127,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 5,
+            "tag": "BUTTON",
+            "dataId": "excelRemoveArrows",
+            "label": "Xóa mũi tên",
+            "disabled": false,
+            "w": 127,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 6,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Hiện công thức",
+            "disabled": false,
+            "w": 103,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 7,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Tính lại",
+            "disabled": false,
+            "w": 103,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 8,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Tính thủ công",
+            "disabled": false,
+            "w": 103,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 9,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Hiển thị ribbon",
+            "disabled": false,
+            "w": 28,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          }
+        ]
+      },
+      "Dữ liệu": {
+        "tab": "Dữ liệu",
+        "ribbonH": 98,
+        "ribbonW": 1416,
+        "scrollOverflow": 0,
+        "groups": [
+          "sortFilter",
+          "dataTools"
+        ],
+        "controlCount": 8,
+        "clippedControls": [],
+        "occludedControls": [],
+        "smallTargetsDesktop": [],
+        "controls": [
+          {
+            "idx": 0,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Tăng dần",
+            "disabled": false,
+            "w": 56,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 1,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Giảm dần",
+            "disabled": false,
+            "w": 59,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 2,
+            "tag": "INPUT",
+            "dataId": null,
+            "label": "Giá trị lọc",
+            "disabled": false,
+            "w": 112,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 3,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Lọc",
+            "disabled": false,
+            "w": 46,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 4,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Bỏ lọc",
+            "disabled": false,
+            "w": 59,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 5,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Kiểm tra dữ liệu",
+            "disabled": false,
+            "w": 74,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 6,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Tìm trong sheet",
+            "disabled": false,
+            "w": 74,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 7,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Hiển thị ribbon",
+            "disabled": false,
+            "w": 28,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          }
+        ]
+      },
+      "Xem lại": {
+        "tab": "Xem lại",
+        "ribbonH": 98,
+        "ribbonW": 1416,
+        "scrollOverflow": 0,
+        "groups": [
+          "comments",
+          "stats",
+          "protect"
+        ],
+        "controlCount": 5,
+        "clippedControls": [],
+        "occludedControls": [],
+        "smallTargetsDesktop": [],
+        "controls": [
+          {
+            "idx": 0,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Hiện bình luận",
+            "disabled": false,
+            "w": 74,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 1,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Thống kê Workbook",
+            "disabled": false,
+            "w": 74,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 2,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Bảo vệ sheet",
+            "disabled": false,
+            "w": 113,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 3,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Bảo vệ workbook",
+            "disabled": false,
+            "w": 113,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 4,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Hiển thị ribbon",
+            "disabled": false,
+            "w": 28,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          }
+        ]
+      },
+      "Xem": {
+        "tab": "Xem",
+        "ribbonH": 98,
+        "ribbonW": 1416,
+        "scrollOverflow": 0,
+        "groups": [
+          "views",
+          "show",
+          "window",
+          "zoom"
+        ],
+        "controlCount": 10,
+        "clippedControls": [],
+        "occludedControls": [],
+        "smallTargetsDesktop": [],
+        "controls": [
+          {
+            "idx": 0,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Bình thường",
+            "disabled": false,
+            "w": 72,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 1,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Bố cục trang",
+            "disabled": false,
+            "w": 73,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 2,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Xem trước ngắt trang",
+            "disabled": false,
+            "w": 74,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 3,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Thanh công thức",
+            "disabled": false,
+            "w": 112,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 4,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Đường lưới",
+            "disabled": false,
+            "w": 112,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 5,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Tiêu đề cột/hàng",
+            "disabled": false,
+            "w": 112,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 6,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Cố định ngăn",
+            "disabled": false,
+            "w": 74,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 7,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "100%",
+            "disabled": false,
+            "w": 44,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 8,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Đổi nền",
+            "disabled": false,
+            "w": 50,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 9,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Hiển thị ribbon",
+            "disabled": false,
+            "w": 28,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          }
+        ]
+      },
+      "Trợ giúp": {
+        "tab": "Trợ giúp",
+        "ribbonH": 98,
+        "ribbonW": 1416,
+        "scrollOverflow": 0,
+        "groups": [
+          "help"
+        ],
+        "controlCount": 4,
+        "clippedControls": [],
+        "occludedControls": [],
+        "smallTargetsDesktop": [],
+        "controls": [
+          {
+            "idx": 0,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Trợ giúp",
+            "disabled": false,
+            "w": 52,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 1,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Thông tin tệp",
+            "disabled": false,
+            "w": 74,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 2,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Thống kê Workbook",
+            "disabled": false,
+            "w": 74,
+            "h": 64,
+            "clippedRight": false,
+            "occluded": false
+          },
+          {
+            "idx": 3,
+            "tag": "BUTTON",
+            "dataId": null,
+            "label": "Hiển thị ribbon",
+            "disabled": false,
+            "w": 28,
+            "h": 24,
+            "clippedRight": false,
+            "occluded": false
+          }
+        ]
+      }
+    },
+    "clip1280": {
+      "winW": 1280,
+      "ribW": 1256,
+      "ribScrollW": 1439,
+      "ribClientW": 1254,
+      "hasOverflowBtn": false,
+      "clipped": [
+        {
+          "dataId": "excelAutoSum",
+          "title": "AutoSum",
+          "right": 1310,
+          "ribRight": 1268
+        },
+        {
+          "dataId": "excelClear",
+          "title": "Xóa",
+          "right": 1411,
+          "ribRight": 1268
+        },
+        {
+          "dataId": "excelSort",
+          "title": "Sắp xếp & Lọc",
+          "right": 1411,
+          "ribRight": 1268
+        },
+        {
+          "dataId": "excelFind",
+          "title": "Tìm trong sheet",
+          "right": 1411,
+          "ribRight": 1268
+        }
+      ]
+    }
+  },
+  "authoringSteps": [
+    {
+      "name": "file_new_blank_workbook_typing",
+      "pass": true,
+      "detail": "flyItems=[\"Word trống\",\"Excel trống\",\"PowerPoint trống\"] A1='BlankOK'"
+    },
+    {
+      "name": "direct_keystroke_typing_a1",
+      "pass": true,
+      "detail": "typed='Hello123' got='Hello123'"
+    },
+    {
+      "name": "f2_then_escape_preserves_value",
+      "pass": true,
+      "detail": "expected='Hello123' got='Hello123'"
+    },
+    {
+      "name": "dblclick_inline_vietnamese_ime",
+      "pass": true,
+      "detail": "inlineOpen=true got='Doanh thu Quý 4 Đạt'"
+    },
+    {
+      "name": "alt_enter_multiline_cell",
+      "pass": false,
+      "detail": "got=\"Dong 1Dong 2\""
+    },
+    {
+      "name": "ctrl_semicolon_insert_date",
+      "pass": false,
+      "detail": "got='46357'"
+    },
+    {
+      "name": "ctrl_enter_multi_cell_fill",
+      "pass": true,
+      "detail": "agg='Trung bình: 150.00Số lượng: 3Tổng: 450'"
+    },
+    {
+      "name": "column_header_click_selects_column",
+      "pass": true,
+      "detail": "nameBox='B1:B3'"
+    },
+    {
+      "name": "home_ribbon_formatting_buttons",
+      "pass": true,
+      "detail": "{\"bold\":\"true\",\"italic\":\"true\",\"u2\":\"true\",\"strike\":\"true\",\"wrap\":\"true\",\"numFmt\":\"0%\"}"
+    },
+    {
+      "name": "merge_and_cell_styles",
+      "pass": true,
+      "detail": "cellStyleItems=5"
+    },
+    {
+      "name": "sheet_tab_dblclick_rename",
+      "pass": true,
+      "detail": "renameOpen=true activeTab='QA_Clean'"
+    },
+    {
+      "name": "formula_autocomplete_point_drag_and_f4",
+      "pass": true,
+      "detail": "ac=true hint='SUM(number1, [number2], ...)' dragged='=SUM(A1:A3' f4='=SUM(A1:$A$3' agg='Trung bình: 30.00Số lượng: 2Tổng: 60'"
+    },
+    {
+      "name": "fill_handle_dblclick_autofill",
+      "pass": true,
+      "detail": "B4 after B1:B2 dblclick fill handle='-105'"
+    },
+    {
+      "name": "formula_trace_and_505_fn_picker",
+      "pass": true,
+      "detail": "fnPicker=true matches=1"
+    },
+    {
+      "name": "data_validation_create_and_dropdown_pick",
+      "pass": false,
+      "detail": "hasDvBtn=false val=''"
+    },
+    {
+      "name": "data_validation_rejects_invalid_whole_number",
+      "pass": false,
+      "detail": "E1='999' alert=true"
+    },
+    {
+      "name": "insert_chart_renders_svg",
+      "pass": true,
+      "detail": "chartRendered=true"
+    },
+    {
+      "name": "insert_pivot_panel_opens",
+      "pass": true,
+      "detail": "pivotOpen=true"
+    },
+    {
+      "name": "protect_sheet_locks_editing_and_ribbon",
+      "pass": false,
+      "detail": "blockedTyping=false boldDisabled=false"
+    }
+  ],
+  "ribbonSweep": {
+    "classic": [
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 0,
+        "dataId": "excelUndo",
+        "cls": "op-rb",
+        "title": "Hoàn tác",
+        "disabled": true,
+        "isPop": false,
+        "status": "DISABLED"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 1,
+        "dataId": "excelRedo",
+        "cls": "op-rb",
+        "title": "Làm lại",
+        "disabled": true,
+        "isPop": false,
+        "status": "DISABLED"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 2,
+        "dataId": "excelPaste",
+        "cls": "op-rb op-rb-large",
+        "title": "Dán",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 3,
+        "dataId": "excelCut",
+        "cls": "op-rb",
+        "title": "Cắt",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 4,
+        "dataId": "excelCopy",
+        "cls": "op-rb",
+        "title": "Sao chép",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 5,
+        "dataId": "excelPainter",
+        "cls": "op-rb",
+        "title": "Sao chép định dạng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 6,
+        "dataId": null,
+        "cls": "op-rb-combo-btn op-rb-pop-trigger",
+        "title": "Phông chữ ô",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 7,
+        "dataId": null,
+        "cls": "op-rb-combo-btn op-rb-pop-trigger",
+        "title": "Cỡ chữ ô",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 8,
+        "dataId": "excelFontGrow",
+        "cls": "op-rb op-rb-compact",
+        "title": "Tăng cỡ chữ",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 9,
+        "dataId": "excelFontShrink",
+        "cls": "op-rb op-rb-compact",
+        "title": "Giảm cỡ chữ",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 10,
+        "dataId": "excelBold",
+        "cls": "op-rb op-rb-compact",
+        "title": "Đậm",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 11,
+        "dataId": "excelItalic",
+        "cls": "op-rb op-rb-compact",
+        "title": "Nghiêng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 12,
+        "dataId": "excelUnderline",
+        "cls": "op-rb op-rb-compact",
+        "title": "Gạch chân",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 13,
+        "dataId": "excelDoubleUnderline",
+        "cls": "op-rb op-rb-compact",
+        "title": "Gạch chân đôi",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 14,
+        "dataId": "excelStrike",
+        "cls": "op-rb op-rb-compact",
+        "title": "Gạch ngang",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 15,
+        "dataId": "excelBorders",
+        "cls": "op-rb op-rb-swatch-btn op-rb-pop-trigger",
+        "title": "Đường viền",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 16,
+        "dataId": "excelFillColor",
+        "cls": "op-rb op-rb-swatch-btn op-rb-pop-trigger",
+        "title": "Màu nền",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 17,
+        "dataId": "excelFontColor",
+        "cls": "op-rb op-rb-swatch-btn op-rb-pop-trigger",
+        "title": "Màu chữ",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 18,
+        "dataId": "excelVTop",
+        "cls": "op-rb op-rb-compact",
+        "title": "Trên",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 19,
+        "dataId": "excelVMiddle",
+        "cls": "op-rb op-rb-compact",
+        "title": "Giữa",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 20,
+        "dataId": "excelVBottom",
+        "cls": "op-rb op-rb-compact op-rb-active",
+        "title": "Dưới",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 21,
+        "dataId": "excelIndentDec",
+        "cls": "op-rb op-rb-compact",
+        "title": "Giảm thụt lề",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 22,
+        "dataId": "excelIndentInc",
+        "cls": "op-rb op-rb-compact",
+        "title": "Tăng thụt lề",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 23,
+        "dataId": "excelAlignLeft",
+        "cls": "op-rb op-rb-compact",
+        "title": "Trái",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 24,
+        "dataId": "excelAlignCenter",
+        "cls": "op-rb op-rb-compact",
+        "title": "Giữa",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 25,
+        "dataId": "excelAlignRight",
+        "cls": "op-rb op-rb-compact",
+        "title": "Phải",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 26,
+        "dataId": "excelWrap",
+        "cls": "op-rb op-rb-drop",
+        "title": "Xuống dòng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 27,
+        "dataId": "excelMerge",
+        "cls": "op-rb op-rb-drop",
+        "title": "Gộp & căn giữa",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 28,
+        "dataId": null,
+        "cls": "op-rb-combo-btn op-rb-pop-trigger",
+        "title": "Định dạng số",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 29,
+        "dataId": "excelCurrency",
+        "cls": "op-rb op-rb-compact",
+        "title": "Kế toán (₫)",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 30,
+        "dataId": "excelPercent",
+        "cls": "op-rb op-rb-compact",
+        "title": "Phần trăm (%)",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 31,
+        "dataId": "excelComma",
+        "cls": "op-rb op-rb-compact",
+        "title": "Dấu phân cách (,)",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 32,
+        "dataId": "excelDecInc",
+        "cls": "op-rb op-rb-compact",
+        "title": "Tăng số thập phân",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 33,
+        "dataId": "excelDecDec",
+        "cls": "op-rb op-rb-compact",
+        "title": "Giảm số thập phân",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 34,
+        "dataId": "excelCf",
+        "cls": "op-rb op-rb-large",
+        "title": "Định dạng có điều kiện",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 35,
+        "dataId": "excelTableFmt",
+        "cls": "op-rb op-rb-large",
+        "title": "Định dạng bảng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 36,
+        "dataId": "excelCellStyles",
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "Kiểu ô",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 37,
+        "dataId": "excelInsert",
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "Chèn",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 38,
+        "dataId": "excelDelete",
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "Xóa",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 39,
+        "dataId": "excelFormat",
+        "cls": "op-rb op-rb-large",
+        "title": "Định dạng ô",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 40,
+        "dataId": "excelAutoSum",
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "AutoSum",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 41,
+        "dataId": "excelClear",
+        "cls": "op-rb op-rb-pop-trigger",
+        "title": "Xóa",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 42,
+        "dataId": "excelSort",
+        "cls": "op-rb op-rb-pop-trigger",
+        "title": "Sắp xếp & Lọc",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trang chủ",
+        "idx": 43,
+        "dataId": "excelFind",
+        "cls": "op-rb",
+        "title": "Tìm trong sheet",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Chèn",
+        "idx": 0,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Pivot",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Chèn",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Bảng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Chèn",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Biểu đồ",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Chèn",
+        "idx": 3,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Bình luận mới",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Bố cục trang",
+        "idx": 0,
+        "dataId": null,
+        "cls": "op-rb op-rb-active",
+        "title": "Đường lưới",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Bố cục trang",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-active",
+        "title": "Tiêu đề cột/hàng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Bố cục trang",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Bố cục trang",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Bố cục trang",
+        "idx": 3,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "In",
+        "disabled": false,
+        "isPop": false,
+        "status": "SKIP_PRINT"
+      },
+      {
+        "mode": "classic",
+        "tab": "Công thức",
+        "idx": 0,
+        "dataId": "excelInsertFn",
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "Chèn hàm",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Công thức",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "AutoSum",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Công thức",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Thêm tên",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Công thức",
+        "idx": 3,
+        "dataId": "excelTracePrecedents",
+        "cls": "op-rb",
+        "title": "Theo dõi tiền nhiệm",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Công thức",
+        "idx": 4,
+        "dataId": "excelTraceDependents",
+        "cls": "op-rb",
+        "title": "Theo dõi phụ thuộc",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Công thức",
+        "idx": 5,
+        "dataId": "excelRemoveArrows",
+        "cls": "op-rb",
+        "title": "Xóa mũi tên",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Công thức",
+        "idx": 6,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Hiện công thức",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Công thức",
+        "idx": 7,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Tính lại",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Công thức",
+        "idx": 8,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Tính thủ công",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Dữ liệu",
+        "idx": 0,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Tăng dần",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Dữ liệu",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Giảm dần",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Dữ liệu",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Lọc",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Dữ liệu",
+        "idx": 3,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Bỏ lọc",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Dữ liệu",
+        "idx": 4,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Kiểm tra dữ liệu",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Dữ liệu",
+        "idx": 5,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Tìm trong sheet",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem lại",
+        "idx": 0,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Hiện bình luận",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem lại",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Thống kê Workbook",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem lại",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Bảo vệ sheet",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem lại",
+        "idx": 3,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Bảo vệ workbook",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem",
+        "idx": 0,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Bình thường",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-large op-rb-active",
+        "title": "Bố cục trang",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Xem trước ngắt trang",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem",
+        "idx": 3,
+        "dataId": null,
+        "cls": "op-rb op-rb-active",
+        "title": "Thanh công thức",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem",
+        "idx": 4,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Đường lưới",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem",
+        "idx": 5,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Tiêu đề cột/hàng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem",
+        "idx": 6,
+        "dataId": null,
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "Cố định ngăn",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem",
+        "idx": 7,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "100%",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "classic",
+        "tab": "Xem",
+        "idx": 8,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Đổi nền",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trợ giúp",
+        "idx": 0,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Trợ giúp",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trợ giúp",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Thông tin tệp",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "classic",
+        "tab": "Trợ giúp",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Thống kê Workbook",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      }
+    ],
+    "single": [
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 0,
+        "dataId": "excelUndo",
+        "cls": "op-rb",
+        "title": "Hoàn tác",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 1,
+        "dataId": "excelRedo",
+        "cls": "op-rb",
+        "title": "Làm lại",
+        "disabled": true,
+        "isPop": false,
+        "status": "DISABLED"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 2,
+        "dataId": "excelPaste",
+        "cls": "op-rb op-rb-large",
+        "title": "Dán",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 3,
+        "dataId": "excelCut",
+        "cls": "op-rb",
+        "title": "Cắt",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 4,
+        "dataId": "excelCopy",
+        "cls": "op-rb",
+        "title": "Sao chép",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 5,
+        "dataId": "excelPainter",
+        "cls": "op-rb",
+        "title": "Sao chép định dạng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 6,
+        "dataId": null,
+        "cls": "op-rb-combo-btn op-rb-pop-trigger",
+        "title": "Phông chữ ô",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 7,
+        "dataId": null,
+        "cls": "op-rb-combo-btn op-rb-pop-trigger",
+        "title": "Cỡ chữ ô",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 8,
+        "dataId": "excelFontGrow",
+        "cls": "op-rb op-rb-compact",
+        "title": "Tăng cỡ chữ",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 9,
+        "dataId": "excelFontShrink",
+        "cls": "op-rb op-rb-compact",
+        "title": "Giảm cỡ chữ",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 10,
+        "dataId": "excelBold",
+        "cls": "op-rb op-rb-compact op-rb-active",
+        "title": "Đậm",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 11,
+        "dataId": "excelItalic",
+        "cls": "op-rb op-rb-compact op-rb-active",
+        "title": "Nghiêng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 12,
+        "dataId": "excelUnderline",
+        "cls": "op-rb op-rb-compact op-rb-active",
+        "title": "Gạch chân",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 13,
+        "dataId": "excelDoubleUnderline",
+        "cls": "op-rb op-rb-compact op-rb-active",
+        "title": "Gạch chân đôi",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 14,
+        "dataId": "excelStrike",
+        "cls": "op-rb op-rb-compact op-rb-active",
+        "title": "Gạch ngang",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 15,
+        "dataId": "excelBorders",
+        "cls": "op-rb op-rb-swatch-btn op-rb-pop-trigger",
+        "title": "Đường viền",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 16,
+        "dataId": "excelFillColor",
+        "cls": "op-rb op-rb-swatch-btn op-rb-pop-trigger",
+        "title": "Màu nền",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 17,
+        "dataId": "excelFontColor",
+        "cls": "op-rb op-rb-swatch-btn op-rb-pop-trigger",
+        "title": "Màu chữ",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 18,
+        "dataId": "excelVTop",
+        "cls": "op-rb op-rb-compact",
+        "title": "Trên",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 19,
+        "dataId": "excelVMiddle",
+        "cls": "op-rb op-rb-compact op-rb-active",
+        "title": "Giữa",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 20,
+        "dataId": "excelVBottom",
+        "cls": "op-rb op-rb-compact",
+        "title": "Dưới",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 21,
+        "dataId": "excelIndentDec",
+        "cls": "op-rb op-rb-compact",
+        "title": "Giảm thụt lề",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 22,
+        "dataId": "excelIndentInc",
+        "cls": "op-rb op-rb-compact",
+        "title": "Tăng thụt lề",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 23,
+        "dataId": "excelAlignLeft",
+        "cls": "op-rb op-rb-compact",
+        "title": "Trái",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 24,
+        "dataId": "excelAlignCenter",
+        "cls": "op-rb op-rb-compact op-rb-active",
+        "title": "Giữa",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 25,
+        "dataId": "excelAlignRight",
+        "cls": "op-rb op-rb-compact",
+        "title": "Phải",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 26,
+        "dataId": "excelWrap",
+        "cls": "op-rb op-rb-drop op-rb-active",
+        "title": "Xuống dòng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 27,
+        "dataId": "excelMerge",
+        "cls": "op-rb op-rb-drop",
+        "title": "Gộp & căn giữa",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 28,
+        "dataId": null,
+        "cls": "op-rb-combo-btn op-rb-pop-trigger",
+        "title": "Định dạng số",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 29,
+        "dataId": "excelCurrency",
+        "cls": "op-rb op-rb-compact",
+        "title": "Kế toán (₫)",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 30,
+        "dataId": "excelPercent",
+        "cls": "op-rb op-rb-compact",
+        "title": "Phần trăm (%)",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 31,
+        "dataId": "excelComma",
+        "cls": "op-rb op-rb-compact",
+        "title": "Dấu phân cách (,)",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 32,
+        "dataId": "excelDecInc",
+        "cls": "op-rb op-rb-compact",
+        "title": "Tăng số thập phân",
+        "disabled": false,
+        "isPop": false,
+        "status": "HIT_TEST_FAIL",
+        "pt": {
+          "x": 1400.671875,
+          "y": 98,
+          "ok": false,
+          "rightOk": true
+        }
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 33,
+        "dataId": "excelDecDec",
+        "cls": "op-rb op-rb-compact",
+        "title": "Giảm số thập phân",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 34,
+        "dataId": "excelCf",
+        "cls": "op-rb op-rb-large",
+        "title": "Định dạng có điều kiện",
+        "disabled": false,
+        "isPop": false,
+        "status": "HIT_TEST_FAIL",
+        "pt": {
+          "x": 1499.171875,
+          "y": 98,
+          "ok": false,
+          "rightOk": false
+        }
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 35,
+        "dataId": "excelTableFmt",
+        "cls": "op-rb op-rb-large",
+        "title": "Định dạng bảng",
+        "disabled": false,
+        "isPop": false,
+        "status": "HIT_TEST_FAIL",
+        "pt": {
+          "x": 1592.171875,
+          "y": 98,
+          "ok": false,
+          "rightOk": false
+        }
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 36,
+        "dataId": "excelCellStyles",
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "Kiểu ô",
+        "disabled": false,
+        "isPop": true,
+        "status": "HIT_TEST_FAIL",
+        "pt": {
+          "x": 1670.8046875,
+          "y": 98,
+          "ok": false,
+          "rightOk": false
+        }
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 37,
+        "dataId": "excelInsert",
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "Chèn",
+        "disabled": false,
+        "isPop": true,
+        "status": "HIT_TEST_FAIL",
+        "pt": {
+          "x": 1745.0859375,
+          "y": 98,
+          "ok": false,
+          "rightOk": false
+        }
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 38,
+        "dataId": "excelDelete",
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "Xóa",
+        "disabled": false,
+        "isPop": true,
+        "status": "HIT_TEST_FAIL",
+        "pt": {
+          "x": 1799.84375,
+          "y": 98,
+          "ok": false,
+          "rightOk": false
+        }
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 39,
+        "dataId": "excelFormat",
+        "cls": "op-rb op-rb-large",
+        "title": "Định dạng ô",
+        "disabled": false,
+        "isPop": false,
+        "status": "HIT_TEST_FAIL",
+        "pt": {
+          "x": 1868.5625,
+          "y": 98,
+          "ok": false,
+          "rightOk": false
+        }
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 40,
+        "dataId": "excelAutoSum",
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "AutoSum",
+        "disabled": false,
+        "isPop": true,
+        "status": "HIT_TEST_FAIL",
+        "pt": {
+          "x": 1964.7421875,
+          "y": 98,
+          "ok": false,
+          "rightOk": false
+        }
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 41,
+        "dataId": "excelClear",
+        "cls": "op-rb op-rb-pop-trigger",
+        "title": "Xóa",
+        "disabled": false,
+        "isPop": true,
+        "status": "HIT_TEST_FAIL",
+        "pt": {
+          "x": 2018.8125,
+          "y": 98,
+          "ok": false,
+          "rightOk": false
+        }
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 42,
+        "dataId": "excelSort",
+        "cls": "op-rb op-rb-pop-trigger",
+        "title": "Sắp xếp & Lọc",
+        "disabled": false,
+        "isPop": true,
+        "status": "HIT_TEST_FAIL",
+        "pt": {
+          "x": 2046.8125,
+          "y": 98,
+          "ok": false,
+          "rightOk": false
+        }
+      },
+      {
+        "mode": "single",
+        "tab": "Trang chủ",
+        "idx": 43,
+        "dataId": "excelFind",
+        "cls": "op-rb",
+        "title": "Tìm trong sheet",
+        "disabled": false,
+        "isPop": false,
+        "status": "HIT_TEST_FAIL",
+        "pt": {
+          "x": 2074.8125,
+          "y": 98,
+          "ok": false,
+          "rightOk": false
+        }
+      },
+      {
+        "mode": "single",
+        "tab": "Chèn",
+        "idx": 0,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Pivot",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Chèn",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Bảng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Chèn",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Biểu đồ",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Chèn",
+        "idx": 3,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Bình luận mới",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Bố cục trang",
+        "idx": 0,
+        "dataId": null,
+        "cls": "op-rb op-rb-active",
+        "title": "Đường lưới",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Bố cục trang",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-active",
+        "title": "Tiêu đề cột/hàng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Bố cục trang",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Bố cục trang",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Bố cục trang",
+        "idx": 3,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "In",
+        "disabled": false,
+        "isPop": false,
+        "status": "SKIP_PRINT"
+      },
+      {
+        "mode": "single",
+        "tab": "Công thức",
+        "idx": 0,
+        "dataId": "excelInsertFn",
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "Chèn hàm",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Công thức",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "AutoSum",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Công thức",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Thêm tên",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Công thức",
+        "idx": 3,
+        "dataId": "excelTracePrecedents",
+        "cls": "op-rb",
+        "title": "Theo dõi tiền nhiệm",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Công thức",
+        "idx": 4,
+        "dataId": "excelTraceDependents",
+        "cls": "op-rb",
+        "title": "Theo dõi phụ thuộc",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Công thức",
+        "idx": 5,
+        "dataId": "excelRemoveArrows",
+        "cls": "op-rb",
+        "title": "Xóa mũi tên",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Công thức",
+        "idx": 6,
+        "dataId": null,
+        "cls": "op-rb op-rb-active",
+        "title": "Hiện công thức",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Công thức",
+        "idx": 7,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Tính lại",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Công thức",
+        "idx": 8,
+        "dataId": null,
+        "cls": "op-rb op-rb-active",
+        "title": "Tính thủ công",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Dữ liệu",
+        "idx": 0,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Tăng dần",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Dữ liệu",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Giảm dần",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Dữ liệu",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Lọc",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Dữ liệu",
+        "idx": 3,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Bỏ lọc",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Dữ liệu",
+        "idx": 4,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Kiểm tra dữ liệu",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Dữ liệu",
+        "idx": 5,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Tìm trong sheet",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem lại",
+        "idx": 0,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Hiện bình luận",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem lại",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Thống kê Workbook",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem lại",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Bảo vệ sheet",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem lại",
+        "idx": 3,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Bảo vệ workbook",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem",
+        "idx": 0,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Bình thường",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-large op-rb-active",
+        "title": "Bố cục trang",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Xem trước ngắt trang",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem",
+        "idx": 3,
+        "dataId": null,
+        "cls": "op-rb op-rb-active",
+        "title": "Thanh công thức",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem",
+        "idx": 4,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Đường lưới",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem",
+        "idx": 5,
+        "dataId": null,
+        "cls": "op-rb",
+        "title": "Tiêu đề cột/hàng",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem",
+        "idx": 6,
+        "dataId": null,
+        "cls": "op-rb op-rb-large op-rb-pop-trigger",
+        "title": "Cố định ngăn",
+        "disabled": false,
+        "isPop": true,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem",
+        "idx": 7,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "100%",
+        "disabled": false,
+        "isPop": false,
+        "status": "CLICKED_NO_CHROME_DIFF"
+      },
+      {
+        "mode": "single",
+        "tab": "Xem",
+        "idx": 8,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Đổi nền",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trợ giúp",
+        "idx": 0,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Trợ giúp",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trợ giúp",
+        "idx": 1,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Thông tin tệp",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      },
+      {
+        "mode": "single",
+        "tab": "Trợ giúp",
+        "idx": 2,
+        "dataId": null,
+        "cls": "op-rb op-rb-large",
+        "title": "Thống kê Workbook",
+        "disabled": false,
+        "isPop": false,
+        "status": "PASS_STATE_OR_UI"
+      }
+    ]
+  },
+  "shellAndModes": {
+    "altQSearch": {
+      "searchOpen": true,
+      "cmdResults": 1
+    },
+    "contextMenuBottomRightClamp": {
+      "ctxRect": {
+        "left": 1200,
+        "top": 536,
+        "right": 1436,
+        "bottom": 824,
+        "vw": 1440,
+        "vh": 900
+      },
+      "ctxClamped": true
+    },
+    "viewingMode": {
+      "dataModeAfterClick": "viewing",
+      "ribbonVisible": false,
+      "typingBlocked": true,
+      "formulaInputDisabled": true,
+      "sheetAddDisabled": true,
+      "unguardedButtons": [],
+      "sheetCtxAudit": [
+        {
+          "label": "Thêm trang tính",
+          "disabled": false
+        },
+        {
+          "label": "Đổi tên",
+          "disabled": false
+        },
+        {
+          "label": "Nhân bản",
+          "disabled": false
+        },
+        {
+          "label": "Xóa trang tính",
+          "disabled": false
+        },
+        {
+          "label": "",
+          "disabled": false
+        },
+        {
+          "label": "",
+          "disabled": false
+        },
+        {
+          "label": "",
+          "disabled": false
+        },
+        {
+          "label": "",
+          "disabled": false
+        },
+        {
+          "label": "",
+          "disabled": false
+        },
+        {
+          "label": "",
+          "disabled": false
+        },
+        {
+          "label": "",
+          "disabled": false
+        },
+        {
+          "label": "",
+          "disabled": false
+        },
+        {
+          "label": "Không màu",
+          "disabled": false
+        }
+      ]
+    },
+    "routeDrivenState": {
+      "urlAfterToggle": "?embedded=1&tab=view",
+      "hasGridlinesParam": false,
+      "hasHeadingsParam": false,
+      "hasFormulaBarParam": false,
+      "afterReloadUrl": "?embedded=1&tab=view"
+    }
+  },
+  "persistence": {
+    "xlsxSize": 2083,
+    "xlsxMagicOk": true,
+    "csvOut": "sample.csv",
+    "csvSize": 198,
+    "csvHasBom": true,
+    "reopenOk": false,
+    "e2Preserved": "",
+    "sheetCountBeforeSave": 3,
+    "sheetCountAfterReopen": 0,
+    "blankExportBytes": 1989,
+    "blankExportSheets": 0
+  },
+  "visualAudit": {
+    "surfaces": [
+      {
+        "surfaceName": "desktop-1440",
+        "vw": 1440,
+        "vh": 900,
+        "isMobile": false,
+        "overflowX": 0,
+        "rawKeys": [],
+        "emojis": [],
+        "interactiveCount": 86,
+        "smallTargets": [
+          {
+            "label": "Phông chữ ô",
+            "w": 20,
+            "h": 10,
+            "cls": "op-rb-combo-btn op-rb-pop-trigger"
+          },
+          {
+            "label": "Cỡ chữ ô",
+            "w": 20,
+            "h": 10,
+            "cls": "op-rb-combo-btn op-rb-pop-trigger"
+          },
+          {
+            "label": "Định dạng số",
+            "w": 20,
+            "h": 10,
+            "cls": "op-rb-combo-btn op-rb-pop-trigger"
+          },
+          {
+            "label": "Thu phóng",
+            "w": 96,
+            "h": 16,
+            "cls": "op-status-zoom"
+          }
+        ],
+        "smallTargetCount": 4,
+        "roundedViolations": [],
+        "truncated": [],
+        "contrastIssues": [],
+        "contrastCount": 0
+      },
+      {
+        "surfaceName": "desktop-1280",
+        "vw": 1280,
+        "vh": 800,
+        "isMobile": false,
+        "overflowX": 0,
+        "rawKeys": [],
+        "emojis": [],
+        "interactiveCount": 86,
+        "smallTargets": [
+          {
+            "label": "Phông chữ ô",
+            "w": 20,
+            "h": 10,
+            "cls": "op-rb-combo-btn op-rb-pop-trigger"
+          },
+          {
+            "label": "Cỡ chữ ô",
+            "w": 20,
+            "h": 10,
+            "cls": "op-rb-combo-btn op-rb-pop-trigger"
+          },
+          {
+            "label": "Định dạng số",
+            "w": 20,
+            "h": 10,
+            "cls": "op-rb-combo-btn op-rb-pop-trigger"
+          },
+          {
+            "label": "Thu phóng",
+            "w": 96,
+            "h": 16,
+            "cls": "op-status-zoom"
+          }
+        ],
+        "smallTargetCount": 4,
+        "roundedViolations": [],
+        "truncated": [],
+        "contrastIssues": [],
+        "contrastCount": 0
+      },
+      {
+        "surfaceName": "dark-1440",
+        "vw": 1440,
+        "vh": 900,
+        "isMobile": false,
+        "overflowX": 0,
+        "rawKeys": [],
+        "emojis": [],
+        "interactiveCount": 86,
+        "smallTargets": [
+          {
+            "label": "Phông chữ ô",
+            "w": 20,
+            "h": 10,
+            "cls": "op-rb-combo-btn op-rb-pop-trigger"
+          },
+          {
+            "label": "Cỡ chữ ô",
+            "w": 20,
+            "h": 10,
+            "cls": "op-rb-combo-btn op-rb-pop-trigger"
+          },
+          {
+            "label": "Định dạng số",
+            "w": 20,
+            "h": 10,
+            "cls": "op-rb-combo-btn op-rb-pop-trigger"
+          },
+          {
+            "label": "Thu phóng",
+            "w": 96,
+            "h": 16,
+            "cls": "op-status-zoom"
+          }
+        ],
+        "smallTargetCount": 4,
+        "roundedViolations": [],
+        "truncated": [],
+        "contrastIssues": [],
+        "contrastCount": 0
+      },
+      {
+        "surfaceName": "mobile-390",
+        "vw": 390,
+        "vh": 844,
+        "isMobile": true,
+        "overflowX": 0,
+        "rawKeys": [],
+        "emojis": [],
+        "interactiveCount": 76,
+        "smallTargets": [
+          {
+            "label": "Phông chữ ô",
+            "w": 168,
+            "h": 22,
+            "cls": "op-rb-select op-rb-fontname op-rb-pop-trigger"
+          },
+          {
+            "label": "Cỡ chữ ô",
+            "w": 32,
+            "h": 22,
+            "cls": "op-rb-select op-rb-size op-rb-pop-trigger"
+          },
+          {
+            "label": "Định dạng số",
+            "w": 96,
+            "h": 22,
+            "cls": "op-rb-select op-rb-pop-trigger"
+          },
+          {
+            "label": "Hộp tên",
+            "w": 84,
+            "h": 24,
+            "cls": "op-name-box"
+          },
+          {
+            "label": "Công thức vùng",
+            "w": 107,
+            "h": 24,
+            "cls": "op-formula-input"
+          }
+        ],
+        "smallTargetCount": 5,
+        "roundedViolations": [],
+        "truncated": [],
+        "contrastIssues": [],
+        "contrastCount": 0
+      }
+    ],
+    "summary": {
+      "desktopSmallTargets": 4,
+      "darkContrastIssues": 0,
+      "mobileOverflowX": 0,
+      "mobileSmallTargets": 5
+    }
+  },
+  "findings": [
+    {
+      "area": "responsive",
+      "name": "excel_ribbon_overflow_clipping_1280",
+      "severity": "Medium",
+      "detail": "At 1280px, Excel Home ribbon scrollWidth=1439 > clientWidth=1254, hasOverflowBtn=false, clipped=4"
+    },
+    {
+      "area": "authoring",
+      "name": "alt_enter_multiline_cell",
+      "severity": "Medium",
+      "detail": "got=\"Dong 1Dong 2\""
+    },
+    {
+      "area": "authoring",
+      "name": "ctrl_semicolon_insert_date",
+      "severity": "Low",
+      "detail": "got='46357'"
+    },
+    {
+      "area": "authoring",
+      "name": "data_validation_create_and_dropdown_pick",
+      "severity": "High",
+      "detail": "hasDvBtn=false val=''"
+    },
+    {
+      "area": "authoring",
+      "name": "data_validation_rejects_invalid_whole_number",
+      "severity": "High",
+      "detail": "E1='999' alert=true"
+    },
+    {
+      "area": "authoring",
+      "name": "protect_sheet_locks_editing_and_ribbon",
+      "severity": "High",
+      "detail": "blockedTyping=false boldDisabled=false"
+    },
+    {
+      "area": "visual_desktop",
+      "name": "excel_small_hit_targets_desktop",
+      "severity": "Low",
+      "detail": "4 buttons/controls below 20px: [{\"label\":\"Phông chữ ô\",\"w\":20,\"h\":10,\"cls\":\"op-rb-combo-btn op-rb-pop-trigger\"},{\"label\":\"Cỡ chữ ô\",\"w\":20,\"h\":10,\"cls\":\"op-rb-combo-btn op-rb-pop-trigger\"},{\"label\":\"Định dạng số\",\"w\":20,\"h\":10,\"cls\":\"op-rb-combo-btn op-rb-pop-trigger\"},{\"label\":\"Thu phóng\",\"w\":96,\"h\":16,\"cls\":\"op-status-zoom\"}]"
+    },
+    {
+      "area": "visual_mobile",
+      "name": "excel_mobile_layout_or_touch_target_issue",
+      "severity": "High",
+      "detail": "overflowX=0, smallTargets(<40px)=5"
+    },
+    {
+      "area": "ribbon_sweep",
+      "name": "hit_test_fail_single_Trang chủ_32",
+      "severity": "High",
+      "detail": "Tăng số thập phân hit=false rightOk=true"
+    },
+    {
+      "area": "ribbon_sweep",
+      "name": "hit_test_fail_single_Trang chủ_34",
+      "severity": "High",
+      "detail": "Định dạng có điều kiện hit=false rightOk=false"
+    },
+    {
+      "area": "ribbon_sweep",
+      "name": "hit_test_fail_single_Trang chủ_35",
+      "severity": "High",
+      "detail": "Định dạng bảng hit=false rightOk=false"
+    },
+    {
+      "area": "ribbon_sweep",
+      "name": "hit_test_fail_single_Trang chủ_36",
+      "severity": "High",
+      "detail": "Kiểu ô hit=false rightOk=false"
+    },
+    {
+      "area": "ribbon_sweep",
+      "name": "hit_test_fail_single_Trang chủ_37",
+      "severity": "High",
+      "detail": "Chèn hit=false rightOk=false"
+    },
+    {
+      "area": "ribbon_sweep",
+      "name": "hit_test_fail_single_Trang chủ_38",
+      "severity": "High",
+      "detail": "Xóa hit=false rightOk=false"
+    },
+    {
+      "area": "ribbon_sweep",
+      "name": "hit_test_fail_single_Trang chủ_39",
+      "severity": "High",
+      "detail": "Định dạng ô hit=false rightOk=false"
+    },
+    {
+      "area": "ribbon_sweep",
+      "name": "hit_test_fail_single_Trang chủ_40",
+      "severity": "High",
+      "detail": "AutoSum hit=false rightOk=false"
+    },
+    {
+      "area": "ribbon_sweep",
+      "name": "hit_test_fail_single_Trang chủ_41",
+      "severity": "High",
+      "detail": "Xóa hit=false rightOk=false"
+    },
+    {
+      "area": "ribbon_sweep",
+      "name": "hit_test_fail_single_Trang chủ_42",
+      "severity": "High",
+      "detail": "Sắp xếp & Lọc hit=false rightOk=false"
+    },
+    {
+      "area": "ribbon_sweep",
+      "name": "hit_test_fail_single_Trang chủ_43",
+      "severity": "High",
+      "detail": "Tìm trong sheet hit=false rightOk=false"
+    },
+    {
+      "area": "persist",
+      "name": "excel_blank_workbook_export_broken",
+      "severity": "Critical",
+      "detail": "Blank Excel workbook export produced bytes=1989, reopened sheets=0"
+    },
+    {
+      "area": "modes",
+      "name": "excel_viewing_mode_fails_to_lock_all_mutations",
+      "severity": "High",
+      "detail": "typingBlocked=true, ribbonVisible=false, formulaInputDisabled=true, sheetAddDisabled=true, unguardedRibbon=[], unguardedSheetCtx=[Thêm trang tính, Đổi tên, Nhân bản, Xóa trang tính, , , , , , , , , Không màu]"
+    },
+    {
+      "area": "shell",
+      "name": "excel_view_toggles_not_synced_to_url",
+      "severity": "Medium",
+      "detail": "View Show toggles (Gridlines/Headings/FormulaBar) do not sync to URL query params; got '?embedded=1&tab=view' (AGENTS.md & 475-F15 require URL sync)"
+    }
+  ],
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "dialogs": []
+  }
+}
