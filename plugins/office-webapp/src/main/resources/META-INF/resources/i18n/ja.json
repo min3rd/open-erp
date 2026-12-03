@@ -4111,5 +4111,13 @@
   "office.excel.workerCalc": "Background calc (Worker)",
   "office.excel.chart": "Chart",
   "office.formula.nameManager": "Name Manager",
-  "office.excel.view.named": "Named views"
+  "office.excel.view.named": "Named views",
+  "office.pdf.fitWidth": "Fit width",
+  "office.pdf.noTextLayer": "Document has no text layer",
+  "office.pdf.thumbnails": "Thumbnails",
+  "office.pdf.exportAnnotated": "Export with annotations",
+  "office.excel.autoFilter": "AutoFilter",
+  "office.excel.blank": "(Blank)",
+  "office.erp.allFiles": "All system files",
+  "office.erp.openInNewTab": "Open in new tab"
 }

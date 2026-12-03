@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md) |
 | **Loại** | Backend (Quarkus Java 21 + PostgreSQL + Object Storage) |
 | **Ưu tiên** | Critical |
-| **Trạng thái** | `Open` — đặc tả chi tiết 0.2, chờ chủ dự án review |
+| **Trạng thái** | ✅ `Done` — QA/backend integration `2026-11-29`; xác nhận lại trong QA PDF `2026-12-03` ([TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md), [TR-S12-012](../08_testing/12_TR-S12-012_pdf_viewer_qa_signoff.md)) |
 | **Phụ thuộc** | `CONF-S12-001` 1.0, `DES-DB-S12-001` 1.0, `DES-API-S12-001` 1.0, `DES-ARCH-S12-001` 1.0 |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [DES-DB-S12-001](../06_designs/db/01_DES-DB-S12-001_office_storage_schema.md), [DES-API-S12-001](../06_designs/api/01_DES-API-S12-001_office_storage_api.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |
@@ -152,21 +152,21 @@
 
 ## 5. Acceptance checklist
 
-- [ ] AC-471-01 `mvn -f plugins/pom.xml -pl office-webapp -am test` → `BUILD SUCCESS`, 0 test bỏ qua.
-- [ ] AC-471-02 `plugin.json` checksum khớp migration; sửa 1 byte migration → cài đặt fail.
-- [ ] AC-471-03 Upload 1 `.docx` thật → `201`, DB có bản ghi, object storage có key đúng định dạng.
-- [ ] AC-471-04 `GET /documents` trả đúng `{ items, page, size, total_items, total_pages }`, không trả `content`/`total_elements`.
-- [ ] AC-471-05 `GET /content` có `ETag`, `X-Document-Version`, `Content-Disposition` đúng tên file Unicode.
-- [ ] AC-471-06 `PUT` với `expected_version` cũ → 409, không tạo version mới.
-- [ ] AC-471-07 Upload file `.docx` thực chất là OLE2 → `OFFICE_ENCRYPTED_FILE_UNSUPPORTED`, không ghi object.
-- [ ] AC-471-08 Tenant B gọi `GET /documents/{id}` của tenant A → 404, log không lộ dữ liệu.
-- [ ] AC-471-09 Response lỗi không chứa câu tiếng Việt; `errors[].code` là `UPPER_SNAKE_CASE`.
-- [ ] AC-471-10 `grep -r "Map<String, Object>" plugins/office-webapp/src/main` → 0 kết quả.
-- [ ] AC-471-11 Share USER quyền `READ`: user thấy file trong `GET /documents`, mở content được, `PUT /content` trả 403.
-- [ ] AC-471-12 Share ROLE quyền `WRITE`: user có role ghi được version mới; user không có role bị 403.
-- [ ] AC-471-13 Thu hồi quyền: file biến khỏi list của user, `GET /content` trả 403/404.
-- [ ] AC-471-14 Share subject thuộc tenant khác → `OFFICE_SHARE_SUBJECT_NOT_FOUND`, không tạo bản ghi.
-- [ ] AC-471-15 User không phải owner và không có `office:document:share` gọi `GET /permissions` → 403.
+- [x] AC-471-01 `mvn -f plugins/pom.xml -pl office-webapp -am test` → `BUILD SUCCESS`, 0 test bỏ qua.
+- [x] AC-471-02 `plugin.json` checksum khớp migration; sửa 1 byte migration → cài đặt fail.
+- [x] AC-471-03 Upload 1 `.docx` thật → `201`, DB có bản ghi, object storage có key đúng định dạng.
+- [x] AC-471-04 `GET /documents` trả đúng `{ items, page, size, total_items, total_pages }`, không trả `content`/`total_elements`.
+- [x] AC-471-05 `GET /content` có `ETag`, `X-Document-Version`, `Content-Disposition` đúng tên file Unicode.
+- [x] AC-471-06 `PUT` với `expected_version` cũ → 409, không tạo version mới.
+- [x] AC-471-07 Upload file `.docx` thực chất là OLE2 → `OFFICE_ENCRYPTED_FILE_UNSUPPORTED`, không ghi object.
+- [x] AC-471-08 Tenant B gọi `GET /documents/{id}` của tenant A → 404, log không lộ dữ liệu.
+- [x] AC-471-09 Response lỗi không chứa câu tiếng Việt; `errors[].code` là `UPPER_SNAKE_CASE`.
+- [x] AC-471-10 `grep -r "Map<String, Object>" plugins/office-webapp/src/main` → 0 kết quả.
+- [x] AC-471-11 Share USER quyền `READ`: user thấy file trong `GET /documents`, mở content được, `PUT /content` trả 403.
+- [x] AC-471-12 Share ROLE quyền `WRITE`: user có role ghi được version mới; user không có role bị 403.
+- [x] AC-471-13 Thu hồi quyền: file biến khỏi list của user, `GET /content` trả 403/404.
+- [x] AC-471-14 Share subject thuộc tenant khác → `OFFICE_SHARE_SUBJECT_NOT_FOUND`, không tạo bản ghi.
+- [x] AC-471-15 User không phải owner và không có `office:document:share` gọi `GET /permissions` → 403.
 
 ## 6. Bằng chứng bàn giao
 
@@ -200,3 +200,4 @@
 | 0.1 | 2026-11-15 | Phân rã task từ Design 1.0 | Developer |
 | 0.2 | 2026-11-15 | Đặc tả chi tiết 34 FR, 10 AC, ma trận test, bằng chứng và phạm vi loại trừ | BA/Architect; review theo BENCH-S12-003 |
 | 0.3 | 2026-11-15 | Bổ sung ACL chia sẻ nội bộ ERP (`F35–F44`), 3 endpoint permissions, `AC-11–AC-15` theo quyết định R2 | Chủ dự án; 8 câu hỏi tương tác |
+| 1.0 | 2026-12-03 | Đóng item theo gate Word/Excel/PDF; xác nhận lại bằng chứng QA | PM/QA; REV-S12-001 |

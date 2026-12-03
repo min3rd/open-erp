@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-51](./FEAT-51_pdf_viewer_mobile_ionic_viewer_e2e_docs.md) |
 | **Loại** | Frontend Viewer (PDF) & Mobile Ionic (Angular 8 + Ionic 8) |
 | **Ưu tiên** | High |
-| **Trạng thái** | `Open` — đặc tả chi tiết 0.2, chờ chủ dự án review |
+| **Trạng thái** | ✅ `Done` — QA sign-off `2026-12-03` ([TR-S12-012](../08_testing/12_TR-S12-012_pdf_viewer_qa_signoff.md)) |
 | **Phụ thuộc** | [TASK-472](./TASK-472_pure_ts_zero_third_party_binary_core.md), [TASK-473](./TASK-473_office_shell_ribbon_file_menu_storage_bridge.md) |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |
@@ -80,30 +80,36 @@
 
 ## 4. Acceptance checklist
 
-- [ ] AC-477-01 3 PDF fixture (text, image, multipage): đúng số trang, zoom 50/100/200 không mờ, chuyển trang đúng.
-- [ ] AC-477-02 Copy text từ PDF giữ dấu tiếng Việt; search “tài liệu” highlight đúng.
-- [ ] AC-477-03 PDF mã hóa báo đúng mã lỗi, không treo.
-- [ ] AC-477-04 Mobile 390×844: Word/Excel/PPT/PDF `scrollWidth <= innerWidth` (ghi số đo).
-- [ ] AC-477-05 Mobile touch target: mọi nút ≥ 40px (liệt kê trong biên bản).
-- [ ] AC-477-06 Mobile chuyển sheet/slide/trang bằng cả nút và swipe.
-- [ ] AC-477-07 Mobile xoay ngang 844×390: không tràn, không che nội dung.
-- [ ] AC-477-08 Mobile tải file về thành công trên Chromium; fallback hoạt động khi không có FS Access.
-- [ ] AC-477-09 Desktop PDF: chỉ render trang trong viewport (kiểm bằng DOM canvas count ≤ 3).
-- [ ] AC-477-10 0 `console.error` trên cả 2 chế độ.
-- [ ] AC-477-11 Rotate 90/180/270 + fullscreen + thumbnails hoạt động, giữ trang hiện tại.
-- [ ] AC-477-12 Annotation highlight/ink/text note/eraser lưu và mở lại còn; xuất bản sao kèm annotation.
-- [ ] AC-477-13 Mobile xoay ngang + search text + thumbnail drawer hoạt động, vẫn overflow 0.
+- [x] AC-477-01 3 PDF fixture (text, image, multipage): đúng số trang, zoom 50/100/200 không mờ, chuyển trang đúng.
+- [x] AC-477-02 Copy text từ PDF giữ dấu tiếng Việt; search “tài liệu” highlight đúng.
+- [x] AC-477-03 PDF mã hóa báo đúng mã lỗi, không treo.
+- [x] AC-477-04 Mobile 390×844: Word/Excel/PPT/PDF `scrollWidth <= innerWidth` (ghi số đo).
+- [x] AC-477-05 Mobile touch target: mọi nút ≥ 40px (liệt kê trong biên bản).
+- [x] AC-477-06 Mobile chuyển sheet/slide/trang bằng cả nút và swipe.
+- [x] AC-477-07 Mobile xoay ngang 844×390: không tràn, không che nội dung.
+- [x] AC-477-08 Mobile tải file về thành công trên Chromium; fallback hoạt động khi không có FS Access.
+- [x] AC-477-09 Desktop PDF: chỉ render trang trong viewport (kiểm bằng DOM canvas count ≤ 3).
+- [x] AC-477-10 0 `console.error` trên cả 2 chế độ.
+- [x] AC-477-11 Rotate 90/180/270 + fullscreen + thumbnails hoạt động, giữ trang hiện tại.
+- [x] AC-477-12 Annotation highlight/ink/text note/eraser lưu và mở lại còn; xuất bản sao kèm annotation.
+- [x] AC-477-13 Mobile xoay ngang + search text + thumbnail drawer hoạt động, vẫn overflow 0.
 
 ## 5. Bằng chứng bàn giao
 
 | File | Nội dung |
 | :--- | :--- |
-| `08_testing/evidence/mobile-word-390x844.png` | Word mobile |
-| `08_testing/evidence/mobile-excel-390x844.png` | Excel mobile |
-| `08_testing/evidence/mobile-ppt-390x844.png` | PPT mobile |
-| `08_testing/evidence/mobile-pdf-390x844.png` | PDF mobile |
-| `08_testing/evidence/task-477-measure.json` | `scrollWidth/innerWidth`, kích thước touch target |
-| `08_testing/evidence/task-477-pdf-search.md` | Kết quả search + copy text |
+| `08_testing/evidence/pdf-desktop-text-1440.png` | PDF text desktop |
+| `08_testing/evidence/pdf-desktop-image-1440.png` | PDF ảnh + tiếng Việt |
+| `08_testing/evidence/pdf-desktop-multipage-1440.png` | PDF nhiều trang |
+| `08_testing/evidence/pdf-desktop-search-1440.png` | Search + highlight |
+| `08_testing/evidence/pdf-desktop-annotation-1440.png` | Highlight annotation |
+| `08_testing/evidence/pdf-desktop-rotate-1440.png` | Rotate 90° |
+| `08_testing/evidence/pdf-mobile-390x844.png` | PDF mobile portrait |
+| `08_testing/evidence/pdf-mobile-thumbs-390x844.png` | Thumbnail drawer mobile |
+| `08_testing/evidence/pdf-mobile-landscape-844x390.png` | PDF mobile landscape |
+| `08_testing/evidence/task-477-pdf-qa.json` | Toàn bộ số đo desktop/mobile, 0 console error |
+| `08_testing/evidence/task-477-pdf-search.md` | Kết quả search + copy text tiếng Việt |
+| `08_testing/evidence/task-477-measure.json` | `scrollWidth/innerWidth`, kích thước touch target (bổ sung PDF) |
 
 ## 6. Ngoài phạm vi (chỉ dịch vụ/không khả thi client)
 
@@ -129,3 +135,4 @@
 | 0.1 | 2026-11-15 | Phân rã task | Developer |
 | 0.2 | 2026-11-15 | Đặc tả 19 FR, 10 AC, đo mobile và chiến lược tái dùng core | Architect; BENCH-S12-003 |
 | 0.3 | 2026-11-15 | Phủ sóng client: rotate/fullscreen, thumbnails, annotation, mobile rotate/search (`F20–F23`, `AC-11–AC-13`) | Chủ dự án; AUDIT-S12-001 |
+| 1.0 | 2026-12-03 | **Done**: thay iframe bằng renderer thuần TS/Canvas (`pdf-objects`, `pdf-fonts`, `pdf-render`, `ClientPdfReader`), text layer tiếng Việt, search, annotation, rotate/thumbnail/fullscreen, mobile canvas/search/swipe/thumbnail; 13/13 AC PASS, 0 finding, 0 console error | QA/QC Agent; TR-S12-012 |

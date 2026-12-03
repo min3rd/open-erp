@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, type OnDestroy, QueryList, ViewChild, ViewChildren, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DomSanitizer, type SafeHtml, type SafeResourceUrl } from '@angular/platform-browser';
-import { I18nService, TranslatePipe } from '@shared';
+import { I18nService, TranslatePipe, isOfficeFileName, openOfficeTarget, resolveSameOriginFileUrl } from '@shared';
 import { firstValueFrom } from 'rxjs';
 import { attr, descendants, findChild, parseXml, type XmlNode } from './core/binary/xml';
 import { numberToColumn, parseCellRef, parseXlsx } from './core/office/xlsx';
@@ -93,6 +93,8 @@ import {
   extractPdfTextPages, pdfSearchSummary, searchPdfPages,
   type PdfSearchHit, type PdfTextPage,
 } from './core/office/pdf-text';
+import { ClientPdfReader } from './core/office/pdf';
+import type { PdfTextRun } from './core/office/pdf-render';
 import {
   ensureHeaderFooter, insertPageNumberField, insertSectionBreak, sectionAt, setColumns,
   setHeaderFooterRichText, setHeaderFooterText, setLineNumbering, setPageBorder, setPageColor, setPageNumbering,
@@ -501,6 +503,16 @@ export class OfficeWebappComponent implements OnDestroy {
     this.applyUrlState(params);
     this.applyAutoAdjustRibbon();
     effect(() => this.syncUrlState());
+    // Canvas rendering is driven by the reader, page, zoom and rotation signals.
+    effect(() => {
+      const reader = this.pdfReader();
+      this.pdfPage();
+      this.zoom();
+      this.pdfRotation();
+      this.pdfRenderTick();
+      if (!reader || this.app() !== 'pdf') return;
+      untracked(() => this.schedulePdfRender());
+    });
     // A drawer restored from the URL must show the current table's values, not
     // the defaults that existed before the document finished loading.
     effect(() => {
@@ -557,6 +569,15 @@ export class OfficeWebappComponent implements OnDestroy {
       const erpVer = Number.isFinite(versionParam) && versionParam > 0 ? versionParam : undefined;
       this.pendingDeepLinkParams = params;
       void this.openErpById(erpId, erpVer);
+    } else {
+      const linkedUrl = params.get('fileUrl');
+      const linkedName = params.get('fileName');
+      if (linkedUrl && linkedName && isOfficeFileName(linkedName)) {
+        void this.openLinkedFile(linkedUrl, linkedName);
+      }
+    }
+    if (/\/files\/?$/.test(location.pathname)) {
+      setTimeout(() => void this.openErpPanel(), 0);
     }
     effect(() => {
       this.inkStrokes();
@@ -1036,7 +1057,7 @@ export class OfficeWebappComponent implements OnDestroy {
     ['help', { isOpen: () => this.helpOpen(), set: (v) => this.helpOpen.set(v) }],
     ['wordCount', { isOpen: () => this.wordCountOpen(), set: (v) => this.wordCountOpen.set(v) }],
     ['splitCells', { isOpen: () => this.splitCellsOpen(), set: (v) => this.splitCellsOpen.set(v) }],
-    ['erp', { isOpen: () => this.erpOpen(), set: (v) => this.erpOpen.set(v) }],
+    ['erp', { isOpen: () => this.erpOpen(), set: (v) => { if (v) { if (!this.erpOpen()) void this.openErpPanel(); } else this.erpOpen.set(false); } }],
     ['share', { isOpen: () => this.shareOpen(), set: (v) => this.shareOpen.set(v) }],
     ['equation', { isOpen: () => this.equationOpen(), set: (v) => this.equationOpen.set(v) }],
     ['ink', { isOpen: () => this.inkOpen(), set: (v) => this.inkOpen.set(v) }],
@@ -1105,6 +1126,14 @@ export class OfficeWebappComponent implements OnDestroy {
       const zoom = Number(params.get('zoom'));
       if (Number.isFinite(zoom)) this.zoom.set(Math.min(200, Math.max(50, zoom)));
     }
+    if (app === 'pdf' && params.has('page')) {
+      const page = Number(params.get('page'));
+      if (Number.isFinite(page)) this.pdfPage.set(Math.max(1, Math.round(page)));
+    }
+    if (app === 'pdf' && params.has('rot')) {
+      const rotation = Number(params.get('rot'));
+      if (Number.isFinite(rotation)) this.pdfRotation.set(((Math.round(rotation / 90) * 90) % 360 + 360) % 360);
+    }
     if (params.has('ruler')) this.rulerOpen.set(params.get('ruler') !== '0');
     if (params.has('gridlines')) this.excelShowGridLines.set(params.get('gridlines') !== '0');
     if (params.has('headings')) this.excelShowHeadings.set(params.get('headings') !== '0');
@@ -1167,6 +1196,8 @@ export class OfficeWebappComponent implements OnDestroy {
       set('navTab', this.navPaneOpen() && this.navTab() !== 'headings' ? this.navTab() : null);
       set('find', this.findQuery() || null);
       set('zoom', this.zoom() === 100 ? null : String(this.zoom()));
+      set('page', this.app() === 'pdf' && this.pdfPage() > 1 ? String(this.pdfPage()) : null);
+      set('rot', this.app() === 'pdf' && this.pdfRotation() ? String(this.pdfRotation()) : null);
       set('ruler', this.rulerOpen() ? null : '0');
       set('gridlines', this.app() === 'excel' && !this.excelShowGridLines() ? '0' : null);
       set('headings', this.app() === 'excel' && !this.excelShowHeadings() ? '0' : null);
@@ -1191,6 +1222,7 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   @ViewChild('fileInput') private fileInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('pdfCanvas') private pdfCanvasRef?: ElementRef<HTMLCanvasElement>;
   @ViewChild('wordImageInput') private wordImageInput?: ElementRef<HTMLInputElement>;
   @ViewChild('mergeFileInput') private mergeFileInput?: ElementRef<HTMLInputElement>;
   @ViewChild(ExcelGridComponent) private excelGrid?: ExcelGridComponent;
@@ -1499,6 +1531,43 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly pdfAspect = computed(() => {
     const info = this.pdfInfo();
     return info && info.height ? info.width / info.height : 612 / 792;
+  });
+  readonly pdfReader = signal<ClientPdfReader | null>(null);
+  readonly pdfRuns = signal<PdfTextRun[]>([]);
+  readonly pdfRendering = signal(false);
+  readonly pdfRenderError = signal<string | null>(null);
+  readonly pdfThumbImages = signal<Record<number, string>>({});
+  readonly pdfHasTextLayer = signal(true);
+  readonly pdfRenderTick = signal(0);
+  readonly pdfFullscreen = signal(false);
+  private pdfRenderSeq = 0;
+  private pdfThumbQueue: number[] = [];
+  private pdfThumbBusy = false;
+  private pdfThumbPending = new Set<number>();
+  readonly pdfPageCount = computed(() => this.pdfReader()?.pageCount ?? this.pdfInfo()?.pageCount ?? 1);
+  readonly pdfPageWidthPx = computed(() => {
+    const reader = this.pdfReader();
+    if (!reader) return 816;
+    const size = reader.pageSize(this.pdfPage() - 1);
+    const intrinsicSwap = size.rotate === 90 || size.rotate === 270;
+    const originalWidthPt = intrinsicSwap ? size.heightPt : size.widthPt;
+    const originalHeightPt = intrinsicSwap ? size.widthPt : size.heightPt;
+    const effective = (((size.rotate + this.pdfRotation()) % 360) + 360) % 360;
+    const swap = effective === 90 || effective === 270;
+    const widthPx = ((swap ? originalHeightPt : originalWidthPt) * 96) / 72;
+    return Math.max(120, Math.round((widthPx * this.zoom()) / 100));
+  });
+  readonly pdfPageHeightPx = computed(() => {
+    const reader = this.pdfReader();
+    if (!reader) return 1056;
+    const size = reader.pageSize(this.pdfPage() - 1);
+    const intrinsicSwap = size.rotate === 90 || size.rotate === 270;
+    const originalWidthPt = intrinsicSwap ? size.heightPt : size.widthPt;
+    const originalHeightPt = intrinsicSwap ? size.widthPt : size.heightPt;
+    const effective = (((size.rotate + this.pdfRotation()) % 360) + 360) % 360;
+    const swap = effective === 90 || effective === 270;
+    const heightPx = ((swap ? originalWidthPt : originalHeightPt) * 96) / 72;
+    return Math.max(120, Math.round((heightPx * this.zoom()) / 100));
   });
   readonly erpOpen = signal(false);
   readonly erpBusy = signal(false);
@@ -4342,6 +4411,15 @@ export class OfficeWebappComponent implements OnDestroy {
     window.print();
   }
 
+  exportPdfAnnotated(): void {
+    const doc = this.doc();
+    const buffer = this.pdfSource();
+    if (!doc || !buffer) return;
+    const base = doc.fileName.replace(/\.[^.]+$/, '');
+    this.downloadBytes(embedAnnotations(new Uint8Array(buffer), this.annotations()), `${base}-annotated.pdf`, 'application/pdf');
+    this.persistAnnotations();
+  }
+
   async exportOriginal(): Promise<void> {
     this.flushPendingWordDomSync(true);
     this.fileMenuOpen.set(false);
@@ -4350,7 +4428,8 @@ export class OfficeWebappComponent implements OnDestroy {
     if (doc.app === 'pdf') {
       const buffer = this.pdfSource();
       if (!buffer) return;
-      this.downloadBytes(embedAnnotations(new Uint8Array(buffer), this.annotations()), doc.fileName);
+      // FR-477-F08: download keeps the original bytes untouched.
+      this.downloadBytes(new Uint8Array(buffer), doc.fileName);
       return;
     }
     // Word's Export writes the current edits, not the file that was opened.
@@ -4796,6 +4875,49 @@ export class OfficeWebappComponent implements OnDestroy {
     }
   }
 
+  /**
+   * Opens an Office document in a new browser tab. The tab boots from the
+   * `?docId` deep link, so each file gets its own editing surface while the
+   * current tab (and its unsaved drafts) stays intact.
+   */
+  openErpDocumentInNewTab(meta: OfficeDocumentMeta, version?: number): void {
+    this.erpRowMenu.set(null);
+    const opened = openOfficeTarget({
+      docId: meta.id,
+      version: version ?? meta.current_version,
+      fileName: meta.original_filename,
+    });
+    this.newWindowHint.set(opened ? 'ok' : 'blocked');
+    setTimeout(() => this.newWindowHint.set(null), 4000);
+  }
+
+  /** Opens a same-origin file URL (signed download link) in the Office tab. */
+  async openLinkedFile(rawUrl: string, fileName: string): Promise<void> {
+    const seq = ++this.docLoadSeq;
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      const resolved = resolveSameOriginFileUrl(rawUrl);
+      if (!resolved) throw new Error('OFFICE_OPEN_FAILED');
+      const buffer = await firstValueFrom(this.http.get(resolved, {
+        responseType: 'arraybuffer',
+        withCredentials: true,
+      }));
+      if (seq !== this.docLoadSeq) return;
+      if (buffer.byteLength > 25 * 1024 * 1024) throw new Error('OFFICE_FILE_TOO_LARGE');
+      const parsed = await openOfficeFile(fileName, buffer);
+      if (seq !== this.docLoadSeq) return;
+      this.applyDocument(parsed, buffer);
+      this.erpDocId.set(null);
+      this.erpVersion.set(0);
+      this.dirty.set(false);
+    } catch (error) {
+      if (seq === this.docLoadSeq) this.error.set(this.describeError(error));
+    } finally {
+      if (seq === this.docLoadSeq) this.busy.set(false);
+    }
+  }
+
   async openErpPanel(): Promise<void> {
     this.erpRowMenu.set(null);
     this.closeRightWordPanels('erp');
@@ -4803,7 +4925,14 @@ export class OfficeWebappComponent implements OnDestroy {
     this.erpBusy.set(true);
     this.erpError.set(null);
     try {
-      this.erpDocs.set(await firstValueFrom(this.storage.list()));
+      // The hub must cover every tenant document, not just the first page.
+      const first = await firstValueFrom(this.storage.listPage({ page: 0, size: 100 }));
+      const all = [...(first.items ?? [])];
+      for (let page = 1; page < (first.total_pages ?? 1); page++) {
+        const next = await firstValueFrom(this.storage.listPage({ page, size: 100 }));
+        all.push(...(next.items ?? []));
+      }
+      this.erpDocs.set(all);
     } catch (error) {
       this.erpError.set(this.describeError(error));
     } finally {
@@ -4970,9 +5099,23 @@ export class OfficeWebappComponent implements OnDestroy {
     });
   }
 
+  openRecentInNewTab(item: RecentOfficeFile): void {
+    this.recentRowMenu.set(null);
+    if (!item.erpId) return;
+    const opened = openOfficeTarget({ docId: item.erpId, fileName: item.fileName });
+    this.newWindowHint.set(opened ? 'ok' : 'blocked');
+    setTimeout(() => this.newWindowHint.set(null), 4000);
+  }
+
   openRecentItem(item: RecentOfficeFile): void {
-    if (item.erpId) void this.openErpById(item.erpId);
-    else this.pickFile();
+    if (item.erpId) {
+      this.recentRowMenu.set(null);
+      const opened = openOfficeTarget({ docId: item.erpId, fileName: item.fileName });
+      this.newWindowHint.set(opened ? 'ok' : 'blocked');
+      setTimeout(() => this.newWindowHint.set(null), 4000);
+    } else {
+      this.pickFile();
+    }
   }
 
   removeRecentItem(item: RecentOfficeFile): void {
@@ -5137,16 +5280,8 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   setPdfPage(page: number): void {
-    const total = this.pdfInfo()?.pageCount ?? 1;
+    const total = this.pdfPageCount();
     this.pdfPage.set(Math.max(1, Math.min(total, Math.round(page) || 1)));
-    this.refreshPdfPageUrl();
-  }
-
-  private refreshPdfPageUrl(): void {
-    const base = this.pdfBaseUrl;
-    if (!base) return;
-    this.pdfPageUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(
-      `${base}#page=${this.pdfPage()}&toolbar=0&navpanes=0&scrollbar=0&view=FitH`));
   }
 
   nextPdfPage(): void {
@@ -5161,15 +5296,130 @@ export class OfficeWebappComponent implements OnDestroy {
     this.pdfRotation.update((value) => (value + 90) % 360);
   }
 
-  pdfThumbUrl(page: number): SafeResourceUrl | null {
-    const base = this.pdfBaseUrl;
-    if (!base) return null;
-    const cached = this.pdfThumbCache.get(page);
-    if (cached) return cached;
-    const url = this.sanitizer.bypassSecurityTrustResourceUrl(
-      `${base}#page=${page}&toolbar=0&navpanes=0&scrollbar=0&view=FitH`);
-    this.pdfThumbCache.set(page, url);
-    return url;
+  fitPdfWidth(): void {
+    const scroll = this.hostRef.nativeElement.querySelector('.op-pdf-page-scroll') as HTMLElement | null;
+    const available = Math.max(240, (scroll?.clientWidth ?? 800) - 48);
+    const reader = this.pdfReader();
+    if (!reader) return;
+    const size = reader.pageSize(this.pdfPage() - 1);
+    const intrinsicSwap = size.rotate === 90 || size.rotate === 270;
+    const originalWidthPt = intrinsicSwap ? size.heightPt : size.widthPt;
+    const originalHeightPt = intrinsicSwap ? size.widthPt : size.heightPt;
+    const effective = (((size.rotate + this.pdfRotation()) % 360) + 360) % 360;
+    const swap = effective === 90 || effective === 270;
+    const widthPx = ((swap ? originalHeightPt : originalWidthPt) * 96) / 72;
+    this.zoom.set(Math.min(200, Math.max(50, Math.round((available / widthPx) * 100))));
+  }
+
+  async togglePdfFullscreen(): Promise<void> {
+    const host = this.hostRef.nativeElement as HTMLElement;
+    const stage = host.querySelector('.op-pdf-stage') as HTMLElement | null;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await stage?.requestFullscreen?.();
+    } catch {
+      this.pdfFullscreen.set(false);
+    }
+  }
+
+  printPdf(): void {
+    window.print();
+  }
+
+  pdfThumbImage(page: number): string | null {
+    return this.pdfThumbImages()[page] ?? null;
+  }
+
+  onPdfThumbsScroll(event: Event): void {
+    const element = event.target as HTMLElement;
+    const perItem = 176;
+    const first = Math.max(1, Math.floor(element.scrollTop / perItem) - 1);
+    const last = Math.min(this.pdfPageCount(), first + Math.ceil(element.clientHeight / perItem) + 3);
+    for (let page = first; page <= last; page++) this.queuePdfThumb(page);
+  }
+
+  pdfRunSegments(run: PdfTextRun): Array<{ text: string; match: boolean }> {
+    const query = this.pdfSearchQuery().trim();
+    if (!query) return [{ text: run.text, match: false }];
+    const lower = run.text.toLowerCase();
+    const needle = query.toLowerCase();
+    const segments: Array<{ text: string; match: boolean }> = [];
+    let from = 0;
+    while (from < run.text.length) {
+      const at = lower.indexOf(needle, from);
+      if (at < 0) break;
+      if (at > from) segments.push({ text: run.text.slice(from, at), match: false });
+      segments.push({ text: run.text.slice(at, at + needle.length), match: true });
+      from = at + needle.length;
+    }
+    if (from < run.text.length) segments.push({ text: run.text.slice(from), match: false });
+    return segments.length ? segments : [{ text: run.text, match: false }];
+  }
+
+  private schedulePdfRender(): void {
+    const seq = ++this.pdfRenderSeq;
+    setTimeout(async () => {
+      if (seq !== this.pdfRenderSeq) return;
+      const reader = this.pdfReader();
+      const canvas = this.pdfCanvasRef?.nativeElement;
+      if (!reader || !canvas) {
+        if (reader && seq === this.pdfRenderSeq) setTimeout(() => this.schedulePdfRender(), 60);
+        return;
+      }
+      this.pdfRendering.set(true);
+      try {
+        const result = await reader.renderPage(
+          this.pdfPage() - 1,
+          canvas,
+          this.pdfPageWidthPx(),
+          window.devicePixelRatio || 1,
+          this.pdfRotation(),
+        );
+        if (seq !== this.pdfRenderSeq) return;
+        this.pdfRuns.set(result.textRuns);
+        this.pdfRenderError.set(null);
+        if (result.hasText) this.pdfHasTextLayer.set(true);
+      } catch (failure) {
+        if (seq !== this.pdfRenderSeq) return;
+        const code = failure && typeof failure === 'object' && 'code' in failure
+          ? String((failure as { code: unknown }).code)
+          : 'OFFICE_PDF_RENDER_FAILED';
+        this.pdfRenderError.set(code);
+        this.pdfRuns.set([]);
+      } finally {
+        if (seq === this.pdfRenderSeq) this.pdfRendering.set(false);
+      }
+      this.queuePdfThumb(this.pdfPage());
+      this.queuePdfThumb(this.pdfPage() - 1);
+      this.queuePdfThumb(this.pdfPage() + 1);
+    }, 0);
+  }
+
+  private queuePdfThumb(page: number): void {
+    if (page < 1 || page > this.pdfPageCount()) return;
+    if (this.pdfThumbImages()[page] || this.pdfThumbPending.has(page)) return;
+    this.pdfThumbPending.add(page);
+    this.pdfThumbQueue.push(page);
+    this.pumpPdfThumbs();
+  }
+
+  private pumpPdfThumbs(): void {
+    if (this.pdfThumbBusy) return;
+    const page = this.pdfThumbQueue.shift();
+    if (!page) return;
+    const reader = this.pdfReader();
+    if (!reader) return;
+    this.pdfThumbBusy = true;
+    void reader.renderThumbnail(page - 1, 96)
+      .then((url) => {
+        this.pdfThumbImages.update((current) => ({ ...current, [page]: url }));
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        this.pdfThumbPending.delete(page);
+        this.pdfThumbBusy = false;
+        if (this.pdfThumbQueue.length) setTimeout(() => this.pumpPdfThumbs(), 0);
+      });
   }
 
   openPdfSearch(): void {
@@ -5221,7 +5471,7 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   pdfPageNumbers(): number[] {
-    return Array.from({ length: Math.max(1, this.pdfInfo()?.pageCount ?? 1) }, (_, index) => index + 1);
+    return Array.from({ length: Math.max(1, this.pdfPageCount()) }, (_, index) => index + 1);
   }
 
   setAnnotationTool(tool: 'select' | PdfAnnotationType | 'eraser'): void {
@@ -18419,6 +18669,7 @@ export class OfficeWebappComponent implements OnDestroy {
 
   @HostListener('document:fullscreenchange')
   onFullscreenChange(): void {
+    this.pdfFullscreen.set(Boolean(document.fullscreenElement));
     if (!document.fullscreenElement && this.presenting()) this.presenting.set(false);
   }
 
@@ -19014,13 +19265,16 @@ export class OfficeWebappComponent implements OnDestroy {
     this.resetView();
     if (doc.app === 'pdf') {
       const bytes = new Uint8Array(buffer);
-      const url = URL.createObjectURL(new Blob([buffer], { type: 'application/pdf' }));
-      this.pdfObjectUrl = url;
-      this.pdfBaseUrl = url;
-      this.pdfThumbCache.clear();
+      this.pdfReader.set(null);
+      this.pdfRuns.set([]);
+      this.pdfRenderError.set(null);
+      this.pdfThumbImages.set({});
+      this.pdfThumbQueue = [];
+      this.pdfThumbPending.clear();
+      this.pdfThumbBusy = false;
       this.pdfPage.set(1);
-      this.refreshPdfPageUrl();
       this.pdfRotation.set(0);
+      this.pdfFullscreen.set(false);
       this.annotationTool.set('select');
       this.pendingNote.set(null);
       this.noteDraft.set('');
@@ -19030,13 +19284,25 @@ export class OfficeWebappComponent implements OnDestroy {
       this.annotations.set(embedded.length ? embedded : local);
       this.dirty.set(false);
       this.pdfTextPages.set([]);
+      this.pdfHasTextLayer.set(true);
       this.pdfSearchOpen.set(false);
       this.pdfSearchQuery.set('');
       this.pdfSearchHits.set([]);
       this.pdfSearchIndex.set(0);
-      void extractPdfTextPages(bytes)
-        .then((pages) => this.pdfTextPages.set(pages))
-        .catch(() => this.pdfTextPages.set([]));
+      void ClientPdfReader.open(bytes)
+        .then(async (reader) => {
+          this.pdfReader.set(reader);
+          this.schedulePdfRender();
+          const pages = await reader.textPages();
+          this.pdfTextPages.set(pages);
+          this.pdfHasTextLayer.set(pages.some((page) => page.text.trim().length > 0));
+        })
+        .catch((failure: unknown) => {
+          const code = failure && typeof failure === 'object' && 'code' in failure
+            ? String((failure as { code: unknown }).code)
+            : 'OFFICE_PDF_RENDER_FAILED';
+          this.pdfRenderError.set(code);
+        });
     }
     if (doc.app === 'excel') {
       this.excelAnalysis.set(doc.excel?.analysis ?? { pivots: [], charts: [], tables: [], slicers: [], objects: [], sparklines: [] });
@@ -19142,6 +19408,13 @@ export class OfficeWebappComponent implements OnDestroy {
     this.pdfThumbCache.clear();
     this.pdfPageUrl.set(null);
     this.pdfBaseUrl = null;
+    this.pdfReader.set(null);
+    this.pdfRuns.set([]);
+    this.pdfRenderError.set(null);
+    this.pdfThumbImages.set({});
+    this.pdfThumbQueue = [];
+    this.pdfThumbPending.clear();
+    this.pdfThumbBusy = false;
   }
 
   private describeError(error: unknown): string {

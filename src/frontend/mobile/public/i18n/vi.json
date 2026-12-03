@@ -3583,5 +3583,13 @@
   "office.excel.workerCalc": "Tính nền (Worker)",
   "office.excel.chart": "Biểu đồ",
   "office.formula.nameManager": "Quản lý tên",
-  "office.excel.view.named": "Chế độ xem đã đặt tên"
+  "office.excel.view.named": "Chế độ xem đã đặt tên",
+  "office.pdf.fitWidth": "Vừa chiều rộng",
+  "office.pdf.noTextLayer": "Tài liệu không có lớp văn bản",
+  "office.pdf.thumbnails": "Hình thu nhỏ",
+  "office.pdf.exportAnnotated": "Xuất kèm chú thích",
+  "office.excel.autoFilter": "Lọc tự động",
+  "office.excel.blank": "(Trống)",
+  "office.erp.allFiles": "Tất cả tệp trong hệ thống",
+  "office.erp.openInNewTab": "Mở trong tab mới"
 }

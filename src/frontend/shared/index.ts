@@ -6,4 +6,5 @@ export * from './utils';
 export * from './directives';
 export * from './theme';
 export * from './components';
+export * from './office';
 export * from './plugin-host';

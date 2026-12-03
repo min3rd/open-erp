@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-03T12:23:29.307Z",
+  "desktop": {
+    "linkedFile": {
+      "text": "Open-ERP Office WebApp - Page 1",
+      "pageCount": 2,
+      "error": "",
+      "runs": 1
+    },
+    "fileHub": {
+      "rows": 2,
+      "title": "",
+      "url": "?drawer=erp",
+      "opened": 0,
+      "openedTab": "http://127.0.0.1:54168/settings/apps/office-webapp?docId=doc-1&version=2"
+    },
+    "docDeepLink": {
+      "pageCount": 2,
+      "page": 1,
+      "text": "Open-ERP Office WebApp - Page 1",
+      "error": ""
+    }
+  },
+  "consoleErrors": [],
+  "result": "PASS"
+}

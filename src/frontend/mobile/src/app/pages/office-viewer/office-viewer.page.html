@@ -53,23 +53,31 @@
       <button type="button" class="op-mv-btn" (click)="zoomBy(10)" [title]="'office.word.zoomIn' | translate" [attr.aria-label]="'office.word.zoomIn' | translate">
         <span class="op-mv-svg" [innerHTML]="iconSvg('plus')"></span>
       </button>
-      @if (document.app === 'word') {
+      @if (document.app === 'word' || document.app === 'pdf') {
         <button type="button" class="op-mv-btn" [class.op-mv-active]="findOpen()" (click)="toggleFind()"
                 [title]="'office.rb.find' | translate" [attr.aria-label]="'office.rb.find' | translate">
           <span class="op-mv-svg" [innerHTML]="iconSvg('search')"></span>
         </button>
-        <button type="button" class="op-mv-btn" [class.op-mv-active]="activePanel() === 'outline'" (click)="togglePanel('outline')"
-                [title]="'office.word.navigation' | translate" [attr.aria-label]="'office.word.navigation' | translate">
-          <span class="op-mv-svg" [innerHTML]="iconSvg('list')"></span>
-        </button>
-        <button type="button" class="op-mv-btn" [class.op-mv-active]="activePanel() === 'comments'" (click)="togglePanel('comments')"
-                [title]="'office.comments.title' | translate" [attr.aria-label]="'office.comments.title' | translate">
-          <span class="op-mv-svg" [innerHTML]="iconSvg('comment')"></span>
-        </button>
-        <button type="button" class="op-mv-btn" [class.op-mv-active]="darkMode()" (click)="toggleDarkMode()"
-                [title]="'office.word.dark' | translate" [attr.aria-label]="'office.word.dark' | translate">
-          <span class="op-mv-svg" [innerHTML]="iconSvg(darkMode() ? 'sun' : 'moon')"></span>
-        </button>
+        @if (document.app === 'pdf') {
+          <button type="button" class="op-mv-btn" [class.op-mv-active]="activePanel() === 'pdf-thumbs'" (click)="togglePanel('pdf-thumbs')"
+                  [title]="'office.pdf.thumbnails' | translate" [attr.aria-label]="'office.pdf.thumbnails' | translate">
+            <span class="op-mv-svg" [innerHTML]="iconSvg('list')"></span>
+          </button>
+        }
+        @if (document.app === 'word') {
+          <button type="button" class="op-mv-btn" [class.op-mv-active]="activePanel() === 'outline'" (click)="togglePanel('outline')"
+                  [title]="'office.word.navigation' | translate" [attr.aria-label]="'office.word.navigation' | translate">
+            <span class="op-mv-svg" [innerHTML]="iconSvg('list')"></span>
+          </button>
+          <button type="button" class="op-mv-btn" [class.op-mv-active]="activePanel() === 'comments'" (click)="togglePanel('comments')"
+                  [title]="'office.comments.title' | translate" [attr.aria-label]="'office.comments.title' | translate">
+            <span class="op-mv-svg" [innerHTML]="iconSvg('comment')"></span>
+          </button>
+          <button type="button" class="op-mv-btn" [class.op-mv-active]="darkMode()" (click)="toggleDarkMode()"
+                  [title]="'office.word.dark' | translate" [attr.aria-label]="'office.word.dark' | translate">
+            <span class="op-mv-svg" [innerHTML]="iconSvg(darkMode() ? 'sun' : 'moon')"></span>
+          </button>
+        }
       }
       @if (document.app === 'excel') {
         <button type="button" class="op-mv-btn" (click)="prevSheet()" [title]="'office.action.prev' | translate" [attr.aria-label]="'office.action.prev' | translate">
@@ -93,7 +101,7 @@
         <button type="button" class="op-mv-btn" (click)="prevPdfPage()" [title]="'office.action.prev' | translate" [attr.aria-label]="'office.action.prev' | translate">
           <span class="op-mv-svg" [innerHTML]="iconSvg('chevronLeft')"></span>
         </button>
-        <span>{{ pdfPage() }} / {{ document.pdf?.pageCount ?? 1 }}</span>
+        <span>{{ pdfPage() }} / {{ pdfPageCount() }}</span>
         <button type="button" class="op-mv-btn" (click)="nextPdfPage()" [title]="'office.action.next' | translate" [attr.aria-label]="'office.action.next' | translate">
           <span class="op-mv-svg" [innerHTML]="iconSvg('chevronRight')"></span>
         </button>
@@ -306,9 +314,89 @@
     }
 
     @if (document.app === 'pdf') {
-      <div class="op-mv-pdf">
-        @if (pdfPageUrl()) {
-          <iframe class="op-mv-pdf-frame" [src]="pdfPageUrl()" [title]="document.fileName"></iframe>
+      @if (findOpen()) {
+        <div class="op-mv-findbar">
+          <input class="op-mv-find-input" type="search" [value]="findQuery()"
+                 (input)="onPdfFindInput($any($event.target).value)"
+                 (keydown.enter)="nextFindMatch()"
+                 [placeholder]="'office.pdf.searchPlaceholder' | translate" [attr.aria-label]="'office.pdf.searchPlaceholder' | translate" />
+          <span class="op-mv-find-count">{{ pdfFindPosition().position }}/{{ pdfFindPosition().total }}</span>
+          <button type="button" class="op-mv-btn" (click)="prevFindMatch()" [disabled]="!pdfFindHits().length" [attr.aria-label]="'office.action.prev' | translate">
+            <span class="op-mv-svg" [innerHTML]="iconSvg('chevronLeft')"></span>
+          </button>
+          <button type="button" class="op-mv-btn" (click)="nextFindMatch()" [disabled]="!pdfFindHits().length" [attr.aria-label]="'office.action.next' | translate">
+            <span class="op-mv-svg" [innerHTML]="iconSvg('chevronRight')"></span>
+          </button>
+          <button type="button" class="op-mv-btn" (click)="toggleFind()" [attr.aria-label]="'office.action.close' | translate">
+            <span class="op-mv-svg" [innerHTML]="iconSvg('close')"></span>
+          </button>
+        </div>
+        @if (findQuery().trim() && !pdfHasText()) {
+          <div class="op-mv-warning" role="status">{{ 'office.pdf.noTextLayer' | translate }}</div>
+        }
+      }
+      @if (activePanel() === 'pdf-thumbs') {
+        <div class="op-mv-sheet" role="region" [attr.aria-label]="'office.pdf.thumbnails' | translate">
+          <div class="op-mv-sheet-head">
+            <strong>{{ 'office.pdf.thumbnails' | translate }}</strong>
+            <button type="button" class="op-mv-btn" (click)="activePanel.set(null)" [attr.aria-label]="'office.action.close' | translate">
+              <span class="op-mv-svg" [innerHTML]="iconSvg('close')"></span>
+            </button>
+          </div>
+          <div class="op-mv-pdf-thumbs">
+            @for (page of pdfPageNumbers(); track page) {
+              <button type="button" class="op-mv-pdf-thumb" [class.op-mv-pdf-thumb-active]="pdfPage() === page"
+                      (click)="pdfPage.set(page); activePanel.set(null)" [title]="('office.pdf.page' | translate) + ' ' + page">
+                @if (pdfThumbImage(page); as thumb) {
+                  <img [src]="thumb" [alt]="('office.pdf.page' | translate) + ' ' + page" />
+                } @else {
+                  <span class="op-mv-pdf-thumb-skeleton" aria-hidden="true"></span>
+                }
+                <span class="op-mv-pdf-thumb-index">{{ page }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+      <div class="op-mv-pdf" (touchstart)="onPdfTouchStart($event)" (touchend)="onPdfTouchEnd($event)">
+        @if (pdfRenderError()) {
+          <div class="op-mv-error" role="alert">
+            <span>{{ 'office.viewer.openFailed' | translate }}</span>
+            <code>{{ pdfRenderError() }}</code>
+            <button type="button" class="op-mv-btn" (click)="pickFile()">{{ 'office.viewer.open' | translate }}</button>
+          </div>
+        } @else if (pdfReader()) {
+          <div class="op-mv-pdf-scroll">
+            <div class="op-mv-pdf-page" [style.width.px]="pdfDisplayWidth()" [style.height.px]="pdfDisplayHeight()">
+              <canvas #pdfCanvas class="op-mv-pdf-canvas"
+                      [style.width.px]="pdfDisplayWidth()" [style.height.px]="pdfDisplayHeight()"
+                      [attr.aria-label]="document.fileName"></canvas>
+              <div class="op-mv-pdf-textlayer">
+                @for (run of pdfRuns(); track $index) {
+                  <span class="op-mv-pdf-textrun"
+                        [style.left.%]="run.x * 100" [style.top.%]="run.y * 100"
+                        [style.width.%]="run.width * 100" [style.height.%]="run.height * 100"
+                        [style.font-size.px]="run.fontSize * pdfDisplayHeight()"
+                        [style.font-family]="run.fontFamily"
+                        [style.font-weight]="run.bold ? 700 : 400"
+                        [style.font-style]="run.italic ? 'italic' : 'normal'"
+                        [style.transform]="run.angle ? 'rotate(' + run.angle + 'rad)' : null"
+                        [style.transform-origin]="'0 0'">
+                    @for (segment of pdfRunSegments(run); track $index) {
+                      @if (segment.match) { <mark>{{ segment.text }}</mark> } @else { <span>{{ segment.text }}</span> }
+                    }
+                  </span>
+                }
+              </div>
+              @if (pdfRendering()) {
+                <div class="op-mv-pdf-rendering" role="status">{{ 'office.pdf.loading' | translate }}</div>
+              }
+            </div>
+          </div>
+        } @else {
+          <div class="op-mv-start">
+            <h1>{{ 'office.pdf.loading' | translate }}</h1>
+          </div>
         }
       </div>
     }

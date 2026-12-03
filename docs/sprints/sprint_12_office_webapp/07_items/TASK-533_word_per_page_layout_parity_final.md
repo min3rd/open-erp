@@ -7,7 +7,7 @@
 | **Loại** | Task / Improvement |
 | **Mức độ** | `High` |
 | **Trạng thái** | `Done` (QA — 2026-11-29) |
-| **Phụ thuộc** | [TASK-474](./TASK-474_word_fixed_page_ooxml_editor.md), [BUG-236](./BUG-236_word_nested_table_order_and_cell_layout.md), [TASK-514](../../08_testing/03_TR-S12-003_word_365_parity_ux.md) |
+| **Phụ thuộc** | [TASK-474](./TASK-474_word_fixed_page_ooxml_editor.md), [BUG-236](./BUG-236_word_nested_table_order_and_cell_layout.md), [TASK-514](../08_testing/03_TR-S12-003_word_365_parity_ux.md) |
 | **Owner** | Frontend Developer Agent |
 | **Reviewer** | QA/PM Gate — **QA signed 2026-11-29** ([TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md)) |
 | **Bằng chứng** | `word-web-365-pagination-dice.json`, `task-514-word-page-layout-parity.json`, `word-page-map.json`, `parity-base.json` |

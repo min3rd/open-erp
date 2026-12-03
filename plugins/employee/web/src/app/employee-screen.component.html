@@ -181,6 +181,13 @@
                     <p class="text-[10px] text-muted">{{ enumLabel(item.document_type) | translate }} · v{{ item.version || 1 }}</p>
                   </div>
                   <app-badge [variant]="statusVariant(item.scan_status)">{{ enumLabel(item.scan_status || 'PENDING') | translate }}</app-badge>
+                  @if (officeAvailable() && isOfficeDocument(item)) {
+                    <button type="button" class="min-h-10 border border-default px-2 text-[11px] font-semibold hover:bg-surface-muted sm:min-h-8"
+                            (click)="openMyDocumentInOffice(item)" [title]="'PLUGIN_EMPLOYEE_OPEN_IN_OFFICE' | translate"
+                            [attr.aria-label]="'PLUGIN_EMPLOYEE_OPEN_IN_OFFICE' | translate">
+                      {{ 'PLUGIN_EMPLOYEE_OPEN_IN_OFFICE' | translate }}
+                    </button>
+                  }
                   <button type="button" class="min-h-10 border border-default px-2 text-[11px] font-semibold hover:bg-surface-muted sm:min-h-8" (click)="downloadMyDocument(item)">
                     {{ 'PLUGIN_EMPLOYEE_DOCUMENT_DOWNLOAD' | translate }}
                   </button>
@@ -1134,6 +1141,13 @@
                   </div>
                   <div class="flex flex-col items-end gap-1">
                     <app-badge [variant]="statusVariant(document.scan_status)">{{ enumLabel(document.scan_status || 'PENDING') | translate }}</app-badge>
+                    @if (officeAvailable() && isOfficeDocument(document)) {
+                      <button type="button" class="min-h-10 border border-default px-2 text-[10px] font-semibold sm:min-h-8"
+                              (click)="openDocumentInOffice(document)" [title]="'PLUGIN_EMPLOYEE_OPEN_IN_OFFICE' | translate"
+                              [attr.aria-label]="'PLUGIN_EMPLOYEE_OPEN_IN_OFFICE' | translate">
+                        {{ 'PLUGIN_EMPLOYEE_OPEN_IN_OFFICE' | translate }}
+                      </button>
+                    }
                     <button type="button" class="min-h-10 border border-default px-2 text-[10px] font-semibold sm:min-h-8" (click)="downloadDocument(document)">
                       {{ 'PLUGIN_EMPLOYEE_DOCUMENT_DOWNLOAD' | translate }}
                     </button>

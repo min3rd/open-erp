@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   BadgeComponent,
@@ -13,6 +13,9 @@ import {
   SharpToggleComponent,
   TranslatePipe,
   I18nService,
+  PluginHostService,
+  buildOfficeOpenUrl,
+  isOfficeFileName,
 } from '@shared';
 import {
   ApprovalConfig,
@@ -68,6 +71,10 @@ const EDITABLE_SELF_FIELDS = [
 export class EmployeeScreenComponent implements OnInit, OnDestroy {
   private service = inject(EmployeeService);
   private i18n = inject(I18nService);
+  private pluginHost = inject(PluginHostService);
+
+  /** Only show the Office action when the tenant has activated the plugin. */
+  readonly officeAvailable = computed(() => this.pluginHost.screens().some((screen) => screen.plugin_key === 'office-webapp'));
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -324,6 +331,7 @@ export class EmployeeScreenComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (!this.pluginHost.manifest()) void this.pluginHost.loadManifest();
     this.tab.set(this.defaultTab());
     const firstTool = this.toolSections[0]?.key;
     if (firstTool) {
@@ -1263,6 +1271,56 @@ export class EmployeeScreenComponent implements OnInit, OnDestroy {
         this.actionError.set(this.code(err));
       },
     });
+  }
+
+  isOfficeDocument(item: EmployeeDocument): boolean {
+    return isOfficeFileName(item.file_name ?? '');
+  }
+
+  openDocumentInOffice(item: EmployeeDocument): void {
+    if (!this.isOfficeDocument(item)) return;
+    // Open the tab synchronously so the popup keeps the user-gesture grant;
+    // the signed URL is resolved afterwards and then navigates the tab.
+    const tab = this.openOfficeTab();
+    this.service.documentSignedUrl(item.id).subscribe({
+      next: (res) => this.navigateOfficeTab(tab, res.data, item),
+      error: (err) => { tab?.close(); this.actionError.set(this.code(err)); },
+    });
+  }
+
+  openMyDocumentInOffice(item: EmployeeDocument): void {
+    if (!this.isOfficeDocument(item)) return;
+    const tab = this.openOfficeTab();
+    this.service.myDocumentSignedUrl(item.id).subscribe({
+      next: (res) => this.navigateOfficeTab(tab, res.data, item),
+      error: (err) => { tab?.close(); this.actionError.set(this.code(err)); },
+    });
+  }
+
+  private openOfficeTab(): Window | null {
+    const tab = window.open('about:blank', '_blank');
+    try { if (tab) tab.opener = null; } catch { /* cross-origin */ }
+    return tab;
+  }
+
+  private navigateOfficeTab(tab: Window | null, signed: SignedUrlResponse | undefined, item: EmployeeDocument): void {
+    if (!signed?.url) {
+      tab?.close();
+      this.actionError.set('COMMON_LOAD_ERROR');
+      return;
+    }
+    const fileName = item.file_name || `${item.document_type.toLowerCase()}.pdf`;
+    const href = buildOfficeOpenUrl({
+      fileUrl: this.service.resolveSignedUrl(signed.url),
+      fileName,
+    });
+    if (!tab || !href) {
+      tab?.close();
+      this.actionError.set('COMMON_LOAD_ERROR');
+      return;
+    }
+    try { tab.location.replace(href); }
+    catch { tab.close(); this.actionError.set('COMMON_LOAD_ERROR'); }
   }
 
   downloadDocument(item: EmployeeDocument): void {
