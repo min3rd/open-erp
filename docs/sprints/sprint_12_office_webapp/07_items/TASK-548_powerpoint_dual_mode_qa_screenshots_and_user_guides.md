@@ -13,6 +13,8 @@
 
 ---
 
+> **Cập nhật 2026-12-04:** Chủ dự án chốt mở **đợt triển khai riêng cho PowerPoint** sau khi các tồn đọng BUG-276/hiệu năng file lớn đã xong; item tiếp tục giữ trong backlog, không tính vào phạm vi đóng Sprint 12 hiện tại.
+
 ## 1. Mục tiêu
 
 Khi `TASK-476` được mở lại, hoàn tất phần QA và tài liệu còn lại cho PowerPoint:
