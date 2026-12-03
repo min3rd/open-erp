@@ -4385,3 +4385,33 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
   font-size: 1.25rem;
   line-height: 1.5;
 }
+
+
+/* ------------------------------------------------------------------ */
+/* PDF canvas viewer (TASK-477)                                        */
+/* ------------------------------------------------------------------ */
+.op-pdf-page { width: auto; min-width: 0; max-width: none; overflow: hidden; }
+.op-pdf-canvas { display: block; background: #fff; }
+.op-pdf-textlayer { position: absolute; inset: 0; padding: 0; overflow: hidden; background: transparent; color: transparent; white-space: pre; }
+.op-pdf-textlayer-empty { pointer-events: none; }
+.op-pdf-textrun { position: absolute; display: block; margin: 0; padding: 0; line-height: 1; white-space: pre; overflow: visible; color: transparent; cursor: text; user-select: text; }
+.op-pdf-textrun mark { background: rgba(253, 230, 138, .72); color: transparent; }
+.op-pdf-annotations { pointer-events: none; }
+.op-pdf-annotations.op-pdf-annot-active { pointer-events: auto; }
+.op-pdf-annotations rect, .op-pdf-annotations polyline, .op-pdf-annotations circle { pointer-events: auto; }
+.op-pdf-thumb-frame { display: block; width: 100%; height: auto; min-height: 80px; border: 0; background: #fff; object-fit: contain; pointer-events: none; }
+.op-pdf-thumb-skeleton { display: block; width: 100%; height: 168px; background: linear-gradient(90deg, #f1f3f5 25%, #e5e7eb 37%, #f1f3f5 63%); background-size: 400% 100%; animation: op-pdf-skeleton 1.4s ease infinite; }
+@keyframes op-pdf-skeleton { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+.op-pdf-rendering { position: absolute; top: 8px; right: 8px; padding: 2px 6px; background: rgba(17, 24, 39, .72); color: #fff; font-size: 10px; pointer-events: none; }
+.op-pdf-error { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; color: #991b1b; background: #fff; }
+.op-pdf-error code { font-size: 12px; }
+.op-pdf-stage:fullscreen { height: 100vh; background: #525659; }
+.op-pdf-stage:fullscreen .op-pdf-body { height: calc(100vh - 44px); }
+
+@media print {
+  .op-pdf-toolbar, .op-pdf-searchbar, .op-pdf-hits, .op-pdf-noresult, .op-pdf-thumbs, .op-pdf-note, .op-pdf-rendering { display: none !important; }
+  .op-pdf-stage { background: #fff; min-height: 0; height: auto; }
+  .op-pdf-body, .op-pdf-page-scroll { display: block; overflow: visible; padding: 0; }
+  .op-pdf-page { box-shadow: none; margin: 0 auto; page-break-after: always; }
+  .op-pdf-annotations { display: none; }
+}

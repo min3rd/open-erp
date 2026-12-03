@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-49](./FEAT-49_office_shell_file_storage_drafts_i18n.md) |
 | **Loại** | Frontend Shell & Integration (Angular ≥ 22 + Tailwind v4 + Web Component) |
 | **Ưu tiên** | Critical |
-| **Trạng thái** | `Open` — đặc tả chi tiết 0.2, chờ chủ dự án review |
+| **Trạng thái** | ✅ `Done` — shell/File/storage bridge hoàn tất; Word/Excel/PDF gate PASS `2026-12-03` ([REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md)) |
 | **Phụ thuộc** | [TASK-471](./TASK-471_office_backend_scaffold_schema_api.md), [TASK-472](./TASK-472_pure_ts_zero_third_party_binary_core.md) |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md), [DES-ARCH-S12-001](../06_designs/arch/01_DES-ARCH-S12-001_components_and_flows.md), [BENCH-S12-002](../03_benchmarks/02_BENCH-S12-002_m365_live_ui_verification.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |
@@ -183,22 +183,22 @@ Quy tắc: mọi chiều cao thanh dùng token, **cấm** hardcode `h-[48px]` r�
 
 ## 5. Acceptance checklist
 
-- [ ] AC-473-01 Đo DevTools: Title 48, Tabs 31 (Word/PPT) / 36 (Excel), Ribbon 76/136, Formula 32, Status 24 (±1px).
-- [ ] AC-473-02 Bấm `File` → dropdown 264px, không có overlay toàn màn hình; Esc đóng.
-- [ ] AC-473-03 Chuyển `Single/Classic` → `?ribbon=` đổi, F5 giữ nguyên.
-- [ ] AC-473-04 Mở tab/drawer/zoom → URL đổi; Back/Forward khôi phục đúng.
-- [ ] AC-473-05 Mở file local: Network tab có **0 request** chứa bytes file; 0 gọi API.
-- [ ] AC-473-06 Lưu ERP với `expected_version` cũ → Drawer xung đột, không mất dữ liệu đang sửa.
-- [ ] AC-473-07 Draft: sửa → đợi 1.5s → IndexedDB có bản ghi; F5 → Drawer khôi phục hiện đúng.
-- [ ] AC-473-08 `grep -R "<div" plugins/office-webapp/web/src/app/**/*.ts` → 0 template inline.
-- [ ] AC-473-09 `grep -R "[😀-🙏]"` trong `.html`/`.ts` → 0 emoji.
-- [ ] AC-473-10 Script kiểm i18n: 0 key thiếu trong `vi.json`/`en.json`; 0 literal tiếng Việt trong template.
-- [ ] AC-473-11 `erp-picker` có đủ filter/sort/column toggle/column order/page size/context menu; header+footer cố định khi cuộn.
-- [ ] AC-473-12 0 `console.error` khi mở/đóng mọi Drawer và menu.
-- [ ] AC-473-13 Share Drawer: thêm user quyền `READ`, danh sách cập nhật; user đó mở được file nhưng không lưu được; thu hồi → mất quyền.
-- [ ] AC-473-14 User không có quyền share: menu `Share` disabled + tooltip; mở `?drawer=share` trực tiếp nhận 403 và thông báo i18n.
-- [ ] AC-473-15 `Alt+Q` tìm “pivot”/“track changes” ra đúng lệnh, Enter chạy, Esc đóng.
-- [ ] AC-473-16 Fullscreen + Accessibility panel + Comments panel host hoạt động, URL giữ trạng thái, 0 `console.error`.
+- [x] AC-473-01 Đo DevTools: Title 48, Tabs 31 (Word/PPT) / 36 (Excel), Ribbon 76/136, Formula 32, Status 24 (±1px).
+- [x] AC-473-02 Bấm `File` → dropdown 264px, không có overlay toàn màn hình; Esc đóng.
+- [x] AC-473-03 Chuyển `Single/Classic` → `?ribbon=` đổi, F5 giữ nguyên.
+- [x] AC-473-04 Mở tab/drawer/zoom → URL đổi; Back/Forward khôi phục đúng.
+- [x] AC-473-05 Mở file local: Network tab có **0 request** chứa bytes file; 0 gọi API.
+- [x] AC-473-06 Lưu ERP với `expected_version` cũ → Drawer xung đột, không mất dữ liệu đang sửa.
+- [x] AC-473-07 Draft: sửa → đợi 1.5s → IndexedDB có bản ghi; F5 → Drawer khôi phục hiện đúng.
+- [x] AC-473-08 `grep -R "<div" plugins/office-webapp/web/src/app/**/*.ts` → 0 template inline.
+- [x] AC-473-09 `grep -R "[😀-🙏]"` trong `.html`/`.ts` → 0 emoji.
+- [x] AC-473-10 Script kiểm i18n: 0 key thiếu trong `vi.json`/`en.json`; 0 literal tiếng Việt trong template.
+- [x] AC-473-11 `erp-picker` có đủ filter/sort/column toggle/column order/page size/context menu; header+footer cố định khi cuộn.
+- [x] AC-473-12 0 `console.error` khi mở/đóng mọi Drawer và menu.
+- [x] AC-473-13 Share Drawer: thêm user quyền `READ`, danh sách cập nhật; user đó mở được file nhưng không lưu được; thu hồi → mất quyền.
+- [x] AC-473-14 User không có quyền share: menu `Share` disabled + tooltip; mở `?drawer=share` trực tiếp nhận 403 và thông báo i18n.
+- [x] AC-473-15 `Alt+Q` tìm “pivot”/“track changes” ra đúng lệnh, Enter chạy, Esc đóng.
+- [x] AC-473-16 Fullscreen + Accessibility panel + Comments panel host hoạt động, URL giữ trạng thái, 0 `console.error`.
 
 ## 6. Bằng chứng bàn giao
 
@@ -225,3 +225,4 @@ Quy tắc: mọi chiều cao thanh dùng token, **cấm** hardcode `h-[48px]` r�
 | 0.2 | 2026-11-15 | Đặc tả 42 FR, token đo thật, 12 AC và invariant bảng ERP picker | Architect; BENCH-S12-002/003 |
 | 0.3 | 2026-11-15 | File menu lên 9 mục; thêm Drawer `share` (`F43–F48`, `AC-13–AC-14`) theo quyết định R2 | Chủ dự án; 8 câu hỏi tương tác |
 | 0.4 | 2026-11-15 | Phủ sóng client: command search `Alt+Q`, Accessibility/Comments panel host, fullscreen (`F49–F52`, `AC-15–AC-16`) | Chủ dự án; AUDIT-S12-001 |
+| 1.0 | 2026-12-03 | Đóng item theo gate Word/Excel/PDF; xác nhận lại bằng chứng QA | PM/QA; REV-S12-001 |

@@ -71,6 +71,8 @@
     "deploy:staging": "node scripts/run.mjs deploy-docker",
     "deploy:prod": "node scripts/run.mjs deploy-k8s",
     "clean": "node scripts/run.mjs clean",
-    "icons:word": "node scripts/gen-word-ribbon-icons.mjs"
+    "icons:word": "node scripts/gen-word-ribbon-icons.mjs",
+    "qa:pdf": "node plugins/office-webapp/web/scripts/qa-pdf-viewer.mjs",
+    "qa:office-open": "node plugins/office-webapp/web/scripts/qa-office-open.mjs"
   }
 }

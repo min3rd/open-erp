@@ -2019,7 +2019,7 @@
             </button>
             <button type="button" class="op-text-btn op-start-secondary" (click)="openErpPanel()">
               <span class="op-icon-svg" [innerHTML]="uiIcon('cloud')"></span>
-              <span>{{ 'office.menu.openErp' | translate }}</span>
+              <span>{{ 'office.erp.allFiles' | translate }}</span>
             </button>
           </div>
         </div>
@@ -2182,6 +2182,11 @@
                 <button type="button" role="menuitem" (click)="recentRowMenu.set(null); openRecentItem(menu.item)">
                   <span class="op-icon-svg" [innerHTML]="uiIcon('folder_open')"></span><span>{{ 'office.action.open' | translate }}</span>
                 </button>
+                @if (menu.item.erpId) {
+                  <button type="button" role="menuitem" (click)="openRecentInNewTab(menu.item)">
+                    <span class="op-icon-svg" [innerHTML]="uiIcon('arrow_export_ltr')"></span><span>{{ 'office.erp.openInNewTab' | translate }}</span>
+                  </button>
+                }
                 <button type="button" role="menuitem" (click)="removeRecentItem(menu.item)">
                   <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span><span>{{ 'office.table.removeRecent' | translate }}</span>
                 </button>
@@ -4513,17 +4518,20 @@
         <div class="op-pdf-toolbar">
           <div class="op-pdf-group">
             <button type="button" class="op-text-btn" (click)="prevPdfPage()" [disabled]="pdfPage() <= 1" [title]="'office.pdf.prev' | translate">‹</button>
-            <input class="op-pdf-page-input" type="number" min="1" [max]="pdfInfo()?.pageCount ?? 1" [value]="pdfPage()"
+            <input class="op-pdf-page-input" type="number" min="1" [max]="pdfPageCount()" [value]="pdfPage()"
                    (change)="setPdfPage(+$any($event.target).value)" [attr.aria-label]="'office.pdf.page' | translate" />
-            <span>/ {{ pdfInfo()?.pageCount ?? 1 }}</span>
-            <button type="button" class="op-text-btn" (click)="nextPdfPage()" [disabled]="pdfPage() >= (pdfInfo()?.pageCount ?? 1)" [title]="'office.pdf.next' | translate">›</button>
+            <span>/ {{ pdfPageCount() }}</span>
+            <button type="button" class="op-text-btn" (click)="nextPdfPage()" [disabled]="pdfPage() >= pdfPageCount()" [title]="'office.pdf.next' | translate">›</button>
           </div>
           <div class="op-pdf-group">
             <button type="button" class="op-text-btn op-zoom-btn" (click)="zoomBy(-10)">−</button>
             <span class="op-zoom-value">{{ zoom() }}%</span>
             <button type="button" class="op-text-btn op-zoom-btn" (click)="zoomBy(10)">+</button>
+            <button type="button" class="op-text-btn" (click)="fitPdfWidth()">{{ 'office.pdf.fitWidth' | translate }}</button>
             <button type="button" class="op-text-btn" (click)="rotatePdf()">{{ 'office.pdf.rotate' | translate }}</button>
             <button type="button" class="op-text-btn" (click)="openPdfSearch()">{{ 'office.pdf.search' | translate }}</button>
+            <button type="button" class="op-text-btn" (click)="togglePdfFullscreen()" [title]="'office.rb.fullscreen' | translate" [attr.aria-label]="'office.rb.fullscreen' | translate"><span class="op-icon-svg" [innerHTML]="uiIcon('page_fit')"></span></button>
+            <button type="button" class="op-text-btn" (click)="printPdf()" [title]="'office.action.print' | translate" [attr.aria-label]="'office.action.print' | translate"><span class="op-icon-svg" [innerHTML]="uiIcon('print')"></span></button>
           </div>
           <div class="op-pdf-group">
             <button type="button" class="op-text-btn" [class.op-ribbon-active]="annotationTool() === 'highlight'" (click)="setAnnotationTool('highlight')">{{ 'office.pdf.tool.highlight' | translate }}</button>
@@ -4532,6 +4540,7 @@
             <button type="button" class="op-text-btn" [class.op-ribbon-active]="annotationTool() === 'eraser'" (click)="setAnnotationTool('eraser')">{{ 'office.pdf.tool.eraser' | translate }}</button>
             <input class="op-pdf-color" type="color" [value]="annotationColor()" (input)="annotationColor.set($any($event.target).value)" [title]="'office.pdf.color' | translate" />
             <button type="button" class="op-text-btn" (click)="clearPageAnnotations()">{{ 'office.pdf.clearPage' | translate }}</button>
+            <button type="button" class="op-text-btn" (click)="exportPdfAnnotated()" [disabled]="!annotations().length">{{ 'office.pdf.exportAnnotated' | translate }}</button>
           </div>
         </div>
         @if (pdfSearchOpen()) {
@@ -4548,7 +4557,9 @@
                     [title]="'office.pdf.nextHit' | translate">›</button>
             <button type="button" class="op-text-btn" (click)="closePdfSearch()">{{ 'office.action.close' | translate }}</button>
           </div>
-          @if (pdfSearchQuery().trim() && !pdfSearchHits().length) {
+          @if (pdfSearchQuery().trim() && !pdfHasTextLayer()) {
+            <div class="op-pdf-noresult" role="status">{{ 'office.pdf.noTextLayer' | translate }}</div>
+          } @else if (pdfSearchQuery().trim() && !pdfSearchHits().length) {
             <div class="op-pdf-noresult" role="status">{{ 'office.pdf.noResults' | translate }}</div>
           } @else if (pdfSearchHits().length) {
             <ul class="op-pdf-hits">
@@ -4564,69 +4575,86 @@
             </ul>
           }
         }
-        @if (pdfPageUrl()) {
+        @if (pdfReader()) {
           <div class="op-pdf-body">
-            <aside class="op-pdf-thumbs">
+            <aside class="op-pdf-thumbs" (scroll)="onPdfThumbsScroll($event)">
               @for (page of pdfPageNumbers(); track page) {
                 <button type="button" class="op-pdf-thumb" [class.op-pdf-thumb-active]="pdfPage() === page"
                         (click)="setPdfPage(page)" [title]="('office.pdf.page' | translate) + ' ' + page">
-                  @if (pdfThumbUrl(page); as thumb) {
-                    <iframe class="op-pdf-thumb-frame" [src]="thumb" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
+                  @if (pdfThumbImage(page); as thumb) {
+                    <img class="op-pdf-thumb-frame" [src]="thumb" [alt]="('office.pdf.page' | translate) + ' ' + page" draggable="false" />
+                  } @else {
+                    <span class="op-pdf-thumb-skeleton" aria-hidden="true"></span>
                   }
                   <span class="op-pdf-thumb-index">{{ page }}</span>
                 </button>
               }
             </aside>
             <div class="op-pdf-page-scroll">
-            <div class="op-pdf-page" [style.aspect-ratio]="pdfAspect()" [style.zoom]="zoom() / 100" [style.transform]="'rotate(' + pdfRotation() + 'deg)'">
-              @if (pdfPageSegments().length) {
-                <div class="op-pdf-textlayer">
-                  @for (segment of pdfPageSegments(); track $index) {
-                    @if (segment.match) {
-                      <mark>{{ segment.text }}</mark>
-                    } @else {
-                      <span>{{ segment.text }}</span>
-                    }
+              <div class="op-pdf-page" [style.width.px]="pdfPageWidthPx()" [style.height.px]="pdfPageHeightPx()">
+                <canvas #pdfCanvas class="op-pdf-canvas"
+                        [style.width.px]="pdfPageWidthPx()" [style.height.px]="pdfPageHeightPx()"
+                        [attr.aria-label]="doc()!.fileName"></canvas>
+                <div class="op-pdf-textlayer" [class.op-pdf-textlayer-empty]="!pdfRuns().length">
+                  @for (run of pdfRuns(); track $index) {
+                    <span class="op-pdf-textrun"
+                          [style.left.%]="run.x * 100" [style.top.%]="run.y * 100"
+                          [style.width.%]="run.width * 100" [style.height.%]="run.height * 100"
+                          [style.font-size.px]="run.fontSize * pdfPageHeightPx()"
+                          [style.font-family]="run.fontFamily"
+                          [style.font-weight]="run.bold ? 700 : 400"
+                          [style.font-style]="run.italic ? 'italic' : 'normal'"
+                          [style.transform]="run.angle ? 'rotate(' + run.angle + 'rad)' : null"
+                          [style.transform-origin]="'0 0'"
+                          [style.color]="'transparent'">
+                      @for (segment of pdfRunSegments(run); track $index) {
+                        @if (segment.match) { <mark>{{ segment.text }}</mark> } @else { <span>{{ segment.text }}</span> }
+                      }
+                    </span>
                   }
                 </div>
-              } @else {
-                @for (pageUrl of [pdfPageUrl()]; track pdfPage()) {
-                  <iframe class="op-pdf-page-frame" [src]="pageUrl" [title]="doc()!.fileName"></iframe>
-                }
-              }
-              <svg class="op-pdf-annotations" viewBox="0 0 1000 1000" preserveAspectRatio="none"
-                   (pointerdown)="onAnnotationPointerDown($event)" (pointermove)="onAnnotationPointerMove($event)"
-                   (pointerup)="onAnnotationPointerUp($event)" (pointercancel)="onAnnotationPointerUp($event)">
-                @for (annotation of pageAnnotations(); track annotation.id) {
-                  @if (annotation.type === 'highlight') {
-                    <rect [attr.x]="annotation.x * 1000" [attr.y]="annotation.y * 1000"
-                          [attr.width]="(annotation.width ?? 0) * 1000" [attr.height]="(annotation.height ?? 0) * 1000"
-                          [attr.fill]="annotation.color" fill-opacity="0.35" (click)="eraseAnnotation(annotation)" />
-                  } @else if (annotation.type === 'ink') {
-                    <polyline [attr.points]="annotationPointsValue(annotation)" [attr.stroke]="annotation.color"
-                              stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"
-                              (click)="eraseAnnotation(annotation)" />
-                  } @else {
-                    <circle [attr.cx]="annotation.x * 1000" [attr.cy]="annotation.y * 1000" r="12"
-                            [attr.fill]="annotation.color" stroke="#92400e" stroke-width="1"
-                            (click)="eraseAnnotation(annotation)">
-                      <title>{{ annotation.text }}</title>
-                    </circle>
+                <svg class="op-pdf-annotations" [class.op-pdf-annot-active]="annotationTool() !== 'select'"
+                     viewBox="0 0 1000 1000" preserveAspectRatio="none"
+                     (pointerdown)="onAnnotationPointerDown($event)" (pointermove)="onAnnotationPointerMove($event)"
+                     (pointerup)="onAnnotationPointerUp($event)" (pointercancel)="onAnnotationPointerUp($event)">
+                  @for (annotation of pageAnnotations(); track annotation.id) {
+                    @if (annotation.type === 'highlight') {
+                      <rect [attr.x]="annotation.x * 1000" [attr.y]="annotation.y * 1000"
+                            [attr.width]="(annotation.width ?? 0) * 1000" [attr.height]="(annotation.height ?? 0) * 1000"
+                            [attr.fill]="annotation.color" fill-opacity="0.35" (click)="eraseAnnotation(annotation)" />
+                    } @else if (annotation.type === 'ink') {
+                      <polyline [attr.points]="annotationPointsValue(annotation)" [attr.stroke]="annotation.color"
+                                stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"
+                                (click)="eraseAnnotation(annotation)" />
+                    } @else {
+                      <circle [attr.cx]="annotation.x * 1000" [attr.cy]="annotation.y * 1000" r="12"
+                              [attr.fill]="annotation.color" stroke="#92400e" stroke-width="1"
+                              (click)="eraseAnnotation(annotation)">
+                        <title>{{ annotation.text }}</title>
+                      </circle>
+                    }
                   }
-                }
-                @if (annotationPreview(); as preview) {
-                  @if (preview.type === 'highlight') {
-                    <rect [attr.x]="preview.x * 1000" [attr.y]="preview.y * 1000"
-                          [attr.width]="(preview.width ?? 0) * 1000" [attr.height]="(preview.height ?? 0) * 1000"
-                          [attr.fill]="preview.color" fill-opacity="0.25" stroke="#334155" stroke-dasharray="4 3" />
-                  } @else {
-                    <polyline [attr.points]="annotationPointsValue(preview)" [attr.stroke]="preview.color"
-                              stroke-width="3" fill="none" stroke-dasharray="4 3" />
+                  @if (annotationPreview(); as preview) {
+                    @if (preview.type === 'highlight') {
+                      <rect [attr.x]="preview.x * 1000" [attr.y]="preview.y * 1000"
+                            [attr.width]="(preview.width ?? 0) * 1000" [attr.height]="(preview.height ?? 0) * 1000"
+                            [attr.fill]="preview.color" fill-opacity="0.25" stroke="#334155" stroke-dasharray="4 3" />
+                    } @else {
+                      <polyline [attr.points]="annotationPointsValue(preview)" [attr.stroke]="preview.color"
+                                stroke-width="3" fill="none" stroke-dasharray="4 3" />
+                    }
                   }
+                </svg>
+                @if (pdfRendering()) {
+                  <div class="op-pdf-rendering" role="status">{{ 'office.pdf.loading' | translate }}</div>
                 }
-              </svg>
+              </div>
             </div>
           </div>
+        } @else if (pdfRenderError()) {
+          <div class="op-pdf-error" role="alert">
+            <code>{{ pdfRenderError() }}</code>
+            <button type="button" class="op-text-btn" (click)="pickFile()">{{ 'office.action.openLocal' | translate }}</button>
           </div>
         } @else {
           <div class="op-empty">{{ 'office.pdf.loading' | translate }}</div>
@@ -6877,7 +6905,9 @@
               </thead>
               <tbody>
                 @for (item of pagedErpDocs(); track item.id) {
-                  <tr (click)="openErpDocument(item)" (contextmenu)="openErpRowMenu(item, $event)">
+                  <tr (click)="openErpDocumentInNewTab(item)" (contextmenu)="openErpRowMenu(item, $event)"
+                      tabindex="0" (keydown.enter)="openErpDocumentInNewTab(item)"
+                      [attr.aria-label]="'office.erp.openInNewTab' | translate">
                     @for (col of erpColumns(); track col.key) {
                       @if (col.visible) {
                         <td>
@@ -6892,6 +6922,11 @@
                       }
                     }
                     <td class="op-col-actions">
+                      <button type="button" class="op-icon-btn op-row-more-btn"
+                              (click)="$event.stopPropagation(); openErpDocumentInNewTab(item)"
+                              [title]="'office.erp.openInNewTab' | translate" [attr.aria-label]="'office.erp.openInNewTab' | translate">
+                        <span class="op-icon-svg" [innerHTML]="uiIcon('arrow_export_ltr')"></span>
+                      </button>
                       <button type="button" class="op-icon-btn op-row-more-btn"
                               (click)="$event.stopPropagation(); openErpRowMenu(item, $event)"
                               [title]="'office.rb.moreOptions' | translate" [attr.aria-label]="'office.rb.moreOptions' | translate">
@@ -6924,6 +6959,9 @@
           <div class="op-context-menu op-data-ctx" role="menu" [style.left.px]="menu.x" [style.top.px]="menu.y" (click)="$event.stopPropagation()">
             <button type="button" role="menuitem" (click)="erpRowMenu.set(null); openErpDocument(menu.item)">
               <span class="op-icon-svg" [innerHTML]="uiIcon('folder_open')"></span><span>{{ 'office.action.open' | translate }}</span>
+            </button>
+            <button type="button" role="menuitem" (click)="openErpDocumentInNewTab(menu.item)">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('arrow_export_ltr')"></span><span>{{ 'office.erp.openInNewTab' | translate }}</span>
             </button>
             <button type="button" role="menuitem" (click)="deleteErpRow(menu.item)">
               <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span><span>{{ 'office.file.delete' | translate }}</span>

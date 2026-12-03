@@ -10,7 +10,7 @@
 | **Yêu cầu gốc** | Chủ dự án: *"QA test lại toàn bộ chức năng của word. Thử soạn thảo 1 file word có đầy đủ tất cả chức năng, test chi tiết đầy đủ tất cả chức năng trên giao diện (tuyệt đối không tự sinh dữ liệu rồi chỉ xem view, phải test thao tác trực tiếp). Ghi lại các bug/task/feature chưa đạt."* |
 | **Phạm vi** | Word (Trang chủ → Trợ giúp, 10 tab), 106 control ribbon, 41 lần mở panel qua ribbon, shell (File/Alt+Q/context menu/status bar), mobile 390×844 |
 | **Phương pháp** | **Chỉ dùng input thật qua CDP** (`Input.dispatchMouseEvent`, `Input.dispatchKeyEvent`, `Input.insertText`, `Input.dispatchTouchEvent`): trình duyệt tự hit-test, tự đặt con trỏ, tự bắn `beforeinput/input`. **Không** gọi hàm Angular, **không** `element.click()`, **không** chèn DOM để giả lập nội dung. |
-| **Driver** | [`plugins/office-webapp/web/scripts/qa-word-full-authoring.mjs`](../../../plugins/office-webapp/web/scripts/qa-word-full-authoring.mjs) — 11 phase: `inventory`, `probe`, `control`, `isolate`, `p1`, `persist`, `p2`, `p3`, `p4`, `p5`, `verify` |
+| **Driver** | [`plugins/office-webapp/web/scripts/qa-word-full-authoring.mjs`](../../../../plugins/office-webapp/web/scripts/qa-word-full-authoring.mjs) — 11 phase: `inventory`, `probe`, `control`, `isolate`, `p1`, `persist`, `p2`, `p3`, `p4`, `p5`, `verify` |
 | **Bằng chứng** | `08_testing/evidence/word-full-qa-report.json` (292 bước), 14 ảnh `word-full-qa-*.png`, `word-full-qa-mobile-390.png`, fixture `web/samples/qa-word-full-feature.docx`, PDF `08_testing/evidence/qa-word-full-feature.pdf` |
 | **Kết luận** | **KHÔNG ĐẠT gate Word**: 4 lỗi `Critical` đều là **mất dữ liệu khi soạn** (gõ chữ, chèn ảnh, ngắt trang/ngắt bố cục); 10 BUG + 1 TASK được mở ở `07_items/` |
 
@@ -50,7 +50,7 @@
 
 ## 3. Hành trình soạn tài liệu (phase `p1`) — tất cả bằng chuột/bàn phím thật
 
-Tài liệu kết quả: [`plugins/office-webapp/web/samples/qa-word-full-feature.docx`](../../../plugins/office-webapp/web/samples/qa-word-full-feature.docx) — 11 đoạn, 2 bảng, 1.115 ký tự, header + số trang footer, mục lục, bình luận; PDF: [`qa-word-full-feature.pdf`](./evidence/qa-word-full-feature.pdf).
+Tài liệu kết quả: [`plugins/office-webapp/web/samples/qa-word-full-feature.docx`](../../../../plugins/office-webapp/web/samples/qa-word-full-feature.docx) — 11 đoạn, 2 bảng, 1.115 ký tự, header + số trang footer, mục lục, bình luận; PDF: [`qa-word-full-feature.pdf`](./evidence/qa-word-full-feature.pdf).
 
 | # | Thao tác thật | Kết quả |
 | :--- | :--- | :--- |

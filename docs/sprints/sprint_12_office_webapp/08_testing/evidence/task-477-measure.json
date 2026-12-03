@@ -1,6 +1,6 @@
 {
   "harness": "plugins/office-webapp/web/qa/mobile-harness.html (iframe 390x844 / 844x390, same-origin)",
-  "date": "2026-11-16",
+  "date": "2026-12-03",
   "portrait": {
     "viewport": {
       "width": 390,
@@ -28,7 +28,12 @@
       "scrollWidth": 390,
       "innerWidth": 390,
       "overflowX": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "canvasCssWidth": 366,
+      "canvasCssHeight": 474,
+      "textRuns": 9,
+      "thumbnails": 0,
+      "page": "1 / 2"
     }
   },
   "landscape": {
@@ -55,12 +60,52 @@
       "smallTargets": []
     },
     "pdf": {
-      "scrollWidth": 829,
+      "scrollWidth": 844,
       "innerWidth": 844,
-      "overflowX": -15,
-      "smallTargets": []
+      "overflowX": 0,
+      "smallTargets": [],
+      "canvasCssWidth": 549,
+      "canvasCssHeight": 710,
+      "textRuns": 3
     }
   },
   "touchTargetMinPx": 40,
-  "notes": "negative overflow = scrollbar width; all visible buttons >= 40x40 after mobile CSS"
+  "notes": "negative overflow = scrollbar width; PDF re-measured 2026-12-03 on canvas renderer; all visible buttons >= 40x40",
+  "pdfRenderer": "canvas (ClientPdfReader), text layer, thumbnails, swipe/search",
+  "pdfDesktop": {
+    "pageCount": 2,
+    "page": 1,
+    "canvas": {
+      "width": 816,
+      "height": 1056,
+      "cssWidth": 816,
+      "cssHeight": 1056
+    },
+    "canvases": 1,
+    "pageBox": {
+      "width": 816,
+      "height": 1056
+    },
+    "runs": 1,
+    "text": "Open-ERP Office WebApp - Page 1",
+    "fonts": [
+      {
+        "text": "Open-ERP Office WebApp - Page ",
+        "size": 32,
+        "angle": ""
+      }
+    ],
+    "marks": 0,
+    "thumbs": 2,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "scrollClientWidth": 1286,
+    "pixels": {
+      "scanned": 102400,
+      "nonWhite": 2206
+    },
+    "url": "",
+    "error": "",
+    "hasTextLayerMessage": false
+  }
 }

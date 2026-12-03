@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Feature (Backend + Core Pure TS Engine) |
 | **Ưu tiên** | Critical |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | ✅ `Done` — backend/storage + core binary đã hoàn tất cùng gate Word/Excel/PDF `2026-12-03` |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [00_READING_GUIDE.md](../00_READING_GUIDE.md), [SOL-S12-001](../05_solutions/01_SOL-S12-001_office_webapp_architecture.md), [ADR-S12-001](../05_solutions/02_ADR-S12-001_zero_third_party_ooxml_and_legacy_engine.md), [DES-ARCH-S12-001](../06_designs/arch/01_DES-ARCH-S12-001_components_and_flows.md), [DES-DB-S12-001](../06_designs/db/01_DES-DB-S12-001_office_storage_schema.md), [DES-API-S12-001](../06_designs/api/01_DES-API-S12-001_office_storage_api.md) |
 

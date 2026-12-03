@@ -42,12 +42,13 @@
 | [TASK-474](TASK-474_word_fixed_page_ooxml_editor.md) | Word đầy đủ client: page, comment, track changes, field, equation, ink | 52 | 25 | 472, 473 | M3 |
 | [TASK-475](TASK-475_excel_canvas_grid_web_worker_calc.md) | Excel đầy đủ client: canvas, toàn bộ hàm, Pivot/Chart/CF/DV | 62 | 25 | 472, 473 | M4 |
 | [TASK-476](TASK-476_powerpoint_stage_svg_overlay_slideshow.md) | PPT đầy đủ client: stage, SmartArt/Chart/media, effects, presenter — ⏸ **tạm dừng 2026-12-03**, `Open` trong backlog | 56 | 26 | 472, 473 | M5 |
-| [TASK-477](TASK-477_pdf_client_viewer_and_mobile_ionic_viewer.md) | PDF viewer + annotation + Mobile | 23 | 13 | 472, 473 | M6 |
-| [TASK-478](TASK-478_dual_mode_qa_screenshots_and_user_guides.md) | QA dual-mode + audit coverage + 3 bộ tài liệu | 16 | 12 | 474–477 | M6 |
+| [TASK-477](TASK-477_pdf_client_viewer_and_mobile_ionic_viewer.md) | PDF viewer + annotation + Mobile — ✅ `Done` (QA 2026-12-03) | 23 | 13 | 472, 473 | M6 |
+| [TASK-478](TASK-478_dual_mode_qa_screenshots_and_user_guides.md) | QA dual-mode + audit coverage + 3 bộ tài liệu — ✅ `Done` (Word/Excel/PDF); PPT → `TASK-548` | 16 | 12 | 474–477 | M6 |
+| [TASK-549](TASK-549_system_wide_file_open_in_office_new_tab.md) | Deep-link `docId`/`fileUrl`, File Hub toàn hệ thống, tab mới, Employee Documents — ✅ `Done` | 9 | 8 | 473, 477 | M7 |
 
-Tổng: **349 FR** và **148 AC**; đối chiếu **78/78 nhóm client** tại `AUDIT-S12-001`.
+Tổng: **358 FR** và **156 AC**; đối chiếu **78/78 nhóm client** tại `AUDIT-S12-001`.
 
-> **Cập nhật 2026-12-03:** `TASK-476` (PowerPoint) tạm dừng theo yêu cầu trực tiếp của chủ dự án; giữ `Open` trong backlog, không tính `Done`/`Deferred`, ra khỏi phạm vi đóng Sprint 12. FR/AC giữ nguyên; `TASK-478` hoãn phần QA/ảnh/User Guide PowerPoint theo. Xem scope 1.3 tại [CONF-S12-001](../04_confirmation/01_CONF-S12-001_sprint_12_scope_and_ac.md).
+> **Cập nhật 2026-12-03:** `TASK-476` (PowerPoint) tạm dừng theo yêu cầu trực tiếp của chủ dự án; giữ `Open` trong backlog, không tính `Done`/`Deferred`, ra khỏi phạm vi đóng Sprint 12. FR/AC giữ nguyên; phần QA/ảnh/User Guide PowerPoint chuyển `TASK-548` backlog. Word/Excel/PDF đã đạt gate; `FEAT-48/49/51` `Done`; Sprint sẵn sàng đóng theo [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md).
 
 ## 4. Chỉ những phần này bị loại trừ (13 nhóm `SERVICE`)
 

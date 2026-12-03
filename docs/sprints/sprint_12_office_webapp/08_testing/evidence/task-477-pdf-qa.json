@@ -1,0 +1,317 @@
+{
+  "date": "2026-12-03T12:23:34.491Z",
+  "desktop": {
+    "text": {
+      "pageCount": 2,
+      "page": 1,
+      "canvas": {
+        "width": 816,
+        "height": 1056,
+        "cssWidth": 816,
+        "cssHeight": 1056
+      },
+      "canvases": 1,
+      "pageBox": {
+        "width": 816,
+        "height": 1056
+      },
+      "runs": 1,
+      "text": "Open-ERP Office WebApp - Page 1",
+      "fonts": [
+        {
+          "text": "Open-ERP Office WebApp - Page ",
+          "size": 32,
+          "angle": ""
+        }
+      ],
+      "marks": 0,
+      "thumbs": 2,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "scrollClientWidth": 1286,
+      "pixels": {
+        "scanned": 102400,
+        "nonWhite": 2206
+      },
+      "url": "",
+      "error": "",
+      "hasTextLayerMessage": false
+    },
+    "nextPage": {
+      "pageCount": 2,
+      "page": 2,
+      "canvas": {
+        "width": 816,
+        "height": 1056,
+        "cssWidth": 816,
+        "cssHeight": 1056
+      },
+      "canvases": 1,
+      "pageBox": {
+        "width": 816,
+        "height": 1056
+      },
+      "runs": 1,
+      "text": "Open-ERP Office WebApp - Page 2",
+      "fonts": [
+        {
+          "text": "Open-ERP Office WebApp - Page ",
+          "size": 32,
+          "angle": ""
+        }
+      ],
+      "marks": 0,
+      "thumbs": 2,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "scrollClientWidth": 1286,
+      "pixels": {
+        "scanned": 102400,
+        "nonWhite": 2206
+      },
+      "url": "?page=2",
+      "error": "",
+      "hasTextLayerMessage": false
+    },
+    "search": {
+      "hitCount": "1 / 2",
+      "pages": [
+        1,
+        2
+      ],
+      "marks": 1
+    },
+    "zoom": {
+      "before": 816,
+      "zoom200": 1632,
+      "fit": 1240
+    },
+    "rotate": {
+      "width": 1605,
+      "height": 1240,
+      "cssWidth": 1605,
+      "cssHeight": 1240
+    },
+    "annotation": {
+      "shapes": 1,
+      "storedAnnotations": 1
+    },
+    "download": {
+      "file": "pdf-qa-text.pdf",
+      "bytes": 933,
+      "sha256": "8072e919584abe6c422319f44d8f7bac3850466c9400920eca7ae45b98c5ded7"
+    },
+    "image": {
+      "pageCount": 1,
+      "page": 1,
+      "canvas": {
+        "width": 816,
+        "height": 1056,
+        "cssWidth": 816,
+        "cssHeight": 1056
+      },
+      "canvases": 1,
+      "pageBox": {
+        "width": 816,
+        "height": 1056
+      },
+      "runs": 3,
+      "text": "Ảnh & Markup ABC Đoạn văn bản thường.",
+      "fonts": [
+        {
+          "text": "Ảnh & Markup",
+          "size": 28,
+          "angle": ""
+        },
+        {
+          "text": "ABC",
+          "size": 12,
+          "angle": ""
+        },
+        {
+          "text": "Đoạn văn bản thường.",
+          "size": 12,
+          "angle": ""
+        }
+      ],
+      "marks": 0,
+      "thumbs": 1,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "scrollClientWidth": 1286,
+      "pixels": {
+        "scanned": 102400,
+        "nonWhite": 26835
+      },
+      "url": "",
+      "error": "",
+      "hasTextLayerMessage": false
+    },
+    "multipage": {
+      "pageCount": 2,
+      "page": 1,
+      "canvas": {
+        "width": 816,
+        "height": 1056,
+        "cssWidth": 816,
+        "cssHeight": 1056
+      },
+      "canvases": 1,
+      "pageBox": {
+        "width": 816,
+        "height": 1056
+      },
+      "runs": 9,
+      "text": "Header section 1 Báo cáo Sprint 12 Office WebApp đọc trực tiếp .docx trên trình duyệt, không upload nội dung lên máy chủ. Tiếng Việt: ă â ê ô ơ ư đ — 0123456789 Hạng mục Trạng thái Word parser Hoàn thành Excel parser Hoàn thành Kết luận: nền tảng OOXML thuần TypeScript đã chạy. Footer section 1",
+      "fonts": [
+        {
+          "text": "Header section 1",
+          "size": 11,
+          "angle": ""
+        },
+        {
+          "text": "Báo cáo Sprint 12",
+          "size": 24,
+          "angle": ""
+        },
+        {
+          "text": "Office WebApp đọc trực tiếp .d",
+          "size": 12,
+          "angle": ""
+        }
+      ],
+      "marks": 0,
+      "thumbs": 2,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "scrollClientWidth": 1286,
+      "pixels": {
+        "scanned": 102400,
+        "nonWhite": 7106
+      },
+      "url": "",
+      "error": "",
+      "hasTextLayerMessage": false
+    },
+    "encrypted": "Không hỗ trợ mở tệp được mã hóa hoặc đặt mật khẩu.OFFICE_ENCRYPTED_FILE_UNSUPPORTEDBỏ qua",
+    "scan": {
+      "message": "Tài liệu không có lớp văn bản",
+      "pixels": {
+        "scanned": 71289,
+        "nonWhite": 71289
+      }
+    }
+  },
+  "mobile": {
+    "portrait": {
+      "title": "pdf-qa-multipage.pdf",
+      "canvas": {
+        "width": 732,
+        "height": 948,
+        "cssWidth": 366,
+        "cssHeight": 474
+      },
+      "runs": 9,
+      "text": "Header section 1 Báo cáo Sprint 12 Office WebApp đọc trực tiếp .docx trên trình duyệt, không upload nội dung lên máy chủ. Tiếng Việt: ă â ê ô ơ ư đ — 0123456789 Hạng mục Trạng thái Word parser Hoàn thành Excel parser Hoàn thành Kết luận: nền tảng OOXML thuần TypeScript đã chạy. Footer section 1",
+      "marks": 0,
+      "thumbs": 0,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowX": 0,
+      "smallTouchTargets": [],
+      "smallTouchCount": 0,
+      "pager": [
+        "",
+        "100%",
+        "",
+        "",
+        "",
+        "",
+        "1 / 2",
+        ""
+      ],
+      "url": "",
+      "error": ""
+    },
+    "nextZoom": {
+      "page": [
+        "",
+        "150%",
+        "",
+        "",
+        "",
+        "",
+        "2 / 2",
+        ""
+      ],
+      "beforeWidth": 366,
+      "afterWidth": 549,
+      "overflowX": 0
+    },
+    "search": {
+      "count": "1/1",
+      "marks": 1
+    },
+    "thumbnails": 2,
+    "swipe": {
+      "from": [
+        "",
+        "150%",
+        "",
+        "",
+        "",
+        "",
+        "1 / 2",
+        ""
+      ],
+      "to": [
+        "",
+        "150%",
+        "",
+        "",
+        "",
+        "",
+        "2 / 2",
+        ""
+      ]
+    },
+    "download": {
+      "file": "pdf-qa-multipage.pdf",
+      "bytes": 140840
+    },
+    "landscape": {
+      "title": "pdf-qa-multipage.pdf",
+      "canvas": {
+        "width": 1098,
+        "height": 1420,
+        "cssWidth": 549,
+        "cssHeight": 710
+      },
+      "runs": 3,
+      "text": "Header section 2 Second section body Footer section 2",
+      "marks": 0,
+      "thumbs": 2,
+      "scrollWidth": 844,
+      "innerWidth": 844,
+      "overflowX": 0,
+      "smallTouchTargets": [],
+      "smallTouchCount": 0,
+      "pager": [
+        "",
+        "150%",
+        "",
+        "",
+        "",
+        "",
+        "2 / 2",
+        ""
+      ],
+      "url": "?zoom=150&find=B%C3%A1o+c%C3%A1o&panel=pdf-thumbs&page=2",
+      "error": ""
+    },
+    "encrypted": "Không hỗ trợ mở tệp được mã hóa hoặc đặt mật khẩu.OFFICE_ENCRYPTED_FILE_UNSUPPORTEDBỏ qua",
+    "scan": true
+  },
+  "consoleErrors": [],
+  "result": "PASS"
+}

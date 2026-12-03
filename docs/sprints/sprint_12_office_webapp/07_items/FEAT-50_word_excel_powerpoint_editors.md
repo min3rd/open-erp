@@ -35,7 +35,7 @@ Triển khai 3 module trình soạn thảo/trình chiếu cốt lõi trên trìn
 
 ### 2.1. Ghi chú phạm vi PowerPoint (2026-12-03)
 
-PowerPoint (`TASK-476`) **tạm dừng** theo yêu cầu trực tiếp của chủ dự án. Word (`TASK-474`) và Excel (`TASK-475`) vẫn giữ trạng thái `Done` đã được QA ký. `FEAT-50` chưa thể `Done` vì phần PowerPoint còn `Open` trong backlog, nhưng **không còn là điều kiện đóng Sprint 12**; đặc tả FR/AC và mã PPT hiện có giữ nguyên. `TASK-478` hoãn phần QA/ảnh/User Guide PowerPoint theo.
+PowerPoint (`TASK-476`) **tạm dừng** theo yêu cầu trực tiếp của chủ dự án. Word (`TASK-474`) và Excel (`TASK-475`) vẫn giữ trạng thái `Done` đã được QA ký. `FEAT-50` chưa thể `Done` vì phần PowerPoint còn `Open` trong backlog, nhưng **không còn là điều kiện đóng Sprint 12**; đặc tả FR/AC và mã PPT hiện có giữ nguyên. Phần QA/ảnh/User Guide PowerPoint tách sang `TASK-548` backlog.
 
 ---
 

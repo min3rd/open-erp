@@ -5,7 +5,7 @@
 | **ID** | `PLAN-S12-OPEN` |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ngày lập** | `2026-11-27` |
-| **Nguồn số liệu** | 62 item trong `07_items/`: **47 Done** (nhóm Word sau QA backend 2026-11-29), **4 Resolved** (`BUG-237` — fix ribbon Trang chủ; `BUG-238` — layout tổng thể + ribbon 9 tab còn lại; `BUG-239` — vỏ panel/lớp phủ/bố cục editor; `TASK-534` — đào sâu Vẽ/Thiết kế/Thư tín; chờ QA ký `Done`), **11 Open** (FEAT/TASK ngoài Word; trong đó `TASK-476` PowerPoint **tạm dừng từ 2026-12-03**, chuyển backlog ngoài phạm vi đóng Sprint 12) |
+| **Nguồn số liệu** | Cập nhật 2026-12-03: **toàn bộ item Word/Excel/PDF `Done`/`Resolved`** (Word 47/47 · Excel 26/26 · PDF `TASK-477` 13/13 AC); **0 `Critical`/`High`** tồn đọng. Đã bổ sung **`FEAT-53`/`TASK-549`** (mở mọi tệp hệ thống bằng Office trong tab mới, QA 2026-12-03). Chỉ còn **2 Open backlog PowerPoint**: `TASK-476` (tạm dừng 2026-12-03) và `TASK-548` (QA/tài liệu PPT), **ngoài phạm vi đóng Sprint 12**. Sprint sẵn sàng đóng theo [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md). |
 | **Owner** | Điều phối viên (Developer Agent thực thi từng gói) |
 | **Liên quan** | [00_ITEM_REVIEW_S12.md](./00_ITEM_REVIEW_S12.md), [00_READING_GUIDE.md](../00_READING_GUIDE.md) |
 
@@ -94,8 +94,8 @@
 ### P6 — Đóng umbrella Feature/Task (12 item)
 | Item | Ghi chú |
 | :--- | :--- |
-| FEAT-48..51 | Feature cha; FEAT-48/49/51 đóng theo PDF + QA gate; FEAT-50 giữ `Open` vì PowerPoint tạm dừng 2026-12-03 (ngoài phạm vi đóng Sprint 12) |
-| TASK-471..478 | `TASK-474` (Word) đã **`Done` (QA 2026-11-29)**; `TASK-475` (Excel) đã **`Done` (QA 2026-12-03)**; `TASK-476` (PowerPoint) **⏸ tạm dừng 2026-12-03** — giữ `Open` trong backlog, ngoài phạm vi đóng Sprint 12; QA gate giữ nguyên trạng thái riêng |
+| FEAT-48..51 | **FEAT-48/49/51 `Done` 2026-12-03** sau PDF gate; FEAT-50 giữ `Open` vì PowerPoint tạm dừng (ngoài phạm vi đóng Sprint 12) |
+| TASK-471..478 | `TASK-474` (Word) + `TASK-475` (Excel) + `TASK-477` (PDF) **`Done`**; `TASK-478` **`Done`** phạm vi Word/Excel/PDF; `TASK-476` (PowerPoint) **⏸ tạm dừng** và `TASK-548` (QA/tài liệu PPT) giữ `Open` backlog, ngoài phạm vi đóng Sprint 12 |
 | BUG-236 | Nested table order + chiều cao ô bảng — **`Done` (QA 2026-11-29)** (trang 1 khớp XML/Word) |
 | TASK-533 | W-A21 final parity — **`Done` (QA 2026-11-29)**; body trang 2/27/545 lệch Word ≤ 0,5 px, 546 trang, bodyDice 0,9759; residual trang 510–520 được chấp nhận trong `TR-S12-005` |
 
@@ -259,3 +259,5 @@ Toàn bộ 26 item Excel `Open` của đợt QA `2026-12-01`..`2026-12-02` đã 
 | **Tác động DoD** | Sprint 12 chỉ còn phụ thuộc PDF và phần QA/tài liệu in-scope của `TASK-478`; phần PPT của `TASK-476`/`TASK-478` chuyển backlog. PM phải ghi rõ PowerPoint là **scope tạm hoãn được chủ dự án phê duyệt**, không được coi `TASK-476`/`TASK-478` là `Done` |
 
 **Việc cần làm khi tiếp tục**: mở lại `TASK-476` theo đặc tả 0.4 (không tạo ID mới), chạy baseline test/QA, rà lại `TASK-478` cho phần ảnh/User Guide PPT, rồi mới lập kế hoạch sprint chứa PowerPoint.
+| 2026-12-03 | **PDF GATE PASS + Sprint READY TO CLOSE**: `TASK-477` chuyển `Done` (13/13 AC, 0 finding, 0 console error), `TASK-478` đóng phạm vi Word/Excel/PDF, `FEAT-48/49/51` `Done`; tách PPT sang `TASK-548`; `office:test` 652/652, Web/Mobile build PASS, i18n 0 missing. Chi tiết: [TR-S12-012](../08_testing/12_TR-S12-012_pdf_viewer_qa_signoff.md), [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md). |
+| 2026-12-03 | **FEAT-53/TASK-549**: mở mọi tệp hệ thống bằng Office trong tab mới; deep-link `docId`/`fileUrl`, File Hub `?drawer=erp`, Employee button; `office:test` 659/659, build PASS. [TR-S12-013](../08_testing/13_TR-S12-013_system_wide_open_in_office_qa.md) |

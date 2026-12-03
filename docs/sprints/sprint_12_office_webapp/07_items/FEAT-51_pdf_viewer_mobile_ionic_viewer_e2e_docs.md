@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Feature (PDF Viewer, Mobile Read-Only, QA & Docs) |
 | **Ưu tiên** | High |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | ✅ `Done` — PDF/mobile/QA/tài liệu hoàn tất `2026-12-03` ([TR-S12-012](../08_testing/12_TR-S12-012_pdf_viewer_qa_signoff.md)); phần PowerPoint chuyển `TASK-548` backlog |
 | **Phụ thuộc** | [FEAT-49](./FEAT-49_office_shell_file_storage_drafts_i18n.md), [FEAT-50](./FEAT-50_word_excel_powerpoint_editors.md) |
 | **Owner** | Developer Agent / QA Agent |
 | **Tài liệu nguồn** | [00_READING_GUIDE.md](../00_READING_GUIDE.md), [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md), [DES-ARCH-S12-001](../06_designs/arch/01_DES-ARCH-S12-001_components_and_flows.md) |
@@ -27,10 +27,10 @@ Hoàn thiện trải nghiệm đa nền tảng Desktop + Mobile, kiểm thử ha
 
 | Task ID | Tên Task | Trạng thái | Phụ thuộc | File chi tiết |
 | :--- | :--- | :--- | :--- | :--- |
-| `TASK-477` | Trình xem PDF Thuần TypeScript/Canvas & Giao diện Mobile Ionic Read-Only (`390×844`) | `Open` | `TASK-472`, `TASK-473` | [TASK-477](./TASK-477_pdf_client_viewer_and_mobile_ionic_viewer.md) |
-| `TASK-478` | Kiểm thử Trình duyệt Hai chế độ (Desktop/Mobile), Ảnh minh chứng & Cập nhật Tài liệu Hướng dẫn | `Open` — phần PowerPoint tạm hoãn 2026-12-03 | `TASK-474`, `TASK-475`, `TASK-476`, `TASK-477` | [TASK-478](./TASK-478_dual_mode_qa_screenshots_and_user_guides.md) |
+| `TASK-477` | Trình xem PDF Thuần TypeScript/Canvas & Giao diện Mobile Ionic Read-Only (`390×844`) | ✅ `Done` (QA 2026-12-03) | `TASK-472`, `TASK-473` | [TASK-477](./TASK-477_pdf_client_viewer_and_mobile_ionic_viewer.md) |
+| `TASK-478` | Kiểm thử Trình duyệt Hai chế độ (Desktop/Mobile), Ảnh minh chứng & Cập nhật Tài liệu Hướng dẫn | ✅ `Done` (Word/Excel/PDF); phần PowerPoint → `TASK-548` | `TASK-474`, `TASK-475`, `TASK-476`, `TASK-477` | [TASK-478](./TASK-478_dual_mode_qa_screenshots_and_user_guides.md) |
 
-> **Cập nhật 2026-12-03:** Phần PowerPoint của `TASK-478` tạm hoãn cùng `TASK-476` theo yêu cầu trực tiếp của chủ dự án; các phần Word/Excel/PDF vẫn tiếp tục. `FEAT-51` chưa đóng cho tới khi PDF hoàn tất và PowerPoint được mở lại hoặc scope được chốt lại.
+> **Cập nhật 2026-12-03:** PDF đã đạt gate ([TR-S12-012](../08_testing/12_TR-S12-012_pdf_viewer_qa_signoff.md)); `FEAT-51` đóng. Phần PowerPoint của `TASK-478` tách sang backlog `TASK-548` theo yêu cầu tạm dừng `TASK-476`; PowerPoint ngoài phạm vi đóng Sprint 12.
 
 ---
 

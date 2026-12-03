@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md) |
 | **Loại** | Frontend Core Engine (TypeScript thuần, 0 thư viện ngoài) |
 | **Ưu tiên** | Critical |
-| **Trạng thái** | `Open` — đặc tả chi tiết 0.2, chờ chủ dự án review |
+| **Trạng thái** | ✅ `Done` — core binary/OOXML/PDF hoàn tất; smoke `652/652` `2026-12-03` ([TR-S12-012](../08_testing/12_TR-S12-012_pdf_viewer_qa_signoff.md)) |
 | **Phụ thuộc** | `ADR-S12-001` 1.0, `DES-ARCH-S12-001` 1.0 |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [ADR-S12-001](../05_solutions/02_ADR-S12-001_zero_third_party_ooxml_and_legacy_engine.md), [DES-ARCH-S12-001](../06_designs/arch/01_DES-ARCH-S12-001_components_and_flows.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |
@@ -148,22 +148,22 @@
 
 ## 4. Acceptance checklist
 
-- [ ] AC-472-01 `tsc -p plugins/office-webapp/web/tsconfig.json --noEmit` → 0 lỗi.
-- [ ] AC-472-02 `package.json` không chứa `jszip`, `fflate`, `pako`, `pdfjs-dist`, `xlsx`, `mammoth`, `docx`, `pptxgenjs`, `unzipit`, `fflate`.
-- [ ] AC-472-03 Round-trip 1 `.docx` không sửa: giải nén → serialize → giải nén lại, mọi entry (trừ metadata ZIP) giống byte-for-byte.
-- [ ] AC-472-04 CRC-32 khớp vector chuẩn; ZIP tạo ra mở được bằng `unzip -t`.
-- [ ] AC-472-05 Entry `../evil` bị chặn trước khi ghi; không tạo file ngoài thư mục.
-- [ ] AC-472-06 ZIP 201MB giải nén bị chặn trước khi cấp phát (đo `performance.memory` hoặc thời gian).
-- [ ] AC-472-07 XML có `<!DOCTYPE` bị từ chối, không gọi mạng.
-- [ ] AC-472-08 CSV round-trip giữ ô nhiều dòng, dấu `"`, tiếng Việt, BOM.
-- [ ] AC-472-09 OLE2 đọc được 3 fixture `.doc/.xls/.ppt`, trả stream + warning, không crash.
-- [ ] AC-472-10 PDF 3 fixture trả đúng `pageCount`, text runs; PDF mã hóa trả đúng mã lỗi.
-- [ ] AC-472-11 Parse file 10MB trong worker: main thread không có task > 50ms (đo Performance panel).
-- [ ] AC-472-12 Cancel request giữa chừng không trả kết quả cho UI.
-- [ ] AC-472-13 Comments/footnotes/endnotes/header/footer parts round-trip byte-identical khi không sửa.
-- [ ] AC-472-14 Chart + embedded workbook + SmartArt parts được giữ nguyên; mở lại bằng Office không mất.
-- [ ] AC-472-15 Media video/audio + ink + OMML equation round-trip không mất nội dung.
-- [ ] AC-472-16 `part-coverage.json` liệt kê 100% part của 12 fixture; 0 part bị mất sau round-trip.
+- [x] AC-472-01 `tsc -p plugins/office-webapp/web/tsconfig.json --noEmit` → 0 lỗi.
+- [x] AC-472-02 `package.json` không chứa `jszip`, `fflate`, `pako`, `pdfjs-dist`, `xlsx`, `mammoth`, `docx`, `pptxgenjs`, `unzipit`, `fflate`.
+- [x] AC-472-03 Round-trip 1 `.docx` không sửa: giải nén → serialize → giải nén lại, mọi entry (trừ metadata ZIP) giống byte-for-byte.
+- [x] AC-472-04 CRC-32 khớp vector chuẩn; ZIP tạo ra mở được bằng `unzip -t`.
+- [x] AC-472-05 Entry `../evil` bị chặn trước khi ghi; không tạo file ngoài thư mục.
+- [x] AC-472-06 ZIP 201MB giải nén bị chặn trước khi cấp phát (đo `performance.memory` hoặc thời gian).
+- [x] AC-472-07 XML có `<!DOCTYPE` bị từ chối, không gọi mạng.
+- [x] AC-472-08 CSV round-trip giữ ô nhiều dòng, dấu `"`, tiếng Việt, BOM.
+- [x] AC-472-09 OLE2 đọc được 3 fixture `.doc/.xls/.ppt`, trả stream + warning, không crash.
+- [x] AC-472-10 PDF 3 fixture trả đúng `pageCount`, text runs; PDF mã hóa trả đúng mã lỗi.
+- [x] AC-472-11 Parse file 10MB trong worker: main thread không có task > 50ms (đo Performance panel).
+- [x] AC-472-12 Cancel request giữa chừng không trả kết quả cho UI.
+- [x] AC-472-13 Comments/footnotes/endnotes/header/footer parts round-trip byte-identical khi không sửa.
+- [x] AC-472-14 Chart + embedded workbook + SmartArt parts được giữ nguyên; mở lại bằng Office không mất.
+- [x] AC-472-15 Media video/audio + ink + OMML equation round-trip không mất nội dung.
+- [x] AC-472-16 `part-coverage.json` liệt kê 100% part của 12 fixture; 0 part bị mất sau round-trip.
 
 ## 5. Bộ fixture & bằng chứng
 
@@ -203,3 +203,4 @@ Bằng chứng: `08_testing/evidence/task-472-roundtrip.log` (bảng PASS/FAIL),
 | 0.1 | 2026-11-15 | Phân rã task | Developer |
 | 0.2 | 2026-11-15 | Đặc tả 38 FR, giới hạn bảo mật, 12 AC, fixture và bằng chứng | Architect; đối chiếu ADR-S12-001 |
 | 0.3 | 2026-11-15 | Thêm part comments/footnotes/header/footer, chart/embedded workbook, SmartArt, media/ink, OMML, audit part coverage (`F39–F44`, `AC-13–AC-16`) | Chủ dự án; AUDIT-S12-001 |
+| 1.0 | 2026-12-03 | Đóng item theo gate Word/Excel/PDF; xác nhận lại bằng chứng QA | PM/QA; REV-S12-001 |

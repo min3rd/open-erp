@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, computed, effect, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, computed, effect, inject, signal, untracked } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, type SafeHtml, type SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -9,6 +9,9 @@ import {
 } from '@ionic/angular/standalone';
 import { API_BASE_URL, TranslatePipe } from '@shared';
 import { openOfficeFile } from '@plugins/office-webapp/office/parser';
+import { ClientPdfReader } from '@plugins/office-webapp/office/pdf';
+import type { PdfTextRun } from '@plugins/office-webapp/office/pdf-render';
+import { pdfSearchSummary, searchPdfPages, type PdfSearchHit, type PdfTextPage } from '@plugins/office-webapp/office/pdf-text';
 import { mediaMimeType } from '@plugins/office-webapp/office/pptx';
 import { sanitizeSvgBytes } from '@plugins/office-webapp/office/url-safety';
 import { tableCellLayout } from '@plugins/office-webapp/office/word-tables';
@@ -45,6 +48,7 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
   private readonly apiBase = (inject(API_BASE_URL) ?? '').replace(/\/$/, '');
 
   @ViewChild('fileInput') private fileInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('pdfCanvas') private pdfCanvasRef?: ElementRef<HTMLCanvasElement>;
 
   readonly doc = signal<OfficeDocument | null>(null);
   readonly error = signal<string | null>(null);
@@ -56,7 +60,7 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
   readonly slideIndex = signal(0);
   readonly pdfPage = signal(1);
   readonly darkMode = signal(false);
-  readonly activePanel = signal<'outline' | 'comments' | null>(null);
+  readonly activePanel = signal<'outline' | 'comments' | 'pdf-thumbs' | null>(null);
   readonly findOpen = signal(false);
   readonly findQuery = signal('');
   readonly findMatchIndex = signal(0);
@@ -70,6 +74,13 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
   private loadSeq = 0;
 
   constructor() {
+    effect(() => {
+      const reader = this.pdfReader();
+      this.pdfPage();
+      this.zoom();
+      if (!reader || this.doc()?.app !== 'pdf') return;
+      untracked(() => this.schedulePdfRender());
+    });
     effect(() => {
       this.zoom();
       this.sheetIndex();
@@ -132,6 +143,34 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     return this.sanitizer.bypassSecurityTrustResourceUrl(`${base}#page=${this.pdfPage()}&toolbar=0&navpanes=0`);
   });
   private readonly pdfBase = signal<string | null>(null);
+  readonly pdfReader = signal<ClientPdfReader | null>(null);
+  readonly pdfRuns = signal<PdfTextRun[]>([]);
+  readonly pdfRendering = signal(false);
+  readonly pdfRenderError = signal<string | null>(null);
+  readonly pdfThumbs = signal<Record<number, string>>({});
+  readonly pdfTextPages = signal<PdfTextPage[]>([]);
+  readonly pdfHasText = signal(true);
+  private pdfRenderSeq = 0;
+  private pdfThumbQueue: number[] = [];
+  private pdfThumbBusy = false;
+  private pdfTouchStart: { x: number; y: number } | null = null;
+
+  readonly pdfBaseWidth = computed(() => {
+    const reader = this.pdfReader();
+    if (!reader) return 358;
+    const size = reader.pageSize(this.pdfPage() - 1);
+    return Math.max(180, Math.min(390 - 24, Math.round(size.widthPx)));
+  });
+  readonly pdfDisplayWidth = computed(() => Math.max(120, Math.round((this.pdfBaseWidth() * this.zoom()) / 100)));
+  readonly pdfDisplayHeight = computed(() => {
+    const reader = this.pdfReader();
+    if (!reader) return 480;
+    const size = reader.pageSize(this.pdfPage() - 1);
+    return Math.max(120, Math.round((this.pdfDisplayWidth() * size.heightPt) / size.widthPt));
+  });
+  readonly pdfPageCount = computed(() => this.pdfReader()?.pageCount ?? this.doc()?.pdf?.pageCount ?? 1);
+  readonly pdfFindHits = computed<PdfSearchHit[]>(() => searchPdfPages(this.pdfTextPages(), this.findQuery()));
+  readonly pdfFindPosition = computed(() => pdfSearchSummary(this.pdfFindHits(), this.findMatchIndex()));
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
@@ -164,7 +203,7 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     if (params.get('page') !== null) this.pdfPage.set(read('page', 1, 1, 99999));
     if (params.get('dark') !== null) this.darkMode.set(params.get('dark') === '1');
     const panel = params.get('panel');
-    if (panel === 'outline' || panel === 'comments') this.activePanel.set(panel);
+    if (panel === 'outline' || panel === 'comments' || panel === 'pdf-thumbs') this.activePanel.set(panel);
     if (params.get('find') !== null) {
       const q = params.get('find') ?? '';
       this.findQuery.set(q);
@@ -196,8 +235,9 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     this.darkMode.update((v) => !v);
   }
 
-  togglePanel(panel: 'outline' | 'comments'): void {
+  togglePanel(panel: 'outline' | 'comments' | 'pdf-thumbs'): void {
     this.activePanel.update((curr) => curr === panel ? null : panel);
+    if (panel === 'pdf-thumbs' && this.activePanel() === 'pdf-thumbs') this.enqueueAllPdfThumbs();
   }
 
   toggleFind(): void {
@@ -206,6 +246,14 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
   }
 
   nextFindMatch(): void {
+    if (this.doc()?.app === 'pdf') {
+      const hits = this.pdfFindHits();
+      if (!hits.length) return;
+      const next = (this.findMatchIndex() + 1) % hits.length;
+      this.findMatchIndex.set(next);
+      this.pdfPage.set(hits[next].page);
+      return;
+    }
     const hits = this.findMatches();
     if (!hits.length) return;
     const next = (this.findMatchIndex() + 1) % hits.length;
@@ -214,6 +262,14 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
   }
 
   prevFindMatch(): void {
+    if (this.doc()?.app === 'pdf') {
+      const hits = this.pdfFindHits();
+      if (!hits.length) return;
+      const prev = (this.findMatchIndex() - 1 + hits.length) % hits.length;
+      this.findMatchIndex.set(prev);
+      this.pdfPage.set(hits[prev].page);
+      return;
+    }
     const hits = this.findMatches();
     if (!hits.length) return;
     const prev = (this.findMatchIndex() - 1 + hits.length) % hits.length;
@@ -350,12 +406,120 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
   }
 
   nextPdfPage(): void {
-    const count = this.doc()?.pdf?.pageCount ?? 1;
+    const count = this.pdfPageCount();
     this.pdfPage.update((value) => Math.min(count, value + 1));
   }
 
   prevPdfPage(): void {
     this.pdfPage.update((value) => Math.max(1, value - 1));
+  }
+
+  pdfPageNumbers(): number[] {
+    const count = this.pdfPageCount();
+    return Array.from({ length: Math.max(1, count) }, (_, index) => index + 1);
+  }
+
+  pdfThumbImage(page: number): string | null {
+    return this.pdfThumbs()[page] ?? null;
+  }
+
+  pdfRunSegments(run: PdfTextRun): Array<{ text: string; match: boolean }> {
+    const query = this.findQuery().trim();
+    if (!query) return [{ text: run.text, match: false }];
+    const lower = run.text.toLowerCase();
+    const needle = query.toLowerCase();
+    const segments: Array<{ text: string; match: boolean }> = [];
+    let from = 0;
+    while (from < run.text.length) {
+      const at = lower.indexOf(needle, from);
+      if (at < 0) break;
+      if (at > from) segments.push({ text: run.text.slice(from, at), match: false });
+      segments.push({ text: run.text.slice(at, at + needle.length), match: true });
+      from = at + needle.length;
+    }
+    if (from < run.text.length) segments.push({ text: run.text.slice(from), match: false });
+    return segments.length ? segments : [{ text: run.text, match: false }];
+  }
+
+  onPdfFindInput(value: string): void {
+    this.findQuery.set(value);
+    const hits = this.pdfFindHits();
+    this.findMatchIndex.set(0);
+    if (hits.length) this.pdfPage.set(hits[0].page);
+  }
+
+  onPdfTouchStart(event: TouchEvent): void {
+    const touch = event.touches[0];
+    if (touch) this.pdfTouchStart = { x: touch.clientX, y: touch.clientY };
+  }
+
+  onPdfTouchEnd(event: TouchEvent): void {
+    const start = this.pdfTouchStart;
+    this.pdfTouchStart = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) this.nextPdfPage();
+    else this.prevPdfPage();
+  }
+
+  private schedulePdfRender(): void {
+    const seq = ++this.pdfRenderSeq;
+    setTimeout(async () => {
+      if (seq !== this.pdfRenderSeq) return;
+      const reader = this.pdfReader();
+      const canvas = this.pdfCanvasRef?.nativeElement;
+      if (!reader || !canvas) {
+        if (reader && seq === this.pdfRenderSeq) setTimeout(() => this.schedulePdfRender(), 60);
+        return;
+      }
+      this.pdfRendering.set(true);
+      try {
+        const result = await reader.renderPage(
+          this.pdfPage() - 1,
+          canvas,
+          this.pdfDisplayWidth(),
+          window.devicePixelRatio || 1,
+        );
+        if (seq !== this.pdfRenderSeq) return;
+        this.pdfRuns.set(result.textRuns);
+        this.pdfRenderError.set(null);
+      } catch (failure) {
+        if (seq !== this.pdfRenderSeq) return;
+        const code = failure && typeof failure === 'object' && 'code' in failure
+          ? String((failure as { code: unknown }).code)
+          : 'OFFICE_PDF_RENDER_FAILED';
+        this.pdfRenderError.set(code);
+        this.pdfRuns.set([]);
+      } finally {
+        if (seq === this.pdfRenderSeq) this.pdfRendering.set(false);
+      }
+    }, 0);
+  }
+
+  private enqueueAllPdfThumbs(): void {
+    const reader = this.pdfReader();
+    if (!reader) return;
+    for (let page = 1; page <= reader.pageCount; page++) this.pdfThumbQueue.push(page);
+    this.pumpPdfThumbs();
+  }
+
+  private pumpPdfThumbs(): void {
+    if (this.pdfThumbBusy) return;
+    const page = this.pdfThumbQueue.shift();
+    if (!page) return;
+    const reader = this.pdfReader();
+    if (!reader) return;
+    this.pdfThumbBusy = true;
+    void reader.renderThumbnail(page - 1, 64)
+      .then((url) => this.pdfThumbs.update((current) => ({ ...current, [page]: url })))
+      .catch(() => undefined)
+      .finally(() => {
+        this.pdfThumbBusy = false;
+        if (this.pdfThumbQueue.length) setTimeout(() => this.pumpPdfThumbs(), 0);
+      });
   }
 
   download(): void {
@@ -580,11 +744,27 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     this.slideIndex.set(0);
     this.zoom.set(100);
     if (parsed.app === 'pdf') {
-      const url = URL.createObjectURL(new Blob([buffer], { type: 'application/pdf' }));
-      this.pdfObjectUrl = url;
-      this.pdfBase.set(url);
+      this.pdfReader.set(null);
+      this.pdfRuns.set([]);
+      this.pdfThumbs.set({});
+      this.pdfTextPages.set([]);
+      this.pdfRenderError.set(null);
       this.pdfPage.set(1);
-      this.pdfUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
+      this.pdfUrl.set(null);
+      void ClientPdfReader.open(buffer)
+        .then(async (reader) => {
+          this.pdfReader.set(reader);
+          this.schedulePdfRender();
+          const pages = await reader.textPages();
+          this.pdfTextPages.set(pages);
+          this.pdfHasText.set(pages.some((page) => page.text.trim().length > 0));
+        })
+        .catch((failure: unknown) => {
+          const code = failure && typeof failure === 'object' && 'code' in failure
+            ? String((failure as { code: unknown }).code)
+            : 'OFFICE_PDF_RENDER_FAILED';
+          this.pdfRenderError.set(code);
+        });
     }
     if (this.pendingViewParams) {
       const params = this.pendingViewParams;
@@ -611,9 +791,16 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     if (this.pdfObjectUrl) {
       URL.revokeObjectURL(this.pdfObjectUrl);
       this.pdfObjectUrl = null;
-      this.pdfBase.set(null);
-      this.pdfUrl.set(null);
     }
+    this.pdfBase.set(null);
+    this.pdfUrl.set(null);
+    this.pdfReader.set(null);
+    this.pdfRuns.set([]);
+    this.pdfThumbs.set({});
+    this.pdfTextPages.set([]);
+    this.pdfRenderError.set(null);
+    this.pdfThumbQueue = [];
+    this.pdfThumbBusy = false;
   }
 
   private revokeMedia(): void {

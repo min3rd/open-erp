@@ -38,7 +38,8 @@ import { parseCsv } from '../src/app/core/office/csv.ts';
 import { wordToMarkdown } from '../src/app/core/office/word-markdown.ts';
 import { resizeRunObject, setRunAlt, setShapeColor, setPictureBorder, setPictureCrop, setPictureStyle, setPictureTransparency, setPictureRotation, cropFromDrag, cropFromPixels, cropToPixels, PICTURE_STYLE_CATALOG } from '../src/app/core/office/word-object.ts';
 import { imagesToPdf } from '../src/app/core/office/word-pdf.ts';
-import { parsePdfInfo } from '../src/app/core/office/pdf.ts';
+import { ClientPdfReader, parsePdfInfo } from '../src/app/core/office/pdf.ts';
+import { buildOfficeOpenUrl, isOfficeFileName, officeTargetFromLink, openOfficeTarget, resolveSameOriginFileUrl } from '../../../../src/frontend/shared/office/office-open.ts';
 import { parseOdt } from '../src/app/core/office/odt.ts';
 import { saveOdt } from '../src/app/core/office/odt-save.ts';
 import { insertWordSmartArt, smartArtParts, updateWordSmartArt } from '../src/app/core/office/word-smartart.ts';
@@ -1059,6 +1060,123 @@ async function main(): Promise<void> {
   check('pdf text flate decode', compressedPages.length === 1
     && compressedPages[0].text.includes('Compressed PDF body'),
     JSON.stringify(compressedPages));
+
+  /* ---------------------- Pure-TS PDF reader + positioned text ---------- */
+  const samplePdfBytes = fs.readFileSync(path.join(process.cwd(), 'plugins/office-webapp/web/samples/sample.pdf'));
+  const sampleReader = await ClientPdfReader.open(samplePdfBytes);
+  check('pdf reader page tree', sampleReader.pageCount === 2, String(sampleReader.pageCount));
+  const firstSize = sampleReader.pageSize(0);
+  check('pdf reader page size', Math.round(firstSize.widthPx) === 816 && Math.round(firstSize.heightPx) === 1056
+    && firstSize.widthPt === 612 && firstSize.heightPt === 792, JSON.stringify(firstSize));
+  const sampleTextPages = await sampleReader.textPages();
+  check('pdf reader text pages', sampleTextPages.length === 2
+    && sampleTextPages[0].text.includes('Open-ERP Office WebApp - Page 1')
+    && sampleTextPages[1].text.includes('Page 2'), JSON.stringify(sampleTextPages));
+  const firstRuns = await sampleReader.textRuns(0);
+  const pdfFirstRun = firstRuns[0];
+  check('pdf reader positioned text runs', Boolean(pdfFirstRun)
+    && pdfFirstRun.text.includes('Open-ERP')
+    && Math.abs(pdfFirstRun.x - 72 / 612) < 0.01
+    && pdfFirstRun.y > 0 && pdfFirstRun.y < 0.2
+    && pdfFirstRun.width > 0.2 && pdfFirstRun.height > 0.01
+    && Math.abs(pdfFirstRun.fontSize - 24 / 792) < 0.002,
+    JSON.stringify(firstRuns.slice(0, 2)));
+  const readerHits = searchPdfPages(sampleTextPages, 'page');
+  check('pdf reader search hits', readerHits.length === 2, JSON.stringify(readerHits));
+  const readerCompressed = await ClientPdfReader.open(compressedPdf);
+  check('pdf reader flate content', (await readerCompressed.pageText(0)).includes('Compressed PDF body'),
+    await readerCompressed.pageText(0));
+
+  const nl = String.fromCharCode(10);
+  const rotatedPdf = text([
+    '%PDF-1.4',
+    '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+    '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+    '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Rotate 90 /Resources << >> /Contents 4 0 R >> endobj',
+    '4 0 obj << /Length 44 >> stream',
+    'BT /F1 12 Tf 72 700 Td (Rotated page) Tj ET',
+    'endstream endobj',
+    'trailer <<>>',
+    '%%EOF',
+    '',
+  ].join(nl));
+  const rotatedReader = await ClientPdfReader.open(rotatedPdf);
+  const rotatedSize = rotatedReader.pageSize(0);
+  const rotatedRun = (await rotatedReader.textRuns(0))[0];
+  check('pdf reader rotate swaps page', rotatedSize.widthPt === 792 && rotatedSize.heightPt === 612
+    && Math.abs(rotatedRun?.angle - Math.PI / 2) < 0.02,
+    JSON.stringify({ rotatedSize, rotatedRun }));
+
+  const encryptedPdf = text([
+    '%PDF-1.4',
+    '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+    '2 0 obj << /Type /Pages /Kids [] /Count 0 >> endobj',
+    'trailer << /Root 1 0 R /Encrypt 9 0 R >>',
+    '%%EOF',
+  ].join(nl));
+  let encryptedCode = '';
+  try {
+    await ClientPdfReader.open(encryptedPdf);
+  } catch (failure) {
+    encryptedCode = (failure as { code?: string }).code ?? '';
+  }
+  check('pdf reader encrypted rejection', encryptedCode === 'OFFICE_ENCRYPTED_FILE_UNSUPPORTED', encryptedCode);
+
+  /* -------- System-wide Open in Office: deep-link contract (new tab) ----- */
+  const previousLocation = (globalThis as { location?: unknown }).location;
+  const previousWindow = (globalThis as { window?: unknown }).window;
+  try {
+    (globalThis as { location?: unknown }).location = {
+      origin: 'https://erp.example',
+      pathname: '/settings/apps/employee/people',
+    };
+    const docLink = buildOfficeOpenUrl({ docId: 'doc-1', version: 3 });
+    check('office open link docId', docLink === 'https://erp.example/settings/apps/office-webapp?docId=doc-1&version=3',
+      String(docLink));
+    const baseAwareLink = buildOfficeOpenUrl({ docId: 'doc-2' });
+    (globalThis as { location?: unknown }).location = {
+      origin: 'https://erp.example',
+      pathname: '/erp/settings/apps/office-webapp',
+    };
+    const prefixedLink = buildOfficeOpenUrl({ docId: 'doc-2' });
+    check('office open link keeps router base', prefixedLink === 'https://erp.example/erp/settings/apps/office-webapp?docId=doc-2'
+      && baseAwareLink === 'https://erp.example/settings/apps/office-webapp?docId=doc-2', String(prefixedLink));
+    (globalThis as { location?: unknown }).location = {
+      origin: 'https://erp.example',
+      pathname: '/settings/apps/employee/people',
+    };
+    const urlLink = buildOfficeOpenUrl({ fileUrl: '/api/files/1', fileName: 'hop-dong.docx' });
+    check('office open link fileUrl', urlLink === 'https://erp.example/settings/apps/office-webapp?fileUrl=%2Fapi%2Ffiles%2F1&fileName=hop-dong.docx',
+      String(urlLink));
+    check('office same-origin file resolution',
+      resolveSameOriginFileUrl('/api/files/1') === 'https://erp.example/api/files/1'
+      && resolveSameOriginFileUrl('https://erp.example/download') === 'https://erp.example/download'
+      && resolveSameOriginFileUrl('https://evil.example/download') === null
+      && resolveSameOriginFileUrl('javascript:alert(1)') === null,
+      String(resolveSameOriginFileUrl('https://evil.example/download')));
+    const linkTarget = officeTargetFromLink('/files/hop-dong.docx', null, 'Hợp đồng');
+    const signedTarget = officeTargetFromLink('/api/files/signed/uuid', null, 'phu-luc.xlsx');
+    const foreignTarget = officeTargetFromLink('https://evil.example/file.docx', null, 'file.docx');
+    const imageTarget = officeTargetFromLink('/files/anh.png', 'anh.png', 'anh.png');
+    check('office anchor target resolution',
+      linkTarget?.fileName === 'hop-dong.docx' && linkTarget.fileUrl.endsWith('/files/hop-dong.docx')
+      && signedTarget?.fileName === 'phu-luc.xlsx'
+      && foreignTarget === null && imageTarget === null,
+      JSON.stringify({ linkTarget, signedTarget, foreignTarget, imageTarget }));
+    check('office file extension allowlist',
+      isOfficeFileName('hop-dong.DOCX') && isOfficeFileName('bao-cao.pdf') && isOfficeFileName('bang.xlsx')
+      && !isOfficeFileName('anh.png') && !isOfficeFileName(''));
+    let openedUrl = '';
+    (globalThis as { window?: unknown }).window = {
+      open: (url: string) => { openedUrl = url; return {}; },
+    };
+    const opened = openOfficeTarget({ docId: 'doc-3' });
+    check('office open target calls window.open', opened && openedUrl.includes('docId=doc-3'),
+      JSON.stringify({ opened, openedUrl }));
+  } finally {
+    (globalThis as { location?: unknown }).location = previousLocation;
+    (globalThis as { window?: unknown }).window = previousWindow;
+  }
 
   /* ---------------------- Word header/footer + page numbers -------------- */
   const headerDocx = await writeZip([

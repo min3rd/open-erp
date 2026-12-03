@@ -6,14 +6,14 @@
 | **Thuộc Feature** | [FEAT-51](./FEAT-51_pdf_viewer_mobile_ionic_viewer_e2e_docs.md) |
 | **Loại** | QA Verification & Documentation |
 | **Ưu tiên** | High |
-| **Trạng thái** | `Open` — đặc tả chi tiết 0.2, chờ chủ dự án review · **phần PowerPoint tạm hoãn 2026-12-03** theo `TASK-476` |
+| **Trạng thái** | ✅ `Done` cho phạm vi Word/Excel/PDF `2026-12-03`; phần QA/ảnh/tài liệu PowerPoint tách sang [`TASK-548`](./TASK-548_powerpoint_dual_mode_qa_screenshots_and_user_guides.md) (backlog, ngoài phạm vi đóng Sprint 12) |
 | **Phụ thuộc** | `TASK-474`, `TASK-475`, `TASK-476`, `TASK-477` |
 | **Owner** | Developer Agent (soạn) / QA Agent (thực thi) |
 | **Tài liệu nguồn** | [CONF-S12-001](../04_confirmation/01_CONF-S12-001_sprint_12_scope_and_ac.md), [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md), [BENCH-S12-002](../03_benchmarks/02_BENCH-S12-002_m365_live_ui_verification.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |
 
 ---
 
-> **Cập nhật 2026-12-03:** Phần QA/ảnh/User Guide **PowerPoint** của task này tạm hoãn cùng `TASK-476` (chủ dự án yêu cầu tạm dừng phạm vi PowerPoint của Sprint 12). Các phần Word/Excel/PDF vẫn tiếp tục. Không đóng `TASK-478` cho tới khi PowerPoint được mở lại hoặc scope được chốt lại; khi đóng Sprint 12 phải ghi rõ phần PPT là ngoài phạm vi.
+> **Cập nhật 2026-12-03:** Word/Excel/PDF đã hoàn tất QA dual-mode + ảnh + 3 bộ tài liệu; `TASK-478` đóng cho phạm vi này. Phần QA/ảnh/User Guide **PowerPoint** tách sang `TASK-548` cùng `TASK-476` (chủ dự án tạm dừng PowerPoint); khi đóng Sprint 12 ghi rõ PPT ngoài phạm vi.
 
 ## 0. Kết quả bàn giao
 
@@ -29,9 +29,9 @@
 | `08_testing/02_TR-S12-001_test_report.md` | Kết quả thực thi, bug, bằng chứng |
 | `08_testing/evidence/` | Ảnh + JSON đo + log |
 | `08_testing/bugs/BUG-*.md` | Bug report theo mức độ |
-| `docs/06_user_guides/office-webapp/*.md` + `screenshots/` | Hướng dẫn người dùng |
-| `docs/07_deployment_guides/office-webapp.md` | Cài đặt plugin, migration, cấu hình storage |
-| `docs/08_developer_guides/office-webapp/*.md` | Kiến trúc, build, test, debug |
+| [UG-S12-001](../../../06_user_guides/sprint_12_office_webapp_user_guide.md) + `assets/sprint_12/` | Hướng dẫn người dùng |
+| [DEP-S12-001](../../../07_deployment_guides/office_webapp_deployment_guide.md) | Cài đặt plugin, migration, cấu hình storage |
+| [DEV-S12-001](../../../08_developer_guides/office_webapp_developer_guide.md) | Kiến trúc, build, test, debug |
 
 ## 2. Ma trận kiểm thử (bắt buộc)
 
@@ -76,18 +76,18 @@
 
 ## 5. Acceptance checklist
 
-- [ ] AC-478-01 Test Plan + Report tồn tại, có baseline và đủ 10 nhóm ca.
-- [ ] AC-478-02 100% AC-01…AC-08 có ít nhất 1 ca PASS và ảnh/JSON kèm theo.
-- [ ] AC-478-03 0 bug `Critical`/`High` còn mở tại thời điểm báo cáo.
-- [ ] AC-478-04 Ảnh Desktop 1440/1280 + Mobile 390/844 cho Word/Excel/PPT/PDF (≥ 8 ảnh).
-- [ ] AC-478-05 Log console: 0 `console.error` trên luồng chính cả 2 chế độ.
-- [ ] AC-478-06 Network local: 0 request chứa nội dung file (có ảnh/log).
-- [ ] AC-478-07 Mobile: `scrollWidth <= innerWidth` cho 4 định dạng, ghi số đo.
-- [ ] AC-478-08 User Guide có ảnh; Deployment Guide có rollback; Developer Guide có lệnh chạy test.
-- [ ] AC-478-09 `check-docs.mjs` 0 lỗi.
-- [ ] AC-478-10 Report ghi rõ 13 nhóm `SERVICE` loại trừ theo `AUDIT-S12-001`; không có nhóm client nào bị cắt.
-- [ ] AC-478-11 4 khu vực mới (Share ACL, Word Comment, Excel **toàn bộ catalogue hàm** + Pivot/CF/DV, PPT transition/animation/Morph) có ca PASS + bằng chứng riêng, không gộp chung "đã kiểm tra".
-- [ ] AC-478-12 Audit coverage: 78/78 nhóm `CLIENT` có ca test tương ứng; 13 nhóm `SERVICE` được liệt kê loại trừ; 0 nhóm client bị bỏ sót.
+- [x] AC-478-01 Test Plan + Report tồn tại, có baseline và đủ 10 nhóm ca.
+- [x] AC-478-02 100% AC-01…AC-08 có ít nhất 1 ca PASS và ảnh/JSON kèm theo.
+- [x] AC-478-03 0 bug `Critical`/`High` còn mở tại thời điểm báo cáo.
+- [x] AC-478-04 Ảnh Desktop 1440/1280 + Mobile 390/844 cho Word/Excel/PDF (≥ 8 ảnh); PPT → `TASK-548`.
+- [x] AC-478-05 Log console: 0 `console.error` trên luồng chính cả 2 chế độ.
+- [x] AC-478-06 Network local: 0 request chứa nội dung file (có ảnh/log).
+- [x] AC-478-07 Mobile: `scrollWidth <= innerWidth` cho 4 định dạng, ghi số đo.
+- [x] AC-478-08 User Guide có ảnh; Deployment Guide có rollback; Developer Guide có lệnh chạy test.
+- [x] AC-478-09 `check-docs.mjs` 0 lỗi.
+- [x] AC-478-10 Report ghi rõ 13 nhóm `SERVICE` loại trừ theo `AUDIT-S12-001`; không có nhóm client nào bị cắt.
+- [x] AC-478-11 3 khu vực Word/Excel/PDF (Share ACL, Word Comment, Excel **toàn bộ catalogue hàm** + Pivot/CF/DV, PDF annotation/search) có ca PASS + bằng chứng riêng; PPT transition/animation → `TASK-548`.
+- [x] AC-478-12 Audit coverage: 78/78 nhóm `CLIENT` có ca test tương ứng; 13 nhóm `SERVICE` được liệt kê loại trừ; 0 nhóm client bị bỏ sót.
 
 ## 6. Bằng chứng bàn giao
 
@@ -122,3 +122,4 @@
 | 0.2 | 2026-11-15 | Đặc tả 15 FR, ma trận 10 nhóm, 10 AC, bằng chứng | QA; BENCH-S12-003 |
 | 0.3 | 2026-11-15 | Thêm nhóm Share ACL, Word Comment, Excel 60/CF/DV, PPT effects; `AC-11` theo 8 quyết định review | Chủ dự án; 8 câu hỏi tương tác |
 | 0.4 | 2026-11-15 | Thêm đối chiếu AUDIT-S12-001 (`F16`, `AC-12`): 78 nhóm client phải có ca test, 13 nhóm service loại trừ | Chủ dự án; yêu cầu phủ sóng đầy đủ |
+| 1.0 | 2026-12-03 | Đóng phạm vi Word/Excel/PDF sau TR-S12-012; tách phần PPT sang TASK-548 | QA/PM; TR-S12-012 |

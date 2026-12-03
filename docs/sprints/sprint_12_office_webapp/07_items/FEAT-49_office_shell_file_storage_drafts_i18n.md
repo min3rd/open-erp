@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Feature (Frontend Shell & Storage Integration) |
 | **Ưu tiên** | Critical |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | ✅ `Done` — shell, File, storage bridge, draft, i18n đã hoàn tất cùng gate Word/Excel/PDF `2026-12-03` |
 | **Phụ thuộc** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md) |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [00_READING_GUIDE.md](../00_READING_GUIDE.md), [SOL-S12-001](../05_solutions/01_SOL-S12-001_office_webapp_architecture.md), [ADR-S12-002](../05_solutions/03_ADR-S12-002_m365_hybrid_canvas_dom_rendering.md), [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md), [DES-API-S12-001](../06_designs/api/01_DES-API-S12-001_office_storage_api.md) |
@@ -28,7 +28,7 @@ Xây dựng khung ứng dụng Angular >= 22 + Tailwind CSS v4 (đóng gói thà
 
 | Task ID | Tên Task | Trạng thái | Phụ thuộc | File chi tiết |
 | :--- | :--- | :--- | :--- | :--- |
-| `TASK-473` | Xây dựng Office Shell Web Component, Ribbon động (Single/Classic), File Dropdown, Storage Bridge (Local/ERP/IndexedDB) & i18n | `Open` | `TASK-471`, `TASK-472` | [TASK-473](./TASK-473_office_shell_ribbon_file_menu_storage_bridge.md) |
+| `TASK-473` | Xây dựng Office Shell Web Component, Ribbon động (Single/Classic), File Dropdown, Storage Bridge (Local/ERP/IndexedDB) & i18n | ✅ `Done` | `TASK-471`, `TASK-472` | [TASK-473](./TASK-473_office_shell_ribbon_file_menu_storage_bridge.md) |
 
 ---
 
