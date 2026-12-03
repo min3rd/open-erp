@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (Soạn thảo ô / Inline Editor) |
 | **Mức độ** | `Medium` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | `TASK-475` (`475-F10`) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (`2026-12-01`, [TR-S12-009](../08_testing/09_TR-S12-009_excel_full_ui_qa.md)) |
@@ -35,5 +35,14 @@
 
 ## 5. Acceptance Criteria
 
-- [ ] Gõ `Dong 1` -> `Alt+Enter` -> `Dong 2` -> `Enter` trên ô bất kỳ: giá trị lưu có `\n` (`"Dong 1\nDong 2"`) và hiển thị 2 dòng trên lưới canvas.
-- [ ] Gõ nhiều dòng bằng `Alt+Enter` trên Formula Bar mở rộng cũng giữ nguyên `\n`.
+- [x] Gõ `Dong 1` -> `Alt+Enter` -> `Dong 2` -> `Enter` trên ô bất kỳ: giá trị lưu có `\n` (`"Dong 1\nDong 2"`) và hiển thị 2 dòng trên lưới canvas.
+- [x] Gõ nhiều dòng bằng `Alt+Enter` trên Formula Bar mở rộng cũng giữ nguyên `\n`.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.

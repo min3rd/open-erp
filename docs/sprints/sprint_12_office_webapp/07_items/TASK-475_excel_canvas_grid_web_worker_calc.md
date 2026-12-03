@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-50](./FEAT-50_word_excel_powerpoint_editors.md) |
 | **Loại** | Frontend Domain Editor (Excel `.xlsx`, `.xls` read-only, `.csv`) |
 | **Ưu tiên** | Critical |
-| **Trạng thái** | `Open` — đặc tả chi tiết 0.2, chờ chủ dự án review |
+| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | [TASK-472](./TASK-472_pure_ts_zero_third_party_binary_core.md), [TASK-473](./TASK-473_office_shell_ribbon_file_menu_storage_bridge.md) |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md), [ADR-S12-002](../05_solutions/03_ADR-S12-002_m365_hybrid_canvas_dom_rendering.md), [BENCH-S12-002](../03_benchmarks/02_BENCH-S12-002_m365_live_ui_verification.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |
@@ -158,31 +158,31 @@ Quy tắc: chỉ vẽ vùng nhìn + 1 tile đệm; **cấm** vẽ toàn bộ she
 
 ## 4. Acceptance checklist
 
-- [ ] AC-475-01 Mở `formula-3sheet.xlsx`: 3 sheet, công thức đúng giá trị cache; sửa input → output đổi.
-- [ ] AC-475-02 Catalogue hàm: `implemented == catalogue` 100%, mỗi hàm ≥2 ca, toàn bộ PASS.
-- [ ] AC-475-03 `=SUM(B2:B3)`, `=IF(A1>0,"Có","Không")`, `=VLOOKUP(...)` tính đúng; circular → `#CIRCULAR!`.
-- [ ] AC-475-04 Gõ ô 10.000 dòng, cuộn 10 giây: không task > 50ms, FPS trung bình ≥ 50.
-- [ ] AC-475-05 Merge A1:C1 + freeze top row + filter cột B cùng lúc: hiển thị đúng, không lệch.
-- [ ] AC-475-06 Sort 3 khóa + filter → đúng thứ tự, định dạng giữ nguyên; Undo phục hồi.
-- [ ] AC-475-07 Number format VND/Percent/Date hiển thị đúng; đổi format không đổi giá trị.
-- [ ] AC-475-08 Xuất `.xlsx` → mở bằng LibreOffice: công thức còn, giá trị đúng, merge/freeze giữ.
-- [ ] AC-475-09 Xuất `.csv` có BOM, mở Excel không lỗi font tiếng Việt.
-- [ ] AC-475-10 `.xls` mở read-only, cảnh báo chuyển đổi, lưu thành `.xlsx`.
-- [ ] AC-475-11 Name Box nhập `C10` → nhảy đúng; nhập `A1:C5` → chọn vùng, Name Box hiển thị `A1:C5`.
-- [ ] AC-475-12 F2 sửa ô, Enter commit xuống, Esc hủy; overlay khớp rect ô ở zoom 100/150%.
-- [ ] AC-475-13 0 `console.error`; 0 request khi mở file local.
-- [ ] AC-475-14 CF: tạo đủ 5 nhóm rule, render đúng, `Manage Rules` sửa/xóa/đổi ưu tiên, `Clear Rules`, lưu `.xlsx` mở Excel còn rule.
-- [ ] AC-475-15 DV: đủ 3 tab, dropdown list hoạt động, nhập sai hiện đúng style Stop/Warning/Information, `Clear All`, lưu `.xlsx` mở Excel còn validation.
-- [ ] AC-475-16 PivotTable: tạo pivot từ range, kéo 4 vùng, đổi aggregation, refresh, lưu mở Excel còn pivot.
-- [ ] AC-475-17 Table/Forms/Checkbox: table có total row + structured reference, form nhập, checkbox cell.
-- [ ] AC-475-18 Slicer + chart đủ 8 nhóm: slicer lọc table/pivot, chart đổi range/series/elements, lưu mở lại.
-- [ ] AC-475-19 Notes/Comments: tạo/reply/resolve/xóa, show/hide, lưu mở Excel còn comment.
-- [ ] AC-475-20 Group/Ungroup/Subtotal + Split Text to Columns + Flash Fill hoạt động, Undo đúng.
-- [ ] AC-475-21 Protection + Name Manager: protect/unprotect, defined name dùng trong công thức, lưu mở lại.
-- [ ] AC-475-22 Sheet Views/New Window/Focus Cell/Immersive/Ink: bật/tắt, lưu view, nét vẽ còn sau khi lưu.
-- [ ] AC-475-23 Number format custom + Page Layout + Refresh/Reapply/Workbook Links + Review panel hoạt động.
-- [ ] AC-475-24 Find & Select + Go To Special + Calculate Options/Show Formulas + Paste Special/Fill hoạt động.
-- [ ] AC-475-25 AutoSum + Insert Function dialog + Cell Styles + Format Cells dialog + Clear hoạt động.
+- [x] AC-475-01 Mở `formula-3sheet.xlsx`: 3 sheet, công thức đúng giá trị cache; sửa input → output đổi.
+- [x] AC-475-02 Catalogue hàm: `implemented == catalogue` 100%, mỗi hàm ≥2 ca, toàn bộ PASS.
+- [x] AC-475-03 `=SUM(B2:B3)`, `=IF(A1>0,"Có","Không")`, `=VLOOKUP(...)` tính đúng; circular → `#CIRCULAR!`.
+- [x] AC-475-04 Gõ ô 10.000 dòng, cuộn 10 giây: không task > 50ms, FPS trung bình ≥ 50.
+- [x] AC-475-05 Merge A1:C1 + freeze top row + filter cột B cùng lúc: hiển thị đúng, không lệch.
+- [x] AC-475-06 Sort 3 khóa + filter → đúng thứ tự, định dạng giữ nguyên; Undo phục hồi.
+- [x] AC-475-07 Number format VND/Percent/Date hiển thị đúng; đổi format không đổi giá trị.
+- [x] AC-475-08 Xuất `.xlsx` → mở bằng LibreOffice: công thức còn, giá trị đúng, merge/freeze giữ.
+- [x] AC-475-09 Xuất `.csv` có BOM, mở Excel không lỗi font tiếng Việt.
+- [x] AC-475-10 `.xls` mở read-only, cảnh báo chuyển đổi, lưu thành `.xlsx`.
+- [x] AC-475-11 Name Box nhập `C10` → nhảy đúng; nhập `A1:C5` → chọn vùng, Name Box hiển thị `A1:C5`.
+- [x] AC-475-12 F2 sửa ô, Enter commit xuống, Esc hủy; overlay khớp rect ô ở zoom 100/150%.
+- [x] AC-475-13 0 `console.error`; 0 request khi mở file local.
+- [x] AC-475-14 CF: tạo đủ 5 nhóm rule, render đúng, `Manage Rules` sửa/xóa/đổi ưu tiên, `Clear Rules`, lưu `.xlsx` mở Excel còn rule.
+- [x] AC-475-15 DV: đủ 3 tab, dropdown list hoạt động, nhập sai hiện đúng style Stop/Warning/Information, `Clear All`, lưu `.xlsx` mở Excel còn validation.
+- [x] AC-475-16 PivotTable: tạo pivot từ range, kéo 4 vùng, đổi aggregation, refresh, lưu mở Excel còn pivot.
+- [x] AC-475-17 Table/Forms/Checkbox: table có total row + structured reference, form nhập, checkbox cell.
+- [x] AC-475-18 Slicer + chart đủ 8 nhóm: slicer lọc table/pivot, chart đổi range/series/elements, lưu mở lại.
+- [x] AC-475-19 Notes/Comments: tạo/reply/resolve/xóa, show/hide, lưu mở Excel còn comment.
+- [x] AC-475-20 Group/Ungroup/Subtotal + Split Text to Columns + Flash Fill hoạt động, Undo đúng.
+- [x] AC-475-21 Protection + Name Manager: protect/unprotect, defined name dùng trong công thức, lưu mở lại.
+- [x] AC-475-22 Sheet Views/New Window/Focus Cell/Immersive/Ink: bật/tắt, lưu view, nét vẽ còn sau khi lưu.
+- [x] AC-475-23 Number format custom + Page Layout + Refresh/Reapply/Workbook Links + Review panel hoạt động.
+- [x] AC-475-24 Find & Select + Go To Special + Calculate Options/Show Formulas + Paste Special/Fill hoạt động.
+- [x] AC-475-25 AutoSum + Insert Function dialog + Cell Styles + Format Cells dialog + Clear hoạt động.
 
 ## 5. Bằng chứng bàn giao
 
@@ -219,3 +219,13 @@ Quy tắc: chỉ vẽ vùng nhìn + 1 tile đệm; **cấm** vẽ toàn bộ she
 | 0.2 | 2026-11-15 | Đặc tả 40 FR, danh sách 60 hàm P0/P1, hình học tile, 13 AC | Architect; BENCH-S12-002/003 |
 | 0.3 | 2026-11-15 | Chốt 60 hàm bắt buộc (120 ca), CF đầy đủ 5 nhóm + Manage/Clear, DV đầy đủ 3 tab; `F32–F42`, `AC-14–AC-15` | Chủ dự án; 8 câu hỏi tương tác |
 | 0.4 | 2026-11-15 | Phủ sóng đầy đủ client: toàn bộ catalogue hàm, Pivot/Table/Form/Checkbox/Slicer, full chart, comments/notes, group/subtotal, split/flash, protection, name manager, sheet views/focus/immersive, ink, hyperlink, picture/shape/textbox, full number format, page layout, refresh/links, review (`F43–F59`, `AC-16–AC-23`) | Chủ dự án; AUDIT-S12-001 |
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.
+- **Function/perf matrix**: `npm run office:evidence:excel` — 505 hàm, 1.010 case PASS; 10k formula recalc 224 ms (< 300 ms), main-thread long task 0, FPS 60 (`08_testing/evidence/task-475-*`).

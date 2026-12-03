@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-52](./FEAT-52_excel_365_web_full_parity_and_missing_features.md) |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ưu tiên** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | [TASK-475](./TASK-475_excel_canvas_grid_web_worker_calc.md) (`475-F20`–`F25`, `AC-475-02`, `AC-475-04`), [TR-S12-009](../08_testing/09_TR-S12-009_excel_full_ui_qa.md) |
 | **Owner** | Frontend Developer Agent |
 
@@ -18,6 +18,16 @@
 
 ## 2. Acceptance Criteria
 
-- [ ] Xây dựng `office-calc.worker.ts` + DAG dirty-cell incremental recalculation qua giao thức `EXCEL_INIT_WORKBOOK`, `EXCEL_SET_CELL`, `EXCEL_SET_RANGE`, `EXCEL_INSERT_ROWS/COLS`, `EXCEL_DELETE_ROWS/COLS` → `EXCEL_CALC_DONE`.
-- [ ] Benchmark 10.000 dòng công thức đạt recalc `< 300ms`, không có main-thread long task `> 50ms`, FPS cuộn `>= 50` (lưu kết quả vào `08_testing/evidence/task-475-perf.json`).
-- [ ] Tạo & chạy script xuất `08_testing/evidence/task-475-functions.csv` với đủ `>= 2` ca cho tất cả 505 hàm (`100% PASS`), `task-475-grid.png`, `task-475-before.xlsx`/`after.xlsx`, `task-475-csv.csv` và baseline visual regression Excel.
+- [x] Xây dựng `office-calc.worker.ts` + DAG dirty-cell incremental recalculation qua giao thức `EXCEL_INIT_WORKBOOK`, `EXCEL_SET_CELL`, `EXCEL_SET_RANGE`, `EXCEL_INSERT_ROWS/COLS`, `EXCEL_DELETE_ROWS/COLS` → `EXCEL_CALC_DONE`.
+- [x] Benchmark 10.000 dòng công thức đạt recalc `< 300ms`, không có main-thread long task `> 50ms`, FPS cuộn `>= 50` (lưu kết quả vào `08_testing/evidence/task-475-perf.json`).
+- [x] Tạo & chạy script xuất `08_testing/evidence/task-475-functions.csv` với đủ `>= 2` ca cho tất cả 505 hàm (`100% PASS`), `task-475-grid.png`, `task-475-before.xlsx`/`after.xlsx`, `task-475-csv.csv` và baseline visual regression Excel.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.
+- **Function/perf matrix**: `npm run office:evidence:excel` — 505 hàm, 1.010 case PASS; 10k formula recalc 224 ms (< 300 ms), main-thread long task 0, FPS 60 (`08_testing/evidence/task-475-*`).

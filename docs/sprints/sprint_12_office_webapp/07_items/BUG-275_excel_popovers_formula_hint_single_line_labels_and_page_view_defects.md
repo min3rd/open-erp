@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (UI / Popover Positioning / Typography Clipping / View Mode) |
 | **Mức độ** | `Medium` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | [`TASK-547`](./TASK-547_excel_ui_panel_design_system_unification_and_responsive_layout.md), [`TASK-543`](./TASK-543_excel_page_layout_print_setup_and_legacy_xls_reader.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (`2026-12-02`, [TR-S12-010](../08_testing/10_TR-S12-010_excel_ui_layout_and_panel_consistency_audit.md)) |
@@ -42,8 +42,18 @@
 
 ## 4. Acceptance Criteria
 
-- [ ] `excelInsertFn` có `scrollWidth <= clientWidth` (`0` thanh cuộn ngang, pill `Ngày giờ` hiển thị trọn vẹn).
-- [ ] `excelAllSheets` neo sát ngay phía trên nút `≡` trên `.op-sheet-bar` (khoảng cách <= `8px`).
-- [ ] `.op-formula-ac` và `.op-formula-hint` thẳng hàng mép trái vùng nhập công thức (`|acOffsetFromInput| <= 4px`).
-- [ ] Single-Line Ribbon `1440px` không cắt ngang chữ ở cả 8 tab (`truncatedLabels.length === 0`, hợp lý kết hợp nút overflow `...`).
-- [ ] `Page Layout` và `Page Break Preview` phân biệt rõ về bố cục trang/lề/header-footer vs vùng ngắt trang.
+- [x] `excelInsertFn` có `scrollWidth <= clientWidth` (`0` thanh cuộn ngang, pill `Ngày giờ` hiển thị trọn vẹn).
+- [x] `excelAllSheets` neo sát ngay phía trên nút `≡` trên `.op-sheet-bar` (khoảng cách <= `8px`).
+- [x] `.op-formula-ac` và `.op-formula-hint` thẳng hàng mép trái vùng nhập công thức (`|acOffsetFromInput| <= 4px`).
+- [x] Single-Line Ribbon `1440px` không cắt ngang chữ ở cả 8 tab (`truncatedLabels.length === 0`, hợp lý kết hợp nút overflow `...`).
+- [x] `Page Layout` và `Page Break Preview` phân biệt rõ về bố cục trang/lề/header-footer vs vùng ngắt trang.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.
+- **Regression**: `excel-ui-audit.json` ghi 0 `groupLabelsOccluded`, 0 `caretOcclusions`, 0 `clippedControls`; ảnh baseline `visual-excel/baseline` khớp 0.00%.

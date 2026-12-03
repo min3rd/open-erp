@@ -8,6 +8,7 @@ import { parsePptx } from './pptx';
 import { parseRtf } from './rtf';
 import type { OfficeApp, OfficeDocument } from './types';
 import { parseWordXml } from './word-xml';
+import { parseXls } from './xls';
 import { parseXlsx } from './xlsx';
 
 export async function openOfficeFile(fileName: string, buffer: ArrayBuffer): Promise<OfficeDocument> {
@@ -43,8 +44,8 @@ export async function openOfficeFile(fileName: string, buffer: ArrayBuffer): Pro
     const word = await parseWordXml(buffer);
     return { app: 'word', fileName, word, warnings: word.warnings };
   }
-  if (extension === 'xlsx' || extension === 'csv') {
-    const excel = extension === 'csv' ? parseCsv(buffer) : await parseXlsx(buffer);
+  if (extension === 'xlsx' || extension === 'csv' || extension === 'xls') {
+    const excel = extension === 'csv' ? parseCsv(buffer) : extension === 'xls' ? parseXls(buffer) : await parseXlsx(buffer);
     return { app: 'excel', fileName, excel, warnings: excel.warnings };
   }
   if (extension === 'pptx') {
@@ -70,7 +71,7 @@ export function appFromExtension(fileName: string): OfficeApp | null {
   ) {
     return 'word';
   }
-  if (extension === 'xlsx' || extension === 'csv') return 'excel';
+  if (extension === 'xlsx' || extension === 'csv' || extension === 'xls') return 'excel';
   if (extension === 'pptx') return 'ppt';
   if (extension === 'pdf') return 'pdf';
   return null;

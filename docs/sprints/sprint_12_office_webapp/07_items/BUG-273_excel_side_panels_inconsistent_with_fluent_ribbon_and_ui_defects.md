@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (Design System Consistency / UI Defects / Dark Mode Contrast) |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | [`TASK-547`](./TASK-547_excel_ui_panel_design_system_unification_and_responsive_layout.md), [`FEAT-52`](./FEAT-52_excel_365_web_full_parity_and_missing_features.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (`2026-12-02`, [TR-S12-010](../08_testing/10_TR-S12-010_excel_ui_layout_and_panel_consistency_audit.md)) |
@@ -52,7 +52,17 @@ So sánh trực tiếp thanh Ribbon Fluent 2 (và hệ Word Drawer `.op-info-dra
 
 ## 5. Acceptance Criteria
 
-- [ ] `9/9` Excel side panel chuyển sang Fluent header sticky (`.op-info-head`), nút đóng icon `✕` (`closeIsIconBtn: true`), nút hành động chính dùng `#107c41`, control nhất quán Light/Dark mode.
-- [ ] Panel Bình luận hiển thị đúng `"Xóa bình luận"` (hoặc `"Xóa"`), không còn `"Xóa trang tính"`.
-- [ ] Panel Định dạng ô đồng bộ đúng cỡ chữ ô đang chọn (`11` cho `A1` mặc định).
-- [ ] Panel Biểu đồ highlight loại chart đang chọn và nhãn/trục SVG đạt tương phản >= `4.5:1` trên cả Light & Dark mode.
+- [x] `9/9` Excel side panel chuyển sang Fluent header sticky (`.op-info-head`), nút đóng icon `✕` (`closeIsIconBtn: true`), nút hành động chính dùng `#107c41`, control nhất quán Light/Dark mode.
+- [x] Panel Bình luận hiển thị đúng `"Xóa bình luận"` (hoặc `"Xóa"`), không còn `"Xóa trang tính"`.
+- [x] Panel Định dạng ô đồng bộ đúng cỡ chữ ô đang chọn (`11` cho `A1` mặc định).
+- [x] Panel Biểu đồ highlight loại chart đang chọn và nhãn/trục SVG đạt tương phản >= `4.5:1` trên cả Light & Dark mode.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.
+- **Regression**: `excel-ui-audit.json` ghi 0 `groupLabelsOccluded`, 0 `caretOcclusions`, 0 `clippedControls`; ảnh baseline `visual-excel/baseline` khớp 0.00%.

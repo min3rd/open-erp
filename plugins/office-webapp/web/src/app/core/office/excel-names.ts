@@ -1,5 +1,6 @@
 import { attr, findChild, findChildren, type XmlNode } from '../binary/xml';
-import type { ExcelDocument, ExcelSheet } from './types';
+import type { ExcelDocument, ExcelProtectionOptions, ExcelSheet } from './types';
+import { ensureSheetXmlPart, ensureWorkbookXmlStructure } from './xlsx-xml-sync';
 
 export interface DefinedName {
   name: string;
@@ -48,6 +49,7 @@ export function removeDefinedName(document: ExcelDocument, name: string): boolea
 }
 
 export function setWorkbookProtection(document: ExcelDocument, enabled: boolean): void {
+  ensureWorkbookXmlStructure(document);
   const root = workbookNode(document);
   if (!root) return;
   root.children = root.children.filter((child) => child.name !== 'workbookProtection');
@@ -61,16 +63,78 @@ export function workbookProtected(document: ExcelDocument): boolean {
   return Boolean(root && findChild(root, 'workbookProtection'));
 }
 
-export function setSheetProtection(sheet: ExcelSheet, enabled: boolean): void {
-  const root = sheet.xmlRoot;
-  if (!root) return;
+export function setSheetProtection(sheet: ExcelSheet, enabled: boolean, options: ExcelProtectionOptions = {}): void {
+  const root = sheet.xmlRoot ?? ensureSheetXmlPart(sheet);
   root.children = root.children.filter((child) => child.name !== 'sheetProtection');
+  sheet.protectionOptions = { ...options };
   if (enabled) {
-    root.children.unshift({ name: 'sheetProtection', attrs: { sheet: '1', objects: '1', scenarios: '1' }, text: '', children: [] });
+    const attrs: Record<string, string> = { sheet: '1', objects: '1', scenarios: '1' };
+    if (options.passwordHash) attrs['password'] = options.passwordHash;
+    // OOXML protection attributes are "1 = blocked": write 0 for permissions the user keeps.
+    if (options.allowFormatCells) attrs['formatCells'] = '0';
+    if (options.allowInsertRows) attrs['insertRows'] = '0';
+    if (options.allowInsertCols) attrs['insertColumns'] = '0';
+    if (options.allowDeleteRows) attrs['deleteRows'] = '0';
+    if (options.allowDeleteCols) attrs['deleteColumns'] = '0';
+    if (options.allowSort) attrs['sort'] = '0';
+    if (options.allowAutoFilter) attrs['autoFilter'] = '0';
+    root.children.unshift({ name: 'sheetProtection', attrs, text: '', children: [] });
     sheet.protected = true;
+    if (options.paused) {
+      delete sheet.protected;
+      root.children = root.children.filter((child) => child.name !== 'sheetProtection');
+    }
   } else {
     delete sheet.protected;
   }
+}
+
+/** Excel's legacy 16-bit sheet-password hash (the value stored in the `password` attribute). */
+export function hashExcelPassword(password: string): string {
+  let hash = 0;
+  for (let i = 0; i < password.length; i++) {
+    hash = ((hash >> 14) & 1) | ((hash << 1) & 0x7fff);
+    hash ^= password.charCodeAt(i);
+  }
+  hash = ((hash >> 14) & 1) | ((hash << 1) & 0x7fff);
+  hash ^= password.length;
+  hash ^= 0xce4b;
+  return (hash & 0xffff).toString(16).toUpperCase().padStart(4, '0');
+}
+
+/** Reads sheetProtection attributes into `sheet.protected` / `sheet.protectionOptions`. */
+export function parseSheetProtection(sheet: ExcelSheet): void {
+  const root = sheet.xmlRoot;
+  const node = root ? findChild(root, 'sheetProtection') : null;
+  if (!node) return;
+  const blocked = (name: string): boolean | undefined => {
+    const value = attr(node, name);
+    return value === undefined ? undefined : value !== '0' && value !== 'false';
+  };
+  sheet.protected = attr(node, 'sheet') === '1' || attr(node, 'sheet') === 'true' || Boolean(attr(node, 'password'));
+  sheet.protectionOptions = {
+    passwordHash: attr(node, 'password') || undefined,
+    allowFormatCells: blocked('formatCells') === false,
+    allowInsertRows: blocked('insertRows') === false,
+    allowInsertCols: blocked('insertColumns') === false,
+    allowDeleteRows: blocked('deleteRows') === false,
+    allowDeleteCols: blocked('deleteColumns') === false,
+    allowSort: blocked('sort') === false,
+    allowAutoFilter: blocked('autoFilter') === false,
+  };
+}
+
+export function pauseSheetProtection(sheet: ExcelSheet, paused: boolean): void {
+  const options = { ...(sheet.protectionOptions ?? {}), paused };
+  const root = sheet.xmlRoot ?? ensureSheetXmlPart(sheet);
+  if (paused) {
+    root.children = root.children.filter((child) => child.name !== 'sheetProtection');
+    delete sheet.protected;
+  } else {
+    sheet.protected = true;
+    setSheetProtection(sheet, true, options);
+  }
+  sheet.protectionOptions = options;
 }
 
 function workbookNode(document: ExcelDocument): XmlNode | null {

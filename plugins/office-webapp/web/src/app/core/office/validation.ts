@@ -14,6 +14,7 @@ export interface ValidationRule {
   formula2?: string;
   allowBlank: boolean;
   showErrorMessage: boolean;
+  errorStyle?: 'stop' | 'warning' | 'information';
   errorTitle?: string;
   errorMessage?: string;
   promptTitle?: string;
@@ -30,19 +31,24 @@ export function parseValidations(sheet: ExcelSheet): ValidationRule[] {
   if (!sheet.xmlRoot) return [];
   const container = findChild(sheet.xmlRoot, 'dataValidations');
   if (!container) return [];
-  return findChildren(container, 'dataValidation').map((node) => ({
-    ranges: (attr(node, 'sqref') ?? '').split(/\s+/).filter(Boolean),
-    type: (attr(node, 'type') as ValidationType) ?? 'none',
-    operator: attr(node, 'operator') ?? 'between',
-    formula1: textValue(findChild(node, 'formula1')),
-    formula2: textValue(findChild(node, 'formula2')),
-    allowBlank: attr(node, 'allowBlank') !== '0',
-    showErrorMessage: attr(node, 'showErrorMessage') !== '0',
-    errorTitle: attr(node, 'errorTitle'),
-    errorMessage: attr(node, 'errorMessage'),
-    promptTitle: attr(node, 'promptTitle'),
-    promptMessage: attr(node, 'promptMessage'),
-  }));
+  return findChildren(container, 'dataValidation').map((node) => {
+    const rawStyle = attr(node, 'errorStyle');
+    const errorStyle = rawStyle === 'warning' || rawStyle === 'information' ? rawStyle : 'stop';
+    return {
+      ranges: (attr(node, 'sqref') ?? '').split(/\s+/).filter(Boolean),
+      type: (attr(node, 'type') as ValidationType) ?? 'none',
+      operator: attr(node, 'operator') ?? 'between',
+      formula1: textValue(findChild(node, 'formula1')),
+      formula2: textValue(findChild(node, 'formula2')),
+      allowBlank: attr(node, 'allowBlank') !== '0',
+      showErrorMessage: attr(node, 'showErrorMessage') !== '0',
+      errorStyle,
+      errorTitle: attr(node, 'errorTitle'),
+      errorMessage: attr(node, 'errorMessage') ?? attr(node, 'error'),
+      promptTitle: attr(node, 'promptTitle'),
+      promptMessage: attr(node, 'promptMessage') ?? attr(node, 'prompt'),
+    };
+  });
 }
 
 export function validate(

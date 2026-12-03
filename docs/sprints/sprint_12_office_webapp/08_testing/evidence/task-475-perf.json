@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-12-03T04:09:58.791Z",
+  "cells": 20000,
+  "formulas": 10000,
+  "recalcMs": 224.23,
+  "targetMs": 300,
+  "pass": true,
+  "execution": "office-calc.worker.ts (DAG dirty-cell incremental)",
+  "mainThreadLongTaskMs": 0,
+  "longTaskTargetMs": 50,
+  "syncBaselineMs": 224.23,
+  "fps": 60,
+  "fpsTarget": 50,
+  "dag": {
+    "dirtyCount": 1,
+    "orderCount": 1,
+    "sampleDirty": [
+      "B500"
+    ]
+  }
+}

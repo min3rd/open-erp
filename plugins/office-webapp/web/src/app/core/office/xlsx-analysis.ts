@@ -2,6 +2,8 @@ import { attr, descendants, findChild, findChildren, parseXml, textOf, type XmlN
 import type { ExcelDocument } from './types';
 import type { PivotConfig } from './pivot';
 import type { ChartConfig } from './chart';
+import type { ExcelFloatingObject, ExcelSparkline } from './excel-objects';
+import type { ExcelSheetViewConfig } from './types';
 
 export interface SavedPivotConfig extends PivotConfig {
   id: string;
@@ -17,6 +19,13 @@ export interface SavedTable {
   name: string;
   source: string;
   columns: string[];
+  sheetIndex?: number;
+  styleName?: string;
+  totalRow?: boolean;
+  showBandedRows?: boolean;
+  showBandedColumns?: boolean;
+  showHeaderRow?: boolean;
+  showFilterButton?: boolean;
 }
 
 export interface SavedSlicer {
@@ -31,6 +40,9 @@ export interface ExcelAnalysis {
   charts: SavedChartConfig[];
   tables: SavedTable[];
   slicers: SavedSlicer[];
+  objects?: ExcelFloatingObject[];
+  sparklines?: ExcelSparkline[];
+  sheetViews?: Record<string, ExcelSheetViewConfig[]>;
 }
 
 const ANALYSIS_NS = 'http://open-erp.local/office/analysis';
@@ -40,7 +52,7 @@ const PART_PATH = 'customXml/analysis.xml';
 
 export function parseExcelAnalysis(entries: Map<string, Uint8Array>, document: ExcelDocument): ExcelAnalysis {
   const nativeTables = parseNativeTables(entries);
-  const empty: ExcelAnalysis = { pivots: [], charts: [], tables: nativeTables, slicers: [] };
+  const empty: ExcelAnalysis = { pivots: [], charts: [], tables: nativeTables, slicers: [], objects: [], sparklines: [] };
   const path = analysisPath(entries);
   if (!path) return empty;
   const bytes = entries.get(path);
@@ -57,6 +69,8 @@ export function parseExcelAnalysis(entries: Map<string, Uint8Array>, document: E
       charts: Array.isArray(parsed.charts) ? parsed.charts : [],
       tables: mergeTables(Array.isArray(parsed.tables) ? parsed.tables : [], nativeTables),
       slicers: Array.isArray(parsed.slicers) ? parsed.slicers : [],
+      objects: Array.isArray(parsed.objects) ? parsed.objects : [],
+      sparklines: Array.isArray(parsed.sparklines) ? parsed.sparklines : [],
     };
   } catch {
     return empty;

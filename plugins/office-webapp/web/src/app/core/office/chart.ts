@@ -53,6 +53,7 @@ export interface ChartLayout {
   ticksX: ChartTick[];
   legend: Array<{ label: string; color: string; x: number; y: number }>;
   axisTitle?: { x: number; y: number; label: string };
+  zeroLine?: { x1: number; y1: number; x2: number; y2: number };
 }
 
 const PALETTE = ['#4472c4', '#ed7d31', '#a5a5a5', '#ffc000', '#5b9bd5', '#70ad47', '#264478', '#9e480e'];
@@ -158,14 +159,18 @@ export function layoutChart(model: ChartModel, width = 480, height = 280): Chart
     });
     const groupHeight = rowSlot * 0.72;
     const barHeight = Math.max(2, groupHeight / model.series.length);
+    const zeroVal = model.min <= 0 && model.max >= 0 ? 0 : model.min > 0 ? model.min : model.max;
+    const baseX = xFor(zeroVal);
+    if (model.min < 0 && model.max > 0) {
+      layout.zeroLine = { x1: baseX, y1: plot.y, x2: baseX, y2: plot.y + plot.height };
+    }
     model.series.forEach((item, seriesIndex) => {
       item.values.forEach((value, index) => {
-        const baseX = xFor(Math.max(model.min, 0));
         const valueX = xFor(value);
         layout.bars.push({
           x: Math.min(baseX, valueX),
           y: plot.y + rowSlot * index + (rowSlot - groupHeight) / 2 + barHeight * seriesIndex,
-          width: Math.abs(baseX - valueX),
+          width: Math.max(value !== zeroVal ? 1 : 0, Math.abs(baseX - valueX)),
           height: Math.max(1, barHeight - 1),
           color: item.color,
           series: seriesIndex,
@@ -174,6 +179,10 @@ export function layoutChart(model: ChartModel, width = 480, height = 280): Chart
     });
   } else {
     const yFor = (value: number) => plot.y + plot.height - ((value - model.min) / range) * plot.height;
+    if (model.min < 0 && model.max > 0) {
+      const zy = yFor(0);
+      layout.zeroLine = { x1: plot.x, y1: zy, x2: plot.x + plot.width, y2: zy };
+    }
     for (let step = 0; step <= 4; step++) {
       const value = model.min + (range * step) / 4;
       layout.ticksY.push({
@@ -231,15 +240,16 @@ export function layoutChart(model: ChartModel, width = 480, height = 280): Chart
       } else {
         const groupWidth = slot * 0.72;
         const barWidth = Math.max(2, groupWidth / model.series.length);
+        const zeroVal = model.min <= 0 && model.max >= 0 ? 0 : model.min > 0 ? model.min : model.max;
+        const baseY = yFor(zeroVal);
         model.series.forEach((item, seriesIndex) => {
           item.values.forEach((value, index) => {
-            const baseY = yFor(Math.max(model.min, 0));
             const valueY = yFor(value);
             layout.bars.push({
               x: plot.x + slot * index + (slot - groupWidth) / 2 + barWidth * seriesIndex,
               y: Math.min(baseY, valueY),
               width: barWidth - 1,
-              height: Math.abs(baseY - valueY),
+              height: Math.max(value !== zeroVal ? 1 : 0, Math.abs(baseY - valueY)),
               color: item.color,
               series: seriesIndex,
             });

@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (Giao diện / Responsive Layout) |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | `TASK-539`, `TASK-473` |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (`2026-12-01`, [TR-S12-009](../08_testing/09_TR-S12-009_excel_full_ui_qa.md)) |
@@ -36,5 +36,15 @@
 
 ## 5. Acceptance Criteria
 
-- [ ] Ở `1440×900` Classic: `scrollWidth <= clientWidth`, không có thanh cuộn ngang, nhãn mọi nhóm hiển thị nguyên vẹn, nút `^` không đè control nào.
-- [ ] Ở `1280×800` Classic & `1440×900` Single-Line: `0` control có `rect.right > ribRect.right`, tồn tại nút overflow `...` mở popover chứa đủ các nhóm/nút bị thu gọn và **0 `HIT_TEST_FAIL` khi sweep toàn bộ 8 tab**.
+- [x] Ở `1440×900` Classic: `scrollWidth <= clientWidth`, không có thanh cuộn ngang, nhãn mọi nhóm hiển thị nguyên vẹn, nút `^` không đè control nào.
+- [x] Ở `1280×800` Classic & `1440×900` Single-Line: `0` control có `rect.right > ribRect.right`, tồn tại nút overflow `...` mở popover chứa đủ các nhóm/nút bị thu gọn và **0 `HIT_TEST_FAIL` khi sweep toàn bộ 8 tab**.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.
+- **Ribbon overflow**: Home classic 1440 có `ribScrollW = ribClientW = 1414`, 0 scrollbar; nhóm `Chỉnh sửa` (AutoSum/Sort/Find) hiển thị đầy đủ.

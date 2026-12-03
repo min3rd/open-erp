@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (UX Architecture / Information Hierarchy) |
 | **Mức độ** | `Medium` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | [`TASK-547`](./TASK-547_excel_ui_panel_design_system_unification_and_responsive_layout.md), [`TASK-539`](./TASK-539_excel_ribbon_overflow_function_library_find_replace_and_paste_special.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (`2026-12-02`, [TR-S12-010](../08_testing/10_TR-S12-010_excel_ui_layout_and_panel_consistency_audit.md)) |
@@ -40,6 +40,16 @@
 
 ## 5. Acceptance Criteria
 
-- [ ] Bấm `Tìm & Chọn` mở đúng panel Tìm & Thay thế; bấm `Thêm tên` mở thẳng Quản lý tên (Name Manager) ở ngay vùng nhìn thấy không cần cuộn qua Sort/Cell Ops.
-- [ ] Khóa phụ Sort cho phép chọn cột theo nhãn cột/header thay vì `<input type="number" min="0" max="20">`.
-- [ ] Panel Định dạng ô tổ chức theo nhóm section/tab Fluent gọn gàng, tái sử dụng component/style chung.
+- [x] Bấm `Tìm & Chọn` mở đúng panel Tìm & Thay thế; bấm `Thêm tên` mở thẳng Quản lý tên (Name Manager) ở ngay vùng nhìn thấy không cần cuộn qua Sort/Cell Ops.
+- [x] Khóa phụ Sort cho phép chọn cột theo nhãn cột/header thay vì `<input type="number" min="0" max="20">`.
+- [x] Panel Định dạng ô tổ chức theo nhóm section/tab Fluent gọn gàng, tái sử dụng component/style chung.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.
+- **Regression**: `excel-ui-audit.json` ghi 0 `groupLabelsOccluded`, 0 `caretOcclusions`, 0 `clippedControls`; ảnh baseline `visual-excel/baseline` khớp 0.00%.

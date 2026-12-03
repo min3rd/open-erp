@@ -12,11 +12,13 @@ import {
   ViewChild,
   signal,
 } from '@angular/core';
-import type { CellStyle, ExcelCell, ExcelSheet } from '../../core/office/types';
+import type { CellStyle, ExcelCell, ExcelHyperlink, ExcelSheet } from '../../core/office/types';
 import { parseCellRef, numberToColumn } from '../../core/office/xlsx';
-import { cellDisplayValue, styleOfCell } from '../../core/office/excel-format';
-import { parseConditionalRules, styleFor, type ConditionalRule } from '../../core/office/conditional';
+import { cellDisplayValue, isDateOrTimeFormat, styleOfCell } from '../../core/office/excel-format';
+import { parseConditionalRules, styleFor, type ConditionalRule, type ConditionalStyle, type IconSetName } from '../../core/office/conditional';
 import { extractFormulaReferences, toggleRefAbsoluteAtCursor } from '../../core/office/formula';
+import { rangeBounds } from '../../core/office/excel-data-tools';
+import type { ExcelSparkline } from '../../core/office/excel-objects';
 
 export interface ExcelGridEdit {
   ref: string;
@@ -79,6 +81,7 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() readOnly = false;
   @Input() dark = false;
   @Input() viewMode: 'normal' | 'pageLayout' | 'pageBreakPreview' = 'normal';
+  @Input() focusCellMode = false;
   @Input() hiddenRows: Set<number> | null = null;
   @Input() findMatches: Set<string> = new Set();
   @Input() findCurrent = '';
@@ -90,6 +93,8 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() traceArrows: TraceArrow[] = [];
   @Input() clipboardRange: string | null = null;
   @Input() validationItems: string[] = [];
+  @Input() sparklines: ExcelSparkline[] = [];
+  @Input() rightToLeft = false;
 
   @Output() selectionChange = new EventEmitter<string>();
   @Output() activeChange = new EventEmitter<string>();
@@ -103,6 +108,8 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() editingTextChange = new EventEmitter<string>();
   @Output() formulaCursorChange = new EventEmitter<number>();
   @Output() clipboardAction = new EventEmitter<'copy' | 'cut' | 'paste'>();
+  @Output() checkboxToggle = new EventEmitter<string>();
+  @Output() hyperlinkOpen = new EventEmitter<{ ref: string; link: ExcelHyperlink }>();
   @Output() fillRange = new EventEmitter<{ source: string; target: string }>();
   @Output() formulaRefPick = new EventEmitter<string>();
   @Output() validationPick = new EventEmitter<string>();
@@ -196,7 +203,10 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     const cell = this.sheet.cells.get(ref);
     const style = styleOfCell(cell);
     const point = this.cellScreenRect(this.focusCell.row, this.focusCell.col);
-    const text = initial ?? cell?.formula ?? cell?.value ?? '';
+    const formattedInitial = cell && !cell.formula && cell.type === 'number' && isDateOrTimeFormat(style.numberFormat)
+      ? cellDisplayValue(cell)
+      : (cell?.value ?? '');
+    const text = initial ?? cell?.formula ?? formattedInitial;
     const fontSize = (style.sizePt ? style.sizePt * 1.333 : 12) * this.zoomFactor();
     const headW = this.showHeadings ? HEADER_W : 0;
     const headH = this.showHeadings ? HEADER_H : 0;
@@ -208,7 +218,7 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
       left: headW + point.x,
       top: headH + point.y,
       width: Math.max(point.width, 40),
-      height: Math.max(point.height, 20),
+      height: Math.max(point.height, 22),
       fontSize,
       fontFamily: this.fontFamily(style),
       bold: !!style.bold,
@@ -219,16 +229,12 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.editingTextChange.emit(text);
     this.formulaCursorChange.emit(text.length);
     setTimeout(() => {
-      const editor = this.scroller.nativeElement.parentElement?.querySelector<HTMLDivElement>('.op-xl-editor');
+      const editor = this.scroller.nativeElement.parentElement?.querySelector<HTMLTextAreaElement>('.op-xl-editor');
       if (!editor) return;
-      editor.textContent = text;
+      editor.value = text;
+      this.syncEditorHeight(editor);
       editor.focus();
-      const range = document.createRange();
-      range.selectNodeContents(editor);
-      range.collapse(false);
-      const selection = window.getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
+      editor.setSelectionRange(text.length, text.length);
     });
   }
 
@@ -243,10 +249,39 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
       const style = styleOfCell(cell);
       const cf = styleFor(this.rules, cell.ref, this.numericValue(cell), this.sheet);
       measure.font = this.fontSpec(style, cf);
-      const width = measure.measureText(cellDisplayValue(cell)).width + 14;
-      if (width > widest) widest = width;
+      for (const line of cellDisplayValue(cell).split(/\r?\n/)) {
+        const width = measure.measureText(line).width + 14;
+        if (width > widest) widest = width;
+      }
     }
     this.columnResize.emit({ col, size: Math.min(600, Math.ceil(widest)) });
+  }
+
+  autofitRow(row: number): void {
+    if (!this.sheet) return;
+    const measure = this.gridCanvas.nativeElement.getContext('2d');
+    let tallest = DEFAULT_ROW;
+    const maxCol = Math.max(this.sheet.maxCol, 1);
+    for (let col = 1; col <= maxCol; col++) {
+      const cell = this.sheet.cells.get(`${numberToColumn(col)}${row}`);
+      if (!cell || (cell.value === '' && !cell.formula)) continue;
+      const style = styleOfCell(cell);
+      const cf = styleFor(this.rules, cell.ref, this.numericValue(cell), this.sheet);
+      const pt = style.sizePt ?? 10.5;
+      const linePx = Math.max(15, pt * 1.45);
+      const text = cellDisplayValue(cell);
+      let lineCount = text.split(/\r?\n/).length;
+      if (style.wrapText && measure) {
+        measure.font = this.fontSpec(style, cf);
+        const colW = Math.max(16, this.colWidth(col) - 8);
+        lineCount = 0;
+        for (const para of text.split(/\r?\n/)) {
+          lineCount += Math.max(1, Math.ceil(measure.measureText(para).width / colW));
+        }
+      }
+      tallest = Math.max(tallest, Math.ceil(lineCount * linePx + 6));
+    }
+    this.rowResize.emit({ row, size: Math.min(400, tallest) });
   }
 
   onScroll(): void {
@@ -258,14 +293,23 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   setEditorText(text: string, caretPos?: number): void {
     const edit = this.editing();
-    const editor = this.scroller.nativeElement.parentElement?.querySelector<HTMLDivElement>('.op-xl-editor');
+    const editor = this.scroller.nativeElement.parentElement?.querySelector<HTMLTextAreaElement>('.op-xl-editor');
     if (!edit || !editor) return;
     edit.text = text;
-    editor.textContent = text;
+    editor.value = text;
+    this.syncEditorHeight(editor);
     editor.focus();
     const target = Math.max(0, Math.min(text.length, caretPos ?? text.length));
-    this.setEditorCaretOffset(editor, target);
+    editor.setSelectionRange(target, target);
     this.formulaCursorChange.emit(target);
+  }
+
+  private syncEditorHeight(editor: HTMLTextAreaElement): void {
+    const edit = this.editing();
+    if (!edit) return;
+    editor.style.height = 'auto';
+    const nextH = Math.max(edit.height, Math.min(240, editor.scrollHeight + 4));
+    editor.style.height = `${nextH}px`;
   }
 
   suppressBlurOnce(): void {
@@ -283,7 +327,7 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   onEditorCaretMove(): void {
-    const editor = this.scroller.nativeElement.parentElement?.querySelector<HTMLDivElement>('.op-xl-editor');
+    const editor = this.scroller.nativeElement.parentElement?.querySelector<HTMLTextAreaElement>('.op-xl-editor');
     if (editor) this.formulaCursorChange.emit(this.getEditorCaretOffset(editor));
   }
 
@@ -318,39 +362,8 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     return { left, top, height: Math.max(18, Math.min(26, rect.height)), menuLeft, menuTop };
   }
 
-  private getEditorCaretOffset(editor: HTMLElement): number {
-    const sel = window.getSelection();
-    if (!sel || !sel.rangeCount) return (editor.textContent ?? '').length;
-    const range = sel.getRangeAt(0);
-    const pre = range.cloneRange();
-    pre.selectNodeContents(editor);
-    pre.setEnd(range.endContainer, range.endOffset);
-    return pre.toString().length;
-  }
-
-  private setEditorCaretOffset(editor: HTMLElement, offset: number): void {
-    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
-    let rem = offset;
-    let node = walker.nextNode();
-    const r = document.createRange();
-    while (node) {
-      const len = node.textContent?.length ?? 0;
-      if (rem <= len) {
-        r.setStart(node, rem);
-        r.collapse(true);
-        const sel = window.getSelection();
-        sel?.removeAllRanges();
-        sel?.addRange(r);
-        return;
-      }
-      rem -= len;
-      node = walker.nextNode();
-    }
-    r.selectNodeContents(editor);
-    r.collapse(false);
-    const sel = window.getSelection();
-    sel?.removeAllRanges();
-    sel?.addRange(r);
+  private getEditorCaretOffset(editor: HTMLTextAreaElement): number {
+    return editor.selectionStart ?? editor.value.length;
   }
 
   private isNearFillHandle(localX: number, localY: number): boolean {
@@ -423,6 +436,16 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.focusCell = pos;
     }
     this.emitSelection();
+    if (!event.shiftKey && event.detail === 1) {
+      const clickRef = `${numberToColumn(pos.col)}${pos.row}`;
+      const clickedCell = this.sheet?.cells.get(clickRef);
+      if (clickedCell?.checkbox && !this.readOnly) {
+        this.checkboxToggle.emit(clickRef);
+        this.scheduleDraw();
+      } else if (clickedCell?.hyperlink && (event.ctrlKey || event.metaKey)) {
+        this.hyperlinkOpen.emit({ ref: clickRef, link: clickedCell.hyperlink });
+      }
+    }
     if (event.detail >= 2) {
       this.beginEdit();
       return;
@@ -569,10 +592,11 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   onEditorInput(event: Event): void {
-    const target = event.target as HTMLElement | null;
-    const text = target?.textContent ?? '';
+    const target = event.target as HTMLTextAreaElement | null;
+    const text = target?.value ?? '';
     const edit = this.editing();
     if (edit) edit.text = text;
+    if (target) this.syncEditorHeight(target);
     this.editingTextChange.emit(text);
     if (target) this.formulaCursorChange.emit(this.getEditorCaretOffset(target));
   }
@@ -596,11 +620,25 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.selectColumn(pos.col, event.shiftKey);
   }
 
+  onColHeaderDblClick(event: MouseEvent): void {
+    const rect = this.colHeader.nativeElement.getBoundingClientRect();
+    const edge = this.columnEdgeAt(event.clientX - rect.left);
+    if (edge != null) {
+      this.autofitColumn(edge);
+      event.preventDefault();
+    }
+  }
+
   onRowHeaderDown(event: PointerEvent): void {
     const rect = this.rowHeader.nativeElement.getBoundingClientRect();
     const y = event.clientY - rect.top;
     const edge = this.rowEdgeAt(y);
     if (edge != null) {
+      if (event.detail >= 2) {
+        this.autofitRow(edge);
+        event.preventDefault();
+        return;
+      }
       this.resizing = { kind: 'row', index: edge, start: event.clientY, base: this.rowHeight(edge) };
       this.attachDrag();
       event.preventDefault();
@@ -608,6 +646,15 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
     const pos = this.positionAt(0, y);
     this.selectRow(pos.row, event.shiftKey);
+  }
+
+  onRowHeaderDblClick(event: MouseEvent): void {
+    const rect = this.rowHeader.nativeElement.getBoundingClientRect();
+    const edge = this.rowEdgeAt(event.clientY - rect.top);
+    if (edge != null) {
+      this.autofitRow(edge);
+      event.preventDefault();
+    }
   }
 
   onCornerDown(): void {
@@ -780,8 +827,8 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (event.key === 'F4') {
       event.preventDefault();
       event.stopPropagation();
-      const editor = event.target as HTMLElement;
-      const text = editor.textContent ?? '';
+      const editor = event.target as HTMLTextAreaElement;
+      const text = editor.value ?? '';
       if (text.startsWith('=')) {
         const caret = this.getEditorCaretOffset(editor);
         const cycled = toggleRefAbsoluteAtCursor(text, caret);
@@ -793,11 +840,12 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (event.altKey && event.key === 'Enter') {
       event.preventDefault();
       event.stopPropagation();
-      const editor = event.target as HTMLElement;
-      const text = editor.textContent ?? '';
-      const caret = this.getEditorCaretOffset(editor);
-      const next = `${text.slice(0, caret)}\n${text.slice(caret)}`;
-      this.setEditorText(next, caret + 1);
+      const editor = event.target as HTMLTextAreaElement;
+      const text = editor.value ?? '';
+      const start = editor.selectionStart ?? text.length;
+      const end = editor.selectionEnd ?? start;
+      const next = `${text.slice(0, start)}\n${text.slice(end)}`;
+      this.setEditorText(next, start + 1);
       this.editingTextChange.emit(next);
       return;
     }
@@ -823,8 +871,8 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
   commitEditor(move: 'down' | 'right' | 'up' | 'left' | 'none', fillSelection = false): void {
     const edit = this.editing();
     if (!edit) return;
-    const editor = this.scroller.nativeElement.parentElement?.querySelector<HTMLDivElement>('.op-xl-editor');
-    const value = editor?.textContent ?? edit.text;
+    const editor = this.scroller.nativeElement.parentElement?.querySelector<HTMLTextAreaElement>('.op-xl-editor');
+    const value = editor?.value ?? edit.text;
     this.editing.set(null);
     this.editStateChange.emit(false);
     this.cellCommit.emit({ ref: edit.ref, value, move, fillSelection });
@@ -992,6 +1040,7 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.paintPageGuides(ctx, firstBodyCol, lastCol, firstBodyRow, lastRow, z);
     }
     this.paintSpillRanges(ctx, z);
+    if (this.focusCellMode) this.paintFocusCrosshair(ctx, z);
     this.paintSelection(ctx, z);
     this.paintClipboardOutline(ctx, z);
     this.paintFormulaHighlights(ctx, z);
@@ -1005,26 +1054,89 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private paintPageGuides(ctx: CanvasRenderingContext2D, c0: number, c1: number, r0: number, r1: number, z: number): void {
+    const pageCols = 8;
+    const pageRows = 36;
     ctx.save();
-    ctx.strokeStyle = this.dark ? '#60a5fa' : '#0f6cbd';
-    ctx.lineWidth = this.viewMode === 'pageBreakPreview' ? 1.5 : 1;
+    if (this.viewMode === 'pageLayout') {
+      // Draw Page Layout tile margins, paper shadows, and page header/footer guides
+      const startPageC = Math.max(0, Math.floor((c0 - 1) / pageCols));
+      const endPageC = Math.floor(Math.max(1, c1 - 1) / pageCols);
+      const startPageR = Math.max(0, Math.floor((r0 - 1) / pageRows));
+      const endPageR = Math.floor(Math.max(1, r1 - 1) / pageRows);
+      const gutter = this.dark ? '#111827' : '#e5e7eb';
+      const borderCol = this.dark ? '#52525b' : '#cbd5e1';
+      const headerTxt = this.dark ? '#94a3b8' : '#64748b';
+      for (let pr = startPageR; pr <= endPageR; pr++) {
+        for (let pc = startPageC; pc <= endPageC; pc++) {
+          const fc = pc * pageCols + 1;
+          const lc = Math.min(this.maxCol + 1, (pc + 1) * pageCols + 1);
+          const fr = pr * pageRows + 1;
+          const lr = Math.min(this.maxRow + 1, (pr + 1) * pageRows + 1);
+          const x1 = this.screenX(fc, z);
+          const x2 = this.screenX(lc, z);
+          const y1 = this.screenY(fr, z);
+          const y2 = this.screenY(lr, z);
+          const w = Math.max(0, x2 - x1);
+          const h = Math.max(0, y2 - y1);
+          if (w <= 0 || h <= 0) continue;
+          ctx.strokeStyle = gutter;
+          ctx.lineWidth = 4;
+          ctx.strokeRect(x1, y1, w, h);
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x1 + 2, y1 + 2, Math.max(0, w - 4), Math.max(0, h - 4));
+          ctx.fillStyle = headerTxt;
+          ctx.font = '10px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`${pr * (endPageC + 1) + pc + 1}`, x1 + w - 8, y1 + 5);
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Page Break Preview: shade inactive print area, draw dashed blue page breaks, and watermark pages
+    const usedMaxRow = Math.max(1, this.sheet?.maxRow ?? 1);
+    const usedMaxCol = Math.max(1, this.sheet?.maxCol ?? 1);
+    const inactiveX = this.screenX(usedMaxCol + 1, z);
+    const inactiveY = this.screenY(usedMaxRow + 1, z);
+    ctx.fillStyle = this.dark ? 'rgba(0, 0, 0, 0.35)' : 'rgba(148, 163, 184, 0.22)';
+    if (inactiveX < this.viewportW) {
+      ctx.fillRect(inactiveX, 0, this.viewportW - inactiveX, this.viewportH);
+    }
+    if (inactiveY < this.viewportH) {
+      ctx.fillRect(0, inactiveY, Math.min(inactiveX, this.viewportW), this.viewportH - inactiveY);
+    }
+
+    ctx.strokeStyle = this.dark ? '#60a5fa' : '#2563eb';
+    ctx.lineWidth = 2;
     ctx.setLineDash([6, 4]);
     ctx.beginPath();
     for (let col = c0; col <= c1; col++) {
-      if (col > 1 && (col - 1) % 8 === 0) {
+      if (col > 1 && (col - 1) % pageCols === 0) {
         const x = Math.round(this.screenX(col, z)) + 0.5;
         ctx.moveTo(x, 0);
         ctx.lineTo(x, this.viewportH);
       }
     }
     for (let row = r0; row <= r1; row++) {
-      if (row > 1 && (row - 1) % 40 === 0) {
+      if (row > 1 && (row - 1) % pageRows === 0) {
         const y = Math.round(this.screenY(row, z)) + 0.5;
         ctx.moveTo(0, y);
         ctx.lineTo(this.viewportW, y);
       }
     }
     ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.fillStyle = this.dark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(100, 116, 139, 0.24)';
+    ctx.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const px = Math.min(this.viewportW / 2, Math.max(80, inactiveX / 2));
+    const py = Math.min(this.viewportH / 2, Math.max(48, inactiveY / 2));
+    ctx.fillText('Page 1', px, py);
     ctx.restore();
   }
 
@@ -1052,8 +1164,8 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     const ref = `${numberToColumn(col)}${row}`;
     const cell = sheet.cells.get(ref);
     const style = styleOfCell(cell);
-    const value = cell ? this.numericValue(cell) : null;
-    const cf = cell ? styleFor(this.rules, ref, value, sheet) : {};
+    const cfInput = cell ? (this.numericValue(cell) ?? cell.value) : null;
+    const cf = cell ? styleFor(this.rules, ref, cfInput, sheet) : {};
     const x = this.screenX(col, z);
     const y = this.screenY(row, z);
     const span = this.mergeAnchor.get(`${row}:${col}`);
@@ -1066,16 +1178,24 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
       ctx.fillStyle = fill;
       ctx.fillRect(x, y, width, height);
     }
-    if (cf.barColor && cf.barRatio) {
-      ctx.fillStyle = cf.barColor;
-      ctx.globalAlpha = 0.55;
-      ctx.fillRect(x + 1, y + height * (1 - Math.min(1, cf.barRatio)), Math.max(0, width - 2), height * Math.min(1, cf.barRatio) - 2);
+    if (cf.barColor && cf.barRatio !== undefined && cf.barRatio > 0) {
+      const barW = Math.max(2, (width - 4) * Math.min(1, cf.barRatio));
+      const barH = Math.max(2, height - 4);
+      if (cf.barGradient) {
+        const grad = ctx.createLinearGradient(x + 2, y + 2, x + 2 + barW, y + 2);
+        grad.addColorStop(0, cf.barColor);
+        grad.addColorStop(1, `${cf.barColor}22`);
+        ctx.fillStyle = grad;
+      } else {
+        ctx.fillStyle = cf.barColor;
+        ctx.globalAlpha = 0.6;
+      }
+      ctx.fillRect(x + 2, y + 2, barW, barH);
       ctx.globalAlpha = 1;
     }
-    if (style.border) {
-      ctx.strokeStyle = this.dark ? '#737373' : '#6b7280';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, Math.round(width) - 1, Math.round(height) - 1);
+    this.paintCellBorders(ctx, style, x, y, width, height);
+    if (cf.icon) {
+      this.paintCfIcon(ctx, cf.icon, x, y, height, z);
     }
     if (this.findMatches.has(ref)) {
       ctx.fillStyle = ref === this.findCurrent ? '#fb923c' : '#fde68a';
@@ -1083,8 +1203,16 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
       ctx.fillRect(x, y, width, height);
       ctx.globalAlpha = 1;
     }
+    const sp = this.sparklines.find((s) => s.ref.toUpperCase() === ref);
+    if (sp) {
+      this.paintSparkline(ctx, sheet, sp, x, y, width, height, z);
+    }
     if (cell) {
-      this.paintCellText(ctx, cell, style, cf, x, y, width, height, z);
+      if (cell.checkbox) {
+        this.paintCellCheckbox(ctx, cell.value.toUpperCase() === 'TRUE', x, y, width, height, z);
+      } else {
+        this.paintCellText(ctx, cell, style, cf, x, y, width, height, z);
+      }
       if (cell.hyperlink) {
         ctx.strokeStyle = this.dark ? '#60a5fa' : '#1d4ed8';
         ctx.beginPath();
@@ -1098,11 +1226,111 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (this.filterColumns.has(col) && row === 1) this.paintFilterButton(ctx, x, y, width, height);
   }
 
+  private paintCellCheckbox(
+    ctx: CanvasRenderingContext2D,
+    checked: boolean,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    z: number,
+  ): void {
+    const size = Math.max(10, Math.min(15, height - 6) * Math.min(1.2, z));
+    const bx = Math.round(x + (width - size) / 2);
+    const by = Math.round(y + (height - size) / 2);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(bx, by, size, size);
+    if (checked) {
+      ctx.fillStyle = '#107c41';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1.5, 1.8 * z);
+      ctx.beginPath();
+      ctx.moveTo(bx + size * 0.22, by + size * 0.52);
+      ctx.lineTo(bx + size * 0.44, by + size * 0.75);
+      ctx.lineTo(bx + size * 0.8, by + size * 0.28);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = this.dark ? '#1f2937' : '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = this.dark ? '#9ca3af' : '#6b7280';
+      ctx.lineWidth = 1.25;
+      ctx.strokeRect(bx + 0.5, by + 0.5, size - 1, size - 1);
+    }
+    ctx.restore();
+  }
+
+  private paintSparkline(
+    ctx: CanvasRenderingContext2D,
+    sheet: ExcelSheet,
+    sp: ExcelSparkline,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    z: number,
+  ): void {
+    const b = rangeBounds(sp.dataRange);
+    if (!b) return;
+    const vals: number[] = [];
+    for (let r = b.r1; r <= b.r2; r++) {
+      for (let c = b.c1; c <= b.c2; c++) {
+        const cell = sheet.cells.get(`${numberToColumn(c)}${r}`);
+        if (!cell) continue;
+        const n = Number(cell.value.replace(/,/g, ''));
+        if (Number.isFinite(n)) vals.push(n);
+      }
+    }
+    if (!vals.length) return;
+    const padX = 4 * z;
+    const padY = 3 * z;
+    const w = Math.max(8, width - padX * 2);
+    const h = Math.max(6, height - padY * 2);
+    const ox = x + padX;
+    const oy = y + padY;
+    const min = Math.min(...vals, 0);
+    const max = Math.max(...vals, 0);
+    const span = max - min || 1;
+    ctx.save();
+    ctx.fillStyle = sp.color || '#107c41';
+    ctx.strokeStyle = sp.color || '#107c41';
+    ctx.lineWidth = Math.max(1.2, 1.4 * z);
+
+    if (sp.kind === 'column' || sp.kind === 'winloss') {
+      const slot = w / vals.length;
+      const bw = Math.max(2, slot * 0.72);
+      const zeroY = oy + ((max - 0) / span) * h;
+      vals.forEach((v, i) => {
+        const bx = ox + i * slot + (slot - bw) / 2;
+        if (sp.kind === 'winloss') {
+          const pos = v >= 0;
+          ctx.fillStyle = pos ? (sp.color || '#107c41') : '#c50f1f';
+          ctx.fillRect(bx, pos ? oy : oy + h / 2, bw, Math.max(2, h / 2 - 1));
+        } else {
+          const valY = oy + ((max - v) / span) * h;
+          ctx.fillStyle = v < 0 ? '#c50f1f' : (sp.color || '#107c41');
+          ctx.fillRect(bx, Math.min(zeroY, valY), bw, Math.max(2, Math.abs(zeroY - valY)));
+        }
+      });
+    } else {
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const px = ox + (vals.length === 1 ? w / 2 : (i / (vals.length - 1)) * w);
+        const py = oy + ((max - v) / span) * h;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   private paintCellText(
     ctx: CanvasRenderingContext2D,
     cell: ExcelCell,
     style: CellStyle,
-    cf: { color?: string; bold?: boolean; fontWeight?: string; background?: string },
+    cf: ConditionalStyle,
     x: number,
     y: number,
     width: number,
@@ -1122,12 +1350,13 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     ctx.fillStyle = ink;
     const align = style.align ?? (cell.type === 'number' ? 'right' : (cell.type === 'boolean' || cell.type === 'error') ? 'center' : 'left');
     const vAlign = style.verticalAlign ?? 'bottom';
-    const padding = 4 * z + (style.indent ?? 0) * 6 * z;
+    const iconOffset = cf.icon ? 14 * z : 0;
+    const padding = 4 * z + (style.indent ?? 0) * 6 * z + (align === 'left' ? iconOffset : 0);
     const fontPx = Math.round((style.sizePt ?? 11) * 1.25 * z);
     const lineHeight = Math.max(12, Math.round(fontPx * 1.2));
 
     const lines = style.wrapText
-      ? this.wrapCellLines(ctx, text, Math.max(12, width - padding * 2))
+      ? this.wrapCellLines(ctx, text, Math.max(12, width - padding - 4 * z))
       : text.split(/\r?\n/);
     const totalH = lines.length * lineHeight;
     let startY = vAlign === 'top'
@@ -1137,8 +1366,17 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
         : Math.max(y + lineHeight / 2, y + height - totalH - 2 * z + lineHeight / 2);
 
     ctx.textBaseline = 'middle';
-    const textX = align === 'right' ? x + width - padding : align === 'center' ? x + width / 2 : x + padding;
+    const textX = align === 'right' ? x + width - (4 * z + (style.indent ?? 0) * 6 * z) : align === 'center' ? x + width / 2 + iconOffset / 2 : x + padding;
     ctx.textAlign = align;
+
+    if (style.rotation) {
+      ctx.translate(x + width / 2, y + height / 2);
+      ctx.rotate((-style.rotation * Math.PI) / 180);
+      ctx.textAlign = 'center';
+      ctx.fillText(lines[0] ?? '', 0, 0);
+      ctx.restore();
+      return;
+    }
 
     for (const line of lines) {
       ctx.fillText(line, textX, startY);
@@ -1167,6 +1405,93 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
         }
       }
       startY += lineHeight;
+    }
+    ctx.restore();
+  }
+
+  private paintCellBorders(ctx: CanvasRenderingContext2D, style: CellStyle, x: number, y: number, width: number, height: number): void {
+    const hasAny = style.border || style.borderTop || style.borderRight || style.borderBottom || style.borderLeft || style.borderDoubleBottom;
+    if (!hasAny) return;
+    ctx.save();
+    ctx.strokeStyle = style.borderColor ?? (this.dark ? '#9ca3af' : '#374151');
+    ctx.lineWidth = style.borderThick || style.borderStyle === 'medium' ? 2 : 1;
+    if (style.borderStyle === 'dashed') ctx.setLineDash([4, 2]);
+    else if (style.borderStyle === 'dotted') ctx.setLineDash([1.5, 1.5]);
+    const rx = Math.round(x) + 0.5;
+    const ry = Math.round(y) + 0.5;
+    const rw = Math.round(width) - 1;
+    const rh = Math.round(height) - 1;
+    if (style.border && !style.borderTop && !style.borderRight && !style.borderBottom && !style.borderLeft) {
+      ctx.strokeRect(rx, ry, rw, rh);
+    } else {
+      ctx.beginPath();
+      if (style.borderTop || style.border) { ctx.moveTo(rx, ry); ctx.lineTo(rx + rw, ry); }
+      if (style.borderRight || style.border) { ctx.moveTo(rx + rw, ry); ctx.lineTo(rx + rw, ry + rh); }
+      if (style.borderBottom || style.border) { ctx.moveTo(rx, ry + rh); ctx.lineTo(rx + rw, ry + rh); }
+      if (style.borderLeft || style.border) { ctx.moveTo(rx, ry); ctx.lineTo(rx, ry + rh); }
+      ctx.stroke();
+      if (style.borderDoubleBottom) {
+        ctx.beginPath();
+        ctx.moveTo(rx, ry + rh - 2);
+        ctx.lineTo(rx + rw, ry + rh - 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  private paintCfIcon(ctx: CanvasRenderingContext2D, icon: { set: IconSetName; level: 0 | 1 | 2 }, x: number, y: number, height: number, z: number): void {
+    const cx = x + 8 * z;
+    const cy = y + height / 2;
+    const r = Math.max(3, 4 * z);
+    const palette = ['#dc2626', '#d97706', '#16a34a'];
+    const color = palette[icon.level];
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.2, 1.5 * z);
+    if (icon.set === '3Arrows') {
+      ctx.beginPath();
+      if (icon.level === 2) {
+        ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy + r * 0.6); ctx.lineTo(cx - r, cy + r * 0.6);
+      } else if (icon.level === 0) {
+        ctx.moveTo(cx, cy + r); ctx.lineTo(cx + r, cy - r * 0.6); ctx.lineTo(cx - r, cy - r * 0.6);
+      } else {
+        ctx.moveTo(cx + r, cy); ctx.lineTo(cx - r * 0.6, cy - r * 0.8); ctx.lineTo(cx - r * 0.6, cy + r * 0.8);
+      }
+      ctx.closePath();
+      ctx.fill();
+    } else if (icon.set === '3Flags') {
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.6, cy + r);
+      ctx.lineTo(cx - r * 0.6, cy - r);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.5, cy - r);
+      ctx.lineTo(cx + r, cy - r * 0.4);
+      ctx.lineTo(cx - r * 0.5, cy + r * 0.2);
+      ctx.closePath();
+      ctx.fill();
+    } else if (icon.set === '3Symbols') {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.beginPath();
+      if (icon.level === 2) {
+        ctx.moveTo(cx - r * 0.45, cy); ctx.lineTo(cx - r * 0.1, cy + r * 0.4); ctx.lineTo(cx + r * 0.5, cy - r * 0.4);
+      } else if (icon.level === 0) {
+        ctx.moveTo(cx - r * 0.4, cy - r * 0.4); ctx.lineTo(cx + r * 0.4, cy + r * 0.4);
+        ctx.moveTo(cx + r * 0.4, cy - r * 0.4); ctx.lineTo(cx - r * 0.4, cy + r * 0.4);
+      } else {
+        ctx.moveTo(cx, cy - r * 0.5); ctx.lineTo(cx, cy + r * 0.15);
+        ctx.moveTo(cx, cy + r * 0.45); ctx.lineTo(cx, cy + r * 0.55);
+      }
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -1331,6 +1656,24 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     ctx.lineTo(cx - 1, cy + 1);
     ctx.closePath();
     ctx.fill();
+  }
+
+  private paintFocusCrosshair(ctx: CanvasRenderingContext2D, z: number): void {
+    const row = this.focusCell.row;
+    const col = this.focusCell.col;
+    const x = this.screenX(col, z);
+    const y = this.screenY(row, z);
+    const width = this.spanWidth(col, 1) * z;
+    const height = this.spanHeight(row, 1) * z;
+    const band = this.dark ? 'rgba(96, 165, 250, 0.16)' : 'rgba(16, 124, 65, 0.10)';
+    ctx.save();
+    ctx.fillStyle = band;
+    ctx.fillRect(0, y, this.viewportW, height);
+    ctx.fillRect(x, 0, width, this.viewportH);
+    ctx.strokeStyle = this.dark ? 'rgba(96, 165, 250, 0.65)' : 'rgba(16, 124, 65, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, width - 1), Math.max(0, height - 1));
+    ctx.restore();
   }
 
   private paintSelection(ctx: CanvasRenderingContext2D, z: number): void {
@@ -1559,7 +1902,7 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private selectColumn(col: number, extend: boolean): void {
     const next = { row: 1, col };
-    this.focusCell = { row: Math.max(1, this.sheet?.maxRow ?? 1), col };
+    this.focusCell = { row: Math.max(this.maxRow, this.sheet?.maxRow ?? 1), col };
     if (!extend) this.anchor = next;
     this.emitSelection();
     this.scheduleDraw();
@@ -1567,7 +1910,7 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private selectRow(row: number, extend: boolean): void {
     const next = { row, col: 1 };
-    this.focusCell = { row, col: Math.max(1, this.sheet?.maxCol ?? 1) };
+    this.focusCell = { row, col: Math.max(this.maxCol, this.sheet?.maxCol ?? 1) };
     if (!extend) this.anchor = next;
     this.emitSelection();
     this.scheduleDraw();

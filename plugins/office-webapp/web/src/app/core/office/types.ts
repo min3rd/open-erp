@@ -348,12 +348,50 @@ export interface CellStyle {
   color?: string;
   fill?: string;
   border?: boolean;
+  borderTop?: boolean;
+  borderRight?: boolean;
+  borderBottom?: boolean;
+  borderLeft?: boolean;
+  borderDoubleBottom?: boolean;
+  borderThick?: boolean;
+  borderColor?: string;
+  borderStyle?: 'thin' | 'medium' | 'dashed' | 'dotted' | 'double';
   align?: 'left' | 'center' | 'right';
   verticalAlign?: 'top' | 'middle' | 'bottom';
   wrapText?: boolean;
   indent?: number;
   rotation?: number;
   numberFormat?: string;
+  /** Protection flags written to xf/protection; default is locked. */
+  locked?: boolean;
+  hidden?: boolean;
+}
+
+export interface ExcelSheetViewConfig {
+  name: string;
+  filter?: { column: number; value: string } | null;
+  filterValue?: string;
+  sortLevels?: Array<{ column: number; ascending: boolean }>;
+  hiddenRows?: number[];
+  hiddenCols?: number[];
+  selectedCell?: string;
+  viewMode?: 'normal' | 'pageLayout' | 'pageBreakPreview';
+}
+
+export type ExcelInkTool = 'pen' | 'highlighter' | 'eraser' | 'action';
+
+export interface ExcelInkPoint {
+  x: number;
+  y: number;
+}
+
+export interface ExcelInkStroke {
+  id: string;
+  sheetIndex: number;
+  tool: ExcelInkTool;
+  color: string;
+  width: number;
+  points: ExcelInkPoint[];
 }
 
 export interface ExcelSheet {
@@ -367,6 +405,7 @@ export interface ExcelSheet {
   freeze?: { row: number; col: number };
   comments?: Map<string, ExcelComment>;
   protected?: boolean;
+  protectionOptions?: ExcelProtectionOptions;
   /** 1-based column widths in CSS px; absent = default (120). */
   colWidths?: Map<number, number>;
   /** 1-based row heights in CSS px; absent = default (20). */
@@ -384,6 +423,8 @@ export interface ExcelSheet {
   pageSetup?: ExcelPageSetup;
   /** F47: threaded comments (modern) vs legacy notes in `comments`. */
   threads?: Map<string, ExcelCommentThread>;
+  namedViews?: Map<string, ExcelSheetViewConfig>;
+  inkStrokes?: ExcelInkStroke[];
   tabColor?: string;
 }
 
@@ -421,10 +462,28 @@ export interface ExcelPageSetup {
   margins?: { left: number; right: number; top: number; bottom: number; header: number; footer: number };
   printArea?: string;
   printTitles?: string;
+  printGridLines?: boolean;
+  printHeadings?: boolean;
+  printTitleRows?: string;
+  printTitleCols?: string;
+  rowBreaks?: number[];
+  colBreaks?: number[];
   header?: string;
   footer?: string;
   centerHorizontally?: boolean;
   centerVertically?: boolean;
+}
+
+export interface ExcelProtectionOptions {
+  passwordHash?: string;
+  allowFormatCells?: boolean;
+  allowInsertRows?: boolean;
+  allowInsertCols?: boolean;
+  allowDeleteRows?: boolean;
+  allowDeleteCols?: boolean;
+  allowSort?: boolean;
+  allowAutoFilter?: boolean;
+  paused?: boolean;
 }
 
 export interface ExcelCommentThread {
@@ -455,6 +514,7 @@ export interface ExcelComment {
 export interface ExcelDocument {
   sheets: ExcelSheet[];
   warnings: string[];
+  readOnlyLegacy?: boolean;
   analysis?: ExcelAnalysis;
   analysisRoot?: XmlNode;
   analysisPath?: string;

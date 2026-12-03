@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-52](./FEAT-52_excel_365_web_full_parity_and_missing_features.md) |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ưu tiên** | `Medium` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | [TASK-475](./TASK-475_excel_canvas_grid_web_worker_calc.md) (`475-F05`, `475-F40`, `475-F41`, `475-F57`), [AUDIT-S12-001](../03_benchmarks/04_AUDIT-S12-001_m365_web_command_coverage.md) (`X-A13`) |
 | **Owner** | Frontend Developer Agent |
 
@@ -18,6 +18,15 @@
 
 ## 2. Acceptance Criteria
 
-- [ ] Tab `Bố cục trang` có đầy đủ nhóm `Page Setup (Margins, Orientation, Size, Print Area, Breaks, Print Titles)` và `Sheet Options (RTL, View/Print Gridlines, View/Print Headings)`.
-- [ ] Thay đổi Orientation/Margins/Print Area phản ánh đúng trên đường ngắt trang `Page Break Preview` & chế độ `Page Layout` và lưu vào XML `.xlsx`.
-- [ ] Mở file `.xls` hiển thị đầy đủ giá trị các sheet ở chế độ chỉ đọc kèm banner cảnh báo và nút lưu thành `.xlsx`.
+- [x] Tab `Bố cục trang` có đầy đủ nhóm `Page Setup (Margins, Orientation, Size, Print Area, Breaks, Print Titles)` và `Sheet Options (RTL, View/Print Gridlines, View/Print Headings)`.
+- [x] Thay đổi Orientation/Margins/Print Area phản ánh đúng trên đường ngắt trang `Page Break Preview` & chế độ `Page Layout` và lưu vào XML `.xlsx`.
+- [x] Mở file `.xls` hiển thị đầy đủ giá trị các sheet ở chế độ chỉ đọc kèm banner cảnh báo và nút lưu thành `.xlsx`.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.

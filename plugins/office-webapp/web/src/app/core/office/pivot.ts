@@ -1,4 +1,4 @@
-import type { ExcelSheet } from './types';
+import type { ExcelDocument, ExcelSheet } from './types';
 
 export type PivotAggregate = 'SUM' | 'COUNT' | 'AVERAGE' | 'MIN' | 'MAX';
 
@@ -41,6 +41,19 @@ interface SourceTable {
 }
 
 const REF = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/i;
+
+export function buildWorkbookPivot(doc: ExcelDocument, defaultSheetIndex: number, config: PivotConfig & { sourceSheet?: number }): PivotResult {
+  const bang = config.source.indexOf('!');
+  let targetSheet = doc.sheets[config.sourceSheet ?? defaultSheetIndex] ?? doc.sheets[0];
+  let cleanSource = config.source;
+  if (bang > 0) {
+    const rawSheetName = config.source.slice(0, bang).replace(/^'|'$/g, '').replace(/''/g, "'");
+    cleanSource = config.source.slice(bang + 1);
+    const matched = doc.sheets.find((s) => s.name === rawSheetName);
+    if (matched) targetSheet = matched;
+  }
+  return buildPivot(targetSheet, { ...config, source: cleanSource });
+}
 
 export function buildPivot(sheet: ExcelSheet, config: PivotConfig): PivotResult {
   const empty: PivotResult = {

@@ -16,6 +16,18 @@ import {
   splitWordTable,
 } from '../src/app/core/office/word-tables.ts';
 import { parseXlsx } from '../src/app/core/office/xlsx.ts';
+import { parseXls } from '../src/app/core/office/xls.ts';
+import { buildWorkbookPivot } from '../src/app/core/office/pivot.ts';
+import {
+  applyTableStyleOptions, convertTableToRange, removeFloatingObject, removeSparkline,
+  setCellHyperlink, toggleCellCheckbox, upsertFloatingObject, upsertSparkline,
+} from '../src/app/core/office/excel-objects.ts';
+import {
+  buildPageSetupPrintStyle, insertPageBreak as insertExcelPageBreak, parseSheetPageBreaks, resetAllPageBreaks,
+  setPageMarginsPreset, setPageOrientation, setPageScaleToFit, setPaperSize, setPrintArea,
+  setPrintOptions, setPrintTitles, setSheetRightToLeft,
+} from '../src/app/core/office/excel-page-setup.ts';
+import { parseExcelAnalysis, saveAnalysis, type ExcelAnalysis } from '../src/app/core/office/xlsx-analysis.ts';
 import { parsePptx } from '../src/app/core/office/pptx.ts';
 import { mediaMimeType } from '../src/app/core/office/pptx.ts';
 import {
@@ -32,11 +44,19 @@ import { saveOdt } from '../src/app/core/office/odt-save.ts';
 import { insertWordSmartArt, smartArtParts, updateWordSmartArt } from '../src/app/core/office/word-smartart.ts';
 import { descendants } from '../src/app/core/binary/xml.ts';
 import { saveDocx } from '../src/app/core/office/docx-save.ts';
-import { saveXlsx } from '../src/app/core/office/xlsx-save.ts';
+import { saveCsv, saveXlsx } from '../src/app/core/office/xlsx-save.ts';
+import { addThreadReply, parseSheetThreads, setThreadResolved, writeSheetThreads } from '../src/app/core/office/excel-threads.ts';
+import { applyExcelSpellFix, checkExcelPerformance, checkExcelSpelling, scanExcelAccessibility } from '../src/app/core/office/excel-review.ts';
+import { addExcelInkStroke, inkPolyline, parseExcelInk, writeExcelInk } from '../src/app/core/office/excel-ink.ts';
+import { applyViewToSheet, captureSheetView, saveSheetViews, sheetViewsFor } from '../src/app/core/office/excel-sheet-views.ts';
+import { buildCalcDag, calculationOrder, dirtyFormulaCells } from '../src/app/core/office/excel-calc-dag.ts';
+import { serializeSheet } from '../src/app/core/office/excel-calc-client.ts';
+import { cellDisplayValue, isDateOrTimeFormat } from '../src/app/core/office/excel-format.ts';
+import { ensureWorkbookXmlStructure } from '../src/app/core/office/xlsx-xml-sync.ts';
 import { savePptx } from '../src/app/core/office/pptx-save.ts';
 import {
   adjustFormulaForStructuralEdit, catalogueNames, catalogueSize, evaluateFormula, evaluateFormulaDetailed,
-  extractFormulaReferences, recalculateSheet, recalculateWorkbook, shiftFormulaRefs,
+  evaluateFormulaSteps, extractFormulaReferences, recalculateSheet, recalculateWorkbook, shiftFormulaRefs,
   toggleRefAbsoluteAtCursor, traceDependents, tracePrecedents,
 } from '../src/app/core/office/formula.ts';
 import { findFormulaAutocomplete, parseActiveCallAtCursor, searchFormulaCatalog } from '../src/app/core/office/formula-catalog.ts';
@@ -46,7 +66,11 @@ import { buildPivot } from '../src/app/core/office/pivot.ts';
 import { buildChartModel, layoutChart } from '../src/app/core/office/chart.ts';
 import { parseConditionalRules, styleFor, clearConditionalRules, removeConditionalRule } from '../src/app/core/office/conditional.ts';
 import { listItems, parseValidations, validate } from '../src/app/core/office/validation.ts';
-import { addConditionalRule, addValidationRule } from '../src/app/core/office/excel-rules.ts';
+import { addConditionalRule, addValidationRule, moveConditionalRule } from '../src/app/core/office/excel-rules.ts';
+import {
+  computeDataTable, computeSubtotal, exportSheetJson, findSpecialCells, flashFillColumn, goalSeek,
+  groupCols, groupRows, importJsonToSheet, removeDuplicates, textToColumns, uniqueColumnValues,
+} from '../src/app/core/office/excel-data-tools.ts';
 import { createTableConfig, filterTableRows, slicerValues } from '../src/app/core/office/excel-table.ts';
 import {
   applyCommentAnchor, buildCommentsExtendedXml, buildCommentsXml, createComment, deleteThread,
@@ -88,7 +112,7 @@ import { setAutoHyphenation } from '../src/app/core/office/word-settings.ts';
 import { applyStyleSet, applyWordTheme, WORD_THEMES } from '../src/app/core/office/word-theme.ts';
 import { synonymsFor } from '../src/app/core/office/word-thesaurus.ts';
 import { restoreWord, snapshotWord } from '../src/app/core/office/word-history.ts';
-import { applyParagraphFormat, decodeNumberingBulletText, insertBlankPage, insertColumnBreak, insertPageBreak, parseNumbering, setParagraphBorders, sortBodyParagraphs, toggleParagraphBorders } from '../src/app/core/office/word-format.ts';
+import { applyParagraphFormat, decodeNumberingBulletText, insertBlankPage, insertColumnBreak, insertPageBreak as insertWordPageBreak, parseNumbering, setParagraphBorders, sortBodyParagraphs, toggleParagraphBorders } from '../src/app/core/office/word-format.ts';
 import { normalizeWordFontName } from '../src/app/core/office/word-styles.ts';
 import {
   applyFormatToParagraph, applyParagraphFragmentTexts, applyRunFormat, clearRunFormat, paragraphPlainText, replaceParagraphRange,
@@ -101,7 +125,8 @@ import {
   mergeAndCenter, mergeRange, unmergeRange,
 } from '../src/app/core/office/excel-edit.ts';
 import {
-  addDefinedName, parseDefinedNames, removeDefinedName, setSheetProtection, setWorkbookProtection,
+  addDefinedName, hashExcelPassword, parseDefinedNames, parseSheetProtection, pauseSheetProtection, removeDefinedName,
+  setSheetProtection, setWorkbookProtection,
   workbookProtected,
 } from '../src/app/core/office/excel-names.ts';
 import { parseSheetComments, writeSheetComments } from '../src/app/core/office/excel-comments.ts';
@@ -2000,7 +2025,7 @@ async function main(): Promise<void> {
     JSON.stringify(resetParagraph));
 
   const breakDoc = await parseDocx(editDocx);
-  const breakIndex = insertPageBreak(breakDoc);
+  const breakIndex = insertWordPageBreak(breakDoc);
   const breakBlock = breakDoc.blocks[breakIndex];
   check('word page break block', breakIndex === breakDoc.blocks.length - 1
     && breakBlock.kind === 'paragraph' && breakBlock.paragraph.runs[0]?.pageBreak === true
@@ -2479,7 +2504,7 @@ async function main(): Promise<void> {
     { name: 'word/document.xml', data: text('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>First</w:t></w:r></w:p><w:p><w:r><w:t>Second</w:t></w:r></w:p><w:sectPr/></w:body></w:document>') },
   ]);
   const pbDoc = await parseDocx(twoParaDocx);
-  const pbIdx = insertPageBreak(pbDoc, 0);
+  const pbIdx = insertWordPageBreak(pbDoc, 0);
   check('word cursor pageBreak mid-doc', pbIdx === 1 && pbDoc.blocks.length === 3
     && pbDoc.blocks[1].kind === 'paragraph' && pbDoc.blocks[1].paragraph.runs.some((r) => r.pageBreak));
 
@@ -5698,8 +5723,409 @@ async function main(): Promise<void> {
     && rtParsed.sheets[0].cells.get('A2')?.type === 'error' && rtParsed.sheets[0].cells.get('A2')?.value === '#DIV/0!'
     && rtParsed.sheets[0].cells.get('B1')?.type === 'string' && rtParsed.sheets[0].cells.get('B1')?.value === 'hello');
 
+  /* --------------------- Wave 1 Excel defect regression tests --------------------- */
+  // BUG-261: blank workbook & newly added sheet support Protect, DV, CF, tabColor, and save/reopen
+  const blankExcel: ExcelDocument = {
+    sheets: [
+      { name: 'Sheet1', cells: new Map([['A1', { ref: 'A1', row: 1, col: 1, value: 'S1', type: 'string' }]]), maxRow: 1, maxCol: 1, merges: [] },
+      { name: 'AddedSheet', cells: new Map([['B2', { ref: 'B2', row: 2, col: 2, value: '250', type: 'number' }]]), maxRow: 2, maxCol: 2, merges: ['B2:C2'], tabColor: '#107c41' },
+    ],
+    warnings: [],
+    packageEntries: new Map(),
+  };
+  ensureWorkbookXmlStructure(blankExcel);
+  setSheetProtection(blankExcel.sheets[1], true);
+  const dvAdded = addValidationRule(blankExcel.sheets[1], {
+    ranges: 'B2', type: 'whole', operator: 'between', formula1: '10', formula2: '500', errorStyle: 'warning', errorMessage: 'Out of band',
+  });
+  const cfAdded = addConditionalRule(blankExcel.sheets[1], {
+    range: 'B2', type: 'cellIs', operator: 'greaterThan', value: '100', color: '#107c41',
+  });
+  const savedBlankBytes = await saveXlsx(blankExcel, null);
+  const reopenedBlank = await parseXlsx(savedBlankBytes.buffer.slice(savedBlankBytes.byteOffset, savedBlankBytes.byteOffset + savedBlankBytes.byteLength));
+  check('BUG-261 blank/added sheet protect + dv + cf + tabColor + merge round-trip',
+    dvAdded && cfAdded
+    && reopenedBlank.sheets.length === 2
+    && reopenedBlank.sheets[1].name === 'AddedSheet'
+    && reopenedBlank.sheets[1].protected === true
+    && reopenedBlank.sheets[1].merges.includes('B2:C2')
+    && reopenedBlank.sheets[1].tabColor?.toLowerCase() === '#107c41'
+    && (reopenedBlank.sheets[1].validations?.length ?? 0) === 1
+    && reopenedBlank.sheets[1].validations?.[0].errorStyle === 'warning'
+    && parseConditionalRules(reopenedBlank.sheets[1]).length === 1
+    && reopenedBlank.sheets[1].cells.get('B2')?.value === '250');
+
+  // BUG-261: saveCsv exports the selected sheet index rather than always sheet 0
+  const csvSheet2 = new TextDecoder('utf-8').decode(saveCsv(reopenedBlank, 1));
+  check('BUG-261 saveCsv exports selected sheet index', csvSheet2.includes('250') && !csvSheet2.includes('S1'));
+
+  // BUG-269: date-formatted numeric cell displays ISO/formatted string instead of raw serial on edit
+  const dateCell: ExcelCell = {
+    ref: 'C1', row: 1, col: 3, value: '46357', type: 'number',
+    style: { numberFormat: 'yyyy-mm-dd' },
+  };
+  check('BUG-269 date cell detected and formatted cleanly',
+    isDateOrTimeFormat(dateCell.style?.numberFormat) && cellDisplayValue(dateCell) === '2026-12-01');
+
+  // BUG-270: negative bar/column chart produces zeroLine baseline and bidirectional bars
+  const negSheet = makeSheet([['A1', 'Item'], ['B1', 'Delta'], ['A2', 'Q1'], ['B2', '-20'], ['A3', 'Q2'], ['B3', '40']]);
+  const negModel = buildChartModel(negSheet, { type: 'column', categories: 'A2:A3', series: [{ range: 'B2:B3', label: 'Delta' }] });
+  const negLayout = layoutChart(negModel, 480, 280);
+  check('BUG-270 negative values bar chart zero baseline',
+    Boolean(negLayout.zeroLine)
+    && negLayout.bars.length === 2
+    && negLayout.bars[0].y >= (negLayout.zeroLine?.y1 ?? 0) - 0.5
+    && negLayout.bars[1].y < (negLayout.zeroLine?.y1 ?? 0));
+
+  // --- Wave 3: Conditional Formatting (5 groups + priority), Formula Steps, Data Tools ---
+  const cfSheet5 = makeSheet([
+    ['A1', '10'], ['A2', '20'], ['A3', '30'], ['A4', '40'], ['A5', '20'],
+  ]);
+  addConditionalRule(cfSheet5, { range: 'A1:A5', type: 'duplicateValues' });
+  addConditionalRule(cfSheet5, { range: 'A1:A5', type: 'uniqueValues' });
+  addConditionalRule(cfSheet5, { range: 'A1:A5', type: 'top10', rank: 1, bottom: false });
+  addConditionalRule(cfSheet5, { range: 'A1:A5', type: 'aboveAverage', aboveAverage: true });
+  addConditionalRule(cfSheet5, { range: 'A1:A5', type: 'dataBar', color: '#638ec6', gradient: true });
+  addConditionalRule(cfSheet5, { range: 'A1:A5', type: 'colorScale', colors: ['#f8696b', '#ffeb84', '#63be7b'] });
+  addConditionalRule(cfSheet5, { range: 'A1:A5', type: 'iconSet', iconSetName: '3Arrows' });
+  const cfRulesList = parseConditionalRules(cfSheet5);
+  check('TASK-540 5 CF groups parsed', cfRulesList.length === 7 && cfRulesList[6].iconSetName === '3Arrows');
+  const sDup = styleFor([cfRulesList[0]], 'A2', '20', cfSheet5);
+  const sUniq = styleFor([cfRulesList[1]], 'A1', '10', cfSheet5);
+  const sTop1 = styleFor([cfRulesList[2]], 'A4', '40', cfSheet5);
+  const sAbove = styleFor([cfRulesList[3]], 'A3', '30', cfSheet5);
+  const sBar = styleFor([cfRulesList[4]], 'A2', '20', cfSheet5);
+  const sScale = styleFor([cfRulesList[5]], 'A1', '10', cfSheet5);
+  const sIcon = styleFor([cfRulesList[6]], 'A4', '40', cfSheet5);
+  check('TASK-540 CF duplicate/unique/top/above/bar/scale/icon',
+    Boolean(sDup.background) && Boolean(sUniq.background)
+    && Boolean(sTop1.background) && Boolean(sAbove.background)
+    && (sBar.barRatio ?? 0) > 0.4 && (sBar.barRatio ?? 0) < 0.6 && sBar.barGradient === true
+    && sScale.background === '#f8696b'
+    && sIcon.icon?.set === '3Arrows' && sIcon.icon?.level === 2);
+  const cfMoved = moveConditionalRule(cfSheet5, 6, 0);
+  check('TASK-540 moveConditionalRule reorders priority',
+    cfMoved && parseConditionalRules(cfSheet5)[0]?.type === 'iconSet');
+
+  const stepSheet = makeSheet([['A1', '10'], ['A2', '20'], ['A3', '5']]);
+  const steps = evaluateFormulaSteps(stepSheet, '=SUM(A1:A2)*A3');
+  check('TASK-540 evaluateFormulaSteps',
+    steps.length >= 4 && steps[steps.length - 1]?.result === '150');
+
+  const ttcSheet = makeSheet([['A1', 'An,Binh,Chi'], ['A2', '10,20,30']]);
+  textToColumns(ttcSheet, 'A1:A2', ',');
+  check('TASK-541 textToColumns splits CSV range',
+    ttcSheet.cells.get('B1')?.value === 'Binh' && ttcSheet.cells.get('C2')?.value === '30');
+
+  const dupSheet = makeSheet([
+    ['A1', 'Name'], ['B1', 'Score'],
+    ['A2', 'An'], ['B2', '10'],
+    ['A3', 'An'], ['B3', '10'],
+    ['A4', 'Binh'], ['B4', '20'],
+  ]);
+  const dupRemoved = removeDuplicates(dupSheet, 'A1:B4', [1], true);
+  check('TASK-541 removeDuplicates', dupRemoved.removed === 1 && dupSheet.cells.get('A3')?.value === 'Binh', JSON.stringify({ dupRemoved, a3: dupSheet.cells.get('A3')?.value, cells: [...dupSheet.cells.keys()] }));
+
+  const ffSheet = makeSheet([
+    ['A1', 'An Nguyen'], ['B1', 'An'],
+    ['A2', 'Binh Tran'],
+  ]);
+  const ffCount = flashFillColumn(ffSheet, 2, 1);
+  check('TASK-541 flashFillColumn', ffCount === 1 && ffSheet.cells.get('B2')?.value === 'Binh');
+
+  const subSheet = makeSheet([
+    ['A1', 'Team'], ['B1', 'Rev'],
+    ['A2', 'North'], ['B2', '100'],
+    ['A3', 'North'], ['B3', '50'],
+    ['A4', 'South'], ['B4', '80'],
+  ]);
+  const uniqVals = uniqueColumnValues(subSheet, 1, 2);
+  check('TASK-541 uniqueColumnValues', uniqVals.join(',') === 'North,South');
+  groupRows(subSheet, 2, 3, 1);
+  groupCols(subSheet, 1, 2, 1);
+  const subCount = computeSubtotal(subSheet, 1, 2, 'SUM');
+  check('TASK-541 groupRows/Cols & computeSubtotal',
+    (subSheet.outline?.rows?.get(2) ?? 0) === 1
+    && (subSheet.outline?.cols?.get(1) ?? 0) === 1
+    && subCount === 2);
+
+  const specSheet = makeSheet([['A1', '5'], ['A2', '', 'A1*2']]);
+  check('TASK-541 findSpecialCells',
+    findSpecialCells(specSheet, 'constants').includes('A1')
+    && findSpecialCells(specSheet, 'formulas').includes('A2'));
+
+  const gsSheet = makeSheet([['A1', '10'], ['A2', '', 'A1*5']]);
+  const gsDoc: ExcelDocument = { sheets: [gsSheet], activeSheet: 0 };
+  const gsRes = goalSeek(gsSheet, gsDoc, 'A2', 250, 'A1');
+  check('TASK-541 goalSeek converges', gsRes.converged && Math.abs(gsRes.value - 50) < 0.01 && Math.abs(gsRes.targetResult - 250) < 0.01, JSON.stringify({ gsRes, a2: gsSheet.cells.get('A2') }));
+
+  const dtSheet = makeSheet([
+    ['A1', '2'], ['A2', '3'], ['B1', '', 'A1*A2'],
+    ['C1', '10'], ['D1', '20'], ['B2', '5'],
+  ]);
+  const dtDoc: ExcelDocument = { sheets: [dtSheet], activeSheet: 0 };
+  const dtUpdated = computeDataTable(dtSheet, dtDoc, 'B1:D2', 'A1', 'A2');
+  check('TASK-541 computeDataTable 2-var',
+    dtUpdated === 2 && dtSheet.cells.get('C2')?.value === '50' && dtSheet.cells.get('D2')?.value === '100');
+
+  const jsonExport = exportSheetJson(makeSheet([['A1', 'Key'], ['B1', 'Val'], ['A2', 'x'], ['B2', '42']]));
+  const jsonTarget = makeSheet([]);
+  const importedCount = importJsonToSheet(jsonTarget, jsonExport);
+  check('TASK-541 exportSheetJson/importJsonToSheet roundtrip',
+    importedCount === 1 && jsonTarget.cells.get('A2')?.value === 'x' && jsonTarget.cells.get('B2')?.value === '42');
+
+  // --- Wave 4: TASK-542 (Objects/Sparklines/Checkbox/Hyperlink/Tables/Multi-sheet Pivot) & TASK-543 (Page Setup & .xls) ---
+  const objAnalysis: ExcelAnalysis = { pivots: [], charts: [], tables: [], slicers: [], objects: [], sparklines: [] };
+  upsertFloatingObject(objAnalysis, { id: 'sh1', kind: 'shape', shapeType: 'rect', sheetIndex: 0, x: 40, y: 50, width: 120, height: 80 });
+  upsertSparkline(objAnalysis, { id: 'sp1', sheetIndex: 0, ref: 'C2', dataRange: 'B2:B5', kind: 'line', color: '#107c41' });
+  check('TASK-542 floating objects & sparklines',
+    (objAnalysis.objects?.length ?? 0) === 1
+    && (objAnalysis.sparklines?.length ?? 0) === 1
+    && removeSparkline(objAnalysis, 0, 'C2')
+    && removeFloatingObject(objAnalysis, 'sh1'));
+
+  const objSheet = makeSheet([['A1', 'Item'], ['B1', 'Done'], ['A2', 'Pen'], ['B2', ''], ['A3', 'Book'], ['B3', '5']]);
+  const chk1 = toggleCellCheckbox(objSheet, 'B2');
+  const chk2 = toggleCellCheckbox(objSheet, 'B2');
+  setCellHyperlink(objSheet, 'A2', { target: 'https://openerp.9ms.io.vn', display: 'ERP Portal' });
+  const linkNodeCount = findChildren(findChild(objSheet.xmlRoot, 'hyperlinks'), 'hyperlink').length;
+  setCellHyperlink(objSheet, 'A2', null);
+  check('TASK-542 checkbox toggle & hyperlink XML sync',
+    chk1 === true && chk2 === false && objSheet.cells.get('B2')?.checkbox === true && linkNodeCount === 1 && !objSheet.hyperlinks?.has('A2'));
+
+  const tbl = createTableConfig(objSheet, 'A1:B3', 'SalesTbl');
+  if (tbl) {
+    objAnalysis.tables.push(tbl);
+    applyTableStyleOptions(objAnalysis, tbl.id, { totalRow: true, showBandedColumns: true });
+  }
+  const tblUpdated = objAnalysis.tables[0];
+  const converted = tbl ? convertTableToRange(objAnalysis, tbl.id) : null;
+  check('TASK-542 table style options & convertTableToRange',
+    Boolean(tblUpdated?.totalRow) && Boolean(tblUpdated?.showBandedColumns) && converted?.id === tbl?.id && objAnalysis.tables.length === 0);
+
+  const mpSheet1 = makeSheet([['A1', 'Blank']]);
+  const mpSheet2 = makeSheet([['A1', 'Region'], ['B1', 'Sales'], ['A2', 'North'], ['B2', '120'], ['A3', 'South'], ['B3', '80']]);
+  mpSheet2.name = 'SalesQ1';
+  const mpDoc: ExcelDocument = { sheets: [mpSheet1, mpSheet2], activeSheet: 0 };
+  const mpRes = buildWorkbookPivot(mpDoc, 0, {
+    source: 'SalesQ1!A1:B3',
+    rowField: { column: 1, header: 'Region' },
+    values: [{ column: 2, aggregate: 'SUM', header: 'Sales' }],
+  });
+  check('TASK-542 buildWorkbookPivot multi-sheet',
+    !mpRes.error && mpRes.rowKeys.length === 2 && mpRes.grandTotals[0] === 200);
+
+  const psSheet = makeSheet([['A1', 'Print']]);
+  const psDoc: ExcelDocument = {
+    sheets: [psSheet],
+    activeSheet: 0,
+    workbookRoot: { name: 'workbook', attrs: {}, text: '', children: [] },
+  };
+  setPageMarginsPreset(psSheet, 'narrow');
+  setPageOrientation(psSheet, 'landscape');
+  setPaperSize(psSheet, 1);
+  setPageScaleToFit(psSheet, { scale: 85 });
+  setPrintOptions(psSheet, { printGridLines: true, printHeadings: true });
+  setSheetRightToLeft(psSheet, true);
+  setPrintArea(psDoc, psSheet, 0, 'A1:D10');
+  setPrintTitles(psDoc, psSheet, 0, { repeatRows: '1:1', repeatCols: 'A:A' });
+  insertExcelPageBreak(psSheet, 'row', 5);
+  insertExcelPageBreak(psSheet, 'col', 3);
+  const parsedBrks = parseSheetPageBreaks(psSheet.xmlRoot);
+  const cssRule = buildPageSetupPrintStyle(psSheet);
+  const psNames = parseDefinedNames(psDoc).map((n) => n.name);
+  resetAllPageBreaks(psSheet);
+  const psChecks = {
+    orientation: psSheet.pageSetup?.orientation === 'landscape',
+    margin: psSheet.pageSetup?.margins?.left === 0.25,
+    rtl: psSheet.view?.rightToLeft === true,
+    rowBrk: parsedBrks.rowBreaks[0] === 4,
+    colBrk: parsedBrks.colBreaks[0] === 2,
+    printArea: psNames.includes('_xlnm.Print_Area'),
+    printTitles: psNames.includes('_xlnm.Print_Titles'),
+    css: cssRule.toLowerCase().includes('letter landscape'),
+    reset: (psSheet.pageSetup?.rowBreaks?.length ?? 0) === 0,
+  };
+  check('TASK-543 pageSetup XML, breaks, printArea & CSS',
+    Object.values(psChecks).every(Boolean),
+    JSON.stringify(psChecks));
+
+  const xlsBuffer = buildSyntheticBiff8Xls();
+  const xlsDoc = parseXls(xlsBuffer);
+  check('TASK-543 parseXls OLE2 BIFF8',
+    xlsDoc.sheets.length >= 1
+    && xlsDoc.sheets[0].name === 'Budget'
+    && xlsDoc.sheets[0].cells.get('A1')?.value === 'Revenue'
+    && xlsDoc.sheets[0].cells.get('B1')?.value === '42.5');
+
+  const threadSheet = makeSheet([['A1', 'Total'], ['B1', '10']]);
+  threadSheet.name = 'Data';
+  threadSheet.path = 'xl/worksheets/sheet1.xml';
+  threadSheet.xmlRoot = { name: 'worksheet', attrs: {}, text: '', children: [] };
+  const threadEntries = new Map<string, Uint8Array>();
+  threadEntries.set('[Content_Types].xml', new TextEncoder().encode('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>'));
+  addThreadReply(threadSheet, 'A1', 'QA', 'Please confirm the total');
+  addThreadReply(threadSheet, 'A1', 'Dev', 'Confirmed');
+  setThreadResolved(threadSheet, 'A1', true);
+  writeSheetThreads(threadEntries, threadSheet);
+  const parsedThreads = parseSheetThreads(threadEntries, threadSheet.path);
+  const parsedThread = parsedThreads.get('A1');
+  check('TASK-544 threaded comments round-trip',
+    Boolean(parsedThread) && parsedThread?.resolved === true && parsedThread?.author === 'QA'
+    && parsedThread?.replies?.length === 1 && parsedThread?.replies?.[0].text === 'Confirmed'
+    && [...threadEntries.keys()].some((name) => name.startsWith('xl/persons/')));
+
+  const protectionSheet = makeSheet([['A1', 'Secret']]);
+  protectionSheet.xmlRoot = { name: 'worksheet', attrs: {}, text: '', children: [] };
+  const passwordHash = hashExcelPassword('password');
+  setSheetProtection(protectionSheet, true, {
+    passwordHash, allowSort: true, allowAutoFilter: true, allowFormatCells: false,
+  });
+  const protectionNode = findChild(protectionSheet.xmlRoot, 'sheetProtection');
+  delete protectionSheet.protected;
+  delete protectionSheet.protectionOptions;
+  parseSheetProtection(protectionSheet);
+  pauseSheetProtection(protectionSheet, true);
+  check('TASK-544 sheet protection password, granular rights & pause',
+    passwordHash === '996B'
+    && attr(protectionNode, 'password') === '996B'
+    && attr(protectionNode, 'sort') === '0'
+    && attr(protectionNode, 'autoFilter') === '0'
+    && attr(protectionNode, 'formatCells') === undefined
+    && protectionSheet.protectionOptions?.allowSort === true
+    && protectionSheet.protectionOptions?.allowAutoFilter === true
+    && protectionSheet.protectionOptions?.allowFormatCells === false
+    && protectionSheet.protectionOptions?.paused === true
+    && !protectionSheet.protected
+    && !findChild(protectionSheet.xmlRoot, 'sheetProtection'));
+
+  const reviewSheet = makeSheet([['A1', 'teh'], ['A2', 'clean'], ['B2', '']]);
+  reviewSheet.name = 'Sheet1';
+  reviewSheet.merges = ['A1:B1'];
+  reviewSheet.cells.get('B2')!.style = { bold: true };
+  const spellIssues = checkExcelSpelling(reviewSheet);
+  const a11yIssues = scanExcelAccessibility({ sheets: [reviewSheet], warnings: [] });
+  const perfReport = checkExcelPerformance({ sheets: [reviewSheet], warnings: [] });
+  check('TASK-544 offline spelling, accessibility & performance checks',
+    spellIssues.some((issue) => issue.ref === 'A1' && issue.word === 'teh' && issue.suggestion === 'the')
+    && a11yIssues.some((issue) => issue.code === 'MERGED_RANGE' && issue.ref === 'A1')
+    && a11yIssues.some((issue) => issue.code === 'DEFAULT_SHEET_NAME')
+    && perfReport.styledEmptyCells === 1
+    && perfReport.populatedCells === 2);
+
+  const spellFixSheet = makeSheet([['A1', 'teh']]);
+  const fixIssue = checkExcelSpelling(spellFixSheet)[0];
+  const fixed = fixIssue ? applyExcelSpellFix(spellFixSheet, fixIssue) : false;
+  check('TASK-544 spelling fix rewrites the cell', fixed && spellFixSheet.cells.get('A1')?.value === 'the');
+
+  const inkDoc = { sheets: [makeSheet([['A1', 'Ink']])], warnings: [] } as ExcelDocument;
+  addExcelInkStroke(inkDoc, 0, { tool: 'pen', color: '#c50f1f', width: 2, points: [{ x: 10, y: 12 }, { x: 24, y: 30 }] });
+  const inkEntries = new Map<string, Uint8Array>();
+  inkEntries.set('xl/_rels/workbook.xml.rels', new TextEncoder().encode('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>'));
+  inkEntries.set('[Content_Types].xml', new TextEncoder().encode('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>'));
+  writeExcelInk(inkEntries, inkDoc);
+  const parsedInk = parseExcelInk(inkEntries);
+  check('TASK-545 Excel ink persists to xl/drawings and round-trips',
+    parsedInk.length === 1 && parsedInk[0].points.length === 2 && parsedInk[0].tool === 'pen'
+    && inkPolyline(parsedInk[0]) === '10,12 24,30'
+    && inkEntries.has('xl/drawings/excelInk.xml'));
+
+  const viewSheet = makeSheet([['A1', 'View']]);
+  viewSheet.hiddenRows = new Set([3, 4]);
+  const viewDoc: ExcelDocument = { sheets: [viewSheet], warnings: [], analysis: { pivots: [], charts: [], tables: [], slicers: [] } };
+  const storedView = captureSheetView('QA view', { filter: { column: 1, value: 'x' }, hiddenRows: [3, 4], selectedCell: 'B2', viewMode: 'pageLayout' });
+  saveSheetViews(viewDoc, viewDoc.analysis!, 0, [storedView]);
+  viewSheet.hiddenRows = new Set();
+  applyViewToSheet(viewSheet, sheetViewsFor(viewDoc.analysis, 0)[0]);
+  check('TASK-545 named sheet view persists in analysis and hides rows',
+    sheetViewsFor(viewDoc.analysis, 0)[0]?.name === 'QA view'
+    && viewSheet.hiddenRows?.has(3) === true && viewSheet.hiddenRows?.has(4) === true
+    && sheetViewsFor(viewDoc.analysis, 0)[0]?.viewMode === 'pageLayout');
+
+  const dagSheet = makeSheet([['A1', '1'], ['B1', '', 'A1*2'], ['C1', '', 'B1+1'], ['D1', '9']]);
+  const dag = buildCalcDag(dagSheet);
+  const dirty = dirtyFormulaCells(dag, ['A1']);
+  const order = calculationOrder(dag, dirty);
+  const serialized = serializeSheet(dagSheet);
+  check('TASK-546 DAG dirty closure, topological order & worker serialization',
+    dirty.join(',') === 'B1,C1' && order.join(',') === 'B1,C1'
+    && serialized.cells.length === 4 && serialized.cells.some((cell) => cell.ref === 'B1' && cell.formula === '=A1*2'));
+
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
+}
+
+function buildSyntheticBiff8Xls(): ArrayBuffer {
+  const recs: number[] = [];
+  const pushRec = (id: number, payload: number[]) => {
+    recs.push(id & 0xff, (id >> 8) & 0xff, payload.length & 0xff, (payload.length >> 8) & 0xff, ...payload);
+  };
+  const bofPayload = [0x00, 0x06, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0, 0, 0, 0, 0, 0, 0, 0];
+  // Global BOF + placeholder BOUNDSHEET + Global EOF + Sheet BOF + LABEL(A1) + NUMBER(B1) + Sheet EOF
+  pushRec(0x0809, bofPayload);
+  const bsRecordOffset = recs.length;
+  const sheetName = 'Budget';
+  const bsPayload = [0, 0, 0, 0, 0, 0, sheetName.length, 0, ...[...sheetName].map((c) => c.charCodeAt(0))];
+  pushRec(0x0085, bsPayload);
+  pushRec(0x000a, []);
+  const sheetBofOffset = recs.length;
+  // Patch BOUNDSHEET bofOffset
+  recs[bsRecordOffset + 4] = sheetBofOffset & 0xff;
+  recs[bsRecordOffset + 5] = (sheetBofOffset >> 8) & 0xff;
+  recs[bsRecordOffset + 6] = (sheetBofOffset >> 16) & 0xff;
+  recs[bsRecordOffset + 7] = (sheetBofOffset >> 24) & 0xff;
+  pushRec(0x0809, [0x00, 0x06, 0x10, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const lbl = 'Revenue';
+  pushRec(0x0204, [0, 0, 0, 0, 0, 0, lbl.length, 0, 0, ...[...lbl].map((c) => c.charCodeAt(0))]);
+  const numBytes = new Uint8Array(14);
+  const numDv = new DataView(numBytes.buffer);
+  numDv.setUint16(0, 0, true);
+  numDv.setUint16(2, 1, true);
+  numDv.setFloat64(6, 42.5, true);
+  pushRec(0x0203, [...numBytes]);
+  pushRec(0x000a, []);
+
+  // 4-sector OLE2 file: Header (512B) + Sec0 FAT + Sec1 Directory + Sec2 Workbook (512B)
+  const totalBytes = new Uint8Array(512 + 512 * 3);
+  const dv = new DataView(totalBytes.buffer);
+  [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].forEach((b, i) => { totalBytes[i] = b; });
+  dv.setUint16(24, 0x003e, true);
+  dv.setUint16(26, 0x0003, true);
+  dv.setUint16(28, 0xfffe, true);
+  dv.setUint16(30, 9, true);   // 512-byte sectors
+  dv.setUint16(32, 6, true);   // 64-byte mini sectors
+  dv.setUint32(44, 1, true);   // 1 FAT sector
+  dv.setUint32(48, 1, true);   // first dir sector = 1
+  dv.setUint32(56, 0, true);   // miniCutoff = 0 (always regular sectors)
+  dv.setUint32(60, 0xfffffffe, true);
+  dv.setUint32(68, 0xfffffffe, true);
+  for (let i = 0; i < 109; i++) dv.setUint32(76 + i * 4, i === 0 ? 0 : 0xffffffff, true);
+
+  // Sec 0: FAT
+  const sec0 = 512;
+  dv.setUint32(sec0 + 0, 0xfffffffd, true); // FATSECT
+  dv.setUint32(sec0 + 4, 0xfffffffe, true); // Dir ENDOFCHAIN
+  dv.setUint32(sec0 + 8, 0xfffffffe, true); // Workbook ENDOFCHAIN
+  for (let i = 3; i < 128; i++) dv.setUint32(sec0 + i * 4, 0xffffffff, true);
+
+  // Sec 1: Directory (Entry 0 = Root, Entry 1 = Workbook)
+  const writeDirName = (base: number, name: string) => {
+    for (let i = 0; i < name.length; i++) dv.setUint16(base + i * 2, name.charCodeAt(i), true);
+    dv.setUint16(base + 64, (name.length + 1) * 2, true);
+  };
+  const d0 = 512 + 512;
+  writeDirName(d0, 'Root Entry');
+  totalBytes[d0 + 66] = 5;
+  dv.setUint32(d0 + 116, 0xfffffffe, true);
+  const d1 = d0 + 128;
+  writeDirName(d1, 'Workbook');
+  totalBytes[d1 + 66] = 2;
+  dv.setUint32(d1 + 116, 2, true);
+  dv.setUint32(d1 + 120, recs.length, true);
+
+  // Sec 2: Workbook stream
+  totalBytes.set(recs, 512 + 512 * 2);
+  return totalBytes.buffer;
 }
 
 function makeSheet(entries: Array<[string, string, string?]>): ExcelSheet {

@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-52](./FEAT-52_excel_365_web_full_parity_and_missing_features.md) |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ưu tiên** | `Medium` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | [BUG-268](./BUG-268_excel_view_toggles_not_synced_to_url_lost_on_reload.md), [TASK-475](./TASK-475_excel_canvas_grid_web_worker_calc.md) (`475-F51`, `475-F52`), [AUDIT-S12-001](../03_benchmarks/04_AUDIT-S12-001_m365_web_command_coverage.md) (`X-A27`–`A33`) |
 | **Owner** | Frontend Developer Agent |
 
@@ -22,6 +22,16 @@
 
 ## 2. Acceptance Criteria
 
-- [ ] Sheet Views cho phép tạo/đổi/thoát view với Sort/Filter độc lập và giữ trạng thái URL (`?sheetView=...`).
-- [ ] Focus Cell vẽ highlight hàng+cột ô active mượt mà không làm trễ cuộn lưới; Navigation Pane liệt kê đủ sheets/tables/names/charts.
-- [ ] Tab `Vẽ (Draw)` cho phép vẽ/xóa Ink trực tiếp bằng chuột/cảm ứng trên lưới Excel và lưu giữ nét vẽ khi xuất/mở lại `.xlsx`.
+- [x] Sheet Views cho phép tạo/đổi/thoát view với Sort/Filter độc lập và giữ trạng thái URL (`?sheetView=...`).
+- [x] Focus Cell vẽ highlight hàng+cột ô active mượt mà không làm trễ cuộn lưới; Navigation Pane liệt kê đủ sheets/tables/names/charts.
+- [x] Tab `Vẽ (Draw)` cho phép vẽ/xóa Ink trực tiếp bằng chuột/cảm ứng trên lưới Excel và lưu giữ nét vẽ khi xuất/mở lại `.xlsx`.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.
+- **View/Ink**: named sheet views persist qua analysis JSON; ink strokes ghi `xl/drawings/excelInk.xml`; focus cell/nav pane/immersive/full screen/new window đồng bộ URL (`?tab=view`, `?drawer=excelNav|excelImmersive`).

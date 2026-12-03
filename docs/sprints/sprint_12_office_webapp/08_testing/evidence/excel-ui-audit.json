@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T01:58:09.965Z",
+  "generatedAt": "2026-12-03T05:36:42.634Z",
   "ribbonTabsDesktop1440": [
     {
       "tab": "Trang chủ",
@@ -10,84 +10,20 @@
         "left": 12,
         "top": 81,
         "right": 1428,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1416,
-        "height": 98
+        "height": 102
       },
-      "ribScrollW": 1439,
+      "ribScrollW": 1414,
       "ribClientW": 1414,
-      "hasHorizontalOverflow": true,
-      "horizontalScrollbarPx": 10,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
       "hasOverflowBtn": false,
       "isOverlay": false,
       "overlapsTabstripPx": 0,
       "overlapsFormulaBarPx": 0,
-      "groupLabelsOccluded": [
-        {
-          "text": "Hoàn tác",
-          "lblBottom": 174,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1414
-        },
-        {
-          "text": "Bảng tạm",
-          "lblBottom": 178,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1414
-        },
-        {
-          "text": "Phông chữ",
-          "lblBottom": 174,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1414
-        },
-        {
-          "text": "Căn chỉnh",
-          "lblBottom": 174,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1414
-        },
-        {
-          "text": "Định dạng số",
-          "lblBottom": 174,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1414
-        },
-        {
-          "text": "Kiểu",
-          "lblBottom": 174,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1414
-        },
-        {
-          "text": "Ô",
-          "lblBottom": 174,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1414
-        },
-        {
-          "text": "Chỉnh sửa",
-          "lblBottom": 178,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1414
-        }
-      ],
-      "caretOcclusions": [
-        {
-          "dataId": "excelSort",
-          "text": "Sắp xếp & Lọc",
-          "btnRight": 1411,
-          "caretLeft": 1393
-        }
-      ],
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
       "clippedControls": [],
       "truncatedLabels": []
     },
@@ -100,9 +36,35 @@
         "left": 12,
         "top": 81,
         "right": 1428,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1416,
-        "height": 98
+        "height": 102
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Vẽ",
+      "mode": "classic-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 183,
+        "width": 1416,
+        "height": 102
       },
       "ribScrollW": 1414,
       "ribClientW": 1414,
@@ -126,9 +88,9 @@
         "left": 12,
         "top": 81,
         "right": 1428,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1416,
-        "height": 98
+        "height": 102
       },
       "ribScrollW": 1414,
       "ribClientW": 1414,
@@ -152,9 +114,9 @@
         "left": 12,
         "top": 81,
         "right": 1428,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1416,
-        "height": 98
+        "height": 102
       },
       "ribScrollW": 1414,
       "ribClientW": 1414,
@@ -178,9 +140,9 @@
         "left": 12,
         "top": 81,
         "right": 1428,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1416,
-        "height": 98
+        "height": 102
       },
       "ribScrollW": 1414,
       "ribClientW": 1414,
@@ -204,9 +166,9 @@
         "left": 12,
         "top": 81,
         "right": 1428,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1416,
-        "height": 98
+        "height": 102
       },
       "ribScrollW": 1414,
       "ribClientW": 1414,
@@ -230,9 +192,9 @@
         "left": 12,
         "top": 81,
         "right": 1428,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1416,
-        "height": 98
+        "height": 102
       },
       "ribScrollW": 1414,
       "ribClientW": 1414,
@@ -256,9 +218,9 @@
         "left": 12,
         "top": 81,
         "right": 1428,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1416,
-        "height": 98
+        "height": 102
       },
       "ribScrollW": 1414,
       "ribClientW": 1414,
@@ -284,120 +246,21 @@
         "left": 12,
         "top": 81,
         "right": 1268,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1256,
-        "height": 98
+        "height": 102
       },
-      "ribScrollW": 1439,
+      "ribScrollW": 1254,
       "ribClientW": 1254,
-      "hasHorizontalOverflow": true,
-      "horizontalScrollbarPx": 10,
-      "hasOverflowBtn": false,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": true,
       "isOverlay": false,
       "overlapsTabstripPx": 0,
       "overlapsFormulaBarPx": 0,
-      "groupLabelsOccluded": [
-        {
-          "text": "Hoàn tác",
-          "lblBottom": 174,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1254
-        },
-        {
-          "text": "Bảng tạm",
-          "lblBottom": 178,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1254
-        },
-        {
-          "text": "Phông chữ",
-          "lblBottom": 174,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1254
-        },
-        {
-          "text": "Căn chỉnh",
-          "lblBottom": 174,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1254
-        },
-        {
-          "text": "Định dạng số",
-          "lblBottom": 174,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1254
-        },
-        {
-          "text": "Kiểu",
-          "lblBottom": 174,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1254
-        },
-        {
-          "text": "Ô",
-          "lblBottom": 174,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1254
-        },
-        {
-          "text": "Chỉnh sửa",
-          "lblBottom": 178,
-          "ribClientBottom": 168,
-          "ribScrollW": 1439,
-          "ribClientW": 1254
-        }
-      ],
-      "caretOcclusions": [
-        {
-          "dataId": "excelFormat",
-          "text": "Định dạng",
-          "btnRight": 1240,
-          "caretLeft": 1233
-        },
-        {
-          "dataId": "excelAutoSum",
-          "text": "AutoSum",
-          "btnRight": 1310,
-          "caretLeft": 1233
-        }
-      ],
-      "clippedControls": [
-        {
-          "dataId": "excelAutoSum",
-          "text": "AutoSum",
-          "right": 1310,
-          "ribRight": 1268,
-          "vw": 1280
-        },
-        {
-          "dataId": "excelClear",
-          "text": "Xóa",
-          "right": 1411,
-          "ribRight": 1268,
-          "vw": 1280
-        },
-        {
-          "dataId": "excelSort",
-          "text": "Sắp xếp & Lọc",
-          "right": 1411,
-          "ribRight": 1268,
-          "vw": 1280
-        },
-        {
-          "dataId": "excelFind",
-          "text": "Tìm & Chọn",
-          "right": 1411,
-          "ribRight": 1268,
-          "vw": 1280
-        }
-      ],
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
       "truncatedLabels": []
     },
     {
@@ -409,9 +272,35 @@
         "left": 12,
         "top": 81,
         "right": 1268,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1256,
-        "height": 98
+        "height": 102
+      },
+      "ribScrollW": 1254,
+      "ribClientW": 1254,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": false,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Vẽ",
+      "mode": "classic-1280",
+      "vw": 1280,
+      "vh": 800,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1268,
+        "bottom": 183,
+        "width": 1256,
+        "height": 102
       },
       "ribScrollW": 1254,
       "ribClientW": 1254,
@@ -435,9 +324,9 @@
         "left": 12,
         "top": 81,
         "right": 1268,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1256,
-        "height": 98
+        "height": 102
       },
       "ribScrollW": 1254,
       "ribClientW": 1254,
@@ -461,9 +350,9 @@
         "left": 12,
         "top": 81,
         "right": 1268,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1256,
-        "height": 98
+        "height": 102
       },
       "ribScrollW": 1254,
       "ribClientW": 1254,
@@ -487,9 +376,9 @@
         "left": 12,
         "top": 81,
         "right": 1268,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1256,
-        "height": 98
+        "height": 102
       },
       "ribScrollW": 1254,
       "ribClientW": 1254,
@@ -513,9 +402,9 @@
         "left": 12,
         "top": 81,
         "right": 1268,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1256,
-        "height": 98
+        "height": 102
       },
       "ribScrollW": 1254,
       "ribClientW": 1254,
@@ -539,9 +428,9 @@
         "left": 12,
         "top": 81,
         "right": 1268,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1256,
-        "height": 98
+        "height": 102
       },
       "ribScrollW": 1254,
       "ribClientW": 1254,
@@ -565,9 +454,9 @@
         "left": 12,
         "top": 81,
         "right": 1268,
-        "bottom": 179,
+        "bottom": 183,
         "width": 1256,
-        "height": 98
+        "height": 102
       },
       "ribScrollW": 1254,
       "ribClientW": 1254,
@@ -597,126 +486,18 @@
         "width": 1416,
         "height": 44
       },
-      "ribScrollW": 2120,
+      "ribScrollW": 1414,
       "ribClientW": 1414,
-      "hasHorizontalOverflow": true,
-      "horizontalScrollbarPx": 10,
-      "hasOverflowBtn": false,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": true,
       "isOverlay": false,
       "overlapsTabstripPx": 0,
       "overlapsFormulaBarPx": 0,
       "groupLabelsOccluded": [],
-      "caretOcclusions": [
-        {
-          "dataId": "excelDecInc",
-          "text": "Tăng số thập phân",
-          "btnRight": 1413,
-          "caretLeft": 1391
-        },
-        {
-          "dataId": "excelDecDec",
-          "text": "Giảm số thập phân",
-          "btnRight": 1439,
-          "caretLeft": 1391
-        }
-      ],
-      "clippedControls": [
-        {
-          "dataId": "excelDecDec",
-          "text": "Giảm số thập phân",
-          "right": 1439,
-          "ribRight": 1428,
-          "vw": 1440
-        },
-        {
-          "dataId": "excelCf",
-          "text": "Định dạng có điều kiện",
-          "right": 1545,
-          "ribRight": 1428,
-          "vw": 1440
-        },
-        {
-          "dataId": "excelTableFmt",
-          "text": "Định dạng bảng",
-          "right": 1638,
-          "ribRight": 1428,
-          "vw": 1440
-        },
-        {
-          "dataId": "excelCellStyles",
-          "text": "Kiểu ô",
-          "right": 1702,
-          "ribRight": 1428,
-          "vw": 1440
-        },
-        {
-          "dataId": "excelInsert",
-          "text": "Chèn",
-          "right": 1773,
-          "ribRight": 1428,
-          "vw": 1440
-        },
-        {
-          "dataId": "excelDelete",
-          "text": "Xóa",
-          "right": 1824,
-          "ribRight": 1428,
-          "vw": 1440
-        },
-        {
-          "dataId": "excelFormat",
-          "text": "Định dạng",
-          "right": 1911,
-          "ribRight": 1428,
-          "vw": 1440
-        },
-        {
-          "dataId": "excelAutoSum",
-          "text": "AutoSum",
-          "right": 2004,
-          "ribRight": 1428,
-          "vw": 1440
-        },
-        {
-          "dataId": "excelClear",
-          "text": "Xóa",
-          "right": 2032,
-          "ribRight": 1428,
-          "vw": 1440
-        },
-        {
-          "dataId": "excelSort",
-          "text": "Sắp xếp & Lọc",
-          "right": 2060,
-          "ribRight": 1428,
-          "vw": 1440
-        },
-        {
-          "dataId": "excelFind",
-          "text": "Tìm & Chọn",
-          "right": 2088,
-          "ribRight": 1428,
-          "vw": 1440
-        }
-      ],
-      "truncatedLabels": [
-        {
-          "text": "Định dạng có điều kiện",
-          "scrollW": 123,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        },
-        {
-          "text": "Định dạng bảng",
-          "scrollW": 86,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        }
-      ]
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
     },
     {
       "tab": "Chèn",
@@ -742,19 +523,10 @@
       "groupLabelsOccluded": [],
       "caretOcclusions": [],
       "clippedControls": [],
-      "truncatedLabels": [
-        {
-          "text": "Bình luận mới",
-          "scrollW": 73,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        }
-      ]
+      "truncatedLabels": []
     },
     {
-      "tab": "Bố cục trang",
+      "tab": "Vẽ",
       "mode": "single-1440",
       "vw": 1440,
       "vh": 900,
@@ -777,16 +549,33 @@
       "groupLabelsOccluded": [],
       "caretOcclusions": [],
       "clippedControls": [],
-      "truncatedLabels": [
-        {
-          "text": "Bố cục trang",
-          "scrollW": 67,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        }
-      ]
+      "truncatedLabels": []
+    },
+    {
+      "tab": "Bố cục trang",
+      "mode": "single-1440",
+      "vw": 1440,
+      "vh": 900,
+      "ribRect": {
+        "left": 12,
+        "top": 81,
+        "right": 1428,
+        "bottom": 125,
+        "width": 1416,
+        "height": 44
+      },
+      "ribScrollW": 1414,
+      "ribClientW": 1414,
+      "hasHorizontalOverflow": false,
+      "horizontalScrollbarPx": 0,
+      "hasOverflowBtn": true,
+      "isOverlay": false,
+      "overlapsTabstripPx": 0,
+      "overlapsFormulaBarPx": 0,
+      "groupLabelsOccluded": [],
+      "caretOcclusions": [],
+      "clippedControls": [],
+      "truncatedLabels": []
     },
     {
       "tab": "Công thức",
@@ -831,31 +620,14 @@
       "ribClientW": 1414,
       "hasHorizontalOverflow": false,
       "horizontalScrollbarPx": 0,
-      "hasOverflowBtn": false,
+      "hasOverflowBtn": true,
       "isOverlay": false,
       "overlapsTabstripPx": 0,
       "overlapsFormulaBarPx": 0,
       "groupLabelsOccluded": [],
       "caretOcclusions": [],
       "clippedControls": [],
-      "truncatedLabels": [
-        {
-          "text": "Kiểm tra dữ liệu",
-          "scrollW": 84,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        },
-        {
-          "text": "Tìm trong sheet",
-          "scrollW": 84,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        }
-      ]
+      "truncatedLabels": []
     },
     {
       "tab": "Xem lại",
@@ -881,24 +653,7 @@
       "groupLabelsOccluded": [],
       "caretOcclusions": [],
       "clippedControls": [],
-      "truncatedLabels": [
-        {
-          "text": "Hiện bình luận",
-          "scrollW": 77,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        },
-        {
-          "text": "Thống kê Workbook",
-          "scrollW": 108,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        }
-      ]
+      "truncatedLabels": []
     },
     {
       "tab": "Xem",
@@ -917,47 +672,14 @@
       "ribClientW": 1414,
       "hasHorizontalOverflow": false,
       "horizontalScrollbarPx": 0,
-      "hasOverflowBtn": false,
+      "hasOverflowBtn": true,
       "isOverlay": false,
       "overlapsTabstripPx": 0,
       "overlapsFormulaBarPx": 0,
       "groupLabelsOccluded": [],
       "caretOcclusions": [],
       "clippedControls": [],
-      "truncatedLabels": [
-        {
-          "text": "Bình thường",
-          "scrollW": 66,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        },
-        {
-          "text": "Bố cục trang",
-          "scrollW": 67,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        },
-        {
-          "text": "Xem trước ngắt trang",
-          "scrollW": 114,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        },
-        {
-          "text": "Cố định ngăn",
-          "scrollW": 71,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        }
-      ]
+      "truncatedLabels": []
     },
     {
       "tab": "Trợ giúp",
@@ -983,24 +705,7 @@
       "groupLabelsOccluded": [],
       "caretOcclusions": [],
       "clippedControls": [],
-      "truncatedLabels": [
-        {
-          "text": "Thông tin tệp",
-          "scrollW": 72,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        },
-        {
-          "text": "Thống kê Workbook",
-          "scrollW": 108,
-          "clientW": 62,
-          "scrollH": 15,
-          "clientH": 14,
-          "whiteSpace": "nowrap"
-        }
-      ]
+      "truncatedLabels": []
     }
   ],
   "ribbonOverlay1440": {
@@ -1012,84 +717,20 @@
       "left": 12,
       "top": 81,
       "right": 1428,
-      "bottom": 179,
+      "bottom": 183,
       "width": 1416,
-      "height": 98
+      "height": 102
     },
-    "ribScrollW": 1439,
+    "ribScrollW": 1414,
     "ribClientW": 1414,
-    "hasHorizontalOverflow": true,
-    "horizontalScrollbarPx": 10,
+    "hasHorizontalOverflow": false,
+    "horizontalScrollbarPx": 0,
     "hasOverflowBtn": false,
     "isOverlay": true,
     "overlapsTabstripPx": 0,
-    "overlapsFormulaBarPx": 100,
-    "groupLabelsOccluded": [
-      {
-        "text": "Hoàn tác",
-        "lblBottom": 174,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 1414
-      },
-      {
-        "text": "Bảng tạm",
-        "lblBottom": 178,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 1414
-      },
-      {
-        "text": "Phông chữ",
-        "lblBottom": 174,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 1414
-      },
-      {
-        "text": "Căn chỉnh",
-        "lblBottom": 174,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 1414
-      },
-      {
-        "text": "Định dạng số",
-        "lblBottom": 174,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 1414
-      },
-      {
-        "text": "Kiểu",
-        "lblBottom": 174,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 1414
-      },
-      {
-        "text": "Ô",
-        "lblBottom": 174,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 1414
-      },
-      {
-        "text": "Chỉnh sửa",
-        "lblBottom": 178,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 1414
-      }
-    ],
-    "caretOcclusions": [
-      {
-        "dataId": "excelSort",
-        "text": "Sắp xếp & Lọc",
-        "btnRight": 1411,
-        "caretLeft": 1393
-      }
-    ],
+    "overlapsFormulaBarPx": 0,
+    "groupLabelsOccluded": [],
+    "caretOcclusions": [],
     "clippedControls": [],
     "truncatedLabels": []
   },
@@ -1097,27 +738,27 @@
     {
       "panel": "excelFormat",
       "viewport": "1440x900",
-      "className": "op-pivot-panel",
+      "className": "op-pivot-panel op-excel-drawer",
       "position": "static",
       "rect": {
         "left": 1107,
-        "top": 222,
+        "top": 226,
         "right": 1427,
         "bottom": 842,
         "width": 320,
-        "height": 620
+        "height": 616
       },
       "scrollWidth": 319,
       "clientWidth": 319,
       "hasHorizontalOverflow": false,
       "overflowingChildren": [],
-      "headerClass": "op-chart-head",
-      "headerPosition": "static",
-      "closeIsIconBtn": false,
-      "closeText": "Đóng",
-      "primaryCtaCount": 0,
-      "textBtnCount": 31,
-      "nativeInputs": 6,
+      "headerClass": "op-info-head",
+      "headerPosition": "sticky",
+      "closeIsIconBtn": true,
+      "closeText": "",
+      "primaryCtaCount": 1,
+      "textBtnCount": 40,
+      "nativeInputs": 8,
       "chartActiveIndicator": false,
       "svgHardcodedColors": [],
       "overlapsChrome": {
@@ -1132,26 +773,26 @@
     {
       "panel": "excelData",
       "viewport": "1440x900",
-      "className": "op-pivot-panel",
+      "className": "op-pivot-panel op-excel-drawer",
       "position": "static",
       "rect": {
         "left": 1107,
-        "top": 222,
+        "top": 226,
         "right": 1427,
         "bottom": 842,
         "width": 320,
-        "height": 620
+        "height": 616
       },
-      "scrollWidth": 304,
-      "clientWidth": 304,
+      "scrollWidth": 319,
+      "clientWidth": 319,
       "hasHorizontalOverflow": false,
       "overflowingChildren": [],
-      "headerClass": "op-chart-head",
-      "headerPosition": "static",
-      "closeIsIconBtn": false,
-      "closeText": "Đóng",
-      "primaryCtaCount": 0,
-      "textBtnCount": 34,
+      "headerClass": "op-info-head",
+      "headerPosition": "sticky",
+      "closeIsIconBtn": true,
+      "closeText": "",
+      "primaryCtaCount": 1,
+      "textBtnCount": 20,
       "nativeInputs": 0,
       "chartActiveIndicator": false,
       "svgHardcodedColors": [],
@@ -1167,26 +808,26 @@
     {
       "panel": "cf",
       "viewport": "1440x900",
-      "className": "op-pivot-panel",
+      "className": "op-pivot-panel op-excel-drawer",
       "position": "static",
       "rect": {
         "left": 1107,
-        "top": 222,
+        "top": 226,
         "right": 1427,
         "bottom": 842,
         "width": 320,
-        "height": 620
+        "height": 616
       },
       "scrollWidth": 319,
       "clientWidth": 319,
       "hasHorizontalOverflow": false,
       "overflowingChildren": [],
-      "headerClass": "op-chart-head",
-      "headerPosition": "static",
-      "closeIsIconBtn": false,
-      "closeText": "Đóng",
-      "primaryCtaCount": 0,
-      "textBtnCount": 3,
+      "headerClass": "op-info-head",
+      "headerPosition": "sticky",
+      "closeIsIconBtn": true,
+      "closeText": "",
+      "primaryCtaCount": 1,
+      "textBtnCount": 2,
       "nativeInputs": 2,
       "chartActiveIndicator": false,
       "svgHardcodedColors": [],
@@ -1202,26 +843,26 @@
     {
       "panel": "table",
       "viewport": "1440x900",
-      "className": "op-pivot-panel",
+      "className": "op-pivot-panel op-excel-drawer",
       "position": "static",
       "rect": {
         "left": 1107,
-        "top": 222,
+        "top": 226,
         "right": 1427,
         "bottom": 842,
         "width": 320,
-        "height": 620
+        "height": 616
       },
       "scrollWidth": 319,
       "clientWidth": 319,
       "hasHorizontalOverflow": false,
       "overflowingChildren": [],
-      "headerClass": "op-chart-head",
-      "headerPosition": "static",
-      "closeIsIconBtn": false,
-      "closeText": "Đóng",
-      "primaryCtaCount": 0,
-      "textBtnCount": 2,
+      "headerClass": "op-info-head",
+      "headerPosition": "sticky",
+      "closeIsIconBtn": true,
+      "closeText": "",
+      "primaryCtaCount": 1,
+      "textBtnCount": 1,
       "nativeInputs": 0,
       "chartActiveIndicator": false,
       "svgHardcodedColors": [],
@@ -1237,27 +878,27 @@
     {
       "panel": "pivot",
       "viewport": "1440x900",
-      "className": "op-pivot-panel",
+      "className": "op-pivot-panel op-excel-drawer",
       "position": "static",
       "rect": {
         "left": 1107,
-        "top": 222,
+        "top": 226,
         "right": 1427,
         "bottom": 842,
         "width": 320,
-        "height": 620
+        "height": 616
       },
       "scrollWidth": 319,
       "clientWidth": 319,
       "hasHorizontalOverflow": false,
       "overflowingChildren": [],
-      "headerClass": "op-chart-head",
-      "headerPosition": "static",
-      "closeIsIconBtn": false,
-      "closeText": "Đóng",
-      "primaryCtaCount": 0,
-      "textBtnCount": 2,
-      "nativeInputs": 1,
+      "headerClass": "op-info-head",
+      "headerPosition": "sticky",
+      "closeIsIconBtn": true,
+      "closeText": "",
+      "primaryCtaCount": 1,
+      "textBtnCount": 1,
+      "nativeInputs": 2,
       "chartActiveIndicator": false,
       "svgHardcodedColors": [],
       "overlapsChrome": {
@@ -1272,67 +913,67 @@
     {
       "panel": "chart",
       "viewport": "1440x900",
-      "className": "op-chart-panel",
+      "className": "op-chart-panel op-excel-drawer",
       "position": "static",
       "rect": {
         "left": 1107,
-        "top": 222,
+        "top": 226,
         "right": 1427,
         "bottom": 842,
         "width": 320,
-        "height": 620
+        "height": 616
       },
       "scrollWidth": 319,
       "clientWidth": 319,
       "hasHorizontalOverflow": false,
       "overflowingChildren": [],
-      "headerClass": "op-chart-head",
-      "headerPosition": "static",
-      "closeIsIconBtn": false,
-      "closeText": "Đóng",
-      "primaryCtaCount": 0,
-      "textBtnCount": 8,
+      "headerClass": "op-info-head",
+      "headerPosition": "sticky",
+      "closeIsIconBtn": true,
+      "closeText": "",
+      "primaryCtaCount": 1,
+      "textBtnCount": 9,
       "nativeInputs": 1,
-      "chartActiveIndicator": false,
+      "chartActiveIndicator": true,
       "svgHardcodedColors": [
         {
           "tag": "line",
           "fill": null,
-          "stroke": "#9ca3af"
+          "stroke": "var(--op-word-border)"
         },
         {
           "tag": "line",
           "fill": null,
-          "stroke": "#9ca3af"
+          "stroke": "var(--op-word-border)"
         },
         {
           "tag": "text",
-          "fill": "#6b7280",
+          "fill": "var(--op-word-muted)",
           "stroke": null
         },
         {
           "tag": "text",
-          "fill": "#6b7280",
+          "fill": "var(--op-word-muted)",
           "stroke": null
         },
         {
           "tag": "text",
-          "fill": "#6b7280",
+          "fill": "var(--op-word-muted)",
           "stroke": null
         },
         {
           "tag": "text",
-          "fill": "#6b7280",
+          "fill": "var(--op-word-muted)",
           "stroke": null
         },
         {
           "tag": "text",
-          "fill": "#6b7280",
+          "fill": "var(--op-word-muted)",
           "stroke": null
         },
         {
           "tag": "text",
-          "fill": "#6b7280",
+          "fill": "var(--op-word-muted)",
           "stroke": null
         }
       ],
@@ -1348,27 +989,27 @@
     {
       "panel": "dv",
       "viewport": "1440x900",
-      "className": "op-pivot-panel",
+      "className": "op-pivot-panel op-excel-drawer",
       "position": "static",
       "rect": {
         "left": 1107,
-        "top": 222,
+        "top": 226,
         "right": 1427,
         "bottom": 842,
         "width": 320,
-        "height": 620
+        "height": 616
       },
       "scrollWidth": 319,
       "clientWidth": 319,
       "hasHorizontalOverflow": false,
       "overflowingChildren": [],
-      "headerClass": "op-chart-head",
-      "headerPosition": "static",
-      "closeIsIconBtn": false,
-      "closeText": "Đóng",
-      "primaryCtaCount": 0,
-      "textBtnCount": 2,
-      "nativeInputs": 1,
+      "headerClass": "op-info-head",
+      "headerPosition": "sticky",
+      "closeIsIconBtn": true,
+      "closeText": "",
+      "primaryCtaCount": 1,
+      "textBtnCount": 1,
+      "nativeInputs": 4,
       "chartActiveIndicator": false,
       "svgHardcodedColors": [],
       "overlapsChrome": {
@@ -1383,26 +1024,26 @@
     {
       "panel": "excelComments",
       "viewport": "1440x900",
-      "className": "op-pivot-panel op-excel-pane",
+      "className": "op-pivot-panel op-excel-pane op-excel-drawer",
       "position": "static",
       "rect": {
         "left": 1107,
-        "top": 222,
+        "top": 226,
         "right": 1427,
         "bottom": 842,
         "width": 320,
-        "height": 620
+        "height": 616
       },
       "scrollWidth": 319,
       "clientWidth": 319,
       "hasHorizontalOverflow": false,
       "overflowingChildren": [],
-      "headerClass": "op-chart-head",
-      "headerPosition": "static",
-      "closeIsIconBtn": false,
-      "closeText": "Đóng",
-      "primaryCtaCount": 0,
-      "textBtnCount": 3,
+      "headerClass": "op-info-head",
+      "headerPosition": "sticky",
+      "closeIsIconBtn": true,
+      "closeText": "",
+      "primaryCtaCount": 2,
+      "textBtnCount": 6,
       "nativeInputs": 0,
       "chartActiveIndicator": false,
       "svgHardcodedColors": [],
@@ -1418,25 +1059,25 @@
     {
       "panel": "excelStats",
       "viewport": "1440x900",
-      "className": "op-pivot-panel op-excel-pane",
+      "className": "op-pivot-panel op-excel-pane op-excel-drawer",
       "position": "static",
       "rect": {
         "left": 1107,
-        "top": 222,
+        "top": 226,
         "right": 1427,
         "bottom": 842,
         "width": 320,
-        "height": 620
+        "height": 616
       },
       "scrollWidth": 319,
       "clientWidth": 319,
       "hasHorizontalOverflow": false,
       "overflowingChildren": [],
-      "headerClass": "op-chart-head",
-      "headerPosition": "static",
-      "closeIsIconBtn": false,
-      "closeText": "Đóng",
-      "primaryCtaCount": 0,
+      "headerClass": "op-info-head",
+      "headerPosition": "sticky",
+      "closeIsIconBtn": true,
+      "closeText": "",
+      "primaryCtaCount": 1,
       "textBtnCount": 1,
       "nativeInputs": 0,
       "chartActiveIndicator": false,
@@ -1454,67 +1095,67 @@
   "panelChartDark1440": {
     "panel": "chart-dark",
     "viewport": "1440x900-dark",
-    "className": "op-chart-panel",
+    "className": "op-chart-panel op-excel-drawer",
     "position": "static",
     "rect": {
       "left": 1107,
-      "top": 222,
+      "top": 226,
       "right": 1427,
       "bottom": 842,
       "width": 320,
-      "height": 620
+      "height": 616
     },
     "scrollWidth": 319,
     "clientWidth": 319,
     "hasHorizontalOverflow": false,
     "overflowingChildren": [],
-    "headerClass": "op-chart-head",
-    "headerPosition": "static",
-    "closeIsIconBtn": false,
-    "closeText": "Đóng",
-    "primaryCtaCount": 0,
-    "textBtnCount": 8,
+    "headerClass": "op-info-head",
+    "headerPosition": "sticky",
+    "closeIsIconBtn": true,
+    "closeText": "",
+    "primaryCtaCount": 1,
+    "textBtnCount": 9,
     "nativeInputs": 1,
-    "chartActiveIndicator": false,
+    "chartActiveIndicator": true,
     "svgHardcodedColors": [
       {
         "tag": "line",
         "fill": null,
-        "stroke": "#9ca3af"
+        "stroke": "var(--op-word-border)"
       },
       {
         "tag": "line",
         "fill": null,
-        "stroke": "#9ca3af"
+        "stroke": "var(--op-word-border)"
       },
       {
         "tag": "text",
-        "fill": "#6b7280",
+        "fill": "var(--op-word-muted)",
         "stroke": null
       },
       {
         "tag": "text",
-        "fill": "#6b7280",
+        "fill": "var(--op-word-muted)",
         "stroke": null
       },
       {
         "tag": "text",
-        "fill": "#6b7280",
+        "fill": "var(--op-word-muted)",
         "stroke": null
       },
       {
         "tag": "text",
-        "fill": "#6b7280",
+        "fill": "var(--op-word-muted)",
         "stroke": null
       },
       {
         "tag": "text",
-        "fill": "#6b7280",
+        "fill": "var(--op-word-muted)",
         "stroke": null
       },
       {
         "tag": "text",
-        "fill": "#6b7280",
+        "fill": "var(--op-word-muted)",
         "stroke": null
       }
     ],
@@ -1530,98 +1171,71 @@
   "panelTablet1024": {
     "panel": "excelFormat-tablet",
     "viewport": "1024x768",
-    "className": "op-pivot-panel",
-    "position": "fixed",
+    "className": "op-pivot-panel op-excel-drawer",
+    "position": "absolute",
     "rect": {
-      "left": 704,
-      "top": 79,
-      "right": 1024,
-      "bottom": 847,
+      "left": 691,
+      "top": 226,
+      "right": 1011,
+      "bottom": 710,
       "width": 320,
-      "height": 768
+      "height": 484
     },
     "scrollWidth": 319,
     "clientWidth": 319,
     "hasHorizontalOverflow": false,
     "overflowingChildren": [],
-    "headerClass": "op-chart-head",
-    "headerPosition": "static",
-    "closeIsIconBtn": false,
-    "closeText": "Đóng",
-    "primaryCtaCount": 0,
-    "textBtnCount": 31,
-    "nativeInputs": 6,
+    "headerClass": "op-info-head",
+    "headerPosition": "sticky",
+    "closeIsIconBtn": true,
+    "closeText": "",
+    "primaryCtaCount": 1,
+    "textBtnCount": 40,
+    "nativeInputs": 8,
     "chartActiveIndicator": false,
     "svgHardcodedColors": [],
     "overlapsChrome": {
       "titlebar": null,
       "tabstrip": null,
-      "ribbon": {
-        "ox": 308,
-        "oy": 98
-      },
-      "formulaBar": {
-        "ox": 308,
-        "oy": 32
-      },
-      "sheetBar": {
-        "ox": 308,
-        "oy": 32
-      },
-      "statusbar": {
-        "ox": 320,
-        "oy": 26
-      }
+      "ribbon": null,
+      "formulaBar": null,
+      "sheetBar": null,
+      "statusbar": null
     }
   },
   "panelMobile390": {
     "panel": "dv-mobile",
     "viewport": "390x844",
-    "className": "op-pivot-panel",
-    "position": "fixed",
+    "className": "op-pivot-panel op-excel-drawer",
+    "position": "absolute",
     "rect": {
-      "left": 0,
-      "top": 48,
-      "right": 390,
-      "bottom": 892,
-      "width": 390,
-      "height": 844
+      "left": 5,
+      "top": 197,
+      "right": 385,
+      "bottom": 756,
+      "width": 380,
+      "height": 559
     },
-    "scrollWidth": 389,
-    "clientWidth": 389,
+    "scrollWidth": 379,
+    "clientWidth": 379,
     "hasHorizontalOverflow": false,
     "overflowingChildren": [],
-    "headerClass": "op-chart-head",
-    "headerPosition": "static",
-    "closeIsIconBtn": false,
-    "closeText": "Đóng",
-    "primaryCtaCount": 0,
-    "textBtnCount": 2,
-    "nativeInputs": 1,
+    "headerClass": "op-info-head",
+    "headerPosition": "sticky",
+    "closeIsIconBtn": true,
+    "closeText": "",
+    "primaryCtaCount": 1,
+    "textBtnCount": 1,
+    "nativeInputs": 4,
     "chartActiveIndicator": false,
     "svgHardcodedColors": [],
     "overlapsChrome": {
       "titlebar": null,
-      "tabstrip": {
-        "ox": 390,
-        "oy": 44
-      },
-      "ribbon": {
-        "ox": 382,
-        "oy": 48
-      },
-      "formulaBar": {
-        "ox": 382,
-        "oy": 40
-      },
-      "sheetBar": {
-        "ox": 382,
-        "oy": 44
-      },
-      "statusbar": {
-        "ox": 390,
-        "oy": 44
-      }
+      "tabstrip": null,
+      "ribbon": null,
+      "formulaBar": null,
+      "sheetBar": null,
+      "statusbar": null
     }
   },
   "sharedDrawers1440": [
@@ -1647,11 +1261,11 @@
       "position": "absolute",
       "rect": {
         "left": 1120,
-        "top": 185,
+        "top": 189,
         "right": 1440,
         "bottom": 874,
         "width": 320,
-        "height": 689
+        "height": 685
       },
       "scrollWidth": 319,
       "clientWidth": 319,
@@ -1688,11 +1302,11 @@
       "position": "absolute",
       "rect": {
         "left": 1119,
-        "top": 185,
+        "top": 189,
         "right": 1440,
         "bottom": 874,
         "width": 321,
-        "height": 689
+        "height": 685
       },
       "scrollWidth": 320,
       "clientWidth": 320,
@@ -1732,35 +1346,21 @@
       "width": 1440,
       "height": 26
     },
-    "spacerCount": 2,
+    "spacerCount": 1,
     "spacers": [
       {
-        "left": 12,
-        "right": 446,
-        "width": 434
-      },
-      {
-        "left": 644,
+        "left": 202,
         "right": 1078,
-        "width": 434
+        "width": 876
       }
     ],
     "children": [
       {
         "tag": "SPAN",
-        "cls": "op-status-spacer",
-        "text": "",
-        "left": 12,
-        "right": 446,
-        "width": 434,
-        "height": 0
-      },
-      {
-        "tag": "SPAN",
         "cls": "op-status-hint",
         "text": "Sẵn sàng",
-        "left": 454,
-        "right": 502,
+        "left": 12,
+        "right": 60,
         "width": 48,
         "height": 16
       },
@@ -1768,8 +1368,8 @@
         "tag": "BUTTON",
         "cls": "op-status-btn op-excel-stats-btn",
         "text": "Thống kê Workbook",
-        "left": 510,
-        "right": 636,
+        "left": 68,
+        "right": 194,
         "width": 127,
         "height": 21
       },
@@ -1777,9 +1377,9 @@
         "tag": "SPAN",
         "cls": "op-status-spacer",
         "text": "",
-        "left": 644,
+        "left": 202,
         "right": 1078,
-        "width": 434,
+        "width": 876,
         "height": 0
       },
       {
@@ -1834,7 +1434,7 @@
         "left": 1225,
         "right": 1321,
         "width": 96,
-        "height": 16
+        "height": 20
       },
       {
         "tag": "BUTTON",
@@ -1878,18 +1478,9 @@
         "tag": "SPAN",
         "cls": "op-status-spacer",
         "text": "",
-        "width": 137,
+        "width": 282,
         "height": 0,
         "left": 6,
-        "right": 143
-      },
-      {
-        "tag": "SPAN",
-        "cls": "op-status-spacer",
-        "text": "",
-        "width": 137,
-        "height": 0,
-        "left": 151,
         "right": 288
       },
       {
@@ -1915,36 +1506,36 @@
   "formulaBar1440": {
     "inputLeft": 200,
     "ac": {
-      "left": 184,
-      "top": 249,
-      "right": 544,
-      "bottom": 469
+      "left": 200,
+      "top": 250,
+      "right": 560,
+      "bottom": 470
     },
-    "acOffsetFromInput": -16,
+    "acOffsetFromInput": 0,
     "bar": {
       "left": 12,
-      "top": 185,
-      "bottom": 247,
+      "top": 189,
+      "bottom": 251,
       "height": 62
     },
     "hint": {
-      "left": 184,
-      "top": 249,
-      "right": 366,
-      "bottom": 275,
+      "left": 200,
+      "top": 250,
+      "right": 382,
+      "bottom": 276,
       "text": "SUM(number1, [number2], ...)"
     },
-    "hintOffsetFromInput": -16
+    "hintOffsetFromInput": 0
   },
   "popovers1440": [
     {
       "name": "excelFontPicker",
       "opened": true,
       "rect": {
-        "left": 320,
-        "top": 119,
-        "right": 496,
-        "bottom": 421,
+        "left": 349,
+        "top": 128,
+        "right": 525,
+        "bottom": 430,
         "width": 176,
         "height": 302
       },
@@ -1960,10 +1551,10 @@
       "name": "excelFontSizePicker",
       "opened": true,
       "rect": {
-        "left": 376,
-        "top": 119,
-        "right": 552,
-        "bottom": 397,
+        "left": 405,
+        "top": 128,
+        "right": 581,
+        "bottom": 406,
         "width": 176,
         "height": 278
       },
@@ -1979,105 +1570,105 @@
       "name": "excelBorders",
       "opened": true,
       "rect": {
-        "left": 281,
-        "top": 152,
-        "right": 457,
-        "bottom": 320,
+        "left": 310,
+        "top": 155,
+        "right": 486,
+        "bottom": 540,
         "width": 176,
-        "height": 168
+        "height": 385
       },
       "outOfViewport": false,
       "scrollWidth": 174,
       "clientWidth": 174,
       "hasInternalXOverflow": false,
-      "scrollHeight": 166,
-      "clientHeight": 166,
+      "scrollHeight": 383,
+      "clientHeight": 383,
       "hasInternalYOverflow": false
     },
     {
       "name": "excelFillColor",
       "opened": true,
       "rect": {
-        "left": 321,
-        "top": 152,
-        "right": 565,
-        "bottom": 406,
+        "left": 350,
+        "top": 155,
+        "right": 594,
+        "bottom": 474,
         "width": 244,
-        "height": 254
+        "height": 319
       },
       "outOfViewport": false,
       "scrollWidth": 242,
       "clientWidth": 242,
       "hasInternalXOverflow": false,
-      "scrollHeight": 252,
-      "clientHeight": 252,
+      "scrollHeight": 317,
+      "clientHeight": 317,
       "hasInternalYOverflow": false
     },
     {
       "name": "excelFontColor",
       "opened": true,
       "rect": {
-        "left": 361,
-        "top": 152,
-        "right": 605,
-        "bottom": 378,
+        "left": 390,
+        "top": 155,
+        "right": 634,
+        "bottom": 474,
         "width": 244,
-        "height": 226
+        "height": 319
       },
       "outOfViewport": false,
       "scrollWidth": 242,
       "clientWidth": 242,
       "hasInternalXOverflow": false,
-      "scrollHeight": 224,
-      "clientHeight": 224,
+      "scrollHeight": 317,
+      "clientHeight": 317,
       "hasInternalYOverflow": false
     },
     {
       "name": "excelNumberFormat",
       "opened": true,
       "rect": {
-        "left": 807,
-        "top": 119,
-        "right": 983,
-        "bottom": 397,
-        "width": 176,
-        "height": 278
+        "left": 828,
+        "top": 128,
+        "right": 1092,
+        "bottom": 453,
+        "width": 264,
+        "height": 325
       },
       "outOfViewport": false,
-      "scrollWidth": 174,
-      "clientWidth": 174,
+      "scrollWidth": 262,
+      "clientWidth": 262,
       "hasInternalXOverflow": false,
-      "scrollHeight": 276,
-      "clientHeight": 276,
+      "scrollHeight": 323,
+      "clientHeight": 323,
       "hasInternalYOverflow": false
     },
     {
       "name": "excelCellStyles",
       "opened": true,
       "rect": {
-        "left": 827,
-        "top": 159,
-        "right": 1003,
-        "bottom": 318,
+        "left": 842,
+        "top": 162,
+        "right": 1018,
+        "bottom": 584,
         "width": 176,
-        "height": 159
+        "height": 422
       },
       "outOfViewport": false,
       "scrollWidth": 174,
       "clientWidth": 174,
       "hasInternalXOverflow": false,
-      "scrollHeight": 157,
-      "clientHeight": 157,
+      "scrollHeight": 420,
+      "clientHeight": 420,
       "hasInternalYOverflow": false
     },
     {
       "name": "excelInsertMenu",
       "opened": true,
       "rect": {
-        "left": 908,
-        "top": 159,
-        "right": 1084,
-        "bottom": 327,
+        "left": 914,
+        "top": 162,
+        "right": 1090,
+        "bottom": 330,
         "width": 176,
         "height": 168
       },
@@ -2093,10 +1684,10 @@
       "name": "excelDeleteMenu",
       "opened": true,
       "rect": {
-        "left": 954,
-        "top": 159,
-        "right": 1130,
-        "bottom": 290,
+        "left": 956,
+        "top": 162,
+        "right": 1132,
+        "bottom": 293,
         "width": 176,
         "height": 131
       },
@@ -2112,29 +1703,29 @@
       "name": "excelClear",
       "opened": true,
       "rect": {
-        "left": 1202,
-        "top": 116,
-        "right": 1378,
-        "bottom": 219,
+        "left": 1194,
+        "top": 117,
+        "right": 1370,
+        "bottom": 276,
         "width": 176,
-        "height": 103
+        "height": 159
       },
       "outOfViewport": false,
       "scrollWidth": 174,
       "clientWidth": 174,
       "hasInternalXOverflow": false,
-      "scrollHeight": 101,
-      "clientHeight": 101,
+      "scrollHeight": 157,
+      "clientHeight": 157,
       "hasInternalYOverflow": false
     },
     {
       "name": "excelAutoSum",
       "opened": true,
       "rect": {
-        "left": 1101,
-        "top": 161,
-        "right": 1277,
-        "bottom": 348,
+        "left": 1094,
+        "top": 162,
+        "right": 1270,
+        "bottom": 349,
         "width": 176,
         "height": 187
       },
@@ -2150,10 +1741,10 @@
       "name": "excelSortMenu",
       "opened": true,
       "rect": {
-        "left": 1186,
-        "top": 141,
-        "right": 1362,
-        "bottom": 253,
+        "left": 1178,
+        "top": 142,
+        "right": 1354,
+        "bottom": 254,
         "width": 176,
         "height": 112
       },
@@ -2169,10 +1760,10 @@
       "name": "excelFreeze",
       "opened": true,
       "rect": {
-        "left": 385,
-        "top": 160,
-        "right": 561,
-        "bottom": 263,
+        "left": 444,
+        "top": 162,
+        "right": 620,
+        "bottom": 265,
         "width": 176,
         "height": 103
       },
@@ -2189,9 +1780,9 @@
       "opened": true,
       "rect": {
         "left": 73,
-        "top": 560,
+        "top": 626,
         "right": 249,
-        "bottom": 659,
+        "bottom": 725,
         "width": 176,
         "height": 99
       },
@@ -2207,19 +1798,19 @@
       "name": "excelInsertFn",
       "opened": true,
       "rect": {
-        "left": 24,
-        "top": 160,
-        "right": 344,
-        "bottom": 550,
+        "left": 18,
+        "top": 162,
+        "right": 338,
+        "bottom": 562,
         "width": 320,
-        "height": 390
+        "height": 400
       },
       "outOfViewport": false,
-      "scrollWidth": 340,
+      "scrollWidth": 318,
       "clientWidth": 318,
-      "hasInternalXOverflow": true,
-      "scrollHeight": 373,
-      "clientHeight": 373,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 398,
+      "clientHeight": 398,
       "hasInternalYOverflow": false
     }
   ],
@@ -2246,149 +1837,21 @@
       "left": 12,
       "top": 81,
       "right": 1012,
-      "bottom": 179,
+      "bottom": 183,
       "width": 1000,
-      "height": 98
+      "height": 102
     },
-    "ribScrollW": 1439,
+    "ribScrollW": 998,
     "ribClientW": 998,
-    "hasHorizontalOverflow": true,
-    "horizontalScrollbarPx": 10,
-    "hasOverflowBtn": false,
+    "hasHorizontalOverflow": false,
+    "horizontalScrollbarPx": 0,
+    "hasOverflowBtn": true,
     "isOverlay": false,
     "overlapsTabstripPx": 0,
     "overlapsFormulaBarPx": 0,
-    "groupLabelsOccluded": [
-      {
-        "text": "Hoàn tác",
-        "lblBottom": 174,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 998
-      },
-      {
-        "text": "Bảng tạm",
-        "lblBottom": 178,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 998
-      },
-      {
-        "text": "Phông chữ",
-        "lblBottom": 174,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 998
-      },
-      {
-        "text": "Căn chỉnh",
-        "lblBottom": 174,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 998
-      },
-      {
-        "text": "Định dạng số",
-        "lblBottom": 174,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 998
-      },
-      {
-        "text": "Kiểu",
-        "lblBottom": 174,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 998
-      },
-      {
-        "text": "Ô",
-        "lblBottom": 174,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 998
-      },
-      {
-        "text": "Chỉnh sửa",
-        "lblBottom": 178,
-        "ribClientBottom": 168,
-        "ribScrollW": 1439,
-        "ribClientW": 998
-      }
-    ],
-    "caretOcclusions": [
-      {
-        "dataId": "excelTableFmt",
-        "text": "Định dạng bảng",
-        "btnRight": 1026,
-        "caretLeft": 977
-      }
-    ],
-    "clippedControls": [
-      {
-        "dataId": "excelTableFmt",
-        "text": "Định dạng bảng",
-        "right": 1026,
-        "ribRight": 1012,
-        "vw": 1024
-      },
-      {
-        "dataId": "excelCellStyles",
-        "text": "Kiểu ô",
-        "right": 1072,
-        "ribRight": 1012,
-        "vw": 1024
-      },
-      {
-        "dataId": "excelInsert",
-        "text": "Chèn",
-        "right": 1129,
-        "ribRight": 1012,
-        "vw": 1024
-      },
-      {
-        "dataId": "excelDelete",
-        "text": "Xóa",
-        "right": 1175,
-        "ribRight": 1012,
-        "vw": 1024
-      },
-      {
-        "dataId": "excelFormat",
-        "text": "Định dạng",
-        "right": 1240,
-        "ribRight": 1012,
-        "vw": 1024
-      },
-      {
-        "dataId": "excelAutoSum",
-        "text": "AutoSum",
-        "right": 1310,
-        "ribRight": 1012,
-        "vw": 1024
-      },
-      {
-        "dataId": "excelClear",
-        "text": "Xóa",
-        "right": 1411,
-        "ribRight": 1012,
-        "vw": 1024
-      },
-      {
-        "dataId": "excelSort",
-        "text": "Sắp xếp & Lọc",
-        "right": 1411,
-        "ribRight": 1012,
-        "vw": 1024
-      },
-      {
-        "dataId": "excelFind",
-        "text": "Tìm & Chọn",
-        "right": 1411,
-        "ribRight": 1012,
-        "vw": 1024
-      }
-    ],
+    "groupLabelsOccluded": [],
+    "caretOcclusions": [],
+    "clippedControls": [],
     "truncatedLabels": []
   }
 }

@@ -2315,6 +2315,118 @@ function classifyValueType(val: EvalValue): { value: string; type: ExcelCell['ty
   return { value: s, type: 'string' };
 }
 
+export interface FormulaEvalStep {
+  step: number;
+  expr: string;
+  result: string;
+}
+
+function formatFormulaNode(node: FormulaNode): string {
+  switch (node.t) {
+    case 'num': return String(node.v);
+    case 'str': return `"${node.v}"`;
+    case 'bool': return node.v ? 'TRUE' : 'FALSE';
+    case 'err': return node.v;
+    case 'omitted': return '';
+    case 'ref': return node.sheet ? `${node.sheet}!${node.v}` : node.v;
+    case 'range': return `${node.sheet ? `${node.sheet}!` : ''}${node.a}:${node.b}`;
+    case 'colrange': return `${node.sheet ? `${node.sheet}!` : ''}${node.a}:${node.b}`;
+    case 'rowrange': return `${node.sheet ? `${node.sheet}!` : ''}${node.a}:${node.b}`;
+    case 'ident': return node.sheet ? `${node.sheet}!${node.v}` : node.v;
+    case 'table': return `${node.table}[${node.spec}]`;
+    case 'array': return `{${node.rows.map((r) => r.map(formatFormulaNode).join(',')).join(';')}}`;
+    case 'spill': return `${formatFormulaNode(node.target)}#`;
+    case 'call': return `${formatFormulaNode(node.callee)}(${node.args.map(formatFormulaNode).join(', ')})`;
+    case 'unary': return `${node.op}${formatFormulaNode(node.v)}`;
+    case 'binary': return `${formatFormulaNode(node.a)} ${node.op} ${formatFormulaNode(node.b)}`;
+    case 'func': return `${node.name}(${node.args.map(formatFormulaNode).join(', ')})`;
+    default: return '';
+  }
+}
+
+function formatEvalResult(val: EvalValue): string {
+  if (isFormulaError(val)) return val.code;
+  if (isRange(val)) {
+    const flat = val.rows.slice(0, 3).map((r) => r.slice(0, 3).map((c) => text(c)).join(', ')).join('; ');
+    return `{${flat}${val.rows.length > 3 ? '; ...' : ''}}`;
+  }
+  if (isLambdaValue(val)) return `LAMBDA(${val.params.join(', ')})`;
+  return text(val);
+}
+
+/** Evaluates a formula bottom-up and returns step-by-step sub-expression results for Evaluate Formula UI. */
+export function evaluateFormulaSteps(
+  sheet: ExcelSheet,
+  formula: string,
+  workbook?: ExcelDocument,
+  currentRef?: string,
+): FormulaEvalStep[] {
+  if (!formula.startsWith('=')) {
+    return [{ step: 1, expr: formula, result: formula }];
+  }
+  const ctx = createContext(sheet, workbook, currentRef);
+  const steps: FormulaEvalStep[] = [];
+  const visit = (node: FormulaNode): EvalValue => {
+    switch (node.t) {
+      case 'num':
+      case 'str':
+      case 'bool':
+      case 'err':
+      case 'omitted':
+        return evaluateNode(node, ctx);
+      case 'ref':
+      case 'ident':
+      case 'range':
+      case 'colrange':
+      case 'rowrange':
+      case 'table': {
+        const res = evaluateNode(node, ctx);
+        steps.push({ step: steps.length + 1, expr: formatFormulaNode(node), result: formatEvalResult(res) });
+        return res;
+      }
+      case 'unary': {
+        visit(node.v);
+        const res = evaluateNode(node, ctx);
+        steps.push({ step: steps.length + 1, expr: formatFormulaNode(node), result: formatEvalResult(res) });
+        return res;
+      }
+      case 'binary': {
+        visit(node.a);
+        visit(node.b);
+        const res = evaluateNode(node, ctx);
+        steps.push({ step: steps.length + 1, expr: formatFormulaNode(node), result: formatEvalResult(res) });
+        return res;
+      }
+      case 'func': {
+        for (const arg of node.args) visit(arg);
+        const res = evaluateNode(node, ctx);
+        steps.push({ step: steps.length + 1, expr: formatFormulaNode(node), result: formatEvalResult(res) });
+        return res;
+      }
+      case 'call': {
+        visit(node.callee);
+        for (const arg of node.args) visit(arg);
+        const res = evaluateNode(node, ctx);
+        steps.push({ step: steps.length + 1, expr: formatFormulaNode(node), result: formatEvalResult(res) });
+        return res;
+      }
+      default: {
+        const res = evaluateNode(node, ctx);
+        steps.push({ step: steps.length + 1, expr: formatFormulaNode(node), result: formatEvalResult(res) });
+        return res;
+      }
+    }
+  };
+  try {
+    const ast = new Parser(tokenize(formula.slice(1))).parse();
+    visit(ast);
+  } catch (error) {
+    const code = isFormulaError(error) ? error.code : '#VALUE!';
+    steps.push({ step: steps.length + 1, expr: formula, result: code });
+  }
+  return steps;
+}
+
 export function evaluateFormulaDetailed(
   sheet: ExcelSheet,
   formula: string,

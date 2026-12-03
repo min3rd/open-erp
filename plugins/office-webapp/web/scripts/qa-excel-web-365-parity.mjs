@@ -317,7 +317,7 @@ try {
   assert(chartPaneCount === 1, `Expected Chart pane to close Stats pane, got ${chartPaneCount}`);
   await shot('excel-365-chart-pane.png');
   // Close chart pane
-  await evalJs(`document.querySelector('.op-excel-panes .op-chart-head button:last-child')?.click()`);
+  await evalJs(`document.querySelector('.op-excel-panes .op-info-head .op-icon-btn')?.click()`);
   await sleep(150);
   await evalJs(`document.querySelectorAll('.op-tab')[0]?.click()`);
   await sleep(150);

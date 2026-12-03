@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-52](./FEAT-52_excel_365_web_full_parity_and_missing_features.md) |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ưu tiên** | `Medium` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | [BUG-263](./BUG-263_excel_sheet_tab_ctx_unguarded_in_viewing_and_sheet_protect_fails_new_sheets.md), [TASK-475](./TASK-475_excel_canvas_grid_web_worker_calc.md) (`475-F47`, `475-F50`, `475-F59`) |
 | **Owner** | Frontend Developer Agent |
 
@@ -18,6 +18,16 @@
 
 ## 2. Acceptance Criteria
 
-- [ ] Threaded Comments hỗ trợ Reply/Resolve/Reopen/Prev/Next và lưu đúng vào `xl/threadedComments/` bên cạnh Notes (`xl/comments*.xml`).
-- [ ] Spelling, Accessibility, Performance panel chạy offline ở client, click từng mục nhảy đúng tới ô/biểu đồ mục tiêu.
-- [ ] Protect Sheet hỗ trợ mật khẩu, chọn quyền (vd: cho phép AutoFilter/Sort nhưng khóa sửa ô), `Pause Protection`, và khóa chính xác các ô có cờ `locked`.
+- [x] Threaded Comments hỗ trợ Reply/Resolve/Reopen/Prev/Next và lưu đúng vào `xl/threadedComments/` bên cạnh Notes (`xl/comments*.xml`).
+- [x] Spelling, Accessibility, Performance panel chạy offline ở client, click từng mục nhảy đúng tới ô/biểu đồ mục tiêu.
+- [x] Protect Sheet hỗ trợ mật khẩu, chọn quyền (vd: cho phép AutoFilter/Sort nhưng khóa sửa ô), `Pause Protection`, và khóa chính xác các ô có cờ `locked`.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.
+- **Review/protection**: threaded comments round-trip, spell/accessibility/performance scan, password + granular `Locked`/`Hidden` protection được kiểm bằng smoke và E2E `protect_sheet_locks_editing_and_ribbon`.

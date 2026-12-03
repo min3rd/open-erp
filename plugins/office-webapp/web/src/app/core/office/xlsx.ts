@@ -4,6 +4,9 @@ import type { CellStyle, ExcelCell, ExcelDataValidation, ExcelDocument, ExcelHyp
 import { parseExcelAnalysis } from './xlsx-analysis';
 import { parseCellStyleMap } from './excel-format';
 import { parseSheetComments } from './excel-comments';
+import { parseSheetThreads } from './excel-threads';
+import { parseSheetProtection } from './excel-names';
+import { parseExcelInk } from './excel-ink';
 
 export async function parseXlsx(buffer: ArrayBuffer | Uint8Array): Promise<ExcelDocument> {
   const zip = await readZip(buffer);
@@ -33,6 +36,12 @@ export async function parseXlsx(buffer: ArrayBuffer | Uint8Array): Promise<Excel
   }
   const document: ExcelDocument = { sheets, warnings, packageEntries: zip.entries, workbookRoot: sheetsNode ?? workbook };
   document.analysis = parseExcelAnalysis(zip.entries, document);
+  for (const stroke of parseExcelInk(zip.entries)) {
+    const sheet = document.sheets[stroke.sheetIndex];
+    if (!sheet) continue;
+    sheet.inkStrokes ??= [];
+    sheet.inkStrokes.push(stroke);
+  }
   return document;
 }
 
@@ -81,8 +90,9 @@ function parseSheet(name: string, bytes: Uint8Array, sharedStrings: string[], pa
   const freezeRow = Number(attr(pane, 'ySplit') ?? 0);
   const freezeCol = Number(attr(pane, 'xSplit') ?? 0);
   const sheet: ExcelSheet = { name, cells, maxRow, maxCol, merges, path, xmlRoot: worksheet };
-  if (findChild(worksheet, 'sheetProtection')) sheet.protected = true;
+  if (findChild(worksheet, 'sheetProtection')) parseSheetProtection(sheet);
   sheet.comments = parseSheetComments(entries, path);
+  sheet.threads = parseSheetThreads(entries, path);
   if (attr(pane, 'state') === 'frozen' && (freezeRow > 0 || freezeCol > 0)) {
     sheet.freeze = { row: freezeRow, col: freezeCol };
   }

@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Feature (Umbrella Excel 365 Web Completion) |
 | **Ưu tiên** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | [TASK-475](./TASK-475_excel_canvas_grid_web_worker_calc.md), [TR-S12-009](../08_testing/09_TR-S12-009_excel_full_ui_qa.md), [TR-S12-010](../08_testing/10_TR-S12-010_excel_ui_layout_and_panel_consistency_audit.md), [BUG-261](./BUG-261_excel_new_sheet_and_blank_workbook_missing_xml_root_data_loss.md)–[BUG-275](./BUG-275_excel_popovers_formula_hint_single_line_labels_and_page_view_defects.md) |
 | **Owner** | Developer Agent / Architect |
 
@@ -32,3 +32,12 @@
 
 - Tất cả bug `BUG-261`..`BUG-275` và 9 Task con `TASK-539`..`TASK-547` đạt `Done` sau QA thao tác thật qua CDP + kiểm chứng LibreOffice / Excel round-trip.
 - Zero `console.error`, `i18n:check:strict` 100%, và cổng hồi quy thị giác Word (`12/12`) + Excel đều xanh.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.

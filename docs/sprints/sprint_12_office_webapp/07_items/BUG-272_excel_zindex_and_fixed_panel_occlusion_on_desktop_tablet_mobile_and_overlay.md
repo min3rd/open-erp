@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (UI / Z-Index Layering / Responsive Layout Occlusion) |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | [`TASK-547`](./TASK-547_excel_ui_panel_design_system_unification_and_responsive_layout.md), [`BUG-262`](./BUG-262_excel_ribbon_horizontal_scrollbar_overlap_and_1280_single_clipping.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (`2026-12-02`, [TR-S12-010](../08_testing/10_TR-S12-010_excel_ui_layout_and_panel_consistency_audit.md)) |
@@ -51,7 +51,17 @@ Nhiều thành phần giao diện Excel đang đè chéo lên nhau do xung độ
 
 ## 5. Acceptance Criteria
 
-- [ ] Shared drawers (`Thông tin`, `Cài đặt`, `ERP`, `Chia sẻ`) trên Excel hiển thị đủ tiêu đề `.op-info-head` + nút đóng `✕` (`z-index` cao hơn Formula Bar, `top` nằm dưới Ribbon/dọc `.op-workspace` sạch sẽ không bị cắt chữ).
-- [ ] Tablet `1024×768`: mở bất kỳ panel Excel nào có `overlapsChrome.ribbon === null`, `overlapsChrome.statusbar === null`, `overlapsChrome.formulaBar === null`, `rect.bottom <= 768`, và Formula Bar không đè lên panel.
-- [ ] Mobile `390×844`: panel có `height: auto`, `rect.bottom <= 844` (`0px` tràn đáy).
-- [ ] Ribbon Tabs-Only Overlay và Tablet `1024×768` Ribbon có nút overflow `...`, không cắt 9 nút ở `1024px`.
+- [x] Shared drawers (`Thông tin`, `Cài đặt`, `ERP`, `Chia sẻ`) trên Excel hiển thị đủ tiêu đề `.op-info-head` + nút đóng `✕` (`z-index` cao hơn Formula Bar, `top` nằm dưới Ribbon/dọc `.op-workspace` sạch sẽ không bị cắt chữ).
+- [x] Tablet `1024×768`: mở bất kỳ panel Excel nào có `overlapsChrome.ribbon === null`, `overlapsChrome.statusbar === null`, `overlapsChrome.formulaBar === null`, `rect.bottom <= 768`, và Formula Bar không đè lên panel.
+- [x] Mobile `390×844`: panel có `height: auto`, `rect.bottom <= 844` (`0px` tràn đáy).
+- [x] Ribbon Tabs-Only Overlay và Tablet `1024×768` Ribbon có nút overflow `...`, không cắt 9 nút ở `1024px`.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.
+- **Regression**: `excel-ui-audit.json` ghi 0 `groupLabelsOccluded`, 0 `caretOcclusions`, 0 `clippedControls`; ảnh baseline `visual-excel/baseline` khớp 0.00%.

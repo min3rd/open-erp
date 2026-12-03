@@ -2,8 +2,10 @@
   <div class="op-xl-corner" [class.op-xl-corner-hidden]="!showHeadings" (pointerdown)="onCornerDown()">
     <svg class="op-xl-corner-tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M10 2v8H2z"/></svg>
   </div>
-  <canvas #colHeader class="op-xl-colheader" [class.op-xl-hidden]="!showHeadings" (pointerdown)="onColHeaderDown($event)" (pointermove)="onColHeaderHover($event)"></canvas>
-  <canvas #rowHeader class="op-xl-rowheader" [class.op-xl-hidden]="!showHeadings" (pointerdown)="onRowHeaderDown($event)" (pointermove)="onRowHeaderHover($event)"></canvas>
+  <canvas #colHeader class="op-xl-colheader" [class.op-xl-hidden]="!showHeadings"
+          (pointerdown)="onColHeaderDown($event)" (dblclick)="onColHeaderDblClick($event)" (pointermove)="onColHeaderHover($event)"></canvas>
+  <canvas #rowHeader class="op-xl-rowheader" [class.op-xl-hidden]="!showHeadings"
+          (pointerdown)="onRowHeaderDown($event)" (dblclick)="onRowHeaderDblClick($event)" (pointermove)="onRowHeaderHover($event)"></canvas>
   <canvas #gridCanvas class="op-xl-grid"></canvas>
   <div #scroller class="op-xl-scroller" tabindex="0"
        (scroll)="onScroll()" (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
@@ -26,18 +28,20 @@
   }
   <div class="op-xl-editor-layer" [class.op-xl-editor-open]="editing()">
     @if (editing(); as edit) {
-      <div #editor class="op-xl-editor" contenteditable="true" [style.left.px]="edit.left" [style.top.px]="edit.top"
-           [style.min-width.px]="edit.width" [style.min-height.px]="edit.height" [style.font-size.px]="edit.fontSize"
-           [style.font-family]="edit.fontFamily" [style.font-weight]="edit.bold ? 700 : 400"
-           [style.font-style]="edit.italic ? 'italic' : 'normal'"
-           [style.text-align]="edit.align"
-           (compositionstart)="onCompositionStart()"
-           (compositionend)="onCompositionEnd($event)"
-           (input)="onEditorInput($event)"
-           (click)="onEditorCaretMove()"
-           (keyup)="onEditorCaretMove()"
-           (keydown)="onEditorKeydown($event)"
-           (blur)="onEditorBlur()"></div>
+      <textarea #editor class="op-xl-editor" [style.left.px]="edit.left" [style.top.px]="edit.top"
+                [style.width.px]="edit.width" [style.min-width.px]="edit.width" [style.height.px]="edit.height" [style.min-height.px]="edit.height"
+                [style.font-size.px]="edit.fontSize"
+                [style.font-family]="edit.fontFamily" [style.font-weight]="edit.bold ? 700 : 400"
+                [style.font-style]="edit.italic ? 'italic' : 'normal'"
+                [style.text-align]="edit.align"
+                spellcheck="false"
+                (compositionstart)="onCompositionStart()"
+                (compositionend)="onCompositionEnd($event)"
+                (input)="onEditorInput($event)"
+                (click)="onEditorCaretMove()"
+                (keyup)="onEditorCaretMove()"
+                (keydown)="onEditorKeydown($event)"
+                (blur)="onEditorBlur()"></textarea>
     }
   </div>
 </div>

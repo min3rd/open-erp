@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-52](./FEAT-52_excel_365_web_full_parity_and_missing_features.md) |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ưu tiên** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | [TR-S12-010](../08_testing/10_TR-S12-010_excel_ui_layout_and_panel_consistency_audit.md), [BUG-271](./BUG-271_excel_statusbar_double_spacer_misalignment.md)–[BUG-275](./BUG-275_excel_popovers_formula_hint_single_line_labels_and_page_view_defects.md), [TASK-539](./TASK-539_excel_ribbon_overflow_function_library_find_replace_and_paste_special.md) |
 | **Owner** | Frontend Developer Agent |
 
@@ -35,6 +35,16 @@ Xử lý dứt điểm toàn bộ lỗi che phủ, sai layout, thiếu đồng b
 
 ## 3. Acceptance Criteria
 
-- [ ] Đóng toàn bộ `BUG-271`..`BUG-275` khi chạy lại `qa-excel-ui-layout-audit.mjs` (`0` lỗi console, `0` lỗi chồng che chrome trên `1440×900`, `1280×800`, Tablet `1024×768`, Mobile `390×844`).
-- [ ] `9/9` panel Excel vượt qua kiểm toán đồng nhất Fluent 2 (`closeIsIconBtn === true`, sticky header, CTA `#107c41`, `hasHorizontalOverflow === false`, Dark Mode tương phản >= `4.5:1`).
-- [ ] Kiểm tra ảnh chụp sau sửa cho mọi panel, shared drawer, overlay, popover và status bar.
+- [x] Đóng toàn bộ `BUG-271`..`BUG-275` khi chạy lại `qa-excel-ui-layout-audit.mjs` (`0` lỗi console, `0` lỗi chồng che chrome trên `1440×900`, `1280×800`, Tablet `1024×768`, Mobile `390×844`).
+- [x] `9/9` panel Excel vượt qua kiểm toán đồng nhất Fluent 2 (`closeIsIconBtn === true`, sticky header, CTA `#107c41`, `hasHorizontalOverflow === false`, Dark Mode tương phản >= `4.5:1`).
+- [x] Kiểm tra ảnh chụp sau sửa cho mọi panel, shared drawer, overlay, popover và status bar.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.
+- **Panel audit**: 9/9 panel + 3 shared drawer + ribbon overlay + status/formula bar đo tại 1440×900, 1280×800, 1024×768, 390×844; không còn label/group bị che, ribbon Home không còn scrollbar ngang.

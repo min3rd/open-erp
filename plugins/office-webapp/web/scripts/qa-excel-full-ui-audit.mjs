@@ -318,11 +318,12 @@ async function enterInFormulaBar(value, commitKey = 'Enter', modifiers = 0) {
 async function openSampleViaFileInput(sampleFileName) {
   // Click File -> Mở -> Mở từ máy tính, or first drop when initial screen
   await cdp('DOM.enable');
-  const filePath = path.join(samplesDir, sampleFileName);
-  const inputCheck = await evalJs(`Boolean(document.querySelector('.op-hidden-file'))`);
+  const filePath = path.isAbsolute(sampleFileName) ? sampleFileName : path.join(samplesDir, sampleFileName);
+  const displayName = path.basename(filePath);
+  const inputCheck = await evalJs(`Boolean(document.querySelector('.op-hidden-file, input.op-hidden-input[accept*=".xlsx"]'))`);
   if (inputCheck) {
     const docNode = await cdp('DOM.getDocument', { depth: -1 });
-    const q = await cdp('DOM.querySelector', { nodeId: docNode.root.nodeId, selector: '.op-hidden-file' });
+    const q = await cdp('DOM.querySelector', { nodeId: docNode.root.nodeId, selector: '.op-hidden-file, input.op-hidden-input[accept*=".xlsx"]' });
     if (q.nodeId) {
       await cdp('DOM.setFileInputFiles', { nodeId: q.nodeId, files: [filePath] });
     }
@@ -333,7 +334,7 @@ async function openSampleViaFileInput(sampleFileName) {
       const bin = atob(${JSON.stringify(b64)});
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const file = new File([bytes], ${JSON.stringify(sampleFileName)}, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const file = new File([bytes], ${JSON.stringify(displayName)}, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const dt = new DataTransfer();
       dt.items.add(file);
       (document.querySelector('.op-office-root') || document.body).dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
@@ -360,7 +361,7 @@ async function closeOverlays() {
   await pressKey('Escape');
   await sleep(60);
   await evalJs(`(() => {
-    document.querySelectorAll('.op-excel-panes .op-chart-head .op-text-btn:last-child, .op-excel-panes .op-chart-head button:last-child').forEach(b => b.click());
+    document.querySelectorAll('.op-excel-panes .op-info-head .op-icon-btn, .op-excel-panes .op-chart-head .op-text-btn:last-child, .op-excel-panes .op-chart-head button:last-child').forEach(b => b.click());
   })()`);
   if (await evalJs(`Boolean(document.querySelector('.op-popover'))`)) {
     const pt = await evalJs(`(() => {
@@ -736,7 +737,7 @@ try {
     recordStep('fill_handle_dblclick_autofill', b4Filled.length > 0, `B4 after B1:B2 dblclick fill handle='${b4Filled}'`, 'Medium');
 
     // 2.9 Trace Precedents + Show Formulas + Manual Calc
-    await clickSelectorReal('.op-tabstrip .op-tab', 3); // Formulas tab
+    await clickSelectorReal('.op-tabstrip .op-tab', 4); // Formulas tab
     await sleep(120);
     await selectByNameBox('B1');
     await clickSelectorReal('[data-id="excelTracePrecedents"]');
@@ -757,7 +758,7 @@ try {
 
     // Test double-click column border auto-fit + column header click on QA_Clean (after populated)
     // First apply List DV on D1:D3 via Data tab
-    await clickSelectorReal('.op-tabstrip .op-tab', 4); // Data tab
+    await clickSelectorReal('.op-tabstrip .op-tab', 5); // Data tab
     await sleep(140);
     await selectByNameBox('D1:D3');
     await clickSelectorReal('.op-rb-group[data-group="dataTools"] .op-rb', 0);
@@ -772,10 +773,9 @@ try {
       await clickSelectorReal('.op-pivot-panel .op-share-input', 1);
       await pressKey('a', 2);
       await insertImeText('Đạt,Không đạt,Chờ');
-      const applyBtnIdx = await evalJs(`[...document.querySelectorAll('.op-pivot-panel > button.op-text-btn')].length - 1`);
-      if (applyBtnIdx >= 0) await clickSelectorReal('.op-pivot-panel > button.op-text-btn', applyBtnIdx);
+      await clickSelectorReal('.op-pivot-panel .op-btn-primary');
       await sleep(150);
-      await clickSelectorReal('.op-pivot-panel .op-chart-head .op-text-btn'); // close
+      await clickSelectorReal('.op-pivot-panel .op-info-head .op-icon-btn'); // close
       await sleep(120);
     }
     await selectByNameBox('D1');
@@ -807,10 +807,9 @@ try {
       await pressKey('a', 2); await typeAsciiReal('1');
       await clickSelectorReal('.op-pivot-panel .op-share-input', 2);
       await pressKey('a', 2); await typeAsciiReal('10');
-      const applyIdx2 = await evalJs(`[...document.querySelectorAll('.op-pivot-panel > button.op-text-btn')].length - 1`);
-      if (applyIdx2 >= 0) await clickSelectorReal('.op-pivot-panel > button.op-text-btn', applyIdx2);
+      await clickSelectorReal('.op-pivot-panel .op-btn-primary');
       await sleep(120);
-      await clickSelectorReal('.op-pivot-panel .op-chart-head .op-text-btn');
+      await clickSelectorReal('.op-pivot-panel .op-info-head .op-icon-btn');
     }
     await selectByNameBox('E1');
     await enterInFormulaBar('999');
@@ -827,20 +826,22 @@ try {
     await sleep(200);
     const chartRendered = await evalJs(`Boolean(document.querySelector('.op-chart-panel .op-chart-svg'))`);
     await shot('excel-qa-chart-panel.png');
-    await clickSelectorReal('.op-chart-panel .op-chart-head button:last-child');
+    await clickSelectorReal('.op-chart-panel .op-info-head .op-icon-btn');
     recordStep('insert_chart_renders_svg', chartRendered, `chartRendered=${chartRendered}`, 'Medium');
 
     await clickSelectorReal('.op-rb-group[data-group="tables"] .op-rb', 0); // PivotTable
     await sleep(160);
     const pivotOpen = await evalJs(`Boolean(document.querySelector('.op-pivot-panel .op-pivot-zones'))`);
     await shot('excel-qa-pivot-panel.png');
-    await clickSelectorReal('.op-pivot-panel .op-chart-head .op-text-btn');
+    await clickSelectorReal('.op-pivot-panel .op-info-head .op-icon-btn');
     recordStep('insert_pivot_panel_opens', pivotOpen, `pivotOpen=${pivotOpen}`, 'Medium');
 
     // Sheet Protect enforcement test!
-    await clickSelectorReal('.op-tabstrip .op-tab', 5); // Review tab
+    await clickSelectorReal('.op-tabstrip .op-tab', 6); // Review tab
     await sleep(140);
     await clickSelectorReal('.op-rb-group[data-group="protect"] .op-rb', 0); // Protect Sheet
+    await sleep(150);
+    await clickSelectorReal('.op-excel-drawer .op-btn-primary');
     await sleep(150);
     await selectByNameBox('F1');
     const f1Pt = await gridCellScreenPoint(1, 6);
@@ -855,7 +856,7 @@ try {
     const boldDisabledWhenProtected = await evalJs(`Boolean(document.querySelector('[data-id="excelBold"]')?.disabled)`);
     recordStep('protect_sheet_locks_editing_and_ribbon', blockedTyping && boldDisabledWhenProtected, `blockedTyping=${blockedTyping} boldDisabled=${boldDisabledWhenProtected}`, 'High');
     // Unprotect sheet so persist & sweep continue normally
-    await clickSelectorReal('.op-tabstrip .op-tab', 5);
+    await clickSelectorReal('.op-tabstrip .op-tab', 6);
     await sleep(100);
     await clickSelectorReal('.op-rb-group[data-group="protect"] .op-rb', 0);
     await sleep(120);
@@ -1020,14 +1021,21 @@ try {
     const hasModeBtn = await evalJs(`Boolean(document.querySelector('.op-tabstrip-right .op-mode-trigger'))`);
     let viewingChecks = {};
     if (hasModeBtn) {
-      await clickSelectorReal('.op-tabstrip-right .op-mode-trigger');
-      await sleep(150);
-      const viewingOptIdx = await evalJs(`[...document.querySelectorAll('.op-popover button')].findIndex(b => /Chỉ xem|Viewing/i.test(b.textContent))`);
-      if (viewingOptIdx >= 0) {
-        await clickSelectorReal('.op-popover button', viewingOptIdx);
-        await sleep(200);
+      let dataModeAfterClick = null;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        await clickSelectorReal('.op-tabstrip-right .op-mode-trigger');
+        await sleep(160);
+        const viewingOptionCount = await evalJs(`document.querySelectorAll('.op-popover .op-popover-item').length`);
+        if (viewingOptionCount >= 2) {
+          await clickSelectorReal('.op-popover .op-popover-item', 1);
+          await sleep(220);
+        } else {
+          await pressKey('Escape');
+          await sleep(80);
+        }
+        dataModeAfterClick = await evalJs(`document.querySelector('.op-tabstrip-right .op-mode-trigger')?.getAttribute('data-mode')`);
+        if (dataModeAfterClick === 'viewing') break;
       }
-      const dataModeAfterClick = await evalJs(`document.querySelector('.op-tabstrip-right .op-mode-trigger')?.getAttribute('data-mode')`);
       console.log('VIEWING_MODE_AFTER_CLICK:', dataModeAfterClick);
       await selectByNameBox('G1');
       const g1Pt = await gridCellScreenPoint(1, 7);
@@ -1078,17 +1086,35 @@ try {
         });
       }
       // Restore Editing mode
-      await clickSelectorReal('.op-tabstrip-right .op-mode-trigger');
-      await sleep(120);
-      const editOptIdx = await evalJs(`[...document.querySelectorAll('.op-popover button')].findIndex(b => /Đang chỉnh|Editing/i.test(b.textContent))`);
-      if (editOptIdx >= 0) { await clickSelectorReal('.op-popover button', editOptIdx); await sleep(150); }
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const currentMode = await evalJs(`document.querySelector('.op-tabstrip-right .op-mode-trigger')?.getAttribute('data-mode')`);
+        if (currentMode === 'editing') break;
+        await clickSelectorReal('.op-tabstrip-right .op-mode-trigger');
+        await sleep(140);
+        const editingOptionCount = await evalJs(`document.querySelectorAll('.op-popover .op-popover-item').length`);
+        if (editingOptionCount >= 1) {
+          await clickSelectorReal('.op-popover .op-popover-item', 0);
+          await sleep(200);
+        } else {
+          await pressKey('Escape');
+          await sleep(80);
+        }
+      }
     }
     report.shellAndModes.viewingMode = viewingChecks;
 
     console.log('[PHASE] shell_and_modes: 4.4 routeDrivenState');
     // 4.4 Route-Driven State (F5 reload test for ?gridlines=0, ?headings=0, ?formulabar=0, ?drawer=excelFormat, ?dark=1, ?ribbon=single)
-    await clickSelectorReal('.op-tabstrip .op-tab', 6); // View tab
+    await clickSelectorReal('.op-tabstrip .op-tab', 7); // View tab
     await sleep(120);
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const activeAfterClick = await evalJs(`document.querySelector('.op-ribbon-excel')?.getAttribute('data-tab')`);
+      if (activeAfterClick === 'view') break;
+      await clickSelectorReal('.op-tabstrip .op-tab', 7);
+      await sleep(160);
+    }
+    const routeTabState = await evalJs(`({ active: document.querySelector('.op-ribbon-excel')?.getAttribute('data-tab'), tabs: [...document.querySelectorAll('.op-tabstrip .op-tab')].map(t => t.textContent.trim()), groups: [...document.querySelectorAll('.op-ribbon-excel .op-rb-group')].map(g => g.getAttribute('data-group')) })`);
+    console.log('ROUTE_TAB_STATE:', JSON.stringify(routeTabState));
     await clickSelectorReal('.op-rb-group[data-group="show"] .op-rb', 0); // Formula bar off
     await clickSelectorReal('.op-rb-group[data-group="show"] .op-rb', 1); // Gridlines off
     await clickSelectorReal('.op-rb-group[data-group="show"] .op-rb', 2); // Headings off
@@ -1177,18 +1203,13 @@ try {
       report.findings.push({ area: 'persist', name: 'excel_csv_export_missing_utf8_bom', severity: 'Medium', detail: `Exported CSV (${csvOut}) first 3 bytes are [${csvBytes[0]},${csvBytes[1]},${csvBytes[2]}], missing UTF-8 BOM (EF BB BF) required by 475-F39/AC-475-09` });
     }
 
-    // Reopen exported xlsx via File input
+    // Reopen exported xlsx via File input or drop
     let reopenOk = false;
     let e2Preserved = '';
     if (xlsxOut) {
       await cdp('Page.navigate', { url: baseUrl });
       await sleep(1100);
-      const docNode = await cdp('DOM.getDocument', { depth: -1 });
-      const q = await cdp('DOM.querySelector', { nodeId: docNode.root.nodeId, selector: '.op-hidden-file' });
-      if (q.nodeId) {
-        await cdp('DOM.setFileInputFiles', { nodeId: q.nodeId, files: [xlsxOut] });
-        await sleep(800);
-      }
+      await openSampleViaFileInput(xlsxOut);
       reopenOk = await evalJs(`Boolean(document.querySelector('.op-shell-excel op-excel-grid canvas'))`);
       if (reopenOk) {
         await selectByNameBox('E2');
@@ -1236,9 +1257,7 @@ try {
           blankExportBytes = fs.statSync(bp).size;
           await cdp('Page.navigate', { url: baseUrl });
           await sleep(900);
-          const dNode = await cdp('DOM.getDocument', { depth: -1 });
-          const qB = await cdp('DOM.querySelector', { nodeId: dNode.root.nodeId, selector: '.op-hidden-file' });
-          if (qB.nodeId) { await cdp('DOM.setFileInputFiles', { nodeId: qB.nodeId, files: [bp] }); await sleep(700); }
+          await openSampleViaFileInput(bp);
           blankExportSheets = await evalJs(`document.querySelectorAll('.op-sheet-tab').length`);
           break;
         }

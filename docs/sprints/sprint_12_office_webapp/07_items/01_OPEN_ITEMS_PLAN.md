@@ -116,9 +116,9 @@
 ## 4. Cách kiểm chứng mỗi gói (gate chung)
 
 ```bash
-npm run office:test                                         # 578 passed, 0 failed
+npm run office:test                                         # 639 passed, 0 failed
 npm run office:server:test                                  # 16 passed; PostgreSQL/MinIO skip khi Docker tắt
-node plugins/office-webapp/web/scripts/qa-i18n-keys.mjs     # 1243 key x 13 locale + standalone, 0 missing
+node plugins/office-webapp/web/scripts/qa-i18n-keys.mjs     # 1539 key x 13 locale + standalone, 0 missing
 npm run i18n:check:strict                                   # web & mobile 3266 keys, 0 missing
 npm run office:ui:build && npm run mobile:build             # build Web + Mobile PASS
 node plugins/office-webapp/web/scripts/qa-word-authoring-e2e.mjs   # exit 0, COM_OK=True
@@ -130,6 +130,7 @@ node plugins/office-webapp/web/scripts/qa-word-merged-cells.mjs    # cần stati
 
 Riêng P2 thêm: `npm run office:server:test` trên PostgreSQL + MinIO thật (`docker compose up -d postgres-primary minio`). Gate backend 2026-11-29 đạt **20/20, 0 skip**; không còn bug backend `Resolved`.
 Riêng P5 thêm: `qa-parity-capture.mjs verify546 base` giữ nguyên `546` trang (`errors: 0`).
+Riêng Excel (2026-12-03): `qa-excel-full-ui-audit.mjs` (authoring/ribbon_sweep/shell_and_modes/persist/visual_mobile_dark) **0 finding**, `qa-excel-ui-layout-audit.mjs` **0 occlusion**, `qa-excel-visual-regression.mjs` **12/12 drift 0.00%**, `npm run office:evidence:excel` **505 hàm/1.010 case**, recalc 10k **224 ms**.
 
 ## 5. Lịch sử cập nhật
 
@@ -222,3 +223,22 @@ Bảng trạng thái ở §8 đã cũ; số liệu cuối cùng nằm trong [TR-
 | Gate tự động | `TASK-537`, `TASK-538` | `Done` — `office:ui:visual` + baseline đo/ảnh, 12/12 ảnh ≤ 3% |
 
 Tổng ma trận chức năng: **453 bước, 0 failed**. QA thị giác: **117 surface, 135 Low, 0 Critical/High/Medium**. **Sprint DoD phần Word đạt** (0 item `Critical`/`High`).
+
+---
+
+## 10. Chốt đợt 4 — `2026-12-03` (Excel)
+
+Toàn bộ 26 item Excel `Open` của đợt QA `2026-12-01`..`2026-12-02` đã được rà và sửa trong đợt "fix nốt bug/task/feature phần Excel". Chi tiết kiểm chứng xem [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+
+| Nhóm | Item | Trạng thái sau đợt sửa |
+| :--- | :--- | :--- |
+| Mất dữ liệu / OOXML | `BUG-261`, `BUG-263` | `Resolved` — sheet mới có `xmlRoot`/`path`; Protect/DV/CF/Table hoạt động; save/reopen giữ 3 sheet |
+| Ribbon / responsive | `BUG-262`, `BUG-265` | `Resolved` — Home 1440 hết scrollbar, nhóm `Chỉnh sửa` hiển thị; mobile 390 không overflow, 0 target < 40px |
+| Data Validation / dữ liệu | `BUG-264`, `BUG-267`..`BUG-269` | `Resolved` — DV 3 tab + Stop alert, autofilter, autofit/header select, URL sync, formula bar ngày đúng |
+| Chart / panel / chrome | `BUG-270`..`BUG-275` | `Resolved` — chart, status bar, z-index/docking, panel Fluent 2, data/format panel, popover/hint/single-line/page view |
+| Tính năng Excel Web | `TASK-539`..`TASK-547` | `Done` — ribbon/function library, CF, DV/Data Tools, Table/Slicer/Chart/Media, Page Layout/Print/`.xls`, Review/threaded comments/protection, View/Ink, Worker calc, panel design system |
+| Nền tảng | `TASK-475`, `FEAT-52` | `Done` — canvas grid + worker; 505 hàm/1.010 case; 10k formula recalc 224 ms; visual gate Excel |
+
+**Kiểm chứng cuối**: build PASS; smoke `639 passed, 0 failed`; `qa-excel-full-ui-audit.mjs` authoring `19/19`, classic `83` + single `68` control, `0` finding, `0` console/page error; `qa-excel-ui-layout-audit.mjs` `0` occlusion; visual regression `12/12` drift `0.00%`; i18n `missing=0 extra=0`.
+
+**Sprint DoD phần Excel đạt** (0 item `Critical`/`High`/`Medium` còn Open). Sprint 12 vẫn chưa đóng toàn bộ vì PowerPoint/PDF còn `Open` ngoài phạm vi đợt này.

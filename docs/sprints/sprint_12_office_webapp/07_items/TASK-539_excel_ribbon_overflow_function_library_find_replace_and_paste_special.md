@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-52](./FEAT-52_excel_365_web_full_parity_and_missing_features.md) |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ưu tiên** | `High` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | [BUG-262](./BUG-262_excel_ribbon_horizontal_scrollbar_overlap_and_1280_single_clipping.md), [TASK-475](./TASK-475_excel_canvas_grid_web_worker_calc.md) (`475-F23`, `475-F60`, `475-F62`) |
 | **Owner** | Frontend Developer Agent |
 
@@ -30,3 +30,12 @@
 - [ ] `Find & Replace` hỗ trợ Tìm & Thay thế từng ô / tất cả (`Ctrl+H`) với Undo trọn gói; `Go To Special` chọn chính xác tất cả ô `Constants` / `Formulas` / `Blanks` / `Comments`.
 - [ ] Menu dropdown dưới `Paste` cho phép `Paste Values Only` (tách bỏ công thức giữ kết quả), `Paste Formulas`, `Paste Formatting`, `Transpose`.
 - [ ] Tab `Công thức` có 6 nhóm Function Library dropdown chọn trực tiếp hàm vào Formula Bar + gợi ý tham số.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs --phase=all` — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.

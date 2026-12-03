@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (UI / Visual Polish & Chart Usability) |
 | **Mức độ** | `Low` |
-| **Trạng thái** | `Open` |
+| **Trạng thái** | `Resolved` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
 | **Phụ thuộc** | `TASK-475` (`475-F46`), `TASK-542` |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Agent (`2026-12-01`, [TR-S12-009](../08_testing/09_TR-S12-009_excel_full_ui_qa.md)) |
@@ -20,5 +20,14 @@
 
 ## 2. Acceptance Criteria
 
-- [ ] Mở `Chèn ▸ Biểu đồ` khi đang chọn một bảng/vùng bất kỳ tự suy luận series/categories từ vùng chọn; vẽ đúng baseline trục `0` với số âm; tách nút `Đóng` ra góc phải chuẩn `.op-chart-head` như các panel khác.
-- [ ] Nâng chiều cao vùng nhấn `.op-rb-combo-btn` lên `>= 20px` và bỏ giới hạn chiều rộng cứng khiến nút ở Single-Line tab Trợ giúp bị cắt chữ `...`.
+- [x] Mở `Chèn ▸ Biểu đồ` khi đang chọn một bảng/vùng bất kỳ tự suy luận series/categories từ vùng chọn; vẽ đúng baseline trục `0` với số âm; tách nút `Đóng` ra góc phải chuẩn `.op-chart-head` như các panel khác.
+- [x] Nâng chiều cao vùng nhấn `.op-rb-combo-btn` lên `>= 20px` và bỏ giới hạn chiều rộng cứng khiến nút ở Single-Line tab Trợ giúp bị cắt chữ `...`.
+
+## Xác minh hoàn tất (2026-12-03)
+
+- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
+- **Smoke**: `npm run office:test` — 639 passed, 0 failed.
+- **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
+- **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
+- **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.

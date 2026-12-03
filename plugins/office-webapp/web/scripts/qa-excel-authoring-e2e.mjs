@@ -606,7 +606,7 @@ try {
     btns[btns.length - 1]?.click();
   })()`);
   await sleep(160);
-  await evalJs(`document.querySelector('.op-pivot-panel .op-chart-head .op-text-btn')?.click()`);
+  await evalJs(`document.querySelector('.op-pivot-panel .op-info-head .op-icon-btn')?.click()`);
   await sleep(160);
 
   await goToRef('B2');

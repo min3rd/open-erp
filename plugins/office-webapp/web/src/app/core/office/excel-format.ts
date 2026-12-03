@@ -341,6 +341,12 @@ export function styleOfCell(cell: ExcelCell | undefined): CellStyle {
   return cell?.style ?? {};
 }
 
+export function isDateOrTimeFormat(format: string | undefined): boolean {
+  if (!format || format === 'General') return false;
+  const lower = format.toLowerCase();
+  return lower.includes('yy') || lower.includes('dd') || lower.includes('h:mm');
+}
+
 export function cellDisplayValue(cell: ExcelCell): string {
   if (cell.type === 'boolean') {
     return cell.value.toUpperCase() === 'FALSE' || cell.value === '0' ? 'FALSE' : 'TRUE';

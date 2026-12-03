@@ -197,6 +197,36 @@ async function clickSelectorReal(selector, idx = 0, scrollFirst = false) {
 async function clickTabByIndex(idx) {
   return await clickSelectorReal('.op-tab', idx);
 }
+async function isClassicRibbonVisible() {
+  return await evalJs(`(() => {
+    const ribbon = document.querySelector('.op-ribbon-excel');
+    if (!ribbon) return false;
+    if (ribbon.classList.contains('op-ribbon-tabs-only')) return false;
+    if (ribbon.classList.contains('op-ribbon-overlay')) return false;
+    if (ribbon.classList.contains('op-ribbon-single')) return false;
+    const group = ribbon.querySelector('.op-rb-group[data-group="editing"]');
+    if (!group) return false;
+    const rect = group.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  })()`);
+}
+async function ensureClassicRibbon() {
+  if (await isClassicRibbonVisible()) return;
+  await clickTabByIndex(0);
+  await sleep(140);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (!(await evalJs(`Boolean(document.querySelector('.op-ribbon-display-btn'))`))) {
+      await clickTabByIndex(0);
+      await sleep(140);
+    }
+    await clickSelectorReal('.op-ribbon-display-btn');
+    await sleep(140);
+    await clickSelectorReal('.op-popover .op-popover-item', 1);
+    await sleep(220);
+    if (await isClassicRibbonVisible()) return;
+  }
+  throw new Error('Unable to restore classic ribbon');
+}
 const KEY_CODES = { Enter: 13, Tab: 9, Escape: 27, Backspace: 8 };
 async function pressKey(key, modifiers = 0) {
   const vk = KEY_CODES[key] ?? (key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0);
@@ -238,7 +268,7 @@ async function closeAllExcelPanelsAndMenus() {
   await pressKey('Escape');
   await sleep(40);
   await evalJs(`(() => {
-    document.querySelectorAll('.op-excel-panes .op-chart-head button:last-child, .op-info-drawer .op-info-head .op-icon-btn, .op-erp-drawer .op-info-head .op-icon-btn').forEach(b => b.click());
+    document.querySelectorAll('.op-excel-panes .op-info-head .op-icon-btn, .op-excel-panes .op-chart-head button:last-child, .op-info-drawer .op-info-head .op-icon-btn, .op-erp-drawer .op-info-head .op-icon-btn').forEach(b => b.click());
   })()`);
   await sleep(60);
 }
@@ -455,6 +485,7 @@ try {
     const slugMap = {
       'Trang chủ': 'tab-home-1440.png',
       'Chèn': 'tab-insert-1440.png',
+      'Vẽ': 'tab-draw-1440.png',
       'Bố cục trang': 'tab-pagelayout-1440.png',
       'Công thức': 'tab-formulas-1440.png',
       'Dữ liệu': 'tab-data-1440.png',
@@ -502,10 +533,7 @@ try {
   await shot('ribbon-overlay-1440.png');
 
   // Restore Classic Ribbon
-  await clickSelectorReal('.op-ribbon-display-btn');
-  await sleep(120);
-  await clickSelectorReal('.op-popover .op-popover-item', 1); // Dải băng truyền thống
-  await sleep(180);
+  await ensureClassicRibbon();
   await clickTabByIndex(0);
 
   // =========================================================================
@@ -518,11 +546,12 @@ try {
     { name: 'table', open: async () => { await clickTabByIndex(1); await clickSelectorReal('.op-rb-group[data-group="tables"] .op-rb', 1); }, shot: 'panel-table-1440.png' },
     { name: 'pivot', open: async () => { await clickTabByIndex(1); await clickSelectorReal('.op-rb-group[data-group="tables"] .op-rb', 0); }, shot: null },
     { name: 'chart', open: async () => { await clickTabByIndex(1); await clickSelectorReal('.op-rb-group[data-group="illustrations"] .op-rb', 0); }, shot: null },
-    { name: 'dv', open: async () => { await clickTabByIndex(4); await clickSelectorReal('.op-rb-group[data-group="dataTools"] .op-rb', 0); }, shot: 'panel-dv-1440.png' },
+    { name: 'dv', open: async () => { await clickTabByIndex(5); await clickSelectorReal('.op-rb-group[data-group="dataTools"] .op-rb', 0); }, shot: 'panel-dv-1440.png' },
     { name: 'excelComments', open: async () => { await clickSelectorReal('[data-id="toggleExcelComments"]'); }, shot: 'panel-comments-1440.png' },
     { name: 'excelStats', open: async () => { await clickSelectorReal('.op-excel-stats-btn'); }, shot: 'panel-stats-1440.png' },
   ];
 
+  await ensureClassicRibbon();
   for (const p of panelTriggers) {
     await closeAllExcelPanelsAndMenus();
     await p.open();
@@ -565,7 +594,7 @@ try {
   await sleep(80);
 
   // Info drawer (from Help tab -> Thông tin)
-  await clickTabByIndex(7);
+  await clickTabByIndex(8);
   await clickSelectorReal('.op-rb-group[data-group="help"] .op-rb', 1);
   await sleep(180);
   audit.sharedDrawers1440.push(await measureActivePanel('infoDrawer', '1440x900'));
@@ -584,7 +613,14 @@ try {
   await sleep(200);
   await clickTabByIndex(0);
   audit.ribbonHomeTablet1024 = await measureRibbonState(tabMeta[0].text, 'classic-1024');
-  await clickSelectorReal('[data-id="excelFormat"]', 0, true);
+  const fmtVisible = await evalJs(`(() => { const r = document.querySelector('[data-id="excelFormat"]')?.getBoundingClientRect(); return Boolean(r && r.width > 0); })()`);
+  if (fmtVisible) {
+    await clickSelectorReal('[data-id="excelFormat"]', 0, true);
+  } else {
+    await clickSelectorReal('.op-rb-overflow', 0, true);
+    await sleep(120);
+    await clickSelectorReal('[data-command="excelCmd:excel.format"]', 0, true);
+  }
   await sleep(200);
   audit.panelTablet1024 = await measureActivePanel('excelFormat-tablet', '1024x768');
   await shot('panel-format-tablet-1024.png');
@@ -648,6 +684,7 @@ try {
   await sleep(100);
 
   // Popovers check
+  await ensureClassicRibbon();
   const popoverCases = [
     { name: 'excelFontPicker', open: async () => { await clickTabByIndex(0); await clickSelectorReal('.op-rb-combo-font .op-rb-combo-btn'); } },
     { name: 'excelFontSizePicker', open: async () => { await clickTabByIndex(0); await clickSelectorReal('.op-rb-combo-size .op-rb-combo-btn'); } },
@@ -661,9 +698,9 @@ try {
     { name: 'excelClear', open: async () => { await clickTabByIndex(0); await clickSelectorReal('[data-id="excelClear"]'); } },
     { name: 'excelAutoSum', open: async () => { await clickTabByIndex(0); await clickSelectorReal('[data-id="excelAutoSum"]'); } },
     { name: 'excelSortMenu', open: async () => { await clickTabByIndex(0); await clickSelectorReal('[data-id="excelSort"]'); } },
-    { name: 'excelFreeze', open: async () => { await clickTabByIndex(6); await clickSelectorReal('.op-rb-group[data-group="window"] .op-rb'); } },
+    { name: 'excelFreeze', open: async () => { await clickTabByIndex(7); await clickSelectorReal('.op-rb-group[data-group="window"] .op-rb'); } },
     { name: 'excelAllSheets', open: async () => { await clickSelectorReal('.op-sheet-nav .op-rb-pop-trigger'); }, shot: 'popover-all-sheets-1440.png' },
-    { name: 'excelInsertFn', open: async () => { await clickTabByIndex(3); await clickSelectorReal('[data-id="excelInsertFn"]'); }, shot: 'popover-insert-fn-1440.png' },
+    { name: 'excelInsertFn', open: async () => { await clickTabByIndex(4); await clickSelectorReal('[data-id="excelInsertFn"]'); }, shot: 'popover-insert-fn-1440.png' },
   ];
 
   for (const pop of popoverCases) {
@@ -698,7 +735,7 @@ try {
   await pressKey('Escape');
 
   // View Modes: Page Layout & Page Break Preview
-  await clickTabByIndex(6);
+  await clickTabByIndex(7);
   await clickSelectorReal('.op-rb-group[data-group="views"] .op-rb', 1);
   await sleep(250);
   audit.viewModes1440.push(await evalJs(`({ mode: 'pageLayout', gridClass: document.querySelector('op-excel-grid .op-xl')?.className ?? '' })`));
@@ -725,7 +762,7 @@ try {
   await shot('statusbar-mobile-390.png');
 
   // Open DV panel on mobile
-  await clickSelectorReal('.op-tab', 4, true);
+  await clickSelectorReal('.op-tab', 5, true);
   await sleep(100);
   await clickSelectorReal('.op-rb-group[data-group="dataTools"] .op-rb', 0, true);
   await sleep(200);

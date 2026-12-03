@@ -1,5 +1,7 @@
 # TR-S12-010: Kiểm toán Giao diện, Layout, Lỗi Bị Che Phủ & Tính Đồng Nhất Panel/Ribbon trên Excel Web (`BUG-271`..`BUG-275`, `TASK-547`)
 
+> **Cập nhật `2026-12-03`**: Toàn bộ item trong báo cáo này đã được sửa và QA sign-off tại [TR-S12-011](./11_TR-S12-011_excel_defect_fix_signoff.md) — **Excel gate PASS**. Nội dung dưới đây giữ nguyên làm baseline lịch sử.
+
 | Trường | Giá trị |
 | :--- | :--- |
 | **ID** | `TR-S12-010` |
