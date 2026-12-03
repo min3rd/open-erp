@@ -28,7 +28,9 @@ Hoàn thiện trải nghiệm đa nền tảng Desktop + Mobile, kiểm thử ha
 | Task ID | Tên Task | Trạng thái | Phụ thuộc | File chi tiết |
 | :--- | :--- | :--- | :--- | :--- |
 | `TASK-477` | Trình xem PDF Thuần TypeScript/Canvas & Giao diện Mobile Ionic Read-Only (`390×844`) | `Open` | `TASK-472`, `TASK-473` | [TASK-477](./TASK-477_pdf_client_viewer_and_mobile_ionic_viewer.md) |
-| `TASK-478` | Kiểm thử Trình duyệt Hai Chế độ (Desktop/Mobile), Ảnh minh chứng & Cập nhật Tài liệu Hướng dẫn | `Open` | `TASK-474`, `TASK-475`, `TASK-476`, `TASK-477` | [TASK-478](./TASK-478_dual_mode_qa_screenshots_and_user_guides.md) |
+| `TASK-478` | Kiểm thử Trình duyệt Hai chế độ (Desktop/Mobile), Ảnh minh chứng & Cập nhật Tài liệu Hướng dẫn | `Open` — phần PowerPoint tạm hoãn 2026-12-03 | `TASK-474`, `TASK-475`, `TASK-476`, `TASK-477` | [TASK-478](./TASK-478_dual_mode_qa_screenshots_and_user_guides.md) |
+
+> **Cập nhật 2026-12-03:** Phần PowerPoint của `TASK-478` tạm hoãn cùng `TASK-476` theo yêu cầu trực tiếp của chủ dự án; các phần Word/Excel/PDF vẫn tiếp tục. `FEAT-51` chưa đóng cho tới khi PDF hoàn tất và PowerPoint được mở lại hoặc scope được chốt lại.
 
 ---
 

@@ -5,7 +5,7 @@
 | **ID** | `PLAN-S12-OPEN` |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ngày lập** | `2026-11-27` |
-| **Nguồn số liệu** | 62 item trong `07_items/`: **47 Done** (nhóm Word sau QA backend 2026-11-29), **4 Resolved** (`BUG-237` — fix ribbon Trang chủ; `BUG-238` — layout tổng thể + ribbon 9 tab còn lại; `BUG-239` — vỏ panel/lớp phủ/bố cục editor; `TASK-534` — đào sâu Vẽ/Thiết kế/Thư tín; chờ QA ký `Done`), **11 Open** (FEAT/TASK ngoài Word) |
+| **Nguồn số liệu** | 62 item trong `07_items/`: **47 Done** (nhóm Word sau QA backend 2026-11-29), **4 Resolved** (`BUG-237` — fix ribbon Trang chủ; `BUG-238` — layout tổng thể + ribbon 9 tab còn lại; `BUG-239` — vỏ panel/lớp phủ/bố cục editor; `TASK-534` — đào sâu Vẽ/Thiết kế/Thư tín; chờ QA ký `Done`), **11 Open** (FEAT/TASK ngoài Word; trong đó `TASK-476` PowerPoint **tạm dừng từ 2026-12-03**, chuyển backlog ngoài phạm vi đóng Sprint 12) |
 | **Owner** | Điều phối viên (Developer Agent thực thi từng gói) |
 | **Liên quan** | [00_ITEM_REVIEW_S12.md](./00_ITEM_REVIEW_S12.md), [00_READING_GUIDE.md](../00_READING_GUIDE.md) |
 
@@ -94,8 +94,8 @@
 ### P6 — Đóng umbrella Feature/Task (12 item)
 | Item | Ghi chú |
 | :--- | :--- |
-| FEAT-48..51 | Feature cha; chỉ đóng khi P1–P5 và phần Excel/PPT/QA gate hoàn tất |
-| TASK-471..478 | `TASK-474` (Word) đã **`Done` (QA 2026-11-29)**; `TASK-475`/`TASK-476` (Excel/PPT) & QA gate giữ nguyên trạng thái riêng |
+| FEAT-48..51 | Feature cha; FEAT-48/49/51 đóng theo PDF + QA gate; FEAT-50 giữ `Open` vì PowerPoint tạm dừng 2026-12-03 (ngoài phạm vi đóng Sprint 12) |
+| TASK-471..478 | `TASK-474` (Word) đã **`Done` (QA 2026-11-29)**; `TASK-475` (Excel) đã **`Done` (QA 2026-12-03)**; `TASK-476` (PowerPoint) **⏸ tạm dừng 2026-12-03** — giữ `Open` trong backlog, ngoài phạm vi đóng Sprint 12; QA gate giữ nguyên trạng thái riêng |
 | BUG-236 | Nested table order + chiều cao ô bảng — **`Done` (QA 2026-11-29)** (trang 1 khớp XML/Word) |
 | TASK-533 | W-A21 final parity — **`Done` (QA 2026-11-29)**; body trang 2/27/545 lệch Word ≤ 0,5 px, 546 trang, bodyDice 0,9759; residual trang 510–520 được chấp nhận trong `TR-S12-005` |
 
@@ -241,4 +241,21 @@ Toàn bộ 26 item Excel `Open` của đợt QA `2026-12-01`..`2026-12-02` đã 
 
 **Kiểm chứng cuối**: build PASS; smoke `639 passed, 0 failed`; `qa-excel-full-ui-audit.mjs` authoring `19/19`, classic `83` + single `68` control, `0` finding, `0` console/page error; `qa-excel-ui-layout-audit.mjs` `0` occlusion; visual regression `12/12` drift `0.00%`; i18n `missing=0 extra=0`.
 
-**Sprint DoD phần Excel đạt** (0 item `Critical`/`High`/`Medium` còn Open). Sprint 12 vẫn chưa đóng toàn bộ vì PowerPoint/PDF còn `Open` ngoài phạm vi đợt này.
+**Sprint DoD phần Excel đạt** (0 item `Critical`/`High`/`Medium` còn Open). Sprint 12 vẫn chưa đóng toàn bộ vì PDF còn `Open`; PowerPoint đã tạm dừng theo §11 (ngoài phạm vi đóng Sprint 12).
+
+---
+
+## 11. Tạm dừng phần PowerPoint — `2026-12-03`
+
+| Trường | Giá trị |
+| :--- | :--- |
+| **Quyết định** | Tạm dừng toàn bộ phạm vi PowerPoint của Sprint 12 |
+| **Người quyết định / nguồn** | Chủ dự án — yêu cầu trực tiếp ngày `2026-12-03` |
+| **Hiệu lực** | `TASK-476` và toàn bộ phần PowerPoint của `FEAT-50`, `TASK-478` **ra khỏi phạm vi đóng Sprint 12**; không tính `Done`, không dùng `Deferred` (mức `High`) |
+| **Trạng thái item** | `TASK-476` giữ `Open` trong **backlog**; `FEAT-50` giữ `Open`; `TASK-478` tiếp tục phần Word/Excel/PDF trong sprint và hoãn phần QA/ảnh/User Guide PowerPoint |
+| **Giữ nguyên** | Toàn bộ FR/AC/đặc tả `TASK-476`, `AC-12`, `R6`; mã PPT hiện có (`ppt-model`, `pptx-codec`, `ppt-edit`, `ppt-effects`, `pptx-save`, UI PPT) — **không xoá, không hồi quy** |
+| **Không ảnh hưởng** | Word và Excel giữ nguyên gate đã ký (`TR-S12-005`, `TR-S12-011`); PDF (`TASK-477`) tiếp tục theo kế hoạch |
+| **Điều kiện tiếp tục** | Chủ dự án mở lại ưu tiên, chốt mốc/nguồn lực; trước khi sửa tiếp phải chạy baseline `office:test`, `office:ui:build` và QA PPT hiện có |
+| **Tác động DoD** | Sprint 12 chỉ còn phụ thuộc PDF và phần QA/tài liệu in-scope của `TASK-478`; phần PPT của `TASK-476`/`TASK-478` chuyển backlog. PM phải ghi rõ PowerPoint là **scope tạm hoãn được chủ dự án phê duyệt**, không được coi `TASK-476`/`TASK-478` là `Done` |
+
+**Việc cần làm khi tiếp tục**: mở lại `TASK-476` theo đặc tả 0.4 (không tạo ID mới), chạy baseline test/QA, rà lại `TASK-478` cho phần ảnh/User Guide PPT, rồi mới lập kế hoạch sprint chứa PowerPoint.

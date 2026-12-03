@@ -6,12 +6,14 @@
 | **Thuộc Feature** | [FEAT-50](./FEAT-50_word_excel_powerpoint_editors.md) |
 | **Loại** | Frontend Domain Editor (PowerPoint `.pptx`, `.ppt` read-only) |
 | **Ưu tiên** | High |
-| **Trạng thái** | `Open` — đặc tả chi tiết 0.2, chờ chủ dự án review |
+| **Trạng thái** | ⏸ **Tạm dừng (On Hold) từ 2026-12-03** — chuyển ra khỏi phạm vi đóng Sprint 12 theo yêu cầu trực tiếp của chủ dự án; giữ `Open` trong backlog, **không** tính `Done`/`Deferred` |
 | **Phụ thuộc** | [TASK-472](./TASK-472_pure_ts_zero_third_party_binary_core.md), [TASK-473](./TASK-473_office_shell_ribbon_file_menu_storage_bridge.md) |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md), [ADR-S12-002](../05_solutions/03_ADR-S12-002_m365_hybrid_canvas_dom_rendering.md), [BENCH-S12-002](../03_benchmarks/02_BENCH-S12-002_m365_live_ui_verification.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |
 
 ---
+
+> **Quyết định tạm dừng 2026-12-03:** Toàn bộ phạm vi PowerPoint của Sprint 12 dừng triển khai theo yêu cầu trực tiếp của chủ dự án. `TASK-476` giữ `Open` trong backlog (không `Done`, không `Deferred`), không còn là điều kiện đóng Sprint 12. Đặc tả FR/AC và mã hiện có (`ppt-model`, `pptx-codec`, `ppt-edit`, `ppt-effects`, `pptx-save`, UI PPT) **giữ nguyên, không xoá**; khi mở lại phải chạy baseline test/QA trước khi sửa tiếp. `TASK-478` hoãn phần QA/ảnh/User Guide PowerPoint theo. Điều kiện tiếp tục: chủ dự án mở lại ưu tiên và chốt mốc/nguồn lực.
 
 ## 0. Kết quả bàn giao
 
@@ -225,3 +227,4 @@
 | 0.2 | 2026-11-15 | Đặc tả 32 FR, hình học stage/overlay, 13 AC, phạm vi loại trừ | Architect; BENCH-S12-002/003 |
 | 0.3 | 2026-11-15 | Thêm đủ transition (gồm Morph) + animation + Animation Pane + preview (`F33–F38`, `AC-14–AC-17`) theo quyết định R6 | Chủ dự án; 8 câu hỏi tương tác |
 | 0.4 | 2026-11-15 | Phủ sóng đầy đủ client: SmartArt, Icons, Chart, Video/Audio, Cameo, theme/master/layout, header/footer, Presenter View, custom show, comments, proofing/accessibility, immersive, ink, find, text/table/picture, group (`F39–F55`, `AC-18–AC-25`) | Chủ dự án; AUDIT-S12-001 |
+| 0.5 | 2026-12-03 | **Tạm dừng toàn bộ phạm vi PowerPoint của Sprint 12**: giữ `Open` trong backlog, không tính `Done`/`Deferred`, ra khỏi điều kiện đóng Sprint 12; FR/AC và mã hiện có giữ nguyên; `TASK-478` hoãn phần PPT theo; điều kiện tiếp tục do chủ dự án quyết định | Chủ dự án; yêu cầu trực tiếp 2026-12-03 |

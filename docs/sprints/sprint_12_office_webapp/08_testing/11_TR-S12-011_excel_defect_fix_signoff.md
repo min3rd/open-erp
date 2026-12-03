@@ -91,3 +91,10 @@
 | :--- | :--- | :--- |
 | QA Agent | **PASS gate Excel Web** — 0 `Critical`/`High`/`Medium`; 26 item Excel `Resolved`/`Done` | `2026-12-03` |
 | Developer Agent | Đã bàn giao mã + evidence; không commit (theo chỉ thị) | `2026-12-03` |
+
+---
+
+## 7. Phụ lục trạng thái sau ký — 2026-12-03
+
+- **PowerPoint tạm dừng** theo yêu cầu trực tiếp của chủ dự án: `TASK-476` giữ `Open` trong backlog, ra khỏi phạm vi đóng Sprint 12 (không tính `Done`/`Deferred`). Kết quả Excel trong báo cáo này không thay đổi.
+- **PDF** vẫn `Open` và tiếp tục theo `TASK-477`.

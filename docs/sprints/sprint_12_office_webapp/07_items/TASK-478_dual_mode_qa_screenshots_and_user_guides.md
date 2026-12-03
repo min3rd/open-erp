@@ -6,12 +6,14 @@
 | **Thuộc Feature** | [FEAT-51](./FEAT-51_pdf_viewer_mobile_ionic_viewer_e2e_docs.md) |
 | **Loại** | QA Verification & Documentation |
 | **Ưu tiên** | High |
-| **Trạng thái** | `Open` — đặc tả chi tiết 0.2, chờ chủ dự án review |
+| **Trạng thái** | `Open` — đặc tả chi tiết 0.2, chờ chủ dự án review · **phần PowerPoint tạm hoãn 2026-12-03** theo `TASK-476` |
 | **Phụ thuộc** | `TASK-474`, `TASK-475`, `TASK-476`, `TASK-477` |
 | **Owner** | Developer Agent (soạn) / QA Agent (thực thi) |
 | **Tài liệu nguồn** | [CONF-S12-001](../04_confirmation/01_CONF-S12-001_sprint_12_scope_and_ac.md), [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md), [BENCH-S12-002](../03_benchmarks/02_BENCH-S12-002_m365_live_ui_verification.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |
 
 ---
+
+> **Cập nhật 2026-12-03:** Phần QA/ảnh/User Guide **PowerPoint** của task này tạm hoãn cùng `TASK-476` (chủ dự án yêu cầu tạm dừng phạm vi PowerPoint của Sprint 12). Các phần Word/Excel/PDF vẫn tiếp tục. Không đóng `TASK-478` cho tới khi PowerPoint được mở lại hoặc scope được chốt lại; khi đóng Sprint 12 phải ghi rõ phần PPT là ngoài phạm vi.
 
 ## 0. Kết quả bàn giao
 
@@ -41,7 +43,7 @@
 | Shell | Đo token 48/31/36/76/136/32/24; menu File **9 mục**; Share nội bộ ERP (cấp/thu hồi quyền); Single/Classic; Drawer; theme; i18n vi/en; 0 emoji | AC-04, AC-09, AC-10 |
 | Word | Mở/sửa bảng/ảnh/find-replace/undo-redo/comment/**track changes/header-footer/footnote/citation/TOC/equation/ink/online video**/export docx-md/print | AC-05, AC-11, AC-13 |
 | Excel | **Toàn bộ catalogue hàm**; format/merge/sort/filter/freeze; **CF 5 nhóm + DV 3 tab + Pivot/Table/Slicer/full chart/Name Manager/protection**; export xlsx/csv; 10.000 ô | AC-06, AC-13 |
-| PowerPoint | Thumbnail/stage/overlay/slideshow/slide ops/**SmartArt/Icons/Chart/media/Cameo/theme/master**/**transition 6 + Morph + animation 3**/comments/ink/export | AC-07, AC-12, AC-13 |
+| PowerPoint | Thumbnail/stage/overlay/slideshow/slide ops/**SmartArt/Icons/Chart/media/Cameo/theme/master**/**transition 6 + Morph + animation 3**/comments/ink/export — ⏸ **tạm hoãn 2026-12-03** | AC-07, AC-12, AC-13 |
 | Legacy & PDF | `.doc/.xls/.ppt` read-only; PDF render/search/**annotation/rotate/thumbnail**; draft recovery; mã lỗi đúng | AC-08, AC-14 |
 | Mobile | 4 định dạng, overflow 0, touch ≥ 40px, xoay ngang, tải xuống | AC-08 |
 | Regression | Menu, URL state, draft, i18n sau khi sửa bug | Tất cả |

@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | PLAN-S12-001 / Định hướng triển khai / Sprint 12 |
-| Trạng thái / phiên bản / cập nhật | Draft / 0.3 / 2026-11-15 — scope 1.2 (phủ sóng đầy đủ client) |
+| Trạng thái / phiên bản / cập nhật | Draft / 0.4 / 2026-12-03 — scope 1.2; **M5 PowerPoint tạm dừng 2026-12-03 (scope 1.3)** |
 | Owner / reviewer | Solution Architect / Chưa review (chờ chủ dự án) |
 | Đầu vào | [CONF-S12-001](../04_confirmation/01_CONF-S12-001_sprint_12_scope_and_ac.md) 1.0, [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md) 1.0, [BENCH-S12-002](../03_benchmarks/02_BENCH-S12-002_m365_live_ui_verification.md) 0.1 |
 | Đọc trước / đọc tiếp | [BENCH-S12-002](../03_benchmarks/02_BENCH-S12-002_m365_live_ui_verification.md) / [FEAT-48](../07_items/FEAT-48_office_storage_and_pure_ts_binary_core.md) → [TASK-471](../07_items/TASK-471_office_backend_scaffold_schema_api.md) |
@@ -33,6 +33,8 @@ Tài liệu **không thay đổi scope hay AC**. Các điểm lệch phát hiệ
 | **M4 — Excel** | `TASK-475` | Tiled canvas + worker, **toàn bộ catalogue hàm**, Pivot/Table/Slicer, full chart, CF/DV đầy đủ, protection, name manager, ink, sheet views | `implemented == catalogue`; pivot/chart/CF/DV lưu mở lại bằng Excel; 10.000 ô không giật | Catalogue + test matrix + ảnh |
 | **M5 — PowerPoint** | `TASK-476` | Thumbnail/stage/overlay, **SmartArt/Icons/Chart/media/Cameo**, theme/master, 6 transition + 4 animation + Morph, Presenter View, comments/ink | Round-trip `.pptx` còn hiệu ứng/shape/media; slideshow đúng thứ tự | Ảnh stage + slideshow + file xuất |
 | **M6 — PDF, Mobile, QA** | `TASK-477`, `TASK-478` | PDF viewer + annotation/rotate/thumbnail, mobile read-only, audit coverage, user guide | 78/78 nhóm client có ca test; mobile overflow 0; 0 console.error | Audit report + ảnh Dual-Mode + guide |
+
+> **Cập nhật 2026-12-03 (scope 1.3):** M5 (`TASK-476`) **tạm dừng** theo yêu cầu trực tiếp của chủ dự án; giữ `Open` trong backlog, không tính `Done`/`Deferred`, ra khỏi phạm vi đóng Sprint 12. Đặc tả và mã PPT hiện có giữ nguyên; M6 tiếp tục cho PDF, phần PowerPoint của `TASK-478` hoãn theo. Xem [CONF-S12-001 §6.1](../04_confirmation/01_CONF-S12-001_sprint_12_scope_and_ac.md).
 
 ## 4. Token bố cục lấy từ đo đạc live
 
@@ -130,3 +132,4 @@ Mọi mục bị hoãn phải ghi trong `08_testing/02_TR-S12-001` và được 
 | 0.1 | 2026-11-15 | Định hướng triển khai 6 mốc, token bố cục từ đo đạc live, chiến lược fixture/round-trip, danh sách cắt giảm và 4 điểm lệch cần chốt | Solution Architect; tổng hợp CONF/DES và BENCH-S12-002 |
 | 0.2 | 2026-11-15 | Áp scope 1.1: M0 thêm ACL, M4 60 hàm + CF/DV, M5 transition/animation/Morph; thêm D5 yêu cầu cập nhật Design 1.1 | Chủ dự án; 8 câu hỏi tương tác |
 | 0.3 | 2026-11-15 | Scope 1.2: M3–M6 phủ sóng đầy đủ client; bỏ mọi cắt giảm client, chỉ giữ SERVICE/legacy; thêm D6 + rủi ro Pivot/SmartArt/Track Changes | Chủ dự án; AUDIT-S12-001 |
+| 0.4 | 2026-12-03 | Scope 1.3: **M5 PowerPoint tạm dừng** theo yêu cầu trực tiếp của chủ dự án; `TASK-476` giữ `Open` trong backlog, ngoài phạm vi đóng Sprint 12; M6 tiếp tục cho PDF, phần PPT của `TASK-478` hoãn theo | Chủ dự án; CONF-S12-001 1.3 |
