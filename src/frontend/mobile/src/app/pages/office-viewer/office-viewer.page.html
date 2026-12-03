@@ -320,7 +320,11 @@
                  (input)="onPdfFindInput($any($event.target).value)"
                  (keydown.enter)="nextFindMatch()"
                  [placeholder]="'office.pdf.searchPlaceholder' | translate" [attr.aria-label]="'office.pdf.searchPlaceholder' | translate" />
-          <span class="op-mv-find-count">{{ pdfFindPosition().position }}/{{ pdfFindPosition().total }}</span>
+          @if (pdfIndexing()) {
+            <span class="op-mv-find-count">{{ 'office.pdf.indexing' | translate }}</span>
+          } @else {
+            <span class="op-mv-find-count">{{ pdfFindPosition().position }}/{{ pdfFindPosition().total }}</span>
+          }
           <button type="button" class="op-mv-btn" (click)="prevFindMatch()" [disabled]="!pdfFindHits().length" [attr.aria-label]="'office.action.prev' | translate">
             <span class="op-mv-svg" [innerHTML]="iconSvg('chevronLeft')"></span>
           </button>
@@ -343,7 +347,7 @@
               <span class="op-mv-svg" [innerHTML]="iconSvg('close')"></span>
             </button>
           </div>
-          <div class="op-mv-pdf-thumbs">
+          <div class="op-mv-pdf-thumbs" (scroll)="onPdfThumbsScroll($event)">
             @for (page of pdfPageNumbers(); track page) {
               <button type="button" class="op-mv-pdf-thumb" [class.op-mv-pdf-thumb-active]="pdfPage() === page"
                       (click)="pdfPage.set(page); activePanel.set(null)" [title]="('office.pdf.page' | translate) + ' ' + page">

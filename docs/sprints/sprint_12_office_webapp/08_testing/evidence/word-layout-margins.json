@@ -1,24 +1,5 @@
 {
-  "generated_at": "2026-11-18T11:57:40.260Z",
-  "passed": true,
-  "result": {
-    "marginsFound": true,
-    "panelOpen": true,
-    "inputCount": 4,
-    "presetAfterEdit": true,
-    "pads": {
-      "top": "57px",
-      "bottom": "94px",
-      "left": "113px",
-      "right": "132px"
-    },
-    "padsOk": true,
-    "hyphenFound": true,
-    "hyphenClass": true,
-    "hyphenStyle": "auto",
-    "hyphenOff": true,
-    "lang": "vi",
-    "error": null
-  },
+  "generated_at": "2026-12-03T14:00:21.241Z",
+  "result": {},
   "errors": []
 }

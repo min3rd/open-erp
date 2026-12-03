@@ -273,6 +273,7 @@ export class PdfDocument {
   readonly pages: PdfPage[];
   readonly trailer: PdfDict;
   private readonly streamCache = new Map<PdfStream, Promise<Uint8Array>>();
+  private readonly pageContentCache = new Map<number, Promise<Uint8Array>>();
 
   private constructor(objects: Map<number, PdfValue>, trailer: PdfDict, pages: PdfPage[]) {
     this.objects = objects;
@@ -382,7 +383,23 @@ export class PdfDocument {
     };
   }
 
-  async pageContent(index: number): Promise<Uint8Array> {
+  pageContent(index: number): Promise<Uint8Array> {
+    const cached = this.pageContentCache.get(index);
+    if (cached) {
+      this.pageContentCache.delete(index);
+      this.pageContentCache.set(index, cached);
+      return cached;
+    }
+    const pending = this.pageContentUncached(index);
+    this.pageContentCache.set(index, pending);
+    if (this.pageContentCache.size > 16) {
+      const oldest = this.pageContentCache.keys().next().value;
+      if (oldest !== undefined) this.pageContentCache.delete(oldest);
+    }
+    return pending;
+  }
+
+  private async pageContentUncached(index: number): Promise<Uint8Array> {
     const page = this.getPage(index);
     const chunks: Uint8Array[] = [];
     for (const ref of page.contents) {

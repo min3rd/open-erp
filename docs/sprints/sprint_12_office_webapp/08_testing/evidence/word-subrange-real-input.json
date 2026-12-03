@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-03T14:24:12.503Z",
+  "url": "http://127.0.0.1:59099/index.html",
+  "selected": "Tiếng Việt: ă â ê ô ơ ",
+  "check": {
+    "spanCount": 2,
+    "boldCount": 1,
+    "plainCount": 1,
+    "italicCount": 1,
+    "spans": [
+      {
+        "text": "Tiếng Việt: ă â ê ",
+        "weight": "700",
+        "style": "normal"
+      },
+      {
+        "text": "ư đ — 0123456789",
+        "weight": "400",
+        "style": "italic"
+      }
+    ]
+  },
+  "errors": [],
+  "result": "PASS"
+}

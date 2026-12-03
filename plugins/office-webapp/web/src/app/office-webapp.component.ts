@@ -1538,6 +1538,8 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly pdfRenderError = signal<string | null>(null);
   readonly pdfThumbImages = signal<Record<number, string>>({});
   readonly pdfHasTextLayer = signal(true);
+  readonly pdfIndexing = signal(false);
+  private pdfIndexStarted = false;
   readonly pdfRenderTick = signal(0);
   readonly pdfFullscreen = signal(false);
   private pdfRenderSeq = 0;
@@ -5378,7 +5380,7 @@ export class OfficeWebappComponent implements OnDestroy {
         if (seq !== this.pdfRenderSeq) return;
         this.pdfRuns.set(result.textRuns);
         this.pdfRenderError.set(null);
-        if (result.hasText) this.pdfHasTextLayer.set(true);
+        this.pdfHasTextLayer.set(result.hasText);
       } catch (failure) {
         if (seq !== this.pdfRenderSeq) return;
         const code = failure && typeof failure === 'object' && 'code' in failure
@@ -5425,6 +5427,7 @@ export class OfficeWebappComponent implements OnDestroy {
   openPdfSearch(): void {
     if (this.app() !== 'pdf') return;
     this.pdfSearchOpen.set(true);
+    this.ensurePdfTextIndex();
     setTimeout(() => {
       const input = this.hostRef.nativeElement.querySelector('.op-pdf-search-input') as HTMLInputElement | null;
       input?.focus();
@@ -5438,10 +5441,29 @@ export class OfficeWebappComponent implements OnDestroy {
 
   updatePdfSearch(value: string): void {
     this.pdfSearchQuery.set(value);
+    this.ensurePdfTextIndex();
     const hits = searchPdfPages(this.pdfTextPages(), value);
     this.pdfSearchHits.set(hits);
     this.pdfSearchIndex.set(0);
     if (hits.length) this.setPdfPage(hits[0].page);
+  }
+
+  private ensurePdfTextIndex(): void {
+    const reader = this.pdfReader();
+    if (!reader || this.pdfIndexStarted) return;
+    this.pdfIndexStarted = true;
+    this.pdfIndexing.set(true);
+    void (async () => {
+      const pages: PdfTextPage[] = [];
+      for (let index = 0; index < reader.pageCount; index++) {
+        pages.push({ page: index + 1, text: await reader.pageText(index) });
+        if (index % 8 === 0) this.pdfTextPages.set([...pages]);
+        if (index % 16 === 15) await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      this.pdfTextPages.set(pages);
+      this.pdfHasTextLayer.set(pages.some((page) => page.text.trim().length > 0));
+      if (this.pdfSearchQuery().trim()) this.updatePdfSearch(this.pdfSearchQuery());
+    })().finally(() => this.pdfIndexing.set(false));
   }
 
   nextPdfHit(): void {
@@ -19285,17 +19307,18 @@ export class OfficeWebappComponent implements OnDestroy {
       this.dirty.set(false);
       this.pdfTextPages.set([]);
       this.pdfHasTextLayer.set(true);
+      this.pdfIndexStarted = false;
+      this.pdfIndexing.set(false);
       this.pdfSearchOpen.set(false);
       this.pdfSearchQuery.set('');
       this.pdfSearchHits.set([]);
       this.pdfSearchIndex.set(0);
       void ClientPdfReader.open(bytes)
-        .then(async (reader) => {
+        .then((reader) => {
           this.pdfReader.set(reader);
           this.schedulePdfRender();
-          const pages = await reader.textPages();
-          this.pdfTextPages.set(pages);
-          this.pdfHasTextLayer.set(pages.some((page) => page.text.trim().length > 0));
+          // Text search is indexed lazily on first Ctrl+F so large PDFs open
+          // without a multi-second extraction pass or a 500-page run cache.
         })
         .catch((failure: unknown) => {
           const code = failure && typeof failure === 'object' && 'code' in failure
@@ -19411,6 +19434,8 @@ export class OfficeWebappComponent implements OnDestroy {
     this.pdfReader.set(null);
     this.pdfRuns.set([]);
     this.pdfRenderError.set(null);
+    this.pdfIndexStarted = false;
+    this.pdfIndexing.set(false);
     this.pdfThumbImages.set({});
     this.pdfThumbQueue = [];
     this.pdfThumbPending.clear();

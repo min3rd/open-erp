@@ -219,7 +219,7 @@ try {
   assert(initial.formulaH === 32, `Expected 32px formula bar, got ${initial.formulaH}`);
   assert(initial.sheetBarH === 32, `Expected 32px sheet bar, got ${initial.sheetBarH}`);
   assert(initial.statusH >= 24 && initial.statusH <= 28, `Expected status bar height 24-28, got ${initial.statusH}`);
-  assert(initial.tabCount === 8, `Expected 8 tabs, got ${initial.tabCount} (${initial.tabs.join(', ')})`);
+  assert(initial.tabCount === 9, `Expected 9 tabs, got ${initial.tabCount} (${initial.tabs.join(', ')})`);
   assert(initial.svgs >= 20, `Expected Fluent SVG icons in Home ribbon, got ${initial.svgs}`);
   assert(initial.rawKeys.length === 0, `Raw i18n keys leaked: ${initial.rawKeys.join(', ')}`);
   assert(initial.overflowX <= 0, `Horizontal overflow on desktop: ${initial.overflowX}`);
@@ -245,7 +245,7 @@ try {
   await evalJs(`document.querySelectorAll('.op-popover button')[1]?.click()`);
   await sleep(200);
 
-  // 3. Cycle through all 8 tabs & check raw keys
+  // 3. Cycle through all 9 tabs & check raw keys
   for (let i = 1; i < initial.tabCount; i++) {
     await evalJs(`document.querySelectorAll('.op-tab')[${i}]?.click()`);
     await sleep(120);

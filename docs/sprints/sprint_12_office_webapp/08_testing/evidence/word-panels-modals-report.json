@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T13:05:35.407Z",
+  "generatedAt": "2026-12-03T13:59:25.408Z",
   "viewport": 1440,
   "panels": 50,
   "geometry": [
@@ -877,8 +877,8 @@
   },
   "popover": {
     "opened": true,
-    "top": 143,
-    "bottom": 245,
+    "top": 142,
+    "bottom": 244,
     "left": 410,
     "right": 610,
     "vh": 900,

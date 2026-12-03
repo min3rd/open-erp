@@ -51,7 +51,7 @@
     "hasFit": true,
     "hasBgToggle": true,
     "ribbonSingle": true,
-    "ribbonRadius": 8
+    "ribbonRadius": 2
   },
   "darkCheck": {
     "chromeDark": true,
@@ -85,7 +85,7 @@
     "selectCount": 3,
     "allNoRepeat": true,
     "allHasPadding": true,
-    "checkLuma": 245,
+    "checkLuma": 184,
     "gearLuma": 245,
     "themeText": "Tối"
   },
@@ -133,7 +133,7 @@
   "pdfMagicOk": true,
   "classicCheck": {
     "classicH": 104,
-    "classicRadius": 8,
+    "classicRadius": 2,
     "groupLabels": 6,
     "fontNoOverlap": true,
     "fontChildrenInside": true,
@@ -145,7 +145,7 @@
       "w": 306,
       "h": 98,
       "row1Top": 2,
-      "row2Top": 29
+      "row2Top": 28
     }
   },
   "ribbonTabsCheck": {
@@ -344,8 +344,8 @@
     "filterAppearance": "none",
     "filterRepeat": "no-repeat",
     "filterArrows": 1,
-    "darkLift": "1.40",
-    "darkFilter": "brightness(1.4)"
+    "darkLift": "1.21",
+    "darkFilter": "brightness(1.21)"
   },
   "ribbonOverflowCheck": {
     "overflow": 0,
@@ -355,16 +355,26 @@
     "overflowBtn": true,
     "overflowDeltaY": 0,
     "hiddenGroups": [
+      "paragraph",
       "styles",
       "editing"
     ],
     "menu": {
-      "right": 1200,
-      "bottom": 214,
+      "right": 978,
+      "bottom": 467,
       "vw": 1280,
       "vh": 800
     },
     "overflowEntries": [
+      "Gạch đầu dòng",
+      "Đánh số",
+      "Danh sách kiểm tra",
+      "Giảm thụt lề",
+      "Tăng thụt lề",
+      "Căn lề",
+      "Giãn dòng",
+      "Viền đoạn",
+      "Tô nền đoạn",
       "Kiểu đoạn",
       "Tìm",
       "Tùy chọn khác"

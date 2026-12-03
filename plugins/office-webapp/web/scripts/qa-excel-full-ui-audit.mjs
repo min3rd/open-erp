@@ -956,8 +956,11 @@ try {
     await clickSelectorReal('.op-tabstrip .op-tab', 0);
     await sleep(160);
     // Switch to Single-Line ribbon while Light Mode + Home Tab
-    await clickSelectorReal('.op-ribbon-display-btn');
-    await sleep(160);
+    await evalJs(`document.querySelector('.op-ribbon-display-btn')?.click()`);
+    for (let i = 0; i < 12; i++) {
+      if (await evalJs(`document.querySelectorAll('.op-popover button').length > 0`)) break;
+      await sleep(50);
+    }
     await clickSelectorReal('.op-popover button', 0);
     await sleep(220);
     await shot('excel-qa-single-line-home.png');

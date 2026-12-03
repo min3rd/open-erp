@@ -31,6 +31,8 @@ export function parsePdfInfo(buffer: ArrayBuffer | Uint8Array): PdfPageInfo {
  * the selectable text layer and search.
  */
 export class ClientPdfReader {
+  private readonly textCache = new Map<number, string>();
+
   private constructor(
     readonly document: PdfDocument,
     private readonly renderer: PdfPageRenderer,
@@ -64,12 +66,16 @@ export class ClientPdfReader {
   async textPages(): Promise<PdfTextPage[]> {
     const pages: PdfTextPage[] = [];
     for (let index = 0; index < this.pageCount; index++) {
-      pages.push({ page: index + 1, text: await this.renderer.pageText(index) });
+      pages.push({ page: index + 1, text: await this.pageText(index) });
     }
     return pages;
   }
 
   async pageText(pageIndex: number): Promise<string> {
-    return this.renderer.pageText(pageIndex);
+    const cached = this.textCache.get(pageIndex);
+    if (cached !== undefined) return cached;
+    const text = await this.renderer.pageText(pageIndex);
+    this.textCache.set(pageIndex, text);
+    return text;
   }
 }

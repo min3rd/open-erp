@@ -587,9 +587,9 @@ try {
   await sleep(1200);
   await loadSample('sample-cf-dv.xlsx');
 
-  // Switch to Data tab (index 4: Dữ liệu), open Data Validation pane, apply list rule to B2:B5
+  // Switch to the Data tab by label (Draw tab was added, so index is not stable), open Data Validation pane, apply list rule to B2:B5
   await goToRef('B2:B5');
-  await evalJs(`document.querySelectorAll('.op-tab')[4]?.click()`);
+  await evalJs(`[...document.querySelectorAll('.op-tab')].find((tab) => (tab.textContent || '').trim() === 'Dữ liệu')?.click()`);
   await sleep(150);
   await evalJs(`document.querySelector('.op-rb-group[data-group="dataTools"] .op-rb')?.click()`);
   await sleep(200);

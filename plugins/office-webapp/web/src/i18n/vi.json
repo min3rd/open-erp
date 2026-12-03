@@ -1691,5 +1691,6 @@
   "office.pdf.thumbnails": "Hình thu nhỏ",
   "office.pdf.exportAnnotated": "Xuất kèm chú thích",
   "office.erp.allFiles": "Tất cả tệp trong hệ thống",
-  "office.erp.openInNewTab": "Mở trong tab mới"
+  "office.erp.openInNewTab": "Mở trong tab mới",
+  "office.pdf.indexing": "Đang lập chỉ mục văn bản…"
 }

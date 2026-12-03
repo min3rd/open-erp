@@ -3865,6 +3865,10 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-shell-excel .op-ribbon-excel.op-ribbon-single .op-rb-large {
   flex-direction: row; width: auto; max-width: none; height: 28px; min-width: 28px; padding: 0 6px; gap: 4px;
 }
+/* Compact icon buttons must keep their icon inside the 24px hit box; showing
+   the label while the width stays 24px makes the content overflow to the left
+   and steal clicks from the previous button (BUG-276). */
+.op-shell-excel .op-ribbon-excel.op-ribbon-single .op-rb-compact > .op-rb-label { display: none; }
 .op-shell-excel .op-ribbon-excel.op-ribbon-single .op-rb-label {
   display: inline; max-width: none !important; white-space: nowrap !important; overflow: visible !important;
 }

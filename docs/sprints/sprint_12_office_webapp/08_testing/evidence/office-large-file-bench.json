@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-03T15:17:10.975Z",
+  "node": "v24.15.0",
+  "memoryBefore": "45.40 MB",
+  "pdf": {
+    "bytes": 5533633,
+    "pages": 546,
+    "openMs": 1118.4,
+    "firstPageTextMs": 10.8,
+    "cachedPageTextMs": 0,
+    "firstTextRunsMs": 27.7,
+    "cachedTextRunsMs": 8.7,
+    "allPagesTextMs": 5486.3,
+    "allPagesTextCachedMs": 0.2,
+    "pagesWithText": 546
+  },
+  "docx": {
+    "bytes": 1202637,
+    "openMs": 960.7,
+    "blocks": 543,
+    "words": 11366
+  },
+  "pptx": {
+    "bytes": 7885,
+    "openMs": 4.8,
+    "slides": 1
+  },
+  "memoryAfter": "367.55 MB"
+}

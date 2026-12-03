@@ -1218,31 +1218,44 @@ function createPathCollector(): PathCollector {
   let path: Path2D | null = null;
   let current: { x: number; y: number } | null = null;
   let start: { x: number; y: number } | null = null;
-  const ensure = (): Path2D => {
-    if (!path) path = new Path2D();
+  // Text extraction runs in Node without Path2D; path operators are irrelevant
+  // there, so the collector degrades to a no-op instead of throwing.
+  const ensure = (): Path2D | null => {
+    if (path) return path;
+    if (typeof Path2D === 'undefined') return null;
+    path = new Path2D();
     return path;
   };
   return {
-    moveTo(x, y) { ensure().moveTo(x, y); current = { x, y }; start = { x, y }; },
-    lineTo(x, y) { ensure().lineTo(x, y); current = { x, y }; },
-    curveTo(c1x, c1y, c2x, c2y, x, y) { ensure().bezierCurveTo(c1x, c1y, c2x, c2y, x, y); current = { x, y }; },
+    moveTo(x, y) { ensure()?.moveTo(x, y); current = { x, y }; start = { x, y }; },
+    lineTo(x, y) { ensure()?.lineTo(x, y); current = { x, y }; },
+    curveTo(c1x, c1y, c2x, c2y, x, y) { ensure()?.bezierCurveTo(c1x, c1y, c2x, c2y, x, y); current = { x, y }; },
     curveToSameStart(c2x, c2y, x, y) {
       const target = ensure();
-      if (current) target.bezierCurveTo(current.x, current.y, c2x, c2y, x, y);
-      else target.lineTo(x, y);
+      if (target) {
+        if (current) target.bezierCurveTo(current.x, current.y, c2x, c2y, x, y);
+        else target.lineTo(x, y);
+      }
       current = { x, y };
     },
-    close() { ensure().closePath(); if (start) current = { ...start }; },
+    close() { ensure()?.closePath(); if (start) current = { ...start }; },
     polygon(points) {
       if (!points.length) return;
       const target = ensure();
-      target.moveTo(points[0].x, points[0].y);
-      for (const point of points.slice(1)) target.lineTo(point.x, point.y);
-      target.closePath();
+      if (target) {
+        target.moveTo(points[0].x, points[0].y);
+        for (const point of points.slice(1)) target.lineTo(point.x, point.y);
+        target.closePath();
+      }
       current = { ...points[0] };
       start = { ...points[0] };
     },
     reset() { path = null; current = null; start = null; },
-    path2d() { return ensure(); },
+    path2d() { return ensure() ?? fallbackPath(); },
   };
+}
+
+function fallbackPath(): Path2D {
+  // Only reached with a real canvas context; browsers provide Path2D there.
+  return new Path2D();
 }
