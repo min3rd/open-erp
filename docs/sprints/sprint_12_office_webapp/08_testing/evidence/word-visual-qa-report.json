@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T14:13:31.415Z",
+  "generatedAt": "2026-12-03T16:06:43.622Z",
   "tool": "qa-word-visual-audit.mjs",
   "rules": {
     "text-clipped": "Text must be fully visible or elided with an ellipsis",
@@ -19,9 +19,325 @@
   },
   "surfaces": [
     {
+      "key": "shell/start-screen-1440",
+      "phase": "shell",
+      "at": "2026-12-03T15:59:39.603Z",
+      "viewport": "1440x900",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/start-screen-1440.png",
+      "error": null,
+      "nodeCount": 64,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "20px": 1,
+          "13px": 6,
+          "12px": 2
+        },
+        "radii": {
+          "6px": 2
+        },
+        "checked": {
+          "text": 9,
+          "contrast": 9
+        }
+      },
+      "violations": []
+    },
+    {
+      "key": "shell/word-home-1440",
+      "phase": "shell",
+      "at": "2026-12-03T15:59:59.038Z",
+      "viewport": "1440x900",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/word-home-1440.png",
+      "error": null,
+      "nodeCount": 502,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "13px": 12,
+          "11px": 24,
+          "12px": 22,
+          "10px": 7,
+          "29px": 1,
+          "24px": 6
+        },
+        "radii": {
+          "4px": 39,
+          "3px": 1
+        },
+        "checked": {
+          "text": 72,
+          "contrast": 59
+        }
+      },
+      "violations": [
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row.op-rb-",
+          "value": "gap: 1px",
+          "expected": "even px (2px grid)",
+          "text": "",
+          "rect": {
+            "x": 29,
+            "y": 88,
+            "w": 28,
+            "h": 74
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
+          "value": "gap: 1px",
+          "expected": "even px (2px grid)",
+          "text": "",
+          "rect": {
+            "x": 183,
+            "y": 88,
+            "w": 328,
+            "h": 24
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(7) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 385,
+            "y": 121,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 544,
+            "y": 95,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 594,
+            "y": 95,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(5) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 728,
+            "y": 121,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row",
+          "value": "gap: 1px",
+          "expected": "even px (2px grid)",
+          "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
+          "rect": {
+            "x": 831,
+            "y": 88,
+            "w": 362,
+            "h": 56
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
+          "value": "gap: 1px",
+          "expected": "even px (2px grid)",
+          "text": "Tìm",
+          "rect": {
+            "x": 1206,
+            "y": 78,
+            "w": 80,
+            "h": 24
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
+          "value": "20x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 1261,
+            "y": 85,
+            "w": 20,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(3) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
+          "value": "20x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 1266,
+            "y": 137,
+            "w": 20,
+            "h": 10
+          }
+        }
+      ],
+      "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/word-home-1440-annotated.png"
+    },
+    {
+      "key": "shell/titlebar-1440",
+      "phase": "shell",
+      "at": "2026-12-03T16:00:00.242Z",
+      "viewport": "1440x900",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/titlebar-1440.png",
+      "error": null,
+      "nodeCount": 36,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "13px": 1,
+          "11px": 3
+        },
+        "radii": {
+          "4px": 2
+        },
+        "checked": {
+          "text": 4,
+          "contrast": 4
+        }
+      },
+      "violations": []
+    },
+    {
+      "key": "shell/tabstrip-1440",
+      "phase": "shell",
+      "at": "2026-12-03T16:00:00.968Z",
+      "viewport": "1440x900",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/tabstrip-1440.png",
+      "error": null,
+      "nodeCount": 35,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "13px": 11,
+          "12px": 3,
+          "10px": 1
+        },
+        "radii": {
+          "4px": 3
+        },
+        "checked": {
+          "text": 15,
+          "contrast": 15
+        }
+      },
+      "violations": []
+    },
+    {
+      "key": "shell/statusbar-strip-1440",
+      "phase": "shell",
+      "at": "2026-12-03T16:00:01.722Z",
+      "viewport": "1440x900",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/statusbar-strip-1440.png",
+      "error": null,
+      "nodeCount": 44,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "11px": 6
+        },
+        "radii": {},
+        "checked": {
+          "text": 6,
+          "contrast": 6
+        }
+      },
+      "violations": []
+    },
+    {
+      "key": "shell/statusbar-1440",
+      "phase": "shell",
+      "at": "2026-12-03T16:00:02.485Z",
+      "viewport": "1440x900",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/statusbar-1440.png",
+      "error": null,
+      "nodeCount": 44,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "11px": 6
+        },
+        "radii": {},
+        "checked": {
+          "text": 6,
+          "contrast": 6
+        }
+      },
+      "violations": []
+    },
+    {
+      "key": "shell/file-menu-1440",
+      "phase": "shell",
+      "at": "2026-12-03T16:00:03.649Z",
+      "viewport": "1440x900",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/file-menu-1440.png",
+      "error": null,
+      "nodeCount": 78,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "12px": 1,
+          "13px": 11
+        },
+        "radii": {},
+        "checked": {
+          "text": 12,
+          "contrast": 12
+        }
+      },
+      "violations": []
+    },
+    {
       "key": "ribbon/home-classic-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:12.225Z",
+      "at": "2026-12-03T16:00:26.542Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1440.png",
@@ -76,6 +392,62 @@
           }
         },
         {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(7) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 385,
+            "y": 121,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 544,
+            "y": 95,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 594,
+            "y": 95,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(5) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 728,
+            "y": 121,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
           "rule": "spacing-off-grid",
           "severity": "Low",
           "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row",
@@ -102,6 +474,34 @@
             "w": 80,
             "h": 24
           }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
+          "value": "20x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 1261,
+            "y": 85,
+            "w": 20,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(3) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
+          "value": "20x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 1266,
+            "y": 137,
+            "w": 20,
+            "h": 10
+          }
         }
       ],
       "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1440-annotated.png"
@@ -109,7 +509,7 @@
     {
       "key": "ribbon/insert-classic-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:14.164Z",
+      "at": "2026-12-03T16:00:28.441Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/insert-classic-1440.png",
@@ -197,7 +597,7 @@
     {
       "key": "ribbon/draw-classic-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:16.373Z",
+      "at": "2026-12-03T16:00:30.735Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=draw",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/draw-classic-1440.png",
@@ -271,7 +671,7 @@
     {
       "key": "ribbon/design-classic-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:18.903Z",
+      "at": "2026-12-03T16:00:33.326Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=design",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/design-classic-1440.png",
@@ -345,7 +745,7 @@
     {
       "key": "ribbon/layout-classic-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:21.999Z",
+      "at": "2026-12-03T16:00:36.275Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/layout-classic-1440.png",
@@ -517,7 +917,7 @@
     {
       "key": "ribbon/references-classic-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:25.294Z",
+      "at": "2026-12-03T16:00:39.645Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=references",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/references-classic-1440.png",
@@ -605,7 +1005,7 @@
     {
       "key": "ribbon/mailings-classic-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:28.876Z",
+      "at": "2026-12-03T16:00:43.248Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=mailings",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/mailings-classic-1440.png",
@@ -693,7 +1093,7 @@
     {
       "key": "ribbon/review-classic-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:32.800Z",
+      "at": "2026-12-03T16:00:47.318Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=review",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/review-classic-1440.png",
@@ -781,7 +1181,7 @@
     {
       "key": "ribbon/view-classic-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:37.034Z",
+      "at": "2026-12-03T16:00:51.644Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=view",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/view-classic-1440.png",
@@ -869,7 +1269,7 @@
     {
       "key": "ribbon/help-classic-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:41.690Z",
+      "at": "2026-12-03T16:00:56.240Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=help",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/help-classic-1440.png",
@@ -915,7 +1315,7 @@
     {
       "key": "ribbon/home-classic-1280",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:43.815Z",
+      "at": "2026-12-03T16:00:58.269Z",
       "viewport": "1280x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1280.png",
@@ -968,6 +1368,62 @@
             "w": 328,
             "h": 24
           }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(7) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 385,
+            "y": 121,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 544,
+            "y": 95,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 594,
+            "y": 95,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(5) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 728,
+            "y": 121,
+            "w": 24,
+            "h": 10
+          }
         }
       ],
       "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1280-annotated.png"
@@ -975,7 +1431,7 @@
     {
       "key": "ribbon/insert-classic-1280",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:45.756Z",
+      "at": "2026-12-03T16:01:00.191Z",
       "viewport": "1280x900",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/insert-classic-1280.png",
@@ -1063,7 +1519,7 @@
     {
       "key": "ribbon/layout-classic-1280",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:48.685Z",
+      "at": "2026-12-03T16:01:03.071Z",
       "viewport": "1280x900",
       "query": "?ribbon=classic&tab=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/layout-classic-1280.png",
@@ -1235,7 +1691,7 @@
     {
       "key": "ribbon/home-classic-1024",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:50.711Z",
+      "at": "2026-12-03T16:01:05.053Z",
       "viewport": "1024x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1024.png",
@@ -1288,6 +1744,62 @@
             "w": 328,
             "h": 24
           }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(7) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 385,
+            "y": 121,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 544,
+            "y": 95,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 594,
+            "y": 95,
+            "w": 24,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(5) > button.op-rb-",
+          "value": "24x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 728,
+            "y": 121,
+            "w": 24,
+            "h": 10
+          }
         }
       ],
       "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1024-annotated.png"
@@ -1295,7 +1807,7 @@
     {
       "key": "ribbon/insert-classic-1024",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:52.940Z",
+      "at": "2026-12-03T16:01:06.913Z",
       "viewport": "1024x900",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/insert-classic-1024.png",
@@ -1383,7 +1895,7 @@
     {
       "key": "ribbon/layout-classic-1024",
       "phase": "ribbon",
-      "at": "2026-11-30T11:04:55.851Z",
+      "at": "2026-12-03T16:01:09.737Z",
       "viewport": "1024x900",
       "query": "?ribbon=classic&tab=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/layout-classic-1024.png",
@@ -1565,7 +2077,7 @@
     {
       "key": "ribbon/home-single-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:05:19.471Z",
+      "at": "2026-12-03T16:01:33.645Z",
       "viewport": "1440x900",
       "query": "",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-single-1440.png",
@@ -1620,6 +2132,34 @@
           }
         },
         {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split:nth-of-type(1) > button.op-r",
+          "value": "20x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 56,
+            "y": 98,
+            "w": 20,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split:nth-of-type(2) > button.op-r",
+          "value": "20x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 106,
+            "y": 98,
+            "w": 20,
+            "h": 10
+          }
+        },
+        {
           "rule": "spacing-off-grid",
           "severity": "Low",
           "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2)",
@@ -1631,34 +2171,6 @@
             "y": 85,
             "w": 582,
             "h": 36
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "Low",
-          "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-combo.op-rb-combo-font:nth-of-type(",
-          "value": "20x14",
-          "expected": ">= 20px",
-          "text": "",
-          "rect": {
-            "x": 348,
-            "y": 96,
-            "w": 20,
-            "h": 14
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "Low",
-          "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-combo.op-rb-combo-size:nth-of-type(",
-          "value": "20x16",
-          "expected": ">= 20px",
-          "text": "",
-          "rect": {
-            "x": 404,
-            "y": 95,
-            "w": 20,
-            "h": 16
           }
         },
         {
@@ -1692,6 +2204,34 @@
         {
           "rule": "hit-target-small",
           "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split:nth-of-type(1) > button.op-r",
+          "value": "20x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 841,
+            "y": 98,
+            "w": 20,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split:nth-of-type(2) > button.op-r",
+          "value": "20x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 891,
+            "y": 98,
+            "w": 20,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
           "selector": "div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > button.op-",
           "value": "45x19",
           "expected": ">= 20px",
@@ -1702,20 +2242,6 @@
             "w": 45,
             "h": 19
           }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "Low",
-          "selector": "div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > button.op-",
-          "value": "43x19",
-          "expected": ">= 20px",
-          "text": "",
-          "rect": {
-            "x": 1144,
-            "y": 94,
-            "w": 43,
-            "h": 19
-          }
         }
       ],
       "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-single-1440-annotated.png"
@@ -1723,7 +2249,7 @@
     {
       "key": "ribbon/insert-single-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:05:21.414Z",
+      "at": "2026-12-03T16:01:35.537Z",
       "viewport": "1440x900",
       "query": "?tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/insert-single-1440.png",
@@ -1822,6 +2348,20 @@
         {
           "rule": "hit-target-small",
           "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(8) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split:nth-of-type(1) > button.op-r",
+          "value": "20x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 1067,
+            "y": 98,
+            "w": 20,
+            "h": 10
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
           "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > button.op-rb.op-ribbon-display-btn.op-rb-pop-trigger:nth-of-type(2)",
           "value": "18x28",
           "expected": ">= 20px",
@@ -1839,29 +2379,29 @@
     {
       "key": "ribbon/draw-single-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:05:23.684Z",
+      "at": "2026-12-03T16:01:37.826Z",
       "viewport": "1440x900",
       "query": "?tab=draw",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/draw-single-1440.png",
       "error": null,
-      "nodeCount": 293,
+      "nodeCount": 316,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
           "11px": 18,
-          "12px": 23,
+          "12px": 27,
           "10px": 1,
           "29px": 1,
           "24px": 6
         },
         "radii": {
-          "4px": 25,
+          "4px": 32,
           "3px": 1
         },
         "checked": {
-          "text": 61,
-          "contrast": 48
+          "text": 65,
+          "contrast": 52
         }
       },
       "violations": [
@@ -1871,11 +2411,11 @@
           "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(1)",
           "value": "paddingLeft: 5px",
           "expected": "even px (2px grid)",
-          "text": "Chọnoffice.rb.lassoSelectoffice.rb.drawPenoffice.rb.drawHighlighterTẩy nétoffice",
+          "text": "ChọnLasso selectPenHighlighterTẩy nétSmall eraserMedium eraserFavorite penAdd pe",
           "rect": {
             "x": 23,
             "y": 85,
-            "w": 1235,
+            "w": 905,
             "h": 36
           }
         },
@@ -1885,11 +2425,53 @@
           "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(1)",
           "value": "paddingRight: 5px",
           "expected": "even px (2px grid)",
-          "text": "Chọnoffice.rb.lassoSelectoffice.rb.drawPenoffice.rb.drawHighlighterTẩy nétoffice",
+          "text": "ChọnLasso selectPenHighlighterTẩy nétSmall eraserMedium eraserFavorite penAdd pe",
           "rect": {
             "x": 23,
             "y": 85,
-            "w": 1235,
+            "w": 905,
+            "h": 36
+          }
+        },
+        {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split:nth-of-type(3) > button.op-r",
+          "value": "20x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 253,
+            "y": 98,
+            "w": 20,
+            "h": 10
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2)",
+          "value": "paddingLeft: 5px",
+          "expected": "even px (2px grid)",
+          "text": "Ink modeFinger paintingRulerXóa tất cả nétMực",
+          "rect": {
+            "x": 930,
+            "y": 85,
+            "w": 394,
+            "h": 36
+          }
+        },
+        {
+          "rule": "spacing-off-grid",
+          "severity": "Low",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2)",
+          "value": "paddingRight: 5px",
+          "expected": "even px (2px grid)",
+          "text": "Ink modeFinger paintingRulerXóa tất cả nétMực",
+          "rect": {
+            "x": 930,
+            "y": 85,
+            "w": 394,
             "h": 36
           }
         }
@@ -1899,7 +2481,7 @@
     {
       "key": "ribbon/design-single-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:05:26.218Z",
+      "at": "2026-12-03T16:01:40.352Z",
       "viewport": "1440x900",
       "query": "?tab=design",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/design-single-1440.png",
@@ -1959,11 +2541,11 @@
           "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2)",
           "value": "paddingLeft: 5px",
           "expected": "even px (2px grid)",
-          "text": "Watermarkoffice.rb.pageColorViền trangNền trang",
+          "text": "WatermarkPage colorViền trangNền trang",
           "rect": {
             "x": 189,
             "y": 85,
-            "w": 339,
+            "w": 294,
             "h": 36
           }
         },
@@ -1973,11 +2555,11 @@
           "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2)",
           "value": "paddingRight: 5px",
           "expected": "even px (2px grid)",
-          "text": "Watermarkoffice.rb.pageColorViền trangNền trang",
+          "text": "WatermarkPage colorViền trangNền trang",
           "rect": {
             "x": 189,
             "y": 85,
-            "w": 339,
+            "w": 294,
             "h": 36
           }
         }
@@ -1987,7 +2569,7 @@
     {
       "key": "ribbon/layout-single-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:05:29.126Z",
+      "at": "2026-12-03T16:01:43.203Z",
       "viewport": "1440x900",
       "query": "?tab=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/layout-single-1440.png",
@@ -2159,7 +2741,7 @@
     {
       "key": "ribbon/references-single-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:05:32.296Z",
+      "at": "2026-12-03T16:01:46.400Z",
       "viewport": "1440x900",
       "query": "?tab=references",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/references-single-1440.png",
@@ -2214,6 +2796,20 @@
           }
         },
         {
+          "rule": "hit-target-small",
+          "severity": "Low",
+          "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split > button.op-rb-caret:nth-of-",
+          "value": "20x10",
+          "expected": ">= 20px",
+          "text": "",
+          "rect": {
+            "x": 107,
+            "y": 98,
+            "w": 20,
+            "h": 10
+          }
+        },
+        {
           "rule": "spacing-off-grid",
           "severity": "Low",
           "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2)",
@@ -2247,7 +2843,7 @@
     {
       "key": "ribbon/mailings-single-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:05:35.830Z",
+      "at": "2026-12-03T16:01:49.892Z",
       "viewport": "1440x900",
       "query": "?tab=mailings",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/mailings-single-1440.png",
@@ -2335,7 +2931,7 @@
     {
       "key": "ribbon/review-single-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:05:39.691Z",
+      "at": "2026-12-03T16:01:53.686Z",
       "viewport": "1440x900",
       "query": "?tab=review",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/review-single-1440.png",
@@ -2451,7 +3047,7 @@
     {
       "key": "ribbon/view-single-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:05:43.838Z",
+      "at": "2026-12-03T16:01:57.806Z",
       "viewport": "1440x900",
       "query": "?tab=view",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/view-single-1440.png",
@@ -2553,7 +3149,7 @@
     {
       "key": "ribbon/help-single-1440",
       "phase": "ribbon",
-      "at": "2026-11-30T11:05:48.407Z",
+      "at": "2026-12-03T16:02:02.225Z",
       "viewport": "1440x900",
       "query": "?tab=help",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/help-single-1440.png",
@@ -2613,7 +3209,7 @@
     {
       "key": "panels/info-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:12.733Z",
+      "at": "2026-12-03T16:02:25.507Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=info",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/info-1440.png",
@@ -2637,7 +3233,7 @@
     {
       "key": "panels/comments-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:14.797Z",
+      "at": "2026-12-03T16:02:27.123Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=comments",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/comments-1440.png",
@@ -2664,7 +3260,7 @@
     {
       "key": "panels/revisions-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:16.510Z",
+      "at": "2026-12-03T16:02:28.823Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=revisions",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/revisions-1440.png",
@@ -2689,7 +3285,7 @@
     {
       "key": "panels/find-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:18.215Z",
+      "at": "2026-12-03T16:02:30.408Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=find",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/find-1440.png",
@@ -2714,7 +3310,7 @@
     {
       "key": "panels/format-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:19.847Z",
+      "at": "2026-12-03T16:02:31.999Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=format",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/format-1440.png",
@@ -2740,7 +3336,7 @@
     {
       "key": "panels/layout-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:21.468Z",
+      "at": "2026-12-03T16:02:33.582Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/layout-1440.png",
@@ -2765,7 +3361,7 @@
     {
       "key": "panels/tableProps-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:23.129Z",
+      "at": "2026-12-03T16:02:35.177Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=tableProps",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/tableProps-1440.png",
@@ -2790,7 +3386,7 @@
     {
       "key": "panels/pageSetup-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:24.758Z",
+      "at": "2026-12-03T16:02:36.820Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=pageSetup",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/pageSetup-1440.png",
@@ -2815,7 +3411,7 @@
     {
       "key": "panels/headerFooter-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:26.414Z",
+      "at": "2026-12-03T16:02:38.422Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=headerFooter",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/headerFooter-1440.png",
@@ -2840,7 +3436,7 @@
     {
       "key": "panels/notes-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:28.050Z",
+      "at": "2026-12-03T16:02:40.026Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=notes",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/notes-1440.png",
@@ -2865,7 +3461,7 @@
     {
       "key": "panels/citations-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:29.677Z",
+      "at": "2026-12-03T16:02:41.677Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=citations",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/citations-1440.png",
@@ -2890,7 +3486,7 @@
     {
       "key": "panels/toc-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:31.304Z",
+      "at": "2026-12-03T16:02:43.275Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=toc",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/toc-1440.png",
@@ -2915,7 +3511,7 @@
     {
       "key": "panels/mailMerge-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:32.925Z",
+      "at": "2026-12-03T16:02:44.892Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=mailMerge",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/mailMerge-1440.png",
@@ -2941,7 +3537,7 @@
     {
       "key": "panels/access-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:34.552Z",
+      "at": "2026-12-03T16:02:46.575Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=access",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/access-1440.png",
@@ -2966,7 +3562,7 @@
     {
       "key": "panels/link-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:36.186Z",
+      "at": "2026-12-03T16:02:48.160Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=link",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/link-1440.png",
@@ -2991,7 +3587,7 @@
     {
       "key": "panels/symbol-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:37.819Z",
+      "at": "2026-12-03T16:02:49.771Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=symbol",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/symbol-1440.png",
@@ -3015,7 +3611,7 @@
     {
       "key": "panels/video-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:39.422Z",
+      "at": "2026-12-03T16:02:51.391Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=video",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/video-1440.png",
@@ -3040,7 +3636,7 @@
     {
       "key": "panels/spell-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:41.030Z",
+      "at": "2026-12-03T16:02:52.973Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=spell",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/spell-1440.png",
@@ -3063,7 +3659,7 @@
     {
       "key": "panels/clipboardPane-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:42.613Z",
+      "at": "2026-12-03T16:02:54.590Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=clipboardPane",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/clipboardPane-1440.png",
@@ -3085,7 +3681,7 @@
     {
       "key": "panels/stylesPane-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:44.236Z",
+      "at": "2026-12-03T16:02:56.190Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=stylesPane",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/stylesPane-1440.png",
@@ -3112,7 +3708,7 @@
     {
       "key": "panels/cover-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:45.830Z",
+      "at": "2026-12-03T16:02:57.836Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=cover",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/cover-1440.png",
@@ -3137,7 +3733,7 @@
     {
       "key": "panels/textBox-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:47.456Z",
+      "at": "2026-12-03T16:02:59.446Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=textBox",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/textBox-1440.png",
@@ -3162,7 +3758,7 @@
     {
       "key": "panels/watermark-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:49.055Z",
+      "at": "2026-12-03T16:03:01.041Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=watermark",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/watermark-1440.png",
@@ -3187,7 +3783,7 @@
     {
       "key": "panels/caption-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:50.683Z",
+      "at": "2026-12-03T16:03:02.622Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=caption",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/caption-1440.png",
@@ -3212,7 +3808,7 @@
     {
       "key": "panels/shapes-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:52.493Z",
+      "at": "2026-12-03T16:03:04.222Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=shapes",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/shapes-1440.png",
@@ -3235,7 +3831,7 @@
     {
       "key": "panels/icons-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:54.124Z",
+      "at": "2026-12-03T16:03:05.837Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=icons",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/icons-1440.png",
@@ -3258,7 +3854,7 @@
     {
       "key": "panels/wordChart-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:55.733Z",
+      "at": "2026-12-03T16:03:07.510Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=wordChart",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/wordChart-1440.png",
@@ -3283,7 +3879,7 @@
     {
       "key": "panels/themes-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:57.380Z",
+      "at": "2026-12-03T16:03:09.183Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=themes",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/themes-1440.png",
@@ -3306,7 +3902,7 @@
     {
       "key": "panels/styleSets-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:06:58.999Z",
+      "at": "2026-12-03T16:03:10.741Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=styleSets",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/styleSets-1440.png",
@@ -3329,7 +3925,7 @@
     {
       "key": "panels/thesaurus-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:00.591Z",
+      "at": "2026-12-03T16:03:12.331Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=thesaurus",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/thesaurus-1440.png",
@@ -3354,7 +3950,7 @@
     {
       "key": "panels/index-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:02.207Z",
+      "at": "2026-12-03T16:03:13.951Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=index",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/index-1440.png",
@@ -3379,7 +3975,7 @@
     {
       "key": "panels/altText-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:03.827Z",
+      "at": "2026-12-03T16:03:15.555Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=altText",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/altText-1440.png",
@@ -3404,7 +4000,7 @@
     {
       "key": "panels/objectSize-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:05.438Z",
+      "at": "2026-12-03T16:03:17.157Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=objectSize",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/objectSize-1440.png",
@@ -3429,7 +4025,7 @@
     {
       "key": "panels/shapeFill-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:07.013Z",
+      "at": "2026-12-03T16:03:18.756Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=shapeFill",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/shapeFill-1440.png",
@@ -3452,7 +4048,7 @@
     {
       "key": "panels/shapeOutline-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:08.645Z",
+      "at": "2026-12-03T16:03:20.410Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=shapeOutline",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/shapeOutline-1440.png",
@@ -3475,7 +4071,7 @@
     {
       "key": "panels/settings-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:10.247Z",
+      "at": "2026-12-03T16:03:22.082Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=settings",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/settings-1440.png",
@@ -3500,7 +4096,7 @@
     {
       "key": "panels/versionHistory-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:11.837Z",
+      "at": "2026-12-03T16:03:23.688Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=versionHistory",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/versionHistory-1440.png",
@@ -3524,7 +4120,7 @@
     {
       "key": "panels/wordSmartArt-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:13.430Z",
+      "at": "2026-12-03T16:03:25.272Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=wordSmartArt",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/wordSmartArt-1440.png",
@@ -3549,7 +4145,7 @@
     {
       "key": "panels/paragraphOptions-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:15.048Z",
+      "at": "2026-12-03T16:03:26.905Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=paragraphOptions",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/paragraphOptions-1440.png",
@@ -3574,7 +4170,7 @@
     {
       "key": "panels/emoji-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:16.721Z",
+      "at": "2026-12-03T16:03:28.521Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=emoji",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/emoji-1440.png",
@@ -3597,7 +4193,7 @@
     {
       "key": "panels/help-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:18.323Z",
+      "at": "2026-12-03T16:03:30.106Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=help",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/help-1440.png",
@@ -3623,7 +4219,7 @@
     {
       "key": "panels/wordCount-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:19.935Z",
+      "at": "2026-12-03T16:03:31.712Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=wordCount",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/wordCount-1440.png",
@@ -3648,23 +4244,23 @@
     {
       "key": "panels/erp-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:21.546Z",
+      "at": "2026-12-03T16:03:33.322Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=erp",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/erp-1440.png",
       "error": null,
-      "nodeCount": 14,
+      "nodeCount": 15,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
-          "12px": 2
+          "12px": 3
         },
         "radii": {
           "4px": 1
         },
         "checked": {
-          "text": 2,
-          "contrast": 2
+          "text": 3,
+          "contrast": 3
         }
       },
       "violations": []
@@ -3672,7 +4268,7 @@
     {
       "key": "panels/share-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:23.171Z",
+      "at": "2026-12-03T16:03:34.905Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=share",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/share-1440.png",
@@ -3696,7 +4292,7 @@
     {
       "key": "panels/equation-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:24.776Z",
+      "at": "2026-12-03T16:03:36.539Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=equation",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/equation-1440.png",
@@ -3722,7 +4318,7 @@
     {
       "key": "panels/ink-1440",
       "phase": "panels",
-      "at": "2026-11-30T11:07:26.421Z",
+      "at": "2026-12-03T16:03:38.154Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=ink",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/ink-1440.png",
@@ -3747,7 +4343,7 @@
     {
       "key": "dialogs/table-popover-1440",
       "phase": "dialogs",
-      "at": "2026-11-30T11:07:51.244Z",
+      "at": "2026-12-03T16:04:01.972Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/table-popover-1440.png",
@@ -3769,7 +4365,7 @@
     {
       "key": "dialogs/color-popover-1440",
       "phase": "dialogs",
-      "at": "2026-11-30T11:07:53.485Z",
+      "at": "2026-12-03T16:04:03.931Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/color-popover-1440.png",
@@ -3792,7 +4388,7 @@
     {
       "key": "dialogs/launcher-1440",
       "phase": "dialogs",
-      "at": "2026-11-30T11:07:55.169Z",
+      "at": "2026-12-03T16:04:05.723Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=clipboardPane",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/launcher-1440.png",
@@ -3814,7 +4410,7 @@
     {
       "key": "dialogs/context-paragraph-1440",
       "phase": "dialogs",
-      "at": "2026-11-30T11:07:56.950Z",
+      "at": "2026-12-03T16:04:07.499Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/context-paragraph-1440.png",
@@ -3837,7 +4433,7 @@
     {
       "key": "dialogs/context-table-1440",
       "phase": "dialogs",
-      "at": "2026-11-30T11:07:58.541Z",
+      "at": "2026-12-03T16:04:09.078Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/context-table-1440.png",
@@ -3860,7 +4456,7 @@
     {
       "key": "dialogs/file-menu-1440",
       "phase": "dialogs",
-      "at": "2026-11-30T11:08:00.213Z",
+      "at": "2026-12-03T16:04:10.521Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-menu-1440.png",
@@ -3883,7 +4479,7 @@
     {
       "key": "dialogs/file-new-1440",
       "phase": "dialogs",
-      "at": "2026-11-30T11:08:01.826Z",
+      "at": "2026-12-03T16:04:12.163Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-new-1440.png",
@@ -3908,7 +4504,7 @@
     {
       "key": "dialogs/file-open-1440",
       "phase": "dialogs",
-      "at": "2026-11-30T11:08:04.430Z",
+      "at": "2026-12-03T16:04:14.750Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-open-1440.png",
@@ -3933,7 +4529,7 @@
     {
       "key": "dialogs/file-copy-1440",
       "phase": "dialogs",
-      "at": "2026-11-30T11:08:06.961Z",
+      "at": "2026-12-03T16:04:17.334Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-copy-1440.png",
@@ -3958,7 +4554,7 @@
     {
       "key": "dialogs/file-export-1440",
       "phase": "dialogs",
-      "at": "2026-11-30T11:08:09.587Z",
+      "at": "2026-12-03T16:04:19.900Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-export-1440.png",
@@ -3983,7 +4579,7 @@
     {
       "key": "dialogs/share-1440",
       "phase": "dialogs",
-      "at": "2026-11-30T11:08:12.841Z",
+      "at": "2026-12-03T16:04:23.234Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/share-1440.png",
@@ -4006,7 +4602,7 @@
     {
       "key": "editor/page-1440",
       "phase": "editor",
-      "at": "2026-11-30T11:08:36.696Z",
+      "at": "2026-12-03T16:04:45.806Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/page-1440.png",
@@ -4031,7 +4627,7 @@
     {
       "key": "editor/page-page1-1440",
       "phase": "editor",
-      "at": "2026-11-30T11:08:37.499Z",
+      "at": "2026-12-03T16:04:46.550Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/page-page1-1440.png",
@@ -4056,7 +4652,7 @@
     {
       "key": "editor/table-1440",
       "phase": "editor",
-      "at": "2026-11-30T11:08:38.560Z",
+      "at": "2026-12-03T16:04:47.636Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/table-1440.png",
@@ -4076,7 +4672,7 @@
     {
       "key": "editor/header-footer-1440",
       "phase": "editor",
-      "at": "2026-11-30T11:08:39.282Z",
+      "at": "2026-12-03T16:04:48.379Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/header-footer-1440.png",
@@ -4098,7 +4694,7 @@
     {
       "key": "editor/page-zoom150-1440",
       "phase": "editor",
-      "at": "2026-11-30T11:09:00.315Z",
+      "at": "2026-12-03T16:05:09.418Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&zoom=150",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/page-zoom150-1440.png",
@@ -4123,7 +4719,7 @@
     {
       "key": "states/start-screen-1440",
       "phase": "states",
-      "at": "2026-11-30T11:09:05.412Z",
+      "at": "2026-12-03T16:05:12.811Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/states/start-screen-1440.png",
@@ -4149,7 +4745,7 @@
     {
       "key": "states/ribbon-no-doc-1440",
       "phase": "states",
-      "at": "2026-11-30T11:09:06.162Z",
+      "at": "2026-12-03T16:05:13.585Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/states/ribbon-no-doc-1440.png",
@@ -4177,7 +4773,7 @@
     {
       "key": "states/comments-empty-1440",
       "phase": "states",
-      "at": "2026-11-30T11:09:25.963Z",
+      "at": "2026-12-03T16:05:33.600Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=comments",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/states/comments-empty-1440.png",
@@ -4204,7 +4800,7 @@
     {
       "key": "states/find-no-result-1440",
       "phase": "states",
-      "at": "2026-11-30T11:09:29.016Z",
+      "at": "2026-12-03T16:05:36.668Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&nav=1&navTab=find&find=zzzznotfound",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/states/find-no-result-1440.png",
@@ -4229,7 +4825,7 @@
     {
       "key": "mobile/start-screen-390",
       "phase": "mobile",
-      "at": "2026-11-30T11:09:34.563Z",
+      "at": "2026-12-03T16:05:40.706Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/start-screen-390.png",
@@ -4255,7 +4851,7 @@
     {
       "key": "mobile/word-home-390",
       "phase": "mobile",
-      "at": "2026-11-30T11:09:53.838Z",
+      "at": "2026-12-03T16:06:00.014Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/word-home-390.png",
@@ -4283,7 +4879,7 @@
     {
       "key": "mobile/titlebar-390",
       "phase": "mobile",
-      "at": "2026-11-30T11:09:54.545Z",
+      "at": "2026-12-03T16:06:00.743Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/titlebar-390.png",
@@ -4307,7 +4903,7 @@
     {
       "key": "mobile/statusbar-390",
       "phase": "mobile",
-      "at": "2026-11-30T11:09:55.264Z",
+      "at": "2026-12-03T16:06:01.510Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/statusbar-390.png",
@@ -4329,7 +4925,7 @@
     {
       "key": "mobile/ribbon-home-390",
       "phase": "mobile",
-      "at": "2026-11-30T11:09:55.977Z",
+      "at": "2026-12-03T16:06:02.290Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-home-390.png",
@@ -4357,7 +4953,7 @@
     {
       "key": "mobile/ribbon-insert-390",
       "phase": "mobile",
-      "at": "2026-11-30T11:09:57.420Z",
+      "at": "2026-12-03T16:06:03.756Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-insert-390.png",
@@ -4385,7 +4981,7 @@
     {
       "key": "mobile/file-menu-390",
       "phase": "mobile",
-      "at": "2026-11-30T11:09:58.586Z",
+      "at": "2026-12-03T16:06:04.897Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/file-menu-390.png",
@@ -4408,7 +5004,7 @@
     {
       "key": "mobile/panel-comments-390",
       "phase": "mobile",
-      "at": "2026-11-30T11:10:00.495Z",
+      "at": "2026-12-03T16:06:06.749Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&drawer=comments",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-comments-390.png",
@@ -4435,7 +5031,7 @@
     {
       "key": "mobile/panel-find-390",
       "phase": "mobile",
-      "at": "2026-11-30T11:10:02.117Z",
+      "at": "2026-12-03T16:06:08.299Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&drawer=find",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-find-390.png",
@@ -4460,7 +5056,7 @@
     {
       "key": "mobile/panel-stylesPane-390",
       "phase": "mobile",
-      "at": "2026-11-30T11:10:03.722Z",
+      "at": "2026-12-03T16:06:09.953Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&drawer=stylesPane",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-stylesPane-390.png",
@@ -4487,7 +5083,7 @@
     {
       "key": "mobile/editor-page-390",
       "phase": "mobile",
-      "at": "2026-11-30T11:10:04.758Z",
+      "at": "2026-12-03T16:06:10.965Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/editor-page-390.png",
@@ -4512,7 +5108,7 @@
     {
       "key": "dark/word-home-1440",
       "phase": "dark",
-      "at": "2026-11-30T11:10:31.735Z",
+      "at": "2026-12-03T16:06:36.721Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=view&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/word-home-1440.png",
@@ -4600,7 +5196,7 @@
     {
       "key": "dark/titlebar-1440",
       "phase": "dark",
-      "at": "2026-11-30T11:10:32.979Z",
+      "at": "2026-12-03T16:06:37.958Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=view&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/titlebar-1440.png",
@@ -4625,7 +5221,7 @@
     {
       "key": "dark/tabstrip-1440",
       "phase": "dark",
-      "at": "2026-11-30T11:10:33.749Z",
+      "at": "2026-12-03T16:06:38.696Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=view&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/tabstrip-1440.png",
@@ -4651,7 +5247,7 @@
     {
       "key": "dark/ribbon-home-1440",
       "phase": "dark",
-      "at": "2026-11-30T11:10:34.878Z",
+      "at": "2026-12-03T16:06:39.845Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/ribbon-home-1440.png",
@@ -4695,170 +5291,6 @@
           "rule": "spacing-off-grid",
           "severity": "Low",
           "selector": "op-office-webapp-app > div.op-office-root.op-shell-word.op-shell-dark > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op",
-          "value": "gap: 1px",
-          "expected": "even px (2px grid)",
-          "text": "",
-          "rect": {
-            "x": 183,
-            "y": 88,
-            "w": 328,
-            "h": 24
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word.op-shell-dark > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op",
-          "value": "gap: 1px",
-          "expected": "even px (2px grid)",
-          "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
-          "rect": {
-            "x": 831,
-            "y": 88,
-            "w": 362,
-            "h": 56
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word.op-shell-dark > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op",
-          "value": "gap: 1px",
-          "expected": "even px (2px grid)",
-          "text": "Tìm",
-          "rect": {
-            "x": 1206,
-            "y": 78,
-            "w": 80,
-            "h": 24
-          }
-        }
-      ],
-      "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/ribbon-home-1440-annotated.png"
-    },
-    {
-      "key": "dark/panel-find-1440",
-      "phase": "dark",
-      "at": "2026-11-30T11:10:36.745Z",
-      "viewport": "1440x900",
-      "query": "?ribbon=classic&dark=1&drawer=find",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/panel-find-1440.png",
-      "error": null,
-      "nodeCount": 28,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "12px": 5,
-          "11px": 3
-        },
-        "radii": {
-          "4px": 2
-        },
-        "checked": {
-          "text": 8,
-          "contrast": 8
-        }
-      },
-      "violations": []
-    },
-    {
-      "key": "dark/editor-page-1440",
-      "phase": "dark",
-      "at": "2026-11-30T11:10:37.862Z",
-      "viewport": "1440x900",
-      "query": "?ribbon=classic&dark=1",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/editor-page-1440.png",
-      "error": null,
-      "nodeCount": 77,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "11px": 2,
-          "29px": 1,
-          "24px": 6,
-          "12px": 10
-        },
-        "radii": {},
-        "checked": {
-          "text": 19,
-          "contrast": 13
-        }
-      },
-      "violations": []
-    },
-    {
-      "key": "shell/start-screen-1440",
-      "phase": "shell",
-      "at": "2026-12-03T14:13:06.955Z",
-      "viewport": "1440x900",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/start-screen-1440.png",
-      "error": null,
-      "nodeCount": 64,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "20px": 1,
-          "13px": 6,
-          "12px": 2
-        },
-        "radii": {
-          "6px": 2
-        },
-        "checked": {
-          "text": 9,
-          "contrast": 9
-        }
-      },
-      "violations": []
-    },
-    {
-      "key": "shell/word-home-1440",
-      "phase": "shell",
-      "at": "2026-12-03T14:13:26.459Z",
-      "viewport": "1440x900",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/word-home-1440.png",
-      "error": null,
-      "nodeCount": 502,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "13px": 12,
-          "11px": 24,
-          "12px": 22,
-          "10px": 7,
-          "29px": 1,
-          "24px": 6
-        },
-        "radii": {
-          "4px": 39,
-          "3px": 1
-        },
-        "checked": {
-          "text": 72,
-          "contrast": 59
-        }
-      },
-      "violations": [
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row.op-rb-",
-          "value": "gap: 1px",
-          "expected": "even px (2px grid)",
-          "text": "",
-          "rect": {
-            "x": 29,
-            "y": 88,
-            "w": 28,
-            "h": 74
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
           "value": "gap: 1px",
           "expected": "even px (2px grid)",
           "text": "",
@@ -4928,7 +5360,7 @@
         {
           "rule": "spacing-off-grid",
           "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word.op-shell-dark > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op",
           "value": "gap: 1px",
           "expected": "even px (2px grid)",
           "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
@@ -4942,7 +5374,7 @@
         {
           "rule": "spacing-off-grid",
           "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
+          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word.op-shell-dark > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op",
           "value": "gap: 1px",
           "expected": "even px (2px grid)",
           "text": "Tìm",
@@ -4982,128 +5414,220 @@
           }
         }
       ],
-      "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/word-home-1440-annotated.png"
+      "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/ribbon-home-1440-annotated.png"
     },
     {
-      "key": "shell/titlebar-1440",
-      "phase": "shell",
-      "at": "2026-12-03T14:13:27.713Z",
+      "key": "dark/panel-find-1440",
+      "phase": "dark",
+      "at": "2026-12-03T16:06:41.682Z",
       "viewport": "1440x900",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/titlebar-1440.png",
+      "query": "?ribbon=classic&dark=1&drawer=find",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/panel-find-1440.png",
       "error": null,
-      "nodeCount": 36,
+      "nodeCount": 28,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
-          "13px": 1,
+          "12px": 5,
           "11px": 3
         },
         "radii": {
           "4px": 2
         },
         "checked": {
-          "text": 4,
-          "contrast": 4
+          "text": 8,
+          "contrast": 8
         }
       },
       "violations": []
     },
     {
-      "key": "shell/tabstrip-1440",
-      "phase": "shell",
-      "at": "2026-12-03T14:13:28.463Z",
+      "key": "dark/editor-page-1440",
+      "phase": "dark",
+      "at": "2026-12-03T16:06:42.734Z",
       "viewport": "1440x900",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/tabstrip-1440.png",
+      "query": "?ribbon=classic&dark=1",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/editor-page-1440.png",
       "error": null,
-      "nodeCount": 35,
+      "nodeCount": 77,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
-          "13px": 11,
-          "12px": 3,
-          "10px": 1
-        },
-        "radii": {
-          "4px": 3
-        },
-        "checked": {
-          "text": 15,
-          "contrast": 15
-        }
-      },
-      "violations": []
-    },
-    {
-      "key": "shell/statusbar-strip-1440",
-      "phase": "shell",
-      "at": "2026-12-03T14:13:29.230Z",
-      "viewport": "1440x900",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/statusbar-strip-1440.png",
-      "error": null,
-      "nodeCount": 44,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "11px": 6
+          "11px": 2,
+          "29px": 1,
+          "24px": 6,
+          "12px": 10
         },
         "radii": {},
         "checked": {
-          "text": 6,
-          "contrast": 6
-        }
-      },
-      "violations": []
-    },
-    {
-      "key": "shell/statusbar-1440",
-      "phase": "shell",
-      "at": "2026-12-03T14:13:30.011Z",
-      "viewport": "1440x900",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/statusbar-1440.png",
-      "error": null,
-      "nodeCount": 44,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "11px": 6
-        },
-        "radii": {},
-        "checked": {
-          "text": 6,
-          "contrast": 6
-        }
-      },
-      "violations": []
-    },
-    {
-      "key": "shell/file-menu-1440",
-      "phase": "shell",
-      "at": "2026-12-03T14:13:31.151Z",
-      "viewport": "1440x900",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/file-menu-1440.png",
-      "error": null,
-      "nodeCount": 78,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "12px": 1,
-          "13px": 11
-        },
-        "radii": {},
-        "checked": {
-          "text": 12,
-          "contrast": 12
+          "text": 19,
+          "contrast": 13
         }
       },
       "violations": []
     }
   ],
   "violations": [
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row.op-rb-",
+      "value": "gap: 1px",
+      "expected": "even px (2px grid)",
+      "text": "",
+      "rect": {
+        "x": 29,
+        "y": 88,
+        "w": 28,
+        "h": 74
+      },
+      "surface": "shell/word-home-1440",
+      "phase": "shell"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
+      "value": "gap: 1px",
+      "expected": "even px (2px grid)",
+      "text": "",
+      "rect": {
+        "x": 183,
+        "y": 88,
+        "w": 328,
+        "h": 24
+      },
+      "surface": "shell/word-home-1440",
+      "phase": "shell"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(7) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 385,
+        "y": 121,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "shell/word-home-1440",
+      "phase": "shell"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 544,
+        "y": 95,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "shell/word-home-1440",
+      "phase": "shell"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 594,
+        "y": 95,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "shell/word-home-1440",
+      "phase": "shell"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(5) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 728,
+        "y": 121,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "shell/word-home-1440",
+      "phase": "shell"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row",
+      "value": "gap: 1px",
+      "expected": "even px (2px grid)",
+      "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
+      "rect": {
+        "x": 831,
+        "y": 88,
+        "w": 362,
+        "h": 56
+      },
+      "surface": "shell/word-home-1440",
+      "phase": "shell"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
+      "value": "gap: 1px",
+      "expected": "even px (2px grid)",
+      "text": "Tìm",
+      "rect": {
+        "x": 1206,
+        "y": 78,
+        "w": 80,
+        "h": 24
+      },
+      "surface": "shell/word-home-1440",
+      "phase": "shell"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
+      "value": "20x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 1261,
+        "y": 85,
+        "w": 20,
+        "h": 10
+      },
+      "surface": "shell/word-home-1440",
+      "phase": "shell"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(3) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
+      "value": "20x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 1266,
+        "y": 137,
+        "w": 20,
+        "h": 10
+      },
+      "surface": "shell/word-home-1440",
+      "phase": "shell"
+    },
     {
       "rule": "spacing-off-grid",
       "severity": "Low",
@@ -5137,6 +5661,70 @@
       "phase": "ribbon"
     },
     {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(7) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 385,
+        "y": 121,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1440",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 544,
+        "y": 95,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1440",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 594,
+        "y": 95,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1440",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(5) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 728,
+        "y": 121,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1440",
+      "phase": "ribbon"
+    },
+    {
       "rule": "spacing-off-grid",
       "severity": "Low",
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row",
@@ -5164,6 +5752,38 @@
         "y": 78,
         "w": 80,
         "h": 24
+      },
+      "surface": "ribbon/home-classic-1440",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
+      "value": "20x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 1261,
+        "y": 85,
+        "w": 20,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1440",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(3) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
+      "value": "20x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 1266,
+        "y": 137,
+        "w": 20,
+        "h": 10
       },
       "surface": "ribbon/home-classic-1440",
       "phase": "ribbon"
@@ -5793,6 +6413,70 @@
       "phase": "ribbon"
     },
     {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(7) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 385,
+        "y": 121,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1280",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 544,
+        "y": 95,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1280",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 594,
+        "y": 95,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1280",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(5) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 728,
+        "y": 121,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1280",
+      "phase": "ribbon"
+    },
+    {
       "rule": "spacing-off-grid",
       "severity": "Low",
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(1)",
@@ -6049,6 +6733,70 @@
       "phase": "ribbon"
     },
     {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(7) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 385,
+        "y": 121,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1024",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 544,
+        "y": 95,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1024",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 594,
+        "y": 95,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1024",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(5) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 728,
+        "y": 121,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "ribbon/home-classic-1024",
+      "phase": "ribbon"
+    },
+    {
       "rule": "spacing-off-grid",
       "severity": "Low",
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(1)",
@@ -6273,6 +7021,38 @@
       "phase": "ribbon"
     },
     {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split:nth-of-type(1) > button.op-r",
+      "value": "20x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 56,
+        "y": 98,
+        "w": 20,
+        "h": 10
+      },
+      "surface": "ribbon/home-single-1440",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split:nth-of-type(2) > button.op-r",
+      "value": "20x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 106,
+        "y": 98,
+        "w": 20,
+        "h": 10
+      },
+      "surface": "ribbon/home-single-1440",
+      "phase": "ribbon"
+    },
+    {
       "rule": "spacing-off-grid",
       "severity": "Low",
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2)",
@@ -6284,38 +7064,6 @@
         "y": 85,
         "w": 582,
         "h": 36
-      },
-      "surface": "ribbon/home-single-1440",
-      "phase": "ribbon"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-combo.op-rb-combo-font:nth-of-type(",
-      "value": "20x14",
-      "expected": ">= 20px",
-      "text": "",
-      "rect": {
-        "x": 348,
-        "y": 96,
-        "w": 20,
-        "h": 14
-      },
-      "surface": "ribbon/home-single-1440",
-      "phase": "ribbon"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > div.op-rb-combo.op-rb-combo-size:nth-of-type(",
-      "value": "20x16",
-      "expected": ">= 20px",
-      "text": "",
-      "rect": {
-        "x": 404,
-        "y": 95,
-        "w": 20,
-        "h": 16
       },
       "surface": "ribbon/home-single-1440",
       "phase": "ribbon"
@@ -6355,15 +7103,31 @@
     {
       "rule": "hit-target-small",
       "severity": "Low",
-      "selector": "div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > button.op-",
-      "value": "45x19",
+      "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split:nth-of-type(1) > button.op-r",
+      "value": "20x10",
       "expected": ">= 20px",
       "text": "",
       "rect": {
-        "x": 1003,
-        "y": 94,
-        "w": 45,
-        "h": 19
+        "x": 841,
+        "y": 98,
+        "w": 20,
+        "h": 10
+      },
+      "surface": "ribbon/home-single-1440",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split:nth-of-type(2) > button.op-r",
+      "value": "20x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 891,
+        "y": 98,
+        "w": 20,
+        "h": 10
       },
       "surface": "ribbon/home-single-1440",
       "phase": "ribbon"
@@ -6372,13 +7136,13 @@
       "rule": "hit-target-small",
       "severity": "Low",
       "selector": "div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > button.op-",
-      "value": "43x19",
+      "value": "45x19",
       "expected": ">= 20px",
       "text": "",
       "rect": {
-        "x": 1144,
+        "x": 1003,
         "y": 94,
-        "w": 43,
+        "w": 45,
         "h": 19
       },
       "surface": "ribbon/home-single-1440",
@@ -6467,6 +7231,22 @@
     {
       "rule": "hit-target-small",
       "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(8) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split:nth-of-type(1) > button.op-r",
+      "value": "20x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 1067,
+        "y": 98,
+        "w": 20,
+        "h": 10
+      },
+      "surface": "ribbon/insert-single-1440",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > button.op-rb.op-ribbon-display-btn.op-rb-pop-trigger:nth-of-type(2)",
       "value": "18x28",
       "expected": ">= 20px",
@@ -6486,11 +7266,11 @@
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(1)",
       "value": "paddingLeft: 5px",
       "expected": "even px (2px grid)",
-      "text": "Chọnoffice.rb.lassoSelectoffice.rb.drawPenoffice.rb.drawHighlighterTẩy nétoffice",
+      "text": "ChọnLasso selectPenHighlighterTẩy nétSmall eraserMedium eraserFavorite penAdd pe",
       "rect": {
         "x": 23,
         "y": 85,
-        "w": 1235,
+        "w": 905,
         "h": 36
       },
       "surface": "ribbon/draw-single-1440",
@@ -6502,11 +7282,59 @@
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(1)",
       "value": "paddingRight: 5px",
       "expected": "even px (2px grid)",
-      "text": "Chọnoffice.rb.lassoSelectoffice.rb.drawPenoffice.rb.drawHighlighterTẩy nétoffice",
+      "text": "ChọnLasso selectPenHighlighterTẩy nétSmall eraserMedium eraserFavorite penAdd pe",
       "rect": {
         "x": 23,
         "y": 85,
-        "w": 1235,
+        "w": 905,
+        "h": 36
+      },
+      "surface": "ribbon/draw-single-1440",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split:nth-of-type(3) > button.op-r",
+      "value": "20x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 253,
+        "y": 98,
+        "w": 20,
+        "h": 10
+      },
+      "surface": "ribbon/draw-single-1440",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2)",
+      "value": "paddingLeft: 5px",
+      "expected": "even px (2px grid)",
+      "text": "Ink modeFinger paintingRulerXóa tất cả nétMực",
+      "rect": {
+        "x": 930,
+        "y": 85,
+        "w": 394,
+        "h": 36
+      },
+      "surface": "ribbon/draw-single-1440",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "spacing-off-grid",
+      "severity": "Low",
+      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2)",
+      "value": "paddingRight: 5px",
+      "expected": "even px (2px grid)",
+      "text": "Ink modeFinger paintingRulerXóa tất cả nétMực",
+      "rect": {
+        "x": 930,
+        "y": 85,
+        "w": 394,
         "h": 36
       },
       "surface": "ribbon/draw-single-1440",
@@ -6550,11 +7378,11 @@
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2)",
       "value": "paddingLeft: 5px",
       "expected": "even px (2px grid)",
-      "text": "Watermarkoffice.rb.pageColorViền trangNền trang",
+      "text": "WatermarkPage colorViền trangNền trang",
       "rect": {
         "x": 189,
         "y": 85,
-        "w": 339,
+        "w": 294,
         "h": 36
       },
       "surface": "ribbon/design-single-1440",
@@ -6566,11 +7394,11 @@
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(2)",
       "value": "paddingRight: 5px",
       "expected": "even px (2px grid)",
-      "text": "Watermarkoffice.rb.pageColorViền trangNền trang",
+      "text": "WatermarkPage colorViền trangNền trang",
       "rect": {
         "x": 189,
         "y": 85,
-        "w": 339,
+        "w": 294,
         "h": 36
       },
       "surface": "ribbon/design-single-1440",
@@ -6764,6 +7592,22 @@
         "y": 85,
         "w": 110,
         "h": 36
+      },
+      "surface": "ribbon/references-single-1440",
+      "phase": "ribbon"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word.op-ribbon-single > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row > span.op-rb-split > button.op-rb-caret:nth-of-",
+      "value": "20x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 107,
+        "y": 98,
+        "w": 20,
+        "h": 10
       },
       "surface": "ribbon/references-single-1440",
       "phase": "ribbon"
@@ -7169,6 +8013,70 @@
       "phase": "dark"
     },
     {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(7) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 385,
+        "y": 121,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "dark/ribbon-home-1440",
+      "phase": "dark"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 544,
+        "y": 95,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "dark/ribbon-home-1440",
+      "phase": "dark"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 594,
+        "y": 95,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "dark/ribbon-home-1440",
+      "phase": "dark"
+    },
+    {
+      "rule": "hit-target-small",
+      "severity": "Low",
+      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(5) > button.op-rb-",
+      "value": "24x10",
+      "expected": ">= 20px",
+      "text": "",
+      "rect": {
+        "x": 728,
+        "y": 121,
+        "w": 24,
+        "h": 10
+      },
+      "surface": "dark/ribbon-home-1440",
+      "phase": "dark"
+    },
+    {
       "rule": "spacing-off-grid",
       "severity": "Low",
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word.op-shell-dark > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op",
@@ -7201,134 +8109,6 @@
       "phase": "dark"
     },
     {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row.op-rb-",
-      "value": "gap: 1px",
-      "expected": "even px (2px grid)",
-      "text": "",
-      "rect": {
-        "x": 29,
-        "y": 88,
-        "w": 28,
-        "h": 74
-      },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
-      "value": "gap: 1px",
-      "expected": "even px (2px grid)",
-      "text": "",
-      "rect": {
-        "x": 183,
-        "y": 88,
-        "w": 328,
-        "h": 24
-      },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(3) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(7) > button.op-rb-",
-      "value": "24x10",
-      "expected": ">= 20px",
-      "text": "",
-      "rect": {
-        "x": 385,
-        "y": 121,
-        "w": 24,
-        "h": 10
-      },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(1) > button.op-rb-",
-      "value": "24x10",
-      "expected": ">= 20px",
-      "text": "",
-      "rect": {
-        "x": 544,
-        "y": 95,
-        "w": 24,
-        "h": 10
-      },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split:nth-of-type(2) > button.op-rb-",
-      "value": "24x10",
-      "expected": ">= 20px",
-      "text": "",
-      "rect": {
-        "x": 594,
-        "y": 95,
-        "w": 24,
-        "h": 10
-      },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(4) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(2) > span.op-rb-split:nth-of-type(5) > button.op-rb-",
-      "value": "24x10",
-      "expected": ">= 20px",
-      "text": "",
-      "rect": {
-        "x": 728,
-        "y": 121,
-        "w": 24,
-        "h": 10
-      },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row",
-      "value": "gap: 1px",
-      "expected": "even px (2px grid)",
-      "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
-      "rect": {
-        "x": 831,
-        "y": 88,
-        "w": 362,
-        "h": 56
-      },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
-      "value": "gap: 1px",
-      "expected": "even px (2px grid)",
-      "text": "Tìm",
-      "rect": {
-        "x": 1206,
-        "y": 78,
-        "w": 80,
-        "h": 24
-      },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
-    },
-    {
       "rule": "hit-target-small",
       "severity": "Low",
       "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
@@ -7341,8 +8121,8 @@
         "w": 20,
         "h": 10
       },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
+      "surface": "dark/ribbon-home-1440",
+      "phase": "dark"
     },
     {
       "rule": "hit-target-small",
@@ -7357,8 +8137,8 @@
         "w": 20,
         "h": 10
       },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
+      "surface": "dark/ribbon-home-1440",
+      "phase": "dark"
     }
   ],
   "scores": [
@@ -7441,7 +8221,7 @@
   "consoleErrors": [],
   "phases": {
     "summary": {
-      "finishedAt": "2026-11-30T11:52:48.789Z"
+      "finishedAt": "2026-12-03T16:06:43.620Z"
     },
     "inspect": {
       "shells": [
@@ -7978,8 +8758,12 @@
       ],
       "finishedAt": "2026-11-30T01:39:05.860Z"
     },
+    "shell": {
+      "title": "",
+      "finishedAt": "2026-12-03T16:00:03.878Z"
+    },
     "ribbon": {
-      "finishedAt": "2026-11-30T11:05:48.908Z"
+      "finishedAt": "2026-12-03T16:02:02.712Z"
     },
     "panels": {
       "opened": 46,
@@ -8039,7 +8823,7 @@
         "splitCells"
       ],
       "source": "route-driven state: history.pushState + popstate (?drawer=), the app own F5/Back-Forward path",
-      "finishedAt": "2026-11-30T11:07:26.709Z"
+      "finishedAt": "2026-12-03T16:03:38.443Z"
     },
     "dialogs": {
       "popoverRoot": "op-popover",
@@ -8047,41 +8831,45 @@
       "launcherCount": 5,
       "launcherOpens": "op-comments-panel op-clipboard-pane",
       "shareRoot": "op-popover",
-      "finishedAt": "2026-11-30T11:08:13.305Z"
+      "finishedAt": "2026-12-03T16:04:23.692Z"
     },
     "editor": {
       "headerCount": 1,
       "table": true,
-      "finishedAt": "2026-11-30T11:09:00.432Z"
+      "finishedAt": "2026-12-03T16:05:09.518Z"
     },
     "states": {
-      "finishedAt": "2026-11-30T11:09:29.249Z"
+      "finishedAt": "2026-12-03T16:05:36.956Z"
     },
     "mobile": {
-      "finishedAt": "2026-11-30T11:10:04.766Z"
+      "finishedAt": "2026-12-03T16:06:10.973Z"
     },
     "dark": {
       "shellDark": true,
-      "finishedAt": "2026-11-30T11:10:37.874Z"
-    },
-    "shell": {
-      "title": "",
-      "finishedAt": "2026-12-03T14:13:31.385Z"
+      "finishedAt": "2026-12-03T16:06:42.744Z"
     }
   },
   "summary": {
     "surfaces": 116,
     "screenshots": 116,
     "annotated": 29,
-    "violations": 135,
+    "violations": 167,
     "byRule": {
-      "spacing-off-grid": 103,
-      "hit-target-small": 32
+      "spacing-off-grid": 105,
+      "hit-target-small": 62
     },
     "bySeverity": {
-      "Low": 135
+      "Low": 167
     },
     "worstSurfaces": [
+      [
+        "shell/word-home-1440",
+        10
+      ],
+      [
+        "ribbon/home-classic-1440",
+        10
+      ],
       [
         "ribbon/layout-classic-1440",
         10
@@ -8091,12 +8879,16 @@
         10
       ],
       [
+        "ribbon/home-single-1440",
+        10
+      ],
+      [
         "ribbon/layout-single-1440",
         10
       ],
       [
-        "ribbon/home-single-1440",
-        9
+        "dark/ribbon-home-1440",
+        10
       ],
       [
         "ribbon/layout-classic-1024",
@@ -8104,6 +8896,14 @@
       ],
       [
         "ribbon/insert-single-1440",
+        7
+      ],
+      [
+        "ribbon/home-classic-1280",
+        6
+      ],
+      [
+        "ribbon/home-classic-1024",
         6
       ],
       [
@@ -8111,50 +8911,30 @@
         6
       ],
       [
-        "ribbon/view-single-1440",
+        "ribbon/draw-single-1440",
         5
       ],
       [
-        "ribbon/home-classic-1440",
-        4
+        "ribbon/references-single-1440",
+        5
       ],
       [
-        "ribbon/insert-classic-1440",
-        4
-      ],
-      [
-        "ribbon/references-classic-1440",
-        4
-      ],
-      [
-        "ribbon/mailings-classic-1440",
-        4
-      ],
-      [
-        "ribbon/review-classic-1440",
-        4
-      ],
-      [
-        "ribbon/view-classic-1440",
-        4
-      ],
-      [
-        "ribbon/insert-classic-1280",
-        4
+        "ribbon/view-single-1440",
+        5
       ]
     ],
     "reviewedSurfaces": 9,
     "averageScore": 3.11
   },
   "gate": {
-    "failOn": null,
+    "failOn": "high",
     "baseline": "docs\\sprints\\sprint_12_office_webapp\\08_testing\\evidence\\visual\\baseline.json",
-    "scoped": 10,
+    "scoped": 167,
     "bySeverity": {
-      "low": 10
+      "low": 167
     },
-    "newVsBaseline": 6,
+    "newVsBaseline": 0,
     "blocking": 0,
-    "passed": false
+    "passed": true
   }
 }
