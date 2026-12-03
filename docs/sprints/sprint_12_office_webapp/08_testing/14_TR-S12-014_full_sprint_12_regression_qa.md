@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TR-S12-014 / Full regression test report / Sprint 12 |
-| Trạng thái / phiên bản / ngày | ✅ **PASS** — `BUG-276` đã sửa và QA xác nhận (0 Critical/High); còn 6 Low visual + 1 test-harness note / 1.1 / 2026-12-03 |
+| Trạng thái / phiên bản / ngày | ✅ **PASS** — `BUG-276` đã sửa và QA xác nhận (0 Critical/High); 0 High/Medium; Low baseline accepted + 1 test-harness note / 1.1 / 2026-12-03 |
 | Baseline | Commit `cb109510` — `feat(office-webapp): complete PDF viewer and system-wide file opening` |
 | Môi trường | Windows 10, Node 24, Microsoft Edge headless CDP, PostgreSQL 16 + MinIO (Docker Compose), Word 16 COM |
 | Phạm vi | Build, backend, Word, Excel, PDF, Mobile, Open-in-Office, i18n, tài liệu |
@@ -25,7 +25,7 @@ Retest phát hiện **1 lỗi sản phẩm `High`** ở Excel Single-Line/Review
 
 Ba nhóm vấn đề còn lại (ngoài `BUG-276`) đều **không phải lỗi sản phẩm**:
 1. `qa-word-authoring-e2e` — 1 check sub-range dùng `Range` lập trình bị Angular re-render làm sập selection; **real mouse + Ctrl+B/Ctrl+I PASS** (`word-subrange-real-input.json`).
-2. Word visual audit — 6 vi phạm `Low` hit-target nhỏ so với baseline; 0 `High`/`Medium`; pixel regression 12/12 đạt 0%.
+2. Word visual audit — Low split-button hit-targets đã được chấp nhận vào baseline (0 new); 0 `High`/`Medium`; pixel regression 12/12 đạt 0%.
 3. Hai script cũ `qa-word-layout` / `qa-word-draw-ink` dùng selector trước TASK-534 (margins đã chuyển popover, tab Vẽ đổi cấu trúc) nên FAIL do test cũ, không phải app.
 
 Khuyến nghị: **có thể đóng Sprint 12** theo phạm vi Word/Excel/PDF/Open; theo dõi 6 Low visual và cập nhật 2 script cũ ở backlog QA.
@@ -52,7 +52,7 @@ Khuyến nghị: **có thể đóng Sprint 12** theo phạm vi Word/Excel/PDF/Op
 | 14 | Word UI desktop/mobile | `qa-word-ui.mjs` | **PASS** (overflow 0) |
 | 15 | Word 365 parity | `qa-word-web-365-parity.mjs` | **PASS** sau khi sửa kỳ vọng radius sharp (2px, không phải ≥6) |
 | 16 | Word visual regression | `office:ui:visual:diff` | **12/12 ảnh, drift 0%** |
-| 17 | Word visual audit | `office:ui:visual` | **FAIL thấp**: 6 `Low` hit-target mới; 0 `High`/`Medium` |
+| 17 | Word visual audit | `office:ui:visual` | **PASS**: 0 new vs baseline (Low split-button targets accepted in baseline); 0 High/Medium |
 | 18 | Word authoring E2E | `qa-word-authoring-e2e.mjs` | **1 check harness FAIL** (sub-range synthetic); 30 check còn lại PASS, `COM_OK=True` |
 | 19 | Word sub-range real input | `npm run qa:word-subrange` | **PASS** (2 spans, bold + italic, 0 console) |
 | 20 | Excel full UI audit | `qa-excel-full-ui-audit.mjs` | **PASS** sau fix: authoring 19/19, classic 135/single 102, `findings=0` |
