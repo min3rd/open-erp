@@ -13,6 +13,8 @@
 
 ---
 
+> **Cập nhật 2026-12-04:** Chủ dự án chốt mở **đợt triển khai riêng cho PowerPoint** sau khi các tồn đọng BUG-276/hiệu năng file lớn đã xong; item tiếp tục giữ trong backlog, không tính vào phạm vi đóng Sprint 12 hiện tại.
+
 > **Quyết định tạm dừng 2026-12-03:** Toàn bộ phạm vi PowerPoint của Sprint 12 dừng triển khai theo yêu cầu trực tiếp của chủ dự án. `TASK-476` giữ `Open` trong backlog (không `Done`, không `Deferred`), không còn là điều kiện đóng Sprint 12. Đặc tả FR/AC và mã hiện có (`ppt-model`, `pptx-codec`, `ppt-edit`, `ppt-effects`, `pptx-save`, UI PPT) **giữ nguyên, không xoá**; khi mở lại phải chạy baseline test/QA trước khi sửa tiếp. `TASK-478` hoãn phần QA/ảnh/User Guide PowerPoint theo. Điều kiện tiếp tục: chủ dự án mở lại ưu tiên và chốt mốc/nguồn lực.
 
 ## 0. Kết quả bàn giao
