@@ -9,9 +9,11 @@
   },
   "liveTypingContainsVn": true,
   "subRangeCheck": {
-    "spanCount": 2,
-    "firstBold": true,
-    "lastNotBold": true
+    "spanCount": 1,
+    "boldCount": 0,
+    "plainCount": 1,
+    "italicCount": 1,
+    "selection": ""
   },
   "headingEnterBackspaceCheck": {
     "splitToNormal": true,
@@ -25,7 +27,7 @@
     "tablePreserved": true
   },
   "undoRedoCheck": {
-    "beforeBold": 2,
+    "beforeBold": 1,
     "undoRestoredCell": true,
     "redoClearedCell": true
   },

@@ -150,6 +150,8 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
   readonly pdfThumbs = signal<Record<number, string>>({});
   readonly pdfTextPages = signal<PdfTextPage[]>([]);
   readonly pdfHasText = signal(true);
+  readonly pdfIndexing = signal(false);
+  private pdfIndexStarted = false;
   private pdfRenderSeq = 0;
   private pdfThumbQueue: number[] = [];
   private pdfThumbBusy = false;
@@ -235,14 +237,37 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     this.darkMode.update((v) => !v);
   }
 
-  togglePanel(panel: 'outline' | 'comments' | 'pdf-thumbs'): void {
-    this.activePanel.update((curr) => curr === panel ? null : panel);
-    if (panel === 'pdf-thumbs' && this.activePanel() === 'pdf-thumbs') this.enqueueAllPdfThumbs();
+  toggleFind(): void {
+    this.findOpen.update((value) => !value);
+    if (this.findOpen()) {
+      this.findMatchIndex.set(0);
+      this.ensurePdfTextIndex();
+    }
   }
 
-  toggleFind(): void {
-    this.findOpen.update((v) => !v);
-    if (this.findOpen()) this.findMatchIndex.set(0);
+  private ensurePdfTextIndex(): void {
+    const reader = this.pdfReader();
+    if (!reader || this.pdfIndexStarted || this.doc()?.app !== 'pdf') return;
+    this.pdfIndexStarted = true;
+    this.pdfIndexing.set(true);
+    void (async () => {
+      const pages: PdfTextPage[] = [];
+      for (let index = 0; index < reader.pageCount; index++) {
+        pages.push({ page: index + 1, text: await reader.pageText(index) });
+        if (index % 8 === 0) this.pdfTextPages.set([...pages]);
+        if (index % 16 === 15) await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      this.pdfTextPages.set(pages);
+      this.pdfHasText.set(pages.some((page) => page.text.trim().length > 0));
+      const hits = this.pdfFindHits();
+      this.findMatchIndex.set(0);
+      if (hits.length) this.pdfPage.set(hits[0].page);
+    })().finally(() => this.pdfIndexing.set(false));
+  }
+
+  togglePanel(panel: 'outline' | 'comments' | 'pdf-thumbs'): void {
+    this.activePanel.update((curr) => curr === panel ? null : panel);
+    if (panel === 'pdf-thumbs' && this.activePanel() === 'pdf-thumbs') this.enqueuePdfThumbsAround(this.pdfPage(), 4);
   }
 
   nextFindMatch(): void {
@@ -443,6 +468,7 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
 
   onPdfFindInput(value: string): void {
     this.findQuery.set(value);
+    this.ensurePdfTextIndex();
     const hits = this.pdfFindHits();
     this.findMatchIndex.set(0);
     if (hits.length) this.pdfPage.set(hits[0].page);
@@ -486,6 +512,7 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
         if (seq !== this.pdfRenderSeq) return;
         this.pdfRuns.set(result.textRuns);
         this.pdfRenderError.set(null);
+        this.enqueuePdfThumbsAround(this.pdfPage(), 1);
       } catch (failure) {
         if (seq !== this.pdfRenderSeq) return;
         const code = failure && typeof failure === 'object' && 'code' in failure
@@ -499,10 +526,25 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     }, 0);
   }
 
-  private enqueueAllPdfThumbs(): void {
+  private enqueuePdfThumbsAround(page: number, radius: number): void {
     const reader = this.pdfReader();
     if (!reader) return;
-    for (let page = 1; page <= reader.pageCount; page++) this.pdfThumbQueue.push(page);
+    const first = Math.max(1, page - radius);
+    const last = Math.min(reader.pageCount, page + radius);
+    for (let index = first; index <= last; index++) {
+      if (!this.pdfThumbs()[index] && !this.pdfThumbQueue.includes(index)) this.pdfThumbQueue.push(index);
+    }
+    this.pumpPdfThumbs();
+  }
+
+  onPdfThumbsScroll(event: Event): void {
+    const element = event.target as HTMLElement;
+    const perItem = 140;
+    const first = Math.max(1, Math.floor(element.scrollTop / perItem) - 2);
+    const last = Math.min(this.pdfPageCount(), first + Math.ceil(element.clientHeight / perItem) + 4);
+    for (let page = first; page <= last; page++) {
+      if (!this.pdfThumbs()[page] && !this.pdfThumbQueue.includes(page)) this.pdfThumbQueue.push(page);
+    }
     this.pumpPdfThumbs();
   }
 
@@ -748,16 +790,17 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
       this.pdfRuns.set([]);
       this.pdfThumbs.set({});
       this.pdfTextPages.set([]);
+      this.pdfIndexStarted = false;
+      this.pdfIndexing.set(false);
       this.pdfRenderError.set(null);
       this.pdfPage.set(1);
       this.pdfUrl.set(null);
       void ClientPdfReader.open(buffer)
-        .then(async (reader) => {
+        .then((reader) => {
           this.pdfReader.set(reader);
           this.schedulePdfRender();
-          const pages = await reader.textPages();
-          this.pdfTextPages.set(pages);
-          this.pdfHasText.set(pages.some((page) => page.text.trim().length > 0));
+          // Index text only when the user opens Find, so a 500-page PDF opens
+          // without a blocking extraction pass.
         })
         .catch((failure: unknown) => {
           const code = failure && typeof failure === 'object' && 'code' in failure
@@ -796,6 +839,8 @@ export class OfficeViewerPage implements OnInit, OnDestroy {
     this.pdfUrl.set(null);
     this.pdfReader.set(null);
     this.pdfRuns.set([]);
+    this.pdfIndexStarted = false;
+    this.pdfIndexing.set(false);
     this.pdfThumbs.set({});
     this.pdfTextPages.set([]);
     this.pdfRenderError.set(null);

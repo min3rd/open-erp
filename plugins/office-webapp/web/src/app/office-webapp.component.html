@@ -4550,7 +4550,11 @@
                    (keydown)="onPdfSearchEnter($event)"
                    [placeholder]="'office.pdf.searchPlaceholder' | translate"
                    [attr.aria-label]="'office.pdf.searchPlaceholder' | translate" />
-            <span class="op-pdf-search-count">{{ pdfSearchPosition().position }} / {{ pdfSearchPosition().total }}</span>
+            @if (pdfIndexing()) {
+              <span class="op-pdf-search-count">{{ 'office.pdf.indexing' | translate }}</span>
+            } @else {
+              <span class="op-pdf-search-count">{{ pdfSearchPosition().position }} / {{ pdfSearchPosition().total }}</span>
+            }
             <button type="button" class="op-text-btn" (click)="prevPdfHit()" [disabled]="!pdfSearchHits().length"
                     [title]="'office.pdf.prevHit' | translate">‹</button>
             <button type="button" class="op-text-btn" (click)="nextPdfHit()" [disabled]="!pdfSearchHits().length"

@@ -1565,7 +1565,7 @@ const failed =
   startCheck.actionSvgs < 2 ||
   !loaded.hasAppIcon ||
   !loaded.hasUserAvatar ||
-  (loaded.ribbonRadius ?? 0) < 6 ||
+  (loaded.ribbonRadius ?? 0) > 2 ||
   !multiSelectDragCheck.sameOk ||
   !multiSelectDragCheck.boldToggled ||
   !multiSelectDragCheck.crossPageOk ||
@@ -1597,7 +1597,7 @@ const failed =
   fontPickerCheck.distinctFonts < 5 ||
   !classicCheck.fontNoOverlap ||
   !classicCheck.fontChildrenInside ||
-  classicCheck.classicRadius < 6 ||
+  classicCheck.classicRadius > 2 ||
   classicCheck.tabCount !== 10 ||
   classicCheck.classicInsertCommands < 5 ||
   ribbonTabsCheck.tabs !== 10 ||

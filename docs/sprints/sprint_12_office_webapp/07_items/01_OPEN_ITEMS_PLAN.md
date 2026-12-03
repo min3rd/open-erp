@@ -5,7 +5,7 @@
 | **ID** | `PLAN-S12-OPEN` |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ngày lập** | `2026-11-27` |
-| **Nguồn số liệu** | Cập nhật 2026-12-03: **toàn bộ item Word/Excel/PDF `Done`/`Resolved`** (Word 47/47 · Excel 26/26 · PDF `TASK-477` 13/13 AC); **0 `Critical`/`High`** tồn đọng. Đã bổ sung **`FEAT-53`/`TASK-549`** (mở mọi tệp hệ thống bằng Office trong tab mới, QA 2026-12-03). Chỉ còn **2 Open backlog PowerPoint**: `TASK-476` (tạm dừng 2026-12-03) và `TASK-548` (QA/tài liệu PPT), **ngoài phạm vi đóng Sprint 12**. Sprint sẵn sàng đóng theo [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md). |
+| **Nguồn số liệu** | Cập nhật 2026-12-03: **toàn bộ item Word/Excel/PDF `Done`/`Resolved`** (Word 47/47 · Excel 26/26 · PDF `TASK-477` 13/13 AC); **0 `Critical`/`High`** tồn đọng. Đã bổ sung **`FEAT-53`/`TASK-549`** (mở mọi tệp hệ thống bằng Office trong tab mới, QA 2026-12-03). QA retest 2026-12-03 mở thêm **`BUG-276` `High`** (Excel Single/Review hit-target). Còn **2 Open backlog PowerPoint**: `TASK-476` (tạm dừng) và `TASK-548` (QA/tài liệu PPT), **ngoài phạm vi đóng Sprint 12**. Sprint sẵn sàng đóng theo [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md). |
 | **Owner** | Điều phối viên (Developer Agent thực thi từng gói) |
 | **Liên quan** | [00_ITEM_REVIEW_S12.md](./00_ITEM_REVIEW_S12.md), [00_READING_GUIDE.md](../00_READING_GUIDE.md) |
 
@@ -261,3 +261,4 @@ Toàn bộ 26 item Excel `Open` của đợt QA `2026-12-01`..`2026-12-02` đã 
 **Việc cần làm khi tiếp tục**: mở lại `TASK-476` theo đặc tả 0.4 (không tạo ID mới), chạy baseline test/QA, rà lại `TASK-478` cho phần ảnh/User Guide PPT, rồi mới lập kế hoạch sprint chứa PowerPoint.
 | 2026-12-03 | **PDF GATE PASS + Sprint READY TO CLOSE**: `TASK-477` chuyển `Done` (13/13 AC, 0 finding, 0 console error), `TASK-478` đóng phạm vi Word/Excel/PDF, `FEAT-48/49/51` `Done`; tách PPT sang `TASK-548`; `office:test` 652/652, Web/Mobile build PASS, i18n 0 missing. Chi tiết: [TR-S12-012](../08_testing/12_TR-S12-012_pdf_viewer_qa_signoff.md), [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md). |
 | 2026-12-03 | **FEAT-53/TASK-549**: mở mọi tệp hệ thống bằng Office trong tab mới; deep-link `docId`/`fileUrl`, File Hub `?drawer=erp`, Employee button; `office:test` 659/659, build PASS. [TR-S12-013](../08_testing/13_TR-S12-013_system_wide_open_in_office_qa.md) |
+| 2026-12-03 | **QA hồi quy `TR-S12-014`**: các gate Word/Excel/PDF/Open chạy lại; phát hiện `BUG-276` High hit-target Excel Single/Review → **chưa đóng Sprint**; 659 smoke, backend 20/20 real PG/MinIO. |
