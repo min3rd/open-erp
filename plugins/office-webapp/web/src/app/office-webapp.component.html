@@ -1599,6 +1599,7 @@
                     <div class="op-rb-inline-filter">
                       <input class="op-excel-filter-input" [value]="excelFilterValue()"
                              (input)="excelFilterValue.set($any($event.target).value)"
+                             (keydown.enter)="applyExcelFilter()"
                              [placeholder]="'office.excel.filterValue' | translate"
                              [attr.aria-label]="'office.excel.filterValue' | translate" />
                     </div>
@@ -3165,6 +3166,7 @@
               [findMatches]="excelFindMatchSet()"
               [findCurrent]="selectedCell()"
               [filterColumns]="excelFilterColumns()"
+              [filterRow]="excelSortStartRow() === 2 ? 1 : 0"
               [showFormulas]="excelShowFormulas()"
               [formulaDraft]="excelFormulaDraftText()"
               [formulaPointMode]="excelFormulaPointMode()"
@@ -3180,6 +3182,7 @@
               (columnResize)="onGridColumnResize($event)"
               (rowResize)="onGridRowResize($event)"
               (gridContextMenu)="onGridContextMenu($event)"
+              (filterMenu)="onGridFilterMenu($event)"
               (editStateChange)="onGridEditState($event)"
               (editingTextChange)="onGridEditingText($event)"
               (formulaCursorChange)="onGridFormulaCursor($event)"
@@ -3263,6 +3266,19 @@
                   <span class="op-icon-svg" [innerHTML]="iconHtml('paste')"></span>
                   <span class="op-ctx-label">{{ 'office.excel.paste' | translate }}</span>
                   <kbd class="op-ctx-key">Ctrl+V</kbd>
+                </button>
+                <div class="op-menu-sep"></div>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="sortExcel(true); excelContextMenu.set(null)">
+                  <span class="op-icon-svg" [innerHTML]="iconHtml('sortParagraphs')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.sortAsc' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="sortExcel(false); excelContextMenu.set(null)">
+                  <span class="op-icon-svg" [innerHTML]="iconHtml('sortParagraphs')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.sortDesc' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextFilter()">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('filter')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.filterValuesBtn' | translate }}</span>
                 </button>
                 <div class="op-menu-sep"></div>
                 <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextInsertRow()">
@@ -3704,6 +3720,16 @@
               }
               @if (excelDataTab() === 'sortFilter') {
                 <div class="op-format-row">
+                  <label class="op-hf-check">
+                    <input type="checkbox" [checked]="excelSortHasHeader()" (change)="excelSortHasHeader.set($any($event.target).checked)" />
+                    {{ 'office.excel.hasHeader' | translate }}
+                  </label>
+                  <label class="op-hf-check">
+                    <input type="checkbox" [checked]="excelAutoFilterOn()" (change)="excelAutoFilterOn.set($any($event.target).checked)" />
+                    {{ 'office.excel.autoFilter' | translate }}
+                  </label>
+                </div>
+                <div class="op-format-row">
                   <span class="op-ribbon-label">{{ 'office.excel.sort' | translate }} {{ selectedCell() }}</span>
                   <button type="button" class="op-text-btn" [disabled]="excelReadOnly()" (click)="sortExcel(true)">{{ 'office.excel.sortAsc' | translate }}</button>
                   <button type="button" class="op-text-btn" [disabled]="excelReadOnly()" (click)="sortExcel(false)">{{ 'office.excel.sortDesc' | translate }}</button>
@@ -3716,8 +3742,12 @@
                 </div>
                 @for (lvl of excelSortLevels(); track $index; let li = $index) {
                   <div class="op-format-row">
-                    <input class="op-share-input op-compact-num" type="number" min="1" max="50" [value]="lvl.column"
-                           (input)="updateSortLevelColumn(li, +$any($event.target).value)" />
+                    <select class="op-share-input" [value]="lvl.column"
+                            (change)="updateSortLevelColumn(li, +$any($event.target).value)">
+                      @for (opt of excelSortColumnOptions(); track opt.column) {
+                        <option [value]="opt.column" [selected]="opt.column === lvl.column">{{ opt.label }}</option>
+                      }
+                    </select>
                     <button type="button" class="op-text-btn" [class.op-ribbon-active]="lvl.ascending" (click)="updateSortLevelDir(li, true)">{{ 'office.excel.sortAsc' | translate }}</button>
                     <button type="button" class="op-text-btn" [class.op-ribbon-active]="!lvl.ascending" (click)="updateSortLevelDir(li, false)">{{ 'office.excel.sortDesc' | translate }}</button>
                     @if (excelSortLevels().length > 1) {
@@ -3727,12 +3757,19 @@
                 }
                 <div class="op-format-row">
                   <input class="op-share-input" [value]="excelFilterValue()" (input)="excelFilterValue.set($any($event.target).value)"
+                         (keydown.enter)="applyExcelFilter()"
                          [placeholder]="'office.excel.filterValue' | translate" />
                   <button type="button" class="op-text-btn op-btn-primary" [disabled]="excelReadOnly()" (click)="applyExcelFilter()">{{ 'office.excel.applyFilter' | translate }}</button>
                   <button type="button" class="op-text-btn" [disabled]="excelReadOnly()" (click)="clearExcelFilter()">{{ 'office.excel.clearFilter' | translate }}</button>
                 </div>
                 @if (excelFilter()) {
                   <p class="op-hf-hint">{{ 'office.excel.filterActive' | translate }}: {{ excelFilter()?.value }}</p>
+                }
+                @if (excelColFilterSelected() !== null) {
+                  <div class="op-format-row">
+                    <span class="op-hf-hint">{{ columnLetter(excelColFilterCol()) }}: {{ excelColFilterSelected()?.size }}/{{ excelColFilterValues().length }}</span>
+                    <button type="button" class="op-text-btn" [disabled]="excelReadOnly()" (click)="clearExcelFilter()">{{ 'office.excel.clearFilter' | translate }}</button>
+                  </div>
                 }
               }
               @if (excelDataTab() === 'names') {
@@ -7848,12 +7885,14 @@
               @if (!excelColFilterSearch() || val.toLowerCase().includes(excelColFilterSearch().toLowerCase())) {
                 <label class="op-popover-item op-hf-check">
                   <input type="checkbox" [checked]="excelColFilterSelected()?.has(val) ?? true" (change)="toggleFilterUniqueValue(val)" />
-                  <span>{{ val || '(Blank)' }}</span>
+                  <span>{{ val || ('office.excel.blank' | translate) }}</span>
                 </label>
               }
             }
           </div>
           <div class="op-format-row op-pop-color-custom">
+            <span class="op-hf-hint">{{ excelColFilterSelected()?.size ?? 0 }}/{{ excelColFilterValues().length }}</span>
+            <button type="button" class="op-text-btn" (click)="clearExcelFilter()">{{ 'office.excel.clearFilter' | translate }}</button>
             <button type="button" class="op-text-btn op-btn-primary" (click)="applyColumnValueFilter()">{{ 'office.excel.applyFilter' | translate }}</button>
           </div>
         }
@@ -7866,10 +7905,15 @@
           <button type="button" class="op-popover-item" (click)="insertExcelFunction('IF')"><span>IF</span></button>
         }
         @case ('excelSortMenu') {
+          <label class="op-popover-item op-hf-check">
+            <input type="checkbox" [checked]="excelSortHasHeader()" (change)="excelSortHasHeader.set($any($event.target).checked)" />
+            <span>{{ 'office.excel.hasHeader' | translate }}</span>
+          </label>
+          <div class="op-menu-sep"></div>
           <button type="button" class="op-popover-item" (click)="sortExcel(true); closePopover()"><span>{{ 'office.excel.sortAsc' | translate }}</span></button>
           <button type="button" class="op-popover-item" (click)="sortExcel(false); closePopover()"><span>{{ 'office.excel.sortDesc' | translate }}</span></button>
           <div class="op-menu-sep"></div>
-          <button type="button" class="op-popover-item" (click)="closePopover(); toggleExcelData()"><span class="op-icon-svg" [innerHTML]="uiIcon('filter')"></span><span>{{ 'office.excel.applyFilter' | translate }}</span></button>
+          <button type="button" class="op-popover-item" (click)="openExcelColFilter($event)"><span class="op-icon-svg" [innerHTML]="uiIcon('filter')"></span><span>{{ 'office.excel.filterValuesBtn' | translate }}</span></button>
         }
         @case ('excelFreeze') {
           <button type="button" class="op-popover-item" (click)="freezeExcelSelection()"><span>{{ 'office.excel.freezeSelection' | translate }}</span></button>

@@ -52,7 +52,10 @@ import {
   applyCellStyle, cellDisplayValue, clearFreezePane, freezeLabel, isDateOrTimeFormat, setFreezePane, styleOfCell,
 } from './core/office/excel-format';
 import { ensureWorkbookXmlStructure } from './core/office/xlsx-xml-sync';
-import { findInSheet, rebuildSheetData, sortSheetKeys, visibleRows, type SheetFilter, type SortKey } from './core/office/excel-sort';
+import {
+  currentRegion, findInSheet, rebuildSheetData, sortSheetRange, visibleRows,
+  type SheetFilter, type SortKey, type SortRangeOptions,
+} from './core/office/excel-sort';
 import {
   autoSum, clearCell, deleteCells, deleteColumn, deleteRow, insertCells, insertColumn, insertRow,
   mergeAndCenter, mergeRange, normalizeRange, unmergeRange,
@@ -1733,6 +1736,8 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly excelColWidthDraft = signal(120);
   readonly excelSortLevels = signal<Array<{ column: number; ascending: boolean }>>([{ column: 1, ascending: true }]);
   readonly excelSortHasHeader = signal(true);
+  readonly excelLastSortRange = signal<SortRangeOptions | null>(null);
+  readonly excelAutoFilterOn = signal(true);
   readonly excelColFilterValues = signal<string[]>([]);
   readonly excelColFilterSelected = signal<Set<string> | null>(null);
   readonly excelColFilterSearch = signal('');
@@ -1844,11 +1849,40 @@ export class OfficeWebappComponent implements OnDestroy {
     return cell?.style?.locked === false;
   }
   readonly excelFindMatchSet = computed(() => new Set(this.excelFindMatches().map((cell) => cell.ref)));
+  /** First row treated as data by sort/filter; 1 when the sheet has no header row. */
+  readonly excelSortStartRow = computed(() => {
+    this.excelTick();
+    return this.excelSortHasHeader() ? 2 : 1;
+  });
+  /** Column choices for the custom sort dialog, labelled with the header text when present. */
+  readonly excelSortColumnOptions = computed(() => {
+    this.excelTick();
+    const sheet = this.currentSheet();
+    const maxCol = Math.min(Math.max(sheet?.maxCol ?? 0, 1), 200);
+    const withHeader = this.excelSortStartRow() === 2;
+    const options: Array<{ column: number; label: string }> = [];
+    for (let col = 1; col <= maxCol; col++) {
+      const header = withHeader ? (sheet?.cells.get(`${numberToColumn(col)}1`)?.value ?? '').trim() : '';
+      const letter = numberToColumn(col);
+      options.push({ column: col, label: header ? `${letter} - ${header}` : letter });
+    }
+    return options;
+  });
+  /** Header columns that should paint the AutoFilter funnel button. */
   readonly excelFilterColumns = computed(() => {
+    this.excelTick();
+    const sheet = this.currentSheet();
+    if (!sheet || this.excelReadOnly()) return new Set<number>();
+    const cols = new Set<number>();
     const filter = this.excelFilter();
-    const valCols = this.excelColFilterSelected();
-    if (filter) return new Set<number>([filter.column]);
-    return valCols ? new Set<number>([this.excelColFilterCol()]) : new Set<number>();
+    if (filter) cols.add(filter.column);
+    if (this.excelColFilterSelected()) cols.add(this.excelColFilterCol());
+    if (this.excelAutoFilterOn() && this.excelSortStartRow() === 2) {
+      for (const cell of sheet.cells.values()) {
+        if (cell.row > 1 && cell.col > 0 && (cell.value !== '' || cell.formula)) cols.add(cell.col);
+      }
+    }
+    return cols;
   });
   readonly excelFilterHiddenRows = computed<Set<number> | null>(() => {
     this.excelTick();
@@ -1858,18 +1892,21 @@ export class OfficeWebappComponent implements OnDestroy {
     const valSet = this.excelColFilterSelected();
     const outlineHidden = sheet.hiddenRows;
     if (!filter && !valSet && (!outlineHidden || !outlineHidden.size)) return null;
+    const startRow = this.excelSortStartRow();
     const hidden = new Set<number>(outlineHidden ?? []);
     if (filter) {
-      const visible = visibleRows(sheet, filter);
+      const visible = visibleRows(sheet, filter, startRow);
       if (visible) {
         for (let row = 1; row <= Math.max(sheet.maxRow, 1); row++) {
+          if (this.excelRowIsSummary(sheet, row, 1, Math.max(sheet.maxCol, 1))) continue;
           if (!visible.has(row)) hidden.add(row);
         }
       }
     }
     if (valSet) {
       const col = this.excelColFilterCol();
-      for (let row = 2; row <= Math.max(sheet.maxRow, 1); row++) {
+      for (let row = startRow; row <= Math.max(sheet.maxRow, 1); row++) {
+        if (this.excelRowIsSummary(sheet, row, 1, Math.max(sheet.maxCol, 1))) continue;
         const ref = `${numberToColumn(col)}${row}`;
         const cellVal = String(sheet.cells.get(ref)?.value ?? '');
         if (!valSet.has(cellVal)) hidden.add(row);
@@ -14682,37 +14719,121 @@ export class OfficeWebappComponent implements OnDestroy {
     this.afterExcelChange();
   }
 
-  sortExcel(ascending: boolean): void {
+  /** Resolves the sortable block around the current selection (Excel current-region behaviour). */
+  private resolveExcelSortRange(): SortRangeOptions | null {
     const sheet = this.currentSheet();
-    const position = parseCellRef(this.selectedCell());
-    if (!sheet || !position || this.excelReadOnly()) return;
+    if (!sheet || !sheet.maxRow || !sheet.maxCol) return null;
+    const bounds = rangeBounds(this.excelRange());
+    if (!bounds) return null;
+    let firstRow = bounds.r1;
+    let lastRow = bounds.r2;
+    let firstCol = bounds.c1;
+    let lastCol = bounds.c2;
+    // A single cell, a single column or a single row is not a safe sort block: sorting only
+    // that slice would desynchronise the neighbouring columns. Expand to Excel's current region.
+    const blockSelection = bounds.r1 < bounds.r2 && bounds.c1 < bounds.c2;
+    if (!blockSelection) {
+      const active = parseCellRef(this.selectedCell());
+      const region = active ? currentRegion(sheet, active.row, active.col) : null;
+      if (region) {
+        firstRow = region.firstRow;
+        lastRow = region.lastRow;
+        firstCol = region.firstCol;
+        lastCol = region.lastCol;
+      } else {
+        firstRow = 1;
+        lastRow = Math.max(sheet.maxRow, 1);
+        firstCol = 1;
+        lastCol = Math.max(sheet.maxCol, 1);
+      }
+    }
+    // A banner row merged across the whole block (common title above the header) is not sortable data.
+    if (this.excelSortHasHeader() && firstRow < lastRow && this.excelRowIsBanner(sheet, firstRow, firstCol, lastCol)) {
+      firstRow += 1;
+    }
+    // A trailing totals/subtotals row is part of the current region, but Excel keeps it
+    // attached to the table instead of mixing it into the sorted data rows.
+    while (lastRow > firstRow && this.excelRowIsSummary(sheet, lastRow, firstCol, lastCol)) {
+      lastRow -= 1;
+    }
+    return {
+      firstRow,
+      lastRow,
+      firstCol,
+      lastCol,
+      hasHeader: this.excelSortHasHeader() && lastRow > firstRow,
+    };
+  }
+
+  private excelRowIsSummary(sheet: ExcelSheet, row: number, firstCol: number, lastCol: number): boolean {
+    let hasLabel = false;
+    let hasAggregate = false;
+    for (let col = firstCol; col <= lastCol; col++) {
+      const cell = sheet.cells.get(`${numberToColumn(col)}${row}`);
+      if (!cell) continue;
+      if (cell.value.trim() && !cell.formula) hasLabel = true;
+      const formula = (cell.formula ?? '').toUpperCase();
+      if (/\b(?:SUM|SUBTOTAL|AGGREGATE)\s*\(/.test(formula)) hasAggregate = true;
+    }
+    return hasLabel && hasAggregate;
+  }
+
+  private excelRowIsBanner(sheet: ExcelSheet, row: number, firstCol: number, lastCol: number): boolean {
+    return sheet.merges.some((merge) => {
+      const parts = merge.split(':');
+      const start = parts[0] ? parseCellRef(parts[0]) : null;
+      if (!start) return false;
+      const end = parts[1] ? parseCellRef(parts[1]) : start;
+      if (!end) return false;
+      return start.row === row && end.row === row && start.col <= firstCol && end.col >= lastCol;
+    });
+  }
+
+  /** Sorts rows physically move formulas, so recompute cached values afterwards. */
+  private recalculateExcelAfterSort(): void {
+    if (this.excelManualCalc()) return;
+    const sheet = this.currentSheet();
+    const excel = this.doc()?.excel;
+    if (!sheet) return;
+    if (excel) recalculateWorkbook(excel);
+    else recalculateSheet(sheet);
+    for (const cell of sheet.cells.values()) {
+      if (!cell.spillParent) this.updateCellNode(sheet, cell);
+    }
+  }
+
+  private applyExcelSort(keys: SortKey[], range: SortRangeOptions | null): boolean {
+    const sheet = this.currentSheet();
+    if (!sheet || !keys.length || !range || this.excelReadOnly()) return false;
     this.pushExcelHistory();
-    this.excelSortAscending.set(ascending);
-    this.excelLastSort.set([{ column: position.col, ascending }]);
-    sortSheetKeys(sheet, this.excelLastSort() ?? []);
+    this.excelLastSort.set(keys);
+    this.excelLastSortRange.set(range);
+    const sorted = sortSheetRange(sheet, keys, range);
+    this.recalculateExcelAfterSort();
     this.afterExcelChange();
+    return sorted;
+  }
+
+  sortExcel(ascending: boolean): void {
+    const position = parseCellRef(this.selectedCell());
+    if (!position) return;
+    this.excelSortAscending.set(ascending);
+    this.applyExcelSort([{ column: position.col, ascending }], this.resolveExcelSortRange());
   }
 
   customSortExcel(): void {
-    const sheet = this.currentSheet();
     const position = parseCellRef(this.selectedCell());
-    if (!sheet || !position || this.excelReadOnly()) return;
-    this.pushExcelHistory();
+    if (!position) return;
     const keys: SortKey[] = [{ column: position.col, ascending: this.excelSortAscending() }];
     const secondary = this.excelSecondarySort();
     if (secondary > 0 && secondary !== position.col) keys.push({ column: secondary, ascending: this.excelSortAscending() });
-    this.excelLastSort.set(keys);
-    sortSheetKeys(sheet, keys);
-    this.afterExcelChange();
+    this.applyExcelSort(keys, this.resolveExcelSortRange());
   }
 
   reapplyExcelSort(): void {
-    const sheet = this.currentSheet();
     const keys = this.excelLastSort();
-    if (!sheet || !keys?.length || this.excelReadOnly()) return;
-    this.pushExcelHistory();
-    sortSheetKeys(sheet, keys);
-    this.afterExcelChange();
+    if (!keys?.length) return;
+    this.applyExcelSort(keys, this.excelLastSortRange() ?? this.resolveExcelSortRange());
   }
 
   insertExcelCells(direction: 'right' | 'down'): void {
@@ -15383,19 +15504,65 @@ export class OfficeWebappComponent implements OnDestroy {
     this.excelFilter.set(null);
     this.excelFilterValue.set('');
     this.excelColFilterSelected.set(null);
+    this.excelColFilterSearch.set('');
+    this.activePopover.set(null);
     this.afterExcelChange();
   }
 
   openExcelColFilter(event: MouseEvent): void {
-    const sheet = this.currentSheet();
     const pos = parseCellRef(this.selectedCell());
-    if (!sheet || !pos) return;
-    const vals = uniqueColumnValues(sheet, pos.col, 2);
-    this.excelColFilterCol.set(pos.col);
+    if (!pos) return;
+    this.openExcelColFilterAt(pos.col);
+    this.openPopover('excelColFilterMenu', event, false, 240);
+  }
+
+  /** Opens the per-column value filter for `col`, anchoring the popover at a point. */
+  openExcelColFilterAt(col: number, clientX?: number, clientY?: number): void {
+    const sheet = this.currentSheet();
+    if (!sheet) return;
+    const startRow = this.excelSortStartRow();
+    const vals = uniqueColumnValues(sheet, col, startRow);
+    const changingColumn = this.excelColFilterCol() !== col;
+    this.excelColFilterCol.set(col);
     this.excelColFilterValues.set(vals);
     this.excelColFilterSearch.set('');
-    if (!this.excelColFilterSelected()) this.excelColFilterSelected.set(new Set(vals));
-    this.openPopover('excelColFilterMenu', event, false, 240);
+    const current = this.excelColFilterSelected();
+    if (changingColumn || !current) {
+      this.excelColFilterSelected.set(new Set(vals));
+    } else {
+      const allowed = new Set(vals.filter((value) => current.has(value)));
+      this.excelColFilterSelected.set(allowed);
+    }
+    if (clientX !== undefined && clientY !== undefined) {
+      this.openPopoverAtPoint('excelColFilterMenu', clientX, clientY, 240);
+    }
+  }
+
+  /** Column letter for templates (component members are the only things templates can see). */
+  // Used by the sort/filter drawer to label the active filter column (e.g. "B: 2/4").
+  columnLetter(col: number): string {
+    return numberToColumn(col);
+  }
+
+  /** Funnel click on a column header (emitted by the canvas grid). */
+  onGridFilterMenu(event: { col: number; x: number; y: number }): void {
+    if (this.excelReadOnly()) return;
+    const ref = `${numberToColumn(event.col)}1`;
+    this.selectedCell.set(ref);
+    this.excelRange.set(ref);
+    this.excelGrid?.setSelection(ref);
+    this.openExcelColFilterAt(event.col, event.x, event.y);
+  }
+
+  /** Opens the column filter from the cell context menu. */
+  excelContextFilter(): void {
+    const menu = this.excelContextMenu();
+    this.excelContextMenu.set(null);
+    const pos = menu ? parseCellRef(menu.ref) : null;
+    if (!menu || !pos) return;
+    this.selectedCell.set(menu.ref);
+    this.excelRange.set(menu.ref);
+    this.openExcelColFilterAt(pos.col, menu.x, menu.y);
   }
 
   toggleFilterUniqueValue(value: string): void {
@@ -15403,13 +15570,21 @@ export class OfficeWebappComponent implements OnDestroy {
     if (next.has(value)) next.delete(value);
     else next.add(value);
     this.excelColFilterSelected.set(next);
+    this.afterExcelChange();
   }
 
   selectAllFilterValues(selectAll: boolean): void {
     this.excelColFilterSelected.set(selectAll ? new Set(this.excelColFilterValues()) : new Set());
+    this.afterExcelChange();
   }
 
   applyColumnValueFilter(): void {
+    // Toggling checkboxes filters live; Apply just commits the draft and closes the popover.
+    // Selecting every value means "no filter", so clear it to restore all rows.
+    const selected = this.excelColFilterSelected();
+    if (selected && selected.size === this.excelColFilterValues().length) {
+      this.excelColFilterSelected.set(null);
+    }
     this.excelFilter.set(null);
     this.activePopover.set(null);
     this.afterExcelChange();
@@ -15437,14 +15612,9 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   applyMultiColumnSort(): void {
-    const sheet = this.currentSheet();
-    if (!sheet || this.excelReadOnly()) return;
     const keys: SortKey[] = this.excelSortLevels().filter((k) => k.column >= 1);
     if (!keys.length) return;
-    this.pushExcelHistory();
-    this.excelLastSort.set(keys);
-    sortSheetKeys(sheet, keys);
-    this.afterExcelChange();
+    this.applyExcelSort(keys, this.resolveExcelSortRange());
   }
 
   fillExcelDirection(dir: 'down' | 'right' | 'up' | 'left'): void {
@@ -16330,6 +16500,11 @@ export class OfficeWebappComponent implements OnDestroy {
   /** Opens a ribbon control's popover for an entry re-dispatched from a caret menu. */
   openPopoverAt(kind: WordPopoverKind, alignRight = true, width = 264): void {
     this.positionPopover(kind, this.ribbonAnchorRect(), alignRight, width);
+  }
+
+  /** Opens a popover anchored at an arbitrary viewport point (e.g. a canvas header funnel). */
+  openPopoverAtPoint(kind: WordPopoverKind, x: number, y: number, width = 264): void {
+    this.positionPopover(kind, { left: x, right: x, top: y, bottom: y }, false, width);
   }
 
   private ribbonAnchorRect(): DOMRect {

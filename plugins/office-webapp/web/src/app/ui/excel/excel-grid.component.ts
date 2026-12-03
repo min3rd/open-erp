@@ -86,6 +86,8 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() findMatches: Set<string> = new Set();
   @Input() findCurrent = '';
   @Input() filterColumns = new Set<number>();
+  /** Row that paints the AutoFilter funnel button; 0 disables it (headerless data). */
+  @Input() filterRow = 1;
   @Input() showFormulas = false;
   @Input() formulaDraft: string | null = null;
   @Input() formulaPointMode = false;
@@ -104,6 +106,7 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() columnResize = new EventEmitter<ExcelGridResize>();
   @Output() rowResize = new EventEmitter<ExcelGridResize>();
   @Output() gridContextMenu = new EventEmitter<{ ref: string; x: number; y: number }>();
+  @Output() filterMenu = new EventEmitter<{ col: number; x: number; y: number }>();
   @Output() editStateChange = new EventEmitter<boolean>();
   @Output() editingTextChange = new EventEmitter<string>();
   @Output() formulaCursorChange = new EventEmitter<number>();
@@ -397,6 +400,16 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     const localX = event.clientX - rect.left;
     const localY = event.clientY - rect.top;
     const pos = this.positionAt(localX, localY);
+
+    if (this.filterRow > 0 && pos.row === this.filterRow && this.filterColumns.has(pos.col)
+      && this.isFilterButtonHit(localX, pos.col)) {
+      event.preventDefault();
+      // Keep the document-level "click outside" handler from dismissing the popover we open.
+      event.stopPropagation();
+      this.suppressBlurOnce();
+      this.filterMenu.emit({ col: pos.col, x: event.clientX, y: event.clientY });
+      return;
+    }
 
     if (this.formulaPointMode) {
       event.preventDefault();
@@ -1223,7 +1236,7 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
       if (cell.note || sheet.comments?.has(ref)) this.paintNoteMarker(ctx, x, y, width);
       if (cell.type === 'error') this.paintErrorMarker(ctx, x, y);
     }
-    if (this.filterColumns.has(col) && row === 1) this.paintFilterButton(ctx, x, y, width, height);
+    if (this.filterRow > 0 && this.filterColumns.has(col) && row === this.filterRow) this.paintFilterButton(ctx, x, y, width, height);
   }
 
   private paintCellCheckbox(
@@ -2082,6 +2095,13 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     const offset = this.rowStarts[row] ?? 0;
     const frozen = this.frozenHeight();
     return (offset < frozen ? offset : offset - this.scrollTop) * z;
+  }
+
+  private isFilterButtonHit(localX: number, col: number): boolean {
+    const z = this.zoomFactor();
+    const rect = this.cellScreenRect(this.filterRow, col);
+    const right = rect.x + rect.width;
+    return localX >= right - Math.max(14, 18 * z) && localX <= right;
   }
 
   private cellScreenRect(row: number, col: number): { x: number; y: number; width: number; height: number } {

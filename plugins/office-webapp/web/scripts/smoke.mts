@@ -119,7 +119,7 @@ import {
   replaceRangeInParagraph, rewriteParagraphRuns, splitRunsAtOffset,
 } from '../src/app/core/office/word-runs.ts';
 import { applyCellStyle, cellDisplayValue, clearFreezePane, parseCellStyleMap, setFreezePane, stylesheetSummary } from '../src/app/core/office/excel-format.ts';
-import { findInSheet, sortSheet, sortSheetKeys, visibleRows } from '../src/app/core/office/excel-sort.ts';
+import { currentRegion, findInSheet, sortSheet, sortSheetKeys, sortSheetRange, visibleRows } from '../src/app/core/office/excel-sort.ts';
 import {
   autoSum, clearCell, deleteCells, deleteColumn, deleteRow, insertCells, insertColumn, insertRow,
   mergeAndCenter, mergeRange, unmergeRange,
@@ -302,6 +302,45 @@ async function main(): Promise<void> {
   const visible = visibleRows(findDoc.sheets[0], { column: 2, value: '20' });
   check('excel filter rows', visible !== null && visible.has(1) && visible.has(4) && !visible.has(2) && !visible.has(3),
     JSON.stringify([...(visible ?? [])]));
+  const headerlessVisible = visibleRows(findDoc.sheets[0], { column: 2, value: '20' }, 1);
+  check('excel filter headerless rows', headerlessVisible !== null && !headerlessVisible.has(1)
+    && headerlessVisible.has(4) && !headerlessVisible.has(2) && !headerlessVisible.has(3),
+    JSON.stringify([...(headerlessVisible ?? [])]));
+
+  const rangeDoc = await parseXlsx(formattedXlsx);
+  const rangeSheet = rangeDoc.sheets[0];
+  const region = currentRegion(rangeSheet, 2, 1);
+  check('excel current region', region !== null && region.firstRow === 1 && region.lastRow === 4
+    && region.firstCol === 1 && region.lastCol === 2, JSON.stringify(region));
+  const rangeOk = sortSheetRange(rangeSheet, [{ column: 2, ascending: false }],
+    { firstRow: 1, lastRow: 4, firstCol: 1, lastCol: 2, hasHeader: true });
+  check('excel range sort keeps header', rangeOk
+    && rangeSheet.cells.get('B1')?.value === 'Điểm'
+    && rangeSheet.cells.get('A2')?.value === 'An'
+    && rangeSheet.cells.get('A3')?.value === 'Chi'
+    && rangeSheet.cells.get('A4')?.value === 'Bình',
+    JSON.stringify([rangeSheet.cells.get('A2')?.value, rangeSheet.cells.get('A3')?.value, rangeSheet.cells.get('A4')?.value]));
+
+  const headerlessDoc = await parseXlsx(formattedXlsx);
+  const headerlessSheet = headerlessDoc.sheets[0];
+  const headerlessOk = sortSheetRange(headerlessSheet, [{ column: 2, ascending: true }],
+    { firstRow: 2, lastRow: 4, firstCol: 1, lastCol: 2, hasHeader: false });
+  check('excel headerless sort includes first range row', headerlessOk
+    && headerlessSheet.cells.get('A2')?.value === 'Bình'
+    && headerlessSheet.cells.get('A3')?.value === 'Chi'
+    && headerlessSheet.cells.get('A4')?.value === 'An',
+    JSON.stringify([headerlessSheet.cells.get('A2')?.value, headerlessSheet.cells.get('A3')?.value, headerlessSheet.cells.get('A4')?.value]));
+
+  const formulaShiftDoc = await parseXlsx(formattedXlsx);
+  const formulaShiftSheet = formulaShiftDoc.sheets[0];
+  formulaShiftSheet.cells.set('C2', { ref: 'C2', row: 2, col: 3, value: '60', type: 'number', formula: '=B2*2' });
+  formulaShiftSheet.maxCol = Math.max(formulaShiftSheet.maxCol, 3);
+  const formulaShiftOk = sortSheetRange(formulaShiftSheet, [{ column: 2, ascending: true }],
+    { firstRow: 1, lastRow: 4, firstCol: 1, lastCol: 3, hasHeader: true });
+  check('excel sort shifts relative formula refs', formulaShiftOk
+    && formulaShiftSheet.cells.get('C4')?.formula === '=B4*2'
+    && !formulaShiftSheet.cells.has('C2'),
+    JSON.stringify([formulaShiftSheet.cells.get('C4')?.formula, formulaShiftSheet.cells.get('C2')?.value]));
 
   /* ------------------ Excel insert/delete/autoSum/merge/clear ------------ */
   const shiftDoc = await parseXlsx(formattedXlsx);
