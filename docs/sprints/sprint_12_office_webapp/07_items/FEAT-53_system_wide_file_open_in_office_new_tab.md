@@ -10,6 +10,8 @@
 | **Owner** | Developer Agent / QA Agent |
 | **Tài liệu nguồn** | [00_READING_GUIDE.md](../00_READING_GUIDE.md), [DES-ARCH-S12-001](../06_designs/arch/01_DES-ARCH-S12-001_components_and_flows.md) |
 
+> **Cập nhật 2026-12-04:** hành động mở Office được đóng gói thành component dùng chung `<app-file-row>` (`TASK-550`): plugin chỉ truyền tên tệp + URL/docId hoặc resolver signed URL; nút icon-only + tooltip, tự ẩn khi plugin Office chưa bật. File Hub trong Office mở tài liệu tại chỗ, tab mới chỉ qua Context Menu (`BUG-278`).
+
 ---
 
 ## 1. Mục tiêu

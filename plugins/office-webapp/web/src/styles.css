@@ -4419,3 +4419,59 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
   .op-pdf-page { box-shadow: none; margin: 0 auto; page-break-after: always; }
   .op-pdf-annotations { display: none; }
 }
+
+
+/* Host theme: the Core layout owns light/dark. Word/Excel already have their
+   own dark tokens; these generic rules cover the start screen, PPT and PDF. */
+.op-office-root.op-host-dark {
+  --op-border: #3b3a39;
+  --op-surface: #1b1a19;
+  --op-subtle: #252423;
+  --op-accent: #479ef5;
+  color: #e6e6e6;
+  background: #141414;
+}
+.op-office-root.op-host-dark .op-titlebar { background: #1b1a19; border-color: #3b3a39; color: #e6e6e6; }
+.op-office-root.op-host-dark .op-command-search { background: #141414; border-color: #3b3a39; color: #f3f2f1; }
+.op-office-root.op-host-dark .op-command-search::placeholder { color: #a19f9d; }
+.op-office-root.op-host-dark .op-titlebar .op-text-btn { color: #e6e6e6; }
+.op-office-root.op-host-dark .op-workspace { background: #141414; }
+.op-office-root.op-host-dark .op-start { background: #141414; }
+.op-office-root.op-host-dark .op-start-head { background: #252423; border-color: #3b3a39; box-shadow: none; }
+.op-office-root.op-host-dark .op-start-head h1 { color: #f3f2f1; }
+.op-office-root.op-host-dark .op-start-head p { color: #c8c6c4; }
+.op-office-root.op-host-dark .op-start-emblem { background: #1b1a19; }
+.op-office-root.op-host-dark .op-drop-hint { background: #252423; border-color: #3b3a39; color: #c8c6c4; }
+.op-office-root.op-host-dark .op-drop-hint .op-icon-svg { color: #479ef5; }
+.op-office-root.op-host-dark .op-start-recent.op-data-table-wrap { background: #252423; border-color: #3b3a39; }
+.op-office-root.op-host-dark .op-data-toolbar,
+.op-office-root.op-host-dark .op-data-footer,
+.op-office-root.op-host-dark .op-data-table thead th,
+.op-office-root.op-host-dark .op-col-config { background: #1b1a19; border-color: #3b3a39; color: #e6e6e6; }
+.op-office-root.op-host-dark .op-data-table tbody td { border-color: #3b3a39; color: #e6e6e6; }
+.op-office-root.op-host-dark .op-data-table tbody tr:hover { background: #323130; }
+.op-office-root.op-host-dark .op-data-search,
+.op-office-root.op-host-dark .op-data-select { background: #141414; border-color: #3b3a39; color: #f3f2f1; }
+.op-office-root.op-host-dark .op-app-card { background: #252423; border-color: #3b3a39; color: #e6e6e6; }
+.op-office-root.op-host-dark .op-app-card:hover { background: #323130; }
+.op-office-root.op-host-dark .op-start-secondary { background: #252423; border-color: #3b3a39; color: #e6e6e6; }
+.op-office-root.op-host-dark .op-ppt-stage { background: transparent; }
+.op-office-root.op-host-dark .op-ppt-thumb { background: #252423; border-color: #3b3a39; color: #e6e6e6; }
+.op-office-root.op-host-dark .op-ppt-canvas-wrap { background: #1b1a19; }
+.op-office-root.op-host-dark .op-pdf-stage { background: #1b1a19; }
+.op-office-root.op-host-dark .op-pdf-toolbar { background: #252423; border-color: #3b3a39; color: #e6e6e6; }
+.op-office-root.op-host-dark .op-pdf-body { background: #1b1a19; }
+.op-office-root.op-host-dark .op-pdf-thumbs { background: #1b1a19; border-color: #3b3a39; }
+.op-office-root.op-host-dark .op-pdf-searchbar,
+.op-office-root.op-host-dark .op-pdf-hits { background: #252423; border-color: #3b3a39; color: #e6e6e6; }
+.op-office-root.op-host-dark .op-erp-drawer,
+.op-office-root.op-host-dark .op-info-drawer,
+.op-office-root.op-host-dark .op-data-drawer { background: #252423; color: #e6e6e6; border-color: #3b3a39; box-shadow: -6px 0 18px rgba(0, 0, 0, .5); }
+.op-office-root.op-host-dark .op-erp-drawer .op-info-head { background: #252423; border-color: #3b3a39; }
+.op-office-root.op-host-dark .op-erp-item { background: #1b1a19; border-color: #3b3a39; color: #e6e6e6; }
+.op-office-root.op-host-dark .op-erp-item:hover { border-color: var(--op-accent); }
+.op-office-root.op-host-dark .op-erp-meta { color: #c8c6c4; }
+.op-office-root.op-host-dark .op-erp-drawer input,
+.op-office-root.op-host-dark .op-erp-drawer select,
+.op-office-root.op-host-dark .op-erp-drawer textarea { background: #141414; color: #f3f2f1; border-color: #3b3a39; }
+.op-office-root.op-host-dark .op-erp-drawer .op-text-btn { color: #e6e6e6; }

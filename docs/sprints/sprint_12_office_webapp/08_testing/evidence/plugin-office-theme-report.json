@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-04T02:23:36.894Z",
+  "checks": {
+    "startLight": {
+      "shellDark": false,
+      "hostDark": false,
+      "shellClassDark": false,
+      "wordPage": null,
+      "surface": "rgba(0, 0, 0, 0)"
+    },
+    "startDark": {
+      "shellDark": true,
+      "hostDark": true,
+      "shellClassDark": false,
+      "wordPage": null,
+      "surface": "rgb(20, 20, 20)"
+    },
+    "fileHubDark": {
+      "shellDark": true,
+      "background": "rgb(37, 36, 35)",
+      "color": "rgb(230, 230, 230)"
+    },
+    "wordDark": {
+      "shellDark": true,
+      "hostDark": true,
+      "shellClassDark": true,
+      "wordPage": "rgb(41, 41, 41)",
+      "surface": "rgba(0, 0, 0, 0)"
+    },
+    "wordLight": {
+      "shellDark": false,
+      "hostDark": false,
+      "shellClassDark": false,
+      "wordPage": "rgb(255, 255, 255)",
+      "surface": "rgba(0, 0, 0, 0)"
+    },
+    "sameDocument": true,
+    "wordDarkAgain": {
+      "shellDark": true,
+      "hostDark": true,
+      "shellClassDark": true,
+      "wordPage": "rgb(41, 41, 41)",
+      "surface": "rgba(0, 0, 0, 0)"
+    }
+  },
+  "screens": [
+    "integration-office-theme-start-light-1440.png",
+    "integration-office-theme-start-dark-1440.png",
+    "integration-office-theme-file-hub-dark-1440.png",
+    "integration-office-theme-word-dark-1440.png",
+    "integration-office-theme-word-light-1440.png",
+    "integration-office-theme-word-dark-again-1440.png"
+  ],
+  "errors": [],
+  "result": "PASS"
+}

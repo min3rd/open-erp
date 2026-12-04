@@ -3593,5 +3593,7 @@
   "office.erp.allFiles": "Tất cả tệp trong hệ thống",
   "office.erp.openInNewTab": "Mở trong tab mới",
   "office.pdf.indexing": "Đang lập chỉ mục văn bản…",
-  "PLUGIN_EMPLOYEE_OPEN_IN_OFFICE": "Mở bằng Office"
+  "PLUGIN_EMPLOYEE_OPEN_IN_OFFICE": "Mở bằng Office",
+  "SHARED_FILE_OPEN_IN_OFFICE": "Mở bằng Office",
+  "SHARED_FILE_DOWNLOAD": "Tải xuống"
 }

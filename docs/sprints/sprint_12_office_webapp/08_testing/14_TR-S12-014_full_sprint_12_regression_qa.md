@@ -108,7 +108,18 @@ Không có finding `Critical`/`High`/`Medium` còn mở; `BUG-276` High đã `Re
 
 ---
 
-## 5. Bằng chứng
+## 5. Ảnh preview tiêu biểu
+
+| Hạng mục | Ảnh |
+| :--- | :--- |
+| Word Web 365 (Home, light) | ![Word Home](evidence/word-web-365-home-light.png) |
+| Excel full UI audit (tab Xem lại) | ![Excel Review](evidence/excel-qa-ui/tab-review-1440.png) |
+| PDF desktop + text layer | ![PDF desktop](evidence/pdf-desktop-multipage-1440.png) |
+| Open-in-Office: mở tệp hệ thống trong tab mới | ![Open in new tab](evidence/office-open-linked-file-1440.png) |
+
+> Bộ ảnh đầy đủ 11 màn hình plugin (Dashboard, Employee, Form, Workflow, Attendance, Organization, Notification, Office start/File Hub/Employee document/Word) nằm trong [TR-S12-016 mục 3](16_TR-S12-016_plugin_office_live_integration.md#3-ảnh-preview-đầy-đủ-các-màn-hình).
+
+## 6. Bằng chứng
 
 | Nhóm | File |
 | :--- | :--- |
@@ -122,7 +133,7 @@ Không có finding `Critical`/`High`/`Medium` còn mở; `BUG-276` High đã `Re
 
 ---
 
-## 6. Khuyến nghị
+## 7. Khuyến nghị
 
 1. **Có thể đóng Sprint 12** với phạm vi Word/Excel/PDF/Open; `BUG-276` đã sửa và retest.
 2. Đưa 6 Low hit-target vào backlog polish, không chặn release.
@@ -131,7 +142,7 @@ Không có finding `Critical`/`High`/`Medium` còn mở; `BUG-276` High đã `Re
 
 ---
 
-## 7. Lịch sử
+## 8. Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Nguồn |
 | :--- | :--- | :--- | :--- |

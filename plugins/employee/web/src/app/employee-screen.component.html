@@ -174,23 +174,16 @@
             }
             <div class="grid gap-2 p-2.5">
               @for (item of myDocuments(); track item.id) {
-                <div class="flex items-center gap-2 border border-default p-2">
-                  <app-icon name="file-text" size="sm" [decorative]="true" class="text-muted" />
-                  <div class="min-w-0 flex-1">
-                    <p class="truncate text-xs font-medium">{{ item.file_name || item.document_type }}</p>
-                    <p class="text-[10px] text-muted">{{ enumLabel(item.document_type) | translate }} · v{{ item.version || 1 }}</p>
-                  </div>
-                  <app-badge [variant]="statusVariant(item.scan_status)">{{ enumLabel(item.scan_status || 'PENDING') | translate }}</app-badge>
-                  @if (officeAvailable() && isOfficeDocument(item)) {
-                    <button type="button" class="min-h-10 border border-default px-2 text-[11px] font-semibold hover:bg-surface-muted sm:min-h-8"
-                            (click)="openMyDocumentInOffice(item)" [title]="'PLUGIN_EMPLOYEE_OPEN_IN_OFFICE' | translate"
-                            [attr.aria-label]="'PLUGIN_EMPLOYEE_OPEN_IN_OFFICE' | translate">
-                      {{ 'PLUGIN_EMPLOYEE_OPEN_IN_OFFICE' | translate }}
-                    </button>
-                  }
-                  <button type="button" class="min-h-10 border border-default px-2 text-[11px] font-semibold hover:bg-surface-muted sm:min-h-8" (click)="downloadMyDocument(item)">
-                    {{ 'PLUGIN_EMPLOYEE_DOCUMENT_DOWNLOAD' | translate }}
-                  </button>
+                <div class="border border-default p-2">
+                  <app-file-row
+                    [fileName]="item.file_name || item.document_type"
+                    [meta]="(documentTypeLabel(item.document_type) | translate) + ' · v' + (item.version || 1)"
+                    [resolveUrl]="myDocumentOfficeResolver(item)"
+                    [showDownload]="true"
+                    (downloadRequested)="downloadMyDocument(item)"
+                  >
+                    <app-badge [variant]="statusVariant(item.scan_status)">{{ enumLabel(item.scan_status || 'PENDING') | translate }}</app-badge>
+                  </app-file-row>
                 </div>
               } @empty {
                 <p class="border border-dashed border-default p-3 text-center text-[11px] text-muted">{{ 'PLUGIN_EMPLOYEE_NO_DOCUMENTS' | translate }}</p>
@@ -1133,25 +1126,16 @@
             }
             <div class="grid gap-2 sm:grid-cols-2">
               @for (document of selectedDocuments(); track document.id) {
-                <div class="flex items-center gap-2 border border-default p-2">
-                  <app-icon name="file-text" size="sm" [decorative]="true" class="text-muted" />
-                  <div class="min-w-0 flex-1">
-                    <p class="truncate text-xs font-medium">{{ document.file_name || document.document_type }}</p>
-                    <p class="text-[10px] text-muted">{{ enumLabel(document.document_type) | translate }} · v{{ document.version || 1 }}</p>
-                  </div>
-                  <div class="flex flex-col items-end gap-1">
+                <div class="border border-default p-2">
+                  <app-file-row
+                    [fileName]="document.file_name || document.document_type"
+                    [meta]="(documentTypeLabel(document.document_type) | translate) + ' · v' + (document.version || 1)"
+                    [resolveUrl]="documentOfficeResolver(document)"
+                    [showDownload]="true"
+                    (downloadRequested)="downloadDocument(document)"
+                  >
                     <app-badge [variant]="statusVariant(document.scan_status)">{{ enumLabel(document.scan_status || 'PENDING') | translate }}</app-badge>
-                    @if (officeAvailable() && isOfficeDocument(document)) {
-                      <button type="button" class="min-h-10 border border-default px-2 text-[10px] font-semibold sm:min-h-8"
-                              (click)="openDocumentInOffice(document)" [title]="'PLUGIN_EMPLOYEE_OPEN_IN_OFFICE' | translate"
-                              [attr.aria-label]="'PLUGIN_EMPLOYEE_OPEN_IN_OFFICE' | translate">
-                        {{ 'PLUGIN_EMPLOYEE_OPEN_IN_OFFICE' | translate }}
-                      </button>
-                    }
-                    <button type="button" class="min-h-10 border border-default px-2 text-[10px] font-semibold sm:min-h-8" (click)="downloadDocument(document)">
-                      {{ 'PLUGIN_EMPLOYEE_DOCUMENT_DOWNLOAD' | translate }}
-                    </button>
-                  </div>
+                  </app-file-row>
                 </div>
               } @empty {
                 <p class="border border-dashed border-default p-3 text-center text-[11px] text-muted sm:col-span-2">{{ 'PLUGIN_EMPLOYEE_NO_DOCUMENTS' | translate }}</p>

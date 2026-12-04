@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-04T01:39:43.685Z",
+  "screens": [
+    "integration-screen-dashboard-390.png",
+    "integration-screen-employee-390.png",
+    "integration-screen-form-390.png",
+    "integration-screen-workflow-390.png",
+    "integration-screen-attendance-390.png",
+    "integration-screen-org-structure-390.png",
+    "integration-screen-in-app-notification-390.png",
+    "integration-screen-office-start-390.png",
+    "integration-screen-office-file-hub-390.png"
+  ],
+  "errors": [
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    }
+  ],
+  "current": "office-file-hub",
+  "result": "CAPTURED",
+  "note": "Mobile 390x844 captures of the top-level plugin screens; Core settings sidebar occupies most of the viewport in this harness. Desktop screenshots are the primary preview set."
+}
