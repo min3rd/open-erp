@@ -25,6 +25,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -44,17 +45,17 @@ public class OfficeBlobStore {
             .followRedirects(HttpClient.Redirect.NEVER)
             .build();
 
-    @ConfigProperty(name = "office.document.storage-dir", defaultValue = "")
-    String storageDir;
+    @ConfigProperty(name = "office.document.storage-dir")
+    Optional<String> storageDir;
 
-    @ConfigProperty(name = "office.document.minio-endpoint", defaultValue = "")
-    String minioEndpoint;
+    @ConfigProperty(name = "office.document.minio-endpoint")
+    Optional<String> minioEndpoint;
 
-    @ConfigProperty(name = "office.document.minio-access-key", defaultValue = "")
-    String minioAccessKey;
+    @ConfigProperty(name = "office.document.minio-access-key")
+    Optional<String> minioAccessKey;
 
-    @ConfigProperty(name = "office.document.minio-secret-key", defaultValue = "")
-    String minioSecretKey;
+    @ConfigProperty(name = "office.document.minio-secret-key")
+    Optional<String> minioSecretKey;
 
     @ConfigProperty(name = "office.document.minio-bucket", defaultValue = "tenant-files")
     String minioBucket;
@@ -164,14 +165,19 @@ public class OfficeBlobStore {
         }
     }
 
+    private static String value(Optional<String> option) {
+        return option == null ? "" : option.orElse("");
+    }
+
     private boolean minioEnabled() {
-        return minioEndpoint != null && !minioEndpoint.isBlank();
+        return value(minioEndpoint).isBlank() == false;
     }
 
     private Path localPath(String key) {
-        String base = storageDir == null || storageDir.isBlank()
+        String configuredStorageDir = value(storageDir);
+        String base = configuredStorageDir.isBlank()
                 ? Path.of(System.getProperty("java.io.tmpdir"), "open-erp-office").toString()
-                : storageDir;
+                : configuredStorageDir;
         Path root = Path.of(base).toAbsolutePath().normalize();
         Path target = root.resolve(key).normalize();
         if (!target.startsWith(root)) {
@@ -181,12 +187,14 @@ public class OfficeBlobStore {
     }
 
     private byte[] s3Request(String method, String key, byte[] body) throws IOException {
-        if (minioAccessKey == null || minioAccessKey.isBlank()
-                || minioSecretKey == null || minioSecretKey.isBlank()) {
+        String accessKey = value(minioAccessKey);
+        String secretKey = value(minioSecretKey);
+        String endpointValue = value(minioEndpoint);
+        if (accessKey.isBlank() || secretKey.isBlank()) {
             throw new ApiException(500, OfficeErrorCode.OFFICE_BLOB_STORAGE_FAILED,
                     "Object storage credentials are not configured");
         }
-        URI endpoint = URI.create(minioEndpoint);
+        URI endpoint = URI.create(endpointValue);
         String host = endpoint.getPort() > 0 ? endpoint.getHost() + ":" + endpoint.getPort() : endpoint.getHost();
         String path = "/" + minioBucket + "/" + encodePath(key);
         ZonedDateTime now = ZonedDateTime.now(ZoneOffset.UTC);
@@ -205,7 +213,7 @@ public class OfficeBlobStore {
                 + sha256Hex(canonicalRequest.getBytes(StandardCharsets.UTF_8));
         byte[] signingKey = signingKey(dateStamp);
         String signature = HexFormat.of().formatHex(hmac(signingKey, stringToSign));
-        String authorization = "AWS4-HMAC-SHA256 Credential=" + minioAccessKey + "/" + scope
+        String authorization = "AWS4-HMAC-SHA256 Credential=" + accessKey + "/" + scope
                 + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature;
 
         URI uri = URI.create(endpoint.getScheme() + "://" + host + path);
@@ -239,7 +247,7 @@ public class OfficeBlobStore {
     }
 
     private byte[] signingKey(String dateStamp) {
-        byte[] date = hmac(("AWS4" + minioSecretKey).getBytes(StandardCharsets.UTF_8), dateStamp);
+        byte[] date = hmac(("AWS4" + value(minioSecretKey)).getBytes(StandardCharsets.UTF_8), dateStamp);
         byte[] region = hmac(date, minioRegion);
         byte[] service = hmac(region, "s3");
         return hmac(service, "aws4_request");

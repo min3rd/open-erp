@@ -88,8 +88,8 @@ class OfficeDocumentServicePostgresTest {
 
         blobDir = Files.createTempDirectory("office-it-blobs");
         OfficeBlobStore blobStore = new OfficeBlobStore();
-        blobStore.storageDir = blobDir.toString();
-        blobStore.minioEndpoint = "";
+        blobStore.storageDir = java.util.Optional.of(blobDir.toString());
+        blobStore.minioEndpoint = java.util.Optional.empty();
 
         context = new MutableTenantContext(tenantA, owner);
         service = new OfficeDocumentService();

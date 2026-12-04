@@ -36,6 +36,7 @@ Sprint 12 bàn giao plugin `office-webapp` cho phép mở, xem và chỉnh sửa
 | PDF QA gate | **ĐẠT** | TR-S12-012 |
 | Open-in-Office QA | **ĐẠT** | TR-S12-013 |
 | Large-file performance | **ĐẠT** | TR-S12-015: PDF 546 trang lazy index, RAM 408→361 MB, text cache 0,3 ms |
+| Live plugin integration | **ĐẠT** | TR-S12-016: 8 plugin ACTIVE, 7 UI screen, Employee→Office tab mới, Office Storage gateway |
 | Build Web + Mobile | **ĐẠT** | `office:ui:build`, `mobile:build`, `employee-plugin` |
 | Smoke core | **ĐẠT** | **659/659** |
 | Backend PostgreSQL + MinIO thật | **ĐẠT** | `office:server:test` 20/20, 0 skip (2026-11-29) |

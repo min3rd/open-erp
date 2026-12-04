@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-04T01:24:50.659Z",
+  "webUrl": "http://localhost:4200",
+  "email": "integration@example.com",
+  "screens": [
+    "in-app-notification",
+    "form",
+    "office-webapp",
+    "org-structure",
+    "workflow",
+    "attendance",
+    "employee"
+  ],
+  "officeTab": {
+    "clicked": true,
+    "tabs": [
+      {
+        "requested": "about:blank",
+        "final": "http://localhost:4200/settings/apps/office-webapp?fileUrl=http%3A%2F%2Flocalhost%3A8088%2Fapi%2Fv1%2Fplugins%2Fruntime%2Femployee%2Fapi%2Fv1%2Femployee%2Fsigned-documents%2Fd7602732-86bd-496b-b076-07d6f122b0e6%3Fexp%3D1796347796%26sig%3D4cf371952949b8d3fb7fe81c59f85e2b5ae3fbae9825911bcc75b0c212b6f0d4%26tenant_id%3D815326cf-1a59-4c18-bb70-605399d6c6d8&fileName=sample.docx",
+        "closed": false
+      }
+    ]
+  },
+  "checks": {
+    "login": "/dashboard",
+    "screens": [
+      "in-app-notification",
+      "form",
+      "office-webapp",
+      "org-structure",
+      "workflow",
+      "attendance",
+      "employee"
+    ],
+    "employeeLoaded": true,
+    "employeeOfficeAction": true,
+    "officeOpened": true,
+    "screen_form": true,
+    "screen_workflow": true,
+    "screen_attendance": true,
+    "screen_org-structure": true,
+    "screen_in-app-notification": true
+  },
+  "officeTabUrl": "http://localhost:4200/settings/apps/office-webapp?fileUrl=http%3A%2F%2Flocalhost%3A8088%2Fapi%2Fv1%2Fplugins%2Fruntime%2Femployee%2Fapi%2Fv1%2Femployee%2Fsigned-documents%2Fd7602732-86bd-496b-b076-07d6f122b0e6%3Fexp%3D1796347796%26sig%3D4cf371952949b8d3fb7fe81c59f85e2b5ae3fbae9825911bcc75b0c212b6f0d4%26tenant_id%3D815326cf-1a59-4c18-bb70-605399d6c6d8&fileName=sample.docx",
+  "officeText": "Báo cáo Sprint 12Office WebApp đọc trực tiếp .docx trên trình duyệt, không upload nội dung lên máy chủ.Tiếng Việt: ă â ê ô ơ ư đ — 0123456789Hạng mụcTrạng tháiWord parserHoàn thànhExcel parserHoàn thànhKết luận: nền tảng OOXML thuần TypeScr",
+  "errors": [],
+  "result": "PASS"
+}

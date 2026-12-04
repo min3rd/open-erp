@@ -62,9 +62,9 @@ class OfficeBlobStoreMinioTest {
                 "Cannot create/verify MinIO bucket: HTTP " + create);
 
         store = new OfficeBlobStore();
-        store.minioEndpoint = ENDPOINT;
-        store.minioAccessKey = ACCESS_KEY;
-        store.minioSecretKey = SECRET_KEY;
+        store.minioEndpoint = java.util.Optional.of(ENDPOINT);
+        store.minioAccessKey = java.util.Optional.of(ACCESS_KEY);
+        store.minioSecretKey = java.util.Optional.of(SECRET_KEY);
         store.minioBucket = BUCKET;
         store.minioRegion = REGION;
     }

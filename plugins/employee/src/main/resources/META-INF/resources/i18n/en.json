@@ -4119,5 +4119,7 @@
   "office.excel.autoFilter": "AutoFilter",
   "office.excel.blank": "(Blank)",
   "office.erp.allFiles": "All system files",
-  "office.erp.openInNewTab": "Open in new tab"
+  "office.erp.openInNewTab": "Open in new tab",
+  "office.pdf.indexing": "Indexing text…",
+  "PLUGIN_EMPLOYEE_OPEN_IN_OFFICE": "Open in Office"
 }
