@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, type OnDestroy, QueryList, ViewChild, ViewChildren, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DomSanitizer, type SafeHtml, type SafeResourceUrl } from '@angular/platform-browser';
-import { I18nService, TranslatePipe, isOfficeFileName, openOfficeTarget, resolveSameOriginFileUrl } from '@shared';
+import { API_BASE_URL, I18nService, TranslatePipe, isOfficeFileName, openOfficeTarget, resolveSameOriginFileUrl } from '@shared';
 import { firstValueFrom } from 'rxjs';
 import { attr, descendants, findChild, parseXml, type XmlNode } from './core/binary/xml';
 import { numberToColumn, parseCellRef, parseXlsx } from './core/office/xlsx';
@@ -388,6 +388,7 @@ function readInkFavorite(): { color: string; width: number; style: 'pen' | 'high
 })
 export class OfficeWebappComponent implements OnDestroy {
   private readonly http = inject(HttpClient);
+  private readonly apiBaseUrl = (inject(API_BASE_URL, { optional: true }) ?? '').replace(/\/$/, '');
   private readonly sanitizer = inject(DomSanitizer);
   private readonly storage = inject(OfficeStorageService);
   private readonly i18n = inject(I18nService);
@@ -4899,7 +4900,17 @@ export class OfficeWebappComponent implements OnDestroy {
     this.busy.set(true);
     this.error.set(null);
     try {
-      const resolved = resolveSameOriginFileUrl(rawUrl);
+      let resolved = resolveSameOriginFileUrl(rawUrl);
+      if (!resolved) {
+        // Dev/Core gateway may hand a same-API absolute URL (e.g. :8088) while
+        // the editor runs on another origin (:4200). Use the relative API path
+        // so the request stays same-origin and keeps the session cookie/JWT.
+        const candidate = new URL(rawUrl, location.origin);
+        // Keep only the API path; never forward the foreign host.
+        if (candidate.pathname.startsWith('/api/')) {
+          resolved = `${candidate.pathname}${candidate.search}`;
+        }
+      }
       if (!resolved) throw new Error('OFFICE_OPEN_FAILED');
       const buffer = await firstValueFrom(this.http.get(resolved, {
         responseType: 'arraybuffer',

@@ -21,7 +21,7 @@ class OfficeBlobStoreTest {
     @Test
     void storesReadsAndDeletesBinaryUnderTenantPrefix() {
         OfficeBlobStore store = new OfficeBlobStore();
-        store.storageDir = tempDir.toString();
+        store.storageDir = java.util.Optional.of(tempDir.toString());
         UUID tenantId = UUID.randomUUID();
         UUID documentId = UUID.randomUUID();
         byte[] content = "PK\u0003\u0004office-binary".getBytes();
@@ -41,7 +41,7 @@ class OfficeBlobStoreTest {
     @Test
     void rejectsUnsafeStorageKeyAndCrossTenantAccess() {
         OfficeBlobStore store = new OfficeBlobStore();
-        store.storageDir = tempDir.toString();
+        store.storageDir = java.util.Optional.of(tempDir.toString());
         UUID tenantA = UUID.randomUUID();
         UUID tenantB = UUID.randomUUID();
         UUID documentId = UUID.randomUUID();
