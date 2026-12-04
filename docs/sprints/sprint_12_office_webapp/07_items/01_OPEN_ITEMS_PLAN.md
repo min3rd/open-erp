@@ -5,7 +5,7 @@
 | **ID** | `PLAN-S12-OPEN` |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ngày lập** | `2026-11-27` |
-| **Nguồn số liệu** | Cập nhật 2026-12-03: **toàn bộ item Word/Excel/PDF `Done`/`Resolved`** (Word 47/47 · Excel 26/26 · PDF `TASK-477` 13/13 AC); **0 `Critical`/`High`** tồn đọng. Đã bổ sung **`FEAT-53`/`TASK-549`** (mở mọi tệp hệ thống bằng Office trong tab mới, QA 2026-12-03). QA retest 2026-12-03 mở thêm **`BUG-276` `High`** (Excel Single/Review hit-target). Còn **2 Open backlog PowerPoint**: `TASK-476` (tạm dừng) và `TASK-548` (QA/tài liệu PPT), **ngoài phạm vi đóng Sprint 12**. Sprint sẵn sàng đóng theo [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md). |
+| **Nguồn số liệu** | Cập nhật 2026-12-04: **toàn bộ item Word/Excel/PDF `Done`/`Resolved`** (Word 47/47 · Excel 26/26 · PDF `TASK-477` 13/13 AC); **0 `Critical`/`High`** tồn đọng. QA retest toàn Sprint 2026-12-04 ([TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) xác nhận `BUG-276`/`BUG-277`/`BUG-278` vẫn `Resolved`, đồng thời mở **2 `Medium` mới**: `BUG-279` (dark URL standalone) và `BUG-280` (Excel context menu overflow). Còn **2 Open backlog PowerPoint**: `TASK-476` (tạm dừng) và `TASK-548` (QA/tài liệu PPT), **ngoài phạm vi đóng Sprint 12**. Sprint đủ điều kiện DoD `0 Critical/High` theo [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md); 2 Medium đưa backlog trước bàn giao khách hàng. |
 | **Owner** | Điều phối viên (Developer Agent thực thi từng gói) |
 | **Liên quan** | [00_ITEM_REVIEW_S12.md](./00_ITEM_REVIEW_S12.md), [00_READING_GUIDE.md](../00_READING_GUIDE.md) |
 
@@ -111,7 +111,7 @@
 | 4 | P3 (BUG-217, 221, 223, 224, 228..230) | **Done (7/7; QA 2026-11-29)** | `BUG-230` SFNT `/FontFile2` + `/CIDToGIDMap` + `/W` + `ToUnicode` + `Tz`; `BUG-217` multi-page comments PDF & OOXML fixes; `BUG-221` synthetic Word/Excel/PPT; `pypdf` trích tiếng Việt chuẩn; smoke **568/568** |
 | 5 | P4 (BUG-209..216, 233..235) | **Done (11/11; QA 2026-11-29)** | Sửa dứt điểm `onWordPageFocusOut`/`wordStructureEdit` race cho multi-cell Delete & Undo/Redo (`clearedOk: true`, `undoRestoredCell: true`, `redoClearedCell: true`); `qa-word-authoring-e2e.mjs` & `qa-word-web-365-parity.mjs` exit **0** |
 | 6 | P5 (TASK-525..532, BUG-218) | **Done (9/9; QA 2026-11-29)** | Quy tắc layout ONLYOFFICE (`w:cantSplit`, `w:keepLines`, `w:widowControl`), **546 = 546 trang** (`errors: 0`), `qa-i18n-keys` **1222/0**, `i18n:check:strict` **0** missing, `mobile:build` & `office:ui:build` PASS |
-| 7 | P6 (TASK-474, BUG-236, TASK-533 & QA Gate) | **QA ACCEPTED — Word 47/47 `Done` (32 Bug + 15 Task)** | BUG-236 nested order + TASK-533 header/body alignment: 546 trang, bodyDice **0,9759**, trang 2/27/545 lệch ≤ **0,5 px**; bổ sung Table Properties/Split/nested merge; `office:test` **578/578**, `office:server:test` **20/20** trên PostgreSQL 16 + MinIO thật, 0 skip, i18n **1243/0**, authoring/parity/formats/table-props/merged-cells E2E PASS; sign-off [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md) |
+| 7 | P6 (TASK-474, BUG-236, TASK-533 & QA Gate) | **QA ACCEPTED — Word 47/47 `Done` (32 Bug + 15 Task)** | BUG-236 nested order + TASK-533 header/body alignment: 546 trang, bodyDice **0,9759**, trang 2/27/545 lệch ≤ **0,5 px**; bổ sung Table Properties/Split/nested merge; `office:test` **578/578**, `office:server:test` **20/20** trên PostgreSQL 16 + MinIO thật, 0 skip, i18n **1243/0**, authoring/parity/formats/table-props/merged-cells E2E PASS; sign-off [TR-S12-005](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) |
 
 ## 4. Cách kiểm chứng mỗi gói (gate chung)
 
@@ -137,7 +137,7 @@ Riêng Excel (2026-12-03): `qa-excel-full-ui-audit.mjs` (authoring/ribbon_sweep/
 | Ngày | Nội dung |
 | :--- | :--- |
 | 2026-11-27 | Lập kế hoạch 6 gói; P0 baseline xanh; P1..P4 khởi đầu với BUG-205..214, BUG-221..224, BUG-231..232. |
-| 2026-11-29 | **QA SIGN-OFF NHÓM WORD**: hoàn thiện Table Properties + Split Table + gộp ô chứa bảng lồng; 42 item Word frontend chuyển `Done`, 5 bug backend chờ integration; gate `office:test` 578/578, i18n 1243/0, backend 16/16 (PG/MinIO skip), 5 E2E Word PASS; residual trang 510–520 chấp nhận. Chi tiết: [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md). |
+| 2026-11-29 | **QA SIGN-OFF NHÓM WORD**: hoàn thiện Table Properties + Split Table + gộp ô chứa bảng lồng; 42 item Word frontend chuyển `Done`, 5 bug backend chờ integration; gate `office:test` 578/578, i18n 1243/0, backend 16/16 (PG/MinIO skip), 5 E2E Word PASS; residual trang 510–520 chấp nhận. Chi tiết: [TR-S12-005](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md). |
 | 2026-11-29 | **BACKEND INTEGRATION THẬT — 47/47 item Word `Done`**: PostgreSQL 16 + MinIO thật; `office:server:test` **20/20, 0 skip** (`POSTGRES_IT_OK`, `MINIO_IT_OK`); 5 bug backend `BUG-219/220/225/226/227` chuyển `Done`; evidence [office-backend-it-2026-11-29.txt](../08_testing/evidence/office-backend-it-2026-11-29.txt). |
 | 2026-11-29 | **BUG-237 — Ribbon Trang chủ (yêu cầu trực tiếp của chủ dự án)**: sửa 13 lỗi UI/chức năng của tab Home. Entry menu `...` hoạt động lại (`ribbonControl:*` + neo popover theo trigger, hết popover ở `(8,8)`); single-line đủ 5 nhóm ở 1440 với style pill, bỏ launcher giả, thêm strike/sub/sup (font box 118 px); classic 5 style card 64×56 + nhóm Editing 88×92 không tràn border/caption; Format Painter armed (`cursor: copy`); hết 404 calibration (manifest index); bỏ 2 mục thụt lề trùng; sửa 2 key i18n. Gates: `office:ui:build` PASS, `office:test` **578/578**, `i18n:check:strict` **0 missing**, `qa-word-web-365-parity.mjs` exit **0** (0 `console.error`, mobile 390×844 `overflow 0`, `minTouchH 40`); 6 screenshot `word-home-ribbon-*.png`. Chi tiết: [BUG-237](./BUG-237_word_home_ribbon_ui_and_command_gaps.md). |
 | 2026-11-29 | **BUG-237 (bổ sung) — icon ribbon sắc nét**: thay artwork Word 2048×2048 và ảnh pixel-trace 13×14 bằng **Fluent UI System Icons (MIT)** trên lưới 16 px — 94 glyph ribbon + 57 glyph shell vendored trong `word-ribbon-icons.ts`, sinh bằng `npm run icons:word`; `currentColor` cho cả light/dark. Quét DOM 7 tab: 0 svg off-grid/pixel-trace. Gates lại: `office:test` **578/578**, parity exit **0** (0 `console.error`), `i18n:check:strict` **0 missing**; before/after 2× trong `word-home-icons-*.png`. |
@@ -145,12 +145,12 @@ Riêng Excel (2026-12-03): `qa-excel-full-ui-audit.mjs` (authoring/ribbon_sweep/
 | 2026-11-29 | **BUG-239 — Vỏ panel phải + lớp phủ + bố cục editor (yêu cầu trực tiếp của chủ dự án: "hoàn thiện layout tổng thể của word từ editor đến cách bố trí panel, modal")**: gom **3 danh sách panel lệch nhau** (48/47/24) về **một registry** `core/office/word-panels.ts` (50 panel: id, width, inset, url); reserve canvas bind từ TS (`--op-word-panel-w` = width + inset) và padding = reserve **+ 8 px** → hết hở 20–32 px và hết panel ERP phủ 208 px lên trang; `Escape` đóng panel + xoá `?drawer=` + trả focus; thêm `.op-panel-scrim` cho chế độ trôi dưới 1180 px (click ngoài đóng); mobile 390×844 panel **100 %** (hết 321 px lệch x=69), touch target ≥ 40 px; `?drawer=` round-trip **46/46** panel URL (4 panel vùng chọn cố ý không lên URL); sửa khoá chết `wordSettings`; **thang token z-index** (`--op-z-*` 15…100, toast > popover); popover `max-height` + `keepPopoverInViewport()`; Trộn thư thành **wizard 4 bước** đồng bộ `?mergeStep=`. Gate mới `qa-word-panels-modals.mjs` (50 panel + ESC + scrim 1024 + mobile 390 + z-index + popover + wizard). Gates: `office:ui:build` PASS, `office:test` **578/578**, `i18n:check:strict` **100 %**, `qa-ribbon-audit.mjs` OK, `qa-word-panels-modals.mjs` **PASS**, parity exit **0**; 4 screenshot `word-panels-*.png` + `word-mailmerge-wizard.png`. Chi tiết: [BUG-239](./BUG-239_word_panel_shell_overlay_and_editor_layout.md). |
 | 2026-11-29 | **TASK-534 — Đào sâu Vẽ / Thiết kế / Thư tín**: tab Vẽ **3 nhóm** (Bút 7 / Chọn 2 / Công cụ nét 4), tab Thiết kế **3 nhóm** + gallery **6 kiểu** + control giãn cách dòng, nhóm `text` của tab Chèn hiển thị đủ tại 1440 px (đo gap 6 → 2, padding nhóm 2 → 1), Trộn thư wizard 4 bước. Gates: audit `failures []`, parity `overflow 0`, `office:test` **578/578**, i18n 13/13 100 %. Chi tiết: [TASK-534](./TASK-534_word_draw_design_mailings_depth_and_insert_overflow.md). |
 | 2026-11-29 | **QA Word toàn chức năng (yêu cầu trực tiếp của chủ dự án)**: soạn 1 tài liệu Word đầy đủ bằng thao tác thật, sweep 182 lệnh ribbon (classic) + 113 lệnh (single), 41 panel, shell + mobile 390; ghi nhận **10 BUG + 1 TASK** (`BUG-240..249`, `TASK-535`) — 4 lỗi `Critical` đều là mất dữ liệu khi soạn. Bundle bằng chứng: `08_testing/evidence/word-full-qa-report.json`, `qa-word-full-feature.docx`, `qa-word-full-feature.pdf`, 25 ảnh chụp. |
-| 2026-11-29 | **QA thị giác Word (yêu cầu trực tiếp: "ngoài kiểm tra tính năng pass/fail còn phải kiểm tra xem hiển thị đã phù hợp và đẹp chưa")**: driver mới `qa-word-visual-audit.mjs` (10 phase, 2 lớp đo + chấm ảnh), **117 bề mặt / 116 ảnh / 676 vi phạm**, phát hiện 3 `High` (dark mode 1.68:1, mobile chồng & cắt nội dung, mobile cắt ribbon/tab) + 8 `Medium`/`Low`; **0 tràn ngang, 0 lỗi console**; điểm thẩm mỹ TB **3.1/5**. Items `BUG-250..260`, `TASK-536..538`; báo cáo [TR-S12-007](../08_testing/07_TR-S12-007_word_visual_ui_audit.md). |
+| 2026-11-29 | **QA thị giác Word (yêu cầu trực tiếp: "ngoài kiểm tra tính năng pass/fail còn phải kiểm tra xem hiển thị đã phù hợp và đẹp chưa")**: driver mới `qa-word-visual-audit.mjs` (10 phase, 2 lớp đo + chấm ảnh), **117 bề mặt / 116 ảnh / 676 vi phạm**, phát hiện 3 `High` (dark mode 1.68:1, mobile chồng & cắt nội dung, mobile cắt ribbon/tab) + 8 `Medium`/`Low`; **0 tràn ngang, 0 lỗi console**; điểm thẩm mỹ TB **3.1/5**. Items `BUG-250..260`, `TASK-536..538`; báo cáo [TR-S12-007](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md). |
 | 2026-11-27 | Tham khảo kiến trúc **ONLYOFFICE** (`sdkjs/word` split-row fragment slicing + `w:cantSplit`/`w:keepLines`/`w:widowControl`, `core/PdfWriter` SFNT `/FontFile2` + `/CIDToGIDMap` + `/W` + `ToUnicode` + `Tz`) hoàn thiện **toàn bộ 31 Bug + 8 Task Word + `TASK-474`** thành `Resolved` (chờ QA): `BUG-207`, `BUG-214..221`, `BUG-225..230`, `BUG-233..235`, `TASK-525..532`, `TASK-474`. Sửa lỗi `onWordPageFocusOut`/`wordStructureEdit` khi `wordDomVersion` tái tạo trang khiến multi-cell `Delete` & `Ctrl+Z/Y` ổn định. Gates: `office:test` **568/568**, `office:server:test` **19/19** (Postgres+Redis), `qa-i18n-keys` **1222/0**, `i18n:check:strict` **0**, `office:ui:build` & `mobile:build` PASS, `qa-word-authoring-e2e.mjs` (`clearedOk: true`, `undoRestoredCell: true`, `redoClearedCell: true`, `COM_OK=True`), `qa-word-web-365-parity.mjs` exit **0**, `qa-parity-capture.mjs` **546/546** (`errors: 0`). `QA Sign-off: Pending`. |
 
 ## 6. Đợt QA "Word toàn chức năng" — 2026-11-29 (ghi nhận, chưa sửa)
 
-Nguồn: [TR-S12-006](../08_testing/06_TR-S12-006_word_full_ui_qa.md). Phương pháp: mọi thao tác gửi qua CDP input (chuột/bàn phím/touch thật), không gọi hàm Angular, không chèn DOM giả lập. Driver: `plugins/office-webapp/web/scripts/qa-word-full-authoring.mjs`.
+Nguồn: [TR-S12-006](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md). Phương pháp: mọi thao tác gửi qua CDP input (chuột/bàn phím/touch thật), không gọi hàm Angular, không chèn DOM giả lập. Driver: `plugins/office-webapp/web/scripts/qa-word-full-authoring.mjs`.
 
 | ID | Mức độ | Nội dung | Trạng thái |
 | :--- | :--- | :--- | :--- |
@@ -168,7 +168,7 @@ Nguồn: [TR-S12-006](../08_testing/06_TR-S12-006_word_full_ui_qa.md). Phương 
 
 ## 7. Đợt QA **thị giác** Word — 2026-11-29 (ghi nhận, chưa sửa)
 
-Nguồn: [TR-S12-007](../08_testing/07_TR-S12-007_word_visual_ui_audit.md). Phương pháp: 2 lớp — (A) đo computed style + hình học qua CDP trên **117 bề mặt** (116 ảnh, 65 ảnh chú thích) với ngưỡng token/typography/spacing/hit-target/bo góc/tương phản; (B) agent mở ảnh chấm rubric 1–5 và đối chiếu ảnh Word 365 Web thật. Driver: `plugins/office-webapp/web/scripts/qa-word-visual-audit.mjs` (10 phase). Điểm thẩm mỹ trung bình **3.1/5**.
+Nguồn: [TR-S12-007](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md). Phương pháp: 2 lớp — (A) đo computed style + hình học qua CDP trên **117 bề mặt** (116 ảnh, 65 ảnh chú thích) với ngưỡng token/typography/spacing/hit-target/bo góc/tương phản; (B) agent mở ảnh chấm rubric 1–5 và đối chiếu ảnh Word 365 Web thật. Driver: `plugins/office-webapp/web/scripts/qa-word-visual-audit.mjs` (10 phase). Điểm thẩm mỹ trung bình **3.1/5**.
 
 | ID | Mức độ | Nội dung | Trạng thái |
 | :--- | :--- | :--- | :--- |
@@ -193,7 +193,7 @@ Nguồn: [TR-S12-007](../08_testing/07_TR-S12-007_word_visual_ui_audit.md). Phư
 
 ## 8. Cập nhật đợt sửa lỗi `2026-11-30`
 
-Toàn bộ 25 item `Open` ở §6–§7 đã được rà và sửa trong đợt "fix hết bug/task/feature phần Word". Trạng thái kiểm chứng chi tiết xem [08_TR-S12-008](../08_testing/08_TR-S12-008_word_defect_fix_signoff.md).
+Toàn bộ 25 item `Open` ở §6–§7 đã được rà và sửa trong đợt "fix hết bug/task/feature phần Word". Trạng thái kiểm chứng chi tiết xem [08_TR-S12-008](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
 
 | Nhóm | Item | Trạng thái sau đợt sửa |
 | :--- | :--- | :--- |
@@ -212,7 +212,7 @@ Toàn bộ 25 item `Open` ở §6–§7 đã được rà và sửa trong đợt
 
 ## 9. Chốt đợt 3 — `2026-11-30` (Word)
 
-Bảng trạng thái ở §8 đã cũ; số liệu cuối cùng nằm trong [TR-S12-008 §7](../08_testing/08_TR-S12-008_word_defect_fix_signoff.md).
+Bảng trạng thái ở §8 đã cũ; số liệu cuối cùng nằm trong [TR-S12-008 §7](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
 
 | Nhóm | Item | Trạng thái cuối |
 | :--- | :--- | :--- |
@@ -228,7 +228,7 @@ Tổng ma trận chức năng: **453 bước, 0 failed**. QA thị giác: **117 
 
 ## 10. Chốt đợt 4 — `2026-12-03` (Excel)
 
-Toàn bộ 26 item Excel `Open` của đợt QA `2026-12-01`..`2026-12-02` đã được rà và sửa trong đợt "fix nốt bug/task/feature phần Excel". Chi tiết kiểm chứng xem [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+Toàn bộ 26 item Excel `Open` của đợt QA `2026-12-01`..`2026-12-02` đã được rà và sửa trong đợt "fix nốt bug/task/feature phần Excel". Chi tiết kiểm chứng xem [TR-S12-011](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
 
 | Nhóm | Item | Trạng thái sau đợt sửa |
 | :--- | :--- | :--- |
@@ -259,6 +259,6 @@ Toàn bộ 26 item Excel `Open` của đợt QA `2026-12-01`..`2026-12-02` đã 
 | **Tác động DoD** | Sprint 12 chỉ còn phụ thuộc PDF và phần QA/tài liệu in-scope của `TASK-478`; phần PPT của `TASK-476`/`TASK-478` chuyển backlog. PM phải ghi rõ PowerPoint là **scope tạm hoãn được chủ dự án phê duyệt**, không được coi `TASK-476`/`TASK-478` là `Done` |
 
 **Việc cần làm khi tiếp tục**: mở lại `TASK-476` theo đặc tả 0.4 (không tạo ID mới), chạy baseline test/QA, rà lại `TASK-478` cho phần ảnh/User Guide PPT, rồi mới lập kế hoạch sprint chứa PowerPoint.
-| 2026-12-03 | **PDF GATE PASS + Sprint READY TO CLOSE**: `TASK-477` chuyển `Done` (13/13 AC, 0 finding, 0 console error), `TASK-478` đóng phạm vi Word/Excel/PDF, `FEAT-48/49/51` `Done`; tách PPT sang `TASK-548`; `office:test` 652/652, Web/Mobile build PASS, i18n 0 missing. Chi tiết: [TR-S12-012](../08_testing/12_TR-S12-012_pdf_viewer_qa_signoff.md), [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md). |
-| 2026-12-03 | **FEAT-53/TASK-549**: mở mọi tệp hệ thống bằng Office trong tab mới; deep-link `docId`/`fileUrl`, File Hub `?drawer=erp`, Employee button; `office:test` 659/659, build PASS. [TR-S12-013](../08_testing/13_TR-S12-013_system_wide_open_in_office_qa.md) |
+| 2026-12-03 | **PDF GATE PASS + Sprint READY TO CLOSE**: `TASK-477` chuyển `Done` (13/13 AC, 0 finding, 0 console error), `TASK-478` đóng phạm vi Word/Excel/PDF, `FEAT-48/49/51` `Done`; tách PPT sang `TASK-548`; `office:test` 652/652, Web/Mobile build PASS, i18n 0 missing. Chi tiết: [TR-S12-012](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md), [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md). |
+| 2026-12-03 | **FEAT-53/TASK-549**: mở mọi tệp hệ thống bằng Office trong tab mới; deep-link `docId`/`fileUrl`, File Hub `?drawer=erp`, Employee button; `office:test` 659/659, build PASS. [TR-S12-013](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) |
 | 2026-12-03 | **QA hồi quy `TR-S12-014`**: các gate Word/Excel/PDF/Open chạy lại; phát hiện `BUG-276` High hit-target Excel Single/Review → **chưa đóng Sprint**; 659 smoke, backend 20/20 real PG/MinIO. |

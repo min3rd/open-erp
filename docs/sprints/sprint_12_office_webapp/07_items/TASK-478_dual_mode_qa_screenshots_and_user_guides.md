@@ -26,7 +26,7 @@
 | Đường dẫn | Nội dung |
 | :--- | :--- |
 | `08_testing/01_TP-S12-001_test_plan.md` | Kế hoạch test, ma trận AC, môi trường, dữ liệu |
-| `08_testing/02_TR-S12-001_test_report.md` | Kết quả thực thi, bug, bằng chứng |
+| `08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md` | Kết quả thực thi, bug, bằng chứng |
 | `08_testing/evidence/` | Ảnh + JSON đo + log |
 | `08_testing/bugs/BUG-*.md` | Bug report theo mức độ |
 | [UG-S12-001](../../../06_user_guides/sprint_12_office_webapp_user_guide.md) + `assets/sprint_12/` | Hướng dẫn người dùng |
@@ -94,7 +94,7 @@
 | File | Nội dung |
 | :--- | :--- |
 | `08_testing/01_TP-S12-001_test_plan.md` | Kế hoạch |
-| `08_testing/02_TR-S12-001_test_report.md` | Kết quả + bug |
+| `08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md` | Kết quả + bug |
 | `08_testing/evidence/` | Ảnh + `measure.json` + `network-local.json` + console log |
 | `docs/06_user_guides/office-webapp/` | Guide + screenshots |
 | `docs/07_deployment_guides/office-webapp.md` | Deploy/rollback |

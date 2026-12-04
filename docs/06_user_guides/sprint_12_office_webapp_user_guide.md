@@ -153,4 +153,4 @@ Khi plugin Office được tenant kích hoạt:
 
 - [Deployment Guide — Office WebApp](../07_deployment_guides/office_webapp_deployment_guide.md)
 - [Developer Guide — PDF Canvas Renderer](../08_developer_guides/office_webapp_developer_guide.md)
-- [TR-S12-012 — QA sign-off PDF](../sprints/sprint_12_office_webapp/08_testing/12_TR-S12-012_pdf_viewer_qa_signoff.md)
+- [TR-S12-017 — QA tổng hợp toàn Sprint 12 (gồm PDF)](../sprints/sprint_12_office_webapp/08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)

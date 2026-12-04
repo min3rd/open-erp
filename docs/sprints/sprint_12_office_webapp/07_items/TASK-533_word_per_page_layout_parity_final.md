@@ -7,9 +7,9 @@
 | **Loại** | Task / Improvement |
 | **Mức độ** | `High` |
 | **Trạng thái** | `Done` (QA — 2026-11-29) |
-| **Phụ thuộc** | [TASK-474](./TASK-474_word_fixed_page_ooxml_editor.md), [BUG-236](./BUG-236_word_nested_table_order_and_cell_layout.md), [TASK-514](../08_testing/03_TR-S12-003_word_365_parity_ux.md) |
+| **Phụ thuộc** | [TASK-474](./TASK-474_word_fixed_page_ooxml_editor.md), [BUG-236](./BUG-236_word_nested_table_order_and_cell_layout.md), [TASK-514](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) |
 | **Owner** | Frontend Developer Agent |
-| **Reviewer** | QA/PM Gate — **QA signed 2026-11-29** ([TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md)) |
+| **Reviewer** | QA/PM Gate — **QA signed 2026-11-29** ([TR-S12-005](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) |
 | **Bằng chứng** | `word-web-365-pagination-dice.json`, `task-514-word-page-layout-parity.json`, `word-page-map.json`, `parity-base.json` |
 
 ## 1. Mục tiêu
@@ -102,4 +102,4 @@ Hoàn thiện mục cuối cùng của nhóm Word: **bố cục/ngắt trang t�
 | :--- | :--- |
 | 2026-11-28 | Tạo task theo yêu cầu chủ dự án “hoàn thiện nốt phần Word theo bản web Office 365”; baseline 546 trang, `startDice` 0.7786, phát hiện BUG-236. |
 | 2026-11-28 | `Resolved`: fix BUG-236 nested order + header overflow/độ cao header + kế thừa header section; 546 trang, bodyDice 0.9759, canh dọc trang 2/27/545 lệch ≤ 0,5 px; gates `office:test` 572/572, parity E2E & authoring E2E PASS. |
-| 2026-11-29 | **QA `Done`**: `office:test` 578/578, i18n 1243/0, authoring `COM_OK=True`, parity/formats/table-props/merged-cells PASS; 546 trang, bodyDice 0,9759, residual trang 510–520 (0,838–0,847) được chấp nhận; AC-2 đạt có điều kiện. Ký tại [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md). |
+| 2026-11-29 | **QA `Done`**: `office:test` 578/578, i18n 1243/0, authoring `COM_OK=True`, parity/formats/table-props/merged-cells PASS; 546 trang, bodyDice 0,9759, residual trang 510–520 (0,838–0,847) được chấp nhận; AC-2 đạt có điều kiện. Ký tại [TR-S12-005](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md). |

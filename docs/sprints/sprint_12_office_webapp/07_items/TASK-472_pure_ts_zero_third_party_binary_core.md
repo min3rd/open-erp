@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md) |
 | **Loại** | Frontend Core Engine (TypeScript thuần, 0 thư viện ngoài) |
 | **Ưu tiên** | Critical |
-| **Trạng thái** | ✅ `Done` — core binary/OOXML/PDF hoàn tất; smoke `652/652` `2026-12-03` ([TR-S12-012](../08_testing/12_TR-S12-012_pdf_viewer_qa_signoff.md)) |
+| **Trạng thái** | ✅ `Done` — core binary/OOXML/PDF hoàn tất; smoke `652/652` `2026-12-03` ([TR-S12-012](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) |
 | **Phụ thuộc** | `ADR-S12-001` 1.0, `DES-ARCH-S12-001` 1.0 |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [ADR-S12-001](../05_solutions/02_ADR-S12-001_zero_third_party_ooxml_and_legacy_engine.md), [DES-ARCH-S12-001](../06_designs/arch/01_DES-ARCH-S12-001_components_and_flows.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |

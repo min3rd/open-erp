@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-53](./FEAT-53_system_wide_file_open_in_office_new_tab.md) |
 | **Loại** | Frontend integration (Office WebApp + shared + Employee) |
 | **Ưu tiên** | High |
-| **Trạng thái** | ✅ `Done` — QA `2026-12-03` ([TR-S12-013](../08_testing/13_TR-S12-013_system_wide_open_in_office_qa.md)) |
+| **Trạng thái** | ✅ `Done` — QA `2026-12-03` ([TR-S12-013](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) |
 | **Phụ thuộc** | `TASK-473`, `TASK-477` |
 | **Owner** | Developer Agent / QA Agent |
 

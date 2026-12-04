@@ -953,6 +953,12 @@ try {
 
     report.ribbonSweep.classic = await sweepMode('classic');
     await closeOverlays();
+    // Reload before the Single-Line pass: the exhaustive classic sweep leaves
+    // popovers/panels from the last tab (e.g. Subtotal) open, which can swallow
+    // the ribbon-display popover and make every later tab switch look dead.
+    await Promise.race([cdp('Page.navigate', { url: baseUrl }), sleep(2500)]);
+    await sleep(1000);
+    await openSampleViaFileInput('sample.xlsx');
     await clickSelectorReal('.op-tabstrip .op-tab', 0);
     await sleep(160);
     // Switch to Single-Line ribbon while Light Mode + Home Tab
@@ -1261,7 +1267,13 @@ try {
           await cdp('Page.navigate', { url: baseUrl });
           await sleep(900);
           await openSampleViaFileInput(bp);
-          blankExportSheets = await evalJs(`document.querySelectorAll('.op-sheet-tab').length`);
+          // Sheet tabs can paint right after the canvas; wait for them instead
+          // of reading an empty DOM on the first frame.
+          for (let attempt = 0; attempt < 30; attempt += 1) {
+            blankExportSheets = await evalJs(`document.querySelectorAll('.op-sheet-tab').length`);
+            if (blankExportSheets > 0) break;
+            await sleep(150);
+          }
           break;
         }
       }

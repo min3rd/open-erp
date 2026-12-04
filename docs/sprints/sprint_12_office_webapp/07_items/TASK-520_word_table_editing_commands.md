@@ -9,7 +9,7 @@
 | **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [TASK-474](./TASK-474_word_fixed_page_ooxml_editor.md) |
 | **Owner** | Developer Agent |
-| **Bằng chứng** | [task-520-word-table-editing.json](../08_testing/evidence/task-520-word-table-editing.json), [word-table-tab.png](../08_testing/evidence/word-table-tab.png), [word-table-props-e2e-report.json](../08_testing/evidence/word-table-props-e2e-report.json), [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md) |
+| **Bằng chứng** | [task-520-word-table-editing.json](../08_testing/evidence/task-520-word-table-editing.json), [word-table-tab.png](../08_testing/evidence/word-table-tab.png), [word-table-props-e2e-report.json](../08_testing/evidence/word-table-props-e2e-report.json), [TR-S12-005](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) |
 
 ## 1. Vấn đề
 

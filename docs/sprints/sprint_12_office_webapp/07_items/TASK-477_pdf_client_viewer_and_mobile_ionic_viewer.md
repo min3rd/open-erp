@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-51](./FEAT-51_pdf_viewer_mobile_ionic_viewer_e2e_docs.md) |
 | **Loại** | Frontend Viewer (PDF) & Mobile Ionic (Angular 8 + Ionic 8) |
 | **Ưu tiên** | High |
-| **Trạng thái** | ✅ `Done` — QA sign-off `2026-12-03` ([TR-S12-012](../08_testing/12_TR-S12-012_pdf_viewer_qa_signoff.md)) |
+| **Trạng thái** | ✅ `Done` — QA sign-off `2026-12-03` ([TR-S12-012](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) |
 | **Phụ thuộc** | [TASK-472](./TASK-472_pure_ts_zero_third_party_binary_core.md), [TASK-473](./TASK-473_office_shell_ribbon_file_menu_storage_bridge.md) |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [DES-UI-S12-001](../06_designs/ui/01_DES-UI-S12-001_office_webapp_ui.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |

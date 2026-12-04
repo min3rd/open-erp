@@ -10,10 +10,8 @@
   "liveTypingContainsVn": true,
   "subRangeCheck": {
     "spanCount": 1,
-    "boldCount": 0,
-    "plainCount": 1,
-    "italicCount": 1,
-    "selection": ""
+    "firstBold": false,
+    "lastNotBold": false
   },
   "headingEnterBackspaceCheck": {
     "splitToNormal": true,

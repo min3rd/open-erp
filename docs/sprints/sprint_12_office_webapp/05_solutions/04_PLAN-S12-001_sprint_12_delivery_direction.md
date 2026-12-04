@@ -98,7 +98,7 @@ M0 ──► M1 ──► M2 ──┬──► M3 (Word) ──┐
 3. Legacy `.doc/.xls/.ppt`: read-only + chuyển OOXML, cảnh báo rõ.
 4. File mã hóa/quá lớn/PDF font lạ: báo mã lỗi i18n, không im lặng.
 
-Mọi mục bị hoãn phải ghi trong `08_testing/02_TR-S12-001` và được chủ dự án chấp thuận; không tự cắt client.
+Mọi mục bị hoãn phải ghi trong `08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md` và được chủ dự án chấp thuận; không tự cắt client.
 
 ## 9. Rủi ro chính và biện pháp
 

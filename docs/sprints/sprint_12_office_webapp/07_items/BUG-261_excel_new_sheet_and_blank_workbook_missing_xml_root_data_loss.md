@@ -6,10 +6,10 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (Toàn vẹn dữ liệu / OOXML Persistence) |
 | **Mức độ** | `Critical` |
-| **Trạng thái** | `Resolved` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
+| **Trạng thái** | `Resolved` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) |
 | **Phụ thuộc** | `TASK-475` (`475-F28`, `475-F32`–`F35`, `475-F38`, `475-F50`) |
 | **Owner** | Frontend Developer Agent |
-| **Người báo cáo** | QA Agent (`2026-12-01`, [TR-S12-009](../08_testing/09_TR-S12-009_excel_full_ui_qa.md)) |
+| **Người báo cáo** | QA Agent (`2026-12-01`, [TR-S12-009](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) |
 | **Bằng chứng** | `08_testing/evidence/excel-full-qa-report.json` (`data_validation_create_and_dropdown_pick`, `protect_sheet_locks_editing_and_ribbon`) |
 
 ## 1. Mô tả lỗi & Tác động
@@ -55,7 +55,7 @@
 
 ## Xác minh hoàn tất (2026-12-03)
 
-- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **QA sign-off**: [TR-S12-011](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
 - **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
 - **Smoke**: `npm run office:test` — 639 passed, 0 failed.
 - **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.

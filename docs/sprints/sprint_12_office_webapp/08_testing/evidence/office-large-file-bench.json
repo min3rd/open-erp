@@ -1,29 +1,29 @@
 {
-  "generatedAt": "2026-12-03T15:17:10.975Z",
+  "generatedAt": "2026-12-04T10:31:58.344Z",
   "node": "v24.15.0",
-  "memoryBefore": "45.40 MB",
+  "memoryBefore": "49.38 MB",
   "pdf": {
     "bytes": 5533633,
     "pages": 546,
-    "openMs": 1118.4,
-    "firstPageTextMs": 10.8,
+    "openMs": 1228.4,
+    "firstPageTextMs": 18.3,
     "cachedPageTextMs": 0,
-    "firstTextRunsMs": 27.7,
-    "cachedTextRunsMs": 8.7,
-    "allPagesTextMs": 5486.3,
-    "allPagesTextCachedMs": 0.2,
+    "firstTextRunsMs": 14.2,
+    "cachedTextRunsMs": 9.7,
+    "allPagesTextMs": 5578.1,
+    "allPagesTextCachedMs": 0.3,
     "pagesWithText": 546
   },
   "docx": {
     "bytes": 1202637,
-    "openMs": 960.7,
+    "openMs": 1085.4,
     "blocks": 543,
     "words": 11366
   },
   "pptx": {
     "bytes": 7885,
-    "openMs": 4.8,
+    "openMs": 9.9,
     "slides": 1
   },
-  "memoryAfter": "367.55 MB"
+  "memoryAfter": "370.45 MB"
 }

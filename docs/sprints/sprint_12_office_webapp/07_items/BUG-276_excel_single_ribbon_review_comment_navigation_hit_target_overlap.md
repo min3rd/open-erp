@@ -8,7 +8,7 @@
 | **Mức độ** | `High` |
 | **Trạng thái** | ✅ `Resolved` — QA xác nhận `2026-12-03` (sweep 0 finding, probe hit=true) |
 | **Owner** | Developer Agent |
-| **Bằng chứng** | [TR-S12-014](../08_testing/14_TR-S12-014_full_sprint_12_regression_qa.md), `evidence/excel-full-qa-report.json`, `evidence/excel-review-hit-probe.log`, `scripts/qa-excel-review-hit-probe.mjs` |
+| **Bằng chứng** | [TR-S12-014](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md), `evidence/excel-full-qa-report.json`, `evidence/excel-review-hit-probe.log`, `scripts/qa-excel-review-hit-probe.mjs` |
 
 ---
 

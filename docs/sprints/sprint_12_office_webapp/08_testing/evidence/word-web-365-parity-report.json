@@ -464,9 +464,9 @@
   },
   "urlHydrateCheck": {
     "stageZoom": "1.2",
-    "dark": true,
+    "dark": false,
     "classic": true,
-    "search": "?zoom=120&dark=1&ribbon=classic"
+    "search": "?zoom=120&ribbon=classic"
   },
   "newDocCheck": {
     "opened": true,

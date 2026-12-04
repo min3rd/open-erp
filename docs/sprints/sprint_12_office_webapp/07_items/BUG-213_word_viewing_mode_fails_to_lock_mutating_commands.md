@@ -10,7 +10,7 @@
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Developer Agent |
 | **Người báo cáo** | QA Audit (`2026-11-26`) |
-| **Bằng chứng** | [word-365-gap-audit-report.json](../08_testing/evidence/word-365-gap-audit-report.json), [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/04_TR-S12-004_word_365_web_audit_and_tickets.md) |
+| **Bằng chứng** | [word-365-gap-audit-report.json](../08_testing/evidence/word-365-gap-audit-report.json), [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) |
 
 ## 1. Mô tả lỗi & Tác động
 

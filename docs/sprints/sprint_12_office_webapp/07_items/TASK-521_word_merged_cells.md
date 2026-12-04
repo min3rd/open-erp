@@ -9,7 +9,7 @@
 | **Trạng thái** | `Done` (QA — 2026-11-29) |
 | **Phụ thuộc** | [TASK-520](./TASK-520_word_table_editing_commands.md) |
 | **Owner** | Developer Agent |
-| **Bằng chứng** | [task-521-word-merged-cells.json](../08_testing/evidence/task-521-word-merged-cells.json), [word-merged-cells-report.json](../08_testing/evidence/word-merged-cells-report.json), [word-table-props-e2e-report.json](../08_testing/evidence/word-table-props-e2e-report.json), [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md) |
+| **Bằng chứng** | [task-521-word-merged-cells.json](../08_testing/evidence/task-521-word-merged-cells.json), [word-merged-cells-report.json](../08_testing/evidence/word-merged-cells-report.json), [word-table-props-e2e-report.json](../08_testing/evidence/word-table-props-e2e-report.json), [TR-S12-005](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) |
 
 ## 1. Vấn đề
 

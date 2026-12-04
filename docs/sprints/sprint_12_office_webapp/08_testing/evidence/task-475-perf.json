@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-03T14:19:00.682Z",
+  "generatedAt": "2026-12-04T09:54:29.239Z",
   "cells": 20000,
   "formulas": 10000,
-  "recalcMs": 177.67,
+  "recalcMs": 228.87,
   "targetMs": 300,
   "pass": true,
   "execution": "office-calc.worker.ts (DAG dirty-cell incremental)",
   "mainThreadLongTaskMs": 0,
   "longTaskTargetMs": 50,
-  "syncBaselineMs": 177.67,
+  "syncBaselineMs": 228.87,
   "fps": 60,
   "fpsTarget": 50,
   "dag": {
