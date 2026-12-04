@@ -60,4 +60,4 @@ Lỗi ảnh hưởng mọi tài liệu Word có bảng lồng trong ô (proposal
   - `Hà Nội, 06/2026`: app **927,30 px** / Word **920,89 px** (Δ +6,4 px).
   - Hàng 3 bảng bìa: **619,2 px** / Word **631,1 px** (Δ −11,9 px); cả bảng **817,7 px** / Word **823,7 px** (Δ −6 px).
 - **Kiểm chứng**: `npm run office:test` **572/572**; `qa-word-web-365-parity.mjs` exit **0**; `qa-word-authoring-e2e.mjs` PASS (`COM_OK=True`); 546 trang, `errors=0`.
-- **QA (`2026-11-29`)**: `office:test` **578/578**, authoring/parity/formats/merged-cells PASS, 546 trang, 0 lỗi console; nested merge E2E PASS; ký tại [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md).
+- **QA (`2026-11-29`)**: `office:test` **578/578**, authoring/parity/formats/merged-cells PASS, 546 trang, 0 lỗi console; nested merge E2E PASS; ký tại [TR-S12-005](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).

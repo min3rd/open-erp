@@ -1,0 +1,490 @@
+{
+ "startCheck": {
+  "hasStart": true,
+  "cards": 4,
+  "cardSvgs": 4,
+  "actionSvgs": 2
+ },
+ "loaded": {
+  "titleH": 48,
+  "tabH": 31,
+  "ribbonH": 44,
+  "statusH": 26,
+  "hasAutosave": false,
+  "hasAppIcon": true,
+  "hasUserAvatar": true,
+  "hasSavePill": true,
+  "hasProofingSvg": true,
+  "hasA11ySvg": true,
+  "noFakeSwatchText": true,
+  "hasFitSvg": true,
+  "statusZoomSvgCount": 2,
+  "caretMenuSvgCount": 3,
+  "tellMeSvgCount": 8,
+  "iconChecks": {
+   "growDiffShrink": true,
+   "fontColorAccent": true,
+   "highlightAccent": true,
+   "shadingAccent": true,
+   "hasBordersMenu": true
+  },
+  "titleText": "sample.docx",
+  "hasDashWord": false,
+  "tabs": [
+   "Trang chủ",
+   "Chèn",
+   "Vẽ",
+   "Thiết kế",
+   "Bố cục",
+   "Tham chiếu",
+   "Thư tín",
+   "Xem lại",
+   "Xem",
+   "Trợ giúp"
+  ],
+  "rightBtns": [
+   "Bình luận",
+   "Đang chỉnh sửa",
+   "Chia sẻ"
+  ],
+  "hasNavFloat": true,
+  "hasFit": true,
+  "hasBgToggle": true,
+  "ribbonSingle": true,
+  "ribbonRadius": 2
+ },
+ "darkCheck": {
+  "chromeDark": true,
+  "pageDark": true,
+  "panelBg": "rgb(41, 41, 41)",
+  "countRows": 5,
+  "pageCountDom": 1,
+  "pageCountStat": 1
+ },
+ "bannerDismissCheck": {
+  "hadBanner": false,
+  "dismissed": true
+ },
+ "autoSelectAndFormatCheck": {
+  "boldAppliedOnOpen": true,
+  "beforeSize": 18,
+  "afterGrow1": 20,
+  "afterGrow2": 22,
+  "afterShrink": 20,
+  "bottomBorderOnly": true,
+  "borderCleared": true,
+  "lh2": "42.56px",
+  "lh5": "31.92px"
+ },
+ "bgToggleCheck": {
+  "pageDarkAfterToggle": false,
+  "chromeStillDark": true
+ },
+ "settingsCheck": {
+  "open": true,
+  "selectCount": 3,
+  "allNoRepeat": true,
+  "allHasPadding": true,
+  "checkLuma": 184,
+  "gearLuma": 245,
+  "themeText": "Tối"
+ },
+ "fileCheck": {
+  "dropWidth": 268,
+  "hasBackstage": false,
+  "flyoutItems": [
+   "Tải xuống dạng PDF",
+   "Tải xuống PDF kèm bình luận",
+   "Tải xuống dạng ODT",
+   "Tải xuống dạng Markdown"
+  ],
+  "flyoutSvgCount": 4
+ },
+ "odtMagicOk": true,
+ "tableGridCheck": {
+  "gridCells": 80,
+  "headerText": "4 x 3 Bảng"
+ },
+ "tableInsertedCheck": {
+  "beforeTables": 1,
+  "afterTables": 2,
+  "ctxTabs": [
+   "Bảng"
+  ]
+ },
+ "colorStyleCheck": {
+  "swatches": 70,
+  "styleItems": 11,
+  "styleGridCols": "134px 134px"
+ },
+ "fontPickerCheck": {
+  "options": 10,
+  "distinctFonts": 10
+ },
+ "findReplaceCheck": {
+  "navW": 280,
+  "wordToken": "Sprint",
+  "findHits": 1,
+  "hasReplaceInputs": true
+ },
+ "commentCheck": {
+  "cards": 1
+ },
+ "pdfMagicOk": true,
+ "classicCheck": {
+  "classicH": 104,
+  "classicRadius": 2,
+  "groupLabels": 6,
+  "fontNoOverlap": true,
+  "fontChildrenInside": true,
+  "tabCount": 10,
+  "classicInsertCommands": 7,
+  "insertHasWebControls": 4,
+  "classicAlignIsBtn": true,
+  "paraMetrics": {
+   "w": 306,
+   "h": 98,
+   "row1Top": 2,
+   "row2Top": 28
+  }
+ },
+ "ribbonTabsCheck": {
+  "tabs": 10,
+  "modes": {
+   "classic": [
+    {
+     "tab": "Trang chủ",
+     "height": 104,
+     "clip": false
+    },
+    {
+     "tab": "Chèn",
+     "height": 104,
+     "clip": false
+    },
+    {
+     "tab": "Vẽ",
+     "height": 104,
+     "clip": false
+    },
+    {
+     "tab": "Thiết kế",
+     "height": 104,
+     "clip": false
+    },
+    {
+     "tab": "Bố cục",
+     "height": 104,
+     "clip": false
+    },
+    {
+     "tab": "Tham chiếu",
+     "height": 104,
+     "clip": false
+    },
+    {
+     "tab": "Thư tín",
+     "height": 104,
+     "clip": false
+    },
+    {
+     "tab": "Xem lại",
+     "height": 104,
+     "clip": false
+    },
+    {
+     "tab": "Xem",
+     "height": 104,
+     "clip": false
+    },
+    {
+     "tab": "Trợ giúp",
+     "height": 104,
+     "clip": false
+    }
+   ],
+   "single": [
+    {
+     "tab": "Trang chủ",
+     "height": 44,
+     "clip": false
+    },
+    {
+     "tab": "Chèn",
+     "height": 44,
+     "clip": false
+    },
+    {
+     "tab": "Vẽ",
+     "height": 44,
+     "clip": false
+    },
+    {
+     "tab": "Thiết kế",
+     "height": 44,
+     "clip": false
+    },
+    {
+     "tab": "Bố cục",
+     "height": 44,
+     "clip": false
+    },
+    {
+     "tab": "Tham chiếu",
+     "height": 44,
+     "clip": false
+    },
+    {
+     "tab": "Thư tín",
+     "height": 44,
+     "clip": false
+    },
+    {
+     "tab": "Xem lại",
+     "height": 44,
+     "clip": false
+    },
+    {
+     "tab": "Xem",
+     "height": 44,
+     "clip": false
+    },
+    {
+     "tab": "Trợ giúp",
+     "height": 44,
+     "clip": false
+    }
+   ]
+  },
+  "labelClip": 0,
+  "bad": []
+ },
+ "rulerCheck": {
+  "hasRuler": true,
+  "rulerH": 18
+ },
+ "miniCtxCheck": {
+  "fitZoom": "1.71",
+  "hasMiniToolbar": true,
+  "miniBtns": 9,
+  "ctxItems": 20,
+  "ctxShortcuts": 9,
+  "ctxInsideViewport": true
+ },
+ "editKeyCheck": {
+  "splitNoDuplicate": true,
+  "deleteMergedBack": true,
+  "tabMovedNextCell": true
+ },
+ "scrollPinCheck": {
+  "pagesDom": 1,
+  "navPageCards": 1,
+  "scrollTop": 395,
+  "rulerTopDelta": 0,
+  "navTopDelta": 0,
+  "rightTopDelta": 0,
+  "pageText": "Trang 1 / 1",
+  "scrolledPageNum": 1,
+  "scrolledTotalPages": 1,
+  "floatBtnDelta": 0
+ },
+ "exclusivePanelCheck": {
+  "counts": [
+   1,
+   1,
+   1,
+   1,
+   0
+  ],
+  "strictlyOne": true
+ },
+ "wordBehaviorCheck": {
+  "subRangeFormatted": true,
+  "ctrlZUndidInEditor": true,
+  "mixedRunsPreserved": true,
+  "centeredCount": 4
+ },
+ "ribbonCommandCheck": {
+  "fiveMenus": true,
+  "inkOpened": true,
+  "jumpedToHome": false,
+  "spacingOpened": true,
+  "openedMenus": [
+   "tableBordersMenu:true",
+   "tableSelectMenu:true",
+   "tableDeleteMenu:true",
+   "tableInsertMenu:true",
+   "tableAlignMenu:true"
+  ]
+ },
+ "lightModeCheck": {
+  "hadDarkChrome": true,
+  "banner": false,
+  "labels": [
+   "Kiểu bảng",
+   "Màu bảng",
+   "Tùy chọn kiểu",
+   "Đường viền",
+   "Hàng & Cột",
+   "Gộp ô",
+   "Kích thước ô",
+   "Căn chỉnh",
+   "Dữ liệu",
+   "Tùy chọn khác"
+  ],
+  "labelsUnique": true,
+  "thumbs": [
+   "repeating-linear-gradient(to right, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) calc(25% - 1px), rgb(75, 85, 99) calc(25% - 1px), rgb(75, 85, 99) 25%), repeating-linear-gradient(rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) calc(33.4% - 1px), rgb(75, 85, 99) calc(33.4% - 1px), rgb(75, 85, 99) 33.4%), linear-gradient(rgb(229, 231, 235) 0px, rgb(229, 231, 235) 33.4%, rgba(0, 0, 0, 0) 33.4%), linear-gradient(rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 66.7%, rgba(0, 0, 0, 0) 66.7%)|1px",
+   "repeating-linear-gradient(rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) calc(33.4% - 1px), rgb(75, 85, 99) calc(33.4% - 1px), rgb(75, 85, 99) 33.4%)|1px",
+   "repeating-linear-gradient(to right, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) calc(25% - 1px), rgb(75, 85, 99) calc(25% - 1px), rgb(75, 85, 99) 25%)|1px",
+   "none|2px"
+  ],
+  "thumbsDistinct": true,
+  "bordersH": 52,
+  "filterAppearance": "none",
+  "filterRepeat": "no-repeat",
+  "filterArrows": 1,
+  "darkLift": "1.21",
+  "darkFilter": "brightness(1.21)"
+ },
+ "ribbonOverflowCheck": {
+  "overflow": 0,
+  "displayOptions": true,
+  "spacingMenu": true,
+  "moreHome": true,
+  "overflowBtn": true,
+  "overflowDeltaY": 0,
+  "hiddenGroups": [
+   "paragraph",
+   "styles",
+   "editing"
+  ],
+  "menu": {
+   "right": 978,
+   "bottom": 467,
+   "vw": 1280,
+   "vh": 800
+  },
+  "overflowEntries": [
+   "Gạch đầu dòng",
+   "Đánh số",
+   "Danh sách kiểm tra",
+   "Giảm thụt lề",
+   "Tăng thụt lề",
+   "Căn lề",
+   "Giãn dòng",
+   "Viền đoạn",
+   "Tô nền đoạn",
+   "Kiểu đoạn",
+   "Tìm",
+   "Tùy chọn khác"
+  ],
+  "classicOverflow": 0,
+  "classicCards": [
+   {
+    "style": "Normal",
+    "meta": "Calibri, 11"
+   },
+   {
+    "style": "NoSpacing",
+    "meta": "Calibri, 11"
+   },
+   {
+    "style": "Title",
+    "meta": "Calibri, 28"
+   },
+   {
+    "style": "Subtitle",
+    "meta": "Calibri, 15"
+   },
+   {
+    "style": "Heading1",
+    "meta": "Calibri, 16"
+   }
+  ]
+ },
+ "viewingModeCheck": {
+  "mode": "viewing",
+  "disabled": {
+   "headerFooterMenu": true,
+   "pageNumber": true,
+   "emoji": true,
+   "bookmark": true
+  },
+  "headerPanelBefore": false,
+  "headerPanelAfter": false,
+  "boldDisabled": true,
+  "tableStyleDisabled": true,
+  "referencesDisabled": {
+   "insertCitation": true,
+   "insertFootnote": true
+  },
+  "wordCountEnabled": true,
+  "navEnabled": true,
+  "darkEnabled": true,
+  "modeAfter": "editing"
+ },
+ "tableCellCheck": {
+  "cellAlign": "center",
+  "outsideAlign": "center",
+  "outsideAlignKept": true,
+  "outsideTextIntact": true,
+  "cellCut": true,
+  "outsideAfterCutText": "Báo cáo Sprint 12",
+  "outsideAfterCutIntact": true
+ },
+ "multiSelectDragCheck": {
+  "sameOk": true,
+  "boldToggled": true,
+  "crossPageOk": true
+ },
+ "urlStateCheck": {
+  "written": {
+   "tab": "view",
+   "nav": "1",
+   "navTab": "find",
+   "find": "Sprint",
+   "zoom": "120",
+   "ruler": "0",
+   "dark": "1",
+   "drawer": "comments",
+   "darkClass": true,
+   "navOpen": true,
+   "commentsOpen": true,
+   "rulerVisible": false,
+   "activeTab": "Xem"
+  },
+  "back": {
+   "restoredUrl": true,
+   "activeTab": "Xem",
+   "darkClass": true,
+   "navOpen": true,
+   "commentsOpen": true
+  }
+ },
+ "urlHydrateCheck": {
+  "stageZoom": "1.2",
+  "dark": false,
+  "classic": true,
+  "search": "?zoom=120&ribbon=classic"
+ },
+ "newDocCheck": {
+  "opened": true,
+  "typed": true,
+  "title": "Untitled.docx",
+  "saved": true,
+  "size": 2519,
+  "pk": "PK"
+ },
+ "mobileCheck": {
+  "innerWidth": 390,
+  "scrollWidth": 390,
+  "overflow": 0,
+  "visibleBtnCount": 21,
+  "minTouchH": 40,
+  "minTouchW": 40,
+  "minQuickLuma": 245
+ },
+ "pageErrors": [],
+ "consoleErrors": []
+}

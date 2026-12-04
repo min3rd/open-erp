@@ -216,7 +216,7 @@
 | `08_testing/evidence/word-smartart.png` | SmartArt tạo mới + sửa node |
 | `08_testing/evidence/word-smartart.json` | CDP SmartArt PASS |
 | `08_testing/evidence/word-parity-ux.json` | Kết quả CDP: 0 lỗi runtime, danh sách lệnh tìm được |
-| [TR-S12-003](../08_testing/03_TR-S12-003_word_365_parity_ux.md) | Biên bản kiểm thử tương đương UI Word 365 |
+| [TR-S12-003](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) | Biên bản kiểm thử tương đương UI Word 365 |
 
 ## 7. Ngoài phạm vi (chỉ dịch vụ/không khả thi client)
 
@@ -265,5 +265,5 @@
 
 ## 12. QA Gate (`2026-11-29`)
 
-- **QA SIGNED** phạm vi Word tại [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md): `office:test` **578/578**, `office:server:test` **20/20, 0 skip** trên PostgreSQL 16 + MinIO thật, i18n **1243/0**, authoring (`COM_OK=True`), parity, formats, Table Properties/Split/nested merge và merged-cells (546 trang) đều PASS; Word 16 COM mở 3/3 DOCX export.
+- **QA SIGNED** phạm vi Word tại [TR-S12-005](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md): `office:test` **578/578**, `office:server:test` **20/20, 0 skip** trên PostgreSQL 16 + MinIO thật, i18n **1243/0**, authoring (`COM_OK=True`), parity, formats, Table Properties/Split/nested merge và merged-cells (546 trang) đều PASS; Word 16 COM mở 3/3 DOCX export.
 - Residual trang 510–520 (`bodyDice` 0,838–0,847) được chấp nhận; **47/47 item Word `Done`** (32 Bug + 15 Task), không còn bug backend `Resolved`.

@@ -1,0 +1,89 @@
+{
+  "opened": true,
+  "buttons": [
+    {
+      "i": 0,
+      "text": "Bút",
+      "title": "",
+      "id": null,
+      "disabled": false,
+      "rect": {
+        "x": 51.875,
+        "y": 103
+      }
+    },
+    {
+      "i": 1,
+      "text": "Bút dạ quang",
+      "title": "",
+      "id": null,
+      "disabled": false,
+      "rect": {
+        "x": 132.40625,
+        "y": 103
+      }
+    },
+    {
+      "i": 2,
+      "text": "Tẩy",
+      "title": "",
+      "id": null,
+      "disabled": false,
+      "rect": {
+        "x": 213.1640625,
+        "y": 103
+      }
+    },
+    {
+      "i": 3,
+      "text": "Bút thao tác",
+      "title": "",
+      "id": null,
+      "disabled": false,
+      "rect": {
+        "x": 290.28125,
+        "y": 103
+      }
+    },
+    {
+      "i": 4,
+      "text": "Vẽ bằng cảm ứng",
+      "title": "",
+      "id": null,
+      "disabled": false,
+      "rect": {
+        "x": 491.0546875,
+        "y": 103
+      }
+    },
+    {
+      "i": 5,
+      "text": "Xóa tất cả nét vẽ",
+      "title": "",
+      "id": null,
+      "disabled": false,
+      "rect": {
+        "x": 602.015625,
+        "y": 103
+      }
+    },
+    {
+      "i": 6,
+      "text": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "id": null,
+      "disabled": false,
+      "rect": {
+        "x": 1405,
+        "y": 103
+      }
+    }
+  ],
+  "homeHit": {
+    "x": 93.9765625,
+    "y": 63.5,
+    "hit": true,
+    "hitTag": "BUTTON.op-tab"
+  },
+  "errors": []
+}

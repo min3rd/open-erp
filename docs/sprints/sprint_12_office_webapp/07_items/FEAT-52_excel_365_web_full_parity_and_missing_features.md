@@ -6,13 +6,13 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Feature (Umbrella Excel 365 Web Completion) |
 | **Ưu tiên** | `High` |
-| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
-| **Phụ thuộc** | [TASK-475](./TASK-475_excel_canvas_grid_web_worker_calc.md), [TR-S12-009](../08_testing/09_TR-S12-009_excel_full_ui_qa.md), [TR-S12-010](../08_testing/10_TR-S12-010_excel_ui_layout_and_panel_consistency_audit.md), [BUG-261](./BUG-261_excel_new_sheet_and_blank_workbook_missing_xml_root_data_loss.md)–[BUG-275](./BUG-275_excel_popovers_formula_hint_single_line_labels_and_page_view_defects.md) |
+| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) |
+| **Phụ thuộc** | [TASK-475](./TASK-475_excel_canvas_grid_web_worker_calc.md), [TR-S12-009](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md), [TR-S12-010](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md), [BUG-261](./BUG-261_excel_new_sheet_and_blank_workbook_missing_xml_root_data_loss.md)–[BUG-275](./BUG-275_excel_popovers_formula_hint_single_line_labels_and_page_view_defects.md) |
 | **Owner** | Developer Agent / Architect |
 
 ## 1. Mục tiêu
 
-Đóng toàn bộ khoảng cách chức năng và UX còn thiếu của **Excel Web** đối chiếu trực tiếp với đặc tả [TASK-475](./TASK-475_excel_canvas_grid_web_worker_calc.md) (`475-F01`–`F62`) và danh mục lệnh client [AUDIT-S12-001](../03_benchmarks/04_AUDIT-S12-001_m365_web_command_coverage.md) (`X-A01`–`X-A35`, loại trừ 5 nhóm `SERVICE` cần đám mây Microsoft: `X-A16`, `X-A18`, `X-A23`, `X-A30`, `X-A32`), dựa trên kết quả kiểm toán thực tế [TR-S12-009](../08_testing/09_TR-S12-009_excel_full_ui_qa.md).
+Đóng toàn bộ khoảng cách chức năng và UX còn thiếu của **Excel Web** đối chiếu trực tiếp với đặc tả [TASK-475](./TASK-475_excel_canvas_grid_web_worker_calc.md) (`475-F01`–`F62`) và danh mục lệnh client [AUDIT-S12-001](../03_benchmarks/04_AUDIT-S12-001_m365_web_command_coverage.md) (`X-A01`–`X-A35`, loại trừ 5 nhóm `SERVICE` cần đám mây Microsoft: `X-A16`, `X-A18`, `X-A23`, `X-A30`, `X-A32`), dựa trên kết quả kiểm toán thực tế [TR-S12-009](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
 
 ## 2. Danh sách Task con
 
@@ -26,7 +26,7 @@
 | [`TASK-544`](./TASK-544_excel_review_proofing_accessibility_threaded_comments_and_granular_protection.md) | `Medium` | Tab Review (Spelling, Accessibility, Performance, Threaded Comments Reply/Resolve, Notes riêng, Protect mật khẩu & quyền chi tiết) | `X-A22`, `X-A25`, `X-A26`, `475-F47`, `F50`, `F59` |
 | [`TASK-545`](./TASK-545_excel_view_sheet_views_focus_cell_navigation_immersive_and_draw_ink.md) | `Medium` | Tab View (`Sheet Views`, `New Window`, `Focus Cell`, `Navigation Pane`, `Immersive Reader`, `Full Screen`) & Tab `Draw / Ink` | `X-A27`–`A29`, `X-A31`, `X-A33`, `475-F51`, `F52` |
 | [`TASK-546`](./TASK-546_excel_calc_web_worker_10k_perf_and_function_matrix_evidence.md) | `High` | Web Worker `office-calc.worker.ts`, benchmark 10.000 ô `< 300ms`, xuất `task-475-functions.csv` (`2×N` ca) & Visual Regression Gate cho Excel | `X-A34`, `475-F20`–`F25`, `TASK-537` |
-| [`TASK-547`](./TASK-547_excel_ui_panel_design_system_unification_and_responsive_layout.md) | `High` | Đồng bộ 9 Panel Excel với Ribbon Fluent 2 (sticky head, icon close, `#107c41` CTA, Dark Mode SVG), tách panel ngữ cảnh, sửa z-index Formula Bar / Drawer, Responsive Tablet `1024×768` / Mobile `390×844` & Status Bar / Popovers | [TR-S12-010](../08_testing/10_TR-S12-010_excel_ui_layout_and_panel_consistency_audit.md), `BUG-271`–`BUG-275` |
+| [`TASK-547`](./TASK-547_excel_ui_panel_design_system_unification_and_responsive_layout.md) | `High` | Đồng bộ 9 Panel Excel với Ribbon Fluent 2 (sticky head, icon close, `#107c41` CTA, Dark Mode SVG), tách panel ngữ cảnh, sửa z-index Formula Bar / Drawer, Responsive Tablet `1024×768` / Mobile `390×844` & Status Bar / Popovers | [TR-S12-010](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md), `BUG-271`–`BUG-275` |
 
 ## 3. Tiêu chí đóng Feature
 
@@ -35,7 +35,7 @@
 
 ## Xác minh hoàn tất (2026-12-03)
 
-- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **QA sign-off**: [TR-S12-011](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
 - **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
 - **Smoke**: `npm run office:test` — 639 passed, 0 failed.
 - **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.

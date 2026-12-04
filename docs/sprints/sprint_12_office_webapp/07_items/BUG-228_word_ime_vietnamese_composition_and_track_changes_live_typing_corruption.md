@@ -10,7 +10,7 @@
 | **Phụ thuộc** | [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md), [BUG-208](./BUG-208_word_edits_destroy_track_changes_comments_hyperlinks.md) |
 | **Owner** | Frontend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
-| **Bằng chứng** | [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/04_TR-S12-004_word_365_web_audit_and_tickets.md) |
+| **Bằng chứng** | [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) |
 
 ## 1. Mô tả lỗi & Tác động
 

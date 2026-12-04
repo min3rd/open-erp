@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-52](./FEAT-52_excel_365_web_full_parity_and_missing_features.md) |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ưu tiên** | `Medium` |
-| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
+| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) |
 | **Phụ thuộc** | [BUG-263](./BUG-263_excel_sheet_tab_ctx_unguarded_in_viewing_and_sheet_protect_fails_new_sheets.md), [TASK-475](./TASK-475_excel_canvas_grid_web_worker_calc.md) (`475-F47`, `475-F50`, `475-F59`) |
 | **Owner** | Frontend Developer Agent |
 
@@ -24,7 +24,7 @@
 
 ## Xác minh hoàn tất (2026-12-03)
 
-- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **QA sign-off**: [TR-S12-011](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
 - **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
 - **Smoke**: `npm run office:test` — 639 passed, 0 failed.
 - **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.

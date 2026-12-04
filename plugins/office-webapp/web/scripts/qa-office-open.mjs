@@ -196,20 +196,29 @@ try {
   assert(hub.url.includes('drawer=erp'), `file hub URL state missing: ${hub.url}`);
   await capture('office-file-hub-1440.png');
 
-  // 3) A row click opens a new tab targeted at the document deep link.
+  // 3) BUG-278: a row click opens the document in the CURRENT editor and
+  // closes the File Hub. Opening a new tab is the explicit context-menu action
+  // (covered by qa-office-filehub-inplace.mjs).
   await evalJs(`document.querySelector('.op-erp-drawer .op-data-table tbody tr')?.click(); true`);
-  await sleep(300);
+  for (let index = 0; index < 120; index++) {
+    if (await evalJs(`Boolean(document.querySelector('.op-pdf-canvas'))`)) break;
+    await sleep(250);
+  }
+  await sleep(700);
   const opened = await evalJs(`(() => ({
     tabs: window.__openedTabs.slice(),
-    hint: document.querySelector('.op-toast')?.textContent?.trim() ?? '',
+    drawerOpen: Boolean(document.querySelector('.op-erp-drawer')),
+    url: location.search,
+    pageCount: Number(document.querySelector('.op-pdf-page-input')?.max ?? 0),
   }))()`);
-  assert(opened.tabs.length === 1, `row click did not open a new tab: ${JSON.stringify(opened)}`);
-  assert(opened.tabs[0].includes('/settings/apps/office-webapp?docId=doc-1'), `new tab URL wrong: ${opened.tabs[0]}`);
-  assert(opened.tabs[0].includes('version=2'), `new tab version missing: ${opened.tabs[0]}`);
-  report.desktop.fileHub = { ...hub, openedTab: opened.tabs[0] };
-  console.log('[open] file hub row -> new tab PASS', { tab: opened.tabs[0] });
+  assert(opened.tabs.length === 0, `row click must open in place, not a new tab: ${JSON.stringify(opened)}`);
+  assert(!opened.drawerOpen, `file hub drawer stayed open: ${JSON.stringify(opened)}`);
+  assert(!opened.url.includes('drawer=erp'), `file hub URL state not cleared: ${opened.url}`);
+  assert(opened.pageCount === 2, `row click did not load the document in place: ${JSON.stringify(opened)}`);
+  report.desktop.fileHub = { ...hub, openedInPlace: opened };
+  console.log('[open] file hub row -> open in place PASS', { pages: opened.pageCount });
 
-  // 4) The produced deep link really boots the document in a fresh tab.
+  // 4) The docId deep link really boots the document in a fresh tab.
   // Static QA server boots the plugin bundle from the root; the production
   // deep link uses /settings/apps/office-webapp (asserted above).
   await send('Page.navigate', { url: `http://127.0.0.1:${webPort}/index.html?docId=doc-1&version=2` });

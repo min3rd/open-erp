@@ -10,7 +10,7 @@
 | **Phụ thuộc** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md) |
 | **Owner** | Backend Developer Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
-| **Bằng chứng** | [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/04_TR-S12-004_word_365_web_audit_and_tickets.md) |
+| **Bằng chứng** | [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) |
 
 ## 1. Mô tả lỗi & Tác động
 
@@ -56,4 +56,4 @@ Phân quyền và vòng đời tài liệu trên Backend có 4 lỗ hổng bảo
 
 - **Cách xử lý**: Chặn gán `DELETED` qua `PATCH` và lọc bản ghi `DELETED` trong `list`; chuyển guard `delete()` & `permissions()` sang `requireOwner(id)`; triển khai kiểm tra quyền `ROLE` đầy đủ trong `OfficeAccessPolicy`.
 - **Kiểm chứng**: `npm run office:server:test` **19/19** PASS trên PostgreSQL & Redis thật (`OfficeAccessPolicyTest` 6/6, `OfficeDocumentServicePostgresTest` 2/2, `OfficeDocumentResourceGatewayTest` 1/1). Trạng thái: `Resolved`, chờ QA xác nhận `Done`.
-- **QA (`2026-11-29`)**: `npm run office:server:test` **20/20, 0 skip** trên PostgreSQL 16 + MinIO thật. `OfficeDocumentServicePostgresTest` chứng minh collaborator có WRITE bị `403` khi `delete`/`permissions`, `PATCH status=DELETED` bị `400`, soft-delete trả `404` và bị loại khỏi `list`, chia sẻ `ROLE` cấp quyền đọc theo `roleId`; `OfficeAccessPolicyTest` 6/6. Ký tại [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md).
+- **QA (`2026-11-29`)**: `npm run office:server:test` **20/20, 0 skip** trên PostgreSQL 16 + MinIO thật. `OfficeDocumentServicePostgresTest` chứng minh collaborator có WRITE bị `403` khi `delete`/`permissions`, `PATCH status=DELETED` bị `400`, soft-delete trả `404` và bị loại khỏi `list`, chia sẻ `ROLE` cấp quyền đọc theo `roleId`; `OfficeAccessPolicyTest` 6/6. Ký tại [TR-S12-005](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).

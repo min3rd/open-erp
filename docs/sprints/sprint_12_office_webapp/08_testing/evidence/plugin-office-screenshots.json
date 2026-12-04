@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04T03:08:15.236Z",
+  "date": "2026-12-04T10:30:59.516Z",
   "screens": [
     "integration-screen-dashboard-1440.png",
     "integration-screen-employee-1440.png",
@@ -303,19 +303,393 @@
       "text": "ERROR Object"
     },
     {
-      "scope": "org-structure",
+      "scope": "attendance",
       "text": "ERROR Object"
     },
     {
-      "scope": "org-structure",
+      "scope": "attendance",
       "text": "ERROR Object"
     },
     {
-      "scope": "org-structure",
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
       "text": "ERROR Object"
     }
   ],
   "current": "office-employee-doc",
-  "officeUrl": "http://localhost:4200/settings/apps/office-webapp?fileUrl=http%3A%2F%2Flocalhost%3A8088%2Fapi%2Fv1%2Fplugins%2Fruntime%2Femployee%2Fapi%2Fv1%2Femployee%2Fsigned-documents%2Fd7602732-86bd-496b-b076-07d6f122b0e6%3Fexp%3D1796354023%26sig%3D6ff9ab10a56098733a210b8ec8932e9b8f6b1e2477ea28fc73123468ab63c3e1%26tenant_id%3D815326cf-1a59-4c18-bb70-605399d6c6d8&fileName=sample.docx",
-  "result": "FAIL"
+  "officeUrl": "http://localhost:4200/settings/apps/office-webapp?fileUrl=http%3A%2F%2Flocalhost%3A8088%2Fapi%2Fv1%2Fplugins%2Fruntime%2Femployee%2Fapi%2Fv1%2Femployee%2Fsigned-documents%2Fd7602732-86bd-496b-b076-07d6f122b0e6%3Fexp%3D1796380583%26sig%3D4bf960c33b906c22f864aba84d6193d61072451f09b252f3fb6a848b0647f37e%26tenant_id%3D815326cf-1a59-4c18-bb70-605399d6c6d8&fileName=sample.docx",
+  "warnings": [
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    },
+    {
+      "scope": "attendance",
+      "text": "ERROR Object"
+    }
+  ],
+  "result": "PASS"
 }

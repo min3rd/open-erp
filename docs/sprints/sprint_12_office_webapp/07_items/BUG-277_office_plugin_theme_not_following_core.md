@@ -8,7 +8,7 @@
 | **Mức độ** | `High` |
 | **Trạng thái** | ✅ `Resolved` — QA xác nhận `2026-12-04` (`qa-plugin-office-theme.mjs` PASS, 0 console error) |
 | **Owner** | Developer Agent |
-| **Bằng chứng** | [TR-S12-016](../08_testing/16_TR-S12-016_plugin_office_live_integration.md), `evidence/plugin-office-theme-report.json`, `evidence/integration-office-theme-*.png`, `scripts/qa-plugin-office-theme.mjs` |
+| **Bằng chứng** | [TR-S12-016](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md), `evidence/plugin-office-theme-report.json`, `evidence/integration-office-theme-*.png`, `scripts/qa-plugin-office-theme.mjs` |
 
 ---
 

@@ -6,13 +6,13 @@
 | **Thuộc Feature** | [FEAT-52](./FEAT-52_excel_365_web_full_parity_and_missing_features.md) |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ưu tiên** | `High` |
-| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
-| **Phụ thuộc** | [TR-S12-010](../08_testing/10_TR-S12-010_excel_ui_layout_and_panel_consistency_audit.md), [BUG-271](./BUG-271_excel_statusbar_double_spacer_misalignment.md)–[BUG-275](./BUG-275_excel_popovers_formula_hint_single_line_labels_and_page_view_defects.md), [TASK-539](./TASK-539_excel_ribbon_overflow_function_library_find_replace_and_paste_special.md) |
+| **Trạng thái** | `Done` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) |
+| **Phụ thuộc** | [TR-S12-010](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md), [BUG-271](./BUG-271_excel_statusbar_double_spacer_misalignment.md)–[BUG-275](./BUG-275_excel_popovers_formula_hint_single_line_labels_and_page_view_defects.md), [TASK-539](./TASK-539_excel_ribbon_overflow_function_library_find_replace_and_paste_special.md) |
 | **Owner** | Frontend Developer Agent |
 
 ## 1. Mục tiêu
 
-Xử lý dứt điểm toàn bộ lỗi che phủ, sai layout, thiếu đồng bộ giữa **Ribbon Fluent 2 / Shared Drawers** với **9 Panel phải của Excel** và các bề mặt chrome (Status Bar, Formula Bar, Popovers, Ribbon Overlay, Tablet `1024×768`, Mobile `390×844`, Dark Mode) được ghi nhận tại [TR-S12-010](../08_testing/10_TR-S12-010_excel_ui_layout_and_panel_consistency_audit.md).
+Xử lý dứt điểm toàn bộ lỗi che phủ, sai layout, thiếu đồng bộ giữa **Ribbon Fluent 2 / Shared Drawers** với **9 Panel phải của Excel** và các bề mặt chrome (Status Bar, Formula Bar, Popovers, Ribbon Overlay, Tablet `1024×768`, Mobile `390×844`, Dark Mode) được ghi nhận tại [TR-S12-010](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
 
 ## 2. Phạm vi thực hiện
 
@@ -41,7 +41,7 @@ Xử lý dứt điểm toàn bộ lỗi che phủ, sai layout, thiếu đồng b
 
 ## Xác minh hoàn tất (2026-12-03)
 
-- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **QA sign-off**: [TR-S12-011](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
 - **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
 - **Smoke**: `npm run office:test` — 639 passed, 0 failed.
 - **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.

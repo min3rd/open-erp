@@ -6,10 +6,10 @@
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Loại** | Bug (UI / Z-Index Layering / Responsive Layout Occlusion) |
 | **Mức độ** | `High` |
-| **Trạng thái** | `Resolved` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md)) |
+| **Trạng thái** | `Resolved` (QA xác minh `2026-12-03` — [TR-S12-011](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) |
 | **Phụ thuộc** | [`TASK-547`](./TASK-547_excel_ui_panel_design_system_unification_and_responsive_layout.md), [`BUG-262`](./BUG-262_excel_ribbon_horizontal_scrollbar_overlap_and_1280_single_clipping.md) |
 | **Owner** | Frontend Developer Agent |
-| **Người báo cáo** | QA Agent (`2026-12-02`, [TR-S12-010](../08_testing/10_TR-S12-010_excel_ui_layout_and_panel_consistency_audit.md)) |
+| **Người báo cáo** | QA Agent (`2026-12-02`, [TR-S12-010](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) |
 | **Bằng chứng** | [`panel-info-drawer-1440.png`](../08_testing/evidence/excel-qa-ui/panel-info-drawer-1440.png), [`panel-settings-drawer-1440.png`](../08_testing/evidence/excel-qa-ui/panel-settings-drawer-1440.png), [`panel-format-tablet-1024.png`](../08_testing/evidence/excel-qa-ui/panel-format-tablet-1024.png), [`panel-dv-mobile-390.png`](../08_testing/evidence/excel-qa-ui/panel-dv-mobile-390.png), [`ribbon-overlay-1440.png`](../08_testing/evidence/excel-qa-ui/ribbon-overlay-1440.png), [`excel-ui-audit.json`](../08_testing/evidence/excel-ui-audit.json) |
 
 ## 1. Mô tả lỗi & Tác động
@@ -58,7 +58,7 @@ Nhiều thành phần giao diện Excel đang đè chéo lên nhau do xung độ
 
 ## Xác minh hoàn tất (2026-12-03)
 
-- **QA sign-off**: [TR-S12-011](../08_testing/11_TR-S12-011_excel_defect_fix_signoff.md).
+- **QA sign-off**: [TR-S12-011](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
 - **Build**: `npm run office:ui:build` PASS (chỉ còn cảnh báo bundle budget).
 - **Smoke**: `npm run office:test` — 639 passed, 0 failed.
 - **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.

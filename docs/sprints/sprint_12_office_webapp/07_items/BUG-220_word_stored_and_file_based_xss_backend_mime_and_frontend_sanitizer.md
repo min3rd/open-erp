@@ -10,7 +10,7 @@
 | **Phụ thuộc** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md), [TASK-524](./TASK-524_word_reading_rendering_editing_365_completion.md) |
 | **Owner** | Backend & Frontend Security Agent |
 | **Người báo cáo** | QA Forensic Audit (`2026-11-26`) |
-| **Bằng chứng** | [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/04_TR-S12-004_word_365_web_audit_and_tickets.md) |
+| **Bằng chứng** | [04_TR-S12-004_word_365_web_audit_and_tickets.md](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) |
 
 ## 1. Mô tả lỗi & Tác động
 
@@ -58,4 +58,4 @@ Phát hiện nhiều vector **Stored XSS / File-Based XSS** nghiêm trọng cho 
 
 - **Cách xử lý**: Backend allowlist MIME ánh xạ theo phần mở rộng, gắn `X-Content-Type-Options: nosniff` & giữ `Content-Disposition: attachment`; Frontend chuẩn hóa sanitizer URL an toàn và `escapeHtml` thoát `&quot;`/`&#39;`, lọc CSS token không hợp lệ và loại bỏ phần tử SVG/script chủ động.
 - **Kiểm chứng**: Smoke `BUG-220 XSS sanitizers escape quotes, reject bad CSS tokens, and strip active SVG payloads` PASS (**568/568**); `npm run office:server:test` (`OfficeDocumentValidationTest`, `OfficeBlobStoreTest`) **19/19** PASS trên PostgreSQL + Redis thật. Trạng thái: `Resolved`, chờ QA xác nhận `Done`.
-- **QA (`2026-11-29`)**: `npm run office:test` **578/578** gồm các ca sanitizer XSS (escape `"`/`'`, CSS token, SVG payload); `npm run office:server:test` **20/20, 0 skip** trên PostgreSQL 16 + MinIO thật — `OfficeDocumentValidationTest` xác nhận allowlist MIME/magic bytes, `OfficeDocumentResourceGatewayTest` xác nhận create `.docx` với `mime_type=text/html` được chuẩn hóa và download trả `Content-Disposition: attachment` + `X-Content-Type-Options: nosniff`. Ký tại [TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md).
+- **QA (`2026-11-29`)**: `npm run office:test` **578/578** gồm các ca sanitizer XSS (escape `"`/`'`, CSS token, SVG payload); `npm run office:server:test` **20/20, 0 skip** trên PostgreSQL 16 + MinIO thật — `OfficeDocumentValidationTest` xác nhận allowlist MIME/magic bytes, `OfficeDocumentResourceGatewayTest` xác nhận create `.docx` với `mime_type=text/html` được chuẩn hóa và download trả `Content-Disposition: attachment` + `X-Content-Type-Options: nosniff`. Ký tại [TR-S12-005](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).

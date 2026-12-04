@@ -6,7 +6,7 @@
 | **Thuộc Feature** | [FEAT-48](./FEAT-48_office_storage_and_pure_ts_binary_core.md) |
 | **Loại** | Backend (Quarkus Java 21 + PostgreSQL + Object Storage) |
 | **Ưu tiên** | Critical |
-| **Trạng thái** | ✅ `Done` — QA/backend integration `2026-11-29`; xác nhận lại trong QA PDF `2026-12-03` ([TR-S12-005](../08_testing/05_TR-S12-005_word_qa_gate_signoff.md), [TR-S12-012](../08_testing/12_TR-S12-012_pdf_viewer_qa_signoff.md)) |
+| **Trạng thái** | ✅ `Done` — QA/backend integration `2026-11-29`; xác nhận lại trong QA PDF `2026-12-03` ([TR-S12-005](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md), [TR-S12-012](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) |
 | **Phụ thuộc** | `CONF-S12-001` 1.0, `DES-DB-S12-001` 1.0, `DES-API-S12-001` 1.0, `DES-ARCH-S12-001` 1.0 |
 | **Owner** | Developer Agent |
 | **Tài liệu nguồn** | [DES-DB-S12-001](../06_designs/db/01_DES-DB-S12-001_office_storage_schema.md), [DES-API-S12-001](../06_designs/api/01_DES-API-S12-001_office_storage_api.md), [BENCH-S12-003](../03_benchmarks/03_BENCH-S12-003_m365_feature_matrix.md) |
