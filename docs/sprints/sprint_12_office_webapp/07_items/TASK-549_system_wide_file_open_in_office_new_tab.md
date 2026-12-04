@@ -10,6 +10,8 @@
 | **Phụ thuộc** | `TASK-473`, `TASK-477` |
 | **Owner** | Developer Agent / QA Agent |
 
+> **Cập nhật 2026-12-04:** nút “Mở bằng Office” riêng trong Employee đã được thay bằng component dùng chung `<app-file-row>` (`TASK-550`) với hành động icon-only + tooltip; File Hub mở tại chỗ thay vì tab mới (`BUG-278`).
+
 ---
 
 ## 1. Kết quả bàn giao

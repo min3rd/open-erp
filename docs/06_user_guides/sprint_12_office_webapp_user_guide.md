@@ -94,9 +94,9 @@ Khi plugin Office được tenant kích hoạt:
 
 1. Tại màn hình bắt đầu, chọn **Tất cả tệp trong hệ thống** (hoặc mở `/settings/apps/office-webapp?drawer=erp`).
 2. File Hub liệt kê toàn bộ tài liệu Office của tenant với tìm kiếm, lọc loại tệp, sắp xếp, ẩn/hiện/thứ tự cột và phân trang; trạng thái được giữ trên URL.
-3. **Nhấn một dòng** (hoặc nút mở tab cạnh nút “…”): tệp mở trong **tab trình duyệt mới**; tab hiện tại và bản nháp chưa lưu được giữ nguyên.
-4. Menu chuột phải có **Mở** (tại tab hiện tại) và **Mở trong tab mới**.
-5. Tài liệu trong plugin Nhân sự (Hồ sơ nhân viên → Tài liệu) có thêm nút **Mở bằng Office** cho tệp Word/Excel/PDF; nút chỉ hiện khi plugin Office đã kích hoạt.
+3. **Nhấn một dòng** hoặc nút mở: tệp nạp vào **editor hiện tại** và File Hub tự đóng; bản nháp chưa lưu vẫn được hỏi trước khi thay tài liệu.
+4. Menu chuột phải có **Mở** (tại tab hiện tại) và **Mở trong tab mới** – chỉ “Mở trong tab mới” mới tạo tab trình duyệt mới.
+5. Tài liệu trong plugin Nhân sự (Hồ sơ nhân viên → Tài liệu) dùng component tệp dùng chung: nút mở Office và tải xuống **chỉ hiển thị icon**, rê chuột để xem tooltip; nút mở Office chỉ hiện khi plugin Office đã kích hoạt và tệp là Word/Excel/PDF.
 6. Mọi liên kết tệp Office cùng origin trong hệ thống (Word/Excel/PDF/CSV) cũng được mở bằng Office trong tab mới thay vì tải xuống; liên kết bên trong plugin đã có hành vi riêng được giữ nguyên.
 
 ![File Hub toàn hệ thống](assets/sprint_12/office-file-hub-1440.png)

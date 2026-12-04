@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, type OnDestroy, QueryList, ViewChild, ViewChildren, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, Input, type OnDestroy, QueryList, ViewChild, ViewChildren, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DomSanitizer, type SafeHtml, type SafeResourceUrl } from '@angular/platform-browser';
 import { API_BASE_URL, I18nService, TranslatePipe, isOfficeFileName, openOfficeTarget, resolveSameOriginFileUrl } from '@shared';
 import { firstValueFrom } from 'rxjs';
@@ -387,6 +387,15 @@ function readInkFavorite(): { color: string; width: number; style: 'pen' | 'high
   imports: [TranslatePipe, NgTemplateOutlet, ExcelGridComponent],
 })
 export class OfficeWebappComponent implements OnDestroy {
+  /** Theme supplied by the Core Plugin Host (layout light/dark). */
+  readonly hostTheme = signal<'light' | 'dark'>(
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+  );
+
+  @Input() set theme(value: 'light' | 'dark' | null | undefined) {
+    this.hostTheme.set(value === 'dark' ? 'dark' : 'light');
+  }
+
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = (inject(API_BASE_URL, { optional: true }) ?? '').replace(/\/$/, '');
   private readonly sanitizer = inject(DomSanitizer);
@@ -563,6 +572,14 @@ export class OfficeWebappComponent implements OnDestroy {
       this.navPaneOpen();
       this.hasRightWordPanel();
       this.scheduleRibbonOverflowMeasure();
+    });
+    // The plugin is mounted inside the Core shell: mirror its theme instead of
+    // keeping an independent light chrome.
+    effect(() => {
+      const dark = this.hostTheme() === 'dark';
+      this.wordChromeDark.set(dark);
+      const app = this.app();
+      if (!app || app === 'word' || app === 'excel') this.wordDark.set(dark);
     });
     const erpId = params.get('docId');
     if (erpId) {
@@ -5121,11 +5138,11 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   openRecentItem(item: RecentOfficeFile): void {
+    this.recentRowMenu.set(null);
     if (item.erpId) {
-      this.recentRowMenu.set(null);
-      const opened = openOfficeTarget({ docId: item.erpId, fileName: item.fileName });
-      this.newWindowHint.set(opened ? 'ok' : 'blocked');
-      setTimeout(() => this.newWindowHint.set(null), 4000);
+      // A recent ERP file opens in the current editor; the context menu keeps
+      // the explicit "open in a new tab" action.
+      void this.openErpById(item.erpId);
     } else {
       this.pickFile();
     }

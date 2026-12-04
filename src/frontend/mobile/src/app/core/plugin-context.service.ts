@@ -1,6 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { NavController } from '@ionic/angular/standalone';
-import { PluginContext, I18nService } from '@shared';
+import { PluginContext, I18nService, ThemeService } from '@shared';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
@@ -15,11 +15,13 @@ export class PluginContextService {
   private auth = inject(AuthService);
   private navCtrl = inject(NavController);
   private i18n = inject(I18nService);
+  private theme = inject(ThemeService);
 
   readonly context = computed<PluginContext>(() => {
     const user = this.auth.user();
     return {
-      theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+      // Reactive so a mounted plugin follows a live light/dark switch.
+      theme: this.theme.isDark() ? 'dark' : 'light',
       language: this.i18n.currentLang(),
       direction: document.documentElement.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr',
       tenant: user ? { id: user.tenant_id, name: user.tenant_name } : null,

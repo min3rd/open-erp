@@ -43,6 +43,16 @@ export class ThemeService {
   private modeSignal = signal<ThemeMode>(ThemeMode.SYSTEM);
   public mode = this.modeSignal.asReadonly();
 
+  /** OS dark preference, mirrored into a signal so derived state stays reactive. */
+  private systemDarkSignal = signal<boolean>(readSystemDark());
+  /** Effective light/dark mode after resolving `SYSTEM` against the OS. */
+  public readonly isDark = computed(() => {
+    const mode = this.modeSignal();
+    if (mode === ThemeMode.DARK) return true;
+    if (mode === ThemeMode.LIGHT) return false;
+    return this.systemDarkSignal();
+  });
+
   /** Tenant-wide default theme (owner/admin sets it). */
   private tenantThemeSignal = signal<ThemeId>(this.readCached(THEME_ID_STORAGE_KEY, isThemeId) ?? DEFAULT_THEME_ID);
   public tenantTheme = this.tenantThemeSignal.asReadonly();
@@ -85,7 +95,9 @@ export class ThemeService {
 
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       this.mediaQuery = window.matchMedia(DARK_MEDIA_QUERY);
-      this.mediaQuery.addEventListener('change', () => {
+      this.systemDarkSignal.set(this.mediaQuery.matches);
+      this.mediaQuery.addEventListener('change', (event) => {
+        this.systemDarkSignal.set(event.matches);
         if (this.modeSignal() === ThemeMode.SYSTEM) {
           this.applyTheme();
         }
@@ -254,19 +266,6 @@ export class ThemeService {
     return isValid(cached) ? cached : null;
   }
 
-  private isDark(): boolean {
-    const mode = this.modeSignal();
-    if (mode === ThemeMode.DARK) {
-      return true;
-    }
-    if (mode === ThemeMode.LIGHT) {
-      return false;
-    }
-    return typeof window !== 'undefined'
-      && typeof window.matchMedia === 'function'
-      && window.matchMedia(DARK_MEDIA_QUERY).matches;
-  }
-
   private applyTheme(): void {
     if (typeof document === 'undefined') {
       return;
@@ -298,4 +297,11 @@ export class ThemeService {
     root.classList.add('op-theme-switching');
     window.setTimeout(() => root.classList.remove('op-theme-switching'), 300);
   }
+}
+
+/** Reads the OS colour preference once; safe outside the browser (SSR). */
+function readSystemDark(): boolean {
+  return typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia(DARK_MEDIA_QUERY).matches;
 }

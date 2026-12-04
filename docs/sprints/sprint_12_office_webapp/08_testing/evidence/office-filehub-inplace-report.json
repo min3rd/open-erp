@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-04T02:58:12.255Z",
+  "checks": {
+    "inPlace": true,
+    "newTabAction": true
+  },
+  "errors": [],
+  "seeded": {
+    "id": "ef2e2e4d-c12f-4b86-8e3c-3fb70e385ef9",
+    "put": 200,
+    "body": "{\"success\":true,\"code\":\"OFFICE_DOCUMENT_SAVED\",\"message\":\"Office document content saved.\",\"params\":{},\"data\":{\"id\":\"ef2e2e4d-c12f-4b86-8e3c-3fb70e385ef9\",\"title\":\"FileHub in-place test\",\"original_filename\":\"filehub-test.docx\",\"file_extension\":\"docx\",\"doc_type\":\"WORD\",\"mime_type\":\"application/vnd.ope"
+  },
+  "before": {
+    "url": "http://localhost:4200/settings/apps/office-webapp?drawer=erp&dark=1",
+    "opens": 0,
+    "rows": 2,
+    "first": "FileHub in-place test\tWord\tv2\t2026-12-04\t"
+  },
+  "after": {
+    "url": "http://localhost:4200/settings/apps/office-webapp?dark=1",
+    "opens": 0,
+    "drawer": false,
+    "doc": true,
+    "text": "ERP\nOPEN-ERP\n/\nIntegration Tenant\nTENANT_ADMIN\nI\nIntegration Admin\n\nCÀI ĐẶT QUẢN TRỊ\n\nQuản Lý Vai Trò & Phân Quyền\nDỮ LIỆU\nHỆ THỐNG\nThông báo\nBiểu mẫu động\nOffi"
+  },
+  "newTabUrl": "http://localhost:4200/settings/apps/office-webapp?docId=ef2e2e4d-c12f-4b86-8e3c-3fb70e385ef9&version=2",
+  "result": "PASS"
+}
