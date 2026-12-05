@@ -6,6 +6,14 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 12 — ĐÓNG SPRINT (2026-12-05): Plugin Office WebApp
+
+- **Sprint 12 CLOSED 2026-12-05** — [REV-S12-001 2.0](../sprints/sprint_12_office_webapp/09_review/01_REV-S12-001_sprint_12_dod_review.md): PM DoD PASS theo chỉ đạo Chủ dự án, **0 `Critical`/`High` mở**; F2/F3 Medium accepted backlog; PowerPoint ngoài phạm vi (`TASK-476`/`TASK-548` backlog). Baseline commit `1db1609b`.
+- **F1 Resolved 2026-12-05**: nháp IndexedDB lưu binary + autosave + drawer `?drawer=drafts` khôi phục/xóa; PDF shell M365 (toolbar icon, thumbnail rail, zoom/fit/rotate, text layer tiếng Việt, search, annotation, mobile) PASS.
+- Bàn giao: plugin `office-webapp` mở/xem/sửa `.docx`/`.xlsx` và xem PDF ngay trên trình duyệt; Office Shell + File menu + Share ACL; lưu trữ phiên bản theo tenant qua ERP Storage (MinIO); IndexedDB draft; mở mọi tệp hệ thống bằng Office trong tab mới (`FEAT-53`/`TASK-549`); Word 47/47 item (546 trang parity, bodyDice 0,9759), Excel 26/26 item (505 hàm, 155 case kỳ vọng độc lập PASS), PDF 13/13 AC.
+- Kiểm chứng: smoke **679/679**; `office:server:test` **20/20, 0 skip** trên PostgreSQL 16 + MinIO thật; `office:ui:build`/`mobile:build`/`employee-plugin` PASS; i18n 0 missing; 0 `console.error` luồng chính; User/Deployment/Developer Guide đầy đủ. QA [TR-S12-017 2.1](../sprints/sprint_12_office_webapp/08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
+- Deviation công bố: AC-10 PARTIAL (Share chưa có role picker/E2E 2 tài khoản), AC-14 NOT PROVEN (`part-coverage.json` chưa có); không quảng cáo đạt đủ hai AC này.
+
 ### Sprint 07 — ĐÓNG SPRINT (2026-11-02): Plugin Employee
 
 - **Sprint 07 CLOSED 2026-11-02** — [REV-S07-001 1.3](../sprints/sprint_07_plugin_employee/09_review/01_REV-S07-001_sprint_07_dod_review.md): PM DoD PASS + khách hàng nghiệm thu trực tiếp ("ok đóng sprint 7 tại đây"), **0 Critical/High, 0 item deferred còn mở**.

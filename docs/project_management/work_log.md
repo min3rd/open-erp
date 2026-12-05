@@ -2,6 +2,15 @@
 
 Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng công đoạn của các Agent theo thời gian thực. Phụ trách: **PM Agent**.
 
+## 2026-12-05 — Sprint 12 CLOSED (REV-S12-001 2.0): Plugin Office WebApp
+
+- **Sprint 12 CLOSED 2026-12-05** theo chỉ đạo trực tiếp của Chủ dự án; [REV-S12-001 2.0](../sprints/sprint_12_office_webapp/09_review/01_REV-S12-001_sprint_12_dod_review.md) ghi **0 `Critical`/`High` mở**; baseline commit `1db1609b`; reading guide **9.75**; QA [TR-S12-017 2.1](../sprints/sprint_12_office_webapp/08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
+- **F1 Resolved 2026-12-05**: nháp IndexedDB lưu binary (`OfficeDraftService`), autosave 700 ms/3 s, drawer `?drawer=drafts` khôi phục/xóa nháp; `qa:pdf` assert draft/drawer/delete PASS. PDF shell M365 (toolbar icon, thumbnail rail, status zoom/fit/rotate, text layer tiếng Việt, search, annotation, mobile) PASS.
+- **Phạm vi đóng**: Word (47/47 item, 546 trang parity, bodyDice 0,9759), Excel (26/26 item; 505 hàm đăng ký, 155 case kỳ vọng độc lập PASS), PDF (13/13 AC), Office Shell, Mobile read-only, ERP Storage/ACL/tenant isolation, mở mọi tệp hệ thống trong tab mới (`FEAT-53`/`TASK-549`).
+- **Gates**: smoke **679/679**; `office:server:test` **20/20, 0 skip** trên PostgreSQL 16 + MinIO thật; `office:ui:build`, `mobile:build`, `employee-plugin` PASS; i18n 0 missing; PDF/Word/Excel 0 `console.error` luồng chính; User Guide [UG-S12-001](../06_user_guides/sprint_12_office_webapp_user_guide.md), Deployment Guide, Developer Guide đầy đủ.
+- **Tồn đọng chuyển tiếp**: `TASK-476` (PowerPoint stage/SVG/slideshow, High, `Open` backlog) và `TASK-548` (QA/tài liệu PowerPoint, Medium, `Open` backlog) **ngoài phạm vi đóng Sprint 12** theo quyết định Chủ dự án 2026-12-03/2026-12-04; F2 (Share role picker/E2E 2 tài khoản) và F3 (`part-coverage.json`) Medium **accepted backlog**; AC-10/AC-14 ghi rõ chưa đạt đủ trong release note. Customer acceptance vẫn là bước ký riêng, không suy từ PM DoD.
+- **Đồng bộ tài liệu**: [READ-S12-001 9.75](../sprints/sprint_12_office_webapp/00_READING_GUIDE.md) và [REV-S12-001 2.0](../sprints/sprint_12_office_webapp/09_review/01_REV-S12-001_sprint_12_dod_review.md) ở trạng thái CLOSED; cập nhật [docs/README](../README.md), [Developer Reading Guide](../08_developer_guides/00_READING_GUIDE.md), task board và changelog theo trạng thái artifact gốc.
+
 ## 2026-11-02 — Sprint 07 CLOSED (REV-S07-001 1.3) + TASK-442 WC signed URL download
 
 - **TASK-442 (deferred cuối của Sprint 07, chỉ đạo chủ dự án "Deferred làm luôn đi")**: WC employee tải tài liệu qua **signed URL** thay blob + JWT.

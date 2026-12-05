@@ -2,11 +2,11 @@
 
 Bảng này phản ánh tiến độ thực hiện các đầu việc theo quy trình SDLC 9 bước và mô hình Agile Sprint. Phụ trách quản lý: **PM Agent**.
 
-## Trạng thái điều hướng — cập nhật 2026-11-02
+## Trạng thái điều hướng — cập nhật 2026-12-05
 
-Sprint đã đóng gần nhất: [Sprint 07 — Plugin Employee](../sprints/sprint_07_plugin_employee/00_READING_GUIDE.md) — ✅ **CLOSED 2026-11-02** ([REV-S07-001 1.3](../sprints/sprint_07_plugin_employee/09_review/01_REV-S07-001_sprint_07_dod_review.md)): PM DoD PASS + khách hàng nghiệm thu trực tiếp, **0 Critical/High mở, 0 item deferred còn mở**. Scope: plugin `employee` (hồ sơ, phân công effective-dated, hợp đồng, self-service allowlist, duyệt nhiều cấp dạng node, tài liệu + ClamAV + **signed URL**, org chart/danh bạ, self-onboarding, campaign, privacy DSAR), plugin `org-structure` 1.1.3 always-on, tenant switcher web/mobile, **cutover C6** (Core projection-only, V7.0.7 drop legacy), **TASK-442** WC tải tài liệu qua signed URL (employee **1.1.23**). Backend 254/254 PASS; signed URL E2E 9/9; browser desktop + mobile 0 console error; TR-S07-001 1.19. Sprint 06 đã đóng 2026-10-29; Sprint 05 đã đóng 2026-10-29.
+Sprint đã đóng gần nhất: [Sprint 12 — Plugin Office WebApp](../sprints/sprint_12_office_webapp/00_READING_GUIDE.md) — ✅ **CLOSED 2026-12-05** ([REV-S12-001 2.0](../sprints/sprint_12_office_webapp/09_review/01_REV-S12-001_sprint_12_dod_review.md)): PM DoD PASS theo chỉ đạo Chủ dự án, **0 `Critical`/`High` mở**; F2/F3 Medium accepted backlog; PowerPoint ngoài phạm vi đóng (`TASK-476`/`TASK-548` giữ backlog). Scope: plugin `office-webapp` (Word/Excel/PDF + Office Shell, lưu trữ phiên bản theo tenant qua ERP Storage, cảnh báo nháp IndexedDB/drawer, mở tệp toàn hệ thống trong tab mới); smoke **679/679**; backend **20/20** trên PostgreSQL + MinIO thật; Web/Mobile build PASS; i18n 0 missing; QA [TR-S12-017 2.1](../sprints/sprint_12_office_webapp/08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md). Trước đó: Sprint 07 đóng 2026-11-02; Sprint 06 và 05 đóng 2026-10-29.
 
-Sprint đang mở: **chưa có** — Sprint kế tiếp sẽ được khởi tạo Sprint-Pack mới theo quy trình khi chủ dự án giao yêu cầu.
+Sprint đang mở: Sprint 10 (Payroll) và Sprint 11 (KPI) đang thực hiện; Sprint 13–18 đã chốt scope/design, chưa mở bước triển khai code. Trạng thái chuẩn lấy từ từng Sprint-Pack, không suy từ cây thư mục.
 
 [TASK-349](../sprints/sprint_03_plugin_manager/07_items/TASK-349_standardize_sdlc_and_developer_documentation.md) — chuẩn hóa phối hợp agent, đánh số/viết docs và onboarding dev; trạng thái xem tại item. [REV-S03-004](../sprints/sprint_03_plugin_manager/09_review/04_REV-S03-004_sdlc_workflow_review.md) chứa review/kiểm chứng của thay đổi tài liệu, không là QA sản phẩm.
 
