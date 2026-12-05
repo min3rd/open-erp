@@ -17,7 +17,7 @@ import { saveCsv, saveXlsx } from './core/office/xlsx-save';
 import { savePptx } from './core/office/pptx-save';
 import {
   evaluateFormula, evaluateFormulaDetailed, evaluateFormulaSteps, recalculateSheet, recalculateWorkbook,
-  shiftFormulaRefs, toggleRefAbsoluteAtCursor, traceDependents, tracePrecedents, type FormulaEvalStep,
+  shiftFormulaRefs, rewriteFormulaForRangeMove, toggleRefAbsoluteAtCursor, traceDependents, tracePrecedents, type FormulaEvalStep,
 } from './core/office/formula';
 import { computeAutoFill, parseUserCellInput } from './core/office/excel-input';
 import {
@@ -392,7 +392,15 @@ export class OfficeWebappComponent implements OnDestroy {
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light',
   );
 
+  /**
+   * True once the Core Plugin Host has explicitly supplied a theme. Standalone
+   * boots have no host theme, so the route/preference state must win instead of
+   * being reset to light by the host-theme effect (BUG-279).
+   */
+  private readonly hostThemeProvided = signal(false);
+
   @Input() set theme(value: 'light' | 'dark' | null | undefined) {
+    this.hostThemeProvided.set(true);
     this.hostTheme.set(value === 'dark' ? 'dark' : 'light');
   }
 
@@ -494,6 +502,9 @@ export class OfficeWebappComponent implements OnDestroy {
     if (savedPrefs.proofingLanguage !== undefined) this.proofingLanguage.set(savedPrefs.proofingLanguage);
     if (!params.has('dark') && !params.has('bg') && typeof savedPrefs.darkMode === 'boolean') {
       this.wordDark.set(savedPrefs.darkMode);
+      // Standalone exits have no host theme, so the saved preference must also
+      // restore the dark chrome; inside Core the host-theme effect owns it.
+      if (!this.hostThemeProvided()) this.wordChromeDark.set(savedPrefs.darkMode);
     }
     if (!params.has('ribbon') && (savedPrefs.ribbonMode === 'single' || savedPrefs.ribbonMode === 'classic' || savedPrefs.ribbonMode === 'tabs')) {
       this.ribbonMode.set(savedPrefs.ribbonMode);
@@ -574,8 +585,11 @@ export class OfficeWebappComponent implements OnDestroy {
       this.scheduleRibbonOverflowMeasure();
     });
     // The plugin is mounted inside the Core shell: mirror its theme instead of
-    // keeping an independent light chrome.
+    // keeping an independent light chrome. Only apply it when the host really
+    // supplied a theme; otherwise a standalone ?dark=1 / saved preference would
+    // be overwritten during boot (BUG-279).
     effect(() => {
+      if (!this.hostThemeProvided()) return;
       const dark = this.hostTheme() === 'dark';
       this.wordChromeDark.set(dark);
       const app = this.app();
@@ -1166,10 +1180,10 @@ export class OfficeWebappComponent implements OnDestroy {
     }
     if (params.has('dark')) {
       this.wordDark.set(params.get('dark') !== '0');
-      if (app === 'excel') this.wordChromeDark.set(this.wordDark());
+      if (!this.hostThemeProvided()) this.wordChromeDark.set(this.wordDark());
     } else if (params.has('bg')) {
       this.wordDark.set(params.get('bg') !== '0');
-      if (app === 'excel') this.wordChromeDark.set(this.wordDark());
+      if (!this.hostThemeProvided()) this.wordChromeDark.set(this.wordDark());
     }
     const ribbon = params.get('ribbon');
     if (ribbon === 'single' || ribbon === 'tabs' || ribbon === 'classic') this.ribbonMode.set(ribbon);
@@ -5802,12 +5816,33 @@ export class OfficeWebappComponent implements OnDestroy {
         if (!this.excelDataOpen()) this.toggleExcelData();
         return;
       }
+      if (event.shiftKey && ek === 'l' && !this.excelReadOnly()) {
+        event.preventDefault();
+        if (this.excelFilter()) this.clearExcelFilter();
+        else this.applyExcelFilter();
+        return;
+      }
+      if (ek === '1' && event.shiftKey && !this.excelReadOnly()) {
+        event.preventDefault();
+        this.setExcelNumberFormat('#,##0.00');
+        return;
+      }
+      if (ek === '1' && !event.shiftKey && !this.excelReadOnly()) {
+        event.preventDefault();
+        this.toggleExcelFormat();
+        return;
+      }
       if (!this.excelReadOnly()) {
         if (ek === 'b') { event.preventDefault(); this.applyExcelFormat({ bold: !this.selectedExcelStyle().bold }); return; }
         if (ek === 'i') { event.preventDefault(); this.applyExcelFormat({ italic: !this.selectedExcelStyle().italic }); return; }
         if (ek === 'u') { event.preventDefault(); this.applyExcelFormat({ underline: !this.selectedExcelStyle().underline }); return; }
         if (ek === 'k') { event.preventDefault(); this.openExcelHyperlinkPopover(); return; }
         if (ek === 'x') { event.preventDefault(); this.cutExcelSelection(); return; }
+        if (event.shiftKey && event.key === '%') { event.preventDefault(); this.setExcelNumberFormat('0%'); return; }
+        if (event.shiftKey && event.key === '$') { event.preventDefault(); this.setExcelNumberFormat('$#,##0.00'); return; }
+        if (event.shiftKey && event.key === '#') { event.preventDefault(); this.setExcelNumberFormat('mm-dd-yy'); return; }
+        if (event.shiftKey && event.key === '!') { event.preventDefault(); this.setExcelNumberFormat('#,##0.00'); return; }
+        if (event.shiftKey && event.key === '^') { event.preventDefault(); this.setExcelNumberFormat('0.00E+00'); return; }
       }
     }
     if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'q' && this.doc() && !inAnyInput) {
@@ -6193,8 +6228,9 @@ export class OfficeWebappComponent implements OnDestroy {
     this.activeWordTable.set(context.block);
     this.activeWordTableRow.set(context.row);
     this.activeWordTableCell.set(context.cell);
-    // A drag that ends on the same cell keeps the selected range.
-    if (this.isWordCellSelected(context.block, context.row, context.cell)) return;
+    // Shift+Click extends from the last clicked cell. This must run before the
+    // "already selected" guard: pointer handlers may have pre-selected the end
+    // cell, which would otherwise swallow the range extension.
     const shift = event instanceof MouseEvent && event.shiftKey;
     const anchor = this.wordCellDragAnchor;
     if (shift && anchor && anchor.block === context.block) {
@@ -6203,6 +6239,8 @@ export class OfficeWebappComponent implements OnDestroy {
       });
       return;
     }
+    // A drag that ends on the same cell keeps the selected range.
+    if (this.isWordCellSelected(context.block, context.row, context.cell)) return;
     this.wordCellDragAnchor = { block: context.block, row: context.row, cell: context.cell };
     this.wordCellSelection.set(null);
   }
@@ -6289,7 +6327,12 @@ export class OfficeWebappComponent implements OnDestroy {
       }
     }
     const context = this.wordCellContext(this.wordElementAt(event.target as HTMLElement | null));
-    this.wordCellDragAnchor = context ? { block: context.block, row: context.row, cell: context.cell } : null;
+    // Shift+Click must extend from the previous cell: mousedown on the end cell
+    // must not move the anchor, or the click would collapse to one cell.
+    const shiftExtend = event.shiftKey && context && this.wordCellDragAnchor?.block === context.block;
+    if (!shiftExtend) {
+      this.wordCellDragAnchor = context ? { block: context.block, row: context.row, cell: context.cell } : null;
+    }
     if (context) {
       // mousedown on a cell must activate the table immediately: a drag never
       // fires a click, so the contextual tabs would otherwise stay hidden.
@@ -18723,6 +18766,62 @@ export class OfficeWebappComponent implements OnDestroy {
     if (!document.fullscreenElement && this.presenting()) this.presenting.set(false);
   }
 
+  onGridMoveRange(event: { source: string; target: string }): void {
+    const sheet = this.currentSheet();
+    if (!sheet || this.excelReadOnly()) return;
+    const src = rangeBounds(normalizeRange(event.source) ?? event.source);
+    const tgt = parseCellRef(event.target);
+    if (!src || !tgt) return;
+    const snapshot: Array<{ row: number; col: number; cell: ExcelCell }> = [];
+    for (let row = src.r1; row <= src.r2; row += 1) {
+      for (let col = src.c1; col <= src.c2; col += 1) {
+        const cell = sheet.cells.get(`${numberToColumn(col)}${row}`);
+        if (cell) snapshot.push({ row, col, cell });
+      }
+    }
+    if (!snapshot.length) return;
+    const dRow = tgt.row - src.r1;
+    const dCol = tgt.col - src.c1;
+    this.pushExcelHistory();
+    for (const entry of snapshot) sheet.cells.delete(`${numberToColumn(entry.col)}${entry.row}`);
+    let maxRow = 0;
+    let maxCol = 0;
+    for (const entry of snapshot) {
+      const row = tgt.row + (entry.row - src.r1);
+      const col = tgt.col + (entry.col - src.c1);
+      const ref = `${numberToColumn(col)}${row}`;
+      sheet.cells.set(ref, {
+        ...entry.cell,
+        ref,
+        row,
+        col,
+        spillParent: undefined,
+        spillRange: undefined,
+      });
+      maxRow = Math.max(maxRow, row);
+      maxCol = Math.max(maxCol, col);
+    }
+    sheet.maxRow = Math.max(sheet.maxRow, maxRow);
+    sheet.maxCol = Math.max(sheet.maxCol, maxCol);
+    // External formulas that referenced the moved cells follow them, like Excel.
+    const movedRefs = new Set(snapshot.map((entry) => `${numberToColumn(tgt.col + (entry.col - src.c1))}${tgt.row + (entry.row - src.r1)}`));
+    for (const [ref, cell] of sheet.cells) {
+      if (movedRefs.has(ref) || !cell.formula) continue;
+      cell.formula = rewriteFormulaForRangeMove(cell.formula, src, dRow, dCol);
+    }
+    if (!this.excelManualCalc()) {
+      const excelDoc = this.doc()?.excel;
+      if (excelDoc) recalculateWorkbook(excelDoc);
+      else recalculateSheet(sheet);
+    }
+    const startRef = `${numberToColumn(tgt.col)}${tgt.row}`;
+    const endRef = `${numberToColumn(tgt.col + (src.c2 - src.c1))}${tgt.row + (src.r2 - src.r1)}`;
+    this.excelRange.set(startRef === endRef ? startRef : `${startRef}:${endRef}`);
+    this.selectedCell.set(startRef);
+    this.afterExcelChange();
+    this.excelGrid?.redraw();
+  }
+
   onGridSelection(range: string): void {
     this.excelRange.set(range);
     this.excelFormulaDraftText.set(null);
@@ -18912,16 +19011,45 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   onGridContextMenu(event: { ref: string; x: number; y: number }): void {
+    const margin = 4;
     const width = 236;
-    const height = 360;
-    const x = Math.max(4, Math.min(window.innerWidth - width - 4, event.x));
-    const y = Math.max(4, Math.min(window.innerHeight - height - 4, event.y));
+    const x = Math.max(margin, Math.min(window.innerWidth - width - margin, event.x));
+    const y = Math.max(margin, event.y);
     this.excelContextMenu.set({ x, y, ref: event.ref });
+    // The menu height depends on the actual item list, so clamp with the
+    // rendered rect instead of a guessed constant; a fixed 360 px estimate let
+    // the last item run past the viewport at the bottom-right corner (BUG-280).
+    setTimeout(() => {
+      const el = this.hostRef.nativeElement.querySelector<HTMLElement>('.op-excel-ctx');
+      const current = this.excelContextMenu();
+      if (!el || !current) return;
+      const maxHeight = Math.max(0, window.innerHeight - margin * 2);
+      if (el.getBoundingClientRect().height > maxHeight) {
+        el.style.maxHeight = `${maxHeight}px`;
+        el.style.overflowY = 'auto';
+      }
+      const rect = el.getBoundingClientRect();
+      const clampedX = Math.max(margin, Math.min(window.innerWidth - rect.width - margin, event.x));
+      const clampedY = Math.max(margin, Math.min(window.innerHeight - rect.height - margin, event.y));
+      if (clampedX !== current.x || clampedY !== current.y) {
+        this.excelContextMenu.set({ ...current, x: clampedX, y: clampedY });
+      }
+    }, 0);
   }
 
   onGridEditState(editing: boolean): void {
     this.excelEditing.set(editing);
     if (!editing) this.excelFormulaDraftText.set(null);
+  }
+
+  /** Opens one of the existing Excel popovers at the context-menu position. */
+  excelContextOpenPopover(kind: 'excelPasteSpecial' | 'excelInsertMenu' | 'excelDeleteMenu' | 'excelClear'): void {
+    const menu = this.excelContextMenu();
+    this.excelContextMenu.set(null);
+    const x = menu?.x ?? 120;
+    const y = menu?.y ?? 72;
+    const width = kind === 'excelPasteSpecial' ? 224 : 208;
+    this.positionPopover(kind, { left: x, right: x, top: y, bottom: y + 22 }, false, width);
   }
 
   excelContextCut(): void {

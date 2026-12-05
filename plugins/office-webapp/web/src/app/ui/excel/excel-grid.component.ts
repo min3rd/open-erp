@@ -114,6 +114,7 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() checkboxToggle = new EventEmitter<string>();
   @Output() hyperlinkOpen = new EventEmitter<{ ref: string; link: ExcelHyperlink }>();
   @Output() fillRange = new EventEmitter<{ source: string; target: string }>();
+  @Output() moveRange = new EventEmitter<{ source: string; target: string }>();
   @Output() formulaRefPick = new EventEmitter<string>();
   @Output() validationPick = new EventEmitter<string>();
   @Output() fillShortcut = new EventEmitter<'down' | 'right'>();
@@ -145,6 +146,8 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
   private pointerDown = false;
   private resizing: { kind: 'col' | 'row'; index: number; start: number; base: number } | null = null;
   private dragAnchor: Position | null = null;
+  private moveCandidate: { startPos: Position; source: string; bounds: { row1: number; row2: number; col1: number; col2: number } } | null = null;
+  private moveTarget: Position | null = null;
   private fillDragging: {
     source: string;
     sourceBounds: { row1: number; row2: number; col1: number; col2: number };
@@ -392,6 +395,17 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
     return row > bounds.row2 ? row : null;
   }
 
+  private isOnSelectionBorder(localX: number, localY: number, bounds: { row1: number; row2: number; col1: number; col2: number }): boolean {
+    const z = this.zoomFactor();
+    const x1 = this.screenX(bounds.col1, z);
+    const x2 = this.screenX(bounds.col2 + 1, z);
+    const y1 = this.screenY(bounds.row1, z);
+    const y2 = this.screenY(bounds.row2 + 1, z);
+    const inside = localX >= x1 - 4 && localX <= x2 + 4 && localY >= y1 - 4 && localY <= y2 + 4;
+    if (!inside) return false;
+    return Math.abs(localX - x1) <= 4 || Math.abs(localX - x2) <= 4 || Math.abs(localY - y1) <= 4 || Math.abs(localY - y2) <= 4;
+  }
+
   onPointerDown(event: PointerEvent): void {
     if (event.button === 2) return;
     this.validationMenuOpen.set(false);
@@ -435,6 +449,17 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
       el.setPointerCapture(event.pointerId);
       this.fillDragging = { source: this.selectionRef(), sourceBounds: bounds, targetBounds: { ...bounds } };
       this.scheduleDraw();
+      event.preventDefault();
+      return;
+    }
+
+    // Drag the selection border to move the range (Office cell drag-move).
+    const selection = this.selectionBounds();
+    if (event.detail < 2 && !event.shiftKey && !this.readOnly && this.isOnSelectionBorder(localX, localY, selection)) {
+      el.setPointerCapture(event.pointerId);
+      this.moveCandidate = { startPos: pos, source: this.selectionRef(), bounds: selection };
+      this.moveTarget = null;
+      el.style.cursor = 'move';
       event.preventDefault();
       return;
     }
@@ -547,6 +572,12 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
 
+    if (this.moveCandidate) {
+      this.moveTarget = this.positionAt(localX, localY);
+      el.style.cursor = 'move';
+      this.scheduleDraw();
+      return;
+    }
     if (!this.pointerDown || !this.dragAnchor) {
       el.style.cursor = this.isNearFillHandle(localX, localY) ? 'crosshair' : 'cell';
       return;
@@ -566,6 +597,27 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.scroller.nativeElement.releasePointerCapture?.(event.pointerId);
     } catch {
       // Pointer capture belongs to the scroller only; header resize drags never capture it.
+    }
+    if (this.moveCandidate) {
+      const candidate = this.moveCandidate;
+      const target = this.moveTarget;
+      const el = this.scroller.nativeElement;
+      const rect = el.getBoundingClientRect();
+      const endPos = this.positionAt(event.clientX - rect.left, event.clientY - rect.top);
+      this.moveCandidate = null;
+      this.moveTarget = null;
+      el.style.cursor = 'cell';
+      this.scheduleDraw();
+      if (target && (endPos.row !== candidate.startPos.row || endPos.col !== candidate.startPos.col)) {
+        const row = Math.max(1, candidate.bounds.row1 + (endPos.row - candidate.startPos.row));
+        const col = Math.max(1, candidate.bounds.col1 + (endPos.col - candidate.startPos.col));
+        this.moveRange.emit({ source: candidate.source, target: `${numberToColumn(col)}${row}` });
+      } else {
+        this.anchor = endPos;
+        this.focusCell = endPos;
+        this.emitSelection();
+      }
+      return;
     }
     if (this.pointDragging) {
       this.pointDragging = null;
@@ -719,6 +771,23 @@ export class ExcelGridComponent implements AfterViewInit, OnChanges, OnDestroy {
       const dCol = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
       const dest = this.jumpBoundary(dRow, dCol);
       this.moveTo(dest.row, dest.col, event.shiftKey);
+      return;
+    }
+    // Excel shortcuts: Ctrl+Space selects the column, Shift+Space the row.
+    if (ctrl && event.key === ' ') {
+      event.preventDefault();
+      this.anchor = { row: 1, col: this.focusCell.col };
+      this.focusCell = { row: Math.max(1, this.maxRow), col: this.focusCell.col };
+      this.emitSelection();
+      this.scheduleDraw();
+      return;
+    }
+    if (!ctrl && event.shiftKey && event.key === ' ') {
+      event.preventDefault();
+      this.anchor = { row: this.focusCell.row, col: 1 };
+      this.focusCell = { row: this.focusCell.row, col: Math.max(1, this.maxCol) };
+      this.emitSelection();
+      this.scheduleDraw();
       return;
     }
     if (ctrl && !this.readOnly && event.key.toLowerCase() === 'd') {
