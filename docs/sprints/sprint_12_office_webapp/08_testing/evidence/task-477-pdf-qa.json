@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-05T04:36:16.842Z",
+  "date": "2026-12-05T07:36:32.687Z",
   "desktop": {
     "text": {
       "pageCount": 2,
@@ -28,7 +28,7 @@
       "thumbs": 2,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollClientWidth": 1286,
+      "scrollClientWidth": 1272,
       "pixels": {
         "scanned": 102400,
         "nonWhite": 2206
@@ -64,7 +64,7 @@
       "thumbs": 2,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollClientWidth": 1286,
+      "scrollClientWidth": 1272,
       "pixels": {
         "scanned": 102400,
         "nonWhite": 2206
@@ -84,17 +84,20 @@
     "zoom": {
       "before": 816,
       "zoom200": 1632,
-      "fit": 1240
+      "fit": 1224
     },
     "rotate": {
-      "width": 1605,
-      "height": 1240,
-      "cssWidth": 1605,
-      "cssHeight": 1240
+      "width": 1584,
+      "height": 1224,
+      "cssWidth": 1584,
+      "cssHeight": 1224
     },
     "annotation": {
       "shapes": 1,
-      "storedAnnotations": 1
+      "storedAnnotations": 1,
+      "drafts": 1,
+      "drawer": 1,
+      "deleted": 0
     },
     "download": {
       "file": "pdf-qa-text.pdf",
@@ -138,7 +141,7 @@
       "thumbs": 1,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollClientWidth": 1286,
+      "scrollClientWidth": 1272,
       "pixels": {
         "scanned": 102400,
         "nonWhite": 26835
@@ -184,7 +187,7 @@
       "thumbs": 2,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollClientWidth": 1286,
+      "scrollClientWidth": 1272,
       "pixels": {
         "scanned": 102400,
         "nonWhite": 7106

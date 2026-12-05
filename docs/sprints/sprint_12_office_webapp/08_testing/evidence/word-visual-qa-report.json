@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T05:26:24.649Z",
+  "generatedAt": "2026-12-05T07:47:21.018Z",
   "tool": "qa-word-visual-audit.mjs",
   "rules": {
     "text-clipped": "Text must be fully visible or elided with an ellipsis",
@@ -21,7 +21,7 @@
     {
       "key": "shell/start-screen-1440",
       "phase": "shell",
-      "at": "2026-12-05T05:19:15.313Z",
+      "at": "2026-12-05T07:40:03.181Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/start-screen-1440.png",
@@ -47,7 +47,7 @@
     {
       "key": "shell/word-home-1440",
       "phase": "shell",
-      "at": "2026-12-05T05:19:34.667Z",
+      "at": "2026-12-05T07:40:22.700Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/word-home-1440.png",
@@ -163,7 +163,7 @@
     {
       "key": "shell/titlebar-1440",
       "phase": "shell",
-      "at": "2026-12-05T05:19:35.895Z",
+      "at": "2026-12-05T07:40:23.932Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/titlebar-1440.png",
@@ -188,7 +188,7 @@
     {
       "key": "shell/tabstrip-1440",
       "phase": "shell",
-      "at": "2026-12-05T05:19:36.632Z",
+      "at": "2026-12-05T07:40:24.648Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/tabstrip-1440.png",
@@ -214,7 +214,7 @@
     {
       "key": "shell/statusbar-strip-1440",
       "phase": "shell",
-      "at": "2026-12-05T05:19:37.376Z",
+      "at": "2026-12-05T07:40:25.361Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/statusbar-strip-1440.png",
@@ -236,7 +236,7 @@
     {
       "key": "shell/statusbar-1440",
       "phase": "shell",
-      "at": "2026-12-05T05:19:38.130Z",
+      "at": "2026-12-05T07:40:26.127Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/statusbar-1440.png",
@@ -258,22 +258,22 @@
     {
       "key": "shell/file-menu-1440",
       "phase": "shell",
-      "at": "2026-12-05T05:19:39.281Z",
+      "at": "2026-12-05T07:40:27.267Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/file-menu-1440.png",
       "error": null,
-      "nodeCount": 78,
+      "nodeCount": 83,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "12px": 1,
-          "13px": 11
+          "13px": 12
         },
         "radii": {},
         "checked": {
-          "text": 12,
-          "contrast": 12
+          "text": 13,
+          "contrast": 13
         }
       },
       "violations": []
@@ -281,7 +281,7 @@
     {
       "key": "ribbon/home-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:01.741Z",
+      "at": "2026-12-05T07:40:51.390Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1440.png",
@@ -397,7 +397,7 @@
     {
       "key": "ribbon/insert-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:03.703Z",
+      "at": "2026-12-05T07:40:53.295Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/insert-classic-1440.png",
@@ -485,7 +485,7 @@
     {
       "key": "ribbon/draw-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:06.003Z",
+      "at": "2026-12-05T07:40:55.505Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=draw",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/draw-classic-1440.png",
@@ -559,7 +559,7 @@
     {
       "key": "ribbon/design-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:08.714Z",
+      "at": "2026-12-05T07:40:58.209Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=design",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/design-classic-1440.png",
@@ -633,7 +633,7 @@
     {
       "key": "ribbon/layout-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:11.748Z",
+      "at": "2026-12-05T07:41:01.238Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/layout-classic-1440.png",
@@ -805,7 +805,7 @@
     {
       "key": "ribbon/references-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:15.169Z",
+      "at": "2026-12-05T07:41:04.599Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=references",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/references-classic-1440.png",
@@ -893,7 +893,7 @@
     {
       "key": "ribbon/mailings-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:18.817Z",
+      "at": "2026-12-05T07:41:08.266Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=mailings",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/mailings-classic-1440.png",
@@ -981,7 +981,7 @@
     {
       "key": "ribbon/review-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:22.824Z",
+      "at": "2026-12-05T07:41:12.711Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=review",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/review-classic-1440.png",
@@ -1069,7 +1069,7 @@
     {
       "key": "ribbon/view-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:27.123Z",
+      "at": "2026-12-05T07:41:17.040Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=view",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/view-classic-1440.png",
@@ -1157,7 +1157,7 @@
     {
       "key": "ribbon/help-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:31.702Z",
+      "at": "2026-12-05T07:41:21.630Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=help",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/help-classic-1440.png",
@@ -1203,7 +1203,7 @@
     {
       "key": "ribbon/home-classic-1280",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:33.722Z",
+      "at": "2026-12-05T07:41:23.700Z",
       "viewport": "1280x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1280.png",
@@ -1319,7 +1319,7 @@
     {
       "key": "ribbon/insert-classic-1280",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:35.749Z",
+      "at": "2026-12-05T07:41:25.680Z",
       "viewport": "1280x900",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/insert-classic-1280.png",
@@ -1407,7 +1407,7 @@
     {
       "key": "ribbon/layout-classic-1280",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:38.755Z",
+      "at": "2026-12-05T07:41:28.644Z",
       "viewport": "1280x900",
       "query": "?ribbon=classic&tab=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/layout-classic-1280.png",
@@ -1579,7 +1579,7 @@
     {
       "key": "ribbon/home-classic-1024",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:40.801Z",
+      "at": "2026-12-05T07:41:30.863Z",
       "viewport": "1024x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1024.png",
@@ -1695,7 +1695,7 @@
     {
       "key": "ribbon/insert-classic-1024",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:42.959Z",
+      "at": "2026-12-05T07:41:32.796Z",
       "viewport": "1024x900",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/insert-classic-1024.png",
@@ -1783,7 +1783,7 @@
     {
       "key": "ribbon/layout-classic-1024",
       "phase": "ribbon",
-      "at": "2026-12-05T05:20:45.812Z",
+      "at": "2026-12-05T07:41:35.758Z",
       "viewport": "1024x900",
       "query": "?ribbon=classic&tab=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/layout-classic-1024.png",
@@ -1965,7 +1965,7 @@
     {
       "key": "ribbon/home-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:21:09.567Z",
+      "at": "2026-12-05T07:41:59.589Z",
       "viewport": "1440x900",
       "query": "",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-single-1440.png",
@@ -2137,7 +2137,7 @@
     {
       "key": "ribbon/insert-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:21:11.558Z",
+      "at": "2026-12-05T07:42:01.506Z",
       "viewport": "1440x900",
       "query": "?tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/insert-single-1440.png",
@@ -2267,7 +2267,7 @@
     {
       "key": "ribbon/draw-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:21:13.929Z",
+      "at": "2026-12-05T07:42:03.767Z",
       "viewport": "1440x900",
       "query": "?tab=draw",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/draw-single-1440.png",
@@ -2369,7 +2369,7 @@
     {
       "key": "ribbon/design-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:21:16.485Z",
+      "at": "2026-12-05T07:42:06.320Z",
       "viewport": "1440x900",
       "query": "?tab=design",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/design-single-1440.png",
@@ -2457,7 +2457,7 @@
     {
       "key": "ribbon/layout-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:21:19.499Z",
+      "at": "2026-12-05T07:42:09.160Z",
       "viewport": "1440x900",
       "query": "?tab=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/layout-single-1440.png",
@@ -2629,7 +2629,7 @@
     {
       "key": "ribbon/references-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:21:22.818Z",
+      "at": "2026-12-05T07:42:12.339Z",
       "viewport": "1440x900",
       "query": "?tab=references",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/references-single-1440.png",
@@ -2731,7 +2731,7 @@
     {
       "key": "ribbon/mailings-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:21:26.450Z",
+      "at": "2026-12-05T07:42:15.792Z",
       "viewport": "1440x900",
       "query": "?tab=mailings",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/mailings-single-1440.png",
@@ -2819,7 +2819,7 @@
     {
       "key": "ribbon/review-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:21:30.360Z",
+      "at": "2026-12-05T07:42:19.657Z",
       "viewport": "1440x900",
       "query": "?tab=review",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/review-single-1440.png",
@@ -2935,7 +2935,7 @@
     {
       "key": "ribbon/view-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:21:34.627Z",
+      "at": "2026-12-05T07:42:23.813Z",
       "viewport": "1440x900",
       "query": "?tab=view",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/view-single-1440.png",
@@ -3037,7 +3037,7 @@
     {
       "key": "ribbon/help-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-05T05:21:39.285Z",
+      "at": "2026-12-05T07:42:28.293Z",
       "viewport": "1440x900",
       "query": "?tab=help",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/help-single-1440.png",
@@ -3097,7 +3097,7 @@
     {
       "key": "panels/info-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:02.965Z",
+      "at": "2026-12-05T07:42:53.056Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=info",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/info-1440.png",
@@ -3121,7 +3121,7 @@
     {
       "key": "panels/comments-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:04.541Z",
+      "at": "2026-12-05T07:42:54.650Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=comments",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/comments-1440.png",
@@ -3148,7 +3148,7 @@
     {
       "key": "panels/revisions-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:06.142Z",
+      "at": "2026-12-05T07:42:56.268Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=revisions",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/revisions-1440.png",
@@ -3173,7 +3173,7 @@
     {
       "key": "panels/find-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:07.857Z",
+      "at": "2026-12-05T07:42:57.869Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=find",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/find-1440.png",
@@ -3198,7 +3198,7 @@
     {
       "key": "panels/format-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:09.495Z",
+      "at": "2026-12-05T07:42:59.522Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=format",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/format-1440.png",
@@ -3224,7 +3224,7 @@
     {
       "key": "panels/layout-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:11.115Z",
+      "at": "2026-12-05T07:43:01.284Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/layout-1440.png",
@@ -3249,7 +3249,7 @@
     {
       "key": "panels/tableProps-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:12.801Z",
+      "at": "2026-12-05T07:43:02.964Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=tableProps",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/tableProps-1440.png",
@@ -3274,7 +3274,7 @@
     {
       "key": "panels/pageSetup-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:14.439Z",
+      "at": "2026-12-05T07:43:04.596Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=pageSetup",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/pageSetup-1440.png",
@@ -3299,7 +3299,7 @@
     {
       "key": "panels/headerFooter-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:16.089Z",
+      "at": "2026-12-05T07:43:06.232Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=headerFooter",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/headerFooter-1440.png",
@@ -3324,7 +3324,7 @@
     {
       "key": "panels/notes-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:17.699Z",
+      "at": "2026-12-05T07:43:07.867Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=notes",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/notes-1440.png",
@@ -3349,7 +3349,7 @@
     {
       "key": "panels/citations-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:19.306Z",
+      "at": "2026-12-05T07:43:09.504Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=citations",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/citations-1440.png",
@@ -3374,7 +3374,7 @@
     {
       "key": "panels/toc-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:20.957Z",
+      "at": "2026-12-05T07:43:11.148Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=toc",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/toc-1440.png",
@@ -3399,7 +3399,7 @@
     {
       "key": "panels/mailMerge-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:22.551Z",
+      "at": "2026-12-05T07:43:12.790Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=mailMerge",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/mailMerge-1440.png",
@@ -3425,7 +3425,7 @@
     {
       "key": "panels/access-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:24.143Z",
+      "at": "2026-12-05T07:43:14.437Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=access",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/access-1440.png",
@@ -3450,7 +3450,7 @@
     {
       "key": "panels/link-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:25.794Z",
+      "at": "2026-12-05T07:43:16.145Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=link",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/link-1440.png",
@@ -3475,7 +3475,7 @@
     {
       "key": "panels/symbol-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:27.423Z",
+      "at": "2026-12-05T07:43:17.972Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=symbol",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/symbol-1440.png",
@@ -3499,7 +3499,7 @@
     {
       "key": "panels/video-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:29.084Z",
+      "at": "2026-12-05T07:43:19.820Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=video",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/video-1440.png",
@@ -3524,7 +3524,7 @@
     {
       "key": "panels/spell-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:30.711Z",
+      "at": "2026-12-05T07:43:21.525Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=spell",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/spell-1440.png",
@@ -3547,7 +3547,7 @@
     {
       "key": "panels/clipboardPane-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:32.372Z",
+      "at": "2026-12-05T07:43:23.188Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=clipboardPane",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/clipboardPane-1440.png",
@@ -3569,7 +3569,7 @@
     {
       "key": "panels/stylesPane-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:33.981Z",
+      "at": "2026-12-05T07:43:24.906Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=stylesPane",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/stylesPane-1440.png",
@@ -3596,7 +3596,7 @@
     {
       "key": "panels/cover-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:35.585Z",
+      "at": "2026-12-05T07:43:26.502Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=cover",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/cover-1440.png",
@@ -3621,7 +3621,7 @@
     {
       "key": "panels/textBox-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:37.243Z",
+      "at": "2026-12-05T07:43:28.130Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=textBox",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/textBox-1440.png",
@@ -3646,7 +3646,7 @@
     {
       "key": "panels/watermark-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:38.922Z",
+      "at": "2026-12-05T07:43:29.777Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=watermark",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/watermark-1440.png",
@@ -3671,7 +3671,7 @@
     {
       "key": "panels/caption-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:40.542Z",
+      "at": "2026-12-05T07:43:31.502Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=caption",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/caption-1440.png",
@@ -3696,7 +3696,7 @@
     {
       "key": "panels/shapes-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:42.271Z",
+      "at": "2026-12-05T07:43:33.377Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=shapes",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/shapes-1440.png",
@@ -3719,7 +3719,7 @@
     {
       "key": "panels/icons-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:43.873Z",
+      "at": "2026-12-05T07:43:35.085Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=icons",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/icons-1440.png",
@@ -3742,7 +3742,7 @@
     {
       "key": "panels/wordChart-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:45.482Z",
+      "at": "2026-12-05T07:43:36.719Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=wordChart",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/wordChart-1440.png",
@@ -3767,7 +3767,7 @@
     {
       "key": "panels/themes-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:47.062Z",
+      "at": "2026-12-05T07:43:38.360Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=themes",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/themes-1440.png",
@@ -3790,7 +3790,7 @@
     {
       "key": "panels/styleSets-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:48.654Z",
+      "at": "2026-12-05T07:43:40.008Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=styleSets",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/styleSets-1440.png",
@@ -3813,7 +3813,7 @@
     {
       "key": "panels/thesaurus-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:50.272Z",
+      "at": "2026-12-05T07:43:41.641Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=thesaurus",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/thesaurus-1440.png",
@@ -3838,7 +3838,7 @@
     {
       "key": "panels/index-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:51.850Z",
+      "at": "2026-12-05T07:43:43.278Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=index",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/index-1440.png",
@@ -3863,7 +3863,7 @@
     {
       "key": "panels/altText-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:53.430Z",
+      "at": "2026-12-05T07:43:44.894Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=altText",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/altText-1440.png",
@@ -3888,7 +3888,7 @@
     {
       "key": "panels/objectSize-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:55.063Z",
+      "at": "2026-12-05T07:43:46.514Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=objectSize",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/objectSize-1440.png",
@@ -3913,7 +3913,7 @@
     {
       "key": "panels/shapeFill-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:56.672Z",
+      "at": "2026-12-05T07:43:48.129Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=shapeFill",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/shapeFill-1440.png",
@@ -3936,7 +3936,7 @@
     {
       "key": "panels/shapeOutline-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:58.328Z",
+      "at": "2026-12-05T07:43:49.746Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=shapeOutline",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/shapeOutline-1440.png",
@@ -3959,7 +3959,7 @@
     {
       "key": "panels/settings-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:22:59.974Z",
+      "at": "2026-12-05T07:43:51.341Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=settings",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/settings-1440.png",
@@ -3984,7 +3984,7 @@
     {
       "key": "panels/versionHistory-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:23:01.619Z",
+      "at": "2026-12-05T07:43:52.974Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=versionHistory",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/versionHistory-1440.png",
@@ -4008,7 +4008,7 @@
     {
       "key": "panels/wordSmartArt-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:23:03.239Z",
+      "at": "2026-12-05T07:43:54.609Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=wordSmartArt",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/wordSmartArt-1440.png",
@@ -4033,7 +4033,7 @@
     {
       "key": "panels/paragraphOptions-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:23:04.936Z",
+      "at": "2026-12-05T07:43:56.235Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=paragraphOptions",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/paragraphOptions-1440.png",
@@ -4058,7 +4058,7 @@
     {
       "key": "panels/emoji-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:23:06.555Z",
+      "at": "2026-12-05T07:43:57.858Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=emoji",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/emoji-1440.png",
@@ -4081,7 +4081,7 @@
     {
       "key": "panels/help-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:23:08.181Z",
+      "at": "2026-12-05T07:43:59.499Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=help",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/help-1440.png",
@@ -4107,7 +4107,7 @@
     {
       "key": "panels/wordCount-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:23:09.856Z",
+      "at": "2026-12-05T07:44:01.137Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=wordCount",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/wordCount-1440.png",
@@ -4132,7 +4132,7 @@
     {
       "key": "panels/erp-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:23:11.506Z",
+      "at": "2026-12-05T07:44:02.743Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=erp",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/erp-1440.png",
@@ -4156,7 +4156,7 @@
     {
       "key": "panels/share-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:23:13.200Z",
+      "at": "2026-12-05T07:44:04.355Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=share",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/share-1440.png",
@@ -4180,7 +4180,7 @@
     {
       "key": "panels/equation-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:23:14.828Z",
+      "at": "2026-12-05T07:44:05.975Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=equation",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/equation-1440.png",
@@ -4206,7 +4206,7 @@
     {
       "key": "panels/ink-1440",
       "phase": "panels",
-      "at": "2026-12-05T05:23:16.445Z",
+      "at": "2026-12-05T07:44:07.607Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=ink",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/ink-1440.png",
@@ -4231,7 +4231,7 @@
     {
       "key": "dialogs/table-popover-1440",
       "phase": "dialogs",
-      "at": "2026-12-05T05:23:41.434Z",
+      "at": "2026-12-05T07:44:32.478Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/table-popover-1440.png",
@@ -4253,7 +4253,7 @@
     {
       "key": "dialogs/color-popover-1440",
       "phase": "dialogs",
-      "at": "2026-12-05T05:23:43.398Z",
+      "at": "2026-12-05T07:44:34.370Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/color-popover-1440.png",
@@ -4276,7 +4276,7 @@
     {
       "key": "dialogs/launcher-1440",
       "phase": "dialogs",
-      "at": "2026-12-05T05:23:45.153Z",
+      "at": "2026-12-05T07:44:36.057Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=clipboardPane",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/launcher-1440.png",
@@ -4298,7 +4298,7 @@
     {
       "key": "dialogs/context-paragraph-1440",
       "phase": "dialogs",
-      "at": "2026-12-05T05:23:46.975Z",
+      "at": "2026-12-05T07:44:37.806Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/context-paragraph-1440.png",
@@ -4321,7 +4321,7 @@
     {
       "key": "dialogs/context-table-1440",
       "phase": "dialogs",
-      "at": "2026-12-05T05:23:48.559Z",
+      "at": "2026-12-05T07:44:39.383Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/context-table-1440.png",
@@ -4344,22 +4344,22 @@
     {
       "key": "dialogs/file-menu-1440",
       "phase": "dialogs",
-      "at": "2026-12-05T05:23:50.044Z",
+      "at": "2026-12-05T07:44:41.052Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-menu-1440.png",
       "error": null,
-      "nodeCount": 78,
+      "nodeCount": 83,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "12px": 1,
-          "13px": 11
+          "13px": 12
         },
         "radii": {},
         "checked": {
-          "text": 12,
-          "contrast": 12
+          "text": 13,
+          "contrast": 13
         }
       },
       "violations": []
@@ -4367,85 +4367,10 @@
     {
       "key": "dialogs/file-new-1440",
       "phase": "dialogs",
-      "at": "2026-12-05T05:23:51.570Z",
+      "at": "2026-12-05T07:44:42.645Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-new-1440.png",
-      "error": null,
-      "nodeCount": 94,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "12px": 1,
-          "13px": 14
-        },
-        "radii": {
-          "6px": 1
-        },
-        "checked": {
-          "text": 15,
-          "contrast": 15
-        }
-      },
-      "violations": []
-    },
-    {
-      "key": "dialogs/file-open-1440",
-      "phase": "dialogs",
-      "at": "2026-12-05T05:23:54.081Z",
-      "viewport": "1440x900",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-open-1440.png",
-      "error": null,
-      "nodeCount": 89,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "12px": 1,
-          "13px": 13
-        },
-        "radii": {
-          "6px": 1
-        },
-        "checked": {
-          "text": 14,
-          "contrast": 14
-        }
-      },
-      "violations": []
-    },
-    {
-      "key": "dialogs/file-copy-1440",
-      "phase": "dialogs",
-      "at": "2026-12-05T05:23:56.604Z",
-      "viewport": "1440x900",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-copy-1440.png",
-      "error": null,
-      "nodeCount": 94,
-      "overflowX": 0,
-      "stats": {
-        "fontSizes": {
-          "12px": 1,
-          "13px": 14
-        },
-        "radii": {
-          "6px": 1
-        },
-        "checked": {
-          "text": 15,
-          "contrast": 15
-        }
-      },
-      "violations": []
-    },
-    {
-      "key": "dialogs/file-export-1440",
-      "phase": "dialogs",
-      "at": "2026-12-05T05:23:59.152Z",
-      "viewport": "1440x900",
-      "query": "?ribbon=classic",
-      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-export-1440.png",
       "error": null,
       "nodeCount": 99,
       "overflowX": 0,
@@ -4465,9 +4390,84 @@
       "violations": []
     },
     {
+      "key": "dialogs/file-open-1440",
+      "phase": "dialogs",
+      "at": "2026-12-05T07:44:45.157Z",
+      "viewport": "1440x900",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-open-1440.png",
+      "error": null,
+      "nodeCount": 94,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "12px": 1,
+          "13px": 14
+        },
+        "radii": {
+          "6px": 1
+        },
+        "checked": {
+          "text": 15,
+          "contrast": 15
+        }
+      },
+      "violations": []
+    },
+    {
+      "key": "dialogs/file-copy-1440",
+      "phase": "dialogs",
+      "at": "2026-12-05T07:44:47.723Z",
+      "viewport": "1440x900",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-copy-1440.png",
+      "error": null,
+      "nodeCount": 99,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "12px": 1,
+          "13px": 15
+        },
+        "radii": {
+          "6px": 1
+        },
+        "checked": {
+          "text": 16,
+          "contrast": 16
+        }
+      },
+      "violations": []
+    },
+    {
+      "key": "dialogs/file-export-1440",
+      "phase": "dialogs",
+      "at": "2026-12-05T07:44:50.256Z",
+      "viewport": "1440x900",
+      "query": "?ribbon=classic",
+      "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-export-1440.png",
+      "error": null,
+      "nodeCount": 104,
+      "overflowX": 0,
+      "stats": {
+        "fontSizes": {
+          "12px": 1,
+          "13px": 16
+        },
+        "radii": {
+          "6px": 1
+        },
+        "checked": {
+          "text": 17,
+          "contrast": 17
+        }
+      },
+      "violations": []
+    },
+    {
       "key": "dialogs/share-1440",
       "phase": "dialogs",
-      "at": "2026-12-05T05:24:02.446Z",
+      "at": "2026-12-05T07:44:53.476Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/share-1440.png",
@@ -4490,7 +4490,7 @@
     {
       "key": "editor/page-1440",
       "phase": "editor",
-      "at": "2026-12-05T05:24:25.254Z",
+      "at": "2026-12-05T07:45:17.821Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/page-1440.png",
@@ -4515,7 +4515,7 @@
     {
       "key": "editor/page-page1-1440",
       "phase": "editor",
-      "at": "2026-12-05T05:24:26.008Z",
+      "at": "2026-12-05T07:45:18.563Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/page-page1-1440.png",
@@ -4540,7 +4540,7 @@
     {
       "key": "editor/table-1440",
       "phase": "editor",
-      "at": "2026-12-05T05:24:27.084Z",
+      "at": "2026-12-05T07:45:19.634Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/table-1440.png",
@@ -4560,7 +4560,7 @@
     {
       "key": "editor/header-footer-1440",
       "phase": "editor",
-      "at": "2026-12-05T05:24:27.784Z",
+      "at": "2026-12-05T07:45:20.331Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/header-footer-1440.png",
@@ -4582,7 +4582,7 @@
     {
       "key": "editor/page-zoom150-1440",
       "phase": "editor",
-      "at": "2026-12-05T05:24:48.912Z",
+      "at": "2026-12-05T07:45:41.471Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&zoom=150",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/page-zoom150-1440.png",
@@ -4607,7 +4607,7 @@
     {
       "key": "states/start-screen-1440",
       "phase": "states",
-      "at": "2026-12-05T05:24:52.530Z",
+      "at": "2026-12-05T07:45:46.782Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/states/start-screen-1440.png",
@@ -4633,7 +4633,7 @@
     {
       "key": "states/ribbon-no-doc-1440",
       "phase": "states",
-      "at": "2026-12-05T05:24:53.259Z",
+      "at": "2026-12-05T07:45:47.536Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/states/ribbon-no-doc-1440.png",
@@ -4661,7 +4661,7 @@
     {
       "key": "states/comments-empty-1440",
       "phase": "states",
-      "at": "2026-12-05T05:25:13.246Z",
+      "at": "2026-12-05T07:46:07.515Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=comments",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/states/comments-empty-1440.png",
@@ -4688,7 +4688,7 @@
     {
       "key": "states/find-no-result-1440",
       "phase": "states",
-      "at": "2026-12-05T05:25:16.202Z",
+      "at": "2026-12-05T07:46:10.391Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&nav=1&navTab=find&find=zzzznotfound",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/states/find-no-result-1440.png",
@@ -4713,7 +4713,7 @@
     {
       "key": "mobile/start-screen-390",
       "phase": "mobile",
-      "at": "2026-12-05T05:25:20.646Z",
+      "at": "2026-12-05T07:46:15.553Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/start-screen-390.png",
@@ -4739,7 +4739,7 @@
     {
       "key": "mobile/word-home-390",
       "phase": "mobile",
-      "at": "2026-12-05T05:25:39.969Z",
+      "at": "2026-12-05T07:46:34.930Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/word-home-390.png",
@@ -4767,7 +4767,7 @@
     {
       "key": "mobile/titlebar-390",
       "phase": "mobile",
-      "at": "2026-12-05T05:25:40.685Z",
+      "at": "2026-12-05T07:46:35.629Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/titlebar-390.png",
@@ -4791,7 +4791,7 @@
     {
       "key": "mobile/statusbar-390",
       "phase": "mobile",
-      "at": "2026-12-05T05:25:41.421Z",
+      "at": "2026-12-05T07:46:36.345Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/statusbar-390.png",
@@ -4813,7 +4813,7 @@
     {
       "key": "mobile/ribbon-home-390",
       "phase": "mobile",
-      "at": "2026-12-05T05:25:42.150Z",
+      "at": "2026-12-05T07:46:37.061Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-home-390.png",
@@ -4841,7 +4841,7 @@
     {
       "key": "mobile/ribbon-insert-390",
       "phase": "mobile",
-      "at": "2026-12-05T05:25:43.587Z",
+      "at": "2026-12-05T07:46:38.417Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-insert-390.png",
@@ -4869,22 +4869,22 @@
     {
       "key": "mobile/file-menu-390",
       "phase": "mobile",
-      "at": "2026-12-05T05:25:44.772Z",
+      "at": "2026-12-05T07:46:39.557Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/file-menu-390.png",
       "error": null,
-      "nodeCount": 78,
+      "nodeCount": 83,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "12px": 1,
-          "13px": 11
+          "13px": 12
         },
         "radii": {},
         "checked": {
-          "text": 12,
-          "contrast": 12
+          "text": 13,
+          "contrast": 13
         }
       },
       "violations": []
@@ -4892,7 +4892,7 @@
     {
       "key": "mobile/panel-comments-390",
       "phase": "mobile",
-      "at": "2026-12-05T05:25:46.643Z",
+      "at": "2026-12-05T07:46:41.507Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&drawer=comments",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-comments-390.png",
@@ -4919,7 +4919,7 @@
     {
       "key": "mobile/panel-find-390",
       "phase": "mobile",
-      "at": "2026-12-05T05:25:48.234Z",
+      "at": "2026-12-05T07:46:43.106Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&drawer=find",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-find-390.png",
@@ -4944,7 +4944,7 @@
     {
       "key": "mobile/panel-stylesPane-390",
       "phase": "mobile",
-      "at": "2026-12-05T05:25:49.829Z",
+      "at": "2026-12-05T07:46:44.696Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&drawer=stylesPane",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-stylesPane-390.png",
@@ -4971,7 +4971,7 @@
     {
       "key": "mobile/editor-page-390",
       "phase": "mobile",
-      "at": "2026-12-05T05:25:50.868Z",
+      "at": "2026-12-05T07:46:45.745Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/editor-page-390.png",
@@ -4996,7 +4996,7 @@
     {
       "key": "dark/word-home-1440",
       "phase": "dark",
-      "at": "2026-12-05T05:26:17.362Z",
+      "at": "2026-12-05T07:47:12.661Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=view&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/word-home-1440.png",
@@ -5084,7 +5084,7 @@
     {
       "key": "dark/titlebar-1440",
       "phase": "dark",
-      "at": "2026-12-05T05:26:18.609Z",
+      "at": "2026-12-05T07:47:14.148Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=view&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/titlebar-1440.png",
@@ -5109,7 +5109,7 @@
     {
       "key": "dark/tabstrip-1440",
       "phase": "dark",
-      "at": "2026-12-05T05:26:19.314Z",
+      "at": "2026-12-05T07:47:14.885Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=view&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/tabstrip-1440.png",
@@ -5135,7 +5135,7 @@
     {
       "key": "dark/ribbon-home-1440",
       "phase": "dark",
-      "at": "2026-12-05T05:26:20.483Z",
+      "at": "2026-12-05T07:47:16.065Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/ribbon-home-1440.png",
@@ -5251,7 +5251,7 @@
     {
       "key": "dark/panel-find-1440",
       "phase": "dark",
-      "at": "2026-12-05T05:26:22.305Z",
+      "at": "2026-12-05T07:47:18.027Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&dark=1&drawer=find",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/panel-find-1440.png",
@@ -5276,7 +5276,7 @@
     {
       "key": "dark/editor-page-1440",
       "phase": "dark",
-      "at": "2026-12-05T05:26:23.413Z",
+      "at": "2026-12-05T07:47:19.143Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/editor-page-1440.png",
@@ -7861,7 +7861,7 @@
   "consoleErrors": [],
   "phases": {
     "summary": {
-      "finishedAt": "2026-12-05T05:26:24.644Z"
+      "finishedAt": "2026-12-05T07:47:21.015Z"
     },
     "inspect": {
       "shells": [
@@ -8400,10 +8400,10 @@
     },
     "shell": {
       "title": "",
-      "finishedAt": "2026-12-05T05:19:39.528Z"
+      "finishedAt": "2026-12-05T07:40:27.490Z"
     },
     "ribbon": {
-      "finishedAt": "2026-12-05T05:21:39.782Z"
+      "finishedAt": "2026-12-05T07:42:28.870Z"
     },
     "panels": {
       "opened": 46,
@@ -8463,7 +8463,7 @@
         "splitCells"
       ],
       "source": "route-driven state: history.pushState + popstate (?drawer=), the app own F5/Back-Forward path",
-      "finishedAt": "2026-12-05T05:23:16.753Z"
+      "finishedAt": "2026-12-05T07:44:07.904Z"
     },
     "dialogs": {
       "popoverRoot": "op-popover",
@@ -8471,22 +8471,22 @@
       "launcherCount": 5,
       "launcherOpens": "op-comments-panel op-clipboard-pane",
       "shareRoot": "op-popover",
-      "finishedAt": "2026-12-05T05:24:02.912Z"
+      "finishedAt": "2026-12-05T07:44:53.934Z"
     },
     "editor": {
       "headerCount": 1,
       "table": true,
-      "finishedAt": "2026-12-05T05:24:48.918Z"
+      "finishedAt": "2026-12-05T07:45:41.501Z"
     },
     "states": {
-      "finishedAt": "2026-12-05T05:25:16.462Z"
+      "finishedAt": "2026-12-05T07:46:10.621Z"
     },
     "mobile": {
-      "finishedAt": "2026-12-05T05:25:50.875Z"
+      "finishedAt": "2026-12-05T07:46:45.760Z"
     },
     "dark": {
       "shellDark": true,
-      "finishedAt": "2026-12-05T05:26:23.433Z"
+      "finishedAt": "2026-12-05T07:47:19.151Z"
     }
   },
   "summary": {

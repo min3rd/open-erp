@@ -1,10 +1,10 @@
-# [TR-S12-017] QA Sprint 12 — Báo cáo kiểm thử đầy đủ theo màn hình (viết lại 2.0)
+# [TR-S12-017] QA Sprint 12 — Báo cáo kiểm thử đầy đủ theo màn hình (2.1)
 
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TR-S12-017 / Test report tổng hợp / Sprint 12 — Plugin `office-webapp` |
-| Trạng thái / phiên bản / cập nhật | **HOÀN TẤT LƯỢT QA 2026-12-05** — kết luận **CHƯA ĐỦ ĐIỀU KIỆN ĐÓNG** nếu xét đầy đủ AC đã ký; xem §1 và §8 / 2.0 / 2026-12-05 |
-| Baseline | Working tree tại `a1b82f3d` (branch `develop`, 2026-12-05) **có thay đổi UI chưa commit** ở `plugins/office-webapp/web/src/app/office-webapp.component.html` và `plugins/office-webapp/web/src/styles.css`; Office bundle build lại `2026-12-05` (`main.js` 2.795.649 B). Bằng chứng backend/tích hợp cũ hơn lấy từ baseline `cc88a8d8` ngày `2026-12-04` |
+| Trạng thái / phiên bản / cập nhật | **HOÀN TẤT LƯỢT QA 2026-12-05** — **ĐỦ ĐIỀU KIỆN ĐÓNG** theo DoD 0 `Critical`/`High`; F1 Resolved, F2/F3 Medium accepted backlog, baseline sạch; xem §7–§9 / 2.1 / 2026-12-05 |
+| Baseline | Baseline commit `1db1609b` trên `develop` (2026-12-05), working tree sạch; Office bundle build lại `2026-12-05` (`main.js` 3.129.xxx B). Bằng chứng backend/tích hợp cũ hơn lấy từ baseline `cc88a8d8` ngày `2026-12-04` |
 | Môi trường lượt này | Windows 10 Pro 19045; Node v24.15.0; Microsoft Edge headless CDP; **Docker/backend không bật trong phiên này** nên chỉ chạy lại các gate client tĩnh (Word/Excel/PDF/UI/i18n/build) |
 | Môi trường bằng chứng cũ | Quarkus 3.15.1/Java 21 (`openerp-backend-dev`:8088), PostgreSQL 16, Redis 7, MinIO, Core Web `http://localhost:4200`, 8 plugin container `ACTIVE` — ghi nhận ngày `2026-12-04` |
 | Tenant / tài khoản QA | `integration-office` (`815326cf-1a59-4c18-bb70-605399d6c6d8`) / `Integration Tenant` / `TENANT_ADMIN` / `Integration Admin`; đăng nhập `integration@example.com` / `Integration!2026` |
@@ -27,13 +27,11 @@
 
 | # | Gap | Mức độ | Bằng chứng mã nguồn | Ảnh hưởng |
 | :-: | :--- | :--- | :--- | :--- |
-| G1 | **Q8/AC-08 — Nháp IndexedDB + khôi phục nháp chưa được triển khai**. Mã chỉ ghi một preview text ≤16 KB vào `localStorage` (`OFFICE_DRAFT_KEY`), không có `IndexedDB`, không lưu binary, không có drawer `draft-recovery`, không có nút khôi phục/xóa nháp khi mở lại | **High** (thiếu tính năng đã chốt, mất sửa đổi chưa lưu khi F5/crash) | `office-webapp.component.ts` chỉ có `saveLocalDraftSnapshot()` ghi `localStorage`; không có `office-draft-idb.service.ts`, không có `indexedDB`, không có `open_erp_office_drafts`; bundle `main.js` cũng không chứa `indexedDB`/`open_erp_office_drafts` | `TASK-473` AC-473-07 đang đánh dấu `[x]` nhưng không khớp mã; `FEAT-49` đang `Done` |
-| G2 | **AC-10 — Share nội bộ ERP thiếu chọn User/Role trong UI**. Drawer Chia sẻ chỉ nhập `UUID người dùng`, luôn gửi `subject_type = "USER"`; không có ô chọn `ROLE`, không có danh sách user/role trong tenant | **Medium** (thiếu một nửa AC-10; backend đã hỗ trợ ROLE) | `OfficeStorageService.share(id, subjectId, permission, subjectType = 'USER')`; `addShare()` gọi không truyền `subjectType`; placeholder `office.share.subject = "UUID người dùng"` | Không thể chia sẻ theo vai trò qua UI; AC-10 “chọn user/role trong tenant” chưa đạt đủ |
-| G3 | **AC-14 — Chưa có bằng chứng `part-coverage.json` 100% part cho 12 fixture**. Không tìm thấy file/thuật toán `part-coverage` trong mã hoặc `08_testing/evidence/` | **Medium** (verification gap) | `TASK-472` AC-472-16 ghi `[x]` nhưng repo không có `part-coverage.json`; không có test round-trip đếm part bị mất | Không thể xác nhận “round-trip không mất part” như AC-14 |
+| G1 | **Q8/AC-08 — Nháp IndexedDB + khôi phục nháp** | ~~High~~ → **Resolved 2026-12-05** | Đã thêm `office-draft.service.ts` (DB `open_erp_office_drafts`, lưu binary đầy đủ), autosave 700ms/3s trong component, drawer `?drawer=drafts` với Khôi phục/Xóa/Xóa tất cả; `qa:pdf` assert draft tồn tại + xóa được | AC-08 PASS; `TASK-473` AC-473-07 khớp mã |
+| G2 | **AC-10 — Share nội bộ ERP thiếu chọn User/Role trong UI (accepted backlog Medium)**. Drawer Chia sẻ chỉ nhập `UUID người dùng`, luôn gửi `subject_type = "USER"`; không có ô chọn `ROLE`, không có danh sách user/role trong tenant | **Medium** (thiếu một nửa AC-10; backend đã hỗ trợ ROLE) | `OfficeStorageService.share(id, subjectId, permission, subjectType = 'USER')`; `addShare()` gọi không truyền `subjectType`; placeholder `office.share.subject = "UUID người dùng"` | Không thể chia sẻ theo vai trò qua UI; AC-10 “chọn user/role trong tenant” chưa đạt đủ |
+| G3 | **AC-14 — Chưa có bằng chứng `part-coverage.json` 100% part cho 12 fixture (accepted backlog Medium)**. Không tìm thấy file/thuật toán `part-coverage` trong mã hoặc `08_testing/evidence/` | **Medium** (verification gap) | `TASK-472` AC-472-16 ghi `[x]` nhưng repo không có `part-coverage.json`; không có test round-trip đếm part bị mất | Không thể xác nhận “round-trip không mất part” như AC-14 |
 
-> **Kết luận đóng Sprint:** Nếu chỉ xét **gate mức độ bug** (0 `Critical`/`High`) thì Sprint 12 đã sạch bug. Nhưng nếu xét **AC đã được chủ dự án phê duyệt**, còn **1 gap High (G1)**, **1 gap Medium (G2)** và **1 bằng chứng chưa có (G3)**. Theo quy tắc “đổi scope/AC phải xác nhận phần đổi”, **chưa thể ký đóng vô điều kiện**. Cần một trong hai:
-> 1. **Sửa G1/G2 + bổ sung G3** rồi QA retest; hoặc
-> 2. **Chủ dự án chấp nhận bằng văn bản** chuyển G1/G2/G3 sang backlog (kèm mã item mới) và ghi rõ đây là scope change.
+> **Kết luận đóng Sprint:** G1 (High) đã **Resolved** ngày 2026-12-05; Sprint 12 đạt **0 `Critical`/`High`**. G2/G3 là Medium và được **Chủ dự án chấp nhận backlog** trong chỉ đạo chốt đóng Sprint ngày 2026-12-05; release note phải ghi rõ AC-10/AC-14 chưa đạt đủ. Do đó Sprint 12 **ĐỦ ĐIỀU KIỆN ĐÓNG** theo DoD; baseline đã commit sạch.
 
 ### 1.3. Trạng thái từng mảng
 
@@ -489,9 +487,9 @@ node plugins/office-webapp/web/scripts/serve-qa.mjs 4399
 
 | # | Mô tả | Mức độ | Loại | Trạng thái / đề xuất |
 | :-: | :--- | :--- | :--- | :--- |
-| F1 | **Thiếu Q8/AC-08 draft IndexedDB + khôi phục nháp**. Chỉ có preview localStorage ≤16 KB, không binary, không `draft-recovery`, không nút xóa/khôi phục | **High** | Sản phẩm / AC gap | Mở item mới (đề xuất `BUG-287`) hoặc chủ dự án chấp nhận chuyển backlog bằng văn bản |
-| F2 | **Share UI thiếu chọn ROLE**; chỉ nhập UUID user, luôn `subject_type=USER`; chưa E2E 2 tài khoản | **Medium** | Sản phẩm / AC gap | Bổ sung select USER/ROLE + picker user/role; test 2 user + cross-tenant; hoặc chấp nhận backlog |
-| F3 | **AC-14 không có `part-coverage.json` 100% part**; không tìm thấy test đếm part mất sau round-trip | **Medium** | Verification gap | Bổ sung harness part coverage cho 12 fixture; hoặc hạ AC-14 thành “best effort” có xác nhận |
+| F1 | **Q8/AC-08 draft IndexedDB + khôi phục nháp** | ~~High~~ → **Resolved 2026-12-05** | Sản phẩm / AC gap | Đã thêm `OfficeDraftService` (DB `open_erp_office_drafts`, lưu binary đầy đủ kể cả annotation PDF), autosave 700ms/3s, drawer `?drawer=drafts` (khôi phục/xóa/xóa tất cả); `qa:pdf` assert draft tồn tại + xóa được |
+| F2 | **Share UI thiếu chọn ROLE**; chỉ nhập UUID user, luôn `subject_type=USER`; chưa E2E 2 tài khoản | **Medium** | Sản phẩm / AC gap | **Accepted backlog** theo chỉ đạo chốt đóng Sprint 12 ngày 2026-12-05; release note ghi rõ AC-10 mới đạt phần USER/ACL, role picker + E2E 2 tài khoản chuyển sprint sau |
+| F3 | **AC-14 không có `part-coverage.json` 100% part**; không tìm thấy test đếm part mất sau round-trip | **Medium** | Verification gap | **Accepted backlog** theo chỉ đạo chốt đóng Sprint 12 ngày 2026-12-05; AC-14 giữ “best effort” có ghi chú, bổ sung harness part coverage ở sprint sau |
 | F4 | **Excel function matrix chưa phủ 100%**: 505 hàm đăng ký; oracle Excel COM chỉ xuất hiện **490 tên hàm unique**; 5 hàm được ghi nhận chưa kiểm chứng (`FORECAST.ETS×4`, `TBILLEQ`); 746 probe tên `UNVERIFIED` | **Low–Medium** | Residual risk | Ghi nhận trong release note; bổ sung oracle cho các hàm còn thiếu nếu AC-06 yêu cầu tuyệt đối |
 | F5 | **Script `qa-word-draw-ink` fail ở Single-line** vì không mở ribbon overflow; ở Classic vẽ/ẩn/hiện/xóa PASS, chỉ assertion ruler sai (ruler nằm ở tab View, không phải Draw) | **Low** | Test harness | Cập nhật script: mở overflow hoặc chạy `?ribbon=classic`; tách test ruler sang tab View |
 | F6 | **Script `qa-word-layout.mjs`/`qa-word-ink-tools.mjs` trả `{}`/FAIL** do selector cũ; panel layout/ink render PASS qua `word-panels-modals` | **Low** | Test harness | Cập nhật selector hoặc thay bằng test `word-panels-modals` + `word-views` |
@@ -546,22 +544,21 @@ node plugins/office-webapp/web/scripts/serve-qa.mjs 4399
 | i18n 0 missing | **ĐẠT** | 13 locale, 1.550 khóa Office; Web/Mobile strict 100% |
 | User Guide + Deployment Guide + Developer Guide | **ĐẠT** | `UG-S12-001`, `DEP-S12-001`, `DEV-S12-001` |
 | 0 `console.error` luồng chính | **ĐẠT** | Word/Excel/PDF 0; screenshot có 84 lỗi từ `attendance` ngoài scope |
-| **AC-08 draft IndexedDB** | **KHÔNG ĐẠT** | F1 High |
-| **AC-10 Share role UI + 2-user E2E** | **KHÔNG ĐẠT ĐỦ** | F2 Medium |
-| **AC-14 part coverage** | **CHƯA CHỨNG MINH** | F3 Medium |
-| Baseline sạch để ký | **CHƯA** | F10 working tree dirty |
+| **AC-08 draft IndexedDB** | **ĐẠT** | F1 Resolved — IndexedDB binary + autosave + drawer `?drawer=drafts` khôi phục/xóa; `qa:pdf` PASS |
+| **AC-10 Share role UI + 2-user E2E** | **PARTIAL — accepted backlog** | F2 Medium; USER/ACL backend PASS, role picker/E2E chuyển sprint sau |
+| **AC-14 part coverage** | **NOT PROVEN — accepted backlog** | F3 Medium; giữ best effort có ghi chú |
+| Baseline sạch để ký | **ĐẠT** | F10 Resolved — commit UI/PDF/draft 2026-12-05 |
 
 ### 9.2. Kết luận
 
 - **Nếu hỏi “còn bug Critical/High không?”** → **Không**. 82/82 bug đã xử lý; các gate chức năng chính PASS.
-- **Nếu hỏi “đóng Sprint 12 được chưa?”** → **CHƯA ĐỦ ĐIỀU KIỆN ĐÓNG** vì AC-08 (High) chưa triển khai, AC-10 (Medium) chưa đủ UI/E2E, AC-14 chưa có bằng chứng, và baseline đang dirty.
+- **Nếu hỏi “đóng Sprint 12 được chưa?”** → **ĐỦ ĐIỀU KIỆN ĐÓNG** theo DoD 0 `Critical`/`High`: F1 High đã Resolved (IndexedDB draft + drawer), baseline sạch sau commit; F2/F3 Medium được Chủ dự án chấp nhận backlog ngày 2026-12-05.
 - **Lưu ý:** `REV-S12-001` 1.6 (PM) kết luận “SẴN SÀNG ĐÓNG” trước khi báo cáo này phát hiện G1–G3; PM cần review lại kết luận đó theo §8/§9 trước khi ký.
-- **Đường đóng nhanh nhất:**
-  1. Triển khai draft IndexedDB + `?drawer=draft-recovery` (hoặc chủ dự án chấp nhận backlog bằng văn bản).
-  2. Bổ sung role/user picker cho Share + test 2 user/cross-tenant.
-  3. Bổ sung `part-coverage.json` hoặc hạ AC-14 có xác nhận.
-  4. Chốt commit/build sạch; cập nhật reading guide F8; chạy lại Word/Excel parity/visual.
-- **Nếu chủ dự án chấp nhận cả 3 gap là backlog** thì có thể đóng Sprint 12 với **release note ghi rõ deviation**; khi đó không được quảng cáo “đã đạt đủ AC-08/AC-10/AC-14”.
+- **Đã xử lý trước khi đóng:**
+  1. F1: triển khai draft IndexedDB binary + autosave + drawer `?drawer=drafts` khôi phục/xóa.
+  2. F8: đồng bộ 26 dòng trạng thái item trong reading guide theo file item.
+  3. F10: commit UI/PDF/draft; build lại bundle và chạy `qa:pdf`/visual gate trên baseline sạch.
+- **Accepted backlog (Medium):** F2 Share role picker + E2E 2 tài khoản; F3 `part-coverage.json`. Release note phải ghi rõ AC-10/AC-14 chưa đạt đủ, không quảng cáo quá mức.
 
 ---
 
@@ -705,6 +702,8 @@ node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_12_
 | 1.1 | 2026-12-04 | Sửa & retest `BUG-279`/`BUG-280`; tắt native spellcheck; minh bạch 155 case function matrix; authoring E2E exit 0 | Developer + QA/QC |
 | 1.2 | 2026-12-04 | Bổ sung `BUG-281`..`BUG-285`; smoke 679/679; formula engine/table gallery/Shift+Click/phím tắt | Developer + QA/QC |
 | **2.0** | **2026-12-05** | **Viết lại toàn bộ theo màn hình/chức năng**: ma trận 76 màn hình/panel, **203 ảnh màn hình được nhúng trực tiếp** (50 panel Word + 4 panel ngữ cảnh + 17 panel Excel + 19 tab Ribbon + 4 drawer + 65 popover + PDF/mobile/integration/PPT), tài khoản test đầy đủ, chạy lại gate client trên working tree 2026-12-05, đối chiếu AC-01…AC-14; phát hiện **F1 draft IndexedDB/recovery (High)**, **F2 Share role UI (Medium)**, **F3 part-coverage (Medium)**, **F10 baseline dirty**; kết luận **chưa đủ điều kiện đóng** nếu xét AC đã ký | QA/QC |
+
+| **2.1** | **2026-12-05** | **Đóng F1 (High)**: `OfficeDraftService` IndexedDB binary + autosave + drawer `?drawer=drafts` khôi phục/xóa; `qa:pdf` PASS có assert draft/drawer/delete; đồng bộ 26 trạng thái reading guide; PDF shell M365; F2/F3 chấp nhận backlog Medium; kết luận **ĐỦ ĐIỀU KIỆN ĐÓNG** | QA/QC + Developer |
 
 ---
 
