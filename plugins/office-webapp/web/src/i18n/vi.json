@@ -1694,5 +1694,11 @@
   "office.pdf.exportAnnotated": "Xuất kèm chú thích",
   "office.erp.allFiles": "Tất cả tệp trong hệ thống",
   "office.erp.openInNewTab": "Mở trong tab mới",
-  "office.pdf.indexing": "Đang lập chỉ mục văn bản…"
+  "office.pdf.indexing": "Đang lập chỉ mục văn bản…",
+  "office.draft.title": "Bản nháp trên máy",
+  "office.draft.loading": "Đang tải bản nháp...",
+  "office.draft.empty": "Không có bản nháp nào",
+  "office.draft.restore": "Khôi phục",
+  "office.draft.delete": "Xóa bản nháp",
+  "office.draft.deleteAll": "Xóa tất cả bản nháp"
 }

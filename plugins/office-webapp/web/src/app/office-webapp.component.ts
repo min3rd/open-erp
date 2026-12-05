@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Host
 import { DomSanitizer, type SafeHtml, type SafeResourceUrl } from '@angular/platform-browser';
 import { API_BASE_URL, I18nService, TranslatePipe, isOfficeFileName, openOfficeTarget, resolveSameOriginFileUrl } from '@shared';
 import { firstValueFrom } from 'rxjs';
+import { type OfficeDraftRecord, OfficeDraftService } from './core/persistence/office-draft.service';
 import { attr, descendants, findChild, parseXml, type XmlNode } from './core/binary/xml';
 import { numberToColumn, parseCellRef, parseXlsx } from './core/office/xlsx';
 import { openOfficeFile } from './core/office/parser';
@@ -408,6 +409,7 @@ export class OfficeWebappComponent implements OnDestroy {
   private readonly apiBaseUrl = (inject(API_BASE_URL, { optional: true }) ?? '').replace(/\/$/, '');
   private readonly sanitizer = inject(DomSanitizer);
   private readonly storage = inject(OfficeStorageService);
+  private readonly draftStore = inject(OfficeDraftService);
   private readonly i18n = inject(I18nService);
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -524,6 +526,26 @@ export class OfficeWebappComponent implements OnDestroy {
     this.applyUrlState(params);
     this.applyAutoAdjustRibbon();
     effect(() => this.syncUrlState());
+    // IndexedDB draft autosave (AC-08/Q8): first save 700 ms after the document
+    // becomes dirty, then every 3 s while it stays dirty. Saving again removes it.
+    effect(() => {
+      const doc = this.doc();
+      const dirty = this.dirty();
+      const enabled = this.autoSaveDraft();
+      if (!doc || !enabled) return;
+      const id = this.draftId(doc);
+      if (!dirty) {
+        untracked(() => void this.deleteDraftById(id));
+        return;
+      }
+      const first = setTimeout(() => { void this.persistDraft(); }, 700);
+      const repeat = setInterval(() => { void this.persistDraft(); }, 3000);
+      return () => { clearTimeout(first); clearInterval(repeat); };
+    });
+    effect(() => {
+      if (!this.draftRecoveryOpen()) return;
+      untracked(() => void this.refreshDrafts());
+    });
     // Canvas rendering is driven by the reader, page, zoom and rotation signals.
     effect(() => {
       const reader = this.pdfReader();
@@ -1093,6 +1115,7 @@ export class OfficeWebappComponent implements OnDestroy {
     ['share', { isOpen: () => this.shareOpen(), set: (v) => this.shareOpen.set(v) }],
     ['equation', { isOpen: () => this.equationOpen(), set: (v) => this.equationOpen.set(v) }],
     ['ink', { isOpen: () => this.inkOpen(), set: (v) => this.inkOpen.set(v) }],
+    ['drafts', { isOpen: () => this.draftRecoveryOpen(), set: (v) => this.draftRecoveryOpen.set(v) }],
   ]);
 
   private readonly excelPanelHandles: ReadonlyMap<string, { isOpen: () => boolean; set: (open: boolean) => void }> = new Map([
@@ -2738,6 +2761,9 @@ export class OfficeWebappComponent implements OnDestroy {
   readonly settingsOpen = signal(false);
   readonly rulerUnit = signal<'cm' | 'in'>('in');
   readonly autoSaveDraft = signal(true);
+  readonly draftRecoveryOpen = signal(false);
+  readonly drafts = signal<OfficeDraftRecord[]>([]);
+  readonly draftsBusy = signal(false);
   readonly ribbonAutoAdjust = signal(false);
   readonly proofingLanguage = signal<string | null>(null);
   readonly proofingLanguages: Array<{ code: string; label: string }> = [
@@ -5294,6 +5320,74 @@ export class OfficeWebappComponent implements OnDestroy {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / 1048576).toFixed(2)} MB`;
+  }
+
+  draftUpdatedLabel(updatedAt: number): string {
+    try { return new Date(updatedAt).toLocaleString(this.i18n.currentLang()); } catch { return ''; }
+  }
+
+  private draftId(doc: OfficeDocument): string {
+    return this.erpDocId() ? `erp:${this.erpDocId()}` : `local:${doc.fileName}`;
+  }
+
+  /** Persists the full binary (with live annotations for PDF) into IndexedDB. */
+  private async persistDraft(): Promise<void> {
+    if (!this.autoSaveDraft() || !this.dirty()) return;
+    const doc = this.doc();
+    if (!doc) return;
+    try {
+      const bytes = await this.currentBytes();
+      if (!bytes?.byteLength) return;
+      const copy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+      await this.draftStore.put({
+        id: this.draftId(doc),
+        fileName: doc.fileName,
+        app: doc.app,
+        updatedAt: Date.now(),
+        bytes: copy,
+        erpDocId: this.erpDocId(),
+      });
+    } catch { /* private mode / quota: keep editing, never block */ }
+  }
+
+  async openDraftRecovery(): Promise<void> {
+    this.draftRecoveryOpen.set(true);
+    await this.refreshDrafts();
+  }
+
+  async refreshDrafts(): Promise<void> {
+    this.draftsBusy.set(true);
+    try {
+      this.drafts.set(await this.draftStore.list());
+    } catch {
+      this.drafts.set([]);
+    } finally {
+      this.draftsBusy.set(false);
+    }
+  }
+
+  async restoreDraft(record: OfficeDraftRecord): Promise<void> {
+    if (!record.bytes?.byteLength) return;
+    const file = new File([record.bytes], record.fileName, { type: 'application/octet-stream' });
+    await this.openFile(file, true);
+    this.dirty.set(true);
+    this.draftRecoveryOpen.set(false);
+    await this.persistDraft();
+  }
+
+  async deleteDraft(record: OfficeDraftRecord): Promise<void> {
+    await this.deleteDraftById(record.id);
+    await this.refreshDrafts();
+  }
+
+  private async deleteDraftById(id: string): Promise<void> {
+    try { await this.draftStore.delete(id); } catch { /* ignore */ }
+    if (this.draftRecoveryOpen()) await this.refreshDrafts();
+  }
+
+  async clearDrafts(): Promise<void> {
+    try { await this.draftStore.clear(); } catch { /* ignore */ }
+    await this.refreshDrafts();
   }
 
   private saveLocalDraftSnapshot(): void {

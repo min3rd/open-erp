@@ -1732,6 +1732,207 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-pdf-hit mark { background: #fde68a; color: inherit; }
 .op-pdf-note .op-share-input { flex: 1; min-width: 120px; }
 .op-pdf-frame { width: 100%; height: calc(100vh - 220px); min-height: 560px; border: 0; background: #525659; }
+
+/* PDF uses the same Office 365 shell tokens as Word: 48 px title, 31 px tabs,
+   45 px icon command bar and 25 px status bar. */
+.op-shell-pdf .op-titlebar {
+  height: 48px;
+  padding: 0 12px;
+  border-bottom: 0;
+  background: var(--op-word-chrome-bg);
+  color: var(--op-word-text);
+}
+.op-shell-pdf .op-titlebar .op-icon-btn { color: var(--op-word-text); border-radius: 4px; }
+.op-shell-pdf .op-titlebar .op-icon-btn:hover { background: var(--op-word-subtle); }
+.op-shell-pdf .op-tabstrip {
+  height: 31px;
+  padding: 0 12px;
+  border-bottom: 0;
+  background: var(--op-word-chrome-bg);
+  color: var(--op-word-text);
+}
+.op-shell-pdf .op-tabs { gap: 2px; padding-left: 0; align-items: center; }
+.op-shell-pdf .op-tab,
+.op-shell-pdf .op-file-tab {
+  position: relative;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--op-word-text);
+}
+.op-shell-pdf .op-file-tab { font-weight: 400; }
+.op-shell-pdf .op-tab:hover,
+.op-shell-pdf .op-file-tab:hover { background: var(--op-word-subtle); }
+.op-shell-pdf .op-tab-active { background: transparent; font-weight: 600; color: var(--op-word-text); }
+.op-shell-pdf .op-tab-active::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 1px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--op-word-accent);
+}
+.op-shell-pdf .op-statusbar {
+  height: 25px;
+  min-height: 25px;
+  padding: 0 12px;
+  gap: 8px;
+  border-top: 1px solid var(--op-word-border);
+  background: var(--op-word-chrome-bg);
+  color: var(--op-word-muted);
+  font-size: 12px;
+}
+.op-shell-pdf .op-status-btn {
+  height: 21px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--op-word-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.op-shell-pdf .op-status-btn:hover { background: var(--op-word-subtle); color: var(--op-word-text); }
+.op-shell-pdf .op-status-btn .op-icon-svg { width: 14px; height: 14px; }
+.op-shell-pdf .op-status-zoom { width: 96px; height: 16px; }
+.op-shell-pdf .op-pdf-stage {
+  height: 100%;
+  min-height: 0;
+  background: var(--op-word-canvas);
+  color: var(--op-word-text);
+}
+.op-shell-pdf .op-pdf-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0;
+  height: 45px;
+  min-height: 45px;
+  padding: 0 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid var(--op-word-border);
+  background: var(--op-word-chrome-bg);
+  scrollbar-width: none;
+}
+.op-shell-pdf .op-pdf-toolbar::-webkit-scrollbar { display: none; }
+.op-shell-pdf .op-pdf-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  padding: 0 6px;
+  border-right: 1px solid var(--op-word-border);
+  flex: 0 0 auto;
+}
+.op-shell-pdf .op-pdf-group:first-child { padding-left: 0; }
+.op-shell-pdf .op-pdf-group:last-child { border-right: 0; padding-right: 0; }
+.op-shell-pdf .op-pdf-sep { width: 1px; height: 20px; margin: 0 4px; background: var(--op-word-border); flex: none; }
+.op-shell-pdf .op-pdf-spacer { flex: 1; }
+.op-shell-pdf .op-pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--op-word-text);
+  cursor: pointer;
+}
+.op-shell-pdf .op-pdf-btn .op-icon-svg { width: 16px; height: 16px; }
+.op-shell-pdf .op-pdf-btn:hover:not(:disabled) { background: var(--op-word-subtle); border-color: var(--op-word-border); }
+.op-shell-pdf .op-pdf-btn.op-pdf-btn-active { background: var(--op-word-active-bg); border-color: var(--op-word-accent); color: var(--op-word-accent); }
+.op-shell-pdf .op-pdf-btn:disabled { opacity: .45; cursor: default; }
+.op-shell-pdf .op-pdf-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.op-shell-pdf .op-pdf-page-field { display: flex; align-items: center; gap: 4px; }
+.op-shell-pdf .op-pdf-page-input {
+  width: 46px;
+  height: 26px;
+  padding: 0 2px;
+  text-align: center;
+  border: 1px solid var(--op-word-border);
+  border-radius: 4px;
+  background: var(--op-word-surface);
+  color: var(--op-word-text);
+  font: inherit;
+  font-size: 12px;
+}
+.op-shell-pdf .op-pdf-page-total { color: var(--op-word-muted); font-size: 12px; white-space: nowrap; }
+.op-shell-pdf .op-pdf-color {
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--op-word-border);
+  border-radius: 4px;
+  background: transparent;
+}
+.op-shell-pdf .op-pdf-searchbar {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--op-word-border);
+  background: var(--op-word-chrome-bg);
+}
+.op-shell-pdf .op-pdf-search-input {
+  max-width: 360px;
+  height: 26px;
+  border: 1px solid var(--op-word-border);
+  border-radius: 4px;
+  background: var(--op-word-surface);
+  color: var(--op-word-text);
+}
+.op-shell-pdf .op-pdf-body { background: var(--op-word-canvas); }
+.op-shell-pdf .op-pdf-thumbs {
+  width: 168px;
+  padding: 8px;
+  gap: 8px;
+  border-right: 1px solid var(--op-word-border);
+  background: var(--op-word-chrome-bg);
+}
+.op-shell-pdf .op-pdf-thumb {
+  border: 2px solid transparent;
+  border-radius: 2px;
+  background: var(--op-word-surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+}
+.op-shell-pdf .op-pdf-thumb:hover { border-color: var(--op-word-border); }
+.op-shell-pdf .op-pdf-thumb-active { border-color: var(--op-word-accent); }
+.op-shell-pdf .op-pdf-thumb-frame { background: #fff; }
+.op-shell-pdf .op-pdf-thumb-index {
+  left: auto;
+  right: 4px;
+  bottom: 4px;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--op-word-chrome-bg);
+  color: var(--op-word-muted);
+  font-size: 10px;
+}
+.op-shell-pdf .op-pdf-page-scroll {
+  padding: 20px 16px;
+  background: var(--op-word-canvas);
+}
+.op-shell-pdf .op-pdf-page {
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .28), 0 0 0 1px rgba(0, 0, 0, .08);
+}
+.op-shell-pdf .op-pdf-note {
+  min-height: 34px;
+  border-top: 1px solid var(--op-word-border);
+  background: var(--op-word-chrome-bg);
+  color: var(--op-word-text);
+}
+.op-shell-pdf .op-pdf-hits,
+.op-shell-pdf .op-pdf-noresult { background: var(--op-word-surface); color: var(--op-word-text); border-color: var(--op-word-border); }
+.op-shell-pdf .op-pdf-hit { color: var(--op-word-text); }
+.op-shell-pdf .op-pdf-hit-page { color: var(--op-word-muted); }
+.op-shell-pdf .op-pdf-stage:fullscreen { background: var(--op-word-canvas); }
+.op-shell-pdf.op-shell-dark .op-pdf-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .55), 0 0 0 1px #3d3d3d; }
 .op-empty { padding: 24px; color: #6b7280; }
 
 .op-info-drawer {
@@ -1971,7 +2172,8 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
    Word for the Web (Office 365 Web) Fluent 2 Chrome, Single-Line Ribbon,
    Compact File Menu, Popovers, Floating Margin Comments & Full Dark Theme
    ============================================================================ */
-.op-shell-word {
+.op-shell-word,
+.op-shell-pdf {
   --op-word-chrome-bg: #f5f5f5;
   --op-word-ribbon-bg: #ffffff;
   --op-word-ribbon-border: #e0e0e0;
@@ -1990,7 +2192,8 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
   background: var(--op-word-chrome-bg);
   color: var(--op-word-text);
 }
-.op-shell-word.op-shell-dark {
+.op-shell-word.op-shell-dark,
+.op-shell-pdf.op-shell-dark {
   --op-word-chrome-bg: #141414;
   --op-word-ribbon-bg: #292929;
   --op-word-ribbon-border: #3d3d3d;
@@ -2034,12 +2237,16 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
    the local/ERP location and the "Saved" text live in the File menu instead. */
 .op-shell-word .op-title-crumb,
 .op-shell-excel .op-title-crumb,
+.op-shell-pdf .op-title-crumb,
 .op-shell-word .op-word-save-pill .op-save-state,
-.op-shell-excel .op-word-save-pill .op-save-state { display: none; }
+.op-shell-excel .op-word-save-pill .op-save-state,
+.op-shell-pdf .op-word-save-pill .op-save-state { display: none; }
 .op-shell-word .op-word-save-pill,
-.op-shell-excel .op-word-save-pill { width: 26px; padding: 0; justify-content: center; }
+.op-shell-excel .op-word-save-pill,
+.op-shell-pdf .op-word-save-pill { width: 26px; padding: 0; justify-content: center; }
 .op-shell-word .op-word-save-pill.op-save-ok .op-icon-svg,
-.op-shell-excel .op-word-save-pill.op-save-ok .op-icon-svg { color: var(--op-word-muted); }
+.op-shell-excel .op-word-save-pill.op-save-ok .op-icon-svg,
+.op-shell-pdf .op-word-save-pill.op-save-ok .op-icon-svg { color: var(--op-word-muted); }
 .op-word-app-icon {
   display: inline-flex;
   align-items: center;
@@ -4495,3 +4702,22 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-office-root.op-host-dark .op-erp-drawer select,
 .op-office-root.op-host-dark .op-erp-drawer textarea { background: #141414; color: #f3f2f1; border-color: #3b3a39; }
 .op-office-root.op-host-dark .op-erp-drawer .op-text-btn { color: #e6e6e6; }
+
+/* Local draft recovery drawer (Q8/AC-08). */
+.op-draft-drawer { width: 360px; }
+.op-draft-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.op-draft-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--op-word-border, #e0e0e0);
+  border-radius: 4px;
+  background: var(--op-word-surface, #fff);
+}
+.op-draft-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.op-draft-name { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.op-draft-meta { font-size: 11px; color: var(--op-word-muted, #616161); }
+.op-draft-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+.op-draft-footer { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--op-word-border, #e0e0e0); }

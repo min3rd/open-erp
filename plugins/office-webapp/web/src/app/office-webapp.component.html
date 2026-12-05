@@ -2,10 +2,11 @@
      [class.op-host-dark]="hostTheme() === 'dark'"
      [class.op-shell-word]="app() === 'word' && !!doc()"
      [class.op-shell-excel]="app() === 'excel' && !!doc()"
-     [class.op-shell-dark]="(app() === 'word' || app() === 'excel') && wordChromeDark()"
+     [class.op-shell-pdf]="app() === 'pdf' && !!doc()"
+     [class.op-shell-dark]="(app() === 'word' || app() === 'excel' || app() === 'pdf') && wordChromeDark()"
      (dragover)="onDragOver($event)" (drop)="onDrop($event)">
   <header class="op-titlebar">
-    @if (doc() && (app() === 'word' || app() === 'excel')) {
+    @if (doc() && (app() === 'word' || app() === 'excel' || app() === 'pdf')) {
       <div class="op-title-left op-word-title-left">
         @if (app() === 'word') {
           <span class="op-word-app-icon" aria-hidden="true">
@@ -18,7 +19,7 @@
               <path d="M4.2 8.4h1.45l1.1 4.65 1.15-4.65h1.25l1.12 4.65 1.12-4.65h1.42l-1.85 6.8h-1.35l-1.08-4.38-1.1 4.38H6.05L4.2 8.4z" fill="#fff"/>
             </svg>
           </span>
-        } @else {
+        } @else if (app() === 'excel') {
           <span class="op-word-app-icon op-excel-app-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22">
               <rect x="6" y="2" width="8" height="5" rx="1" fill="#33c481"/>
@@ -30,6 +31,14 @@
               <rect x="6" y="17" width="16" height="5" rx="1" fill="#185c37"/>
               <rect x="1.5" y="5.5" width="12.5" height="12.5" rx="2" fill="#107c41"/>
               <path d="M5 8.5h1.75l1.15 2.3 1.15-2.3H10.8L8.8 12l2.1 3.5H9.15l-1.25-2.4-1.25 2.4H4.9L7 12 5 8.5z" fill="#fff"/>
+            </svg>
+          </span>
+        } @else {
+          <span class="op-word-app-icon op-pdf-app-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22">
+              <path d="M5 2h9l5 5v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="#d13438"/>
+              <path d="M14 2l5 5h-5z" fill="#a4262c"/>
+              <text x="11" y="17" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="5" font-weight="700" fill="#ffffff">PDF</text>
             </svg>
           </span>
         }
@@ -79,7 +88,7 @@
                   [title]="'office.rb.share' | translate" [attr.aria-label]="'office.rb.share' | translate">
             <span class="op-icon-svg" [innerHTML]="uiIcon('share')"></span>
           </button>
-        } @else {
+        } @else if (app() === 'excel') {
           <button type="button" class="op-icon-btn" (click)="undoExcel()" [disabled]="!canUndoExcel()"
                   [title]="'office.word.undo' | translate" [attr.aria-label]="'office.word.undo' | translate">
             <span class="op-icon-svg" [innerHTML]="iconHtml('undo')"></span>
@@ -95,6 +104,19 @@
           <button type="button" class="op-icon-btn" [class.op-tab-action-active]="excelFormatOpen()" (click)="toggleExcelFormat()"
                   [title]="'office.excel.formatCell' | translate" [attr.aria-label]="'office.excel.formatCell' | translate">
             <span class="op-icon-svg" [innerHTML]="iconHtml('fontColor')"></span>
+          </button>
+          <button type="button" class="op-icon-btn op-rb-pop-trigger" (click)="openShareAction($event)"
+                  [title]="'office.rb.share' | translate" [attr.aria-label]="'office.rb.share' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('share')"></span>
+          </button>
+        } @else {
+          <button type="button" class="op-icon-btn" (click)="openPdfSearch()"
+                  [title]="'office.pdf.search' | translate" [attr.aria-label]="'office.pdf.search' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('search')"></span>
+          </button>
+          <button type="button" class="op-icon-btn" (click)="printPdf()"
+                  [title]="'office.action.print' | translate" [attr.aria-label]="'office.action.print' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('print')"></span>
           </button>
           <button type="button" class="op-icon-btn op-rb-pop-trigger" (click)="openShareAction($event)"
                   [title]="'office.rb.share' | translate" [attr.aria-label]="'office.rb.share' | translate">
@@ -127,13 +149,15 @@
         </div>
       </div>
       <div class="op-title-right op-word-title-right">
-        <button type="button" class="op-icon-btn op-word-settings-btn"
-                [class.op-tab-action-active]="settingsOpen()"
-                (click)="openWordSettings()"
-                [title]="'office.word.settings' | translate"
-                [attr.aria-label]="'office.word.settings' | translate">
-          <span class="op-icon-svg" [innerHTML]="uiIcon('settings')"></span>
-        </button>
+        @if (app() !== 'pdf') {
+          <button type="button" class="op-icon-btn op-word-settings-btn"
+                  [class.op-tab-action-active]="settingsOpen()"
+                  (click)="openWordSettings()"
+                  [title]="'office.word.settings' | translate"
+                  [attr.aria-label]="'office.word.settings' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('settings')"></span>
+          </button>
+        }
         <span class="op-user-avatar" [title]="authorName()">{{ authorInitials() }}</span>
       </div>
     } @else {
@@ -237,8 +261,17 @@
               <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_down')"></span>
             </button>
           }
-        } @else {
+        } @else if (app() === 'ppt') {
           <span class="op-mode">{{ 'office.mode.editing' | translate }}</span>
+        } @else {
+          <button type="button" class="op-icon-btn" (click)="printPdf()"
+                  [title]="'office.action.print' | translate" [attr.aria-label]="'office.action.print' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('print')"></span>
+          </button>
+          <button type="button" class="op-share-primary op-rb-pop-trigger" (click)="openShareAction($event)" [title]="'office.rb.share' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('share')"></span>
+            <span>{{ 'office.rb.share' | translate }}</span>
+          </button>
         }
       </div>
     </nav>
@@ -375,6 +408,10 @@
           <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span>
           <span class="op-file-drop-label">{{ 'office.file.delete' | translate }}</span>
         </button>
+        <button type="button" role="menuitem" class="op-file-drop-item" (mouseenter)="fileSubmenu.set(null)" (click)="fileMenuOpen.set(false); openDraftRecovery()">
+          <span class="op-icon-svg" [innerHTML]="uiIcon('save')"></span>
+          <span class="op-file-drop-label">{{ 'office.draft.title' | translate }}</span>
+        </button>
         <button type="button" role="menuitem" class="op-file-drop-item" (mouseenter)="fileSubmenu.set(null)" (click)="closeDocument(); fileMenuOpen.set(false)">
           <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
           <span class="op-file-drop-label">{{ 'office.action.close' | translate }}</span>
@@ -398,6 +435,7 @@
           <button type="button" class="op-backstage-item" (click)="exportOriginal(); fileMenuOpen.set(false)" [disabled]="!doc()">{{ 'office.action.export' | translate }}</button>
           <button type="button" class="op-backstage-item" (click)="print(); fileMenuOpen.set(false)">{{ 'office.menu.print' | translate }}</button>
           <button type="button" class="op-backstage-item" (click)="openSharePanel(); fileMenuOpen.set(false)" [disabled]="!erpDocId()">{{ 'office.menu.share' | translate }}</button>
+          <button type="button" class="op-backstage-item" (click)="fileMenuOpen.set(false); openDraftRecovery()">{{ 'office.draft.title' | translate }}</button>
           <div class="op-backstage-sep"></div>
           <button type="button" class="op-backstage-item" (click)="closeDocument(); fileMenuOpen.set(false)" [disabled]="!doc()">{{ 'office.action.close' | translate }}</button>
         </aside>
@@ -1910,7 +1948,7 @@
           </button>
         }
       </div>
-    } @else {
+    } @else if (app() === 'ppt') {
       <div class="op-ribbon" role="toolbar">
         <div class="op-ribbon-group">
           <button type="button" class="op-ribbon-btn" (click)="pickFile()">{{ 'office.action.open' | translate }}</button>
@@ -4536,32 +4574,72 @@
 
     @if (doc() && app() === 'pdf') {
       <section class="op-pdf-stage">
-        <div class="op-pdf-toolbar">
+        <div class="op-pdf-toolbar" role="toolbar" [attr.aria-label]="'office.app.pdf' | translate">
           <div class="op-pdf-group">
-            <button type="button" class="op-text-btn" (click)="prevPdfPage()" [disabled]="pdfPage() <= 1" [title]="'office.pdf.prev' | translate">‹</button>
-            <input class="op-pdf-page-input" type="number" min="1" [max]="pdfPageCount()" [value]="pdfPage()"
-                   (change)="setPdfPage(+$any($event.target).value)" [attr.aria-label]="'office.pdf.page' | translate" />
-            <span>/ {{ pdfPageCount() }}</span>
-            <button type="button" class="op-text-btn" (click)="nextPdfPage()" [disabled]="pdfPage() >= pdfPageCount()" [title]="'office.pdf.next' | translate">›</button>
+            <button type="button" class="op-pdf-btn" (click)="prevPdfPage()" [disabled]="pdfPage() <= 1"
+                    [title]="'office.pdf.prev' | translate" [attr.aria-label]="'office.pdf.prev' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
+            </button>
+            <div class="op-pdf-page-field">
+              <input class="op-pdf-page-input" type="number" min="1" [max]="pdfPageCount()" [value]="pdfPage()"
+                     (change)="setPdfPage(+$any($event.target).value)" [attr.aria-label]="'office.pdf.page' | translate" />
+              <span class="op-pdf-page-total">/ {{ pdfPageCount() }}</span>
+            </div>
+            <button type="button" class="op-pdf-btn" (click)="nextPdfPage()" [disabled]="pdfPage() >= pdfPageCount()"
+                    [title]="'office.pdf.next' | translate" [attr.aria-label]="'office.pdf.next' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_right')"></span>
+            </button>
           </div>
+          <span class="op-pdf-sep" aria-hidden="true"></span>
           <div class="op-pdf-group">
-            <button type="button" class="op-text-btn op-zoom-btn" (click)="zoomBy(-10)">−</button>
-            <span class="op-zoom-value">{{ zoom() }}%</span>
-            <button type="button" class="op-text-btn op-zoom-btn" (click)="zoomBy(10)">+</button>
-            <button type="button" class="op-text-btn" (click)="fitPdfWidth()">{{ 'office.pdf.fitWidth' | translate }}</button>
-            <button type="button" class="op-text-btn" (click)="rotatePdf()">{{ 'office.pdf.rotate' | translate }}</button>
-            <button type="button" class="op-text-btn" (click)="openPdfSearch()">{{ 'office.pdf.search' | translate }}</button>
-            <button type="button" class="op-text-btn" (click)="togglePdfFullscreen()" [title]="'office.rb.fullscreen' | translate" [attr.aria-label]="'office.rb.fullscreen' | translate"><span class="op-icon-svg" [innerHTML]="uiIcon('page_fit')"></span></button>
-            <button type="button" class="op-text-btn" (click)="printPdf()" [title]="'office.action.print' | translate" [attr.aria-label]="'office.action.print' | translate"><span class="op-icon-svg" [innerHTML]="uiIcon('print')"></span></button>
+            <button type="button" class="op-pdf-btn" [class.op-pdf-btn-active]="pdfSearchOpen()"
+                    (click)="openPdfSearch()" [title]="'office.pdf.search' | translate" [attr.aria-label]="'office.pdf.search' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('search')"></span>
+            </button>
+            <button type="button" class="op-pdf-btn" [class.op-pdf-btn-active]="annotationTool() === 'highlight'"
+                    (click)="setAnnotationTool('highlight')" [title]="'office.pdf.tool.highlight' | translate" [attr.aria-label]="'office.pdf.tool.highlight' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('highlight')"></span>
+              <span class="op-pdf-btn-label">{{ 'office.pdf.tool.highlight' | translate }}</span>
+            </button>
+            <button type="button" class="op-pdf-btn" [class.op-pdf-btn-active]="annotationTool() === 'ink'"
+                    (click)="setAnnotationTool('ink')" [title]="'office.pdf.tool.ink' | translate" [attr.aria-label]="'office.pdf.tool.ink' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('pen')"></span>
+            </button>
+            <button type="button" class="op-pdf-btn" [class.op-pdf-btn-active]="annotationTool() === 'note'"
+                    (click)="setAnnotationTool('note')" [title]="'office.pdf.tool.note' | translate" [attr.aria-label]="'office.pdf.tool.note' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('comment_add')"></span>
+            </button>
+            <button type="button" class="op-pdf-btn" [class.op-pdf-btn-active]="annotationTool() === 'eraser'"
+                    (click)="setAnnotationTool('eraser')" [title]="'office.pdf.tool.eraser' | translate" [attr.aria-label]="'office.pdf.tool.eraser' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('eraser')"></span>
+            </button>
+            <input class="op-pdf-color" type="color" [value]="annotationColor()" (input)="annotationColor.set($any($event.target).value)"
+                   [title]="'office.pdf.color' | translate" [attr.aria-label]="'office.pdf.color' | translate" />
+            <button type="button" class="op-pdf-btn" (click)="clearPageAnnotations()"
+                    [title]="'office.pdf.clearPage' | translate" [attr.aria-label]="'office.pdf.clearPage' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span>
+            </button>
+            <button type="button" class="op-pdf-btn" (click)="exportPdfAnnotated()" [disabled]="!annotations().length"
+                    [title]="'office.pdf.exportAnnotated' | translate" [attr.aria-label]="'office.pdf.exportAnnotated' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('arrow_download')"></span>
+              <span class="op-pdf-btn-label">{{ 'office.pdf.exportAnnotated' | translate }}</span>
+            </button>
           </div>
+          <span class="op-pdf-spacer"></span>
           <div class="op-pdf-group">
-            <button type="button" class="op-text-btn" [class.op-ribbon-active]="annotationTool() === 'highlight'" (click)="setAnnotationTool('highlight')">{{ 'office.pdf.tool.highlight' | translate }}</button>
-            <button type="button" class="op-text-btn" [class.op-ribbon-active]="annotationTool() === 'ink'" (click)="setAnnotationTool('ink')">{{ 'office.pdf.tool.ink' | translate }}</button>
-            <button type="button" class="op-text-btn" [class.op-ribbon-active]="annotationTool() === 'note'" (click)="setAnnotationTool('note')">{{ 'office.pdf.tool.note' | translate }}</button>
-            <button type="button" class="op-text-btn" [class.op-ribbon-active]="annotationTool() === 'eraser'" (click)="setAnnotationTool('eraser')">{{ 'office.pdf.tool.eraser' | translate }}</button>
-            <input class="op-pdf-color" type="color" [value]="annotationColor()" (input)="annotationColor.set($any($event.target).value)" [title]="'office.pdf.color' | translate" />
-            <button type="button" class="op-text-btn" (click)="clearPageAnnotations()">{{ 'office.pdf.clearPage' | translate }}</button>
-            <button type="button" class="op-text-btn" (click)="exportPdfAnnotated()" [disabled]="!annotations().length">{{ 'office.pdf.exportAnnotated' | translate }}</button>
+            <button type="button" class="op-pdf-btn" (click)="save()" [disabled]="saving()"
+                    [title]="'office.action.save' | translate" [attr.aria-label]="'office.action.save' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('save')"></span>
+            </button>
+            <button type="button" class="op-pdf-btn" (click)="exportOriginal()"
+                    [title]="'office.action.export' | translate" [attr.aria-label]="'office.action.export' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('arrow_export_ltr')"></span>
+              <span class="op-pdf-btn-label">{{ 'office.action.export' | translate }}</span>
+            </button>
+            <button type="button" class="op-pdf-btn" (click)="printPdf()"
+                    [title]="'office.action.print' | translate" [attr.aria-label]="'office.action.print' | translate">
+              <span class="op-icon-svg" [innerHTML]="uiIcon('print')"></span>
+            </button>
           </div>
         </div>
         @if (pdfSearchOpen()) {
@@ -4693,6 +4771,44 @@
           </div>
         }
       </section>
+    }
+
+    @if (draftRecoveryOpen()) {
+      <aside class="op-info-drawer op-draft-drawer">
+        <div class="op-info-head">
+          <strong>{{ 'office.draft.title' | translate }}</strong>
+          <button type="button" class="op-icon-btn" (click)="draftRecoveryOpen.set(false)"
+                  [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
+            <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
+          </button>
+        </div>
+        @if (draftsBusy()) {
+          <div class="op-empty">{{ 'office.draft.loading' | translate }}</div>
+        } @else if (!drafts().length) {
+          <div class="op-empty">{{ 'office.draft.empty' | translate }}</div>
+        } @else {
+          <div class="op-draft-list">
+            @for (draft of drafts(); track draft.id) {
+              <article class="op-draft-item">
+                <div class="op-draft-main">
+                  <strong class="op-draft-name">{{ draft.fileName }}</strong>
+                  <span class="op-draft-meta">{{ ('office.app.' + draft.app) | translate }} · {{ draftUpdatedLabel(draft.updatedAt) }}</span>
+                </div>
+                <div class="op-draft-actions">
+                  <button type="button" class="op-text-btn" (click)="restoreDraft(draft)">{{ 'office.draft.restore' | translate }}</button>
+                  <button type="button" class="op-icon-btn" (click)="deleteDraft(draft)"
+                          [title]="'office.draft.delete' | translate" [attr.aria-label]="'office.draft.delete' | translate">
+                    <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span>
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+          <div class="op-draft-footer">
+            <button type="button" class="op-text-btn" (click)="clearDrafts()">{{ 'office.draft.deleteAll' | translate }}</button>
+          </div>
+        }
+      </aside>
     }
 
     @if (infoOpen() && doc()) {
@@ -8193,7 +8309,10 @@
       <button type="button" class="op-status-btn op-rb-pop-trigger" (click)="openPopover('goToPage', $event, false, 180)"
               [title]="'office.word.goToPage' | translate">{{ 'office.status.page' | translate }} {{ currentWordPage() }} / {{ wordPageCount() }}</button>
     }
-    @if (statusUnitKey() && app() !== 'excel') {
+    @if (app() === 'pdf') {
+      <span class="op-status-btn">{{ 'office.status.page' | translate }} {{ pdfPage() }} / {{ pdfPageCount() }}</span>
+    }
+    @if (statusUnitKey() && app() !== 'excel' && app() !== 'pdf') {
       @if (app() === 'word') {
         <button type="button" class="op-status-btn" (click)="toggleWordCount()">{{ statusCount() }} {{ statusUnitKey() | translate }}</button>
       } @else {
@@ -8298,6 +8417,28 @@
       <button type="button" class="op-status-btn op-status-bg-toggle" [class.op-status-active]="wordChromeDark()" (click)="toggleWordDark()"
               [title]="'office.rb.switchBackground' | translate" [attr.aria-label]="'office.rb.switchBackground' | translate">
         <span class="op-icon-svg" [innerHTML]="iconHtml('switchBackground')"></span>
+      </button>
+    } @else if (app() === 'pdf') {
+      <button type="button" class="op-status-btn op-status-zoom-btn op-zoom-btn" (click)="zoomBy(-10)" [title]="'office.rb.zoomOut' | translate" [attr.aria-label]="'office.rb.zoomOut' | translate">
+        <span class="op-icon-svg" [innerHTML]="uiIcon('subtract')"></span>
+      </button>
+      <input class="op-status-zoom" type="range" min="50" max="200" step="10" [value]="zoom()"
+             (input)="setWordZoom(+$any($event.target).value)" [title]="'office.status.zoom' | translate"
+             [attr.aria-label]="'office.status.zoom' | translate" />
+      <button type="button" class="op-status-btn op-status-zoom-btn op-zoom-btn" (click)="zoomBy(10)" [title]="'office.rb.zoomIn' | translate" [attr.aria-label]="'office.rb.zoomIn' | translate">
+        <span class="op-icon-svg" [innerHTML]="uiIcon('add')"></span>
+      </button>
+      <button type="button" class="op-status-btn op-rb-pop-trigger" (click)="openPopover('zoom', $event, true, 160)"
+              [title]="'office.status.zoom' | translate">{{ zoom() }}%</button>
+      <button type="button" class="op-status-btn op-status-fit" (click)="fitPdfWidth()" [title]="'office.pdf.fitWidth' | translate" [attr.aria-label]="'office.pdf.fitWidth' | translate">
+        <span class="op-icon-svg" [innerHTML]="uiIcon('zoom_fit')"></span>
+        <span>{{ 'office.pdf.fitWidth' | translate }}</span>
+      </button>
+      <button type="button" class="op-status-btn" (click)="rotatePdf()" [title]="'office.pdf.rotate' | translate" [attr.aria-label]="'office.pdf.rotate' | translate">
+        <span class="op-icon-svg" [innerHTML]="uiIcon('rotateObjects')"></span>
+      </button>
+      <button type="button" class="op-status-btn" (click)="togglePdfFullscreen()" [title]="'office.rb.fullscreen' | translate" [attr.aria-label]="'office.rb.fullscreen' | translate">
+        <span class="op-icon-svg" [innerHTML]="uiIcon('fullscreen')"></span>
       </button>
     } @else {
       <span class="op-status-hint">{{ 'office.status.ready' | translate }}</span>

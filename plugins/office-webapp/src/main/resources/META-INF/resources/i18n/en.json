@@ -4125,5 +4125,11 @@
   "office.pdf.indexing": "Indexing text…",
   "PLUGIN_EMPLOYEE_OPEN_IN_OFFICE": "Open in Office",
   "SHARED_FILE_OPEN_IN_OFFICE": "Open in Office",
-  "SHARED_FILE_DOWNLOAD": "Download"
+  "SHARED_FILE_DOWNLOAD": "Download",
+  "office.draft.title": "Local drafts",
+  "office.draft.loading": "Loading drafts...",
+  "office.draft.empty": "No local drafts",
+  "office.draft.restore": "Restore",
+  "office.draft.delete": "Delete draft",
+  "office.draft.deleteAll": "Delete all drafts"
 }

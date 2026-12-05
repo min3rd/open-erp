@@ -324,10 +324,48 @@ try {
   const storedAnnotations = await evalJs(`Object.keys(localStorage).filter((key) => key.startsWith('office.pdf.annotations.')).length`);
   assert(annotationCount >= 1, `highlight annotation not created: ${annotationCount}`);
   assert(storedAnnotations >= 1, 'annotations were not persisted to localStorage');
+  await sleep(1400);
+  const draftCount = await evalJs(`(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('open_erp_office_drafts', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    if (!db.objectStoreNames.contains('drafts')) return 0;
+    return await new Promise((resolve, reject) => {
+      const request = db.transaction('drafts', 'readonly').objectStore('drafts').getAll();
+      request.onsuccess = () => resolve((request.result || []).length);
+      request.onerror = () => reject(request.error);
+    });
+  })()`);
+  assert(draftCount >= 1, `IndexedDB draft missing: ${draftCount}`);
   await capture('pdf-desktop-annotation-1440.png');
+  const fileTabClicked = await evalJs(`(() => {
+    const fileTab = [...document.querySelectorAll('button')].find((item) => (item.textContent || '').trim() === 'Tệp');
+    fileTab?.click();
+    return Boolean(fileTab);
+  })()`);
+  await sleep(400);
+  const draftEntryClicked = await evalJs(`(() => {
+    const entry = [...document.querySelectorAll('button')].find((item) => (item.textContent || '').trim() === 'Bản nháp trên máy');
+    entry?.click();
+    return Boolean(entry);
+  })()`);
+  await sleep(500);
+  const draftDrawerOpened = fileTabClicked && draftEntryClicked;
+  const draftRows = await evalJs(`document.querySelectorAll('.op-draft-drawer .op-draft-item').length`);
+  assert(draftDrawerOpened && draftRows >= 1, `draft recovery drawer missing: fileTab=${fileTabClicked} entry=${draftEntryClicked} rows=${draftRows}`);
+  const draftDeleted = await evalJs(`(() => {
+    const button = [...document.querySelectorAll('.op-draft-drawer button')].find((item) => (item.getAttribute('title') || '') === 'Xóa bản nháp');
+    button?.click();
+    return Boolean(button);
+  })()`);
+  await sleep(400);
+  const draftRowsAfter = await evalJs(`document.querySelectorAll('.op-draft-drawer .op-draft-item').length`);
+  assert(draftDeleted && draftRowsAfter === 0, `draft delete failed: ${draftDeleted}/${draftRowsAfter}`);
   const annotatedBytes = await evalJs(`(() => { const button = [...document.querySelectorAll('button')].find((item) => (item.textContent || '').trim() === 'Xuất kèm chú thích'); return Boolean(button && !button.disabled); })()`);
   assert(annotatedBytes, 'export-with-annotations button missing or disabled');
-  report.desktop.annotation = { shapes: annotationCount, storedAnnotations };
+  report.desktop.annotation = { shapes: annotationCount, storedAnnotations, drafts: draftCount, drawer: draftRows, deleted: draftRowsAfter };
   console.log('[desktop] annotation PASS', report.desktop.annotation);
 
   activeScope = 'desktop:print-fullscreen';

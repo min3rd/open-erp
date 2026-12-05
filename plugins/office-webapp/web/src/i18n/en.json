@@ -1694,5 +1694,11 @@
   "office.pdf.exportAnnotated": "Export with annotations",
   "office.erp.allFiles": "All system files",
   "office.erp.openInNewTab": "Open in new tab",
-  "office.pdf.indexing": "Indexing text…"
+  "office.pdf.indexing": "Indexing text…",
+  "office.draft.title": "Local drafts",
+  "office.draft.loading": "Loading drafts...",
+  "office.draft.empty": "No local drafts",
+  "office.draft.restore": "Restore",
+  "office.draft.delete": "Delete draft",
+  "office.draft.deleteAll": "Delete all drafts"
 }

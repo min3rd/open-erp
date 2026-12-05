@@ -4125,5 +4125,11 @@
   "office.pdf.indexing": "Đang lập chỉ mục văn bản…",
   "PLUGIN_EMPLOYEE_OPEN_IN_OFFICE": "Mở bằng Office",
   "SHARED_FILE_OPEN_IN_OFFICE": "Mở bằng Office",
-  "SHARED_FILE_DOWNLOAD": "Tải xuống"
+  "SHARED_FILE_DOWNLOAD": "Tải xuống",
+  "office.draft.title": "Bản nháp trên máy",
+  "office.draft.loading": "Đang tải bản nháp...",
+  "office.draft.empty": "Không có bản nháp nào",
+  "office.draft.restore": "Khôi phục",
+  "office.draft.delete": "Xóa bản nháp",
+  "office.draft.deleteAll": "Xóa tất cả bản nháp"
 }
