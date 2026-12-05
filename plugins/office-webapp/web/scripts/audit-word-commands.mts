@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { WORD_RIBBON } from '../src/app/core/office/word-ribbon.ts';
+import { WORD_ACCENT_TABLE_PRESETS } from '../src/app/core/office/word-tables.ts';
 
 const component = fs.readFileSync('src/app/office-webapp.component.ts', 'utf8');
 const audit = fs.readFileSync('../../../docs/sprints/sprint_12_office_webapp/03_benchmarks/04_AUDIT-S12-001_m365_web_command_coverage.md', 'utf8');
@@ -11,7 +12,20 @@ const end = component.indexOf('selectSheet(index: number): void', start);
 const dispatched = new Set([...component.slice(start, end).matchAll(/case '([^']+)'/g)].map((match) => match[1]));
 const items = WORD_RIBBON.flatMap((tab) => tab.groups.flatMap((group) => group.items));
 const actionable = items.filter((item) => !item.control && !item.disabled);
-const missing = actionable.filter((item) => !dispatched.has(item.id)).map((item) => item.id);
+// Table-style gallery commands are dispatched by the accent regex at the top of
+// runWordCommand, not by a literal case; resolve them against the real gallery
+// presets so the audit reports missing behaviour, not missing syntax.
+const stockPresets = new Set(WORD_ACCENT_TABLE_PRESETS.map((entry) => entry.preset));
+const accentPresetFor = (id: string): string | null => {
+  const match = /^tableStyleWord([A-Za-z0-9]+Accent[1-6])$/.exec(id);
+  return match ? `${match[1][0].toLowerCase()}${match[1].slice(1)}` : null;
+};
+const isDispatched = (id: string): boolean => {
+  if (dispatched.has(id)) return true;
+  const preset = accentPresetFor(id);
+  return Boolean(preset && stockPresets.has(preset));
+};
+const missing = actionable.filter((item) => !isDispatched(item.id)).map((item) => item.id);
 
 const keys = new Set(WORD_RIBBON.flatMap((tab) => [
   tab.labelKey,

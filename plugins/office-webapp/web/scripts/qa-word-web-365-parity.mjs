@@ -1456,6 +1456,10 @@ const urlHydrateCheck = await evalExpr(`(async () => {
   return {
     stageZoom: document.querySelector('.op-word-stage')?.style.zoom ?? '',
     dark: Boolean(document.querySelector('.op-word-stage.op-word-dark')),
+    // Dark mode must restore the shell chrome too (not just the page).
+    shellDark: Boolean(document.querySelector('.op-office-root.op-shell-dark')),
+    // Office Web runs its own proofing; the native browser squiggles must be off.
+    nativeSpellcheck: document.querySelector('.op-word-stage')?.getAttribute('spellcheck'),
     classic: Boolean(document.querySelector('.op-ribbon-word .op-rb-large')),
     search: location.search,
   };
@@ -1684,6 +1688,8 @@ const failed =
   !urlStateCheck.back.commentsOpen ||
   urlHydrateCheck.stageZoom !== '1.2' ||
   !urlHydrateCheck.dark ||
+  !urlHydrateCheck.shellDark ||
+  urlHydrateCheck.nativeSpellcheck !== 'false' ||
   !urlHydrateCheck.classic ||
   !newDocCheck.opened ||
   !newDocCheck.typed ||

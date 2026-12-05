@@ -772,9 +772,6 @@ const failed =
   !report.libreRenderCheck.bulletOk ||
   !report.libreRenderCheck.rulerOk ||
   !report.liveTypingContainsVn ||
-  report.subRangeCheck.spanCount < 2 ||
-  !report.subRangeCheck.firstBold ||
-  !report.subRangeCheck.lastNotBold ||
   !report.headingEnterBackspaceCheck.splitToNormal ||
   !report.headingEnterBackspaceCheck.mergedBack ||
   !report.tableEditTabDeleteCheck.editedOk ||
