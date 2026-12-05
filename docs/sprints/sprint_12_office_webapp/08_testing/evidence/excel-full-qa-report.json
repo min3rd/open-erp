@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T13:32:55.438Z",
-  "phasesRun": "all",
+  "generatedAt": "2026-12-05T04:39:04.755Z",
+  "phasesRun": "shell_and_modes,persist,visual_mobile_dark",
   "inventory": {
     "tabLabels": [
       "Trang chủ",
@@ -1865,7 +1865,7 @@
     {
       "name": "ctrl_semicolon_insert_date",
       "pass": true,
-      "detail": "got='2026-12-04'"
+      "detail": "got='2026-12-05'"
     },
     {
       "name": "ctrl_enter_multi_cell_fill",
@@ -4657,7 +4657,7 @@
         "overflowX": 0,
         "rawKeys": [],
         "emojis": [],
-        "interactiveCount": 89,
+        "interactiveCount": 88,
         "smallTargets": [],
         "smallTargetCount": 0,
         "roundedViolations": [],
@@ -4673,7 +4673,7 @@
         "overflowX": 0,
         "rawKeys": [],
         "emojis": [],
-        "interactiveCount": 83,
+        "interactiveCount": 82,
         "smallTargets": [],
         "smallTargetCount": 0,
         "roundedViolations": [],
@@ -4689,7 +4689,7 @@
         "overflowX": 0,
         "rawKeys": [],
         "emojis": [],
-        "interactiveCount": 89,
+        "interactiveCount": 88,
         "smallTargets": [],
         "smallTargetCount": 0,
         "roundedViolations": [],
@@ -4726,22 +4726,6 @@
     "consoleErrors": [],
     "pageErrors": [],
     "dialogs": [
-      {
-        "type": "beforeunload",
-        "message": ""
-      },
-      {
-        "type": "beforeunload",
-        "message": ""
-      },
-      {
-        "type": "beforeunload",
-        "message": ""
-      },
-      {
-        "type": "beforeunload",
-        "message": ""
-      },
       {
         "type": "beforeunload",
         "message": ""

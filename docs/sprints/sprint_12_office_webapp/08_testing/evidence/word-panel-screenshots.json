@@ -1,0 +1,236 @@
+{
+  "generatedAt": "2026-12-05T05:47:43.895Z",
+  "viewport": "1440x900",
+  "captured": [
+    {
+      "id": "info",
+      "file": "screen-word-panel-info.png",
+      "rendered": true
+    },
+    {
+      "id": "comments",
+      "file": "screen-word-panel-comments.png",
+      "rendered": true
+    },
+    {
+      "id": "revisions",
+      "file": "screen-word-panel-revisions.png",
+      "rendered": true
+    },
+    {
+      "id": "find",
+      "file": "screen-word-panel-find.png",
+      "rendered": true
+    },
+    {
+      "id": "format",
+      "file": "screen-word-panel-format.png",
+      "rendered": true
+    },
+    {
+      "id": "layout",
+      "file": "screen-word-panel-layout.png",
+      "rendered": true
+    },
+    {
+      "id": "tableProps",
+      "file": "screen-word-panel-tableProps.png",
+      "rendered": true
+    },
+    {
+      "id": "pageSetup",
+      "file": "screen-word-panel-pageSetup.png",
+      "rendered": true
+    },
+    {
+      "id": "headerFooter",
+      "file": "screen-word-panel-headerFooter.png",
+      "rendered": true
+    },
+    {
+      "id": "notes",
+      "file": "screen-word-panel-notes.png",
+      "rendered": true
+    },
+    {
+      "id": "citations",
+      "file": "screen-word-panel-citations.png",
+      "rendered": true
+    },
+    {
+      "id": "toc",
+      "file": "screen-word-panel-toc.png",
+      "rendered": true
+    },
+    {
+      "id": "mailMerge",
+      "file": "screen-word-panel-mailMerge.png",
+      "rendered": true
+    },
+    {
+      "id": "access",
+      "file": "screen-word-panel-access.png",
+      "rendered": true
+    },
+    {
+      "id": "link",
+      "file": "screen-word-panel-link.png",
+      "rendered": true
+    },
+    {
+      "id": "symbol",
+      "file": "screen-word-panel-symbol.png",
+      "rendered": true
+    },
+    {
+      "id": "video",
+      "file": "screen-word-panel-video.png",
+      "rendered": true
+    },
+    {
+      "id": "spell",
+      "file": "screen-word-panel-spell.png",
+      "rendered": true
+    },
+    {
+      "id": "clipboardPane",
+      "file": "screen-word-panel-clipboardPane.png",
+      "rendered": true
+    },
+    {
+      "id": "stylesPane",
+      "file": "screen-word-panel-stylesPane.png",
+      "rendered": true
+    },
+    {
+      "id": "cover",
+      "file": "screen-word-panel-cover.png",
+      "rendered": true
+    },
+    {
+      "id": "textBox",
+      "file": "screen-word-panel-textBox.png",
+      "rendered": true
+    },
+    {
+      "id": "watermark",
+      "file": "screen-word-panel-watermark.png",
+      "rendered": true
+    },
+    {
+      "id": "caption",
+      "file": "screen-word-panel-caption.png",
+      "rendered": true
+    },
+    {
+      "id": "shapes",
+      "file": "screen-word-panel-shapes.png",
+      "rendered": true
+    },
+    {
+      "id": "icons",
+      "file": "screen-word-panel-icons.png",
+      "rendered": true
+    },
+    {
+      "id": "wordChart",
+      "file": "screen-word-panel-wordChart.png",
+      "rendered": true
+    },
+    {
+      "id": "themes",
+      "file": "screen-word-panel-themes.png",
+      "rendered": true
+    },
+    {
+      "id": "styleSets",
+      "file": "screen-word-panel-styleSets.png",
+      "rendered": true
+    },
+    {
+      "id": "thesaurus",
+      "file": "screen-word-panel-thesaurus.png",
+      "rendered": true
+    },
+    {
+      "id": "index",
+      "file": "screen-word-panel-index.png",
+      "rendered": true
+    },
+    {
+      "id": "altText",
+      "file": "screen-word-panel-altText.png",
+      "rendered": true
+    },
+    {
+      "id": "objectSize",
+      "file": "screen-word-panel-objectSize.png",
+      "rendered": true
+    },
+    {
+      "id": "shapeFill",
+      "file": "screen-word-panel-shapeFill.png",
+      "rendered": true
+    },
+    {
+      "id": "shapeOutline",
+      "file": "screen-word-panel-shapeOutline.png",
+      "rendered": true
+    },
+    {
+      "id": "settings",
+      "file": "screen-word-panel-settings.png",
+      "rendered": true
+    },
+    {
+      "id": "versionHistory",
+      "file": "screen-word-panel-versionHistory.png",
+      "rendered": true
+    },
+    {
+      "id": "wordSmartArt",
+      "file": "screen-word-panel-wordSmartArt.png",
+      "rendered": true
+    },
+    {
+      "id": "paragraphOptions",
+      "file": "screen-word-panel-paragraphOptions.png",
+      "rendered": true
+    },
+    {
+      "id": "emoji",
+      "file": "screen-word-panel-emoji.png",
+      "rendered": true
+    },
+    {
+      "id": "help",
+      "file": "screen-word-panel-help.png",
+      "rendered": true
+    },
+    {
+      "id": "wordCount",
+      "file": "screen-word-panel-wordCount.png",
+      "rendered": true
+    },
+    {
+      "id": "erp",
+      "file": "screen-word-panel-erp.png",
+      "rendered": true
+    },
+    {
+      "id": "share",
+      "file": "screen-word-panel-share.png",
+      "rendered": true
+    },
+    {
+      "id": "equation",
+      "file": "screen-word-panel-equation.png",
+      "rendered": true
+    },
+    {
+      "id": "ink",
+      "file": "screen-word-panel-ink.png",
+      "rendered": true
+    }
+  ]
+}

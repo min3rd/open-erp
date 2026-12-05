@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-12-05T05:54:00.007Z",
+  "viewport": "1440x900",
+  "screens": [
+    "screen-word-tab-home.png",
+    "screen-word-tab-insert.png",
+    "screen-word-tab-draw.png",
+    "screen-word-tab-design.png",
+    "screen-word-tab-layout.png",
+    "screen-word-tab-references.png",
+    "screen-word-tab-mailings.png",
+    "screen-word-tab-review.png",
+    "screen-word-tab-view.png",
+    "screen-word-tab-help.png",
+    "screen-excel-tab-home.png",
+    "screen-excel-tab-insert.png",
+    "screen-excel-tab-draw.png",
+    "screen-excel-tab-page-layout.png",
+    "screen-excel-tab-formulas.png",
+    "screen-excel-tab-data.png",
+    "screen-excel-tab-review.png",
+    "screen-excel-tab-view.png",
+    "screen-excel-tab-help.png",
+    "screen-office-start-1440.png",
+    "screen-office-command-search.png",
+    "screen-word-drawer-share.png",
+    "screen-word-drawer-versionHistory.png",
+    "screen-word-drawer-info.png",
+    "screen-word-drawer-settings.png"
+  ]
+}

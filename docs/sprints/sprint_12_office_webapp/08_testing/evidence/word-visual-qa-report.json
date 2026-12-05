@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T09:49:41.884Z",
+  "generatedAt": "2026-12-05T05:26:24.649Z",
   "tool": "qa-word-visual-audit.mjs",
   "rules": {
     "text-clipped": "Text must be fully visible or elided with an ellipsis",
@@ -21,7 +21,7 @@
     {
       "key": "shell/start-screen-1440",
       "phase": "shell",
-      "at": "2026-12-04T09:42:33.186Z",
+      "at": "2026-12-05T05:19:15.313Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/start-screen-1440.png",
@@ -47,18 +47,18 @@
     {
       "key": "shell/word-home-1440",
       "phase": "shell",
-      "at": "2026-12-04T09:42:52.718Z",
+      "at": "2026-12-05T05:19:34.667Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/word-home-1440.png",
       "error": null,
-      "nodeCount": 502,
+      "nodeCount": 490,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 24,
-          "12px": 22,
+          "11px": 20,
+          "12px": 20,
           "10px": 7,
           "29px": 1,
           "24px": 6
@@ -68,8 +68,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 72,
-          "contrast": 59
+          "text": 66,
+          "contrast": 53
         }
       },
       "violations": [
@@ -156,62 +156,6 @@
             "w": 24,
             "h": 10
           }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row",
-          "value": "gap: 1px",
-          "expected": "even px (2px grid)",
-          "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
-          "rect": {
-            "x": 831,
-            "y": 88,
-            "w": 362,
-            "h": 56
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
-          "value": "gap: 1px",
-          "expected": "even px (2px grid)",
-          "text": "Tìm",
-          "rect": {
-            "x": 1206,
-            "y": 78,
-            "w": 80,
-            "h": 24
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "Low",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
-          "value": "20x10",
-          "expected": ">= 20px",
-          "text": "",
-          "rect": {
-            "x": 1261,
-            "y": 85,
-            "w": 20,
-            "h": 10
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "Low",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(3) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
-          "value": "20x10",
-          "expected": ">= 20px",
-          "text": "",
-          "rect": {
-            "x": 1266,
-            "y": 137,
-            "w": 20,
-            "h": 10
-          }
         }
       ],
       "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/word-home-1440-annotated.png"
@@ -219,24 +163,24 @@
     {
       "key": "shell/titlebar-1440",
       "phase": "shell",
-      "at": "2026-12-04T09:42:53.982Z",
+      "at": "2026-12-05T05:19:35.895Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/titlebar-1440.png",
       "error": null,
-      "nodeCount": 36,
+      "nodeCount": 30,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 1,
-          "11px": 3
+          "11px": 1
         },
         "radii": {
           "4px": 2
         },
         "checked": {
-          "text": 4,
-          "contrast": 4
+          "text": 2,
+          "contrast": 2
         }
       },
       "violations": []
@@ -244,7 +188,7 @@
     {
       "key": "shell/tabstrip-1440",
       "phase": "shell",
-      "at": "2026-12-04T09:42:54.701Z",
+      "at": "2026-12-05T05:19:36.632Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/tabstrip-1440.png",
@@ -270,7 +214,7 @@
     {
       "key": "shell/statusbar-strip-1440",
       "phase": "shell",
-      "at": "2026-12-04T09:42:55.441Z",
+      "at": "2026-12-05T05:19:37.376Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/statusbar-strip-1440.png",
@@ -292,7 +236,7 @@
     {
       "key": "shell/statusbar-1440",
       "phase": "shell",
-      "at": "2026-12-04T09:42:56.236Z",
+      "at": "2026-12-05T05:19:38.130Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/statusbar-1440.png",
@@ -314,7 +258,7 @@
     {
       "key": "shell/file-menu-1440",
       "phase": "shell",
-      "at": "2026-12-04T09:42:57.401Z",
+      "at": "2026-12-05T05:19:39.281Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/shell/file-menu-1440.png",
@@ -337,18 +281,18 @@
     {
       "key": "ribbon/home-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:19.956Z",
+      "at": "2026-12-05T05:20:01.741Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1440.png",
       "error": null,
-      "nodeCount": 502,
+      "nodeCount": 490,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 24,
-          "12px": 22,
+          "11px": 20,
+          "12px": 20,
           "10px": 7,
           "29px": 1,
           "24px": 6
@@ -358,8 +302,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 72,
-          "contrast": 59
+          "text": 66,
+          "contrast": 53
         }
       },
       "violations": [
@@ -446,62 +390,6 @@
             "w": 24,
             "h": 10
           }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row",
-          "value": "gap: 1px",
-          "expected": "even px (2px grid)",
-          "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
-          "rect": {
-            "x": 831,
-            "y": 88,
-            "w": 362,
-            "h": 56
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
-          "value": "gap: 1px",
-          "expected": "even px (2px grid)",
-          "text": "Tìm",
-          "rect": {
-            "x": 1206,
-            "y": 78,
-            "w": 80,
-            "h": 24
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "Low",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
-          "value": "20x10",
-          "expected": ">= 20px",
-          "text": "",
-          "rect": {
-            "x": 1261,
-            "y": 85,
-            "w": 20,
-            "h": 10
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "Low",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(3) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
-          "value": "20x10",
-          "expected": ">= 20px",
-          "text": "",
-          "rect": {
-            "x": 1266,
-            "y": 137,
-            "w": 20,
-            "h": 10
-          }
         }
       ],
       "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1440-annotated.png"
@@ -509,17 +397,17 @@
     {
       "key": "ribbon/insert-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:21.946Z",
+      "at": "2026-12-05T05:20:03.703Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/insert-classic-1440.png",
       "error": null,
-      "nodeCount": 401,
+      "nodeCount": 395,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 41,
+          "11px": 39,
           "12px": 14,
           "10px": 9,
           "29px": 1,
@@ -530,8 +418,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 83,
-          "contrast": 70
+          "text": 81,
+          "contrast": 68
         }
       },
       "violations": [
@@ -597,17 +485,17 @@
     {
       "key": "ribbon/draw-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:24.126Z",
+      "at": "2026-12-05T05:20:06.003Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=draw",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/draw-classic-1440.png",
       "error": null,
-      "nodeCount": 290,
+      "nodeCount": 284,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 21,
+          "11px": 19,
           "12px": 24,
           "10px": 4,
           "29px": 1,
@@ -618,8 +506,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 68,
-          "contrast": 55
+          "text": 66,
+          "contrast": 53
         }
       },
       "violations": [
@@ -671,18 +559,18 @@
     {
       "key": "ribbon/design-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:26.748Z",
+      "at": "2026-12-05T05:20:08.714Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=design",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/design-classic-1440.png",
       "error": null,
-      "nodeCount": 299,
+      "nodeCount": 287,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 28,
-          "12px": 19,
+          "11px": 24,
+          "12px": 17,
           "10px": 4,
           "29px": 1,
           "24px": 6
@@ -692,8 +580,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 70,
-          "contrast": 57
+          "text": 64,
+          "contrast": 51
         }
       },
       "violations": [
@@ -717,11 +605,11 @@
           "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(2) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row.op-rb-",
           "value": "gap: 1px",
           "expected": "even px (2px grid)",
-          "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
+          "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28",
           "rect": {
             "x": 162,
             "y": 88,
-            "w": 362,
+            "w": 232,
             "h": 74
           }
         },
@@ -733,7 +621,7 @@
           "expected": "even px (2px grid)",
           "text": "Màu nền trangViền trangWatermark",
           "rect": {
-            "x": 537,
+            "x": 407,
             "y": 88,
             "w": 185,
             "h": 74
@@ -745,17 +633,17 @@
     {
       "key": "ribbon/layout-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:29.625Z",
+      "at": "2026-12-05T05:20:11.748Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/layout-classic-1440.png",
       "error": null,
-      "nodeCount": 400,
+      "nodeCount": 394,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 36,
+          "11px": 34,
           "12px": 23,
           "10px": 6,
           "29px": 1,
@@ -766,8 +654,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 84,
-          "contrast": 71
+          "text": 82,
+          "contrast": 69
         }
       },
       "violations": [
@@ -917,17 +805,17 @@
     {
       "key": "ribbon/references-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:32.880Z",
+      "at": "2026-12-05T05:20:15.169Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=references",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/references-classic-1440.png",
       "error": null,
-      "nodeCount": 337,
+      "nodeCount": 331,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 31,
+          "11px": 29,
           "12px": 17,
           "10px": 6,
           "29px": 1,
@@ -938,8 +826,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 73,
-          "contrast": 60
+          "text": 71,
+          "contrast": 58
         }
       },
       "violations": [
@@ -1005,17 +893,17 @@
     {
       "key": "ribbon/mailings-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:36.434Z",
+      "at": "2026-12-05T05:20:18.817Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=mailings",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/mailings-classic-1440.png",
       "error": null,
-      "nodeCount": 334,
+      "nodeCount": 328,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 32,
+          "11px": 30,
           "12px": 14,
           "10px": 6,
           "29px": 1,
@@ -1026,8 +914,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 71,
-          "contrast": 58
+          "text": 69,
+          "contrast": 56
         }
       },
       "violations": [
@@ -1093,17 +981,17 @@
     {
       "key": "ribbon/review-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:40.344Z",
+      "at": "2026-12-05T05:20:22.824Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=review",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/review-classic-1440.png",
       "error": null,
-      "nodeCount": 352,
+      "nodeCount": 346,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 42,
+          "11px": 40,
           "12px": 14,
           "10px": 6,
           "29px": 1,
@@ -1114,8 +1002,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 81,
-          "contrast": 68
+          "text": 79,
+          "contrast": 66
         }
       },
       "violations": [
@@ -1181,17 +1069,17 @@
     {
       "key": "ribbon/view-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:44.660Z",
+      "at": "2026-12-05T05:20:27.123Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=view",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/view-classic-1440.png",
       "error": null,
-      "nodeCount": 335,
+      "nodeCount": 329,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 28,
+          "11px": 26,
           "12px": 22,
           "10px": 6,
           "29px": 1,
@@ -1202,8 +1090,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 75,
-          "contrast": 62
+          "text": 73,
+          "contrast": 60
         }
       },
       "violations": [
@@ -1269,17 +1157,17 @@
     {
       "key": "ribbon/help-classic-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:49.283Z",
+      "at": "2026-12-05T05:20:31.702Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=help",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/help-classic-1440.png",
       "error": null,
-      "nodeCount": 246,
+      "nodeCount": 240,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 20,
+          "11px": 18,
           "12px": 14,
           "10px": 2,
           "29px": 1,
@@ -1290,8 +1178,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 55,
-          "contrast": 42
+          "text": 53,
+          "contrast": 40
         }
       },
       "violations": [
@@ -1315,29 +1203,29 @@
     {
       "key": "ribbon/home-classic-1280",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:51.380Z",
+      "at": "2026-12-05T05:20:33.722Z",
       "viewport": "1280x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1280.png",
       "error": null,
-      "nodeCount": 452,
+      "nodeCount": 490,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 19,
-          "12px": 14,
-          "10px": 5,
+          "11px": 20,
+          "12px": 20,
+          "10px": 7,
           "29px": 1,
           "24px": 6
         },
         "radii": {
-          "4px": 36,
+          "4px": 39,
           "3px": 1
         },
         "checked": {
-          "text": 57,
-          "contrast": 44
+          "text": 66,
+          "contrast": 53
         }
       },
       "violations": [
@@ -1431,17 +1319,17 @@
     {
       "key": "ribbon/insert-classic-1280",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:53.240Z",
+      "at": "2026-12-05T05:20:35.749Z",
       "viewport": "1280x900",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/insert-classic-1280.png",
       "error": null,
-      "nodeCount": 376,
+      "nodeCount": 370,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 37,
+          "11px": 35,
           "12px": 14,
           "10px": 8,
           "29px": 1,
@@ -1452,8 +1340,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 78,
-          "contrast": 65
+          "text": 76,
+          "contrast": 63
         }
       },
       "violations": [
@@ -1519,17 +1407,17 @@
     {
       "key": "ribbon/layout-classic-1280",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:56.100Z",
+      "at": "2026-12-05T05:20:38.755Z",
       "viewport": "1280x900",
       "query": "?ribbon=classic&tab=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/layout-classic-1280.png",
       "error": null,
-      "nodeCount": 400,
+      "nodeCount": 394,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 39,
+          "11px": 37,
           "12px": 20,
           "10px": 6,
           "29px": 1,
@@ -1540,8 +1428,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 84,
-          "contrast": 71
+          "text": 82,
+          "contrast": 69
         }
       },
       "violations": [
@@ -1691,17 +1579,17 @@
     {
       "key": "ribbon/home-classic-1024",
       "phase": "ribbon",
-      "at": "2026-12-04T09:43:58.149Z",
+      "at": "2026-12-05T05:20:40.801Z",
       "viewport": "1024x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-classic-1024.png",
       "error": null,
-      "nodeCount": 452,
+      "nodeCount": 446,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 19,
+          "11px": 17,
           "12px": 14,
           "10px": 5,
           "29px": 1,
@@ -1712,8 +1600,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 57,
-          "contrast": 44
+          "text": 55,
+          "contrast": 42
         }
       },
       "violations": [
@@ -1807,17 +1695,17 @@
     {
       "key": "ribbon/insert-classic-1024",
       "phase": "ribbon",
-      "at": "2026-12-04T09:44:00.135Z",
+      "at": "2026-12-05T05:20:42.959Z",
       "viewport": "1024x900",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/insert-classic-1024.png",
       "error": null,
-      "nodeCount": 353,
+      "nodeCount": 347,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 34,
+          "11px": 32,
           "12px": 14,
           "10px": 7,
           "29px": 1,
@@ -1828,8 +1716,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 74,
-          "contrast": 61
+          "text": 72,
+          "contrast": 59
         }
       },
       "violations": [
@@ -1895,17 +1783,17 @@
     {
       "key": "ribbon/layout-classic-1024",
       "phase": "ribbon",
-      "at": "2026-12-04T09:44:02.949Z",
+      "at": "2026-12-05T05:20:45.812Z",
       "viewport": "1024x900",
       "query": "?ribbon=classic&tab=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/layout-classic-1024.png",
       "error": null,
-      "nodeCount": 329,
+      "nodeCount": 323,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 29,
+          "11px": 27,
           "12px": 20,
           "10px": 4,
           "29px": 1,
@@ -1916,8 +1804,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 72,
-          "contrast": 59
+          "text": 70,
+          "contrast": 57
         }
       },
       "violations": [
@@ -2077,17 +1965,17 @@
     {
       "key": "ribbon/home-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:44:26.779Z",
+      "at": "2026-12-05T05:21:09.567Z",
       "viewport": "1440x900",
       "query": "",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/home-single-1440.png",
       "error": null,
-      "nodeCount": 395,
+      "nodeCount": 389,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 18,
+          "11px": 16,
           "12px": 16,
           "10px": 1,
           "29px": 1,
@@ -2098,8 +1986,8 @@
           "3px": 2
         },
         "checked": {
-          "text": 54,
-          "contrast": 41
+          "text": 52,
+          "contrast": 39
         }
       },
       "violations": [
@@ -2249,17 +2137,17 @@
     {
       "key": "ribbon/insert-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:44:28.712Z",
+      "at": "2026-12-05T05:21:11.558Z",
       "viewport": "1440x900",
       "query": "?tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/insert-single-1440.png",
       "error": null,
-      "nodeCount": 342,
+      "nodeCount": 336,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 18,
+          "11px": 16,
           "12px": 27,
           "10px": 1,
           "29px": 1,
@@ -2270,8 +2158,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 65,
-          "contrast": 52
+          "text": 63,
+          "contrast": 50
         }
       },
       "violations": [
@@ -2379,17 +2267,17 @@
     {
       "key": "ribbon/draw-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:44:30.928Z",
+      "at": "2026-12-05T05:21:13.929Z",
       "viewport": "1440x900",
       "query": "?tab=draw",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/draw-single-1440.png",
       "error": null,
-      "nodeCount": 316,
+      "nodeCount": 310,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 18,
+          "11px": 16,
           "12px": 27,
           "10px": 1,
           "29px": 1,
@@ -2400,8 +2288,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 65,
-          "contrast": 52
+          "text": 63,
+          "contrast": 50
         }
       },
       "violations": [
@@ -2481,17 +2369,17 @@
     {
       "key": "ribbon/design-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:44:33.423Z",
+      "at": "2026-12-05T05:21:16.485Z",
       "viewport": "1440x900",
       "query": "?tab=design",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/design-single-1440.png",
       "error": null,
-      "nodeCount": 270,
+      "nodeCount": 264,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 18,
+          "11px": 16,
           "12px": 19,
           "10px": 1,
           "29px": 1,
@@ -2502,8 +2390,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 57,
-          "contrast": 44
+          "text": 55,
+          "contrast": 42
         }
       },
       "violations": [
@@ -2569,17 +2457,17 @@
     {
       "key": "ribbon/layout-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:44:36.290Z",
+      "at": "2026-12-05T05:21:19.499Z",
       "viewport": "1440x900",
       "query": "?tab=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/layout-single-1440.png",
       "error": null,
-      "nodeCount": 308,
+      "nodeCount": 302,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 22,
+          "11px": 20,
           "12px": 24,
           "10px": 1,
           "29px": 1,
@@ -2590,8 +2478,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 66,
-          "contrast": 53
+          "text": 64,
+          "contrast": 51
         }
       },
       "violations": [
@@ -2741,17 +2629,17 @@
     {
       "key": "ribbon/references-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:44:39.545Z",
+      "at": "2026-12-05T05:21:22.818Z",
       "viewport": "1440x900",
       "query": "?tab=references",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/references-single-1440.png",
       "error": null,
-      "nodeCount": 265,
+      "nodeCount": 259,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 18,
+          "11px": 16,
           "12px": 18,
           "10px": 1,
           "29px": 1,
@@ -2762,8 +2650,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 56,
-          "contrast": 43
+          "text": 54,
+          "contrast": 41
         }
       },
       "violations": [
@@ -2843,17 +2731,17 @@
     {
       "key": "ribbon/mailings-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:44:43.055Z",
+      "at": "2026-12-05T05:21:26.450Z",
       "viewport": "1440x900",
       "query": "?tab=mailings",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/mailings-single-1440.png",
       "error": null,
-      "nodeCount": 303,
+      "nodeCount": 297,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 18,
+          "11px": 16,
           "12px": 24,
           "10px": 1,
           "29px": 1,
@@ -2864,8 +2752,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 62,
-          "contrast": 49
+          "text": 60,
+          "contrast": 47
         }
       },
       "violations": [
@@ -2931,17 +2819,17 @@
     {
       "key": "ribbon/review-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:44:47.035Z",
+      "at": "2026-12-05T05:21:30.360Z",
       "viewport": "1440x900",
       "query": "?tab=review",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/review-single-1440.png",
       "error": null,
-      "nodeCount": 307,
+      "nodeCount": 301,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 18,
+          "11px": 16,
           "12px": 23,
           "10px": 1,
           "29px": 1,
@@ -2952,8 +2840,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 61,
-          "contrast": 48
+          "text": 59,
+          "contrast": 46
         }
       },
       "violations": [
@@ -3047,17 +2935,17 @@
     {
       "key": "ribbon/view-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:44:51.214Z",
+      "at": "2026-12-05T05:21:34.627Z",
       "viewport": "1440x900",
       "query": "?tab=view",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/view-single-1440.png",
       "error": null,
-      "nodeCount": 314,
+      "nodeCount": 308,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 18,
+          "11px": 16,
           "12px": 26,
           "10px": 1,
           "29px": 1,
@@ -3068,8 +2956,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 64,
-          "contrast": 51
+          "text": 62,
+          "contrast": 49
         }
       },
       "violations": [
@@ -3149,17 +3037,17 @@
     {
       "key": "ribbon/help-single-1440",
       "phase": "ribbon",
-      "at": "2026-12-04T09:44:55.819Z",
+      "at": "2026-12-05T05:21:39.285Z",
       "viewport": "1440x900",
       "query": "?tab=help",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/ribbon/help-single-1440.png",
       "error": null,
-      "nodeCount": 251,
+      "nodeCount": 245,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 18,
+          "11px": 16,
           "12px": 17,
           "10px": 1,
           "29px": 1,
@@ -3170,8 +3058,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 55,
-          "contrast": 42
+          "text": 53,
+          "contrast": 40
         }
       },
       "violations": [
@@ -3209,7 +3097,7 @@
     {
       "key": "panels/info-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:19.456Z",
+      "at": "2026-12-05T05:22:02.965Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=info",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/info-1440.png",
@@ -3233,7 +3121,7 @@
     {
       "key": "panels/comments-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:21.107Z",
+      "at": "2026-12-05T05:22:04.541Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=comments",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/comments-1440.png",
@@ -3260,7 +3148,7 @@
     {
       "key": "panels/revisions-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:22.733Z",
+      "at": "2026-12-05T05:22:06.142Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=revisions",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/revisions-1440.png",
@@ -3285,7 +3173,7 @@
     {
       "key": "panels/find-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:24.309Z",
+      "at": "2026-12-05T05:22:07.857Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=find",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/find-1440.png",
@@ -3310,7 +3198,7 @@
     {
       "key": "panels/format-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:25.927Z",
+      "at": "2026-12-05T05:22:09.495Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=format",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/format-1440.png",
@@ -3336,7 +3224,7 @@
     {
       "key": "panels/layout-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:27.476Z",
+      "at": "2026-12-05T05:22:11.115Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=layout",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/layout-1440.png",
@@ -3361,7 +3249,7 @@
     {
       "key": "panels/tableProps-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:29.080Z",
+      "at": "2026-12-05T05:22:12.801Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=tableProps",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/tableProps-1440.png",
@@ -3386,7 +3274,7 @@
     {
       "key": "panels/pageSetup-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:30.646Z",
+      "at": "2026-12-05T05:22:14.439Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=pageSetup",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/pageSetup-1440.png",
@@ -3411,7 +3299,7 @@
     {
       "key": "panels/headerFooter-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:32.292Z",
+      "at": "2026-12-05T05:22:16.089Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=headerFooter",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/headerFooter-1440.png",
@@ -3436,7 +3324,7 @@
     {
       "key": "panels/notes-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:33.886Z",
+      "at": "2026-12-05T05:22:17.699Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=notes",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/notes-1440.png",
@@ -3461,7 +3349,7 @@
     {
       "key": "panels/citations-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:35.503Z",
+      "at": "2026-12-05T05:22:19.306Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=citations",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/citations-1440.png",
@@ -3486,7 +3374,7 @@
     {
       "key": "panels/toc-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:37.133Z",
+      "at": "2026-12-05T05:22:20.957Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=toc",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/toc-1440.png",
@@ -3511,7 +3399,7 @@
     {
       "key": "panels/mailMerge-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:38.769Z",
+      "at": "2026-12-05T05:22:22.551Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=mailMerge",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/mailMerge-1440.png",
@@ -3537,7 +3425,7 @@
     {
       "key": "panels/access-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:40.366Z",
+      "at": "2026-12-05T05:22:24.143Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=access",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/access-1440.png",
@@ -3562,7 +3450,7 @@
     {
       "key": "panels/link-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:41.982Z",
+      "at": "2026-12-05T05:22:25.794Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=link",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/link-1440.png",
@@ -3587,7 +3475,7 @@
     {
       "key": "panels/symbol-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:43.628Z",
+      "at": "2026-12-05T05:22:27.423Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=symbol",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/symbol-1440.png",
@@ -3611,7 +3499,7 @@
     {
       "key": "panels/video-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:45.299Z",
+      "at": "2026-12-05T05:22:29.084Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=video",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/video-1440.png",
@@ -3636,7 +3524,7 @@
     {
       "key": "panels/spell-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:46.975Z",
+      "at": "2026-12-05T05:22:30.711Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=spell",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/spell-1440.png",
@@ -3659,7 +3547,7 @@
     {
       "key": "panels/clipboardPane-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:48.574Z",
+      "at": "2026-12-05T05:22:32.372Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=clipboardPane",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/clipboardPane-1440.png",
@@ -3681,7 +3569,7 @@
     {
       "key": "panels/stylesPane-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:51.269Z",
+      "at": "2026-12-05T05:22:33.981Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=stylesPane",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/stylesPane-1440.png",
@@ -3708,7 +3596,7 @@
     {
       "key": "panels/cover-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:52.865Z",
+      "at": "2026-12-05T05:22:35.585Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=cover",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/cover-1440.png",
@@ -3733,7 +3621,7 @@
     {
       "key": "panels/textBox-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:54.484Z",
+      "at": "2026-12-05T05:22:37.243Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=textBox",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/textBox-1440.png",
@@ -3758,7 +3646,7 @@
     {
       "key": "panels/watermark-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:56.077Z",
+      "at": "2026-12-05T05:22:38.922Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=watermark",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/watermark-1440.png",
@@ -3783,7 +3671,7 @@
     {
       "key": "panels/caption-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:57.669Z",
+      "at": "2026-12-05T05:22:40.542Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=caption",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/caption-1440.png",
@@ -3808,7 +3696,7 @@
     {
       "key": "panels/shapes-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:45:59.436Z",
+      "at": "2026-12-05T05:22:42.271Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=shapes",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/shapes-1440.png",
@@ -3831,7 +3719,7 @@
     {
       "key": "panels/icons-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:01.064Z",
+      "at": "2026-12-05T05:22:43.873Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=icons",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/icons-1440.png",
@@ -3854,7 +3742,7 @@
     {
       "key": "panels/wordChart-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:02.677Z",
+      "at": "2026-12-05T05:22:45.482Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=wordChart",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/wordChart-1440.png",
@@ -3879,7 +3767,7 @@
     {
       "key": "panels/themes-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:04.305Z",
+      "at": "2026-12-05T05:22:47.062Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=themes",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/themes-1440.png",
@@ -3902,7 +3790,7 @@
     {
       "key": "panels/styleSets-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:05.978Z",
+      "at": "2026-12-05T05:22:48.654Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=styleSets",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/styleSets-1440.png",
@@ -3925,7 +3813,7 @@
     {
       "key": "panels/thesaurus-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:07.624Z",
+      "at": "2026-12-05T05:22:50.272Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=thesaurus",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/thesaurus-1440.png",
@@ -3950,7 +3838,7 @@
     {
       "key": "panels/index-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:09.234Z",
+      "at": "2026-12-05T05:22:51.850Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=index",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/index-1440.png",
@@ -3975,7 +3863,7 @@
     {
       "key": "panels/altText-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:10.835Z",
+      "at": "2026-12-05T05:22:53.430Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=altText",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/altText-1440.png",
@@ -4000,7 +3888,7 @@
     {
       "key": "panels/objectSize-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:12.440Z",
+      "at": "2026-12-05T05:22:55.063Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=objectSize",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/objectSize-1440.png",
@@ -4025,7 +3913,7 @@
     {
       "key": "panels/shapeFill-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:14.054Z",
+      "at": "2026-12-05T05:22:56.672Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=shapeFill",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/shapeFill-1440.png",
@@ -4048,7 +3936,7 @@
     {
       "key": "panels/shapeOutline-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:15.707Z",
+      "at": "2026-12-05T05:22:58.328Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=shapeOutline",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/shapeOutline-1440.png",
@@ -4071,7 +3959,7 @@
     {
       "key": "panels/settings-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:17.371Z",
+      "at": "2026-12-05T05:22:59.974Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=settings",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/settings-1440.png",
@@ -4096,7 +3984,7 @@
     {
       "key": "panels/versionHistory-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:18.989Z",
+      "at": "2026-12-05T05:23:01.619Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=versionHistory",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/versionHistory-1440.png",
@@ -4120,7 +4008,7 @@
     {
       "key": "panels/wordSmartArt-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:20.598Z",
+      "at": "2026-12-05T05:23:03.239Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=wordSmartArt",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/wordSmartArt-1440.png",
@@ -4145,7 +4033,7 @@
     {
       "key": "panels/paragraphOptions-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:22.238Z",
+      "at": "2026-12-05T05:23:04.936Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=paragraphOptions",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/paragraphOptions-1440.png",
@@ -4170,7 +4058,7 @@
     {
       "key": "panels/emoji-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:23.844Z",
+      "at": "2026-12-05T05:23:06.555Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=emoji",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/emoji-1440.png",
@@ -4193,7 +4081,7 @@
     {
       "key": "panels/help-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:25.517Z",
+      "at": "2026-12-05T05:23:08.181Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=help",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/help-1440.png",
@@ -4219,7 +4107,7 @@
     {
       "key": "panels/wordCount-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:27.129Z",
+      "at": "2026-12-05T05:23:09.856Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=wordCount",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/wordCount-1440.png",
@@ -4244,7 +4132,7 @@
     {
       "key": "panels/erp-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:28.792Z",
+      "at": "2026-12-05T05:23:11.506Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=erp",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/erp-1440.png",
@@ -4268,7 +4156,7 @@
     {
       "key": "panels/share-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:30.406Z",
+      "at": "2026-12-05T05:23:13.200Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=share",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/share-1440.png",
@@ -4292,7 +4180,7 @@
     {
       "key": "panels/equation-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:31.985Z",
+      "at": "2026-12-05T05:23:14.828Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=equation",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/equation-1440.png",
@@ -4318,7 +4206,7 @@
     {
       "key": "panels/ink-1440",
       "phase": "panels",
-      "at": "2026-12-04T09:46:33.647Z",
+      "at": "2026-12-05T05:23:16.445Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=ink",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/panels/ink-1440.png",
@@ -4343,7 +4231,7 @@
     {
       "key": "dialogs/table-popover-1440",
       "phase": "dialogs",
-      "at": "2026-12-04T09:46:57.812Z",
+      "at": "2026-12-05T05:23:41.434Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/table-popover-1440.png",
@@ -4365,7 +4253,7 @@
     {
       "key": "dialogs/color-popover-1440",
       "phase": "dialogs",
-      "at": "2026-12-04T09:46:59.669Z",
+      "at": "2026-12-05T05:23:43.398Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/color-popover-1440.png",
@@ -4388,7 +4276,7 @@
     {
       "key": "dialogs/launcher-1440",
       "phase": "dialogs",
-      "at": "2026-12-04T09:47:01.329Z",
+      "at": "2026-12-05T05:23:45.153Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=clipboardPane",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/launcher-1440.png",
@@ -4410,7 +4298,7 @@
     {
       "key": "dialogs/context-paragraph-1440",
       "phase": "dialogs",
-      "at": "2026-12-04T09:47:03.109Z",
+      "at": "2026-12-05T05:23:46.975Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/context-paragraph-1440.png",
@@ -4433,7 +4321,7 @@
     {
       "key": "dialogs/context-table-1440",
       "phase": "dialogs",
-      "at": "2026-12-04T09:47:04.706Z",
+      "at": "2026-12-05T05:23:48.559Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/context-table-1440.png",
@@ -4456,7 +4344,7 @@
     {
       "key": "dialogs/file-menu-1440",
       "phase": "dialogs",
-      "at": "2026-12-04T09:47:06.184Z",
+      "at": "2026-12-05T05:23:50.044Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-menu-1440.png",
@@ -4479,7 +4367,7 @@
     {
       "key": "dialogs/file-new-1440",
       "phase": "dialogs",
-      "at": "2026-12-04T09:47:07.718Z",
+      "at": "2026-12-05T05:23:51.570Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-new-1440.png",
@@ -4504,7 +4392,7 @@
     {
       "key": "dialogs/file-open-1440",
       "phase": "dialogs",
-      "at": "2026-12-04T09:47:10.408Z",
+      "at": "2026-12-05T05:23:54.081Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-open-1440.png",
@@ -4529,7 +4417,7 @@
     {
       "key": "dialogs/file-copy-1440",
       "phase": "dialogs",
-      "at": "2026-12-04T09:47:12.949Z",
+      "at": "2026-12-05T05:23:56.604Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-copy-1440.png",
@@ -4554,7 +4442,7 @@
     {
       "key": "dialogs/file-export-1440",
       "phase": "dialogs",
-      "at": "2026-12-04T09:47:15.497Z",
+      "at": "2026-12-05T05:23:59.152Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/file-export-1440.png",
@@ -4579,7 +4467,7 @@
     {
       "key": "dialogs/share-1440",
       "phase": "dialogs",
-      "at": "2026-12-04T09:47:18.649Z",
+      "at": "2026-12-05T05:24:02.446Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dialogs/share-1440.png",
@@ -4602,7 +4490,7 @@
     {
       "key": "editor/page-1440",
       "phase": "editor",
-      "at": "2026-12-04T09:47:41.686Z",
+      "at": "2026-12-05T05:24:25.254Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/page-1440.png",
@@ -4627,7 +4515,7 @@
     {
       "key": "editor/page-page1-1440",
       "phase": "editor",
-      "at": "2026-12-04T09:47:42.507Z",
+      "at": "2026-12-05T05:24:26.008Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/page-page1-1440.png",
@@ -4652,7 +4540,7 @@
     {
       "key": "editor/table-1440",
       "phase": "editor",
-      "at": "2026-12-04T09:47:43.555Z",
+      "at": "2026-12-05T05:24:27.084Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/table-1440.png",
@@ -4672,7 +4560,7 @@
     {
       "key": "editor/header-footer-1440",
       "phase": "editor",
-      "at": "2026-12-04T09:47:44.294Z",
+      "at": "2026-12-05T05:24:27.784Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/header-footer-1440.png",
@@ -4694,7 +4582,7 @@
     {
       "key": "editor/page-zoom150-1440",
       "phase": "editor",
-      "at": "2026-12-04T09:48:05.298Z",
+      "at": "2026-12-05T05:24:48.912Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&zoom=150",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/editor/page-zoom150-1440.png",
@@ -4719,7 +4607,7 @@
     {
       "key": "states/start-screen-1440",
       "phase": "states",
-      "at": "2026-12-04T09:48:10.200Z",
+      "at": "2026-12-05T05:24:52.530Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/states/start-screen-1440.png",
@@ -4745,7 +4633,7 @@
     {
       "key": "states/ribbon-no-doc-1440",
       "phase": "states",
-      "at": "2026-12-04T09:48:10.953Z",
+      "at": "2026-12-05T05:24:53.259Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/states/ribbon-no-doc-1440.png",
@@ -4773,7 +4661,7 @@
     {
       "key": "states/comments-empty-1440",
       "phase": "states",
-      "at": "2026-12-04T09:48:30.999Z",
+      "at": "2026-12-05T05:25:13.246Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&drawer=comments",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/states/comments-empty-1440.png",
@@ -4800,7 +4688,7 @@
     {
       "key": "states/find-no-result-1440",
       "phase": "states",
-      "at": "2026-12-04T09:48:33.993Z",
+      "at": "2026-12-05T05:25:16.202Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&nav=1&navTab=find&find=zzzznotfound",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/states/find-no-result-1440.png",
@@ -4825,7 +4713,7 @@
     {
       "key": "mobile/start-screen-390",
       "phase": "mobile",
-      "at": "2026-12-04T09:48:38.290Z",
+      "at": "2026-12-05T05:25:20.646Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/start-screen-390.png",
@@ -4851,18 +4739,18 @@
     {
       "key": "mobile/word-home-390",
       "phase": "mobile",
-      "at": "2026-12-04T09:48:57.764Z",
+      "at": "2026-12-05T05:25:39.969Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/word-home-390.png",
       "error": null,
-      "nodeCount": 400,
+      "nodeCount": 394,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 11,
-          "12px": 18,
+          "11px": 9,
+          "12px": 16,
           "29px": 1,
           "24px": 6
         },
@@ -4870,8 +4758,8 @@
           "4px": 38
         },
         "checked": {
-          "text": 48,
-          "contrast": 31
+          "text": 44,
+          "contrast": 27
         }
       },
       "violations": []
@@ -4879,7 +4767,7 @@
     {
       "key": "mobile/titlebar-390",
       "phase": "mobile",
-      "at": "2026-12-04T09:48:58.474Z",
+      "at": "2026-12-05T05:25:40.685Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/titlebar-390.png",
@@ -4903,7 +4791,7 @@
     {
       "key": "mobile/statusbar-390",
       "phase": "mobile",
-      "at": "2026-12-04T09:48:59.194Z",
+      "at": "2026-12-05T05:25:41.421Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/statusbar-390.png",
@@ -4925,18 +4813,18 @@
     {
       "key": "mobile/ribbon-home-390",
       "phase": "mobile",
-      "at": "2026-12-04T09:48:59.977Z",
+      "at": "2026-12-05T05:25:42.150Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-home-390.png",
       "error": null,
-      "nodeCount": 400,
+      "nodeCount": 394,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 11,
-          "12px": 18,
+          "11px": 9,
+          "12px": 16,
           "29px": 1,
           "24px": 6
         },
@@ -4944,8 +4832,8 @@
           "4px": 38
         },
         "checked": {
-          "text": 48,
-          "contrast": 31
+          "text": 44,
+          "contrast": 27
         }
       },
       "violations": []
@@ -4953,7 +4841,7 @@
     {
       "key": "mobile/ribbon-insert-390",
       "phase": "mobile",
-      "at": "2026-12-04T09:49:01.387Z",
+      "at": "2026-12-05T05:25:43.587Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/ribbon-insert-390.png",
@@ -4981,7 +4869,7 @@
     {
       "key": "mobile/file-menu-390",
       "phase": "mobile",
-      "at": "2026-12-04T09:49:02.545Z",
+      "at": "2026-12-05T05:25:44.772Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&tab=insert",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/file-menu-390.png",
@@ -5004,7 +4892,7 @@
     {
       "key": "mobile/panel-comments-390",
       "phase": "mobile",
-      "at": "2026-12-04T09:49:04.362Z",
+      "at": "2026-12-05T05:25:46.643Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&drawer=comments",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-comments-390.png",
@@ -5031,7 +4919,7 @@
     {
       "key": "mobile/panel-find-390",
       "phase": "mobile",
-      "at": "2026-12-04T09:49:05.940Z",
+      "at": "2026-12-05T05:25:48.234Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&drawer=find",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-find-390.png",
@@ -5056,7 +4944,7 @@
     {
       "key": "mobile/panel-stylesPane-390",
       "phase": "mobile",
-      "at": "2026-12-04T09:49:07.525Z",
+      "at": "2026-12-05T05:25:49.829Z",
       "viewport": "390x844",
       "query": "?ribbon=classic&drawer=stylesPane",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/panel-stylesPane-390.png",
@@ -5083,7 +4971,7 @@
     {
       "key": "mobile/editor-page-390",
       "phase": "mobile",
-      "at": "2026-12-04T09:49:08.529Z",
+      "at": "2026-12-05T05:25:50.868Z",
       "viewport": "390x844",
       "query": "?ribbon=classic",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/mobile/editor-page-390.png",
@@ -5108,17 +4996,17 @@
     {
       "key": "dark/word-home-1440",
       "phase": "dark",
-      "at": "2026-12-04T09:49:34.561Z",
+      "at": "2026-12-05T05:26:17.362Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=view&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/word-home-1440.png",
       "error": null,
-      "nodeCount": 335,
+      "nodeCount": 329,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 28,
+          "11px": 26,
           "12px": 22,
           "10px": 6,
           "29px": 1,
@@ -5129,8 +5017,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 75,
-          "contrast": 62
+          "text": 73,
+          "contrast": 60
         }
       },
       "violations": [
@@ -5196,24 +5084,24 @@
     {
       "key": "dark/titlebar-1440",
       "phase": "dark",
-      "at": "2026-12-04T09:49:35.784Z",
+      "at": "2026-12-05T05:26:18.609Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=view&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/titlebar-1440.png",
       "error": null,
-      "nodeCount": 36,
+      "nodeCount": 30,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 1,
-          "11px": 3
+          "11px": 1
         },
         "radii": {
           "4px": 2
         },
         "checked": {
-          "text": 4,
-          "contrast": 4
+          "text": 2,
+          "contrast": 2
         }
       },
       "violations": []
@@ -5221,7 +5109,7 @@
     {
       "key": "dark/tabstrip-1440",
       "phase": "dark",
-      "at": "2026-12-04T09:49:36.591Z",
+      "at": "2026-12-05T05:26:19.314Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&tab=view&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/tabstrip-1440.png",
@@ -5247,18 +5135,18 @@
     {
       "key": "dark/ribbon-home-1440",
       "phase": "dark",
-      "at": "2026-12-04T09:49:37.734Z",
+      "at": "2026-12-05T05:26:20.483Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/ribbon-home-1440.png",
       "error": null,
-      "nodeCount": 502,
+      "nodeCount": 490,
       "overflowX": 0,
       "stats": {
         "fontSizes": {
           "13px": 12,
-          "11px": 24,
-          "12px": 22,
+          "11px": 20,
+          "12px": 20,
           "10px": 7,
           "29px": 1,
           "24px": 6
@@ -5268,8 +5156,8 @@
           "3px": 1
         },
         "checked": {
-          "text": 72,
-          "contrast": 59
+          "text": 66,
+          "contrast": 53
         }
       },
       "violations": [
@@ -5356,62 +5244,6 @@
             "w": 24,
             "h": 10
           }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word.op-shell-dark > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op",
-          "value": "gap: 1px",
-          "expected": "even px (2px grid)",
-          "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
-          "rect": {
-            "x": 831,
-            "y": 88,
-            "w": 362,
-            "h": 56
-          }
-        },
-        {
-          "rule": "spacing-off-grid",
-          "severity": "Low",
-          "selector": "op-office-webapp-app > div.op-office-root.op-shell-word.op-shell-dark > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op",
-          "value": "gap: 1px",
-          "expected": "even px (2px grid)",
-          "text": "Tìm",
-          "rect": {
-            "x": 1206,
-            "y": 78,
-            "w": 80,
-            "h": 24
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "Low",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
-          "value": "20x10",
-          "expected": ">= 20px",
-          "text": "",
-          "rect": {
-            "x": 1261,
-            "y": 85,
-            "w": 20,
-            "h": 10
-          }
-        },
-        {
-          "rule": "hit-target-small",
-          "severity": "Low",
-          "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(3) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
-          "value": "20x10",
-          "expected": ">= 20px",
-          "text": "",
-          "rect": {
-            "x": 1266,
-            "y": 137,
-            "w": 20,
-            "h": 10
-          }
         }
       ],
       "annotated": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/ribbon-home-1440-annotated.png"
@@ -5419,7 +5251,7 @@
     {
       "key": "dark/panel-find-1440",
       "phase": "dark",
-      "at": "2026-12-04T09:49:39.565Z",
+      "at": "2026-12-05T05:26:22.305Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&dark=1&drawer=find",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/panel-find-1440.png",
@@ -5444,7 +5276,7 @@
     {
       "key": "dark/editor-page-1440",
       "phase": "dark",
-      "at": "2026-12-04T09:49:40.621Z",
+      "at": "2026-12-05T05:26:23.413Z",
       "viewport": "1440x900",
       "query": "?ribbon=classic&dark=1",
       "file": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/visual/dark/editor-page-1440.png",
@@ -5567,70 +5399,6 @@
     {
       "rule": "spacing-off-grid",
       "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row",
-      "value": "gap: 1px",
-      "expected": "even px (2px grid)",
-      "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
-      "rect": {
-        "x": 831,
-        "y": 88,
-        "w": 362,
-        "h": 56
-      },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
-      "value": "gap: 1px",
-      "expected": "even px (2px grid)",
-      "text": "Tìm",
-      "rect": {
-        "x": 1206,
-        "y": 78,
-        "w": 80,
-        "h": 24
-      },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
-      "value": "20x10",
-      "expected": ">= 20px",
-      "text": "",
-      "rect": {
-        "x": 1261,
-        "y": 85,
-        "w": 20,
-        "h": 10
-      },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(3) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
-      "value": "20x10",
-      "expected": ">= 20px",
-      "text": "",
-      "rect": {
-        "x": 1266,
-        "y": 137,
-        "w": 20,
-        "h": 10
-      },
-      "surface": "shell/word-home-1440",
-      "phase": "shell"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(1) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row.op-rb-",
       "value": "gap: 1px",
       "expected": "even px (2px grid)",
@@ -5719,70 +5487,6 @@
         "x": 728,
         "y": 121,
         "w": 24,
-        "h": 10
-      },
-      "surface": "ribbon/home-classic-1440",
-      "phase": "ribbon"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row",
-      "value": "gap: 1px",
-      "expected": "even px (2px grid)",
-      "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
-      "rect": {
-        "x": 831,
-        "y": 88,
-        "w": 362,
-        "h": 56
-      },
-      "surface": "ribbon/home-classic-1440",
-      "phase": "ribbon"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of",
-      "value": "gap: 1px",
-      "expected": "even px (2px grid)",
-      "text": "Tìm",
-      "rect": {
-        "x": 1206,
-        "y": 78,
-        "w": 80,
-        "h": 24
-      },
-      "surface": "ribbon/home-classic-1440",
-      "phase": "ribbon"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
-      "value": "20x10",
-      "expected": ">= 20px",
-      "text": "",
-      "rect": {
-        "x": 1261,
-        "y": 85,
-        "w": 20,
-        "h": 10
-      },
-      "surface": "ribbon/home-classic-1440",
-      "phase": "ribbon"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(3) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
-      "value": "20x10",
-      "expected": ">= 20px",
-      "text": "",
-      "rect": {
-        "x": 1266,
-        "y": 137,
-        "w": 20,
         "h": 10
       },
       "surface": "ribbon/home-classic-1440",
@@ -5922,11 +5626,11 @@
       "selector": "op-office-webapp-app > div.op-office-root.op-shell-word > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(2) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row.op-rb-",
       "value": "gap: 1px",
       "expected": "even px (2px grid)",
-      "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
+      "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28",
       "rect": {
         "x": 162,
         "y": 88,
-        "w": 362,
+        "w": 232,
         "h": 74
       },
       "surface": "ribbon/design-classic-1440",
@@ -5940,7 +5644,7 @@
       "expected": "even px (2px grid)",
       "text": "Màu nền trangViền trangWatermark",
       "rect": {
-        "x": 537,
+        "x": 407,
         "y": 88,
         "w": 185,
         "h": 74
@@ -8075,70 +7779,6 @@
       },
       "surface": "dark/ribbon-home-1440",
       "phase": "dark"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word.op-shell-dark > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(5) > div.op-rb-group-body:nth-of-type(1) > div.op",
-      "value": "gap: 1px",
-      "expected": "even px (2px grid)",
-      "text": "ThườngCalibri, 11Không giãn cáchCalibri, 11Tiêu đề lớnCalibri, 28Phụ đềCalibri, ",
-      "rect": {
-        "x": 831,
-        "y": 88,
-        "w": 362,
-        "h": 56
-      },
-      "surface": "dark/ribbon-home-1440",
-      "phase": "dark"
-    },
-    {
-      "rule": "spacing-off-grid",
-      "severity": "Low",
-      "selector": "op-office-webapp-app > div.op-office-root.op-shell-word.op-shell-dark > div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op",
-      "value": "gap: 1px",
-      "expected": "even px (2px grid)",
-      "text": "Tìm",
-      "rect": {
-        "x": 1206,
-        "y": 78,
-        "w": 80,
-        "h": 24
-      },
-      "surface": "dark/ribbon-home-1440",
-      "phase": "dark"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(1) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
-      "value": "20x10",
-      "expected": ">= 20px",
-      "text": "",
-      "rect": {
-        "x": 1261,
-        "y": 85,
-        "w": 20,
-        "h": 10
-      },
-      "surface": "dark/ribbon-home-1440",
-      "phase": "dark"
-    },
-    {
-      "rule": "hit-target-small",
-      "severity": "Low",
-      "selector": "div.op-ribbon.op-ribbon-word > div.op-rb-group:nth-of-type(6) > div.op-rb-group-body:nth-of-type(1) > div.op-rb-row:nth-of-type(3) > span.op-rb-split > button.op-rb-caret:nth-of-ty",
-      "value": "20x10",
-      "expected": ">= 20px",
-      "text": "",
-      "rect": {
-        "x": 1266,
-        "y": 137,
-        "w": 20,
-        "h": 10
-      },
-      "surface": "dark/ribbon-home-1440",
-      "phase": "dark"
     }
   ],
   "scores": [
@@ -8221,7 +7861,7 @@
   "consoleErrors": [],
   "phases": {
     "summary": {
-      "finishedAt": "2026-12-04T09:49:41.882Z"
+      "finishedAt": "2026-12-05T05:26:24.644Z"
     },
     "inspect": {
       "shells": [
@@ -8760,10 +8400,10 @@
     },
     "shell": {
       "title": "",
-      "finishedAt": "2026-12-04T09:42:57.661Z"
+      "finishedAt": "2026-12-05T05:19:39.528Z"
     },
     "ribbon": {
-      "finishedAt": "2026-12-04T09:44:56.298Z"
+      "finishedAt": "2026-12-05T05:21:39.782Z"
     },
     "panels": {
       "opened": 46,
@@ -8823,7 +8463,7 @@
         "splitCells"
       ],
       "source": "route-driven state: history.pushState + popstate (?drawer=), the app own F5/Back-Forward path",
-      "finishedAt": "2026-12-04T09:46:33.958Z"
+      "finishedAt": "2026-12-05T05:23:16.753Z"
     },
     "dialogs": {
       "popoverRoot": "op-popover",
@@ -8831,45 +8471,37 @@
       "launcherCount": 5,
       "launcherOpens": "op-comments-panel op-clipboard-pane",
       "shareRoot": "op-popover",
-      "finishedAt": "2026-12-04T09:47:19.096Z"
+      "finishedAt": "2026-12-05T05:24:02.912Z"
     },
     "editor": {
       "headerCount": 1,
       "table": true,
-      "finishedAt": "2026-12-04T09:48:05.306Z"
+      "finishedAt": "2026-12-05T05:24:48.918Z"
     },
     "states": {
-      "finishedAt": "2026-12-04T09:48:34.225Z"
+      "finishedAt": "2026-12-05T05:25:16.462Z"
     },
     "mobile": {
-      "finishedAt": "2026-12-04T09:49:08.535Z"
+      "finishedAt": "2026-12-05T05:25:50.875Z"
     },
     "dark": {
       "shellDark": true,
-      "finishedAt": "2026-12-04T09:49:40.629Z"
+      "finishedAt": "2026-12-05T05:26:23.433Z"
     }
   },
   "summary": {
     "surfaces": 116,
     "screenshots": 116,
     "annotated": 29,
-    "violations": 167,
+    "violations": 155,
     "byRule": {
-      "spacing-off-grid": 105,
-      "hit-target-small": 62
+      "spacing-off-grid": 99,
+      "hit-target-small": 56
     },
     "bySeverity": {
-      "Low": 167
+      "Low": 155
     },
     "worstSurfaces": [
-      [
-        "shell/word-home-1440",
-        10
-      ],
-      [
-        "ribbon/home-classic-1440",
-        10
-      ],
       [
         "ribbon/layout-classic-1440",
         10
@@ -8887,16 +8519,20 @@
         10
       ],
       [
-        "dark/ribbon-home-1440",
-        10
-      ],
-      [
         "ribbon/layout-classic-1024",
         8
       ],
       [
         "ribbon/insert-single-1440",
         7
+      ],
+      [
+        "shell/word-home-1440",
+        6
+      ],
+      [
+        "ribbon/home-classic-1440",
+        6
       ],
       [
         "ribbon/home-classic-1280",
@@ -8908,6 +8544,10 @@
       ],
       [
         "ribbon/review-single-1440",
+        6
+      ],
+      [
+        "dark/ribbon-home-1440",
         6
       ],
       [
@@ -8929,9 +8569,9 @@
   "gate": {
     "failOn": "high",
     "baseline": "docs\\sprints\\sprint_12_office_webapp\\08_testing\\evidence\\visual\\baseline.json",
-    "scoped": 167,
+    "scoped": 155,
     "bySeverity": {
-      "low": 167
+      "low": 155
     },
     "newVsBaseline": 0,
     "blocking": 0,

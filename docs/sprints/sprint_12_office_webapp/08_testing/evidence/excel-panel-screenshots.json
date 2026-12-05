@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-12-05T05:49:37.497Z",
+  "viewport": "1440x900",
+  "captured": [
+    {
+      "name": "format",
+      "file": "screen-excel-panel-format.png",
+      "rendered": true
+    },
+    {
+      "name": "data",
+      "file": "screen-excel-panel-data.png",
+      "rendered": true
+    },
+    {
+      "name": "cf",
+      "file": "screen-excel-panel-cf.png",
+      "rendered": true
+    },
+    {
+      "name": "table",
+      "file": "screen-excel-panel-table.png",
+      "rendered": true
+    },
+    {
+      "name": "pivot",
+      "file": "screen-excel-panel-pivot.png",
+      "rendered": true
+    },
+    {
+      "name": "chart",
+      "file": "screen-excel-panel-chart.png",
+      "rendered": true
+    },
+    {
+      "name": "dv",
+      "file": "screen-excel-panel-dv.png",
+      "rendered": true
+    },
+    {
+      "name": "comments",
+      "file": "screen-excel-panel-comments.png",
+      "rendered": true
+    },
+    {
+      "name": "stats",
+      "file": "screen-excel-panel-stats.png",
+      "rendered": true
+    },
+    {
+      "name": "review-spelling",
+      "file": "screen-excel-panel-review-spelling.png",
+      "rendered": true
+    },
+    {
+      "name": "review-a11y",
+      "file": "screen-excel-panel-review-a11y.png",
+      "rendered": true
+    },
+    {
+      "name": "review-perf",
+      "file": "screen-excel-panel-review-perf.png",
+      "rendered": true
+    },
+    {
+      "name": "protect",
+      "file": "screen-excel-panel-protect.png",
+      "rendered": true
+    },
+    {
+      "name": "nav",
+      "file": "screen-excel-panel-nav.png",
+      "rendered": true
+    },
+    {
+      "name": "immersive",
+      "file": "screen-excel-panel-immersive.png",
+      "rendered": true
+    },
+    {
+      "name": "eval",
+      "file": "screen-excel-panel-eval.png",
+      "rendered": true
+    },
+    {
+      "name": "watch",
+      "file": "screen-excel-panel-watch.png",
+      "rendered": true
+    }
+  ]
+}

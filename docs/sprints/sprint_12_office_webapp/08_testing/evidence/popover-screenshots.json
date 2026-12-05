@@ -1,0 +1,491 @@
+{
+  "generatedAt": "2026-12-05T06:00:32.028Z",
+  "viewport": "1440x900",
+  "word": [
+    {
+      "app": "word",
+      "tab": "Trang chủ",
+      "id": "Phông chữ",
+      "title": "Phông chữ",
+      "file": "screen-word-popover-home-ph-ng-ch.png"
+    },
+    {
+      "app": "word",
+      "tab": "Trang chủ",
+      "id": "Phông chữ",
+      "title": "Phông chữ",
+      "file": "screen-word-popover-home-ph-ng-ch.png"
+    },
+    {
+      "app": "word",
+      "tab": "Trang chủ",
+      "id": "Cỡ chữ",
+      "title": "Cỡ chữ",
+      "file": "screen-word-popover-home-c-ch.png"
+    },
+    {
+      "app": "word",
+      "tab": "Trang chủ",
+      "id": "highlight",
+      "title": "Tô sáng",
+      "file": "screen-word-popover-home-highlight.png"
+    },
+    {
+      "app": "word",
+      "tab": "Trang chủ",
+      "id": "fontColor",
+      "title": "Màu chữ",
+      "file": "screen-word-popover-home-fontcolor.png"
+    },
+    {
+      "app": "word",
+      "tab": "Trang chủ",
+      "id": "alignMenu",
+      "title": "Căn lề",
+      "file": "screen-word-popover-home-alignmenu.png"
+    },
+    {
+      "app": "word",
+      "tab": "Trang chủ",
+      "id": "spacingMenu",
+      "title": "Giãn dòng",
+      "file": "screen-word-popover-home-spacingmenu.png"
+    },
+    {
+      "app": "word",
+      "tab": "Trang chủ",
+      "id": "bordersMenu",
+      "title": "Viền đoạn",
+      "file": "screen-word-popover-home-bordersmenu.png"
+    },
+    {
+      "app": "word",
+      "tab": "Trang chủ",
+      "id": "shading",
+      "title": "Tô nền đoạn",
+      "file": "screen-word-popover-home-shading.png"
+    },
+    {
+      "app": "word",
+      "tab": "Trang chủ",
+      "id": "styles",
+      "title": "Kiểu đoạn",
+      "file": "screen-word-popover-home-styles.png"
+    },
+    {
+      "app": "word",
+      "tab": "Trang chủ",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-word-popover-home-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "word",
+      "tab": "Chèn",
+      "id": "table",
+      "title": "Chèn bảng",
+      "file": "screen-word-popover-insert-table.png"
+    },
+    {
+      "app": "word",
+      "tab": "Chèn",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-word-popover-insert-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "word",
+      "tab": "Vẽ",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-word-popover-draw-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "word",
+      "tab": "Thiết kế",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-word-popover-design-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "word",
+      "tab": "Bố cục",
+      "id": "marginsMenu",
+      "title": "Lề",
+      "file": "screen-word-popover-layout-marginsmenu.png"
+    },
+    {
+      "app": "word",
+      "tab": "Bố cục",
+      "id": "orientationMenu",
+      "title": "Hướng giấy",
+      "file": "screen-word-popover-layout-orientationmenu.png"
+    },
+    {
+      "app": "word",
+      "tab": "Bố cục",
+      "id": "pageSizeMenu",
+      "title": "Khổ giấy",
+      "file": "screen-word-popover-layout-pagesizemenu.png"
+    },
+    {
+      "app": "word",
+      "tab": "Bố cục",
+      "id": "columnsMenu",
+      "title": "Cột",
+      "file": "screen-word-popover-layout-columnsmenu.png"
+    },
+    {
+      "app": "word",
+      "tab": "Bố cục",
+      "id": "breaksMenu",
+      "title": "Ngắt",
+      "file": "screen-word-popover-layout-breaksmenu.png"
+    },
+    {
+      "app": "word",
+      "tab": "Bố cục",
+      "id": "lineNumbers",
+      "title": "Số dòng",
+      "file": "screen-word-popover-layout-linenumbers.png"
+    },
+    {
+      "app": "word",
+      "tab": "Bố cục",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-word-popover-layout-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "word",
+      "tab": "Tham chiếu",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-word-popover-references-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "word",
+      "tab": "Thư tín",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-word-popover-mailings-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "word",
+      "tab": "Xem lại",
+      "id": "filterComments",
+      "title": "Lọc",
+      "file": "screen-word-popover-review-filtercomments.png"
+    },
+    {
+      "app": "word",
+      "tab": "Xem lại",
+      "id": "markup",
+      "title": "Hiển thị đánh dấu",
+      "file": "screen-word-popover-review-markup.png"
+    },
+    {
+      "app": "word",
+      "tab": "Xem lại",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-word-popover-review-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "word",
+      "tab": "Xem",
+      "id": "zoom",
+      "title": "Thu phóng",
+      "file": "screen-word-popover-view-zoom.png"
+    },
+    {
+      "app": "word",
+      "tab": "Xem",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-word-popover-view-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "word",
+      "tab": "Trợ giúp",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-word-popover-help-hi-n-th-ribbon.png"
+    }
+  ],
+  "excel": [
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "excelPasteSpecial",
+      "title": "Dán đặc biệt",
+      "file": "screen-excel-popover-home-excelpastespecial.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "Phông chữ ô",
+      "title": "Phông chữ ô",
+      "file": "screen-excel-popover-home-ph-ng-ch.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "Phông chữ ô",
+      "title": "Phông chữ ô",
+      "file": "screen-excel-popover-home-ph-ng-ch.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "Cỡ chữ ô",
+      "title": "Cỡ chữ ô",
+      "file": "screen-excel-popover-home-c-ch.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "Cỡ chữ ô",
+      "title": "Cỡ chữ ô",
+      "file": "screen-excel-popover-home-c-ch.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "excelBorders",
+      "title": "Đường viền",
+      "file": "screen-excel-popover-home-excelborders.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "excelFillColor",
+      "title": "Màu nền",
+      "file": "screen-excel-popover-home-excelfillcolor.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "excelFontColor",
+      "title": "Màu chữ",
+      "file": "screen-excel-popover-home-excelfontcolor.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "Gộp ô & Hướng chữ",
+      "title": "Gộp ô & Hướng chữ",
+      "file": "screen-excel-popover-home-g-p-h-ng-ch.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "Định dạng số",
+      "title": "Định dạng số",
+      "file": "screen-excel-popover-home-nh-d-ng-s.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "Định dạng số",
+      "title": "Định dạng số",
+      "file": "screen-excel-popover-home-nh-d-ng-s.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "excelCellStyles",
+      "title": "Kiểu ô",
+      "file": "screen-excel-popover-home-excelcellstyles.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "excelInsert",
+      "title": "Chèn",
+      "file": "screen-excel-popover-home-excelinsert.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "excelDelete",
+      "title": "Xóa",
+      "file": "screen-excel-popover-home-exceldelete.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "excelAutoSum",
+      "title": "AutoSum",
+      "file": "screen-excel-popover-home-excelautosum.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "excelClear",
+      "title": "Xóa",
+      "file": "screen-excel-popover-home-excelclear.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "excelSort",
+      "title": "Sắp xếp & Lọc",
+      "file": "screen-excel-popover-home-excelsort.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trang chủ",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-excel-popover-home-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Chèn",
+      "id": "excelShapes",
+      "title": "Hình khối",
+      "file": "screen-excel-popover-insert-excelshapes.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Chèn",
+      "id": "excelSparkline",
+      "title": "Biểu đồ mini",
+      "file": "screen-excel-popover-insert-excelsparkline.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Chèn",
+      "id": "excelHyperlink",
+      "title": "Liên kết",
+      "file": "screen-excel-popover-insert-excelhyperlink.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Chèn",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-excel-popover-insert-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Vẽ",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-excel-popover-draw-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Bố cục trang",
+      "id": "excelThemes",
+      "title": "Chủ đề",
+      "file": "screen-excel-popover-page-layout-excelthemes.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Bố cục trang",
+      "id": "excelMargins",
+      "title": "Lề",
+      "file": "screen-excel-popover-page-layout-excelmargins.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Bố cục trang",
+      "id": "excelOrientation",
+      "title": "Hướng giấy",
+      "file": "screen-excel-popover-page-layout-excelorientation.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Bố cục trang",
+      "id": "excelPaperSize",
+      "title": "Khổ giấy",
+      "file": "screen-excel-popover-page-layout-excelpapersize.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Bố cục trang",
+      "id": "excelPrintTitles",
+      "title": "Tiêu đề lặp lại khi in",
+      "file": "screen-excel-popover-page-layout-excelprinttitles.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Bố cục trang",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-excel-popover-page-layout-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Công thức",
+      "id": "excelInsertFn",
+      "title": "Chèn hàm",
+      "file": "screen-excel-popover-formulas-excelinsertfn.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Công thức",
+      "id": "",
+      "title": "AutoSum",
+      "file": "screen-excel-popover-formulas-autosum.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Công thức",
+      "id": "",
+      "title": "Nhóm hàm",
+      "file": "screen-excel-popover-formulas-nh-m-h-m.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Công thức",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-excel-popover-formulas-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Dữ liệu",
+      "id": "",
+      "title": "Lọc theo giá trị",
+      "file": "screen-excel-popover-data-l-c-theo-gi-tr.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Dữ liệu",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-excel-popover-data-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Xem lại",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-excel-popover-review-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Xem",
+      "id": "",
+      "title": "Cố định ngăn",
+      "file": "screen-excel-popover-view-c-nh-ng-n.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Xem",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-excel-popover-view-hi-n-th-ribbon.png"
+    },
+    {
+      "app": "excel",
+      "tab": "Trợ giúp",
+      "id": "Hiển thị ribbon",
+      "title": "Hiển thị ribbon",
+      "file": "screen-excel-popover-help-hi-n-th-ribbon.png"
+    }
+  ]
+}

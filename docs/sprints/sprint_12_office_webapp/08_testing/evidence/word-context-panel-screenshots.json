@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-05T05:53:07.546Z",
+  "viewport": "1440x900",
+  "captured": [
+    {
+      "id": "insertTable",
+      "file": "screen-word-panel-insertTable.png",
+      "rendered": true
+    },
+    {
+      "id": "splitCells",
+      "file": "screen-word-panel-splitCells.png",
+      "rendered": true,
+      "cellClicked": true,
+      "splitClicked": 1
+    },
+    {
+      "id": "formatPicture",
+      "file": "screen-word-panel-formatPicture.png",
+      "rendered": true,
+      "imageClicked": {
+        "clicked": true,
+        "src": "blob:http://127.0.0.1:61070/ab909665-e7f"
+      }
+    },
+    {
+      "id": "arrange",
+      "file": "screen-word-panel-arrange.png",
+      "rendered": true
+    }
+  ]
+}
