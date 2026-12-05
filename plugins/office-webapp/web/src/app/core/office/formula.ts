@@ -755,12 +755,14 @@ function defineSpecial(name: string, fn: SpecialFormFunction): void {
 
 const round = (value: number, digits = 0): number => {
   const factor = Math.pow(10, digits);
-  return Math.round(value * factor) / factor;
+  const scaled = value * factor;
+  // Excel rounds halves away from zero; Math.round(-2.5) would give -2.
+  return (Math.sign(scaled) * Math.round(Math.abs(scaled))) / factor;
 };
 const asNumbers = (args: EvalValue[]): number[] | FormulaError => numbers(args);
 
 define('SUM', (args) => { const values = asNumbers(args); return isFormulaError(values) ? values : values.reduce((a, b) => a + b, 0); });
-define('PRODUCT', (args) => { const values = asNumbers(args); return isFormulaError(values) ? values : values.reduce((a, b) => a * b, 1); });
+define('PRODUCT', (args) => { const values = asNumbers(args); return isFormulaError(values) ? values : values.length ? values.reduce((a, b) => a * b, 1) : ERR.value(); });
 define('AVERAGE', (args) => { const values = asNumbers(args); if (isFormulaError(values)) return values; return values.length ? values.reduce((a, b) => a + b, 0) / values.length : ERR.div0(); });
 define('MIN', (args) => { const values = asNumbers(args); return isFormulaError(values) ? values : values.length ? Math.min(...values) : 0; });
 define('MAX', (args) => { const values = asNumbers(args); return isFormulaError(values) ? values : values.length ? Math.max(...values) : 0; });
@@ -796,21 +798,35 @@ const mathFn = (count: number, defaults: number[], fn: (...values: number[]) => 
 
 define('ABS', mathFn(1, [], Math.abs));
 define('INT', mathFn(1, [], Math.floor));
-define('TRUNC', mathFn(1, [], Math.trunc));
+define('TRUNC', (args) => {
+  const value = numeric(one(args, 0));
+  const digits = one(args, 1) === null ? 0 : numeric(one(args, 1));
+  if (isFormulaError(value)) return value;
+  if (isFormulaError(digits)) return digits;
+  const factor = Math.pow(10, digits);
+  return Math.trunc(value * factor) / factor;
+});
 define('SIGN', mathFn(1, [], Math.sign));
 define('SQRT', (args) => { const values = argsToNumbers(args, 1); return isFormulaError(values) ? values : values[0] < 0 ? ERR.num() : Math.sqrt(values[0]); });
 define('POWER', mathFn(2, [], Math.pow));
-define('MOD', (args) => { const values = argsToNumbers(args, 2); return isFormulaError(values) ? values : values[1] === 0 ? ERR.div0() : values[0] % values[1]; });
+define('MOD', (args) => {
+  const values = argsToNumbers(args, 2);
+  if (isFormulaError(values)) return values;
+  // Excel's result takes the divisor's sign (MOD(-3,2)=1, MOD(3,-2)=-1).
+  return values[1] === 0 ? ERR.div0() : values[0] - values[1] * Math.floor(values[0] / values[1]);
+});
 define('ROUND', (args) => { const values = argsToNumbers(args, 2, [0, 0]); return isFormulaError(values) ? values : round(values[0], values[1]); });
 define('ROUNDUP', (args) => {
   const values = argsToNumbers(args, 2, [0, 0]); if (isFormulaError(values)) return values;
   const factor = Math.pow(10, values[1]);
-  return Math.ceil(values[0] * factor) / factor;
+  // Away from zero, so ROUNDUP(-1.2,0) is -2.
+  return (Math.sign(values[0]) * Math.ceil(Math.abs(values[0]) * factor)) / factor;
 });
 define('ROUNDDOWN', (args) => {
   const values = argsToNumbers(args, 2, [0, 0]); if (isFormulaError(values)) return values;
   const factor = Math.pow(10, values[1]);
-  return Math.floor(values[0] * factor) / factor;
+  // Toward zero, so ROUNDDOWN(-1.8,0) is -1.
+  return (Math.sign(values[0]) * Math.floor(Math.abs(values[0]) * factor)) / factor;
 });
 define('CEILING', (args) => {
   const values = argsToNumbers(args, 2, [0, 1]); if (isFormulaError(values)) return values;
@@ -931,9 +947,44 @@ defineSpecial('IFS', (argNodes, ctx, evalArg) => {
   }
   return ERR.na();
 });
-define('AND', (args) => flatten(args).every((value) => isFormulaError(value) ? false : Boolean(value)));
-define('OR', (args) => flatten(args).some((value) => isFormulaError(value) ? false : Boolean(value)));
-define('XOR', (args) => flatten(args).filter((value) => !isFormulaError(value) && Boolean(value)).length % 2 === 1);
+const logicalValues = (args: EvalValue[]): boolean[] | FormulaError => {
+  const result: boolean[] = [];
+  // Excel ignores text/empty cells inside a range but rejects invalid literal
+  // text; keeping the distinction avoids #VALUE! for AND(A1:A10) with headers.
+  const fromRange = (value: FormulaValue): FormulaError | null => {
+    if (isFormulaError(value)) return value;
+    if (typeof value === 'boolean') result.push(value);
+    else if (typeof value === 'number') result.push(value !== 0);
+    return null;
+  };
+  for (const arg of args) {
+    if (isRange(arg)) {
+      for (const row of arg.rows) {
+        for (const value of row) {
+          const error = fromRange(value);
+          if (error) return error;
+        }
+      }
+      continue;
+    }
+    const value = arg as FormulaValue;
+    if (isFormulaError(value)) return value;
+    if (typeof value === 'boolean') result.push(value);
+    else if (typeof value === 'number') result.push(value !== 0);
+    else if (value === null) continue;
+    else if (typeof value === 'string') {
+      const upper = value.trim().toUpperCase();
+      if (upper === 'TRUE') result.push(true);
+      else if (upper === 'FALSE') result.push(false);
+      // Excel ignores text that is not a logical value; if nothing remains
+      // the function returns #VALUE!.
+    }
+  }
+  return result.length ? result : ERR.value();
+};
+define('AND', (args) => { const values = logicalValues(args); return isFormulaError(values) ? values : values.every(Boolean); });
+define('OR', (args) => { const values = logicalValues(args); return isFormulaError(values) ? values : values.some(Boolean); });
+define('XOR', (args) => { const values = logicalValues(args); return isFormulaError(values) ? values : values.filter(Boolean).length % 2 === 1; });
 define('NOT', (args) => !Boolean(one(args)));
 define('TRUE', () => true);
 define('FALSE', () => false);
@@ -1000,8 +1051,15 @@ define('TEXT', (args) => {
   const value = one(args, 0); const format = text(one(args, 1));
   if (isFormulaError(value)) return value;
   if (typeof value === 'number') {
+    if (/%/.test(format)) {
+      const decimals = (/\.(0+)/.exec(format)?.[1] ?? '').length;
+      return `${(value * 100).toFixed(decimals)}%`;
+    }
+    if (/#,##0/.test(format)) {
+      const decimals = (/\.(0+)/.exec(format)?.[1] ?? '').length;
+      return value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
     if (/0\.0+/.test(format)) return value.toFixed((format.split('.')[1] ?? '').length);
-    if (/#,##0/.test(format)) return value.toLocaleString('en-US', { maximumFractionDigits: 0 });
     if (/[yYmMdD]/.test(format)) return formatDate(value, format);
   }
   return text(value);
@@ -1085,8 +1143,16 @@ function formatDate(serial: number, format: string): string {
   return format.replace(/yyyy/g, yyyy).replace(/mm/g, mm).replace(/dd/g, dd);
 }
 
-define('TODAY', () => toSerial(new Date()));
-define('NOW', () => toSerial(new Date()));
+const localSerialNow = (): number => {
+  const now = new Date();
+  // Excel's NOW/TODAY use the machine's local wall-clock date, not UTC.
+  return toSerial(new Date(Date.UTC(
+    now.getFullYear(), now.getMonth(), now.getDate(),
+    now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds(),
+  )));
+};
+define('TODAY', () => Math.floor(localSerialNow()));
+define('NOW', () => localSerialNow());
 define('DATE', (args) => toSerial(new Date(Date.UTC(numeric(one(args, 0)) as number, (numeric(one(args, 1)) as number) - 1, numeric(one(args, 2)) as number))));
 define('YEAR', (args) => { const d = dateArg(one(args)); return isFormulaError(d) ? d : d.getUTCFullYear(); });
 define('MONTH', (args) => { const d = dateArg(one(args)); return isFormulaError(d) ? d : d.getUTCMonth() + 1; });
@@ -1094,19 +1160,49 @@ define('DAY', (args) => { const d = dateArg(one(args)); return isFormulaError(d)
 define('HOUR', (args) => { const d = dateArg(one(args)); return isFormulaError(d) ? d : d.getUTCHours(); });
 define('MINUTE', (args) => { const d = dateArg(one(args)); return isFormulaError(d) ? d : d.getUTCMinutes(); });
 define('SECOND', (args) => { const d = dateArg(one(args)); return isFormulaError(d) ? d : d.getUTCSeconds(); });
-define('WEEKDAY', (args) => { const d = dateArg(one(args)); return isFormulaError(d) ? d : d.getUTCDay() + 1; });
+define('WEEKDAY', (args) => {
+  const d = dateArg(one(args));
+  if (isFormulaError(d)) return d;
+  const type = Number(one(args, 1) ?? 1);
+  const day = d.getUTCDay(); // Sunday = 0
+  // Excel return types: 1 Sunday=1, 2 Monday=1, 3 Monday=0, 11..17 start on
+  // Monday..Sunday with 1..7.
+  if (type === 3) return (day + 6) % 7;
+  const first = type === 2 ? 1 : type >= 11 && type <= 17 ? (type - 10) % 7 : 0;
+  return ((day - first + 7) % 7) + 1;
+});
 define('DAYS', (args) => { const end = dateArg(one(args, 0)); const start = dateArg(one(args, 1)); if (isFormulaError(end)) return end; if (isFormulaError(start)) return start; return Math.round((end.getTime() - start.getTime()) / 86400000); });
-define('EDATE', (args) => { const d = dateArg(one(args, 0)); if (isFormulaError(d)) return d; const result = new Date(d.getTime()); result.setUTCMonth(result.getUTCMonth() + (numeric(one(args, 1)) as number)); return toSerial(result); });
+define('EDATE', (args) => {
+  const d = dateArg(one(args, 0));
+  const months = numeric(one(args, 1));
+  if (isFormulaError(d)) return d;
+  if (isFormulaError(months)) return months;
+  // Excel clamps to the last day of the target month (Jan 31 + 1 = Feb 28),
+  // while setUTCMonth would overflow into March.
+  const year = d.getUTCFullYear();
+  const month = d.getUTCMonth() + months;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return toSerial(new Date(Date.UTC(year, month, Math.min(d.getUTCDate(), lastDay))));
+});
 define('EOMONTH', (args) => { const d = dateArg(one(args, 0)); if (isFormulaError(d)) return d; const result = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + (numeric(one(args, 1)) as number) + 1, 0)); return toSerial(result); });
 
-define('ISBLANK', (args) => one(args) === null || one(args) === '');
+// Excel: ISBLANK is TRUE only for an empty cell, never for a cell holding an
+// empty string (e.g. ="" or ISBLANK("") both return FALSE).
+define('ISBLANK', (args) => one(args) === null);
 define('ISERROR', (args) => isFormulaError(one(args)));
 define('ISNUMBER', (args) => typeof one(args) === 'number');
 define('ISTEXT', (args) => typeof one(args) === 'string');
 define('ISLOGICAL', (args) => typeof one(args) === 'boolean');
 define('ISEVEN', (args) => { const n = numeric(one(args)); return isFormulaError(n) ? n : n % 2 === 0; });
 define('ISODD', (args) => { const n = numeric(one(args)); return isFormulaError(n) ? n : Math.abs(n % 2) === 1; });
-define('N', (args) => numeric(one(args)));
+define('N', (args) => {
+  const value = one(args);
+  if (isFormulaError(value)) return value;
+  if (typeof value === 'number') return value;
+  if (typeof value === 'boolean') return value ? 1 : 0;
+  if (value === null) return 0;
+  return 0; // Excel N(text) = 0
+});
 
 define('FV', (args) => {
   const rate = numeric(one(args, 0)) as number; const nper = numeric(one(args, 1)) as number;
@@ -1164,7 +1260,7 @@ define('PERMUT', (args) => { const n = numeric(one(args, 0)) as number; const k 
 define('MULTINOMIAL', (args) => { const v = numbers(args); return isFormulaError(v) ? v : factorial(v.reduce((s, x) => s + x, 0)) / v.reduce((p, x) => p * factorial(x), 1); });
 define('QUOTIENT', (args) => { const a = numeric(one(args, 0)) as number; const b = numeric(one(args, 1)) as number; return b === 0 ? ERR.div0() : Math.trunc(a / b); });
 define('EVEN', (args) => { const n = numeric(one(args)); return isFormulaError(n) ? n : Math.sign(n) * Math.ceil(Math.abs(n) / 2) * 2; });
-define('ODD', (args) => { const n = numeric(one(args)); if (isFormulaError(n)) return n; const abs = Math.abs(n); const rounded = abs % 2 === 0 ? abs + 1 : abs; return Math.sign(n) * rounded; });
+define('ODD', (args) => { const n = numeric(one(args)); if (isFormulaError(n)) return n; const abs = Math.ceil(Math.abs(n)); const rounded = abs % 2 === 0 ? abs + 1 : abs; return Math.sign(n) * rounded; });
 define('MROUND', (args) => { const n = numeric(one(args, 0)) as number; const m = numeric(one(args, 1)) as number; return m === 0 ? 0 : Math.round(n / m) * m; });
 define('RAND', () => Math.random());
 define('RANDBETWEEN', (args) => { const low = numeric(one(args, 0)) as number; const high = numeric(one(args, 1)) as number; return Math.floor(Math.random() * (high - low + 1)) + low; });
@@ -1211,11 +1307,22 @@ const percentile = (v: number[], p: number): number => {
   const low = Math.floor(index); const high = Math.ceil(index);
   return sorted[low] + (sorted[high] - sorted[low]) * (index - low);
 };
+const percentileExclusive = (v: number[], p: number): number => {
+  if (!(p > 0 && p < 1)) return Number.NaN;
+  const sorted = [...v].sort((a, b) => a - b);
+  const rank = (sorted.length + 1) * p;
+  if (rank <= 0 || rank >= sorted.length + 1) return Number.NaN;
+  const lower = Math.floor(rank) - 1;
+  const fraction = rank - Math.floor(rank);
+  const a = sorted[lower];
+  const b = sorted[lower + 1] ?? a;
+  return a + (b - a) * fraction;
+};
 define('PERCENTILE.INC', (args) => { const v = numbers(args.slice(0, 1)); if (isFormulaError(v)) return v; return percentile(v, numeric(one(args, 1)) as number); });
-define('PERCENTILE.EXC', (args) => { const v = numbers(args.slice(0, 1)); if (isFormulaError(v)) return v; return percentile(v, numeric(one(args, 1)) as number); });
+define('PERCENTILE.EXC', (args) => { const v = numbers(args.slice(0, 1)); if (isFormulaError(v)) return v; const value = percentileExclusive(v, numeric(one(args, 1)) as number); return Number.isFinite(value) ? value : ERR.num(); });
 define('PERCENTILE', (args) => { const v = numbers(args.slice(0, 1)); if (isFormulaError(v)) return v; return percentile(v, numeric(one(args, 1)) as number); });
 define('QUARTILE.INC', (args) => { const v = numbers(args.slice(0, 1)); if (isFormulaError(v)) return v; return percentile(v, (numeric(one(args, 1)) as number) / 4); });
-define('QUARTILE.EXC', (args) => { const v = numbers(args.slice(0, 1)); if (isFormulaError(v)) return v; return percentile(v, (numeric(one(args, 1)) as number) / 4); });
+define('QUARTILE.EXC', (args) => { const v = numbers(args.slice(0, 1)); if (isFormulaError(v)) return v; const quart = numeric(one(args, 1)) as number; if (quart < 1 || quart > 3) return ERR.num(); const value = percentileExclusive(v, quart / 4); return Number.isFinite(value) ? value : ERR.num(); });
 define('QUARTILE', (args) => { const v = numbers(args.slice(0, 1)); if (isFormulaError(v)) return v; return percentile(v, (numeric(one(args, 1)) as number) / 4); });
 define('MODE.SNGL', (args) => { const v = numbers(args); if (isFormulaError(v)) return v; const counts = new Map<number, number>(); for (const x of v) counts.set(x, (counts.get(x) ?? 0) + 1); let best = 0; let bestCount = 0; counts.forEach((count, value) => { if (count > bestCount) { best = value; bestCount = count; } }); return bestCount > 1 ? best : ERR.na(); });
 define('MODE', (args) => { const v = numbers(args); if (isFormulaError(v)) return v; const counts = new Map<number, number>(); for (const x of v) counts.set(x, (counts.get(x) ?? 0) + 1); let best = 0; let bestCount = 0; counts.forEach((count, value) => { if (count > bestCount) { best = value; bestCount = count; } }); return bestCount > 1 ? best : ERR.na(); });
@@ -1295,7 +1402,18 @@ define('CLEAN', (args) => text(one(args, 0)).replace(/[\u0000-\u001f]/g, ''));
 define('T', (args) => typeof one(args, 0) === 'string' ? one(args, 0) : '');
 define('UNICHAR', (args) => String.fromCodePoint(numeric(one(args)) as number));
 define('UNICODE', (args) => text(one(args, 0)).codePointAt(0) ?? ERR.value());
-define('NUMBERVALUE', (args) => { const value = text(one(args, 0)).replace(/\s/g, '').replace(/,/g, ''); const parsed = Number(value); return Number.isFinite(parsed) ? parsed : ERR.value(); });
+define('NUMBERVALUE', (args) => {
+  const raw = text(one(args, 0)).replace(/\s/g, '');
+  const decimalSeparator = args.length > 1 ? text(one(args, 1)) : '.';
+  const groupSeparator = args.length > 2 ? text(one(args, 2)) : ',';
+  const percent = raw.endsWith('%');
+  let value = percent ? raw.slice(0, -1) : raw;
+  if (groupSeparator) value = value.split(groupSeparator).join('');
+  if (decimalSeparator && decimalSeparator !== '.') value = value.split(decimalSeparator).join('.');
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return ERR.value();
+  return percent ? parsed / 100 : parsed;
+});
 define('DOLLAR', (args) => { const value = numeric(one(args, 0)) as number; const digits = one(args, 1) === null ? 2 : numeric(one(args, 1)) as number; return `$${value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`; });
 define('FIXED', (args) => { const value = numeric(one(args, 0)) as number; const digits = one(args, 1) === null ? 2 : numeric(one(args, 1)) as number; return value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }); });
 define('TEXTBEFORE', (args) => { const value = text(one(args, 0)); const delimiter = text(one(args, 1)); const index = value.indexOf(delimiter); return index < 0 ? ERR.na() : value.slice(0, index); });
@@ -1305,7 +1423,22 @@ define('ARRAYTOTEXT', (args) => flatten(args).map((value) => text(value)).join('
 
 define('DATEVALUE', (args) => { const parsed = Date.parse(text(one(args, 0))); return Number.isFinite(parsed) ? toSerial(new Date(parsed)) : ERR.value(); });
 define('TIME', (args) => ((numeric(one(args, 0)) as number) * 3600 + (numeric(one(args, 1)) as number) * 60 + (numeric(one(args, 2)) as number)) / 86400);
-define('TIMEVALUE', (args) => { const parsed = Date.parse(`1970-01-01T${text(one(args, 0))}`); return Number.isFinite(parsed) ? (parsed % 86400000) / 86400000 : ERR.value(); });
+define('TIMEVALUE', (args) => {
+  const raw = text(one(args, 0)).trim();
+  const match = /^(\d{1,2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?\s*(AM|PM)?$/i.exec(raw);
+  if (!match) return ERR.value();
+  let hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const seconds = Number(match[3] ?? 0);
+  const meridiem = match[4]?.toUpperCase();
+  if (meridiem) {
+    if (hours < 1 || hours > 12) return ERR.value();
+    if (meridiem === 'PM' && hours < 12) hours += 12;
+    if (meridiem === 'AM' && hours === 12) hours = 0;
+  }
+  if (hours > 23 || minutes > 59 || seconds >= 60) return ERR.value();
+  return (hours * 3600 + minutes * 60 + seconds) / 86400;
+});
 const isWeekend = (date: Date): boolean => date.getUTCDay() === 0 || date.getUTCDay() === 6;
 const weekendDays = (mask: FormulaValue): number[] => {
   if (typeof mask === 'number') {
@@ -1325,7 +1458,39 @@ const weekendDays = (mask: FormulaValue): number[] => {
 };
 define('WORKDAY', (args) => { let current = dateArg(one(args, 0)); if (isFormulaError(current)) return current; const days = Math.trunc(numeric(one(args, 1)) as number); const holidays = new Set<number>(); flatten([args[2] ?? null]).forEach((value) => { if (typeof value === 'number') holidays.add(value); }); let remaining = Math.abs(days); const step = days < 0 ? -1 : 1; while (remaining > 0) { current = new Date(current.getTime() + step * 86400000); const serial = toSerial(current); if (!isWeekend(current) && !holidays.has(Math.floor(serial))) remaining--; } return toSerial(current); });
 define('NETWORKDAYS', (args) => { const start = dateArg(one(args, 0)); const end = dateArg(one(args, 1)); if (isFormulaError(start)) return start; if (isFormulaError(end)) return end; const holidays = new Set<number>(); flatten([args[2] ?? null]).forEach((value) => { if (typeof value === 'number') holidays.add(value); }); let count = 0; const direction = start <= end ? 1 : -1; const cursor = new Date(start.getTime()); while ((direction > 0 && cursor <= end) || (direction < 0 && cursor >= end)) { if (!isWeekend(cursor) && !holidays.has(Math.floor(toSerial(cursor)))) count += direction; cursor.setUTCDate(cursor.getUTCDate() + direction); } return count; });
-define('YEARFRAC', (args) => { const start = dateArg(one(args, 0)); const end = dateArg(one(args, 1)); if (isFormulaError(start)) return start; if (isFormulaError(end)) return end; return (end.getTime() - start.getTime()) / (365.25 * 86400000); });
+define('YEARFRAC', (args) => {
+  const start = dateArg(one(args, 0));
+  const end = dateArg(one(args, 1));
+  if (isFormulaError(start)) return start;
+  if (isFormulaError(end)) return end;
+  const basis = args.length > 2 ? Number(one(args, 2)) : 0;
+  const actualDays = (end.getTime() - start.getTime()) / 86400000;
+  const days360 = (from: Date, to: Date, european: boolean): number => {
+    let day1 = from.getUTCDate();
+    const day2 = to.getUTCDate();
+    if (european) {
+      day1 = Math.min(day1, 30);
+      return 360 * (to.getUTCFullYear() - from.getUTCFullYear())
+        + 30 * (to.getUTCMonth() - from.getUTCMonth()) + Math.min(day2, 30) - day1;
+    }
+    // US (NASD) 30/360: a 31st start day becomes the 30th, and a 31st end day
+    // becomes the 1st of the next month when the start day is 30/31.
+    const startDay = day1 === 31 ? 30 : day1;
+    const endDay = day2 === 31 && startDay >= 30 ? 1 : day2;
+    // The next-month shift is folded into the month term below.
+    const monthShift = day2 === 31 && startDay >= 30 ? 1 : 0;
+    return 360 * (to.getUTCFullYear() - from.getUTCFullYear())
+      + 30 * (to.getUTCMonth() - from.getUTCMonth() + monthShift) + endDay - startDay;
+  };
+  const daysInYear = (date: Date): number => {
+    const year = date.getUTCFullYear();
+    return new Date(Date.UTC(year, 1, 29)).getUTCDate() === 29 ? 366 : 365;
+  };
+  if (basis === 2) return actualDays / 360;
+  if (basis === 3) return actualDays / 365;
+  if (basis === 1) return actualDays / ((daysInYear(start) + daysInYear(end)) / 2);
+  return days360(start, end, basis === 4) / 360;
+});
 define('WEEKNUM', (args) => { const date = dateArg(one(args, 0)); if (isFormulaError(date)) return date; const start = new Date(Date.UTC(date.getUTCFullYear(), 0, 1)); return Math.ceil(((date.getTime() - start.getTime()) / 86400000 + start.getUTCDay() + 1) / 7); });
 define('ISOWEEKNUM', (args) => { const date = dateArg(one(args, 0)); if (isFormulaError(date)) return date; const target = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())); target.setUTCDate(target.getUTCDate() + 4 - (target.getUTCDay() || 7)); const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1)); return Math.ceil(((target.getTime() - yearStart.getTime()) / 86400000 + 1) / 7); });
 define('DATEDIF', (args) => { const start = dateArg(one(args, 0)); const end = dateArg(one(args, 1)); if (isFormulaError(start)) return start; if (isFormulaError(end)) return end; const unit = text(one(args, 2)).toUpperCase(); if (unit === 'Y') return end.getUTCFullYear() - start.getUTCFullYear(); if (unit === 'M') return (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() - start.getUTCMonth(); if (unit === 'D') return Math.round((end.getTime() - start.getTime()) / 86400000); return ERR.value(); });
@@ -1334,15 +1499,15 @@ define('DAYS360', (args) => { const start = dateArg(one(args, 0)); const end = d
 define('LOOKUP', (args) => { const lookup = one(args, 0); const lookupRange = flatten([args[1] ?? null]); const resultRange: FormulaValue[] = args[2] === undefined || args[2] === null ? lookupRange : flatten([args[2]]); let found: FormulaValue = ERR.na(); let foundIndex = -1; for (let i = 0; i < lookupRange.length; i++) { if (compare(lookupRange[i], lookup) <= 0) { found = resultRange[i] ?? found; foundIndex = i; } } return foundIndex >= 0 ? found : ERR.na(); });
 define('XMATCH', (args) => { const lookup = one(args, 0); const values = flatten([args[1] ?? null]); for (let i = 0; i < values.length; i++) { if (compare(values[i], lookup) === 0) return i + 1; } return ERR.na(); });
 
-define('IPMT', (args) => { const rate = numeric(one(args, 0)) as number; const per = numeric(one(args, 1)) as number; const nper = numeric(one(args, 2)) as number; const pv = numeric(one(args, 3)) as number; const fv = one(args, 4) === null ? 0 : numeric(one(args, 4)) as number; const type = one(args, 5) === null ? 0 : numeric(one(args, 5)) as number; const pmt = rate === 0 ? -(pv + fv) / nper : -(pv * Math.pow(1 + rate, nper) + fv) * rate / (Math.pow(1 + rate, nper) - 1); const balance = rate === 0 ? pv : pv * Math.pow(1 + rate, per - 1) + pmt * (1 + rate * type) * (Math.pow(1 + rate, per - 1) - 1) / rate; return balance * rate; });
-define('PPMT', (args) => { const rate = numeric(one(args, 0)) as number; const per = numeric(one(args, 1)) as number; const nper = numeric(one(args, 2)) as number; const pv = numeric(one(args, 3)) as number; const fv = one(args, 4) === null ? 0 : numeric(one(args, 4)) as number; const type = one(args, 5) === null ? 0 : numeric(one(args, 5)) as number; const pmt = rate === 0 ? -(pv + fv) / nper : -(pv * Math.pow(1 + rate, nper) + fv) * rate / (Math.pow(1 + rate, nper) - 1); const balance = rate === 0 ? pv : pv * Math.pow(1 + rate, per - 1) + pmt * (1 + rate * type) * (Math.pow(1 + rate, per - 1) - 1) / rate; return pmt - balance * rate; });
+define('IPMT', (args) => { const rate = numeric(one(args, 0)) as number; const per = numeric(one(args, 1)) as number; const nper = numeric(one(args, 2)) as number; const pv = numeric(one(args, 3)) as number; const fv = one(args, 4) === null ? 0 : numeric(one(args, 4)) as number; const type = one(args, 5) === null ? 0 : numeric(one(args, 5)) as number; const pmt = rate === 0 ? -(pv + fv) / nper : -(pv * Math.pow(1 + rate, nper) + fv) * rate / (Math.pow(1 + rate, nper) - 1); const balance = rate === 0 ? pv : pv * Math.pow(1 + rate, per - 1) + pmt * (1 + rate * type) * (Math.pow(1 + rate, per - 1) - 1) / rate; return -balance * rate; });
+define('PPMT', (args) => { const rate = numeric(one(args, 0)) as number; const per = numeric(one(args, 1)) as number; const nper = numeric(one(args, 2)) as number; const pv = numeric(one(args, 3)) as number; const fv = one(args, 4) === null ? 0 : numeric(one(args, 4)) as number; const type = one(args, 5) === null ? 0 : numeric(one(args, 5)) as number; const pmt = rate === 0 ? -(pv + fv) / nper : -(pv * Math.pow(1 + rate, nper) + fv) * rate / (Math.pow(1 + rate, nper) - 1); const balance = rate === 0 ? pv : pv * Math.pow(1 + rate, per - 1) + pmt * (1 + rate * type) * (Math.pow(1 + rate, per - 1) - 1) / rate; return pmt + balance * rate; });
 define('NPER', (args) => { const rate = numeric(one(args, 0)) as number; const pmt = numeric(one(args, 1)) as number; const pv = numeric(one(args, 2)) as number; const fv = one(args, 3) === null ? 0 : numeric(one(args, 3)) as number; if (rate === 0) return -(pv + fv) / pmt; return Math.log((pmt - fv * rate) / (pv * rate + pmt)) / Math.log(1 + rate); });
 define('RATE', (args) => { const nper = numeric(one(args, 0)) as number; const pmt = numeric(one(args, 1)) as number; const pv = numeric(one(args, 2)) as number; const fv = one(args, 3) === null ? 0 : numeric(one(args, 3)) as number; let rate = one(args, 4) === null ? 0.1 : numeric(one(args, 4)) as number; for (let i = 0; i < 100; i++) { const factor = Math.pow(1 + rate, nper); const f = pv * factor + pmt * (factor - 1) / rate + fv; const df = pv * nper * Math.pow(1 + rate, nper - 1) + pmt * ((nper * Math.pow(1 + rate, nper - 1) * rate - (factor - 1)) / (rate * rate)); const next = rate - f / df; if (Math.abs(next - rate) < 1e-9) return next; rate = next; } return rate; });
 define('IRR', (args) => { const values = numbers(args.slice(0, 1)); if (isFormulaError(values)) return values; let rate = one(args, 1) === null ? 0.1 : numeric(one(args, 1)) as number; for (let iteration = 0; iteration < 100; iteration++) { let npv = 0; let derivative = 0; for (let i = 0; i < values.length; i++) { npv += values[i] / Math.pow(1 + rate, i); derivative -= i * values[i] / Math.pow(1 + rate, i + 1); } const next = rate - npv / derivative; if (Math.abs(next - rate) < 1e-9) return next; rate = next; } return rate; });
 define('XIRR', (args) => { const cash = numbers(args.slice(0, 1)); const dates = numbers(args.slice(1, 2)); if (isFormulaError(cash) || isFormulaError(dates)) return ERR.value(); let rate = 0.1; for (let iteration = 0; iteration < 100; iteration++) { let npv = 0; let derivative = 0; const base = dates[0]; for (let i = 0; i < cash.length; i++) { const years = (dates[i] - base) / 365; npv += cash[i] / Math.pow(1 + rate, years); derivative -= years * cash[i] / Math.pow(1 + rate, years + 1); } const next = rate - npv / derivative; if (Math.abs(next - rate) < 1e-9) return next; rate = next; } return rate; });
 define('SLN', (args) => { const cost = numeric(one(args, 0)) as number; const salvage = numeric(one(args, 1)) as number; const life = numeric(one(args, 2)) as number; return life === 0 ? ERR.div0() : (cost - salvage) / life; });
 define('SYD', (args) => { const cost = numeric(one(args, 0)) as number; const salvage = numeric(one(args, 1)) as number; const life = numeric(one(args, 2)) as number; const per = numeric(one(args, 3)) as number; return (cost - salvage) * (life - per + 1) * 2 / (life * (life + 1)); });
-define('DB', (args) => { const cost = numeric(one(args, 0)) as number; const salvage = numeric(one(args, 1)) as number; const life = numeric(one(args, 2)) as number; const period = numeric(one(args, 3)) as number; const month = one(args, 4) === null ? 12 : numeric(one(args, 4)) as number; const rate = 1 - Math.pow(salvage / cost, 1 / life); let value = cost; for (let i = 1; i <= period; i++) { const depreciation = i === 1 ? value * rate * month / 12 : value * rate; value -= depreciation; if (i === period) return depreciation; } return 0; });
+define('DB', (args) => { const cost = numeric(one(args, 0)) as number; const salvage = numeric(one(args, 1)) as number; const life = numeric(one(args, 2)) as number; const period = numeric(one(args, 3)) as number; const month = one(args, 4) === null ? 12 : numeric(one(args, 4)) as number; const rate = Math.round((1 - Math.pow(salvage / cost, 1 / life)) * 1000) / 1000; let value = cost; for (let i = 1; i <= period; i++) { const depreciation = i === 1 ? value * rate * month / 12 : value * rate; value -= depreciation; if (i === period) return depreciation; } return 0; });
 define('DDB', (args) => { const cost = numeric(one(args, 0)) as number; const salvage = numeric(one(args, 1)) as number; const life = numeric(one(args, 2)) as number; const period = numeric(one(args, 3)) as number; const factor = one(args, 4) === null ? 2 : numeric(one(args, 4)) as number; let value = cost; for (let i = 1; i <= period; i++) { const depreciation = Math.min(value * factor / life, value - salvage); value -= depreciation; if (i === period) return depreciation; } return 0; });
 define('EFFECT', (args) => { const nominal = numeric(one(args, 0)) as number; const periods = numeric(one(args, 1)) as number; return Math.pow(1 + nominal / periods, periods) - 1; });
 define('NOMINAL', (args) => { const effect = numeric(one(args, 0)) as number; const periods = numeric(one(args, 1)) as number; return (Math.pow(1 + effect, 1 / periods) - 1) * periods; });
@@ -1661,7 +1826,7 @@ define('AGGREGATE', (args) => {
 });
 define('INFO', (args) => {
   const key = strArg(args, 0).toLowerCase();
-  if (key === 'system') return 'OpenERP';
+  if (key === 'system') return 'pcdos';
   if (key === 'release') return '1.0';
   if (key === 'numfile') return 1;
   return ERR.value();
@@ -1674,7 +1839,11 @@ define('FINDB', (args) => { const find = strArg(args, 0); const within = strArg(
 define('SEARCHB', (args) => { const find = strArg(args, 0).toLowerCase(); const within = strArg(args, 1).toLowerCase(); const at = Math.max(1, Math.floor(numArg(args, 2, 1) as number)); const index = within.indexOf(find, at - 1); return index < 0 ? ERR.value() : index + 1; });
 define('REPLACEB', (args) => { const value = strArg(args, 0); const start = Math.max(1, Math.floor(numArg(args, 1) as number)); const count = Math.max(0, Math.floor(numArg(args, 2) as number)); return value.slice(0, start - 1) + strArg(args, 3) + value.slice(start - 1 + count); });
 define('ASC', (args) => text(one(args, 0)));
-define('JIS', (args) => text(one(args, 0)));
+define('JIS', (args) => text(one(args, 0))
+  // JIS converts full-width ASCII/space back to half-width. Full-width
+  // katakana mapping is locale-specific and not applied here.
+  .replace(/[！-～]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0xFEE0))
+  .replace(/　/g, ' '));
 define('PHONETIC', (args) => text(one(args, 0)));
 define('ENCODEURL', (args) => encodeURIComponent(strArg(args, 0)));
 define('HYPERLINK', (args) => { const label = one(args, 1); return label === null ? strArg(args, 0) : text(label); });
@@ -1695,9 +1864,9 @@ define('ADDRESS', (args) => {
   return `${sheet}${colText}${rowText}`;
 });
 define('COLUMN', (args) => { if (one(args, 0) === null) return 1; const match = /([A-Z]+)\d+/i.exec(strArg(args, 0)); if (!match) return ERR.value(); return columnNameToNumber(match[1]); });
-define('COLUMNS', (args) => { const match = /([A-Z]+)\d+:([A-Z]+)\d+/i.exec(strArg(args, 0)); if (!match) return 1; return Math.abs(columnNameToNumber(match[2]) - columnNameToNumber(match[1])) + 1; });
+define('COLUMNS', (args) => { const mat = matrix(args[0] ?? null); return isFormulaError(mat) ? mat : (mat[0]?.length ?? 1); });
 define('ROW', (args) => { if (one(args, 0) === null) return 1; const match = /[A-Z]+(\d+)/i.exec(strArg(args, 0)); return match ? Number(match[1]) : ERR.value(); });
-define('ROWS', (args) => { const match = /[A-Z]+(\d+):[A-Z]+(\d+)/i.exec(strArg(args, 0)); if (!match) return 1; return Math.abs(Number(match[2]) - Number(match[1])) + 1; });
+define('ROWS', (args) => { const mat = matrix(args[0] ?? null); return isFormulaError(mat) ? mat : mat.length; });
 define('WORKDAY.INTL', (args) => {
   let current = dateArg(one(args, 0)); if (isFormulaError(current)) return current;
   const days = Math.trunc(numArg(args, 1) as number);
@@ -1780,15 +1949,16 @@ define('COVARIANCE.P', (args) => { const p = pairValues(args[0] ?? null, args[1]
 define('COVARIANCE.S', (args) => { const p = pairValues(args[0] ?? null, args[1] ?? null); return isFormulaError(p) ? p : covarianceOf(p.a, p.b, true); });
 define('COVAR', (args) => { const p = pairValues(args[0] ?? null, args[1] ?? null); return isFormulaError(p) ? p : covarianceOf(p.a, p.b, false); });
 define('STEYX', (args) => {
+  // STEYX(known_y's, known_x's)
   const p = pairValues(args[0] ?? null, args[1] ?? null); if (isFormulaError(p)) return p;
   if (p.a.length < 3) return ERR.div0();
-  const mx = p.a.reduce((s, x) => s + x, 0) / p.a.length;
-  const my = p.b.reduce((s, x) => s + x, 0) / p.b.length;
+  const my = p.a.reduce((s, y) => s + y, 0) / p.a.length;
+  const mx = p.b.reduce((s, x) => s + x, 0) / p.b.length;
   let num = 0; let den = 0;
-  for (let i = 0; i < p.a.length; i++) { num += (p.a[i] - mx) * (p.b[i] - my); den += (p.a[i] - mx) ** 2; }
+  for (let i = 0; i < p.a.length; i++) { num += (p.b[i] - mx) * (p.a[i] - my); den += (p.b[i] - mx) ** 2; }
   const slope = den ? num / den : 0;
   const intercept = my - slope * mx;
-  const sse = p.a.reduce((s, x, i) => s + (p.b[i] - (slope * x + intercept)) ** 2, 0);
+  const sse = p.a.reduce((s, y, i) => s + (y - (slope * p.b[i] + intercept)) ** 2, 0);
   return Math.sqrt(sse / (p.a.length - 2));
 });
 define('FISHER', (args) => { const v = numArg(args, 0); return isFormulaError(v) ? v : Math.abs(v) >= 1 ? ERR.num() : 0.5 * Math.log((1 + v) / (1 - v)); });
@@ -2073,7 +2243,7 @@ define('CUMPRINC', (args) => {
   if (rate <= 0 || nper <= 0 || pv <= 0 || start < 1 || end < start || end > nper) return ERR.num();
   const payment = paymentFor(rate, nper, pv, 0, type);
   let total = 0;
-  for (let per = start; per <= end; per++) total += payment - balanceAt(rate, nper, pv, per, 0, type) * rate;
+  for (let per = start; per <= end; per++) total += payment + balanceAt(rate, nper, pv, per, 0, type) * rate;
   return total;
 });
 define('ISPMT', (args) => { const rate = numArg(args, 0) as number; const per = numArg(args, 1) as number; const nper = numArg(args, 2) as number; const pv = numArg(args, 3) as number; return pv * rate * (per / nper - 1); });
@@ -2088,11 +2258,15 @@ define('XNPV', (args) => {
 define('MIRR', (args) => {
   const values = numbers([args[0] ?? null]); const finance = numArg(args, 1) as number; const reinvest = numArg(args, 2) as number;
   if (isFormulaError(values)) return values;
-  const positives = values.filter((value) => value > 0); const negatives = values.filter((value) => value < 0);
-  if (!positives.length || !negatives.length) return ERR.div0();
   const n = values.length;
-  const fvPositive = positives.reduce((sum, value, index) => sum + value * Math.pow(1 + reinvest, n - 1 - index), 0);
-  const pvNegative = negatives.reduce((sum, value, index) => sum + value / Math.pow(1 + finance, index), 0);
+  let fvPositive = 0;
+  let pvNegative = 0;
+  for (let index = 0; index < n; index++) {
+    const value = values[index];
+    if (value > 0) fvPositive += value * Math.pow(1 + reinvest, n - 1 - index);
+    else if (value < 0) pvNegative += value / Math.pow(1 + finance, index);
+  }
+  if (fvPositive <= 0 || pvNegative >= 0) return ERR.div0();
   return Math.pow(fvPositive / -pvNegative, 1 / (n - 1)) - 1;
 });
 define('VDB', (args) => {
@@ -2111,11 +2285,26 @@ define('VDB', (args) => {
 });
 define('DOLLARDE', (args) => { const dollar = numArg(args, 0) as number; const fraction = Math.floor(numArg(args, 1) as number); if (fraction <= 0) return ERR.div0(); const whole = Math.trunc(dollar); return whole + (dollar - whole) * Math.pow(10, Math.ceil(Math.log10(fraction))) / fraction; });
 define('DOLLARFR', (args) => { const dollar = numArg(args, 0) as number; const fraction = Math.floor(numArg(args, 1) as number); if (fraction <= 0) return ERR.div0(); const whole = Math.trunc(dollar); return whole + (dollar - whole) * fraction / Math.pow(10, Math.ceil(Math.log10(fraction))); });
-define('DISC', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const price = numArg(args, 2) as number; const redemption = numArg(args, 3) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const days = (maturity.getTime() - settlement.getTime()) / 86400000; return days <= 0 || price <= 0 || redemption <= 0 ? ERR.num() : (redemption - price) / redemption * 365 / days; });
-define('INTRATE', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const investment = numArg(args, 2) as number; const redemption = numArg(args, 3) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const days = (maturity.getTime() - settlement.getTime()) / 86400000; return days <= 0 || investment <= 0 ? ERR.num() : (redemption - investment) / investment * 365 / days; });
-define('RECEIVED', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const investment = numArg(args, 2) as number; const discount = numArg(args, 3) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const days = (maturity.getTime() - settlement.getTime()) / 86400000; const denominator = 1 - discount * days / 365; return denominator <= 0 || investment <= 0 ? ERR.num() : investment / denominator; });
-define('PRICEDISC', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const discount = numArg(args, 2) as number; const redemption = numArg(args, 3) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const days = (maturity.getTime() - settlement.getTime()) / 86400000; return redemption - discount * redemption * days / 365; });
-define('YIELDDISC', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const price = numArg(args, 2) as number; const redemption = numArg(args, 3) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const days = (maturity.getTime() - settlement.getTime()) / 86400000; return days <= 0 || price <= 0 ? ERR.num() : (redemption - price) / price * 365 / days; });
+const dayCountFraction = (start: Date, end: Date, basis = 0): number => {
+  const actual = (end.getTime() - start.getTime()) / 86400000;
+  if (basis === 2) return actual / 360;
+  if (basis === 3) return actual / 365;
+  if (basis === 1) {
+    const year = start.getUTCFullYear();
+    const leap = new Date(Date.UTC(year, 1, 29)).getUTCDate() === 29;
+    return actual / (leap ? 366 : 365);
+  }
+  // 30/360 (basis 0 US, basis 4 European); matches DAYS360 for full periods.
+  const days = (end.getUTCFullYear() - start.getUTCFullYear()) * 360
+    + (end.getUTCMonth() - start.getUTCMonth()) * 30
+    + (end.getUTCDate() - start.getUTCDate());
+  return days / 360;
+};
+define('DISC', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const price = numArg(args, 2) as number; const redemption = numArg(args, 3) as number; const basis = one(args, 4) === null ? 0 : numArg(args, 4) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const fraction = dayCountFraction(settlement, maturity, basis); return fraction <= 0 || price <= 0 || redemption <= 0 ? ERR.num() : (redemption - price) / redemption / fraction; });
+define('INTRATE', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const investment = numArg(args, 2) as number; const redemption = numArg(args, 3) as number; const basis = one(args, 4) === null ? 0 : numArg(args, 4) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const fraction = dayCountFraction(settlement, maturity, basis); return fraction <= 0 || investment <= 0 ? ERR.num() : (redemption - investment) / investment / fraction; });
+define('RECEIVED', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const investment = numArg(args, 2) as number; const discount = numArg(args, 3) as number; const basis = one(args, 4) === null ? 0 : numArg(args, 4) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const fraction = dayCountFraction(settlement, maturity, basis); const denominator = 1 - discount * fraction; return denominator <= 0 || investment <= 0 ? ERR.num() : investment / denominator; });
+define('PRICEDISC', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const discount = numArg(args, 2) as number; const redemption = numArg(args, 3) as number; const basis = one(args, 4) === null ? 0 : numArg(args, 4) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const fraction = dayCountFraction(settlement, maturity, basis); return redemption - discount * redemption * fraction; });
+define('YIELDDISC', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const price = numArg(args, 2) as number; const redemption = numArg(args, 3) as number; const basis = one(args, 4) === null ? 0 : numArg(args, 4) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const fraction = dayCountFraction(settlement, maturity, basis); return fraction <= 0 || price <= 0 ? ERR.num() : (redemption - price) / price / fraction; });
 define('TBILLPRICE', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const discount = numArg(args, 2) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const days = (maturity.getTime() - settlement.getTime()) / 86400000; return 100 * (1 - discount * days / 360); });
 define('TBILLYIELD', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const price = numArg(args, 2) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const days = (maturity.getTime() - settlement.getTime()) / 86400000; return days <= 0 || price <= 0 ? ERR.num() : (100 - price) / price * 360 / days; });
 define('TBILLEQ', (args) => { const settlement = dateArg(one(args, 0)); const maturity = dateArg(one(args, 1)); const discount = numArg(args, 2) as number; if (isFormulaError(settlement)) return settlement; if (isFormulaError(maturity)) return maturity; const days = (maturity.getTime() - settlement.getTime()) / 86400000; return 365 * discount / (360 - discount * days); });
@@ -2836,6 +3025,44 @@ function shiftSingleRefToken(colAbs: string, colStr: string, rowAbs: string, row
   const nextCol = colAbs ? columnNameToNumber(colStr) : Math.max(1, columnNameToNumber(colStr) + dCol);
   const nextRow = rowAbs ? Number(rowStr) : Math.max(1, Number(rowStr) + dRow);
   return `${colAbs}${columnName(nextCol)}${rowAbs}${nextRow}`;
+}
+
+/** Rewrites refs that point inside a moved range to their new location. */
+export function rewriteFormulaForRangeMove(
+  formula: string,
+  source: { r1: number; r2: number; c1: number; c2: number },
+  dRow: number,
+  dCol: number,
+): string {
+  if (!formula.startsWith('=') || (dRow === 0 && dCol === 0)) return formula;
+  let out = '';
+  let index = 0;
+  while (index < formula.length) {
+    if (formula[index] === '"') {
+      const start = index++;
+      while (index < formula.length) {
+        if (formula[index] === '"' && formula[index + 1] === '"') { index += 2; continue; }
+        if (formula[index++] === '"') break;
+      }
+      out += formula.slice(start, index);
+      continue;
+    }
+    const rest = formula.slice(index);
+    const match = /^(\$?)([A-Z]{1,3})(\$?)(\d+)(?![A-Z0-9_])/i.exec(rest);
+    if (match && (index === 0 || !/[A-Z0-9_]/i.test(formula[index - 1]))) {
+      const position = parseRef(`${match[2].toUpperCase()}${match[4]}`);
+      if (position && position.row >= source.r1 && position.row <= source.r2
+        && position.col >= source.c1 && position.col <= source.c2) {
+        out += shiftSingleRefToken(match[1], match[2].toUpperCase(), match[3], match[4], dRow, dCol);
+      } else {
+        out += match[0];
+      }
+      index += match[0].length;
+      continue;
+    }
+    out += formula[index++];
+  }
+  return out;
 }
 
 export function shiftFormulaRefs(formula: string, dRow: number, dCol: number): string {

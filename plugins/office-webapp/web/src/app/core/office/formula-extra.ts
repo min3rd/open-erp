@@ -623,6 +623,7 @@ export function registerExtraFormulaFunctions(api: FormulaExtensionApi): void {
     if (infoType === 'row') return pos?.row ?? 1;
     if (infoType === 'col') return pos?.col ?? 1;
     if (infoType === 'contents') return ctx.getCell(ref, sheetName);
+    if (infoType === 'width') return 8;
     if (infoType === 'type') {
       const val = ctx.getCell(ref, sheetName);
       if (val === null || val === '') return 'b';
@@ -884,7 +885,9 @@ export function registerExtraFormulaFunctions(api: FormulaExtensionApi): void {
   });
 
   define('DBCS', (args) =>
-    strArg(args, 0).replace(/[\u0021-\u007e]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0xfee0)).replace(/ /g, '\u3000'),
+    // Excel converts half-width katakana to full-width and leaves ASCII alone;
+    // NFKC gives exactly that compatibility mapping.
+    strArg(args, 0).replace(/[｡-ﾟ]/g, (character) => character.normalize('NFKC')),
   );
 
   /* ---------------- 4. Matrix Functions ---------------- */
@@ -1267,9 +1270,46 @@ export function registerExtraFormulaFunctions(api: FormulaExtensionApi): void {
     const x = numArg(args, 0) as number;
     const n = Math.trunc(numArg(args, 1) as number);
     if (x <= 0 || n < 0) return ERR.num();
-    const eps = 1e-4;
-    const nu = n + eps;
-    return (besselJ(x, nu) * Math.cos(nu * Math.PI) - besselJ(x, -nu)) / Math.sin(nu * Math.PI);
+    // Numerical Recipes rational approximations; accurate to ~1e-8 and match
+    // Excel's BESSELY far better than a finite-difference order trick.
+    const y0 = (value: number): number => {
+      if (value < 8) {
+        const y = value * value;
+        const a = -2957821389 + y * (7062834065 + y * (-512359803.6 + y * (10879881.29 + y * (-86327.92757 + y * 228.4622733))));
+        const b = 40076544269 + y * (745249964.8 + y * (7189466.438 + y * (47447.2647 + y * (226.1030244 + y))));
+        return a / b + 0.636619772 * besselJ(value, 0) * Math.log(value);
+      }
+      const z = 8 / value;
+      const y = z * z;
+      const xx = value - 0.785398164;
+      const a = 1 + y * (-0.001098628627 + y * (0.00002734510407 + y * (-0.000002073370639 + y * 0.0000002093887211)));
+      const b = -0.01562499995 + y * (0.0001430488765 + y * (-0.000006911147651 + y * (0.0000007621095161 - y * 0.0000000934935152)));
+      return Math.sqrt(0.636619772 / value) * (Math.sin(xx) * a + z * Math.cos(xx) * b);
+    };
+    const y1 = (value: number): number => {
+      if (value < 8) {
+        const y = value * value;
+        const a = value * (-4900604943000 + y * (1275274390000 + y * (-51534381390 + y * (734926455.1 + y * (-42379227.26 + y * 851193.7935)))));
+        const b = 24995805700000 + y * (424441966400 + y * (3733650367 + y * (22459040.02 + y * (102042.605 + y * (354.9632885 + y)))));
+        return a / b + 0.636619772 * (besselJ(value, 1) * Math.log(value) - 1 / value);
+      }
+      const z = 8 / value;
+      const y = z * z;
+      const xx = value - 2.356194491;
+      const a = 1 + y * (0.000183105 + y * (-0.00003516396496 + y * (0.000002457520174 + y * -0.000000240337019)));
+      const b = 0.04687499995 + y * (-0.0002002690873 + y * (0.000008449199096 + y * (-0.00000088228987 + y * 0.000000105787412)));
+      return Math.sqrt(0.636619772 / value) * (Math.sin(xx) * a + z * Math.cos(xx) * b);
+    };
+    if (n === 0) return y0(x);
+    if (n === 1) return y1(x);
+    let previous = y0(x);
+    let current = y1(x);
+    for (let order = 1; order < n; order++) {
+      const next = (2 * order / x) * current - previous;
+      previous = current;
+      current = next;
+    }
+    return current;
   });
   define('BESSELK', (args) => {
     const x = numArg(args, 0) as number;
@@ -1338,15 +1378,26 @@ export function registerExtraFormulaFunctions(api: FormulaExtensionApi): void {
   const dayDiff = (a: Date, b: Date) => (b.getTime() - a.getTime()) / 86400000;
   const bondDaysInPeriod = (freq: number, basis: number) => (basis === 2 || basis === 3 ? 365 : 360) / (freq || 2);
 
+  const yearFraction360 = (start: Date, end: Date, basis = 0): number => {
+    const actual = dayDiff(start, end);
+    if (basis === 2) return actual / 360;
+    if (basis === 3) return actual / 365;
+    if (basis === 1) return actual / 365;
+    return ((end.getUTCFullYear() - start.getUTCFullYear()) * 360
+      + (end.getUTCMonth() - start.getUTCMonth()) * 30
+      + (end.getUTCDate() - start.getUTCDate())) / 360;
+  };
+
   define('ACCRINT', (args) => {
     const issue = dateArg(one(args, 0));
     const settlement = dateArg(one(args, 2));
     const rate = numArg(args, 3) as number;
     const par = numArg(args, 4, 1000) as number;
+    const basis = one(args, 6) === null ? 0 : numArg(args, 6) as number;
     if (isFormulaError(issue)) return issue;
     if (isFormulaError(settlement)) return settlement;
-    const days = dayDiff(issue, settlement);
-    return days < 0 || rate <= 0 || par <= 0 ? ERR.num() : par * rate * (days / 365);
+    const fraction = yearFraction360(issue, settlement, basis);
+    return fraction < 0 || rate <= 0 || par <= 0 ? ERR.num() : par * rate * fraction;
   });
 
   define('ACCRINTM', (args) => {
@@ -1354,10 +1405,21 @@ export function registerExtraFormulaFunctions(api: FormulaExtensionApi): void {
     const settlement = dateArg(one(args, 1));
     const rate = numArg(args, 2) as number;
     const par = numArg(args, 3, 1000) as number;
+    const basis = one(args, 4) === null ? 0 : numArg(args, 4) as number;
     if (isFormulaError(issue)) return issue;
     if (isFormulaError(settlement)) return settlement;
-    const days = dayDiff(issue, settlement);
-    return days < 0 || rate <= 0 || par <= 0 ? ERR.num() : par * rate * (days / 365);
+    const actualDays = dayDiff(issue, settlement);
+    let fraction: number;
+    if (basis === 2) fraction = actualDays / 360;
+    else if (basis === 3) fraction = actualDays / 365;
+    else if (basis === 1) fraction = actualDays / 365;
+    else {
+      const days360 = (settlement.getUTCFullYear() - issue.getUTCFullYear()) * 360
+        + (settlement.getUTCMonth() - issue.getUTCMonth()) * 30
+        + (settlement.getUTCDate() - issue.getUTCDate());
+      fraction = days360 / 360;
+    }
+    return fraction < 0 || rate <= 0 || par <= 0 ? ERR.num() : par * rate * fraction;
   });
 
   define('AMORLINC', (args) => {
@@ -1429,8 +1491,9 @@ export function registerExtraFormulaFunctions(api: FormulaExtensionApi): void {
   });
   define('COUPDAYSNC', (args) => {
     const s = dateArg(one(args, 0)); const m = dateArg(one(args, 1)); const f = Math.trunc(numArg(args, 2, 2) as number);
+    const basis = one(args, 3) === null ? 0 : numArg(args, 3) as number;
     if (isFormulaError(s)) return s; if (isFormulaError(m)) return m;
-    return s >= m || ![1, 2, 4].includes(f) ? ERR.num() : Math.round(dayDiff(s, coupDates(s, m, f).ncd));
+    return s >= m || ![1, 2, 4].includes(f) ? ERR.num() : Math.round(yearFraction360(s, coupDates(s, m, f).ncd, basis) * 360);
   });
 
   const bondPrice = (n: number, rate: number, yld: number, redemption: number, freq: number, aFraction = 0): number => {
@@ -1473,53 +1536,88 @@ export function registerExtraFormulaFunctions(api: FormulaExtensionApi): void {
     const s = dateArg(one(args, 0)); const m = dateArg(one(args, 1)); const issue = dateArg(one(args, 2));
     const rate = numArg(args, 3) as number; const yld = numArg(args, 4) as number;
     if (isFormulaError(s)) return s; if (isFormulaError(m)) return m; if (isFormulaError(issue)) return issue;
-    const dim = dayDiff(issue, m); const dsm = dayDiff(s, m); const a = dayDiff(issue, s);
-    return (100 + (dim / 365) * rate * 100) / (1 + (dsm / 365) * yld) - (a / 365) * rate * 100;
+    const basis = one(args, 5) === null ? 0 : numArg(args, 5) as number;
+    const dim = yearFraction360(issue, m, basis); const dsm = yearFraction360(s, m, basis); const a = yearFraction360(issue, s, basis);
+    return (100 + dim * rate * 100) / (1 + dsm * yld) - a * rate * 100;
   });
 
   define('YIELDMAT', (args) => {
     const s = dateArg(one(args, 0)); const m = dateArg(one(args, 1)); const issue = dateArg(one(args, 2));
     const rate = numArg(args, 3) as number; const pr = numArg(args, 4) as number;
     if (isFormulaError(s)) return s; if (isFormulaError(m)) return m; if (isFormulaError(issue)) return issue;
-    const dim = dayDiff(issue, m); const dsm = dayDiff(s, m); const a = dayDiff(issue, s);
-    return (((100 + (dim / 365) * rate * 100) / (pr + (a / 365) * rate * 100)) - 1) * (365 / dsm);
+    const basis = one(args, 5) === null ? 0 : numArg(args, 5) as number;
+    const dim = yearFraction360(issue, m, basis); const dsm = yearFraction360(s, m, basis); const a = yearFraction360(issue, s, basis);
+    return (((100 + dim * rate * 100) / (pr + a * rate * 100)) - 1) / dsm;
   });
 
+  const oddfPrice = (
+    s: Date, m: Date, issue: Date, first: Date,
+    rate: number, yld: number, red: number, freq: number, basis: number,
+  ): number => {
+    const cd = coupDates(s, m, freq);
+    const E = yearFraction360(cd.pcd, cd.ncd, basis) * 360;
+    if (!(E > 0)) return Number.NaN;
+    const DSC = yearFraction360(s, cd.ncd, basis) * 360;
+    const A = yearFraction360(issue, s, basis) * 360;
+    const DFC = yearFraction360(issue, first, basis) * 360;
+    const N = cd.num;
+    const c = (100 * rate) / freq;
+    const discount = 1 + yld / freq;
+    let price = red / Math.pow(discount, N - 1 + DSC / E);
+    price += (c * DFC / E) / Math.pow(discount, DSC / E);
+    for (let k = 2; k <= N; k += 1) price += c / Math.pow(discount, k - 1 + DSC / E);
+    price -= (c * A) / E;
+    return price;
+  };
   define('ODDFPRICE', (args) => {
     const s = dateArg(one(args, 0)); const m = dateArg(one(args, 1));
+    const issue = dateArg(one(args, 2)); const first = dateArg(one(args, 3));
     const rate = numArg(args, 4) as number; const yld = numArg(args, 5) as number;
     const red = numArg(args, 6, 100) as number; const freq = Math.trunc(numArg(args, 7, 2) as number);
+    const basis = one(args, 8) === null ? 0 : numArg(args, 8) as number;
     if (isFormulaError(s)) return s; if (isFormulaError(m)) return m;
-    return bondPrice(coupDates(s, m, freq).num, rate, yld, red, freq, 0);
+    if (isFormulaError(issue)) return issue; if (isFormulaError(first)) return first;
+    if (!(m > first && first > s && s > issue)) return ERR.num();
+    const price = oddfPrice(s, m, issue, first, rate, yld, red, freq, basis);
+    return Number.isFinite(price) ? price : ERR.num();
   });
   define('ODDFYIELD', (args) => {
     const s = dateArg(one(args, 0)); const m = dateArg(one(args, 1));
+    const issue = dateArg(one(args, 2)); const first = dateArg(one(args, 3));
     const rate = numArg(args, 4) as number; const pr = numArg(args, 5) as number;
     const red = numArg(args, 6, 100) as number; const freq = Math.trunc(numArg(args, 7, 2) as number);
+    const basis = one(args, 8) === null ? 0 : numArg(args, 8) as number;
     if (isFormulaError(s)) return s; if (isFormulaError(m)) return m;
-    const n = coupDates(s, m, freq).num;
-    let lo = -0.5; let hi = 2.0;
-    for (let i = 0; i < 60; i++) {
+    if (isFormulaError(issue)) return issue; if (isFormulaError(first)) return first;
+    if (!(m > first && first > s && s > issue) || pr <= 0) return ERR.num();
+    let lo = -0.99; let hi = 2;
+    for (let i = 0; i < 100; i += 1) {
       const mid = (lo + hi) / 2;
-      if (bondPrice(n, rate, mid, red, freq, 0) > pr) lo = mid; else hi = mid;
+      if (oddfPrice(s, m, issue, first, rate, mid, red, freq, basis) > pr) lo = mid; else hi = mid;
     }
     return (lo + hi) / 2;
   });
   define('ODDLPRICE', (args) => {
-    const s = dateArg(one(args, 0)); const m = dateArg(one(args, 1));
+    const s = dateArg(one(args, 0)); const m = dateArg(one(args, 1)); const last = dateArg(one(args, 2));
     const rate = numArg(args, 3) as number; const yld = numArg(args, 4) as number;
     const red = numArg(args, 5, 100) as number; const freq = Math.trunc(numArg(args, 6, 2) as number);
-    if (isFormulaError(s)) return s; if (isFormulaError(m)) return m;
-    const yrs = Math.max(1 / 365, dayDiff(s, m) / 365);
-    return (red + (100 * rate) / freq) / (1 + yld * yrs);
+    const basis = one(args, 7) === null ? 0 : numArg(args, 7) as number;
+    if (isFormulaError(s)) return s; if (isFormulaError(m)) return m; if (isFormulaError(last)) return last;
+    const dci = yearFraction360(last, m, basis) * freq;
+    const dsci = yearFraction360(s, m, basis) * freq;
+    const ai = yearFraction360(last, s, basis) * freq;
+    return (red + dci * 100 * rate / freq) / (dsci * yld / freq + 1) - ai * 100 * rate / freq;
   });
   define('ODDLYIELD', (args) => {
-    const s = dateArg(one(args, 0)); const m = dateArg(one(args, 1));
+    const s = dateArg(one(args, 0)); const m = dateArg(one(args, 1)); const last = dateArg(one(args, 2));
     const rate = numArg(args, 3) as number; const pr = numArg(args, 4) as number;
     const red = numArg(args, 5, 100) as number; const freq = Math.trunc(numArg(args, 6, 2) as number);
-    if (isFormulaError(s)) return s; if (isFormulaError(m)) return m;
-    const yrs = Math.max(1 / 365, dayDiff(s, m) / 365);
-    return ((red + (100 * rate) / freq) / pr - 1) / yrs;
+    const basis = one(args, 7) === null ? 0 : numArg(args, 7) as number;
+    if (isFormulaError(s)) return s; if (isFormulaError(m)) return m; if (isFormulaError(last)) return last;
+    const dci = yearFraction360(last, m, basis) * freq;
+    const dsci = yearFraction360(s, m, basis) * freq;
+    const ai = yearFraction360(last, s, basis) * freq;
+    return (((red + dci * 100 * rate / freq) / (pr + ai * 100 * rate / freq)) - 1) * freq / dsci;
   });
 
   const EURO_RATES: Record<string, number> = {

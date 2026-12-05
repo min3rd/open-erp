@@ -2345,6 +2345,7 @@
           }
           <div class="op-word-scroll" (scroll)="onWordScroll($event)" (wheel)="onWordWheel($event)">
       <section class="op-word-stage"
+               spellcheck="false"
                [attr.contenteditable]="wordEditEnabled && !wordLocked() ? 'true' : 'false'"
                [class.op-word-dark]="wordDark()"
                      [class.op-word-painter-armed]="!!wordPainter()"
@@ -2738,7 +2739,7 @@
                      [style.height.px]="image.height" [style.width.px]="image.width" />
               }
               @if (headerFooterEdit() === 'header' && headerFooterEditSection() === (page.sectionIndex ?? 0)) {
-                <div class="op-word-header-text op-word-header-edit" contenteditable="true"
+                <div class="op-word-header-text op-word-header-edit" contenteditable="true" spellcheck="false"
                      (focus)="setActiveHeaderFooterEl($event)" (blur)="commitHeaderFooterEdit('header', $event)">{{ headerText() }}</div>
               } @else if (header.tableRows?.length) {
                 <table class="op-hf-table">
@@ -2764,7 +2765,7 @@
                  (dblclick)="beginHeaderFooterEdit('header', page.sectionIndex ?? 0, page.index)"
                  (keydown)="onHeaderFooterKeydown($event, 'header')">
               @if (headerFooterEdit() === 'header' && headerFooterEditSection() === (page.sectionIndex ?? 0)) {
-                <div class="op-word-header-text op-word-header-edit" contenteditable="true"
+                <div class="op-word-header-text op-word-header-edit" contenteditable="true" spellcheck="false"
                      (focus)="setActiveHeaderFooterEl($event)" (blur)="commitHeaderFooterEdit('header', $event)">{{ headerText() }}</div>
               }
             </div>
@@ -2977,7 +2978,7 @@
                      [style.height.px]="image.height" [style.width.px]="image.width" />
               }
               @if (headerFooterEdit() === 'footer' && headerFooterEditSection() === (page.sectionIndex ?? 0)) {
-                <span class="op-word-footer-text op-word-footer-edit" contenteditable="true"
+                <span class="op-word-footer-text op-word-footer-edit" contenteditable="true" spellcheck="false"
                       (focus)="setActiveHeaderFooterEl($event)" (blur)="commitHeaderFooterEdit('footer', $event)">{{ footerText() }}</span>
               } @else if (footer.tableRows?.length) {
                 <table class="op-hf-table">
@@ -3007,7 +3008,7 @@
                  (dblclick)="beginHeaderFooterEdit('footer', page.sectionIndex ?? 0, page.index)"
                  (keydown)="onHeaderFooterKeydown($event, 'footer')">
               @if (headerFooterEdit() === 'footer' && headerFooterEditSection() === (page.sectionIndex ?? 0)) {
-                <span class="op-word-footer-text op-word-footer-edit" contenteditable="true"
+                <span class="op-word-footer-text op-word-footer-edit" contenteditable="true" spellcheck="false"
                       (focus)="setActiveHeaderFooterEl($event)" (blur)="commitHeaderFooterEdit('footer', $event)">{{ footerText() }}</span>
               } @else if (footerText() && (page.sectionIndex ?? 0) === 0) {
                 <span class="op-word-footer-text">{{ footerText() }}</span>
@@ -3181,6 +3182,7 @@
               [clipboardRange]="excelClipboardRange()"
               [validationItems]="excelActiveValidationItems()"
               (selectionChange)="onGridSelection($event)"
+              (moveRange)="onGridMoveRange($event)"
               (activeChange)="onGridActive($event)"
               (cellCommit)="onGridCommit($event)"
               (cellClear)="onGridClear($event)"
@@ -3273,6 +3275,11 @@
                   <span class="op-ctx-label">{{ 'office.excel.paste' | translate }}</span>
                   <kbd class="op-ctx-key">Ctrl+V</kbd>
                 </button>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextOpenPopover('excelPasteSpecial')">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('options')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.pasteSpecial' | translate }}</span>
+                  <kbd class="op-ctx-key">Ctrl+Alt+V</kbd>
+                </button>
                 <div class="op-menu-sep"></div>
                 <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="sortExcel(true); excelContextMenu.set(null)">
                   <span class="op-icon-svg" [innerHTML]="iconHtml('sortParagraphs')"></span>
@@ -3303,10 +3310,23 @@
                   <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span>
                   <span class="op-ctx-label">{{ 'office.excel.deleteColumn' | translate }}</span>
                 </button>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextOpenPopover('excelInsertMenu')">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('add')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.insertCellsMenu' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextOpenPopover('excelDeleteMenu')">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('delete')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.deleteCellsMenu' | translate }}</span>
+                </button>
                 <div class="op-menu-sep"></div>
                 <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextClear()">
                   <span class="op-icon-svg" [innerHTML]="uiIcon('clear_all')"></span>
                   <span class="op-ctx-label">{{ 'office.excel.clearContents' | translate }}</span>
+                </button>
+                <button type="button" role="menuitem" [disabled]="excelReadOnly()" (click)="excelContextOpenPopover('excelClear')">
+                  <span class="op-icon-svg" [innerHTML]="uiIcon('clear_all')"></span>
+                  <span class="op-ctx-label">{{ 'office.excel.clear' | translate }}</span>
+                  <kbd class="op-ctx-key">Del</kbd>
                 </button>
                 <button type="button" role="menuitem" (click)="excelContextFormat()">
                   <span class="op-icon-svg" [innerHTML]="uiIcon('settings')"></span>

@@ -805,9 +805,12 @@ let presetByStyleId: Record<string, WordTableStylePreset> | null = null;
 /** Resolves the gallery entry a table already carries (w:tblStyle), or null. */
 export function tableStylePresetOf(block: WordBlock): WordTableStylePreset | null {
   if (block.kind !== 'table') return null;
+  // Stock gallery presets win over the legacy aliases: several legacy presets
+  // (e.g. mediumShadingAccent1) point at the same Word style id, and resolving
+  // to the alias would leave the gallery entry looking unselected.
   const map = (presetByStyleId ??= Object.fromEntries([
-    ...Object.entries(STOCK_STYLE_ID_BY_PRESET).map(([preset, id]) => [id.toLowerCase(), preset]),
     ...Object.entries(TABLE_STYLE_IDS).map(([preset, id]) => [String(id).toLowerCase(), preset as WordTableStylePreset]),
+    ...Object.entries(STOCK_STYLE_ID_BY_PRESET).map(([preset, id]) => [id.toLowerCase(), preset]),
   ]));
   const table = tableNode(block);
   const styleId = attr(findChild(findChild(table ?? null, 'w:tblPr'), 'w:tblStyle'), 'w:val');
