@@ -75,6 +75,8 @@
     "qa:pdf": "node plugins/office-webapp/web/scripts/qa-pdf-viewer.mjs",
     "qa:office-open": "node plugins/office-webapp/web/scripts/qa-office-open.mjs",
     "qa:word-subrange": "node plugins/office-webapp/web/scripts/qa-word-subrange-real.mjs",
-    "office:bench:large": "node src/frontend/web/node_modules/esbuild/bin/esbuild plugins/office-webapp/web/scripts/bench-office-large.mts --bundle --platform=node --format=esm --outfile=plugins/office-webapp/web/.tmp/bench-office-large.mjs && node plugins/office-webapp/web/.tmp/bench-office-large.mjs"
+    "office:bench:large": "node src/frontend/web/node_modules/esbuild/bin/esbuild plugins/office-webapp/web/scripts/bench-office-large.mts --bundle --platform=node --format=esm --outfile=plugins/office-webapp/web/.tmp/bench-office-large.mjs && node plugins/office-webapp/web/.tmp/bench-office-large.mjs",
+    "qa:excel-oracle": "node plugins/office-webapp/web/scripts/qa-excel-oracle.mjs",
+    "qa:excel-array-oracle": "node plugins/office-webapp/web/scripts/qa-excel-array-oracle.mjs"
   }
 }

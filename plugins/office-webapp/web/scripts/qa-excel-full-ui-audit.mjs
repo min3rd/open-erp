@@ -193,6 +193,21 @@ async function clickPoint(x, y, button = 'left', clickCount = 1) {
   await sleep(60);
 }
 
+/** Real click on a ribbon tab by label (indices shift when contextual tabs appear). */
+async function clickExcelTab(label) {
+  const pt = await evalJs(`(() => {
+    const tab = [...document.querySelectorAll('.op-tabstrip .op-tab')]
+      .find((el) => (el.textContent || '').trim() === ${JSON.stringify(label)});
+    if (!tab) return null;
+    const r = tab.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  })()`);
+  if (!pt) return false;
+  await clickPoint(pt.x, pt.y);
+  await sleep(140);
+  return true;
+}
+
 async function dblClickPoint(x, y) {
   await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
   await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
@@ -737,7 +752,7 @@ try {
     recordStep('fill_handle_dblclick_autofill', b4Filled.length > 0, `B4 after B1:B2 dblclick fill handle='${b4Filled}'`, 'Medium');
 
     // 2.9 Trace Precedents + Show Formulas + Manual Calc
-    await clickSelectorReal('.op-tabstrip .op-tab', 4); // Formulas tab
+    await clickExcelTab('Công thức');
     await sleep(120);
     await selectByNameBox('B1');
     await clickSelectorReal('[data-id="excelTracePrecedents"]');
@@ -758,7 +773,7 @@ try {
 
     // Test double-click column border auto-fit + column header click on QA_Clean (after populated)
     // First apply List DV on D1:D3 via Data tab
-    await clickSelectorReal('.op-tabstrip .op-tab', 5); // Data tab
+    await clickExcelTab('Dữ liệu');
     await sleep(140);
     await selectByNameBox('D1:D3');
     await clickSelectorReal('.op-rb-group[data-group="dataTools"] .op-rb', 0);
@@ -819,7 +834,7 @@ try {
     recordStep('data_validation_rejects_invalid_whole_number', e1ValAfterReject !== '999', `E1='${e1ValAfterReject}' alert=${dvAlertShown}`, 'High');
 
     // Test Insert PivotTable & Insert Chart
-    await clickSelectorReal('.op-tabstrip .op-tab', 1); // Insert tab
+    await clickExcelTab('Chèn');
     await sleep(120);
     await selectByNameBox('A1:B4');
     await clickSelectorReal('.op-rb-group[data-group="illustrations"] .op-rb', 0); // Chart
@@ -837,7 +852,7 @@ try {
     recordStep('insert_pivot_panel_opens', pivotOpen, `pivotOpen=${pivotOpen}`, 'Medium');
 
     // Sheet Protect enforcement test!
-    await clickSelectorReal('.op-tabstrip .op-tab', 6); // Review tab
+    await clickExcelTab('Xem lại');
     await sleep(140);
     await clickSelectorReal('.op-rb-group[data-group="protect"] .op-rb', 0); // Protect Sheet
     await sleep(150);
@@ -856,8 +871,7 @@ try {
     const boldDisabledWhenProtected = await evalJs(`Boolean(document.querySelector('[data-id="excelBold"]')?.disabled)`);
     recordStep('protect_sheet_locks_editing_and_ribbon', blockedTyping && boldDisabledWhenProtected, `blockedTyping=${blockedTyping} boldDisabled=${boldDisabledWhenProtected}`, 'High');
     // Unprotect sheet so persist & sweep continue normally
-    await clickSelectorReal('.op-tabstrip .op-tab', 6);
-    await sleep(100);
+    await clickExcelTab('Xem lại');
     await clickSelectorReal('.op-rb-group[data-group="protect"] .op-rb', 0);
     await sleep(120);
   }
@@ -869,12 +883,21 @@ try {
     await closeOverlays();
     const sweepMode = async (modeLabel) => {
       const results = [];
-      const tabCount = await evalJs(`document.querySelectorAll('.op-tabstrip .op-tab').length`);
-      for (let tIdx = 0; tIdx < tabCount; tIdx++) {
-        await clickSelectorReal('.op-tabstrip .op-tab', tIdx);
+      const tabNames = await evalJs(`[...document.querySelectorAll('.op-tabstrip .op-tab')].map((el) => (el.textContent || '').trim())`);
+      for (const expectedTabName of tabNames) {
+        // A popover/panel left open by the previous tab swallows the first
+        // click on the tab strip (a real two-click behaviour); close overlays
+        // first so the sweep measures the tab itself. Click by label because
+        // contextual tabs shift the index.
+        await closeOverlays();
+        await clickExcelTab(expectedTabName);
         await sleep(80);
-        const expectedTabName = await evalJs(`document.querySelectorAll('.op-tabstrip .op-tab')[${tIdx}]?.textContent?.trim()`);
-        const activeTabName = await evalJs(`document.querySelector('.op-tabstrip .op-tab.op-tab-active')?.textContent?.trim()`);
+        let activeTabName = await evalJs(`document.querySelector('.op-tabstrip .op-tab.op-tab-active')?.textContent?.trim()`);
+        if (expectedTabName && activeTabName && expectedTabName !== activeTabName) {
+          await closeOverlays();
+          await clickExcelTab(expectedTabName);
+          activeTabName = await evalJs(`document.querySelector('.op-tabstrip .op-tab.op-tab-active')?.textContent?.trim()`);
+        }
         const tabName = activeTabName || expectedTabName;
         if (expectedTabName && activeTabName && expectedTabName !== activeTabName) {
           report.findings.push({ area: 'ribbon_sweep', name: `tab_switch_failed_${modeLabel}_${expectedTabName}`, severity: 'High', detail: `Clicked tab '${expectedTabName}' in ${modeLabel} mode but active tab stayed '${activeTabName}'` });
@@ -951,6 +974,13 @@ try {
       return results;
     };
 
+    // Start the classic pass from a clean page: the authoring/persist phases
+    // can leave drawers or popovers that intercept tab-strip clicks.
+    await Promise.race([cdp('Page.navigate', { url: baseUrl }), sleep(2500)]);
+    await sleep(1000);
+    await openSampleViaFileInput('sample.xlsx');
+    await sleep(400);
+    await closeOverlays();
     report.ribbonSweep.classic = await sweepMode('classic');
     await closeOverlays();
     // Reload before the Single-Line pass: the exhaustive classic sweep leaves
@@ -1019,10 +1049,30 @@ try {
       return { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), vw: window.innerWidth, vh: window.innerHeight };
     })()`);
     const ctxClamped = ctxRect ? (ctxRect.bottom <= ctxRect.vh && ctxRect.right <= ctxRect.vw) : false;
+    const ctxItemCount = await evalJs(`document.querySelectorAll('.op-excel-ctx [role="menuitem"]').length`);
+    // The context menu must expose Office's cell actions, not a cut/copy subset.
+    const pasteSpecialPoint = await evalJs(`(() => {
+      const item = [...document.querySelectorAll('.op-excel-ctx [role="menuitem"]')]
+        .find((el) => (el.textContent || '').includes('Dán đặc biệt'));
+      if (!item) return null;
+      const r = item.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    })()`);
+    let pasteSpecialOpen = false;
+    if (pasteSpecialPoint) {
+      await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: pasteSpecialPoint.x, y: pasteSpecialPoint.y, button: 'left', clickCount: 1 });
+      await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: pasteSpecialPoint.x, y: pasteSpecialPoint.y, button: 'left', clickCount: 1 });
+      await sleep(220);
+      pasteSpecialOpen = await evalJs(`Boolean([...document.querySelectorAll('.op-popover .op-popover-item')]
+        .find((el) => (el.textContent || '').trim() === 'Giá trị'))`);
+    }
     await pressKey('Escape');
-    report.shellAndModes.contextMenuBottomRightClamp = { ctxRect, ctxClamped };
+    report.shellAndModes.contextMenuBottomRightClamp = { ctxRect, ctxClamped, ctxItemCount, pasteSpecialOpen };
     if (ctxRect && !ctxClamped) {
       report.findings.push({ area: 'shell', name: 'excel_context_menu_not_clamped_to_viewport', severity: 'Medium', detail: `Context menu overflows viewport at bottom-right: ${JSON.stringify(ctxRect)}` });
+    }
+    if (ctxItemCount < 16 || !pasteSpecialOpen) {
+      report.findings.push({ area: 'shell', name: 'excel_context_menu_incomplete', severity: 'Medium', detail: `Context menu items=${ctxItemCount}, pasteSpecialOpen=${pasteSpecialOpen}` });
     }
 
     console.log('[PHASE] shell_and_modes: 4.3 viewingMode');
@@ -1114,20 +1164,37 @@ try {
 
     console.log('[PHASE] shell_and_modes: 4.4 routeDrivenState');
     // 4.4 Route-Driven State (F5 reload test for ?gridlines=0, ?headings=0, ?formulabar=0, ?drawer=excelFormat, ?dark=1, ?ribbon=single)
-    await clickSelectorReal('.op-tabstrip .op-tab', 7); // View tab
-    await sleep(120);
+    // Start from a clean classic View tab: the single-line sweep can hide the
+    // Gridlines/Headings toggles under the overflow menu, so the route check
+    // would otherwise toggle only the formula bar.
+    await Promise.race([cdp('Page.navigate', { url: baseUrl }), sleep(2500)]);
+    await sleep(1000);
+    await openSampleViaFileInput('sample.xlsx');
+    await sleep(400);
+    await clickExcelTab('Xem');
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const activeAfterClick = await evalJs(`document.querySelector('.op-ribbon-excel')?.getAttribute('data-tab')`);
       if (activeAfterClick === 'view') break;
-      await clickSelectorReal('.op-tabstrip .op-tab', 7);
-      await sleep(160);
+      await clickExcelTab('Xem');
     }
     const routeTabState = await evalJs(`({ active: document.querySelector('.op-ribbon-excel')?.getAttribute('data-tab'), tabs: [...document.querySelectorAll('.op-tabstrip .op-tab')].map(t => t.textContent.trim()), groups: [...document.querySelectorAll('.op-ribbon-excel .op-rb-group')].map(g => g.getAttribute('data-group')) })`);
     console.log('ROUTE_TAB_STATE:', JSON.stringify(routeTabState));
-    await clickSelectorReal('.op-rb-group[data-group="show"] .op-rb', 0); // Formula bar off
-    await clickSelectorReal('.op-rb-group[data-group="show"] .op-rb', 1); // Gridlines off
-    await clickSelectorReal('.op-rb-group[data-group="show"] .op-rb', 2); // Headings off
-    await sleep(160);
+    // Click by label, not index: turning the formula bar off re-renders the
+    // group and index-based clicks can land on the wrong control.
+    for (const label of ['Thanh công thức', 'Đường lưới', 'Tiêu đề']) {
+      const pt = await evalJs(`(() => {
+        const btn = [...document.querySelectorAll('.op-rb-group[data-group="show"] .op-rb')]
+          .find((el) => ((el.getAttribute('title') || el.textContent || '').includes(${JSON.stringify(label)})));
+        if (!btn) return null;
+        const r = btn.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      })()`);
+      if (pt) {
+        await clickPoint(pt.x, pt.y);
+        await sleep(180);
+      }
+    }
+    await sleep(300);
     const urlBeforeReload = await evalJs(`location.search`);
     await Promise.race([cdp('Page.reload'), sleep(2500)]);
     await sleep(1200);
@@ -1412,6 +1479,8 @@ try {
     }
   }
 
+  const authoringFailures = report.authoringSteps.filter((step) => !step.pass).length;
+  const blockingFindings = report.findings.filter((finding) => ['Critical', 'High', 'Medium'].includes(finding.severity)).length;
   fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
   console.log('EXCEL_QA_REPORT_WRITTEN:', reportPath);
   console.log('SUMMARY:', JSON.stringify({
@@ -1423,6 +1492,8 @@ try {
     consoleErrors: consoleErrors.length,
     pageErrors: pageErrors.length,
   }));
+  // A defect gate must fail the process, not only write a report.
+  if (authoringFailures || blockingFindings || consoleErrors.length || pageErrors.length) process.exitCode = 1;
 } finally {
   ws.close();
   browserWs.close();

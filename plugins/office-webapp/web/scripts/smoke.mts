@@ -11,7 +11,7 @@ import {
   deleteTableColumn, deleteTableRow, deleteWordTable, distributeTableColumns, insertTableColumn,
   insertTableRow, mergeTableCells, setRowVerticalAlign, setTableAlignment, setTableHeaderRow, splitTableCells,
   applyTableStyle, applyTableCellBorder, applyTableCellShading, setTableColumnWidthPx, setTableRowHeightPx,
-  tableCellLayout, tableColumnCount, setTableLookFlag, tableLookOf, tableStylePresetOf,
+  tableCellLayout, tableColumnCount, setTableLookFlag, tableLookOf, tableStylePresetOf, WORD_ACCENT_TABLE_PRESETS,
   readWordTableProperties, setTableWidth, setTableCellMargins, setTableBordersPreset, setTableAllowRowBreak,
   splitWordTable,
 } from '../src/app/core/office/word-tables.ts';
@@ -564,6 +564,50 @@ async function main(): Promise<void> {
   check('formula LEFT/RIGHT/MID', evaluateFormula(book, '=LEFT("OpenERP",4)') === 'Open' && evaluateFormula(book, '=RIGHT("OpenERP",3)') === 'ERP' && evaluateFormula(book, '=MID("OpenERP",5,2)') === 'ER');
   check('formula UPPER/PROPER', evaluateFormula(book, '=UPPER("việt nam")') === 'VIỆT NAM' && evaluateFormula(book, '=PROPER("open erp")') === 'Open Erp');
   check('formula TEXT', evaluateFormula(book, '=TEXT(1234.5,"0.00")') === '1234.50', evaluateFormula(book, '=TEXT(1234.5,"0.00")'));
+  check('formula TEXT percent/grouping', evaluateFormula(book, '=TEXT(0.5,"0%")') === '50%'
+    && evaluateFormula(book, '=TEXT(1234.5,"#,##0.00")') === '1,234.50',
+    `${evaluateFormula(book, '=TEXT(0.5,"0%")')}/${evaluateFormula(book, '=TEXT(1234.5,"#,##0.00")')}`);
+  check('formula ROUND half away from zero', evaluateFormula(book, '=ROUND(2.5,0)') === '3'
+    && evaluateFormula(book, '=ROUND(-2.5,0)') === '-3',
+    `${evaluateFormula(book, '=ROUND(2.5,0)')}/${evaluateFormula(book, '=ROUND(-2.5,0)')}`);
+  check('formula ROUNDUP/ROUNDDOWN negative', evaluateFormula(book, '=ROUNDUP(-1.2,0)') === '-2'
+    && evaluateFormula(book, '=ROUNDDOWN(-1.8,0)') === '-1',
+    `${evaluateFormula(book, '=ROUNDUP(-1.2,0)')}/${evaluateFormula(book, '=ROUNDDOWN(-1.8,0)')}`);
+  check('formula MOD sign follows divisor', evaluateFormula(book, '=MOD(-3,2)') === '1'
+    && evaluateFormula(book, '=MOD(3,-2)') === '-1',
+    `${evaluateFormula(book, '=MOD(-3,2)')}/${evaluateFormula(book, '=MOD(3,-2)')}`);
+  check('formula PRODUCT no arguments', evaluateFormula(book, '=PRODUCT()') === '#VALUE!', evaluateFormula(book, '=PRODUCT()'));
+  check('formula AND/OR propagate errors', evaluateFormula(book, '=AND(TRUE,1/0)') === '#DIV/0!'
+    && evaluateFormula(book, '=OR(FALSE,1/0)') === '#DIV/0!'
+    && evaluateFormula(book, '=AND(TRUE,"x")') === 'TRUE'
+    && evaluateFormula(book, '=OR(FALSE,"x")') === 'FALSE',
+    `${evaluateFormula(book, '=AND(TRUE,1/0)')}/${evaluateFormula(book, '=OR(FALSE,1/0)')}/${evaluateFormula(book, '=AND(TRUE,"x")')}/${evaluateFormula(book, '=OR(FALSE,"x")')}`);
+  const todayValue = Number(evaluateFormula(book, '=TODAY()'));
+  const nowValue = Number(evaluateFormula(book, '=NOW()'));
+  check('formula TODAY/NOW local wall clock', Number.isInteger(todayValue) && nowValue >= todayValue && nowValue < todayValue + 1,
+    `${todayValue}/${nowValue}`);
+  const randValue = Number(evaluateFormula(book, '=RAND()'));
+  const randBetween = Number(evaluateFormula(book, '=RANDBETWEEN(1,3)'));
+  check('formula volatile ranges', randValue >= 0 && randValue < 1 && Number.isInteger(randBetween) && randBetween >= 1 && randBetween <= 3,
+    `${randValue}/${randBetween}`);
+  const randArray = evaluateFormulaDetailed(book, '=RANDARRAY(2,2,1,3,TRUE)');
+  const randMatrix = randArray.matrix ?? [];
+  check('formula RANDARRAY shape/range', randMatrix.length === 2 && randMatrix.every((row) => row.length === 2 && row.every((value) => Number.isInteger(value) && Number(value) >= 1 && Number(value) <= 3)),
+    JSON.stringify(randMatrix));
+  check('formula IMTANH', Math.abs(Number(evaluateFormula(book, '=IMTANH("1")')) - 0.7615941559557649) < 1e-9,
+    evaluateFormula(book, '=IMTANH("1")'));
+  check('formula EUROCONVERT', Math.abs(Number(evaluateFormula(book, '=EUROCONVERT(1,"EUR","DEM")')) - 1.95583) < 1e-9,
+    evaluateFormula(book, '=EUROCONVERT(1,"EUR","DEM")'));
+  check('formula TRIMRANGE', evaluateFormula(book, '=TRIMRANGE(A1:A4)') === '10', evaluateFormula(book, '=TRIMRANGE(A1:A4)'));
+  check('formula JIS full-width to half-width', evaluateFormula(book, '=JIS("ＡＢＣ")') === 'ABC',
+    evaluateFormula(book, '=JIS("ＡＢＣ")'));
+  check('formula ISOMITTED provided', evaluateFormula(book, '=LAMBDA(x,ISOMITTED(x))(1)') === 'FALSE',
+    evaluateFormula(book, '=LAMBDA(x,ISOMITTED(x))(1)'));
+  check('formula ISBLANK empty string', evaluateFormula(book, '=ISBLANK("")') === 'FALSE', evaluateFormula(book, '=ISBLANK("")'));
+  check('formula WEEKDAY return_type', evaluateFormula(book, '=WEEKDAY(DATE(2026,1,1),2)') === '4', evaluateFormula(book, '=WEEKDAY(DATE(2026,1,1),2)'));
+  check('formula EDATE clamps month end', evaluateFormula(book, '=EDATE(DATE(2026,1,31),1)') === '46081', evaluateFormula(book, '=EDATE(DATE(2026,1,31),1)'));
+  check('formula YEARFRAC default 30/360', evaluateFormula(book, '=YEARFRAC(DATE(2026,1,1),DATE(2026,7,1))') === '0.5', evaluateFormula(book, '=YEARFRAC(DATE(2026,1,1),DATE(2026,7,1))'));
+  check('formula NUMBERVALUE locale separators', evaluateFormula(book, '=NUMBERVALUE("1.234,5",",",".")') === '1234.5', evaluateFormula(book, '=NUMBERVALUE("1.234,5",",",".")'));
   check('formula PMT', Math.abs(Number(evaluateFormula(book, '=PMT(0.1/12,12*30,-1000000)')) - 8775.71) < 1, evaluateFormula(book, '=PMT(0.1/12,12*30,-1000000)'));
   check('formula error propagate', evaluateFormula(book, '=SUM(ABS(1/0))') === '#DIV/0!', evaluateFormula(book, '=SUM(ABS(1/0))'));
   check('formula circular error', evaluateFormula(book, '=NOTHING(1)') === '#NAME?');
@@ -1896,6 +1940,21 @@ async function main(): Promise<void> {
     && resolvedPreset === 'banded'
     && bandedLook?.bandedRows === false,
     JSON.stringify({ resolvedPreset, bandedBefore, bandedAfter, look: bandedLook }));
+
+  // Every entry in the Word table-style gallery must apply and resolve back to
+  // the same preset; a gallery entry that silently no-ops is not parity.
+  let accentStyleOk = 0;
+  const accentStyleFailures: string[] = [];
+  for (const entry of WORD_ACCENT_TABLE_PRESETS) {
+    const styleDoc = await parseDocx(editDocx);
+    const styleTable = insertWordTable(styleDoc, 3, 2);
+    const styleIndex = styleTable ? styleDoc.blocks.indexOf(styleTable) : -1;
+    const applied = applyTableStyle(styleDoc, styleIndex, entry.preset, theme);
+    if (applied && styleTable?.kind === 'table' && tableStylePresetOf(styleTable) === entry.preset) accentStyleOk += 1;
+    else accentStyleFailures.push(entry.preset);
+  }
+  check('word table gallery applies every imported style', accentStyleOk === WORD_ACCENT_TABLE_PRESETS.length,
+    `${accentStyleOk}/${WORD_ACCENT_TABLE_PRESETS.length} ${accentStyleFailures.slice(0, 5).join(',')}`);
 
   // Last Column gates the style's lastCol region: a Word-imported style bolds it.
   const lastColDoc = await parseDocx(editDocx);
@@ -3236,7 +3295,7 @@ async function main(): Promise<void> {
     Number(evaluateFormula(book, '=DATEVALUE("2026-11-16")')) === Number(evaluateFormula(book, '=DATE(2026,11,16)'))
     && evaluateFormula(book, '=WORKDAY(DATE(2026,11,13),1)') === evaluateFormula(book, '=DATE(2026,11,16)'),
     `${evaluateFormula(book, '=DATEVALUE("2026-11-16")')}/${evaluateFormula(book, '=WORKDAY(DATE(2026,11,13),1)')}`);
-  check('formula IPMT', Math.abs(Number(evaluateFormula(book, '=IPMT(0.1/12,1,360,-1000000)')) + 8333.33) < 1,
+  check('formula IPMT', Math.abs(Number(evaluateFormula(book, '=IPMT(0.1/12,1,360,-1000000)')) - 8333.33) < 1,
     evaluateFormula(book, '=IPMT(0.1/12,1,360,-1000000)'));
   check('formula DEC2HEX', evaluateFormula(book, '=DEC2HEX(255)') === 'FF', evaluateFormula(book, '=DEC2HEX(255)'));
   const cash = makeSheet([['A1', '-100'], ['A2', '60'], ['A3', '60']]);
@@ -3284,7 +3343,7 @@ async function main(): Promise<void> {
     && evaluateFormula(book, '=AGGREGATE(14,6,A1:A4,2)') === '30',
     `${evaluateFormula(book, '=SUBTOTAL(9,A1:A4)')}/${evaluateFormula(book, '=AGGREGATE(14,6,A1:A4,2)')}`);
   check('formula ADDRESS/COLUMNS', evaluateFormula(book, '=ADDRESS(2,3)') === '$C$2'
-    && evaluateFormula(book, '=COLUMNS("A1:C5")') === '3' && evaluateFormula(book, '=ROWS("A1:C5")') === '5',
+    && evaluateFormula(book, '=COLUMNS(A1:A4)') === '1' && evaluateFormula(book, '=ROWS(A1:A4)') === '4',
     `${evaluateFormula(book, '=ADDRESS(2,3)')}/${evaluateFormula(book, '=COLUMNS("A1:C5")')}`);
   check('formula WORKDAY.INTL', evaluateFormula(book, '=WORKDAY.INTL(DATE(2026,11,13),1,1)') === evaluateFormula(book, '=DATE(2026,11,16)'),
     evaluateFormula(book, '=WORKDAY.INTL(DATE(2026,11,13),1,1)'));

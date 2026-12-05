@@ -266,6 +266,76 @@ try {
   const sheetCount = await evalJs(`document.querySelectorAll('.op-sheet-tab').length`);
   assert(sheetCount >= 2, `Expected new sheet added, got ${sheetCount}`);
 
+  // Excel range shortcuts: Ctrl+Space selects the column, Shift+Space the row.
+  await clickCellCoords(2, 2);
+  await pressKey(' ', 'Space', 32, 2);
+  const columnRange = await getNameBoxValue();
+  await clickCellCoords(2, 2);
+  await pressKey(' ', 'Space', 32, 8);
+  const rowRange = await getNameBoxValue();
+  console.log('RANGE_SHORTCUTS:', JSON.stringify({ columnRange, rowRange }));
+  assert(/^B1:B\d+$/.test(columnRange), `Ctrl+Space should select column B, got '${columnRange}'`);
+  assert(/^A2:[A-Z]+2$/.test(rowRange), `Shift+Space should select row 2, got '${rowRange}'`);
+
+  // Drag-move: select A1:B2 and drag its border 3x3 cells to D4:E5.
+  await goToRef('A1'); await setFormulaBar('11');
+  await goToRef('B1'); await setFormulaBar('22');
+  await goToRef('A2'); await setFormulaBar('33');
+  await goToRef('B2'); await setFormulaBar('44');
+  await goToRef('A1:B2');
+  const moveStart = await evalJs(`(() => {
+    const s = document.querySelector('.op-xl-scroller').getBoundingClientRect();
+    return { x: s.left + 2 * 84 - 2, y: s.top + 21 };
+  })()`);
+  const moveEnd = await evalJs(`(() => {
+    const s = document.querySelector('.op-xl-scroller').getBoundingClientRect();
+    return { x: s.left + (5 - 0.5) * 84, y: s.top + (5 - 0.5) * 21 };
+  })()`);
+  await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: moveStart.x, y: moveStart.y });
+  await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: moveStart.x, y: moveStart.y, button: 'left', clickCount: 1 });
+  for (let step = 1; step <= 10; step += 1) {
+    await cdp('Input.dispatchMouseEvent', {
+      type: 'mouseMoved',
+      x: moveStart.x + ((moveEnd.x - moveStart.x) * step) / 10,
+      y: moveStart.y + ((moveEnd.y - moveStart.y) * step) / 10,
+      button: 'left',
+      buttons: 1,
+    });
+    await sleep(20);
+  }
+  await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: moveEnd.x, y: moveEnd.y, button: 'left', clickCount: 1 });
+  await sleep(400);
+  await goToRef('D4'); const movedD4 = await getFormulaBarValue();
+  await goToRef('E4'); const movedE4 = await getFormulaBarValue();
+  await goToRef('D5'); const movedD5 = await getFormulaBarValue();
+  await goToRef('E5'); const movedE5 = await getFormulaBarValue();
+  await goToRef('A1'); const movedA1 = await getFormulaBarValue();
+  console.log('DRAG_MOVE:', JSON.stringify({ movedD4, movedE4, movedD5, movedE5, movedA1 }));
+  assert(movedD4 === '11' && movedE4 === '22' && movedD5 === '33' && movedE5 === '44' && movedA1 === '',
+    `Drag-move failed: ${JSON.stringify({ movedD4, movedE4, movedD5, movedE5, movedA1 })}`);
+
+  // Drag-move must follow formulas that referenced the moved cell (Excel: =D1+1).
+  await goToRef('A1'); await setFormulaBar('1');
+  await goToRef('B1'); await setFormulaBar('=A1*2');
+  await goToRef('C1'); await setFormulaBar('=B1+1');
+  await goToRef('B1');
+  const formulaStart = await evalJs(`(() => { const s=document.querySelector('.op-xl-scroller').getBoundingClientRect(); return { x: s.left + 2*84 - 2, y: s.top + 10.5 }; })()`);
+  const formulaEnd = await evalJs(`(() => { const s=document.querySelector('.op-xl-scroller').getBoundingClientRect(); return { x: s.left + (4-0.5)*84, y: s.top + 10.5 }; })()`);
+  await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: formulaStart.x, y: formulaStart.y });
+  await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: formulaStart.x, y: formulaStart.y, button: 'left', clickCount: 1 });
+  for (let step = 1; step <= 8; step += 1) {
+    await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: formulaStart.x + ((formulaEnd.x - formulaStart.x) * step) / 8, y: formulaStart.y, button: 'left', buttons: 1 });
+    await sleep(20);
+  }
+  await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: formulaEnd.x, y: formulaEnd.y, button: 'left', clickCount: 1 });
+  await sleep(400);
+  await goToRef('D1'); const movedFormula = await getFormulaBarValue();
+  await goToRef('C1'); const followedFormula = await getFormulaBarValue();
+  console.log('DRAG_MOVE_FORMULA:', JSON.stringify({ movedFormula, followedFormula }));
+  assert(movedFormula === '=A1*2' && followedFormula === '=D1+1',
+    `Drag-move formula refs failed: ${JSON.stringify({ movedFormula, followedFormula })}`);
+  for (const ref of ['A1', 'B1', 'C1', 'D1']) { await goToRef(ref); await setFormulaBar(''); }
+
   // ==========================================================
   // TEST 1: Smart Input Parser + Vietnamese IME/Text + Shortcuts
   // ==========================================================

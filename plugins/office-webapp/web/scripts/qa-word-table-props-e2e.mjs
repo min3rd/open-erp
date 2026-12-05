@@ -355,6 +355,31 @@ report.nestedMerge = {
 };
 await snap('word-table-nested-merge.png');
 
+// 4. Real mouse Shift+Click must extend a cell range (BUG-284).
+await loadSample('sample.docx');
+const cellPoint = (row, cell) => evalExpr(`(() => {
+  const table = [...document.querySelectorAll('table.op-word-table')].find((node) => node.getAttribute('data-block') !== null);
+  const td = table?.querySelectorAll(':scope > tbody > tr, :scope > tr')?.item(${row})?.children?.item(${cell});
+  if (!td) return null;
+  const box = td.getBoundingClientRect();
+  return { x: box.left + Math.min(20, box.width / 2), y: box.top + Math.min(10, box.height / 2) };
+})()`);
+const startPoint = await cellPoint(1, 0);
+const endPoint = await cellPoint(2, 1);
+const clickUntil = async (point, modifiers = 0) => {
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', clickCount: 1, modifiers });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', clickCount: 1, modifiers });
+  await sleep(220);
+};
+await clickUntil(startPoint);
+await clickUntil(endPoint, 8);
+const realShiftClick = await evalExpr(`(() => ({
+  selected: document.querySelectorAll('td.op-word-cell-selected').length,
+  paragraphs: [...document.querySelectorAll('.op-word-p')].map((el) => el.getAttribute('data-paragraph')),
+}))()`);
+report.realShiftClick = realShiftClick;
+await snap('word-table-shift-click.png');
+
 report.pageErrors = pageErrors;
 report.consoleErrors = consoleErrors;
 const failed = pageErrors.length > 0 || consoleErrors.length > 0
@@ -365,7 +390,8 @@ const failed = pageErrors.length > 0 || consoleErrors.length > 0
   || report.apply.reopened.align !== 'center' || report.apply.reopened.borderPreset !== 'outside'
   || report.apply.reopened.borderColor !== '#1a2b3c'
   || report.split?.tables?.length !== 2
-  || !report.nestedMerge?.mergeClicked || !report.nestedMerge?.nestedText;
+  || !report.nestedMerge?.mergeClicked || !report.nestedMerge?.nestedText
+  || report.realShiftClick?.selected < 4 || (report.realShiftClick?.paragraphs?.length ?? 0) < 4;
 fs.writeFileSync(path.join(evidenceDir, 'word-table-props-e2e-report.json'), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
 console.log(failed ? 'WORD_TABLE_PROPS_E2E_FAILED' : 'WORD_TABLE_PROPS_E2E_PASS');
