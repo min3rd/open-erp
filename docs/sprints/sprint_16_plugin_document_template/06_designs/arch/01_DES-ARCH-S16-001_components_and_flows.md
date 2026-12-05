@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | DES-ARCH-S16-001 / Thiết kế kiến trúc / Sprint 16 |
-| Trạng thái / phiên bản / cập nhật | In Review (Self-reviewed — đã cập nhật theo OPENQ-S16-001 1.0, chờ Chủ dự án duyệt Design Ready) / 0.2 / 2026-11-27 |
+| Trạng thái / phiên bản / cập nhật | Design Ready — Pending Owner Approval (Self-reviewed; `DR-S16-04/07/08` đã đóng ở mức tài liệu, chờ review độc lập) / 0.4 / 2026-12-05 |
 | Owner / reviewer | Solution Architect / Self-reviewed (chờ Chủ dự án duyệt) |
 | Đầu vào | [SOL-S16-001](../../05_solutions/01_SOL-S16-001_document_template_architecture.md) 0.2, [ADR-S16-001](../../05_solutions/02_ADR-S16-001_dual_render_engine_and_vietnamese_pdf.md)–[ADR-S16-004](../../05_solutions/05_ADR-S16-004_async_batch_kafka_and_mail_merge_outbox.md) 0.2, [CONF-S16-001](../../04_confirmation/01_CONF-S16-001_sprint_16_scope_and_ac.md) 1.1, [OPENQ-S16-001](../../04_confirmation/02_OPENQ-S16-001_pre_solution_gap_analysis.md) 1.0 |
 | Đọc trước / đọc tiếp | [SOL-S16-001](../../05_solutions/01_SOL-S16-001_document_template_architecture.md) / [DES-DB-S16-001](../db/01_DES-DB-S16-001_document_template_schema.md) |
@@ -30,9 +30,9 @@ plugins/document-template/
 │   │   └── fonts/                               # LiberationSerif, LiberationSans, Roboto, Inter (.ttf)
 │   └── java/com/vn9melody/openerp/plugins/doctpl/
 │       ├── api/                                 # DocumentTemplateErrorCode, DocumentTemplateResponseKey
-│       ├── enums/                               # 16 Java Enums đồng bộ 1-1 TypeScript
+│       ├── enums/                               # 23 Java Enums đồng bộ 1-1 TypeScript
 │       ├── dto/                                 # Java record Request/Response DTOs (cấm Map<String, Object>)
-│       ├── model/                               # @RegisterEntity metadata (16 entities)
+│       ├── model/                               # Manifest entities (16) — đăng ký qua plugin.json, không annotation
 │       ├── resource/                            # REST Resources: Templates, Merge, Render, Verify, Mail, Webhook, Batch, Audit, Settings, Internal
 │       ├── layout/                              # In-House PdfLayoutEngine (Q-S16-15, Q-S16-22):
 │       │   ├── PdfLayoutEngine.java             # Interface tách rời implementation khỏi API/DB
@@ -77,8 +77,11 @@ plugins/document-template/
 | Vị trí | Thành phần chạm tới | Lý do bắt buộc & Ràng buộc |
 | :--- | :--- | :--- |
 | `plugins/pom.xml` | Khai báo `<module>document-template</module>` | Biên dịch cùng hệ plugin Maven. |
-| `src/backend/.../migrations/` | Thêm migration Core `V6.x__document_template_slot.sql` | Đăng ký slot `core.document.print-actions` (`F-02` — hiện `V6.0.0` chưa có slot này). |
+| `src/backend/.../migrations/` | Thêm migration Core `V9.1.0__document_template_slot.sql` | Đăng ký slot `core.document.print-actions` (`F-02` — hiện `V9.0.2` chưa có slot này). |
 | `src/backend/.../eventhub/resource/` | 1. `PublicDocumentVerifyResource.java` (`/api/v1/public/document-verify/{token}`)<br>2. `PublicDocumentMailWebhookResource.java` (`/api/v1/public/document-mail-webhooks/{channelToken}`) | Theo mẫu `PublicFormPageResource` + `PluginPublicRateLimiter`; chuyển tiếp vào plugin kiểm chứng HMAC QR hoặc chữ ký Email Provider Webhook (`Q-S16-26`), không chứa logic nghiệp vụ tại Core. |
+| `src/backend/.../office/` | `InternalOfficeDelegationProxyResource.java` (`/api/v1/internal/office-delegation/**`) | Adapter service-to-service duy nhất tới S12 `OfficeDocumentResource` (`AGENTS.md` #24). Xác thực `X-Plugin-Service-Token` + `X-Plugin-Key=document-template` + tenant; giới hạn `.docx/.xlsx` ≤ 25 MB; map lỗi S12 sang `DOCTPL_OFFICE_*`. Không chứa logic template. |
+| `src/backend/.../files/` | `InternalPluginFileProxyResource.java` (`/api/v1/internal/plugin-files/{pluginKey}/{fileId}`) | Cấp bytes ảnh/chữ ký `IMAGE_UPLOAD`/`SIGNATURE` từ `plugins/form` (và consumer tương lai) mà không mở bucket/REST chéo. Xác thực service token + tenant + quyền `form:response:read`; chỉ trả file thuộc record/tenant đã xác thực; giới hạn 10 MB/file, `Content-Type` allowlist, checksum trả kèm; audit mỗi lần đọc. |
+| `plugins/document-template/src/main/java/.../service/` | `OfficeDelegationService.java` | Chỉ gọi proxy nội bộ; không gọi REST S12 trực tiếp. Chịu trách nhiệm idempotency `office-session`, kiểm tra version conflict và fallback `DIRECT_UPLOAD_ONLY`. |
 | `src/frontend/shared/` | Hằng tên slot `core.document.print-actions` trong `PluginHost` nếu cần; tái dùng `app-table`, `app-drawer`, `ContextMenuService` | Không đưa logic in ấn/email vào Core Shared. |
 | `docker-compose.yml` | Mount `./plugins/document-template/migrations` vào `backend-dev` | **Không thêm Gotenberg** (`Q-S16-15`); `npm run infra` giữ tối giản PostgreSQL + Redis (`storage`/`mail`/`kafka` bật qua profile có sẵn). |
 | `deployments/k8s/` | Deployment/Service manifest cho `document-template` | Không cần sidecar render ngoài. |
@@ -101,7 +104,8 @@ plugins/document-template/
 | `kafka_events.publishes` / `subscribes` | `openerp.doctpl.batch.requested` / `openerp.doctpl.batch.requested` *(khi `kafka-enabled=true`)* |
 | `ui_manifest.screens` | Route `/apps/document-template` (`tag_name: "op-document-template-app"`, `entry: "/plugins-runtime/document-template/main.js"`, `platforms: ["desktop", "mobile"]`), Nested Routes `/studio/:id`, `/outputs`, `/emails`, `/batch-jobs`, `/settings`, và Public Route `/document-template/verify/:token` |
 | `ui_manifest.contributions` | 1. Slot `core.document.print-actions` (`tag_name: "op-doctpl-output-drawer"`, `platforms: ["desktop", "mobile"]`)<br>2. Slot `core.settings.system.tabs` (`id: "doctpl-settings"`, `permission: "doctpl:settings:manage"`, `platforms: ["desktop"]`) |
-| `entities` & `queries` | Đăng ký **16 entities** (phạm vi `TENANT`) tại [DES-DB-S16-001](../db/01_DES-DB-S16-001_document_template_schema.md) và danh sách READ/WRITE named queries cho `PluginDataServiceGrpc` |
+| `entities` & `queries` | Đăng ký **16 entities** (phạm vi `TENANT`) đúng danh mục tại [DES-DB-S16-001 §5.3](../db/01_DES-DB-S16-001_document_template_schema.md); mỗi entity có `name`, `table`, `storage_scope: TENANT`, `public_fields`, `relations`. **8 named queries READ** công bố cho consumer: `doctpl.template.resolve`, `doctpl.template.get`, `doctpl.template.list`, `doctpl.version.get`, `doctpl.output.get`, `doctpl.output.list`, `doctpl.datasource.get`, `doctpl.datasource.list`. Mutation chỉ qua REST nội bộ plugin; không cross-write. |
+| `migrations` | `[{version:"1.0.0", file:"V1.0.0__document_template_schema.sql", checksum:"sha256:<record khi đóng gói>"}, {version:"1.0.1", file:"V1.0.1__system_seeded_templates.sql", checksum:"sha256:<record khi đóng gói>"}]`<br>Core `PluginMigrationExecutor` chạy trong schema `tenant_<id8>_document_template`; checksum do CI tính và chặn nếu lệch. |
 
 ---
 
@@ -110,33 +114,43 @@ plugins/document-template/
 ### 3.1. Luồng 1 — Thiết kế mẫu `.docx`/`.xlsx` theo mô hình Ủy thác lưu trữ `office-webapp` (`Q-S16-24`, `F-01`)
 
 > [!NOTE]
-> Vì `<op-office-webapp-app>` (Sprint 12) chỉ mở file local hoặc qua `?docId=` và không cung cấp `@Input`/`@Output` hay API chèn tag tại con trỏ (kèm 10 bug `Critical` open), Sprint 16 dùng mô hình **Ủy thác lưu trữ + Copy/Paste + Sync Draft**, đồng thời luôn giữ đường dẫn Upload/Download file `.docx/.xlsx` độc lập.
+> **Sprint 12 đạt PM DoD PASS (`REV-S12-001`, 2026-12-04, SẴN SÀNG ĐÓNG): 0 bug `Critical/High/Medium` mở**, PowerPoint ngoài phạm vi đóng. `<op-office-webapp-app>` vẫn không cung cấp `@Input`/`@Output` hay API chèn tag tại con trỏ, nên Sprint 16 giữ mô hình **Ủy thác lưu trữ + Copy/Paste + Sync Draft**. Tuy nhiên S16 **không gọi REST S12 trực tiếp** và **không dùng `?docId=` làm contract nhúng**; mọi thao tác lưu trữ đi qua Core `InternalOfficeDelegationProxyResource` (xem `DES-API-S16-001` §2.1a). `editor_route` chỉ là deep-link tiện dụng; nếu proxy/S12 không khả dụng, UI chuyển `DIRECT_UPLOAD_ONLY` và Upload/Download `.docx/.xlsx` trực tiếp vẫn hoạt động độc lập.
 
 ```mermaid
 sequenceDiagram
     actor Designer
     participant Studio as DualModeStudio (S16 UI)
     participant BE as DocumentTemplate BE
-    participant S12 as office-webapp API (S12)
-    participant Office as op-office-webapp-app (?docId=)
+    participant Proxy as Core InternalOfficeDelegationProxy
+    participant S12 as office-webapp OfficeDocumentResource
+    participant Office as op-office-webapp-app (deep-link)
 
     Designer->>Studio: Mo /apps/document-template/studio/:id
     Studio->>BE: GET /templates/:id + GET /merge-fields?entityType=...&formId=...
     BE-->>Studio: TemplateDetail + MergeFieldTree (Nut Copy {{tag}})
-    alt Sua truc tiep qua uy thac office-webapp
+    alt Uy thac luu tru qua Core Internal Proxy
         Designer->>Studio: Bam Mo tren Office WebApp
         Studio->>BE: POST /templates/:id/versions/:vid/office-session
-        BE->>S12: Upload/Tao hoac cap nhat OfficeDocument -> nhan officeDocId
-        BE-->>Studio: { office_doc_id, editor_route: "/apps/office?docId=..." }
-        Studio->>Office: Mo khung/split route ?docId=<office_doc_id>
+        BE->>Proxy: POST /api/v1/internal/office-delegation/documents (service token)
+        Proxy->>S12: POST /api/v1/plugins/runtime/office-webapp/api/v1/office/documents
+        S12-->>Proxy: OfficeDocumentDto { id, current_version }
+        Proxy-->>BE: OfficeDocumentDto
+        BE->>Proxy: PUT .../documents/{id}/content (bytes hien tai, expected_version)
+        Proxy->>S12: PUT /documents/{id}/content
+        BE-->>Studio: { office_doc_id, office_doc_version, editor_route, delegation_mode }
+        Studio->>Office: Mo deep-link ?docId=<office_doc_id> (tien dung, khong bat buoc)
         Designer->>Studio: Bam Copy {{doc.code}} tren Merge Field Picker
         Designer->>Office: Dan Ctrl+V va chinh sua, bam Luu tren S12
         Designer->>Studio: Bam Dong bo & Kiem tra the (Sync Draft)
-        Studio->>BE: POST /templates/:id/versions/:vid/sync-from-office
-        BE->>S12: GET /documents/{office_doc_id}/content (bytes moi nhat)
+        Studio->>BE: POST /templates/:id/versions/:vid/sync-from-office { office_doc_id, expected_office_version }
+        BE->>Proxy: GET .../documents/{id}/content
+        Proxy->>S12: GET /documents/{id}/content
+        S12-->>Proxy: bytes + X-Document-Version + ETag
         BE->>BE: DocxRunCoalescer + TemplateTagValidator -> luu MinIO
-        BE-->>Studio: ValidationResult (valid / danh sach tag loi)
-    else Upload truc tiep khong qua S12
+        BE-->>Studio: TemplateUploadResultDto (changed, sha256, validation_errors)
+    else Proxy/S12 unavailable hoac Designer chon file truc tiep
+        BE-->>Studio: 503 DOCTPL_OFFICE_DELEGATION_UNAVAILABLE
+        Studio->>Studio: Chuyen DIRECT_UPLOAD_ONLY, hien tooltip i18n
         Designer->>Studio: Upload .docx/.xlsx -> POST /upload-office -> Validate
     end
 ```
@@ -244,11 +258,11 @@ sequenceDiagram
     User->>Table: Tick chon N dong -> Context Menu -> In gop / Tai ZIP
     Table->>BE: POST /batch-jobs { job_type, entity_type, record_ids[], duplex_padding }
     alt N > 500
-        BE-->>Table: 400 DOCTPL_BATCH_LIMIT_EXCEEDED
+        BE-->>Table: 422 DOCTPL_BATCH_LIMIT_EXCEEDED
     else N <= 20 (Sync)
         BE->>BE: Render tung phieu + PDFBox merge (+ trang trang neu duplex_padding) / Zip
         BE->>Store: Luu ket qua -> Signed URL (HMAC passthrough)
-        BE-->>Table: 200 COMPLETED + signed_download_url
+        BE-->>Table: 201 COMPLETED + signed_download_url
     else 21 <= N <= 500 (Async)
         BE->>BE: INSERT plg_doctpl_batch_jobs (QUEUED)
         BE->>Queue: Kafka openerp.doctpl.batch.requested (hoac DB Scheduler poll)
@@ -283,12 +297,34 @@ sequenceDiagram
 
 ---
 
+### 3.7. Execution contract cho UnifiedMergeContext đa nguồn (`AC-03`, `AC-15`, `AC-22`)
+
+`UnifiedMergeContextService` compile execution plan theo thứ tự binding đã Validate. Mỗi lần gọi `PluginDataServiceGrpc` phải truyền verified tenant/branch/user context; không tin `X-Tenant-Id` do caller cung cấp và chỉ gọi named query allowlist đã pin `query_version`/`schema_hash`.
+
+**Thuật toán compile 6 pha (deterministic, không side effect):**
+
+1. **Load & scope**: đọc `plg_doctpl_data_sources` của đúng `template_version_id`, chỉ lấy `status = VALIDATED`; sắp theo `source_key` để hash ổn định.
+2. **Allowlist & schema pin**: đối chiếu `plugin_key → named_query_id → query_version` với manifest `PluginDataServiceGrpc`; tính `schema_hash` từ descriptor; lệch ⇒ `DOCTPL_DATA_SOURCE_SCHEMA_MISMATCH`/`QUERY_NOT_ALLOWED`, dừng compile.
+3. **Alias & field registry**: dựng namespace `source_key.alias.field_path`; trùng alias/path ⇒ `DOCTPL_DATA_SOURCE_ALIAS_CONFLICT`; field template dùng nhưng không có trong `field_schema` ⇒ diagnostic `UNKNOWN_FIELD` (FAIL khi source bắt buộc).
+4. **Join graph**: kiểm tra `join_path` chỉ tham chiếu source đã khai báo, tối đa 3 cấp, không vòng, `ONE` không join; sai ⇒ `DOCTPL_DATA_SOURCE_JOIN_INVALID`.
+5. **Limits & order**: bắt buộc `MANY` có `default_sort` xác định; tính `total_row_budget = min(configured, sum(max_rows))`; timeout mỗi bước hữu hạn; vượt budget ⇒ `ROW_LIMIT_EXCEEDED`, không cắt cụt.
+6. **Plan seal**: canonical JSON (sort key, bỏ `params` runtime) → `plan_hash`; trả `DataSourceExecutionPlanDto`. Preview/render/email chỉ dùng plan có cùng `plan_hash` + `as_of`; snapshot lưu cả hai.
+
+- Nguồn `MANY` dùng `pageThrough` đến exhaustion, không fix `size = 100` và không chỉ đọc trang đầu; áp dụng giới hạn từng nguồn và tổng payload.
+- Join chỉ `INNER|LEFT`, thứ tự kết quả deterministic; alias collision là lỗi compile. Nguồn bắt buộc dùng `FAIL`, nguồn tùy chọn dùng `EMPTY`; timeout/circuit-breaker/cancellation không làm lộ dữ liệu nguồn khác.
+- Preview/render/email dùng cùng `as_of` và source versions; provenance manifest được ghi vào snapshot/audit. Preview không có side effect.
+- Khi source bị forbidden, schema mismatch, deleted hoặc vượt row limit, trả typed diagnostic theo `source_key` và không phát hành output partial nếu policy là `FAIL`.
+- **Không cache dữ liệu nguồn qua tenant**: cache descriptor/plan theo `(tenant_id, template_version_id, plan_hash)`; dữ liệu record luôn đọc trong request context và không ghiRedis/Kafka payload chứa PII.
+- **Ngắt mạch theo source**: circuit-breaker key `tenant_id+plugin_key+named_query_id`; mở mạch chỉ ảnh hưởng source đó, trả `PARTIAL_FAILURE` nếu policy cho phép, không fallback sang tenant khác.
+
+Luồng tối thiểu phải kiểm chứng 2 nguồn `ONE` + 1 nguồn `MANY`, join thiếu, alias trùng, timeout, forbidden, row-limit và cross-tenant rejection. Consumer S13–S15 chỉ cung cấp named-query/seed/descriptor manifest theo contract, không kéo các plugin đó vào scope Sprint 16.
+
 ## 4. Hợp đồng tích hợp cho các Consumer (`Sprint 13`, `Sprint 14`, `Sprint 15`)
 
 1. **Tích hợp Backend (Zero Cross-REST)**:
    - Consumer tự khai báo query `READ` trong `plugin.json`, đăng ký nguồn vào `plg_doctpl_data_sources` và **tự đóng góp mẫu chuẩn (`System Seed`)** qua migration của chính sprint đó (`Q-S16-25`).
 2. **Tích hợp Frontend (`core.document.print-actions`)**:
-   - Core seed slot `core.document.print-actions` qua `V6.x__document_template_slot.sql` (`F-02`).
+   - Core seed slot `core.document.print-actions` qua `V9.1.0__document_template_slot.sql` (`F-02`).
    - Sprint 13/14/15 gắn `<op-doctpl-output-drawer>` qua `PluginSlot` hoặc mở URL `?drawer=doc-output&entityType=...&recordId=...&branchId=...`; việc kiểm chứng tích hợp E2E với màn hình kho/bán/mua sẽ thực hiện tại Sprint 13–15 (`AC-13`).
 
 ---
@@ -299,3 +335,5 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-11-27 | Thiết kế kiến trúc module, manifest v2.0, 6 sequence diagrams | Solution Architect |
 | 0.2 | 2026-11-27 | Cập nhật theo `OPENQ-S16-001` 1.0: `InHousePdfLayoutEngine`, ủy thác lưu trữ S12 (`?docId=`), Core slot migration, `PublicDocumentMailWebhookResource`, `doctpl:sod:configure` (13 quyền, 16 entities) | Solution Architect |
+| 0.3 | 2026-12-05 | Bổ sung execution contract UnifiedMergeContext đa nguồn, field/alias/join/provenance | Solution Architect |
+| 0.4 | 2026-12-05 | Đóng `DR-S16-04/07/08`: adapter S12 thật qua Core Internal Proxy + fallback, S12 đạt PM DoD PASS (SẴN SÀNG ĐÓNG); danh mục 16 entity/query names; thuật toán compile execution plan 6 pha + cache/circuit-breaker | Solution Architect |

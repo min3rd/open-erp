@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | SOL-S16-001 / Giải pháp tổng thể / Sprint 16 |
-| Trạng thái / phiên bản / cập nhật | In Review (Self-reviewed — đã cập nhật theo OPENQ-S16-001 1.0, chờ Chủ dự án duyệt Design Ready) / 0.2 / 2026-11-27 |
+| Trạng thái / phiên bản / cập nhật | Design Ready — Pending Owner Approval (Self-reviewed; `DR-S16-01..09` đã đóng ở mức tài liệu, chờ review độc lập) / 0.3 / 2026-12-05 |
 | Owner / reviewer | Solution Architect / Self-reviewed (chờ Chủ dự án duyệt) |
 | Đầu vào | [CONF-S16-001](../04_confirmation/01_CONF-S16-001_sprint_16_scope_and_ac.md) 1.1 (APPROVED), [OPENQ-S16-001](../04_confirmation/02_OPENQ-S16-001_pre_solution_gap_analysis.md) 1.0 (APPROVED), [ANL-S16-001](../02_analysis/01_ANL-S16-001_document_template_workflows.md) 0.1, [BENCH-S16-001](../03_benchmarks/01_BENCH-S16-001_document_template_benchmarks.md) 0.1 |
 | Đọc trước / đọc tiếp | [OPENQ-S16-001](../04_confirmation/02_OPENQ-S16-001_pre_solution_gap_analysis.md) / [ADR-S16-001](02_ADR-S16-001_dual_render_engine_and_vietnamese_pdf.md), [DES-ARCH-S16-001](../06_designs/arch/01_DES-ARCH-S16-001_components_and_flows.md) |
@@ -26,10 +26,10 @@ Sau khi đọc tài liệu này, Architect và Developer nắm được:
 | **Core Gateway & Signed Passthrough** | Đã kiểm chứng | `PluginRuntimeGatewayResource` (`/api/v1/plugins/runtime/{pluginKey}/**`) xác thực JWT, ép `X-Tenant-Id`, `X-User-Id`, permissions, roles, `effectiveBranchIds`; **đã có sẵn** passthrough HMAC TTL cho đường dẫn chứa `/signed-documents/` (`Q-S16-23`). |
 | **Cross-Plugin Data (`PluginDataServiceGrpc`)** | Đã kiểm chứng | `PluginDataClient` (`plugins/sdk`) gọi `PluginDataServiceGrpc` (mTLS + service token). `PluginDataExecutor.resolve()` phân giải query theo tiền tố `<pluginKey>.<queryId>`, **chỉ cho phép `mode: READ` cross-plugin** và chặn `WRITE` chéo. |
 | **Event Hub & Workflow Proxy** | Đã kiểm chứng | `PluginEventPublisher` gửi `POST /api/v1/internal/plugin-events`; Core relay tới subscriber `POST /api/v1/internal/events`. `InternalWorkflowProxyResource` cung cấp `/api/v1/internal/workflow/instances` & `/tasks/{id}/actions`. |
-| **Plugin IDs & Core Slots thực tế** | Đã kiểm chứng | `org-structure`, `catalog`, `employee`, `form` (có `form.version.list`), `workflow` (có `workflow.instance.list`, `workflow.event.list_by_instance`), `in-app-notification`, `office-webapp` (`<op-office-webapp-app>` mở file local hoặc qua `?docId=`, **không có `@Input`/`@Output` hay API chèn tag tại con trỏ**; còn 10 bug `Critical` open). Core hiện có `core.layout.header.actions`, `core.settings.system.tabs` (`V6.0.0__plugin_ui_slots_v1.sql`), **chưa có** `core.document.print-actions`. |
+| **Plugin IDs & Core Slots thực tế** | Đã kiểm chứng | `org-structure`, `catalog`, `employee`, `form` (có `form.version.list`), `workflow` (có `workflow.instance.list`, `workflow.event.list_by_instance`), `in-app-notification`, `office-webapp` (`<op-office-webapp-app>` mở file local hoặc qua `?docId=`, **không có `@Input`/`@Output` hay API chèn tag tại con trỏ**; **Sprint 12 đạt PM DoD PASS (SẴN SÀNG ĐÓNG) 2026-12-04, 0 bug `Critical/High/Medium` mở**). Core hiện có `core.layout.header.actions`, `core.settings.system.tabs` (`V6.0.0__plugin_ui_slots_v1.sql`), **chưa có** `core.document.print-actions`. |
 | **Public Access & Rate Limiter** | Đã kiểm chứng | Core đã có mẫu `PublicFormPageResource` + `PluginPublicRateLimiter` cho truy cập công khai có giới hạn tần suất. |
 | **Shared UI (`@shared/*`)** | Đã kiểm chứng | Đã có `app-table`, `app-table-columns`, `app-table-sort`, `app-pagination`, `app-filter-strip`, `app-drawer`, `ContextMenuService`, `app-version-timeline`, `app-request-timeline`, `app-sharp-*`, `PluginSlot` / `ContributionOutlet`, `ColorVariant`, `SizeVariant`, `ShapeVariant`. |
-| **Đề xuất mới cho Sprint 16** | Đề xuất | (1) Thêm module `plugins/document-template/` + schema `tenant_<id8>_document_template` (**16 bảng**); (2) Không dùng container render ngoài (Gotenberg) — tự xây **`InHousePdfLayoutEngine`** trong JVM trên nền `Apache POI 5.5.1` + `Apache PDFBox` + `ZXing` (`Q-S16-15`, `Q-S16-22`); (3) Core thêm migration `V6.x__document_template_slot.sql` (seed slot `core.document.print-actions`), `PublicDocumentVerifyResource` (`/api/v1/public/document-verify/{token}`) và `PublicDocumentMailWebhookResource` (`/api/v1/public/document-mail-webhooks/{channelToken}`); (4) Tích hợp `office-webapp` bằng **ủy thác lưu trữ (`OfficeDocument` + `?docId=` + API S12)** (`Q-S16-24`); (5) Sprint 16 chỉ seed **2 mẫu chuẩn** (`HR_LABOR_CONTRACT`, `FORM_DYNAMIC_REQUEST`), S13–S15 tự đóng góp seed sau (`Q-S16-25`). |
+| **Đề xuất mới cho Sprint 16** | Đề xuất | (1) Thêm module `plugins/document-template/` + schema `tenant_<id8>_document_template` (**16 bảng**); (2) Không dùng container render ngoài (Gotenberg) — tự xây **`InHousePdfLayoutEngine`** trong JVM trên nền `Apache POI 5.5.1` + `Apache PDFBox` + `ZXing` (`Q-S16-15`, `Q-S16-22`); (3) Core thêm migration `V9.1.0__document_template_slot.sql` (seed slot `core.document.print-actions`), `PublicDocumentVerifyResource` (`/api/v1/public/document-verify/{token}`) và `PublicDocumentMailWebhookResource` (`/api/v1/public/document-mail-webhooks/{channelToken}`); (4) Tích hợp `office-webapp` bằng **ủy thác lưu trữ (`OfficeDocument` + `?docId=` + API S12)** (`Q-S16-24`); (5) Sprint 16 chỉ seed **2 mẫu chuẩn** (`HR_LABOR_CONTRACT`, `FORM_DYNAMIC_REQUEST`), S13–S15 tự đóng góp seed sau (`Q-S16-25`). |
 
 ---
 
@@ -85,10 +85,11 @@ Sau khi đọc tài liệu này, Architect và Developer nắm được:
 
 ### 2.1. Tóm tắt 7 phân hệ và quyết định kiến trúc mới (`0.2`)
 
-1. **Template Registry & Kế thừa 3 tầng (`ADR-S16-002`)**: Phân giải `Branch Published -> Tenant Published -> System Seed Default` theo `(tenant_id, branch_id, entity_type, template_code, lang)`; Sprint 16 seed sẵn **2 mẫu cho plugin đã có** (`HR_LABOR_CONTRACT`, `FORM_DYNAMIC_REQUEST`); S13–S15 tự đóng góp seed khi triển khai (`Q-S16-25`).
-2. **Unified Merge Context Graph (`ADR-S16-002`)**: Hợp nhất 5 lớp biến `org`, `doc`, `custom` (32 loại trường `plugins/form` theo `form_version`), `approval` (`plugins/workflow`) và `params` (`Runtime Parameter Form`). Nạp liên plugin 100% qua `PluginDataServiceGrpc` + `GrpcPageThroughHelper`.
-3. **Dual-Mode Designer (`DES-UI-S16-001`, `Q-S16-24`)**:
-   - **Office File Mode (`.docx` / `.xlsx`)**: Upload/tải file mẫu trực tiếp; khi cần sửa online dùng **ủy thác lưu trữ sang `plugins/office-webapp`**: tạo/cập nhật `OfficeDocument` bên S12, mở `<op-office-webapp-app>` bằng `?docId=<id>` đặt cạnh Merge Field Picker (người dùng **copy thẻ `{{...}}` và dán `Ctrl+V`**), rồi bấm **Sync Draft** lấy bytes mới từ API S12 và chạy Validator.
+1. **Template Registry & Kế thừa 3 tầng (`ADR-S16-002`)**: Phân giải `Branch Published -> Tenant Published -> System Seed Default` theo `(tenant_id, branch_id, entity_type, template_code, lang)`; Sprint 16 seed sẵn **2 mẫu cho plugin đã có** (`HR_LABOR_CONTRACT`, `FORM_DYNAMIC_REQUEST`); S13–S15 tự đóng góp seed khi triển khai (`Q-S16-25`). Mỗi `template_version` khai báo **nhiều nguồn dữ liệu** (`ONE`/`MANY`, ENTITY/FORM/WORKFLOW/PARAM/COMPUTED) trong `plg_doctpl_data_sources`, không còn descriptor đơn nguồn.
+2. **Unified Merge Context Graph (`ADR-S16-002`)**: Hợp nhất 5 lớp biến `org`, `doc`, `custom` (32 loại trường `plugins/form` theo `form_version`), `approval` (`plugins/workflow`) và `params` (`Runtime Parameter Form`), mở rộng cho namespace consumer (`po.*`, `inv.*`…). Nạp liên plugin 100% qua `PluginDataServiceGrpc` + `GrpcPageThroughHelper`; compile execution plan 6 pha, pin `query_version`/`schema_hash`, provenance manifest trong snapshot.
+3. **Dual-Mode Designer + Data Source Designer (`DES-UI-S16-001`, `Q-S16-24`)**:
+   - **Data Source Designer**: panel route-driven trong Studio cho phép thêm/sửa nguồn, ánh xạ field/alias, khai báo `ONE|MANY`, join, sort, limit, timeout, `FAIL|EMPTY`; xem preview + diagnostics theo source; `Publish` chỉ mở khi mọi nguồn bắt buộc `VALIDATED`. Đây là giao diện chính để người dùng sinh văn bản từ nhiều nguồn dữ liệu.
+   - **Office File Mode (`.docx` / `.xlsx`)**: Upload/tải file mẫu trực tiếp; khi cần sửa online dùng **ủy thác lưu trữ sang `plugins/office-webapp`** qua **Core Internal Proxy** (không gọi REST chéo), mở deep-link `?docId=<id>` cạnh Merge Field Picker (người dùng **copy thẻ `{{...}}` và dán `Ctrl+V`**), rồi bấm **Sync Draft** với `expected_office_version`; fallback `DIRECT_UPLOAD_ONLY` khi S12/proxy không khả dụng.
    - **Visual Print & Label Studio**: Thiết kế mẫu `A4`, `A5`, `K80/K58`, và tem nhãn `mm` (`50x30`, `100x80`).
 4. **In-House Render & Layout Engine (`ADR-S16-001`, `Q-S16-15`, `Q-S16-22`)**:
    - Không phụ thuộc Gotenberg hay OpenHTMLToPDF; toàn bộ pipeline OOXML trộn dữ liệu (`Apache POI 5.5.1`) và dàn trang `DOCX/XLSX/Visual DSL → PDF` (`InHousePdfLayoutEngine` + `Apache PDFBox` + `ZXing` — 100% Apache-2.0) chạy nội bộ trong JVM, tách sau interface `PdfLayoutEngine` và qua cổng **Spike 3–5 ngày (`M3.0`)** trên 3 fixture thật.
@@ -100,6 +101,19 @@ Sau khi đọc tài liệu này, Architect và Developer nắm được:
 7. **Chiến lược Consumer Integration (`DES-ARCH-S16-001`)**:
    - S13/S14/S15 cắm qua `MergeDataSourceDescriptor` + Core Slot `core.document.print-actions` (`<op-doctpl-output-drawer>`); kiểm chứng tích hợp đầy đủ với S13–S15 thực hiện khi 3 sprint đó triển khai (`F-02`).
 
+### 2.2. Các quyết định nền tảng đã chốt (đóng `DR-S16-01..09`)
+
+| Chủ đề | Quyết định | Nguồn chi tiết |
+| :--- | :--- | :--- |
+| Topology dữ liệu | Schema-per-(Tenant, Plugin): `tenant_<id8>_document_template`, Core tạo schema/role và chạy migration; RLS + `tenant_id` là lớp phòng thủ thứ hai; SYSTEM seed lặp idempotent mỗi schema; rollback `SNAPSHOT_RESTORE` có runbook. | `DES-DB-S16-001` §1.1, §5 |
+| Signed URL | Core Gateway passthrough HMAC, canonical `dtv-signed-v1`, TTL 300s/86400s; chỉ route signed nhận `tenant_id` vì nằm trong HMAC; mọi API khác dùng `TenantContext`. | `DES-API-S16-001` §1.1, `ADR-S16-003` §2.4 |
+| Ủy thác S12 | Không gọi REST chéo; Core `InternalOfficeDelegationProxyResource` bọc API thật `office-webapp 1.0.0`; idempotent `office-session`, `sync-from-office` có `expected_office_version`, fallback `DIRECT_UPLOAD_ONLY`. | `DES-API-S16-001` §2.1a, `DES-ARCH-S16-001` §1.2/§3.1 |
+| Đa nguồn dữ liệu | Binding theo `template_version_id/source_key`, typed DTO, allowlist query, pin schema hash, execution plan 6 pha, provenance manifest, negative test cross-tenant/row-limit. | `DES-DB-S16-001` §2.1a, `DES-API-S16-001` §2.8a/§2.10, `DES-ARCH-S16-001` §3.7 |
+| Field registry | `field_id` ổn định, namespace/type/sensitivity/formatter, precedence chỉ cho metadata 3 tầng, diagnostics typed, snapshot consistency. | `ADR-S16-002` §2.2a |
+| Webhook email | Adapter verify theo provider, canonical header/body, skew ≤ 300s, dedup ledger unique, mapping `DELIVERED/BOUNCED/COMPLAINT`, secret rotation, retry đúng. | `ADR-S16-004` §2.1a, `DES-API-S16-001` §2.5a |
+| Entity Registry | Manifest-driven `plugin.json.entities[]` → `PluginEntityRegistrar`; 16 entity/query names cố định, không annotation cho container. | `DES-DB-S16-001` §5.3 |
+| Spike layout | Fixture IDs/checksum, report, owner quyết định, `GO` / `GO_WITH_LIMITS` / `NO_GO`; FAIL không mở code đại trà. | `ADR-S16-001` §4.1, `PLAN-S16-001` M3.0 |
+
 ---
 
 ## 3. Phân tích rủi ro kỹ thuật & Biện pháp giảm thiểu
@@ -107,7 +121,7 @@ Sau khi đọc tài liệu này, Architect và Developer nắm được:
 | Rủi ro | Mức độ | Biện pháp thiết kế trong Sprint 16 |
 | :--- | :--- | :--- |
 | **Tự xây toàn bộ `InHousePdfLayoutEngine` (`.docx/.xlsx → PDF`) có khối lượng lớn & dễ lệch trang (`Q-S16-22`)** | Critical | Tách `PdfLayoutEngine` sau interface nội bộ; bắt buộc chạy **Spike `M3.0` (3–5 ngày)** với 3 fixture `.docx/.xlsx` thật ngay đầu `M3`, đối chiếu sai lệch với Word/LibreOffice; giới hạn cam kết `AC-06` theo bộ fixture đã thống nhất. |
-| **Phụ thuộc `office-webapp` (Sprint 12 đang còn 10 bug `Critical` Open + chưa khớp phân trang từng trang)** | High | Đóng gói tích hợp S12 thành **ủy thác lưu trữ lỏng (`OfficeDocument` + `?docId=`)** — người dùng luôn có đường dẫn Upload/Download `.docx/.xlsx` trực tiếp mà không bị chặn bởi bug S12; ghi rõ rủi ro trong `HANDOFF`. |
+| **Phụ thuộc `office-webapp` (Sprint 12) — đã hoàn thành 2026-12-04** | Medium | S12 đạt `REV-S12-001`, 0 bug `Critical/High/Medium`; S16 vẫn đóng gói tích hợp thành **ủy thác lưu trữ lỏng** qua Core Internal Proxy, giữ Upload/Download `.docx/.xlsx` trực tiếp và fallback `DIRECT_UPLOAD_ONLY` nếu proxy/S12 downtime. |
 | Word cắt rời XML run `<w:t>` giữa thẻ `{{doc.code}}` (`EC-02`) | High | `DocxRunCoalescer` hợp nhất `<w:r>/<w:t>` cùng đoạn/ô/header/footer trước khi match `{{...}}`. |
 | Lệch dữ liệu giữa chứng từ cũ (`form_version = 1`) và Form mới (`v3`) (`EC-01`) | High | Đọc đúng `form_version` lịch sử qua `form.version.list`; biến khuyết khi phát hành render chuỗi rỗng sạch (`BR-D11`). |
 | Race condition bấm In đồng thời (`BR-D08`) | High | `INSERT ... ON CONFLICT DO UPDATE SET print_count = print_count + 1 RETURNING print_count` nguyên tử trong PostgreSQL. |
@@ -152,3 +166,4 @@ Sau khi đọc tài liệu này, Architect và Developer nắm được:
 | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-11-27 | Khởi tạo giải pháp tổng thể Sprint 16 từ `CONF-S16-001` 1.0 | Solution Architect |
 | 0.2 | 2026-11-27 | Cập nhật theo `OPENQ-S16-001` 1.0 (`InHousePdfLayoutEngine`, ủy thác S12, 2 seed, Provider Webhook, Tenant `SoD`, Core slot migration) | Solution Architect |
+| 0.3 | 2026-12-05 | Đóng `DR-S16-01..09`: bảng quyết định nền tảng, Data Source Designer đa nguồn, adapter S12 qua Core Proxy, S12 đạt PM DoD PASS (SẴN SÀNG ĐÓNG), cập nhật rủi ro | Solution Architect |

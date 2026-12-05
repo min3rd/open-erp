@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | ADR-S16-003 / Quyết định kiến trúc (ADR) / Sprint 16 |
-| Trạng thái / phiên bản / cập nhật | In Review (Self-reviewed — đã cập nhật theo OPENQ-S16-001 1.0, chờ Chủ dự án duyệt Design Ready) / 0.2 / 2026-11-27 |
+| Trạng thái / phiên bản / cập nhật | Design Ready — Pending Owner Approval (Self-reviewed; `DR-S16-02` đã đóng ở mức tài liệu, chờ review độc lập) / 0.3 / 2026-12-05 |
 | Owner / reviewer | Solution Architect / Self-reviewed (chờ Chủ dự án duyệt) |
 | Đầu vào | [CONF-S16-001](../04_confirmation/01_CONF-S16-001_sprint_16_scope_and_ac.md) 1.1 (`Q6`, `Q7`, `Q11`, `AC-01`, `AC-09`, `AC-10`, `AC-14`, `AC-21`); [OPENQ-S16-001](../04_confirmation/02_OPENQ-S16-001_pre_solution_gap_analysis.md) 1.0 (`Q-S16-17`, `Q-S16-20`, `Q-S16-21`, `Q-S16-23`, `F-05`, `F-09`) |
 | Đọc trước / đọc tiếp | [ADR-S16-002](./03_ADR-S16-002_three_tier_inheritance_and_unified_merge_context.md) / [DES-DB-S16-001](../06_designs/db/01_DES-DB-S16-001_document_template_schema.md) |
@@ -65,9 +65,12 @@ Chứng từ xuất ra từ ERP (`Hợp đồng`, `PO`, `Báo giá`, `Phiếu Xu
 
 1. **MinIO / LocalBlob & Signed URL Passthrough**:
    - Tuân thủ pattern `OfficeBlobStore`: S3 SigV4 (`doctpl.storage.minio-endpoint`) khi bật profile `storage`, fallback `doctpl.storage.local-dir` khi dev tối giản. Prefix key: `<tenantId>/document-template/{templates|outputs|batches|assets}/<yyyy>/<MM>/<uuid>_<safeName>`.
-   - **Cơ chế Signed URL (`Q-S16-23`)**: Không cần triển khai MinIO S3 presign; tái dùng trực tiếp passthrough đã kiểm chứng trên Core `PluginRuntimeGatewayResource`:
+   - **Cơ chế Signed URL (`Q-S16-23`, `DR-S16-02`)**: Không cần triển khai MinIO S3 presign; tái dùng trực tiếp passthrough đã kiểm chứng trên Core `PluginRuntimeGatewayResource`:
      `/api/v1/plugins/runtime/document-template/signed-documents/{downloadToken}?tenant_id={tenantId}&sig={hmac}&exp={epoch}`
-     Plugin xác thực `sig` (HMAC-SHA256), `tenant_id` khớp token và `exp` chưa hết hạn (`5 phút` cho tải tức thời, `24 giờ` cho Batch ZIP), đọc bytes từ `DocTplBlobStore` và stream kèm `X-Content-Type-Options: nosniff`.
+     Plugin xác thực `sig = base64url(HMAC-SHA256(secret, "dtv-signed-v1\n/api/v1/plugins/runtime/document-template\n{tenantId}\n{downloadToken}\n{exp}"))`; `tenant_id` phải khớp token/bản ghi; `exp` chưa hết hạn (`300s` cho tải tức thời, `86400s` cho Batch ZIP); đọc bytes từ `DocTplBlobStore` và stream kèm `Content-Disposition`, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`.
+     - **Nguồn tenant**: Chỉ route signed nhận `tenant_id` từ query vì không có bearer; giá trị này nằm trong canonical HMAC nên sửa sẽ làm chữ ký vô hiệu. Mọi API khác lấy tenant từ `TenantContext` đã xác thực; **cấm** nhận `tenant_id` client gửi.
+     - **Lỗi**: `401 DOCTPL_SIGNED_URL_INVALID`, `410 DOCTPL_SIGNED_URL_EXPIRED`, `404 DOCTPL_SNAPSHOT_NOT_FOUND`, `403 DOCTPL_OUTPUT_REVOKED`; body luôn Error JSON.
+     - **Audit**: `GET` không tăng `print_count`; mỗi lần tải ghi `distribution_ledger` event `DOWNLOAD`. Contract đầy đủ tại `DES-API-S16-001` §1.1.
 2. **Kiểm toán 4 tầng bất biến (`Append-Only DB Guard`)**:
    - Tầng 1: `plg_doctpl_approval_logs` (`SUBMIT / APPROVE / REJECT / ARCHIVE / SOD_RELAXED / SOD_ENFORCED`).
    - Tầng 2: `plg_doctpl_template_diffs` (Diff JSON + hash file `.docx/.xlsx` trước/sau).
@@ -94,3 +97,4 @@ Chứng từ xuất ra từ ERP (`Hợp đồng`, `PO`, `Báo giá`, `Phiếu Xu
 | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-11-27 | Chốt Watermark Matrix, Atomic Counter, QR Verify HMAC và 4 tầng Audit | Solution Architect |
 | 0.2 | 2026-11-27 | Cập nhật theo `OPENQ-S16-001`: định nghĩa lần in (`Q-S16-17`), Signed URL HMAC passthrough (`Q-S16-23`), chính sách `SoD` theo tenant (`Q-S16-21`), sửa thống nhất token QR 40B+16B & cột `print_count` (`F-09`) | Solution Architect |
+| 0.3 | 2026-12-05 | Đóng `DR-S16-02`: canonical HMAC signed URL, nguồn tenant, TTL 300s/86400s, mã lỗi và audit tải xuống | Solution Architect |

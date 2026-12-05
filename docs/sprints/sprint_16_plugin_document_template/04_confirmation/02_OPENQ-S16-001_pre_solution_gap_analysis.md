@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | OPENQ-S16-001 / Phân tích & biên bản chốt câu hỏi / Sprint 16 |
-| Trạng thái / phiên bản / cập nhật | **APPROVED 1.0** / 2026-11-27 — Chủ dự án chốt 14/14 câu (`Q-S16-13`..`Q-S16-26`); gói `05`–`06` phải được Architect cập nhật theo Mục 6 trước Gate Design Ready |
+| Trạng thái / phiên bản / cập nhật | **APPROVED 1.0** + **Addendum 1.1** (2026-12-05, không đổi quyết định) — Chủ dự án chốt 14/14 câu (`Q-S16-13`..`Q-S16-26`); gói `05`–`06` đã cập nhật phiên bản hiện hành `0.3`/`0.4` và đóng `DR-S16-01..09` tại Mục 7 |
 | Owner / reviewer | Coordinator + Solution Architect / Chủ dự án |
 | Đầu vào | [00_READING_GUIDE.md](../00_READING_GUIDE.md) 1.1 · [CONF-S16-001](01_CONF-S16-001_sprint_16_scope_and_ac.md) 1.0 · [SOL-S16-001](../05_solutions/01_SOL-S16-001_document_template_architecture.md) 0.1 · [ADR-S16-001](../05_solutions/02_ADR-S16-001_dual_render_engine_and_vietnamese_pdf.md)..[ADR-S16-004](../05_solutions/05_ADR-S16-004_async_batch_kafka_and_mail_merge_outbox.md) 0.1 · nhóm `DES-*` + `TRACE` + `HANDOFF` 0.1 |
 | Đọc trước / đọc tiếp | [CONF-S16-001](01_CONF-S16-001_sprint_16_scope_and_ac.md) / `05_solutions` + `06_designs` bản kế tiếp (sau khi Architect cập nhật) |
@@ -14,7 +14,7 @@
 
 1. **Gói tài liệu Sprint 16 đã đủ bước 00–06** (SOL, 4 ADR, 4 DES, TRACE 22 AC, HANDOFF). Không thiếu artifact quy trình.
 2. **Đã chốt xong 14 quyết định nghiệp vụ/kỹ thuật** với Chủ dự án. Không còn câu hỏi mở.
-3. **Gói `05`–`06` đã được Architect cập nhật lên `0.2`** theo đủ 7/7 hạng mục Mục 6 (engine tự làm, 16 bảng + 2 seed, ủy thác `office-webapp`, provider webhook, `SoD` theo tenant, Core slot). Gate Design Ready hiện là **Ready for Review (v0.2)**, chờ Chủ dự án duyệt; chưa mở `07_items/`.
+3. **Tại thời điểm 1.0 (2026-11-27)**: Gói `05`–`06` đã được Architect cập nhật lên `0.2` theo đủ 7/7 hạng mục Mục 6, nhưng review implementation-readiness đã phát hiện thêm blocker contract `DR-S16-01..07` trong [HANDOFF-S16-001](../06_designs/02_HANDOFF-S16-001_design_to_dev_handoff.md) §5; Gate Design Ready khi đó **Blocked — Re-Review Required**. **Trạng thái hiện tại 2026-12-05**: gói hiện hành `0.3`/`0.4` đã đóng `DR-S16-01..09`, Gate chuyển **Ready for Owner Approval** — xem Mục 7; `07_items/` vẫn chưa mở.
 4. **Rủi ro lớn nhất đã được ghi nhận:** tự làm toàn bộ layout Word/Excel → PDF là khối lượng ngang một sprint riêng. Đề xuất kiểm chứng bằng spike 3 file thật trước khi khóa `M3` (không đổi scope, chỉ đặt cổng kỹ thuật).
 
 ---
@@ -24,7 +24,7 @@
 | Hạng mục | Hiện trạng | Bằng chứng |
 | :--- | :--- | :--- |
 | Bước 04 | `CONF-S16-001` APPROVED 1.0 (2026-11-15) | `01_CONF-S16-001` dòng 8, 13 |
-| Bước 05–06 | 6 file `05_solutions/`, 6 file `06_designs/`; tất cả `In Review (Self-reviewed)` | `00_READING_GUIDE` dòng 41–52 |
+| Bước 05–06 | Tại 2026-11-27: 6 file `05_solutions/`, 6 file `06_designs/`, tất cả `In Review (Self-reviewed)`. Hiện tại (2026-12-05): `Design Ready — Pending Owner Approval`, `DR-S16-01..09` Closed ở mức tài liệu — xem Mục 7 | `00_READING_GUIDE` §2–§4 |
 | Traceability | `TRACE` tự khai 22/22 AC, chưa QA | `HANDOFF` Mục 3 dòng 46 |
 | Plugin nền | `org-structure`, `catalog`, `employee`, `form`, `workflow`, `in-app-notification`, `office-webapp` có code | `plugins/*/pom.xml` |
 | Form/Workflow | S08 CLOSED; có `form.version.list`, `workflow.instance.list`, `workflow.event.list_by_instance` | `plugins/form/plugin.json` dòng 665; `plugins/workflow/plugin.json` dòng 775, 1091 |
@@ -75,6 +75,8 @@
 | `F-09` | Mâu thuẫn nhỏ: token QR 16+8 byte rồi thêm `tenantId` 16 byte; `PLAN` 13 bảng vs `DES-DB` 15 bảng; `next_copy_number` vs `print_count` | `ADR-S16-003` dòng 59, 65; `PLAN` dòng 27; `DES-DB` dòng 36 | Architect sửa cùng lượt |
 | `F-10` | `RAW`/`ANL`/`BENCH` còn ghi `Draft / Chờ review` dù gate đã `Approved (Baseline)` | `01_RAW` dòng 8; `02_ANL` dòng 8; `03_BENCH` dòng 8 | BA đồng bộ metadata, không đổi nội dung |
 
+> **Cập nhật trạng thái bằng chứng (2026-12-05, không thay đổi quyết định):** dòng “Sprint 12 — 10 bug Critical Open” và các viện dẫn `TASK-514` trong bảng trên phản ánh hiện trạng ngày 2026-11-27. Sprint 12 đạt PM DoD PASS (SẴN SÀNG ĐÓNG) theo [REV-S12-001](../../sprint_12_office_webapp/09_review/01_REV-S12-001_sprint_12_dod_review.md) ngày 2026-12-04: **0 bug `Critical/High/Medium` mở**, API `office-webapp 1.0.0` là baseline. Các quyết định `Q-S16-14`/`Q-S16-24` giữ nguyên; S16 dùng adapter Core Internal Proxy theo `DES-API-S16-001` §2.1a.
+
 ---
 
 ## 5. Hệ Quả Của `Q-S16-22` (Tự Làm Toàn Bộ Engine) — Phải Đọc Trước Khi Lập Task
@@ -87,7 +89,7 @@ Chọn tự làm toàn bộ nghĩa là S16 tự chịu trách nhiệm cả **lay
 4. **XLSX → PDF**: vùng in, ngắt trang, công thức đã tính, định dạng số/ngày.
 5. **Kiểm chứng**: bộ fixture `.docx/.xlsx` thật (hợp đồng 10–20 trang, bảng 120 dòng, ảnh 8 MB, 3–5 cột chữ ký) + so sánh từng trang với file mở bằng Word/LibreOffice.
 
-**Rủi ro phải báo trước:** Sprint 12 đã dành trọn một sprint cho renderer Word trên trình duyệt và vẫn còn lệch bố cục từng trang (`TASK-514`) cùng 10 bug `Critical`. Tự làm layout Word trong S16 có xác suất cao làm trễ S13–S15 — trong khi chính S16 được ưu tiên để 3 sprint sau không phải làm lại.
+**Rủi ro phải báo trước (đánh giá ngày 2026-11-27; cập nhật trạng thái 2026-12-05):** Sprint 12 đã dành trọn một sprint cho renderer Word trên trình duyệt và khi đó còn lệch bố cục từng trang (`TASK-514`) cùng 10 bug `Critical`. Tự làm layout Word trong S16 có xác suất cao làm trễ S13–S15 — trong khi chính S16 được ưu tiên để 3 sprint sau không phải làm lại. **Cập nhật:** Sprint 12 đạt PM DoD PASS ngày 2026-12-04 (SẴN SÀNG ĐÓNG) với 0 bug `Critical/High/Medium`; rủi ro layout của S16 vẫn giữ nguyên và được kiểm soát bằng cổng spike `M3.0` tại `ADR-S16-001` §4.1.
 
 **Đề xuất giảm rủi ro (không đổi scope):**
 - Tách `PdfLayoutEngine` sau một interface nội bộ, để có thể thay implementation mà không đổi API/DB.
@@ -99,7 +101,7 @@ Chọn tự làm toàn bộ nghĩa là S16 tự chịu trách nhiệm cả **lay
 ## 6. Việc Phải Làm Trước Khi Mở `07_items/`
 
 1. **Architect — `ADR-S16-001`**: viết lại theo engine tự làm (bỏ Gotenberg; nêu rõ `PDFBox`/`ZXing` là thư viện ghi PDF/mã vạch, layout do S16 tự làm); thêm kế hoạch spike + bộ fixture + tiêu chí sai lệch cho phép.
-2. **Architect — `DES-ARCH` Luồng 1, `DES-UI` 4.1, `PLAN M5`**: đổi tích hợp `office-webapp` sang ủy thác lưu trữ (`OfficeDocument` + `?docId=` + API lấy bytes); ghi rõ giới hạn chèn tag (copy/paste) và rủi ro bug `Critical` của S12.
+2. **Architect — `DES-ARCH` Luồng 1, `DES-UI` 4.1, `PLAN M5`**: đổi tích hợp `office-webapp` sang ủy thác lưu trữ (`OfficeDocument` + `?docId=` + API lấy bytes); ghi rõ giới hạn chèn tag (copy/paste). Yêu cầu “rủi ro bug `Critical` của S12” là ghi nhận lịch sử ngày 2026-11-27; S12 nay đạt PM DoD PASS (SẴN SÀNG ĐÓNG), 0 bug `Critical/High/Medium`.
 3. **Architect — `DES-DB` `V1.0.1`, `PLAN M1`, `TRACE` AC-13**: rút còn 2 seed; ghi rõ S13–S15 đóng góp seed qua migration của chính plugin đó; `AC-13` nghiệm thu phần registry + component, tích hợp kiểm chứng khi S13–S15 có mặt.
 4. **Architect — `ADR-S16-004` + `DES-API`**: thêm provider email theo tenant (loại provider, webhook URL/secret, mapping trạng thái `DELIVERED/BOUNCED/COMPLAINT`), endpoint nhận webhook có xác thực chữ ký, và quy tắc khi tenant dùng SMTP không có webhook (không cam kết `BOUNCED`).
 5. **Architect — `ADR-S16-003` + `DES-DB` + `DES-API` + `DES-UI`**: bổ sung cấu hình `SoD` theo tenant (`sod_mode`, điều kiện tắt, quyền `doctpl:sod:configure`, audit khi tắt/bật); sửa `F-09`.
@@ -108,7 +110,21 @@ Chọn tự làm toàn bộ nghĩa là S16 tự chịu trách nhiệm cả **lay
 
 ---
 
-## 7. Lịch Sử Thay Đổi
+## 7. Phụ Lục 1.1 — Đóng Blocker Thiết Kế (2026-12-05, bổ sung; không đổi quyết định)
+
+- Gói `05`–`06` đã cập nhật `v0.4` và đóng **`DR-S16-01..09`** ở mức tài liệu; bảng đối chiếu evidence nằm tại [HANDOFF-S16-001 §5](../06_designs/02_HANDOFF-S16-001_design_to_dev_handoff.md).
+- `DR-S16-01`: topology schema-per-(tenant, plugin) + migration/rollback runbook tại `DES-DB-S16-001` §1.1/§5.
+- `DR-S16-02`: Signed URL canonical HMAC + nguồn tenant tại `DES-API-S16-001` §1.1 và `ADR-S16-003` §2.4.
+- `DR-S16-03`: DTO/HTTP status/idempotency toàn bộ endpoint tại `DES-API-S16-001` §2.10.
+- `DR-S16-04`: adapter S12 thật qua Core Internal Proxy + fallback tại `DES-API-S16-001` §2.1a; baseline S12 đạt PM DoD PASS.
+- `DR-S16-05`: webhook per provider + dedup/rotation tại `ADR-S16-004` §2.1a, `DES-API-S16-001` §2.5a, `DES-DB-S16-001` §2.2.
+- `DR-S16-06`: cổng spike `M3.0` + fixture/report/owner tại `ADR-S16-001` §4.1.
+- `DR-S16-07`: 16 entity/table/registry/query names tại `DES-DB-S16-001` §5.3 và `DES-ARCH-S16-001` §2.
+- `DR-S16-08`: DDL/index/RLS + execution plan đa nguồn tại `DES-DB-S16-001` §2.1a, `DES-API-S16-001` §2.8a, `DES-ARCH-S16-001` §3.7.
+- `DR-S16-09`: field registry/diagnostics/provenance + UI acceptance tại `ADR-S16-002` §2.2a, `DES-UI-S16-001` §4.1a.
+- Gate Design Ready chuyển **Ready for Owner Approval**; **chưa** phải approval và **chưa** mở `07_items/`. Mọi kiểm thử vẫn `Not Run`.
+
+## 8. Lịch Sử Thay Đổi
 
 | Phiên bản | Ngày | Nội dung | Nguồn |
 | :--- | :--- | :--- | :--- |
@@ -116,3 +132,4 @@ Chọn tự làm toàn bộ nghĩa là S16 tự chịu trách nhiệm cả **lay
 | 0.2 | 2026-11-27 | Ghi 9 phản hồi đầu tiên; thêm mô tả phụ thuộc `office-webapp`, worker chuyển đổi, bounce | Trả lời trực tiếp của Chủ dự án |
 | 0.3 | 2026-11-27 | Đối chiếu gói `05`–`06` với 9 quyết định; thêm `F-01`..`F-09`; 5 câu còn mở `Q-S16-22`..`26` | Rà `SOL`, 4 `ADR`, 4 `DES`, `TRACE`, `HANDOFF`; đối chiếu code `office-webapp`, `V6.0.0`, `ObjectStorage`, `plugin.json` |
 | 1.0 | 2026-11-27 | Chốt 14/14 câu; ghi hệ quả engine tự làm; chốt danh sách việc Architect/BA/PM phải sửa trước Gate Design Ready. Ghi chú cùng ngày: Architect đã cập nhật gói `05`–`06` lên `0.2` đủ 7/7 hạng mục, Gate chuyển `Ready for Review (v0.2)` | Trả lời trực tiếp của Chủ dự án + `HANDOFF-S16-001` 0.2 |
+| 1.1 | 2026-12-05 | Addendum: cập nhật trạng thái S12 đạt PM DoD PASS (REV-S12-001, SẴN SÀNG ĐÓNG), đóng `DR-S16-01..09` ở mức tài liệu, Gate chuyển `Ready for Owner Approval`; không thay đổi quyết định/scope đã duyệt | `HANDOFF-S16-001` 1.0 + `DES-*` v0.4 |
