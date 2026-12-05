@@ -608,7 +608,7 @@
                         </button>
                       } @else {
                         <div class="op-rb-styles">
-                          @for (option of wordStyleOptions.slice(0, 5); track option.value) {
+                          @for (option of wordStyleOptions.slice(0, 3); track option.value) {
                             <button type="button" class="op-rb-style-card"
                                     [attr.data-style]="option.value"
                                     [class.op-rb-active]="currentWordStyle() === option.value"
@@ -6128,7 +6128,7 @@
         <div class="op-info-head op-nav-header">
           <strong>{{ 'office.word.navigation' | translate }}</strong>
           <button type="button" class="op-icon-btn" (click)="toggleNavPane()" [title]="'office.action.close' | translate" [attr.aria-label]="'office.action.close' | translate">
-            <span class="op-icon-svg" [innerHTML]="uiIcon('dismiss')"></span>
+            <span class="op-icon-svg" [innerHTML]="uiIcon('chevron_left')"></span>
           </button>
         </div>
         <div class="op-nav-tabs" role="tablist">

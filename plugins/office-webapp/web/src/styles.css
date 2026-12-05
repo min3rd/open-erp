@@ -782,7 +782,9 @@
 .op-shell-word .op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-group-label { margin-top: 0; }
 /* Word clips the Styles gallery at the group edge (a partial tile then the scroll
    arrow); without the clip the last tile spills over the Editing buttons. */
-.op-shell-word .op-ribbon-word .op-rb-group[data-group='styles'] .op-rb-row { overflow: hidden; }
+.op-shell-word .op-ribbon-word .op-rb-group[data-group='styles'] .op-rb-row { overflow: hidden; gap: 2px; }
+.op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-row { gap: 2px; }
+.op-ribbon-word .op-rb-group[data-group='editing'] .op-rb-split .op-rb-caret { height: 20px; }
 /* Word's dark table-style previews rebuilt from Word's own rendering: the 60x40
    art box of each gallery tile was read pixel by pixel from the live/previously
    captured Word strip and re-emitted as vector rects (ribbon surface dropped, so
@@ -975,7 +977,7 @@
 /* Word's classic gallery shows five 64x56 tiles plus the gallery caret (measured
    from the live Home ribbon at 1280/1440), not two oversized tiles. */
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-styles {
-  width: 362px; padding: 0; border: 0; gap: 4px; background: transparent;
+  width: 232px; padding: 0; border: 0; gap: 4px; background: transparent;
 }
 .op-shell-word .op-ribbon-word:not(.op-ribbon-single) .op-rb-style-card {
   width: 64px; flex: 0 0 64px; height: 56px; border: 1px solid #c8c6c4; border-radius: 2px;
@@ -1324,18 +1326,19 @@
 .op-word-float-gap { display: block; }
 .op-arrange-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
 .op-arrange-grid button { font-size: 10px; padding: 4px 2px; }
-.op-word-nav { width: 280px !important; }
+.op-word-nav { width: 480px !important; }
 /* Word docks the Navigation pane on the left and shrinks the canvas instead of
    floating the pane over the page. */
 .op-word-nav {
   left: 0;
   right: auto;
-  width: 340px !important;
+  width: 480px !important;
   border-left: 0;
   border-right: 1px solid var(--op-border);
   box-shadow: 6px 0 18px rgba(15, 23, 42, .06);
 }
-.op-word-nav .op-info-head { height: 32px; align-items: center; padding: 0 4px 0 0; border-bottom: 0; font-size: 13px; }
+.op-word-nav .op-info-head { height: 32px; align-items: center; justify-content: flex-start; gap: 8px; padding: 0 8px 0 0; border-bottom: 0; font-size: 13px; font-weight: 600; }
+.op-word-nav .op-info-head .op-icon-btn { order: -1; width: 28px; height: 28px; }
 .op-nav-search { position: relative; display: flex; align-items: center; margin: 2px 0 8px; }
 .op-nav-search-icon { position: absolute; left: 6px; width: 13px; height: 13px; color: #605e5c; pointer-events: none; }
 .op-nav-search-input { width: 100%; height: 26px; padding: 0 8px 0 24px; border: 1px solid #d0d0d0; border-radius: 2px; background: #fff; font: inherit; font-size: 12px; }
@@ -1348,7 +1351,7 @@
 .op-word-nav .op-nav-level-3 { padding-left: 34px; }
 .op-word-nav .op-nav-level-4 { padding-left: 48px; }
 .op-word-nav .op-note-text { white-space: normal; }
-.op-workspace-nav { padding-left: 340px; }
+.op-workspace-nav { padding-left: 480px; }
 .op-symbol-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .op-symbol-btn { padding: 4px 0; border: 1px solid #d1d5db; background: #fff; font-size: 14px; cursor: pointer; }
 .op-symbol-btn:hover { background: #eff6ff; }
@@ -1435,8 +1438,8 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-formula-value,
 .op-formula-input { box-sizing: border-box; flex: 1; min-width: 0; height: 24px; line-height: 24px; padding: 0 8px; border: 1px solid var(--op-border); background: #fff; overflow: hidden; white-space: nowrap; font: inherit; }
 .op-grid { display: block; border: 1px solid var(--op-border); background: #fff; cursor: cell; }
-.op-sheet-tabs { display: flex; align-items: stretch; flex: 0 0 34px; height: 34px; gap: 2px; overflow-x: auto; border: 1px solid var(--op-border); border-top: 0; background: #f3f3f3; padding: 0 8px; scrollbar-width: thin; }
-.op-sheet-tab { position: relative; flex: 0 0 auto; height: 32px; padding: 0 14px; border: 1px solid transparent; border-radius: 0; background: transparent; color: #444; font-size: 12px; }
+.op-sheet-tabs { display: flex; align-items: stretch; flex: 0 0 32px; height: 32px; gap: 2px; overflow-x: auto; border: 1px solid var(--op-border); border-top: 0; background: #f3f3f3; padding: 0 8px; scrollbar-width: thin; }
+.op-sheet-tab { position: relative; flex: 0 0 auto; height: 31px; padding: 0 14px; border: 1px solid transparent; border-radius: 0; background: transparent; color: #444; font-size: 12px; }
 .op-sheet-tab:hover { background: #e8e8e8; }
 .op-sheet-active { border-color: #d1d1d1; border-bottom-color: #fff; background: #fff; color: #107c41; font-weight: 600; }
 .op-sheet-active::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: #107c41; content: ''; }
@@ -1446,9 +1449,9 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
   align-items: stretch;
   gap: 8px;
   box-sizing: border-box;
-  height: 98px;
-  min-height: 98px;
-  max-height: 98px;
+  height: 100px;
+  min-height: 100px;
+  max-height: 100px;
   padding: 4px 8px 2px;
   overflow: hidden;
   border-bottom: 1px solid #d1d1d1;
@@ -1458,6 +1461,11 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 }
 .op-excel-ribbon-groups { display: flex; flex: 1 1 auto; min-width: 0; gap: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 .op-excel-ribbon-group { display: flex; flex: 0 0 auto; flex-direction: column; justify-content: space-between; min-width: 72px; padding: 2px 8px 0; border-right: 1px solid #e1e1e1; }
+/* M365 Excel stacks Undo/Redo vertically in their own narrow group, left of
+   Clipboard; the group keeps its divider and "Undo" caption. */
+.op-shell-excel .op-rb-group[data-group='undo'] { min-width: 56px; }
+.op-shell-excel .op-rb-group[data-group='undo'] .op-rb-row { flex-direction: column; gap: 0; }
+.op-shell-excel .op-rb-group[data-group='undo'] .op-rb { height: 24px; }
 .op-excel-font-group { min-width: 196px; }
 .op-excel-filter-group { min-width: 218px; }
 .op-excel-ribbon-tools { display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; min-height: 0; }
@@ -1995,7 +2003,7 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
   --op-word-accent: #4fa8f7;
   --op-word-accent-hover: #2886de;
   --op-word-active-bg: #0e2740;
-  --op-word-canvas: #1f1f1f;
+  --op-word-canvas: #292929;
   --op-word-shadow: 0 10px 28px rgba(0, 0, 0, .52), 0 0 1px rgba(255, 255, 255, .1);
 }
 
@@ -2022,6 +2030,16 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 }
 .op-word-title-left { min-width: 240px; gap: 6px; }
 .op-word-title-right { min-width: 108px; justify-content: flex-end; gap: 4px; }
+/* M365 Word/Excel title bar shows one cloud status icon next to the file name;
+   the local/ERP location and the "Saved" text live in the File menu instead. */
+.op-shell-word .op-title-crumb,
+.op-shell-excel .op-title-crumb,
+.op-shell-word .op-word-save-pill .op-save-state,
+.op-shell-excel .op-word-save-pill .op-save-state { display: none; }
+.op-shell-word .op-word-save-pill,
+.op-shell-excel .op-word-save-pill { width: 26px; padding: 0; justify-content: center; }
+.op-shell-word .op-word-save-pill.op-save-ok .op-icon-svg,
+.op-shell-excel .op-word-save-pill.op-save-ok .op-icon-svg { color: var(--op-word-muted); }
 .op-word-app-icon {
   display: inline-flex;
   align-items: center;
@@ -2075,7 +2093,7 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-word-save-pill:hover { background: var(--op-word-subtle); color: var(--op-word-text); }
 .op-word-save-pill .op-icon-svg { width: 14px; height: 14px; }
 .op-word-save-pill.op-save-ok .op-icon-svg { color: #107c10; }
-.op-shell-word.op-shell-dark .op-word-save-pill.op-save-ok .op-icon-svg { color: #54b054; }
+.op-shell-word.op-shell-dark .op-word-save-pill.op-save-ok .op-icon-svg { color: var(--op-word-muted); }
 .op-shell-word .op-save-state { color: inherit; font-size: 11px; }
 
 .op-title-crumb {
@@ -2177,7 +2195,7 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
   font-size: 13px;
   color: var(--op-word-text);
 }
-.op-shell-word .op-file-tab { font-weight: 500; }
+.op-shell-word .op-file-tab { font-weight: 400; }
 .op-shell-word .op-tab:hover,
 .op-shell-word .op-file-tab:hover { background: var(--op-word-subtle); }
 .op-shell-word .op-file-tab-open { background: var(--op-word-subtle); font-weight: 600; }
@@ -2197,6 +2215,8 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
   background: var(--op-word-accent);
 }
 .op-shell-word .op-tab-contextual { color: var(--op-word-accent); font-weight: 600; }
+/* M365 Word dark chrome paints the active-tab underline in light grey, not blue. */
+.op-shell-word.op-shell-dark .op-tab-active::after { background: #d2d0ce; }
 .op-shell-word .op-tabstrip-right { display: flex; align-items: center; gap: 6px; padding-right: 0; }
 /* Tab labels must never wrap: the strip scrolls horizontally instead, so the
    30 px tab row (and the ribbon below it) keeps its height on tablets. */
@@ -2803,7 +2823,7 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-word-ruler-shade-left { position: absolute; left: 0; top: 0; bottom: 0; background: #e8e8e8; pointer-events: none; }
 .op-word-ruler-shade-right { position: absolute; right: 0; top: 0; bottom: 0; background: #e8e8e8; pointer-events: none; }
 .op-shell-word.op-shell-dark .op-word-ruler-shade-left,
-.op-shell-word.op-shell-dark .op-word-ruler-shade-right { background: #1c1c1c; }
+.op-shell-word.op-shell-dark .op-word-ruler-shade-right { background: #292929; }
 .op-ruler-drag { cursor: ew-resize; z-index: 3; }
 .op-shell-word .op-warning-banner {
   justify-content: flex-start;
@@ -2844,7 +2864,7 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-shell-word.op-shell-dark .op-word-ruler-indent { border-top-color: #a3a3a3; }
 .op-shell-word.op-shell-dark .op-word-stage.op-word-dark .op-word-page,
 .op-shell-word .op-word-stage.op-word-dark .op-word-page {
-  background: #292929 !important;
+  background: #262626 !important;
   color: #f3f4f6;
   border-color: #3d3d3d !important;
   box-shadow: 0 2px 12px rgba(0, 0, 0, .45), 0 0 0 1px #3d3d3d;
@@ -2873,14 +2893,14 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 }
 .op-nav-float-btn:hover { background: var(--op-word-subtle); }
 .op-shell-word .op-word-nav {
-  width: 280px !important;
+  width: 480px !important;
   padding: 10px 12px;
   background: var(--op-word-surface);
   color: var(--op-word-text);
   border-right: 1px solid var(--op-word-border);
   z-index: var(--op-z-nav, 22);
 }
-.op-shell-word .op-workspace-nav { padding-left: 280px; }
+.op-shell-word .op-workspace-nav { padding-left: 480px; }
 @media (min-width: 1180px) {
   .op-shell-word .op-workspace-panel-right { padding-right: calc(var(--op-word-panel-w, 344px) + 8px); }
 }
@@ -3061,7 +3081,7 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-comment-submit-btn { height: 26px; padding: 0 12px; border-radius: 4px; font-size: 12px; background: var(--op-word-accent); color: #fff; }
 .op-comment-submit-btn:disabled { opacity: .45; cursor: default; }
 .op-comment-card-floating {
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid var(--op-word-border);
   background: var(--op-word-surface);
   color: var(--op-word-text);
@@ -3265,8 +3285,8 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 
 /* Status Bar (25px matching Word Web) */
 .op-shell-word .op-statusbar {
-  height: 26px;
-  min-height: 26px;
+  height: 25px;
+  min-height: 25px;
   padding: 0 12px;
   gap: 8px;
   border-top: 1px solid var(--op-word-border);
@@ -3747,7 +3767,7 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-shell-excel .op-titlebar .op-icon-btn { color: var(--op-word-text); border-radius: 4px; }
 .op-shell-excel .op-titlebar .op-icon-btn:hover { background: var(--op-word-subtle); }
 .op-shell-excel .op-save-state { color: inherit; font-size: 11px; }
-.op-shell-excel .op-word-save-pill.op-save-ok .op-icon-svg { color: var(--op-word-accent); }
+.op-shell-excel .op-word-save-pill.op-save-ok .op-icon-svg { color: var(--op-word-muted); }
 .op-shell-excel .op-user-avatar { background: #107c41; }
 .op-shell-excel.op-shell-dark .op-user-avatar { background: #21a366; color: #052e16; }
 .op-shell-excel .op-command-results {
@@ -3763,7 +3783,7 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-shell-excel .op-command-group { color: var(--op-word-muted); }
 
 .op-shell-excel .op-tabstrip {
-  height: 31px; padding: 0 12px; border-bottom: 0;
+  height: 36px; padding: 0 12px; border-bottom: 0;
   background: var(--op-word-chrome-bg); color: var(--op-word-text);
 }
 .op-shell-excel .op-tabs {
@@ -3773,10 +3793,10 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-shell-excel .op-tabs::-webkit-scrollbar { height: 0; width: 0; }
 .op-shell-excel .op-tab,
 .op-shell-excel .op-file-tab {
-  position: relative; height: 30px; padding: 0 10px; border-radius: 4px;
+  position: relative; height: 35px; padding: 0 10px; border-radius: 4px;
   font-size: 13px; color: var(--op-word-text); flex: 0 0 auto; white-space: nowrap;
 }
-.op-shell-excel .op-file-tab { font-weight: 500; }
+.op-shell-excel .op-file-tab { font-weight: 400; }
 .op-shell-excel .op-tab:hover,
 .op-shell-excel .op-file-tab:hover { background: var(--op-word-subtle); }
 .op-shell-excel .op-file-tab-open { background: var(--op-word-subtle); font-weight: 600; }
@@ -4093,7 +4113,7 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-shell-excel .op-context-menu button:hover:not(:disabled) { background: var(--op-word-subtle); }
 .op-shell-excel .op-context-menu .op-icon-svg { width: 15px; height: 15px; color: var(--op-word-muted); flex: none; }
 .op-shell-excel .op-statusbar {
-  height: 26px; min-height: 26px; padding: 0 12px; gap: 8px;
+  height: 23px; min-height: 23px; padding: 0 12px; gap: 8px;
   border-top: 1px solid var(--op-word-border); background: var(--op-word-chrome-bg);
   color: var(--op-word-muted); font-size: 12px; white-space: nowrap;
 }
