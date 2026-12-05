@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` |
 | **Loại** | UI / Context Menu |
 | **Mức độ** | `Medium` |
-| **Trạng thái** | `Open` — QA phát hiện `2026-12-04`, chưa sửa |
+| **Trạng thái** | ✅ `Resolved` — Developer sửa & QA `2026-12-04` (`qa-excel-full-ui-audit.mjs` shell phase PASS) |
 | **Owner** | Developer Agent |
 | **Bằng chứng** | `08_testing/evidence/excel-context-menu-bottom-right-1440.png`, `08_testing/evidence/excel-full-qa-report.json` (`shellAndModes.contextMenuBottomRightClamp`) |
 
@@ -27,13 +27,16 @@
 
 - Context Menu phải được clamp cả `right` và `bottom` trong viewport (hoặc cuộn được bên trong) để mọi item bấm được, đặc biệt theo quy chuẩn Context Menu chuột phải đầy đủ chức năng.
 
-## 4. Đề xuất sửa
+## 4. Bản sửa & xác nhận
 
-- Khi tính vị trí menu, clamp `top = min(top, vh - menuHeight - margin)`; nếu `menuHeight > vh` thì đặt `max-height` và `overflow-y: auto`.
-- Bổ sung kiểm tra hit-test item cuối trong `qa-excel-full-ui-audit --phase=shell_and_modes`.
+- `onGridContextMenu()` clamp lại theo `getBoundingClientRect()` thật sau khi Angular render menu (thay vì hằng số 360 px), đồng thời đặt `max-height` + `overflow-y: auto` nếu menu cao hơn viewport.
+- Bổ sung 4 mục Office-like vào context menu: Dán đặc biệt, Chèn ô..., Xóa ô..., Xóa (mở popover hiện có) — menu thành 17 mục.
+- QA: `qa-excel-full-ui-audit.mjs --phase=shell_and_modes` → `ctxRect { top: 417, bottom: 896, vw: 1440, vh: 900 }`, `ctxClamped: true`, `ctxItemCount: 17`, `pasteSpecialOpen: true`, **0 finding**.
+- Gate giờ trả exit code `1` khi còn finding `Critical`/`High`/`Medium`, authoring fail hoặc console/page error (trước đây chỉ ghi report rồi exit `0`).
 
 ## 5. Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Nguồn |
 | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-12-04 | QA retest toàn Sprint 12 phát hiện; ghi nhận `Medium`, chưa sửa | QA/QC Agent |
+| 1.0 | 2026-12-04 | Clamp theo rect thật + hàng đợi context menu đầy đủ hơn; shell gate PASS, 0 finding | Developer + QA/QC |

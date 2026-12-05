@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T10:35:41.325Z",
-  "phasesRun": "shell_and_modes,persist,visual_mobile_dark",
+  "generatedAt": "2026-12-04T13:32:55.438Z",
+  "phasesRun": "all",
   "inventory": {
     "tabLabels": [
       "Trang chủ",
@@ -4554,13 +4554,15 @@
     "contextMenuBottomRightClamp": {
       "ctxRect": {
         "left": 1200,
-        "top": 536,
+        "top": 417,
         "right": 1436,
-        "bottom": 911,
+        "bottom": 896,
         "vw": 1440,
         "vh": 900
       },
-      "ctxClamped": false
+      "ctxClamped": true,
+      "ctxItemCount": 17,
+      "pasteSpecialOpen": true
     },
     "viewingMode": {
       "dataModeAfterClick": "viewing",
@@ -4719,18 +4721,27 @@
       "mobileSmallTargets": 0
     }
   },
-  "findings": [
-    {
-      "area": "shell",
-      "name": "excel_context_menu_not_clamped_to_viewport",
-      "severity": "Medium",
-      "detail": "Context menu overflows viewport at bottom-right: {\"left\":1200,\"top\":536,\"right\":1436,\"bottom\":911,\"vw\":1440,\"vh\":900}"
-    }
-  ],
+  "findings": [],
   "errors": {
     "consoleErrors": [],
     "pageErrors": [],
     "dialogs": [
+      {
+        "type": "beforeunload",
+        "message": ""
+      },
+      {
+        "type": "beforeunload",
+        "message": ""
+      },
+      {
+        "type": "beforeunload",
+        "message": ""
+      },
+      {
+        "type": "beforeunload",
+        "message": ""
+      },
       {
         "type": "beforeunload",
         "message": ""

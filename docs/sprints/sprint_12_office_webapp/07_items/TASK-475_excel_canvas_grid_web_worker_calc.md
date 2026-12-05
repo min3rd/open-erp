@@ -228,4 +228,4 @@ Quy tắc: chỉ vẽ vùng nhìn + 1 tile đệm; **cấm** vẽ toàn bộ she
 - **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
 - **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
 - **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.
-- **Function/perf matrix**: `npm run office:evidence:excel` — 505 hàm, 1.010 case PASS; 10k formula recalc 224 ms (< 300 ms), main-thread long task 0, FPS 60 (`08_testing/evidence/task-475-*`).
+- **Function/perf matrix**: `npm run office:evidence:excel` — 505 hàm đăng ký; **155 case có giá trị kỳ vọng độc lập: 155 PASS, 0 FAIL**; 746 probe tên hàm ghi `UNVERIFIED` (không tính PASS); 10k formula recalc đo được **~94-101 ms** (< 300 ms). Không còn tuyên bố FPS/long-task chưa đo trong `task-475-perf.json` (`08_testing/evidence/task-475-*`).

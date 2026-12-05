@@ -146,6 +146,13 @@ Khi plugin Office được tenant kích hoạt:
 | `Esc` | Đóng tìm kiếm hoặc thoát toàn màn hình |
 | `Ctrl+S` | Lưu tài liệu đang mở |
 | `Ctrl+P` | In tài liệu |
+| `Ctrl+Space` / `Shift+Space` (Excel) | Chọn toàn bộ cột / hàng hiện tại |
+| `Ctrl+Shift+L` (Excel) | Bật/tắt lọc AutoFilter |
+| `Ctrl+1` (Excel) | Mở panel Định dạng ô |
+| `Ctrl+Shift+%` / `$` / `#` / `!` / `^` (Excel) | Định dạng nhanh % / tiền tệ / ngày / số 2 lẻ / khoa học |
+| `Ctrl+B` / `I` / `U` | Đậm / nghiêng / gạch chân |
+| `Ctrl+Alt+1` / `2` / `3` (Word) | Áp Heading 1 / 2 / 3 |
+| `Ctrl+Shift+8` (Word) | Hiện/ẩn dấu định dạng |
 
 ---
 

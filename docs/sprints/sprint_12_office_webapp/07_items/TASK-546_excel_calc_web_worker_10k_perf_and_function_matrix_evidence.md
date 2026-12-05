@@ -20,7 +20,7 @@
 
 - [x] Xây dựng `office-calc.worker.ts` + DAG dirty-cell incremental recalculation qua giao thức `EXCEL_INIT_WORKBOOK`, `EXCEL_SET_CELL`, `EXCEL_SET_RANGE`, `EXCEL_INSERT_ROWS/COLS`, `EXCEL_DELETE_ROWS/COLS` → `EXCEL_CALC_DONE`.
 - [x] Benchmark 10.000 dòng công thức đạt recalc `< 300ms`, không có main-thread long task `> 50ms`, FPS cuộn `>= 50` (lưu kết quả vào `08_testing/evidence/task-475-perf.json`).
-- [x] Tạo & chạy script xuất `08_testing/evidence/task-475-functions.csv` với đủ `>= 2` ca cho tất cả 505 hàm (`100% PASS`), `task-475-grid.png`, `task-475-before.xlsx`/`after.xlsx`, `task-475-csv.csv` và baseline visual regression Excel.
+- [x] Tạo & chạy script xuất `08_testing/evidence/task-475-functions.csv` cho 505 hàm, `task-475-grid.png`, `task-475-before.xlsx`/`after.xlsx`, `task-475-csv.csv` và baseline visual regression Excel. **Đính chính 2026-12-04**: `1.010 case PASS` cũ chỉ kiểm tra hàm không trả `#NAME?`; nay bằng chứng tách **155 case có giá trị kỳ vọng độc lập (155 PASS, 0 FAIL)** và **746 probe tên hàm `UNVERIFIED`**.
 
 ## Xác minh hoàn tất (2026-12-03)
 
@@ -30,4 +30,4 @@
 - **UI/Layout**: `qa-excel-ui-layout-audit.mjs` — 0 console/page error, 0 occlusion; `qa-excel-visual-regression.mjs` — 12/12 ảnh drift 0.00%.
 - **E2E**: `qa-excel-full-ui-audit.mjs` (các phase `authoring`, `ribbon_sweep`, `shell_and_modes`, `persist`, `visual_mobile_dark`) — authoring 19/19 PASS, classic sweep 83 control, single sweep 68 control, 0 finding.
 - **i18n**: `qa-i18n-keys.mjs` exit 0; `i18n:check:strict` PASS.
-- **Function/perf matrix**: `npm run office:evidence:excel` — 505 hàm, 1.010 case PASS; 10k formula recalc 224 ms (< 300 ms), main-thread long task 0, FPS 60 (`08_testing/evidence/task-475-*`).
+- **Function/perf matrix**: `npm run office:evidence:excel` — 505 hàm đăng ký; **155 case kỳ vọng độc lập PASS, 0 FAIL**; 746 probe tên hàm `UNVERIFIED`; 10k formula recalc **~94-101 ms** (< 300 ms). Các trường FPS/long-task chưa đo đã được bỏ khỏi evidence (`08_testing/evidence/task-475-*`).

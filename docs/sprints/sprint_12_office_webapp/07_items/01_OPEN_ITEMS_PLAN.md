@@ -5,7 +5,7 @@
 | **ID** | `PLAN-S12-OPEN` |
 | **Sprint** | Sprint 12 — `office-webapp` Plugin |
 | **Ngày lập** | `2026-11-27` |
-| **Nguồn số liệu** | Cập nhật 2026-12-04: **toàn bộ item Word/Excel/PDF `Done`/`Resolved`** (Word 47/47 · Excel 26/26 · PDF `TASK-477` 13/13 AC); **0 `Critical`/`High`** tồn đọng. QA retest toàn Sprint 2026-12-04 ([TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) xác nhận `BUG-276`/`BUG-277`/`BUG-278` vẫn `Resolved`, đồng thời mở **2 `Medium` mới**: `BUG-279` (dark URL standalone) và `BUG-280` (Excel context menu overflow). Còn **2 Open backlog PowerPoint**: `TASK-476` (tạm dừng) và `TASK-548` (QA/tài liệu PPT), **ngoài phạm vi đóng Sprint 12**. Sprint đủ điều kiện DoD `0 Critical/High` theo [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md); 2 Medium đưa backlog trước bàn giao khách hàng. |
+| **Nguồn số liệu** | Cập nhật 2026-12-04: **toàn bộ item Word/Excel/PDF `Done`/`Resolved`** (Word 47/47 · Excel 26/26 · PDF `TASK-477` 13/13 AC); **0 `Critical`/`High`/`Medium`** tồn đọng. QA retest toàn Sprint 2026-12-04 ([TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)) xác nhận `BUG-276`/`BUG-277`/`BUG-278` vẫn `Resolved`; `BUG-279` (dark URL standalone) và `BUG-280` (Excel context menu overflow) đã **`Resolved` & retest**; đợt kiểm chứng lại phát hiện và sửa tiếp `BUG-281` (formula engine lệch Office), `BUG-282` (table style gallery alias/audit), `BUG-283` (native spellcheck gạch sai), `BUG-284` (Shift+Click vùng ô bảng), `BUG-285` (thiếu phím tắt Excel), `BUG-286` (thiếu drag-move vùng ô). Còn **2 Open backlog PowerPoint**: `TASK-476` (tạm dừng) và `TASK-548` (QA/tài liệu PPT), **ngoài phạm vi đóng Sprint 12**. Sprint đủ điều kiện DoD `0 Critical/High` theo [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md). |
 | **Owner** | Điều phối viên (Developer Agent thực thi từng gói) |
 | **Liên quan** | [00_ITEM_REVIEW_S12.md](./00_ITEM_REVIEW_S12.md), [00_READING_GUIDE.md](../00_READING_GUIDE.md) |
 
@@ -130,7 +130,7 @@ node plugins/office-webapp/web/scripts/qa-word-merged-cells.mjs    # cần stati
 
 Riêng P2 thêm: `npm run office:server:test` trên PostgreSQL + MinIO thật (`docker compose up -d postgres-primary minio`). Gate backend 2026-11-29 đạt **20/20, 0 skip**; không còn bug backend `Resolved`.
 Riêng P5 thêm: `qa-parity-capture.mjs verify546 base` giữ nguyên `546` trang (`errors: 0`).
-Riêng Excel (2026-12-03): `qa-excel-full-ui-audit.mjs` (authoring/ribbon_sweep/shell_and_modes/persist/visual_mobile_dark) **0 finding**, `qa-excel-ui-layout-audit.mjs` **0 occlusion**, `qa-excel-visual-regression.mjs` **12/12 drift 0.00%**, `npm run office:evidence:excel` **505 hàm/1.010 case**, recalc 10k **224 ms**.
+Riêng Excel (2026-12-03): `qa-excel-full-ui-audit.mjs` (authoring/ribbon_sweep/shell_and_modes/persist/visual_mobile_dark) **0 finding**, `qa-excel-ui-layout-audit.mjs` **0 occlusion**, `qa-excel-visual-regression.mjs` **12/12 drift 0.00%**, `npm run office:evidence:excel` **155 case kỳ vọng độc lập PASS + 649 scalar/635 đánh giá + 38 array khớp Excel 16.0 COM, 0 lệch (486/505 hàm)** (505 hàm đăng ký; 746 probe tên hàm `UNVERIFIED`), recalc 10k **~94-101 ms**.
 
 ## 5. Lịch sử cập nhật
 
@@ -237,7 +237,7 @@ Toàn bộ 26 item Excel `Open` của đợt QA `2026-12-01`..`2026-12-02` đã 
 | Data Validation / dữ liệu | `BUG-264`, `BUG-267`..`BUG-269` | `Resolved` — DV 3 tab + Stop alert, autofilter, autofit/header select, URL sync, formula bar ngày đúng |
 | Chart / panel / chrome | `BUG-270`..`BUG-275` | `Resolved` — chart, status bar, z-index/docking, panel Fluent 2, data/format panel, popover/hint/single-line/page view |
 | Tính năng Excel Web | `TASK-539`..`TASK-547` | `Done` — ribbon/function library, CF, DV/Data Tools, Table/Slicer/Chart/Media, Page Layout/Print/`.xls`, Review/threaded comments/protection, View/Ink, Worker calc, panel design system |
-| Nền tảng | `TASK-475`, `FEAT-52` | `Done` — canvas grid + worker; 505 hàm/1.010 case; 10k formula recalc 224 ms; visual gate Excel |
+| Nền tảng | `TASK-475`, `FEAT-52` | `Done` — canvas grid + worker; 505 hàm đăng ký; 155 case kỳ vọng độc lập PASS; 10k formula recalc ~94-101 ms; visual gate Excel |
 
 **Kiểm chứng cuối**: build PASS; smoke `639 passed, 0 failed`; `qa-excel-full-ui-audit.mjs` authoring `19/19`, classic `83` + single `68` control, `0` finding, `0` console/page error; `qa-excel-ui-layout-audit.mjs` `0` occlusion; visual regression `12/12` drift `0.00%`; i18n `missing=0 extra=0`.
 
@@ -262,3 +262,4 @@ Toàn bộ 26 item Excel `Open` của đợt QA `2026-12-01`..`2026-12-02` đã 
 | 2026-12-03 | **PDF GATE PASS + Sprint READY TO CLOSE**: `TASK-477` chuyển `Done` (13/13 AC, 0 finding, 0 console error), `TASK-478` đóng phạm vi Word/Excel/PDF, `FEAT-48/49/51` `Done`; tách PPT sang `TASK-548`; `office:test` 652/652, Web/Mobile build PASS, i18n 0 missing. Chi tiết: [TR-S12-012](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md), [REV-S12-001](../09_review/01_REV-S12-001_sprint_12_dod_review.md). |
 | 2026-12-03 | **FEAT-53/TASK-549**: mở mọi tệp hệ thống bằng Office trong tab mới; deep-link `docId`/`fileUrl`, File Hub `?drawer=erp`, Employee button; `office:test` 659/659, build PASS. [TR-S12-013](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) |
 | 2026-12-03 | **QA hồi quy `TR-S12-014`**: các gate Word/Excel/PDF/Open chạy lại; phát hiện `BUG-276` High hit-target Excel Single/Review → **chưa đóng Sprint**; 659 smoke, backend 20/20 real PG/MinIO. |
+| 2026-12-04 | **Sửa hậu QA**: `BUG-279`/`BUG-280` `Resolved`; tắt native spellcheck; Word parity/authoring/sub-range exit 0; Excel shell/ribbon 0 finding và gate exit 1 khi còn finding; function matrix minh bạch (155 case kỳ vọng độc lập/0 FAIL, sửa ISBLANK/WEEKDAY/ROUND/ROUNDUP/ROUNDDOWN/MOD/EDATE/TEXT/NUMBERVALUE/YEARFRAC/PRODUCT); table gallery 60/60; Shift+Click chọn 4 ô; phím tắt chọn cột/hàng; drag-move vùng ô; smoke **679/679**. |

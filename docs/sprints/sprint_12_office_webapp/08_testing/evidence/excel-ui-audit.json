@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T10:14:46.890Z",
+  "generatedAt": "2026-12-04T12:00:43.398Z",
   "ribbonTabsDesktop1440": [
     {
       "tab": "Trang chủ",
@@ -1644,36 +1644,155 @@
     },
     {
       "name": "excelCellStyles",
-      "opened": false
+      "opened": true,
+      "rect": {
+        "left": 842,
+        "top": 162,
+        "right": 1018,
+        "bottom": 584,
+        "width": 176,
+        "height": 422
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 420,
+      "clientHeight": 420,
+      "hasInternalYOverflow": false
     },
     {
       "name": "excelInsertMenu",
-      "opened": false
+      "opened": true,
+      "rect": {
+        "left": 914,
+        "top": 162,
+        "right": 1090,
+        "bottom": 330,
+        "width": 176,
+        "height": 168
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 166,
+      "clientHeight": 166,
+      "hasInternalYOverflow": false
     },
     {
       "name": "excelDeleteMenu",
-      "opened": false
+      "opened": true,
+      "rect": {
+        "left": 956,
+        "top": 162,
+        "right": 1132,
+        "bottom": 293,
+        "width": 176,
+        "height": 131
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 129,
+      "clientHeight": 129,
+      "hasInternalYOverflow": false
     },
     {
       "name": "excelClear",
-      "opened": false
+      "opened": true,
+      "rect": {
+        "left": 1194,
+        "top": 117,
+        "right": 1370,
+        "bottom": 276,
+        "width": 176,
+        "height": 159
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 157,
+      "clientHeight": 157,
+      "hasInternalYOverflow": false
     },
     {
       "name": "excelAutoSum",
-      "opened": false
+      "opened": true,
+      "rect": {
+        "left": 1094,
+        "top": 162,
+        "right": 1270,
+        "bottom": 349,
+        "width": 176,
+        "height": 187
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 185,
+      "clientHeight": 185,
+      "hasInternalYOverflow": false
     },
     {
       "name": "excelSortMenu",
-      "opened": false
+      "opened": true,
+      "rect": {
+        "left": 1178,
+        "top": 142,
+        "right": 1354,
+        "bottom": 303,
+        "width": 176,
+        "height": 161
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 159,
+      "clientHeight": 159,
+      "hasInternalYOverflow": false
     },
     {
       "name": "excelFreeze",
-      "opened": false,
-      "error": "Cannot click .op-rb-group[data-group=\"window\"] .op-rb[0]: {\"exists\":false}"
+      "opened": true,
+      "rect": {
+        "left": 444,
+        "top": 162,
+        "right": 620,
+        "bottom": 265,
+        "width": 176,
+        "height": 103
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 101,
+      "clientHeight": 101,
+      "hasInternalYOverflow": false
     },
     {
       "name": "excelAllSheets",
-      "opened": false
+      "opened": true,
+      "rect": {
+        "left": 73,
+        "top": 626,
+        "right": 249,
+        "bottom": 725,
+        "width": 176,
+        "height": 99
+      },
+      "outOfViewport": false,
+      "scrollWidth": 174,
+      "clientWidth": 174,
+      "hasInternalXOverflow": false,
+      "scrollHeight": 97,
+      "clientHeight": 97,
+      "hasInternalYOverflow": false
     },
     {
       "name": "excelInsertFn",
