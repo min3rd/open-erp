@@ -6,7 +6,7 @@
 | **Sprint** | Sprint 12 — `office-webapp` |
 | **Loại** | UI / Route-driven state |
 | **Mức độ** | `Medium` |
-| **Trạng thái** | `Open` — QA phát hiện `2026-12-04`, chưa sửa |
+| **Trạng thái** | ✅ `Resolved` — Developer sửa & QA `2026-12-04` (`qa-word-web-365-parity.mjs` PASS) |
 | **Owner** | Developer Agent |
 | **Bằng chứng** | `08_testing/evidence/word-web-365-parity-report.json` (`urlHydrateCheck`), log `qa-word-web-365-parity.mjs` ngày `2026-12-04` |
 
@@ -56,13 +56,16 @@ effect(() => {
 - Chỉ đồng bộ `wordDark` từ `hostTheme` khi host đã truyền `theme` (cờ `hostThemeProvided`), hoặc bỏ qua khi URL có `dark`/`bg` tường minh.
 - Giữ nguyên hành vi hiện tại khi plugin chạy trong Core shell.
 
-## 7. Xác nhận sau sửa (dự kiến)
+## 7. Bản sửa & xác nhận
 
-- `node plugins/office-webapp/web/scripts/qa-word-web-365-parity.mjs` trả `urlHydrateCheck.dark=true`, exit `0`.
-- `npm run office:ui:build` + `npm run office:test` vẫn PASS.
+- `hostThemeProvided` (signal) chỉ bật khi Core host thực sự truyền `theme`; effect đồng bộ theme host **không chạy** ở chế độ standalone.
+- `applyUrlState()` và preference `darkMode` khôi phục cả `wordDark` **và** `wordChromeDark` khi không có host, nên `?dark=1` sau F5 có cả trang lẫn shell tối.
+- QA: `node plugins/office-webapp/web/scripts/qa-word-web-365-parity.mjs` → exit `0`; `urlHydrateCheck = { dark: true, shellDark: true, nativeSpellcheck: "false" }`; `pageErrors/consoleErrors = 0`.
+- `npm run office:ui:build` PASS; `npm run office:test` **667/667** PASS.
 
 ## 8. Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Nguồn |
 | :--- | :--- | :--- | :--- |
 | 0.1 | 2026-12-04 | QA retest toàn Sprint 12 phát hiện hồi quy từ `cc88a8d8`; ghi nhận `Medium`, chưa sửa | QA/QC Agent |
+| 1.0 | 2026-12-04 | Sửa gate `hostThemeProvided` + khôi phục chrome theo URL/preference standalone; parity gate PASS, smoke 667/667 | Developer + QA/QC |

@@ -3,11 +3,11 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | REV-S12-001 / Sprint review & DoD / Sprint 12 |
-| Trạng thái / phiên bản / ngày | **SẴN SÀNG ĐÓNG** — 0 `Critical`/`High`; 2 `Medium` backlog (`BUG-279`, `BUG-280`) / 1.4 / 2026-12-04 |
+| Trạng thái / phiên bản / ngày | **SẴN SÀNG ĐÓNG** — 0 `Critical`/`High`/`Medium` mở; `BUG-279`..`BUG-286` đã `Resolved` / 1.6 / 2026-12-04 |
 | Owner / reviewer | PM Agent / Chủ dự án (Product Owner) + QA/QC |
 | Phạm vi đóng | Word, Excel, PDF, Shell, Mobile, ERP Storage, mở tệp toàn hệ thống trong tab mới; **PowerPoint ngoài phạm vi** theo yêu cầu chủ dự án 2026-12-03 |
 | Baseline | Commit `cc88a8d8`, Office bundle rebuild 2026-12-04; Web build PASS; Mobile lazy `office-viewer-page` giữ chunk riêng |
-| Bằng chứng | [TR-S12-017 — báo cáo QA tổng hợp duy nhất](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) (thay thế TR-S12-SLICE/002…016), `task-477-pdf-qa.json`, `office-open-in-new-tab.json`, `office-large-file-bench.json`, `plugin-office-integration-report.json` |
+| Bằng chứng | [TR-S12-017 — báo cáo QA tổng hợp duy nhất](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) (thay thế TR-S12-SLICE/002…016), `task-477-pdf-qa.json`, `office-open-in-new-tab.json`, `office-large-file-bench.json`, `plugin-office-integration-report.json`, `task-475-functions-summary.json`, `word-command-audit.json` |
 
 ---
 
@@ -18,7 +18,7 @@ Sprint 12 bàn giao plugin `office-webapp` cho phép mở, xem và chỉnh sửa
 | Hạng mục | Kết quả |
 | :--- | :--- |
 | **Word** | 47/47 item `Done` (32 Bug + 15 Task); 546 trang parity, bodyDice 0,9759; QA [TR-S12-005](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 2026-11-29 |
-| **Excel** | 26/26 item `Resolved`/`Done`; authoring 19/19; 505 hàm/1.010 case; visual 12/12 drift 0,00%; QA [TR-S12-011](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 2026-12-03 |
+| **Excel** | 26/26 item `Resolved`/`Done`; authoring 19/19; 505 hàm đăng ký, **155 case kỳ vọng độc lập PASS + 649 scalar/635 đánh giá + 38 array khớp Excel 16.0 COM, 0 lệch (486/505 hàm)**, 746 probe tên hàm `UNVERIFIED`; visual 12/12 drift 0,00%; QA [TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 2026-12-04 |
 | **PDF** | 13/13 AC PASS; canvas thuần TS, text layer tiếng Việt, search, annotation, rotate, thumbnail, mobile; QA [TR-S12-012](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) 2026-12-03 |
 | **Open mọi tệp hệ thống** | `FEAT-53`/`TASK-549` ĐẠT: deep-link `docId`/`fileUrl`, File Hub `?drawer=erp`, tab mới, Employee Documents; QA [TR-S12-013](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) |
 | **Shell / Mobile / ERP** | Shell 4 định dạng, File menu, Share ACL, i18n 13 locale; Mobile read-only overflow 0, touch ≥ 40px |
@@ -30,7 +30,7 @@ Sprint 12 bàn giao plugin `office-webapp` cho phép mở, xem và chỉnh sửa
 
 | Điều kiện | Kết quả | Ghi chú |
 | :--- | :--- | :--- |
-| 0 item `Critical`/`High` tồn đọng | **ĐẠT** | [TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) — 0 `Critical`/`High`; 2 `Medium` mới (`BUG-279`, `BUG-280`) |
+| 0 item `Critical`/`High` tồn đọng | **ĐẠT** | [TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md) — 0 `Critical`/`High`/`Medium` mở; `BUG-279`, `BUG-280` Resolved & retest 2026-12-04 |
 | Word QA gate | **ĐẠT có điều kiện** | TR-S12-017: formats/table/merge/views/panels/authoring/visual PASS; `BUG-279` Medium (dark URL) |
 | Excel QA gate | **ĐẠT có điều kiện** | TR-S12-017: 19 authoring + 135 classic + 102 single + persist/visual/parity PASS; `BUG-280` Medium (context menu) |
 | PDF QA gate | **ĐẠT** | TR-S12-017: 20 nhóm PASS, 0 console |
@@ -71,10 +71,10 @@ Sprint 12 bàn giao plugin `office-webapp` cho phép mở, xem và chỉnh sửa
 | `TASK-548` | QA dual-mode, ảnh, User Guide PowerPoint | `Open` — backlog | Tách từ phần PPT của `TASK-478` |
 | Residual Word trang 510–520 | Sai lệch layout nhỏ | Chấp nhận | Đã ghi trong TR-S12-017 |
 | Shading gradient PDF | `sh` chưa render | Chấp nhận | Ngoài phạm vi “text run cơ bản + ảnh” của TASK-477 |
-| `BUG-279` | `?dark=1` standalone bị host theme ghi đè khi F5 | `Open` — Medium | Đưa backlog hoặc sửa trước bàn giao khách hàng |
-| `BUG-280` | Context menu Excel góc phải-dưới tràn viewport | `Open` — Medium | Đưa backlog hoặc sửa trước bàn giao khách hàng |
+| `BUG-279` | `?dark=1` standalone bị host theme ghi đè khi F5 | ✅ `Resolved` | Parity gate exit 0; `dark/shellDark=true` |
+| `BUG-280` | Context menu Excel góc phải-dưới tràn viewport | ✅ `Resolved` | Clamp theo rect thật; 17 mục; shell gate PASS |
 
-Không còn bug `Critical`/`High` mở; còn 2 `Medium` mới (`BUG-279`, `BUG-280`) ngoài điều kiện chặn DoD.
+Không còn bug `Critical`/`High`/`Medium` mở; `BUG-279`, `BUG-280` đã sửa và retest ngày 2026-12-04.
 
 ---
 
@@ -82,7 +82,7 @@ Không còn bug `Critical`/`High` mở; còn 2 `Medium` mới (`BUG-279`, `BUG-2
 
 1. **PM DoD: PASS** cho phạm vi Word/Excel/PDF/Shell/Mobile/ERP Storage sau khi `BUG-276` được sửa và retest; QA retest 2026-12-04 xác nhận 0 `Critical`/`High`.
 2. **PDF gate: ACCEPTED** ngày 2026-12-03; giữ hiệu lực sau retest 2026-12-04.
-3. **Sprint 12: SẴN SÀNG ĐÓNG**; PowerPoint vẫn ngoài phạm vi theo chỉ đạo chủ dự án 2026-12-03; `BUG-279`/`BUG-280` Medium đưa backlog trước bàn giao khách hàng.
+3. **Sprint 12: SẴN SÀNG ĐÓNG**; PowerPoint vẫn ngoài phạm vi theo chỉ đạo chủ dự án 2026-12-03; `BUG-279`/`BUG-280` đã `Resolved` và retest, không còn tồn đọng chặn bàn giao.
 4. Chữ ký nghiệm thu khách hàng (Customer acceptance) vẫn là bước riêng; tài liệu này không thay thế chữ ký khách hàng.
 
 ---
@@ -96,3 +96,5 @@ Không còn bug `Critical`/`High` mở; còn 2 `Medium` mới (`BUG-279`, `BUG-2
 | 1.2 | 2026-12-03 | QA retest toàn Sprint (`TR-S12-014`) phát hiện `BUG-276` High (Excel Single/Review hit-target); chuyển trạng thái sang **TẠM HOÃN ĐÓNG** | QA Agent; TR-S12-014 |
 | 1.3 | 2026-12-03 | `BUG-276` Resolved (CSS compact label); rerun sweep 0 finding, layout/visual PASS; trở lại **SẴN SÀNG ĐÓNG** | Developer/QA |
 | 1.4 | 2026-12-04 | QA retest toàn Sprint 12 ([TR-S12-017](../08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md)): Word/Excel/PDF/Open/Integration PASS, 0 `Critical`/`High`; mở `BUG-279`, `BUG-280` Medium; giữ **SẴN SÀNG ĐÓNG** | QA/QC Agent |
+| 1.5 | 2026-12-04 | `BUG-279`/`BUG-280` Resolved & retest; Word parity/authoring/sub-range exit 0; Excel shell/ribbon 0 finding; function matrix minh bạch 155 case có kỳ vọng độc lập; giữ **SẴN SÀNG ĐÓNG** | Developer + QA/QC |
+| 1.6 | 2026-12-04 | Sửa tiếp `BUG-281`..`BUG-285`: formula engine (ISBLANK/WEEKDAY/ROUND/ROUNDUP/ROUNDDOWN/MOD/EDATE/TEXT/NUMBERVALUE/YEARFRAC/PRODUCT/AND/OR/XOR), table gallery 60/60, native spellcheck, Shift+Click ô bảng, phím tắt Excel; smoke **671/671**; giữ **SẴN SÀNG ĐÓNG** | Developer + QA/QC |

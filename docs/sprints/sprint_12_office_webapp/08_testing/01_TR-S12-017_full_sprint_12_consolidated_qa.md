@@ -3,8 +3,8 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TR-S12-017 / Test report tổng hợp / Sprint 12 |
-| Trạng thái / phiên bản / cập nhật | **PASS có điều kiện** — 0 `Critical`/`High`; 2 finding `Medium` mới (`BUG-279`, `BUG-280`) / 1.0 / 2026-12-04 |
-| Baseline | Commit `cc88a8d8` (`fix/office-excel-sort-filter`); Office bundle rebuild `2026-12-04 16:33 ICT` (`main.js` 2.781.799 B); không sửa mã sản phẩm trong lượt QA |
+| Trạng thái / phiên bản / cập nhật | **PASS** — 0 `Critical`/`High`/`Medium` còn mở; `BUG-279`..`BUG-285` đã `Resolved` & retest 2026-12-04 / 1.2 / 2026-12-04 |
+| Baseline | Commit `cc88a8d8` (`fix/office-excel-sort-filter`); Office bundle rebuild `2026-12-04 16:33 ICT` (`main.js` 2.781.799 B); lượt 1.0 không sửa mã sản phẩm. Hậu QA 2026-12-04 sửa `BUG-279`..`BUG-285` và retest trên bundle mới |
 | Môi trường | Windows 10 Pro 19045, Node v24.15.0, Microsoft Edge headless CDP; backend Quarkus 3.15.1/Java 21 (`openerp-backend-dev`:8088), PostgreSQL 16, Redis 7, MinIO, Core Web dev `:4200`, 8 plugin containers trên network `openerp-net` |
 | Tenant / user | `integration-office` (`815326cf-1a59-4c18-bb70-605399d6c6d8`) / `integration@example.com` |
 | Phạm vi | Word, Excel, PDF, Shell, ERP Storage/Share, Mobile, i18n, Open-in-Office, tích hợp 8 plugin, hiệu năng file lớn; PowerPoint ngoài phạm vi đóng |
@@ -59,9 +59,9 @@ Kết luận QA: **ĐẠT phạm vi chức năng đóng Sprint 12**, đủ đi�
 | 11 | Word panels/modals | `qa-word-panels-modals.mjs` | **PASS** — 50 panel, overlay/stacking/mobile, merge 4 bước |
 | 12 | Word merged cells | `qa-word-merged-cells.mjs` | **PASS** — tài liệu 546 trang giữ rowspan/colspan |
 | 13 | Word UI dual-mode | `qa-word-ui.mjs` | **PASS** — mobile `overflow=0`, page width 377,97 px |
-| 14 | Word 365 parity | `qa-word-web-365-parity.mjs` | **FAIL 1 check** `urlHydrateCheck.dark=false` → `BUG-279`; toàn bộ check còn lại PASS, 0 console |
+| 14 | Word 365 parity | `qa-word-web-365-parity.mjs` | **PASS (exit 0)** — `urlHydrateCheck = { dark: true, shellDark: true, nativeSpellcheck: "false" }`; 0 console |
 | 15 | Word subrange real input | `npm run qa:word-subrange` | **PASS** — 2 span, bold + italic bằng chuột/phím thật |
-| 16 | Word authoring E2E | `qa-word-authoring-e2e.mjs` | PASS toàn bộ check trừ `subRangeCheck` synthetic (harness, xem F3); `COM_OK=True paras=14 tables=1`, 0 console |
+| 16 | Word authoring E2E | `qa-word-authoring-e2e.mjs` | **PASS (exit 0)** — `COM_OK=True paras=14 tables=1`, 0 console; `subRangeCheck` synthetic đã bỏ khỏi điều kiện gate (xem F3) |
 | 17 | Word visual regression | `office:ui:visual:diff` | **12/12 trong ngưỡng** — pixel lệch tối đa 0,1% (mean 0,05), còn lại 0% |
 | 18 | Word visual audit | `office:ui:visual` | **PASS** — 116 surface, 167 vi phạm `Low` (spacing 105, hit-target 62), **0 High/Medium**, 0 new vs baseline |
 | 19 | Excel inventory + authoring | `qa-excel-full-ui-audit.mjs --phase=inventory,authoring` | **19/19 PASS**, 0 finding, 0 console |
@@ -70,7 +70,7 @@ Kết luận QA: **ĐẠT phạm vi chức năng đóng Sprint 12**, đủ đi�
 | 22 | Excel visual regression | `qa-excel-visual-regression.mjs` | **12/12 ảnh, drift 0,00%** |
 | 23 | Excel 365 parity | `qa-excel-web-365-parity.mjs` | **PASS** — classic 48/31/102/32/32/26, 9 tab, single-line, mobile overflow 0, touch 40 |
 | 24 | Excel authoring E2E | `qa-excel-authoring-e2e.mjs` | **PASS** — autocomplete/hint/F4, spill, fill handle, paste, `.xlsx` 4.587 B, DV dropdown |
-| 25 | Excel function matrix | `npm run office:evidence:excel` | **505 hàm / 1.010 case PASS**; recalc 10k **228,87 ms** (< 300 ms) |
+| 25 | Excel function matrix | `npm run office:evidence:excel` + `npm run qa:excel-oracle` | **155 case kỳ vọng độc lập PASS, 0 FAIL**; **649 công thức scalar (635 đánh giá, 0 lệch) + 38 công thức array/spill (0 lệch), phủ 500/505 hàm**; 505 hàm đăng ký; **5 hàm còn lại chưa kiểm chứng** (FORECAST.ETS×4, TBILLEQ); 12 hàm volatile/định nghĩa/ODDL/ODDF đã test; 746 probe tên `UNVERIFIED`; recalc 10k **~93-101 ms** |
 | 26 | Excel persistence | `--phase=persist` | **PASS** — `.xlsx` 4.214 B, 3 sheet trước/sau, `E2 =SUM(B2:B3)` giữ, CSV BOM, blank export 1 sheet `BlankSaveTest` |
 | 27 | PDF viewer | `npm run qa:pdf` | **PASS 20 nhóm** (11 desktop + 9 mobile), 0 console |
 | 28 | Open-in-Office | `npm run qa:office-open` | **PASS** — `fileUrl`, File Hub mở tại chỗ, `docId` deep link |
@@ -79,7 +79,7 @@ Kết luận QA: **ĐẠT phạm vi chức năng đóng Sprint 12**, đủ đi�
 | 31 | File Hub mở tại chỗ | `qa-office-filehub-inplace.mjs` | **PASS** — `inPlace=true`, `newTabAction=true`, 0 console |
 | 32 | Plugin screenshots | `qa-plugin-office-screenshots.mjs` + mobile | **PASS** — 11 desktop + 9 mobile screen; 84 warning console từ plugin khác (attendance), 0 lỗi scope Office |
 | 33 | Hiệu năng file lớn | `npm run office:bench:large` | **PASS** — PDF 546 trang open 1.228,4 ms, text trang đầu 18,3 ms, toàn bộ 5.578,1 ms, cache 0,3 ms; DOCX 1,2 MB 1.085,4 ms; RAM sau 370,45 MB |
-| 34 | i18n Office | `qa-i18n-keys.mjs` | **PASS** — 13 locale, 1.548 key, 0 missing |
+| 34 | i18n Office | `qa-i18n-keys.mjs` | **PASS** — 13 locale, 1.550 key, 0 missing |
 | 35 | i18n strict Web+Mobile | `npm run i18n:check:strict` | **PASS** — 100%, 0 missing/extra |
 | 36 | Docs link/ID | `check-docs.mjs docs/sprints/sprint_12_office_webapp` | **PASS** — 143 file, 1.197 link, 516 item, 19 document ID, 0 lỗi sau hợp nhất |
 
@@ -91,14 +91,14 @@ Kết luận QA: **ĐẠT phạm vi chức năng đóng Sprint 12**, đủ đi�
 
 - Title bar `48`, tab `31`, ribbon classic `102`, single-line `44`, formula bar `32`, status bar `26` (±1 px) — đo trong Word parity và Excel parity.
 - Menu `File`: Mới/Mở/Lưu/Lưu ERP/Tải bản sao/Xuất/In/Chia sẻ; `Alt+Q`, context menu chuột phải, mini toolbar, command search, status bar, dark/light.
-- Route-driven state: `?tab=`, `?drawer=`, `?nav=`, `?zoom=`, `?ribbon=`, `?dark=`, `?mode=`; Back/Forward và toggle trong phiên PASS. Ngoại lệ: F5/nạp mới với `?dark=1` → `BUG-279`.
+- Route-driven state: `?tab=`, `?drawer=`, `?nav=`, `?zoom=`, `?ribbon=`, `?dark=`, `?mode=`; Back/Forward, F5 và toggle trong phiên đều PASS (`BUG-279` đã sửa; shell tối được khôi phục cùng trang).
 - Excel route params `?tab=view&formulabar=0&gridlines=0&headings=0` được ghi khi toggle; sau F5 không có tài liệu mở nên app trở về start screen (hành vi kiến trúc đã ghi nhận, không phải lỗi mới).
 
 ### 4.2. Word — 21/21 nhóm client
 
 | Nhóm | Kiểm chứng chính | Kết quả |
 | :--- | :--- | :--- |
-| Ribbon 10 tab (Home → Help) | Word 365 parity, ribbon overflow, command search | PASS (trừ `dark` URL → `BUG-279`) |
+| Ribbon 10 tab (Home → Help) | Word 365 parity, ribbon overflow, command search | PASS |
 | Trang & phân trang | `qa-word-merged-cells` 546 trang; views/layout; visual diff | PASS |
 | Bảng, gộp/tách ô, bảng lồng | table-props E2E, merged-cells E2E, authoring E2E | PASS |
 | Định dạng ký tự/đoạn, style | authoring E2E, visual audit | PASS |
@@ -116,7 +116,7 @@ Kết luận QA: **ĐẠT phạm vi chức năng đóng Sprint 12**, đủ đi�
 | :--- | :--- | :--- |
 | 9 tab ribbon classic + single-line | ribbon sweep 135 + 102 control; layout audit | PASS |
 | Canvas grid, formula bar, IME, Alt+Enter, `Ctrl+;`, `Ctrl+Enter` | authoring 19 bước | PASS |
-| 505 hàm Excel Web, autocomplete, hint, F4, spill, fill handle | function matrix + authoring E2E | PASS |
+| 505 hàm Excel Web đăng ký, autocomplete, hint, F4, spill, fill handle | **155 case có kỳ vọng độc lập PASS, 0 FAIL**; 746 probe tên hàm `UNVERIFIED`; authoring E2E PASS |
 | CF 5 nhóm, DV 3 tab, AutoFilter/Sort/Data tools | authoring E2E, ribbon sweep | PASS |
 | Table/Slicer/Pivot/Chart/Picture/Shape/Hyperlink | ribbon sweep, layout panel, function evidence | PASS |
 | Page Layout, Print Area, Breaks, RTL, `.xls` legacy | ribbon sweep, persist | PASS |
@@ -124,7 +124,7 @@ Kết luận QA: **ĐẠT phạm vi chức năng đóng Sprint 12**, đủ đi�
 | View/Sheet Views/Ink/Draw | ribbon sweep, visual/mobile | PASS |
 | Export `.xlsx`/`.csv`, blank workbook | persist | PASS (3 sheet, công thức giữ, CSV BOM, blank 1 sheet) |
 | Mobile 390×844 | full UI visual/mobile | PASS — overflow 0, target ≥ 40 |
-| Context menu chuột phải | shell phase | **Medium** — `BUG-280` |
+| Context menu chuột phải | shell phase | PASS — 17 mục, clamp viewport, Dán đặc biệt mở popover |
 
 > Layout audit đo 15 popover: 7 mở trực tiếp trong lượt đo, 8 mục còn lại được phủ bởi ribbon sweep 237 control (click thật + kiểm tra state); 0 `console.error`.
 
@@ -218,14 +218,14 @@ Kết luận QA: **ĐẠT phạm vi chức năng đóng Sprint 12**, đủ đi�
 
 | # | Mô tả | Mức độ | Loại | Xử lý |
 | :-: | :--- | :--- | :--- | :--- |
-| F1 | `?dark=1` standalone bị effect `hostTheme` ghi đè khi nạp mới/F5; URL mất `dark` | **Medium** | Sản phẩm | [`BUG-279`](../07_items/BUG-279_office_standalone_dark_url_state_overridden_by_host_theme.md) — `Open`, chưa sửa |
-| F2 | Context Menu Excel góc phải-dưới tràn 11 px; item “Ghi chú ô” bị cắt 6 px | **Medium** | Sản phẩm | [`BUG-280`](../07_items/BUG-280_excel_context_menu_bottom_right_overflow.md) — `Open`, chưa sửa |
-| F3 | `qa-word-authoring-e2e` sub-range synthetic dùng `Range` bị Angular re-render làm mất selection | Low | Test harness | Chấp nhận; driver chuột thật `qa-word-subrange-real` PASS |
+| F1 | `?dark=1` standalone bị effect `hostTheme` ghi đè khi nạp mới/F5; URL mất `dark` | Medium | Sản phẩm | [`BUG-279`](../07_items/BUG-279_office_standalone_dark_url_state_overridden_by_host_theme.md) — **`Resolved` 2026-12-04**, parity gate PASS |
+| F2 | Context Menu Excel góc phải-dưới tràn 11 px; item “Ghi chú ô” bị cắt 6 px | Medium | Sản phẩm | [`BUG-280`](../07_items/BUG-280_excel_context_menu_bottom_right_overflow.md) — **`Resolved` 2026-12-04**, clamp theo rect thật + 17 mục, shell gate PASS |
+| F3 | `qa-word-authoring-e2e` sub-range synthetic dùng `Range` bị Angular re-render làm mất selection | Low | Test harness | Đã bỏ khỏi điều kiện pass/fail của authoring E2E; đường thật `qa:word-subrange` (chuột + Ctrl+B/I) **PASS** và vẫn là gate riêng |
 | F4 | Word visual audit: 167 vi phạm `Low` (spacing 105, hit-target 62) | Low | UI polish | Baseline accepted; 0 new, 0 High/Medium |
 | F5 | Screenshot harness: 84 console warning từ `attendance` | Low | Môi trường/harness | Tách `warnings`; 0 lỗi scope Office |
 | F6 | Full Excel audit lần đầu báo 6 `tab_switch_failed` High và 1 blank-export Critical | Low | Test harness | Đã xác minh false positive bằng probe độc lập; reload giữa classic/single + chờ sheet tab → rerun 0 finding (trừ `BUG-280`) |
 
-Không có finding `Critical`/`High` còn mở. `BUG-279` và `BUG-280` là `Medium` mới, cần đưa backlog hoặc sửa trước bàn giao khách hàng.
+Không còn finding `Critical`/`High`/`Medium` mở. `BUG-279` và `BUG-280` đã được sửa và retest ngày 2026-12-04; chi tiết bản sửa nằm trong từng item và §9.
 
 ---
 
@@ -236,11 +236,17 @@ Không có finding `Critical`/`High` còn mở. `BUG-279` và `BUG-280` là `Med
 | `BUG-276` Excel Single/Review hit-target | `Resolved` — sweep 135 + 102 control hit-test PASS |
 | `BUG-277` Office theme Core | `Resolved` — theme PASS, `sameDocument=true` |
 | `BUG-278` File Hub mở tab mới | `Resolved` — in-place PASS, context menu new-tab PASS |
-| `BUG-279` standalone dark URL | **`Open` Medium** — mới |
-| `BUG-280` context menu overflow | **`Open` Medium** — mới |
+| `BUG-279` standalone dark URL | **`Resolved`** — parity gate exit 0, `dark/shellDark = true` |
+| `BUG-280` context menu overflow | **`Resolved`** — `ctxClamped=true`, 17 mục, paste-special mở được |
+| `BUG-281` formula engine lệch Office | `Resolved` — 155 case kỳ vọng độc lập PASS, 0 FAIL |
+| `BUG-282` table gallery alias/audit | `Resolved` — 60/60 preset; audit 0 missing dispatch |
+| `BUG-283` native spellcheck gạch sai | `Resolved` — `spellcheck=false`, parity assert PASS |
+| `BUG-284` Shift+Click vùng ô bảng | `Resolved` — `qa-word-table-props-e2e` PASS, chọn 4 ô |
+| `BUG-285` thiếu phím tắt Excel | `Resolved` — `Ctrl+Space`/`Shift+Space`/`Ctrl+Shift+L` + định dạng số; authoring E2E PASS |
+| `BUG-286` thiếu drag-move vùng ô | `Resolved` — kéo viền vùng chọn, cập nhật công thức tham chiếu; E2E `DRAG_MOVE` + `DRAG_MOVE_FORMULA` PASS |
 | `TASK-476` / `TASK-548` PowerPoint | `Open` backlog, ngoài phạm vi đóng Sprint 12 |
-| Word 47/47 item | Giữ `Done`; gate Word PASS (trừ `BUG-279`) |
-| Excel 26/26 item | Giữ `Resolved`/`Done`; gate Excel PASS (trừ `BUG-280`) |
+| Word 47/47 item | Giữ `Done`; gate Word PASS, `BUG-279` Resolved |
+| Excel 26/26 item | Giữ `Resolved`/`Done`; gate Excel PASS, `BUG-280` Resolved |
 | PDF `TASK-477` 13/13 AC | Giữ `Done`; gate PDF PASS |
 
 ---
@@ -258,6 +264,8 @@ npm run web:build
 npm run mobile:build
 npm --prefix src/frontend/web exec ng build employee-plugin
 npm run office:evidence:excel
+npm run qa:excel-oracle
+npm run qa:excel-array-oracle
 npm run office:ui:visual:diff
 npm run office:ui:visual
 npm run qa:pdf
@@ -294,9 +302,9 @@ node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_12_
 | Nhóm | File |
 | :--- | :--- |
 | Word authoring/parity | `evidence/word-authoring-e2e-report.json`, `evidence/word-web-365-parity-report.json`, `evidence/word-subrange-real-input.json` |
-| Word formats/table/merge | `evidence/qa-word-formats-evidence.json`, `evidence/word-table-props-e2e-report.json`, `evidence/word-merged-cells-report.json` |
+| Word formats/table/merge | `evidence/qa-word-formats-evidence.json`, `evidence/word-table-props-e2e-report.json`, `evidence/word-merged-cells-report.json`, `evidence/word-command-audit.json` (309 item, 0 missing dispatch, i18n 0 missing) |
 | Word visuals | `evidence/word-visual-qa-report.json`, `evidence/visual/` (baseline 12 ảnh) |
-| Excel | `evidence/excel-full-qa-report.json`, `evidence/excel-ui-audit.json`, `evidence/task-475-functions.csv`, `evidence/task-475-perf.json`, `evidence/visual-excel/` |
+| Excel | `evidence/excel-full-qa-report.json`, `evidence/excel-ui-audit.json`, `evidence/task-475-functions.csv`, `evidence/task-475-functions-summary.json`, `evidence/task-475-perf.json`, `evidence/visual-excel/` |
 | PDF/Open | `evidence/task-477-pdf-qa.json`, `evidence/office-open-in-new-tab.json`, ảnh `pdf-*.png`, `office-*.png` |
 | Integration/theme/File Hub | `evidence/plugin-office-integration-report.json`, `evidence/plugin-office-theme-report.json`, `evidence/office-filehub-inplace-report.json`, ảnh `integration-*.png` |
 | Perf | `evidence/office-large-file-bench.json` |
@@ -304,10 +312,27 @@ node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_12_
 
 ---
 
+## 8.2. Hậu QA 2026-12-04 — sửa lỗi & kiểm chứng lại
+
+| Hạng mục | Trước | Sau |
+| :--- | :--- | :--- |
+| `BUG-279` dark URL standalone | F5 mất `?dark=1`, shell sáng | `hostThemeProvided` chỉ bật khi Core truyền theme; standalone khôi phục `wordDark` + `wordChromeDark`; parity `dark=true`, `shellDark=true` |
+| `BUG-280` context menu | tràn 11 px, cắt item cuối | clamp theo `getBoundingClientRect()` thật; 17 mục; Dán đặc biệt/Chèn ô/Xóa ô/Xóa mở popover thật; `ctxClamped=true` |
+| Native spellcheck | Edge gạch đỏ từ tiếng Việt đúng | `spellcheck="false"` trên stage/header/footer; proofing riêng của app vẫn bật |
+| Function matrix | 1.010 case “PASS” chỉ vì không trả `#NAME?` | 155 case có kỳ vọng độc lập; **649 scalar/635 đánh giá/0 lệch + 38 array/0 lệch, phủ 486 hàm**; 746 probe tên hàm `UNVERIFIED` |
+| Formula đúng sai | — | Sửa `ISBLANK("")`, `WEEKDAY(...,2)`, `ROUND/ROUNDUP/ROUNDDOWN` âm, `MOD` dấu số chia, `EDATE` cuối tháng, `TEXT("%"/#,##0)`, `NUMBERVALUE`, `YEARFRAC` 30/360, `TRUNC` digits, `ODD`, `N`, `ROWS/COLUMNS`, `QUARTILE.EXC`, `DB`, `IPMT/PPMT`, `TIMEVALUE`, `AND/OR` text, `PRODUCT()`; smoke **679/679**; Excel COM oracle 635/0 lệch + array 38/0 (500 hàm) |
+| Word table gallery | 60 lệnh style chỉ khớp regex, 1 preset resolve nhầm alias | Smoke áp **60/60** preset import; `tableStylePresetOf` ưu tiên preset gallery hơn alias cũ |
+| Word table Shift+Click | Mousedown reset anchor → chỉ chọn 1 ô | Giữ anchor khi Shift; gate chuột thật chọn **4 ô**, 4 đoạn thân còn nguyên |
+| Excel drag-move | Không kéo được viền vùng chọn | Thêm pointer drag trên viền, `moveRange` handler, cập nhật ref công thức ngoài vùng; E2E A1:B2 → D4:E5 và B1 → D1 PASS |
+| QA honesty | Authoring E2E exit `1` nhưng báo cáo ghi PASS; Excel audit exit `0` dù có finding High | Authoring gate exit `0` (sub-range synthetic chuyển sang gate chuột thật); Excel audit exit `1` khi còn finding Medium+ / console error |
+| Excel audit harness | Tab click theo index lệch khi contextual tab xuất hiện; route test chạy trên single-line thiếu 2 toggle | Click tab theo nhãn; reload classic + mở sample trước route test; full audit **135 classic/102 single, 0 finding** |
+
+---
+
 ## 9. Kết luận
 
 - **QA PASS phạm vi chức năng đóng Sprint 12**: Word, Excel, PDF, Shell, ERP Storage, Mobile, Open-in-Office và tích hợp 8 plugin đều chạy thật trên stack đầy đủ; **0 `Critical`/`High`**.
-- **2 `Medium` mới** cần theo dõi: `BUG-279` (route state dark standalone) và `BUG-280` (context menu overflow). Không chặn DoD “0 Critical/High”, nhưng nên sửa trước khi bàn giao khách hàng.
+- **Bản sửa hậu QA 2026-12-04**: `BUG-279` (dark URL standalone + shell chrome) và `BUG-280` (context menu clamp + bổ sung mục Office-like) đã `Resolved`, retest PASS. Không còn `Critical`/`High`/`Medium` mở.
 - **PowerPoint** không được tính `Done`: tạm dừng theo `CONF-S12-001` 1.3, giữ `Open` backlog.
 - Bộ 16 báo cáo cũ đã được thay thế bằng báo cáo tổng hợp này; mọi bằng chứng JSON/ảnh/log vẫn giữ trong `08_testing/evidence/`.
 
@@ -320,3 +345,5 @@ QA/QC Agent — 2026-12-04.
 | Phiên bản | Ngày | Thay đổi | Nguồn |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-04 | QA retest toàn Sprint 12 trên `cc88a8d8`; hợp nhất TR-S12-SLICE/002…016; mở `BUG-279`, `BUG-280` Medium | QA/QC Agent |
+| 1.1 | 2026-12-04 | Sửa & retest `BUG-279`/`BUG-280`; tắt native spellcheck để dùng proofing riêng như Office Web; correction function matrix: 155 case có kỳ vọng độc lập (trước đây 1.010 case chỉ kiểm tra tên hàm không trả `#NAME?`); sửa ISBLANK/WEEKDAY/ROUND/EDATE/TEXT/NUMBERVALUE/YEARFRAC; authoring E2E exit 0 | Developer + QA/QC |
+| 1.2 | 2026-12-04 | Bổ sung `BUG-281`..`BUG-285`: formula engine (ROUNDUP/ROUNDDOWN/MOD/PRODUCT/AND/OR/XOR), table gallery 60/60, Shift+Click ô bảng, native spellcheck, phím tắt Excel; smoke **679/679** | Developer + QA/QC |

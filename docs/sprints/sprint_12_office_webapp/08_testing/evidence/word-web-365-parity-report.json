@@ -464,9 +464,11 @@
   },
   "urlHydrateCheck": {
     "stageZoom": "1.2",
-    "dark": false,
+    "dark": true,
+    "shellDark": true,
+    "nativeSpellcheck": "false",
     "classic": true,
-    "search": "?zoom=120&ribbon=classic"
+    "search": "?zoom=120&dark=1&ribbon=classic"
   },
   "newDocCheck": {
     "opened": true,

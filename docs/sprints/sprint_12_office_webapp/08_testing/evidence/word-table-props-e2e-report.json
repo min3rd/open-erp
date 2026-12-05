@@ -147,6 +147,15 @@
     ],
     "nestedText": true
   },
+  "realShiftClick": {
+    "selected": 4,
+    "paragraphs": [
+      "0",
+      "1",
+      "2",
+      "4"
+    ]
+  },
   "pageErrors": [],
   "consoleErrors": []
 }
