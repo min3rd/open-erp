@@ -2,8 +2,8 @@
 | :--- | :--- |
 | ID | DEV-CODE-001 |
 | Loại / phạm vi | Developer guide — Java Core/plugin, Angular Web/Ionic Mobile |
-| Trạng thái / phiên bản | Reviewed / 1.0 |
-| Cập nhật | 2026-10-05 |
+| Trạng thái / phiên bản | Reviewed / 1.1 |
+| Cập nhật | 2026-12-06 |
 | Owner / reviewer | Codex — Developer documentation / Self-reviewed |
 | Đầu vào | [Developer rules](../../.agents/rules/agent_developer.md), [API standards](../../.agents/rules/api_standards.md), [UI/UX standards](../../.agents/rules/ui_ux_standards.md), source được dẫn bên dưới |
 | Đọc trước | [Reading guide](00_READING_GUIDE.md), [walkthrough](01_project_walkthrough.md) |
@@ -129,6 +129,14 @@ public Response registerPersonal(@Valid PersonalRegisterRequest req) {
 ### 2.5. Chính Sách Không Viết Unit Test Frontend (Zero-Unit-Test Policy)
 - **Tuyệt đối KHÔNG viết Unit Test cho Frontend**: Không tạo các file `.spec.ts` cho Angular components hay Ionic pages (tránh lãng phí thời gian và chi phí bảo trì giòn gãy khi code bằng AI).
 - **Quy trình Kiểm thử QA/QC**: Bắt buộc thực hiện **Kiểm thử thủ công trên Trình duyệt (Browser Manual Testing)** để kiểm tra tính toàn vẹn giao diện, sự mượt mà của Drawer, font chữ nhỏ gọn và tính đáp ứng đa màn hình.
+
+### 2.6. Định Danh Phần Tử Cho Kiểm Thử Script (Stable Element IDs)
+- **Bắt buộc**: Mọi component/màn hình, phần tử tương tác (button, input/select/textarea, tab, menu item, phân trang) và phần tử dữ liệu cần assert (bảng, header cell, row, drawer, badge, empty/error/toast) phải có `id`.
+- **Khuôn mẫu**: `<plugin|module>-<screen>-<element>[-<key>]`, ASCII `kebab-case`; ví dụ `crm-contact-list-table`, `crm-contact-list-row-<contactId>`, `crm-contact-drawer-save`, `crm-contact-filter-status`.
+- **Ổn định & duy nhất**: ID không đổi theo i18n/theme/filter/sort/page; dùng khóa nghiệp vụ/UUID, không dùng index mảng, text hiển thị hoặc `Math.random()`/counter. Component render nhiều lần (stacked drawer, context menu) phải nhận scope/`idPrefix` từ consumer.
+- **Binding**: static `id="..."`, động `[id]="'crm-contact-list-row-' + row.id"`. Component dùng chung phải có input `id`/`inputId` và forward xuống phần tử native; giữ đồng bộ với `label[for]`/`aria-*`.
+- **Không lạm dụng**: cấm CSS/Tailwind target `#id`; ID không thay route param hay khóa dữ liệu. Script QA chọn theo `#id`; thiếu ID ở luồng AC là defect.
+- Đối chiếu quy tắc đầy đủ tại [UI/UX standards](../../.agents/rules/ui_ux_standards.md) Mục 8 và [QA rules](../../.agents/rules/agent_qa.md).
 
 ---
 

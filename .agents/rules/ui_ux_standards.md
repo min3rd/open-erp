@@ -98,3 +98,38 @@ Mọi màn hình hiển thị danh sách/dữ liệu nghiệp vụ và component
 - **Context Menu Bắt Buộc (Right-Click Row / Cell / Header Menu)**:
   - Mọi bảng dữ liệu nghiệp vụ bắt buộc hỗ trợ **Context Menu (`contextmenu`)** cung cấp đầy đủ các chức năng thao tác khả dụng (theo quyền của người dùng), bao gồm tối thiểu: Xem chi tiết / Mở Drawer, Sửa, Sao chép giá trị/mã, Thao tác nghiệp vụ (Duyệt/Từ chối/Khóa/Mở khóa...), Xóa/Lưu trữ, Lọc nhanh theo giá trị ô đang chọn, Sắp xếp, Cấu hình cột.
   - Context Menu phải tuân thủ **Zero-Emoji**, icon SVG độc lập, **100% i18n**, đóng bằng `Esc` hoặc click ra ngoài, tự định vị không tràn mép viewport; trên Mobile (`390x844px`) phải có nút hành động/menu chạm tối thiểu `>= 40px` thay thế thao tác chuột phải mà vẫn không tràn ngang (`overflow = 0`).
+
+## 8. Định Danh Phần Tử Bắt Buộc Cho Kiểm Thử Script (Stable Element ID Invariant)
+
+Mọi component và phần tử giao diện phải có `id` ổn định để QA/automation chọn trực tiếp bằng selector `#id`. Không dùng text hiển thị (đổi theo i18n), class Tailwind (đổi theo style) hoặc cấu trúc DOM (đổi khi refactor) làm selector kiểm thử.
+
+### 8.1. Phạm Vi Bắt Buộc
+- Root của mỗi component/màn hình: `id="<scope>-root"` hoặc `id="<scope>-screen"`.
+- 100% phần tử tương tác: button, input/select/textarea, checkbox/radio, tab, menu item, context menu item, phân trang, filter chip, icon-button và link điều hướng.
+- 100% phần tử dữ liệu/trạng thái cần assert: bảng, header cell của từng cột, row, ô hành động, drawer, form, badge trạng thái, empty state, skeleton loading, error/toast.
+- Phần tử trong Drawer (kể cả stacked drawer), context menu, popover, dropdown phải có ID duy nhất tại cùng thời điểm trong DOM.
+
+### 8.2. Quy Tắc Đặt Tên
+- `kebab-case`, ASCII thường, không dấu tiếng Việt, không khoảng trắng, không emoji; bắt đầu bằng chữ cái.
+- Khuôn mẫu: `<plugin|module>-<screen>-<element>[-<role|key>]`.
+- Ví dụ: `crm-contact-list-table`, `crm-contact-list-row-<contactId>`, `crm-contact-list-btn-create`, `crm-contact-list-col-status`, `crm-contact-filter-status`, `crm-contact-drawer-save`, `crm-contact-context-menu-edit`.
+- Màn hình plugin bắt buộc prefix mã plugin để tránh trùng ID khi render trong shell; Core dùng mã module.
+- Cấm: `btn1`, `save`, `submit`, `nut-luu` (có dấu), ID trùng cho nhiều phần tử, hoặc ID theo index mảng (`row-0`) khi đã có khóa nghiệp vụ.
+
+### 8.3. Ổn Định & Duy Nhất
+- ID không đổi giữa các lần render, reload, đổi ngôn ngữ/theme, đổi filter/sort/page; dùng khóa nghiệp vụ (`id`, `code`, UUID) thay vì thứ tự mảng hoặc nhãn hiển thị.
+- ID duy nhất trong toàn document; component render nhiều lần phải nhận scope/`idPrefix` từ consumer (ví dụ stacked drawer: `crm-contact-drawer-<contactId>-save`).
+- Cấm dùng ID sinh ngẫu nhiên/counter theo lần render (`Math.random()`, `uuid()` mỗi render) làm selector kiểm thử. ID ngẫu nhiên chỉ được dùng nội bộ cho `label[for]`/`aria-*` và không được QA dùng.
+- Khóa nghiệp vụ chứa ký tự không an toàn phải chuẩn hóa slug ASCII hoặc dùng UUID; không đưa text người dùng nhập/bản dịch vào ID.
+
+### 8.4. Triển Khai Angular & Ionic
+- Static dùng `id="crm-contact-filter-status"`; động dùng `[id]="'crm-contact-list-row-' + row.id"`.
+- Component dùng chung (`app-sharp-button`, `app-sharp-input`, `app-drawer`...) phải có input `id`/`inputId` và forward xuống phần tử native tương tác (`<button [id]>`, `<input [id]>`). Gắn `id` trên host custom element không đủ để thay thế selector native.
+- Giữ đồng bộ `id` với `label[for]`, `aria-labelledby`, `aria-describedby`, `aria-controls`.
+- Ionic: gắn `id` trên host light-DOM (`<ion-button id="...">`) vì shadow DOM bên trong không truy cập ổn định.
+- ID chỉ dùng cho automation/anchor/a11y; cấm CSS/Tailwind target `#id` (style qua class/token). `data-testid` chỉ là bổ sung, không thay thế `id`.
+
+### 8.5. Kiểm Thử Script & Nghiệm Thu
+- Script QA/browser automation bắt buộc chọn phần tử bằng `#id`; dùng role/text/class chỉ là fallback có ghi lý do.
+- Mỗi luồng AC chính phải có bộ ID đủ thao tác end-to-end: mở màn hình → lọc/sắp xếp → mở drawer → nhập liệu → submit → xác nhận toast/row mới.
+- Thiếu `id` ở phần tử thuộc luồng AC khiến script không định vị được là defect; QA ghi BUG mức `High` nếu chặn luồng chính, `Medium`/`Low` cho phần tử phụ.

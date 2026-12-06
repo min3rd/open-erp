@@ -36,6 +36,7 @@ Dùng [HANDOFF_TEMPLATE](../../../docs/system/templates/HANDOFF_TEMPLATE.md) cho
 - Sửa lỗi đã có AC/thiết kế dùng gate hiện có. Đổi scope/AC: BA cập nhật confirmation và xác nhận phần thay đổi, Architect cập nhật thiết kế bị tác động trước code.
 - Developer báo thay đổi contract dùng chung, không tự đổi trong gói được giao mà bỏ qua consumer.
 - Backend tests chạy PostgreSQL/Redis thật, không H2. Frontend không viết unit/component test; QA browser Desktop và Mobile Ionic emulation theo [QA rules](../../rules/agent_qa.md).
+- Giao diện phải có `id` ổn định cho mọi thành phần theo [UI/UX standards](../../rules/ui_ux_standards.md) Mục 8; QA/script chọn phần tử bằng `#id`, không theo text/class; thiếu `id` ở luồng AC là defect.
 - QA chỉ cập nhật **một TR canonical** cho sprint: giữ nguyên ID, tăng version, test theo luồng sử dụng end-to-end và nhúng toàn bộ ảnh nghiệm thu trong TR; không tạo report thứ hai, không chụp ảnh chức năng rời rạc.
 - Hạ tầng tối thiểu: `npm run infra`; bật profile phụ trợ theo nhu cầu. Lệnh/cấu hình cụ thể lấy từ root `package.json`, `scripts/run.mjs` và deployment guides.
 

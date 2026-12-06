@@ -2,8 +2,8 @@
 | :--- | :--- |
 | ID | DEV-UI-001 |
 | Loại / phạm vi | Developer guide — thư viện UI dùng chung Web và Ionic Mobile |
-| Trạng thái / phiên bản | Reviewed / 1.0 |
-| Cập nhật | 2026-10-05 |
+| Trạng thái / phiên bản | Reviewed / 1.1 |
+| Cập nhật | 2026-12-06 |
 | Owner / reviewer | Codex — Developer documentation / Self-reviewed |
 | Đầu vào | [Developer rules](../../.agents/rules/agent_developer.md), [UI/UX standards](../../.agents/rules/ui_ux_standards.md), [shared source](../../src/frontend/shared/) |
 | Đọc trước | [Reading guide](00_READING_GUIDE.md), [coding standards](coding_standards.md) |
@@ -58,6 +58,11 @@ Plugin **không** render layout Core; plugin chỉ khai báo `ui_manifest.screen
    - Thay vì tạo Popup/Modal nổi che khuất màn hình, thư viện ưu tiên cung cấp:
      - [DrawerComponent](../../src/frontend/shared/components/drawer/drawer.component.ts) (`app-drawer`): Side-sheet trượt từ cạnh phải, hỗ trợ xếp chồng; input `isOpen`, event `close`.
      - Split-screen theo thiết kế: dùng layout chia cột. Checkout hiện không export `SharedSplitPaneComponent`; chỉ thêm component dùng chung nếu thiết kế/item cần abstraction này.
+4. **Định Danh Phần Tử (Stable Element IDs)**:
+   - Mọi component dùng chung phải nhận `id`/`inputId` từ consumer và forward xuống phần tử native tương tác (`<button [id]>`, `<input [id]>`); gắn `id` trên host custom element không đủ để thay thế selector native.
+   - Không sinh ID ngẫu nhiên theo lần render làm selector kiểm thử (`Math.random()`, counter); ID phải ổn định qua reload/i18n/theme và duy nhất trong DOM.
+   - Component render nhiều lần (row, context menu, stacked drawer) nhận `idPrefix`/scope từ consumer; ví dụ `crm-contact-list-row-<contactId>`, `crm-contact-drawer-<contactId>-save`.
+   - Chi tiết tại [UI/UX standards](../../.agents/rules/ui_ux_standards.md) Mục 8.
 
 ---
 
