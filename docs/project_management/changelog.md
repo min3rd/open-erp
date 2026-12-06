@@ -6,6 +6,21 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Quy trình QA — Một Test Report canonical (2026-12-06)
+
+- **Ban hành quy tắc theo yêu cầu Chủ dự án**: mỗi sprint chỉ có **một Test Report duy nhất**; mọi lần chạy lại/retest/sửa UI cập nhật cùng file, tăng version và giữ lịch sử. TR phải đủ baseline/môi trường/dữ liệu, truy vết AC, test theo luồng nghiệp vụ end-to-end và **nhúng toàn bộ ảnh nghiệm thu** trong report; cấm report thứ hai và ảnh chức năng rời rạc.
+- **Quy tắc**: [agent_qa.md](../../.agents/rules/agent_qa.md) §2; đồng bộ [core_sdlc.md](../../.agents/rules/core_sdlc.md), [documentation_standards.md](../../.agents/rules/documentation_standards.md), [agent_collaboration.md](../../.agents/rules/agent_collaboration.md), [sdlc_process.md](../../.agents/rules/sdlc_process.md), [AGENTS.md](../../AGENTS.md) (điều cấm 34) và [sdlc-workflow SKILL](../../.agents/skills/sdlc-workflow/SKILL.md).
+- **Template**: [TEST_REPORT_TEMPLATE.md](../system/templates/TEST_REPORT_TEMPLATE.md); cập nhật [SPRINT_REVIEW_TEMPLATE.md](../system/templates/SPRINT_REVIEW_TEMPLATE.md) và [READING_GUIDE_TEMPLATE.md](../system/templates/READING_GUIDE_TEMPLATE.md). Sprint legacy giữ nguyên lịch sử; không tạo thêm report.
+
+### Sprint 16 — PASS LIVE — DELIVERED 2026-12-06: Plugin Document Template
+
+- **Triển khai hoàn thiện theo yêu cầu Chủ dự án 2026-12-05** — [REV-S16-001 1.3](../sprints/sprint_16_plugin_document_template/09_review/01_REV-S16-001_sprint_16_dod_review.md): QA live trên Docker + UI redesign (PostgreSQL/Redis/MinIO/Mailpit), plugin cài **ACTIVE**, **0 bug `Critical`/`High`**; 14 lỗi QA đã sửa; hardening còn lại tại `TASK-S16-008` (Medium) & `TASK-S16-010` (Low).
+- **Bàn giao**: plugin `document-template` 1.0.0 (manifest 16 entity/51 query, 13 permission, Core slot `core.document.print-actions`); migration 16 bảng + RLS + append-only + 2 seed (`HR_LABOR_CONTRACT`, `FORM_DYNAMIC_REQUEST`); backend Quarkus registry/merge context/render PDF-DOCX-XLSX-HTML/email/batch/audit/settings; Studio kéo-thả/vẽ 3 vùng, Data Source Designer 5 bước đa nguồn, Live Preview + QR/watermark; 4 Sticky Table + Context Menu + Mobile read-only.
+- **Kiểm chứng live**: plugin install `ACTIVE`; 2 seed; 28 outputs PDF/DOCX/XLSX/HTML; 6 email `SENT` (Mailpit 6); 8 batch (MERGED_PDF + ZIP); QR public `VALID`; backend 8/8 unit; build/i18n PASS; CDP 0 console error.
+- **Deviation**: permission `doctpl:reprint:override` (thay mã 4-segment trong design để pass manifest validator); Office delegation fallback `DIRECT_UPLOAD_ONLY`; batch >20 xử lý khi poll tenant context.
+- **UI redesign 2026-12-06**: nav ngang gọn, Kho mẫu có drawer chi tiết/cột và nút Thiết kế từng dòng, Studio 3 vùng (Thành phần/Lớp – Canvas – Xem trước/Thuộc tính), palette nhấn-để-thêm, Data Source Designer có nút Tiếp tục; sửa route F5 và proxy `/plugins-runtime`; bổ sung ẩn/hiện panel trái-phải + chế độ tập trung (zoom 75%, URL `left=0`/`right=0`); QA lại 1440/390, 0 `console.error`.
+- **Tài liệu**: [UG-S16-001](../06_user_guides/sprint_16_document_template_user_guide.md), [DEP-S16-001](../07_deployment_guides/document_template_deployment_guide.md), [DEV-S16-001](../08_developer_guides/document_template_developer_guide.md), [TR-S16-001](../sprints/sprint_16_plugin_document_template/08_testing/01_TR-S16-001_sprint_16_qa.md).
+
 ### Sprint 12 — ĐÓNG SPRINT (2026-12-05): Plugin Office WebApp
 
 - **Sprint 12 CLOSED 2026-12-05** — [REV-S12-001 2.0](../sprints/sprint_12_office_webapp/09_review/01_REV-S12-001_sprint_12_dod_review.md): PM DoD PASS theo chỉ đạo Chủ dự án, **0 `Critical`/`High` mở**; F2/F3 Medium accepted backlog; PowerPoint ngoài phạm vi (`TASK-476`/`TASK-548` backlog). Baseline commit `1db1609b`.

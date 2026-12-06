@@ -1,0 +1,61 @@
+<section class="flex min-h-0 flex-1 flex-col overflow-auto bg-surface-muted p-4">
+  <div class="mx-auto w-full max-w-2xl">
+    <div class="flex items-center gap-2 border border-default bg-surface p-3">
+      <span class="inline-flex h-9 w-9 items-center justify-center border border-default bg-surface-muted">
+        <app-icon name="shield" size="sm"></app-icon>
+      </span>
+      <div>
+        <div class="text-sm font-semibold">{{ 'doctpl.verify.title' | translate }}</div>
+        <div class="text-[11px] text-muted">{{ 'doctpl.verify.hint' | translate }}</div>
+      </div>
+    </div>
+    <div class="mt-2 border border-default bg-surface p-3">
+      <label class="block text-xs">
+        <span class="mb-1 block text-muted">{{ 'doctpl.verify.token' | translate }}</span>
+        <textarea class="h-20 w-full border border-default bg-surface p-2 font-mono text-[11px]"
+                  [value]="input()" (input)="input.set($any($event.target).value)"
+                  [placeholder]="'doctpl.placeholder.token' | translate"></textarea>
+      </label>
+      <div class="mt-2 flex items-center gap-2">
+        <app-sharp-button variant="primary" [loading]="loading()" (clicked)="verify()">{{ 'doctpl.verify.action' | translate }}</app-sharp-button>
+        @if (error()) {
+          <span class="text-xs text-red-600">{{ error() | translate }}</span>
+        }
+      </div>
+    </div>
+
+    @if (result(); as data) {
+      <div class="mt-2 border bg-surface p-3"
+           [class]="data.status === 'VALID' ? 'border-emerald-300 dark:border-emerald-800' : data.status === 'REVOKED' ? 'border-amber-300 dark:border-amber-800' : 'border-red-300 dark:border-red-800'">
+        <div class="flex flex-wrap items-center gap-2">
+          <app-icon [name]="data.status === 'VALID' ? 'check-circle' : data.status === 'REVOKED' ? 'alert-triangle' : 'alert-triangle'" size="sm"></app-icon>
+          <app-badge [variant]="variant(data.status)">{{ ('enum.doctpl_verify.' + data.status) | translate }}</app-badge>
+          <span class="ms-auto font-mono text-xs">{{ data.document_code || '—' }}</span>
+        </div>
+        <dl class="mt-3 grid gap-2 text-xs sm:grid-cols-2">
+          <div class="border border-default p-2">
+            <dt class="text-[10px] uppercase text-muted">{{ 'doctpl.verify.sourceStatus' | translate }}</dt>
+            <dd>{{ data.source_status || '—' }}</dd>
+          </div>
+          <div class="border border-default p-2">
+            <dt class="text-[10px] uppercase text-muted">{{ 'doctpl.verify.issuedAt' | translate }}</dt>
+            <dd>{{ formatDate(data.issued_at) }}</dd>
+          </div>
+          <div class="border border-default p-2 sm:col-span-2">
+            <dt class="text-[10px] uppercase text-muted">{{ 'doctpl.verify.verifiedAt' | translate }}</dt>
+            <dd>{{ formatDate(data.verified_at) }}</dd>
+          </div>
+        </dl>
+        @if (data.warnings?.length) {
+          <ul class="mt-2 space-y-1">
+            @for (warning of data.warnings; track warning) {
+              <li class="border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                {{ warning | translate }}
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </div>
+</section>

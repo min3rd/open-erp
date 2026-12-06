@@ -2,11 +2,11 @@
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / trạng thái / phiên bản | TRACE-S16-001 / Design Ready — Pending Owner Approval (Self-reviewed; `DR-S16-01..09` đã đóng ở mức tài liệu; mọi kiểm thử vẫn `Not Run`) / 0.4 |
-| Owner / reviewer / cập nhật | Solution Architect & Coordinator / Self-reviewed (chờ review độc lập và Chủ dự án duyệt Design Ready) / 2026-12-05 |
+| ID / trạng thái / phiên bản | TRACE-S16-001 / **Live QA baseline 1.0** (giữ nguyên cột thiết kế `0.4`; kết quả live tại Addendum 1d) / 1.0 |
+| Owner / reviewer / cập nhật | Solution Architect & Coordinator / QA + PM (REV-S16-001 1.3) / 2026-12-06 |
 | Đầu vào / đọc trước / đọc tiếp | [CONF-S16-001](../04_confirmation/01_CONF-S16-001_sprint_16_scope_and_ac.md) 1.1 (APPROVED), [OPENQ-S16-001](../04_confirmation/02_OPENQ-S16-001_pre_solution_gap_analysis.md) 1.0 (APPROVED) / [ANL-S16-001](../02_analysis/01_ANL-S16-001_document_template_workflows.md) 0.1 / [HANDOFF-S16-001](./02_HANDOFF-S16-001_design_to_dev_handoff.md) 1.0 |
 
-> Tài liệu đối chiếu 100% tiêu chí `AC-01`–`AC-22` (`CONF-S16-001` 1.1), 26 quyết định (`Q1`–`Q12` & `Q-S16-13`–`Q-S16-26`), `26 User Stories`, `18 Business Rules` và `10 Edge Cases` tới thiết kế Bước 05–06 (`v0.4`). Đây là coverage của tài liệu, không phải nghiệm thu; `DR-S16-01..09` đã đóng ở mức tài liệu nhưng vẫn chờ review độc lập và Chủ dự án duyệt Gate Design Ready. Bước 07 (`07_items/`) và Bước 08 (`08_testing/`) hiện chưa mở, nên mọi cột `Baseline/kết quả` giữ nguyên `Not Run`.
+> Tài liệu đối chiếu 100% tiêu chí `AC-01`–`AC-22` (`CONF-S16-001` 1.1), 26 quyết định (`Q1`–`Q12` & `Q-S16-13`–`Q-S16-26`), `26 User Stories`, `18 Business Rules` và `10 Edge Cases` tới thiết kế Bước 05–06 (`v0.4`). Cột `Baseline/kết quả` trong mục 1 giữ nguyên trạng thái **tại thời điểm thiết kế `0.4`** (`Not Run`); kết quả QA live 2026-12-06 được ghi tại **Addendum 1d** và trong [TR-S16-001](../08_testing/01_TR-S16-001_sprint_16_qa.md) — báo cáo QA duy nhất của Sprint 16.
 >
 > **Baseline S12 dùng để nghiệm thu `AC-04`/`AC-13`**: `office-webapp 1.0.0`, `REV-S12-001` 2026-12-04 (0 bug `Critical/High/Medium` mở); API `/api/v1/office/documents` + Core Internal Proxy theo `DES-API-S16-001` §2.1a.
 
@@ -94,9 +94,14 @@ Các fixture IDs trên là placeholder thiết kế, chưa phải evidence nghi�
 
 ---
 
+## 1d. Kết quả kiểm chứng live (2026-12-06)
+
+- **PASS live** các luồng chính: registry/clone/resolve, Studio thiết kế, Data Source Designer, live preview PDF, upload Office trực tiếp, render PDF/DOCX/XLSX/HTML, signed URL, print/copy counter, email SMTP qua Mailpit, batch `MERGED_PDF`/`BULK_ZIP` ≤ 20, SoD, QR public `VALID`, Sticky Table/Context Menu, dual-mode 1440×1000 & 390×844.
+- **PARTIAL** (đã ghi trong tồn đọng): Office delegation proxy (fallback `DIRECT_UPLOAD_ONLY`), provider webhook email, batch > 20 async, PDF fixture fidelity, ảnh lớn/auto-resize (`TASK-S16-010`).
+- **Bằng chứng**: [TR-S16-001](../08_testing/01_TR-S16-001_sprint_16_qa.md) với 14 ảnh theo luồng tại `08_testing/evidence/`; [REV-S16-001](../09_review/01_REV-S16-001_sprint_16_dod_review.md) 1.3 PASS LIVE — DELIVERED (UI redesign, panel toggle).
+
 ## 3. Vấn đề mở & bước tiếp theo
 
-- **Đã xong ở mức tài liệu**: `DR-S16-01..09` đóng bằng evidence liên kết (mục 1c); không còn blocker thiết kế đã biết.
-- **Chờ quyết định**: Review độc lập gói `05`–`06` (`v0.3`–`v0.4`) và **Chủ dự án phê duyệt Gate Design Ready**. Bản tự review không thay thế approval.
-- **Sau khi Design Ready được duyệt**: PM/Coordinator mở Bước 07, cấp ID `FEAT-*` / `TASK-*` theo `PLAN-S16-001` (gồm Spike `M3.0` và Data Source Designer) vào `07_items/`, chạy `M3.0` trước task layout đại trà và cập nhật cột `Item` trong tài liệu này.
-- **Rủi ro còn lại**: kết quả spike layout (chưa chạy), schema drift từ plugin consumer S13–S15 (validate allowlist khi họ đóng góp), và proxy S12 downtime (đã có fallback).
+- **Đã xong**: `DR-S16-01..09` đóng ở mức tài liệu; Bước 07 (`07_items/`) và Bước 08 (`08_testing/`) đã hoàn tất; QA live PASS, PM DoD PASS LIVE — DELIVERED.
+- **Hardening chuyển tiếp**: `TASK-S16-008` (Medium) và `TASK-S16-010` (Low) — xem mục 1d và REV-S16-001 §4.
+- **Rủi ro còn lại**: schema drift từ plugin consumer S13–S15 (validate allowlist khi họ đóng góp) và proxy S12 downtime (đã có fallback).

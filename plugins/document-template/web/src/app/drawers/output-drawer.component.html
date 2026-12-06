@@ -1,0 +1,94 @@
+<button type="button"
+        class="inline-flex min-h-10 items-center gap-1.5 border border-default bg-surface px-2 text-xs hover:bg-surface-muted"
+        [title]="'doctpl.outputDrawer.trigger' | translate"
+        (click)="openDrawer()">
+  <app-icon name="printer" size="xs"></app-icon>
+  <span>{{ 'doctpl.outputDrawer.trigger' | translate }}</span>
+</button>
+
+<app-drawer [isOpen]="drawerOpen()" [title]="'doctpl.outputDrawer.title' | translate"
+            width="w-screen max-w-5xl" (close)="closeDrawer()">
+  <div class="flex min-h-0 flex-1 overflow-hidden">
+    <aside class="w-[320px] shrink-0 space-y-2 overflow-auto border-e border-default bg-surface p-2">
+      <app-sharp-select [id]="'drawer-template'" [label]="'doctpl.field.template' | translate"
+                        [options]="templateOptions()" [value]="selectedTemplateId()"
+                        (valueChange)="selectedTemplateId.set($event)"></app-sharp-select>
+      <div class="flex items-center gap-1">
+        <app-sharp-select class="flex-1" [id]="'drawer-format'" [label]="'doctpl.table.format' | translate"
+                          [options]="formatOptions" [value]="selectedFormat()"
+                          (valueChange)="selectedFormat.set($any($event))"></app-sharp-select>
+        <app-badge [variant]="selectedTemplate()?.version_status === 'PUBLISHED' ? 'success' : 'warning'">
+          {{ selectedTemplate()?.version_status || '—' }}
+        </app-badge>
+      </div>
+      <div class="border border-default bg-surface p-2 text-[11px]">
+        <div class="flex items-center gap-1">
+          <span class="text-muted">{{ 'doctpl.outputDrawer.entity' | translate }}</span>
+          <span class="font-mono">{{ entityType || '—' }}</span>
+        </div>
+        <div class="mt-1 flex items-center gap-1">
+          <span class="text-muted">{{ 'doctpl.outputDrawer.record' | translate }}</span>
+          <span class="truncate font-mono">{{ recordId || '—' }}</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button type="button" class="min-h-9 flex-1 border px-2 text-xs"
+                [class]="stepSignal() === 'preview' ? 'border-accent bg-accent text-accent-contrast' : 'border-default bg-surface text-ink'"
+                (click)="setStep('preview')">{{ 'doctpl.outputDrawer.previewStep' | translate }}</button>
+        <button type="button" class="min-h-9 flex-1 border px-2 text-xs"
+                [class]="stepSignal() === 'email' ? 'border-accent bg-accent text-accent-contrast' : 'border-default bg-surface text-ink'"
+                (click)="setStep('email')">{{ 'doctpl.outputDrawer.emailStep' | translate }}</button>
+      </div>
+      @if (stepSignal() === 'email') {
+        <label class="block text-xs">
+          <span class="mb-1 block text-muted">{{ 'doctpl.table.recipients' | translate }}</span>
+          <input type="text" class="h-8 w-full border border-default bg-surface px-2 text-xs"
+                 [value]="emailTo()" (input)="emailTo.set($any($event.target).value)"
+                 [placeholder]="'doctpl.placeholder.recipients' | translate">
+        </label>
+        <label class="block text-xs">
+          <span class="mb-1 block text-muted">{{ 'doctpl.email.subject' | translate }}</span>
+          <input type="text" class="h-8 w-full border border-default bg-surface px-2 text-xs"
+                 [value]="emailSubject()" (input)="emailSubject.set($any($event.target).value)">
+        </label>
+        <label class="block text-xs">
+          <span class="mb-1 block text-muted">{{ 'doctpl.email.body' | translate }}</span>
+          <textarea class="h-28 w-full border border-default bg-surface p-2 text-xs"
+                    [value]="emailBody()" (input)="emailBody.set($any($event.target).value)"></textarea>
+        </label>
+        <app-sharp-button variant="primary" [loading]="sending()" (clicked)="sendEmail()">
+          <app-icon name="send" size="xs"></app-icon>
+          {{ 'doctpl.action.sendEmail' | translate }}
+        </app-sharp-button>
+      } @else {
+        <p class="text-[10px] text-muted">{{ 'doctpl.outputDrawer.previewHint' | translate }}</p>
+      }
+    </aside>
+    <div class="min-h-0 flex-1 overflow-hidden bg-surface-muted">
+      @if (previewing()) {
+        <div class="flex h-full items-center justify-center text-xs text-muted">{{ 'COMMON_LOADING' | translate }}</div>
+      } @else if (previewUrl()) {
+        <iframe class="h-full w-full border-0 bg-white" [src]="previewUrl()" [title]="'doctpl.outputDrawer.previewTitle' | translate"></iframe>
+      } @else {
+        <div class="flex h-full items-center justify-center p-6 text-center text-xs text-muted">
+          {{ templates().length ? ('doctpl.outputDrawer.noPreview' | translate) : ('doctpl.outputDrawer.noTemplates' | translate) }}
+        </div>
+      }
+    </div>
+  </div>
+  <div drawer-footer class="bg-transparent flex items-center gap-2">
+    <app-sharp-button variant="secondary" [loading]="previewing()" (clicked)="preview()">
+      <app-icon name="refresh-cw" size="xs"></app-icon>
+      {{ 'doctpl.action.refreshPreview' | translate }}
+    </app-sharp-button>
+    <app-sharp-button variant="primary" (clicked)="download()">
+      <app-icon name="download" size="xs"></app-icon>
+      {{ 'doctpl.action.download' | translate }}
+    </app-sharp-button>
+    <app-sharp-button variant="outline" (clicked)="setStep('email')">
+      <app-icon name="mail" size="xs"></app-icon>
+      {{ 'doctpl.action.sendEmail' | translate }}
+    </app-sharp-button>
+    <app-sharp-button variant="ghost" (clicked)="closeDrawer()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+  </div>
+</app-drawer>

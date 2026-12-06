@@ -1,0 +1,104 @@
+<section class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted">
+  <div class="shrink-0 border-b border-default bg-surface px-3 py-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-semibold">{{ 'doctpl.emails.title' | translate }}</span>
+      <app-sharp-select class="w-40" [id]="'mail-status'" [label]="'doctpl.table.status' | translate" [options]="statusOptions" [value]="status()"
+                        (valueChange)="onStatus($event)"></app-sharp-select>
+      <app-sharp-select class="w-40" [id]="'mail-trigger'" [label]="'doctpl.table.trigger' | translate" [options]="triggerOptions" [value]="triggerMode()"
+                        (valueChange)="onTrigger($event)"></app-sharp-select>
+      <app-table-columns [columns]="columnOptions" [order]="order()" [hidden]="hidden()"
+                         (orderChange)="onOrder($event)" (hiddenChange)="onHidden($event)"></app-table-columns>
+      <button type="button" class="ms-auto inline-flex h-8 items-center gap-1 border border-default bg-surface px-2 text-xs"
+              (click)="load()">
+        <app-icon name="refresh-cw" size="xs"></app-icon>
+      </button>
+    </div>
+    <div class="mt-1 flex items-center gap-2 text-[11px] text-muted">
+      <span>{{ total() }} {{ 'doctpl.unit.emails' | translate }}</span>
+      <label class="ms-auto flex items-center gap-1">
+        <span>{{ 'doctpl.table.rowsPerPage' | translate }}</span>
+        <select class="h-7 border border-default bg-surface px-1 text-xs text-ink" [value]="size()" (change)="onSize(+$any($event.target).value)">
+          @for (option of pageSizeOptions; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    @if (error()) {
+      <div class="mt-2 border border-red-300 bg-red-50 px-2 py-1 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">{{ error() | translate }}</div>
+    }
+  </div>
+  <div class="doctpl-table-scroll min-h-0 flex-1 overflow-auto px-3 py-2">
+    <app-table [columns]="visibleColumns()" [rows]="rows()" [loading]="loading()"
+               [emptyKey]="'doctpl.empty.emails'" [contextMenuItems]="contextItems">
+      <ng-template #row let-row>
+        <tr class="cursor-pointer hover:bg-surface-muted/70" (dblclick)="openDetail(row)">
+          @for (column of visibleColumns(); track column.key) {
+            @if (column.key === 'to_addresses') {
+              <td class="px-2 py-1.5 text-[11px]">{{ recipients(row) }}</td>
+            } @else if (column.key === 'status') {
+              <td class="px-2 py-1.5"><app-badge [variant]="statusVariant(row.status)">{{ ('enum.doctpl_email_status.' + row.status) | translate }}</app-badge></td>
+            } @else if (column.key === 'trigger_mode') {
+              <td class="px-2 py-1.5 text-[11px]">{{ ('enum.doctpl_trigger.' + row.trigger_mode) | translate }}</td>
+            } @else if (column.key === 'sent_at') {
+              <td class="px-2 py-1.5 text-[10px] text-muted">{{ formatDate(row.sent_at) }}</td>
+            } @else {
+              <td class="px-2 py-1.5 text-[11px]">{{ cellValue(row, column.key) }}</td>
+            }
+          }
+        </tr>
+      </ng-template>
+    </app-table>
+  </div>
+  <footer class="shrink-0 border-t border-default bg-surface px-3 py-1.5">
+    <app-pagination [page]="page()" [size]="size()" [totalItems]="total()" [totalPages]="totalPages()"
+                    [pageSizeOptions]="pageSizeOptions" (pageChange)="onPage($event)" (pageSizeChange)="onSize($event)"></app-pagination>
+  </footer>
+  <app-context-menu></app-context-menu>
+</section>
+
+<app-drawer [isOpen]="detailOpen()" [title]="'doctpl.drawer.emailDetail' | translate" width="w-screen max-w-2xl"
+            (close)="detailOpen.set(false)">
+  @if (selected(); as row) {
+    <div class="min-h-0 flex-1 overflow-auto p-3">
+      <div class="grid gap-2 sm:grid-cols-2">
+        <div class="border border-default bg-surface p-2 text-xs">
+          <div class="text-[10px] uppercase text-muted">{{ 'doctpl.table.recipients' | translate }}</div>
+          <div class="break-all">{{ recipients(row) }}</div>
+        </div>
+        <div class="border border-default bg-surface p-2 text-xs">
+          <div class="text-[10px] uppercase text-muted">{{ 'doctpl.table.status' | translate }}</div>
+          <app-badge [variant]="statusVariant(row.status)">{{ ('enum.doctpl_email_status.' + row.status) | translate }}</app-badge>
+        </div>
+        <div class="border border-default bg-surface p-2 text-xs sm:col-span-2">
+          <div class="text-[10px] uppercase text-muted">{{ 'doctpl.table.subject' | translate }}</div>
+          <div class="font-semibold">{{ row.subject }}</div>
+        </div>
+        @if (row.error_code) {
+          <div class="border border-red-300 bg-red-50 p-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200 sm:col-span-2">
+            <div class="font-mono">{{ row.error_code }}</div>
+            <div>{{ row.error_detail }}</div>
+          </div>
+        }
+        @if (row.bounce_reason) {
+          <div class="border border-amber-300 bg-amber-50 p-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200 sm:col-span-2">
+            {{ row.bounce_type }} · {{ row.bounce_reason }}
+          </div>
+        }
+      </div>
+      <div class="mt-2 border border-default bg-surface p-2">
+        <div class="mb-1 text-[10px] uppercase text-muted">{{ 'doctpl.email.body' | translate }}</div>
+        <div class="text-xs" [innerHTML]="row.body_html"></div>
+      </div>
+    </div>
+  }
+  <div drawer-footer class="bg-transparent flex items-center gap-2">
+    @if (selected(); as row) {
+      <app-sharp-button variant="primary" (clicked)="resend(row)">
+        <app-icon name="send" size="xs"></app-icon>
+        {{ 'doctpl.action.resend' | translate }}
+      </app-sharp-button>
+    }
+    <app-sharp-button variant="secondary" (clicked)="detailOpen.set(false)">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+  </div>
+</app-drawer>

@@ -1,0 +1,4205 @@
+{
+  "schema_version": "2.0",
+  "id": "document-template",
+  "name": "Document Template Studio",
+  "description": "Thiết kế mẫu tài liệu kéo-thả, kết nối đa nguồn dữ liệu (Entity/Form/Workflow/Param), xem trước và kết xuất PDF/DOCX/XLSX/HTML.",
+  "version": "1.0.0",
+  "template_version": "2.0.0",
+  "author": "Open-ERP Plugin Team",
+  "core_version_compatibility": ">=1.0.0 <2.0.0",
+  "migration_policy": "COMPATIBLE",
+  "rollback_strategy": "SNAPSHOT_RESTORE",
+  "dependencies": [
+    {
+      "key": "org-structure",
+      "min_version": "1.1.0"
+    },
+    {
+      "key": "catalog",
+      "min_version": "1.0.0"
+    },
+    {
+      "key": "form",
+      "min_version": "1.0.8"
+    },
+    {
+      "key": "workflow",
+      "min_version": "1.0.13"
+    }
+  ],
+  "public_access": true,
+  "event_publications": [
+    {
+      "event": "doctpl.template.published",
+      "entity": "DocumentTemplate"
+    },
+    {
+      "event": "doctpl.output.issued",
+      "entity": "OutputSnapshot"
+    },
+    {
+      "event": "doctpl.batch.completed",
+      "entity": "BatchJob"
+    },
+    {
+      "event": "doctpl.email.sent",
+      "entity": "EmailLog"
+    },
+    {
+      "event": "doctpl.email.failed",
+      "entity": "EmailLog"
+    },
+    {
+      "event": "doctpl.email.bounced",
+      "entity": "EmailLog"
+    }
+  ],
+  "platforms": {
+    "desktop": {
+      "supported": true,
+      "features": [
+        "doctpl:template:read",
+        "doctpl:template:manage",
+        "doctpl:template:approve",
+        "doctpl:output:preview",
+        "doctpl:output:export",
+        "doctpl:output:print",
+        "doctpl:reprint:override",
+        "doctpl:email:send",
+        "doctpl:email:resend",
+        "doctpl:batch:run",
+        "doctpl:audit:read",
+        "doctpl:settings:manage",
+        "doctpl:sod:configure"
+      ]
+    },
+    "mobile": {
+      "supported": true,
+      "features": [
+        "doctpl:template:read",
+        "doctpl:output:preview",
+        "doctpl:email:send",
+        "doctpl:template:approve"
+      ]
+    }
+  },
+  "permissions": [
+    {
+      "code": "doctpl:template:read",
+      "name": "doctpl:template:read"
+    },
+    {
+      "code": "doctpl:template:manage",
+      "name": "doctpl:template:manage"
+    },
+    {
+      "code": "doctpl:template:approve",
+      "name": "doctpl:template:approve"
+    },
+    {
+      "code": "doctpl:output:preview",
+      "name": "doctpl:output:preview"
+    },
+    {
+      "code": "doctpl:output:export",
+      "name": "doctpl:output:export"
+    },
+    {
+      "code": "doctpl:output:print",
+      "name": "doctpl:output:print"
+    },
+    {
+      "code": "doctpl:reprint:override",
+      "name": "doctpl:reprint:override"
+    },
+    {
+      "code": "doctpl:email:send",
+      "name": "doctpl:email:send"
+    },
+    {
+      "code": "doctpl:email:resend",
+      "name": "doctpl:email:resend"
+    },
+    {
+      "code": "doctpl:batch:run",
+      "name": "doctpl:batch:run"
+    },
+    {
+      "code": "doctpl:audit:read",
+      "name": "doctpl:audit:read"
+    },
+    {
+      "code": "doctpl:settings:manage",
+      "name": "doctpl:settings:manage"
+    },
+    {
+      "code": "doctpl:sod:configure",
+      "name": "doctpl:sod:configure"
+    }
+  ],
+  "entities": [
+    {
+      "name": "DocumentTemplate",
+      "table": "plg_doctpl_templates",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "template_code",
+          "type": "string",
+          "required": true,
+          "max_length": 80
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "max_length": 200
+        },
+        {
+          "name": "module_code",
+          "type": "string",
+          "required": true,
+          "max_length": 40
+        },
+        {
+          "name": "entity_type",
+          "type": "string",
+          "required": true,
+          "max_length": 120
+        },
+        {
+          "name": "form_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "scope_level",
+          "type": "enum",
+          "enum_values": [
+            "SYSTEM",
+            "TENANT",
+            "BRANCH"
+          ],
+          "default": "TENANT"
+        },
+        {
+          "name": "branch_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "lang",
+          "type": "string",
+          "required": false,
+          "max_length": 10
+        },
+        {
+          "name": "designer_mode",
+          "type": "enum",
+          "enum_values": [
+            "OFFICE_FILE",
+            "VISUAL_PRINT",
+            "VISUAL_LABEL"
+          ]
+        },
+        {
+          "name": "paper_preset",
+          "type": "enum",
+          "enum_values": [
+            "A4",
+            "A5",
+            "K80",
+            "K58",
+            "LABEL_MM"
+          ]
+        },
+        {
+          "name": "is_system_readonly",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "parent_template_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "active_version_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "enum_values": [
+            "ACTIVE",
+            "ARCHIVED"
+          ],
+          "default": "ACTIVE"
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "DocumentTemplateVersion",
+      "table": "plg_doctpl_template_versions",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "template_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "version_number",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "version_status",
+          "type": "enum",
+          "enum_values": [
+            "DRAFT",
+            "PENDING_APPROVAL",
+            "PUBLISHED",
+            "REJECTED",
+            "ARCHIVED"
+          ]
+        },
+        {
+          "name": "source_format",
+          "type": "string",
+          "required": false,
+          "max_length": 16
+        },
+        {
+          "name": "source_storage_key",
+          "type": "string",
+          "required": false,
+          "max_length": 512
+        },
+        {
+          "name": "source_sha256",
+          "type": "string",
+          "required": false,
+          "max_length": 64
+        },
+        {
+          "name": "linked_office_doc_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "linked_office_doc_version",
+          "type": "int"
+        },
+        {
+          "name": "visual_layout",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "paper_config",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "signature_config",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "watermark_policy",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "email_template_config",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "merge_fields_used",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "validation_errors",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "block_editable_export_on_draft",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "name": "track_reprint_copy",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "name": "enable_qr_verification",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "name": "change_note",
+          "type": "string",
+          "required": false,
+          "max_length": 500
+        },
+        {
+          "name": "is_locked_immutable",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "is_system_readonly",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "approved_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "published_at",
+          "type": "datetime"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "RuntimeParamBinding",
+      "table": "plg_doctpl_runtime_param_bindings",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "template_code",
+          "type": "string",
+          "required": true,
+          "max_length": 80
+        },
+        {
+          "name": "entity_type",
+          "type": "string",
+          "required": true,
+          "max_length": 120
+        },
+        {
+          "name": "scope_level",
+          "type": "enum",
+          "enum_values": [
+            "SYSTEM",
+            "TENANT",
+            "BRANCH"
+          ]
+        },
+        {
+          "name": "branch_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "form_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "pinned_form_version",
+          "type": "int"
+        },
+        {
+          "name": "system_locked_fields",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "is_active",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "MergeDataSource",
+      "table": "plg_doctpl_data_sources",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "template_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "template_version_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "source_key",
+          "type": "string",
+          "required": true,
+          "max_length": 64
+        },
+        {
+          "name": "source_kind",
+          "type": "enum",
+          "enum_values": [
+            "ENTITY",
+            "FORM",
+            "WORKFLOW",
+            "PARAM",
+            "COMPUTED"
+          ]
+        },
+        {
+          "name": "plugin_key",
+          "type": "string",
+          "required": true,
+          "max_length": 64
+        },
+        {
+          "name": "entity_type",
+          "type": "string",
+          "required": true,
+          "max_length": 120
+        },
+        {
+          "name": "named_query_id",
+          "type": "string",
+          "required": true,
+          "max_length": 160
+        },
+        {
+          "name": "query_version",
+          "type": "int"
+        },
+        {
+          "name": "schema_hash",
+          "type": "string",
+          "required": false,
+          "max_length": 64
+        },
+        {
+          "name": "cardinality",
+          "type": "enum",
+          "enum_values": [
+            "ONE",
+            "MANY"
+          ]
+        },
+        {
+          "name": "join_type",
+          "type": "enum",
+          "enum_values": [
+            "INNER",
+            "LEFT"
+          ]
+        },
+        {
+          "name": "join_path",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "field_aliases",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "field_schema",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "default_sort",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "max_rows",
+          "type": "int"
+        },
+        {
+          "name": "timeout_ms",
+          "type": "int"
+        },
+        {
+          "name": "is_required",
+          "type": "bool"
+        },
+        {
+          "name": "on_missing",
+          "type": "enum",
+          "enum_values": [
+            "FAIL",
+            "EMPTY"
+          ]
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "enum_values": [
+            "DRAFT",
+            "VALIDATED",
+            "STALE",
+            "DISABLED"
+          ]
+        },
+        {
+          "name": "validation_errors",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "provenance_policy",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "is_system_readonly",
+          "type": "bool"
+        },
+        {
+          "name": "row_version",
+          "type": "int"
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "ApprovalLog",
+      "table": "plg_doctpl_approval_logs",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "target_type",
+          "type": "string",
+          "required": true,
+          "max_length": 32
+        },
+        {
+          "name": "target_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "workflow_instance_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": true,
+          "max_length": 24
+        },
+        {
+          "name": "maker_user_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "checker_user_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "comment",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "TemplateDiff",
+      "table": "plg_doctpl_template_diffs",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "template_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "from_version_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "to_version_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "changed_fields",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "before_json",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "after_json",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "before_blob_sha256",
+          "type": "string",
+          "required": false,
+          "max_length": 64
+        },
+        {
+          "name": "after_blob_sha256",
+          "type": "string",
+          "required": false,
+          "max_length": 64
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "OutputSnapshot",
+      "table": "plg_doctpl_output_snapshots",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "branch_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "source_plugin_key",
+          "type": "string",
+          "required": true,
+          "max_length": 64
+        },
+        {
+          "name": "source_entity_type",
+          "type": "string",
+          "required": true,
+          "max_length": 120
+        },
+        {
+          "name": "source_record_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "source_doc_code",
+          "type": "string",
+          "required": false,
+          "max_length": 100
+        },
+        {
+          "name": "source_status",
+          "type": "string",
+          "required": false,
+          "max_length": 40
+        },
+        {
+          "name": "source_fingerprint_sha256",
+          "type": "string",
+          "required": false,
+          "max_length": 64
+        },
+        {
+          "name": "template_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "template_version_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "template_version_number",
+          "type": "int"
+        },
+        {
+          "name": "form_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "form_version",
+          "type": "int"
+        },
+        {
+          "name": "runtime_params_data",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "output_format",
+          "type": "enum",
+          "enum_values": [
+            "PDF",
+            "DOCX",
+            "XLSX",
+            "HTML"
+          ]
+        },
+        {
+          "name": "action_mode",
+          "type": "enum",
+          "enum_values": [
+            "EXPORT",
+            "PRINT",
+            "EMAIL_ATTACHMENT",
+            "BATCH"
+          ]
+        },
+        {
+          "name": "watermark_applied",
+          "type": "string",
+          "required": false,
+          "max_length": 32
+        },
+        {
+          "name": "copy_number",
+          "type": "int"
+        },
+        {
+          "name": "is_official_original",
+          "type": "bool"
+        },
+        {
+          "name": "page_count",
+          "type": "int"
+        },
+        {
+          "name": "file_size_bytes",
+          "type": "int"
+        },
+        {
+          "name": "sha256_hash",
+          "type": "string",
+          "required": false,
+          "max_length": 64
+        },
+        {
+          "name": "storage_key",
+          "type": "string",
+          "required": false,
+          "max_length": 512
+        },
+        {
+          "name": "qr_verify_token_hash",
+          "type": "string",
+          "required": false,
+          "max_length": 64
+        },
+        {
+          "name": "reprint_override_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "execution_plan_hash",
+          "type": "string",
+          "required": false,
+          "max_length": 72
+        },
+        {
+          "name": "provenance_manifest",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "OutputRevocation",
+      "table": "plg_doctpl_output_revocations",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "snapshot_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "revoked_by",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "revoked_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "PrintCounter",
+      "table": "plg_doctpl_print_counters",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "entity_type",
+          "type": "string",
+          "required": true,
+          "max_length": 120
+        },
+        {
+          "name": "record_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "template_code",
+          "type": "string",
+          "required": true,
+          "max_length": 80
+        },
+        {
+          "name": "print_count",
+          "type": "int"
+        },
+        {
+          "name": "last_printed_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "last_printed_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "ReprintOverride",
+      "table": "plg_doctpl_reprint_overrides",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "entity_type",
+          "type": "string",
+          "required": true,
+          "max_length": 120
+        },
+        {
+          "name": "record_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "template_code",
+          "type": "string",
+          "required": true,
+          "max_length": 80
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "enum_values": [
+            "PENDING",
+            "APPROVED",
+            "REJECTED",
+            "CONSUMED"
+          ]
+        },
+        {
+          "name": "requested_by",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "approved_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "workflow_instance_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "consumed_snapshot_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        },
+        {
+          "name": "decided_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "DistributionLedgerEntry",
+      "table": "plg_doctpl_distribution_ledger",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "branch_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "snapshot_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "batch_job_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "email_log_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "mail_channel_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "provider_event_id",
+          "type": "string",
+          "required": false,
+          "max_length": 255
+        },
+        {
+          "name": "event_type",
+          "type": "string",
+          "required": true,
+          "max_length": 32
+        },
+        {
+          "name": "copy_number",
+          "type": "int"
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "ip_address",
+          "type": "string",
+          "required": false,
+          "max_length": 64
+        },
+        {
+          "name": "user_agent",
+          "type": "string",
+          "required": false,
+          "max_length": 255
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "metadata",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "EmailLog",
+      "table": "plg_doctpl_email_logs",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "branch_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "mail_channel_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "snapshot_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "parent_email_log_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "trigger_mode",
+          "type": "enum",
+          "enum_values": [
+            "MANUAL",
+            "WORKFLOW_AUTO",
+            "RESEND"
+          ]
+        },
+        {
+          "name": "source_entity_type",
+          "type": "string",
+          "required": true,
+          "max_length": 120
+        },
+        {
+          "name": "source_record_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "to_addresses",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "cc_addresses",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "bcc_addresses",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "required": false,
+          "max_length": 500
+        },
+        {
+          "name": "body_html",
+          "type": "text"
+        },
+        {
+          "name": "extra_attachments",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "enum_values": [
+            "QUEUED",
+            "SENDING",
+            "SENT",
+            "DELIVERED",
+            "FAILED",
+            "BOUNCED",
+            "COMPLAINT"
+          ]
+        },
+        {
+          "name": "retry_count",
+          "type": "int"
+        },
+        {
+          "name": "provider_message_id",
+          "type": "string",
+          "required": false,
+          "max_length": 255
+        },
+        {
+          "name": "error_code",
+          "type": "string",
+          "required": false,
+          "max_length": 80
+        },
+        {
+          "name": "error_detail",
+          "type": "text"
+        },
+        {
+          "name": "bounce_type",
+          "type": "string",
+          "required": false,
+          "max_length": 32
+        },
+        {
+          "name": "bounce_reason",
+          "type": "text"
+        },
+        {
+          "name": "delivered_at",
+          "type": "datetime"
+        },
+        {
+          "name": "bounced_at",
+          "type": "datetime"
+        },
+        {
+          "name": "last_provider_event_at",
+          "type": "datetime"
+        },
+        {
+          "name": "provider_event_count",
+          "type": "int"
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "required": true,
+          "max_length": 120
+        },
+        {
+          "name": "sent_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "sent_at",
+          "type": "datetime"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "BatchJob",
+      "table": "plg_doctpl_batch_jobs",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "branch_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "job_type",
+          "type": "enum",
+          "enum_values": [
+            "MERGED_PDF",
+            "BULK_ZIP"
+          ]
+        },
+        {
+          "name": "entity_type",
+          "type": "string",
+          "required": true,
+          "max_length": 120
+        },
+        {
+          "name": "template_code",
+          "type": "string",
+          "required": false,
+          "max_length": 80
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "required": false,
+          "max_length": 16
+        },
+        {
+          "name": "duplex_padding",
+          "type": "bool"
+        },
+        {
+          "name": "file_name_pattern",
+          "type": "string",
+          "required": false,
+          "max_length": 200
+        },
+        {
+          "name": "record_ids",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "total_count",
+          "type": "int"
+        },
+        {
+          "name": "processed_count",
+          "type": "int"
+        },
+        {
+          "name": "failed_count",
+          "type": "int"
+        },
+        {
+          "name": "error_items",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "enum_values": [
+            "QUEUED",
+            "PROCESSING",
+            "COMPLETED",
+            "PARTIAL_FAILED",
+            "FAILED"
+          ]
+        },
+        {
+          "name": "result_storage_key",
+          "type": "string",
+          "required": false,
+          "max_length": 512
+        },
+        {
+          "name": "result_sha256",
+          "type": "string",
+          "required": false,
+          "max_length": 64
+        },
+        {
+          "name": "result_size_bytes",
+          "type": "int"
+        },
+        {
+          "name": "expires_at",
+          "type": "datetime"
+        },
+        {
+          "name": "requested_by",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        },
+        {
+          "name": "completed_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "MailChannel",
+      "table": "plg_doctpl_mail_channels",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "scope_level",
+          "type": "enum",
+          "enum_values": [
+            "SYSTEM",
+            "TENANT",
+            "BRANCH"
+          ]
+        },
+        {
+          "name": "branch_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "provider_type",
+          "type": "enum",
+          "enum_values": [
+            "SYSTEM_DEFAULT",
+            "SMTP",
+            "SENDGRID",
+            "AWS_SES",
+            "MAILGUN",
+            "POSTMARK"
+          ]
+        },
+        {
+          "name": "host",
+          "type": "string",
+          "required": false,
+          "max_length": 255
+        },
+        {
+          "name": "port",
+          "type": "int"
+        },
+        {
+          "name": "use_tls",
+          "type": "bool"
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "required": false,
+          "max_length": 255
+        },
+        {
+          "name": "password_enc",
+          "type": "text"
+        },
+        {
+          "name": "api_key_enc",
+          "type": "text"
+        },
+        {
+          "name": "webhook_channel_token",
+          "type": "string",
+          "required": false,
+          "max_length": 64
+        },
+        {
+          "name": "webhook_secret_enc",
+          "type": "text"
+        },
+        {
+          "name": "webhook_secret_prev_enc",
+          "type": "text"
+        },
+        {
+          "name": "webhook_secret_rotated_at",
+          "type": "datetime"
+        },
+        {
+          "name": "webhook_tolerance_seconds",
+          "type": "int"
+        },
+        {
+          "name": "provider_config",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "supports_bounce_webhook",
+          "type": "bool"
+        },
+        {
+          "name": "sender_name",
+          "type": "string",
+          "required": false,
+          "max_length": 200
+        },
+        {
+          "name": "sender_email",
+          "type": "string",
+          "required": false,
+          "max_length": 320
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "enum_values": [
+            "DRAFT",
+            "PENDING_APPROVAL",
+            "ACTIVE",
+            "INACTIVE"
+          ]
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "approved_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "BrandAsset",
+      "table": "plg_doctpl_brand_assets",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "scope_level",
+          "type": "enum",
+          "enum_values": [
+            "SYSTEM",
+            "TENANT",
+            "BRANCH"
+          ]
+        },
+        {
+          "name": "branch_id",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "asset_type",
+          "type": "enum",
+          "enum_values": [
+            "LOGO",
+            "STAMP",
+            "SIGNATURE"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "max_length": 200
+        },
+        {
+          "name": "storage_key",
+          "type": "string",
+          "required": true,
+          "max_length": 512
+        },
+        {
+          "name": "sha256_hash",
+          "type": "string",
+          "required": false,
+          "max_length": 64
+        },
+        {
+          "name": "mime_type",
+          "type": "string",
+          "required": false,
+          "max_length": 100
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "enum_values": [
+            "PENDING_APPROVAL",
+            "ACTIVE",
+            "ARCHIVED"
+          ]
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "approved_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "name": "TenantPolicy",
+      "table": "plg_doctpl_tenant_policies",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "sod_mode",
+          "type": "enum",
+          "enum_values": [
+            "ENFORCED",
+            "RELAXED_SINGLE_APPROVER"
+          ]
+        },
+        {
+          "name": "sod_relaxed_reason",
+          "type": "text"
+        },
+        {
+          "name": "mask_public_verify",
+          "type": "bool"
+        },
+        {
+          "name": "default_watermark_policy",
+          "type": "json",
+          "required": false
+        },
+        {
+          "name": "updated_by",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "doctpl.template.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "DocumentTemplate",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "sort": [
+        {
+          "field": "updated_at",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.template.get",
+      "mode": "READ",
+      "operation": "GET",
+      "entity": "DocumentTemplate",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 1,
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "doctpl.template.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "DocumentTemplate",
+      "tenant_scope": "TENANT",
+      "values": {
+        "template_code": {
+          "param": "template_code"
+        },
+        "name": {
+          "param": "name"
+        },
+        "module_code": {
+          "param": "module_code"
+        },
+        "entity_type": {
+          "param": "entity_type"
+        },
+        "form_id": {
+          "param": "form_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "scope_level": {
+          "param": "scope_level"
+        },
+        "branch_id": {
+          "param": "branch_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "lang": {
+          "param": "lang"
+        },
+        "designer_mode": {
+          "param": "designer_mode"
+        },
+        "paper_preset": {
+          "param": "paper_preset"
+        },
+        "is_system_readonly": {
+          "param": "is_system_readonly",
+          "optional": true,
+          "allow_null": true
+        },
+        "parent_template_id": {
+          "param": "parent_template_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "active_version_id": {
+          "param": "active_version_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "status": {
+          "param": "status"
+        },
+        "created_by": {
+          "param": "created_by",
+          "optional": true,
+          "allow_null": true
+        },
+        "updated_at": {
+          "param": "updated_at"
+        }
+      },
+      "returning": [
+        "id",
+        "template_code",
+        "scope_level",
+        "active_version_id",
+        "status",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    {
+      "id": "doctpl.template.update",
+      "mode": "WRITE",
+      "operation": "UPDATE",
+      "entity": "DocumentTemplate",
+      "tenant_scope": "TENANT",
+      "values": {
+        "name": {
+          "param": "name",
+          "optional": true,
+          "allow_null": true
+        },
+        "module_code": {
+          "param": "module_code",
+          "optional": true,
+          "allow_null": true
+        },
+        "entity_type": {
+          "param": "entity_type",
+          "optional": true,
+          "allow_null": true
+        },
+        "form_id": {
+          "param": "form_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "scope_level": {
+          "param": "scope_level",
+          "optional": true,
+          "allow_null": true
+        },
+        "branch_id": {
+          "param": "branch_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "lang": {
+          "param": "lang",
+          "optional": true,
+          "allow_null": true
+        },
+        "designer_mode": {
+          "param": "designer_mode",
+          "optional": true,
+          "allow_null": true
+        },
+        "paper_preset": {
+          "param": "paper_preset",
+          "optional": true,
+          "allow_null": true
+        },
+        "active_version_id": {
+          "param": "active_version_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "status": {
+          "param": "status",
+          "optional": true,
+          "allow_null": true
+        },
+        "parent_template_id": {
+          "param": "parent_template_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "updated_at": {
+          "param": "updated_at"
+        }
+      },
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ],
+      "returning": [
+        "id",
+        "active_version_id",
+        "status",
+        "updated_at"
+      ]
+    },
+    {
+      "id": "doctpl.version.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "DocumentTemplateVersion",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "filters": [
+        {
+          "field": "template_id",
+          "op": "EQ",
+          "param": "template_id",
+          "required": true
+        }
+      ],
+      "sort": [
+        {
+          "field": "version_number",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.version.get",
+      "mode": "READ",
+      "operation": "GET",
+      "entity": "DocumentTemplateVersion",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 1,
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "doctpl.version.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "DocumentTemplateVersion",
+      "tenant_scope": "TENANT",
+      "values": {
+        "template_id": {
+          "param": "template_id"
+        },
+        "version_number": {
+          "param": "version_number"
+        },
+        "version_status": {
+          "param": "version_status"
+        },
+        "source_format": {
+          "param": "source_format",
+          "optional": true,
+          "allow_null": true
+        },
+        "source_storage_key": {
+          "param": "source_storage_key",
+          "optional": true,
+          "allow_null": true
+        },
+        "source_sha256": {
+          "param": "source_sha256",
+          "optional": true,
+          "allow_null": true
+        },
+        "linked_office_doc_id": {
+          "param": "linked_office_doc_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "linked_office_doc_version": {
+          "param": "linked_office_doc_version",
+          "optional": true,
+          "allow_null": true
+        },
+        "visual_layout": {
+          "param": "visual_layout",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "paper_config": {
+          "param": "paper_config",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "signature_config": {
+          "param": "signature_config",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "watermark_policy": {
+          "param": "watermark_policy",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "email_template_config": {
+          "param": "email_template_config",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "merge_fields_used": {
+          "param": "merge_fields_used",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "validation_errors": {
+          "param": "validation_errors",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "block_editable_export_on_draft": {
+          "param": "block_editable_export_on_draft",
+          "optional": true,
+          "allow_null": true
+        },
+        "track_reprint_copy": {
+          "param": "track_reprint_copy",
+          "optional": true,
+          "allow_null": true
+        },
+        "enable_qr_verification": {
+          "param": "enable_qr_verification",
+          "optional": true,
+          "allow_null": true
+        },
+        "change_note": {
+          "param": "change_note",
+          "optional": true,
+          "allow_null": true
+        },
+        "is_locked_immutable": {
+          "param": "is_locked_immutable",
+          "optional": true,
+          "allow_null": true
+        },
+        "is_system_readonly": {
+          "param": "is_system_readonly",
+          "optional": true,
+          "allow_null": true
+        },
+        "created_by": {
+          "param": "created_by",
+          "optional": true,
+          "allow_null": true
+        },
+        "updated_at": {
+          "param": "updated_at"
+        }
+      },
+      "returning": [
+        "id",
+        "template_id",
+        "version_number",
+        "version_status",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    {
+      "id": "doctpl.version.update",
+      "mode": "WRITE",
+      "operation": "UPDATE",
+      "entity": "DocumentTemplateVersion",
+      "tenant_scope": "TENANT",
+      "values": {
+        "version_status": {
+          "param": "version_status",
+          "optional": true,
+          "allow_null": true
+        },
+        "source_format": {
+          "param": "source_format",
+          "optional": true,
+          "allow_null": true
+        },
+        "source_storage_key": {
+          "param": "source_storage_key",
+          "optional": true,
+          "allow_null": true
+        },
+        "source_sha256": {
+          "param": "source_sha256",
+          "optional": true,
+          "allow_null": true
+        },
+        "linked_office_doc_id": {
+          "param": "linked_office_doc_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "linked_office_doc_version": {
+          "param": "linked_office_doc_version",
+          "optional": true,
+          "allow_null": true
+        },
+        "visual_layout": {
+          "param": "visual_layout",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "paper_config": {
+          "param": "paper_config",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "signature_config": {
+          "param": "signature_config",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "watermark_policy": {
+          "param": "watermark_policy",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "email_template_config": {
+          "param": "email_template_config",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "merge_fields_used": {
+          "param": "merge_fields_used",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "validation_errors": {
+          "param": "validation_errors",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "block_editable_export_on_draft": {
+          "param": "block_editable_export_on_draft",
+          "optional": true,
+          "allow_null": true
+        },
+        "track_reprint_copy": {
+          "param": "track_reprint_copy",
+          "optional": true,
+          "allow_null": true
+        },
+        "enable_qr_verification": {
+          "param": "enable_qr_verification",
+          "optional": true,
+          "allow_null": true
+        },
+        "change_note": {
+          "param": "change_note",
+          "optional": true,
+          "allow_null": true
+        },
+        "is_locked_immutable": {
+          "param": "is_locked_immutable",
+          "optional": true,
+          "allow_null": true
+        },
+        "approved_by": {
+          "param": "approved_by",
+          "optional": true,
+          "allow_null": true
+        },
+        "published_at": {
+          "param": "published_at",
+          "optional": true,
+          "allow_null": true
+        },
+        "updated_at": {
+          "param": "updated_at"
+        }
+      },
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ],
+      "returning": [
+        "id",
+        "template_id",
+        "version_status",
+        "updated_at"
+      ]
+    },
+    {
+      "id": "doctpl.datasource.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "MergeDataSource",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "filters": [
+        {
+          "field": "template_version_id",
+          "op": "EQ",
+          "param": "template_version_id",
+          "required": true
+        }
+      ],
+      "sort": [
+        {
+          "field": "source_key",
+          "direction": "ASC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.datasource.get",
+      "mode": "READ",
+      "operation": "GET",
+      "entity": "MergeDataSource",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 1,
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "doctpl.datasource.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "MergeDataSource",
+      "tenant_scope": "TENANT",
+      "values": {
+        "template_id": {
+          "param": "template_id"
+        },
+        "template_version_id": {
+          "param": "template_version_id"
+        },
+        "source_key": {
+          "param": "source_key"
+        },
+        "source_kind": {
+          "param": "source_kind"
+        },
+        "plugin_key": {
+          "param": "plugin_key"
+        },
+        "entity_type": {
+          "param": "entity_type"
+        },
+        "named_query_id": {
+          "param": "named_query_id"
+        },
+        "query_version": {
+          "param": "query_version"
+        },
+        "schema_hash": {
+          "param": "schema_hash"
+        },
+        "cardinality": {
+          "param": "cardinality"
+        },
+        "join_type": {
+          "param": "join_type",
+          "optional": true,
+          "allow_null": true
+        },
+        "join_path": {
+          "param": "join_path",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "field_aliases": {
+          "param": "field_aliases",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "field_schema": {
+          "param": "field_schema",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "default_sort": {
+          "param": "default_sort",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "max_rows": {
+          "param": "max_rows",
+          "optional": true,
+          "allow_null": true
+        },
+        "timeout_ms": {
+          "param": "timeout_ms",
+          "optional": true,
+          "allow_null": true
+        },
+        "is_required": {
+          "param": "is_required",
+          "optional": true,
+          "allow_null": true
+        },
+        "on_missing": {
+          "param": "on_missing",
+          "optional": true,
+          "allow_null": true
+        },
+        "status": {
+          "param": "status"
+        },
+        "validation_errors": {
+          "param": "validation_errors",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "provenance_policy": {
+          "param": "provenance_policy",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "is_system_readonly": {
+          "param": "is_system_readonly",
+          "optional": true,
+          "allow_null": true
+        },
+        "row_version": {
+          "param": "row_version",
+          "optional": true,
+          "allow_null": true
+        },
+        "created_by": {
+          "param": "created_by",
+          "optional": true,
+          "allow_null": true
+        },
+        "updated_at": {
+          "param": "updated_at"
+        }
+      },
+      "returning": [
+        "id",
+        "source_key",
+        "status",
+        "row_version",
+        "updated_at"
+      ]
+    },
+    {
+      "id": "doctpl.datasource.update",
+      "mode": "WRITE",
+      "operation": "UPDATE",
+      "entity": "MergeDataSource",
+      "tenant_scope": "TENANT",
+      "values": {
+        "source_kind": {
+          "param": "source_kind",
+          "optional": true,
+          "allow_null": true
+        },
+        "plugin_key": {
+          "param": "plugin_key",
+          "optional": true,
+          "allow_null": true
+        },
+        "entity_type": {
+          "param": "entity_type",
+          "optional": true,
+          "allow_null": true
+        },
+        "named_query_id": {
+          "param": "named_query_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "query_version": {
+          "param": "query_version",
+          "optional": true,
+          "allow_null": true
+        },
+        "schema_hash": {
+          "param": "schema_hash",
+          "optional": true,
+          "allow_null": true
+        },
+        "cardinality": {
+          "param": "cardinality",
+          "optional": true,
+          "allow_null": true
+        },
+        "join_type": {
+          "param": "join_type",
+          "optional": true,
+          "allow_null": true
+        },
+        "join_path": {
+          "param": "join_path",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "field_aliases": {
+          "param": "field_aliases",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "field_schema": {
+          "param": "field_schema",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "default_sort": {
+          "param": "default_sort",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "max_rows": {
+          "param": "max_rows",
+          "optional": true,
+          "allow_null": true
+        },
+        "timeout_ms": {
+          "param": "timeout_ms",
+          "optional": true,
+          "allow_null": true
+        },
+        "is_required": {
+          "param": "is_required",
+          "optional": true,
+          "allow_null": true
+        },
+        "on_missing": {
+          "param": "on_missing",
+          "optional": true,
+          "allow_null": true
+        },
+        "status": {
+          "param": "status",
+          "optional": true,
+          "allow_null": true
+        },
+        "validation_errors": {
+          "param": "validation_errors",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "provenance_policy": {
+          "param": "provenance_policy",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "row_version": {
+          "param": "row_version",
+          "optional": true,
+          "allow_null": true
+        },
+        "updated_at": {
+          "param": "updated_at"
+        }
+      },
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ],
+      "returning": [
+        "id",
+        "source_key",
+        "status",
+        "row_version",
+        "updated_at"
+      ]
+    },
+    {
+      "id": "doctpl.datasource.delete",
+      "mode": "WRITE",
+      "operation": "DELETE",
+      "entity": "MergeDataSource",
+      "tenant_scope": "TENANT",
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ],
+      "returning": [
+        "id"
+      ]
+    },
+    {
+      "id": "doctpl.output.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "OutputSnapshot",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "sort": [
+        {
+          "field": "created_at",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.output.get",
+      "mode": "READ",
+      "operation": "GET",
+      "entity": "OutputSnapshot",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 1,
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "doctpl.output.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "OutputSnapshot",
+      "tenant_scope": "TENANT",
+      "values": {
+        "id": {
+          "param": "id",
+          "optional": true,
+          "allow_null": true
+        },
+        "branch_id": {
+          "param": "branch_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "source_plugin_key": {
+          "param": "source_plugin_key"
+        },
+        "source_entity_type": {
+          "param": "source_entity_type"
+        },
+        "source_record_id": {
+          "param": "source_record_id"
+        },
+        "source_doc_code": {
+          "param": "source_doc_code",
+          "optional": true,
+          "allow_null": true
+        },
+        "source_status": {
+          "param": "source_status"
+        },
+        "source_fingerprint_sha256": {
+          "param": "source_fingerprint_sha256"
+        },
+        "template_id": {
+          "param": "template_id"
+        },
+        "template_version_id": {
+          "param": "template_version_id"
+        },
+        "template_version_number": {
+          "param": "template_version_number"
+        },
+        "form_id": {
+          "param": "form_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "form_version": {
+          "param": "form_version",
+          "optional": true,
+          "allow_null": true
+        },
+        "runtime_params_data": {
+          "param": "runtime_params_data",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "output_format": {
+          "param": "output_format"
+        },
+        "action_mode": {
+          "param": "action_mode"
+        },
+        "watermark_applied": {
+          "param": "watermark_applied"
+        },
+        "copy_number": {
+          "param": "copy_number"
+        },
+        "is_official_original": {
+          "param": "is_official_original"
+        },
+        "page_count": {
+          "param": "page_count"
+        },
+        "file_size_bytes": {
+          "param": "file_size_bytes"
+        },
+        "sha256_hash": {
+          "param": "sha256_hash"
+        },
+        "storage_key": {
+          "param": "storage_key"
+        },
+        "qr_verify_token_hash": {
+          "param": "qr_verify_token_hash",
+          "optional": true,
+          "allow_null": true
+        },
+        "reprint_override_id": {
+          "param": "reprint_override_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "execution_plan_hash": {
+          "param": "execution_plan_hash"
+        },
+        "provenance_manifest": {
+          "param": "provenance_manifest",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "created_by": {
+          "param": "created_by"
+        }
+      },
+      "returning": [
+        "id",
+        "sha256_hash",
+        "copy_number",
+        "created_at"
+      ]
+    },
+    {
+      "id": "doctpl.revocation.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "OutputRevocation",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "sort": [
+        {
+          "field": "revoked_at",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.revocation.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "OutputRevocation",
+      "tenant_scope": "TENANT",
+      "values": {
+        "snapshot_id": {
+          "param": "snapshot_id"
+        },
+        "reason": {
+          "param": "reason"
+        },
+        "revoked_by": {
+          "param": "revoked_by"
+        },
+        "revoked_at": {
+          "param": "revoked_at"
+        }
+      },
+      "returning": [
+        "id",
+        "snapshot_id",
+        "revoked_at"
+      ]
+    },
+    {
+      "id": "doctpl.printcounter.get",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "PrintCounter",
+      "tenant_scope": "TENANT",
+      "filters": [
+        {
+          "field": "entity_type",
+          "op": "EQ",
+          "param": "entity_type",
+          "required": true
+        },
+        {
+          "field": "record_id",
+          "op": "EQ",
+          "param": "record_id",
+          "required": true
+        },
+        {
+          "field": "template_code",
+          "op": "EQ",
+          "param": "template_code",
+          "required": true
+        }
+      ],
+      "maxRows": 1
+    },
+    {
+      "id": "doctpl.printcounter.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "PrintCounter",
+      "tenant_scope": "TENANT",
+      "values": {
+        "entity_type": {
+          "param": "entity_type"
+        },
+        "record_id": {
+          "param": "record_id"
+        },
+        "template_code": {
+          "param": "template_code"
+        },
+        "print_count": {
+          "param": "print_count"
+        },
+        "last_printed_by": {
+          "param": "last_printed_by",
+          "optional": true,
+          "allow_null": true
+        },
+        "last_printed_at": {
+          "param": "last_printed_at",
+          "optional": true,
+          "allow_null": true
+        }
+      },
+      "returning": [
+        "id",
+        "print_count"
+      ]
+    },
+    {
+      "id": "doctpl.printcounter.update",
+      "mode": "WRITE",
+      "operation": "UPDATE",
+      "entity": "PrintCounter",
+      "tenant_scope": "TENANT",
+      "values": {
+        "print_count": {
+          "param": "print_count"
+        },
+        "last_printed_by": {
+          "param": "last_printed_by",
+          "optional": true,
+          "allow_null": true
+        },
+        "last_printed_at": {
+          "param": "last_printed_at",
+          "optional": true,
+          "allow_null": true
+        }
+      },
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ],
+      "returning": [
+        "id",
+        "print_count"
+      ]
+    },
+    {
+      "id": "doctpl.reprint.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "ReprintOverride",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "sort": [
+        {
+          "field": "created_at",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.reprint.get",
+      "mode": "READ",
+      "operation": "GET",
+      "entity": "ReprintOverride",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 1,
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "doctpl.reprint.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "ReprintOverride",
+      "tenant_scope": "TENANT",
+      "values": {
+        "entity_type": {
+          "param": "entity_type"
+        },
+        "record_id": {
+          "param": "record_id"
+        },
+        "template_code": {
+          "param": "template_code"
+        },
+        "reason": {
+          "param": "reason"
+        },
+        "status": {
+          "param": "status"
+        },
+        "requested_by": {
+          "param": "requested_by"
+        },
+        "workflow_instance_id": {
+          "param": "workflow_instance_id",
+          "optional": true,
+          "allow_null": true
+        }
+      },
+      "returning": [
+        "id",
+        "entity_type",
+        "record_id",
+        "status",
+        "created_at"
+      ]
+    },
+    {
+      "id": "doctpl.reprint.update",
+      "mode": "WRITE",
+      "operation": "UPDATE",
+      "entity": "ReprintOverride",
+      "tenant_scope": "TENANT",
+      "values": {
+        "status": {
+          "param": "status",
+          "optional": true,
+          "allow_null": true
+        },
+        "approved_by": {
+          "param": "approved_by",
+          "optional": true,
+          "allow_null": true
+        },
+        "consumed_snapshot_id": {
+          "param": "consumed_snapshot_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "workflow_instance_id": {
+          "param": "workflow_instance_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "decided_at": {
+          "param": "decided_at",
+          "optional": true,
+          "allow_null": true
+        }
+      },
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ],
+      "returning": [
+        "id",
+        "status",
+        "decided_at"
+      ]
+    },
+    {
+      "id": "doctpl.ledger.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "DistributionLedgerEntry",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "sort": [
+        {
+          "field": "created_at",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.ledger.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "DistributionLedgerEntry",
+      "tenant_scope": "TENANT",
+      "values": {
+        "branch_id": {
+          "param": "branch_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "snapshot_id": {
+          "param": "snapshot_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "batch_job_id": {
+          "param": "batch_job_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "email_log_id": {
+          "param": "email_log_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "mail_channel_id": {
+          "param": "mail_channel_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "provider_event_id": {
+          "param": "provider_event_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "event_type": {
+          "param": "event_type"
+        },
+        "copy_number": {
+          "param": "copy_number",
+          "optional": true,
+          "allow_null": true
+        },
+        "actor_id": {
+          "param": "actor_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "ip_address": {
+          "param": "ip_address",
+          "optional": true,
+          "allow_null": true
+        },
+        "user_agent": {
+          "param": "user_agent",
+          "optional": true,
+          "allow_null": true
+        },
+        "reason": {
+          "param": "reason",
+          "optional": true,
+          "allow_null": true
+        },
+        "metadata": {
+          "param": "metadata",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        }
+      },
+      "returning": [
+        "id",
+        "event_type",
+        "created_at"
+      ]
+    },
+    {
+      "id": "doctpl.email.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "EmailLog",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "sort": [
+        {
+          "field": "created_at",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.email.get",
+      "mode": "READ",
+      "operation": "GET",
+      "entity": "EmailLog",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 1,
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "doctpl.email.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "EmailLog",
+      "tenant_scope": "TENANT",
+      "values": {
+        "branch_id": {
+          "param": "branch_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "mail_channel_id": {
+          "param": "mail_channel_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "snapshot_id": {
+          "param": "snapshot_id"
+        },
+        "parent_email_log_id": {
+          "param": "parent_email_log_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "trigger_mode": {
+          "param": "trigger_mode"
+        },
+        "source_entity_type": {
+          "param": "source_entity_type"
+        },
+        "source_record_id": {
+          "param": "source_record_id"
+        },
+        "to_addresses": {
+          "param": "to_addresses",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "cc_addresses": {
+          "param": "cc_addresses",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "bcc_addresses": {
+          "param": "bcc_addresses",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "subject": {
+          "param": "subject"
+        },
+        "body_html": {
+          "param": "body_html"
+        },
+        "extra_attachments": {
+          "param": "extra_attachments",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "status": {
+          "param": "status"
+        },
+        "retry_count": {
+          "param": "retry_count",
+          "optional": true,
+          "allow_null": true
+        },
+        "idempotency_key": {
+          "param": "idempotency_key"
+        },
+        "sent_by": {
+          "param": "sent_by"
+        }
+      },
+      "returning": [
+        "id",
+        "status",
+        "created_at"
+      ]
+    },
+    {
+      "id": "doctpl.email.update",
+      "mode": "WRITE",
+      "operation": "UPDATE",
+      "entity": "EmailLog",
+      "tenant_scope": "TENANT",
+      "values": {
+        "status": {
+          "param": "status",
+          "optional": true,
+          "allow_null": true
+        },
+        "retry_count": {
+          "param": "retry_count",
+          "optional": true,
+          "allow_null": true
+        },
+        "provider_message_id": {
+          "param": "provider_message_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "error_code": {
+          "param": "error_code",
+          "optional": true,
+          "allow_null": true
+        },
+        "error_detail": {
+          "param": "error_detail",
+          "optional": true,
+          "allow_null": true
+        },
+        "bounce_type": {
+          "param": "bounce_type",
+          "optional": true,
+          "allow_null": true
+        },
+        "bounce_reason": {
+          "param": "bounce_reason",
+          "optional": true,
+          "allow_null": true
+        },
+        "delivered_at": {
+          "param": "delivered_at",
+          "optional": true,
+          "allow_null": true
+        },
+        "bounced_at": {
+          "param": "bounced_at",
+          "optional": true,
+          "allow_null": true
+        },
+        "sent_at": {
+          "param": "sent_at",
+          "optional": true,
+          "allow_null": true
+        },
+        "to_addresses": {
+          "param": "to_addresses",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "cc_addresses": {
+          "param": "cc_addresses",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "bcc_addresses": {
+          "param": "bcc_addresses",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "subject": {
+          "param": "subject",
+          "optional": true,
+          "allow_null": true
+        },
+        "body_html": {
+          "param": "body_html",
+          "optional": true,
+          "allow_null": true
+        }
+      },
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ],
+      "returning": [
+        "id",
+        "status",
+        "sent_at"
+      ]
+    },
+    {
+      "id": "doctpl.batch.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "BatchJob",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "sort": [
+        {
+          "field": "created_at",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.batch.get",
+      "mode": "READ",
+      "operation": "GET",
+      "entity": "BatchJob",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 1,
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "doctpl.batch.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "BatchJob",
+      "tenant_scope": "TENANT",
+      "values": {
+        "branch_id": {
+          "param": "branch_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "job_type": {
+          "param": "job_type"
+        },
+        "entity_type": {
+          "param": "entity_type"
+        },
+        "template_code": {
+          "param": "template_code",
+          "optional": true,
+          "allow_null": true
+        },
+        "output_format": {
+          "param": "output_format"
+        },
+        "duplex_padding": {
+          "param": "duplex_padding",
+          "optional": true,
+          "allow_null": true
+        },
+        "file_name_pattern": {
+          "param": "file_name_pattern",
+          "optional": true,
+          "allow_null": true
+        },
+        "record_ids": {
+          "param": "record_ids",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "total_count": {
+          "param": "total_count"
+        },
+        "processed_count": {
+          "param": "processed_count"
+        },
+        "failed_count": {
+          "param": "failed_count"
+        },
+        "error_items": {
+          "param": "error_items",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "status": {
+          "param": "status"
+        },
+        "result_storage_key": {
+          "param": "result_storage_key",
+          "optional": true,
+          "allow_null": true
+        },
+        "result_sha256": {
+          "param": "result_sha256",
+          "optional": true,
+          "allow_null": true
+        },
+        "result_size_bytes": {
+          "param": "result_size_bytes",
+          "optional": true,
+          "allow_null": true
+        },
+        "expires_at": {
+          "param": "expires_at",
+          "optional": true,
+          "allow_null": true
+        },
+        "requested_by": {
+          "param": "requested_by"
+        }
+      },
+      "returning": [
+        "id",
+        "status",
+        "total_count",
+        "created_at"
+      ]
+    },
+    {
+      "id": "doctpl.batch.update",
+      "mode": "WRITE",
+      "operation": "UPDATE",
+      "entity": "BatchJob",
+      "tenant_scope": "TENANT",
+      "values": {
+        "status": {
+          "param": "status",
+          "optional": true,
+          "allow_null": true
+        },
+        "processed_count": {
+          "param": "processed_count",
+          "optional": true,
+          "allow_null": true
+        },
+        "failed_count": {
+          "param": "failed_count",
+          "optional": true,
+          "allow_null": true
+        },
+        "error_items": {
+          "param": "error_items",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "result_storage_key": {
+          "param": "result_storage_key",
+          "optional": true,
+          "allow_null": true
+        },
+        "result_sha256": {
+          "param": "result_sha256",
+          "optional": true,
+          "allow_null": true
+        },
+        "result_size_bytes": {
+          "param": "result_size_bytes",
+          "optional": true,
+          "allow_null": true
+        },
+        "expires_at": {
+          "param": "expires_at",
+          "optional": true,
+          "allow_null": true
+        },
+        "completed_at": {
+          "param": "completed_at",
+          "optional": true,
+          "allow_null": true
+        }
+      },
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ],
+      "returning": [
+        "id",
+        "status",
+        "processed_count",
+        "failed_count"
+      ]
+    },
+    {
+      "id": "doctpl.approval.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "ApprovalLog",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "sort": [
+        {
+          "field": "created_at",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.approval.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "ApprovalLog",
+      "tenant_scope": "TENANT",
+      "values": {
+        "target_type": {
+          "param": "target_type"
+        },
+        "target_id": {
+          "param": "target_id"
+        },
+        "workflow_instance_id": {
+          "param": "workflow_instance_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "action": {
+          "param": "action"
+        },
+        "maker_user_id": {
+          "param": "maker_user_id"
+        },
+        "checker_user_id": {
+          "param": "checker_user_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "comment": {
+          "param": "comment",
+          "optional": true,
+          "allow_null": true
+        }
+      },
+      "returning": [
+        "id",
+        "action",
+        "created_at"
+      ]
+    },
+    {
+      "id": "doctpl.diff.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "TemplateDiff",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "sort": [
+        {
+          "field": "created_at",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.diff.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "TemplateDiff",
+      "tenant_scope": "TENANT",
+      "values": {
+        "template_id": {
+          "param": "template_id"
+        },
+        "from_version_id": {
+          "param": "from_version_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "to_version_id": {
+          "param": "to_version_id"
+        },
+        "changed_fields": {
+          "param": "changed_fields",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "before_json": {
+          "param": "before_json",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "after_json": {
+          "param": "after_json",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "before_blob_sha256": {
+          "param": "before_blob_sha256",
+          "optional": true,
+          "allow_null": true
+        },
+        "after_blob_sha256": {
+          "param": "after_blob_sha256",
+          "optional": true,
+          "allow_null": true
+        },
+        "actor_id": {
+          "param": "actor_id"
+        }
+      },
+      "returning": [
+        "id",
+        "created_at"
+      ]
+    },
+    {
+      "id": "doctpl.channel.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "MailChannel",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "sort": [
+        {
+          "field": "updated_at",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.channel.get",
+      "mode": "READ",
+      "operation": "GET",
+      "entity": "MailChannel",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 1,
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "doctpl.channel.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "MailChannel",
+      "tenant_scope": "TENANT",
+      "values": {
+        "scope_level": {
+          "param": "scope_level"
+        },
+        "branch_id": {
+          "param": "branch_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "provider_type": {
+          "param": "provider_type"
+        },
+        "host": {
+          "param": "host",
+          "optional": true,
+          "allow_null": true
+        },
+        "port": {
+          "param": "port",
+          "optional": true,
+          "allow_null": true
+        },
+        "use_tls": {
+          "param": "use_tls",
+          "optional": true,
+          "allow_null": true
+        },
+        "username": {
+          "param": "username",
+          "optional": true,
+          "allow_null": true
+        },
+        "password_enc": {
+          "param": "password_enc",
+          "optional": true,
+          "allow_null": true
+        },
+        "api_key_enc": {
+          "param": "api_key_enc",
+          "optional": true,
+          "allow_null": true
+        },
+        "webhook_channel_token": {
+          "param": "webhook_channel_token",
+          "optional": true,
+          "allow_null": true
+        },
+        "webhook_secret_enc": {
+          "param": "webhook_secret_enc",
+          "optional": true,
+          "allow_null": true
+        },
+        "webhook_tolerance_seconds": {
+          "param": "webhook_tolerance_seconds",
+          "optional": true,
+          "allow_null": true
+        },
+        "provider_config": {
+          "param": "provider_config",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "supports_bounce_webhook": {
+          "param": "supports_bounce_webhook",
+          "optional": true,
+          "allow_null": true
+        },
+        "sender_name": {
+          "param": "sender_name"
+        },
+        "sender_email": {
+          "param": "sender_email"
+        },
+        "status": {
+          "param": "status"
+        },
+        "created_by": {
+          "param": "created_by"
+        },
+        "updated_at": {
+          "param": "updated_at"
+        }
+      },
+      "returning": [
+        "id",
+        "provider_type",
+        "status",
+        "created_at"
+      ]
+    },
+    {
+      "id": "doctpl.channel.update",
+      "mode": "WRITE",
+      "operation": "UPDATE",
+      "entity": "MailChannel",
+      "tenant_scope": "TENANT",
+      "values": {
+        "host": {
+          "param": "host",
+          "optional": true,
+          "allow_null": true
+        },
+        "port": {
+          "param": "port",
+          "optional": true,
+          "allow_null": true
+        },
+        "use_tls": {
+          "param": "use_tls",
+          "optional": true,
+          "allow_null": true
+        },
+        "username": {
+          "param": "username",
+          "optional": true,
+          "allow_null": true
+        },
+        "password_enc": {
+          "param": "password_enc",
+          "optional": true,
+          "allow_null": true
+        },
+        "api_key_enc": {
+          "param": "api_key_enc",
+          "optional": true,
+          "allow_null": true
+        },
+        "webhook_secret_enc": {
+          "param": "webhook_secret_enc",
+          "optional": true,
+          "allow_null": true
+        },
+        "webhook_secret_prev_enc": {
+          "param": "webhook_secret_prev_enc",
+          "optional": true,
+          "allow_null": true
+        },
+        "webhook_tolerance_seconds": {
+          "param": "webhook_tolerance_seconds",
+          "optional": true,
+          "allow_null": true
+        },
+        "provider_config": {
+          "param": "provider_config",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "supports_bounce_webhook": {
+          "param": "supports_bounce_webhook",
+          "optional": true,
+          "allow_null": true
+        },
+        "sender_name": {
+          "param": "sender_name",
+          "optional": true,
+          "allow_null": true
+        },
+        "sender_email": {
+          "param": "sender_email",
+          "optional": true,
+          "allow_null": true
+        },
+        "status": {
+          "param": "status",
+          "optional": true,
+          "allow_null": true
+        },
+        "approved_by": {
+          "param": "approved_by",
+          "optional": true,
+          "allow_null": true
+        },
+        "updated_at": {
+          "param": "updated_at"
+        }
+      },
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ],
+      "returning": [
+        "id",
+        "provider_type",
+        "status",
+        "updated_at"
+      ]
+    },
+    {
+      "id": "doctpl.brand.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "BrandAsset",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "sort": [
+        {
+          "field": "created_at",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.brand.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "BrandAsset",
+      "tenant_scope": "TENANT",
+      "values": {
+        "scope_level": {
+          "param": "scope_level"
+        },
+        "branch_id": {
+          "param": "branch_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "asset_type": {
+          "param": "asset_type"
+        },
+        "name": {
+          "param": "name"
+        },
+        "storage_key": {
+          "param": "storage_key"
+        },
+        "sha256_hash": {
+          "param": "sha256_hash"
+        },
+        "mime_type": {
+          "param": "mime_type"
+        },
+        "status": {
+          "param": "status"
+        },
+        "created_by": {
+          "param": "created_by"
+        }
+      },
+      "returning": [
+        "id",
+        "asset_type",
+        "created_at"
+      ]
+    },
+    {
+      "id": "doctpl.policy.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "TenantPolicy",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 1
+    },
+    {
+      "id": "doctpl.policy.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "TenantPolicy",
+      "tenant_scope": "TENANT",
+      "values": {
+        "sod_mode": {
+          "param": "sod_mode"
+        },
+        "sod_relaxed_reason": {
+          "param": "sod_relaxed_reason",
+          "optional": true,
+          "allow_null": true
+        },
+        "mask_public_verify": {
+          "param": "mask_public_verify"
+        },
+        "default_watermark_policy": {
+          "param": "default_watermark_policy",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "updated_by": {
+          "param": "updated_by"
+        },
+        "updated_at": {
+          "param": "updated_at"
+        }
+      },
+      "returning": [
+        "id",
+        "sod_mode",
+        "updated_at"
+      ]
+    },
+    {
+      "id": "doctpl.policy.update",
+      "mode": "WRITE",
+      "operation": "UPDATE",
+      "entity": "TenantPolicy",
+      "tenant_scope": "TENANT",
+      "values": {
+        "sod_mode": {
+          "param": "sod_mode",
+          "optional": true,
+          "allow_null": true
+        },
+        "sod_relaxed_reason": {
+          "param": "sod_relaxed_reason",
+          "optional": true,
+          "allow_null": true
+        },
+        "mask_public_verify": {
+          "param": "mask_public_verify",
+          "optional": true,
+          "allow_null": true
+        },
+        "default_watermark_policy": {
+          "param": "default_watermark_policy",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "updated_by": {
+          "param": "updated_by"
+        },
+        "updated_at": {
+          "param": "updated_at"
+        }
+      },
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ],
+      "returning": [
+        "id",
+        "sod_mode",
+        "updated_at"
+      ]
+    },
+    {
+      "id": "doctpl.param.list",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "RuntimeParamBinding",
+      "tenant_scope": "TENANT",
+      "page": {
+        "pageParam": "page",
+        "sizeParam": "size",
+        "defaultSize": 500,
+        "maxSize": 500
+      },
+      "maxRows": 500,
+      "sort": [
+        {
+          "field": "updated_at",
+          "direction": "DESC"
+        }
+      ]
+    },
+    {
+      "id": "doctpl.param.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "RuntimeParamBinding",
+      "tenant_scope": "TENANT",
+      "values": {
+        "template_code": {
+          "param": "template_code"
+        },
+        "entity_type": {
+          "param": "entity_type"
+        },
+        "scope_level": {
+          "param": "scope_level"
+        },
+        "branch_id": {
+          "param": "branch_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "form_id": {
+          "param": "form_id"
+        },
+        "pinned_form_version": {
+          "param": "pinned_form_version",
+          "optional": true,
+          "allow_null": true
+        },
+        "system_locked_fields": {
+          "param": "system_locked_fields",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "is_active": {
+          "param": "is_active"
+        },
+        "created_by": {
+          "param": "created_by"
+        },
+        "updated_at": {
+          "param": "updated_at"
+        }
+      },
+      "returning": [
+        "id",
+        "template_code",
+        "form_id",
+        "updated_at"
+      ]
+    },
+    {
+      "id": "doctpl.param.update",
+      "mode": "WRITE",
+      "operation": "UPDATE",
+      "entity": "RuntimeParamBinding",
+      "tenant_scope": "TENANT",
+      "values": {
+        "form_id": {
+          "param": "form_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "pinned_form_version": {
+          "param": "pinned_form_version",
+          "optional": true,
+          "allow_null": true
+        },
+        "system_locked_fields": {
+          "param": "system_locked_fields",
+          "optional": true,
+          "allow_null": true,
+          "type": "jsonb"
+        },
+        "is_active": {
+          "param": "is_active",
+          "optional": true,
+          "allow_null": true
+        },
+        "updated_at": {
+          "param": "updated_at"
+        }
+      },
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "id",
+          "required": true
+        }
+      ],
+      "returning": [
+        "id",
+        "template_code",
+        "form_id",
+        "updated_at"
+      ]
+    }
+  ],
+  "migrations": [
+    {
+      "version": "1.0.0",
+      "file": "V1.0.0__document_template_schema.sql",
+      "checksum": "sha256:39bc00c9205edf137ab44278a5bff942554ad98704530067901c1a37f08a87c1",
+      "description": "document template schema (16 tables, RLS, append-only audit)"
+    },
+    {
+      "version": "1.0.1",
+      "file": "V1.0.1__system_seeded_templates.sql",
+      "checksum": "sha256:28ef372dac8d552306a71c6cd39440d01e1499f2571d83f178987eb49de1dbda",
+      "description": "two system seeded templates (HR labor contract, dynamic form request)"
+    }
+  ],
+  "kafka_events": {
+    "publishes": [],
+    "subscribes": []
+  },
+  "websockets": [],
+  "ui_manifest": {
+    "contract_version": "1.0",
+    "screens": [
+      {
+        "route": "/apps/document-template",
+        "title_key": "PLUGIN_DOCTPL_TITLE",
+        "permission": "doctpl:template:read",
+        "render_mode": "WEB_COMPONENT",
+        "entry": "/plugins-runtime/document-template/main.js",
+        "tag_name": "op-document-template-app",
+        "order": 145,
+        "platforms": [
+          "desktop",
+          "mobile"
+        ]
+      }
+    ],
+    "contributions": [
+      {
+        "id": "doctpl-output-drawer",
+        "slot": "core.document.print-actions",
+        "title_key": "PLUGIN_DOCTPL_OUTPUT_DRAWER",
+        "render_mode": "WEB_COMPONENT",
+        "entry": "/plugins-runtime/document-template/main.js",
+        "tag_name": "op-doctpl-output-drawer",
+        "platforms": [
+          "desktop",
+          "mobile"
+        ]
+      }
+    ],
+    "slots": [],
+    "crud": []
+  },
+  "distribution": {
+    "type": "IMAGE_REGISTRY",
+    "registry_url": "",
+    "repository": "open-erp/document-template",
+    "tag": "1.0.0"
+  }
+}

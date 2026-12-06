@@ -20,6 +20,7 @@
         <module>workflow</module>
         <module>attendance</module>
         <module>office-webapp</module>
+        <module>document-template</module>
     </modules>
 
     <properties>

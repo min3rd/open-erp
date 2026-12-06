@@ -1,0 +1,243 @@
+<section class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted">
+  <div class="shrink-0 border-b border-default bg-surface px-3">
+    <div class="flex items-center gap-1 overflow-x-auto">
+      @for (item of ['mail','sod','brands','params']; track item) {
+        <button type="button" class="inline-flex min-h-9 items-center gap-1 border-b-2 px-2 text-xs"
+                [class]="tab() === item ? 'border-accent text-ink font-semibold' : 'border-transparent text-muted hover:text-ink'"
+                (click)="setTab($any(item))">
+          <app-icon [name]="item === 'mail' ? 'mail' : item === 'sod' ? 'shield' : item === 'brands' ? 'image' : 'sliders'" size="xs"></app-icon>
+          {{ ('doctpl.settings.tab.' + item) | translate }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="min-h-0 flex-1 overflow-auto p-3">
+    @switch (tab()) {
+      @case ('mail') {
+        <div class="mb-2 flex flex-wrap items-center gap-2">
+          <div>
+            <div class="text-xs font-semibold">{{ 'doctpl.settings.mail.title' | translate }}</div>
+            <div class="text-[10px] text-muted">{{ 'doctpl.settings.mail.hint' | translate }}</div>
+          </div>
+          <app-sharp-button class="ms-auto" size="sm" variant="primary" (clicked)="openChannel()">
+            <app-icon name="plus" size="xs"></app-icon>
+            {{ 'doctpl.settings.mail.add' | translate }}
+          </app-sharp-button>
+        </div>
+        <div class="min-w-[820px]"><app-table [columns]="channelColumns" [rows]="channels()" [loading]="loading()" [emptyKey]="'doctpl.empty.mailChannels'">
+          <ng-template #row let-row>
+            <tr class="hover:bg-surface-muted/70">
+              @for (column of channelColumns; track column.key) {
+                @if (column.key === 'provider_type') {
+                  <td class="px-2 py-1.5"><app-badge variant="default">{{ row.provider_type }}</app-badge></td>
+                } @else if (column.key === 'status') {
+                  <td class="px-2 py-1.5"><app-badge [variant]="statusVariant(row.status)">{{ row.status }}</app-badge></td>
+                } @else if (column.key === 'webhook_url') {
+                  <td class="px-2 py-1.5">
+                    @if (row.webhook_url) {
+                      <button type="button" class="inline-flex h-7 max-w-full items-center gap-1 border border-default px-1.5 font-mono text-[10px]"
+                              [title]="row.webhook_url" (click)="copyWebhook(row)">
+                        <app-icon name="copy" size="xs"></app-icon>
+                        <span class="truncate">{{ channelValue(row, 'webhook_url') }}</span>
+                      </button>
+                    } @else {
+                      <span class="text-[11px] text-muted">—</span>
+                    }
+                  </td>
+                } @else {
+                  <td class="px-2 py-1.5 text-[11px]">{{ channelValue(row, column.key) }}</td>
+                }
+              }
+            </tr>
+          </ng-template>
+        </app-table></div>
+        <div class="mt-2 flex items-start gap-1.5 border border-default bg-surface p-2 text-[10px] text-muted">
+          <app-icon name="info" size="xs"></app-icon>
+          <span>{{ 'doctpl.settings.mail.smtpHint' | translate }}</span>
+        </div>
+      }
+
+      @case ('sod') {
+        @if (policy(); as current) {
+          <div class="max-w-2xl space-y-2">
+            <div class="border border-default bg-surface p-3">
+              <div class="flex items-center gap-2">
+                <app-icon name="shield" size="sm"></app-icon>
+                <span class="text-xs font-semibold">{{ 'doctpl.settings.sod.title' | translate }}</span>
+                <app-badge class="ms-auto" [variant]="current.sod_mode === 'ENFORCED' ? 'success' : 'warning'">{{ current.sod_mode }}</app-badge>
+              </div>
+              <p class="mt-1 text-[11px] text-muted">{{ 'doctpl.settings.sod.hint' | translate }}</p>
+              <div class="mt-2 flex items-center gap-2 text-[11px]">
+                <span>{{ 'doctpl.settings.sod.approvers' | translate }}:</span>
+                <span class="font-mono font-semibold">{{ current.active_approver_count }}</span>
+                <span class="text-muted">{{ 'doctpl.settings.sod.canRelax' | translate }}: {{ current.can_relax_sod ? 'true' : 'false' }}</span>
+              </div>
+              <div class="mt-3 space-y-2">
+                <label class="block text-xs">
+                  <span class="mb-1 block text-muted">{{ 'doctpl.settings.sod.mode' | translate }}</span>
+                  <select class="h-8 w-full border border-default bg-surface px-2 text-xs" [value]="policyMode()"
+                          [disabled]="!current.can_relax_sod && current.sod_mode === 'ENFORCED'"
+                          (change)="policyMode.set($any($event.target).value)">
+                    <option value="ENFORCED">{{ 'enum.doctpl_sod_mode.ENFORCED' | translate }}</option>
+                    <option value="RELAXED_SINGLE_APPROVER">{{ 'enum.doctpl_sod_mode.RELAXED_SINGLE_APPROVER' | translate }}</option>
+                  </select>
+                </label>
+                @if (policyMode() === 'RELAXED_SINGLE_APPROVER') {
+                  <label class="block text-xs">
+                    <span class="mb-1 block text-muted">{{ 'doctpl.settings.sod.reason' | translate }}</span>
+                    <textarea class="h-16 w-full border border-default bg-surface p-2 text-xs"
+                              [value]="policyReason()" (input)="policyReason.set($any($event.target).value)"
+                              [placeholder]="'doctpl.settings.sod.reasonHint' | translate"></textarea>
+                  </label>
+                }
+                <label class="flex items-center gap-2 text-xs">
+                  <input type="checkbox" [checked]="maskPublicVerify()" (change)="maskPublicVerify.set($any($event.target).checked)">
+                  <span>{{ 'doctpl.settings.sod.maskVerify' | translate }}</span>
+                </label>
+                <app-sharp-button variant="primary" [loading]="savingPolicy()" (clicked)="savePolicy()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+              </div>
+            </div>
+            @if (current.sod_mode === 'RELAXED_SINGLE_APPROVER') {
+              <div class="border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                {{ 'doctpl.settings.sod.relaxedWarning' | translate }}
+                @if (current.sod_relaxed_reason) { <div class="mt-1">{{ current.sod_relaxed_reason }}</div> }
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="text-xs text-muted">{{ 'COMMON_LOADING' | translate }}</div>
+        }
+      }
+
+      @case ('brands') {
+        <div class="mb-2 flex flex-wrap items-center gap-2">
+          <div>
+            <div class="text-xs font-semibold">{{ 'doctpl.settings.brands.title' | translate }}</div>
+            <div class="text-[10px] text-muted">{{ 'doctpl.settings.brands.hint' | translate }}</div>
+          </div>
+          <label class="ms-auto inline-flex min-h-8 cursor-pointer items-center gap-1 border border-accent bg-accent px-2 text-xs font-medium text-accent-contrast">
+            <app-icon name="upload" size="xs"></app-icon>
+            <span>{{ uploadingBrand() ? ('COMMON_LOADING' | translate) : ('doctpl.settings.brands.upload' | translate) }}</span>
+            <input type="file" class="hidden" accept="image/png,image/jpeg,image/svg+xml" (change)="uploadBrand($event)">
+          </label>
+        </div>
+        <div class="min-w-[820px]"><app-table [columns]="brandColumns" [rows]="brands()" [emptyKey]="'doctpl.empty.brands'">
+          <ng-template #row let-row>
+            <tr class="hover:bg-surface-muted/70">
+              @for (column of brandColumns; track column.key) {
+                @if (column.key === 'asset_type') {
+                  <td class="px-2 py-1.5"><app-badge variant="default">{{ row.asset_type }}</app-badge></td>
+                } @else if (column.key === 'status') {
+                  <td class="px-2 py-1.5"><app-badge [variant]="statusVariant(row.status)">{{ row.status }}</app-badge></td>
+                } @else {
+                  <td class="px-2 py-1.5 text-[11px]">{{ brandValue(row, column.key) }}</td>
+                }
+              }
+            </tr>
+          </ng-template>
+        </app-table></div>
+      }
+
+      @case ('params') {
+        <div class="mb-2">
+          <div class="text-xs font-semibold">{{ 'doctpl.settings.params.title' | translate }}</div>
+          <div class="text-[10px] text-muted">{{ 'doctpl.settings.params.hint' | translate }}</div>
+        </div>
+        <div class="min-w-[820px]"><app-table [columns]="paramColumns" [rows]="params()" [emptyKey]="'doctpl.empty.params'">
+          <ng-template #row let-row>
+            <tr class="hover:bg-surface-muted/70">
+              @for (column of paramColumns; track column.key) {
+                @if (column.key === 'active') {
+                  <td class="px-2 py-1.5"><app-badge [variant]="row.active ? 'success' : 'default'">{{ row.active ? 'ACTIVE' : 'INACTIVE' }}</app-badge></td>
+                } @else {
+                  <td class="px-2 py-1.5 text-[11px]">{{ paramValue(row, column.key) }}</td>
+                }
+              }
+            </tr>
+          </ng-template>
+        </app-table></div>
+      }
+    }
+  </div>
+</section>
+
+<app-drawer [isOpen]="channelOpen()" [title]="(editingChannel() ? 'doctpl.settings.mail.edit' : 'doctpl.settings.mail.add') | translate"
+            width="w-screen max-w-lg" (close)="channelOpen.set(false)">
+  <div class="space-y-2 p-3">
+    <div class="grid grid-cols-2 gap-2">
+      <app-sharp-select [id]="'mail-provider'" [label]="'doctpl.settings.provider' | translate"
+                        [options]="providerOptions" [value]="mailForm().provider_type"
+                        (valueChange)="patchMail({ provider_type: $any($event) })"></app-sharp-select>
+      <app-sharp-select [id]="'mail-scope'" [label]="'doctpl.table.scope' | translate"
+                        [options]="scopeOptions" [value]="mailForm().scope_level"
+                        (valueChange)="patchMail({ scope_level: $any($event) })"></app-sharp-select>
+    </div>
+    @if (mailForm().scope_level === 'BRANCH') {
+      <label class="block text-xs">
+        <span class="mb-1 block text-muted">{{ 'doctpl.field.branchId' | translate }}</span>
+        <input class="h-8 w-full border border-default bg-surface px-2 font-mono text-xs"
+               [value]="mailForm().branch_id" (input)="patchMail({ branch_id: $any($event.target).value })">
+      </label>
+    }
+    @if (mailForm().provider_type === 'SMTP') {
+      <div class="grid grid-cols-3 gap-2">
+        <label class="col-span-2 block text-xs">
+          <span class="mb-1 block text-muted">{{ 'doctpl.settings.host' | translate }}</span>
+          <input class="h-8 w-full border border-default bg-surface px-2 text-xs"
+                 [value]="mailForm().host" (input)="patchMail({ host: $any($event.target).value })">
+        </label>
+        <label class="block text-xs">
+          <span class="mb-1 block text-muted">{{ 'doctpl.settings.port' | translate }}</span>
+          <input type="number" class="h-8 w-full border border-default bg-surface px-2 text-xs"
+                 [value]="mailForm().port" (input)="patchMail({ port: +$any($event.target).value })">
+        </label>
+        <label class="block text-xs">
+          <span class="mb-1 block text-muted">{{ 'doctpl.settings.username' | translate }}</span>
+          <input class="h-8 w-full border border-default bg-surface px-2 text-xs"
+                 [value]="mailForm().username" (input)="patchMail({ username: $any($event.target).value })">
+        </label>
+        <label class="block text-xs">
+          <span class="mb-1 block text-muted">{{ 'doctpl.settings.password' | translate }}</span>
+          <input type="password" class="h-8 w-full border border-default bg-surface px-2 text-xs"
+                 [value]="mailForm().password" (input)="patchMail({ password: $any($event.target).value })">
+        </label>
+        <label class="flex items-end gap-1 pb-1 text-xs">
+          <input type="checkbox" [checked]="mailForm().use_tls" (change)="patchMail({ use_tls: $any($event.target).checked })">
+          <span>{{ 'doctpl.settings.tls' | translate }}</span>
+        </label>
+      </div>
+    }
+    @if (webhookProvider()) {
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block text-xs">
+          <span class="mb-1 block text-muted">{{ 'doctpl.settings.apiKey' | translate }}</span>
+          <input type="password" class="h-8 w-full border border-default bg-surface px-2 text-xs"
+                 [value]="mailForm().api_key" (input)="patchMail({ api_key: $any($event.target).value })">
+        </label>
+        <label class="block text-xs">
+          <span class="mb-1 block text-muted">{{ 'doctpl.settings.webhookSecret' | translate }}</span>
+          <input type="password" class="h-8 w-full border border-default bg-surface px-2 text-xs"
+                 [value]="mailForm().webhook_secret" (input)="patchMail({ webhook_secret: $any($event.target).value })">
+        </label>
+      </div>
+      <p class="text-[10px] text-muted">{{ 'doctpl.settings.mail.webhookHint' | translate }}</p>
+    }
+    <div class="grid grid-cols-2 gap-2">
+      <label class="block text-xs">
+        <span class="mb-1 block text-muted">{{ 'doctpl.settings.senderName' | translate }}</span>
+        <input class="h-8 w-full border border-default bg-surface px-2 text-xs"
+               [value]="mailForm().sender_name" (input)="patchMail({ sender_name: $any($event.target).value })">
+      </label>
+      <label class="block text-xs">
+        <span class="mb-1 block text-muted">{{ 'doctpl.settings.senderEmail' | translate }}</span>
+        <input type="email" class="h-8 w-full border border-default bg-surface px-2 text-xs"
+               [value]="mailForm().sender_email" (input)="patchMail({ sender_email: $any($event.target).value })">
+      </label>
+    </div>
+  </div>
+  <div drawer-footer class="bg-transparent flex items-center gap-2">
+    <app-sharp-button variant="primary" [loading]="savingChannel()" (clicked)="saveChannel()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+    <app-sharp-button variant="secondary" (clicked)="channelOpen.set(false)">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+  </div>
+</app-drawer>

@@ -248,6 +248,8 @@ services:
     environment:
       QUARKUS_PROFILE: dev
       QUARKUS_HTTP_PORT: "8080"
+      QUARKUS_HTTP_LIMITS_MAX_HEADER_SIZE: "16384"
+      QUARKUS_HTTP_LIMITS_MAX_INITIAL_LINE_LENGTH: "16384"
       QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://postgres-primary:5432/openerp_dev
       QUARKUS_DATASOURCE_USERNAME: openerp
       QUARKUS_DATASOURCE_PASSWORD: openerp_dev_password
@@ -280,6 +282,7 @@ services:
       - ./plugins/form/migrations:/deploy/plugin-migrations/form:ro
       - ./plugins/workflow/migrations:/deploy/plugin-migrations/workflow:ro
       - ./plugins/attendance/migrations:/deploy/plugin-migrations/attendance:ro
+      - ./plugins/document-template/migrations:/deploy/plugin-migrations/document-template:ro
       - plugin_certs:/deploy/certs:ro
       - backend_storage:/tmp/openerp-object-storage
     # The socket is root:root 0660 on Docker Desktop; grant the dev user the

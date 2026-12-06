@@ -2,9 +2,11 @@
 
 Bảng này phản ánh tiến độ thực hiện các đầu việc theo quy trình SDLC 9 bước và mô hình Agile Sprint. Phụ trách quản lý: **PM Agent**.
 
-## Trạng thái điều hướng — cập nhật 2026-12-05
+## Trạng thái điều hướng — cập nhật 2026-12-06
 
 Sprint đã đóng gần nhất: [Sprint 12 — Plugin Office WebApp](../sprints/sprint_12_office_webapp/00_READING_GUIDE.md) — ✅ **CLOSED 2026-12-05** ([REV-S12-001 2.0](../sprints/sprint_12_office_webapp/09_review/01_REV-S12-001_sprint_12_dod_review.md)): PM DoD PASS theo chỉ đạo Chủ dự án, **0 `Critical`/`High` mở**; F2/F3 Medium accepted backlog; PowerPoint ngoài phạm vi đóng (`TASK-476`/`TASK-548` giữ backlog). Scope: plugin `office-webapp` (Word/Excel/PDF + Office Shell, lưu trữ phiên bản theo tenant qua ERP Storage, cảnh báo nháp IndexedDB/drawer, mở tệp toàn hệ thống trong tab mới); smoke **679/679**; backend **20/20** trên PostgreSQL + MinIO thật; Web/Mobile build PASS; i18n 0 missing; QA [TR-S12-017 2.1](../sprints/sprint_12_office_webapp/08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md). Trước đó: Sprint 07 đóng 2026-11-02; Sprint 06 và 05 đóng 2026-10-29.
+
+Sprint 16 (Document Template) — **PASS LIVE — DELIVERED 2026-12-06** ([REV-S16-001 1.3](../sprints/sprint_16_plugin_document_template/09_review/01_REV-S16-001_sprint_16_dod_review.md)): 2 FEAT + 9 TASK (7 Done, `TASK-S16-008` hardening Medium Open, `TASK-S16-010` Low Backlog); Docker install ACTIVE; QA live 6 luồng + UI redesign/panel toggle; 28 outputs, 6 email Mailpit, 8 batch, QR VALID; build + 8/8 unit + 0 console error; 0 Critical/High.
 
 Sprint đang mở: Sprint 10 (Payroll) và Sprint 11 (KPI) đang thực hiện; Sprint 13–18 đã chốt scope/design, chưa mở bước triển khai code. Trạng thái chuẩn lấy từ từng Sprint-Pack, không suy từ cây thư mục.
 

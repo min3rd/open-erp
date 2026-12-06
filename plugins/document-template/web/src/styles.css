@@ -1,0 +1,133 @@
+@import '../../../../src/frontend/web/src/styles.css';
+
+/* Plugin-owned Tailwind entry: scan this plugin's sources only. Shared UI is
+   scanned by the imported core entry; the core never scans plugin paths. */
+@source './';
+
+.op-doctpl-root {
+  --doctpl-paper-shadow: 0 2px 14px rgba(15, 23, 42, 0.16);
+}
+
+.doctpl-canvas-page {
+  position: relative;
+  background: #fff;
+  box-shadow: var(--doctpl-paper-shadow);
+  overflow: hidden;
+}
+
+.doctpl-canvas-page.doctpl-page-dark {
+  background: #ffffff;
+  color: #111827;
+}
+
+.doctpl-element {
+  position: absolute;
+  cursor: move;
+  border: 1px dashed transparent;
+  overflow: hidden;
+  color: #111827;
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
+
+.doctpl-element:hover {
+  border-color: rgba(37, 99, 235, 0.45);
+}
+
+.doctpl-element.doctpl-element-selected {
+  border: 1px solid #2563eb;
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+}
+
+.doctpl-element-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 8.5px;
+}
+
+.doctpl-element-table th,
+.doctpl-element-table td {
+  border-bottom: 1px solid #cbd5e1;
+  padding: 2px 4px;
+  text-align: left;
+}
+
+.doctpl-resize-handle {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: #2563eb;
+  border: 1px solid #fff;
+  cursor: nwse-resize;
+}
+
+.doctpl-palette-item[draggable='true'] {
+  cursor: grab;
+}
+
+.doctpl-drop-active {
+  outline: 2px dashed #2563eb;
+  outline-offset: -2px;
+}
+
+.doctpl-table-scroll {
+  min-height: 0;
+}
+
+.doctpl-table-scroll table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.doctpl-table-scroll thead {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.doctpl-json {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media print {
+  .doctpl-no-print { display: none !important; }
+}
+
+@media (max-width: 767px) {
+  .op-doctpl-root button,
+  .op-doctpl-root select {
+    min-height: 40px;
+  }
+
+  .op-doctpl-root button.min-h-6,
+  .op-doctpl-root button.min-h-7,
+  .op-doctpl-root button.h-7,
+  .op-doctpl-root button.h-8,
+  .op-doctpl-root button.w-7,
+  .op-doctpl-root button.w-8 {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .op-doctpl-root input:not([type='checkbox']),
+  .op-doctpl-root textarea {
+    min-height: 40px;
+  }
+}
+
+/* Shared table hosts must be block-level inside the plugin's scroll wrappers. */
+.op-doctpl-root app-table {
+  display: block;
+  width: 100%;
+}
+
+/* ERP tables keep cell content on one line; the scroll container owns overflow. */
+.op-doctpl-root app-table th,
+.op-doctpl-root app-table td {
+  white-space: nowrap;
+}

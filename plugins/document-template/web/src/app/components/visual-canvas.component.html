@@ -1,0 +1,151 @@
+@if (!working()) {
+  <div class="flex h-full min-h-[300px] items-center justify-center border border-dashed border-default bg-surface-muted text-xs text-muted">
+    {{ 'doctpl.canvas.empty' | translate }}
+  </div>
+} @else {
+  <div class="flex min-h-full justify-center p-3">
+    <div [style.width.mm]="scaledWidthMm()" [style.height.mm]="scaledHeightMm()" class="shrink-0">
+      <div class="doctpl-canvas-page origin-top-left"
+           [style.width.mm]="page()?.widthMm"
+           [style.height.mm]="page()?.heightMm"
+           [style.transform]="'scale(' + scale() + ')'"
+           (click)="clearSelection()">
+        @if (header(); as headerBand) {
+          <div class="absolute border-b border-dashed border-sky-300/70"
+               [style.top.mm]="page()?.marginMm?.top"
+               [style.inset-inline-start.mm]="page()?.marginMm?.left"
+               [style.inset-inline-end.mm]="page()?.marginMm?.right"
+               [style.height.mm]="headerBand.heightMm"
+               (dragover)="onDragOver($event)" (drop)="onDrop($event)">
+            <span class="pointer-events-none absolute -top-3 start-0 text-[7px] uppercase tracking-wider text-sky-500">{{ 'doctpl.canvas.header' | translate }}</span>
+            @for (element of elements(headerBand); track element.id) {
+              <div class="doctpl-element"
+                   [class.doctpl-element-selected]="selected() === element.id"
+                   [style]="elementStyle(element)"
+                   (pointerdown)="onPointerDown($event, element, 'move')"
+                   (click)="selectElement($event, element)">
+                @if (element.type === 'LINE') {
+                  <div class="mt-1 border-t border-slate-400"></div>
+                } @else if (element.type === 'IMAGE') {
+                  <div class="flex h-full items-center justify-center border border-dashed border-slate-300 text-[8px] text-slate-400">{{ 'doctpl.canvas.logo' | translate }}</div>
+                } @else if (element.type === 'BARCODE') {
+                  <div class="flex h-full items-center justify-center border border-dashed border-slate-300 text-[8px] text-slate-400">{{ 'doctpl.canvas.qr' | translate }}</div>
+                } @else {
+                  {{ element.text || element.binding }}
+                }
+                @if (selected() === element.id) {
+                  <span class="doctpl-resize-handle" (pointerdown)="onPointerDown($event, element, 'resize'); $event.stopPropagation()"></span>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <div class="absolute"
+             [style.top.mm]="bodyTopMm()"
+             [style.height.mm]="contentHeightMm()"
+             [style.inset-inline-start.mm]="page()?.marginMm?.left"
+             [style.inset-inline-end.mm]="page()?.marginMm?.right"
+             (dragover)="onDragOver($event)" (drop)="onDrop($event)" (dragleave)="onDragLeave()">
+          <span class="pointer-events-none absolute -top-3 start-0 text-[7px] uppercase tracking-wider text-emerald-500">{{ 'doctpl.canvas.body' | translate }}</span>
+          @for (element of elements(body()); track element.id) {
+            <div class="doctpl-element"
+                 [class.doctpl-element-selected]="selected() === element.id"
+                 [style]="elementStyle(element)"
+                 (pointerdown)="onPointerDown($event, element, 'move')"
+                 (click)="selectElement($event, element)">
+              @switch (element.type) {
+                @case ('TABLE') {
+                  <table class="doctpl-element-table">
+                    <thead>
+                      <tr>
+                        @for (column of element.columns ?? []; track $index) {
+                          <th>{{ $any(column)['label'] }}</th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of [1, 2]; track $index) {
+                        <tr>
+                          @for (column of element.columns ?? []; track $index) {
+                            <td class="text-slate-400">{{ $any(column)['label'] }}…</td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                }
+                @case ('SIGNATURE') {
+                  <div class="flex h-full items-start justify-between text-center">
+                    @for (column of $any(element.columns) ?? []; track $index) {
+                      <div class="flex-1">
+                        <div class="text-[8pt] font-semibold">{{ $any(column)['title'] }}</div>
+                        <div class="mt-0.5 text-[7pt] text-slate-400">{{ $any(column)['subtitle'] }}</div>
+                      </div>
+                    }
+                  </div>
+                }
+                @case ('LINE') {
+                  <div class="mt-1 border-t border-slate-400"></div>
+                }
+                @case ('PAGE_BREAK') {
+                  <div class="flex h-full items-center justify-between text-[8px] text-amber-600">
+                    <span class="flex-1 border-t border-dashed border-amber-500"></span>
+                    <span class="px-1">{{ 'doctpl.canvas.pageBreak' | translate }}</span>
+                    <span class="flex-1 border-t border-dashed border-amber-500"></span>
+                  </div>
+                }
+                @case ('IMAGE') {
+                  <div class="flex h-full items-center justify-center border border-dashed border-slate-300 text-[8px] text-slate-400">{{ 'doctpl.canvas.image' | translate }}</div>
+                }
+                @case ('BARCODE') {
+                  <div class="flex h-full flex-col items-center justify-center border border-dashed border-slate-300 text-[8px] text-slate-400">
+                    <app-icon name="grid" size="xs"></app-icon>
+                    <span class="truncate">{{ element.symbology || 'QR' }}</span>
+                  </div>
+                }
+                @case ('FIELD') {
+                  <div class="text-[7pt] text-slate-500">{{ element.label }}</div>
+                  <div class="truncate font-medium">{{ element.binding }}</div>
+                }
+                @default {
+                  {{ element.text }}
+                }
+              }
+              @if (selected() === element.id) {
+                <span class="doctpl-resize-handle" (pointerdown)="onPointerDown($event, element, 'resize'); $event.stopPropagation()"></span>
+              }
+            </div>
+          }
+        </div>
+
+        @if (footer(); as footerBand) {
+          <div class="absolute border-t border-dashed border-sky-300/70"
+               [style.bottom.mm]="page()?.marginMm?.bottom"
+               [style.inset-inline-start.mm]="page()?.marginMm?.left"
+               [style.inset-inline-end.mm]="page()?.marginMm?.right"
+               [style.height.mm]="footerBand.heightMm"
+               (dragover)="onDragOver($event)" (drop)="onDrop($event)">
+            <span class="pointer-events-none absolute -top-3 start-0 text-[7px] uppercase tracking-wider text-sky-500">{{ 'doctpl.canvas.footer' | translate }}</span>
+            @for (element of elements(footerBand); track element.id) {
+              <div class="doctpl-element"
+                   [class.doctpl-element-selected]="selected() === element.id"
+                   [style]="elementStyle(element)"
+                   (pointerdown)="onPointerDown($event, element, 'move')"
+                   (click)="selectElement($event, element)">
+                @if (element.type === 'BARCODE') {
+                  <div class="flex h-full items-center justify-center border border-dashed border-slate-300 text-[8px] text-slate-400">{{ 'doctpl.canvas.qr' | translate }}</div>
+                } @else {
+                  {{ element.text }}
+                }
+                @if (selected() === element.id) {
+                  <span class="doctpl-resize-handle" (pointerdown)="onPointerDown($event, element, 'resize'); $event.stopPropagation()"></span>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

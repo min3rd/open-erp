@@ -77,6 +77,11 @@
     "qa:word-subrange": "node plugins/office-webapp/web/scripts/qa-word-subrange-real.mjs",
     "office:bench:large": "node src/frontend/web/node_modules/esbuild/bin/esbuild plugins/office-webapp/web/scripts/bench-office-large.mts --bundle --platform=node --format=esm --outfile=plugins/office-webapp/web/.tmp/bench-office-large.mjs && node plugins/office-webapp/web/.tmp/bench-office-large.mjs",
     "qa:excel-oracle": "node plugins/office-webapp/web/scripts/qa-excel-oracle.mjs",
-    "qa:excel-array-oracle": "node plugins/office-webapp/web/scripts/qa-excel-array-oracle.mjs"
+    "qa:excel-array-oracle": "node plugins/office-webapp/web/scripts/qa-excel-array-oracle.mjs",
+    "document-template:ui:build": "node scripts/link-plugin-node-modules.mjs && npm --prefix src/frontend/web exec ng build document-template-plugin",
+    "document-template:ui:build:dev": "node scripts/link-plugin-node-modules.mjs && npm --prefix src/frontend/web exec -- ng build document-template-plugin --configuration development",
+    "document-template:server:build": "mvn -f plugins/pom.xml -pl document-template -am -DskipTests package",
+    "document-template:server:test": "mvn -f plugins/pom.xml -pl document-template -am test",
+    "document-template:validate": "cd plugins/document-template && node ../../tools/open-erp-cli/bin/open-erp.js validate"
   }
 }

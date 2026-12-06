@@ -1,0 +1,136 @@
+@if (!layout()) {
+  <div class="flex h-full min-h-[240px] items-center justify-center border border-dashed border-default bg-surface-muted text-xs text-muted">
+    {{ 'doctpl.preview.empty' | translate }}
+  </div>
+} @else {
+  <div class="mx-auto shrink-0"
+       [style.width.mm]="scaledWidthMm()"
+       [style.height.mm]="scaledHeightMm()">
+    <div class="doctpl-canvas-page origin-top-left"
+         [style.width.mm]="page().widthMm"
+         [style.height.mm]="page().heightMm"
+         [style.transform]="'scale(' + zoom() / 100 + ')'">
+      @if (header(); as headerBand) {
+        <div class="absolute start-0 end-0"
+             [style.top.mm]="page().marginMm.top"
+             [style.height.mm]="headerBand.heightMm"
+             [style.inset-inline-start.mm]="page().marginMm.left"
+             [style.inset-inline-end.mm]="page().marginMm.right">
+          @for (element of elements(headerBand); track element.id) {
+            @if (element.type === 'LINE') {
+              <div class="absolute border-t border-slate-400" [style.left.mm]="element.xMm" [style.top.mm]="element.yMm" [style.width.mm]="element.widthMm"></div>
+            } @else if (element.type === 'IMAGE') {
+              <div class="absolute border border-dashed border-slate-300 text-center text-[8px] text-slate-400"
+                   [style.left.mm]="element.xMm" [style.top.mm]="element.yMm" [style.width.mm]="element.widthMm" [style.height.mm]="element.heightMm">{{ 'doctpl.canvas.logo' | translate }}</div>
+            } @else if (element.type === 'BARCODE') {
+              @if (qrFor(element); as qr) {
+                <img class="absolute" [src]="qr" [style.left.mm]="element.xMm" [style.top.mm]="element.yMm"
+                     [style.width.mm]="element.widthMm" [style.height.mm]="element.heightMm" alt="">
+              }
+            } @else {
+              <div class="absolute overflow-hidden whitespace-pre-wrap" [style]="styleFor(element)">{{ render(element) }}</div>
+            }
+          }
+        </div>
+      }
+
+      <div class="absolute overflow-hidden"
+           [style.top.mm]="bodyTopMm()"
+           [style.height.mm]="contentHeightMm()"
+           [style.inset-inline-start.mm]="page().marginMm.left"
+           [style.inset-inline-end.mm]="page().marginMm.right">
+        @for (element of elements(body()); track element.id) {
+          @if (element.type === 'TABLE') {
+            <div class="absolute" [style]="tableStyle(element)">
+              <table class="doctpl-element-table">
+                <thead>
+                  <tr>
+                    @for (column of element.columns ?? []; track $index) {
+                      <th [style.width]="columnWidth(element, $any(column))" [style.text-align]="$any(column)['align'] || 'left'">
+                        {{ $any(column)['label'] }}
+                      </th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of tableRows(element); track $index) {
+                    <tr>
+                      @for (column of element.columns ?? []; track $index) {
+                        <td [style.text-align]="$any(column)['align'] || 'left'">{{ cellValue(element, row, $any(column)) }}</td>
+                      }
+                    </tr>
+                  }
+                  @if (!tableRows(element).length) {
+                    <tr>
+                      <td [attr.colspan]="(element.columns ?? []).length" class="text-center text-slate-400">—</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else if (element.type === 'SIGNATURE') {
+            <div class="absolute" [style.left.mm]="element.xMm" [style.top.mm]="element.yMm" [style.width.mm]="element.widthMm">
+              <div class="flex justify-between text-center">
+                @for (column of signatureColumns(element); track $index) {
+                  <div class="flex-1">
+                    <div class="text-[9pt] font-semibold">{{ column.title }}</div>
+                    <div class="mt-1 text-[8pt] text-slate-500">{{ column.subtitle }}</div>
+                    <div class="mt-8 border-t border-dashed border-slate-300"></div>
+                  </div>
+                }
+              </div>
+            </div>
+          } @else if (element.type === 'LINE') {
+            <div class="absolute border-t border-slate-400" [style.left.mm]="element.xMm" [style.top.mm]="element.yMm" [style.width.mm]="element.widthMm"></div>
+          } @else if (element.type === 'IMAGE') {
+            <div class="absolute border border-dashed border-slate-300 text-center text-[8px] text-slate-400"
+                 [style.left.mm]="element.xMm" [style.top.mm]="element.yMm" [style.width.mm]="element.widthMm" [style.height.mm]="element.heightMm">{{ 'doctpl.canvas.logo' | translate }}</div>
+          } @else if (element.type === 'BARCODE') {
+            @if (qrFor(element); as qr) {
+              <img class="absolute" [src]="qr" [style.left.mm]="element.xMm" [style.top.mm]="element.yMm"
+                   [style.width.mm]="element.widthMm" [style.height.mm]="element.heightMm" alt="">
+            } @else {
+              <div class="absolute border border-dashed border-slate-300 text-center text-[7px] text-slate-400"
+                   [style.left.mm]="element.xMm" [style.top.mm]="element.yMm" [style.width.mm]="element.widthMm"
+                   [style.height.mm]="element.heightMm">{{ 'doctpl.canvas.barcode' | translate }}</div>
+            }
+          } @else if (element.type === 'FIELD') {
+            <div class="absolute overflow-hidden" [style]="styleFor(element)">
+              <div class="text-[8pt] text-slate-500">{{ render(element) ? (element.label || '') : '' }}</div>
+              <div class="font-semibold">{{ render(element) || '—' }}</div>
+            </div>
+          } @else if (element.type === 'PAGE_NUMBER') {
+            <div class="absolute" [style]="styleFor(element)">{{ render(element) }}</div>
+          } @else {
+            <div class="absolute overflow-hidden whitespace-pre-wrap" [style]="styleFor(element)">{{ render(element) }}</div>
+          }
+        }
+      </div>
+
+      @if (footer(); as footerBand) {
+        <div class="absolute start-0 end-0"
+             [style.bottom.mm]="page().marginMm.bottom"
+             [style.height.mm]="footerBand.heightMm"
+             [style.inset-inline-start.mm]="page().marginMm.left"
+             [style.inset-inline-end.mm]="page().marginMm.right">
+          @for (element of elements(footerBand); track element.id) {
+            @if (element.type === 'BARCODE') {
+              @if (qrFor(element); as qr) {
+                <img class="absolute" [src]="qr" [style.left.mm]="element.xMm" [style.top.mm]="element.yMm"
+                     [style.width.mm]="element.widthMm" [style.height.mm]="element.heightMm" alt="">
+              }
+            } @else {
+              <div class="absolute overflow-hidden" [style]="styleFor(element)">{{ render(element) }}</div>
+            }
+          }
+        </div>
+      }
+
+      @if (watermark()) {
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span class="rotate-[-32deg] text-[52pt] font-bold tracking-widest text-red-600/10">{{ watermark() }}</span>
+        </div>
+      }
+    </div>
+  </div>
+}

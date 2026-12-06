@@ -2,6 +2,20 @@
 
 Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng công đoạn của các Agent theo thời gian thực. Phụ trách: **PM Agent**.
 
+## 2026-12-06 — Quy trình QA: một Test Report canonical
+
+- **Ban hành quy tắc theo yêu cầu Chủ dự án**: mỗi sprint chỉ có một TR duy nhất; QA lại/retest/sửa UI cập nhật cùng file, tăng version, giữ lịch sử. TR bắt buộc đủ thông tin test, test theo luồng sử dụng end-to-end và nhúng toàn bộ ảnh nghiệm thu; cấm report thứ hai và ảnh chức năng rời rạc.
+- **Đồng bộ**: [agent_qa.md](../../.agents/rules/agent_qa.md) §2; [core_sdlc.md](../../.agents/rules/core_sdlc.md) bước 08/DoD; [documentation_standards.md](../../.agents/rules/documentation_standards.md); [agent_collaboration.md](../../.agents/rules/agent_collaboration.md); [sdlc_process.md](../../.agents/rules/sdlc_process.md); [AGENTS.md](../../AGENTS.md) điều cấm 34; [SKILL.md](../../.agents/skills/sdlc-workflow/SKILL.md).
+- **Template mới**: [TEST_REPORT_TEMPLATE.md](../system/templates/TEST_REPORT_TEMPLATE.md); cập nhật template review/reading guide. `check-docs` PASS (48 file, 1.657 link, 0 lỗi). Không migrate report legacy, không tạo approval sản phẩm.
+
+## 2026-12-06 — Sprint 16 PASS LIVE: Plugin Document Template
+
+- **Triển khai theo yêu cầu Chủ dự án**: plugin `document-template` backend Quarkus + migration 16 bảng + 2 seed + Studio kéo-thả đa nguồn dữ liệu + Live Preview; 2 FEAT + 8 TASK tại [07_items](../sprints/sprint_16_plugin_document_template/07_items/).
+- **Build/QA**: Angular build PASS (main 624 kB/styles 117 kB), backend 8/8 unit test PASS, package + Core compile PASS, `open-erp validate` PASS, `i18n:check:strict` PASS 13 locale, CDP desktop 1440×1000 + mobile 390×844 `scrollWidth == innerWidth` và 0 `console.error`.
+- **Nghiệm thu**: [REV-S16-001 1.3](../sprints/sprint_16_plugin_document_template/09_review/01_REV-S16-001_sprint_16_dod_review.md) — PASS LIVE; 0 Critical/High; 14 lỗi QA đã sửa; UI redesign + panel toggle; [TR-S16-001 2.2](../sprints/sprint_16_plugin_document_template/08_testing/01_TR-S16-001_sprint_16_qa.md) là báo cáo QA duy nhất, 14 ảnh theo luồng.
+- **UI redesign 2026-12-06**: nav ngang, Kho mẫu có drawer chi tiết/cột, Studio 3 vùng với Lớp/Thuộc tính, palette nhấn-để-thêm, Source Designer nút Tiếp tục; sửa `ngOnInit` route reset và proxy `/plugins-runtime`; bổ sung ẩn/hiện panel + chế độ tập trung; QA lại 1440×1000/390×844, 0 `console.error`, F5 drawer PASS; chụp lại 14 ảnh luồng.
+- **Tài liệu**: User/Deployment/Developer Guide mới + reading guide cập nhật gate Implementation/QA/Review; docs/README và changelog đồng bộ.
+
 ## 2026-12-05 — Sprint 12 CLOSED (REV-S12-001 2.0): Plugin Office WebApp
 
 - **Sprint 12 CLOSED 2026-12-05** theo chỉ đạo trực tiếp của Chủ dự án; [REV-S12-001 2.0](../sprints/sprint_12_office_webapp/09_review/01_REV-S12-001_sprint_12_dod_review.md) ghi **0 `Critical`/`High` mở**; baseline commit `1db1609b`; reading guide **9.75**; QA [TR-S12-017 2.1](../sprints/sprint_12_office_webapp/08_testing/01_TR-S12-017_full_sprint_12_consolidated_qa.md).
