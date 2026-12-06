@@ -14,7 +14,7 @@ Hệ thống quy tắc đã được phân rã thành các file chuyên biệt t
 | [agent_ba.md](agent_ba.md) | **BA Agent** | Ghi chép yêu cầu thô (01), Phân tích User Story (02), Benchmarks Odoo/ERPNext (03), Chốt Confirmation Gate (04). |
 | [agent_architect.md](agent_architect.md) | **Solution Architect** | Nghiên cứu giải pháp (05), Thiết kế chi tiết DB/API/UI (06), Core minimal invariant, Tenant data isolation, Plugin architecture. |
 | [agent_developer.md](agent_developer.md) | **Developer Agent** | Lập trình Quarkus Java & Angular 22 / Ionic 8 (07), No H2 policy, Config-driven URL, Type-safe Enums, Zero .spec.ts frontend. |
-| [agent_qa.md](agent_qa.md) | **QA/QC Agent** | Lập Test Plan (08), Test Backend trên PostgreSQL/Redis thật, Kiểm thử thủ công trên trình duyệt (Browser Manual Testing), Bug report. |
+| [agent_qa.md](agent_qa.md) | **QA/QC Agent** | Lập Test Plan (08), một TR canonical duy nhất cập nhật theo version, test theo luồng với ảnh nhúng, Test Backend trên PostgreSQL/Redis thật, Browser Manual Testing, Bug report. |
 | [agent_pm.md](agent_pm.md) | **PM Agent** | Khởi tạo Sprint (00), Quản lý Task Board, Kiểm tra DoD Gate, Nghiệm thu đóng Sprint (09). |
 | [ui_ux_standards.md](ui_ux_standards.md) | **Architect & Dev** | Mật độ thông tin cao (High density), góc sắc nét vuông vắn (Sharp), triết lý Anti-Modal (Drawer xếp tầng, Split-screen). |
 | [api_standards.md](api_standards.md) | **Architect, Dev, QA** | Code-driven i18n (`code` UPPER_SNAKE_CASE), Khung phản hồi chuẩn, Chuẩn hóa `ResponseKey` enum. |
@@ -25,7 +25,7 @@ Hệ thống quy tắc đã được phân rã thành các file chuyên biệt t
 
 Master Index → core_sdlc → agent_collaboration → documentation_standards → rules vai trò/lĩnh vực → reading guide sprint. Skill là playbook, templates là khung điền; chúng dẫn tới nguồn chính sách chuẩn. AGENTS.md giữ guardrails; nếu mâu thuẫn phải ghi nhận/đồng bộ, không tự bỏ guardrail.
 
-Scope/approval tại CONF; contract tại DES; trạng thái item tại file riêng; QA tại report có baseline/evidence; closure tại REV. Task board/reading guide tổng hợp bằng link. Không suy ra approval từ checkbox/số test.
+Scope/approval tại CONF; contract tại DES; trạng thái item tại file riêng; QA tại TR canonical duy nhất có baseline/evidence; closure tại REV. Task board/reading guide tổng hợp bằng link. Không suy ra approval từ checkbox/số test.
 
 Dev mới đọc [Developer Reading Guide](../../docs/08_developer_guides/00_READING_GUIDE.md). Rules phục vụ agent; guides giải thích hệ thống/code cho con người.
 
@@ -39,7 +39,7 @@ Mỗi Sprint được đóng gói trọn gói trong `docs/sprints/sprint_XX_<tê
 - **05. Nghiên cứu giải pháp** (`05_solutions/`) - Phụ trách: Solution Architect
 - **06. Thiết kế giải pháp chi tiết** (`06_designs/`) - Phụ trách: Solution Architect (DB, API, UI)
 - **07. Phân rã nhiệm vụ & Lập trình** (`07_items/` & `src/`) - Phụ trách: Developer Agent
-- **08. Kiểm thử** (`08_testing/`) - Phụ trách: QA/QC Agent
+- **08. Kiểm thử** (`08_testing/`) - Phụ trách: QA/QC Agent; một TR canonical duy nhất, cập nhật version, test theo luồng sử dụng và nhúng đủ ảnh nghiệm thu
 - **09. Nghiệm thu & Đóng Sprint** (`09_review/`) - Phụ trách: PM Agent
 
 ---
@@ -66,3 +66,4 @@ Mỗi Sprint được đóng gói trọn gói trong `docs/sprints/sprint_XX_<tê
 19. Viết trực tiếp mã markup lặp lại cho các thành phần giao diện dùng chung thay vì đóng gói component dùng chung.
 20. Hardcode các chuỗi string literals cho response data keys thay vì sử dụng Java/TypeScript enum `ResponseKey`.
 21. Viết service backend trả về Map<String, Object> tự do cho dữ liệu nghiệp vụ thay vì định nghĩa class DTO cố định.
+22. Tạo nhiều test report trong một sprint, tách ảnh nghiệm thu ra ngoài TR, hoặc kiểm thử/chụp ảnh từng chức năng rời rạc thay vì luồng sử dụng end-to-end.

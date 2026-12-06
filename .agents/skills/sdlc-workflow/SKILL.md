@@ -25,10 +25,10 @@ Làm việc trên đường găng tại agent điều phối; giao phần độc
 | 00–04 | BA, PM | Reading guide, RAW/ANL/BENCH/CONF | Scope/AC được khách hàng xác nhận có nguồn |
 | 05–06 | Architect | SOL, quyết định, thiết kế DB/API/UI | Đủ triển khai, review kỹ thuật, không còn blocker |
 | 07 | Developer | Item riêng, code, kiểm tra dev, docs | Chuyển In Review / Testing; có baseline và cách kiểm chứng |
-| 08 | QA | Test plan/report, bằng chứng, bug riêng | AC được kiểm chứng; chưa chạy ghi Not Run/Blocked |
+| 08 | QA | Test plan, **một TR canonical** (cập nhật version), bằng chứng nhúng, bug riêng | AC được kiểm chứng theo luồng; chưa chạy ghi Not Run/Blocked |
 | 09 | PM | Review, backlog, guides, quyết định | Đạt DoD; tách quyết định PM và nghiệm thu khách hàng |
 
-Dùng [HANDOFF_TEMPLATE](../../../docs/system/templates/HANDOFF_TEMPLATE.md) cho bàn giao nhiều artifact; gói nhỏ ghi mục bàn giao trong item. Dùng [READING_GUIDE_TEMPLATE](../../../docs/system/templates/READING_GUIDE_TEMPLATE.md), [DOCUMENT_TEMPLATE](../../../docs/system/templates/DOCUMENT_TEMPLATE.md), [TRACEABILITY_TEMPLATE](../../../docs/system/templates/TRACEABILITY_TEMPLATE.md) khi tạo tài liệu tương ứng.
+Dùng [HANDOFF_TEMPLATE](../../../docs/system/templates/HANDOFF_TEMPLATE.md) cho bàn giao nhiều artifact; gói nhỏ ghi mục bàn giao trong item. Dùng [READING_GUIDE_TEMPLATE](../../../docs/system/templates/READING_GUIDE_TEMPLATE.md), [DOCUMENT_TEMPLATE](../../../docs/system/templates/DOCUMENT_TEMPLATE.md), [TEST_REPORT_TEMPLATE](../../../docs/system/templates/TEST_REPORT_TEMPLATE.md), [TRACEABILITY_TEMPLATE](../../../docs/system/templates/TRACEABILITY_TEMPLATE.md) khi tạo tài liệu tương ứng.
 
 ## 3. Triển khai và thay đổi
 
@@ -36,6 +36,7 @@ Dùng [HANDOFF_TEMPLATE](../../../docs/system/templates/HANDOFF_TEMPLATE.md) cho
 - Sửa lỗi đã có AC/thiết kế dùng gate hiện có. Đổi scope/AC: BA cập nhật confirmation và xác nhận phần thay đổi, Architect cập nhật thiết kế bị tác động trước code.
 - Developer báo thay đổi contract dùng chung, không tự đổi trong gói được giao mà bỏ qua consumer.
 - Backend tests chạy PostgreSQL/Redis thật, không H2. Frontend không viết unit/component test; QA browser Desktop và Mobile Ionic emulation theo [QA rules](../../rules/agent_qa.md).
+- QA chỉ cập nhật **một TR canonical** cho sprint: giữ nguyên ID, tăng version, test theo luồng sử dụng end-to-end và nhúng toàn bộ ảnh nghiệm thu trong TR; không tạo report thứ hai, không chụp ảnh chức năng rời rạc.
 - Hạ tầng tối thiểu: `npm run infra`; bật profile phụ trợ theo nhu cầu. Lệnh/cấu hình cụ thể lấy từ root `package.json`, `scripts/run.mjs` và deployment guides.
 
 ## 4. Review và kết thúc phiên

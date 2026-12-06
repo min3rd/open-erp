@@ -28,10 +28,12 @@ Khách hàng đọc 01–04 và 08–09. Developer đọc scope CONF, SOL, DES, 
 | 06.04 | <DES-UI> | <file> | UI/Web-Mobile | Architect |
 | 07.01 | <FEAT/TASK> | <file> | Dependency và scope code | Developer |
 | 08.01 | <TP> | <file> | Test cases/truy vết AC | QA |
-| 08.02 | <TR> | <file> | Kết quả có baseline/evidence | QA |
+| 08.02 | <TR canonical> | <file duy nhất của sprint> | Kết quả có baseline/evidence; version hiện hành, ảnh nhúng đủ | QA |
 | 09.01 | <REV> | <file> | DoD/backlog/closure | PM |
 
 Chưa có artifact ghi “Chưa tạo” với owner, không tạo link giả. Liệt kê từng file trong mỗi bước, không chỉ thư mục.
+
+Mỗi sprint chỉ có **một TR canonical**. Nếu sprint legacy có nhiều report, chỉ định một file canonical hiện hành và ghi alias cho các file lịch sử; không liệt kê report mới thay thế.
 
 ## 3. Gate riêng biệt
 

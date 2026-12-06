@@ -4,7 +4,7 @@
 
 Thứ tự đọc giúp hiểu dự án; ID dùng truy vết và giữ ổn định; phiên bản xác định nội dung được review/duyệt. Không đổi ID vì đổi thứ tự/sửa nội dung/rollover item.
 
-Sprint-Pack giữ bước 00–09, tên cố định `00_READING_GUIDE.md`. Trong mỗi bước, file tài liệu mới: `<NN>_<ID>_<slug>.md`; NN là thứ tự đọc 01, 02…, slug ASCII snake_case. ID: `<TYPE>-S<XX>-<NNN>`; NNN tăng trong từng TYPE/sprint, không tái sử dụng. Ví dụ `06_designs/api/01_DES-API-S04-001_inventory_api.md`: bước 06, đọc 01, ID DES-API-S04-001. Ngày/phiên bản ghi metadata; một report của lần chạy mới có ID riêng.
+Sprint-Pack giữ bước 00–09, tên cố định `00_READING_GUIDE.md`. Trong mỗi bước, file tài liệu mới: `<NN>_<ID>_<slug>.md`; NN là thứ tự đọc 01, 02…, slug ASCII snake_case. ID: `<TYPE>-S<XX>-<NNN>`; NNN tăng trong từng TYPE/sprint, không tái sử dụng. Ví dụ `06_designs/api/01_DES-API-S04-001_inventory_api.md`: bước 06, đọc 01, ID DES-API-S04-001. Ngày/phiên bản ghi metadata; mỗi sprint reserve đúng một TR-SXX-NNN trong Danh mục ID. Lần chạy mới cập nhật cùng TR, tăng version và thêm lịch sử; NNN của TR không dùng để đánh số lần chạy/retest.
 
 | Bước | TYPE | Nội dung |
 | :--- | :--- | :--- |
@@ -16,7 +16,7 @@ Sprint-Pack giữ bước 00–09, tên cố định `00_READING_GUIDE.md`. Tron
 | 05 | SOL, ADR | Phương án, quyết định |
 | 06 | DES-ARCH, DES-DB, DES-API, DES-UI | Thiết kế |
 | 07 | FEAT, TASK, BUG, REFACTOR | Quy tắc item bên dưới |
-| 08 | TP, TR | Plan/report; TC là ID nội bộ |
+| 08 | TP, TR | Plan; một TR canonical cập nhật theo version; TC là ID nội bộ |
 | 09 | REV | Review/closure |
 
 HANDOFF/TRACE đặt ở bước phát sinh, dùng cùng namespace sprint. ID nội bộ đầy đủ: `CONF-S04-001/AC-01`, `TP-S04-001/TC-01`; ngoài tài liệu luôn kèm ID cha/link. Số sprint tối thiểu 2 chữ số, không tạo pack trùng số. Thứ tự đọc không thay dependency triển khai.
@@ -31,9 +31,9 @@ Giữ mã toàn dự án `FEAT-<n>`, `TASK-<n>`, `BUG-<n>`, `REFACTOR-<n>`; tên
 
 ## 3. Tương thích lịch sử
 
-Không đổi mã item/rename hàng loạt/viết lại sign-off. Các tên `RAW-01_...`, `CORE_IAM_API_SPEC.md`, `test_plan.md`, `sprint_plan.md`, `sprint_review.md` giữ làm tên legacy hợp lệ qua reading guide.
+Không đổi mã item/rename hàng loạt/viết lại sign-off. Các tên `RAW-01_...`, `CORE_IAM_API_SPEC.md`, `test_plan.md`, `sprint_plan.md`, `sprint_review.md` giữ làm tên legacy hợp lệ qua reading guide. TR canonical nằm trực tiếp trong `08_testing/`; `test_reports/` chỉ là alias lịch sử, sprint mới không tạo thư mục này.
 
-Tham chiếu legacy xuyên sprint ghi `S03/RAW-01`, `S02/DES-02-API` kèm link. Đây là alias phạm vi, không phải ID mới. Index dùng 01.01, 06.02… làm thứ tự; QA-01 plan/report ghi loại/đường dẫn riêng. Template cũ trong sprint không được tính artifact đã hoàn thành.
+Tham chiếu legacy xuyên sprint ghi `S03/RAW-01`, `S02/DES-02-API` kèm link. Đây là alias phạm vi, không phải ID mới. Index dùng 01.01, 06.02… làm thứ tự; QA-01 plan/report legacy ghi loại/đường dẫn riêng, sprint mới dùng một TR canonical. Template cũ trong sprint không được tính artifact đã hoàn thành.
 
 Migration tên nếu được yêu cầu: mapping old→new, cập nhật link/anchor, giữ ID/lịch sử, kiểm tra tham chiếu trước bỏ path cũ. Có quy tắc mới không đồng nghĩa đã migrate lịch sử.
 
@@ -51,9 +51,9 @@ Tài liệu mới/viết lại đáng kể có bảng đầu trang:
 | Đầu vào | Link + ID/phiên bản |
 | Đọc trước / đọc tiếp | Link có nhãn mục đích |
 
-Reviewed là kiểm tra nội dung; Approved cần người có quyền/nguồn/phiên bản cụ thể. Trạng thái tài liệu/item/test/sprint/handoff riêng biệt: TR được Reviewed vẫn có test Fail. Template mặc định Draft, test Not Run, gate Pending, không điền sẵn PASS/0 lỗi.
+Reviewed là kiểm tra nội dung; Approved cần người có quyền/nguồn/phiên bản cụ thể. Trạng thái tài liệu/item/test/sprint/handoff riêng biệt: TR được Reviewed vẫn có test Fail. TR giữ nguyên ID và tăng version qua các lần chạy; không tạo report mới. Template mặc định Draft, test Not Run, gate Pending, không điền sẵn PASS/0 lỗi.
 
-Đổi scope/contract tăng phiên bản và lịch sử; sửa link/chính tả ghi update/bản nhỏ, không xin lại scope. Approval bản cũ không duyệt scope mới. Dùng Superseded + link bản thay thế khi có quyết định thay thế.
+Đổi scope/contract tăng phiên bản và lịch sử; sửa link/chính tả ghi update/bản nhỏ, không xin lại scope. Approval bản cũ không duyệt scope mới. Dùng Superseded + link bản thay thế khi có quyết định thay thế, trừ TR: TR không dùng Superseded/new file mà giữ nguyên ID và ghi lần thay thế vào lịch sử version.
 
 ## 5. Cách viết cho developer con người
 
@@ -67,7 +67,7 @@ Phân biệt **Quy định**, **Đã triển khai**, **Đã kiểm chứng**, **
 - API: method/path/auth/permission/tenant, request, 4 response chuẩn, code/params, side effects, ví dụ.
 - UI: hành trình/loading/empty/error, shared/i18n/enums, Drawer/routes, Web/Mobile và tiêu chí browser.
 - Dev guide: repo map, một request qua code, môi trường/lệnh thật/kết quả kỳ vọng, nhận item/bàn giao.
-- Report: baseline/môi trường/thời điểm/lệnh, actual/expected, Pass/Fail/Blocked/Not Run và link ảnh/log. Smoke check không chứng minh sprint Pass.
+- Report: một TR canonical, baseline/môi trường/thời điểm/lệnh, test theo luồng nghiệp vụ với actual/expected, Pass/Fail/Blocked/Not Run; toàn bộ ảnh nghiệm thu nhúng trong TR, không ảnh chức năng rời rạc. Smoke check không chứng minh sprint Pass.
 
 Heading dài đánh 1, 1.1…; bảng cho mapping/contract, sơ đồ cho flow; hình có nguồn/chú thích. Repo links relative từ file chứa link, không dùng path máy cá nhân. Snippet có nhãn ví dụ, không thay đặc tả; không token/mật khẩu thật/dữ liệu cá nhân.
 
@@ -77,6 +77,6 @@ docs/README dẫn theo đối tượng. Dev mới: Developer Reading Guide → w
 
 Reading guide có bảng thứ tự/link file thật/ID hoặc alias/mục đích/owner; gate có nguồn; dependency sprint; ID reservations; backlog/QA/review. Thêm file cập nhật index trước giao, không chỉ link thư mục để người đọc tự đoán.
 
-Reviewer kiểm tra link/ID/bản hiện hành/nguồn gate, truy vết scope→design→item→test, nhãn chưa kiểm chứng, lệnh trùng config; người không biết chat vẫn đọc hiểu. Document review không thay product acceptance.
+Reviewer kiểm tra link/ID/bản hiện hành/nguồn gate, truy vết scope→design→item→test, một TR canonical với version hiện hành và ảnh luồng nhúng đủ, nhãn chưa kiểm chứng, lệnh trùng config; người không biết chat vẫn đọc hiểu. Document review không thay product acceptance.
 
 Kiểm tra tự động: `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs` quét entrypoints và reading guides tất cả sprint. Truyền file/thư mục để quét phạm vi khác; kiểm local links/anchors, ID metadata chuẩn trong phạm vi và trùng file item toàn repo. Không thay đối soát task inline, approval/QA hay tính đúng nội dung.

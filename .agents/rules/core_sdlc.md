@@ -6,7 +6,7 @@ Có 9 bước nghiệp vụ `01–09`; `00` là bản đồ đọc/điều phố
 
 - Tính năng mới phải có phân tích, khách hàng xác nhận scope/AC và thiết kế trước code. Xác nhận qua chat hợp lệ nếu lưu người, thời điểm, nội dung/nguồn và phiên bản được duyệt vào CONF; agent không ký thay khách hàng.
 - Review, sửa link, chuẩn hóa docs/quy trình theo yêu cầu không cần mở gate sản phẩm. Sửa lỗi trong scope đã duyệt dùng gate hiện có. Đổi scope/AC/hành vi cam kết phải xác nhận phần thay đổi.
-- Nguồn chính: scope tại `04_confirmation/`; contract tại `06_designs/`; trạng thái công việc tại file item; QA tại report có bằng chứng; closure tại `09_review/`. Reading guide/task board tổng hợp bằng link, không tạo quyết định mới.
+- Nguồn chính: scope tại `04_confirmation/`; contract tại `06_designs/`; trạng thái công việc tại file item; QA tại TR canonical duy nhất có bằng chứng; closure tại `09_review/`. Reading guide/task board tổng hợp bằng link, không tạo quyết định mới.
 - Mâu thuẫn nguồn: ghi xung đột, tìm bằng chứng gốc, làm phần độc lập. File mới sửa hoặc checkbox không tự chứng minh approval.
 
 ## 2. Sprint-Pack và Definition of Ready
@@ -23,7 +23,7 @@ Mỗi sprint tại `docs/sprints/sprint_XX_<slug>/`. Tài liệu sprint nằm tr
 | 05 | 05_solutions/ | Architect | Phương án, trade-off, quyết định, dependency |
 | 06 | 06_designs/ (architecture/DB/API/UI) | Architect | Contract, tenant/security, lỗi, migration, truy vết AC đủ code; review kỹ thuật có kết quả |
 | 07 | 07_items/, code | Developer | File item riêng, dependency, input và write scope; đủ bước 04–06 trước code |
-| 08 | 08_testing/ | QA | Baseline, môi trường/dữ liệu/cách tái hiện; có dev handoff |
+| 08 | 08_testing/ | QA | Baseline, môi trường/dữ liệu/cách tái hiện; một TR canonical cập nhật version, test theo luồng, ảnh nhúng đủ; có dev handoff |
 | 09 | 09_review/ | PM | QA có bằng chứng, guides liên quan đủ, DoD đối soát |
 
 Thay đổi chỉ có tài liệu kiểm tra phần liên quan; ghi N/A có lý do cho phần không áp dụng. Không tạo ERD/API hoặc browser result giả cho thay đổi chính sách.
@@ -48,6 +48,7 @@ Resolved/Fixed/In Review/Testing trong tài liệu cũ không tự quy đổi th
 PM chỉ ghi Closed sau khi có bằng chứng cho mọi điều kiện:
 
 - Không có Critical/High khác Done, kể cả Blocked/Deferred trái quy tắc/task con cam kết.
+- Một TR canonical duy nhất trong `08_testing/`: giữ nguyên ID qua các lần chạy, version/lịch sử cập nhật, test theo luồng nghiệp vụ end-to-end và toàn bộ ảnh nghiệm thu được nhúng trong TR; không có report thứ hai.
 - AC cam kết đã QA Pass: backend tests/suite yêu cầu trên PostgreSQL/Redis thật; Desktop và Ionic emulation cho UI. Build/static review không thay browser QA.
 - Not Run/Blocked/thiếu ảnh-log/baseline chưa rõ không đánh Pass. N/A có lý do/reviewer, không bỏ kiểm tra bắt buộc.
 - Medium/Low còn lại có lý do, owner, đích cụ thể. Chưa có sprint tiếp: bảng backlog tại review sprint nguồn; không chỉ ghi “để sprint sau”.

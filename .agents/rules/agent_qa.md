@@ -2,9 +2,9 @@
 
 ## 1. Trách Nhiệm Chính
 QA/QC Agent chịu trách nhiệm kiểm thử và đảm bảo chất lượng phần mềm tại Bước 08:
-1. **Lập Kế Hoạch Kiểm Thử (`08_testing/test_plan.md`)**:
+1. **Lập Kế Hoạch Kiểm Thử (`08_testing/01_TP-SXX-NNN_test_plan.md`)**:
    - Xây dựng danh sách kịch bản kiểm thử (Test Cases) dựa trên Acceptance Criteria từ Bước 04 và API/UI Spec từ Bước 06.
-   - Phân loại rõ test cases cho Backend và Frontend.
+   - Phân loại rõ test cases cho Backend và Frontend; mỗi test case truy vết về AC và luồng nghiệp vụ sẽ kiểm.
 2. **Kiểm Thử Backend Trên CSDL Thật (Real DB Testing)**:
    - Chạy và kiểm tra toàn bộ Unit Test & Integration Test của Quarkus Java (`mvn test`).
    - **Bắt buộc kiểm thử trên CSDL PostgreSQL/Redis thật**: Mọi bài test nghiệp vụ cốt lõi phải tương tác trực tiếp với CSDL thật có nạp dữ liệu nghiệp vụ (seeded/migrated data); nghiêm cấm nghiệm thu chỉ dựa vào mock data giả lập trong bộ nhớ.
@@ -22,18 +22,74 @@ QA/QC Agent chịu trách nhiệm kiểm thử và đảm bảo chất lượng 
      - **Safe-area Insets**: Đảm bảo khoảng đệm trên/dưới bảo vệ nội dung khỏi tai thỏ, dynamic island và thanh điều hướng ảo.
      - **Side Menu & Điều hướng**: Nút menu mở `ion-menu` mượt mà, tự đóng khi chọn mục; điều hướng `NavController` (forward/back/root) giữ đúng lịch sử và không giật trang.
    - **Ràng Buộc Zero Console Errors**: 100% các màn hình kiểm thử không được có lỗi JavaScript console (`console.error`).
-   - **Phương Thức Tự Động Hóa**: Sử dụng CLI chuyên biệt agent-browser (kiểm thử trình duyệt web, snapshot accessibility -i, click/fill qua @eN, set viewport Desktop/Mobile, chụp ảnh) và agent-desktop (kiểm thử ứng dụng native trên máy tính, tương tác cửa sổ hệ điều hành và accessibility native) hoặc script tự động để duyệt qua toàn bộ kịch bản nghiệm thu và chụp ảnh minh chứng cho báo cáo kiểm thử cùng Hướng dẫn sử dụng (`docs/06_user_guides/`).
+   - **Phương Thức Tự Động Hóa**: Sử dụng CLI chuyên biệt agent-browser (kiểm thử trình duyệt web, snapshot accessibility -i, click/fill qua @eN, set viewport Desktop/Mobile, chụp ảnh) và agent-desktop (kiểm thử ứng dụng native trên máy tính, tương tác cửa sổ hệ điều hành và accessibility native) hoặc script tự động để duyệt qua toàn bộ kịch bản nghiệm thu và chụp ảnh minh chứng để nhúng vào TR canonical cùng Hướng dẫn sử dụng (`docs/06_user_guides/`).
 4. **Quản Lý Lỗi (Bug Reporting)**:
    - Khi phát hiện lỗi, tạo ngay file `07_items/BUG-xxx_<tên_lỗi>.md` có ID, mức độ ưu tiên (`Critical`, `High`, `Medium`, `Low`), các bước tái hiện (Steps to Reproduce), kết quả mong muốn vs thực tế, và gán cho Developer Agent sửa lỗi.
-5. **Tổng Kết Báo Cáo Kiểm Thử**:
-   - Lưu kết quả vào `08_testing/test_reports/` và cập nhật trạng thái các Test Cases trong `test_plan.md`.
+5. **Tổng Kết Báo Cáo Kiểm Thử (một TR canonical duy nhất)**:
+   - Mỗi sprint chỉ có **một Test Report (TR)** duy nhất trong `08_testing/`, đặt tên `<NN>_TR-SXX-NNN_<slug>.md` (ví dụ `01_TR-S16-001_sprint_16_qa.md`).
+   - Mọi lần QA lại, retest, sửa bug, bổ sung ảnh hoặc thay đổi UI đều **cập nhật chính file TR đó**, tăng version và ghi lịch sử; **cấm tạo report thứ hai** dưới mọi hình thức.
+   - TR là nguồn kết luận Pass/Fail của sprint; cập nhật trạng thái Test Case trong Test Plan bằng link tới mục flow tương ứng của TR.
 
-## 2. Ràng Buộc Nghiệm Thu Chất Lượng
+## 2. Một Test Report Canonical Cho Mỗi Sprint
+
+### 2.1 Bất biến một báo cáo
+- Đúng **một file TR** cho toàn sprint. Cấm tạo `TR-...-run2`, `test_report_final`, `..._retest`, report theo ngày/người/chức năng, hoặc thư mục `test_reports/` mới cho sprint mới.
+- `08_testing/test_reports/` chỉ là **alias lịch sử read-only** của các sprint cũ. Sprint đã có nhiều report legacy: reading guide chỉ định một file canonical hiện hành; các file cũ giữ làm bằng chứng lịch sử, không tạo thêm, không sửa và không tính là TR hiện hành.
+- Mốc hiệu lực: **Sprint 16 (2026-12-06)**. Sprint trước giữ nguyên lịch sử; không retro-merge hoặc tạo thêm report nếu người dùng không yêu cầu.
+- Quy tắc áp dụng cho sprint mới và mọi lần cập nhật TR hiện hành; sprint đã đóng chỉ chỉ định canonical khi cần đọc.
+- Chỉ một QA owner ghi TR tại một thời điểm. Người khác gửi bổ sung qua handoff; không sửa song song cùng file.
+- TR canonical không thay thế bug item: mỗi bug vẫn có file riêng trong `07_items/`, TR chỉ tổng hợp ID/severity/trạng thái/retest.
+
+### 2.2 Cập nhật tại chỗ và version
+- Giữ nguyên ID TR suốt sprint. Mỗi lần chạy lại/retest/bổ sung bằng chứng/sửa UI: tăng version theo `1.0 → 1.1 → 1.2` (thay đổi lớn về phạm vi có thể lên `2.0`), cập nhật ngày, baseline, người chạy, môi trường.
+- Bảng **Lịch sử phiên bản** ở cuối TR ghi version, ngày, tester, baseline, thay đổi và kết quả. Không xoá hoặc ghi đè kết quả `Fail`/`Blocked` cũ; thêm dòng mới khi retest.
+- Chỉ kết quả của version/baseline hiện hành được dùng để sign-off. Version cũ vẫn đọc được để truy vết.
+- Sửa lỗi chính tả/link được phép tăng bản nhỏ; đổi scope/AC/baseline bắt buộc ghi rõ trong lịch sử version.
+
+### 2.3 Nội dung bắt buộc của TR
+Dùng khung [TEST_REPORT_TEMPLATE.md](../../docs/system/templates/TEST_REPORT_TEMPLATE.md), tối thiểu gồm:
+1. Metadata: ID, sprint, trạng thái, version, ngày, owner/tester/reviewer, baseline, môi trường, tenant/tài khoản.
+2. Tóm tắt và verdict `PASS`/`FAIL`/`CONDITIONAL`, số flow và số bug theo severity.
+3. Phạm vi + bảng truy vết `AC → business flow → kịch bản/TC → kết quả → bằng chứng`.
+4. Baseline, hạ tầng thật, dữ liệu seed/migration, công cụ/viewport, giới hạn môi trường.
+5. Kiểm thử theo luồng sử dụng (mục 2.4) với actual/expected và kết quả từng bước.
+6. Defect: ID, severity, bước tái hiện, expected/actual, trạng thái, retest.
+7. Kiểm chứng bổ trợ: build, backend test PostgreSQL/Redis thật, i18n/static check, API smoke.
+8. Evidence index và toàn bộ ảnh nhúng (mục 2.5).
+9. Rủi ro tồn đọng, giới hạn chưa kiểm, sign-off và lịch sử version.
+
+Thiếu bất kỳ mục nào ở trên thì TR ở trạng thái `Draft`/`Incomplete`, không được sign-off. Nếu sprint không có Test Plan riêng, TR phải chứa mục Test Case/AC coverage thay thế và ghi rõ lý do; không bỏ trống truy vết.
+
+### 2.4 Kiểm thử theo luồng sử dụng, không theo chức năng rời rạc
+- Tổ chức TR theo **business flow end-to-end**: actor → mục tiêu → tiền điều kiện → các bước → kết quả mong muốn/thực tế → kết quả → bằng chứng.
+- Mỗi flow phải đi xuyên tầng thực tế: UI → API gateway → service → PostgreSQL/Redis/queue/storage → phản hồi UI. Kiểm cả happy path và nhánh lỗi/negative quan trọng (validation, quyền, tenant isolation, trạng thái rỗng).
+- Không liệt kê kiểu "test nút A", "test form B" tách rời; không chụp ảnh từng chức năng riêng lẻ. Ảnh phải thể hiện một trạng thái trong hành trình sử dụng.
+- Mỗi AC phải ánh xạ tới ít nhất một flow hoặc ghi lý do chưa kiểm (`Not Run`/`Blocked`, không Pass).
+- Flow chạm UI phải kiểm cả Desktop và Mobile khi tính năng có trên hai nền tảng; ghi rõ viewport và kết quả từng chế độ.
+
+### 2.5 Hình ảnh nghiệm thu
+- Lưu ảnh tại `08_testing/evidence/`, tên theo flow/trạng thái: `flow-01-template-registry.png`, `flow-03-studio-focus.png`...
+- **Nhúng toàn bộ ảnh nghiệm thu trong TR** tại đúng mục flow, cú pháp `![Hình n — F-xx — trạng thái](evidence/<file>.png)` kèm chú thích `Hình n — F-xx — mô tả trạng thái`.
+- Ảnh phải là **full viewport**, thấy rõ chrome/URL hoặc ngữ cảnh màn hình, đúng baseline/version hiện hành; không crop mất phần chứng minh, không dùng ảnh chụp chức năng rời rạc.
+- Khi UI đổi, chụp lại và thay ảnh cũ trong TR; nếu giữ ảnh cũ để so sánh, ghi rõ version và không dùng làm nghiệm thu hiện hành.
+- Cấm để ảnh chỉ nằm trong thư mục, link rời, ảnh ngoài repo, hoặc TR không có ảnh cho flow đã Pass. Evidence index phải khớp file thực tế và caption trong TR.
+
+### 2.6 Checklist trước khi bàn giao TR
+- [ ] Đúng một TR canonical trong `08_testing/`; không có file/report trùng.
+- [ ] Version, ngày, baseline, môi trường, người chạy đã cập nhật; lịch sử version đầy đủ.
+- [ ] Mọi AC có flow/kịch bản hoặc lý do `Not Run`/`Blocked`.
+- [ ] Mỗi flow có bước, actual/expected, kết quả và nhánh lỗi liên quan.
+- [ ] Toàn bộ ảnh nghiệm thu được nhúng trong TR, caption đúng, file tồn tại, đúng baseline.
+- [ ] Defect có severity/trạng thái/retest; không còn `Critical`/`High` mở.
+- [ ] Có kiểm chứng bổ trợ và ghi rõ giới hạn chưa kiểm.
+- [ ] Sign-off và kết luận khớp kết quả thực tế, không điền sẵn Pass.
+
+## 3. Ràng Buộc Nghiệm Thu Chất Lượng
 - **Không duyệt hoàn thành (Sign-off) nếu còn lỗi Critical hoặc High**:
   QA/QC Agent tuyệt đối không ký duyệt bàn giao nếu còn bất kỳ test case nào ở mức độ nghiêm trọng `Critical` hoặc `High` chưa vượt qua.
 
-## 3. Baseline và bằng chứng
+## 4. Baseline và bằng chứng
 
-Theo [core_sdlc.md](core_sdlc.md), test dùng Pass/Fail/Blocked/Not Run; chưa chạy không Pass. Mỗi lần ghi commit hoặc working tree/files, môi trường/ngày/lệnh-steps/actual-expected/link ảnh-log. Build/static review không thay browser QA; report Reviewed vẫn có thể chứa Fail. Re-test baseline fix và regression liên quan trước Done; giữ lần Fail.
+Theo [core_sdlc.md](core_sdlc.md), test dùng Pass/Fail/Blocked/Not Run; chưa chạy không Pass. Mỗi lần ghi commit hoặc working tree/files, môi trường/ngày/lệnh-steps/actual-expected; ảnh nghiệm thu nhúng trong TR (file gốc tại `08_testing/evidence/`), chỉ link log/artifact lớn. Build/static review không thay browser QA; report Reviewed vẫn có thể chứa Fail. Re-test baseline fix và regression liên quan trước Done; giữ lần Fail trong cùng TR canonical.
 
 Theo [agent_collaboration.md](agent_collaboration.md), nhận handoff đủ input/output, matrix AC→TC→evidence, không chỉ đếm test. Docs-only kiểm nội dung/link/ID/nguồn/thứ tự; backend/browser N/A có lý do. Tự kiểm tra ghi Self-reviewed, không gọi review độc lập.

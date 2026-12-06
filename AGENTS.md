@@ -15,6 +15,7 @@ Dự án áp dụng mô hình **Multi-Agent hướng tài liệu (Docs-driven SD
 Toàn bộ bước 00–09 đóng gói trong thư mục Sprint (cấm xé lẻ ra ngoài), bắt buộc có `00_READING_GUIDE.md` và bảng Confirmation Checklist:
 `00_READING_GUIDE.md` → `01_raw_notes/` (BA) → `02_analysis/` (BA) → `03_benchmarks/` (BA) → `04_confirmation/` (BA & Khách hàng Gate) → `05_solutions/` (Architect) → `06_designs/` (Architect: DB/API/UI) → `07_items/` & `src/` (Developer) → `08_testing/` (QA/QC) → `09_review/` (PM DoD Gate).
 - **File-based Tracking**: Mọi task, bug, feature, refactor phải tách file riêng trong `07_items/`.
+- **Một TR Canonical / Sprint**: `08_testing/` chỉ có **một test report duy nhất** (`TR-SXX-NNN`). Mọi lần QA lại/retest/sửa UI cập nhật cùng file, tăng version và giữ lịch sử; TR phải test theo luồng nghiệp vụ end-to-end và nhúng đầy đủ ảnh nghiệm thu trong report, không chụp ảnh chức năng rời rạc.
 - **Sprint DoD Gate**: Chỉ đóng Sprint khi **0 item** có mức độ `Critical` hoặc `High` còn tồn đọng.
 
 ## Ràng Buộc Kiến Trúc & Kỹ Thuật Nền Tảng
@@ -83,3 +84,4 @@ Toàn bộ bước 00–09 đóng gói trong thư mục Sprint (cấm xé lẻ r
 > 31. Lưu tab, filter, phân trang, drawer, stepper thuần trong state nội bộ khiến mất trạng thái khi F5 hoặc Back/Forward.
 > 32. Chỉ viết Unit Test với dữ liệu giả lập (mocked repos, in-memory stubs) thay vì test trên PostgreSQL và Redis thật có dữ liệu seeded/migrated.
 > 33. Xây dựng màn hình dữ liệu hoặc bảng (table) thiếu bộ lọc/sắp xếp, không cho người dùng tùy chỉnh số cột/số hàng/thứ tự cột, để table cuộn trôi mất Header/Footer thay vì chỉ scroll vùng nội dung bên trong, hoặc thiếu Context Menu chuột phải đầy đủ chức năng.
+> 34. Tạo từ 2 test report trở lên trong một Sprint, tách ảnh nghiệm thu ra ngoài TR, hoặc kiểm thử/chụp ảnh từng chức năng rời rạc thay vì luồng sử dụng end-to-end.

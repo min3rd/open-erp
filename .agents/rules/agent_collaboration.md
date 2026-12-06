@@ -9,7 +9,7 @@ BA/Architect/Developer/QA/PM là trách nhiệm, không bắt buộc năm tiến
 | BA | RAW/ANL/BENCH/CONF | Khách hàng duyệt scope; Architect nhận |
 | Architect | SOL/DES/quyết định/Entity Registry | Developer và QA |
 | Developer | Code, item được giao | Reviewer kỹ thuật, QA |
-| QA | Plan/report/evidence/bug | Developer sửa; PM nhận kết luận |
+| QA | Plan/TR canonical/evidence/bug | Developer sửa; PM nhận kết luận |
 | PM/điều phối | Index/cấp ID/plan/task board/log/changelog/closure | Owners cung cấp thay đổi; khách hàng nghiệm thu |
 
 Một file một writer tại một thời điểm. Shared components/enums, migration, API spec và index có owner cụ thể. Quyền ghi khai báo đường dẫn; agent khác gửi đề xuất. Với worktree riêng, review diff/tích hợp dependency theo thứ tự, QA bản tích hợp; test nhánh con không tự chứng minh toàn bộ bản tích hợp Pass.
@@ -44,7 +44,7 @@ flowchart LR
 
 Chat dùng điều phối. Trước giao việc, lưu kết quả trong Sprint-Pack, link item→artifact→nguồn. Gói nhỏ ghi mục bàn giao trong item; nhiều artifact/consumer dùng HANDOFF riêng, không chép lại nội dung.
 
-Người giao ghi Ready, baseline, file đổi, kiểm tra đã/chưa chạy, rủi ro, người nhận. Người nhận ghi Accepted hoặc Returned + lý do/thời điểm/hành động. Accepted chỉ là nhận đủ input, không thay QA Pass/sign-off. Re-test thất bại trả item về In Progress; QA ghi lần chạy mới, giữ kết quả cũ.
+Người giao ghi Ready, baseline, file đổi, kiểm tra đã/chưa chạy, rủi ro, người nhận. Người nhận ghi Accepted hoặc Returned + lý do/thời điểm/hành động. Accepted chỉ là nhận đủ input, không thay QA Pass/sign-off. Re-test thất bại trả item về In Progress; QA cập nhật lần chạy mới vào cùng TR canonical (tăng version, giữ kết quả cũ), không tạo report mới.
 
 Không gọi self-review là review độc lập. Nếu thiếu reviewer riêng, ghi Self-reviewed và giữ gate cần reviewer/khách hàng Pending; trình kết quả cụ thể để review.
 
@@ -57,7 +57,7 @@ Không gọi self-review là review độc lập. Nếu thiếu reviewer riêng,
 
 ## 5. Truy vết và giữ ngữ cảnh
 
-Chuỗi `RAW → ANL/BR/US → CONF/AC → SOL/DES → FEAT/TASK/BUG → TC → report/ảnh/log → REV`. Mỗi AC có thiết kế/item/test hoặc lý do chưa triển khai. [TRACEABILITY_TEMPLATE](../../docs/system/templates/TRACEABILITY_TEMPLATE.md) giúp lập matrix, không thêm bước SDLC.
+Chuỗi `RAW → ANL/BR/US → CONF/AC → SOL/DES → FEAT/TASK/BUG → TC → TR canonical/ảnh nhúng/log → REV`. Mỗi AC có thiết kế/item/test hoặc lý do chưa triển khai. [TRACEABILITY_TEMPLATE](../../docs/system/templates/TRACEABILITY_TEMPLATE.md) giúp lập matrix, không thêm bước SDLC.
 
 Khi dừng/đổi agent ghi trạng thái, baseline, file đổi, lệnh/kết quả, blocker, việc tiếp. Đọc item/source hiện tại khi tiếp tục, không làm lại việc xong vì thiếu chat.
 
