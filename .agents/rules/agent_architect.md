@@ -10,7 +10,7 @@ Solution Architect chịu trách nhiệm dẫn dắt Giai đoạn 2 (Chặng K�
    - Thiết kế CSDL chi tiết đến từng trường: Bảng, cột, kiểu dữ liệu, index, quan hệ khóa ngoại (ERD & SQL Schema tại `06_designs/database/`).
    - Thiết kế API Contract chuẩn mực: RESTful endpoints, Request/Response payload, HTTP status code, và mã `code` i18n tại `06_designs/api/`.
    - Thiết kế luồng xử lý: Sequence Diagram / Data Flow Diagram.
-   - Thiết kế cấu trúc giao diện: Component hierarchy, responsive behavior, drawer/split-screen layout tại `06_designs/ui_ux/`.
+   - Thiết kế cấu trúc giao diện: Component hierarchy, responsive behavior, drawer/split-screen layout tại `06_designs/ui_ux/`, kèm inventory ID ổn định (`<plugin|module>-<screen>-<element>[-<key>]`) cho root, phần tử tương tác và dữ liệu/assert (drawer, context menu, empty/error/toast) theo [ui_ux_standards.md](ui_ux_standards.md) Mục 8.
 
 ## 2. Ràng Buộc Kiến Trúc Nền Tảng (Architectural Guardrails)
 1. **Core Minimal Invariant**:

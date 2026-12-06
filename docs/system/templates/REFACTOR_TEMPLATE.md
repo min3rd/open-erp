@@ -20,7 +20,7 @@ Before/after, consumer, migration/backup nếu cần; dependency và thứ tự 
 | Loại / lệnh-bước / baseline | Kết quả | Evidence |
 | :--- | :--- | :--- |
 | Backend: regression trên PostgreSQL/Redis thật | Not Run | Chưa có |
-| Frontend: build/browser Desktop/Mobile, không unit test | Not Run | Chưa có |
+| Frontend: build/browser Desktop/Mobile; id ổn định cho phần tử AC + script `#id`; không unit test | Not Run | Chưa có |
 | Docs/contract review nếu liên quan | Not Run | Chưa có |
 
 N/A có lý do cho phần không áp dụng; không mặc định tất cả Pass.

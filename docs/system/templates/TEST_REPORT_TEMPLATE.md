@@ -39,7 +39,7 @@ Chỉ ghi Pass khi có baseline, actual/expected và ảnh/log tương ứng. No
 - **Baseline:** <commit, build image, ngày giờ, working tree sạch/bẩn>.
 - **Hạ tầng thật:** <PostgreSQL, Redis, MinIO, Mailpit, Kafka...>; ghi rõ dịch vụ nào chưa bật.
 - **Dữ liệu:** <seed/migration/fixture, tenant, branch, user, role, bản ghi mẫu>.
-- **Công cụ:** <browser/CDP, viewport, script, lệnh test>.
+- **Công cụ:** <browser/CDP, viewport, script, lệnh test>; selector `#id` theo UI/UX Mục 8 và ID prefix/coverage của phần tử AC.
 - **Giới hạn môi trường:** <dịch vụ thiếu, quyền, dữ liệu không có>.
 
 ## 4. Kiểm thử theo luồng sử dụng
@@ -89,6 +89,7 @@ Không đóng Sprint khi còn Critical/High. Giữ lịch sử Fail/Blocked cũ 
 | Build web/plugin | <lệnh> | Not Run | Không thay browser QA |
 | Backend tests PostgreSQL/Redis thật | <lệnh> | Not Run | Không dùng H2/mock DB |
 | i18n strict / static checks | <lệnh> | Not Run | |
+| Stable ID coverage (màn hình/phần tử AC) | Rà `#id` trong template và luồng script | Not Run | Thiếu ID là defect |
 | API smoke | <lệnh/endpoint> | Not Run | |
 
 ## 7. Evidence index

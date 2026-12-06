@@ -128,4 +128,4 @@ artifact/container riêng, schema tenant riêng, API qua gateway, UI manifest ri
 - Vòng đời & deploy: `docs/sprints/sprint_03_plugin_manager/05_solutions/SOL-02_plugin_distribution_runtime_and_isolation.md`.
 - CLI/codegen: `docs/sprints/sprint_06_plugin_dev_platform/06_designs/arch/02_DES-ARCH-S06-002_cli_interactive_and_codegen.md`.
 - Chuẩn UI/UX, shared components: `.agents/rules/ui_ux_standards.md`, `docs/08_developer_guides/shared_ui_contribution_guide.md`.
-- **Bắt buộc**: template `.html` tách riêng, 100% i18n, không unit test frontend, backend test trên PostgreSQL/Redis thật (không H2).
+- **Bắt buộc**: template `.html` tách riêng, 100% i18n, không unit test frontend, backend test trên PostgreSQL/Redis thật (không H2). Mọi màn hình/phần tử tương tác/dữ liệu có `id` ổn định theo [UI/UX standards](../../.agents/rules/ui_ux_standards.md) Mục 8 (prefix `plugin_key`); script QA chọn `#id`.

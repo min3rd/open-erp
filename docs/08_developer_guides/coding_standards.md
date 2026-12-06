@@ -134,7 +134,8 @@ public Response registerPersonal(@Valid PersonalRegisterRequest req) {
 - **Bắt buộc**: Mọi component/màn hình, phần tử tương tác (button, input/select/textarea, tab, menu item, phân trang) và phần tử dữ liệu cần assert (bảng, header cell, row, drawer, badge, empty/error/toast) phải có `id`.
 - **Khuôn mẫu**: `<plugin|module>-<screen>-<element>[-<key>]`, ASCII `kebab-case`; ví dụ `crm-contact-list-table`, `crm-contact-list-row-<contactId>`, `crm-contact-drawer-save`, `crm-contact-filter-status`.
 - **Ổn định & duy nhất**: ID không đổi theo i18n/theme/filter/sort/page; dùng khóa nghiệp vụ/UUID, không dùng index mảng, text hiển thị hoặc `Math.random()`/counter. Component render nhiều lần (stacked drawer, context menu) phải nhận scope/`idPrefix` từ consumer.
-- **Binding**: static `id="..."`, động `[id]="'crm-contact-list-row-' + row.id"`. Component dùng chung phải có input `id`/`inputId` và forward xuống phần tử native; giữ đồng bộ với `label[for]`/`aria-*`.
+- **Binding**: static `id="..."`, động `[id]="'crm-contact-list-row-' + row.id"`. Component dùng chung khai báo đúng một input id chuyên biệt (`inputId`/`buttonId`/`panelId`/`hostId`, cấm input tên `id`) và forward xuống đúng một native element; form control bắt buộc `inputId`, không random mặc định; giữ đồng bộ với `label[for]`/`aria-*`.
+- **Ionic & plugin**: id trên host light-DOM; form Ionic thao tác qua `#<host-id> input/textarea` hoặc `getInputElement()`; plugin WC/MF dùng prefix `<plugin_key>` và open shadow root cho luồng AC (UI/UX Mục 8.6).
 - **Không lạm dụng**: cấm CSS/Tailwind target `#id`; ID không thay route param hay khóa dữ liệu. Script QA chọn theo `#id`; thiếu ID ở luồng AC là defect.
 - Đối chiếu quy tắc đầy đủ tại [UI/UX standards](../../.agents/rules/ui_ux_standards.md) Mục 8 và [QA rules](../../.agents/rules/agent_qa.md).
 

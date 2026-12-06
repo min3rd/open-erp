@@ -11,6 +11,12 @@ Dự án áp dụng mô hình **Multi-Agent hướng tài liệu (Docs-driven SD
 - Chỉnh docs theo yêu cầu làm ngay, không tự tạo approval sản phẩm; sửa scope đã duyệt dùng gate cũ, đổi scope/AC phải xác nhận phần đổi. Resolved/build PASS không thay QA Done; gate phải ghi nguồn/baseline/người quyết định.
 - Dev mới bắt đầu từ [Developer Reading Guide](docs/08_developer_guides/00_READING_GUIDE.md) rồi đọc index sprint mục tiêu.
 
+## Cửa Vào Duy Nhất & Subagent Chuyên Biệt (`.claude/agents/`)
+- **Mọi yêu cầu của người dùng trong phiên chính phải giao cho agent `sdlc-pm` trước** (tính năng mới, sửa lỗi, thay đổi tài liệu/quy trình, review, câu hỏi nghiệp vụ). Không tự nhảy vai hoặc giao thẳng cho `sdlc-ba`/`sdlc-architect`/`sdlc-developer`/`sdlc-qa`, trừ khi người dùng chỉ định rõ agent.
+- PM cấp ID, đọc/cập nhật Sprint-Pack, giao gói việc có input/write scope/output/kiểm chứng, rồi kiểm gate DoD. Agent chuyên biệt chỉ nhận work order từ PM, không tự mở rộng scope hoặc gọi lại PM.
+- Nếu môi trường không cho phép PM spawn subagent, PM thực hiện tuần tự theo vai trò và ghi `Self-reviewed` đúng thực tế; không giả lập review/approval/QA độc lập.
+- Agent được đăng ký khi bắt đầu phiên; sau khi thêm/sửa `.claude/agents/*.md`, mở phiên mới để harness nạp `sdlc-pm` và các agent chuyên biệt.
+
 ## Quy Trình 9 Bước & Sprint-Pack (`docs/sprints/sprint_XX_<tên>/`)
 Toàn bộ bước 00–09 đóng gói trong thư mục Sprint (cấm xé lẻ ra ngoài), bắt buộc có `00_READING_GUIDE.md` và bảng Confirmation Checklist:
 `00_READING_GUIDE.md` → `01_raw_notes/` (BA) → `02_analysis/` (BA) → `03_benchmarks/` (BA) → `04_confirmation/` (BA & Khách hàng Gate) → `05_solutions/` (Architect) → `06_designs/` (Architect: DB/API/UI) → `07_items/` & `src/` (Developer) → `08_testing/` (QA/QC) → `09_review/` (PM DoD Gate).
@@ -36,7 +42,7 @@ Toàn bộ bước 00–09 đóng gói trong thư mục Sprint (cấm xé lẻ r
   - **Anti-Modal & Route-Driven State**: Cấm lạm dụng Modal; thay bằng Nested Routes, Drawer (hỗ trợ stacked drawers) và Split-Screen. Mọi tab, phân trang, filter/search, drawer (`?drawer=...`), stepper, master-detail phải đồng bộ 2 chiều lên URL (Query Params / Child Routes), cấm giữ thuần `signal()` cục bộ.
   - **Màn Hình Dữ Liệu & Table Tối Ưu (`Data View & Sticky Scroll Table Invariant`)**: Mọi màn hình dữ liệu phải hỗ trợ **bộ lọc, sắp xếp, tùy chỉnh số lượng cột (ẩn/hiện), số lượng hàng/trang và thứ tự hiển thị cột** (đồng bộ filter/sort/page lên URL). Table dùng chung (`@shared/*`, không cài thư viện ngoài) bắt buộc **cố định Header & Footer, chỉ cuộn phần content dữ liệu bên trong**; hỗ trợ đổi thứ tự cột, lọc, sắp xếp và **bắt buộc tích hợp Context Menu chuột phải** đầy đủ chức năng (tuân thủ i18n 100%, Zero-Emoji, có fallback Mobile `>= 40px`).
   - **Tối Ưu Diện Tích & Tooltip**: Cấm banner/subtitle mô tả dài dòng; dùng Icon ngữ nghĩa (`info`, `help-circle`, `settings`, `filter`...) kèm Tooltip (`title`/directive).
-  - **Định Danh Phần Tử (`Stable Element ID Invariant`)**: Mọi màn hình/component và phần tử tương tác/dữ liệu phải có `id` ổn định, duy nhất, ASCII `kebab-case` theo khuôn mẫu `<plugin|module>-<screen>-<element>[-<key>]` để QA/script chọn bằng `#id` (cấm ID ngẫu nhiên, ID trùng, text hiển thị/class làm selector); component dùng chung phải forward `id` xuống phần tử native. Chi tiết tại [ui_ux_standards.md](.agents/rules/ui_ux_standards.md) Mục 8.
+  - **Định Danh Phần Tử (`Stable Element ID Invariant`)**: Mọi màn hình/component và phần tử tương tác/dữ liệu phải có `id` ổn định, duy nhất, ASCII `kebab-case` theo khuôn mẫu `<plugin|module>-<screen>-<element>[-<key>]` để QA/script chọn bằng `#id` (cấm ID ngẫu nhiên, ID trùng, text hiển thị/class làm selector); component dùng chung phải có input id chuyên biệt (`inputId`/`buttonId`/`panelId`, cấm input tên `id`) và forward xuống đúng một phần tử native. Chi tiết tại [ui_ux_standards.md](.agents/rules/ui_ux_standards.md) Mục 8.
 - **Component, i18n & Tokens**:
   - 100% component Angular tách file `.html` riêng (cấm inline template).
   - **Zero-Emoji**: Cấm chèn emoji (`⚠️`, `✓`, `✕`, `🔒`, `📍`, `⏱️`, `➕`...) trong nhãn, nút, tiêu đề, badge; icon phải là SVG/icon component độc lập.

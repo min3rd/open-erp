@@ -111,7 +111,7 @@ Mọi component và phần tử giao diện phải có `id` ổn định để Q
 
 ### 8.2. Quy Tắc Đặt Tên
 - `kebab-case`, ASCII thường, không dấu tiếng Việt, không khoảng trắng, không emoji; bắt đầu bằng chữ cái.
-- Khuôn mẫu: `<plugin|module>-<screen>-<element>[-<role|key>]`.
+- Khuôn mẫu: `<plugin|module>-<screen>-<element>[-<key>]`; `<key>` là khóa bản ghi (`<contactId>`, UUID) hoặc vai trò phần tử (`save`, `create`, `status`).
 - Ví dụ: `crm-contact-list-table`, `crm-contact-list-row-<contactId>`, `crm-contact-list-btn-create`, `crm-contact-list-col-status`, `crm-contact-filter-status`, `crm-contact-drawer-save`, `crm-contact-context-menu-edit`.
 - Màn hình plugin bắt buộc prefix mã plugin để tránh trùng ID khi render trong shell; Core dùng mã module.
 - Cấm: `btn1`, `save`, `submit`, `nut-luu` (có dấu), ID trùng cho nhiều phần tử, hoặc ID theo index mảng (`row-0`) khi đã có khóa nghiệp vụ.
@@ -119,17 +119,25 @@ Mọi component và phần tử giao diện phải có `id` ổn định để Q
 ### 8.3. Ổn Định & Duy Nhất
 - ID không đổi giữa các lần render, reload, đổi ngôn ngữ/theme, đổi filter/sort/page; dùng khóa nghiệp vụ (`id`, `code`, UUID) thay vì thứ tự mảng hoặc nhãn hiển thị.
 - ID duy nhất trong toàn document; component render nhiều lần phải nhận scope/`idPrefix` từ consumer (ví dụ stacked drawer: `crm-contact-drawer-<contactId>-save`).
-- Cấm dùng ID sinh ngẫu nhiên/counter theo lần render (`Math.random()`, `uuid()` mỗi render) làm selector kiểm thử. ID ngẫu nhiên chỉ được dùng nội bộ cho `label[for]`/`aria-*` và không được QA dùng.
+- Cấm dùng ID sinh ngẫu nhiên/counter theo lần render (`Math.random()`, `uuid()` mỗi render) làm selector kiểm thử. Form control và phần tử thuộc luồng AC không được dùng ID ngẫu nhiên, kể cả cho `label[for]`/`aria-*`; consumer phải truyền ID tường minh.
 - Khóa nghiệp vụ chứa ký tự không an toàn phải chuẩn hóa slug ASCII hoặc dùng UUID; không đưa text người dùng nhập/bản dịch vào ID.
 
 ### 8.4. Triển Khai Angular & Ionic
 - Static dùng `id="crm-contact-filter-status"`; động dùng `[id]="'crm-contact-list-row-' + row.id"`.
-- Component dùng chung (`app-sharp-button`, `app-sharp-input`, `app-drawer`...) phải có input `id`/`inputId` và forward xuống phần tử native tương tác (`<button [id]>`, `<input [id]>`). Gắn `id` trên host custom element không đủ để thay thế selector native.
+- Component dùng chung phải khai báo **đúng một input id chuyên biệt** và forward xuống đúng một phần tử native: form control dùng `inputId` (`app-sharp-input/select/textarea`), nút dùng `buttonId`, drawer/dialog dùng `panelId`, container root dùng `hostId`. **Cấm khai báo input tên `id`** vì `id="..."` tĩnh trên host vừa gắn vào host vừa binding vào input, tạo hai phần tử trùng ID; consumer bind `[inputId]="'...'"`/`[buttonId]`, không truyền `id` tĩnh cho component có forward.
+- Form control dùng chung bắt buộc nhận `inputId` tường minh; cấm giá trị ngẫu nhiên mặc định (`input-<rand>`). Thiếu `inputId` là lỗi dev (throw/console error), không âm thầm sinh ID.
 - Giữ đồng bộ `id` với `label[for]`, `aria-labelledby`, `aria-describedby`, `aria-controls`.
-- Ionic: gắn `id` trên host light-DOM (`<ion-button id="...">`) vì shadow DOM bên trong không truy cập ổn định.
+- Ionic: đặt `id` trên host light-DOM làm locator QA (`<ion-button id="...">`, `<ion-input id="...">`). Với `ion-input/ion-textarea/ion-select/ion-searchbar/ion-toggle/ion-checkbox/ion-datetime`, không fill/type trực tiếp lên host; dùng selector xuyên shadow mở neo theo id (`#<host-id> input`, `#<host-id> textarea`) hoặc `getInputElement()`/inner selector do Ionic quy định, và ghi selector vào test script.
 - ID chỉ dùng cho automation/anchor/a11y; cấm CSS/Tailwind target `#id` (style qua class/token). `data-testid` chỉ là bổ sung, không thay thế `id`.
 
 ### 8.5. Kiểm Thử Script & Nghiệm Thu
 - Script QA/browser automation bắt buộc chọn phần tử bằng `#id`; dùng role/text/class chỉ là fallback có ghi lý do.
 - Mỗi luồng AC chính phải có bộ ID đủ thao tác end-to-end: mở màn hình → lọc/sắp xếp → mở drawer → nhập liệu → submit → xác nhận toast/row mới.
 - Thiếu `id` ở phần tử thuộc luồng AC khiến script không định vị được là defect; QA ghi BUG mức `High` nếu chặn luồng chính, `Medium`/`Low` cho phần tử phụ.
+- Có ít nhất một luồng form Ionic được script end-to-end (mở form → nhập → submit → toast/row) để xác nhận selector xuyên shadow hoạt động.
+
+### 8.6. Plugin WC/MF & Shadow DOM
+- Root custom element/host do Core mount có `id` ổn định: `<plugin_key>-root` hoặc `<plugin_key>-<screen>-root`; phần tử bên trong dùng `<plugin_key>-<screen>-<element>[-<key>]`.
+- Màn hình thuộc luồng AC phải render light DOM hoặc **open shadow root** với selector được ghi trong design/TR; cấm closed shadow root cho phần tử AC vì QA không thể chọn bằng `#id`.
+- Plugin mount nhiều lần nhận `idPrefix`/scope từ Core/host; Core gán `id` ổn định cho host element theo route/screen.
+- Chi tiết đóng gói tại [plugin_web_packaging_guide.md](../../docs/08_developer_guides/plugin_web_packaging_guide.md).

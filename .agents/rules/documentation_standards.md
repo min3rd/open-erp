@@ -65,7 +65,7 @@ Phân biệt **Quy định**, **Đã triển khai**, **Đã kiểm chứng**, **
 
 - DB: bảng/cột/ràng buộc, tenant/RLS, index, migration/backup/rollback/registry.
 - API: method/path/auth/permission/tenant, request, 4 response chuẩn, code/params, side effects, ví dụ.
-- UI: hành trình/loading/empty/error, shared/i18n/enums, Drawer/routes, Web/Mobile và tiêu chí browser.
+- UI: hành trình/loading/empty/error, shared/i18n/enums, Drawer/routes, Web/Mobile, tiêu chí browser và inventory ID ổn định cho màn hình/phần tử AC (root, interactive, data/assert) theo [ui_ux_standards](ui_ux_standards.md) Mục 8, kèm prefix plugin/module.
 - Dev guide: repo map, một request qua code, môi trường/lệnh thật/kết quả kỳ vọng, nhận item/bàn giao.
 - Report: một TR canonical, baseline/môi trường/thời điểm/lệnh, test theo luồng nghiệp vụ với actual/expected, Pass/Fail/Blocked/Not Run; toàn bộ ảnh nghiệm thu nhúng trong TR, không ảnh chức năng rời rạc. Smoke check không chứng minh sprint Pass.
 

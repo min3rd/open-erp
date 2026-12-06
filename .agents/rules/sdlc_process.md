@@ -16,7 +16,7 @@ Hệ thống quy tắc đã được phân rã thành các file chuyên biệt t
 | [agent_developer.md](agent_developer.md) | **Developer Agent** | Lập trình Quarkus Java & Angular 22 / Ionic 8 (07), No H2 policy, Config-driven URL, Type-safe Enums, Zero .spec.ts frontend. |
 | [agent_qa.md](agent_qa.md) | **QA/QC Agent** | Lập Test Plan (08), một TR canonical duy nhất cập nhật theo version, test theo luồng với ảnh nhúng, Test Backend trên PostgreSQL/Redis thật, Browser Manual Testing, Bug report. |
 | [agent_pm.md](agent_pm.md) | **PM Agent** | Khởi tạo Sprint (00), Quản lý Task Board, Kiểm tra DoD Gate, Nghiệm thu đóng Sprint (09). |
-| [ui_ux_standards.md](ui_ux_standards.md) | **Architect & Dev** | Mật độ thông tin cao (High density), góc sắc nét vuông vắn (Sharp), triết lý Anti-Modal (Drawer xếp tầng, Split-screen). |
+| [ui_ux_standards.md](ui_ux_standards.md) | **Architect & Dev** | Mật độ thông tin cao (High density), góc sắc nét vuông vắn (Sharp), triết lý Anti-Modal (Drawer xếp tầng, Split-screen), Stable Element ID (`#id`) cho QA/automation. |
 | [api_standards.md](api_standards.md) | **Architect, Dev, QA** | Code-driven i18n (`code` UPPER_SNAKE_CASE), Khung phản hồi chuẩn, Chuẩn hóa `ResponseKey` enum. |
 
 ---
@@ -67,3 +67,4 @@ Mỗi Sprint được đóng gói trọn gói trong `docs/sprints/sprint_XX_<tê
 20. Hardcode các chuỗi string literals cho response data keys thay vì sử dụng Java/TypeScript enum `ResponseKey`.
 21. Viết service backend trả về Map<String, Object> tự do cho dữ liệu nghiệp vụ thay vì định nghĩa class DTO cố định.
 22. Tạo nhiều test report trong một sprint, tách ảnh nghiệm thu ra ngoài TR, hoặc kiểm thử/chụp ảnh từng chức năng rời rạc thay vì luồng sử dụng end-to-end.
+23. Thiếu `id` ổn định trên thành phần giao diện/phần tử thuộc luồng nghiệp vụ, dùng ID ngẫu nhiên/trùng/text hiển thị làm selector khiến script QA không định vị được.

@@ -40,6 +40,7 @@ Copy vào bước 06 theo [chuẩn tài liệu](../../../.agents/rules/documenta
   - Liệt kê component thực từ `src/frontend/shared/index.ts`; ưu tiên Drawer, nested routes, split-view theo UI standards.
 - **Các component mới cần thêm vào `shared-ui-lib`**:
   - [ ] `shared-<new-component-name>`: [Mô tả input/output, style Tailwind 4]
+- **Stable ID inventory**: liệt kê id cho root màn hình, control tương tác, table/header/row, drawer/context menu, empty/error/toast; prefix `<plugin_key>`; shared component dùng `inputId`/`buttonId`/`panelId` theo [UI/UX standards](../../../.agents/rules/ui_ux_standards.md) Mục 8.
 
 ---
 

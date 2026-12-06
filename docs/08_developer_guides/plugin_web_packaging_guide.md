@@ -54,11 +54,12 @@ export function unmount() { /* dọn dẹp nếu cần */ }
 - Plugin phát event trên chính element: `op:route-change`, `op:navigate`, `op:notify`, `op:resize`.
 - Core nạp script một lần cho mỗi URL (cache theo phiên), gỡ element khi unmount.
 - Catalog dùng light DOM để dùng chung Tailwind token; widget nhỏ có thể dùng Shadow DOM.
+- **Stable IDs (bắt buộc)**: root custom element/host có `id` ổn định `<plugin_key>-root` (hoặc `<plugin_key>-<screen>-root`); phần tử tương tác/dữ liệu dùng `<plugin_key>-<screen>-<element>[-<key>]`. Màn hình thuộc luồng AC render light DOM hoặc **open shadow root**; closed shadow root không đạt QA vì script không chọn được bằng `#id`. Mount nhiều lần dùng `idPrefix`/scope. Xem [UI/UX standards](../../.agents/rules/ui_ux_standards.md) Mục 8.
 
 ```js
 class RevenueWidget extends HTMLElement {
   set context(value) { /* theme, language, permissions */ }
-  connectedCallback() { this.innerHTML = '<div class="widget">…</div>'; }
+  connectedCallback() { this.innerHTML = '<div id="sales-revenue-widget-root" class="widget">…</div>'; }
 }
 customElements.define('op-sales-revenue', RevenueWidget);
 ```
@@ -74,5 +75,5 @@ customElements.define('op-sales-revenue', RevenueWidget);
 1. `npx @open-erp/cli validate --core-url <url> --token <jwt>` — manifest/SemVer/permission/UI slot + entity registry.
 2. `npx @open-erp/cli package` — sinh `dist/release-manifest.json` + checksum SHA-256.
 3. Build web assets vào đúng path (`main.js` hoặc `remoteEntry.js`) trong bundle.
-4. Kiểm tra `render_mode` + `entry` + `tag_name` trong `ui_manifest` khớp asset thực tế.
+4. Kiểm tra `render_mode` + `entry` + `tag_name` trong `ui_manifest` khớp asset thực tế; ID coverage: host `<plugin_key>-root`, phần tử AC có id ổn định và selector `#id` chạy được.
 5. Chạy `open-erp dev` để thử với docker-compose plugin runtime trước khi publish (`DRAFT` → `PUBLISHED`).

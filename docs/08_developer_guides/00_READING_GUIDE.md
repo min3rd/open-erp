@@ -3,7 +3,7 @@
 | ID | DEV-READ-001 |
 | Trạng thái | Reviewed |
 | Phiên bản | 1.1 |
-| Cập nhật | 2026-10-29 |
+| Cập nhật | 2026-12-06 |
 | Owner | Codex — Developer documentation |
 | Reviewer | Codex kiểm tra tích hợp; Singer review độc lập theo phạm vi TASK-349; không phải phê duyệt của khách hàng |
 | Phạm vi | Lộ trình đọc xuyên Sprint cho dev mới; không xác nhận QA hoặc đóng Sprint |
@@ -79,7 +79,7 @@ Sprint 03 đã đóng 2026-10-05, Sprint 04 đã đóng 2026-10-06, Sprint 05 đ
 - [ ] Biết item thuộc Sprint nào, ai phụ trách, severity và trạng thái hiện tại.
 - [ ] Có confirmation phù hợp và thiết kế DB/API/UI đủ cho phạm vi sửa.
 - [ ] Phân biệt chuẩn bắt buộc với ví dụ legacy và chức năng mới chỉ nằm trong thiết kế.
-- [ ] Biết backend test dùng PostgreSQL `openerp_test` và Redis `/1`; frontend kiểm thử browser hai chế độ.
+- [ ] Biết backend test dùng PostgreSQL `openerp_test` và Redis `/1`; frontend kiểm thử browser hai chế độ và biết quy tắc id ổn định (`#id`) cho automation (UI/UX Mục 8).
 - [ ] Biết nơi cập nhật item, QA evidence, user guide có ảnh và deployment/developer guide khi thay đổi cần tài liệu.
 
 Quay lại [docs/README.md](../README.md) để tìm nhóm tài liệu khác; dùng [task board](../project_management/task_board.md) để tra tiến độ tổng quan, rồi đối chiếu file item trước khi bắt tay vào sửa.

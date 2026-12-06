@@ -30,6 +30,19 @@ Làm việc trên đường găng tại agent điều phối; giao phần độc
 
 Dùng [HANDOFF_TEMPLATE](../../../docs/system/templates/HANDOFF_TEMPLATE.md) cho bàn giao nhiều artifact; gói nhỏ ghi mục bàn giao trong item. Dùng [READING_GUIDE_TEMPLATE](../../../docs/system/templates/READING_GUIDE_TEMPLATE.md), [DOCUMENT_TEMPLATE](../../../docs/system/templates/DOCUMENT_TEMPLATE.md), [TEST_REPORT_TEMPLATE](../../../docs/system/templates/TEST_REPORT_TEMPLATE.md), [TRACEABILITY_TEMPLATE](../../../docs/system/templates/TRACEABILITY_TEMPLATE.md) khi tạo tài liệu tương ứng.
 
+### 2.1. Subagent chuyên biệt (`.claude/agents/`)
+
+| Agent | Vai trò | Bước | Artifact chính |
+| :--- | :--- | :--- | :--- |
+| `sdlc-pm` | Cửa vào duy nhất, điều phối, cấp ID, gate | 00, 09 | Reading guide, ID reservation, closure |
+| `sdlc-ba` | Phân tích, scope/AC có nguồn | 00–04 | RAW/ANL/BENCH/CONF |
+| `sdlc-architect` | Giải pháp và thiết kế | 05–06 | SOL/ADR/DES-ARCH/DB/API/UI |
+| `sdlc-developer` | Triển khai và dev verification | 07 | Code, item, handoff |
+| `sdlc-qa` | Kiểm thử, một TR canonical, evidence | 08 | TP/TR, evidence, BUG |
+
+- Mọi yêu cầu người dùng đi vào `sdlc-pm`; PM giao việc cho các agent trên và giữ quyền ghi index/ID.
+- Agent chuyên biệt trả handoff cho PM, không giao chéo hoặc mở scope. Nếu không spawn được subagent, PM làm tuần tự và ghi `Self-reviewed`.
+
 ## 3. Triển khai và thay đổi
 
 - Mỗi việc quản lý độc lập có file item, ID, owner, severity, dependency. FEAT dẫn link TASK; checklist thao tác trong TASK không phải item khác.

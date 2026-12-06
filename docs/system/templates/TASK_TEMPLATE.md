@@ -21,7 +21,7 @@ Vấn đề, kết quả cần đạt, giới hạn; link AC/thiết kế đầu
 
 - [ ] Đáp ứng AC/thiết kế, có diff và docs liên quan.
 - [ ] Backend: tests nghiệp vụ/tenant trên PostgreSQL/Redis thật, không H2.
-- [ ] Frontend: build và browser QA Desktop/Mobile Ionic; không viết unit/component test.
+- [ ] Frontend: build và browser QA Desktop/Mobile Ionic; mọi phần tử AC có id ổn định theo UI/UX Mục 8 và script chọn `#id`; không viết unit/component test.
 - [ ] Docs-only: kiểm tra nội dung/link/ID/thứ tự và document review.
 - [ ] Reviewer xác nhận; phần không áp dụng ghi N/A có lý do.
 
