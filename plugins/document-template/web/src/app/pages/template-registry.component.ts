@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import {
   BadgeComponent,
@@ -9,6 +10,7 @@ import {
   DrawerComponent,
   FilterItem,
   FilterStripComponent,
+  I18nService,
   IconComponent,
   PaginationComponent,
   SelectOption,
@@ -19,6 +21,8 @@ import {
   TableComponent,
   TranslatePipe,
 } from '@shared';
+import { DoctplErrorPipe, DoctplLabelPipe } from '../pipes/doctpl-label.pipe';
+import { isUuid, maskId } from '../services/doctpl-display.util';
 import {
   AuditLineageItem,
   PAPER_PRESETS,
@@ -55,7 +59,7 @@ interface CloneForm {
   lang: string;
 }
 
-const PREFS_KEY = 'doctpl.table.templates.prefs.v2';
+const PREFS_KEY = 'openerp.doctpl.table.templates.prefs.v2';
 
 @Component({
   selector: 'app-doctpl-template-registry',
@@ -64,6 +68,8 @@ const PREFS_KEY = 'doctpl.table.templates.prefs.v2';
     CommonModule,
     FormsModule,
     TranslatePipe,
+    DoctplLabelPipe,
+    DoctplErrorPipe,
     BadgeComponent,
     DrawerComponent,
     FilterStripComponent,
@@ -80,6 +86,7 @@ export class TemplateRegistryComponent implements OnInit {
   private api = inject(DoctplService);
   private nav = inject(DoctplRouteService);
   private ui = inject(DoctplUiService);
+  private i18n = inject(I18nService);
 
   readonly columns: TableColumn[] = [
     { key: 'name', labelKey: 'doctpl.table.template', sortable: true, width: '30%' },
@@ -207,7 +214,10 @@ export class TemplateRegistryComponent implements OnInit {
       if (!row) return;
       if (drawer === 'clone' && !this.cloneForm().name) {
         this.selected.set(row);
-        this.cloneForm.set({ name: `${row.name} (Override)`, target_scope: 'TENANT', branch_id: '', lang: row.lang });
+        this.cloneForm.set({
+          name: this.i18n.t('doctpl.template.overrideName', { name: row.name }),
+          target_scope: 'TENANT', branch_id: '', lang: row.lang,
+        });
       }
       if (drawer === 'audit' && this.selected()?.template_id !== id) {
         this.selected.set(row);
@@ -230,7 +240,10 @@ export class TemplateRegistryComponent implements OnInit {
       const row = this.rows().find((item) => item.template_id === id);
       if (row) {
         this.selected.set(row);
-        this.cloneForm.set({ name: `${row.name} (Override)`, target_scope: 'TENANT', branch_id: '', lang: row.lang });
+        this.cloneForm.set({
+          name: this.i18n.t('doctpl.template.overrideName', { name: row.name }),
+          target_scope: 'TENANT', branch_id: '', lang: row.lang,
+        });
       }
     }
     const search = query.get('q') ?? '';
@@ -245,14 +258,14 @@ export class TemplateRegistryComponent implements OnInit {
     if (this.page() !== page) this.page.set(page);
     const size = Number(query.get('size') ?? 20) || 20;
     if (this.size() !== size) this.size.set(size);
-    const sortField = query.get('sortField') ?? 'updated_at';
+    const sortField = query.get('sort') ?? query.get('sortField') ?? 'updated_at';
     if (this.sortField() !== sortField) this.sortField.set(sortField);
-    const sortDir = (query.get('sortDir') as 'asc' | 'desc') ?? 'desc';
+    const sortDir = (query.get('dir') ?? query.get('sortDir') ?? 'desc') as 'asc' | 'desc';
     if (this.sortDirection() !== sortDir) this.sortDirection.set(sortDir);
   }
 
-  patchQuery(patch: Record<string, string | number>): void {
-    this.nav.patchQuery(patch, '/apps/document-template');
+  patchQuery(patch: Record<string, string | number | null>): void {
+    this.nav.patchQuery(patch, '/templates');
   }
 
   load(): void {
@@ -296,7 +309,7 @@ export class TemplateRegistryComponent implements OnInit {
   onSort(change: { field: string; direction: 'asc' | 'desc' }): void {
     this.sortField.set(change.field);
     this.sortDirection.set(change.direction);
-    this.patchQuery({ sortField: change.field, sortDir: change.direction });
+    this.patchQuery({ sort: change.field, dir: change.direction });
     this.load();
   }
 
@@ -379,7 +392,7 @@ export class TemplateRegistryComponent implements OnInit {
 
   openStudio(row: TemplateSummary, preview = false): void {
     const query = preview ? '?studioTab=design&preview=1' : '';
-    this.nav.navigate(`/apps/document-template/studio/${row.template_id}${query}`);
+    this.nav.navigate(`/studio/${row.template_id}${query}`);
   }
 
   openCreate(): void {
@@ -401,7 +414,13 @@ export class TemplateRegistryComponent implements OnInit {
   }
 
   closeDrawer(): void {
-    this.nav.patchQuery({ drawer: null, templateId: null });
+    const closingAudit = this.drawer() === 'audit';
+    this.nav.patchQuery({
+      drawer: null,
+      templateId: null,
+      ...(closingAudit ? { auditTab: null } : {}),
+    });
+    if (closingAudit) this.auditTab.set('lineage');
   }
 
   toggleColumn(key: string): void {
@@ -468,7 +487,7 @@ export class TemplateRegistryComponent implements OnInit {
   openClone(row: TemplateSummary): void {
     this.selected.set(row);
     this.cloneForm.set({
-      name: `${row.name} (Override)`,
+      name: this.i18n.t('doctpl.template.overrideName', { name: row.name }),
       target_scope: 'TENANT',
       branch_id: '',
       lang: row.lang,
@@ -532,7 +551,7 @@ export class TemplateRegistryComponent implements OnInit {
   }
 
   archive(row: TemplateSummary): void {
-    const reason = `Archive ${row.template_code}`;
+    const reason = this.i18n.t('doctpl.archive.reason', { code: row.template_code });
     this.api.archiveTemplate(row.template_id, reason).subscribe({
       next: () => {
         this.ui.success('doctpl.toast.archived');
@@ -558,33 +577,50 @@ export class TemplateRegistryComponent implements OnInit {
   }
 
   private loadAudit(row: TemplateSummary, tab: string): void {
+    void this.loadAllAudit(row, tab);
+  }
+
+  /** Pages through the audit feed instead of a fixed first page of 100. */
+  private async loadAllAudit(row: TemplateSummary, tab: string): Promise<void> {
     this.auditLoading.set(true);
-    this.api.auditLineage({ template_id: row.template_id, tab, size: 100 }).subscribe({
-      next: (response) => {
-        this.auditLoading.set(false);
-        this.auditItems.set(response.data?.items ?? []);
-      },
-      error: () => {
-        this.auditLoading.set(false);
-        this.auditItems.set([]);
-      },
-    });
+    const pageSize = 100;
+    const items: AuditLineageItem[] = [];
+    let page = 0;
+    try {
+      while (true) {
+        const response = await firstValueFrom(this.api.auditLineage({ template_id: row.template_id, tab, page, size: pageSize }));
+        const batch = response.data?.items ?? [];
+        items.push(...batch);
+        const totalPages = response.data?.total_pages ?? 0;
+        if (!batch.length || batch.length < pageSize || (totalPages > 0 && page + 1 >= totalPages)) {
+          break;
+        }
+        page += 1;
+      }
+      this.auditItems.set(items);
+    } catch {
+      this.auditItems.set([]);
+    } finally {
+      this.auditLoading.set(false);
+    }
   }
 
   contextItems = (row: TemplateSummary): ContextMenuItem[] => {
     const items: ContextMenuItem[] = [
-      { id: 'open', labelKey: 'doctpl.context.openStudio', icon: 'edit-2', action: () => this.openStudio(row) },
-      { id: 'preview', labelKey: 'doctpl.context.preview', icon: 'eye', action: () => this.openStudio(row, true) },
-      { id: 'clone', labelKey: 'doctpl.context.clone', icon: 'copy', action: () => this.openClone(row) },
-      { id: 'audit', labelKey: 'doctpl.context.audit', icon: 'shield', action: () => this.openAudit(row) },
+      { id: 'doctpl-templates-context-open', labelKey: 'doctpl.context.openStudio', icon: 'edit-2', action: () => this.openStudio(row) },
+      { id: 'doctpl-templates-context-preview', labelKey: 'doctpl.context.preview', icon: 'eye', action: () => this.openStudio(row, true) },
+      { id: 'doctpl-templates-context-clone', labelKey: 'doctpl.context.clone', icon: 'copy', action: () => this.openClone(row) },
+      { id: 'doctpl-templates-context-audit', labelKey: 'doctpl.context.audit', icon: 'shield', action: () => this.openAudit(row) },
+      { id: 'doctpl-templates-context-filter', labelKey: 'doctpl.context.filterByCell', icon: 'filter', action: () => this.onSearch(row.template_code) },
+      { id: 'doctpl-templates-context-columns', labelKey: 'doctpl.context.configureColumns', icon: 'columns', action: () => this.openColumns() },
     ];
     if (row.version_status === 'DRAFT' || row.version_status === 'REJECTED') {
-      items.push({ id: 'submit', labelKey: 'doctpl.context.submit', icon: 'send', action: () => this.submitForApproval(row) });
+      items.push({ id: 'doctpl-templates-context-submit', labelKey: 'doctpl.context.submit', icon: 'send', action: () => this.submitForApproval(row) });
     }
     if (row.version_status === 'PENDING_APPROVAL') {
-      items.push({ id: 'approve', labelKey: 'doctpl.context.approve', icon: 'check-circle', action: () => this.approve(row) });
+      items.push({ id: 'doctpl-templates-context-approve', labelKey: 'doctpl.context.approve', icon: 'check-circle', action: () => this.approve(row) });
     }
-    items.push({ id: 'archive', labelKey: 'doctpl.context.archive', icon: 'archive', danger: true, action: () => this.archive(row) });
+    items.push({ id: 'doctpl-templates-context-archive', labelKey: 'doctpl.context.archive', icon: 'archive', danger: true, action: () => this.archive(row) });
     return items;
   };
 
@@ -627,20 +663,20 @@ export class TemplateRegistryComponent implements OnInit {
   }
 
   formatDate(value: string | null | undefined): string {
-    if (!value) return '—';
+    if (!value) return this.i18n.t('doctpl.common.none');
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
   }
 
   cellValue(row: TemplateSummary, key: string): string {
     const value = (row as unknown as Record<string, unknown>)[key];
-    if (value == null || value === '') return '—';
+    if (value == null || value === '') return this.i18n.t('doctpl.common.none');
     if (key === 'updated_at') return this.formatDate(String(value));
     return String(value);
   }
 
   readonly paperOptions: SelectOption[] = PAPER_PRESETS.map((preset) => ({
-    value: preset, label: preset.replace('LABEL_MM', 'TEM NHÃN (mm)'),
+    value: preset, labelKey: `enum.doctpl_paper.${preset}`,
   }));
 
   readonly designerModeOptions: SelectOption[] = TEMPLATE_DESIGNER_MODES.map((mode) => ({
@@ -652,7 +688,33 @@ export class TemplateRegistryComponent implements OnInit {
     .map((scope) => ({ value: scope, labelKey: `enum.doctpl_scope.${scope}` }));
 
   readonly langOptions: SelectOption[] = [
-    { value: 'vi', label: 'Tiếng Việt' },
-    { value: 'en', label: 'English' },
+    { value: 'vi', labelKey: 'enum.doctpl_lang.VI' },
+    { value: 'en', labelKey: 'enum.doctpl_lang.EN' },
   ];
+
+  maskedTemplateId(row: TemplateSummary): string {
+    return maskId(row.template_id);
+  }
+
+  /** Audit actors are UUIDs today; show the neutral fallback and mask the tooltip. */
+  auditActorLabel(value: string): string {
+    return isUuid(value) ? this.i18n.t('doctpl.common.none') : value;
+  }
+
+  auditActorTitle(value: string): string {
+    return isUuid(value) ? maskId(value) : value;
+  }
+
+  copyAuditActor(value: string): void {
+    void this.ui.copy(value, 'doctpl.toast.copyTechnical');
+  }
+
+  copyTechnicalId(row: TemplateSummary): void {
+    void this.ui.copy(row.template_id, 'doctpl.toast.copied');
+  }
+
+  auditEventLabel(value: string): string {
+    const key = `doctpl.audit.event.${value}`;
+    return this.i18n.t(key) === key ? this.i18n.t('doctpl.audit.event.OTHER') : this.i18n.t(key);
+  }
 }

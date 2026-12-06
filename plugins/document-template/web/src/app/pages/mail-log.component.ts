@@ -6,6 +6,7 @@ import {
   ContextMenuComponent,
   ContextMenuItem,
   DrawerComponent,
+  I18nService,
   IconComponent,
   PaginationComponent,
   SelectOption,
@@ -17,26 +18,29 @@ import {
   TranslatePipe,
 } from '@shared';
 import { EMAIL_DELIVERY_STATUSES, EmailLog } from '../models/doctpl.model';
+import { DoctplErrorPipe, DoctplLabelPipe } from '../pipes/doctpl-label.pipe';
 import { DoctplRouteService } from '../services/doctpl-route.service';
 import { DoctplService } from '../services/doctpl.service';
 import { DoctplUiService } from '../services/doctpl-ui.service';
+import { maskId } from '../services/doctpl-display.util';
 
-const PREFS_KEY = 'doctpl.table.emails.prefs';
+const PREFS_KEY = 'openerp.doctpl.table.emails.prefs';
 
 @Component({
   selector: 'app-doctpl-mail-log',
   standalone: true,
   imports: [
-    CommonModule, TranslatePipe, BadgeComponent, DrawerComponent, IconComponent,
-    PaginationComponent, SharpButtonComponent, SharpSelectComponent, TableComponent,
-    TableColumnsComponent, ContextMenuComponent,
+    CommonModule, TranslatePipe, DoctplLabelPipe, DoctplErrorPipe, BadgeComponent,
+    DrawerComponent, IconComponent, PaginationComponent, SharpButtonComponent,
+    SharpSelectComponent, TableComponent, TableColumnsComponent, ContextMenuComponent,
   ],
   templateUrl: './mail-log.component.html',
 })
 export class MailLogComponent implements OnInit {
   private api = inject(DoctplService);
   private nav = inject(DoctplRouteService);
-  private ui = inject(DoctplUiService);
+  readonly ui = inject(DoctplUiService);
+  private i18n = inject(I18nService);
 
   readonly columns: TableColumn[] = [
     { key: 'to_addresses', labelKey: 'doctpl.table.recipients', width: '20%' },
@@ -45,7 +49,8 @@ export class MailLogComponent implements OnInit {
     { key: 'status', labelKey: 'doctpl.table.status', width: '10%' },
     { key: 'retry_count', labelKey: 'doctpl.table.retry', width: '7%' },
     { key: 'provider_message_id', labelKey: 'doctpl.table.providerId', width: '14%', mono: true },
-    { key: 'sent_at', labelKey: 'doctpl.table.sentAt', width: '14%' },
+    { key: 'sent_at', labelKey: 'doctpl.table.sentAt', width: '14%', sortable: true },
+    { key: 'actions', labelKey: 'COMMON_ACTIONS', align: 'right', width: '6%' },
   ];
 
   readonly rows = signal<EmailLog[]>([]);
@@ -55,10 +60,12 @@ export class MailLogComponent implements OnInit {
   readonly size = signal(20);
   readonly status = signal('');
   readonly triggerMode = signal('');
+  readonly search = signal('');
+  readonly sortField = signal('sent_at');
+  readonly sortDirection = signal<'asc' | 'desc'>('desc');
   readonly order = signal<string[]>([]);
   readonly hidden = signal<string[]>([]);
   readonly selected = signal<EmailLog | null>(null);
-  readonly detailOpen = signal(false);
   readonly error = signal('');
 
   readonly statusOptions: SelectOption[] = [
@@ -80,6 +87,14 @@ export class MailLogComponent implements OnInit {
     return order.map((key) => this.columns.find((column) => column.key === key))
       .filter((column): column is TableColumn => !!column && !this.hidden().includes(column.key));
   });
+  readonly filteredRows = computed(() => {
+    const term = this.search().trim().toLowerCase();
+    if (!term) return this.rows();
+    return this.rows().filter((row) =>
+      (row.to_addresses ?? []).join(' ').toLowerCase().includes(term)
+      || (row.subject ?? '').toLowerCase().includes(term));
+  });
+  readonly detailOpen = computed(() => this.nav.query().get('drawer') === 'email');
 
   ngOnInit(): void {
     try {
@@ -87,7 +102,7 @@ export class MailLogComponent implements OnInit {
       if (raw) {
         const prefs = JSON.parse(raw);
         this.order.set(prefs.order ?? []);
-        this.hidden.set(prefs.hidden ?? []);
+        this.hidden.set(prefs.hidden ?? this.defaultHidden());
       }
     } catch {
       // ignore malformed prefs
@@ -97,17 +112,21 @@ export class MailLogComponent implements OnInit {
     this.size.set(Number(query.get('size') ?? 20) || 20);
     this.status.set(query.get('status') ?? '');
     this.triggerMode.set(query.get('triggerMode') ?? '');
+    this.search.set(query.get('q') ?? '');
+    this.sortField.set(query.get('sort') ?? 'sent_at');
+    this.sortDirection.set((query.get('dir') as 'asc' | 'desc') ?? 'desc');
     this.load();
   }
 
   load(): void {
     this.loading.set(true);
-    this.api.listEmails({ page: this.page(), size: this.size(), status: this.status(), trigger_mode: this.triggerMode() })
+    this.api.listEmails({ page: this.page(), size: this.size(), status: this.status(), trigger_mode: this.triggerMode(), q: this.search() })
       .subscribe({
         next: (response) => {
           this.loading.set(false);
-          this.rows.set(response.data?.items ?? []);
+          this.rows.set(this.sortRows(response.data?.items ?? []));
           this.total.set(response.data?.total_items ?? 0);
+          this.restoreDrawer();
         },
         error: (error) => {
           this.loading.set(false);
@@ -116,11 +135,35 @@ export class MailLogComponent implements OnInit {
       });
   }
 
-  patchQuery(): void {
+  private sortRows(items: EmailLog[]): EmailLog[] {
+    const field = this.sortField();
+    const direction = this.sortDirection();
+    return [...items].sort((left, right) => {
+      const a = (left as unknown as Record<string, unknown>)[field];
+      const b = (right as unknown as Record<string, unknown>)[field];
+      const compare = String(a ?? '').localeCompare(String(b ?? ''), undefined, { numeric: true });
+      return direction === 'asc' ? compare : -compare;
+    });
+  }
+
+  private restoreDrawer(): void {
+    const emailLogId = this.nav.query().get('emailLogId');
+    if (!this.detailOpen() || !emailLogId) {
+      return;
+    }
+    const row = this.rows().find((item) => item.email_log_id === emailLogId);
+    if (row) {
+      this.selected.set(row);
+    }
+  }
+
+  patchQuery(patch: Record<string, string | number | null> = {}): void {
     this.nav.patchQuery({
       page: this.page(), size: this.size(), status: this.status() || null,
-      triggerMode: this.triggerMode() || null,
-    }, '/apps/document-template/emails');
+      triggerMode: this.triggerMode() || null, q: this.search() || null,
+      sort: this.sortField(), dir: this.sortDirection(),
+      ...patch,
+    }, '/emails');
   }
 
   onStatus(value: string): void {
@@ -132,6 +175,16 @@ export class MailLogComponent implements OnInit {
 
   onTrigger(value: string): void {
     this.triggerMode.set(value);
+    this.page.set(0);
+    this.patchQuery();
+    this.load();
+  }
+
+  onSearch(value: string): void {
+    this.search.set(value);
+  }
+
+  onSearchCommit(): void {
     this.page.set(0);
     this.patchQuery();
     this.load();
@@ -150,6 +203,13 @@ export class MailLogComponent implements OnInit {
     this.load();
   }
 
+  onSort(change: { field: string; direction: 'asc' | 'desc' }): void {
+    this.sortField.set(change.field);
+    this.sortDirection.set(change.direction);
+    this.rows.set(this.sortRows(this.rows()));
+    this.patchQuery();
+  }
+
   onOrder(order: string[]): void {
     this.order.set(order);
     this.persist();
@@ -160,13 +220,23 @@ export class MailLogComponent implements OnInit {
     this.persist();
   }
 
+  private defaultHidden(): string[] {
+    return typeof window !== 'undefined' && window.innerWidth < 768
+      ? ['provider_message_id', 'retry_count', 'sent_at']
+      : [];
+  }
+
   private persist(): void {
     localStorage.setItem(PREFS_KEY, JSON.stringify({ order: this.order(), hidden: this.hidden() }));
   }
 
   openDetail(row: EmailLog): void {
     this.selected.set(row);
-    this.detailOpen.set(true);
+    this.nav.patchQuery({ drawer: 'email', emailLogId: row.email_log_id }, '/emails');
+  }
+
+  closeDrawer(): void {
+    this.nav.patchQuery({ drawer: null, emailLogId: null }, '/emails');
   }
 
   resend(row: EmailLog): void {
@@ -179,9 +249,16 @@ export class MailLogComponent implements OnInit {
     });
   }
 
+  filterByCell(row: EmailLog): void {
+    this.onSearch(row.subject ?? '');
+    this.onSearchCommit();
+  }
+
   contextItems = (row: EmailLog): ContextMenuItem[] => [
-    { id: 'detail', labelKey: 'doctpl.context.viewEmail', icon: 'mail', action: () => this.openDetail(row) },
-    { id: 'resend', labelKey: 'doctpl.context.resend', icon: 'send', action: () => this.resend(row) },
+    { id: 'doctpl-emails-context-detail', labelKey: 'doctpl.context.viewEmail', icon: 'mail', action: () => this.openDetail(row) },
+    { id: 'doctpl-emails-context-resend', labelKey: 'doctpl.context.resend', icon: 'send', action: () => this.resend(row) },
+    { id: 'doctpl-emails-context-filter', labelKey: 'doctpl.context.filterByCell', icon: 'filter', action: () => this.filterByCell(row) },
+    { id: 'doctpl-emails-context-sort', labelKey: 'doctpl.context.sortByColumn', icon: 'columns', action: () => this.onSort({ field: 'sent_at', direction: this.sortDirection() === 'asc' ? 'desc' : 'asc' }) },
   ];
 
   rowActions(row: EmailLog): void {
@@ -202,17 +279,22 @@ export class MailLogComponent implements OnInit {
   }
 
   recipients(row: EmailLog): string {
-    return (row.to_addresses ?? []).join(', ');
+    const values = row.to_addresses ?? [];
+    return values.length ? values.join(', ') : this.i18n.t('doctpl.common.none');
+  }
+
+  providerMessage(row: EmailLog): string {
+    return maskId(row.provider_message_id ?? '', 10);
   }
 
   cellValue(row: EmailLog, key: string): string {
     const value = (row as unknown as Record<string, unknown>)[key];
-    if (value == null || value === '') return '—';
-    if (key === 'sent_at') return new Date(String(value)).toLocaleString();
+    if (value == null || value === '') return this.i18n.t('doctpl.common.none');
+    if (key === 'sent_at') return this.formatDate(String(value));
     return String(value);
   }
 
   formatDate(value: string | null | undefined): string {
-    return value ? new Date(value).toLocaleString() : '—';
+    return value ? new Date(value).toLocaleString() : this.i18n.t('doctpl.common.none');
   }
 }

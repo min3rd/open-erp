@@ -1,4 +1,4 @@
-<div class="op-doctpl-root flex h-full min-h-0 flex-col bg-surface-muted text-ink">
+<div id="doctpl-app-root" class="op-doctpl-root flex h-full min-h-0 flex-col bg-surface-muted pb-[env(safe-area-inset-bottom)] text-ink">
   @if (view() === 'studio') {
     <app-doctpl-studio [templateId]="studioTemplateId()" [isMobile]="isMobile()"></app-doctpl-studio>
   } @else if (view() === 'verify') {
@@ -10,52 +10,55 @@
           <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-default bg-surface-muted text-accent">
             <app-icon name="file-text" size="sm"></app-icon>
           </span>
-          <div class="hidden min-w-0 lg:block">
-            <div class="truncate text-sm font-semibold leading-tight">{{ 'PLUGIN_DOCTPL_TITLE' | translate }}</div>
-            <div class="truncate text-[11px] leading-tight text-muted">{{ 'PLUGIN_DOCTPL_SUBTITLE' | translate }}</div>
+          <div class="hidden min-w-0 lg:flex lg:items-center lg:gap-1">
+            <span class="truncate text-sm font-semibold leading-tight">{{ 'PLUGIN_DOCTPL_TITLE' | translate }}</span>
+            <app-icon id="doctpl-app-info" name="info" size="xs" class="text-muted"
+                      [title]="'doctpl.tooltip.app.about' | translate"
+                      [attr.aria-label]="'doctpl.tooltip.app.about' | translate"></app-icon>
           </div>
         </div>
 
         <nav class="ms-1 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto" role="tablist"
              [attr.aria-label]="'PLUGIN_DOCTPL_TITLE' | translate">
-          <button type="button" role="tab" [attr.aria-selected]="tab() === 'templates'"
-                  class="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors"
+          <button id="doctpl-app-tab-templates" type="button" role="tab" [attr.aria-selected]="tab() === 'templates'"
+                  class="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors"
                   [class]="tab() === 'templates' ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:border-default hover:text-ink'"
-                  (click)="setTab('templates')">
+                  [title]="'doctpl.tab.templates' | translate" (click)="setTab('templates')">
             <app-icon name="file-text" size="xs"></app-icon>
-            <span>{{ 'doctpl.tab.templates' | translate }}</span>
+            <span class="hidden sm:inline">{{ 'doctpl.tab.templates' | translate }}</span>
           </button>
-          <button type="button" role="tab" [attr.aria-selected]="tab() === 'outputs'"
-                  class="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors"
+          <button id="doctpl-app-tab-outputs" type="button" role="tab" [attr.aria-selected]="tab() === 'outputs'"
+                  class="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors"
                   [class]="tab() === 'outputs' ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:border-default hover:text-ink'"
-                  (click)="setTab('outputs')">
+                  [title]="'doctpl.tab.outputs' | translate" (click)="setTab('outputs')">
             <app-icon name="download" size="xs"></app-icon>
-            <span>{{ 'doctpl.tab.outputs' | translate }}</span>
+            <span class="hidden sm:inline">{{ 'doctpl.tab.outputs' | translate }}</span>
           </button>
-          <button type="button" role="tab" [attr.aria-selected]="tab() === 'emails'"
-                  class="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors"
+          <button id="doctpl-app-tab-emails" type="button" role="tab" [attr.aria-selected]="tab() === 'emails'"
+                  class="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors"
                   [class]="tab() === 'emails' ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:border-default hover:text-ink'"
-                  (click)="setTab('emails')">
+                  [title]="'doctpl.tab.emails' | translate" (click)="setTab('emails')">
             <app-icon name="mail" size="xs"></app-icon>
-            <span>{{ 'doctpl.tab.emails' | translate }}</span>
+            <span class="hidden sm:inline">{{ 'doctpl.tab.emails' | translate }}</span>
           </button>
-          <button type="button" role="tab" [attr.aria-selected]="tab() === 'batch-jobs'"
-                  class="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors"
+          <button id="doctpl-app-tab-batch-jobs" type="button" role="tab" [attr.aria-selected]="tab() === 'batch-jobs'"
+                  class="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors"
                   [class]="tab() === 'batch-jobs' ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:border-default hover:text-ink'"
-                  (click)="setTab('batch-jobs')">
+                  [title]="'doctpl.tab.batchJobs' | translate" (click)="setTab('batch-jobs')">
             <app-icon name="layers" size="xs"></app-icon>
-            <span>{{ 'doctpl.tab.batchJobs' | translate }}</span>
+            <span class="hidden sm:inline">{{ 'doctpl.tab.batchJobs' | translate }}</span>
           </button>
-          <button type="button" role="tab" [attr.aria-selected]="tab() === 'settings'"
-                  class="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors"
+          <button id="doctpl-app-tab-settings" type="button" role="tab" [attr.aria-selected]="tab() === 'settings'"
+                  class="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors"
                   [class]="tab() === 'settings' ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:border-default hover:text-ink'"
-                  (click)="setTab('settings')">
+                  [title]="'doctpl.tab.settings' | translate" (click)="setTab('settings')">
             <app-icon name="settings" size="xs"></app-icon>
-            <span>{{ 'doctpl.tab.settings' | translate }}</span>
+            <span class="hidden sm:inline">{{ 'doctpl.tab.settings' | translate }}</span>
           </button>
         </nav>
 
-        <button type="button" class="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-default bg-surface text-muted hover:bg-surface-muted hover:text-ink"
+        <button id="doctpl-app-btn-refresh" type="button"
+                class="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-default bg-surface text-muted hover:bg-surface-muted hover:text-ink"
                 [title]="'doctpl.action.refresh' | translate" [attr.aria-label]="'doctpl.action.refresh' | translate"
                 (click)="setTab(tab())">
           <app-icon name="refresh-cw" size="xs"></app-icon>
@@ -86,12 +89,14 @@
 
   @if (ui.toast(); as toast) {
     <div class="doctpl-no-print pointer-events-none fixed bottom-4 end-4 z-[80]">
-      <div class="pointer-events-auto flex max-w-sm items-start gap-2 border px-3 py-2 text-xs shadow-lg"
+      <div id="doctpl-app-toast"
+           class="pointer-events-auto flex max-w-sm items-start gap-2 border px-3 py-2 text-xs shadow-lg"
            [class]="toast.kind === 'error' ? 'border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200' : toast.kind === 'success' ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'border-default bg-surface text-ink'"
            role="status" aria-live="polite">
         <app-icon [name]="toast.kind === 'error' ? 'alert-triangle' : toast.kind === 'success' ? 'check' : 'help-circle'" size="xs"></app-icon>
         <span class="min-w-0 break-words">{{ toastMessage(toast.code, toast.params) }}</span>
-        <button type="button" class="ms-auto text-muted hover:text-ink" [attr.aria-label]="'COMMON_CLOSE' | translate" (click)="ui.clear()">
+        <button id="doctpl-app-toast-close" type="button" class="ms-auto min-h-10 min-w-10 text-muted hover:text-ink sm:min-h-0 sm:min-w-0"
+                [attr.aria-label]="'COMMON_CLOSE' | translate" (click)="ui.clear()">
           <app-icon name="x" size="xs"></app-icon>
         </button>
       </div>

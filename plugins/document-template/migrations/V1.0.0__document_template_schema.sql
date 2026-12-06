@@ -233,7 +233,8 @@ CREATE TABLE IF NOT EXISTS plg_doctpl_output_revocations (
     snapshot_id UUID NOT NULL REFERENCES plg_doctpl_output_snapshots (id),
     reason TEXT NOT NULL,
     revoked_by UUID NOT NULL,
-    revoked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    revoked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_doctpl_revocation_snapshot ON plg_doctpl_output_revocations (tenant_id, snapshot_id);
 

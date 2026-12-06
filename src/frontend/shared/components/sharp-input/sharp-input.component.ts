@@ -10,7 +10,10 @@ import { FormsModule } from '@angular/forms';
   host: { class: 'block' }
 })
 export class SharpInputComponent {
-  id = input<string>(`input-${Math.random().toString(36).substring(2, 7)}`);
+  /** Explicit stable id forwarded to the single native `<input>` (preferred). */
+  inputId = input<string>('');
+  /** Legacy alias kept for backwards compatibility; new code must use `inputId`. */
+  id = input<string>('');
   label = input<string>('');
   type = input<string>('text');
   placeholder = input<string>('');

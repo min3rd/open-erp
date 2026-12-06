@@ -1,19 +1,23 @@
-<section class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted">
+<section id="doctpl-outputs-root" class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted">
   <div class="shrink-0 border-b border-default bg-surface px-3 py-2">
     <div class="flex flex-wrap items-center gap-2">
-      <div class="relative min-w-[200px] flex-1">
+      <div class="relative min-w-[180px] flex-1">
         <app-icon name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
-        <input type="search" class="h-8 w-full border border-default bg-surface ps-7 pe-2 text-xs"
-               [placeholder]="'doctpl.searchOutputs' | translate" [value]="search()"
-               (input)="onSearch($any($event.target).value)" (change)="load()">
+        <input id="doctpl-outputs-search" type="search" class="h-10 w-full border border-default bg-surface ps-7 pe-2 text-xs sm:h-8"
+               [placeholder]="'doctpl.searchOutputs' | translate" [attr.aria-label]="'doctpl.searchOutputs' | translate"
+               [value]="search()" (input)="onSearch($any($event.target).value)" (change)="onSearchCommit()">
       </div>
-      <app-sharp-select class="w-28" [id]="'output-format'" [label]="'doctpl.table.format' | translate" [options]="formatOptions" [value]="format()"
+      <app-sharp-select class="w-28" [inputId]="'doctpl-outputs-filter-format'" [label]="'doctpl.table.format' | translate" [options]="formatOptions" [value]="format()"
                         (valueChange)="onFormat($event)"></app-sharp-select>
-      <app-sharp-select class="w-40" [id]="'output-action'" [label]="'doctpl.table.action' | translate" [options]="actionOptions" [value]="actionMode()"
+      <app-sharp-select class="w-40" [inputId]="'doctpl-outputs-filter-action'" [label]="'doctpl.table.action' | translate" [options]="actionOptions" [value]="actionMode()"
                         (valueChange)="onAction($event)"></app-sharp-select>
       <app-table-columns [columns]="columnOptions" [order]="order()" [hidden]="hidden()"
+                         [buttonId]="'doctpl-outputs-btn-columns'" [panelId]="'doctpl-outputs-columns-panel'"
+                         [itemIdPrefix]="'doctpl-outputs-columns'"
                          (orderChange)="onOrder($event)" (hiddenChange)="onHidden($event)"></app-table-columns>
-      <button type="button" class="inline-flex h-8 items-center gap-1 border border-default bg-surface px-2 text-xs"
+      <button id="doctpl-outputs-btn-refresh" type="button"
+              class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
+              [title]="'doctpl.action.refresh' | translate" [attr.aria-label]="'doctpl.action.refresh' | translate"
               (click)="load()">
         <app-icon name="refresh-cw" size="xs"></app-icon>
       </button>
@@ -22,34 +26,49 @@
       <span>{{ total() }} {{ 'doctpl.unit.outputs' | translate }}</span>
       <label class="ms-auto flex items-center gap-1">
         <span>{{ 'doctpl.table.rowsPerPage' | translate }}</span>
-        <select class="h-7 border border-default bg-surface px-1 text-xs text-ink" [value]="size()" (change)="onSize(+$any($event.target).value)">
+        <select id="doctpl-outputs-size" class="h-10 min-w-10 border border-default bg-surface px-1 text-xs text-ink sm:h-7 sm:min-w-0"
+                [value]="size()" [attr.aria-label]="'doctpl.table.rowsPerPage' | translate" (change)="onSize(+$any($event.target).value)">
           @for (option of pageSizeOptions; track option) {
-            <option [value]="option">{{ option }}</option>
+            <option [value]="option" [selected]="option === size()">{{ option }}</option>
           }
         </select>
       </label>
     </div>
     @if (error()) {
-      <div class="mt-2 border border-red-300 bg-red-50 px-2 py-1 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">{{ error() | translate }}</div>
+      <div id="doctpl-outputs-error" class="mt-2 flex items-center gap-2 border border-red-300 bg-red-50 px-2 py-1 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+        <span [title]="error()">{{ error() | doctplError }}</span>
+        <button id="doctpl-outputs-btn-retry" type="button" class="ms-auto min-h-10 underline sm:min-h-0" (click)="load()">{{ 'COMMON_RETRY' | translate }}</button>
+      </div>
     }
   </div>
   <div class="doctpl-table-scroll min-h-0 flex-1 overflow-auto px-3 py-2">
-    <app-table [columns]="visibleColumns()" [rows]="filteredRows()" [loading]="loading()"
+    <app-table [tableId]="'doctpl-outputs-table'" [columns]="visibleColumns()" [rows]="filteredRows()" [loading]="loading()"
                [emptyKey]="'doctpl.empty.outputs'" [contextMenuItems]="contextItems"
                [sortField]="sortField()" [sortDirection]="sortDirection()" (sortChange)="onSort($event)">
       <ng-template #row let-row>
-        <tr class="cursor-pointer hover:bg-surface-muted/70" (dblclick)="openDetail(row)">
+        <tr class="cursor-pointer hover:bg-surface-muted/70" [id]="'doctpl-outputs-row-' + row.snapshot_id" (dblclick)="openDetail(row)">
           @for (column of visibleColumns(); track column.key) {
             @if (column.key === 'output_format') {
-              <td class="px-2 py-1.5"><app-badge variant="default">{{ row.output_format }}</app-badge></td>
+              <td class="px-2 py-1.5"><app-badge variant="default" [badgeId]="'doctpl-outputs-row-' + row.snapshot_id + '-format'">{{ row.output_format | doctplLabel:'format' }}</app-badge></td>
             } @else if (column.key === 'action_mode') {
-              <td class="px-2 py-1.5"><app-badge [variant]="statusVariant(row.action_mode)">{{ ('enum.doctpl_action.' + row.action_mode) | translate }}</app-badge></td>
+              <td class="px-2 py-1.5"><app-badge [badgeId]="'doctpl-outputs-row-' + row.snapshot_id + '-action'" [variant]="statusVariant(row.action_mode)">{{ row.action_mode | doctplLabel:'action' }}</app-badge></td>
             } @else if (column.key === 'watermark_applied') {
-              <td class="px-2 py-1.5"><app-badge [variant]="watermarkVariant(row.watermark_applied)">{{ row.watermark_applied }}</app-badge></td>
+              <td class="px-2 py-1.5"><app-badge [badgeId]="'doctpl-outputs-row-' + row.snapshot_id + '-watermark'" [variant]="watermarkVariant(row.watermark_applied)">{{ row.watermark_applied | doctplLabel:'watermark':{n: row.copy_number} }}</app-badge></td>
+            } @else if (column.key === 'copy_number') {
+              <td class="px-2 py-1.5 text-[11px]">{{ row.copy_number | doctplLabel:'copy' }}</td>
             } @else if (column.key === 'sha256_hash') {
-              <td class="px-2 py-1.5 font-mono text-[10px]">{{ row.sha256_hash.slice(0, 16) }}…</td>
+              <td class="px-2 py-1.5 font-mono text-[10px]" [title]="row.sha256_hash">{{ shaShort(row.sha256_hash) }}</td>
             } @else if (column.key === 'created_at') {
               <td class="px-2 py-1.5 text-[10px] text-muted">{{ formatDate(row.created_at) }}</td>
+            } @else if (column.key === 'actions') {
+              <td class="px-2 py-1.5 text-end">
+                <button [id]="'doctpl-outputs-row-' + row.snapshot_id + '-actions'" type="button"
+                        class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:min-h-8 sm:min-w-8"
+                        [title]="'doctpl.tooltip.table.rowActions' | translate" [attr.aria-label]="'COMMON_ACTIONS' | translate"
+                        (click)="$event.stopPropagation(); rowActions(row)">
+                  <app-icon name="more-vertical" size="sm"></app-icon>
+                </button>
+              </td>
             } @else {
               <td class="px-2 py-1.5 text-[11px]">{{ cellValue(row, column.key) }}</td>
             }
@@ -59,56 +78,97 @@
     </app-table>
   </div>
   <footer class="shrink-0 border-t border-default bg-surface px-3 py-1.5">
-    <app-pagination [page]="page()" [size]="size()" [totalItems]="total()" [totalPages]="totalPages()"
+    <app-pagination [paginationId]="'doctpl-outputs-pagination'" [page]="page()" [size]="size()" [totalItems]="total()" [totalPages]="totalPages()"
                     [pageSizeOptions]="pageSizeOptions" (pageChange)="onPage($event)" (pageSizeChange)="onSize($event)"></app-pagination>
   </footer>
   <app-context-menu></app-context-menu>
 </section>
 
-<app-drawer [isOpen]="detailOpen()" [title]="'doctpl.drawer.outputDetail' | translate" width="w-screen max-w-2xl"
-            (close)="detailOpen.set(false)">
-  @if (selected(); as row) {
+<app-drawer [panelId]="'doctpl-output-drawer'" [isOpen]="detailOpen()" [title]="'doctpl.drawer.outputDetail' | translate" width="w-screen max-w-2xl"
+            (close)="closeDrawer()">
+  @if (detailLoading()) {
+    <div class="p-6 text-center text-xs text-muted">{{ 'COMMON_LOADING' | translate }}</div>
+  } @else if (selected(); as row) {
     <div class="min-h-0 flex-1 overflow-auto p-3">
       <div class="grid gap-2 sm:grid-cols-2">
         <div class="border border-default bg-surface p-2 text-xs">
           <div class="text-[10px] uppercase text-muted">{{ 'doctpl.table.documentCode' | translate }}</div>
-          <div class="font-mono">{{ row.source_doc_code || '—' }}</div>
+          <div class="font-mono">{{ row.source_doc_code || ('doctpl.common.none' | translate) }}</div>
         </div>
         <div class="border border-default bg-surface p-2 text-xs">
           <div class="text-[10px] uppercase text-muted">{{ 'doctpl.table.template' | translate }}</div>
-          <div class="font-mono">{{ row.template_code || '—' }} · v{{ row.template_version_number }}</div>
+          <div class="font-mono">{{ row.template_code || ('doctpl.common.none' | translate) }} · v{{ row.template_version_number }}</div>
         </div>
         <div class="border border-default bg-surface p-2 text-xs">
           <div class="text-[10px] uppercase text-muted">{{ 'doctpl.table.format' | translate }}</div>
-          <div>{{ row.output_format }} · {{ row.action_mode }}</div>
+          <div>{{ row.output_format | doctplLabel:'format' }} · {{ row.action_mode | doctplLabel:'action' }}</div>
         </div>
         <div class="border border-default bg-surface p-2 text-xs">
           <div class="text-[10px] uppercase text-muted">{{ 'doctpl.table.watermark' | translate }}</div>
-          <div>{{ row.watermark_applied }} · {{ row.copy_number }}</div>
+          <div>{{ row.watermark_applied | doctplLabel:'watermark':{n: row.copy_number} }} · {{ row.copy_number | doctplLabel:'copy' }}</div>
+        </div>
+        <div class="border border-default bg-surface p-2 text-xs">
+          <div class="text-[10px] uppercase text-muted">{{ 'doctpl.table.entityType' | translate }}</div>
+          <div class="font-mono">{{ row.source_entity_type || ('doctpl.common.none' | translate) }}</div>
+        </div>
+        <div class="border border-default bg-surface p-2 text-xs">
+          <div class="text-[10px] uppercase text-muted">{{ 'doctpl.table.createdAt' | translate }}</div>
+          <div>{{ formatDate(row.created_at) }}</div>
         </div>
       </div>
       <div class="mt-2 border border-default bg-surface p-2 text-xs">
-        <div class="text-[10px] uppercase text-muted">{{ 'doctpl.table.sha256' | translate }}</div>
-        <div class="break-all font-mono">{{ row.sha256_hash }}</div>
-        <button type="button" class="mt-1 inline-flex h-7 items-center gap-1 border border-default px-2 text-[11px]"
+        <div class="flex items-center gap-1 text-[10px] uppercase text-muted">
+          <span>{{ 'doctpl.table.sha256' | translate }}</span>
+          <app-icon name="info" size="xs" [title]="'doctpl.tooltip.output.sha256' | translate"
+                    [attr.aria-label]="'doctpl.tooltip.output.sha256' | translate"></app-icon>
+        </div>
+        <div class="break-all font-mono text-[11px]">{{ row.sha256_hash }}</div>
+        <button id="doctpl-outputs-drawer-copy-sha" type="button" class="mt-1 inline-flex min-h-10 items-center gap-1 border border-default px-2 text-[11px] sm:min-h-7"
                 (click)="copySha(row)">
           <app-icon name="copy" size="xs"></app-icon>
           {{ 'doctpl.context.copySha' | translate }}
         </button>
       </div>
       <div class="mt-2 border border-default bg-surface p-2">
-        <div class="mb-1 text-[10px] uppercase text-muted">{{ 'doctpl.table.provenance' | translate }}</div>
-        <pre class="doctpl-json max-h-56 overflow-auto">{{ row.provenance_manifest | json }}</pre>
+        <div class="mb-1 flex items-center gap-1 text-[10px] uppercase text-muted">
+          <span>{{ 'doctpl.table.provenance' | translate }}</span>
+          <app-icon name="info" size="xs" [title]="'doctpl.tooltip.output.provenance' | translate"
+                    [attr.aria-label]="'doctpl.tooltip.output.provenance' | translate"></app-icon>
+        </div>
+        @if (provenancePairs().length) {
+          <table class="w-full text-[11px]">
+            <thead class="bg-surface-muted text-[10px] uppercase text-muted">
+              <tr>
+                <th class="px-1.5 py-1 text-start">{{ 'doctpl.output.provenanceKey' | translate }}</th>
+                <th class="px-1.5 py-1 text-start">{{ 'doctpl.output.provenanceValue' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-default">
+              @for (pair of provenancePairs(); track pair.key) {
+                <tr>
+                  <td class="px-1.5 py-1 font-mono text-muted">{{ pair.key }}</td>
+                  <td class="px-1.5 py-1">{{ pair.value }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <details class="mt-1.5">
+            <summary class="cursor-pointer text-[10px] text-muted">{{ 'doctpl.common.technicalInfo' | translate }}</summary>
+            <pre class="doctpl-json mt-1 max-h-56 overflow-auto text-[10px]">{{ row.provenance_manifest | json }}</pre>
+          </details>
+        } @else {
+          <div class="text-[11px] text-muted">{{ 'doctpl.common.none' | translate }}</div>
+        }
       </div>
     </div>
   }
   <div drawer-footer class="bg-transparent flex items-center gap-2">
     @if (selected(); as row) {
-      <app-sharp-button variant="primary" (clicked)="download(row)">
+      <app-sharp-button variant="primary" [buttonId]="'doctpl-outputs-drawer-download'" (clicked)="download(row)">
         <app-icon name="download" size="xs"></app-icon>
         {{ 'doctpl.action.download' | translate }}
       </app-sharp-button>
     }
-    <app-sharp-button variant="secondary" (clicked)="detailOpen.set(false)">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+    <app-sharp-button variant="secondary" [buttonId]="'doctpl-outputs-drawer-close'" (clicked)="closeDrawer()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
   </div>
 </app-drawer>

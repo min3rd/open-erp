@@ -1,9 +1,10 @@
-<div class="rounded-container border border-default bg-surface">
-  <table class="w-full text-xs border-collapse">
+<div class="rounded-container border border-default bg-surface" [attr.id]="tableId() ? tableId() + '-wrapper' : null">
+  <table class="w-full text-xs border-collapse" [attr.id]="tableId() || null">
     <thead class="sticky top-0 z-10 rounded-t-container bg-surface-muted">
       <tr>
         @for (column of columns(); track column.key) {
           <th
+            [attr.id]="columnId(column.key)"
             [class]="headerClasses(column) + (column.sortable ? ' cursor-pointer select-none hover:text-ink' : '')"
             [style.width]="column.width || 'auto'"
             [attr.aria-sort]="column.sortable && sortField() === column.key
@@ -11,10 +12,12 @@
               : null"
             (click)="sortColumn(column)"
           >
-            {{ column.labelKey | translate }}
-            @if (sortIndicator(column); as indicator) {
-              <span class="ms-1 font-mono">{{ indicator }}</span>
-            }
+            <span class="inline-flex items-center gap-1">
+              {{ column.labelKey | translate }}
+              @if (sortIndicator(column); as indicator) {
+                <app-icon [name]="indicator === 'asc' ? 'chevron-up' : 'chevron-down'" size="xs" [decorative]="true"></app-icon>
+              }
+            </span>
           </th>
         }
       </tr>
@@ -26,13 +29,13 @@
     >
       @if (loading()) {
         <tr>
-          <td [attr.colspan]="columns().length" class="px-2 py-6 text-center text-muted">
+          <td [attr.id]="tableId() ? tableId() + '-loading' : null" [attr.colspan]="columns().length" class="px-2 py-6 text-center text-muted">
             {{ 'COMMON_LOADING' | translate }}
           </td>
         </tr>
       } @else if (!rows().length) {
         <tr>
-          <td [attr.colspan]="columns().length" class="px-2 py-6 text-center text-muted">
+          <td [attr.id]="tableId() ? tableId() + '-empty' : null" [attr.colspan]="columns().length" class="px-2 py-6 text-center text-muted">
             {{ emptyKey() | translate }}
           </td>
         </tr>

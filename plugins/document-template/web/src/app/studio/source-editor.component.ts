@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 import {
   BadgeComponent,
   ColorVariant,
   DrawerComponent,
+  I18nService,
   IconComponent,
   SelectOption,
   SharpButtonComponent,
@@ -21,8 +23,10 @@ import {
   MergeJoinType,
   MergeMissingPolicy,
 } from '../models/doctpl.model';
+import { DoctplErrorPipe, DoctplLabelPipe } from '../pipes/doctpl-label.pipe';
 import { DoctplService } from '../services/doctpl.service';
 import { DoctplUiService } from '../services/doctpl-ui.service';
+import { safeIdPart } from '../services/doctpl-display.util';
 
 interface SourceForm {
   source_key: string;
@@ -51,6 +55,8 @@ interface SourceForm {
     CommonModule,
     FormsModule,
     TranslatePipe,
+    DoctplLabelPipe,
+    DoctplErrorPipe,
     BadgeComponent,
     DrawerComponent,
     IconComponent,
@@ -61,7 +67,8 @@ interface SourceForm {
 })
 export class SourceEditorComponent implements OnInit, OnChanges {
   private api = inject(DoctplService);
-  private ui = inject(DoctplUiService);
+  readonly ui = inject(DoctplUiService);
+  private i18n = inject(I18nService);
 
   @Input() open = false;
   @Input() templateId = '';
@@ -83,6 +90,8 @@ export class SourceEditorComponent implements OnInit, OnChanges {
   readonly previewLoading = signal(false);
 
   readonly steps = [1, 2, 3, 4, 5];
+  /** Exposed so dotted `field_id` values become selector-safe DOM ids. */
+  readonly safeIdPart = safeIdPart;
 
   readonly formatterOptions: SelectOption[] = [
     { value: '', labelKey: 'doctpl.formatter.none' },
@@ -95,13 +104,13 @@ export class SourceEditorComponent implements OnInit, OnChanges {
   ];
 
   readonly joinOptions: SelectOption[] = [
-    { value: 'LEFT', labelKey: 'doctpl.join.left' },
-    { value: 'INNER', labelKey: 'doctpl.join.inner' },
+    { value: 'LEFT', labelKey: 'enum.doctpl_join.LEFT' },
+    { value: 'INNER', labelKey: 'enum.doctpl_join.INNER' },
   ];
 
   readonly missingOptions: SelectOption[] = [
-    { value: 'EMPTY', labelKey: 'doctpl.missing.empty' },
-    { value: 'FAIL', labelKey: 'doctpl.missing.fail' },
+    { value: 'EMPTY', labelKey: 'enum.doctpl_missing.EMPTY' },
+    { value: 'FAIL', labelKey: 'enum.doctpl_missing.FAIL' },
   ];
 
   readonly filteredCatalog = computed(() => {
@@ -138,17 +147,33 @@ export class SourceEditorComponent implements OnInit, OnChanges {
   }
 
   loadCatalog(): void {
+    void this.loadAllCatalog();
+  }
+
+  /** Pages through the catalog until every source is loaded (no fixed size). */
+  private async loadAllCatalog(): Promise<void> {
     this.catalogLoading.set(true);
-    this.api.dataSourceCatalog({ size: 100 }).subscribe({
-      next: (response) => {
-        this.catalogLoading.set(false);
-        this.catalog.set(response.data?.items ?? []);
-      },
-      error: () => {
-        this.catalogLoading.set(false);
-        this.ui.error('doctpl.error.load');
-      },
-    });
+    const pageSize = 100;
+    const collected: DataSourceCatalogItem[] = [];
+    let page = 0;
+    try {
+      while (true) {
+        const response = await firstValueFrom(this.api.dataSourceCatalog({ page, size: pageSize }));
+        const items = response.data?.items ?? [];
+        collected.push(...items);
+        const totalPages = response.data?.total_pages ?? 0;
+        if (!items.length || items.length < pageSize || (totalPages > 0 && page + 1 >= totalPages)) {
+          break;
+        }
+        page += 1;
+      }
+      this.catalog.set(collected);
+      this.catalogLoading.set(false);
+    } catch {
+      this.catalogLoading.set(false);
+      this.catalog.set([]);
+      this.ui.error('doctpl.error.load');
+    }
   }
 
   private prefillFromSource(source: MergeDataSourceDescriptor): void {
@@ -359,9 +384,21 @@ export class SourceEditorComponent implements OnInit, OnChanges {
 
   previewValue(row: Record<string, unknown>, key: string): string {
     const value = row[key];
-    if (value == null) return '—';
+    if (value == null) return this.i18n.t('doctpl.common.none');
     if (typeof value === 'object') return JSON.stringify(value);
     return String(value);
+  }
+
+  schemaHashShort(): string {
+    const hash = this.form()?.schema_hash ?? '';
+    return hash ? `${hash.slice(0, 12)}…` : this.i18n.t('doctpl.common.none');
+  }
+
+  copySchemaHash(): void {
+    const hash = this.form()?.schema_hash;
+    if (hash) {
+      void this.ui.copy(hash, 'doctpl.toast.copyTechnical');
+    }
   }
 
   sourceKindLabel(kind: string): string {

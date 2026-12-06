@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, Input, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
 import {
   BadgeComponent,
   DrawerComponent,
+  I18nService,
   IconComponent,
   SelectOption,
   SharpButtonComponent,
@@ -13,19 +14,25 @@ import {
   TranslatePipe,
 } from '@shared';
 import { DOCUMENT_FORMATS, DocumentFormat, TemplateSummary } from '../models/doctpl.model';
+import { DoctplLabelPipe } from '../pipes/doctpl-label.pipe';
 import { DoctplService } from '../services/doctpl.service';
 import { DoctplUiService } from '../services/doctpl-ui.service';
+import { maskId } from '../services/doctpl-display.util';
+
+const QUERY_KEYS = ['doctplDrawer', 'doctplStep', 'doctplRecordId', 'doctplTemplateId', 'doctplFormat'];
 
 /**
  * Reusable cross-plugin drawer: mounted on document screens through the
  * `core.document.print-actions` slot. Accepts entityType/recordId/branchId and
  * exposes preview, PDF download and email actions without cross-plugin REST.
+ * Route state is namespaced (`doctplDrawer`) so it never overrides the host
+ * screen's own `drawer` query (AC-19).
  */
 @Component({
   selector: 'app-doctpl-output-drawer',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, TranslatePipe, BadgeComponent, DrawerComponent,
+    CommonModule, FormsModule, TranslatePipe, DoctplLabelPipe, BadgeComponent, DrawerComponent,
     IconComponent, SharpButtonComponent, SharpSelectComponent,
   ],
   templateUrl: './output-drawer.component.html',
@@ -33,7 +40,8 @@ import { DoctplUiService } from '../services/doctpl-ui.service';
 export class OutputDrawerComponent implements OnInit {
   private api = inject(DoctplService);
   private sanitizer = inject(DomSanitizer);
-  private ui = inject(DoctplUiService);
+  readonly ui = inject(DoctplUiService);
+  private i18n = inject(I18nService);
 
   @Input() entityType = '';
   @Input() recordId = '';
@@ -56,7 +64,7 @@ export class OutputDrawerComponent implements OnInit {
   readonly emailBody = signal('');
   readonly sending = signal(false);
 
-  readonly formatOptions: SelectOption[] = DOCUMENT_FORMATS.map((format) => ({ value: format, label: format }));
+  readonly formatOptions: SelectOption[] = DOCUMENT_FORMATS.map((format) => ({ value: format, labelKey: `enum.doctpl_format.${format}` }));
   readonly selectedTemplate = computed(() =>
     this.templates().find((template) => template.template_id === this.selectedTemplateId()) ?? null);
   readonly selectedVersionId = computed(() => this.selectedTemplate()?.active_version_id ?? '');
@@ -64,6 +72,7 @@ export class OutputDrawerComponent implements OnInit {
     value: template.template_id,
     label: `${template.name} · ${template.template_code}`,
   })));
+  readonly recordLabel = computed(() => maskId(this.recordId));
 
   ngOnInit(): void {
     this.stepSignal.set(this.step);
@@ -71,32 +80,60 @@ export class OutputDrawerComponent implements OnInit {
     if (this.templateId) {
       this.selectedTemplateId.set(this.templateId);
     }
-    this.drawerOpen.set(this.open);
+    this.readQuery();
+    this.drawerOpen.set(this.open || this.drawerOpen());
     this.loadTemplates();
   }
 
+  @HostListener('window:popstate')
+  onPopState(): void {
+    const wasOpen = this.drawerOpen();
+    this.readQuery();
+    if (this.drawerOpen() && !wasOpen) {
+      void this.preview();
+    }
+  }
+
   loadTemplates(): void {
-    this.api.listTemplates({
-      entity_type: this.entityType,
-      status: 'ACTIVE',
-      size: 100,
-    }).subscribe({
-      next: (response) => {
+    void this.loadAllTemplates();
+  }
+
+  private async loadAllTemplates(): Promise<void> {
+    const pageSize = 100;
+    const collected: TemplateSummary[] = [];
+    let page = 0;
+    try {
+      while (true) {
+        const response = await firstValueFrom(this.api.listTemplates({
+          entity_type: this.entityType,
+          status: 'ACTIVE',
+          page,
+          size: pageSize,
+        }));
         const items = response.data?.items ?? [];
-        this.templates.set(items);
-        if (!this.selectedTemplateId() && items.length) {
-          this.selectedTemplateId.set(items[0].template_id);
+        collected.push(...items);
+        const totalPages = response.data?.total_pages ?? 0;
+        if (!items.length || items.length < pageSize || (totalPages > 0 && page + 1 >= totalPages)) {
+          break;
         }
-        if (this.drawerOpen()) {
-          void this.preview();
-        }
-      },
-      error: () => this.templates.set([]),
-    });
+        page += 1;
+      }
+      this.templates.set(collected);
+      if (!this.selectedTemplateId() && collected.length) {
+        this.selectedTemplateId.set(collected[0].template_id);
+      }
+      this.syncQuery();
+      if (this.drawerOpen()) {
+        void this.preview();
+      }
+    } catch {
+      this.templates.set([]);
+    }
   }
 
   openDrawer(): void {
     this.drawerOpen.set(true);
+    this.syncQuery();
     if (!this.templates().length) {
       this.loadTemplates();
     } else {
@@ -107,10 +144,24 @@ export class OutputDrawerComponent implements OnInit {
   closeDrawer(): void {
     this.drawerOpen.set(false);
     this.releasePreview();
+    this.syncQuery();
+  }
+
+  onTemplateChange(templateId: string): void {
+    this.selectedTemplateId.set(templateId);
+    this.syncQuery();
+    void this.preview();
+  }
+
+  onFormatChange(format: DocumentFormat): void {
+    this.selectedFormat.set(format);
+    this.syncQuery();
+    void this.preview();
   }
 
   setStep(step: 'preview' | 'email'): void {
     this.stepSignal.set(step);
+    this.syncQuery();
   }
 
   async preview(): Promise<void> {
@@ -176,8 +227,8 @@ export class OutputDrawerComponent implements OnInit {
       to,
       cc: [],
       bcc: [],
-      subject: this.emailSubject() || this.selectedTemplate()?.name || 'Document',
-      body_html: this.emailBody() || '<p>Vui lòng xem tệp đính kèm.</p>',
+      subject: this.emailSubject() || this.selectedTemplate()?.name || this.i18n.t('doctpl.email.defaultSubject'),
+      body_html: this.emailBody() || this.i18n.t('doctpl.email.defaultBody'),
       extra_attachment_keys: [],
       idempotency_key: crypto.randomUUID(),
       runtime_params: { branch_id: this.branchId || null },
@@ -210,5 +261,49 @@ export class OutputDrawerComponent implements OnInit {
     }
     this.previewBlobUrl.set('');
     this.previewUrl.set(null);
+  }
+
+  // --------------------------------------------------------- route state
+  private readQuery(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const query = new URLSearchParams(window.location.search);
+    if (query.get('doctplDrawer') !== 'doc-output') {
+      return;
+    }
+    this.drawerOpen.set(true);
+    this.stepSignal.set(query.get('doctplStep') === 'email' ? 'email' : 'preview');
+    const template = query.get('doctplTemplateId');
+    if (template) {
+      this.selectedTemplateId.set(template);
+    }
+    const format = query.get('doctplFormat') as DocumentFormat | null;
+    if (format && DOCUMENT_FORMATS.includes(format)) {
+      this.selectedFormat.set(format);
+    }
+    const record = query.get('doctplRecordId');
+    if (record && !this.recordId) {
+      this.recordId = record;
+    }
+  }
+
+  private syncQuery(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const url = new URL(window.location.href);
+    if (this.drawerOpen()) {
+      url.searchParams.set('doctplDrawer', 'doc-output');
+      url.searchParams.set('doctplStep', this.stepSignal());
+      if (this.recordId) url.searchParams.set('doctplRecordId', this.recordId); else url.searchParams.delete('doctplRecordId');
+      if (this.selectedTemplateId()) url.searchParams.set('doctplTemplateId', this.selectedTemplateId()); else url.searchParams.delete('doctplTemplateId');
+      url.searchParams.set('doctplFormat', this.selectedFormat());
+    } else {
+      for (const key of QUERY_KEYS) {
+        url.searchParams.delete(key);
+      }
+    }
+    window.history.replaceState(window.history.state, '', url.toString());
   }
 }

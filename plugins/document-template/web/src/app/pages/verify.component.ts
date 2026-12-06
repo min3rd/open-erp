@@ -1,18 +1,20 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { BadgeComponent, ColorVariant, IconComponent, SharpButtonComponent, TranslatePipe } from '@shared';
+import { BadgeComponent, ColorVariant, I18nService, IconComponent, SharpButtonComponent, TranslatePipe } from '@shared';
 import { QrVerifyResult } from '../models/doctpl.model';
+import { DoctplErrorPipe, DoctplLabelPipe } from '../pipes/doctpl-label.pipe';
 import { DoctplService } from '../services/doctpl.service';
 
 @Component({
   selector: 'app-doctpl-verify',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, BadgeComponent, IconComponent, SharpButtonComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, DoctplLabelPipe, DoctplErrorPipe, BadgeComponent, IconComponent, SharpButtonComponent],
   templateUrl: './verify.component.html',
 })
 export class VerifyComponent implements OnInit {
   private api = inject(DoctplService);
+  private i18n = inject(I18nService);
 
   @Input() token = '';
 
@@ -59,6 +61,6 @@ export class VerifyComponent implements OnInit {
   }
 
   formatDate(value: string | null | undefined): string {
-    return value ? new Date(value).toLocaleString() : '—';
+    return value ? new Date(value).toLocaleString() : this.i18n.t('doctpl.common.none');
   }
 }

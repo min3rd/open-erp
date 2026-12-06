@@ -1,38 +1,49 @@
 <div class="relative inline-block text-[11px]">
   <button
     type="button"
+    [attr.id]="buttonId() || null"
     (click)="open.set(!open())"
-    class="inline-flex items-center gap-1 border border-default bg-surface px-2 py-1 text-ink cursor-pointer"
-    [attr.aria-label]="'attendance.table.columns' | translate"
-    [title]="'attendance.table.columns' | translate"
+    class="inline-flex min-h-10 min-w-10 items-center justify-center gap-1 border border-default bg-surface px-2 py-1 text-ink cursor-pointer sm:min-h-0"
+    [attr.aria-expanded]="open()"
+    [attr.aria-label]="'COMMON_COLUMNS' | translate"
+    [title]="'COMMON_COLUMNS' | translate"
   >
     <app-icon name="settings" size="xs" [decorative]="true" />
-    <span>{{ 'attendance.table.columns' | translate }}</span>
+    <span class="hidden sm:inline">{{ 'COMMON_COLUMNS' | translate }}</span>
   </button>
   @if (open()) {
-    <div class="absolute right-0 z-30 mt-1 w-56 border border-default bg-surface p-2 shadow-lg">
+    <div [attr.id]="panelId() || null" class="absolute end-0 z-30 mt-1 w-60 border border-default bg-surface p-2 shadow-lg">
       @for (column of ordered(); track column.key) {
         <div class="flex items-center gap-1 py-0.5">
           <input
             type="checkbox"
+            [attr.id]="itemId(column.key, 'toggle')"
             [checked]="!isHidden(column.key)"
             (change)="toggle(column.key)"
             [attr.aria-label]="column.labelKey | translate"
-            class="h-3 w-3"
+            class="h-4 w-4 sm:h-3 sm:w-3"
           />
           <span class="min-w-0 flex-1 truncate text-ink">{{ column.labelKey | translate }}</span>
           <button
             type="button"
+            [attr.id]="itemId(column.key, 'up')"
             (click)="move(column.key, -1)"
-            class="border border-default px-1 text-[10px] text-ink cursor-pointer"
-            [title]="'attendance.table.move_up' | translate"
-          >&uarr;</button>
+            class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default text-ink cursor-pointer sm:min-h-0 sm:min-w-0 sm:px-1"
+            [title]="'COMMON_UP' | translate"
+            [attr.aria-label]="'COMMON_UP' | translate"
+          >
+            <app-icon name="chevron-up" size="xs" [decorative]="true" />
+          </button>
           <button
             type="button"
+            [attr.id]="itemId(column.key, 'down')"
             (click)="move(column.key, 1)"
-            class="border border-default px-1 text-[10px] text-ink cursor-pointer"
-            [title]="'attendance.table.move_down' | translate"
-          >&darr;</button>
+            class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default text-ink cursor-pointer sm:min-h-0 sm:min-w-0 sm:px-1"
+            [title]="'COMMON_DOWN' | translate"
+            [attr.aria-label]="'COMMON_DOWN' | translate"
+          >
+            <app-icon name="chevron-down" size="xs" [decorative]="true" />
+          </button>
         </div>
       }
     </div>

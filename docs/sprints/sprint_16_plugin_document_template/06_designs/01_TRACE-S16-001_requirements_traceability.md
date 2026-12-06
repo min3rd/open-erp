@@ -2,8 +2,8 @@
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / trạng thái / phiên bản | TRACE-S16-001 / **Live QA baseline 1.0** (giữ nguyên cột thiết kế `0.4`; kết quả live tại Addendum 1d) / 1.0 |
-| Owner / reviewer / cập nhật | Solution Architect & Coordinator / QA + PM (REV-S16-001 1.3) / 2026-12-06 |
+| ID / trạng thái / phiên bản | TRACE-S16-001 / **Live QA baseline 1.0** (giữ nguyên cột thiết kế `0.4`; kết quả live tại Addendum 1d) / 1.0 + Addendum 1e (truy vết UI remediation 2026-12-06) |
+| Owner / reviewer / cập nhật | Solution Architect & Coordinator / QA + PM (REV-S16-001 2.0) / 2026-12-06 |
 | Đầu vào / đọc trước / đọc tiếp | [CONF-S16-001](../04_confirmation/01_CONF-S16-001_sprint_16_scope_and_ac.md) 1.1 (APPROVED), [OPENQ-S16-001](../04_confirmation/02_OPENQ-S16-001_pre_solution_gap_analysis.md) 1.0 (APPROVED) / [ANL-S16-001](../02_analysis/01_ANL-S16-001_document_template_workflows.md) 0.1 / [HANDOFF-S16-001](./02_HANDOFF-S16-001_design_to_dev_handoff.md) 1.0 |
 
 > Tài liệu đối chiếu 100% tiêu chí `AC-01`–`AC-22` (`CONF-S16-001` 1.1), 26 quyết định (`Q1`–`Q12` & `Q-S16-13`–`Q-S16-26`), `26 User Stories`, `18 Business Rules` và `10 Edge Cases` tới thiết kế Bước 05–06 (`v0.4`). Cột `Baseline/kết quả` trong mục 1 giữ nguyên trạng thái **tại thời điểm thiết kế `0.4`** (`Not Run`); kết quả QA live 2026-12-06 được ghi tại **Addendum 1d** và trong [TR-S16-001](../08_testing/01_TR-S16-001_sprint_16_qa.md) — báo cáo QA duy nhất của Sprint 16.
@@ -98,10 +98,39 @@ Các fixture IDs trên là placeholder thiết kế, chưa phải evidence nghi�
 
 - **PASS live** các luồng chính: registry/clone/resolve, Studio thiết kế, Data Source Designer, live preview PDF, upload Office trực tiếp, render PDF/DOCX/XLSX/HTML, signed URL, print/copy counter, email SMTP qua Mailpit, batch `MERGED_PDF`/`BULK_ZIP` ≤ 20, SoD, QR public `VALID`, Sticky Table/Context Menu, dual-mode 1440×1000 & 390×844.
 - **PARTIAL** (đã ghi trong tồn đọng): Office delegation proxy (fallback `DIRECT_UPLOAD_ONLY`), provider webhook email, batch > 20 async, PDF fixture fidelity, ảnh lớn/auto-resize (`TASK-S16-010`).
-- **Bằng chứng**: [TR-S16-001](../08_testing/01_TR-S16-001_sprint_16_qa.md) với 14 ảnh theo luồng tại `08_testing/evidence/`; [REV-S16-001](../09_review/01_REV-S16-001_sprint_16_dod_review.md) 1.3 PASS LIVE — DELIVERED (UI redesign, panel toggle).
+- **Bằng chứng tại thời điểm 1d**: TR-S16-001 bản 3.0 (bản hiện hành 4.3 nằm cùng file canonical) với 6 flow/22 ảnh nhúng; REV-S16-001 bản 1.4 (bản hiện hành 2.0) PASS LIVE — DELIVERED; 2 High đã sửa, route-state backlog `TASK-S16-011`. Kết quả remediation hiện hành xem mục 1f.
+
+## 1e. Addendum truy vết UI remediation (2026-12-06)
+
+Yêu cầu trực tiếp của Chủ dự án ngày 2026-12-06 (đọc hiểu nội dung, giảm label/subtitle, icon + tooltip, không lộ ID/key i18n) được PM phân loại là **thay đổi UI trong scope Sprint 16, không đổi nghiệp vụ/AC**. Các dòng dưới bổ sung đường truy vết sang thiết kế `DES-UI-S16-001` 0.5 và item remediation; **không thay đổi kết quả live tại mục 1d** và không chuyển `Not Run` thành Pass.
+
+| AC / bất biến | Nội dung remediation | Thiết kế (0.5) | Item | Cách QA kiểm |
+| :--- | :--- | :--- | :--- | :--- |
+| `AC-19` (i18n, Zero-Emoji, route-state) | 100% chuỗi đọc hiểu; không khóa i18n thô, enum thô, UUID thô; `en.json` 100% tiếng Anh; tooltip i18n | `DES-UI` 0.5 §1.1, §1.2, §2, §5 | `TASK-551`, `BUG-292` | `R-01..R-04`, `R-08`; kiểm `vi`/`en` trên từng màn hình |
+| `AC-18` (Data View, Sticky Table, Context Menu) | Bổ sung filter/sort/column visibility/order/page size + context menu cho 3 bảng Settings; giữ header/footer cố định; URL state | `DES-UI` 0.5 §3, §4.4, §2.3 | `TASK-551` | `R-05`, `R-06`; QA thao tác từng bảng Desktop/Mobile |
+| `AC-19` (Stable Element ID) | ID ổn định cho 100% phần tử tương tác/dữ liệu; inventory selector QA | `DES-UI` 0.5 §1.3, §4.0 | `TASK-551` | `R-05`; script chọn `#id` end-to-end |
+| `AC-19` (Route-Driven State) | Filter/search/page/size/sort/drawer/stepper lên URL; F5/Back/Forward; chống lặp prefix | `DES-UI` 0.5 §2.1–§2.4 | `TASK-551` (`BUG-289`, `BUG-290`) | Mở drawer/F5/Back; assert URL một prefix |
+| `AC-20` (Dual-mode) | Mobile 390x844 không tràn, touch `>= 40px`, 0 `console.error` | `DES-UI` 0.5 §4.3, §6 | `TASK-551` (`BUG-291`) | `R-06`, `R-07`; ảnh luồng end-to-end |
+
+**Giới hạn:** Addendum này chỉ là đường truy vết yêu cầu; nghiệm thu thực tế vẫn phụ thuộc QA retest TR-S16-001 4.0 và PM DoD. Không có phê duyệt DES 0.5 độc lập trong biên bản này.
+
+## 1f. Kết quả đóng UI remediation (2026-12-06)
+
+QA retest 5 vòng trên cùng TR canonical; version cuối **TR-S16-001 4.3 PASS**, PM DoD **REV-S16-001 2.0**. Không đổi AC/API/DB; kết quả live baseline tại mục 1d được giữ, các dòng remediation dưới đây là trạng thái nghiệm thu hiện hành.
+
+| AC / bất biến | Kết quả 4.3 | Bằng chứng | Item đã đóng |
+| :--- | :--- | :--- | :--- |
+| `AC-18` (Data View, Sticky Table, Context Menu) | **Pass** — 5 bảng chính + 3 bảng Settings; header/footer cố định; filter/sort/cột/cỡ trang/URL; context menu 6–7 mục + Esc | TR 4.3 Hình 1–4, 15, 17, 20 | `BUG-289`, `BUG-295` |
+| `AC-19` (i18n, Zero-Emoji, route-state, stable ID) | **Pass** — 0 khóa i18n thô, 0 enum thô, 0 UUID text/title/aria; `en` sạch; F5 khôi phục URL; `#id` slug chọn được | TR 4.3 Hình 7, 35, 37, 41 | `TASK-551`, `BUG-290/292/293/294/296/299/300` |
+| `AC-20` (Dual-mode, mobile) | **Pass** — 19 màn/trạng thái, 463 lượt control, 0 phần tử `< 40×40`; `scrollWidth=innerWidth=390`; 0 `console.error` | TR 4.3 ảnh `-v43` mobile | `BUG-291`, `BUG-297` |
+| Cột "CHỨNG TỪ" lỗi lô | **Pass** — `—` + mask 8 ký tự + copy; mã lỗi chỉ ở cột chi tiết | TR 4.3 `bug-298-*` | `BUG-298` |
+| Tooltip kỹ thuật | **Pass** — Job/template/provider/record ID chỉ mask; badge audit dùng nhãn dịch | TR 4.3 `bug-299-*`, `bug-300-*` | `BUG-299/300` |
+
+**Giới hạn còn lại:** F-03 Office upload, AC-22, K80/tem, batch >20 async, auto-resize ảnh và provider webhook `Not Run` do thiếu fixture/phạm vi; Back/Forward từng filter phụ thuộc Core host `replaceUrl:true`; server-side search tại `TASK-553`. Các mục này không chặn DoD UI và đã có owner/backlog.
 
 ## 3. Vấn đề mở & bước tiếp theo
 
-- **Đã xong**: `DR-S16-01..09` đóng ở mức tài liệu; Bước 07 (`07_items/`) và Bước 08 (`08_testing/`) đã hoàn tất; QA live PASS, PM DoD PASS LIVE — DELIVERED.
+- **Đã xong**: `DR-S16-01..09` đóng ở mức tài liệu; Bước 07 (`07_items/`), Bước 08 (`08_testing/`) và Bước 09 (`09_review/`) hoàn tất; QA 4.3 PASS, PM DoD 2.0 PASS — Ready for Owner Acceptance.
+- **UI remediation 2026-12-06**: `TASK-551` và `BUG-292`…`BUG-300` đã `Done (QA)`; 0 Critical/High/Medium/Low mở trong phạm vi. Kết quả nghiệm thu hiện hành tại mục 1e/1f và `TR-S16-001` 4.3; Chủ dự án xác nhận nghiệm thu là bước ký riêng.
 - **Hardening chuyển tiếp**: `TASK-S16-008` (Medium) và `TASK-S16-010` (Low) — xem mục 1d và REV-S16-001 §4.
 - **Rủi ro còn lại**: schema drift từ plugin consumer S13–S15 (validate allowlist khi họ đóng góp) và proxy S12 downtime (đã có fallback).

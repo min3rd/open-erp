@@ -4,16 +4,19 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { ContextMenuItem } from '../../models/context-menu.model';
 import { TableColumn } from '../../models/ui.model';
 import { ContextMenuService } from '../context-menu/context-menu.service';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-table',
   standalone: true,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, TranslatePipe, IconComponent],
   templateUrl: './table.component.html'
 })
 export class TableComponent {
   private contextMenu = inject(ContextMenuService);
 
+  /** Stable table id; header cells derive `<tableId>-col-<key>`. */
+  tableId = input<string>('');
   columns = input<TableColumn[]>([]);
   rows = input<any[]>([]);
   loading = input<boolean>(false);
@@ -33,11 +36,16 @@ export class TableComponent {
     return `${base} ${align}${mono}`;
   }
 
-  sortIndicator(column: TableColumn): string {
+  /** Sort direction for the icon (no text arrows inside templates). */
+  sortIndicator(column: TableColumn): 'asc' | 'desc' | '' {
     if (!column.sortable || this.sortField() !== column.key) {
       return '';
     }
-    return this.sortDirection() === 'asc' ? '↑' : '↓';
+    return this.sortDirection() === 'asc' ? 'asc' : 'desc';
+  }
+
+  columnId(key: string): string | null {
+    return this.tableId() ? `${this.tableId()}-col-${key}` : null;
   }
 
   sortColumn(column: TableColumn): void {

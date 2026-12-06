@@ -44,6 +44,8 @@ export class FilterStripComponent<T = string> {
 
   items = input.required<ReadonlyArray<FilterItem<T>>>();
   selectedId = input.required<T>();
+  /** Stable id prefix so multiple strips never share ids; `<prefix>-item-<key>`. */
+  idPrefix = input<string>('');
   selectedChange = output<T>();
 
   ariaLabel = input<string>('Filter options');
@@ -62,6 +64,11 @@ export class FilterStripComponent<T = string> {
     afterNextRender(() => {
       this.updateScrollState();
     });
+  }
+
+  itemId(id: T): string {
+    const key = String(id).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'all';
+    return this.idPrefix() ? `${this.idPrefix()}-item-${key}` : `filter-item-${key}`;
   }
 
   select(id: T): void {
@@ -129,7 +136,7 @@ export class FilterStripComponent<T = string> {
     }
     event.preventDefault();
     this.select(list[next].id);
-    const target = document.getElementById(`filter-item-${list[next].id}`);
+    const target = document.getElementById(this.itemId(list[next].id));
     target?.focus();
     target?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
   }

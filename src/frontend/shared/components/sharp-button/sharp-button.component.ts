@@ -10,6 +10,8 @@ import { IconComponent } from '../icon/icon.component';
   templateUrl: './sharp-button.component.html'
 })
 export class SharpButtonComponent {
+  /** Stable id forwarded to the single native `<button>`. */
+  buttonId = input<string>('');
   type = input<ButtonType | 'button' | 'submit' | 'reset'>(ButtonType.BUTTON);
   variant = input<ColorVariant | 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline'>(ColorVariant.PRIMARY);
   size = input<SizeVariant | 'sm' | 'md' | 'lg'>(SizeVariant.MD);

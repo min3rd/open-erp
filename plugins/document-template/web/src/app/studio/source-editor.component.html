@@ -1,11 +1,14 @@
-<app-drawer [isOpen]="open" [title]="(source ? 'doctpl.sources.editTitle' : 'doctpl.sources.addTitle') | translate"
+<app-drawer [panelId]="'doctpl-source-drawer'" [isOpen]="open" [title]="(source ? 'doctpl.sources.editTitle' : 'doctpl.sources.addTitle') | translate"
             width="w-screen max-w-4xl" (close)="closed.emit()">
   <div class="shrink-0 border-b border-default bg-surface">
-    <ol class="flex items-center gap-1 overflow-x-auto px-3 py-2.5">
+    <ol class="flex items-center gap-1 overflow-x-auto px-3 py-2">
       @for (item of steps; track item) {
-        <li class="flex shrink-0 items-center gap-1.5">
-          <span class="inline-flex h-7 w-7 items-center justify-center border text-xs font-semibold"
-                [class]="step === item ? 'border-accent bg-accent text-accent-contrast' : step > item ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200' : 'border-default bg-surface text-muted'">{{ item }}</span>
+        <li class="flex shrink-0 items-center gap-1">
+          <button [id]="'doctpl-source-step-' + item" type="button" class="inline-flex min-h-10 min-w-10 items-center justify-center border text-xs font-semibold disabled:opacity-50 sm:min-h-7 sm:min-w-7"
+                  [attr.aria-current]="step === item ? 'step' : null"
+                  [disabled]="item > step"
+                  [class]="step === item ? 'border-accent bg-accent text-accent-contrast' : step > item ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200' : 'border-default bg-surface text-muted'"
+                  (click)="stepChange.emit(item)">{{ item }}</button>
           <span class="hidden text-xs sm:inline" [class.font-semibold]="step === item" [class.text-ink]="step === item" [class.text-muted]="step !== item">
             {{ ('doctpl.sources.step' + item) | translate }}
           </span>
@@ -17,18 +20,18 @@
     </ol>
   </div>
 
-  <div class="min-h-0 flex-1 overflow-auto p-3">
+  <div class="min-h-0 flex-1 overflow-auto p-2.5">
     @if (step > 1) {
       <h2 class="mb-2 text-sm font-semibold text-ink">{{ ('doctpl.sources.step' + step) | translate }}</h2>
     }
 
     @if (step === 1) {
       <div class="mb-2 flex items-center gap-2">
-        <input type="search" class="h-9 flex-1 border border-default bg-surface px-2 text-xs outline-none focus:border-accent"
+        <input id="doctpl-source-catalog-search" type="search" class="h-10 flex-1 border border-default bg-surface px-2 text-xs outline-none focus:border-accent sm:h-9"
                [value]="search()" (input)="search.set($any($event.target).value)"
-               [placeholder]="'doctpl.sources.searchCatalog' | translate">
-        <button type="button" class="inline-flex h-9 items-center gap-1 border border-default bg-surface px-2.5 text-xs hover:bg-surface-muted"
-                [title]="'doctpl.action.refresh' | translate" (click)="loadCatalog()">
+               [placeholder]="'doctpl.sources.searchCatalog' | translate" [attr.aria-label]="'doctpl.sources.searchCatalog' | translate">
+        <button id="doctpl-source-btn-refresh-catalog" type="button" class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface hover:bg-surface-muted sm:h-9 sm:w-9"
+                [title]="'doctpl.action.refresh' | translate" [attr.aria-label]="'doctpl.action.refresh' | translate" (click)="loadCatalog()">
           <app-icon name="refresh-cw" size="xs"></app-icon>
         </button>
       </div>
@@ -38,21 +41,21 @@
         <div class="p-6 text-center text-xs text-muted">{{ 'COMMON_NO_DATA' | translate }}</div>
       } @else {
         <div class="grid gap-2 sm:grid-cols-2">
-          @for (item of filteredCatalog(); track item.named_query_id + item.plugin_key) {
-            <button type="button" class="flex min-h-[82px] flex-col items-start gap-1.5 border p-2.5 text-start"
+          @for (item of filteredCatalog(); track item.named_query_id + item.plugin_key; let index = $index) {
+            <button [id]="'doctpl-source-catalog-' + index" type="button" class="flex min-h-[82px] flex-col items-start gap-1 border p-2 text-start"
+                    [title]="'doctpl.tooltip.source.technical' | translate"
                     [class]="selectedCatalog()?.named_query_id === item.named_query_id ? 'border-accent bg-accent/5' : item.available ? 'border-default bg-surface hover:border-accent hover:bg-accent/5' : 'border-dashed border-default bg-surface-muted opacity-60'"
                     [disabled]="!item.available"
                     (click)="selectCatalog(item)">
               <div class="flex w-full items-center gap-1.5">
                 <app-icon [name]="item.source_kind === 'FORM' ? 'file-text' : item.source_kind === 'WORKFLOW' ? 'git-branch' : item.source_kind === 'PARAM' ? 'sliders' : 'database'" size="sm" class="text-muted"></app-icon>
                 <span class="truncate text-xs font-semibold">{{ item.display_name }}</span>
-                <app-badge class="ms-auto" [variant]="item.cardinality_hint === 'MANY' ? 'warning' : 'default'">{{ item.cardinality_hint }}</app-badge>
+                <app-badge class="ms-auto" [variant]="item.cardinality_hint === 'MANY' ? 'warning' : 'default'">{{ item.cardinality_hint | doctplLabel:'cardinality' }}</app-badge>
               </div>
-              <div class="w-full truncate font-mono text-[11px] text-muted">{{ item.plugin_key }} · {{ item.named_query_id }}</div>
-              <div class="flex items-center gap-1 text-[11px] text-muted">
-                <span>{{ item.entity_type }}</span>
+              <div class="flex w-full items-center gap-1 text-[11px] text-muted">
+                <span class="truncate">{{ item.source_kind | doctplLabel:'source_type' }}</span>
                 @if (!item.available) {
-                  <span class="ms-auto text-amber-600">{{ 'doctpl.sources.unavailable' | translate }}</span>
+                  <span class="ms-auto text-amber-600" [title]="item.unavailable_reason || ''">{{ 'doctpl.sources.unavailable' | translate }}</span>
                 } @else if (selectedCatalog()?.named_query_id === item.named_query_id) {
                   <span class="ms-auto inline-flex items-center text-accent" [attr.aria-label]="'COMMON_SELECT' | translate">
                     <app-icon name="check" size="xs"></app-icon>
@@ -66,53 +69,74 @@
     }
 
     @if (step === 2 && form(); as data) {
-      <div class="grid gap-3 sm:grid-cols-2">
+      <div class="grid gap-2 sm:grid-cols-2">
         <label class="block text-xs">
           <span class="mb-1 block font-medium text-muted">{{ 'doctpl.sources.sourceKey' | translate }}</span>
-          <input class="h-9 w-full border border-default bg-surface px-2 font-mono text-xs outline-none focus:border-accent"
+          <input id="doctpl-source-key" class="h-10 w-full border border-default bg-surface px-2 font-mono text-xs outline-none focus:border-accent sm:h-9"
                  maxlength="64" [value]="data.source_key" [disabled]="!!source"
                  (input)="patch({ source_key: $any($event.target).value })">
         </label>
-        <app-sharp-select [id]="'source-cardinality'" [label]="'doctpl.sources.cardinality' | translate"
+        <app-sharp-select [inputId]="'doctpl-source-cardinality'" [label]="'doctpl.sources.cardinality' | translate"
                           [options]="[{value:'ONE',labelKey:'enum.doctpl_cardinality.ONE'},{value:'MANY',labelKey:'enum.doctpl_cardinality.MANY'}]"
                           [value]="data.cardinality" (valueChange)="patch({ cardinality: $any($event) })"></app-sharp-select>
       </div>
-      <dl class="mt-3 grid gap-2 border border-default bg-surface p-3 text-xs sm:grid-cols-2">
-        <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.pluginLabel' | translate }}</dt><dd class="mt-0.5 font-mono">{{ data.plugin_key }}</dd></div>
-        <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.entityLabel' | translate }}</dt><dd class="mt-0.5 font-mono">{{ data.entity_type }}</dd></div>
-        <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.queryLabel' | translate }}</dt><dd class="mt-0.5 font-mono">{{ data.named_query_id }}</dd></div>
-        <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.queryVersion' | translate }}</dt><dd class="mt-0.5 font-mono">{{ data.query_version }}</dd></div>
-        <div class="sm:col-span-2"><dt class="text-[11px] text-muted">{{ 'doctpl.sources.schemaHash' | translate }}</dt><dd class="mt-0.5 truncate font-mono">{{ data.schema_hash }}</dd></div>
-      </dl>
+      <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+        <app-badge variant="default">{{ data.cardinality | doctplLabel:'cardinality' }}</app-badge>
+        <span class="font-mono">{{ data.source_key }}</span>
+        @if (selectedCatalog(); as selected) {
+          <span class="text-muted">{{ selected.display_name }}</span>
+        }
+      </div>
+      <details class="mt-2 border border-default bg-surface p-2 text-xs">
+        <summary class="cursor-pointer text-[11px] font-semibold text-muted">{{ 'doctpl.common.technicalInfo' | translate }}</summary>
+        <dl class="mt-1.5 grid gap-1.5 sm:grid-cols-2">
+          <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.pluginLabel' | translate }}</dt><dd class="mt-0.5 font-mono text-[11px]">{{ data.plugin_key }}</dd></div>
+          <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.entityLabel' | translate }}</dt><dd class="mt-0.5 font-mono text-[11px]">{{ data.entity_type }}</dd></div>
+          <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.queryLabel' | translate }}</dt><dd class="mt-0.5 truncate font-mono text-[11px]" [title]="data.named_query_id">{{ data.named_query_id }}</dd></div>
+          <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.queryVersion' | translate }}</dt><dd class="mt-0.5 font-mono text-[11px]">v{{ data.query_version }}</dd></div>
+          <div class="sm:col-span-2">
+            <dt class="text-[11px] text-muted">{{ 'doctpl.sources.schemaHash' | translate }}</dt>
+            <dd class="mt-0.5 flex items-center gap-1 font-mono text-[11px]">
+              <span [title]="data.schema_hash">{{ schemaHashShort() }}</span>
+              <button id="doctpl-source-copy-schema" type="button" class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default px-1.5 sm:min-h-7 sm:min-w-0"
+                      [title]="'doctpl.action.copyId' | translate" [attr.aria-label]="'doctpl.action.copyId' | translate" (click)="copySchemaHash()">
+                <app-icon name="copy" size="xs"></app-icon>
+              </button>
+            </dd>
+          </div>
+        </dl>
+      </details>
     }
 
     @if (step === 3 && form(); as data) {
       <div class="max-h-[58vh] overflow-auto border border-default">
-        <table class="w-full text-xs">
+        <table id="doctpl-source-fields-table" class="w-full text-xs">
           <thead class="sticky top-0 z-10 bg-surface-muted">
             <tr>
-              <th class="px-2 py-2 text-start text-[11px] uppercase tracking-wide text-muted">{{ 'doctpl.sources.fieldPath' | translate }}</th>
-              <th class="px-2 py-2 text-start text-[11px] uppercase tracking-wide text-muted">{{ 'doctpl.sources.alias' | translate }}</th>
-              <th class="px-2 py-2 text-start text-[11px] uppercase tracking-wide text-muted">{{ 'doctpl.sources.type' | translate }}</th>
-              <th class="px-2 py-2 text-start text-[11px] uppercase tracking-wide text-muted">{{ 'doctpl.sources.formatter' | translate }}</th>
+              <th id="doctpl-source-fields-table-col-fieldPath" class="px-2 py-1.5 text-start text-[11px] uppercase tracking-wide text-muted">{{ 'doctpl.sources.fieldPath' | translate }}</th>
+              <th id="doctpl-source-fields-table-col-alias" class="px-2 py-1.5 text-start text-[11px] uppercase tracking-wide text-muted">{{ 'doctpl.sources.alias' | translate }}</th>
+              <th id="doctpl-source-fields-table-col-type" class="px-2 py-1.5 text-start text-[11px] uppercase tracking-wide text-muted">{{ 'doctpl.sources.type' | translate }}</th>
+              <th id="doctpl-source-fields-table-col-formatter" class="px-2 py-1.5 text-start text-[11px] uppercase tracking-wide text-muted">{{ 'doctpl.sources.formatter' | translate }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-default">
             @for (field of data.field_schema; track field.field_id; let index = $index) {
-              <tr class="hover:bg-surface-muted/60">
+              <tr class="hover:bg-surface-muted/60" [id]="'doctpl-source-field-row-' + safeIdPart(field.field_id)" [attr.data-field-id]="field.field_id">
                 <td class="px-2 py-1.5 font-mono">{{ field.field_path }}</td>
                 <td class="px-2 py-1.5">
-                  <input class="h-8 w-full border border-default bg-surface px-1.5 font-mono text-xs outline-none focus:border-accent"
+                  <input [id]="'doctpl-source-alias-' + safeIdPart(field.field_id)" class="h-10 w-full border border-default bg-surface px-1.5 font-mono text-xs outline-none focus:border-accent sm:h-8"
+                         [attr.aria-label]="'doctpl.sources.alias' | translate"
                          [value]="field.alias" (input)="setAlias(index, $any($event.target).value)">
                 </td>
                 <td class="px-2 py-1.5">
-                  <app-badge variant="default">{{ field.field_type }}</app-badge>
+                  <app-badge variant="default">{{ field.field_type | doctplLabel:'field_type' }}</app-badge>
                   @if (field.sensitivity !== 'PUBLIC') {
-                    <app-badge variant="warning">{{ field.sensitivity }}</app-badge>
+                    <app-badge variant="warning">{{ field.sensitivity | doctplLabel:'sensitivity' }}</app-badge>
                   }
                 </td>
                 <td class="px-2 py-1.5">
-                  <select class="h-8 w-full border border-default bg-surface px-1 text-xs outline-none focus:border-accent"
+                  <select [id]="'doctpl-source-formatter-' + safeIdPart(field.field_id)" class="h-10 w-full border border-default bg-surface px-1 text-xs outline-none focus:border-accent sm:h-8"
+                          [attr.aria-label]="'doctpl.sources.formatter' | translate"
                           [value]="field.formatter ?? ''" (change)="setFormatter(index, $any($event.target).value)">
                     @for (option of formatterOptions; track option.value) {
                       <option [value]="option.value">{{ option.labelKey ? (option.labelKey | translate) : option.label }}</option>
@@ -127,41 +151,41 @@
     }
 
     @if (step === 4 && form(); as data) {
-      <div class="grid gap-3 sm:grid-cols-2">
+      <div class="grid gap-2 sm:grid-cols-2">
         @if (data.cardinality === 'MANY') {
-          <app-sharp-select [id]="'source-join'" [label]="'doctpl.sources.joinType' | translate"
+          <app-sharp-select [inputId]="'doctpl-source-join'" [label]="'doctpl.sources.joinType' | translate"
                             [options]="joinOptions" [value]="data.join_type"
                             (valueChange)="patch({ join_type: $any($event) })"></app-sharp-select>
-          <app-sharp-select [id]="'source-missing'" [label]="'doctpl.sources.onMissing' | translate"
+          <app-sharp-select [inputId]="'doctpl-source-missing'" [label]="'doctpl.sources.onMissing' | translate"
                             [options]="missingOptions" [value]="data.on_missing"
                             (valueChange)="patch({ on_missing: $any($event) })"></app-sharp-select>
           <label class="block text-xs">
             <span class="mb-1 block font-medium text-muted">{{ 'doctpl.sources.joinFrom' | translate }}</span>
-            <input class="h-9 w-full border border-default bg-surface px-2 font-mono text-xs outline-none focus:border-accent"
+            <input id="doctpl-source-join-from" class="h-10 w-full border border-default bg-surface px-2 font-mono text-xs outline-none focus:border-accent sm:h-9"
                    [value]="data.join_from" (input)="patch({ join_from: $any($event.target).value })">
           </label>
           <label class="block text-xs">
             <span class="mb-1 block font-medium text-muted">{{ 'doctpl.sources.joinTo' | translate }}</span>
-            <input class="h-9 w-full border border-default bg-surface px-2 font-mono text-xs outline-none focus:border-accent"
+            <input id="doctpl-source-join-to" class="h-10 w-full border border-default bg-surface px-2 font-mono text-xs outline-none focus:border-accent sm:h-9"
                    [value]="data.join_to" (input)="patch({ join_to: $any($event.target).value })">
           </label>
         } @else {
-          <app-sharp-select [id]="'source-missing-one'" [label]="'doctpl.sources.onMissing' | translate"
+          <app-sharp-select [inputId]="'doctpl-source-missing-one'" [label]="'doctpl.sources.onMissing' | translate"
                             [options]="missingOptions" [value]="data.on_missing"
                             (valueChange)="patch({ on_missing: $any($event) })"></app-sharp-select>
         }
         <label class="block text-xs">
           <span class="mb-1 block font-medium text-muted">{{ 'doctpl.sources.maxRows' | translate }}</span>
-          <input type="number" min="1" max="50000" class="h-9 w-full border border-default bg-surface px-2 text-xs outline-none focus:border-accent"
+          <input id="doctpl-source-max-rows" type="number" min="1" max="50000" class="h-10 w-full border border-default bg-surface px-2 text-xs outline-none focus:border-accent sm:h-9"
                  [value]="data.max_rows" (input)="patch({ max_rows: +$any($event.target).value })">
         </label>
         <label class="block text-xs">
           <span class="mb-1 block font-medium text-muted">{{ 'doctpl.sources.timeout' | translate }}</span>
-          <input type="number" min="200" max="30000" class="h-9 w-full border border-default bg-surface px-2 text-xs outline-none focus:border-accent"
+          <input id="doctpl-source-timeout" type="number" min="200" max="30000" class="h-10 w-full border border-default bg-surface px-2 text-xs outline-none focus:border-accent sm:h-9"
                  [value]="data.timeout_ms" (input)="patch({ timeout_ms: +$any($event.target).value })">
         </label>
         <label class="flex min-h-10 items-center gap-2 text-xs sm:col-span-2">
-          <input type="checkbox" [checked]="data.required" (change)="patch({ required: $any($event.target).checked })">
+          <input id="doctpl-source-required" type="checkbox" class="h-10 w-10 shrink-0 sm:h-4 sm:w-4" [checked]="data.required" (change)="patch({ required: $any($event.target).checked })">
           <span>{{ 'doctpl.sources.required' | translate }}</span>
         </label>
       </div>
@@ -169,15 +193,15 @@
 
     @if (step === 5 && form(); as data) {
       <div class="space-y-2">
-        <div class="flex flex-wrap items-center gap-2 border border-default bg-surface p-2.5 text-xs">
+        <div class="flex flex-wrap items-center gap-2 border border-default bg-surface p-2 text-xs">
           <app-badge variant="default">{{ data.source_key }}</app-badge>
-          <span class="font-mono text-[11px]">{{ data.named_query_id }}</span>
-          <span class="ms-auto text-muted">{{ data.cardinality }}</span>
+          <span class="text-muted">{{ data.source_kind | doctplLabel:'source_type' }}</span>
+          <span class="ms-auto">{{ data.cardinality | doctplLabel:'cardinality' }}</span>
         </div>
         @if (errors().length) {
-          <div class="border border-red-300 bg-red-50 p-2.5 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+          <div id="doctpl-source-errors" class="border border-red-300 bg-red-50 p-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
             @for (error of errors(); track error) {
-              <div class="flex items-center gap-1"><app-icon name="alert-triangle" size="xs"></app-icon><span>{{ error | translate }}</span></div>
+              <div class="flex items-center gap-1"><app-icon name="alert-triangle" size="xs"></app-icon><span [title]="error">{{ error | doctplError }}</span></div>
             }
           </div>
         }
@@ -187,7 +211,7 @@
           <div class="text-xs text-muted">{{ 'doctpl.sources.rowCount' | translate }}: {{ sample.row_count }}</div>
           @if (sample.sample_rows.length) {
             <div class="max-h-[48vh] overflow-auto border border-default">
-              <table class="w-full text-xs">
+              <table id="doctpl-source-preview-table" class="w-full text-xs">
                 <thead class="sticky top-0 bg-surface-muted">
                   <tr>
                     @for (column of previewColumns(); track column) {
@@ -216,15 +240,15 @@
 
   <div drawer-footer class="bg-transparent flex flex-wrap items-center gap-2">
     <span class="text-[11px] text-muted">{{ step }} / 5</span>
-    <app-sharp-button variant="ghost" class="ms-auto" (clicked)="closed.emit()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+    <app-sharp-button variant="ghost" class="ms-auto" [buttonId]="'doctpl-source-btn-cancel'" (clicked)="closed.emit()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
     @if (step > 1) {
-      <app-sharp-button variant="secondary" (clicked)="prev()">{{ 'COMMON_BACK' | translate }}</app-sharp-button>
+      <app-sharp-button variant="secondary" [buttonId]="'doctpl-source-btn-back'" (clicked)="prev()">{{ 'COMMON_BACK' | translate }}</app-sharp-button>
     }
     @if (step === 5) {
-      <app-sharp-button variant="outline" (clicked)="finish()">{{ 'COMMON_DONE' | translate }}</app-sharp-button>
-      <app-sharp-button variant="primary" [loading]="saving()" (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+      <app-sharp-button variant="outline" [buttonId]="'doctpl-source-btn-done'" (clicked)="finish()">{{ 'COMMON_DONE' | translate }}</app-sharp-button>
+      <app-sharp-button variant="primary" [buttonId]="'doctpl-source-btn-save'" [loading]="saving()" (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
     } @else {
-      <app-sharp-button variant="primary" [disabled]="!form()" (clicked)="next()">{{ 'COMMON_NEXT' | translate }}</app-sharp-button>
+      <app-sharp-button variant="primary" [buttonId]="'doctpl-source-btn-next'" [disabled]="!form()" (clicked)="next()">{{ 'COMMON_NEXT' | translate }}</app-sharp-button>
     }
   </div>
 </app-drawer>

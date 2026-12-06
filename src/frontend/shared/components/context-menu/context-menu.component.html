@@ -1,6 +1,7 @@
 @if (state(); as menu) {
   <div
     #panel
+    id="context-menu-panel"
     role="menu"
     [attr.aria-label]="menu.ariaLabelKey | translate"
     class="op-pop fixed z-[90] min-w-[160px] max-w-[280px] rounded-container border border-default bg-surface-raised py-1 shadow-panel"
@@ -9,6 +10,7 @@
       <button
         type="button"
         role="menuitem"
+        [attr.id]="item.id"
         [class]="itemClasses(item)"
         [attr.aria-disabled]="item.disabled ? 'true' : null"
         [attr.tabindex]="!item.disabled && i === activeIndex() ? 0 : -1"

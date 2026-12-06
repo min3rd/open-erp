@@ -1,48 +1,81 @@
-<section class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted">
+<section id="doctpl-settings-root" class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted">
   <div class="shrink-0 border-b border-default bg-surface px-3">
     <div class="flex items-center gap-1 overflow-x-auto">
       @for (item of ['mail','sod','brands','params']; track item) {
-        <button type="button" class="inline-flex min-h-9 items-center gap-1 border-b-2 px-2 text-xs"
+        <button [id]="'doctpl-settings-tab-' + item" type="button"
+                class="inline-flex min-h-10 min-w-10 items-center justify-center gap-1 border-b-2 px-2 text-xs sm:min-h-9"
                 [class]="tab() === item ? 'border-accent text-ink font-semibold' : 'border-transparent text-muted hover:text-ink'"
-                (click)="setTab($any(item))">
+                [attr.aria-selected]="tab() === item" (click)="setTab($any(item))">
           <app-icon [name]="item === 'mail' ? 'mail' : item === 'sod' ? 'shield' : item === 'brands' ? 'image' : 'sliders'" size="xs"></app-icon>
-          {{ ('doctpl.settings.tab.' + item) | translate }}
+          <span class="hidden sm:inline">{{ ('doctpl.settings.tab.' + item) | translate }}</span>
         </button>
       }
     </div>
   </div>
 
-  <div class="min-h-0 flex-1 overflow-auto p-3">
+  <div class="min-h-0 flex-1 overflow-auto p-2">
     @switch (tab()) {
       @case ('mail') {
-        <div class="mb-2 flex flex-wrap items-center gap-2">
-          <div>
-            <div class="text-xs font-semibold">{{ 'doctpl.settings.mail.title' | translate }}</div>
-            <div class="text-[10px] text-muted">{{ 'doctpl.settings.mail.hint' | translate }}</div>
+        <div class="mb-1.5 flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-semibold">{{ 'doctpl.settings.mail.title' | translate }}</span>
+            <app-icon name="info" size="xs" class="text-muted"
+                      [title]="'doctpl.tooltip.settings.mail' | translate"
+                      [attr.aria-label]="'doctpl.tooltip.settings.mail' | translate"></app-icon>
           </div>
-          <app-sharp-button class="ms-auto" size="sm" variant="primary" (clicked)="openChannel()">
+          <div class="relative min-w-[150px] flex-1">
+            <app-icon name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
+            <input id="doctpl-settings-mail-search" type="search" class="h-10 w-full border border-default bg-surface ps-7 pe-2 text-xs sm:h-8"
+                   [placeholder]="'COMMON_SEARCH' | translate" [attr.aria-label]="'COMMON_SEARCH' | translate"
+                   [value]="mailQ()" (input)="setMailFilter({ q: $any($event.target).value })">
+          </div>
+          <app-sharp-select class="w-36" [inputId]="'doctpl-settings-mail-filter-provider'" [label]="'doctpl.settings.provider' | translate"
+                            [options]="providerFilterOptions" [value]="mailProvider()" (valueChange)="setMailFilter({ provider: $event })"></app-sharp-select>
+          <app-sharp-select class="w-32" [inputId]="'doctpl-settings-mail-filter-scope'" [label]="'doctpl.table.scope' | translate"
+                            [options]="scopeFilterOptions" [value]="mailScope()" (valueChange)="setMailFilter({ scope: $event })"></app-sharp-select>
+          <app-sharp-select class="w-32" [inputId]="'doctpl-settings-mail-filter-status'" [label]="'doctpl.table.status' | translate"
+                            [options]="statusFilterOptions" [value]="mailStatus()" (valueChange)="setMailFilter({ status: $event })"></app-sharp-select>
+          <app-table-columns [columns]="mailColumnOptions" [order]="mailPrefs().order" [hidden]="mailPrefs().hidden"
+                             [buttonId]="'doctpl-settings-mail-btn-columns'" [panelId]="'doctpl-settings-mail-columns-panel'"
+                             [itemIdPrefix]="'doctpl-settings-mail-columns'"
+                             (orderChange)="onMailOrder($event)" (hiddenChange)="onMailHidden($event)"></app-table-columns>
+          <app-sharp-button size="sm" variant="primary" [buttonId]="'doctpl-settings-mail-btn-add'" (clicked)="openChannel()">
             <app-icon name="plus" size="xs"></app-icon>
             {{ 'doctpl.settings.mail.add' | translate }}
           </app-sharp-button>
         </div>
-        <div class="min-w-[820px]"><app-table [columns]="channelColumns" [rows]="channels()" [loading]="loading()" [emptyKey]="'doctpl.empty.mailChannels'">
+        <app-table [tableId]="'doctpl-settings-mail-table'" [columns]="visibleMailColumns()" [rows]="mailRows()" [loading]="loading()"
+                   [emptyKey]="'doctpl.empty.mailChannels'" [contextMenuItems]="mailContext"
+                   [sortField]="mailSort()" [sortDirection]="mailDir()" (sortChange)="setMailSort($event.field, $event.direction)">
           <ng-template #row let-row>
-            <tr class="hover:bg-surface-muted/70">
-              @for (column of channelColumns; track column.key) {
+            <tr class="hover:bg-surface-muted/70" [id]="'doctpl-settings-mail-row-' + row.id" (dblclick)="openChannel(row)">
+              @for (column of visibleMailColumns(); track column.key) {
                 @if (column.key === 'provider_type') {
-                  <td class="px-2 py-1.5"><app-badge variant="default">{{ row.provider_type }}</app-badge></td>
+                  <td class="px-2 py-1.5"><app-badge variant="default">{{ row.provider_type | doctplLabel:'provider' }}</app-badge></td>
+                } @else if (column.key === 'scope_level') {
+                  <td class="px-2 py-1.5 text-[11px]">{{ row.scope_level | doctplLabel:'scope' }}</td>
                 } @else if (column.key === 'status') {
-                  <td class="px-2 py-1.5"><app-badge [variant]="statusVariant(row.status)">{{ row.status }}</app-badge></td>
+                  <td class="px-2 py-1.5"><app-badge [variant]="statusVariant(row.status)">{{ (row.status === 'ACTIVE' ? true : false) | doctplLabel:'active' }}</app-badge></td>
+                } @else if (column.key === 'actions') {
+                  <td class="px-2 py-1.5 text-end">
+                    <button [id]="'doctpl-settings-mail-row-' + row.id + '-actions'" type="button"
+                            class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:min-h-8 sm:min-w-8"
+                            [title]="'doctpl.settings.mail.edit' | translate" [attr.aria-label]="'COMMON_ACTIONS' | translate"
+                            (click)="$event.stopPropagation(); openChannel(row)">
+                      <app-icon name="more-vertical" size="sm"></app-icon>
+                    </button>
+                  </td>
                 } @else if (column.key === 'webhook_url') {
                   <td class="px-2 py-1.5">
                     @if (row.webhook_url) {
-                      <button type="button" class="inline-flex h-7 max-w-full items-center gap-1 border border-default px-1.5 font-mono text-[10px]"
+                      <button [id]="'doctpl-settings-mail-row-' + row.id + '-webhook'" type="button"
+                              class="inline-flex min-h-10 max-w-full items-center gap-1 border border-default px-1.5 font-mono text-[10px] sm:min-h-7"
                               [title]="row.webhook_url" (click)="copyWebhook(row)">
                         <app-icon name="copy" size="xs"></app-icon>
-                        <span class="truncate">{{ channelValue(row, 'webhook_url') }}</span>
+                        <span class="truncate">{{ webhookShort(row.webhook_url) }}</span>
                       </button>
                     } @else {
-                      <span class="text-[11px] text-muted">—</span>
+                      <span class="text-[11px] text-muted">{{ 'doctpl.common.none' | translate }}</span>
                     }
                   </td>
                 } @else {
@@ -51,32 +84,45 @@
               }
             </tr>
           </ng-template>
-        </app-table></div>
-        <div class="mt-2 flex items-start gap-1.5 border border-default bg-surface p-2 text-[10px] text-muted">
-          <app-icon name="info" size="xs"></app-icon>
-          <span>{{ 'doctpl.settings.mail.smtpHint' | translate }}</span>
+        </app-table>
+        <div class="mt-1.5 flex items-center gap-2">
+          <app-pagination [paginationId]="'doctpl-settings-mail-pagination'" [page]="mailPage()" [size]="mailSize()"
+                          [totalItems]="filteredChannels().length" [totalPages]="mailTotalPages()"
+                          [pageSizeOptions]="[20, 50, 100, 200]"
+                          (pageChange)="mailPageChange($event)" (pageSizeChange)="mailSizeChange($event)"></app-pagination>
         </div>
       }
 
       @case ('sod') {
         @if (policy(); as current) {
           <div class="max-w-2xl space-y-2">
-            <div class="border border-default bg-surface p-3">
+            <div class="border border-default bg-surface p-2.5">
               <div class="flex items-center gap-2">
                 <app-icon name="shield" size="sm"></app-icon>
                 <span class="text-xs font-semibold">{{ 'doctpl.settings.sod.title' | translate }}</span>
-                <app-badge class="ms-auto" [variant]="current.sod_mode === 'ENFORCED' ? 'success' : 'warning'">{{ current.sod_mode }}</app-badge>
+                <app-icon name="info" size="xs" class="text-muted"
+                          [title]="'doctpl.tooltip.settings.sod' | translate"
+                          [attr.aria-label]="'doctpl.tooltip.settings.sod' | translate"></app-icon>
+                <app-badge class="ms-auto" [variant]="current.sod_mode === 'ENFORCED' ? 'success' : 'warning'">{{ current.sod_mode | doctplLabel:'sod_mode' }}</app-badge>
               </div>
-              <p class="mt-1 text-[11px] text-muted">{{ 'doctpl.settings.sod.hint' | translate }}</p>
-              <div class="mt-2 flex items-center gap-2 text-[11px]">
-                <span>{{ 'doctpl.settings.sod.approvers' | translate }}:</span>
-                <span class="font-mono font-semibold">{{ current.active_approver_count }}</span>
-                <span class="text-muted">{{ 'doctpl.settings.sod.canRelax' | translate }}: {{ current.can_relax_sod ? 'true' : 'false' }}</span>
+              <div class="mt-1.5 flex flex-wrap items-center gap-3 text-[11px]">
+                <span class="flex items-center gap-1">
+                  <app-icon name="user" size="xs"></app-icon>
+                  {{ 'doctpl.settings.sod.approvers' | translate }}:
+                  <span class="font-mono font-semibold">{{ current.active_approver_count }}</span>
+                </span>
+                <span class="flex items-center gap-1">
+                  {{ 'doctpl.settings.sod.canRelax' | translate }}:
+                  <span class="font-semibold">{{ current.can_relax_sod | doctplLabel:'yesno' }}</span>
+                  <app-icon name="info" size="xs" class="text-muted"
+                            [title]="'doctpl.tooltip.settings.sod.relax' | translate"
+                            [attr.aria-label]="'doctpl.tooltip.settings.sod.relax' | translate"></app-icon>
+                </span>
               </div>
-              <div class="mt-3 space-y-2">
+              <div class="mt-2 space-y-2">
                 <label class="block text-xs">
                   <span class="mb-1 block text-muted">{{ 'doctpl.settings.sod.mode' | translate }}</span>
-                  <select class="h-8 w-full border border-default bg-surface px-2 text-xs" [value]="policyMode()"
+                  <select id="doctpl-settings-sod-mode" class="h-10 w-full border border-default bg-surface px-2 text-xs sm:h-8" [value]="policyMode()"
                           [disabled]="!current.can_relax_sod && current.sod_mode === 'ENFORCED'"
                           (change)="policyMode.set($any($event.target).value)">
                     <option value="ENFORCED">{{ 'enum.doctpl_sod_mode.ENFORCED' | translate }}</option>
@@ -86,20 +132,20 @@
                 @if (policyMode() === 'RELAXED_SINGLE_APPROVER') {
                   <label class="block text-xs">
                     <span class="mb-1 block text-muted">{{ 'doctpl.settings.sod.reason' | translate }}</span>
-                    <textarea class="h-16 w-full border border-default bg-surface p-2 text-xs"
+                    <textarea id="doctpl-settings-sod-reason" class="h-16 w-full border border-default bg-surface p-2 text-xs"
                               [value]="policyReason()" (input)="policyReason.set($any($event.target).value)"
                               [placeholder]="'doctpl.settings.sod.reasonHint' | translate"></textarea>
                   </label>
                 }
-                <label class="flex items-center gap-2 text-xs">
-                  <input type="checkbox" [checked]="maskPublicVerify()" (change)="maskPublicVerify.set($any($event.target).checked)">
+                <label class="flex min-h-10 items-center gap-2 text-xs">
+                  <input id="doctpl-settings-sod-mask" type="checkbox" class="h-10 w-10 shrink-0 sm:h-4 sm:w-4" [checked]="maskPublicVerify()" (change)="maskPublicVerify.set($any($event.target).checked)">
                   <span>{{ 'doctpl.settings.sod.maskVerify' | translate }}</span>
                 </label>
-                <app-sharp-button variant="primary" [loading]="savingPolicy()" (clicked)="savePolicy()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+                <app-sharp-button variant="primary" [buttonId]="'doctpl-settings-sod-save'" [loading]="savingPolicy()" (clicked)="savePolicy()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
               </div>
             </div>
             @if (current.sod_mode === 'RELAXED_SINGLE_APPROVER') {
-              <div class="border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+              <div id="doctpl-settings-sod-warning" class="border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
                 {{ 'doctpl.settings.sod.relaxedWarning' | translate }}
                 @if (current.sod_relaxed_reason) { <div class="mt-1">{{ current.sod_relaxed_reason }}</div> }
               </div>
@@ -111,72 +157,136 @@
       }
 
       @case ('brands') {
-        <div class="mb-2 flex flex-wrap items-center gap-2">
-          <div>
-            <div class="text-xs font-semibold">{{ 'doctpl.settings.brands.title' | translate }}</div>
-            <div class="text-[10px] text-muted">{{ 'doctpl.settings.brands.hint' | translate }}</div>
+        <div class="mb-1.5 flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-semibold">{{ 'doctpl.settings.brands.title' | translate }}</span>
+            <app-icon name="info" size="xs" class="text-muted"
+                      [title]="'doctpl.tooltip.settings.brands' | translate"
+                      [attr.aria-label]="'doctpl.tooltip.settings.brands' | translate"></app-icon>
           </div>
-          <label class="ms-auto inline-flex min-h-8 cursor-pointer items-center gap-1 border border-accent bg-accent px-2 text-xs font-medium text-accent-contrast">
+          <div class="relative min-w-[150px] flex-1">
+            <app-icon name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
+            <input id="doctpl-settings-brands-search" type="search" class="h-10 w-full border border-default bg-surface ps-7 pe-2 text-xs sm:h-8"
+                   [placeholder]="'COMMON_SEARCH' | translate" [attr.aria-label]="'COMMON_SEARCH' | translate"
+                   [value]="brandQ()" (input)="setBrandFilter({ q: $any($event.target).value })">
+          </div>
+          <app-sharp-select class="w-36" [inputId]="'doctpl-settings-brands-filter-type'" [label]="'doctpl.settings.assetType' | translate"
+                            [options]="assetTypeOptions" [value]="brandType()" (valueChange)="setBrandFilter({ type: $event })"></app-sharp-select>
+          <app-sharp-select class="w-32" [inputId]="'doctpl-settings-brands-filter-status'" [label]="'doctpl.table.status' | translate"
+                            [options]="statusFilterOptions" [value]="brandStatus()" (valueChange)="setBrandFilter({ status: $event })"></app-sharp-select>
+          <app-table-columns [columns]="brandColumnOptions" [order]="brandPrefs().order" [hidden]="brandPrefs().hidden"
+                             [buttonId]="'doctpl-settings-brands-btn-columns'" [panelId]="'doctpl-settings-brands-columns-panel'"
+                             [itemIdPrefix]="'doctpl-settings-brands-columns'"
+                             (orderChange)="onBrandOrder($event)" (hiddenChange)="onBrandHidden($event)"></app-table-columns>
+          <label class="inline-flex min-h-10 cursor-pointer items-center gap-1 border border-accent bg-accent px-2 text-xs font-medium text-accent-contrast">
             <app-icon name="upload" size="xs"></app-icon>
             <span>{{ uploadingBrand() ? ('COMMON_LOADING' | translate) : ('doctpl.settings.brands.upload' | translate) }}</span>
-            <input type="file" class="hidden" accept="image/png,image/jpeg,image/svg+xml" (change)="uploadBrand($event)">
+            <input id="doctpl-settings-brands-upload" type="file" class="hidden" accept="image/png,image/jpeg,image/svg+xml" (change)="uploadBrand($event)">
           </label>
         </div>
-        <div class="min-w-[820px]"><app-table [columns]="brandColumns" [rows]="brands()" [emptyKey]="'doctpl.empty.brands'">
+        <app-table [tableId]="'doctpl-settings-brands-table'" [columns]="visibleBrandColumns()" [rows]="brandRows()"
+                   [emptyKey]="'doctpl.empty.brands'" [contextMenuItems]="brandContext"
+                   [sortField]="brandSort()" [sortDirection]="brandDir()" (sortChange)="setBrandSort($event.field, $event.direction)">
           <ng-template #row let-row>
-            <tr class="hover:bg-surface-muted/70">
-              @for (column of brandColumns; track column.key) {
+            <tr class="hover:bg-surface-muted/70" [id]="'doctpl-settings-brands-row-' + row.id" (dblclick)="openBrand(row)">
+              @for (column of visibleBrandColumns(); track column.key) {
                 @if (column.key === 'asset_type') {
-                  <td class="px-2 py-1.5"><app-badge variant="default">{{ row.asset_type }}</app-badge></td>
+                  <td class="px-2 py-1.5"><app-badge variant="default">{{ row.asset_type | doctplLabel:'asset_type' }}</app-badge></td>
+                } @else if (column.key === 'scope_level') {
+                  <td class="px-2 py-1.5 text-[11px]">{{ row.scope_level | doctplLabel:'scope' }}</td>
                 } @else if (column.key === 'status') {
-                  <td class="px-2 py-1.5"><app-badge [variant]="statusVariant(row.status)">{{ row.status }}</app-badge></td>
+                  <td class="px-2 py-1.5"><app-badge [variant]="statusVariant(row.status)">{{ (row.status === 'ACTIVE' ? true : false) | doctplLabel:'active' }}</app-badge></td>
+                } @else if (column.key === 'actions') {
+                  <td class="px-2 py-1.5 text-end">
+                    <button [id]="'doctpl-settings-brands-row-' + row.id + '-actions'" type="button"
+                            class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:min-h-8 sm:min-w-8"
+                            [title]="'doctpl.context.preview' | translate" [attr.aria-label]="'COMMON_ACTIONS' | translate"
+                            (click)="$event.stopPropagation(); openBrand(row)">
+                      <app-icon name="more-vertical" size="sm"></app-icon>
+                    </button>
+                  </td>
                 } @else {
-                  <td class="px-2 py-1.5 text-[11px]">{{ brandValue(row, column.key) }}</td>
+                  <td class="px-2 py-1.5 text-[11px]" [title]="column.key === 'sha256_hash' ? row.sha256_hash : ''">{{ brandValue(row, column.key) }}</td>
                 }
               }
             </tr>
           </ng-template>
-        </app-table></div>
+        </app-table>
+        <div class="mt-1.5">
+          <app-pagination [paginationId]="'doctpl-settings-brands-pagination'" [page]="brandPage()" [size]="brandSize()"
+                          [totalItems]="filteredBrands().length" [totalPages]="brandTotalPages()"
+                          [pageSizeOptions]="[20, 50, 100, 200]"
+                          (pageChange)="brandPageChange($event)" (pageSizeChange)="brandSizeChange($event)"></app-pagination>
+        </div>
       }
 
       @case ('params') {
-        <div class="mb-2">
-          <div class="text-xs font-semibold">{{ 'doctpl.settings.params.title' | translate }}</div>
-          <div class="text-[10px] text-muted">{{ 'doctpl.settings.params.hint' | translate }}</div>
+        <div class="mb-1.5 flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-semibold">{{ 'doctpl.settings.params.title' | translate }}</span>
+            <app-icon name="info" size="xs" class="text-muted"
+                      [title]="'doctpl.tooltip.settings.params' | translate"
+                      [attr.aria-label]="'doctpl.tooltip.settings.params' | translate"></app-icon>
+          </div>
+          <div class="relative min-w-[150px] flex-1">
+            <app-icon name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
+            <input id="doctpl-settings-params-search" type="search" class="h-10 w-full border border-default bg-surface ps-7 pe-2 text-xs sm:h-8"
+                   [placeholder]="'COMMON_SEARCH' | translate" [attr.aria-label]="'COMMON_SEARCH' | translate"
+                   [value]="paramQ()" (input)="setParamFilter({ q: $any($event.target).value })">
+          </div>
+          <app-sharp-select class="w-32" [inputId]="'doctpl-settings-params-filter-scope'" [label]="'doctpl.table.scope' | translate"
+                            [options]="scopeFilterOptions" [value]="paramScope()" (valueChange)="setParamFilter({ scope: $event })"></app-sharp-select>
+          <app-sharp-select class="w-32" [inputId]="'doctpl-settings-params-filter-active'" [label]="'doctpl.table.status' | translate"
+                            [options]="activeFilterOptions" [value]="paramActive()" (valueChange)="setParamFilter({ active: $event })"></app-sharp-select>
+          <app-table-columns [columns]="paramColumnOptions" [order]="paramPrefs().order" [hidden]="paramPrefs().hidden"
+                             [buttonId]="'doctpl-settings-params-btn-columns'" [panelId]="'doctpl-settings-params-columns-panel'"
+                             [itemIdPrefix]="'doctpl-settings-params-columns'"
+                             (orderChange)="onParamOrder($event)" (hiddenChange)="onParamHidden($event)"></app-table-columns>
         </div>
-        <div class="min-w-[820px]"><app-table [columns]="paramColumns" [rows]="params()" [emptyKey]="'doctpl.empty.params'">
+        <app-table [tableId]="'doctpl-settings-params-table'" [columns]="visibleParamColumns()" [rows]="paramRows()"
+                   [emptyKey]="'doctpl.empty.params'" [contextMenuItems]="paramContext"
+                   [sortField]="paramSort()" [sortDirection]="paramDir()" (sortChange)="setParamSort($event.field, $event.direction)">
           <ng-template #row let-row>
-            <tr class="hover:bg-surface-muted/70">
-              @for (column of paramColumns; track column.key) {
+            <tr class="hover:bg-surface-muted/70" [id]="'doctpl-settings-params-row-' + row.id">
+              @for (column of visibleParamColumns(); track column.key) {
                 @if (column.key === 'active') {
-                  <td class="px-2 py-1.5"><app-badge [variant]="row.active ? 'success' : 'default'">{{ row.active ? 'ACTIVE' : 'INACTIVE' }}</app-badge></td>
+                  <td class="px-2 py-1.5"><app-badge [variant]="row.active ? 'success' : 'default'">{{ row.active | doctplLabel:'active' }}</app-badge></td>
+                } @else if (column.key === 'scope_level') {
+                  <td class="px-2 py-1.5 text-[11px]">{{ row.scope_level | doctplLabel:'scope' }}</td>
                 } @else {
                   <td class="px-2 py-1.5 text-[11px]">{{ paramValue(row, column.key) }}</td>
                 }
               }
             </tr>
           </ng-template>
-        </app-table></div>
+        </app-table>
+        <div class="mt-1.5">
+          <app-pagination [paginationId]="'doctpl-settings-params-pagination'" [page]="paramPage()" [size]="paramSize()"
+                          [totalItems]="filteredParams().length" [totalPages]="paramTotalPages()"
+                          [pageSizeOptions]="[20, 50, 100, 200]"
+                          (pageChange)="paramPageChange($event)" (pageSizeChange)="paramSizeChange($event)"></app-pagination>
+        </div>
       }
     }
   </div>
+  <app-context-menu></app-context-menu>
 </section>
 
-<app-drawer [isOpen]="channelOpen()" [title]="(editingChannel() ? 'doctpl.settings.mail.edit' : 'doctpl.settings.mail.add') | translate"
-            width="w-screen max-w-lg" (close)="channelOpen.set(false)">
+<app-drawer [panelId]="'doctpl-settings-channel-drawer'" [isOpen]="channelOpen()" [title]="(editingChannel() ? 'doctpl.settings.mail.edit' : 'doctpl.settings.mail.add') | translate"
+            width="w-screen max-w-lg" (close)="closeChannel()">
   <div class="space-y-2 p-3">
     <div class="grid grid-cols-2 gap-2">
-      <app-sharp-select [id]="'mail-provider'" [label]="'doctpl.settings.provider' | translate"
+      <app-sharp-select [inputId]="'doctpl-settings-channel-provider'" [label]="'doctpl.settings.provider' | translate"
                         [options]="providerOptions" [value]="mailForm().provider_type"
                         (valueChange)="patchMail({ provider_type: $any($event) })"></app-sharp-select>
-      <app-sharp-select [id]="'mail-scope'" [label]="'doctpl.table.scope' | translate"
+      <app-sharp-select [inputId]="'doctpl-settings-channel-scope'" [label]="'doctpl.table.scope' | translate"
                         [options]="scopeOptions" [value]="mailForm().scope_level"
                         (valueChange)="patchMail({ scope_level: $any($event) })"></app-sharp-select>
     </div>
     @if (mailForm().scope_level === 'BRANCH') {
       <label class="block text-xs">
         <span class="mb-1 block text-muted">{{ 'doctpl.field.branchId' | translate }}</span>
-        <input class="h-8 w-full border border-default bg-surface px-2 font-mono text-xs"
+        <input id="doctpl-settings-channel-branch" class="h-10 w-full border border-default bg-surface px-2 font-mono text-xs sm:h-8"
                [value]="mailForm().branch_id" (input)="patchMail({ branch_id: $any($event.target).value })">
       </label>
     }
@@ -184,26 +294,26 @@
       <div class="grid grid-cols-3 gap-2">
         <label class="col-span-2 block text-xs">
           <span class="mb-1 block text-muted">{{ 'doctpl.settings.host' | translate }}</span>
-          <input class="h-8 w-full border border-default bg-surface px-2 text-xs"
+          <input id="doctpl-settings-channel-host" class="h-10 w-full border border-default bg-surface px-2 text-xs sm:h-8"
                  [value]="mailForm().host" (input)="patchMail({ host: $any($event.target).value })">
         </label>
         <label class="block text-xs">
           <span class="mb-1 block text-muted">{{ 'doctpl.settings.port' | translate }}</span>
-          <input type="number" class="h-8 w-full border border-default bg-surface px-2 text-xs"
+          <input id="doctpl-settings-channel-port" type="number" class="h-10 w-full border border-default bg-surface px-2 text-xs sm:h-8"
                  [value]="mailForm().port" (input)="patchMail({ port: +$any($event.target).value })">
         </label>
         <label class="block text-xs">
           <span class="mb-1 block text-muted">{{ 'doctpl.settings.username' | translate }}</span>
-          <input class="h-8 w-full border border-default bg-surface px-2 text-xs"
+          <input id="doctpl-settings-channel-username" class="h-10 w-full border border-default bg-surface px-2 text-xs sm:h-8"
                  [value]="mailForm().username" (input)="patchMail({ username: $any($event.target).value })">
         </label>
         <label class="block text-xs">
           <span class="mb-1 block text-muted">{{ 'doctpl.settings.password' | translate }}</span>
-          <input type="password" class="h-8 w-full border border-default bg-surface px-2 text-xs"
+          <input id="doctpl-settings-channel-password" type="password" class="h-10 w-full border border-default bg-surface px-2 text-xs sm:h-8"
                  [value]="mailForm().password" (input)="patchMail({ password: $any($event.target).value })">
         </label>
-        <label class="flex items-end gap-1 pb-1 text-xs">
-          <input type="checkbox" [checked]="mailForm().use_tls" (change)="patchMail({ use_tls: $any($event.target).checked })">
+        <label class="flex min-h-10 items-end gap-1 pb-1 text-xs">
+          <input id="doctpl-settings-channel-tls" type="checkbox" class="h-10 w-10 shrink-0 sm:h-4 sm:w-4" [checked]="mailForm().use_tls" (change)="patchMail({ use_tls: $any($event.target).checked })">
           <span>{{ 'doctpl.settings.tls' | translate }}</span>
         </label>
       </div>
@@ -212,32 +322,41 @@
       <div class="grid grid-cols-2 gap-2">
         <label class="block text-xs">
           <span class="mb-1 block text-muted">{{ 'doctpl.settings.apiKey' | translate }}</span>
-          <input type="password" class="h-8 w-full border border-default bg-surface px-2 text-xs"
+          <input id="doctpl-settings-channel-apikey" type="password" class="h-10 w-full border border-default bg-surface px-2 text-xs sm:h-8"
                  [value]="mailForm().api_key" (input)="patchMail({ api_key: $any($event.target).value })">
         </label>
         <label class="block text-xs">
           <span class="mb-1 block text-muted">{{ 'doctpl.settings.webhookSecret' | translate }}</span>
-          <input type="password" class="h-8 w-full border border-default bg-surface px-2 text-xs"
+          <input id="doctpl-settings-channel-secret" type="password" class="h-10 w-full border border-default bg-surface px-2 text-xs sm:h-8"
                  [value]="mailForm().webhook_secret" (input)="patchMail({ webhook_secret: $any($event.target).value })">
         </label>
       </div>
-      <p class="text-[10px] text-muted">{{ 'doctpl.settings.mail.webhookHint' | translate }}</p>
+      <div class="flex items-center gap-1 text-[10px] text-muted">
+        <app-icon name="info" size="xs"></app-icon>
+        <span>{{ 'doctpl.tooltip.settings.mail.webhook' | translate }}</span>
+      </div>
+    }
+    @if (mailForm().provider_type === 'SMTP') {
+      <div class="flex items-center gap-1 text-[10px] text-muted">
+        <app-icon name="info" size="xs"></app-icon>
+        <span>{{ 'doctpl.tooltip.settings.mail.smtp' | translate }}</span>
+      </div>
     }
     <div class="grid grid-cols-2 gap-2">
       <label class="block text-xs">
         <span class="mb-1 block text-muted">{{ 'doctpl.settings.senderName' | translate }}</span>
-        <input class="h-8 w-full border border-default bg-surface px-2 text-xs"
+        <input id="doctpl-settings-channel-sender-name" class="h-10 w-full border border-default bg-surface px-2 text-xs sm:h-8"
                [value]="mailForm().sender_name" (input)="patchMail({ sender_name: $any($event.target).value })">
       </label>
       <label class="block text-xs">
         <span class="mb-1 block text-muted">{{ 'doctpl.settings.senderEmail' | translate }}</span>
-        <input type="email" class="h-8 w-full border border-default bg-surface px-2 text-xs"
+        <input id="doctpl-settings-channel-sender-email" type="email" class="h-10 w-full border border-default bg-surface px-2 text-xs sm:h-8"
                [value]="mailForm().sender_email" (input)="patchMail({ sender_email: $any($event.target).value })">
       </label>
     </div>
   </div>
   <div drawer-footer class="bg-transparent flex items-center gap-2">
-    <app-sharp-button variant="primary" [loading]="savingChannel()" (clicked)="saveChannel()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
-    <app-sharp-button variant="secondary" (clicked)="channelOpen.set(false)">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+    <app-sharp-button variant="primary" [buttonId]="'doctpl-settings-channel-save'" [loading]="savingChannel()" (clicked)="saveChannel()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+    <app-sharp-button variant="secondary" [buttonId]="'doctpl-settings-channel-cancel'" (clicked)="closeChannel()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
   </div>
 </app-drawer>

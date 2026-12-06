@@ -2,6 +2,24 @@
 
 Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng công đoạn của các Agent theo thời gian thực. Phụ trách: **PM Agent**.
 
+## 2026-12-06 — Sprint 16 UI remediation CLOSED gate: QA 4.3 PASS, PM DoD 2.0
+
+- **Kết quả cuối**: [`TR-S16-001` 4.3](../sprints/sprint_16_plugin_document_template/08_testing/01_TR-S16-001_sprint_16_qa.md) **PASS**, 0 `Critical`/`High`/`Medium`/`Low` mở; [`REV-S16-001` 2.0](../sprints/sprint_16_plugin_document_template/09_review/01_REV-S16-001_sprint_16_dod_review.md) **PM DoD PASS — Ready for Owner Acceptance**; Sprint 16 chưa đóng, chờ Chủ dự án nghiệm thu.
+- **Vòng sửa/QA**: TR 4.0 FAIL (2 High `BUG-293/294`) → 4.1 PASS có limitation (2 Medium `BUG-297/298`, 1 Low `BUG-299`) → 4.2 đóng `BUG-298/299/300`, còn `BUG-297` checkbox SoD 16×16 → 4.3 đóng `BUG-297`: 7 checkbox dùng `h-10 w-10 sm:h-4 sm:w-4`, mobile 19 màn/trạng thái 463 lượt control, 0 phần tử `< 40×40`, overflow 390.
+- **Readable content**: 0 khóa i18n thô/enum thô/UUID thô trong text/title/aria; `en.json` sạch tiếng Việt; mask 8 ký tự + nút copy ID kỹ thuật; Stable ID `doctpl-*` slug (`branch.name` → `branch-name`); route/F5/filter/sort/cỡ trang/context menu giữ nguyên.
+- **ID đã đóng**: `TASK-551` và `BUG-292`…`BUG-300` (`Done (QA)`), gồm `BUG-289/290/291` hợp nhất; `TASK-S16-011` Merged.
+- **Kiểm chứng**: backend 8/8; UI build `main 745.24 kB`/`styles 118.53 kB`; UI audit 0 lỗi (601 key plugin/4748 Core); `i18n:check` + strict 100%; validate PASS; `check-docs` 0 lỗi; image `a93f8af1`, container `ad702fbf` ACTIVE trên `openerp-net`.
+- **Tồn đọng ngoài phạm vi**: `TASK-S16-008` (Medium hardening), `TASK-S16-010` (Low), `TASK-552`/`TASK-553` (Medium backlog); F-03 Office upload/AC-22/K80-tem/>20 async `Not Run` do thiếu fixture, ghi tại TR 4.3 §8.
+- **Docs đồng bộ**: reading guide 3.0, TRACE 1.1 (Addendum 1f), TR 4.3, REV 2.0, task board, changelog. Không commit/push.
+
+## 2026-12-06 — Sprint 16 UI remediation: readable content + density + interaction
+
+- **Yêu cầu Chủ dự án**: giao diện Sprint 16 chưa đạt; cần thông minh/tối ưu/thuận tiện hơn, giảm label-subtitle-banner, dùng icon+tooltip, và **không bao giờ** hiển thị ID thô/khóa i18n thô.
+- **Phân loại PM**: thay đổi UI trong scope đã duyệt, không đổi nghiệp vụ/AC; Architect cập nhật `DES-UI-S16-001` lên 0.5 trước khi code.
+- **ID cấp mới**: [`TASK-551`](../sprints/sprint_16_plugin_document_template/07_items/TASK-551_ui_readability_density_and_interaction_remediation.md) (High) và [`BUG-292`](../sprints/sprint_16_plugin_document_template/07_items/BUG-292_raw_i18n_keys_and_identifiers_exposed.md) (High); `TASK-S16-011` được hợp nhất (không chạy trùng), `BUG-289/290/291` là defect con.
+- **Bằng chứng audit PM**: thiếu `COMMON_UP`/`COMMON_DOWN` và toàn bộ `enum.doctpl_watermark.*`; 14 giá trị tiếng Việt trong `en.json`; khóa trùng `"enum.doctpl_cardinality.ONE "`; enum thô (watermark/status/action/provider/asset/source/type/sensitivity/join/missing/Boolean) và UUID thô (`recordId`, `element.id`, `form_id`, `job_id`); hardcode tiếng Việt trong `studio.component.ts`/`template-registry.component.ts`.
+- **Gate**: QA 3.0 và PM DoD 1.4 mở lại; chỉ đóng sau khi TR 4.0 pass và Chủ dự án nghiệm thu. Baseline working tree hiện tại; không commit/push.
+
 ## 2026-12-06 — Quy trình QA: một Test Report canonical
 
 - **Ban hành quy tắc theo yêu cầu Chủ dự án**: mỗi sprint chỉ có một TR duy nhất; QA lại/retest/sửa UI cập nhật cùng file, tăng version, giữ lịch sử. TR bắt buộc đủ thông tin test, test theo luồng sử dụng end-to-end và nhúng toàn bộ ảnh nghiệm thu; cấm report thứ hai và ảnh chức năng rời rạc.
@@ -12,8 +30,9 @@ Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng c
 
 - **Triển khai theo yêu cầu Chủ dự án**: plugin `document-template` backend Quarkus + migration 16 bảng + 2 seed + Studio kéo-thả đa nguồn dữ liệu + Live Preview; 2 FEAT + 8 TASK tại [07_items](../sprints/sprint_16_plugin_document_template/07_items/).
 - **Build/QA**: Angular build PASS (main 624 kB/styles 117 kB), backend 8/8 unit test PASS, package + Core compile PASS, `open-erp validate` PASS, `i18n:check:strict` PASS 13 locale, CDP desktop 1440×1000 + mobile 390×844 `scrollWidth == innerWidth` và 0 `console.error`.
-- **Nghiệm thu**: [REV-S16-001 1.3](../sprints/sprint_16_plugin_document_template/09_review/01_REV-S16-001_sprint_16_dod_review.md) — PASS LIVE; 0 Critical/High; 14 lỗi QA đã sửa; UI redesign + panel toggle; [TR-S16-001 2.2](../sprints/sprint_16_plugin_document_template/08_testing/01_TR-S16-001_sprint_16_qa.md) là báo cáo QA duy nhất, 14 ảnh theo luồng.
-- **UI redesign 2026-12-06**: nav ngang, Kho mẫu có drawer chi tiết/cột, Studio 3 vùng với Lớp/Thuộc tính, palette nhấn-để-thêm, Source Designer nút Tiếp tục; sửa `ngOnInit` route reset và proxy `/plugins-runtime`; bổ sung ẩn/hiện panel + chế độ tập trung; QA lại 1440×1000/390×844, 0 `console.error`, F5 drawer PASS; chụp lại 14 ảnh luồng.
+- **Nghiệm thu**: [REV-S16-001 1.4](../sprints/sprint_16_plugin_document_template/09_review/01_REV-S16-001_sprint_16_dod_review.md) — PASS LIVE; 0 Critical/High mở; 16 lỗi QA đã sửa (2 High: `BUG-287` revocation, `BUG-288` storage); UI redesign + panel toggle; [TR-S16-001 3.0](../sprints/sprint_16_plugin_document_template/08_testing/01_TR-S16-001_sprint_16_qa.md) là báo cáo QA duy nhất, 6 flow/22 ảnh nhúng.
+- **UI redesign 2026-12-06**: nav ngang, Kho mẫu có drawer chi tiết/cột, Studio 3 vùng với Lớp/Thuộc tính, palette nhấn-để-thêm, Source Designer nút Tiếp tục; sửa `ngOnInit` route reset và proxy `/plugins-runtime`; bổ sung ẩn/hiện panel + chế độ tập trung; QA lại 1440×1000/390×844, 0 `console.error`, F5 drawer PASS; chụp 22 ảnh theo 6 flow.
+- **QA 3.0 theo template mới**: phát hiện/sửa 2 High (`BUG-287` revocation, `BUG-288` storage container); ghi nhận `BUG-289/290/291` route-state/touch target vào `TASK-S16-011`; backend 8/8, UI build 659 kB, validate PASS.
 - **Tài liệu**: User/Deployment/Developer Guide mới + reading guide cập nhật gate Implementation/QA/Review; docs/README và changelog đồng bộ.
 
 ## 2026-12-05 — Sprint 12 CLOSED (REV-S12-001 2.0): Plugin Office WebApp

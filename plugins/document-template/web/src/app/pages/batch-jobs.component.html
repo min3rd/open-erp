@@ -1,56 +1,79 @@
-<section class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted">
+<section id="doctpl-batch-root" class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-muted">
   <div class="shrink-0 border-b border-default bg-surface px-3 py-2">
     <div class="flex flex-wrap items-center gap-2">
       <span class="text-xs font-semibold">{{ 'doctpl.batch.title' | translate }}</span>
-      <app-sharp-select class="w-36" [id]="'batch-status'" [label]="'doctpl.table.status' | translate" [options]="statusOptions" [value]="status()"
+      <div class="relative min-w-[150px] flex-1">
+        <app-icon name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
+        <input id="doctpl-batch-search" type="search" class="h-10 w-full border border-default bg-surface ps-7 pe-2 text-xs sm:h-8"
+               [placeholder]="'doctpl.searchBatches' | translate" [attr.aria-label]="'doctpl.searchBatches' | translate"
+               [value]="search()" (input)="onSearch($any($event.target).value)" (change)="onSearchCommit()">
+      </div>
+      <app-sharp-select class="w-36" [inputId]="'doctpl-batch-filter-status'" [label]="'doctpl.table.status' | translate" [options]="statusOptions" [value]="status()"
                         (valueChange)="onStatus($event)"></app-sharp-select>
-      <app-sharp-select class="w-36" [id]="'batch-type'" [label]="'doctpl.table.jobType' | translate" [options]="jobTypeOptions" [value]="jobType()"
+      <app-sharp-select class="w-36" [inputId]="'doctpl-batch-filter-type'" [label]="'doctpl.table.jobType' | translate" [options]="jobTypeOptions" [value]="jobType()"
                         (valueChange)="onJobType($event)"></app-sharp-select>
       <app-table-columns [columns]="columnOptions" [order]="order()" [hidden]="hidden()"
+                         [buttonId]="'doctpl-batch-btn-columns'" [panelId]="'doctpl-batch-columns-panel'"
+                         [itemIdPrefix]="'doctpl-batch-columns'"
                          (orderChange)="onOrder($event)" (hiddenChange)="onHidden($event)"></app-table-columns>
-      <button type="button" class="inline-flex h-8 items-center gap-1 border border-default bg-surface px-2 text-xs"
+      <button id="doctpl-batch-btn-refresh" type="button"
+              class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
+              [title]="'doctpl.action.refresh' | translate" [attr.aria-label]="'doctpl.action.refresh' | translate"
               (click)="load()">
         <app-icon name="refresh-cw" size="xs"></app-icon>
       </button>
-      <button type="button" class="ms-auto inline-flex h-8 items-center gap-1 border border-accent bg-accent px-2 text-xs font-medium text-accent-contrast"
-              (click)="openCreate()">
+      <button id="doctpl-batch-btn-new" type="button"
+              class="inline-flex min-h-10 min-w-10 items-center justify-center gap-1 border border-accent bg-accent px-2 text-xs font-medium text-accent-contrast"
+              [title]="'doctpl.action.newBatch' | translate" (click)="openCreate()">
         <app-icon name="plus" size="xs"></app-icon>
-        {{ 'doctpl.action.newBatch' | translate }}
+        <span class="hidden sm:inline">{{ 'doctpl.action.newBatch' | translate }}</span>
       </button>
     </div>
     <div class="mt-1 flex items-center gap-2 text-[11px] text-muted">
       <span>{{ total() }} {{ 'doctpl.unit.jobs' | translate }}</span>
       <label class="ms-auto flex items-center gap-1">
         <span>{{ 'doctpl.table.rowsPerPage' | translate }}</span>
-        <select class="h-7 border border-default bg-surface px-1 text-xs text-ink" [value]="size()" (change)="onSize(+$any($event.target).value)">
+        <select id="doctpl-batch-size" class="h-10 min-w-10 border border-default bg-surface px-1 text-xs text-ink sm:h-7 sm:min-w-0"
+                [value]="size()" [attr.aria-label]="'doctpl.table.rowsPerPage' | translate" (change)="onSize(+$any($event.target).value)">
           @for (option of pageSizeOptions; track option) {
-            <option [value]="option">{{ option }}</option>
+            <option [value]="option" [selected]="option === size()">{{ option }}</option>
           }
         </select>
       </label>
     </div>
     @if (error()) {
-      <div class="mt-2 border border-red-300 bg-red-50 px-2 py-1 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">{{ error() | translate }}</div>
+      <div id="doctpl-batch-error" class="mt-2 border border-red-300 bg-red-50 px-2 py-1 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+           [title]="error()">{{ error() | doctplError }}</div>
     }
   </div>
   <div class="doctpl-table-scroll min-h-0 flex-1 overflow-auto px-3 py-2">
-    <app-table [columns]="visibleColumns()" [rows]="rows()" [loading]="loading()"
-               [emptyKey]="'doctpl.empty.jobs'" [contextMenuItems]="contextItems">
+    <app-table [tableId]="'doctpl-batch-table'" [columns]="visibleColumns()" [rows]="filteredRows()" [loading]="loading()"
+               [emptyKey]="'doctpl.empty.jobs'" [contextMenuItems]="contextItems"
+               [sortField]="sortField()" [sortDirection]="sortDirection()" (sortChange)="onSort($event)">
       <ng-template #row let-row>
-        <tr class="cursor-pointer hover:bg-surface-muted/70" (dblclick)="showErrors(row)">
+        <tr class="cursor-pointer hover:bg-surface-muted/70" [id]="'doctpl-batch-row-' + row.job_id" (dblclick)="showErrors(row)">
           @for (column of visibleColumns(); track column.key) {
             @if (column.key === 'job_id') {
-              <td class="px-2 py-1.5 font-mono text-[10px]">{{ jobIdShort(row) }}…</td>
+              <td class="px-2 py-1.5 font-mono text-[10px]" [title]="jobIdShort(row)">{{ jobIdShort(row) }}</td>
             } @else if (column.key === 'job_type') {
-              <td class="px-2 py-1.5"><app-badge variant="default">{{ ('enum.doctpl_batch_type.' + row.job_type) | translate }}</app-badge></td>
+              <td class="px-2 py-1.5"><app-badge variant="default" [badgeId]="'doctpl-batch-row-' + row.job_id + '-type'">{{ row.job_type | doctplLabel:'batch_type' }}</app-badge></td>
             } @else if (column.key === 'status') {
-              <td class="px-2 py-1.5"><app-badge [variant]="statusVariant(row.status)">{{ ('enum.doctpl_batch_status.' + row.status) | translate }}</app-badge></td>
+              <td class="px-2 py-1.5"><app-badge [badgeId]="'doctpl-batch-row-' + row.job_id + '-status'" [variant]="statusVariant(row.status)">{{ row.status | doctplLabel:'batch_status' }}</app-badge></td>
+            } @else if (column.key === 'duplex_padding') {
+              <td class="px-2 py-1.5 text-[11px]">{{ row.duplex_padding | doctplLabel:'yesno' }}</td>
             } @else if (column.key === 'created_at') {
               <td class="px-2 py-1.5 text-[10px] text-muted">{{ formatDate(row.created_at) }}</td>
-            } @else if (column.key === 'duplex_padding') {
-              <td class="px-2 py-1.5 text-[11px]">{{ row.duplex_padding ? 'true' : 'false' }}</td>
+            } @else if (column.key === 'actions') {
+              <td class="px-2 py-1.5 text-end">
+                <button [id]="'doctpl-batch-row-' + row.job_id + '-actions'" type="button"
+                        class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:min-h-8 sm:min-w-8"
+                        [title]="'doctpl.tooltip.table.rowActions' | translate" [attr.aria-label]="'COMMON_ACTIONS' | translate"
+                        (click)="$event.stopPropagation(); rowActions(row)">
+                  <app-icon name="more-vertical" size="sm"></app-icon>
+                </button>
+              </td>
             } @else {
-              <td class="px-2 py-1.5 text-[11px]">{{ $any(row)[column.key] ?? '—' }}</td>
+              <td class="px-2 py-1.5 text-[11px]">{{ cellValue(row, column.key) }}</td>
             }
           }
         </tr>
@@ -58,71 +81,121 @@
     </app-table>
   </div>
   <footer class="shrink-0 border-t border-default bg-surface px-3 py-1.5">
-    <app-pagination [page]="page()" [size]="size()" [totalItems]="total()" [totalPages]="totalPages()"
+    <app-pagination [paginationId]="'doctpl-batch-pagination'" [page]="page()" [size]="size()" [totalItems]="total()" [totalPages]="totalPages()"
                     [pageSizeOptions]="pageSizeOptions" (pageChange)="onPage($event)" (pageSizeChange)="onSize($event)"></app-pagination>
   </footer>
   <app-context-menu></app-context-menu>
 </section>
 
-<app-drawer [isOpen]="createOpen()" [title]="'doctpl.drawer.newBatch' | translate" width="w-screen max-w-lg"
-            (close)="createOpen.set(false)">
+<app-drawer [panelId]="'doctpl-batch-create-drawer'" [isOpen]="createOpen()" [title]="'doctpl.drawer.newBatch' | translate" width="w-screen max-w-lg"
+            (close)="closeCreate()">
   <div class="space-y-2 p-3">
-    <app-sharp-select [id]="'batch-create-type'" [label]="'doctpl.table.jobType' | translate"
+    <app-sharp-select [inputId]="'doctpl-batch-create-type'" [label]="'doctpl.table.jobType' | translate"
                       [options]="createJobTypeOptions" [value]="createForm().job_type"
                       (valueChange)="patchCreate({ job_type: $event })"></app-sharp-select>
     <div class="grid grid-cols-2 gap-2">
       <label class="block text-xs">
         <span class="mb-1 block text-muted">{{ 'doctpl.table.entityType' | translate }}</span>
-        <input class="h-8 w-full border border-default bg-surface px-2 text-xs"
+        <input id="doctpl-batch-create-entity" class="h-10 w-full border border-default bg-surface px-2 text-xs sm:h-8"
                [value]="createForm().entity_type" (input)="patchCreate({ entity_type: $any($event.target).value })">
       </label>
       <label class="block text-xs">
         <span class="mb-1 block text-muted">{{ 'doctpl.table.template' | translate }}</span>
-        <input class="h-8 w-full border border-default bg-surface px-2 font-mono text-xs"
+        <input id="doctpl-batch-create-template" class="h-10 w-full border border-default bg-surface px-2 font-mono text-xs sm:h-8"
                [value]="createForm().template_code" (input)="patchCreate({ template_code: $any($event.target).value })">
       </label>
     </div>
-    <app-sharp-select [id]="'batch-create-format'" [label]="'doctpl.table.format' | translate"
+    <app-sharp-select [inputId]="'doctpl-batch-create-format'" [label]="'doctpl.table.format' | translate"
                       [options]="formatOptions" [value]="createForm().output_format"
                       (valueChange)="patchCreate({ output_format: $event })"></app-sharp-select>
-    <label class="flex items-center gap-2 text-xs">
-      <input type="checkbox" [checked]="createForm().duplex_padding"
+    <label class="flex min-h-10 items-center gap-2 text-xs">
+      <input id="doctpl-batch-create-duplex" type="checkbox" class="h-10 w-10 shrink-0 sm:h-4 sm:w-4" [checked]="createForm().duplex_padding"
              (change)="patchCreate({ duplex_padding: $any($event.target).checked })">
       <span>{{ 'doctpl.table.duplex' | translate }}</span>
     </label>
     <label class="block text-xs">
       <span class="mb-1 block text-muted">{{ 'doctpl.batch.recordIds' | translate }}</span>
-      <textarea class="h-28 w-full border border-default bg-surface p-2 font-mono text-[11px]"
+      <textarea id="doctpl-batch-create-records" class="h-28 w-full border border-default bg-surface p-2 font-mono text-[11px]"
                 [value]="createForm().record_ids" (input)="patchCreate({ record_ids: $any($event.target).value })"
                 [placeholder]="'doctpl.batch.recordIdsHint' | translate"></textarea>
     </label>
   </div>
   <div drawer-footer class="bg-transparent flex items-center gap-2">
-    <app-sharp-button variant="primary" [loading]="creating()" (clicked)="saveCreate()">{{ 'doctpl.action.runBatch' | translate }}</app-sharp-button>
-    <app-sharp-button variant="secondary" (clicked)="createOpen.set(false)">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+    <app-sharp-button variant="primary" [buttonId]="'doctpl-batch-create-run'" [loading]="creating()" (clicked)="saveCreate()">{{ 'doctpl.action.runBatch' | translate }}</app-sharp-button>
+    <app-sharp-button variant="secondary" [buttonId]="'doctpl-batch-create-cancel'" (clicked)="closeCreate()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
   </div>
 </app-drawer>
 
-<app-drawer [isOpen]="errorsOpen()" [title]="'doctpl.drawer.batchErrors' | translate" width="w-screen max-w-xl"
-            (close)="errorsOpen.set(false)">
+<app-drawer [panelId]="'doctpl-batch-errors-drawer'" [isOpen]="errorsOpen()" [title]="'doctpl.drawer.batchErrors' | translate" width="w-screen max-w-xl"
+            (close)="closeErrors()">
   @if (selected(); as job) {
     <div class="min-h-0 flex-1 overflow-auto p-3">
-      <div class="mb-2 flex items-center gap-2 text-xs">
-        <app-badge [variant]="statusVariant(job.status)">{{ job.status }}</app-badge>
+      <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
+        <app-badge [variant]="statusVariant(job.status)">{{ job.status | doctplLabel:'batch_status' }}</app-badge>
+        <span class="font-mono text-[11px]" [title]="jobIdShort(job)">{{ jobIdShort(job) }}</span>
         <span class="text-muted">{{ job.processed_count }}/{{ job.total_count }}</span>
-        <button type="button" class="ms-auto inline-flex h-7 items-center gap-1 border border-default px-1.5 text-[10px]"
+        <button [id]="'doctpl-batch-errors-download'" type="button"
+                class="ms-auto inline-flex min-h-10 items-center gap-1 border border-default px-1.5 text-[10px] sm:min-h-7"
                 (click)="download(job)">
           <app-icon name="download" size="xs"></app-icon>
           {{ 'doctpl.action.download' | translate }}
         </button>
       </div>
-      <pre class="doctpl-json border border-default bg-surface p-2">{{ job.error_items | json }}</pre>
+      @if (errorRows().length) {
+        <table class="w-full border border-default text-xs" id="doctpl-batch-errors-table">
+          <thead class="bg-surface-muted text-[10px] uppercase text-muted">
+            <tr>
+              <th class="px-1.5 py-1 text-start">{{ 'doctpl.table.recordCode' | translate }}</th>
+              <th class="px-1.5 py-1 text-start">{{ 'doctpl.table.errorDetail' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-default">
+            @for (item of errorRows(); track $index) {
+              <tr>
+                <td class="px-1.5 py-1 font-mono">
+                  @if (item.label) {
+                    <span>{{ item.label }}</span>
+                  } @else if (item.recordId) {
+                    <span [title]="errorRecordTitle(item)">{{ 'doctpl.common.none' | translate }}</span>
+                    <app-icon name="info" size="xs" class="ms-1 text-muted"
+                              [title]="'doctpl.tooltip.batch.record' | translate"
+                              [attr.aria-label]="'doctpl.tooltip.batch.record' | translate"></app-icon>
+                    <button [id]="'doctpl-batch-errors-copy-record-' + $index" type="button"
+                            class="ms-1 inline-flex min-h-10 min-w-10 items-center justify-center border border-default px-1.5 sm:min-h-7 sm:min-w-0"
+                            [title]="'doctpl.common.copyTechnicalId' | translate"
+                            [attr.aria-label]="'doctpl.common.copyTechnicalId' | translate"
+                            (click)="copyErrorRecord(item)">
+                      <app-icon name="copy" size="xs"></app-icon>
+                    </button>
+                  } @else {
+                    <span>{{ item.key }}</span>
+                  }
+                </td>
+                <td class="px-1.5 py-1">
+                  @if (item.code) {
+                    <span [title]="item.code">{{ item.code | doctplError }}</span>
+                  }
+                  @if (item.detail) {
+                    <span class="ms-1 text-muted">{{ item.detail }}</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <details class="mt-1.5">
+          <summary class="cursor-pointer text-[10px] text-muted">{{ 'doctpl.common.technicalInfo' | translate }}</summary>
+          <pre class="doctpl-json mt-1 max-h-56 overflow-auto text-[10px]">{{ job.error_items | json }}</pre>
+        </details>
+      } @else {
+        <div class="p-4 text-center text-xs text-muted">{{ 'COMMON_NO_DATA' | translate }}</div>
+      }
     </div>
   }
   <div drawer-footer class="bg-transparent flex items-center gap-2">
     @if (selected(); as job) {
-      <app-sharp-button variant="primary" (clicked)="retry(job)">{{ 'doctpl.context.retryFailed' | translate }}</app-sharp-button>
+      <app-sharp-button variant="primary" [buttonId]="'doctpl-batch-errors-retry'" (clicked)="retry(job)">{{ 'doctpl.context.retryFailed' | translate }}</app-sharp-button>
     }
-    <app-sharp-button variant="secondary" (clicked)="errorsOpen.set(false)">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
+    <app-sharp-button variant="secondary" [buttonId]="'doctpl-batch-errors-close'" (clicked)="closeErrors()">{{ 'COMMON_CLOSE' | translate }}</app-sharp-button>
   </div>
 </app-drawer>

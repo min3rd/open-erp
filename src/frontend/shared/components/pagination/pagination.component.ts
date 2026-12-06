@@ -9,6 +9,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
   templateUrl: './pagination.component.html'
 })
 export class PaginationComponent {
+  /** Stable pagination id; child controls derive `<paginationId>-prev` etc. */
+  paginationId = input<string>('');
   page = input<number>(0);
   size = input<number>(20);
   totalItems = input<number>(0);

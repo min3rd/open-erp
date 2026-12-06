@@ -101,6 +101,8 @@ export class DocumentTemplateAppComponent implements OnInit {
     return 'templates';
   });
 
+  readonly isMobileNav = computed(() => this.isMobile());
+
   readonly view = computed<'registry' | 'studio' | 'outputs' | 'emails' | 'batch-jobs' | 'settings' | 'verify'>(() => {
     const path = this.nav.normalizedPath();
     if (path.includes('/studio/')) return 'studio';
@@ -158,8 +160,7 @@ export class DocumentTemplateAppComponent implements OnInit {
   }
 
   setTab(tab: DoctplTab): void {
-    const path = tab === 'templates' ? '/apps/document-template' : `/apps/document-template/${tab}`;
-    this.nav.navigate(path);
+    this.nav.navigate(`/${tab}`);
   }
 
   go(path: string): void {
@@ -167,6 +168,19 @@ export class DocumentTemplateAppComponent implements OnInit {
   }
 
   toastMessage(code: string, params?: Record<string, unknown>): string {
-    return this.i18n.t(code, params as Record<string, unknown> | undefined);
+    const key = this.resolveErrorKey(code);
+    return this.i18n.t(key, params);
+  }
+
+  /** Toast codes may arrive bare from the API; map them to `doctpl.error.*`. */
+  private resolveErrorKey(code: string): string {
+    if (!code) {
+      return 'doctpl.error.unexpected';
+    }
+    if (this.i18n.t(code) !== code) {
+      return code;
+    }
+    const prefixed = `doctpl.error.${code}`;
+    return this.i18n.t(prefixed) !== prefixed ? prefixed : 'doctpl.error.unexpected';
   }
 }

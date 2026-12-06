@@ -1,7 +1,7 @@
 <div class="space-y-1">
   @if (label()) {
     <div class="flex justify-between items-center text-[11px] font-medium text-ink">
-      <label [for]="id()">
+      <label [attr.for]="inputId() || id() || null">
         {{ label() }}
         @if (required()) {
           <span class="text-red-500">*</span>
@@ -13,7 +13,8 @@
     </div>
   }
   <input
-    [id]="id()"
+    [attr.id]="inputId() || id() || null"
+    [attr.name]="inputId() || id() || null"
     [type]="type()"
     [placeholder]="placeholder()"
     [disabled]="disabled()"

@@ -9,6 +9,8 @@ import { ColorVariant, ShapeVariant } from '../../enums';
   templateUrl: './badge.component.html'
 })
 export class BadgeComponent {
+  /** Stable id forwarded to the single `<span>` badge. */
+  badgeId = input<string>('');
   variant = input<ColorVariant | 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'default'>(ColorVariant.DEFAULT);
   /** Explicit override; the default follows the theme control radius token. */
   shape = input<ShapeVariant | 'sharp' | 'soft'>(ShapeVariant.SOFT);

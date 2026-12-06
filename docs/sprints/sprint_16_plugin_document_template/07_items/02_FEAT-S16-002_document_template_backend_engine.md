@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | FEAT-S16-002 / Feature / Sprint 16 |
-| Trạng thái | **Done — PASS LIVE (2026-12-06)** — `mvn package` PASS, 8/8 unit test PASS; live PostgreSQL/Redis/MinIO/Mailpit PASS; hardening Medium/Low tại `TASK-S16-008`/`TASK-S16-010` |
+| Trạng thái | **Done (QA) — TR-S16-001 4.3 PASS (2026-12-06)** — `mvn package` PASS, 8/8 unit test PASS; live PostgreSQL/Redis/MinIO/Mailpit PASS; hardening Medium/Low tại `TASK-S16-008`/`TASK-S16-010` |
 | Owner | Developer Agent (Backend Plugin) |
 | Module | `plugins/document-template` (Quarkus Java 21) |
 | Phụ thuộc | `plugin-sdk`, Core `V9.1.0__document_template_slot.sql`, Sprint 12 |

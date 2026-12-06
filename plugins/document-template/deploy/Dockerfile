@@ -38,7 +38,10 @@ COPY --from=build --chown=openerp:openerp /build/document-template/target/quarku
 COPY --from=build --chown=openerp:openerp /build/document-template/target/quarkus-app/*.jar /app/
 COPY --from=build --chown=openerp:openerp /build/document-template/target/quarkus-app/app/ /app/app/
 COPY --from=build --chown=openerp:openerp /build/document-template/target/quarkus-app/quarkus/ /app/quarkus/
+RUN mkdir -p /app/data/document-template-files && chown -R openerp:openerp /app/data
 USER openerp
 EXPOSE 8080
-ENV JAVA_OPTS="-Dquarkus.http.host=0.0.0.0" DOCTPL_PDF_FALLBACK_FONT_PATH=/usr/share/fonts/dejavu/DejaVuSans.ttf
+ENV JAVA_OPTS="-Dquarkus.http.host=0.0.0.0" \
+    DOCTPL_STORAGE_DIR=/app/data/document-template-files \
+    DOCTPL_PDF_FALLBACK_FONT_PATH=/usr/share/fonts/dejavu/DejaVuSans.ttf
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/quarkus-run.jar"]

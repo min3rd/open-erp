@@ -6,6 +6,7 @@ import {
   BadgeComponent,
   ColorVariant,
 
+  I18nService,
   IconComponent,
   SelectOption,
 
@@ -34,9 +35,11 @@ import {
   VisualLayout,
   VisualPageConfig,
 } from '../models/doctpl.model';
+import { DoctplErrorPipe, DoctplLabelPipe } from '../pipes/doctpl-label.pipe';
 import { DoctplRouteService } from '../services/doctpl-route.service';
 import { DoctplService } from '../services/doctpl.service';
 import { DoctplUiService } from '../services/doctpl-ui.service';
+import { maskId, safeIdPart } from '../services/doctpl-display.util';
 import { VisualCanvasComponent } from '../components/visual-canvas.component';
 import { PreviewRendererComponent } from '../components/preview-renderer.component';
 import { SourceEditorComponent } from '../studio/source-editor.component';
@@ -56,6 +59,8 @@ interface PaletteItem {
     CommonModule,
     FormsModule,
     TranslatePipe,
+    DoctplLabelPipe,
+    DoctplErrorPipe,
     BadgeComponent,
     IconComponent,
     SharpSelectComponent,
@@ -69,6 +74,7 @@ interface PaletteItem {
 export class StudioComponent implements OnInit {
   private api = inject(DoctplService);
   private nav = inject(DoctplRouteService);
+  private i18n = inject(I18nService);
   readonly ui = inject(DoctplUiService);
 
   @Input() templateId = '';
@@ -148,7 +154,7 @@ export class StudioComponent implements OnInit {
   ];
 
   readonly paperOptions: SelectOption[] = (Object.keys(PAPER_DIMENSIONS) as PaperPreset[]).map((preset) => ({
-    value: preset, label: preset === 'LABEL_MM' ? 'TEM NHÃN (mm)' : preset,
+    value: preset, labelKey: `enum.doctpl_paper.${preset}`,
   }));
 
   readonly zoomOptions = [40, 50, 60, 75, 100, 125, 150];
@@ -232,6 +238,14 @@ export class StudioComponent implements OnInit {
     if (this.leftOpen() !== left) this.leftOpen.set(left);
     const right = query.get('right') !== '0';
     if (this.rightOpen() !== right) this.rightOpen.set(right);
+    const leftPanel = query.get('leftPanel');
+    if ((leftPanel === 'blocks' || leftPanel === 'data') && this.leftPanel() !== leftPanel) {
+      this.leftPanel.set(leftPanel);
+    }
+    const rightPanel = query.get('rightPanel');
+    if ((rightPanel === 'preview' || rightPanel === 'properties') && this.rightPanel() !== rightPanel) {
+      this.rightPanel.set(rightPanel);
+    }
     const sourceKey = query.get('sourceKey') ?? '';
     if (this.selectedSourceKey() !== sourceKey) {
       this.selectedSourceKey.set(sourceKey);
@@ -249,11 +263,6 @@ export class StudioComponent implements OnInit {
       this.drawerStep.set(step);
     }
     if (drawer && step >= 2) {
-      const left = query.get('left') !== '0';
-    if (this.leftOpen() !== left) this.leftOpen.set(left);
-    const right = query.get('right') !== '0';
-    if (this.rightOpen() !== right) this.rightOpen.set(right);
-    const sourceKey = query.get('sourceKey') ?? '';
       const source = this.sources().find((item) => item.source_key === sourceKey);
       if (source && this.sourceEditorSource()?.source_key !== source.source_key) {
         this.sourceEditorSource.set(source);
@@ -310,9 +319,9 @@ export class StudioComponent implements OnInit {
     this.paperConfig.set(version.paper_config ?? this.layout()?.page ?? null);
     this.emailConfig.set({
       subject: version.email_template_config?.subject
-        ?? '{{org.name}} — {{doc.template_name}} {{doc.code}}',
+        ?? this.i18n.t('doctpl.email.defaultSubject'),
       bodyHtml: version.email_template_config?.bodyHtml
-        ?? '<p>Kính gửi Quý khách,</p><p>Vui lòng xem tệp đính kèm.</p>',
+        ?? this.i18n.t('doctpl.email.defaultBody'),
     });
     this.dirty.set(false);
     this.selectedElementId.set(null);
@@ -327,11 +336,35 @@ export class StudioComponent implements OnInit {
         if (!this.selectedSourceKey() && sources.length) {
           this.selectedSourceKey.set(sources[0].source_key);
         }
+        this.restoreSourceEditor(sources);
         this.loadMergeFields(versionId);
         this.loadPreview();
       },
       error: (error) => this.ui.error(error?.code ?? 'doctpl.error.load'),
     });
+  }
+
+  /**
+   * Rehydrate the edit drawer after an F5 once sources arrive: the URL
+   * `sourceKey` must resolve to the source being edited (BUG-296).
+   */
+  private restoreSourceEditor(sources: MergeDataSourceDescriptor[]): void {
+    const query = this.nav.query();
+    if (query.get('drawer') !== 'source-editor') {
+      return;
+    }
+    const step = Number(query.get('step') ?? 1) || 1;
+    if (step < 2) {
+      return;
+    }
+    const sourceKey = query.get('sourceKey') ?? this.selectedSourceKey();
+    const source = sources.find((item) => item.source_key === sourceKey);
+    if (source) {
+      this.selectedSourceKey.set(source.source_key);
+      if (this.sourceEditorSource()?.source_key !== source.source_key) {
+        this.sourceEditorSource.set(source);
+      }
+    }
   }
 
   private loadMergeFields(versionId: string): void {
@@ -350,7 +383,7 @@ export class StudioComponent implements OnInit {
   createVersion(): void {
     this.api.createVersion(this.templateId, {
       based_on_version_id: this.version()?.version_id ?? null,
-      change_note: 'Tạo phiên bản thiết kế mới',
+      change_note: this.i18n.t('doctpl.studio.changeNote.default'),
     }).subscribe({
       next: (response) => {
         const versionId = response.data?.version_id;
@@ -415,6 +448,16 @@ export class StudioComponent implements OnInit {
     }
   }
 
+  setLeftPanel(panel: 'blocks' | 'data'): void {
+    this.leftPanel.set(panel);
+    this.nav.patchQuery({ leftPanel: panel });
+  }
+
+  setRightPanel(panel: 'preview' | 'properties'): void {
+    this.rightPanel.set(panel);
+    this.nav.patchQuery({ rightPanel: panel });
+  }
+
   selectSource(sourceKey: string): void {
     this.selectedSourceKey.set(sourceKey);
     this.sourceTab.set('fields');
@@ -427,10 +470,18 @@ export class StudioComponent implements OnInit {
   }
 
   openSourceEditor(step = 1, source: MergeDataSourceDescriptor | null = null): void {
-    this.sourceEditorSource.set(source);
+    // Always derive the key from the source being edited; the shortcut path can
+    // run before a source card is clicked (BUG-296).
+    const sourceKey = source?.source_key ?? this.selectedSourceKey() ?? '';
+    if (sourceKey) {
+      this.selectedSourceKey.set(sourceKey);
+    }
+    this.sourceEditorSource.set(
+      source ?? (step >= 2 ? this.sources().find((item) => item.source_key === sourceKey) ?? null : null),
+    );
     this.drawerStep.set(step);
     this.drawerOpen.set(true);
-    this.nav.patchQuery({ drawer: 'source-editor', step, sourceKey: this.selectedSourceKey() || null });
+    this.nav.patchQuery({ drawer: 'source-editor', step, sourceKey: sourceKey || null });
   }
 
   closeSourceEditor(): void {
@@ -664,8 +715,8 @@ export class StudioComponent implements OnInit {
     }
     const branch = context['branch'] as Record<string, unknown> | undefined;
     context['org'] = branch ?? {
-      name: 'Công ty CP Open-ERP', code: 'OPENERP', phone: '024 7300 1234',
-      address: '12 Lý Thường Kiệt, Hà Nội', logo_url: '',
+      name: this.i18n.t('doctpl.sample.orgName'), code: 'OPENERP', phone: '024 7300 1234',
+      address: this.i18n.t('doctpl.sample.orgAddress'), logo_url: '',
     };
     context['doc'] = {
       code: `${this.summary()?.template_code ?? 'DOC'}-${this.previewRecordId() ? this.previewRecordId().slice(0, 8).toUpperCase() : 'SAMPLE'}`,
@@ -761,16 +812,22 @@ export class StudioComponent implements OnInit {
   }
 
   back(): void {
-    this.nav.navigate('/apps/document-template');
+    this.nav.navigate('/templates');
   }
 
   watermarkText(): string {
-    const status = this.versionStatus();
-    if (status === 'DRAFT') return 'BẢN NHÁP';
-    if (status === 'PENDING_APPROVAL') return 'CHỜ DUYỆT';
-    if (status === 'REJECTED') return 'TỪ CHỐI';
-    if (status === 'ARCHIVED') return 'LƯU TRỮ';
-    return '';
+    switch (this.versionStatus()) {
+      case 'DRAFT':
+        return this.i18n.t('enum.doctpl_watermark.DRAFT');
+      case 'PENDING_APPROVAL':
+        return this.i18n.t('enum.doctpl_watermark.PENDING_APPROVAL');
+      case 'REJECTED':
+        return this.i18n.t('enum.doctpl_watermark.CANCELLED');
+      case 'ARCHIVED':
+        return this.i18n.t('doctpl.status.archived');
+      default:
+        return '';
+    }
   }
 
   sourceFieldCount(source: MergeDataSourceDescriptor): number {
@@ -801,7 +858,7 @@ export class StudioComponent implements OnInit {
 
   fieldValue(row: MergeFieldDescriptor, key: string): string {
     const value = (row as unknown as Record<string, unknown>)[key];
-    return value == null || value === '' ? '—' : String(value);
+    return value == null || value === '' ? this.i18n.t('doctpl.common.none') : String(value);
   }
 
   onCanvasSelection(id: string | null): void {
@@ -817,7 +874,45 @@ export class StudioComponent implements OnInit {
   }
 
   elementSummary(element: VisualElement): string {
-    return element.label || element.text || element.binding || element.id;
+    return element.label || element.text || element.binding || this.elementTypeLabel(element.type);
+  }
+
+  elementTypeLabel(type: string): string {
+    const key = `doctpl.element.${type}`;
+    return this.i18n.t(key) === key ? this.i18n.t('doctpl.common.unknown') : this.i18n.t(key);
+  }
+
+  elementDomId(element: VisualElement): string {
+    return maskId(element.id, 14);
+  }
+
+  /** Exposed for templates that build ids from persisted business keys. */
+  readonly safeIdPart = safeIdPart;
+
+  /** Exposed so templates can shorten technical UUIDs in tooltips (R6). */
+  readonly maskId = maskId;
+
+  formatterLabel(code: string | null | undefined): string {
+    const map: Record<string, string> = {
+      formatCurrency: 'doctpl.formatter.currency',
+      formatDate: 'doctpl.formatter.date',
+      formatDateTime: 'doctpl.formatter.datetime',
+      formatBytes: 'doctpl.formatter.bytes',
+      num2words_vi: 'doctpl.formatter.num2words_vi',
+      vietQr: 'doctpl.formatter.vietqr',
+    };
+    return code ? this.i18n.t(map[code] ?? 'doctpl.formatter.none') : this.i18n.t('doctpl.formatter.none');
+  }
+
+  /** Deterministic `${band}-${type}-${seq}` ids (no Date.now()/random). */
+  private nextElementId(band: VisualBand, type: VisualElementType): string {
+    const prefix = `${band.type.toLowerCase()}-${type.toLowerCase()}-`;
+    let seq = 1;
+    const used = new Set(band.elements.map((element) => element.id));
+    while (used.has(`${prefix}${seq}`)) {
+      seq += 1;
+    }
+    return `${prefix}${seq}`;
   }
 
   addElement(type: VisualElementType): void {
@@ -825,7 +920,7 @@ export class StudioComponent implements OnInit {
     if (!layout || this.isMobile) return;
     const body = layout.bands.find((band) => band.type === 'BODY');
     if (!body) return;
-    const id = `el-${Date.now()}-${Math.round(Math.random() * 9999)}`;
+    const id = this.nextElementId(body, type);
     const yMm = body.elements.reduce((max, element) => Math.max(max, (Number(element.yMm) || 0) + (Number(element.heightMm) || 0)), 0) + 2;
     const manySource = this.sources().find((source) => source.cardinality === 'MANY');
     const firstGroup = this.fieldGroups()[0];
@@ -836,16 +931,19 @@ export class StudioComponent implements OnInit {
     };
     switch (type) {
       case 'TEXT':
-        element = { ...element, text: 'Nội dung văn bản' };
+        element = { ...element, text: this.i18n.t('doctpl.studio.elementDefault.text') };
         break;
       case 'FIELD':
-        element = { ...element, widthMm: 80, label: 'Trường dữ liệu', binding: fieldBinding };
+        element = { ...element, widthMm: 80, label: this.i18n.t('doctpl.studio.elementDefault.fieldLabel'), binding: fieldBinding };
         break;
       case 'TABLE':
         element = {
           ...element, widthMm: 182, heightMm: 28, binding: manySource?.source_key ?? firstGroup?.source_key ?? 'table',
           rowHeightMm: 7, showHeader: true, headerRepeat: true,
-          columns: [{ field: 'name', label: 'Tên', widthMm: 60, align: 'left' }, { field: 'value', label: 'Giá trị', widthMm: 60, align: 'left' }],
+          columns: [
+            { field: 'name', label: this.i18n.t('doctpl.studio.elementDefault.tableColumnName'), widthMm: 60, align: 'left' },
+            { field: 'value', label: this.i18n.t('doctpl.studio.elementDefault.tableColumnValue'), widthMm: 60, align: 'left' },
+          ],
         };
         break;
       case 'IMAGE':
@@ -854,7 +952,10 @@ export class StudioComponent implements OnInit {
       case 'SIGNATURE':
         element = {
           ...element, widthMm: 182, heightMm: 32, keepTogether: true,
-          columns: [{ title: 'BÊN A', subtitle: 'Ký, ghi rõ họ tên' }, { title: 'BÊN B', subtitle: 'Ký, ghi rõ họ tên' }],
+          columns: [
+            { title: this.i18n.t('doctpl.studio.signature.partyA'), subtitle: this.i18n.t('doctpl.studio.signature.signHint') },
+            { title: this.i18n.t('doctpl.studio.signature.partyB'), subtitle: this.i18n.t('doctpl.studio.signature.signHint') },
+          ],
         };
         break;
       case 'BARCODE':
@@ -932,7 +1033,7 @@ export class StudioComponent implements OnInit {
   }
 
   formatDate(value: string | null | undefined): string {
-    if (!value) return '—';
+    if (!value) return this.i18n.t('doctpl.common.none');
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
   }
@@ -959,25 +1060,25 @@ export class StudioComponent implements OnInit {
           id: 'header', type: 'HEADER', heightMm: 28, repeatOnEveryPage: true,
           elements: [
             { id: 'h-org', type: 'TEXT', xMm: 0, yMm: 0, widthMm: 120, heightMm: 8, text: '{{org.name}}', fontSizePt: 13, bold: true, align: 'left' },
-            { id: 'h-code', type: 'TEXT', xMm: 122, yMm: 0, widthMm: 60, heightMm: 7, text: 'Số: {{doc.code}}', fontSizePt: 9, align: 'right' },
+            { id: 'h-code', type: 'TEXT', xMm: 122, yMm: 0, widthMm: 60, heightMm: 7, text: this.i18n.t('doctpl.studio.default.docNumber', { code: '{{doc.code}}' }), fontSizePt: 9, align: 'right' },
             { id: 'h-line', type: 'LINE', xMm: 0, yMm: 22, widthMm: page.widthMm - page.marginMm.left - page.marginMm.right, heightMm: 1 },
           ],
         },
         {
           id: 'body', type: 'BODY', heightMm: 0, repeatOnEveryPage: false,
           elements: [
-            { id: 'b-title', type: 'TEXT', xMm: 0, yMm: 0, widthMm: page.widthMm - page.marginMm.left - page.marginMm.right, heightMm: 12, text: (this.summary()?.name ?? 'MẪU TÀI LIỆU').toUpperCase(), fontSizePt: 18, bold: true, align: 'center' },
-            { id: 'b-intro', type: 'TEXT', xMm: 0, yMm: 18, widthMm: 120, heightMm: 12, text: 'Ngày lập: {{doc.issued_date | formatDate}}', fontSizePt: 10 },
+            { id: 'b-title', type: 'TEXT', xMm: 0, yMm: 0, widthMm: page.widthMm - page.marginMm.left - page.marginMm.right, heightMm: 12, text: (this.summary()?.name ?? this.i18n.t('doctpl.studio.elementDefault.fallbackTitle')).toUpperCase(), fontSizePt: 18, bold: true, align: 'center' },
+            { id: 'b-intro', type: 'TEXT', xMm: 0, yMm: 18, widthMm: 120, heightMm: 12, text: this.i18n.t('doctpl.studio.default.issuedDate', { date: '{{doc.issued_date | formatDate}}' }), fontSizePt: 10 },
             { id: 'b-sign', type: 'SIGNATURE', xMm: 0, yMm: 40, widthMm: 182, heightMm: 34, keepTogether: true, columns: [
-              { title: 'NGƯỜI LẬP', subtitle: 'Ký, ghi rõ họ tên' },
-              { title: 'NGƯỜI DUYỆT', subtitle: 'Ký, ghi rõ họ tên' },
+              { title: this.i18n.t('doctpl.studio.signature.createdBy'), subtitle: this.i18n.t('doctpl.studio.signature.signHint') },
+              { title: this.i18n.t('doctpl.studio.signature.approvedBy'), subtitle: this.i18n.t('doctpl.studio.signature.signHint') },
             ] },
           ],
         },
         {
           id: 'footer', type: 'FOOTER', heightMm: 10, repeatOnEveryPage: true,
           elements: [
-            { id: 'f-page', type: 'PAGE_NUMBER', xMm: 0, yMm: 0, widthMm: 60, heightMm: 6, text: 'Trang {{page}} / {{pages}}', fontSizePt: 8, align: 'left' },
+            { id: 'f-page', type: 'PAGE_NUMBER', xMm: 0, yMm: 0, widthMm: 60, heightMm: 6, text: this.i18n.t('doctpl.studio.default.pageNumber', { page: '{{page}}', pages: '{{pages}}' }), fontSizePt: 8, align: 'left' },
           ],
         },
       ],

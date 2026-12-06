@@ -1,16 +1,16 @@
-<section class="flex min-h-0 w-full max-w-full flex-1 flex-col overflow-hidden bg-surface-muted">
+<section id="doctpl-studio-root" class="flex min-h-0 w-full max-w-full flex-1 flex-col overflow-hidden bg-surface-muted">
   <header class="shrink-0 border-b border-default bg-surface">
     <div class="flex flex-wrap items-center gap-2 px-3 py-2">
-      <button type="button" class="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-default bg-surface text-muted hover:bg-surface-muted hover:text-ink"
+      <button id="doctpl-studio-btn-back" type="button" class="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-default bg-surface text-muted hover:bg-surface-muted hover:text-ink"
               [title]="'doctpl.action.back' | translate" [attr.aria-label]="'doctpl.action.back' | translate" (click)="back()">
         <app-icon name="chevron-left" size="sm"></app-icon>
       </button>
       <div class="min-w-0 flex-1">
         <div class="flex min-w-0 items-center gap-2">
-          <h1 class="truncate text-sm font-semibold leading-tight text-ink">{{ summary()?.name || '—' }}</h1>
-          <app-badge [variant]="scopeVariant(summary()?.scope_level ?? 'TENANT')">{{ ('enum.doctpl_scope.' + (summary()?.scope_level ?? 'TENANT')) | translate }}</app-badge>
+          <h1 class="truncate text-sm font-semibold leading-tight text-ink">{{ summary()?.name || ('doctpl.common.none' | translate) }}</h1>
+          <app-badge [variant]="scopeVariant(summary()?.scope_level ?? 'TENANT')">{{ (summary()?.scope_level ?? 'TENANT') | doctplLabel:'scope' }}</app-badge>
           @if (versionStatus(); as status) {
-            <app-badge [variant]="statusVariant(status)">{{ ('enum.doctpl_status.' + status) | translate }}</app-badge>
+            <app-badge [variant]="statusVariant(status)">{{ status | doctplLabel:'status' }}</app-badge>
           }
           @if (dirty()) {
             <span class="inline-flex items-center gap-1 text-[11px] text-amber-600">
@@ -26,34 +26,36 @@
           <span class="hidden sm:inline">·</span>
           <span>v{{ version()?.version_number }}</span>
           <span>·</span>
-          <span>{{ summary()?.paper_preset }}</span>
+          <span>{{ summary()?.paper_preset | doctplLabel:'paper' }}</span>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-end gap-1.5">
-        <select class="h-9 max-w-[180px] border border-default bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent"
+        <select id="doctpl-studio-version" class="h-10 max-w-[180px] border border-default bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent sm:h-9"
                 [value]="selectedVersionId()" (change)="selectVersion($any($event.target).value)"
                 [attr.aria-label]="'doctpl.field.version' | translate">
           @for (item of versions(); track item.version_id) {
-            <option [value]="item.version_id">v{{ item.version_number }} · {{ item.version_status }}</option>
+            <option [value]="item.version_id">v{{ item.version_number }} · {{ item.version_status | doctplLabel:'status' }}</option>
           }
         </select>
-        <button type="button" class="inline-flex h-9 items-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted"
-                [title]="'doctpl.action.newVersion' | translate" (click)="createVersion()">
+        <button id="doctpl-studio-btn-new-version" type="button" class="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted sm:h-9"
+                [title]="'doctpl.action.newVersion' | translate" [attr.aria-label]="'doctpl.action.newVersion' | translate" (click)="createVersion()">
           <app-icon name="file-plus" size="xs"></app-icon>
           <span class="hidden xl:inline">{{ 'doctpl.action.newVersion' | translate }}</span>
         </button>
-        <button type="button" class="inline-flex h-9 items-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted disabled:opacity-50"
+        <button id="doctpl-studio-btn-validate" type="button" class="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted disabled:opacity-50 sm:h-9"
+                [title]="'doctpl.action.validate' | translate" [attr.aria-label]="'doctpl.action.validate' | translate"
                 [disabled]="validating()" (click)="validate()">
           <app-icon name="check-circle" size="xs"></app-icon>
           <span class="hidden xl:inline">{{ 'doctpl.action.validate' | translate }}</span>
         </button>
-        <button type="button" class="inline-flex h-9 items-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted disabled:opacity-50"
+        <button id="doctpl-studio-btn-save" type="button" class="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted disabled:opacity-50 sm:h-9"
+                [title]="'doctpl.action.saveDraft' | translate" [attr.aria-label]="'doctpl.action.saveDraft' | translate"
                 [disabled]="saving()" (click)="saveDraft()">
           <app-icon name="edit-2" size="xs"></app-icon>
           <span class="hidden xl:inline">{{ 'doctpl.action.saveDraft' | translate }}</span>
         </button>
-        <button type="button" class="inline-flex h-9 items-center gap-1.5 border border-accent bg-accent px-3 text-xs font-medium text-accent-contrast hover:bg-accent/90 disabled:opacity-50"
+        <button id="doctpl-studio-btn-submit" type="button" class="inline-flex h-10 items-center gap-1.5 border border-accent bg-accent px-3 text-xs font-medium text-accent-contrast hover:bg-accent/90 disabled:opacity-50 sm:h-9"
                 [disabled]="submitting()" (click)="submit()">
           <app-icon name="send" size="xs"></app-icon>
           <span>{{ 'doctpl.action.submit' | translate }}</span>
@@ -63,11 +65,12 @@
 
     <div class="flex items-center gap-1 overflow-x-auto px-3">
       @for (tab of ['design','sources','email','params']; track tab) {
-        <button type="button" class="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors"
+        <button [id]="'doctpl-studio-tab-' + tab" type="button" class="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-xs transition-colors sm:min-h-9"
+                [title]="('doctpl.studio.tab.' + tab) | translate"
                 [class]="studioTab() === tab ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:border-default hover:text-ink'"
                 (click)="setStudioTab($any(tab))">
           <app-icon [name]="tab === 'design' ? 'layout' : tab === 'sources' ? 'database' : tab === 'email' ? 'mail' : 'sliders'" size="xs"></app-icon>
-          {{ ('doctpl.studio.tab.' + tab) | translate }}
+          <span class="hidden sm:inline">{{ ('doctpl.studio.tab.' + tab) | translate }}</span>
           @if (tab === 'sources' && sources().length) {
             <span class="inline-flex min-w-5 items-center justify-center border border-default bg-surface-muted px-1 text-[11px] text-muted">{{ sources().length }}</span>
           }
@@ -75,21 +78,21 @@
       }
       @if (studioTab() === 'design' || studioTab() === 'sources') {
         <div class="ms-auto hidden shrink-0 items-center gap-1 border-s border-default ps-1.5 md:flex">
-          <button type="button" class="inline-flex h-8 w-8 items-center justify-center border"
+          <button id="doctpl-studio-btn-toggle-left" type="button" class="inline-flex h-8 w-8 items-center justify-center border"
                   [class]="leftOpen() ? 'border-accent bg-accent/5 text-accent' : 'border-default bg-surface text-muted hover:text-ink'"
                   [title]="(leftOpen() ? 'doctpl.studio.panels.hideLeft' : 'doctpl.studio.panels.showLeft') | translate"
                   [attr.aria-label]="(leftOpen() ? 'doctpl.studio.panels.hideLeft' : 'doctpl.studio.panels.showLeft') | translate"
                   [attr.aria-pressed]="leftOpen()" (click)="toggleLeft()">
             <app-icon name="sidebar" size="xs"></app-icon>
           </button>
-          <button type="button" class="inline-flex h-8 w-8 items-center justify-center border"
+          <button id="doctpl-studio-btn-toggle-right" type="button" class="inline-flex h-8 w-8 items-center justify-center border"
                   [class]="rightOpen() ? 'border-accent bg-accent/5 text-accent' : 'border-default bg-surface text-muted hover:text-ink'"
                   [title]="(rightOpen() ? 'doctpl.studio.panels.hideRight' : 'doctpl.studio.panels.showRight') | translate"
                   [attr.aria-label]="(rightOpen() ? 'doctpl.studio.panels.hideRight' : 'doctpl.studio.panels.showRight') | translate"
                   [attr.aria-pressed]="rightOpen()" (click)="toggleRight()">
             <app-icon name="columns" size="xs"></app-icon>
           </button>
-          <button type="button" class="inline-flex h-8 w-8 items-center justify-center border"
+          <button id="doctpl-studio-btn-focus" type="button" class="inline-flex h-8 w-8 items-center justify-center border"
                   [class]="focusMode() ? 'border-accent bg-accent text-accent-contrast' : 'border-default bg-surface text-muted hover:text-ink'"
                   [title]="'doctpl.studio.panels.focus' | translate"
                   [attr.aria-label]="'doctpl.studio.panels.focus' | translate"
@@ -116,11 +119,11 @@
         <div class="mt-2 space-y-1">
           <div class="text-[11px] font-semibold uppercase tracking-wide text-muted">{{ 'doctpl.sources.title' | translate }}</div>
           @for (group of fieldGroups(); track group.source_key) {
-            <div class="border border-default bg-surface p-2">
+            <div class="border border-default bg-surface p-2" [id]="'doctpl-studio-mobile-source-' + safeIdPart(group.source_key)">
               <div class="flex items-center gap-1 text-xs">
                 <span class="truncate font-mono font-semibold">{{ group.source_key }}</span>
-                <app-badge [variant]="group.cardinality === 'MANY' ? 'warning' : 'default'">{{ group.cardinality }}</app-badge>
-                <app-badge class="ms-auto" [variant]="sourceStatusVariant(group.status)">{{ group.status }}</app-badge>
+                <app-badge [variant]="group.cardinality === 'MANY' ? 'warning' : 'default'">{{ group.cardinality | doctplLabel:'cardinality' }}</app-badge>
+                <app-badge class="ms-auto" [variant]="sourceStatusVariant(group.status)">{{ group.status | doctplLabel:'source_status' }}</app-badge>
               </div>
               <div class="mt-1 flex flex-wrap gap-1">
                 @for (field of group.fields; track field.field_id) {
@@ -140,22 +143,22 @@
         <div class="space-y-2">
           <div class="flex items-center gap-2">
             <span class="text-xs font-semibold">{{ 'doctpl.sources.title' | translate }}</span>
-            <button type="button" class="ms-auto inline-flex h-10 items-center gap-1 border border-accent bg-accent px-2 text-xs text-accent-contrast"
+            <button id="doctpl-studio-mobile-btn-add-source" type="button" class="ms-auto inline-flex min-h-10 items-center gap-1 border border-accent bg-accent px-2 text-xs text-accent-contrast"
                     (click)="openSourceEditor(1)">
               <app-icon name="plus" size="xs"></app-icon>
               {{ 'doctpl.sources.add' | translate }}
             </button>
           </div>
           @for (source of sources(); track source.source_key) {
-            <button type="button" class="flex w-full items-center gap-2 border p-2 text-start text-xs"
+            <button [id]="'doctpl-studio-mobile-source-item-' + safeIdPart(source.source_key)" type="button" class="flex w-full items-center gap-2 border p-2 text-start text-xs"
                     [class]="selectedSourceKey() === source.source_key ? 'border-accent bg-accent/5' : 'border-default bg-surface'"
-                    (click)="selectSource(source.source_key)">
+                    [title]="source.named_query_id" (click)="selectSource(source.source_key)">
               <app-icon name="database" size="sm" class="text-muted"></app-icon>
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-mono font-semibold">{{ source.source_key }}</span>
-                <span class="block truncate text-[11px] text-muted">{{ source.named_query_id }}</span>
+                <span class="block truncate text-[11px] text-muted">{{ source.source_kind | doctplLabel:'source_kind' }}</span>
               </span>
-              <app-badge [variant]="sourceStatusVariant(source.status)">{{ source.status }}</app-badge>
+              <app-badge [variant]="sourceStatusVariant(source.status)">{{ source.status | doctplLabel:'source_status' }}</app-badge>
             </button>
           }
           @if (!sources().length) {
@@ -172,12 +175,12 @@
         @if (leftOpen()) {
         <aside class="flex w-[246px] shrink-0 flex-col border-e border-default bg-surface">
           <div class="grid grid-cols-2 border-b border-default">
-            <button type="button" class="h-10 border-b-2 text-xs"
+            <button id="doctpl-studio-left-panel-blocks" type="button" class="h-10 border-b-2 text-xs"
                     [class]="leftPanel() === 'blocks' ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:text-ink'"
-                    (click)="leftPanel.set('blocks')">{{ 'doctpl.studio.components' | translate }}</button>
-            <button type="button" class="h-10 border-b-2 text-xs"
+                    (click)="setLeftPanel('blocks')">{{ 'doctpl.studio.components' | translate }}</button>
+            <button id="doctpl-studio-left-panel-data" type="button" class="h-10 border-b-2 text-xs"
                     [class]="leftPanel() === 'data' ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:text-ink'"
-                    (click)="leftPanel.set('data')">{{ 'doctpl.sources.title' | translate }}</button>
+                    (click)="setLeftPanel('data')">{{ 'doctpl.sources.title' | translate }}</button>
           </div>
 
           @if (leftPanel() === 'blocks') {
@@ -185,7 +188,7 @@
               <div class="mb-1.5 text-[11px] font-medium text-muted">{{ 'doctpl.palette.hint' | translate }}</div>
               <div class="grid grid-cols-2 gap-1">
                 @for (item of palette; track item.type) {
-                  <button type="button" draggable="true"
+                  <button [id]="'doctpl-studio-palette-' + item.type" type="button" draggable="true"
                           class="doctpl-palette-item inline-flex min-h-14 flex-col items-start justify-center gap-1 border border-default bg-surface px-2 text-start text-xs hover:border-accent hover:bg-accent/5"
                           (dragstart)="$any($event).dataTransfer?.setData('application/x-doctpl-element', item.type); $any($event).dataTransfer?.setData('text/plain', item.type)"
                           (click)="addElement(item.type)"
@@ -200,18 +203,18 @@
                 {{ 'doctpl.studio.layers' | translate }}
               </div>
               @for (band of layerBands(); track band.id) {
-                <div class="mb-1.5">
+                <div class="mb-1.5" [id]="'doctpl-studio-layer-band-' + safeIdPart(band.id)">
                   <div class="flex items-center gap-1 px-1 py-0.5 text-[11px] text-muted">
                     <span class="font-semibold text-ink">{{ band.labelKey | translate }}</span>
                     <span class="ms-auto">{{ band.elements.length }}</span>
                   </div>
                   @for (element of band.elements; track element.id) {
-                    <button type="button" class="flex w-full items-center gap-1.5 border border-transparent px-1.5 py-1 text-start hover:border-default hover:bg-surface-muted"
+                    <button [id]="'doctpl-studio-layer-' + safeIdPart(element.id)" type="button" class="flex w-full items-center gap-1.5 border border-transparent px-1.5 py-1 text-start hover:border-default hover:bg-surface-muted"
                             [class]="selectedElementId() === element.id ? 'border-accent bg-accent/5' : ''"
                             (click)="selectLayer(element.id)">
                       <app-icon [name]="iconFor(element.type)" size="xs" class="shrink-0 text-muted"></app-icon>
-                      <span class="min-w-0 flex-1 truncate text-xs">{{ ('doctpl.element.' + element.type) | translate }}</span>
-                      <span class="max-w-[92px] truncate font-mono text-[11px] text-muted">{{ elementSummary(element) }}</span>
+                      <span class="min-w-0 flex-1 truncate text-xs">{{ element.type | doctplLabel:'element' }}</span>
+                      <span class="max-w-[92px] truncate text-[11px] text-muted">{{ elementSummary(element) }}</span>
                     </button>
                   }
                   @if (!band.elements.length) {
@@ -224,21 +227,22 @@
             <div class="min-h-0 flex-1 overflow-auto p-2">
               <div class="mb-1 flex items-center gap-1">
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-muted">{{ 'doctpl.sources.title' | translate }}</span>
-                <button type="button" class="ms-auto inline-flex h-7 items-center gap-1 border border-default bg-surface px-1.5 text-[11px] hover:bg-surface-muted"
+                <button id="doctpl-studio-btn-manage-sources" type="button" class="ms-auto inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-1.5 text-[11px] hover:bg-surface-muted sm:min-h-7"
                         (click)="setStudioTab('sources')">{{ 'doctpl.sources.manage' | translate }}</button>
               </div>
               @for (source of sources(); track source.source_key) {
-                <button type="button" class="mb-1 flex w-full flex-col gap-0.5 border p-1.5 text-start"
+                <button [id]="'doctpl-studio-source-' + safeIdPart(source.source_key)" type="button" class="mb-1 flex w-full flex-col gap-0.5 border p-1.5 text-start"
+                        [title]="source.named_query_id"
                         [class]="selectedSourceKey() === source.source_key ? 'border-accent bg-accent/5' : 'border-default bg-surface hover:bg-surface-muted'"
                         (click)="selectSource(source.source_key)">
                   <span class="flex w-full items-center gap-1">
                     <app-icon [name]="source.source_kind === 'FORM' ? 'file-text' : source.source_kind === 'WORKFLOW' ? 'git-branch' : source.source_kind === 'PARAM' ? 'sliders' : 'database'" size="xs"></app-icon>
                     <span class="truncate font-mono text-xs font-semibold">{{ source.source_key }}</span>
-                    <app-badge class="ms-auto" [variant]="source.cardinality === 'MANY' ? 'warning' : 'default'">{{ source.cardinality }}</app-badge>
+                    <app-badge class="ms-auto" [variant]="source.cardinality === 'MANY' ? 'warning' : 'default'">{{ source.cardinality | doctplLabel:'cardinality' }}</app-badge>
                   </span>
                   <span class="flex w-full items-center gap-1 text-[11px] text-muted">
-                    <span class="truncate">{{ source.named_query_id }}</span>
-                    <app-badge class="ms-auto" [variant]="sourceStatusVariant(source.status)">{{ source.status }}</app-badge>
+                    <span class="truncate">{{ source.source_kind | doctplLabel:'source_kind' }}</span>
+                    <app-badge class="ms-auto" [variant]="sourceStatusVariant(source.status)">{{ source.status | doctplLabel:'source_status' }}</app-badge>
                   </span>
                 </button>
               }
@@ -248,8 +252,8 @@
 
               <div class="relative mt-2">
                 <app-icon name="search" size="xs" class="pointer-events-none absolute start-1.5 top-1/2 -translate-y-1/2 text-muted"></app-icon>
-                <input type="search" class="h-8 w-full border border-default bg-surface ps-6 pe-1 text-xs outline-none focus:border-accent"
-                       [placeholder]="'doctpl.sources.searchField' | translate"
+                <input id="doctpl-studio-field-search" type="search" class="h-10 w-full border border-default bg-surface ps-6 pe-1 text-xs outline-none focus:border-accent sm:h-8"
+                       [placeholder]="'doctpl.sources.searchField' | translate" [attr.aria-label]="'doctpl.sources.searchField' | translate"
                        [value]="fieldSearch()" (input)="fieldSearch.set($any($event.target).value)">
               </div>
               <div class="mt-1">
@@ -257,19 +261,19 @@
                   <div class="mb-1.5">
                     <div class="flex items-center gap-1 px-1 py-0.5">
                       <span class="truncate font-mono text-[11px] font-semibold text-ink">{{ group.source_key }}</span>
-                      <app-badge [variant]="group.cardinality === 'MANY' ? 'warning' : 'default'">{{ group.cardinality }}</app-badge>
+                      <app-badge [variant]="group.cardinality === 'MANY' ? 'warning' : 'default'">{{ group.cardinality | doctplLabel:'cardinality' }}</app-badge>
                       @if (group.cardinality === 'MANY') {
-                        <button type="button" class="ms-auto text-muted hover:text-ink" [title]="'doctpl.sources.copyBlock' | translate" (click)="copyBlock(group)">
+                        <button [id]="'doctpl-studio-btn-copy-block-' + safeIdPart(group.source_key)" type="button" class="ms-auto inline-flex min-h-10 min-w-10 items-center justify-center text-muted hover:text-ink sm:min-h-0 sm:min-w-0" [title]="'doctpl.sources.copyBlock' | translate" [attr.aria-label]="'doctpl.sources.copyBlock' | translate" (click)="copyBlock(group)">
                           <app-icon name="copy" size="xs"></app-icon>
                         </button>
                       }
                     </div>
                     @for (field of group.fields; track field.field_id) {
-                      <button type="button" class="flex w-full items-center gap-1 px-1 py-1 text-start hover:bg-surface-muted"
+                      <button [id]="'doctpl-studio-field-' + safeIdPart(field.field_id)" type="button" class="flex w-full items-center gap-1 px-1 py-1 text-start hover:bg-surface-muted"
                               [title]="'doctpl.sources.copyTag' | translate" (click)="copyTag(field)">
                         <span class="truncate font-mono text-[11px] text-muted">{{ field.alias }}</span>
                         @if (field.sensitivity !== 'PUBLIC') {
-                          <span class="ms-auto text-[10px] uppercase text-amber-600">{{ field.sensitivity }}</span>
+                          <span class="ms-auto text-[10px] uppercase text-amber-600">{{ field.sensitivity | doctplLabel:'sensitivity' }}</span>
                         }
                         <app-icon name="copy" size="xs" class="text-muted"></app-icon>
                       </button>
@@ -284,7 +288,7 @@
           }
         </aside>
         } @else {
-          <button type="button" class="hidden w-10 shrink-0 flex-col items-center gap-1.5 border-e border-default bg-surface pt-2 text-muted hover:text-ink md:flex"
+          <button id="doctpl-studio-btn-show-left-design" type="button" class="hidden w-10 shrink-0 flex-col items-center gap-1.5 border-e border-default bg-surface pt-2 text-muted hover:text-ink md:flex"
                   [title]="'doctpl.studio.panels.showLeft' | translate" [attr.aria-label]="'doctpl.studio.panels.showLeft' | translate"
                   (click)="toggleLeft()">
             <app-icon name="sidebar" size="xs"></app-icon>
@@ -294,30 +298,31 @@
 
         <div class="flex min-h-0 min-w-0 flex-1 flex-col border-e border-default bg-surface-muted">
           <div class="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-default bg-surface px-2 py-1.5">
-            <app-sharp-select class="w-32" [id]="'paper-preset'" [label]="''"
+            <app-sharp-select class="w-32" [inputId]="'doctpl-studio-paper'" [label]="''"
                               [options]="paperOptions" [value]="layout()?.page?.preset ?? 'A4'"
                               (valueChange)="changePaper($event)"></app-sharp-select>
             <span class="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-800"></span>
-            <button type="button" class="inline-flex h-8 w-8 items-center justify-center border border-default bg-surface text-muted hover:text-ink"
-                    [title]="'doctpl.preview.zoom' | translate" (click)="zoomBy(-1)">
+            <button id="doctpl-studio-btn-zoom-out" type="button" class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
+                    [title]="'doctpl.preview.zoom' | translate" [attr.aria-label]="'doctpl.preview.zoom' | translate" (click)="zoomBy(-1)">
               <app-icon name="minus" size="xs"></app-icon>
             </button>
             <span class="min-w-10 text-center text-xs text-muted">{{ canvasZoom() }}%</span>
-            <button type="button" class="inline-flex h-8 w-8 items-center justify-center border border-default bg-surface text-muted hover:text-ink"
-                    [title]="'doctpl.preview.zoom' | translate" (click)="zoomBy(1)">
+            <button id="doctpl-studio-btn-zoom-in" type="button" class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
+                    [title]="'doctpl.preview.zoom' | translate" [attr.aria-label]="'doctpl.preview.zoom' | translate" (click)="zoomBy(1)">
               <app-icon name="plus" size="xs"></app-icon>
             </button>
-            <button type="button" class="inline-flex h-8 items-center gap-1 border border-default bg-surface px-2 text-[11px] text-muted hover:text-ink"
+            <button id="doctpl-studio-btn-fit" type="button" class="inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-2 text-[11px] text-muted hover:text-ink sm:min-h-8"
                     (click)="fitCanvas()">{{ 'doctpl.studio.fit' | translate }}</button>
 
             @if (selectedElement(); as element) {
               <span class="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-800"></span>
               <span class="inline-flex min-w-0 items-center gap-1 text-xs">
                 <app-icon [name]="iconFor(element.type)" size="xs" class="text-muted"></app-icon>
-                <span class="truncate font-medium">{{ ('doctpl.element.' + element.type) | translate }}</span>
-                <span class="hidden font-mono text-[11px] text-muted lg:inline">{{ element.id }}</span>
+                <span class="truncate font-medium">{{ element.type | doctplLabel:'element' }}</span>
+                <span class="hidden font-mono text-[11px] text-muted lg:inline"
+                      [title]="'doctpl.tooltip.studio.elementId' | translate:{ id: element.id }">{{ element.id.slice(0, 14) }}…</span>
               </span>
-              <button type="button" class="ms-auto inline-flex h-8 items-center gap-1 border border-red-300 px-2 text-[11px] text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-950"
+              <button id="doctpl-studio-btn-delete-element" type="button" class="ms-auto inline-flex min-h-10 items-center gap-1 border border-red-300 px-2 text-[11px] text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-950 sm:min-h-8"
                       (click)="deleteSelected()">
                 <app-icon name="trash-2" size="xs"></app-icon>
                 {{ 'COMMON_DELETE' | translate }}
@@ -328,14 +333,17 @@
           @if (summary()?.designer_mode === 'OFFICE_FILE') {
             <div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-default bg-surface px-2 py-1.5">
               <app-icon name="file-text" size="sm" class="text-muted"></app-icon>
-              <div class="min-w-0 text-xs">
+              <div class="flex min-w-0 items-center gap-1 text-xs">
                 <span class="font-medium">{{ 'doctpl.studio.office.title' | translate }}</span>
-                <span class="ms-1 text-[11px] text-muted">{{ version()?.source_format || ('doctpl.studio.office.none' | translate) }}</span>
+                <span class="text-[11px] text-muted">{{ version()?.source_format || ('doctpl.studio.office.none' | translate) }}</span>
+                <app-icon name="info" size="xs" class="text-muted"
+                          [title]="'doctpl.tooltip.studio.officeLimits' | translate"
+                          [attr.aria-label]="'doctpl.tooltip.studio.officeLimits' | translate"></app-icon>
               </div>
-              <label class="ms-auto inline-flex min-h-8 cursor-pointer items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted">
+              <label class="ms-auto inline-flex min-h-10 cursor-pointer items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted sm:min-h-8">
                 <app-icon name="upload" size="xs"></app-icon>
                 <span>{{ uploading() ? ('COMMON_LOADING' | translate) : ('doctpl.studio.office.upload' | translate) }}</span>
-                <input type="file" class="hidden" accept=".docx,.xlsx" (change)="uploadOffice($event)">
+                <input id="doctpl-studio-office-upload" type="file" class="hidden" accept=".docx,.xlsx" (change)="uploadOffice($event)">
               </label>
             </div>
           }
@@ -353,7 +361,7 @@
             <span>{{ layout()?.bands?.length || 0 }} {{ 'doctpl.studio.layers' | translate }}</span>
             @if (selectedElement(); as element) {
               <span>·</span>
-              <span class="font-mono">X {{ element.xMm }} / Y {{ element.yMm }} / W {{ element.widthMm }} / H {{ element.heightMm }}</span>
+              <span class="font-mono" [title]="'doctpl.studio.position' | translate">X {{ element.xMm }} / Y {{ element.yMm }} / W {{ element.widthMm }} / H {{ element.heightMm }}</span>
             }
             <span class="ms-auto">{{ canvasZoom() }}%</span>
           </footer>
@@ -362,29 +370,31 @@
         @if (rightOpen()) {
         <aside class="flex w-[400px] shrink-0 flex-col bg-surface">
           <div class="grid grid-cols-2 border-b border-default">
-            <button type="button" class="h-10 border-b-2 text-xs"
+            <button id="doctpl-studio-right-panel-preview" type="button" class="h-10 border-b-2 text-xs"
                     [class]="rightPanel() === 'preview' ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:text-ink'"
-                    (click)="rightPanel.set('preview')">{{ 'doctpl.preview.title' | translate }}</button>
-            <button type="button" class="h-10 border-b-2 text-xs disabled:opacity-40"
+                    (click)="setRightPanel('preview')">{{ 'doctpl.preview.title' | translate }}</button>
+            <button id="doctpl-studio-right-panel-properties" type="button" class="h-10 border-b-2 text-xs disabled:opacity-40"
                     [class]="rightPanel() === 'properties' ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:text-ink'"
-                    [disabled]="!selectedElement()" (click)="rightPanel.set('properties')">{{ 'doctpl.studio.properties' | translate }}</button>
+                    [disabled]="!selectedElement()" (click)="setRightPanel('properties')">{{ 'doctpl.studio.properties' | translate }}</button>
           </div>
 
           @if (rightPanel() === 'preview') {
             <div class="flex items-center gap-1 border-b border-default px-2 py-1.5">
-              <input class="h-8 min-w-0 flex-1 border border-default bg-surface px-1.5 font-mono text-[11px] outline-none focus:border-accent"
-                     [placeholder]="'doctpl.preview.recordId' | translate"
+              <input id="doctpl-studio-preview-record" class="h-10 min-w-0 flex-1 border border-default bg-surface px-1.5 font-mono text-[11px] outline-none focus:border-accent sm:h-8"
+                     [placeholder]="'doctpl.studio.preview.recordPlaceholder' | translate"
+                     [title]="'doctpl.tooltip.studio.previewRecord' | translate"
+                     [attr.aria-label]="'doctpl.studio.preview.recordPlaceholder' | translate"
                      [value]="previewRecordId()" (change)="onPreviewRecordId($any($event.target).value)">
-              <select class="h-8 border border-default bg-surface px-1 text-xs" [value]="previewZoom()" (change)="onZoom(+$any($event.target).value)">
+              <select id="doctpl-studio-preview-zoom" class="h-10 border border-default bg-surface px-1 text-xs sm:h-8" [value]="previewZoom()" [attr.aria-label]="'doctpl.preview.zoom' | translate" (change)="onZoom(+$any($event.target).value)">
                 @for (zoom of zoomOptions; track zoom) {
                   <option [value]="zoom" [selected]="zoom === previewZoom()">{{ zoom }}%</option>
                 }
               </select>
-              <button type="button" class="inline-flex h-8 w-8 items-center justify-center border border-default bg-surface text-muted hover:text-ink"
-                      [title]="'doctpl.action.refreshPreview' | translate" (click)="loadPreview()">
+              <button id="doctpl-studio-btn-refresh-preview" type="button" class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
+                      [title]="'doctpl.action.refreshPreview' | translate" [attr.aria-label]="'doctpl.action.refreshPreview' | translate" (click)="loadPreview()">
                 <app-icon name="refresh-cw" size="xs"></app-icon>
               </button>
-              <button type="button" class="inline-flex h-8 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted"
+              <button id="doctpl-studio-btn-download-pdf" type="button" class="inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted sm:min-h-8"
                       (click)="downloadPdf()">
                 <app-icon name="download" size="xs"></app-icon>
                 {{ 'doctpl.action.pdf' | translate }}
@@ -399,11 +409,11 @@
             </div>
             @if (diagnostics().length) {
               <div class="max-h-36 shrink-0 overflow-auto border-t border-default bg-surface p-2">
-                @for (item of diagnostics().slice(0, 10); track item.code + (item.field_path ?? '')) {
+                @for (item of diagnostics().slice(0, 10); track $index) {
                   <div class="mb-0.5 flex items-center gap-1 text-[11px]"
                        [class]="item.severity === 'FAIL' ? 'text-red-600' : 'text-amber-600'">
                     <app-icon name="alert-triangle" size="xs"></app-icon>
-                    <span class="truncate font-mono">{{ item.code }}</span>
+                    <span class="truncate" [title]="item.code">{{ item.code | doctplError }}</span>
                     @if (item.source_key) { <span class="text-muted">· {{ item.source_key }}</span> }
                   </div>
                 }
@@ -416,20 +426,20 @@
                   <section>
                     <h3 class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{{ 'doctpl.studio.position' | translate }}</h3>
                     <div class="grid grid-cols-2 gap-1.5">
-                      <label class="text-[11px] text-muted">X (mm)
-                        <input type="number" step="0.5" class="mt-0.5 h-8 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent"
+                      <label class="text-[11px] text-muted">{{ 'doctpl.studio.positionX' | translate }}
+                        <input id="doctpl-studio-prop-x" type="number" step="0.5" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
                                [value]="element.xMm" (input)="patchSelected({ xMm: +$any($event.target).value })">
                       </label>
-                      <label class="text-[11px] text-muted">Y (mm)
-                        <input type="number" step="0.5" class="mt-0.5 h-8 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent"
+                      <label class="text-[11px] text-muted">{{ 'doctpl.studio.positionY' | translate }}
+                        <input id="doctpl-studio-prop-y" type="number" step="0.5" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
                                [value]="element.yMm" (input)="patchSelected({ yMm: +$any($event.target).value })">
                       </label>
                       <label class="text-[11px] text-muted">{{ 'doctpl.element.width' | translate }}
-                        <input type="number" step="0.5" class="mt-0.5 h-8 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent"
+                        <input id="doctpl-studio-prop-width" type="number" step="0.5" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
                                [value]="element.widthMm" (input)="patchSelected({ widthMm: +$any($event.target).value })">
                       </label>
                       <label class="text-[11px] text-muted">{{ 'doctpl.element.height' | translate }}
-                        <input type="number" step="0.5" class="mt-0.5 h-8 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent"
+                        <input id="doctpl-studio-prop-height" type="number" step="0.5" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
                                [value]="element.heightMm" (input)="patchSelected({ heightMm: +$any($event.target).value })">
                       </label>
                     </div>
@@ -440,29 +450,29 @@
                     <div class="space-y-1.5">
                       @if (element.type === 'TEXT') {
                         <label class="block text-[11px] text-muted">{{ 'doctpl.element.text' | translate }}
-                          <textarea class="mt-0.5 h-20 w-full border border-default bg-surface px-1.5 py-1 text-xs outline-none focus:border-accent"
+                          <textarea id="doctpl-studio-prop-text" class="mt-0.5 h-20 w-full border border-default bg-surface px-1.5 py-1 text-xs outline-none focus:border-accent"
                                     [value]="element.text ?? ''" (input)="patchSelected({ text: $any($event.target).value })"></textarea>
                         </label>
                       }
                       @if (element.type === 'FIELD') {
                         <label class="block text-[11px] text-muted">{{ 'doctpl.element.label' | translate }}
-                          <input class="mt-0.5 h-8 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent"
+                          <input id="doctpl-studio-prop-label" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
                                  [value]="element.label ?? ''" (input)="patchSelected({ label: $any($event.target).value })">
                         </label>
                       }
                       @if (element.type === 'FIELD' || element.type === 'BARCODE' || element.type === 'IMAGE' || element.type === 'TABLE') {
                         <label class="block text-[11px] text-muted">{{ 'doctpl.element.binding' | translate }}
-                          <input class="mt-0.5 h-8 w-full border border-default bg-surface px-1.5 font-mono text-xs outline-none focus:border-accent"
+                          <input id="doctpl-studio-prop-binding" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 font-mono text-xs outline-none focus:border-accent sm:h-8"
                                  [value]="element.binding ?? ''" (input)="patchSelected({ binding: $any($event.target).value })">
                         </label>
                       }
                       @if (element.type === 'TABLE') {
                         <label class="block text-[11px] text-muted">{{ 'doctpl.element.rowHeight' | translate }}
-                          <input type="number" step="0.5" class="mt-0.5 h-8 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent"
+                          <input id="doctpl-studio-prop-row-height" type="number" step="0.5" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
                                  [value]="element.rowHeightMm ?? 7" (input)="patchSelected({ rowHeightMm: +$any($event.target).value })">
                         </label>
-                        <label class="flex items-center gap-1.5 text-xs text-muted">
-                          <input type="checkbox" [checked]="element.showHeader !== false"
+                        <label class="flex min-h-10 items-center gap-1.5 text-xs text-muted">
+                          <input id="doctpl-studio-prop-show-header" type="checkbox" class="h-10 w-10 shrink-0 sm:h-4 sm:w-4" [checked]="element.showHeader !== false"
                                  (change)="patchSelected({ showHeader: $any($event.target).checked })">
                           <span>{{ 'doctpl.element.showHeader' | translate }}</span>
                         </label>
@@ -474,19 +484,19 @@
                     <h3 class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{{ 'doctpl.sources.formatter' | translate }}</h3>
                     <div class="grid grid-cols-2 gap-1.5">
                       <label class="text-[11px] text-muted">{{ 'doctpl.element.fontSize' | translate }}
-                        <input type="number" step="0.5" class="mt-0.5 h-8 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent"
+                        <input id="doctpl-studio-prop-font-size" type="number" step="0.5" class="mt-0.5 h-10 w-full border border-default bg-surface px-1.5 text-xs outline-none focus:border-accent sm:h-8"
                                [value]="element.fontSizePt ?? 10" (input)="patchSelected({ fontSizePt: +$any($event.target).value })">
                       </label>
                       <label class="text-[11px] text-muted">{{ 'doctpl.element.align' | translate }}
-                        <select class="mt-0.5 h-8 w-full border border-default bg-surface px-1 text-xs outline-none focus:border-accent"
+                        <select id="doctpl-studio-prop-align" class="mt-0.5 h-10 w-full border border-default bg-surface px-1 text-xs outline-none focus:border-accent sm:h-8"
                                 [value]="element.align ?? 'left'" (change)="patchSelected({ align: $any($event.target).value })">
                           <option value="left">{{ 'doctpl.align.left' | translate }}</option>
                           <option value="center">{{ 'doctpl.align.center' | translate }}</option>
                           <option value="right">{{ 'doctpl.align.right' | translate }}</option>
                         </select>
                       </label>
-                      <label class="col-span-2 flex items-center gap-1.5 text-xs text-muted">
-                        <input type="checkbox" [checked]="!!element.bold" (change)="patchSelected({ bold: $any($event.target).checked })">
+                      <label class="col-span-2 flex min-h-10 items-center gap-1.5 text-xs text-muted">
+                        <input id="doctpl-studio-prop-bold" type="checkbox" class="h-10 w-10 shrink-0 sm:h-4 sm:w-4" [checked]="!!element.bold" (change)="patchSelected({ bold: $any($event.target).checked })">
                         <span>{{ 'doctpl.element.bold' | translate }}</span>
                       </label>
                     </div>
@@ -502,7 +512,7 @@
           }
         </aside>
         } @else {
-          <button type="button" class="hidden w-10 shrink-0 flex-col items-center gap-1.5 border-s border-default bg-surface pt-2 text-muted hover:text-ink md:flex"
+          <button id="doctpl-studio-btn-show-right-design" type="button" class="hidden w-10 shrink-0 flex-col items-center gap-1.5 border-s border-default bg-surface pt-2 text-muted hover:text-ink md:flex"
                   [title]="'doctpl.studio.panels.showRight' | translate" [attr.aria-label]="'doctpl.studio.panels.showRight' | translate"
                   (click)="toggleRight()">
             <app-icon name="columns" size="xs"></app-icon>
@@ -515,7 +525,7 @@
           <div class="flex items-center gap-1.5 border-b border-default px-2 py-2">
             <span class="text-xs font-semibold">{{ 'doctpl.sources.title' | translate }}</span>
             <span class="text-[11px] text-muted">{{ sources().length }}</span>
-            <button type="button" class="ms-auto inline-flex h-8 items-center gap-1 border border-accent bg-accent px-2 text-[11px] text-accent-contrast"
+            <button id="doctpl-studio-btn-add-source" type="button" class="ms-auto inline-flex min-h-10 items-center gap-1 border border-accent bg-accent px-2 text-[11px] text-accent-contrast sm:min-h-8"
                     (click)="openSourceEditor(1)">
               <app-icon name="plus" size="xs"></app-icon>
               {{ 'doctpl.sources.add' | translate }}
@@ -526,24 +536,25 @@
               <div class="p-4 text-center text-xs text-muted">{{ 'doctpl.sources.empty' | translate }}</div>
             }
             @for (source of sources(); track source.source_key) {
-              <button type="button" class="mb-1 flex w-full flex-col gap-1 border p-2 text-start"
+              <button [id]="'doctpl-studio-source-item-' + safeIdPart(source.source_key)" type="button" class="mb-1 flex w-full flex-col gap-1 border p-2 text-start"
+                      [title]="source.named_query_id"
                       [class]="selectedSourceKey() === source.source_key ? 'border-accent bg-accent/5' : 'border-default bg-surface hover:bg-surface-muted'"
                       (click)="selectSource(source.source_key)">
                 <span class="flex w-full items-center gap-1.5">
                   <app-icon [name]="source.source_kind === 'FORM' ? 'file-text' : source.source_kind === 'WORKFLOW' ? 'git-branch' : source.source_kind === 'PARAM' ? 'sliders' : 'database'" size="sm"></app-icon>
                   <span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold">{{ source.source_key }}</span>
-                  <app-badge [variant]="source.cardinality === 'MANY' ? 'warning' : 'default'">{{ source.cardinality }}</app-badge>
+                  <app-badge [variant]="source.cardinality === 'MANY' ? 'warning' : 'default'">{{ source.cardinality | doctplLabel:'cardinality' }}</app-badge>
                 </span>
                 <span class="flex w-full items-center gap-1 text-[11px] text-muted">
-                  <span class="truncate">{{ source.named_query_id }}</span>
-                  <app-badge class="ms-auto" [variant]="sourceStatusVariant(source.status)">{{ source.status }}</app-badge>
+                  <span class="truncate">{{ source.source_kind | doctplLabel:'source_kind' }}</span>
+                  <app-badge class="ms-auto" [variant]="sourceStatusVariant(source.status)">{{ source.status | doctplLabel:'source_status' }}</app-badge>
                 </span>
               </button>
             }
           </div>
         </aside>
         } @else {
-          <button type="button" class="hidden w-10 shrink-0 flex-col items-center gap-1.5 border-e border-default bg-surface pt-2 text-muted hover:text-ink md:flex"
+          <button id="doctpl-studio-btn-show-left-sources" type="button" class="hidden w-10 shrink-0 flex-col items-center gap-1.5 border-e border-default bg-surface pt-2 text-muted hover:text-ink md:flex"
                   [title]="'doctpl.studio.panels.showLeft' | translate" [attr.aria-label]="'doctpl.studio.panels.showLeft' | translate"
                   (click)="toggleLeft()">
             <app-icon name="sidebar" size="xs"></app-icon>
@@ -554,28 +565,28 @@
         <div class="flex min-h-0 min-w-0 flex-1 flex-col border-e border-default bg-surface-muted">
           @if (selectedSource(); as source) {
             <div class="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-default bg-surface px-2 py-2">
-              <app-badge [variant]="source.cardinality === 'MANY' ? 'warning' : 'default'">{{ source.cardinality }}</app-badge>
+              <app-badge [variant]="source.cardinality === 'MANY' ? 'warning' : 'default'">{{ source.cardinality | doctplLabel:'cardinality' }}</app-badge>
               <span class="font-mono text-xs font-semibold">{{ source.source_key }}</span>
-              <span class="truncate text-[11px] text-muted">{{ source.named_query_id }}</span>
-              <app-badge [variant]="sourceStatusVariant(source.status)">{{ source.status }}</app-badge>
-              <button type="button" class="ms-auto inline-flex h-8 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted"
+              <span class="truncate text-[11px] text-muted" [title]="source.named_query_id">{{ source.source_kind | doctplLabel:'source_kind' }}</span>
+              <app-badge [variant]="sourceStatusVariant(source.status)">{{ source.status | doctplLabel:'source_status' }}</app-badge>
+              <button id="doctpl-studio-btn-edit-source" type="button" class="ms-auto inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted sm:min-h-8"
                       (click)="openSourceEditor(2, source)">
                 <app-icon name="edit-2" size="xs"></app-icon>
                 {{ 'COMMON_EDIT' | translate }}
               </button>
-              <button type="button" class="inline-flex h-8 items-center gap-1 border border-red-300 px-2 text-[11px] text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-950"
+              <button id="doctpl-studio-btn-delete-source" type="button" class="inline-flex min-h-10 items-center gap-1 border border-red-300 px-2 text-[11px] text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-950 sm:min-h-8"
                       (click)="deleteSelectedSource()">
                 <app-icon name="trash-2" size="xs"></app-icon>
                 {{ 'doctpl.sources.delete' | translate }}
               </button>
             </div>
-            <div class="flex shrink-0 items-center gap-1 border-b border-default bg-surface px-2 py-1.5">
+            <div class="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-default bg-surface px-2 py-1.5">
               @for (tab of sourceTabs; track tab.id) {
-                <button type="button" class="min-h-8 border px-2.5 text-xs"
+                <button [id]="'doctpl-studio-source-tab-' + tab.id" type="button" class="min-h-10 shrink-0 border px-2.5 text-xs sm:min-h-8"
                         [class]="sourceTab() === tab.id ? 'border-accent bg-accent text-accent-contrast' : 'border-default bg-surface text-ink hover:bg-surface-muted'"
                         (click)="setSourceTab(tab.id)">{{ tab.labelKey | translate }}</button>
               }
-              <button type="button" class="ms-auto inline-flex h-8 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted disabled:opacity-50"
+              <button id="doctpl-studio-btn-validate-all" type="button" class="ms-auto inline-flex min-h-10 shrink-0 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted disabled:opacity-50 sm:min-h-8"
                       [disabled]="validating()" (click)="validate()">
                 <app-icon name="check-circle" size="xs"></app-icon>
                 {{ 'doctpl.action.validateAll' | translate }}
@@ -584,26 +595,26 @@
             <div class="min-h-0 flex-1 overflow-auto p-2">
               @if (sourceTab() === 'fields') {
                 <div class="mb-2 flex items-center gap-2">
-                  <input type="search" class="h-8 min-w-[180px] flex-1 border border-default bg-surface px-2 text-xs outline-none focus:border-accent"
-                         [placeholder]="'doctpl.sources.searchField' | translate"
+                  <input id="doctpl-studio-source-search" type="search" class="h-10 min-w-[180px] flex-1 border border-default bg-surface px-2 text-xs outline-none focus:border-accent sm:h-8"
+                         [placeholder]="'doctpl.sources.searchField' | translate" [attr.aria-label]="'doctpl.sources.searchField' | translate"
                          [value]="sourceSearch()" (input)="sourceSearch.set($any($event.target).value)">
                   <span class="text-[11px] text-muted">{{ selectedSourceFields().length }} {{ 'doctpl.sources.fields' | translate }}</span>
                 </div>
                 <div class="max-h-[58vh] overflow-auto">
                   <div class="min-w-[600px]">
-                    <app-table [columns]="sourceColumns" [rows]="selectedSourceFields()" [emptyKey]="'doctpl.sources.noFields'">
+                    <app-table [tableId]="'doctpl-studio-source-fields-table'" [columns]="sourceColumns" [rows]="selectedSourceFields()" [emptyKey]="'doctpl.sources.noFields'">
                       <ng-template #row let-field>
-                        <tr class="hover:bg-surface-muted/70">
+                        <tr class="hover:bg-surface-muted/70" [id]="'doctpl-studio-source-field-' + safeIdPart(field.field_id)" [attr.data-field-id]="field.field_id">
                           <td class="px-2 py-1.5 font-mono text-xs">{{ field.field_path }}</td>
                           <td class="px-2 py-1.5 font-mono text-xs">{{ field.alias }}</td>
-                          <td class="px-2 py-1.5"><app-badge variant="default">{{ field.field_type }}</app-badge></td>
+                          <td class="px-2 py-1.5"><app-badge variant="default">{{ field.field_type | doctplLabel:'field_type' }}</app-badge></td>
                           <td class="px-2 py-1.5">
-                            <app-badge [variant]="field.sensitivity === 'PUBLIC' ? 'default' : 'warning'">{{ field.sensitivity }}</app-badge>
+                            <app-badge [variant]="field.sensitivity === 'PUBLIC' ? 'default' : 'warning'">{{ field.sensitivity | doctplLabel:'sensitivity' }}</app-badge>
                           </td>
-                          <td class="px-2 py-1.5 text-xs text-muted">{{ field.formatter || '—' }}</td>
+                          <td class="px-2 py-1.5 text-xs text-muted">{{ formatterLabel(field.formatter) }}</td>
                           <td class="px-2 py-1.5 text-end">
-                            <button type="button" class="inline-flex h-7 w-7 items-center justify-center border border-default bg-surface text-muted hover:text-ink"
-                                    [title]="'doctpl.sources.copyTag' | translate" (click)="copyTag(field)">
+                            <button [id]="'doctpl-studio-btn-copy-tag-' + safeIdPart(field.field_id)" type="button" [attr.data-field-id]="field.field_id" class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:min-h-7 sm:min-w-7"
+                                    [title]="'doctpl.sources.copyTag' | translate" [attr.aria-label]="'doctpl.sources.copyTag' | translate" (click)="copyTag(field)">
                               <app-icon name="copy" size="xs"></app-icon>
                             </button>
                           </td>
@@ -614,8 +625,8 @@
                 </div>
               } @else if (sourceTab() === 'join') {
                 <dl class="grid gap-2 border border-default bg-surface p-3 text-xs sm:grid-cols-2">
-                  <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.joinType' | translate }}</dt><dd class="mt-0.5 font-mono">{{ selectedSource()?.join_type || '—' }}</dd></div>
-                  <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.cardinality' | translate }}</dt><dd class="mt-0.5 font-mono">{{ selectedSource()?.cardinality }}</dd></div>
+                  <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.joinType' | translate }}</dt><dd class="mt-0.5">{{ selectedSource()?.join_type | doctplLabel:'join' }}</dd></div>
+                  <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.cardinality' | translate }}</dt><dd class="mt-0.5">{{ selectedSource()?.cardinality | doctplLabel:'cardinality' }}</dd></div>
                   @for (step of selectedSource()?.join_path ?? []; track $index) {
                     <div class="sm:col-span-2"><dt class="text-[11px] text-muted">{{ 'doctpl.sources.joinPath' | translate }}</dt><dd class="mt-0.5 font-mono">{{ step.from }} → {{ step.to }}</dd></div>
                   }
@@ -624,13 +635,13 @@
                 <dl class="grid gap-2 border border-default bg-surface p-3 text-xs sm:grid-cols-2">
                   <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.maxRows' | translate }}</dt><dd class="mt-0.5 font-mono">{{ selectedSource()?.max_rows }}</dd></div>
                   <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.timeout' | translate }}</dt><dd class="mt-0.5 font-mono">{{ selectedSource()?.timeout_ms }} ms</dd></div>
-                  <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.onMissing' | translate }}</dt><dd class="mt-0.5 font-mono">{{ selectedSource()?.on_missing }}</dd></div>
-                  <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.required' | translate }}</dt><dd class="mt-0.5 font-mono">{{ selectedSource()?.required ? 'true' : 'false' }}</dd></div>
+                  <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.onMissing' | translate }}</dt><dd class="mt-0.5">{{ selectedSource()?.on_missing | doctplLabel:'missing' }}</dd></div>
+                  <div><dt class="text-[11px] text-muted">{{ 'doctpl.sources.required' | translate }}</dt><dd class="mt-0.5">{{ selectedSource()?.required | doctplLabel:'yesno' }}</dd></div>
                   <div class="sm:col-span-2"><dt class="text-[11px] text-muted">{{ 'doctpl.sources.sort' | translate }}</dt>
-                    <dd class="mt-0.5 font-mono">
-                      @if (!selectedSource()?.default_sort?.length) { — }
+                    <dd class="mt-0.5">
+                      @if (!selectedSource()?.default_sort?.length) { {{ 'doctpl.common.none' | translate }} }
                       @for (sort of selectedSource()?.default_sort ?? []; track $index) {
-                        {{ sort.field }} {{ sort.direction }}
+                        <span class="me-2 font-mono">{{ sort.field }}</span>{{ sort.direction | doctplLabel:'sort_dir' }}
                       }
                     </dd>
                   </div>
@@ -640,9 +651,9 @@
                   <div class="p-6 text-center text-xs text-muted">{{ 'doctpl.sources.noErrors' | translate }}</div>
                 } @else {
                   <ul class="space-y-1">
-                    @for (item of sourceDiagnostics(); track item.code + (item.field_path ?? '')) {
-                      <li class="border border-red-300 bg-red-50 p-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
-                        <span class="font-mono">{{ item.code }}</span>
+                    @for (item of sourceDiagnostics(); track $index) {
+                      <li [id]="'doctpl-studio-diagnostic-' + $index" class="border border-red-300 bg-red-50 p-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+                        <span [title]="item.code">{{ item.code | doctplError }}</span>
                         @if (item.field_path) { <span class="ms-1 text-muted">{{ item.field_path }}</span> }
                       </li>
                     }
@@ -659,21 +670,22 @@
         <aside class="flex w-[360px] shrink-0 flex-col bg-surface">
           <div class="flex items-center gap-1 border-b border-default px-2 py-1.5">
             <span class="text-xs font-semibold">{{ 'doctpl.preview.title' | translate }}</span>
-            <button type="button" class="ms-auto inline-flex h-8 w-8 items-center justify-center border border-default bg-surface text-muted hover:text-ink"
-                    [title]="'doctpl.action.refreshPreview' | translate" (click)="loadPreview()">
+            <button id="doctpl-studio-sources-btn-refresh-preview" type="button" class="ms-auto inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
+                    [title]="'doctpl.action.refreshPreview' | translate" [attr.aria-label]="'doctpl.action.refreshPreview' | translate" (click)="loadPreview()">
               <app-icon name="refresh-cw" size="xs"></app-icon>
             </button>
-            <button type="button" class="inline-flex h-8 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted"
+            <button id="doctpl-studio-sources-btn-download-pdf" type="button" class="inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted sm:min-h-8"
                     (click)="downloadPdf()">
               <app-icon name="download" size="xs"></app-icon>
               {{ 'doctpl.action.pdf' | translate }}
             </button>
           </div>
           <div class="flex items-center gap-1 border-b border-default px-2 py-1.5">
-            <input class="h-8 min-w-0 flex-1 border border-default bg-surface px-1.5 font-mono text-[11px] outline-none focus:border-accent"
-                   [placeholder]="'doctpl.preview.recordId' | translate"
+            <input id="doctpl-studio-sources-preview-record" class="h-10 min-w-0 flex-1 border border-default bg-surface px-1.5 font-mono text-[11px] outline-none focus:border-accent sm:h-8"
+                   [placeholder]="'doctpl.studio.preview.recordPlaceholder' | translate"
+                   [title]="'doctpl.tooltip.studio.previewRecord' | translate"
                    [value]="previewRecordId()" (change)="onPreviewRecordId($any($event.target).value)">
-            <select class="h-8 border border-default bg-surface px-1 text-xs" [value]="previewZoom()" (change)="onZoom(+$any($event.target).value)">
+            <select id="doctpl-studio-sources-preview-zoom" class="h-10 border border-default bg-surface px-1 text-xs sm:h-8" [value]="previewZoom()" [attr.aria-label]="'doctpl.preview.zoom' | translate" (change)="onZoom(+$any($event.target).value)">
               @for (zoom of zoomOptions; track zoom) {
                 <option [value]="zoom" [selected]="zoom === previewZoom()">{{ zoom }}%</option>
               }
@@ -685,7 +697,7 @@
           </div>
         </aside>
         } @else {
-          <button type="button" class="hidden w-10 shrink-0 flex-col items-center gap-1.5 border-s border-default bg-surface pt-2 text-muted hover:text-ink md:flex"
+          <button id="doctpl-studio-btn-show-right-sources" type="button" class="hidden w-10 shrink-0 flex-col items-center gap-1.5 border-s border-default bg-surface pt-2 text-muted hover:text-ink md:flex"
                   [title]="'doctpl.studio.panels.showRight' | translate" [attr.aria-label]="'doctpl.studio.panels.showRight' | translate"
                   (click)="toggleRight()">
             <app-icon name="columns" size="xs"></app-icon>
@@ -697,11 +709,11 @@
           <div class="mx-auto max-w-5xl">
             <div class="mb-2 flex flex-wrap items-center gap-2">
               <span class="text-xs font-semibold">{{ 'doctpl.email.title' | translate }}</span>
-              <button type="button" class="ms-auto inline-flex h-8 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted" (click)="previewEmail()">
+              <button id="doctpl-studio-email-btn-preview" type="button" class="ms-auto inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted sm:min-h-8" (click)="previewEmail()">
                 <app-icon name="eye" size="xs"></app-icon>
                 {{ 'doctpl.email.preview' | translate }}
               </button>
-              <button type="button" class="inline-flex h-8 items-center gap-1 border border-accent bg-accent px-2 text-[11px] text-accent-contrast" (click)="saveEmailConfig()">
+              <button id="doctpl-studio-email-btn-save" type="button" class="inline-flex min-h-10 items-center gap-1 border border-accent bg-accent px-2 text-[11px] text-accent-contrast sm:min-h-8" (click)="saveEmailConfig()">
                 <app-icon name="edit-2" size="xs"></app-icon>
                 {{ 'COMMON_SAVE' | translate }}
               </button>
@@ -710,12 +722,12 @@
               <div class="border border-default bg-surface p-2.5">
                 <label class="mb-2 block text-xs">
                   <span class="mb-1 block font-medium text-muted">{{ 'doctpl.email.subject' | translate }}</span>
-                  <input class="h-9 w-full border border-default bg-surface px-2 text-xs outline-none focus:border-accent"
+                  <input id="doctpl-studio-email-subject" class="h-10 w-full border border-default bg-surface px-2 text-xs outline-none focus:border-accent sm:h-9"
                          [value]="emailConfig().subject ?? ''" (input)="patchEmail({ subject: $any($event.target).value })">
                 </label>
                 <label class="block text-xs">
                   <span class="mb-1 block font-medium text-muted">{{ 'doctpl.email.body' | translate }}</span>
-                  <textarea class="h-64 w-full resize-y border border-default bg-surface p-2 font-mono text-xs outline-none focus:border-accent"
+                  <textarea id="doctpl-studio-email-body" class="h-64 w-full resize-y border border-default bg-surface p-2 font-mono text-xs outline-none focus:border-accent"
                             [value]="emailConfig().bodyHtml ?? ''" (input)="patchEmail({ bodyHtml: $any($event.target).value })"></textarea>
                 </label>
               </div>
@@ -732,19 +744,21 @@
           <div class="mx-auto max-w-3xl">
             <div class="mb-2 flex flex-wrap items-center gap-2">
               <span class="text-xs font-semibold">{{ 'doctpl.params.title' | translate }}</span>
-              <span class="text-[11px] text-muted">{{ 'doctpl.params.hint' | translate }}</span>
+              <app-icon name="info" size="xs" class="text-muted"
+                        [title]="'doctpl.tooltip.settings.params' | translate"
+                        [attr.aria-label]="'doctpl.tooltip.settings.params' | translate"></app-icon>
             </div>
             @if (!params().length) {
               <div class="border border-dashed border-default bg-surface p-6 text-center text-xs text-muted">{{ 'COMMON_NO_DATA' | translate }}</div>
             } @else {
               <ul class="space-y-1">
                 @for (item of params(); track item.id) {
-                  <li class="flex flex-wrap items-center gap-2 border border-default bg-surface p-2.5 text-xs">
-                    <app-badge variant="default">{{ item.scope_level }}</app-badge>
+                  <li [id]="'doctpl-studio-param-' + safeIdPart(item.id)" class="flex flex-wrap items-center gap-2 border border-default bg-surface p-2.5 text-xs">
+                    <app-badge variant="default">{{ item.scope_level | doctplLabel:'scope' }}</app-badge>
                     <span class="font-mono font-semibold">{{ item.template_code }}</span>
                     <span class="text-muted">{{ item.entity_type }}</span>
-                    <span class="ms-auto font-mono text-[11px] text-muted">{{ item.form_id }}</span>
-                    <app-badge [variant]="item.active ? 'success' : 'default'">{{ item.active ? 'ACTIVE' : 'INACTIVE' }}</app-badge>
+                    <span class="ms-auto font-mono text-[11px] text-muted" [title]="maskId(item.form_id)">{{ item.pinned_form_version ? ('v' + item.pinned_form_version) : ('doctpl.common.none' | translate) }}</span>
+                    <app-badge [variant]="item.active ? 'success' : 'default'">{{ item.active | doctplLabel:'active' }}</app-badge>
                   </li>
                 }
               </ul>

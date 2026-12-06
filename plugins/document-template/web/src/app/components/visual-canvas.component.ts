@@ -9,7 +9,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { IconComponent, TranslatePipe } from '@shared';
+import { I18nService, IconComponent, TranslatePipe } from '@shared';
 import {
   VisualBand,
   VisualElement,
@@ -38,6 +38,7 @@ interface DragState {
 })
 export class VisualCanvasComponent {
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private i18n = inject(I18nService);
 
   @Input() set layout(value: VisualLayout | null) {
     if (!this.dragging) {
@@ -138,9 +139,9 @@ export class VisualCanvasComponent {
     const mmPerPx = layout.page.widthMm / rect.width;
     const xMm = (event.clientX - rect.left) * mmPerPx - layout.page.marginMm.left;
     const yMm = (event.clientY - rect.top) * mmPerPx - this.bodyTopMm();
-    const element = this.createElement(type, xMm, yMm);
     const bodyIndex = layout.bands.findIndex((band) => band.type === 'BODY');
     if (bodyIndex < 0) return;
+    const element = this.createElement(type, xMm, yMm, layout.bands[bodyIndex]);
     layout.bands[bodyIndex].elements.push(element);
     this.working.set({ ...layout, bands: [...layout.bands] });
     this.selected.set(element.id);
@@ -254,8 +255,8 @@ export class VisualCanvasComponent {
     return null;
   }
 
-  private createElement(type: VisualElementType, x: number, y: number): VisualElement {
-    const id = `el-${Date.now()}-${Math.round(Math.random() * 9999)}`;
+  private createElement(type: VisualElementType, x: number, y: number, band: VisualBand): VisualElement {
+    const id = this.nextElementId(band, type);
     const base: VisualElement = {
       id,
       type,
@@ -268,9 +269,9 @@ export class VisualCanvasComponent {
     };
     switch (type) {
       case 'TEXT':
-        return { ...base, text: 'Nội dung văn bản', widthMm: 100, heightMm: 10, fontSizePt: 11 };
+        return { ...base, text: this.i18n.t('doctpl.studio.elementDefault.text'), widthMm: 100, heightMm: 10, fontSizePt: 11 };
       case 'FIELD':
-        return { ...base, label: 'Trường dữ liệu', binding: '{{employee.full_name}}', widthMm: 90, heightMm: 12 };
+        return { ...base, label: this.i18n.t('doctpl.studio.elementDefault.fieldLabel'), binding: '{{employee.full_name}}', widthMm: 90, heightMm: 12 };
       case 'TABLE':
         return {
           ...base,
@@ -281,9 +282,9 @@ export class VisualCanvasComponent {
           showHeader: true,
           rowHeightMm: 7,
           columns: [
-            { field: 'item', label: 'Nội dung', widthMm: 92, align: 'left' },
-            { field: 'qty', label: 'SL', widthMm: 30, align: 'center' },
-            { field: 'amount', label: 'Thành tiền', widthMm: 60, align: 'right', format: 'formatCurrency' },
+            { field: 'item', label: this.i18n.t('doctpl.studio.elementDefault.tableColumnContent'), widthMm: 92, align: 'left' },
+            { field: 'qty', label: this.i18n.t('doctpl.studio.elementDefault.tableColumnQty'), widthMm: 30, align: 'center' },
+            { field: 'amount', label: this.i18n.t('doctpl.studio.elementDefault.tableColumnAmount'), widthMm: 60, align: 'right', format: 'formatCurrency' },
           ],
         };
       case 'SIGNATURE':
@@ -293,8 +294,8 @@ export class VisualCanvasComponent {
           heightMm: 34,
           keepTogether: true,
           columns: [
-            { title: 'NGƯỜI LẬP', subtitle: 'Ký, ghi rõ họ tên' },
-            { title: 'NGƯỜI DUYỆT', subtitle: 'Ký, ghi rõ họ tên' },
+            { title: this.i18n.t('doctpl.studio.signature.createdBy'), subtitle: this.i18n.t('doctpl.studio.signature.signHint') },
+            { title: this.i18n.t('doctpl.studio.signature.approvedBy'), subtitle: this.i18n.t('doctpl.studio.signature.signHint') },
           ],
         };
       case 'BARCODE':
@@ -306,8 +307,32 @@ export class VisualCanvasComponent {
       case 'PAGE_BREAK':
         return { ...base, widthMm: 182, heightMm: 2 };
       default:
-        return { ...base, text: 'Nội dung' };
+        return { ...base, text: this.i18n.t('doctpl.studio.elementDefault.text') };
     }
+  }
+
+  private nextElementId(band: VisualBand, type: VisualElementType): string {
+    const prefix = `${band.type.toLowerCase()}-${type.toLowerCase()}-`;
+    const used = new Set(band.elements.map((element) => element.id));
+    let seq = 1;
+    while (used.has(`${prefix}${seq}`)) {
+      seq += 1;
+    }
+    return `${prefix}${seq}`;
+  }
+
+  /** ASCII, kebab-case DOM id from the persisted element id. */
+  domId(value: string | null | undefined): string {
+    return `doctpl-canvas-${String(value ?? '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')}`;
+  }
+
+  symbologyLabel(element: VisualElement): string {
+    return element.symbology === 'QR' || element.symbology === 'VIETQR'
+      ? this.i18n.t('doctpl.canvas.qr')
+      : this.i18n.t('doctpl.canvas.barcode');
   }
 
   private round(value: number): number {

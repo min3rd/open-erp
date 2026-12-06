@@ -4147,7 +4147,7 @@
     {
       "version": "1.0.0",
       "file": "V1.0.0__document_template_schema.sql",
-      "checksum": "sha256:39bc00c9205edf137ab44278a5bff942554ad98704530067901c1a37f08a87c1",
+      "checksum": "sha256:bb0b917489a69c57d6bda7664dc694e3bd7493c9f9163b85c5e0009d5fd6f3e2",
       "description": "document template schema (16 tables, RLS, append-only audit)"
     },
     {

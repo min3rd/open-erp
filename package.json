@@ -82,6 +82,7 @@
     "document-template:ui:build:dev": "node scripts/link-plugin-node-modules.mjs && npm --prefix src/frontend/web exec -- ng build document-template-plugin --configuration development",
     "document-template:server:build": "mvn -f plugins/pom.xml -pl document-template -am -DskipTests package",
     "document-template:server:test": "mvn -f plugins/pom.xml -pl document-template -am test",
-    "document-template:validate": "cd plugins/document-template && node ../../tools/open-erp-cli/bin/open-erp.js validate"
+    "document-template:validate": "cd plugins/document-template && node ../../tools/open-erp-cli/bin/open-erp.js validate",
+    "document-template:ui:audit": "node scripts/qa/audit-doctpl-ui.mjs"
   }
 }

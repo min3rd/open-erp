@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | FEAT-S16-001 / Feature / Sprint 16 |
-| Trạng thái | **Done — PASS LIVE (2026-12-06)** — build PASS, QA live Docker, 0 bug `Critical`/`High` |
+| Trạng thái | **Done (QA) — TR-S16-001 4.3 PASS (2026-12-06)** — build PASS, QA live Docker, 0 bug `Critical`/`High`/`Medium`/`Low` mở trong phạm vi |
 | Owner | Developer Agent (Web/Plugin UI) |
 | Module | `plugins/document-template/web` · `plugins/document-template/src/main/resources/META-INF/resources` |
 | Phụ thuộc | FEAT-S16-002 (API plugin), `@shared/*`, Sprint 12 baseline |
@@ -25,7 +25,7 @@
 - `npm run document-template:ui:build` PASS (initial total 782 kB; main 653 kB / styles 129 kB).
 - `npm run i18n:check:strict` PASS 13 locale.
 - CDP dual-mode: 1440×1000 và 390×844 — `scrollWidth == innerWidth`, 0 console error, 0 page error.
-- Ảnh theo luồng: [kho mẫu](../08_testing/evidence/flow-01-template-registry.png), [Studio](../08_testing/evidence/flow-03-studio-design.png), [live preview](../08_testing/evidence/flow-07-live-preview.png); toàn bộ 14 ảnh tại [TR-S16-001](../08_testing/01_TR-S16-001_sprint_16_qa.md).
+- Ảnh theo luồng: [kho mẫu](../08_testing/evidence/flow-01-template-registry.png), [Studio](../08_testing/evidence/flow-03-studio-design.png), [live preview](../08_testing/evidence/flow-07-live-preview.png); toàn bộ ảnh tại [TR-S16-001](../08_testing/01_TR-S16-001_sprint_16_qa.md) (bản hiện hành 4.3, 99 ảnh nhúng).
 
 ## 3. Giới hạn đã biết
 

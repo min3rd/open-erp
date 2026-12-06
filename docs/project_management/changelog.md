@@ -6,6 +6,14 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 16 — UI remediation hoàn tất: QA 4.3 PASS, PM DoD 2.0 (2026-12-06)
+
+- **Kết quả**: [`TR-S16-001` 4.3](../sprints/sprint_16_plugin_document_template/08_testing/01_TR-S16-001_sprint_16_qa.md) **PASS**, 0 `Critical`/`High`/`Medium`/`Low` mở; [`REV-S16-001` 2.0](../sprints/sprint_16_plugin_document_template/09_review/01_REV-S16-001_sprint_16_dod_review.md) **PM DoD PASS — Ready for Owner Acceptance**; Sprint 16 chưa đóng, chờ Chủ dự án nghiệm thu.
+- **ID đã đóng**: [`TASK-551`](../sprints/sprint_16_plugin_document_template/07_items/TASK-551_ui_readability_density_and_interaction_remediation.md) và `BUG-292`…`BUG-300` (`Done (QA)`), gồm `BUG-297` mobile touch target (7 checkbox `h-10 w-10 sm:h-4 sm:w-4`, 19 màn/trạng thái 0 control `< 40×40`) và `BUG-298` cột "CHỨNG TỪ" (mask + copy, mã lỗi chỉ ở cột chi tiết); `TASK-S16-011` Merged.
+- **Readable content**: 0 khóa i18n thô/enum thô/UUID thô trong text/title/aria; `en.json` sạch tiếng Việt; mask 8 ký tự + nút copy ID kỹ thuật; Stable ID slug; Sticky Table + URL/F5 + Context Menu giữ nguyên; 0 `console.error`.
+- **Kiểm chứng**: backend 8/8; UI build `main 745.24 kB`/`styles 118.53 kB`; UI audit 0 lỗi; `i18n:check` + strict 100%; validate PASS; `check-docs` 0 lỗi; image `a93f8af1`, container `ad702fbf` ACTIVE.
+- **Gate**: `DES-UI-S16-001` 0.5 trước code; TR canonical cập nhật 4.0 → 4.3; `TRACE-S16-001` 1.1 (Addendum 1f); tồn đọng ngoài phạm vi `TASK-S16-008` (Medium), `TASK-S16-010` (Low), `TASK-552`/`TASK-553` (Medium backlog).
+
 ### Quy trình QA — Một Test Report canonical (2026-12-06)
 
 - **Ban hành quy tắc theo yêu cầu Chủ dự án**: mỗi sprint chỉ có **một Test Report duy nhất**; mọi lần chạy lại/retest/sửa UI cập nhật cùng file, tăng version và giữ lịch sử. TR phải đủ baseline/môi trường/dữ liệu, truy vết AC, test theo luồng nghiệp vụ end-to-end và **nhúng toàn bộ ảnh nghiệm thu** trong report; cấm report thứ hai và ảnh chức năng rời rạc.
@@ -14,12 +22,13 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ### Sprint 16 — PASS LIVE — DELIVERED 2026-12-06: Plugin Document Template
 
-- **Triển khai hoàn thiện theo yêu cầu Chủ dự án 2026-12-05** — [REV-S16-001 1.3](../sprints/sprint_16_plugin_document_template/09_review/01_REV-S16-001_sprint_16_dod_review.md): QA live trên Docker + UI redesign (PostgreSQL/Redis/MinIO/Mailpit), plugin cài **ACTIVE**, **0 bug `Critical`/`High`**; 14 lỗi QA đã sửa; hardening còn lại tại `TASK-S16-008` (Medium) & `TASK-S16-010` (Low).
+- **Triển khai hoàn thiện theo yêu cầu Chủ dự án 2026-12-05** — [REV-S16-001 1.4](../sprints/sprint_16_plugin_document_template/09_review/01_REV-S16-001_sprint_16_dod_review.md), [TR-S16-001 3.0](../sprints/sprint_16_plugin_document_template/08_testing/01_TR-S16-001_sprint_16_qa.md): QA live trên Docker + UI redesign (PostgreSQL/Redis/MinIO/Mailpit), plugin cài **ACTIVE**, **0 bug `Critical`/`High` mở**; 16 lỗi QA đã sửa (gồm 2 High `BUG-287` revocation, `BUG-288` storage); hardening còn lại tại `TASK-S16-008` (Medium), `TASK-S16-010` (Low) & `TASK-S16-011` (route-state Medium/Low Backlog).
 - **Bàn giao**: plugin `document-template` 1.0.0 (manifest 16 entity/51 query, 13 permission, Core slot `core.document.print-actions`); migration 16 bảng + RLS + append-only + 2 seed (`HR_LABOR_CONTRACT`, `FORM_DYNAMIC_REQUEST`); backend Quarkus registry/merge context/render PDF-DOCX-XLSX-HTML/email/batch/audit/settings; Studio kéo-thả/vẽ 3 vùng, Data Source Designer 5 bước đa nguồn, Live Preview + QR/watermark; 4 Sticky Table + Context Menu + Mobile read-only.
-- **Kiểm chứng live**: plugin install `ACTIVE`; 2 seed; 28 outputs PDF/DOCX/XLSX/HTML; 6 email `SENT` (Mailpit 6); 8 batch (MERGED_PDF + ZIP); QR public `VALID`; backend 8/8 unit; build/i18n PASS; CDP 0 console error.
+- **Kiểm chứng live**: plugin install `ACTIVE`; 2 seed; 35 outputs PDF/DOCX/XLSX/HTML; 8 email `SENT` (Mailpit 8); 12 batch (MERGED_PDF + ZIP); QR public `VALID`; backend 8/8 unit; build/i18n PASS; CDP 0 console error.
 - **Deviation**: permission `doctpl:reprint:override` (thay mã 4-segment trong design để pass manifest validator); Office delegation fallback `DIRECT_UPLOAD_ONLY`; batch >20 xử lý khi poll tenant context.
 - **UI redesign 2026-12-06**: nav ngang gọn, Kho mẫu có drawer chi tiết/cột và nút Thiết kế từng dòng, Studio 3 vùng (Thành phần/Lớp – Canvas – Xem trước/Thuộc tính), palette nhấn-để-thêm, Data Source Designer có nút Tiếp tục; sửa route F5 và proxy `/plugins-runtime`; bổ sung ẩn/hiện panel trái-phải + chế độ tập trung (zoom 75%, URL `left=0`/`right=0`); QA lại 1440/390, 0 `console.error`.
-- **Tài liệu**: [UG-S16-001](../06_user_guides/sprint_16_document_template_user_guide.md), [DEP-S16-001](../07_deployment_guides/document_template_deployment_guide.md), [DEV-S16-001](../08_developer_guides/document_template_developer_guide.md), [TR-S16-001](../sprints/sprint_16_plugin_document_template/08_testing/01_TR-S16-001_sprint_16_qa.md).
+- **QA 3.0 theo template**: 6 flow end-to-end, 22 ảnh nhúng, ma trận 22 AC; phát hiện/sửa revocation list + storage container; backlog `BUG-289/290/291` tại `TASK-S16-011`.
+- **Tài liệu**: [UG-S16-001](../06_user_guides/sprint_16_document_template_user_guide.md), [DEP-S16-001](../07_deployment_guides/document_template_deployment_guide.md), [DEV-S16-001](../08_developer_guides/document_template_developer_guide.md), [TR-S16-001 3.0](../sprints/sprint_16_plugin_document_template/08_testing/01_TR-S16-001_sprint_16_qa.md).
 
 ### Sprint 12 — ĐÓNG SPRINT (2026-12-05): Plugin Office WebApp
 

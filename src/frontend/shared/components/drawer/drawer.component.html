@@ -17,11 +17,12 @@
       [class.justify-end]="side() === 'end'"
       [class.justify-start]="side() === 'start'"
     >
-      <div 
+      <div
         #panel
         role="dialog"
         aria-modal="true"
         tabindex="-1"
+        [attr.id]="panelId() || null"
         [attr.aria-labelledby]="titleId"
         [class]="panelClasses()"
       >
@@ -37,8 +38,9 @@
               </p>
             }
           </div>
-          <button 
-            type="button" 
+          <button
+            type="button"
+            [attr.id]="closeId"
             (click)="onClose()"
             class="p-1 min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center text-muted hover:text-ink rounded-control hover:bg-surface-muted transition-colors"
             [title]="'COMMON_CLOSE' | translate"

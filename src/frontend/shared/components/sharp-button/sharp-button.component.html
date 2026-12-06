@@ -1,4 +1,5 @@
 <button
+  [attr.id]="buttonId() || null"
   [type]="type()"
   [disabled]="disabled() || loading()"
   (click)="onClick($event)"

@@ -21,7 +21,7 @@ Plugin dùng thanh điều hướng ngang cố định và gồm 5 khu vực:
 | **Hàng loạt** | Gộp PDF / nén ZIP nhiều chứng từ, tải kết quả |
 | **Cài đặt** | Kênh email, chính sách SoD, thương hiệu (logo/con dấu), form tham số |
 
-![Kho mẫu Desktop](../../sprints/sprint_16_plugin_document_template/08_testing/evidence/flow-01-template-registry.png)
+![Kho mẫu Desktop](../sprints/sprint_16_plugin_document_template/08_testing/evidence/flow-01-template-registry.png)
 
 *Hình 1 — Kho mẫu: tìm kiếm/lọc, nút **Thiết kế** trên từng dòng và bảng cố định Header/Footer. Bấm vào dòng để mở drawer chi tiết; bấm **Cột hiển thị** để ẩn/hiện và đổi thứ tự cột.*
 
@@ -42,7 +42,7 @@ Plugin dùng thanh điều hướng ngang cố định và gồm 5 khu vực:
 
 ## 3. Studio thiết kế
 
-![Studio Desktop](../../sprints/sprint_16_plugin_document_template/08_testing/evidence/flow-03-studio-design.png)
+![Studio Desktop](../sprints/sprint_16_plugin_document_template/08_testing/evidence/flow-03-studio-design.png)
 
 *Hình 2 — Studio 3 vùng: panel trái **Thành phần/Lớp** hoặc **Nguồn dữ liệu**, canvas ở giữa, panel phải **Xem trước PDF/Thuộc tính**. Thanh trên cùng giữ phiên bản và các thao tác Lưu nháp, Kiểm tra, Trình duyệt.*
 
@@ -71,7 +71,7 @@ Plugin dùng thanh điều hướng ngang cố định và gồm 5 khu vực:
 5. **Liên kết & giới hạn**: `INNER/LEFT`, khoá nguồn/đích, số dòng tối đa, timeout, nguồn bắt buộc, xử lý thiếu dữ liệu.
 6. **Kiểm tra**: xem diagnostics và 20 dòng dữ liệu mẫu → **Lưu**. Dùng **Tiếp tục** ở chân drawer để sang bước kế tiếp; chọn nguồn ở bước 1 không tự nhảy bước.
 
-![Data Source Designer](../../sprints/sprint_16_plugin_document_template/08_testing/evidence/flow-05-source-designer-step1.png)
+![Data Source Designer](../sprints/sprint_16_plugin_document_template/08_testing/evidence/flow-05-source-designer-step1.png)
 
 *Hình 3 — Data Source Designer: chọn nguồn từ catalog thật, badge ONE/MANY và trạng thái khả dụng.*
 
@@ -142,5 +142,3 @@ Bản in lần đầu là `ORIGINAL`; lần in lại là `COPY #N`. Chứng từ
 | Email chỉ tới `SENT/FAILED`, không có `BOUNCED` | Cần cấu hình Provider Webhook (SendGrid/SES/Mailgun/Postmark) thay SMTP thường |
 | Ảnh/logo không hiện trong PDF | Kiểm tra `logo_url` là data URL hoặc URL ảnh công khai; cấu hình brand asset |
 | PDF tiếng Việt lỗi font | Cấu hình `DOCTPL_PDF_FONT_PATH` trỏ tới TTF Unicode (Noto/DejaVu/Arial) |
-MD
-echo user guide written

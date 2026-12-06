@@ -12,7 +12,10 @@ import { SelectOption } from '../../models/ui.model';
   host: { class: 'block' }
 })
 export class SharpSelectComponent {
-  id = input<string>(`select-${Math.random().toString(36).substring(2, 7)}`);
+  /** Explicit stable id forwarded to the single native `<select>` (preferred). */
+  inputId = input<string>('');
+  /** Legacy alias kept for backwards compatibility; new code must use `inputId`. */
+  id = input<string>('');
   label = input<string>('');
   options = input<SelectOption[]>([]);
   hint = input<string>('');

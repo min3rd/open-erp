@@ -22,6 +22,8 @@ export class DrawerComponent {
   private static openStack: DrawerComponent[] = [];
 
   isOpen = input<boolean>(false);
+  /** Stable panel id; when provided, title and close ids derive from it. */
+  panelId = input<string>('');
   title = input<string>('');
   subtitle = input<string>('');
   width = input<string>('w-screen max-w-md');
@@ -33,7 +35,16 @@ export class DrawerComponent {
 
   close = output<void>();
 
-  readonly titleId = `drawer-title-${Math.random().toString(36).substring(2, 9)}`;
+  /** Legacy fallback for consumers that have not migrated to `panelId` yet. */
+  private readonly fallbackTitleId = `drawer-title-${Math.random().toString(36).substring(2, 9)}`;
+
+  get titleId(): string {
+    return this.panelId() ? `${this.panelId()}-title` : this.fallbackTitleId;
+  }
+
+  get closeId(): string | null {
+    return this.panelId() ? `${this.panelId()}-close` : null;
+  }
 
   private panel = viewChild<ElementRef<HTMLElement>>('panel');
   private previouslyFocused: HTMLElement | null = null;

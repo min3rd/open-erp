@@ -4,9 +4,9 @@
 | :--- | :--- |
 | ID | READ-S16-001 |
 | Sprint | Sprint 16 — `sprint_16_plugin_document_template` (**Ưu tiên triển khai trước Sprint 13, 14, 15**) |
-| Trạng thái | **PASS LIVE — DELIVERED (2026-12-06)** — Docker PostgreSQL/Redis/MinIO/Mailpit; plugin cài ACTIVE, migration 16 bảng + 2 seed; QA live toàn bộ luồng nghiệp vụ PASS, 0 bug Critical/High; hardening Medium/Low tại `TASK-S16-008`/`TASK-S16-010` |
-| Phiên bản | 1.8 |
-| Điều phối / Cập nhật | Solution Architect & Coordinator Agent (2026-12-06, UI redesign, panel toggle) |
+| Trạng thái | **UI REMEDIATION COMPLETE — READY FOR OWNER ACCEPTANCE (2026-12-06)** — QA sign-off `TR-S16-001` **4.3 PASS**, 0 `Critical`/`High`/`Medium`/`Low` mở trong phạm vi; PM DoD `REV-S16-001` **2.0 PASS**; Sprint 16 chưa đóng, chờ Chủ dự án nghiệm thu |
+| Phiên bản | 3.0 |
+| Điều phối / Cập nhật | PM Coordinator (2026-12-06, đóng UI readability & density remediation) |
 | Tài liệu nền tảng | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [ui_ux_standards.md](../../../.agents/rules/ui_ux_standards.md) · [api_standards.md](../../../.agents/rules/api_standards.md) |
 
 ---
@@ -32,7 +32,7 @@ Năng lực cốt lõi của `plugins/document-template` (sau biên bản chốt
 
 | Thứ tự | Mã tài liệu | Tệp | Nội dung chính | Phiên bản | Trạng thái |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| `00.01` | `READ-S16-001` | [00_READING_GUIDE.md](./00_READING_GUIDE.md) | Định hướng đọc, mức ưu tiên trước S13–S15, phụ thuộc liên plugin, cổng gate & danh mục ID | `1.8` | Active |
+| `00.01` | `READ-S16-001` | [00_READING_GUIDE.md](./00_READING_GUIDE.md) | Định hướng đọc, mức ưu tiên trước S13–S15, phụ thuộc liên plugin, cổng gate & danh mục ID | `3.0` | Active |
 | `01.01` | `RAW-S16-001` | [01_RAW-S16-001_document_template_requirements.md](./01_raw_notes/01_RAW-S16-001_document_template_requirements.md) | Yêu cầu gốc từ Khách hàng, 10 trụ cột thiết kế & kết xuất file, phân vai & ràng buộc | `0.1` | Approved (Baseline) |
 | `03.01` | `BENCH-S16-001` | [01_BENCH-S16-001_document_template_benchmarks.md](./03_benchmarks/01_BENCH-S16-001_document_template_benchmarks.md) | Đối sánh 10 hệ thống thiết kế mẫu in/document generation + 12 bài học kiến trúc | `0.1` | Approved (Baseline) |
 | `02.01` | `ANL-S16-001` | [01_ANL-S16-001_document_template_workflows.md](./02_analysis/01_ANL-S16-001_document_template_workflows.md) | Kiến trúc lõi, 9 luồng nghiệp vụ, `BR-D01..D18`, `10 Edge Cases`, `26 User Stories` & chuẩn UI | `0.1` | Approved (Baseline) |
@@ -47,12 +47,12 @@ Năng lực cốt lõi của `plugins/document-template` (sau biên bản chốt
 | `06.01` | `DES-ARCH-S16-001` | [01_DES-ARCH-S16-001_components_and_flows.md](./06_designs/arch/01_DES-ARCH-S16-001_components_and_flows.md) | Module, manifest 16 entity/query names, Core Internal Proxy, 6 Sequence Diagrams, execution contract đa nguồn 6 pha | `0.4` | Design Ready — Pending Owner Approval |
 | `06.02` | `DES-DB-S16-001` | [01_DES-DB-S16-001_document_template_schema.md](./06_designs/db/01_DES-DB-S16-001_document_template_schema.md) | Topology schema-per-tenant, migration/rollback runbook, 16 bảng, DDL đa nguồn, provenance, webhook dedup, registry 16 entity | `0.4` | Design Ready — Pending Owner Approval |
 | `06.03` | `DES-API-S16-001` | [01_DES-API-S16-001_document_template_api.md](./06_designs/api/01_DES-API-S16-001_document_template_api.md) | Signed URL, adapter S12 thật, DTO/status/idempotency toàn bộ, webhook per provider, Data Source Registry/Execution Plan, 23 Enums | `0.4` | Design Ready — Pending Owner Approval |
-| `06.04` | `DES-UI-S16-001` | [01_DES-UI-S16-001_document_template_ui.md](./06_designs/ui/01_DES-UI-S16-001_document_template_ui.md) | Data Source Designer 3 vùng/5 bước + diagnostics + 6 kịch bản, Studio, 4 Sticky Tables, Settings, Output Drawer, Mobile | `0.4` | Design Ready — Pending Owner Approval |
-| `06.05` | `TRACE-S16-001` | [01_TRACE-S16-001_requirements_traceability.md](./06_designs/01_TRACE-S16-001_requirements_traceability.md) | Truy vết 22/22 AC; fixture/evidence catalog; đối chiếu đóng `DR-S16-01..09`; Addendum 1d kết quả QA live | `1.0` | **PASS LIVE — DELIVERED** |
+| `06.04` | `DES-UI-S16-001` | [01_DES-UI-S16-001_document_template_ui.md](./06_designs/ui/01_DES-UI-S16-001_document_template_ui.md) | Readable Content Invariant R1–R10, Density & Tooltip, Stable ID, route-state 7 bảng, ma trận screen/ID, key i18n mới, QA R-01..R-09 | `0.5` | Design Ready — đã áp dụng và QA xác nhận 4.3 |
+| `06.05` | `TRACE-S16-001` | [01_TRACE-S16-001_requirements_traceability.md](./06_designs/01_TRACE-S16-001_requirements_traceability.md) | Truy vết 22/22 AC; Addendum 1d QA live, 1e UI remediation, 1f kết quả đóng remediation (`AC-18/19/20`) | `1.1` | **Trace đầy đủ — remediation closed** |
 | `06.06` | `HANDOFF-S16-001` | [02_HANDOFF-S16-001_design_to_dev_handoff.md](./06_designs/02_HANDOFF-S16-001_design_to_dev_handoff.md) | Bàn giao gói thiết kế `0.3`–`0.4`; 9 blocker `DR-S16-01..09` đã Closed bằng evidence; chưa mở triển khai | `1.0` | **Ready for Owner Approval** |
-| `07` | `FEAT/TASK-*` | [07_items/](./07_items/) | 2 FEAT + 8 TASK; mã nguồn `plugins/document-template/`; `TASK-S16-008` live integration Open (Medium) | `1.0` | **Done (implementation)** |
-| `08` | `TR-S16-001` | [01_TR-S16-001_sprint_16_qa.md](./08_testing/01_TR-S16-001_sprint_16_qa.md) | QA live trên Docker + 14 ảnh theo luồng; UI redesign + panel toggle; 0 console error; 14 lỗi QA đã sửa | `2.2` | **PASS LIVE** |
-| `09` | `REV-S16-001` | [01_REV-S16-001_sprint_16_dod_review.md](./09_review/01_REV-S16-001_sprint_16_dod_review.md) | Nghiệm thu live; 0 Critical/High; 14 lỗi QA đã sửa; UI redesign + panel toggle; hardening Medium/Low | `1.3` | **PASS LIVE — DELIVERED** |
+| `07` | `FEAT/TASK-*` | [07_items/](./07_items/) | 2 FEAT + TASK; mã nguồn `plugins/document-template/`; `TASK-551` + `BUG-292`…`BUG-300` đã `Done (QA)`; hardening `TASK-S16-008`, `TASK-S16-010`, follow-up `TASK-552/553` | `1.0` | **Delivered — 0 defect trong phạm vi** |
+| `08` | `TR-S16-001` | [01_TR-S16-001_sprint_16_qa.md](./08_testing/01_TR-S16-001_sprint_16_qa.md) | QA canonical 5 vòng, 6 flow end-to-end, 99 ảnh nhúng (29 ảnh `-v43`), ma trận 22 AC; **PASS**, 0 Critical/High/Medium/Low mở | `4.3` | **PASS (QA sign-off)** |
+| `09` | `REV-S16-001` | [01_REV-S16-001_sprint_16_dod_review.md](./09_review/01_REV-S16-001_sprint_16_dod_review.md) | PM DoD PASS sau TR 4.3; 0 Critical/High/Medium/Low mở; sẵn sàng Chủ dự án nghiệm thu | `2.0` | **Ready for Owner Acceptance** |
 
 ---
 
@@ -82,10 +82,11 @@ Năng lực cốt lõi của `plugins/document-template` (sau biên bản chốt
 | `RAW-S16-001` / `BENCH-S16-001` / `ANL-S16-001` | Approved (Baseline) | BA & Chủ dự án | Bản `0.1` chốt ngày 2026-11-15 |
 | Scope Approval (`CONF-S16-001`) | **APPROVED 1.1** | Chủ dự án | [CONF-S16-001](./04_confirmation/01_CONF-S16-001_sprint_16_scope_and_ac.md) 1.0 (2026-11-15) & 1.1 (2026-11-27 theo `OPENQ-S16-001` 1.0) |
 | Gap & Decision Log (`OPENQ-S16-001`) | **APPROVED 1.0 + Addendum 1.1** | Chủ dự án | [OPENQ-S16-001](./04_confirmation/02_OPENQ-S16-001_pre_solution_gap_analysis.md) 1.0 (2026-11-27 — 14/14 câu chốt) & Addendum 1.1 (2026-12-05 — S12/DR closure, không đổi quyết định) |
-| Design Ready (`SOL-S16-001`, `ADR-S16-001..004`, `DES-ARCH/DB/API/UI-S16-001`, `TRACE`, `HANDOFF`) | **APPROVED by Owner request 2026-12-05** — Owner yêu cầu triển khai hoàn thiện Sprint 16; design `v0.4` dùng làm baseline | Chủ dự án | Yêu cầu triển khai 2026-12-05; [HANDOFF-S16-001](./06_designs/02_HANDOFF-S16-001_design_to_dev_handoff.md) |
-| Implementation (`07_items/` & code) | **Delivered & QA live 2026-12-06** | PM / Developer | [07_items/](./07_items/); plugin ACTIVE trên Docker; `TASK-S16-008` hardening Medium |
-| QA Sign-off (`08_testing/`) | **PASS LIVE** | QA | [TR-S16-001](./08_testing/01_TR-S16-001_sprint_16_qa.md) |
-| PM DoD & Customer Acceptance (`09_review/`) | **PASS LIVE — DELIVERED** | PM / Chủ dự án | [REV-S16-001](./09_review/01_REV-S16-001_sprint_16_dod_review.md) |
+| Design Ready (`SOL-S16-001`, `ADR-S16-001..004`, `DES-ARCH/DB/API/UI-S16-001`, `TRACE`, `HANDOFF`) | **APPROVED by Owner request 2026-12-05** — baseline `v0.4`; **UI refinement `DES-UI` 0.5** bổ sung theo yêu cầu Owner 2026-12-06 (không đổi AC/API/DB) | Chủ dự án | Yêu cầu triển khai 2026-12-05; [DES-UI 0.5](./06_designs/ui/01_DES-UI-S16-001_document_template_ui.md); [HANDOFF-S16-001](./06_designs/02_HANDOFF-S16-001_design_to_dev_handoff.md) |
+| Implementation (`07_items/` & code) | **Delivered 2026-12-06** | PM / Developer | [07_items/](./07_items/); plugin ACTIVE trên Docker; hardening ngoài phạm vi tại `TASK-S16-008`/`TASK-S16-010` |
+| QA Sign-off (`08_testing/`) | **PASS 4.3** — 0 Critical/High/Medium/Low mở; 5 vòng retest trên cùng TR canonical | QA | [TR-S16-001 4.3](./08_testing/01_TR-S16-001_sprint_16_qa.md) |
+| UI Remediation (`07_items/`) | **Done (QA)** — `TASK-551` + `BUG-292`…`BUG-300`; hợp nhất `TASK-S16-011`/`BUG-289/290/291` | Architect → Developer → QA | Yêu cầu Chủ dự án 2026-12-06; kết quả TR 4.3 |
+| PM DoD & Customer Acceptance (`09_review/`) | **PM DoD PASS 2.0 — Customer Acceptance Pending**; Sprint 16 chưa đóng | PM / Chủ dự án | [REV-S16-001 2.0](./09_review/01_REV-S16-001_sprint_16_dod_review.md) |
 
 ---
 
@@ -93,7 +94,7 @@ Năng lực cốt lõi của `plugins/document-template` (sau biên bản chốt
 
 | TYPE / ID | File / Trạng thái cấp số | Owner | Ghi chú |
 | :--- | :--- | :--- | :--- |
-| `READ-S16-001` | [00_READING_GUIDE.md](./00_READING_GUIDE.md) — Used (`1.8`) | BA / Coordinator | Bản đồ đọc Sprint 16 |
+| `READ-S16-001` | [00_READING_GUIDE.md](./00_READING_GUIDE.md) — Used (`1.9`) | BA / Coordinator | Bản đồ đọc Sprint 16 |
 | `RAW-S16-001` | [01_RAW-S16-001_document_template_requirements.md](./01_raw_notes/01_RAW-S16-001_document_template_requirements.md) — Used (`0.1`) | BA | Yêu cầu gốc (Baseline) |
 | `ANL-S16-001` | [01_ANL-S16-001_document_template_workflows.md](./02_analysis/01_ANL-S16-001_document_template_workflows.md) — Used (`0.1`) | BA | Phân tích nghiệp vụ (Baseline) |
 | `BENCH-S16-001` | [01_BENCH-S16-001_document_template_benchmarks.md](./03_benchmarks/01_BENCH-S16-001_document_template_benchmarks.md) — Used (`0.1`) | BA | Đối chuẩn 10 hệ thống (Baseline) |
@@ -108,11 +109,24 @@ Năng lực cốt lõi của `plugins/document-template` (sau biên bản chốt
 | `DES-ARCH-S16-001` | [01_DES-ARCH-S16-001_components_and_flows.md](./06_designs/arch/01_DES-ARCH-S16-001_components_and_flows.md) — Used (`0.4`) | Architect | Kiến trúc module, entity registry, Flows & adapter S12 |
 | `DES-DB-S16-001` | [01_DES-DB-S16-001_document_template_schema.md](./06_designs/db/01_DES-DB-S16-001_document_template_schema.md) — Used (`0.4`) | Architect | Topology, 16 bảng, DDL đa nguồn & rollback |
 | `DES-API-S16-001` | [01_DES-API-S16-001_document_template_api.md](./06_designs/api/01_DES-API-S16-001_document_template_api.md) — Used (`0.4`) | Architect | API Contract, DTO/status, webhook & 23 Enums |
-| `DES-UI-S16-001` | [01_DES-UI-S16-001_document_template_ui.md](./06_designs/ui/01_DES-UI-S16-001_document_template_ui.md) — Used (`0.4`) | Architect | Data Source Designer, Studio & Mobile Ionic |
-| `TRACE-S16-001` | [01_TRACE-S16-001_requirements_traceability.md](./06_designs/01_TRACE-S16-001_requirements_traceability.md) — Used (`1.0`) | Architect | Truy vết AC + Addendum 1d kết quả live |
+| `DES-UI-S16-001` | [01_DES-UI-S16-001_document_template_ui.md](./06_designs/ui/01_DES-UI-S16-001_document_template_ui.md) — Used (`0.5`) | Architect | Data Source Designer, Studio, Mobile Ionic + readable-content invariant |
+| `TRACE-S16-001` | [01_TRACE-S16-001_requirements_traceability.md](./06_designs/01_TRACE-S16-001_requirements_traceability.md) — Used (`1.1`) | Architect | Truy vết AC + Addendum 1d/1e/1f |
 | `HANDOFF-S16-001` | [02_HANDOFF-S16-001_design_to_dev_handoff.md](./06_designs/02_HANDOFF-S16-001_design_to_dev_handoff.md) — Used (`1.0`) | Architect | Bàn giao gói thiết kế `0.3`–`0.4` — Ready for Owner Approval |
 | `FEAT-S16-001/002` | [07_items/](./07_items/) — Done | Developer | Studio + Backend Engine |
-| `TASK-S16-001..008` | [07_items/](./07_items/) — 7 Done, 1 Open (Medium) | Developer | TASK-S16-008 hardening sau live QA
+| `TASK-S16-001..008` | [07_items/](./07_items/) — 7 Done, 1 Open (Medium) | Developer | TASK-S16-008 hardening sau live QA |
 | `TASK-S16-010` | [11_TASK-S16-010_image_autoresize_pdf_optimization.md](./07_items/11_TASK-S16-010_image_autoresize_pdf_optimization.md) — Backlog (`1.0`) | Developer | Image auto-resize & PDF lớn (Low) |
-| `TR-S16-001` | [08_testing/01_TR-S16-001_sprint_16_qa.md](./08_testing/01_TR-S16-001_sprint_16_qa.md) — Used (`2.2`) | QA | QA live Docker + UI redesign/panel toggle, 14 ảnh theo luồng, báo cáo duy nhất |
-| `REV-S16-001` | [09_review/01_REV-S16-001_sprint_16_dod_review.md](./09_review/01_REV-S16-001_sprint_16_dod_review.md) — Used (`1.2`) | PM | PASS LIVE — DELIVERED (UI redesign, panel toggle) |
+| `TASK-S16-011` | [17_TASK-S16-011_operations_route_state_and_mobile_targets.md](./07_items/17_TASK-S16-011_operations_route_state_and_mobile_targets.md) — Merged into `TASK-551` (`0.2`) | Developer | Route-state outputs/emails/batch + URL/touch target (không chạy trùng) |
+| `TASK-551` | [TASK-551_ui_readability_density_and_interaction_remediation.md](./07_items/TASK-551_ui_readability_density_and_interaction_remediation.md) — **Done (QA)** (`1.0`, High) | Developer | UI đọc hiểu, giảm label/subtitle, icon+tooltip, stable ID, table/URL; hợp nhất `TASK-S16-011`/`BUG-289/290/291`; TR 4.3 |
+| `BUG-292` | [BUG-292_raw_i18n_keys_and_identifiers_exposed.md](./07_items/BUG-292_raw_i18n_keys_and_identifiers_exposed.md) — **Done (QA)** (`0.x`, High) | Developer | Khóa i18n thô, enum thô, UUID thô, `en.json` sai ngôn ngữ, text hardcode |
+| `BUG-293`…`BUG-296` | [07_items/](./07_items/) — **Done (QA)** | Developer | UUID audit/batch, ID dấu chấm, cỡ trang, `sourceKey`; đóng tại TR 4.1 |
+| `BUG-297` | [BUG-297_mobile_touch_targets_below_40.md](./07_items/BUG-297_mobile_touch_targets_below_40.md) — **Done (QA)** (Medium) | Developer | Touch target mobile; 7 checkbox + control vượt 40×40, đóng tại TR 4.3 |
+| `BUG-298`…`BUG-300` | [07_items/](./07_items/) — **Done (QA)** (Medium/Low) | Developer | Cột "CHỨNG TỪ", tooltip Job ID, tooltip UUID/enum thô; đóng tại TR 4.2 |
+| `TASK-552` | [TASK-552_shared_ui_stable_id_migration.md](./07_items/TASK-552_shared_ui_stable_id_migration.md) — Backlog (`0.1`, Medium) | Developer | Follow-up migrate `inputId`/`buttonId`/`panelId` toàn bộ shared UI/consumer; ngoài Sprint 16 |
+| `TASK-553` | [TASK-553_server_side_search_outputs_emails_batch.md](./07_items/TASK-553_server_side_search_outputs_emails_batch.md) — Backlog (`0.1`, Medium) | Architect / Developer | Server-side `q` cho Outputs/Emails/Batch; hiện UI lọc client-side trang hiện tại |
+| `BUG-287` | [12_BUG-287_revocation_list_and_download_block.md](./07_items/12_BUG-287_revocation_list_and_download_block.md) — Resolved (`0.1`) | Developer | Revocation list + bản đã thu hồi vẫn tải được (High) |
+| `BUG-288` | [13_BUG-288_plugin_storage_dir_not_writable.md](./07_items/13_BUG-288_plugin_storage_dir_not_writable.md) — Resolved (`0.1`) | Developer | Container mới không ghi được blob (High) |
+| `BUG-289` | [14_BUG-289_operations_route_state_not_synced.md](./07_items/14_BUG-289_operations_route_state_not_synced.md) — **Done (QA)** | Developer | Route-state màn hình vận hành (Medium) |
+| `BUG-290` | [15_BUG-290_duplicate_plugin_route_prefix.md](./07_items/15_BUG-290_duplicate_plugin_route_prefix.md) — **Done (QA)** | Developer | URL lặp tiền tố plugin (Low) |
+| `BUG-291` | [16_BUG-291_mobile_refresh_touch_target.md](./07_items/16_BUG-291_mobile_refresh_touch_target.md) — **Done (QA)** | Developer | Touch target Mobile (Low) |
+| `TR-S16-001` | [08_testing/01_TR-S16-001_sprint_16_qa.md](./08_testing/01_TR-S16-001_sprint_16_qa.md) — Used (`4.3`) | QA | Báo cáo canonical duy nhất; 5 vòng retest, PASS, 0 Critical/High/Medium/Low mở |
+| `REV-S16-001` | [09_review/01_REV-S16-001_sprint_16_dod_review.md](./09_review/01_REV-S16-001_sprint_16_dod_review.md) — Used (`2.0`) | PM | PM DoD PASS; Ready for Owner Acceptance; Sprint 16 chưa đóng |

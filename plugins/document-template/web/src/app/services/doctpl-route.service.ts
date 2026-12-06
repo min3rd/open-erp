@@ -1,37 +1,34 @@
 import { Injectable, signal } from '@angular/core';
 
 /**
- * Route-driven state for the plugin. Every tab/filter/drawer/step lives on the
- * URL; `navigate` mirrors the path into the Core browser URL through the
- * `op:route-change` custom event understood by the plugin host.
+ * Route-driven state for the plugin. The plugin only emits *relative* segments
+ * (`/outputs`, `/studio/:id`, …); the Core host prepends
+ * `/settings/apps/document-template` exactly once. `navigate` is idempotent so a
+ * legacy absolute path can never produce a duplicated plugin prefix (BUG-290).
  */
 @Injectable({ providedIn: 'root' })
 export class DoctplRouteService {
   private host: HTMLElement | null = null;
-  readonly path = signal('');
+  readonly path = signal('/');
 
   attach(host: HTMLElement): void {
     this.host = host;
   }
 
   setFromHost(value: string | null | undefined): void {
-    const next = (value ?? '').startsWith('/') ? (value as string) : `/${value ?? ''}`;
-    this.path.set(next);
+    this.path.set(this.normalizeInput(value ?? ''));
   }
 
   navigate(pathWithQuery: string): void {
-    const raw = pathWithQuery.startsWith('/') ? pathWithQuery : `/${pathWithQuery}`;
-    // A bare `?` tells the Core host that the query is intentionally empty;
-    // otherwise it preserves the previous query (bookmark-boot fallback) and
-    // hidden panels/filters would leak into the next screen.
-    const next = raw.includes('?') ? raw : `${raw}?`;
-    this.path.set(next);
-    this.host?.dispatchEvent(new CustomEvent('op:route-change', { detail: { path: next } }));
+    const next = this.normalizeInput(pathWithQuery);
+    const withQuery = next.includes('?') ? next : `${next}?`;
+    this.path.set(withQuery);
+    this.host?.dispatchEvent(new CustomEvent('op:route-change', { detail: { path: withQuery } }));
   }
 
   /** Update only query params while keeping the current plugin path. */
   patchQuery(patch: Record<string, string | number | null | undefined>, basePath?: string): string {
-    const current = basePath ?? this.path().split('?')[0] ?? '';
+    const current = basePath ? this.normalizeInput(basePath).split('?')[0] : this.routePath();
     const query = new URLSearchParams(this.queryString());
     for (const [key, value] of Object.entries(patch)) {
       if (value === null || value === undefined || `${value}` === '') {
@@ -60,19 +57,24 @@ export class DoctplRouteService {
   }
 
   routePath(): string {
-    return this.path().split('?')[0] || '/';
+    const path = this.path().split('?')[0] || '/';
+    return path.startsWith('/') ? path : `/${path}`;
   }
 
-  /** Base path without the Core plugin prefix variations. */
+  /** Plugin-relative path (strips the Core prefix if a legacy URL still has it). */
   normalizedPath(): string {
-    const path = this.routePath();
-    if (path === '/apps/document-template' || path === '/') {
-      return '/apps/document-template';
+    return this.normalizeInput(this.routePath());
+  }
+
+  private normalizeInput(value: string): string {
+    let path = value.trim();
+    if (!path.startsWith('/')) {
+      path = `/${path}`;
     }
-    if (path.startsWith('/apps/document-template/')) {
-      return path;
+    path = path.replace(/^\/apps\/document-template(?=\/|$|\?)/, '');
+    if (path === '' || path === '/') {
+      return '/';
     }
-    const injected = path.indexOf('/apps/document-template');
-    return injected >= 0 ? path.slice(injected) : path;
+    return path;
   }
 }

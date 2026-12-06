@@ -1,9 +1,9 @@
 @if (!layout()) {
-  <div class="flex h-full min-h-[240px] items-center justify-center border border-dashed border-default bg-surface-muted text-xs text-muted">
+  <div id="doctpl-preview-root" class="flex h-full min-h-[240px] items-center justify-center border border-dashed border-default bg-surface-muted text-xs text-muted">
     {{ 'doctpl.preview.empty' | translate }}
   </div>
 } @else {
-  <div class="mx-auto shrink-0"
+  <div id="doctpl-preview-root" class="mx-auto shrink-0"
        [style.width.mm]="scaledWidthMm()"
        [style.height.mm]="scaledHeightMm()">
     <div class="doctpl-canvas-page origin-top-left"
@@ -62,7 +62,7 @@
                   }
                   @if (!tableRows(element).length) {
                     <tr>
-                      <td [attr.colspan]="(element.columns ?? []).length" class="text-center text-slate-400">—</td>
+                      <td [attr.colspan]="(element.columns ?? []).length" class="text-center text-slate-400">{{ 'doctpl.common.none' | translate }}</td>
                     </tr>
                   }
                 </tbody>
@@ -97,7 +97,7 @@
           } @else if (element.type === 'FIELD') {
             <div class="absolute overflow-hidden" [style]="styleFor(element)">
               <div class="text-[8pt] text-slate-500">{{ render(element) ? (element.label || '') : '' }}</div>
-              <div class="font-semibold">{{ render(element) || '—' }}</div>
+              <div class="font-semibold">{{ render(element) || ('doctpl.common.none' | translate) }}</div>
             </div>
           } @else if (element.type === 'PAGE_NUMBER') {
             <div class="absolute" [style]="styleFor(element)">{{ render(element) }}</div>
