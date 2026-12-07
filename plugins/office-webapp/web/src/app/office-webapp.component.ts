@@ -1,9 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEventType, type HttpEvent, type HttpResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, Input, type OnDestroy, QueryList, ViewChild, ViewChildren, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DomSanitizer, type SafeHtml, type SafeResourceUrl } from '@angular/platform-browser';
 import { API_BASE_URL, I18nService, TranslatePipe, isOfficeFileName, openOfficeTarget, resolveSameOriginFileUrl } from '@shared';
-import { firstValueFrom } from 'rxjs';
+import { Subject, filter, firstValueFrom, lastValueFrom, takeUntil, tap, type Observable } from 'rxjs';
 import { type OfficeDraftRecord, OfficeDraftService } from './core/persistence/office-draft.service';
 import { attr, descendants, findChild, parseXml, type XmlNode } from './core/binary/xml';
 import { numberToColumn, parseCellRef, parseXlsx } from './core/office/xlsx';
@@ -94,7 +94,10 @@ import {
   extractPdfTextPages, pdfSearchSummary, searchPdfPages,
   type PdfSearchHit, type PdfTextPage,
 } from './core/office/pdf-text';
-import { ClientPdfReader } from './core/office/pdf';
+import { PdfEngineErrorCode, type PdfEngine, type PdfEngineCapabilities, type PdfEngineKind } from './core/office/pdf-engine';
+import { openPdfEngine, type PdfEnginePreferences } from './core/office/pdf-engine-factory';
+import { createHttpPdfDecryptor, createHttpPdfServerTransport, type PdfDecryptOptions } from './core/office/pdf-engine-http';
+import { isPdfFileName, resolveOfficeRuntimeConfig } from './core/office/office-runtime-config';
 import type { PdfTextRun } from './core/office/pdf-render';
 import {
   ensureHeaderFooter, insertPageNumberField, insertSectionBreak, sectionAt, setColumns,
@@ -339,6 +342,9 @@ interface OfficeSettingsPref {
 const OFFICE_SETTINGS_KEY = 'openerp.office.settings.v1';
 const OFFICE_RECENT_KEY = 'openerp.office.recent.v1';
 const OFFICE_DRAFT_KEY = 'openerp.office.draft.v1';
+/** Local files at or above this size use the cancellable chunked reader. */
+const CHUNKED_FILE_READ_THRESHOLD = 2 * 1024 * 1024;
+const CHUNKED_FILE_READ_BYTES = 1024 * 1024;
 
 function readOfficeSettings(): OfficeSettingsPref {
   try {
@@ -447,6 +453,8 @@ export class OfficeWebappComponent implements OnDestroy {
    */
   private wordStoredBreaksValid = true;
   private docLoadSeq = 0;
+  /** Aborts the active local file read so Cancel returns control immediately. */
+  private docLoadAbort: AbortController | null = null;
   private calibrationManifest: Promise<Set<string>> | null = null;
   readonly pendingDiscardAction = signal<{ labelKey: string; run: () => void } | null>(null);
   private activeHeaderFooterEl: HTMLElement | null = null;
@@ -546,14 +554,14 @@ export class OfficeWebappComponent implements OnDestroy {
       if (!this.draftRecoveryOpen()) return;
       untracked(() => void this.refreshDrafts());
     });
-    // Canvas rendering is driven by the reader, page, zoom and rotation signals.
+    // Canvas rendering is driven by the engine, page, zoom and rotation signals.
     effect(() => {
-      const reader = this.pdfReader();
+      const engine = this.pdfEngine();
       this.pdfPage();
       this.zoom();
       this.pdfRotation();
       this.pdfRenderTick();
-      if (!reader || this.app() !== 'pdf') return;
+      if (!engine || this.app() !== 'pdf') return;
       untracked(() => this.schedulePdfRender());
     });
     // A drawer restored from the URL must show the current table's values, not
@@ -1382,7 +1390,9 @@ export class OfficeWebappComponent implements OnDestroy {
       'OFFICE_ZIP_TOO_LARGE', 'OFFICE_XML_UNSAFE', 'OFFICE_MAGIC_MISMATCH', 'OFFICE_INVALID_MAGIC_BYTES',
       'OFFICE_FILE_TOO_LARGE', 'OFFICE_OLE2_CORRUPT', 'OFFICE_OLE2_TOO_LARGE', 'OFFICE_DOC_CORRUPT',
       'OFFICE_RTF_CORRUPT', 'OFFICE_ODT_CORRUPT', 'OFFICE_WORD_XML_CORRUPT', 'OFFICE_PDF_EXPORT_FAILED',
-      'OFFICE_OPEN_FAILED',
+      'OFFICE_OPEN_FAILED', 'OFFICE_PDF_ENCRYPTED_REQUIRES_ENGINE', 'OFFICE_PDF_PASSWORD_REQUIRED',
+      'OFFICE_PDF_INVALID_PASSWORD', 'OFFICE_PDF_ENGINE_UNAVAILABLE', 'OFFICE_PDF_RENDER_CANCELLED',
+      'OFFICE_PDF_DECRYPT_FAILED',
     ]);
     return known.has(code) ? `office.error.${code}` : 'office.error.openFailed';
   }
@@ -1587,23 +1597,49 @@ export class OfficeWebappComponent implements OnDestroy {
     const info = this.pdfInfo();
     return info && info.height ? info.width / info.height : 612 / 792;
   });
-  readonly pdfReader = signal<ClientPdfReader | null>(null);
+  readonly pdfEngine = signal<PdfEngine | null>(null);
+  readonly pdfEngineKind = signal<PdfEngineKind | null>(null);
+  readonly pdfCapabilities = signal<PdfEngineCapabilities | null>(null);
+  readonly pdfPasswordRequired = signal(false);
+  readonly pdfPasswordError = signal<string | null>(null);
+  readonly pdfPasswordBusy = signal(false);
+  /** Upload progress of the one-shot server decrypt fallback. */
+  readonly pdfDecryptProgress = signal<{ loaded: number; total: number | null } | null>(null);
+  readonly pdfDecryptPercent = computed(() => {
+    const progress = this.pdfDecryptProgress();
+    if (!progress?.total) return null;
+    return Math.min(100, Math.round((progress.loaded / progress.total) * 100));
+  });
   readonly pdfRuns = signal<PdfTextRun[]>([]);
   readonly pdfRendering = signal(false);
   readonly pdfRenderError = signal<string | null>(null);
   readonly pdfThumbImages = signal<Record<number, string>>({});
   readonly pdfHasTextLayer = signal(true);
   readonly pdfIndexing = signal(false);
+  readonly pdfIndexProgress = signal<{ done: number; total: number } | null>(null);
+  readonly docLoadProgress = signal<{ loaded: number; total: number | null } | null>(null);
+  readonly docLoadPercent = computed(() => {
+    const progress = this.docLoadProgress();
+    if (!progress?.total) return null;
+    return Math.min(100, Math.round((progress.loaded / progress.total) * 100));
+  });
   private pdfIndexStarted = false;
+  private pdfIndexCancelled = false;
+  private pdfEngineSeq = 0;
+  private pdfRenderAbort: AbortController | null = null;
+  private pdfOpenAbort: AbortController | null = null;
+  private pdfOpenPending: Promise<void> | null = null;
+  private pdfDecryptAbort: AbortController | null = null;
+  private readonly docLoadCancel$ = new Subject<void>();
   readonly pdfRenderTick = signal(0);
   readonly pdfFullscreen = signal(false);
   private pdfRenderSeq = 0;
   private pdfThumbQueue: number[] = [];
   private pdfThumbBusy = false;
   private pdfThumbPending = new Set<number>();
-  readonly pdfPageCount = computed(() => this.pdfReader()?.pageCount ?? this.pdfInfo()?.pageCount ?? 1);
+  readonly pdfPageCount = computed(() => this.pdfEngine()?.pageCount ?? this.pdfInfo()?.pageCount ?? 1);
   readonly pdfPageWidthPx = computed(() => {
-    const reader = this.pdfReader();
+    const reader = this.pdfEngine();
     if (!reader) return 816;
     const size = reader.pageSize(this.pdfPage() - 1);
     const intrinsicSwap = size.rotate === 90 || size.rotate === 270;
@@ -1615,7 +1651,7 @@ export class OfficeWebappComponent implements OnDestroy {
     return Math.max(120, Math.round((widthPx * this.zoom()) / 100));
   });
   readonly pdfPageHeightPx = computed(() => {
-    const reader = this.pdfReader();
+    const reader = this.pdfEngine();
     if (!reader) return 1056;
     const size = reader.pageSize(this.pdfPage() - 1);
     const intrinsicSwap = size.rotate === 90 || size.rotate === 270;
@@ -4227,20 +4263,127 @@ export class OfficeWebappComponent implements OnDestroy {
   async openFile(file: File, force = false): Promise<void> {
     if (!this.guardDiscardDirty(() => void this.openFile(file, true), force)) return;
     const seq = ++this.docLoadSeq;
+    this.docLoadAbort?.abort();
+    const abort = new AbortController();
+    this.docLoadAbort = abort;
     this.busy.set(true);
+    this.docLoadProgress.set(null);
     this.error.set(null);
     try {
-      const buffer = await file.arrayBuffer();
+      this.assertOfficeFileSize(file.name, file.size);
+      this.docLoadProgress.set({ loaded: 0, total: file.size || null });
+      // Large local files are read in chunks so the viewer can show real
+      // progress and Cancel can stop the read instead of freezing the tab.
+      const buffer = file.size >= CHUNKED_FILE_READ_THRESHOLD
+        ? await this.readFileInChunks(file, abort.signal, (loaded) => {
+          if (seq === this.docLoadSeq) this.docLoadProgress.set({ loaded, total: file.size || null });
+        })
+        : await file.arrayBuffer();
       if (seq !== this.docLoadSeq) return;
+      this.assertOfficeFileSize(file.name, buffer.byteLength);
       const parsed = await openOfficeFile(file.name, buffer);
       if (seq !== this.docLoadSeq) return;
       this.applyDocument(parsed, buffer);
+      // Keep the progress overlay up until the PDF engine finishes opening.
+      // Cancelling at this point aborts the worker request through the signal.
+      if (parsed.app === 'pdf' && this.pdfOpenPending) await this.pdfOpenPending;
       void this.loadDocumentCalibration(file.name, buffer, seq);
     } catch (error) {
-      if (seq === this.docLoadSeq) this.error.set(this.describeError(error));
+      if (seq === this.docLoadSeq && !abort.signal.aborted) this.error.set(this.describeError(error));
     } finally {
-      if (seq === this.docLoadSeq) this.busy.set(false);
+      if (this.docLoadAbort === abort) this.docLoadAbort = null;
+      if (seq === this.docLoadSeq) {
+        this.busy.set(false);
+        this.docLoadProgress.set(null);
+      }
     }
+  }
+
+  /** Reads a local `File` in 1 MB slices, yielding a frame between slices. */
+  private async readFileInChunks(
+    file: File,
+    signal: AbortSignal,
+    onProgress: (loaded: number) => void,
+  ): Promise<ArrayBuffer> {
+    const parts: Uint8Array[] = [];
+    let loaded = 0;
+    while (loaded < file.size) {
+      if (signal.aborted) throw this.docLoadAbortError();
+      const end = Math.min(file.size, loaded + CHUNKED_FILE_READ_BYTES);
+      const part = await this.readBlobSlice(file.slice(loaded, end), signal);
+      if (signal.aborted) throw this.docLoadAbortError();
+      parts.push(part);
+      loaded += part.byteLength;
+      onProgress(loaded);
+      await this.yieldDocLoad(signal);
+    }
+    const merged = new Uint8Array(loaded);
+    let offset = 0;
+    for (const part of parts) {
+      merged.set(part, offset);
+      offset += part.byteLength;
+    }
+    return merged.buffer;
+  }
+
+  private readBlobSlice(blob: Blob, signal: AbortSignal): Promise<Uint8Array> {
+    return new Promise<Uint8Array>((resolve, reject) => {
+      if (signal.aborted) {
+        reject(this.docLoadAbortError());
+        return;
+      }
+      const reader = new FileReader();
+      const cleanup = (): void => signal.removeEventListener('abort', onAbort);
+      const onAbort = (): void => {
+        reader.abort();
+        cleanup();
+        reject(this.docLoadAbortError());
+      };
+      signal.addEventListener('abort', onAbort, { once: true });
+      reader.onload = () => {
+        cleanup();
+        resolve(new Uint8Array(reader.result as ArrayBuffer));
+      };
+      reader.onerror = () => {
+        cleanup();
+        reject(reader.error ?? new Error('OFFICE_OPEN_FAILED'));
+      };
+      reader.onabort = () => {
+        cleanup();
+        reject(this.docLoadAbortError());
+      };
+      reader.readAsArrayBuffer(blob);
+    });
+  }
+
+  /** Resolves on the next paint (or after 32 ms) so progress can render. */
+  private yieldDocLoad(signal: AbortSignal): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      if (signal.aborted) {
+        reject(this.docLoadAbortError());
+        return;
+      }
+      let settled = false;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const done = (): void => {
+        if (settled) return;
+        settled = true;
+        if (timer !== null) clearTimeout(timer);
+        signal.removeEventListener('abort', onAbort);
+        if (signal.aborted) reject(this.docLoadAbortError());
+        else resolve();
+      };
+      const onAbort = (): void => done();
+      signal.addEventListener('abort', onAbort, { once: true });
+      timer = setTimeout(done, 32);
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(done);
+    });
+  }
+
+  private docLoadAbortError(): Error {
+    const error = new Error('OFFICE_DOC_LOAD_CANCELLED');
+    error.name = 'AbortError';
+    return error;
   }
 
   /**
@@ -4915,6 +5058,7 @@ export class OfficeWebappComponent implements OnDestroy {
     if (!this.guardDiscardDirty(() => void this.openErpById(docId, version, true), force)) return;
     const seq = ++this.docLoadSeq;
     this.busy.set(true);
+    this.docLoadProgress.set({ loaded: 0, total: null });
     this.error.set(null);
     try {
       const meta = await firstValueFrom(this.storage.get(docId));
@@ -4922,16 +5066,21 @@ export class OfficeWebappComponent implements OnDestroy {
       const targetVersion = version ?? meta.current_version;
       const buffer = await firstValueFrom(this.storage.content(meta.id, targetVersion));
       if (seq !== this.docLoadSeq) return;
+      this.assertOfficeFileSize(meta.original_filename, buffer.byteLength);
       const parsed = await openOfficeFile(meta.original_filename, buffer);
       if (seq !== this.docLoadSeq) return;
       this.applyDocument(parsed, buffer);
       this.erpDocId.set(meta.id);
       this.erpVersion.set(targetVersion);
       this.recordRecentFile(parsed, buffer.byteLength, meta.id);
+      if (parsed.app === 'pdf' && this.pdfOpenPending) await this.pdfOpenPending;
     } catch (error) {
       if (seq === this.docLoadSeq) this.error.set(this.describeError(error));
     } finally {
-      if (seq === this.docLoadSeq) this.busy.set(false);
+      if (seq === this.docLoadSeq) {
+        this.busy.set(false);
+        this.docLoadProgress.set(null);
+      }
     }
   }
 
@@ -4955,6 +5104,7 @@ export class OfficeWebappComponent implements OnDestroy {
   async openLinkedFile(rawUrl: string, fileName: string): Promise<void> {
     const seq = ++this.docLoadSeq;
     this.busy.set(true);
+    this.docLoadProgress.set({ loaded: 0, total: null });
     this.error.set(null);
     try {
       let resolved = resolveSameOriginFileUrl(rawUrl);
@@ -4969,22 +5119,39 @@ export class OfficeWebappComponent implements OnDestroy {
         }
       }
       if (!resolved) throw new Error('OFFICE_OPEN_FAILED');
-      const buffer = await firstValueFrom(this.http.get(resolved, {
+      const events = this.http.get(resolved, {
         responseType: 'arraybuffer',
+        observe: 'events',
+        reportProgress: true,
         withCredentials: true,
-      }));
+      }) as Observable<HttpEvent<ArrayBuffer>>;
+      const response = await lastValueFrom(events.pipe(
+        tap((event) => {
+          if (event.type === HttpEventType.DownloadProgress && seq === this.docLoadSeq) {
+            this.docLoadProgress.set({ loaded: event.loaded, total: event.total ?? null });
+          }
+        }),
+        filter((event): event is HttpResponse<ArrayBuffer> => event.type === HttpEventType.Response),
+        takeUntil(this.docLoadCancel$),
+      ));
       if (seq !== this.docLoadSeq) return;
-      if (buffer.byteLength > 25 * 1024 * 1024) throw new Error('OFFICE_FILE_TOO_LARGE');
+      const buffer = response.body;
+      if (!buffer) throw new Error('OFFICE_OPEN_FAILED');
+      this.assertOfficeFileSize(fileName, buffer.byteLength);
       const parsed = await openOfficeFile(fileName, buffer);
       if (seq !== this.docLoadSeq) return;
       this.applyDocument(parsed, buffer);
       this.erpDocId.set(null);
       this.erpVersion.set(0);
       this.dirty.set(false);
+      if (parsed.app === 'pdf' && this.pdfOpenPending) await this.pdfOpenPending;
     } catch (error) {
       if (seq === this.docLoadSeq) this.error.set(this.describeError(error));
     } finally {
-      if (seq === this.docLoadSeq) this.busy.set(false);
+      if (seq === this.docLoadSeq) {
+        this.busy.set(false);
+        this.docLoadProgress.set(null);
+      }
     }
   }
 
@@ -5437,7 +5604,7 @@ export class OfficeWebappComponent implements OnDestroy {
   fitPdfWidth(): void {
     const scroll = this.hostRef.nativeElement.querySelector('.op-pdf-page-scroll') as HTMLElement | null;
     const available = Math.max(240, (scroll?.clientWidth ?? 800) - 48);
-    const reader = this.pdfReader();
+    const reader = this.pdfEngine();
     if (!reader) return;
     const size = reader.pageSize(this.pdfPage() - 1);
     const intrinsicSwap = size.rotate === 90 || size.rotate === 270;
@@ -5496,9 +5663,12 @@ export class OfficeWebappComponent implements OnDestroy {
 
   private schedulePdfRender(): void {
     const seq = ++this.pdfRenderSeq;
+    this.pdfRenderAbort?.abort();
+    const controller = new AbortController();
+    this.pdfRenderAbort = controller;
     setTimeout(async () => {
       if (seq !== this.pdfRenderSeq) return;
-      const reader = this.pdfReader();
+      const reader = this.pdfEngine();
       const canvas = this.pdfCanvasRef?.nativeElement;
       if (!reader || !canvas) {
         if (reader && seq === this.pdfRenderSeq) setTimeout(() => this.schedulePdfRender(), 60);
@@ -5512,6 +5682,7 @@ export class OfficeWebappComponent implements OnDestroy {
           this.pdfPageWidthPx(),
           window.devicePixelRatio || 1,
           this.pdfRotation(),
+          controller.signal,
         );
         if (seq !== this.pdfRenderSeq) return;
         this.pdfRuns.set(result.textRuns);
@@ -5521,11 +5692,18 @@ export class OfficeWebappComponent implements OnDestroy {
         if (seq !== this.pdfRenderSeq) return;
         const code = failure && typeof failure === 'object' && 'code' in failure
           ? String((failure as { code: unknown }).code)
-          : 'OFFICE_PDF_RENDER_FAILED';
-        this.pdfRenderError.set(code);
-        this.pdfRuns.set([]);
+          : PdfEngineErrorCode.RenderFailed;
+        // A cancelled render is the normal path when the user changes page or
+        // zoom rapidly; it must not surface as an error.
+        if (code !== PdfEngineErrorCode.RenderCancelled) {
+          this.pdfRenderError.set(code);
+          this.pdfRuns.set([]);
+        }
       } finally {
-        if (seq === this.pdfRenderSeq) this.pdfRendering.set(false);
+        if (seq === this.pdfRenderSeq) {
+          this.pdfRenderAbort = null;
+          this.pdfRendering.set(false);
+        }
       }
       this.queuePdfThumb(this.pdfPage());
       this.queuePdfThumb(this.pdfPage() - 1);
@@ -5545,7 +5723,7 @@ export class OfficeWebappComponent implements OnDestroy {
     if (this.pdfThumbBusy) return;
     const page = this.pdfThumbQueue.shift();
     if (!page) return;
-    const reader = this.pdfReader();
+    const reader = this.pdfEngine();
     if (!reader) return;
     this.pdfThumbBusy = true;
     void reader.renderThumbnail(page - 1, 96)
@@ -5585,21 +5763,227 @@ export class OfficeWebappComponent implements OnDestroy {
   }
 
   private ensurePdfTextIndex(): void {
-    const reader = this.pdfReader();
+    const reader = this.pdfEngine();
     if (!reader || this.pdfIndexStarted) return;
     this.pdfIndexStarted = true;
+    this.pdfIndexCancelled = false;
     this.pdfIndexing.set(true);
+    this.pdfIndexProgress.set({ done: 0, total: reader.pageCount });
     void (async () => {
       const pages: PdfTextPage[] = [];
       for (let index = 0; index < reader.pageCount; index++) {
+        if (this.pdfIndexCancelled) return;
         pages.push({ page: index + 1, text: await reader.pageText(index) });
         if (index % 8 === 0) this.pdfTextPages.set([...pages]);
+        if (index % 8 === 7) this.pdfIndexProgress.set({ done: index + 1, total: reader.pageCount });
         if (index % 16 === 15) await new Promise((resolve) => setTimeout(resolve, 0));
       }
+      if (this.pdfIndexCancelled) return;
       this.pdfTextPages.set(pages);
       this.pdfHasTextLayer.set(pages.some((page) => page.text.trim().length > 0));
       if (this.pdfSearchQuery().trim()) this.updatePdfSearch(this.pdfSearchQuery());
-    })().finally(() => this.pdfIndexing.set(false));
+    })().finally(() => {
+      this.pdfIndexing.set(false);
+      this.pdfIndexProgress.set(null);
+    });
+  }
+
+  cancelPdfIndex(): void {
+    this.pdfIndexCancelled = true;
+    this.pdfIndexStarted = false;
+    this.pdfIndexing.set(false);
+    this.pdfIndexProgress.set(null);
+  }
+
+  /**
+   * Opens the PDF through the engine chain. Encrypted files either show the
+   * password panel (decrypt-capable engine) or the controlled
+   * `OFFICE_PDF_ENCRYPTED_REQUIRES_ENGINE` error; passwords are never stored.
+   */
+  private openPdfForDocument(bytes: ArrayBuffer, password?: string): Promise<void> {
+    const seq = ++this.pdfEngineSeq;
+    this.pdfOpenAbort?.abort();
+    const abort = new AbortController();
+    this.pdfOpenAbort = abort;
+    const pending = openPdfEngine(
+      bytes,
+      this.pdfEnginePreferences({ signal: abort.signal }),
+      { password, signal: abort.signal },
+    )
+      .then((engine) => {
+        if (seq !== this.pdfEngineSeq || abort.signal.aborted) {
+          engine.dispose();
+          return;
+        }
+        this.installPdfEngine(engine);
+      })
+      .catch((failure: unknown) => {
+        if (seq !== this.pdfEngineSeq || abort.signal.aborted) return;
+        const code = this.engineErrorCode(failure);
+        if (code === PdfEngineErrorCode.PasswordRequired) {
+          this.pdfPasswordRequired.set(true);
+          this.pdfPasswordError.set(null);
+          this.pdfRenderError.set(null);
+          return;
+        }
+        if (code === PdfEngineErrorCode.RenderCancelled) return;
+        this.pdfPasswordRequired.set(false);
+        this.pdfRenderError.set(code);
+      })
+      .finally(() => {
+        if (this.pdfOpenAbort === abort) this.pdfOpenAbort = null;
+      });
+    this.pdfOpenPending = pending;
+    return pending;
+  }
+
+  /** Submits a password once; the input is cleared and the value is not kept. */
+  async submitPdfPassword(input: HTMLInputElement): Promise<void> {
+    const password = input.value;
+    const buffer = this.buffers();
+    if (!password || !buffer) return;
+    this.pdfDecryptAbort?.abort();
+    const abort = new AbortController();
+    this.pdfDecryptAbort = abort;
+    this.pdfPasswordBusy.set(true);
+    this.pdfPasswordError.set(null);
+    this.pdfDecryptProgress.set({ loaded: 0, total: null });
+    const seq = ++this.pdfEngineSeq;
+    try {
+      // The engine chain reports progress only when the server decrypt fallback
+      // actually runs; local password attempts keep the panel indeterminate.
+      const decryptOptions: PdfDecryptOptions = {
+        signal: abort.signal,
+        onProgress: (loaded, total) => {
+          if (seq === this.pdfEngineSeq && !abort.signal.aborted) {
+            this.pdfDecryptProgress.set({ loaded, total });
+          }
+        },
+      };
+      const engine = await openPdfEngine(
+        new Uint8Array(buffer),
+        this.pdfEnginePreferences(decryptOptions),
+        { password, signal: abort.signal },
+      );
+      if (seq !== this.pdfEngineSeq) {
+        engine.dispose();
+        return;
+      }
+      this.installPdfEngine(engine);
+    } catch (failure) {
+      if (seq !== this.pdfEngineSeq || abort.signal.aborted) return;
+      const code = this.engineErrorCode(failure);
+      this.pdfPasswordError.set(code === PdfEngineErrorCode.PasswordRequired
+        ? PdfEngineErrorCode.InvalidPassword
+        : code);
+    } finally {
+      if (this.pdfDecryptAbort === abort) this.pdfDecryptAbort = null;
+      input.value = '';
+      if (seq === this.pdfEngineSeq) {
+        this.pdfPasswordBusy.set(false);
+        this.pdfDecryptProgress.set(null);
+      }
+    }
+  }
+
+  /** Aborts an in-flight server decrypt without closing the password panel. */
+  cancelPdfDecrypt(): void {
+    if (!this.pdfDecryptAbort && !this.pdfPasswordBusy()) return;
+    this.pdfDecryptAbort?.abort();
+    this.pdfDecryptAbort = null;
+    this.pdfEngineSeq += 1;
+    this.pdfPasswordBusy.set(false);
+    this.pdfDecryptProgress.set(null);
+  }
+
+  cancelPdfPassword(): void {
+    this.cancelPdfDecrypt();
+    this.pdfPasswordRequired.set(false);
+    this.pdfPasswordError.set(null);
+    this.pdfPasswordBusy.set(false);
+    this.pdfRenderError.set(PdfEngineErrorCode.EncryptedRequiresEngine);
+  }
+
+  private installPdfEngine(engine: PdfEngine): void {
+    this.pdfEngine.set(engine);
+    this.pdfEngineKind.set(engine.kind);
+    this.pdfCapabilities.set(engine.capabilities());
+    this.pdfPasswordRequired.set(false);
+    this.pdfPasswordError.set(null);
+    this.pdfPasswordBusy.set(false);
+    this.pdfDecryptProgress.set(null);
+    this.pdfRenderError.set(null);
+    this.pdfIndexStarted = false;
+    this.pdfIndexCancelled = false;
+    this.schedulePdfRender();
+  }
+
+  private disposePdfEngine(): void {
+    this.pdfEngineSeq += 1;
+    this.pdfRenderSeq += 1;
+    this.pdfRenderAbort?.abort();
+    this.pdfRenderAbort = null;
+    this.pdfOpenAbort?.abort();
+    this.pdfOpenAbort = null;
+    this.pdfDecryptAbort?.abort();
+    this.pdfDecryptAbort = null;
+    this.pdfEngine()?.dispose();
+    this.pdfEngine.set(null);
+    this.pdfEngineKind.set(null);
+    this.pdfCapabilities.set(null);
+    this.pdfPasswordRequired.set(false);
+    this.pdfPasswordError.set(null);
+    this.pdfPasswordBusy.set(false);
+    this.pdfDecryptProgress.set(null);
+  }
+
+  private pdfEnginePreferences(decryptOptions?: PdfDecryptOptions): PdfEnginePreferences {
+    const config = resolveOfficeRuntimeConfig();
+    return {
+      preferWorker: config.pdfWorkerEnabled,
+      server: createHttpPdfServerTransport(this.http, config.pdfServerFallbackUrl) ?? undefined,
+      decrypt: createHttpPdfDecryptor(this.http, config.pdfDecryptUrl) ?? undefined,
+      decryptOptions,
+    };
+  }
+
+  private engineErrorCode(failure: unknown): string {
+    return failure && typeof failure === 'object' && 'code' in failure
+      ? String((failure as { code: unknown }).code)
+      : PdfEngineErrorCode.RenderFailed;
+  }
+
+  private assertOfficeFileSize(fileName: string, size: number): void {
+    const config = resolveOfficeRuntimeConfig();
+    const limit = isPdfFileName(fileName) ? config.pdfMaxBytes : config.fileMaxBytes;
+    if (size > limit) throw new Error('OFFICE_FILE_TOO_LARGE');
+  }
+
+  cancelDocLoad(): void {
+    this.docLoadSeq += 1;
+    this.docLoadAbort?.abort();
+    this.docLoadAbort = null;
+    this.pdfOpenAbort?.abort();
+    this.pdfOpenAbort = null;
+    this.pdfDecryptAbort?.abort();
+    this.pdfDecryptAbort = null;
+    this.pdfEngineSeq += 1;
+    this.pdfDecryptProgress.set(null);
+    this.pdfPasswordBusy.set(false);
+    this.docLoadCancel$.next();
+    this.busy.set(false);
+    this.docLoadProgress.set(null);
+    // A PDF document is mounted before its engine finishes opening. Cancelling
+    // at that point would leave the empty "loading" shell forever, so drop the
+    // half-opened document instead of showing a stale viewer.
+    if (this.app() === 'pdf' && !this.pdfEngine()) {
+      this.revokePdf();
+      this.doc.set(null);
+      this.buffers.set(null);
+      this.pdfPasswordRequired.set(false);
+      this.pdfPasswordError.set(null);
+      this.pdfRenderError.set(null);
+    }
   }
 
   nextPdfHit(): void {
@@ -19537,7 +19921,7 @@ export class OfficeWebappComponent implements OnDestroy {
     this.resetView();
     if (doc.app === 'pdf') {
       const bytes = new Uint8Array(buffer);
-      this.pdfReader.set(null);
+      this.disposePdfEngine();
       this.pdfRuns.set([]);
       this.pdfRenderError.set(null);
       this.pdfThumbImages.set({});
@@ -19559,23 +19943,15 @@ export class OfficeWebappComponent implements OnDestroy {
       this.pdfHasTextLayer.set(true);
       this.pdfIndexStarted = false;
       this.pdfIndexing.set(false);
+      this.pdfIndexProgress.set(null);
       this.pdfSearchOpen.set(false);
       this.pdfSearchQuery.set('');
       this.pdfSearchHits.set([]);
       this.pdfSearchIndex.set(0);
-      void ClientPdfReader.open(bytes)
-        .then((reader) => {
-          this.pdfReader.set(reader);
-          this.schedulePdfRender();
-          // Text search is indexed lazily on first Ctrl+F so large PDFs open
-          // without a multi-second extraction pass or a 500-page run cache.
-        })
-        .catch((failure: unknown) => {
-          const code = failure && typeof failure === 'object' && 'code' in failure
-            ? String((failure as { code: unknown }).code)
-            : 'OFFICE_PDF_RENDER_FAILED';
-          this.pdfRenderError.set(code);
-        });
+      // Parsing and page rendering run in the worker when available. Text
+      // search is indexed lazily on first Ctrl+F so large PDFs open without a
+      // multi-second extraction pass.
+      this.openPdfForDocument(buffer);
     }
     if (doc.app === 'excel') {
       this.excelAnalysis.set(doc.excel?.analysis ?? { pivots: [], charts: [], tables: [], slicers: [], objects: [], sparklines: [] });
@@ -19681,11 +20057,12 @@ export class OfficeWebappComponent implements OnDestroy {
     this.pdfThumbCache.clear();
     this.pdfPageUrl.set(null);
     this.pdfBaseUrl = null;
-    this.pdfReader.set(null);
+    this.disposePdfEngine();
     this.pdfRuns.set([]);
     this.pdfRenderError.set(null);
     this.pdfIndexStarted = false;
     this.pdfIndexing.set(false);
+    this.pdfIndexProgress.set(null);
     this.pdfThumbImages.set({});
     this.pdfThumbQueue = [];
     this.pdfThumbPending.clear();

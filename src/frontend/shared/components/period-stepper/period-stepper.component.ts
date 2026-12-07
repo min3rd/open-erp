@@ -15,6 +15,8 @@ export interface StepItem {
   templateUrl: './period-stepper.component.html'
 })
 export class PeriodStepperComponent {
+  /** Stable id prefix for the stepper root and step buttons. */
+  hostId = input<string>('');
   currentStep = input<string>('S1_LOGS');
   locked = input<boolean>(false);
   stepChange = output<string>();

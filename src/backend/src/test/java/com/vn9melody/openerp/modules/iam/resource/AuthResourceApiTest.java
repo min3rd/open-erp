@@ -109,7 +109,7 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(201)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_REGISTER_SUCCESS));
+            .body("code", equalTo(ErrorCode.AUTH_REGISTER_SUCCESS.name()));
     }
 
     private String captureOtp(String email) {
@@ -125,7 +125,7 @@ public class AuthResourceApiTest {
         postJson(VERIFY_EMAIL_PATH, Map.of("email", email, "otp_code", otp))
             .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.AUTH_EMAIL_VERIFIED_SUCCESS));
+            .body("code", equalTo(ErrorCode.AUTH_EMAIL_VERIFIED_SUCCESS.name()));
     }
 
     private Response login(String email, String password) {
@@ -136,7 +136,7 @@ public class AuthResourceApiTest {
         return login(email, PASSWORD)
             .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS))
+            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS.name()))
             .extract().response();
     }
 
@@ -152,7 +152,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(201)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_REGISTER_SUCCESS))
+            .body("code", equalTo(ErrorCode.AUTH_REGISTER_SUCCESS.name()))
             .body("message", not(emptyOrNullString()))
             .body("data.user_id", not(emptyOrNullString()))
             .body("data.email", equalTo(email))
@@ -164,13 +164,13 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(400)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.AUTH_OTP_INVALID_OR_EXPIRED));
+            .body("code", equalTo(ErrorCode.AUTH_OTP_INVALID_OR_EXPIRED.name()));
 
         postJson(VERIFY_EMAIL_PATH, Map.of("email", email, "otp_code", otp))
             .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_EMAIL_VERIFIED_SUCCESS))
+            .body("code", equalTo(ErrorCode.AUTH_EMAIL_VERIFIED_SUCCESS.name()))
             .body("data.status", equalTo("ACTIVE"))
             .body("data.personal_tenant_id", not(emptyOrNullString()));
     }
@@ -193,7 +193,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.ACCOUNT_PROFILE_FETCH_SUCCESS))
+            .body("code", equalTo(ErrorCode.ACCOUNT_PROFILE_FETCH_SUCCESS.name()))
             .body("data.email", equalTo(email));
 
         // BUG-34: 401 luôn trả envelope JSON thống nhất
@@ -203,13 +203,13 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
 
         login(email, "WrongPassword@123")
             .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.AUTH_INVALID_CREDENTIALS));
+            .body("code", equalTo(ErrorCode.AUTH_INVALID_CREDENTIALS.name()));
     }
 
     @Test
@@ -221,7 +221,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
 
         given()
             .header("Authorization", "Bearer not-a-valid-jwt")
@@ -230,7 +230,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
 
         String expiredToken = Jwt.issuer("https://openerp.9ms.io.vn/auth")
             .subject(UUID.randomUUID().toString())
@@ -244,7 +244,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
     }
 
     @Test
@@ -275,7 +275,7 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_SELECT_TENANT_REQUIRED))
+            .body("code", equalTo(ErrorCode.AUTH_SELECT_TENANT_REQUIRED.name()))
             .body("data.requires_tenant_selection", equalTo(true))
             .body("data.pre_auth_token", not(emptyOrNullString()))
             .body("data.tenants.size()", equalTo(2))
@@ -290,7 +290,7 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS))
+            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS.name()))
             .body("data.access_token", not(emptyOrNullString()))
             .body("data.refresh_token", not(emptyOrNullString()))
             .body("data.user.tenant_id", equalTo(secondTenantId.toString()));
@@ -314,7 +314,7 @@ public class AuthResourceApiTest {
             .post(SETUP_2FA_PATH)
         .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_SETUP_SUCCESS))
+            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_SETUP_SUCCESS.name()))
             .extract().response();
 
         String secretKey = setup.path("data.secret_key");
@@ -327,7 +327,7 @@ public class AuthResourceApiTest {
             .post(ENABLE_2FA_PATH)
         .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_ENABLED_SUCCESS))
+            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_ENABLED_SUCCESS.name()))
             .body("data.backup_codes.size()", equalTo(8))
             .extract().response();
 
@@ -337,7 +337,7 @@ public class AuthResourceApiTest {
         Response firstChallenge = login(email, PASSWORD)
             .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.AUTH_2FA_REQUIRED))
+            .body("code", equalTo(ErrorCode.AUTH_2FA_REQUIRED.name()))
             .extract().response();
 
         postJson(VERIFY_2FA_PATH, Map.of(
@@ -346,13 +346,13 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS))
+            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS.name()))
             .body("data.access_token", not(emptyOrNullString()));
 
         Response secondChallenge = login(email, PASSWORD)
             .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.AUTH_2FA_REQUIRED))
+            .body("code", equalTo(ErrorCode.AUTH_2FA_REQUIRED.name()))
             .extract().response();
 
         postJson(VERIFY_2FA_PATH, Map.of(
@@ -361,7 +361,7 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(400)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.AUTH_2FA_CODE_INVALID));
+            .body("code", equalTo(ErrorCode.AUTH_2FA_CODE_INVALID.name()));
     }
 
     @Test
@@ -395,7 +395,7 @@ public class AuthResourceApiTest {
             .post(ENABLE_2FA_PATH)
         .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_ENABLED_SUCCESS));
+            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_ENABLED_SUCCESS.name()));
 
         // Sai code 2FA (mật khẩu đúng)
         given().contentType(ContentType.JSON)
@@ -407,7 +407,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_INVALID_PASSWORD_OR_CODE));
+            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_INVALID_PASSWORD_OR_CODE.name()));
 
         // Sai mật khẩu (code 2FA đúng)
         given().contentType(ContentType.JSON)
@@ -419,7 +419,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_INVALID_PASSWORD_OR_CODE));
+            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_INVALID_PASSWORD_OR_CODE.name()));
     }
 
     @Test
@@ -450,7 +450,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.ACCOUNT_PASSWORD_CHANGE_SUCCESS))
+            .body("code", equalTo(ErrorCode.ACCOUNT_PASSWORD_CHANGE_SUCCESS.name()))
             .body("$", hasKey("data"))
             .body("data", nullValue());
 
@@ -463,7 +463,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
 
         // Session hiện tại vẫn hoạt động
         given()
@@ -474,13 +474,13 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.ACCOUNT_PROFILE_FETCH_SUCCESS));
+            .body("code", equalTo(ErrorCode.ACCOUNT_PROFILE_FETCH_SUCCESS.name()));
 
         // Mật khẩu mới đăng nhập được
         login(email, "ChangedP@ssw0rd456")
             .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS));
+            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS.name()));
     }
 
     @Test
@@ -493,7 +493,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_TENANT_SLUG_AVAILABLE))
+            .body("code", equalTo(ErrorCode.AUTH_TENANT_SLUG_AVAILABLE.name()))
             .body("data.slug", equalTo("brand-new-workspace"))
             .body("data.available", equalTo(true));
 
@@ -509,7 +509,7 @@ public class AuthResourceApiTest {
         postJson(BUSINESS_REGISTER_PATH, registerBody)
             .then()
             .statusCode(201)
-            .body("code", equalTo(ErrorCode.AUTH_BUSINESS_REGISTER_SUCCESS));
+            .body("code", equalTo(ErrorCode.AUTH_BUSINESS_REGISTER_SUCCESS.name()));
 
         // Duplicate (đồng thời kiểm tra chuẩn hóa uppercase -> lowercase)
         given()
@@ -519,7 +519,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_TENANT_SLUG_DUPLICATE))
+            .body("code", equalTo(ErrorCode.AUTH_TENANT_SLUG_DUPLICATE.name()))
             .body("data.slug", equalTo("taken-workspace-01"))
             .body("data.available", equalTo(false));
 
@@ -531,10 +531,10 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(400)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.VALIDATION_FAILED))
+            .body("code", equalTo(ErrorCode.VALIDATION_FAILED.name()))
             .body("params.field", equalTo("slug"))
             .body("errors[0].field", equalTo("slug"))
-            .body("errors[0].code", equalTo(ErrorCode.VALIDATION_SLUG_INVALID));
+            .body("errors[0].code", equalTo(ErrorCode.VALIDATION_SLUG_INVALID.name()));
 
         // Reserved slug
         given()
@@ -544,10 +544,10 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(400)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.VALIDATION_FAILED))
+            .body("code", equalTo(ErrorCode.VALIDATION_FAILED.name()))
             .body("params.field", equalTo("slug"))
             .body("errors[0].field", equalTo("slug"))
-            .body("errors[0].code", equalTo(ErrorCode.VALIDATION_SLUG_INVALID));
+            .body("errors[0].code", equalTo(ErrorCode.VALIDATION_SLUG_INVALID.name()));
     }
 
     @Test
@@ -561,16 +561,16 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(400)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.VALIDATION_FAILED))
+            .body("code", equalTo(ErrorCode.VALIDATION_FAILED.name()))
             .body("message", equalTo("Request validation failed"))
             .body("params", instanceOf(Map.class))
             .body("errors", instanceOf(java.util.List.class))
             .body("errors.field", hasItems("email", "password", "full_name"))
-            .body("errors.find { it.field == 'email' }.code", equalTo(ErrorCode.VALIDATION_EMAIL))
-            .body("errors.find { it.field == 'password' }.code", equalTo(ErrorCode.VALIDATION_SIZE))
+            .body("errors.find { it.field == 'email' }.code", equalTo(ErrorCode.VALIDATION_EMAIL.name()))
+            .body("errors.find { it.field == 'password' }.code", equalTo(ErrorCode.VALIDATION_SIZE.name()))
             .body("errors.find { it.field == 'password' }.params.min", equalTo(8))
             .body("errors.find { it.field == 'password' }.params.max", equalTo(64))
-            .body("errors.find { it.field == 'full_name' }.code", equalTo(ErrorCode.VALIDATION_REQUIRED))
+            .body("errors.find { it.field == 'full_name' }.code", equalTo(ErrorCode.VALIDATION_REQUIRED.name()))
             .body("errors.find { it.field == 'full_name' }.params", instanceOf(Map.class))
             .body("timestamp", notNullValue());
     }
@@ -585,8 +585,8 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(400)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.VALIDATION_FAILED))
-            .body("errors.find { it.field == 'password' }.code", equalTo(ErrorCode.VALIDATION_PASSWORD_TOO_WEAK))
+            .body("code", equalTo(ErrorCode.VALIDATION_FAILED.name()))
+            .body("errors.find { it.field == 'password' }.code", equalTo(ErrorCode.VALIDATION_PASSWORD_TOO_WEAK.name()))
             .body("errors.find { it.field == 'password' }.params", instanceOf(Map.class));
     }
 
@@ -600,7 +600,7 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_FORGOT_PASSWORD_REQUESTED));
+            .body("code", equalTo(ErrorCode.AUTH_FORGOT_PASSWORD_REQUESTED.name()));
 
         ArgumentCaptor<String> tokenCaptor = ArgumentCaptor.forClass(String.class);
         Mockito.verify(emailNotificationService)
@@ -611,15 +611,15 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(400)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.VALIDATION_FAILED))
-            .body("errors.find { it.field == 'new_password' }.code", equalTo(ErrorCode.VALIDATION_PASSWORD_TOO_WEAK))
+            .body("code", equalTo(ErrorCode.VALIDATION_FAILED.name()))
+            .body("errors.find { it.field == 'new_password' }.code", equalTo(ErrorCode.VALIDATION_PASSWORD_TOO_WEAK.name()))
             .body("errors.find { it.field == 'new_password' }.params", instanceOf(Map.class));
 
         postJson(RESET_PASSWORD_PATH, Map.of("token", resetToken, "new_password", "NewP@ssw0rd789"))
             .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_PASSWORD_RESET_SUCCESS));
+            .body("code", equalTo(ErrorCode.AUTH_PASSWORD_RESET_SUCCESS.name()));
     }
 
     @Test
@@ -633,10 +633,10 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(400)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.VALIDATION_FAILED))
+            .body("code", equalTo(ErrorCode.VALIDATION_FAILED.name()))
             .body("errors[0]", hasKey("field"))
             .body("errors[0].field", nullValue())
-            .body("errors[0].code", equalTo(ErrorCode.VALIDATION_MALFORMED_JSON))
+            .body("errors[0].code", equalTo(ErrorCode.VALIDATION_MALFORMED_JSON.name()))
             .body("errors[0].params", instanceOf(Map.class));
     }
 
@@ -658,7 +658,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.ACCOUNT_SESSIONS_FETCH_SUCCESS))
+            .body("code", equalTo(ErrorCode.ACCOUNT_SESSIONS_FETCH_SUCCESS.name()))
             .body("data", instanceOf(Map.class))
             .body("data.items", instanceOf(java.util.List.class))
             .body("data.items.size()", equalTo(1))
@@ -676,9 +676,9 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(409)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.AUTH_EMAIL_ALREADY_EXISTS))
+            .body("code", equalTo(ErrorCode.AUTH_EMAIL_ALREADY_EXISTS.name()))
             .body("errors[0].field", equalTo("email"))
-            .body("errors[0].code", equalTo(ErrorCode.VALIDATION_EMAIL_DUPLICATE));
+            .body("errors[0].code", equalTo(ErrorCode.VALIDATION_EMAIL_DUPLICATE.name()));
 
         Map<String, Object> business = new HashMap<>();
         business.put("admin", Map.of(
@@ -692,7 +692,7 @@ public class AuthResourceApiTest {
         postJson(BUSINESS_REGISTER_PATH, business)
             .then()
             .statusCode(201)
-            .body("code", equalTo(ErrorCode.AUTH_BUSINESS_REGISTER_SUCCESS));
+            .body("code", equalTo(ErrorCode.AUTH_BUSINESS_REGISTER_SUCCESS.name()));
 
         Map<String, Object> duplicateSlug = new HashMap<>();
         duplicateSlug.put("admin", Map.of(
@@ -706,9 +706,9 @@ public class AuthResourceApiTest {
         postJson(BUSINESS_REGISTER_PATH, duplicateSlug)
             .then()
             .statusCode(409)
-            .body("code", equalTo(ErrorCode.AUTH_TENANT_SLUG_DUPLICATE))
+            .body("code", equalTo(ErrorCode.AUTH_TENANT_SLUG_DUPLICATE.name()))
             .body("errors[0].field", equalTo("slug"))
-            .body("errors[0].code", equalTo(ErrorCode.VALIDATION_SLUG_DUPLICATE));
+            .body("errors[0].code", equalTo(ErrorCode.VALIDATION_SLUG_DUPLICATE.name()));
 
         Map<String, Object> duplicateEmail = new HashMap<>();
         duplicateEmail.put("admin", Map.of(
@@ -722,9 +722,9 @@ public class AuthResourceApiTest {
         postJson(BUSINESS_REGISTER_PATH, duplicateEmail)
             .then()
             .statusCode(409)
-            .body("code", equalTo(ErrorCode.AUTH_EMAIL_ALREADY_EXISTS))
+            .body("code", equalTo(ErrorCode.AUTH_EMAIL_ALREADY_EXISTS.name()))
             .body("errors[0].field", equalTo("email"))
-            .body("errors[0].code", equalTo(ErrorCode.VALIDATION_EMAIL_DUPLICATE));
+            .body("errors[0].code", equalTo(ErrorCode.VALIDATION_EMAIL_DUPLICATE.name()));
     }
 
     @Test
@@ -737,7 +737,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(415)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.UNSUPPORTED_MEDIA_TYPE));
+            .body("code", equalTo(ErrorCode.UNSUPPORTED_MEDIA_TYPE.name()));
     }
 
     @Test
@@ -755,7 +755,7 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_TOKEN_REFRESH_SUCCESS))
+            .body("code", equalTo(ErrorCode.AUTH_TOKEN_REFRESH_SUCCESS.name()))
             .body("data.access_token", not(emptyOrNullString()))
             .body("data.expires_in", equalTo(900))
             .extract().response();
@@ -771,7 +771,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_LOGOUT_SUCCESS))
+            .body("code", equalTo(ErrorCode.AUTH_LOGOUT_SUCCESS.name()))
             .body("$", hasKey("data"))
             .body("data", nullValue());
 
@@ -783,13 +783,13 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
 
         postJson(REFRESH_PATH, Map.of("refresh_token", refreshToken))
             .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED));
+            .body("code", equalTo(ErrorCode.AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED.name()));
     }
 
     @Test
@@ -811,7 +811,7 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_SETUP_SUCCESS))
+            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_SETUP_SUCCESS.name()))
             .body("data.secret_key", not(emptyOrNullString()))
             .extract().response();
 
@@ -827,13 +827,13 @@ public class AuthResourceApiTest {
         .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_ENABLED_SUCCESS))
+            .body("code", equalTo(ErrorCode.ACCOUNT_2FA_ENABLED_SUCCESS.name()))
             .body("data.is_enabled", equalTo(true));
 
         Response challenge = login(email, PASSWORD)
             .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.AUTH_2FA_REQUIRED))
+            .body("code", equalTo(ErrorCode.AUTH_2FA_REQUIRED.name()))
             .body("data.requires_2fa", equalTo(true))
             .body("data.pre_auth_token", not(emptyOrNullString()))
             .extract().response();
@@ -846,20 +846,20 @@ public class AuthResourceApiTest {
                 .then()
                 .statusCode(400)
                 .body("success", equalTo(false))
-                .body("code", equalTo(ErrorCode.AUTH_2FA_CODE_INVALID));
+                .body("code", equalTo(ErrorCode.AUTH_2FA_CODE_INVALID.name()));
         }
 
         postJson(VERIFY_2FA_PATH, Map.of("pre_auth_token", preAuthToken, "code", "000000"))
             .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.AUTH_2FA_ATTEMPTS_EXCEEDED));
+            .body("code", equalTo(ErrorCode.AUTH_2FA_ATTEMPTS_EXCEEDED.name()));
 
         postJson(VERIFY_2FA_PATH, Map.of("pre_auth_token", preAuthToken, "code", "000000"))
             .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
     }
 
     @Test
@@ -872,13 +872,13 @@ public class AuthResourceApiTest {
             .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_VERIFICATION_EMAIL_RESENT));
+            .body("code", equalTo(ErrorCode.AUTH_VERIFICATION_EMAIL_RESENT.name()));
 
         postJson(RESEND_PATH, Map.of("email", email))
             .then()
             .statusCode(429)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.AUTH_OTP_RESEND_TOO_SOON))
+            .body("code", equalTo(ErrorCode.AUTH_OTP_RESEND_TOO_SOON.name()))
             .body("params.retry_after", greaterThan(0));
     }
 }

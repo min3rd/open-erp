@@ -47,7 +47,7 @@ public class QuotaCallSiteTest {
         ApiException exception = Assertions.assertThrows(ApiException.class,
             () -> accountService.enforceUserQuota(tenantId));
         Assertions.assertEquals(409, exception.getStatusCode());
-        Assertions.assertEquals(ErrorCode.PLATFORM_TENANT_QUOTA_EXCEEDED, exception.getErrorCode());
+        Assertions.assertEquals(ErrorCode.PLATFORM_TENANT_QUOTA_EXCEEDED.name(), exception.getErrorCode());
         Assertions.assertEquals(1, ((Number) exception.getParams().get("limit")).intValue());
         Assertions.assertEquals(1, ((Number) exception.getParams().get("current")).intValue());
     }

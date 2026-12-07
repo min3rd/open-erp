@@ -1,7 +1,7 @@
 @if (state(); as menu) {
   <div
     #panel
-    id="context-menu-panel"
+    [attr.id]="panelId() || null"
     role="menu"
     [attr.aria-label]="menu.ariaLabelKey | translate"
     class="op-pop fixed z-[90] min-w-[160px] max-w-[280px] rounded-container border border-default bg-surface-raised py-1 shadow-panel"

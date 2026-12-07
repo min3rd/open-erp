@@ -30,6 +30,8 @@ const ACTIONS = ['SKIP', 'OVERRIDE', 'MERGE'] as const;
   templateUrl: './catalog-sync-drawer.component.html'
 })
 export class CatalogSyncDrawerComponent {
+  /** Stable id forwarded to the drawer panel. */
+  panelId = input<string>('');
   private catalog = inject(CatalogAdminService);
   private i18n = inject(I18nService);
 

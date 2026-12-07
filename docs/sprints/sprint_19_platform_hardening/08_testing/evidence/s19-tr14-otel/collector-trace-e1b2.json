@@ -1,0 +1,526 @@
+{
+  "trace_id": "e1b2c3d4e5f60718293a4b5c6d7e8f90",
+  "collector_file": ".tmp/s19-tr14/otel-out/traces.json",
+  "resource_spans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "host.name",
+            "value": {
+              "stringValue": "db870413897a"
+            }
+          },
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "openerp-plugin-gateway"
+            }
+          },
+          {
+            "key": "service.namespace",
+            "value": {
+              "stringValue": "openerp"
+            }
+          },
+          {
+            "key": "service.version",
+            "value": {
+              "stringValue": "1.0.0-SNAPSHOT"
+            }
+          },
+          {
+            "key": "telemetry.sdk.language",
+            "value": {
+              "stringValue": "java"
+            }
+          },
+          {
+            "key": "telemetry.sdk.name",
+            "value": {
+              "stringValue": "opentelemetry"
+            }
+          },
+          {
+            "key": "telemetry.sdk.version",
+            "value": {
+              "stringValue": "1.39.0"
+            }
+          },
+          {
+            "key": "webengine.name",
+            "value": {
+              "stringValue": "Quarkus"
+            }
+          },
+          {
+            "key": "webengine.version",
+            "value": {
+              "stringValue": "3.15.1"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "com.vn9melody.openerp.gateway.data"
+          },
+          "spans": [
+            {
+              "traceId": "e1b2c3d4e5f60718293a4b5c6d7e8f90",
+              "spanId": "68df3c59460beeaf",
+              "parentSpanId": "4b90f6e04bdd764a",
+              "flags": 257,
+              "name": "postgresql catalog.types.visible",
+              "kind": 3,
+              "startTimeUnixNano": "1796608162122146703",
+              "endTimeUnixNano": "1796608162129096160",
+              "attributes": [
+                {
+                  "key": "db.statement",
+                  "value": {
+                    "stringValue": "SELECT t.\"id\" AS \"id\", t.\"tenant_id\" AS \"tenant_id\", t.\"code\" AS \"code\", t.\"name_key\" AS \"name_key\", t.\"description_key\" AS \"description_key\", t.\"hierarchy_mode\" AS \"hierarchy_mode\", t.\"allowed_relations\" AS \"allowed_relations\", t.\"allowed_parent_types\" AS \"allowed_parent_types\", t.\"max_depth\" AS \"max_depth\", t.\"min_parents\" AS \"min_parents\", t.\"allow_free_text\" AS \"allow_free_text\", t.\"versioned\" AS \"versioned\", t.\"effective_dated\" AS \"effective_dated\", t.\"status\" AS \"status\", t.\"created_at\" AS \"created_at..."
+                  }
+                },
+                {
+                  "key": "query_id",
+                  "value": {
+                    "stringValue": "catalog.types.visible"
+                  }
+                },
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "tenant_id",
+                  "value": {
+                    "stringValue": "815326cf-1a59-4c18-bb70-605399d6c6d8"
+                  }
+                },
+                {
+                  "key": "plugin_key",
+                  "value": {
+                    "stringValue": "catalog"
+                  }
+                },
+                {
+                  "key": "plugin_version",
+                  "value": {
+                    "stringValue": "1.0.0"
+                  }
+                },
+                {
+                  "key": "db.operation",
+                  "value": {
+                    "stringValue": "LIST"
+                  }
+                },
+                {
+                  "key": "db.response.returned_rows",
+                  "value": {
+                    "intValue": "5"
+                  }
+                },
+                {
+                  "key": "db.sql.table",
+                  "value": {
+                    "stringValue": "catalog_types"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 3,
+              "status": {}
+            }
+          ]
+        },
+        {
+          "scope": {
+            "name": "io.quarkus.opentelemetry"
+          },
+          "spans": [
+            {
+              "traceId": "e1b2c3d4e5f60718293a4b5c6d7e8f90",
+              "spanId": "4b90f6e04bdd764a",
+              "parentSpanId": "eaf919d04ff60c0f",
+              "flags": 769,
+              "name": "openerp.plugin.data.v1.PluginDataService/Execute",
+              "kind": 2,
+              "startTimeUnixNano": "1796608162114390557",
+              "endTimeUnixNano": "1796608162137066929",
+              "attributes": [
+                {
+                  "key": "rpc.service",
+                  "value": {
+                    "stringValue": "openerp.plugin.data.v1.PluginDataService"
+                  }
+                },
+                {
+                  "key": "rpc.method",
+                  "value": {
+                    "stringValue": "Execute"
+                  }
+                },
+                {
+                  "key": "server.port",
+                  "value": {
+                    "intValue": "9091"
+                  }
+                },
+                {
+                  "key": "rpc.grpc.status_code",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "server.address",
+                  "value": {
+                    "stringValue": "s19-plugin-gateway"
+                  }
+                },
+                {
+                  "key": "tenant_id",
+                  "value": {
+                    "stringValue": "815326cf-1a59-4c18-bb70-605399d6c6d8"
+                  }
+                },
+                {
+                  "key": "plugin_key",
+                  "value": {
+                    "stringValue": "catalog"
+                  }
+                },
+                {
+                  "key": "rpc.system",
+                  "value": {
+                    "stringValue": "grpc"
+                  }
+                }
+              ],
+              "status": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "host.name",
+            "value": {
+              "stringValue": "c7e7ff6b65c8"
+            }
+          },
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "plugin-catalog"
+            }
+          },
+          {
+            "key": "service.version",
+            "value": {
+              "stringValue": "1.0.0"
+            }
+          },
+          {
+            "key": "telemetry.sdk.language",
+            "value": {
+              "stringValue": "java"
+            }
+          },
+          {
+            "key": "telemetry.sdk.name",
+            "value": {
+              "stringValue": "opentelemetry"
+            }
+          },
+          {
+            "key": "telemetry.sdk.version",
+            "value": {
+              "stringValue": "1.39.0"
+            }
+          },
+          {
+            "key": "webengine.name",
+            "value": {
+              "stringValue": "Quarkus"
+            }
+          },
+          {
+            "key": "webengine.version",
+            "value": {
+              "stringValue": "3.15.1"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "io.quarkus.opentelemetry"
+          },
+          "spans": [
+            {
+              "traceId": "e1b2c3d4e5f60718293a4b5c6d7e8f90",
+              "spanId": "fd7940ce209b576a",
+              "parentSpanId": "f94cb53886b5947b",
+              "flags": 257,
+              "name": "get",
+              "kind": 3,
+              "startTimeUnixNano": "1796608162099348117",
+              "endTimeUnixNano": "1796608162100816677",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "redis"
+                  }
+                },
+                {
+                  "key": "db.connection_string",
+                  "value": {
+                    "stringValue": "redis:6379"
+                  }
+                },
+                {
+                  "key": "db.redis.database_index",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "db.operation",
+                  "value": {
+                    "stringValue": "get"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "e1b2c3d4e5f60718293a4b5c6d7e8f90",
+              "spanId": "89582eb5f0e168f4",
+              "parentSpanId": "f94cb53886b5947b",
+              "flags": 257,
+              "name": "get",
+              "kind": 3,
+              "startTimeUnixNano": "1796608162102334842",
+              "endTimeUnixNano": "1796608162103865509",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "redis"
+                  }
+                },
+                {
+                  "key": "db.connection_string",
+                  "value": {
+                    "stringValue": "redis:6379"
+                  }
+                },
+                {
+                  "key": "db.redis.database_index",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "db.operation",
+                  "value": {
+                    "stringValue": "get"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "e1b2c3d4e5f60718293a4b5c6d7e8f90",
+              "spanId": "70166786a26f64d6",
+              "parentSpanId": "f94cb53886b5947b",
+              "flags": 257,
+              "name": "setex",
+              "kind": 3,
+              "startTimeUnixNano": "1796608162148376962",
+              "endTimeUnixNano": "1796608162150038343",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "redis"
+                  }
+                },
+                {
+                  "key": "db.connection_string",
+                  "value": {
+                    "stringValue": "redis:6379"
+                  }
+                },
+                {
+                  "key": "db.redis.database_index",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "db.operation",
+                  "value": {
+                    "stringValue": "setex"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "e1b2c3d4e5f60718293a4b5c6d7e8f90",
+              "spanId": "f94cb53886b5947b",
+              "parentSpanId": "fedcba9876543210",
+              "flags": 769,
+              "name": "GET /api/v1/catalog/types",
+              "kind": 2,
+              "startTimeUnixNano": "1796608162090559058",
+              "endTimeUnixNano": "1796608162156402737",
+              "attributes": [
+                {
+                  "key": "http.request.method",
+                  "value": {
+                    "stringValue": "GET"
+                  }
+                },
+                {
+                  "key": "server.port",
+                  "value": {
+                    "intValue": "8080"
+                  }
+                },
+                {
+                  "key": "code.function",
+                  "value": {
+                    "stringValue": "list"
+                  }
+                },
+                {
+                  "key": "http.route",
+                  "value": {
+                    "stringValue": "/api/v1/catalog/types"
+                  }
+                },
+                {
+                  "key": "server.address",
+                  "value": {
+                    "stringValue": "s19-plugin-catalog-otel"
+                  }
+                },
+                {
+                  "key": "client.address",
+                  "value": {
+                    "stringValue": "172.18.0.18"
+                  }
+                },
+                {
+                  "key": "user_agent.original",
+                  "value": {
+                    "stringValue": "curl/8.10.1"
+                  }
+                },
+                {
+                  "key": "http.response.status_code",
+                  "value": {
+                    "intValue": "200"
+                  }
+                },
+                {
+                  "key": "url.path",
+                  "value": {
+                    "stringValue": "/api/v1/catalog/types"
+                  }
+                },
+                {
+                  "key": "code.namespace",
+                  "value": {
+                    "stringValue": "com.vn9melody.openerp.plugins.catalog.resource.CatalogTypeResource"
+                  }
+                },
+                {
+                  "key": "url.scheme",
+                  "value": {
+                    "stringValue": "http"
+                  }
+                },
+                {
+                  "key": "http.response.body.size",
+                  "value": {
+                    "intValue": "2516"
+                  }
+                }
+              ],
+              "status": {}
+            }
+          ]
+        },
+        {
+          "scope": {
+            "name": "com.vn9melody.openerp.plugin.sdk.data"
+          },
+          "spans": [
+            {
+              "traceId": "e1b2c3d4e5f60718293a4b5c6d7e8f90",
+              "spanId": "eaf919d04ff60c0f",
+              "parentSpanId": "f94cb53886b5947b",
+              "flags": 257,
+              "name": "plugin.data.gateway.Execute",
+              "kind": 3,
+              "startTimeUnixNano": "1796608162104714202",
+              "endTimeUnixNano": "1796608162143240902",
+              "attributes": [
+                {
+                  "key": "query_id",
+                  "value": {
+                    "stringValue": "catalog.types.visible"
+                  }
+                },
+                {
+                  "key": "rpc.service",
+                  "value": {
+                    "stringValue": "openerp.plugin.data.v1.PluginDataService"
+                  }
+                },
+                {
+                  "key": "rpc.method",
+                  "value": {
+                    "stringValue": "Execute"
+                  }
+                },
+                {
+                  "key": "plugin_key",
+                  "value": {
+                    "stringValue": "catalog"
+                  }
+                },
+                {
+                  "key": "tenant_id",
+                  "value": {
+                    "stringValue": "815326cf-1a59-4c18-bb70-605399d6c6d8"
+                  }
+                },
+                {
+                  "key": "rpc.system",
+                  "value": {
+                    "stringValue": "grpc"
+                  }
+                }
+              ],
+              "status": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

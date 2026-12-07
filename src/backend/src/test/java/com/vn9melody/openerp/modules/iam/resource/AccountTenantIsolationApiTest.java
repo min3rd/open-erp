@@ -91,19 +91,19 @@ public class AccountTenantIsolationApiTest {
         Response registered = postJson(REGISTER_PATH, registerBody)
             .then()
             .statusCode(201)
-            .body("code", equalTo(ErrorCode.AUTH_REGISTER_SUCCESS))
+            .body("code", equalTo(ErrorCode.AUTH_REGISTER_SUCCESS.name()))
             .extract().response();
 
         String otp = captureOtp(email);
         postJson(VERIFY_EMAIL_PATH, Map.of("email", email, "otp_code", otp))
             .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.AUTH_EMAIL_VERIFIED_SUCCESS));
+            .body("code", equalTo(ErrorCode.AUTH_EMAIL_VERIFIED_SUCCESS.name()));
 
         Response login = postJson(LOGIN_PATH, Map.of("email", email, "password", PASSWORD))
             .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS))
+            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS.name()))
             .extract().response();
 
         UserSession session = new UserSession();
@@ -133,7 +133,7 @@ public class AccountTenantIsolationApiTest {
             .get(SESSIONS_PATH)
         .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.ACCOUNT_SESSIONS_FETCH_SUCCESS))
+            .body("code", equalTo(ErrorCode.ACCOUNT_SESSIONS_FETCH_SUCCESS.name()))
             .body("data", instanceOf(Map.class))
             .body("data.items", instanceOf(java.util.List.class))
             .body("data.items.size()", equalTo(1))
@@ -147,7 +147,7 @@ public class AccountTenantIsolationApiTest {
             .get(PROFILE_PATH)
         .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.ACCOUNT_PROFILE_FETCH_SUCCESS))
+            .body("code", equalTo(ErrorCode.ACCOUNT_PROFILE_FETCH_SUCCESS.name()))
             .body("data.user_id", equalTo(userA.userId))
             .body("data.email", equalTo(userA.email))
             .body("data.email", not(equalTo(userB.email)))
@@ -162,7 +162,7 @@ public class AccountTenantIsolationApiTest {
         .then()
             .statusCode(404)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.ACCOUNT_SESSION_NOT_FOUND));
+            .body("code", equalTo(ErrorCode.ACCOUNT_SESSION_NOT_FOUND.name()));
     }
 
     @Test
@@ -186,7 +186,7 @@ public class AccountTenantIsolationApiTest {
         .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
 
         given()
             .header("Authorization", "Bearer " + userB.accessToken)
@@ -212,7 +212,7 @@ public class AccountTenantIsolationApiTest {
         .then()
             .statusCode(404)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.ACCOUNT_SESSION_NOT_FOUND));
+            .body("code", equalTo(ErrorCode.ACCOUNT_SESSION_NOT_FOUND.name()));
     }
 
     @Test
@@ -241,6 +241,6 @@ public class AccountTenantIsolationApiTest {
         .then()
             .statusCode(400)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.ACCOUNT_LANGUAGE_UNSUPPORTED));
+            .body("code", equalTo(ErrorCode.ACCOUNT_LANGUAGE_UNSUPPORTED.name()));
     }
 }

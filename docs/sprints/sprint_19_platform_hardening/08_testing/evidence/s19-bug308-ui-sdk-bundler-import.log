@@ -1,0 +1,34 @@
+=== esbuild bundle resolution (platform=browser, Angular peers external) ===
+
+  check\import-sdk.bundle.mjs  556.4kb
+
+Done in 103ms
+esbuild exit: 0
+
+=== execute bundled entry (Angular peers external) ===
+JIT compilation failed for service [class BrowserXhr]
+file:///D:/Projects/open-erp/.tmp/registry-consumer/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:1023
+    throw new Error(message);
+          ^
+
+Error: The service 'BrowserXhr' needs to be compiled using the JIT compiler, but '@angular/compiler' is not available.
+
+The service is part of a library that has been partially compiled.
+However, the Angular Linker has not processed the library such that JIT compilation is used as fallback.
+
+Ideally, the library is processed using the Angular Linker to become fully AOT compiled.
+Alternatively, the JIT compiler should be loaded by bootstrapping using '@angular/platform-browser-dynamic' or '@angular/platform-server',
+or manually provide the compiler with 'import "@angular/compiler";' before bootstrapping.
+    at getCompilerFacade (file:///D:/Projects/open-erp/.tmp/registry-consumer/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:1023:11)
+    at Module.ɵɵngDeclareFactory (file:///D:/Projects/open-erp/.tmp/registry-consumer/node_modules/@angular/core/fesm2022/core.mjs:3125:20)
+    at <static_initializer> (file:///D:/Projects/open-erp/.tmp/registry-consumer/node_modules/@angular/common/fesm2022/_xhr-chunk.mjs:34:20)
+    at file:///D:/Projects/open-erp/.tmp/registry-consumer/node_modules/@angular/common/fesm2022/_xhr-chunk.mjs:1:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+execute exit: 1
+
+=== tsc type resolution (moduleResolution=bundler) ===
+tsc exit: 0

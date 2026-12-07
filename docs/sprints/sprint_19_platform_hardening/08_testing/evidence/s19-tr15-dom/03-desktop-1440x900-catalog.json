@@ -1,0 +1,25 @@
+{
+  "screen": "catalog",
+  "viewport": "desktop-1440x900",
+  "requested_url": "http://localhost:4200/settings/apps/catalog/all/-/20/1/-/list",
+  "url": "http://localhost:4200/settings/apps/catalog/all/-/20/1/-/list",
+  "title": "Open-ERP",
+  "total_ids": 9,
+  "unique_ids": 9,
+  "duplicate_count": 0,
+  "duplicates": [],
+  "shadow_root_count": 1,
+  "shadow_total_ids": 53,
+  "shadow_duplicate_count": 0,
+  "shadow_roots": [
+    {
+      "root": "document > div#catalog-root-mount",
+      "total_ids": 53,
+      "unique_ids": 53,
+      "duplicate_count": 0,
+      "duplicates": []
+    }
+  ],
+  "empty_id_attributes": 0,
+  "body_text_length": 272
+}

@@ -1,0 +1,17 @@
+[smoke-k8s] Manifest validation: 11 objects (Deployment, Job, Namespace, Service)
+[smoke-k8s] Ensuring namespace openerp-smoke-final
+[smoke-k8s] Ensuring smoke Secret openerp-smoke-secrets (values not logged)
+[smoke-k8s] Applying smoke manifests
+namespace/openerp-smoke created
+the namespace from the provided object "openerp-smoke" does not match the namespace "openerp-smoke-final". You must pass '--namespace=openerp-smoke' to perform this operation.
+the namespace from the provided object "openerp-smoke" does not match the namespace "openerp-smoke-final". You must pass '--namespace=openerp-smoke' to perform this operation.
+the namespace from the provided object "openerp-smoke" does not match the namespace "openerp-smoke-final". You must pass '--namespace=openerp-smoke' to perform this operation.
+the namespace from the provided object "openerp-smoke" does not match the namespace "openerp-smoke-final". You must pass '--namespace=openerp-smoke' to perform this operation.
+the namespace from the provided object "openerp-smoke" does not match the namespace "openerp-smoke-final". You must pass '--namespace=openerp-smoke' to perform this operation.
+the namespace from the provided object "openerp-smoke" does not match the namespace "openerp-smoke-final". You must pass '--namespace=openerp-smoke' to perform this operation.
+the namespace from the provided object "openerp-smoke" does not match the namespace "openerp-smoke-final". You must pass '--namespace=openerp-smoke' to perform this operation.
+the namespace from the provided object "openerp-smoke" does not match the namespace "openerp-smoke-final". You must pass '--namespace=openerp-smoke' to perform this operation.
+the namespace from the provided object "openerp-smoke" does not match the namespace "openerp-smoke-final". You must pass '--namespace=openerp-smoke' to perform this operation.
+the namespace from the provided object "openerp-smoke" does not match the namespace "openerp-smoke-final". You must pass '--namespace=openerp-smoke' to perform this operation.
+[smoke-k8s] Keeping namespace openerp-smoke-final and cluster state (--keep).
+[smoke-k8s] FAIL: kubectl apply -n openerp-smoke-final -f C:\Users\Minh\AppData\Local\Temp\openerp-s19-smoke-j3Slqf\smoke.yaml exited with 1

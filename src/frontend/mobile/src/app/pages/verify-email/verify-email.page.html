@@ -10,7 +10,7 @@
 <ion-content>
   <div class="max-w-md mx-auto p-3 space-y-3">
     <div class="flex flex-wrap items-center justify-end gap-2">
-      <app-language-switcher />
+      <app-language-switcher [selectId]="'mobile-verify-email-lang-1'" />
     </div>
 
     @if (errorMessage()) {
@@ -32,6 +32,7 @@
 
       <div class="py-2">
         <app-pin-input
+          [inputId]="'mobile-verify-email-pin-1'"
           [disabled]="loading()"
           (completed)="handleVerifyOtp($event)"
           [hasError]="!!errorMessage()"

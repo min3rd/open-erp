@@ -111,8 +111,9 @@ export class CatalogPickerComponent {
   readonly totalPages = signal(0);
   readonly totalItems = signal(0);
 
-  readonly listId = `catalog-picker-list-${Math.random().toString(36).substring(2, 9)}`;
-  readonly inputId = `catalog-picker-input-${Math.random().toString(36).substring(2, 9)}`;
+  /** Stable id forwarded to the search input; the listbox derives `<inputId>-list`. */
+  inputId = input<string>('');
+  readonly listId = computed<string | null>(() => this.inputId() ? `${this.inputId()}-list` : null);
 
   readonly freeText = computed(() => this.query().trim());
   readonly hasMore = computed(() => this.totalPages() > 0 && this.page() + 1 < this.totalPages());
@@ -498,8 +499,9 @@ export class CatalogPickerComponent {
     return ref.catalog_item_id ? this.codeById.get(ref.catalog_item_id) ?? ref.text : ref.text;
   }
 
-  optionId(index: number): string {
-    return `${this.listId}-option-${index}`;
+  optionId(index: number): string | null {
+    const listId = this.listId();
+    return listId ? `${listId}-option-${index}` : null;
   }
 
   private activateCurrent(): void {

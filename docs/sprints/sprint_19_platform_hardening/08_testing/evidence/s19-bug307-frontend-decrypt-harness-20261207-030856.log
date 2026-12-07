@@ -1,0 +1,7 @@
+PASS pdf-decrypt-fallback {
+  firstCalls: 1,
+  noPassword: 'OFFICE_PDF_PASSWORD_REQUIRED',
+  invalid: 'OFFICE_PDF_INVALID_PASSWORD',
+  baseline: 'OFFICE_PDF_ENCRYPTED_REQUIRES_ENGINE',
+  stillEncrypted: 'OFFICE_PDF_ENCRYPTED_REQUIRES_ENGINE'
+}

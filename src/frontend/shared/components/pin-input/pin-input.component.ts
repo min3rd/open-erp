@@ -8,6 +8,8 @@ import { CommonModule } from '@angular/common';
   templateUrl: './pin-input.component.html'
 })
 export class PinInputComponent {
+  /** Stable id prefix forwarded to each digit input (`<inputId>-0`, ...). */
+  inputId = input<string>('');
   length = input<number>(6);
   disabled = input<boolean>(false);
   hasError = input<boolean>(false);

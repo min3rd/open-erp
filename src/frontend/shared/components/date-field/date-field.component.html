@@ -1,5 +1,6 @@
 <div class="relative inline-flex w-full min-w-32 items-center">
   <input
+    [attr.id]="inputId() || null"
     type="text"
     inputmode="numeric"
     autocomplete="off"
@@ -16,6 +17,7 @@
   />
   <button
     type="button"
+    [attr.id]="inputId() ? inputId() + '-picker' : null"
     class="absolute right-0.5 inline-flex h-5 w-5 items-center justify-center text-muted hover:text-ink disabled:opacity-40"
     [disabled]="disabled()"
     [attr.aria-label]="ariaLabel() || null"
@@ -25,6 +27,7 @@
   </button>
   <input
     #picker
+    [attr.id]="inputId() ? inputId() + '-native' : null"
     type="date"
     tabindex="-1"
     aria-hidden="true"

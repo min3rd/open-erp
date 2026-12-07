@@ -1,0 +1,148 @@
+== AC-S19-12 grpc regression (QA rerun)
+== cmd: mvn -f src/plugin-gateway/pom.xml test -Dtest=PluginDataGatewayGrpcTest
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp:openerp-plugin-gateway >------------
+[INFO] Building Open-ERP Plugin Data Gateway 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-plugin-gateway ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-plugin-gateway ---
+[INFO] [io.quarkus.grpc.deployment.GrpcCodeGen] Successfully finished generating and post-processing sources from proto files
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-plugin-gateway ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 32 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-plugin-gateway ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-plugin-gateway ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-plugin-gateway ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[9,44] package com.vn9melody.openerp.plugin.data.v1 does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[10,44] package com.vn9melody.openerp.plugin.data.v1 does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[11,44] package com.vn9melody.openerp.plugin.data.v1 does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[107,26] package PluginDataServiceGrpc does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[7,44] package com.vn9melody.openerp.plugin.data.v1 does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[8,44] package com.vn9melody.openerp.plugin.data.v1 does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[9,44] package com.vn9melody.openerp.plugin.data.v1 does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[44,26] package PluginDataServiceGrpc does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[141,34] package PluginDataServiceGrpc does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[185,9] cannot find symbol
+  symbol:   class ExecuteResponse
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[185,36] cannot find symbol
+  symbol:   variable ExecuteResponse
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[231,9] cannot find symbol
+  symbol:   class ExecuteRequest
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[231,34] cannot find symbol
+  symbol:   variable ExecuteRequest
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[238,9] cannot find symbol
+  symbol:   class ExecuteResponse
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[238,36] cannot find symbol
+  symbol:   variable PluginDataServiceGrpc
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[242,9] cannot find symbol
+  symbol:   class ExecuteRequest
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[242,35] cannot find symbol
+  symbol:   variable ExecuteRequest
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[88,9] cannot find symbol
+  symbol:   class ExecuteResponse
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[89,26] cannot find symbol
+  symbol:   variable ExecuteRequest
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[103,9] cannot find symbol
+  symbol:   class ExecuteResponse
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[104,26] cannot find symbol
+  symbol:   variable ExecuteRequest
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[120,36] cannot find symbol
+  symbol:   variable ExecuteRequest
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[130,65] cannot find symbol
+  symbol:   variable ExecuteRequest
+  location: class com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[INFO] 23 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  38.155 s
+[INFO] Finished at: 2026-12-07T13:52:54+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:testCompile (default-testCompile) on project openerp-plugin-gateway: Compilation failure: Compilation failure: 
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[9,44] package com.vn9melody.openerp.plugin.data.v1 does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[10,44] package com.vn9melody.openerp.plugin.data.v1 does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[11,44] package com.vn9melody.openerp.plugin.data.v1 does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[107,26] package PluginDataServiceGrpc does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[7,44] package com.vn9melody.openerp.plugin.data.v1 does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[8,44] package com.vn9melody.openerp.plugin.data.v1 does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[9,44] package com.vn9melody.openerp.plugin.data.v1 does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[44,26] package PluginDataServiceGrpc does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[141,34] package PluginDataServiceGrpc does not exist
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[185,9] cannot find symbol
+[ERROR]   symbol:   class ExecuteResponse
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[185,36] cannot find symbol
+[ERROR]   symbol:   variable ExecuteResponse
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[231,9] cannot find symbol
+[ERROR]   symbol:   class ExecuteRequest
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[231,34] cannot find symbol
+[ERROR]   symbol:   variable ExecuteRequest
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[238,9] cannot find symbol
+[ERROR]   symbol:   class ExecuteResponse
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[238,36] cannot find symbol
+[ERROR]   symbol:   variable PluginDataServiceGrpc
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[242,9] cannot find symbol
+[ERROR]   symbol:   class ExecuteRequest
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java:[242,35] cannot find symbol
+[ERROR]   symbol:   variable ExecuteRequest
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[88,9] cannot find symbol
+[ERROR]   symbol:   class ExecuteResponse
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[89,26] cannot find symbol
+[ERROR]   symbol:   variable ExecuteRequest
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[103,9] cannot find symbol
+[ERROR]   symbol:   class ExecuteResponse
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[104,26] cannot find symbol
+[ERROR]   symbol:   variable ExecuteRequest
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[120,36] cannot find symbol
+[ERROR]   symbol:   variable ExecuteRequest
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] /D:/Projects/open-erp/src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java:[130,65] cannot find symbol
+[ERROR]   symbol:   variable ExecuteRequest
+[ERROR]   location: class com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

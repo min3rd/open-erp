@@ -1,0 +1,138 @@
+Sprint 19 / TASK-562 gateway 2-replica failover — blocker evidence
+Recorded: 2026-12-07 (Asia/Ho_Chi_Minh) by PM after developer handoff
+Result: BLOCKED — pod-kill failover NOT executed; no PASS claim.
+
+## 1. What was verified on the live stack before the blocker
+
+Kind cluster `openerp-gateway`, namespace `openerp-smoke`, two gateway replicas ready:
+
+```
+openerp-plugin-gateway-7d44577b74-cnjs7   1/1 Running
+openerp-plugin-gateway-7d44577b74-nnjfm   1/1 Running
+openerp-backend-7c9479db49-n9j86          1/1 Running
+openerp-smoke-postgres-864f74d488-j9h5d   1/1 Running
+openerp-smoke-redis-66868fd4b4-6q85t      1/1 Running
+otel-collector-bb46fcd9c-rqw64            1/1 Running
+```
+
+Service endpoints observed with both gateway pod IPs:
+
+```
+kubectl get endpoints openerp-plugin-gateway -n openerp-smoke
+addresses: 10.244.0.14, 10.244.0.17
+```
+
+Manifests under test (working tree, not committed):
+- `deployments/k8s/smoke/gateway.yaml`: Deployment replicas=2, RollingUpdate maxUnavailable=0/maxSurge=1,
+  readiness `/q/health/ready`, liveness `/q/health/live`, PodDisruptionBudget minAvailable=1.
+- `deployments/k8s/smoke/otel-collector.yaml`: OTLP gRPC/HTTP receiver, file exporter.
+- `scripts/smoke-gateway-k8s.mjs`: failover flow = 4 health probes + gRPC ping + gRPC execute,
+  kill the serving pod, wait for endpoints to converge to 1, repeat 4 health probes + ping + execute,
+  wait for recovery to 2 endpoints; it also runs the Core -> Gateway OTel trace check.
+
+Manual in-cluster probe results on the live stack (before any kill):
+```
+mode=health  target=openerp-plugin-gateway:8089  http_status=200  RESULT=OK
+mode=ping    target=openerp-plugin-gateway:9091  service=openerp-plugin-data version=1.0.0  RESULT=OK
+mode=execute target=openerp-plugin-gateway:9091  success=true code=PLUGIN_DATA_SUCCESS total_rows=5 RESULT=OK
+mode=execute target=openerp-backend-svc:9090    success=true code=PLUGIN_DATA_SUCCESS total_rows=5 RESULT=OK
+```
+These prove the two-replica gateway served health and gRPC traffic, but they are NOT a pod-kill
+failover proof.
+
+## 2. OTel evidence from the same manual run
+
+Collector trace file copied from the kind node emptyDir
+(`.tmp/s19-tr13/manual-traces.json`, 393,510 bytes) contains real spans:
+
+```
+trace_id 95801bcdcdfc3e59240746f14776e6d7  gateway execute (openerp-plugin-gateway)
+trace_id 98850413bb27f794e186a0aa163d79ed  Core proxy execute (openerp-backend)
+service.name=openerp-plugin-gateway
+service.name=openerp-backend
+```
+
+No plugin-runtime container span, PostgreSQL span, Redis span or Kafka span was captured in the
+same trace. AC-S19-31 remains Partial; do not claim full chain.
+
+## 3. Why the pod-kill failover could not be executed
+
+The final script run (evidence `s19-tr13-g3-gateway-failover-20261206-232911.log`) successfully
+pushed/pulled all six images through the local registry, then stopped at:
+
+```
+[gateway-smoke] Recreating namespace openerp-smoke for clean credentials
+```
+
+The prior namespace never finished terminating:
+
+```
+$ kubectl get ns openerp-smoke
+NAME            STATUS        AGE
+openerp-smoke   Terminating   37m
+```
+
+Pods were already gone; the namespace finalizer stayed stuck (no pod output in the namespace).
+A forced namespace finalize call returned `NotFound` while `kubectl get ns` still reported
+`Terminating` — the API server/etcd state was inconsistent after the earlier control-plane
+crash-loop.
+
+Recovery attempts and exact errors:
+
+```
+$ kind delete cluster --name openerp-gateway
+ERROR: failed to delete cluster "openerp-gateway": failed to delete nodes:
+command "docker rm -f -v openerp-gateway-control-plane" failed with error: exit status 1
+Command Output: Error response from daemon: cannot remove container
+"openerp-gateway-control-plane": could not kill container: tried to kill container,
+but did not receive an exit event
+
+$ docker kill openerp-gateway-control-plane
+Error response from daemon: cannot kill container ...: container ... is not running
+
+$ kind create cluster --name openerp-gateway --config deployments/k8s/smoke/kind-gateway-config.yaml --wait 300s
+ERROR: failed to create cluster: command "docker run --name openerp-gateway-control-plane ..." failed
+with error: exit status 125
+Command Output: docker: Error response from daemon: Conflict. The container name
+"/openerp-gateway-control-plane" is already in use by container
+"3dbc936c8aeaad577630eb4d543be3577004037b0a17406c1c4f60f794ec1697".
+
+$ docker rm -f 3dbc936c8aeaad577630eb4d543be3577004037b0a17406c1c4f60f794ec1697
+Error response from daemon: No such container: 3dbc...
+```
+
+Docker Desktop's container metadata is inconsistent: the name is held by a container ID that
+Docker also reports as non-existent. Recreating the kind cluster requires restarting/cleaning the
+Docker daemon; that would disrupt the shared PostgreSQL/Redis/Kafka/registry and the running
+plugin containers used by the G6/G7/G8 evidence, so PM did not restart Docker during the close-out.
+
+## 4. Honest status
+
+- Two-replica Deployment, readiness/liveness, PDB, Service endpoints: **verified up**
+  (`gateway.yaml`, live pods, endpoints).
+- Health + gRPC ping + gateway execute + Core proxy execute: **verified OK** on the two-replica stack.
+- Kill one pod and prove the next request succeeds via the remaining pod: **NOT RUN**.
+  No `failover result PASS` line exists in any evidence log.
+- Therefore AC-S19-11 is **Blocked**, not Passed. TASK-562 remains In Review with blocker.
+- OTel: gateway and Core spans are real; plugin-runtime/PostgreSQL/Redis/Kafka spans and a single
+  full-chain trace are not all captured. AC-S19-31 remains Partial.
+
+## 5. Exact retry command after host cleanup
+
+After restarting Docker Desktop (or using a clean k3d/kind host) and confirming the stale container
+name is gone:
+
+```bash
+export PATH="$PWD/.tmp/tools:$PATH"
+kind create cluster --name openerp-gateway \
+  --config deployments/k8s/smoke/kind-gateway-config.yaml --wait 300s
+node scripts/smoke-gateway-k8s.mjs \
+  --skip-build --skip-cluster --reuse --keep \
+  --local-registry localhost:5001 --timeout 900
+```
+
+The script writes `s19-tr13-g3-gateway-failover-<stamp>.log` and
+`s19-tr13-otel-trace-<stamp>.log`; only a log containing
+`failover result ... PASS` and the real pod kill may be accepted for AC-S19-11.
+
+No commit/push. No customer signature. No secrets or passwords are recorded in this log.

@@ -4298,8 +4298,9 @@
         "route": "/apps/employee",
         "title_key": "PLUGIN_EMPLOYEE_TITLE",
         "render_mode": "WEB_COMPONENT",
-        "entry": "/plugins-runtime/employee/main.js",
+        "entry": "/plugins-runtime/employee/main.js?isolation=shadow",
         "tag_name": "op-employee-app",
+        "isolation": "shadow",
         "order": 140,
         "platforms": [
           "desktop",
@@ -4313,7 +4314,7 @@
         "slot": "core.layout.user-menu.items",
         "title_key": "PLUGIN_EMPLOYEE_MY",
         "render_mode": "WEB_COMPONENT",
-        "entry": "/plugins-runtime/employee/main.js",
+        "entry": "/plugins-runtime/employee/main.js?isolation=shadow",
         "tag_name": "op-employee-menu-item",
         "permission": "employee:self:read",
         "order": 10,
@@ -4322,7 +4323,7 @@
           "desktop",
           "mobile"
         ],
-        "isolation": "light",
+        "isolation": "shadow",
         "icon": "user"
       }
     ],

@@ -70,7 +70,7 @@ public class PermissionRetrofitApiTest {
         .then()
             .statusCode(403)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_FUNCTIONAL))
+            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_FUNCTIONAL.name()))
             .body("params.permission", equalTo("core:role:read"));
     }
 
@@ -95,7 +95,7 @@ public class PermissionRetrofitApiTest {
             .get(PROFILE_PATH)
         .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.ACCOUNT_PROFILE_FETCH_SUCCESS));
+            .body("code", equalTo(ErrorCode.ACCOUNT_PROFILE_FETCH_SUCCESS.name()));
     }
 
     @Test

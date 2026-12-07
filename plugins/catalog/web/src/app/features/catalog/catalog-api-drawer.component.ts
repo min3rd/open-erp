@@ -19,6 +19,8 @@ const COPY_FEEDBACK_MS = 1500;
   templateUrl: './catalog-api-drawer.component.html'
 })
 export class CatalogApiDrawerComponent {
+  /** Stable id forwarded to the drawer panel. */
+  panelId = input<string>('');
   isOpen = input<boolean>(false);
   type = input<CatalogTypeDto | null>(null);
 

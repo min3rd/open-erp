@@ -5,8 +5,8 @@
       <p class="text-[11px] text-muted">{{ 'PLUGIN_PORTAL_SUBTITLE' | translate }}</p>
     </div>
     <div class="flex items-center gap-1">
-      <app-sharp-button size="sm" variant="ghost" (clicked)="load()">{{ 'PLUGIN_ACTION_RELOAD' | translate }}</app-sharp-button>
-      <app-sharp-button size="sm" variant="primary" (clicked)="openRegister()">{{ 'PLUGIN_ACTION_REGISTER_CATALOG' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-1'" size="sm" variant="ghost" (clicked)="load()">{{ 'PLUGIN_ACTION_RELOAD' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-2'" size="sm" variant="primary" (clicked)="openRegister()">{{ 'PLUGIN_ACTION_REGISTER_CATALOG' | translate }}</app-sharp-button>
     </div>
   </div>
 
@@ -22,7 +22,7 @@
   }
 
   @if (operation()) {
-    <app-operation-progress [operation]="operation()" />
+    <app-operation-progress [hostId]="'platform-plugins-platform-plugin-list-prog-1'" [operation]="operation()" />
   }
 
   <div class="grid min-h-0 flex-1 grid-cols-1 gap-2 lg:grid-cols-5">
@@ -95,9 +95,9 @@
         <div class="flex items-center justify-between text-[11px] text-muted">
           <span>{{ total() }} {{ 'PLUGIN_PORTAL_TOTAL' | translate }}</span>
           <span class="flex items-center gap-1">
-            <app-sharp-button size="sm" variant="ghost" [disabled]="page() === 0" (clicked)="prevPage()">‹</app-sharp-button>
+            <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-3'" size="sm" variant="ghost" [disabled]="page() === 0" (clicked)="prevPage()">‹</app-sharp-button>
             <span class="font-mono">{{ page() + 1 }}</span>
-            <app-sharp-button size="sm" variant="ghost" [disabled]="(page() + 1) * size() >= total()" (clicked)="nextPage()">›</app-sharp-button>
+            <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-4'" size="sm" variant="ghost" [disabled]="(page() + 1) * size() >= total()" (clicked)="nextPage()">›</app-sharp-button>
           </span>
         </div>
       }
@@ -128,21 +128,22 @@
               }
             </div>
             <div class="flex flex-wrap items-center gap-1">
-              <app-sharp-button size="sm" variant="secondary" (clicked)="openEdit()">{{ 'PLUGIN_ACTION_EDIT_METADATA' | translate }}</app-sharp-button>
-              <app-sharp-button size="sm" variant="secondary" (clicked)="openVersion()">{{ 'PLUGIN_ACTION_REGISTER_VERSION' | translate }}</app-sharp-button>
-              <app-sharp-button size="sm" variant="outline" (clicked)="openBulk()">{{ 'PLUGIN_ACTION_BULK_APPLY' | translate }}</app-sharp-button>
+              <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-5'" size="sm" variant="secondary" (clicked)="openEdit()">{{ 'PLUGIN_ACTION_EDIT_METADATA' | translate }}</app-sharp-button>
+              <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-6'" size="sm" variant="secondary" (clicked)="openVersion()">{{ 'PLUGIN_ACTION_REGISTER_VERSION' | translate }}</app-sharp-button>
+              <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-7'" size="sm" variant="outline" (clicked)="openBulk()">{{ 'PLUGIN_ACTION_BULK_APPLY' | translate }}</app-sharp-button>
               @if (current.catalog_status === 'BLOCKED') {
-                <app-sharp-button size="sm" variant="primary" (clicked)="openUnblockCatalog()">{{ 'PLUGIN_ACTION_UNBLOCK_CATALOG' | translate }}</app-sharp-button>
+                <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-8'" size="sm" variant="primary" (clicked)="openUnblockCatalog()">{{ 'PLUGIN_ACTION_UNBLOCK_CATALOG' | translate }}</app-sharp-button>
               } @else {
-                <app-sharp-button size="sm" variant="danger" (clicked)="openBlock('CATALOG')">{{ 'PLUGIN_ACTION_BLOCK' | translate }}</app-sharp-button>
+                <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-9'" size="sm" variant="danger" (clicked)="openBlock('CATALOG')">{{ 'PLUGIN_ACTION_BLOCK' | translate }}</app-sharp-button>
               }
-              <app-sharp-button size="sm" variant="danger" (clicked)="deleteCatalog()">{{ 'PLUGIN_ACTION_DELETE_CATALOG' | translate }}</app-sharp-button>
+              <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-10'" size="sm" variant="danger" (clicked)="deleteCatalog()">{{ 'PLUGIN_ACTION_DELETE_CATALOG' | translate }}</app-sharp-button>
             </div>
           </div>
 
           <section>
             <h3 class="mb-1 font-mono text-[10px] uppercase tracking-wider text-muted">{{ 'PLUGIN_DETAIL_VERSIONS' | translate }}</h3>
             <app-version-timeline
+              [hostId]="'platform-plugins-platform-plugin-list-version-1'"
               [versions]="current.version"
               [editable]="true"
               [removeAsBlock]="true"
@@ -180,10 +181,10 @@
                       <td class="border-b border-default px-1 py-1 text-end">
                         <span class="flex justify-end gap-1">
                           @if (installation.status === 'NOT_INSTALLED') {
-                            <app-sharp-button size="sm" variant="ghost" (clicked)="grantEntitlement(installation)">{{ 'PLUGIN_ACTION_GRANT' | translate }}</app-sharp-button>
+                            <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-' + installation.tenant_id + '-11'" size="sm" variant="ghost" (clicked)="grantEntitlement(installation)">{{ 'PLUGIN_ACTION_GRANT' | translate }}</app-sharp-button>
                           } @else {
-                            <app-sharp-button size="sm" variant="ghost" (clicked)="openSupport(installation)">{{ 'PLUGIN_ACTION_SUPPORT' | translate }}</app-sharp-button>
-                            <app-sharp-button size="sm" variant="ghost" (clicked)="revokeEntitlement(installation)">{{ 'PLUGIN_ACTION_REVOKE' | translate }}</app-sharp-button>
+                            <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-' + installation.tenant_id + '-12'" size="sm" variant="ghost" (clicked)="openSupport(installation)">{{ 'PLUGIN_ACTION_SUPPORT' | translate }}</app-sharp-button>
+                            <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-' + installation.tenant_id + '-13'" size="sm" variant="ghost" (clicked)="revokeEntitlement(installation)">{{ 'PLUGIN_ACTION_REVOKE' | translate }}</app-sharp-button>
                           }
                         </span>
                       </td>
@@ -197,14 +198,14 @@
       } @else {
         <div class="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
           <p class="text-[11px] text-muted">{{ 'PLUGIN_PORTAL_EMPTY_STATE' | translate }}</p>
-          <app-sharp-button size="sm" variant="primary" (clicked)="openRegister()">{{ 'PLUGIN_ACTION_REGISTER_CATALOG' | translate }}</app-sharp-button>
+          <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-14'" size="sm" variant="primary" (clicked)="openRegister()">{{ 'PLUGIN_ACTION_REGISTER_CATALOG' | translate }}</app-sharp-button>
         </div>
       }
     </section>
   </div>
 </div>
 
-<app-drawer [isOpen]="registerOpen()" [title]="(editingCatalog() ? 'PLUGIN_REGISTER_EDIT_TITLE' : 'PLUGIN_REGISTER_TITLE') | translate" (close)="closeDrawer()">
+<app-drawer [panelId]="'platform-plugins-platform-plugin-list-drw-1'" [isOpen]="registerOpen()" [title]="(editingCatalog() ? 'PLUGIN_REGISTER_EDIT_TITLE' : 'PLUGIN_REGISTER_TITLE') | translate" (close)="closeDrawer()">
   <div class="space-y-2 p-3 text-xs">
     <label class="block">
       <span class="mb-0.5 block text-[11px] text-ink">{{ 'PLUGIN_FIELD_KEY' | translate }}</span>
@@ -225,25 +226,25 @@
         class="w-full rounded-control border border-default bg-surface px-2 py-1 font-mono text-xs" />
     </label>
     <label class="flex items-center gap-2">
-      <app-sharp-toggle [checked]="catalogForm().default_install" (checkedChange)="catalogForm.update(f => ({ ...f, default_install: $event }))" />
+      <app-sharp-toggle [buttonId]="'platform-plugins-platform-plugin-list-tgl-1'" [checked]="catalogForm().default_install" (checkedChange)="catalogForm.update(f => ({ ...f, default_install: $event }))" />
       <span class="text-[11px] text-ink">{{ 'PLUGIN_FIELD_DEFAULT_INSTALL' | translate }}</span>
     </label>
     <label class="flex items-center gap-2">
-      <app-sharp-toggle [checked]="catalogForm().locked" (checkedChange)="catalogForm.update(f => ({ ...f, locked: $event }))" />
+      <app-sharp-toggle [buttonId]="'platform-plugins-platform-plugin-list-tgl-2'" [checked]="catalogForm().locked" (checkedChange)="catalogForm.update(f => ({ ...f, locked: $event }))" />
       <span class="text-[11px] text-ink">{{ 'PLUGIN_FIELD_LOCKED' | translate }}</span>
     </label>
     <div class="flex justify-end gap-1">
-      <app-sharp-button size="sm" variant="ghost" (clicked)="closeDrawer()">{{ 'PLUGIN_ACTION_CANCEL' | translate }}</app-sharp-button>
-      <app-sharp-button size="sm" variant="primary" [loading]="submitBusy()" (clicked)="submitCatalog()">{{ 'PLUGIN_ACTION_SAVE' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-15'" size="sm" variant="ghost" (clicked)="closeDrawer()">{{ 'PLUGIN_ACTION_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-16'" size="sm" variant="primary" [loading]="submitBusy()" (clicked)="submitCatalog()">{{ 'PLUGIN_ACTION_SAVE' | translate }}</app-sharp-button>
     </div>
   </div>
 </app-drawer>
 
-<app-drawer [isOpen]="versionOpen()" [title]="'PLUGIN_VERSION_TITLE' | translate" [zIndex]="60" (close)="closeDrawer()">
+<app-drawer [panelId]="'platform-plugins-platform-plugin-list-drw-2'" [isOpen]="versionOpen()" [title]="'PLUGIN_VERSION_TITLE' | translate" [zIndex]="60" (close)="closeDrawer()">
   <div class="space-y-2 p-3 text-xs">
     <div class="flex items-center gap-1">
       @for (source of ['DOCKER_HUB', 'IMAGE_REGISTRY', 'JAR_BUNDLE']; track source) {
-        <app-sharp-button size="sm" [variant]="versionSource() === source ? 'primary' : 'outline'" (clicked)="versionSource.set(source)">
+        <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-' + $index + '-17'" size="sm" [variant]="versionSource() === source ? 'primary' : 'outline'" (clicked)="versionSource.set(source)">
           {{ 'PLUGIN_SOURCE_' + source | translate }}
         </app-sharp-button>
       }
@@ -298,7 +299,7 @@
         <input type="file" accept=".zip" (change)="onUploadFile($event)" class="w-full text-[11px]" />
       </label>
       <div class="flex items-center gap-1">
-        <app-sharp-button size="sm" variant="secondary" [loading]="uploadBusy()" (clicked)="uploadBundle()">
+        <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-18'" size="sm" variant="secondary" [loading]="uploadBusy()" (clicked)="uploadBundle()">
           {{ 'PLUGIN_ACTION_UPLOAD' | translate }}
         </app-sharp-button>
         @if (uploadResult()) {
@@ -344,13 +345,13 @@
     </label>
 
     <div class="flex justify-end gap-1">
-      <app-sharp-button size="sm" variant="ghost" (clicked)="closeDrawer()">{{ 'PLUGIN_ACTION_CANCEL' | translate }}</app-sharp-button>
-      <app-sharp-button size="sm" variant="primary" [loading]="versionBusy()" (clicked)="submitVersion()">{{ 'PLUGIN_ACTION_REGISTER_VERSION' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-19'" size="sm" variant="ghost" (clicked)="closeDrawer()">{{ 'PLUGIN_ACTION_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-20'" size="sm" variant="primary" [loading]="versionBusy()" (clicked)="submitVersion()">{{ 'PLUGIN_ACTION_REGISTER_VERSION' | translate }}</app-sharp-button>
     </div>
   </div>
 </app-drawer>
 
-<app-drawer [isOpen]="blockOpen()" [title]="'PLUGIN_BLOCK_TITLE' | translate" [zIndex]="60" (close)="closeDrawer()">
+<app-drawer [panelId]="'platform-plugins-platform-plugin-list-drw-3'" [isOpen]="blockOpen()" [title]="'PLUGIN_BLOCK_TITLE' | translate" [zIndex]="60" (close)="closeDrawer()">
   <div class="space-y-2 p-3 text-xs">
     <p class="rounded-container border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
       {{ 'PLUGIN_BLOCK_NOTICE' | translate }}
@@ -372,19 +373,19 @@
         class="w-full rounded-control border border-default bg-surface px-2 py-1 font-mono text-xs" />
     </label>
     <label class="flex items-center gap-2">
-      <app-sharp-toggle [checked]="blockForce()" (checkedChange)="blockForce.set($event)" />
+      <app-sharp-toggle [buttonId]="'platform-plugins-platform-plugin-list-tgl-3'" [checked]="blockForce()" (checkedChange)="blockForce.set($event)" />
       <span class="text-[11px] text-ink">{{ 'PLUGIN_FIELD_FORCE_UNINSTALL' | translate }}</span>
     </label>
     <div class="flex justify-end gap-1">
-      <app-sharp-button size="sm" variant="ghost" (clicked)="closeDrawer()">{{ 'PLUGIN_ACTION_CANCEL' | translate }}</app-sharp-button>
-      <app-sharp-button size="sm" variant="danger" [disabled]="!canConfirmBlock()" [loading]="blockBusy()" (clicked)="submitBlock()">
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-21'" size="sm" variant="ghost" (clicked)="closeDrawer()">{{ 'PLUGIN_ACTION_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-22'" size="sm" variant="danger" [disabled]="!canConfirmBlock()" [loading]="blockBusy()" (clicked)="submitBlock()">
         {{ 'PLUGIN_ACTION_BLOCK' | translate }}
       </app-sharp-button>
     </div>
   </div>
 </app-drawer>
 
-<app-drawer [isOpen]="bulkOpen()" [title]="'PLUGIN_BULK_TITLE' | translate" [zIndex]="60" (close)="closeDrawer()">
+<app-drawer [panelId]="'platform-plugins-platform-plugin-list-drw-4'" [isOpen]="bulkOpen()" [title]="'PLUGIN_BULK_TITLE' | translate" [zIndex]="60" (close)="closeDrawer()">
   <div class="space-y-2 p-3 text-xs">
     <div class="flex items-end gap-1">
       <label class="block flex-1">
@@ -399,7 +400,7 @@
           }
         </select>
       </label>
-      <app-sharp-button size="sm" variant="secondary" [loading]="bulkBusy()" (clicked)="previewBulk()">
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-23'" size="sm" variant="secondary" [loading]="bulkBusy()" (clicked)="previewBulk()">
         {{ 'PLUGIN_ACTION_PREVIEW' | translate }}
       </app-sharp-button>
     </div>
@@ -419,8 +420,9 @@
       </div>
     }
     <div class="flex justify-end gap-1">
-      <app-sharp-button size="sm" variant="ghost" (clicked)="closeDrawer()">{{ 'PLUGIN_ACTION_CLOSE' | translate }}</app-sharp-button>
-      <app-sharp-button size="sm" variant="primary"
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-24'" size="sm" variant="ghost" (clicked)="closeDrawer()">{{ 'PLUGIN_ACTION_CLOSE' | translate }}</app-sharp-button>
+      <app-sharp-button
+        [buttonId]="'platform-plugins-platform-plugin-list-btn-25'" size="sm" variant="primary"
         [disabled]="!bulkPreviewData() || !bulkVersion()" [loading]="bulkBusy()" (clicked)="applyBulk()">
         {{ 'PLUGIN_ACTION_APPLY' | translate }}
       </app-sharp-button>
@@ -428,7 +430,7 @@
   </div>
 </app-drawer>
 
-<app-drawer [isOpen]="versionActionOpen()" [title]="'PLUGIN_VERSION_ACTION_TITLE' | translate" [zIndex]="70" (close)="closeDrawer()">
+<app-drawer [panelId]="'platform-plugins-platform-plugin-list-drw-5'" [isOpen]="versionActionOpen()" [title]="'PLUGIN_VERSION_ACTION_TITLE' | translate" [zIndex]="70" (close)="closeDrawer()">
   <div class="space-y-2 p-3 text-xs">
     <p class="text-[11px] text-ink">
       {{ 'PLUGIN_VERSION_ACTION_TARGET' | translate }}:
@@ -441,15 +443,15 @@
         class="w-full rounded-control border border-default bg-surface px-2 py-1 text-xs" />
     </label>
     <div class="flex justify-end gap-1">
-      <app-sharp-button size="sm" variant="ghost" (clicked)="closeDrawer()">{{ 'PLUGIN_ACTION_CANCEL' | translate }}</app-sharp-button>
-      <app-sharp-button size="sm" variant="primary" [disabled]="!canConfirmVersionAction()" [loading]="versionActionBusy()" (clicked)="submitVersionAction()">
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-26'" size="sm" variant="ghost" (clicked)="closeDrawer()">{{ 'PLUGIN_ACTION_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-27'" size="sm" variant="primary" [disabled]="!canConfirmVersionAction()" [loading]="versionActionBusy()" (clicked)="submitVersionAction()">
         {{ 'PLUGIN_ACTION_CONFIRM' | translate }}
       </app-sharp-button>
     </div>
   </div>
 </app-drawer>
 
-<app-drawer [isOpen]="supportOpen()" [title]="'PLUGIN_SUPPORT_TITLE' | translate" [zIndex]="70" (close)="closeDrawer()">
+<app-drawer [panelId]="'platform-plugins-platform-plugin-list-drw-6'" [isOpen]="supportOpen()" [title]="'PLUGIN_SUPPORT_TITLE' | translate" [zIndex]="70" (close)="closeDrawer()">
   <div class="space-y-2 p-3 text-xs">
     @if (supportTenant(); as tenant) {
       <p class="font-mono text-[11px] text-muted">
@@ -483,8 +485,8 @@
         class="w-full rounded-control border border-default bg-surface px-2 py-1 text-xs" />
     </label>
     <div class="flex justify-end gap-1">
-      <app-sharp-button size="sm" variant="ghost" (clicked)="closeDrawer()">{{ 'PLUGIN_ACTION_CANCEL' | translate }}</app-sharp-button>
-      <app-sharp-button size="sm" variant="primary" [disabled]="!supportReason().trim()" [loading]="supportBusy()" (clicked)="submitSupport()">
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-28'" size="sm" variant="ghost" (clicked)="closeDrawer()">{{ 'PLUGIN_ACTION_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-plugins-platform-plugin-list-btn-29'" size="sm" variant="primary" [disabled]="!supportReason().trim()" [loading]="supportBusy()" (clicked)="submitSupport()">
         {{ 'PLUGIN_ACTION_CONFIRM' | translate }}
       </app-sharp-button>
     </div>

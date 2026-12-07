@@ -35,7 +35,7 @@ import {
   CatalogTypeDto,
   CatalogVersionDto
 } from '../../core/services/catalog-admin.service';
-import { PathListState, PathListStateService } from '@shared';
+import { ListState, PathListStateService } from '@shared';
 import { CatalogRuntimeService } from '../../core/catalog-runtime.service';
 import { CatalogTypeDrawerComponent } from './catalog-type-drawer.component';
 import { CatalogItemDrawerComponent } from './catalog-item-drawer.component';
@@ -260,7 +260,7 @@ export class CatalogAdminComponent implements OnInit {
   });
 
   private loadedListKey = '';
-  private pendingState: PathListState | null = null;
+  private pendingState: ListState | null = null;
   /** After a version-creating save, re-select the new version by code. */
   private reselectCode: string | null = null;
   private searchTimer?: ReturnType<typeof setTimeout>;
@@ -288,7 +288,7 @@ export class CatalogAdminComponent implements OnInit {
   // Route state (filter = type code, id = item, mode = drawer)
   // ---------------------------------------------------------------------
 
-  private applyState(state: PathListState, keyword: string): void {
+  private applyState(state: ListState, keyword: string): void {
     this.pendingState = state;
     this.q.set(keyword);
     this.page.set(state.page - 1);
@@ -312,7 +312,7 @@ export class CatalogAdminComponent implements OnInit {
     this.viewMode.set(view === CatalogViewMode.TREE || view === CatalogViewMode.MULTI ? view : CatalogViewMode.LIST);
   }
 
-  private applySelection(state: PathListState): void {
+  private applySelection(state: ListState): void {
     const list = this.types();
     if (!list.length) {
       return;
@@ -333,7 +333,7 @@ export class CatalogAdminComponent implements OnInit {
     this.applyDrawerMode(state);
   }
 
-  private applyItemSelection(state: PathListState): void {
+  private applyItemSelection(state: ListState): void {
     if (state.id && state.id !== this.selectedItem()?.id) {
       const inPage = this.items().find((item) => item.id === state.id);
       if (inPage) {
@@ -348,7 +348,7 @@ export class CatalogAdminComponent implements OnInit {
     }
   }
 
-  private applyDrawerMode(state: PathListState): void {
+  private applyDrawerMode(state: ListState): void {
     this.typeDrawerOpen.set(false);
     this.itemDrawerOpen.set(false);
     this.edgeDrawerOpen.set(false);
@@ -415,7 +415,7 @@ export class CatalogAdminComponent implements OnInit {
   }
 
   /** Replaces the query params with the full filter set (path-list-state contract). */
-  private syncState(patch: Partial<PathListState>, keyword?: string): void {
+  private syncState(patch: Partial<ListState>, keyword?: string): void {
     this.listState.set(patch, keyword ?? this.q(), {
       status: this.statusFilter() || null,
       as_of: this.asOf() || null,
@@ -650,7 +650,7 @@ export class CatalogAdminComponent implements OnInit {
     const disabledReasonKey = this.isSystemType(type) ? 'CATALOG_SYSTEM_READONLY' : 'COMMON_PERMISSION_REQUIRED';
     return [
       {
-        id: 'type-edit',
+        id: 'catalog-admin-context-menu-type-edit',
         labelKey: 'COMMON_EDIT',
         icon: IconName.EDIT,
         disabled: !this.canEditType(type),
@@ -661,7 +661,7 @@ export class CatalogAdminComponent implements OnInit {
         }
       },
       {
-        id: 'type-grants',
+        id: 'catalog-admin-context-menu-type-grants',
         labelKey: 'CATALOG_TYPE_GRANTS_BTN',
         icon: IconName.SHIELD,
         disabled: !canMutate,
@@ -672,7 +672,7 @@ export class CatalogAdminComponent implements OnInit {
         }
       },
       ...(type.is_clone ? [{
-        id: 'type-sync',
+        id: 'catalog-admin-context-menu-type-sync',
         labelKey: 'CATALOG_SYNC_BTN',
         icon: IconName.REFRESH,
         disabled: !this.canEditType(type),
@@ -683,13 +683,13 @@ export class CatalogAdminComponent implements OnInit {
         }
       }] : []),
       {
-        id: 'type-items',
+        id: 'catalog-admin-context-menu-type-items',
         labelKey: 'CATALOG_ITEM_LIST_TITLE',
         icon: IconName.GRID,
         action: () => this.selectType(type)
       },
       {
-        id: 'type-create-item',
+        id: 'catalog-admin-context-menu-type-create-item',
         labelKey: 'CATALOG_ITEM_ADD',
         icon: IconName.PLUS,
         disabled: this.readOnly,
@@ -737,7 +737,7 @@ export class CatalogAdminComponent implements OnInit {
     const disabledReasonKey = this.itemDisabledReason(item);
     return [
       {
-        id: 'edit',
+        id: 'catalog-admin-context-menu-edit',
         labelKey: 'COMMON_EDIT',
         icon: IconName.EDIT,
         disabled: !canMutate,
@@ -745,7 +745,7 @@ export class CatalogAdminComponent implements OnInit {
         action: () => this.openEditItem(item)
       },
       {
-        id: 'edge',
+        id: 'catalog-admin-context-menu-edge',
         labelKey: 'CATALOG_DETAIL_ADD_PARENT',
         icon: IconName.PLUS,
         disabled: !canMutate,
@@ -753,7 +753,7 @@ export class CatalogAdminComponent implements OnInit {
         action: () => this.openEdgeDrawer(item)
       },
       {
-        id: 'child-edge',
+        id: 'catalog-admin-context-menu-child-edge',
         labelKey: 'CATALOG_EDGE_ADD_CHILD',
         icon: IconName.PLUS,
         disabled: !canMutate,
@@ -761,13 +761,13 @@ export class CatalogAdminComponent implements OnInit {
         action: () => this.openChildEdgeDrawer(item)
       },
       {
-        id: 'detail',
+        id: 'catalog-admin-context-menu-detail',
         labelKey: 'COMMON_VIEW_DETAIL',
         icon: IconName.FILE_TEXT,
         action: () => this.selectItem(item)
       },
       {
-        id: 'close',
+        id: 'catalog-admin-context-menu-close',
         labelKey: 'CATALOG_ITEM_CLOSE_ACTION',
         icon: IconName.TRASH,
         danger: true,

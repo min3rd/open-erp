@@ -1,0 +1,777 @@
+QA full backend suite - 2026-12-07T04:57:56Z - baseline e6be3e9d + working tree
+DB openerp_test drop/recreated; registry openerp-registry up; CMD: mvn -f src/backend/pom.xml clean test
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.vn9melody.openerp:openerp-backend >----------------
+[INFO] Building Open-ERP Core Backend 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ openerp-backend ---
+[INFO] Deleting D:\Projects\open-erp\src\backend\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend ---
+[INFO] Copying 58 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend ---
+[INFO] [io.quarkus.grpc.deployment.GrpcCodeGen] Successfully finished generating and post-processing sources from proto files
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 372 source files with javac [debug parameters release 21] to target\classes
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: D:\Projects\open-erp\src\backend\src\main\java\com\vn9melody\openerp\core\registry\ApplicationIndexProducer.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: Recompile with -Xlint:deprecation for details.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend ---
+[INFO] Copying 5 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 91 source files with javac [debug parameters release 21] to target\test-classes
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[29,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[32,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: D:\Projects\open-erp\src\backend\src\test\java\com\vn9melody\openerp\modules\platform\AuditChainTest.java uses unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[WARNING] The system property net.bytebuddy.experimental is configured twice! The property appears in <argLine/> and any of <systemPropertyVariables/>, <systemProperties/> or user property.
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.core.audit.AuditWiringTest
+2026-12-07 11:59:00,357 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:00,408 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:00,806 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:00,857 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:00,881 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:00,902 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:00,924 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:00,943 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:00,969 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:00,991 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,005 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,019 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,038 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,058 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,071 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,091 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,107 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,151 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,172 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,212 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,234 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,263 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,267 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,289 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,299 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,323 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,335 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,352 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,367 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,401 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,422 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,436 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,469 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,500 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,520 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,535 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,575 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,586 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,601 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,603 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,619 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,635 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,641 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,653 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,669 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,686 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,720 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,734 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,756 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,772 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,786 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,807 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,821 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,848 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,867 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,877 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,890 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,906 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,925 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,946 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,953 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:01,983 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,022 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,038 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,060 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,081 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,105 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,127 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,154 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,197 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,215 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,224 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,232 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,248 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,273 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,290 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,307 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,334 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,357 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,381 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,383 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,398 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,400 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:02,406 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 11:59:35,284 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-13) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:00:28,517 WARN  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: extension "btree_gist" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-12-07 12:00:28,526 WARN  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: extension "pg_trgm" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-12-07 12:00:55,805 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:00:56,951 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:00:58,275 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: granted SUPER_ADMIN to s2iam-none@example.com
+2026-12-07 12:00:58,407 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:00:58,556 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:00:58,556 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:00:58,723 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 3 migration(s) to tenant_00000000_catalog
+2026-12-07 12:00:58,789 INFO  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema ready: catalog@1.0.0 tenant=00000000-0000-0000-0000-000000000001 schema=tenant_00000000_catalog (3 migration(s))
+2026-12-07 12:01:05,802 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 2 migration(s) to public
+2026-12-07 12:01:05,866 INFO  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema ready: attendance@1.0.0 tenant=00000000-0000-0000-0000-000000000001 schema=public (2 migration(s))
+2026-12-07 12:01:05,921 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 1 tenant(s)
+WARNING: A Java agent has been loaded dynamically (C:\Users\Minh\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.15\byte-buddy-agent-1.14.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-07 12:01:11,953 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 129.3 s -- in com.vn9melody.openerp.core.audit.AuditWiringTest
+[INFO] Running com.vn9melody.openerp.core.context.DataScopeEngineTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s -- in com.vn9melody.openerp.core.context.DataScopeEngineTest
+[INFO] Running com.vn9melody.openerp.core.context.ScopeProjectionServiceTest
+2026-12-07 12:01:22,358 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-20) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:01:37,801 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:01:38,226 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:01:38,227 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:01:38,961 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:01:38,982 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:01:40,324 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:01:40,325 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:01:40,470 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 2 tenant(s)
+2026-12-07 12:01:40,743 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.10 s -- in com.vn9melody.openerp.core.context.ScopeProjectionServiceTest
+[INFO] Running com.vn9melody.openerp.core.context.SecurityContextServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.274 s -- in com.vn9melody.openerp.core.context.SecurityContextServiceTest
+[INFO] Running com.vn9melody.openerp.core.database.SchemaFoundationTest
+2026-12-07 12:01:43,487 WARN  [org.hib.eng.jdb.spi.SqlExceptionHelper] (main) SQL Error: 0, SQLState: P0001
+2026-12-07 12:01:43,487 ERROR [org.hib.eng.jdb.spi.SqlExceptionHelper] (main) ERROR: ROLE_TENANT_MISMATCH: role 205dbe5d-80c9-4688-9734-10b7322b8f03 does not belong to tenant 8f622cd2-5171-4276-ba0e-7234b86fc047
+  Where: PL/pgSQL function trg_fn_assert_role_tenant_scope() line 6 at RAISE
+2026-12-07 12:01:43,625 WARN  [org.hib.eng.jdb.spi.SqlExceptionHelper] (main) SQL Error: 0, SQLState: P0001
+2026-12-07 12:01:43,625 ERROR [org.hib.eng.jdb.spi.SqlExceptionHelper] (main) ERROR: CANNOT MODIFY OR DELETE AUDIT TRAIL LOG RECORD
+  Where: PL/pgSQL function trg_fn_prevent_audit_tamper() line 3 at RAISE
+2026-12-07 12:01:43,639 WARN  [org.hib.eng.jdb.spi.SqlExceptionHelper] (main) SQL Error: 0, SQLState: P0001
+2026-12-07 12:01:43,639 ERROR [org.hib.eng.jdb.spi.SqlExceptionHelper] (main) ERROR: CANNOT MODIFY OR DELETE AUDIT TRAIL LOG RECORD
+  Where: PL/pgSQL function trg_fn_prevent_audit_tamper() line 3 at RAISE
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.210 s -- in com.vn9melody.openerp.core.database.SchemaFoundationTest
+[INFO] Running com.vn9melody.openerp.core.enums.ResponseKeyParityTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.vn9melody.openerp.core.enums.ResponseKeyParityTest
+[INFO] Running com.vn9melody.openerp.core.errorcode.ErrorCodeContractTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.575 s -- in com.vn9melody.openerp.core.errorcode.ErrorCodeContractTest
+[INFO] Running com.vn9melody.openerp.core.readwrite.ReadWriteRoutingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.457 s -- in com.vn9melody.openerp.core.readwrite.ReadWriteRoutingTest
+[INFO] Running com.vn9melody.openerp.core.readwrite.TenantDatasourceResolverTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.637 s -- in com.vn9melody.openerp.core.readwrite.TenantDatasourceResolverTest
+[INFO] Running com.vn9melody.openerp.core.registry.EntityRegistryServiceTest
+2026-12-07 12:01:46,582 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: registered 1 entities for plugin test-packaged-plugin
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.268 s -- in com.vn9melody.openerp.core.registry.EntityRegistryServiceTest
+[INFO] Running com.vn9melody.openerp.core.security.ImpersonationSecretGuardTest
+2026-12-07 12:01:49,478 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:01:50,624 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.977 s -- in com.vn9melody.openerp.core.security.ImpersonationSecretGuardTest
+[INFO] Running com.vn9melody.openerp.core.security.PermissionFilterTest
+2026-12-07 12:01:50,807 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.048 s -- in com.vn9melody.openerp.core.security.PermissionFilterTest
+[INFO] Running com.vn9melody.openerp.core.security.PermissionInvalidationServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.048 s -- in com.vn9melody.openerp.core.security.PermissionInvalidationServiceTest
+[INFO] Running com.vn9melody.openerp.core.security.PermissionRetrofitApiTest
+2026-12-07 12:01:59,605 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-55) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:02:11,481 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:02:11,612 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:02:11,777 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:02:11,778 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:02:12,878 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: granted SUPER_ADMIN to s2iam-none@example.com
+2026-12-07 12:02:13,672 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:02:13,989 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 17 tenant(s)
+2026-12-07 12:02:14,347 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:02:14,374 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:02:17,843 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.60 s -- in com.vn9melody.openerp.core.security.PermissionRetrofitApiTest
+[INFO] Running com.vn9melody.openerp.core.security.TenantSwitchRateLimiterTest
+2026-12-07 12:02:28,470 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-11) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:02:41,030 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:02:41,146 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:02:41,916 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:02:41,928 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:02:42,218 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 17 tenant(s)
+2026-12-07 12:02:42,252 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:02:42,860 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:02:42,881 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:02:42,898 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.92 s -- in com.vn9melody.openerp.core.security.TenantSwitchRateLimiterTest
+[INFO] Running com.vn9melody.openerp.core.tenancy.BackgroundJobTenantContextTest
+2026-12-07 12:02:52,140 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-36) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:03:06,990 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:03:07,194 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:03:07,238 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:03:07,312 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:03:07,312 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:03:07,540 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 17 tenant(s)
+2026-12-07 12:03:09,038 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:03:09,065 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:03:09,917 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan failed for tenant cd839c38-5f2d-454f-8414-9e5af3c6a673: simulated workflow runtime failure
+2026-12-07 12:03:10,200 WARN  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (executor-thread-1) No actor user available for SYSTEM audit of tenant c8db9c54-416f-48d5-a419-3ef7cb831505; entry skipped
+2026-12-07 12:03:10,282 INFO  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (executor-thread-1) Tenant lifecycle: 1 TRIAL tenant(s) moved to EXPIRED
+2026-12-07 12:03:10,591 INFO  [com.vn9.ope.mod.plu.ser.PluginOperationRecoveryService] (executor-thread-1) Recovered abandoned plugin operation for c662c5a6-7117-41d8-a712-51b998744ab6/workflow
+2026-12-07 12:03:11,083 INFO  [com.vn9.ope.mod.pla.ser.ImpersonationService] (executor-thread-1) Impersonation timeout: 1 overdue session(s) moved to TIMEOUT
+2026-12-07 12:03:12,402 INFO  [com.vn9.ope.mod.pla.ser.AuditMaintenanceJob] (executor-thread-1) Created audit partition platform_audit_logs_2027_02
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.18 s -- in com.vn9melody.openerp.core.tenancy.BackgroundJobTenantContextTest
+[INFO] Running com.vn9melody.openerp.core.tenancy.TenantDatabaseProvisioningTest
+2026-12-07 12:03:19,841 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-55) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:03:31,656 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:03:31,865 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:03:32,305 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 22 tenant(s)
+2026-12-07 12:03:32,517 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:03:32,942 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:03:32,964 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:03:32,979 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:03:33,611 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:03:33,742 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:03:35,872 INFO  [com.vn9.ope.cor.ten.TenantDatabaseProvisioner] (main) Created dedicated tenant database openerp_tenant_jpa_probe
+2026-12-07 12:04:07,069 WARN  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: extension "btree_gist" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-12-07 12:04:07,069 WARN  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: extension "pg_trgm" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-12-07 12:04:26,590 INFO  [com.vn9.ope.cor.ten.TenantDatabaseProvisioner] (main) Tenant e5fcb8ea-d846-4593-b9c8-49c876ef0b3e dedicated database openerp_tenant_jpa_probe provisioned (created=true, migrations=55, version=10.2.1, healthy=true)
+2026-12-07 12:04:26,932 INFO  [com.vn9.ope.cor.ten.TenantDatabaseProvisioner] (main) Tenant e5fcb8ea-d846-4593-b9c8-49c876ef0b3e dedicated database openerp_tenant_jpa_probe provisioned (created=false, migrations=0, version=10.2.1, healthy=true)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 79.89 s -- in com.vn9melody.openerp.core.tenancy.TenantDatabaseProvisioningTest
+[INFO] Running com.vn9melody.openerp.core.tenancy.TenantJpaRoutingTest
+2026-12-07 12:04:41,021 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-36) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:04:52,000 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:04:53,136 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:04:53,159 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:04:53,162 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:04:53,375 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:04:53,440 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:04:54,548 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 22 tenant(s)
+2026-12-07 12:04:54,612 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:04:54,622 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:04:55,496 INFO  [com.vn9.ope.cor.ten.TenantDatabaseProvisioner] (main) Tenant 88ea4bb5-adc4-4242-891e-aeb253d4fa9c dedicated database openerp_tenant_jpa provisioned (created=false, migrations=0, version=10.2.1, healthy=true)
+2026-12-07 12:04:55,894 INFO  [com.vn9.ope.cor.ten.DedicatedTenantDatasourceFactory] (main) Created dedicated datasource pool for tenant 88ea4bb5-adc4-4242-891e-aeb253d4fa9c
+2026-12-07 12:04:56,722 INFO  [com.vn9.ope.cor.ten.DedicatedTenantDatasourceFactory] (main) Closed dedicated datasource pool for tenant 88ea4bb5-adc4-4242-891e-aeb253d4fa9c
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.91 s -- in com.vn9melody.openerp.core.tenancy.TenantJpaRoutingTest
+[INFO] Running com.vn9melody.openerp.core.tenantisolation.RlsTenantIsolationTest
+2026-12-07 12:05:05,915 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-53) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:05:16,913 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:05:17,361 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 22 tenant(s)
+2026-12-07 12:05:17,848 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:05:17,867 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:05:18,014 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:05:18,018 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:05:18,518 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:05:18,606 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:05:18,606 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.43 s -- in com.vn9melody.openerp.core.tenantisolation.RlsTenantIsolationTest
+[INFO] Running com.vn9melody.openerp.core.tenantisolation.TenantGucFilterApiTest
+2026-12-07 12:05:30,504 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-11) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:05:42,669 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:05:42,826 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:05:42,833 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:05:43,348 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 22 tenant(s)
+2026-12-07 12:05:43,619 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:05:44,068 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:05:44,085 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:05:44,747 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: granted SUPER_ADMIN to s2iam-none@example.com
+2026-12-07 12:05:45,277 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.01 s -- in com.vn9melody.openerp.core.tenantisolation.TenantGucFilterApiTest
+[INFO] Running com.vn9melody.openerp.core.tenantisolation.TenantRlsCoverageTest
+2026-12-07 12:05:59,107 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-59) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:06:11,294 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:06:11,482 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:06:11,632 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:06:12,407 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:06:12,427 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:06:13,597 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:06:13,598 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:06:13,748 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 21 tenant(s)
+2026-12-07 12:06:13,790 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.49 s -- in com.vn9melody.openerp.core.tenantisolation.TenantRlsCoverageTest
+[INFO] Running com.vn9melody.openerp.modules.attendance.resource.AttendanceIngestResourceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.vn9melody.openerp.modules.attendance.resource.AttendanceIngestResourceTest
+[INFO] Running com.vn9melody.openerp.modules.core.resource.SampleRecordApiTest
+2026-12-07 12:06:17,732 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:06:17,791 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:06:19,366 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:06:19,644 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.486 s -- in com.vn9melody.openerp.modules.core.resource.SampleRecordApiTest
+[INFO] Running com.vn9melody.openerp.modules.core.service.TenantQuotaServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.948 s -- in com.vn9melody.openerp.modules.core.service.TenantQuotaServiceTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.outbox.AuthEmailAfterCommitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.537 s -- in com.vn9melody.openerp.modules.eventhub.outbox.AuthEmailAfterCommitTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.outbox.CacheInvalidationIsolationTest
+2026-12-07 12:06:21,264 WARN  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (main) Ignoring malformed cache invalidation payload: Unexpected character ('n' (code 110)): was expecting double-quote to start field name
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 2]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.078 s -- in com.vn9melody.openerp.modules.eventhub.outbox.CacheInvalidationIsolationTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.outbox.EventConsumerCheckpointTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.314 s -- in com.vn9melody.openerp.modules.eventhub.outbox.EventConsumerCheckpointTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.outbox.OutboxKafkaProductionTest
+2026-12-07 12:06:28,659 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-2) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:06:40,060 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:06:40,189 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-07 12:06:41,057 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:06:41,173 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:06:41,174 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:06:41,439 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 33 tenant(s)
+2026-12-07 12:06:41,586 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:06:42,110 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:06:42,135 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:06:43,556 INFO  [com.vn9.ope.mod.eve.out.OutboxPublisher] (main) Outbox Kafka producer bootstrap=localhost:9092
+2026-12-07 12:06:43,655 WARN  [org.apa.kaf.cli.NetworkClient] (kafka-producer-network-thread | producer-1) [Producer clientId=producer-1] Error while fetching metadata with correlation id 5 : {..=INVALID_TOPIC_EXCEPTION}
+2026-12-07 12:06:43,659 ERROR [org.apa.kaf.cli.Metadata] (kafka-producer-network-thread | producer-1) [Producer clientId=producer-1] Metadata response reported invalid topics [..]
+2026-12-07 12:06:43,660 WARN  [com.vn9.ope.mod.eve.out.OutboxPublisher] (main) Outbox publish failed topic=.. id=64f17f8c-7ea4-4326-a290-9e997409ec36: org.apache.kafka.common.errors.InvalidTopicException: Invalid topics: [..]
+2026-12-07 12:06:43,661 WARN  [com.vn9.ope.mod.eve.out.OutboxRelayService] (main) Outbox retry scheduled id=64f17f8c-7ea4-4326-a290-9e997409ec36 type=plugin.data.changed attempts=1 next=2026-12-07T12:06:44.661187800+07:00 error=org.apache.kafka.common.errors.InvalidTopicException: Invalid topics: [..]
+2026-12-07 12:06:44,910 WARN  [com.vn9.ope.mod.eve.out.OutboxPublisher] (main) Outbox publish failed topic=.. id=64f17f8c-7ea4-4326-a290-9e997409ec36: org.apache.kafka.common.errors.InvalidTopicException: ..
+2026-12-07 12:06:44,920 ERROR [org.apa.kaf.cli.Metadata] (kafka-producer-network-thread | producer-1) [Producer clientId=producer-1] Metadata response reported invalid topics [..]
+2026-12-07 12:06:44,957 ERROR [com.vn9.ope.mod.eve.out.OutboxRelayService] (main) Outbox event moved to DLQ id=64f17f8c-7ea4-4326-a290-9e997409ec36 type=plugin.data.changed tenant=732dc4e2-55ca-4d4f-955c-5d5dbade4ee9 attempts=2 error=org.apache.kafka.common.errors.InvalidTopicException: ..
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.52 s -- in com.vn9melody.openerp.modules.eventhub.outbox.OutboxKafkaProductionTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.outbox.OutboxKafkaRelayTest
+2026-12-07 12:06:54,976 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-25) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:07:05,631 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:07:06,645 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:07:06,660 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:07:06,670 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:07:07,357 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:07:07,383 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:07:07,397 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:07:07,403 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-07 12:07:07,773 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 33 tenant(s)
+2026-12-07 12:07:08,508 INFO  [com.vn9.ope.mod.eve.out.OutboxPublisher] (main) Outbox Kafka producer bootstrap=localhost:9092
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.88 s -- in com.vn9melody.openerp.modules.eventhub.outbox.OutboxKafkaRelayTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.outbox.OutboxRelayDlqTest
+2026-12-07 12:07:17,763 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-58) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:07:28,502 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:07:28,687 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:07:28,967 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 33 tenant(s)
+2026-12-07 12:07:29,013 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:07:29,452 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:07:29,467 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:07:29,476 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:07:29,476 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-07 12:07:30,101 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:07:30,604 INFO  [com.vn9.ope.mod.eve.out.OutboxPublisher] (main) Outbox Kafka producer bootstrap=localhost:9092
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 21.13 s <<< FAILURE! -- in com.vn9melody.openerp.modules.eventhub.outbox.OutboxRelayDlqTest
+[ERROR] com.vn9melody.openerp.modules.eventhub.outbox.OutboxRelayDlqTest.unreachableBrokerMovesEventToDlqAfterMaxAttempts -- Time elapsed: 0.976 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <DLQ> but was: <PUBLISHED>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.vn9melody.openerp.modules.eventhub.outbox.OutboxRelayDlqTest.unreachableBrokerMovesEventToDlqAfterMaxAttempts(OutboxRelayDlqTest.java:51)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.test.junit.QuarkusTestExtension.runExtensionMethod(QuarkusTestExtension.java:973)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestMethod(QuarkusTestExtension.java:823)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running com.vn9melody.openerp.modules.eventhub.outbox.OutboxRelayNoopTest
+2026-12-07 12:07:38,557 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-44) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:07:49,103 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:07:49,554 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 33 tenant(s)
+2026-12-07 12:07:49,586 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:07:49,689 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:07:49,702 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:07:49,711 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:07:50,119 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:07:50,137 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:07:50,663 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-07 12:07:51,327 INFO  [com.vn9.ope.mod.eve.out.OutboxEmailDispatcher] (main) Outbox email dispatched id=31029e3e-3e5a-48b4-b5ad-e8dc072374dd type=email.welcome tenant=30b21999-fe04-472b-ba06-6903998d8e2d trace_id=00000000000000000000000000000000
+2026-12-07 12:07:51,555 INFO  [com.vn9.ope.mod.eve.out.OutboxEmailDispatcher] (main) Outbox email dispatched id=e926bbdb-78a1-499d-9d14-f40e6a19b38e type=email.otp tenant=null trace_id=00000000000000000000000000000000
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.48 s -- in com.vn9melody.openerp.modules.eventhub.outbox.OutboxRelayNoopTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.outbox.OutboxRlsIsolationTest
+2026-12-07 12:08:03,084 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-11) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:08:26,732 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:08:26,941 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:08:26,942 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:08:27,354 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 33 tenant(s)
+2026-12-07 12:08:27,383 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-07 12:08:27,383 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:08:28,002 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:08:28,022 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:08:32,017 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 41.92 s -- in com.vn9melody.openerp.modules.eventhub.outbox.OutboxRlsIsolationTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.outbox.OutboxTransactionTest
+2026-12-07 12:08:40,669 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-50) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:08:50,059 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:08:50,267 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:08:50,362 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:08:50,981 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-07 12:08:50,999 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to public
+2026-12-07 12:08:51,862 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 33 tenant(s)
+2026-12-07 12:08:51,999 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:08:52,008 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:08:52,017 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.31 s -- in com.vn9melody.openerp.modules.eventhub.outbox.OutboxTransactionTest
+[INFO] Running com.vn9melody.openerp.modules.iam.resource.AccountAvatarApiTest
+2026-12-07 12:08:56,143 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:08:56,249 WARN  [io.agr.pool] (executor-thread-2) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.082 s -- in com.vn9melody.openerp.modules.iam.resource.AccountAvatarApiTest
+[INFO] Running com.vn9melody.openerp.modules.iam.resource.AccountTenantIsolationApiTest
+2026-12-07 12:08:57,523 WARN  [io.agr.pool] (executor-thread-2) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:08:58,697 WARN  [io.agr.pool] (executor-thread-2) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:08:59,687 WARN  [io.agr.pool] (executor-thread-2) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:09:00,778 WARN  [io.agr.pool] (executor-thread-2) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.893 s -- in com.vn9melody.openerp.modules.iam.resource.AccountTenantIsolationApiTest
+[INFO] Running com.vn9melody.openerp.modules.iam.resource.AuthResourceApiTest
+2026-12-07 12:09:03,407 WARN  [io.agr.pool] (executor-thread-2) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:09:07,289 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (executor-thread-2) Plugin migrations: catalog@1.0.0 applied 3 migration(s) to tenant_674ec587_catalog
+2026-12-07 12:09:07,403 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-2) Entity Registry: registered 5 entities for plugin catalog
+2026-12-07 12:09:07,554 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (executor-thread-2) Default plugin employee provisioning failed for tenant 674ec587-07b1-4ae6-8245-c47612c240cd: No installable version available
+2026-12-07 12:09:09,679 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (executor-thread-2) Plugin migrations: form@1.0.8 applied 1 migration(s) to tenant_674ec587_form
+2026-12-07 12:09:09,783 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-2) Entity Registry: registered 4 entities for plugin form
+2026-12-07 12:09:10,401 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (executor-thread-2) Default plugin org-structure provisioning failed for tenant 674ec587-07b1-4ae6-8245-c47612c240cd: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-07 12:09:10,478 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (executor-thread-2) Default plugin workflow provisioning failed for tenant 674ec587-07b1-4ae6-8245-c47612c240cd: Missing active dependencies: [org-structure]
+2026-12-07 12:09:12,948 WARN  [io.agr.pool] (executor-thread-2) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:09:13,070 WARN  [io.agr.pool] (executor-thread-2) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:09:14,411 WARN  [io.agr.pool] (executor-thread-2) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:09:19,023 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (executor-thread-2) Plugin migrations: catalog@1.0.0 applied 3 migration(s) to tenant_254e71c2_catalog
+2026-12-07 12:09:19,066 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-2) Entity Registry: registered 5 entities for plugin catalog
+2026-12-07 12:09:19,208 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (executor-thread-2) Default plugin employee provisioning failed for tenant 254e71c2-4c04-4006-86d7-8a4f5f724bc8: No installable version available
+2026-12-07 12:09:21,385 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (executor-thread-2) Plugin migrations: form@1.0.8 applied 1 migration(s) to tenant_254e71c2_form
+2026-12-07 12:09:21,417 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-2) Entity Registry: registered 4 entities for plugin form
+2026-12-07 12:09:21,866 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (executor-thread-2) Default plugin org-structure provisioning failed for tenant 254e71c2-4c04-4006-86d7-8a4f5f724bc8: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-07 12:09:21,928 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (executor-thread-2) Default plugin workflow provisioning failed for tenant 254e71c2-4c04-4006-86d7-8a4f5f724bc8: Missing active dependencies: [org-structure]
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.05 s -- in com.vn9melody.openerp.modules.iam.resource.AuthResourceApiTest
+[INFO] Running com.vn9melody.openerp.modules.iam.resource.DataPolicyApiTest
+2026-12-07 12:09:28,930 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-55) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:09:39,454 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:09:39,562 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:09:40,122 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:09:40,122 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:09:40,648 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 1 tenant(s)
+2026-12-07 12:09:40,675 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:09:41,268 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: granted SUPER_ADMIN to s2iam-none@example.com
+2026-12-07 12:09:44,304 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.23 s -- in com.vn9melody.openerp.modules.iam.resource.DataPolicyApiTest
+[INFO] Running com.vn9melody.openerp.modules.iam.resource.InternalEmployeeGovernanceResourceTest
+2026-12-07 12:09:54,935 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-23) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:10:05,058 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:10:05,257 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:10:05,294 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:10:05,300 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:10:05,670 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:10:05,770 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 2 tenant(s)
+2026-12-07 12:10:05,838 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.80 s -- in com.vn9melody.openerp.modules.iam.resource.InternalEmployeeGovernanceResourceTest
+[INFO] Running com.vn9melody.openerp.modules.iam.resource.PermissionsClaimApiTest
+2026-12-07 12:10:10,068 INFO  [com.vn9.ope.mod.iam.ser.EmailNotificationService] (executor-thread-1) Sending business workspace welcome email
+2026-12-07 12:10:12,236 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (executor-thread-1) Plugin migrations: catalog@1.0.0 applied 3 migration(s) to tenant_82a7fd71_catalog
+2026-12-07 12:10:12,361 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 5 entities for plugin catalog
+2026-12-07 12:10:12,601 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (executor-thread-1) Default plugin employee provisioning failed for tenant 82a7fd71-efb4-4f8a-a08f-d137f1538c72: No installable version available
+2026-12-07 12:10:13,582 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (executor-thread-1) Plugin migrations: form@1.0.8 applied 1 migration(s) to tenant_82a7fd71_form
+2026-12-07 12:10:13,727 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 4 entities for plugin form
+2026-12-07 12:10:14,097 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (executor-thread-1) Default plugin org-structure provisioning failed for tenant 82a7fd71-efb4-4f8a-a08f-d137f1538c72: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-07 12:10:14,138 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (executor-thread-1) Default plugin workflow provisioning failed for tenant 82a7fd71-efb4-4f8a-a08f-d137f1538c72: Missing active dependencies: [org-structure]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.711 s -- in com.vn9melody.openerp.modules.iam.resource.PermissionsClaimApiTest
+[INFO] Running com.vn9melody.openerp.modules.iam.resource.RoleApiTest
+2026-12-07 12:10:21,291 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-48) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:10:31,942 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:10:32,081 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:10:32,086 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:10:33,160 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: granted SUPER_ADMIN to s2iam-none@example.com
+2026-12-07 12:10:33,331 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:10:33,773 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:10:33,863 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_82a7fd71_catalog
+2026-12-07 12:10:33,892 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_82a7fd71_form
+2026-12-07 12:10:33,954 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 1 tenant(s)
+2026-12-07 12:10:36,474 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:10:36,928 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:10:37,306 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:10:37,373 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.77 s -- in com.vn9melody.openerp.modules.iam.resource.RoleApiTest
+[INFO] Running com.vn9melody.openerp.modules.iam.resource.RolePermissionApiTest
+2026-12-07 12:10:38,449 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:10:38,799 WARN  [com.vn9.ope.cor.con.SecurityContextService] (executor-thread-1) Security context cache read failed for sec:ctx:e9e4e657-a816-4fd9-9788-51e15c5538d2:02ba4034-5739-4bb1-a40f-921a5411b5f3: Unrecognized token 'stale': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 6]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.665 s -- in com.vn9melody.openerp.modules.iam.resource.RolePermissionApiTest
+[INFO] Running com.vn9melody.openerp.modules.iam.resource.TenantUiPreferencesApiTest
+2026-12-07 12:10:47,657 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-31) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:10:57,944 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:10:58,176 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:10:58,964 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 2 tenant(s)
+2026-12-07 12:10:59,224 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:10:59,236 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:10:59,870 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_82a7fd71_catalog
+2026-12-07 12:10:59,903 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_82a7fd71_form
+2026-12-07 12:10:59,906 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:10:59,921 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:11:03,519 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.74 s -- in com.vn9melody.openerp.modules.iam.resource.TenantUiPreferencesApiTest
+[INFO] Running com.vn9melody.openerp.modules.iam.resource.UserRoleApiTest
+2026-12-07 12:11:10,130 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-58) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:11:23,727 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:11:25,179 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: granted SUPER_ADMIN to s2iam-none@example.com
+2026-12-07 12:11:25,383 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_82a7fd71_catalog
+2026-12-07 12:11:25,404 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_82a7fd71_form
+2026-12-07 12:11:25,412 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:11:25,527 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:11:25,599 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 10 tenant(s)
+2026-12-07 12:11:25,690 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:11:25,699 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:11:28,436 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.63 s -- in com.vn9melody.openerp.modules.iam.resource.UserRoleApiTest
+[INFO] Running com.vn9melody.openerp.modules.iam.resource.UserUiPreferencesApiTest
+2026-12-07 12:11:37,340 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-38) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:11:50,970 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:11:52,032 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:11:52,032 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:11:52,586 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_82a7fd71_catalog
+2026-12-07 12:11:52,612 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_82a7fd71_form
+2026-12-07 12:11:52,620 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:11:52,876 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 10 tenant(s)
+2026-12-07 12:11:52,901 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:11:53,079 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:11:57,886 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:11:57,968 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.97 s -- in com.vn9melody.openerp.modules.iam.resource.UserUiPreferencesApiTest
+[INFO] Running com.vn9melody.openerp.modules.iam.service.AccountServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.114 s -- in com.vn9melody.openerp.modules.iam.service.AccountServiceTest
+[INFO] Running com.vn9melody.openerp.modules.iam.service.AuthServiceTest
+2026-12-07 12:12:05,108 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 3 migration(s) to tenant_df5a3212_catalog
+2026-12-07 12:12:05,296 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: registered 5 entities for plugin catalog
+2026-12-07 12:12:05,448 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin employee provisioning failed for tenant df5a3212-27c8-49cc-bc43-4cfc4103a179: No installable version available
+2026-12-07 12:12:07,579 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 1 migration(s) to tenant_df5a3212_form
+2026-12-07 12:12:07,626 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: registered 4 entities for plugin form
+2026-12-07 12:12:08,099 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin org-structure provisioning failed for tenant df5a3212-27c8-49cc-bc43-4cfc4103a179: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-07 12:12:08,202 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin workflow provisioning failed for tenant df5a3212-27c8-49cc-bc43-4cfc4103a179: Missing active dependencies: [org-structure]
+2026-12-07 12:12:15,076 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 3 migration(s) to tenant_94e6ff91_catalog
+2026-12-07 12:12:15,135 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: registered 5 entities for plugin catalog
+2026-12-07 12:12:15,260 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin employee provisioning failed for tenant 94e6ff91-588f-4fd0-8f10-4c07fb87fb3d: No installable version available
+2026-12-07 12:12:17,535 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 1 migration(s) to tenant_94e6ff91_form
+2026-12-07 12:12:17,571 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: registered 4 entities for plugin form
+2026-12-07 12:12:18,078 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin org-structure provisioning failed for tenant 94e6ff91-588f-4fd0-8f10-4c07fb87fb3d: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-07 12:12:18,176 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin workflow provisioning failed for tenant 94e6ff91-588f-4fd0-8f10-4c07fb87fb3d: Missing active dependencies: [org-structure]
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.77 s -- in com.vn9melody.openerp.modules.iam.service.AuthServiceTest
+[INFO] Running com.vn9melody.openerp.modules.iam.service.QuotaCallSiteMockTest
+2026-12-07 12:12:18,500 INFO  [com.vn9.ope.mod.iam.ser.EmailNotificationService] (main) Sending business workspace welcome email
+2026-12-07 12:12:21,538 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 3 migration(s) to tenant_545d04ad_catalog
+2026-12-07 12:12:21,607 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: registered 5 entities for plugin catalog
+2026-12-07 12:12:21,736 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin employee provisioning failed for tenant 545d04ad-5f2e-485d-8731-25154a19915c: No installable version available
+2026-12-07 12:12:23,699 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 1 migration(s) to tenant_545d04ad_form
+2026-12-07 12:12:23,716 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: registered 4 entities for plugin form
+2026-12-07 12:12:24,216 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin org-structure provisioning failed for tenant 545d04ad-5f2e-485d-8731-25154a19915c: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-07 12:12:24,291 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin workflow provisioning failed for tenant 545d04ad-5f2e-485d-8731-25154a19915c: Missing active dependencies: [org-structure]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.382 s -- in com.vn9melody.openerp.modules.iam.service.QuotaCallSiteMockTest
+[INFO] Running com.vn9melody.openerp.modules.iam.service.QuotaCallSiteTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.219 s -- in com.vn9melody.openerp.modules.iam.service.QuotaCallSiteTest
+[INFO] Running com.vn9melody.openerp.modules.iam.service.TwoFactorServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.403 s -- in com.vn9melody.openerp.modules.iam.service.TwoFactorServiceTest
+[INFO] Running com.vn9melody.openerp.modules.platform.AuditChainTest
+2026-12-07 12:12:27,050 ERROR [com.vn9.ope.mod.pla.ser.AuditChainVerifier] (main) Audit entry hash mismatch at 962aaab6-b571-4d19-8596-646035a39df0 (event 37e1829a-b4f3-4691-9250-17fd023a602a)
+2026-12-07 12:12:27,429 ERROR [com.vn9.ope.mod.pla.ser.AuditChainVerifier] (executor-thread-1) Audit entry hash mismatch at 962aaab6-b571-4d19-8596-646035a39df0 (event 37e1829a-b4f3-4691-9250-17fd023a602a)
+2026-12-07 12:12:29,334 WARN  [com.vn9.ope.mod.pla.ser.AuditMaintenanceJob] (main) Dropped expired audit partition platform_audit_logs_2019_01 (0 rows) older than 24 months
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.153 s -- in com.vn9melody.openerp.modules.platform.AuditChainTest
+[INFO] Running com.vn9melody.openerp.modules.platform.AuditMaintenanceJobTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.vn9melody.openerp.modules.platform.AuditMaintenanceJobTest
+[INFO] Running com.vn9melody.openerp.modules.platform.ImpersonationApiTest
+2026-12-07 12:12:31,936 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.025 s -- in com.vn9melody.openerp.modules.platform.ImpersonationApiTest
+[INFO] Running com.vn9melody.openerp.modules.platform.ImpersonationTimeoutJobTest
+2026-12-07 12:12:34,698 INFO  [com.vn9.ope.mod.pla.ser.ImpersonationService] (main) Impersonation timeout: 1 overdue session(s) moved to TIMEOUT
+2026-12-07 12:12:34,995 INFO  [com.vn9.ope.mod.pla.ser.ImpersonationService] (executor-thread-1) Impersonation timeout: 1 overdue session(s) moved to TIMEOUT
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.515 s -- in com.vn9melody.openerp.modules.platform.ImpersonationTimeoutJobTest
+[INFO] Running com.vn9melody.openerp.modules.platform.PlatformAdminApiTest
+ADMIN_ID                               EMAIL                            ROLE               STATUS     2FA_REQUIRED
+3cb54e45-be95-4782-8b3a-8631777abe61   s2plat-adm-a@example.com         SUPER_ADMIN        ACTIVE     true
+732ef5f5-95bd-454b-a5b8-cd78d3602d07   s2plat-adm-b@example.com         SUPER_ADMIN        ACTIVE     true
+Granted SUPPORT_ENGINEER admin access to s2plat-adm-cli@example.com (status=INVITED, invitation_sent=true)
+Revoked platform admin s2plat-adm-cli@example.com (93a6bc51-db1c-41ba-9c72-a0993d6f5b5f)
+ERROR: OPENERP_ADMIN_BOOTSTRAP_SECRET is missing or invalid
+2026-12-07 12:12:38,226 INFO  [com.vn9.ope.mod.iam.ser.EmailNotificationService] (executor-thread-1) Sending account verification OTP email
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.369 s -- in com.vn9melody.openerp.modules.platform.PlatformAdminApiTest
+[INFO] Running com.vn9melody.openerp.modules.platform.PlatformAuthApiTest
+2026-12-07 12:12:39,579 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: granted SUPER_ADMIN to s2plat-bootstrap@example.com
+2026-12-07 12:12:39,595 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: an ACTIVE SUPER_ADMIN already exists, skipping
+2026-12-07 12:12:40,073 WARN  [com.vn9.ope.mod.pla.ser.PlatformLoginService] (executor-thread-1) Platform login refused for s2plat-disabled-admin@example.com: admin status DISABLED
+2026-12-07 12:12:40,579 WARN  [com.vn9.ope.mod.pla.sec.PlatformRoleRequiredFilter] (executor-thread-1) Tenant/non-platform token attempted to access api/v1/platform/tenants
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.189 s -- in com.vn9melody.openerp.modules.platform.PlatformAuthApiTest
+[INFO] Running com.vn9melody.openerp.modules.platform.PlatformHealthApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.681 s -- in com.vn9melody.openerp.modules.platform.PlatformHealthApiTest
+[INFO] Running com.vn9melody.openerp.modules.platform.PlatformPasswordChangeFlowTest
+2026-12-07 12:12:41,646 WARN  [com.vn9.ope.mod.pla.sec.PlatformRoleRequiredFilter] (executor-thread-1) Platform admin 207a9e47-90c0-4ec8-add6-c429f8aea79d must change password before accessing api/v1/platform/tenants
+2026-12-07 12:12:41,688 WARN  [com.vn9.ope.mod.pla.sec.PlatformRoleRequiredFilter] (executor-thread-1) Platform admin 207a9e47-90c0-4ec8-add6-c429f8aea79d must change password before accessing api/v1/account/sessions
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.667 s -- in com.vn9melody.openerp.modules.platform.PlatformPasswordChangeFlowTest
+[INFO] Running com.vn9melody.openerp.modules.platform.PlatformPasswordChangeGuardTest
+2026-12-07 12:12:42,208 WARN  [com.vn9.ope.mod.pla.sec.PlatformRoleRequiredFilter] (executor-thread-1) Platform admin b7f9aa6a-d2db-4973-874b-313355a61e7b must change password before accessing api/v1/platform/tenants
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.439 s -- in com.vn9melody.openerp.modules.platform.PlatformPasswordChangeGuardTest
+[INFO] Running com.vn9melody.openerp.modules.platform.PlatformPluginApiTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.957 s -- in com.vn9melody.openerp.modules.platform.PlatformPluginApiTest
+[INFO] Running com.vn9melody.openerp.modules.platform.PlatformPluginCatalogConfigTest
+2026-12-07 12:13:06,929 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-54) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:13:23,248 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:13:23,545 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:13:23,548 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:13:24,151 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:13:25,770 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:13:26,790 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:13:32,310 WARN  [com.vn9.ope.mod.pla.ser.PluginCatalogService] (executor-thread-1) Duplicate plugin key 'core' in openerp.platform.plugin-catalog ignored
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 47.56 s -- in com.vn9melody.openerp.modules.platform.PlatformPluginCatalogConfigTest
+[INFO] Running com.vn9melody.openerp.modules.platform.PlatformTenantApiTest
+2026-12-07 12:13:41,573 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-19) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:13:57,103 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:13:57,445 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:13:57,516 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:13:57,516 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:13:57,687 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:13:58,526 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:14:05,577 WARN  [com.vn9.ope.mod.iam.ser.AuthService] (executor-thread-1) Could not resolve functional permissions for token of 6a39a68f-8101-4d4d-bd46-7a943a7fc782/c6283775-d7b1-4ef8-82b9-02d74014b937: Tenant is locked
+2026-12-07 12:14:05,595 WARN  [com.vn9.ope.mod.iam.ser.AuthService] (executor-thread-1) Could not resolve RBAC role for 6a39a68f-8101-4d4d-bd46-7a943a7fc782/c6283775-d7b1-4ef8-82b9-02d74014b937: Tenant is locked
+2026-12-07 12:14:05,677 INFO  [com.vn9.ope.mod.pla.sec.TenantStatusGuardFilter] (executor-thread-1) Rejected POST api/v1/core/sample-records for tenant 6a39a68f-8101-4d4d-bd46-7a943a7fc782 in status SUSPENDED (locked=true)
+2026-12-07 12:14:05,677 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:14:05,697 INFO  [com.vn9.ope.mod.pla.sec.TenantStatusGuardFilter] (executor-thread-1) Rejected GET api/v1/core/sample-records for tenant 6a39a68f-8101-4d4d-bd46-7a943a7fc782 in status SUSPENDED (locked=true)
+2026-12-07 12:14:05,697 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:14:06,574 INFO  [com.vn9.ope.mod.pla.ser.ImpersonationService] (executor-thread-1) Impersonation timeout: 1 overdue session(s) moved to TIMEOUT
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 36.62 s -- in com.vn9melody.openerp.modules.platform.PlatformTenantApiTest
+[INFO] Running com.vn9melody.openerp.modules.platform.PlatformTimestampUtcApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.118 s -- in com.vn9melody.openerp.modules.platform.PlatformTimestampUtcApiTest
+[INFO] Running com.vn9melody.openerp.modules.platform.PlatformUserApiTest
+2026-12-07 12:14:12,580 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.720 s -- in com.vn9melody.openerp.modules.platform.PlatformUserApiTest
+[INFO] Running com.vn9melody.openerp.modules.platform.service.TenantPluginAllowlistServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.707 s -- in com.vn9melody.openerp.modules.platform.service.TenantPluginAllowlistServiceTest
+[INFO] Running com.vn9melody.openerp.modules.platform.TenantLifecycleJobTest
+2026-12-07 12:14:14,438 INFO  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (executor-thread-1) Tenant lifecycle: 1 TRIAL tenant(s) moved to EXPIRED
+2026-12-07 12:14:14,456 WARN  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (executor-thread-1) Tenant lifecycle: 1 tenant(s) marked DELETED (soft)
+2026-12-07 12:14:14,828 INFO  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (main) Tenant lifecycle: 1 TRIAL tenant(s) moved to EXPIRED
+2026-12-07 12:14:15,389 INFO  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (main) Tenant lifecycle: 1 TRIAL tenant(s) moved to EXPIRED
+2026-12-07 12:14:15,415 WARN  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (main) Tenant lifecycle: 1 tenant(s) marked DELETED (soft)
+2026-12-07 12:14:16,047 WARN  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (main) Tenant lifecycle: 1 tenant(s) marked DELETED (soft)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.056 s -- in com.vn9melody.openerp.modules.platform.TenantLifecycleJobTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.artifact.OciRegistryClientTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.271 s -- in com.vn9melody.openerp.modules.plugin.artifact.OciRegistryClientTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.CatalogQueryDescriptorManifestTest
+2026-12-07 12:14:17,537 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 77 queries for catalog@1.0.0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in com.vn9melody.openerp.modules.plugin.data.CatalogQueryDescriptorManifestTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginDataGatewayTest
+2026-12-07 12:14:17,949 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-b4b5bd4a@1.0.0
+2026-12-07 12:14:18,656 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-2300a5ba@1.0.0
+2026-12-07 12:14:19,151 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-801e17d7@1.0.0
+2026-12-07 12:14:19,679 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-9939c9b5@1.0.0
+2026-12-07 12:14:20,304 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-9b117e52@1.0.0
+2026-12-07 12:14:20,911 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-33d59982@1.0.0
+2026-12-07 12:14:21,464 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-ad991201@1.0.0
+2026-12-07 12:14:22,557 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-3ec5438d@1.0.0
+2026-12-07 12:14:23,878 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-4fcda39d@1.0.0
+2026-12-07 12:14:24,538 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-4adac9cb@1.0.0
+2026-12-07 12:14:25,129 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-2f0faa6e@1.0.0
+2026-12-07 12:14:25,890 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-9c945854@1.0.0
+2026-12-07 12:14:26,427 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-bcdba02f@1.0.0
+2026-12-07 12:14:27,093 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-df7177d9@1.0.0
+2026-12-07 12:14:27,636 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-32eabe47@1.0.0
+2026-12-07 12:14:28,124 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-d8606197@1.0.0
+2026-12-07 12:14:29,639 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-fc667332@1.0.0
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.15 s -- in com.vn9melody.openerp.modules.plugin.data.PluginDataGatewayTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginManifestParsingTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.vn9melody.openerp.modules.plugin.data.PluginManifestParsingTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginMigrationExecutorTest
+2026-12-07 12:14:30,955 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: mig-test-390e12832a44@1.1.0 applied 2 migration(s) to tenant_mig_390e12832a44
+2026-12-07 12:14:31,001 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: mig-test-390e12832a44@1.1.0 applied 0 migration(s) to tenant_mig_390e12832a44
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.412 s -- in com.vn9melody.openerp.modules.plugin.data.PluginMigrationExecutorTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginProtoContractSyncTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.109 s -- in com.vn9melody.openerp.modules.plugin.data.PluginProtoContractSyncTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.deployer.PluginDeployerManifestTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.077 s -- in com.vn9melody.openerp.modules.plugin.deployer.PluginDeployerManifestTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.gateway.PluginDataGatewayProxyTest
+2026-12-07 12:14:42,807 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-35) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:14:54,793 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:14:55,069 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:14:55,421 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:14:55,422 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:14:55,433 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:14:56,548 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.83 s -- in com.vn9melody.openerp.modules.plugin.gateway.PluginDataGatewayProxyTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.PlatformPluginGovernanceApiTest
+2026-12-07 12:15:05,459 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-14) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 12:15:16,571 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 12:15:16,670 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 12:15:17,163 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 12:15:17,209 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 12:15:17,724 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 12:15:17,733 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 12:15:23,413 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s2gov-83504276
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.89 s -- in com.vn9melody.openerp.modules.plugin.PlatformPluginGovernanceApiTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.PluginArtifactVerifierTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.657 s -- in com.vn9melody.openerp.modules.plugin.PluginArtifactVerifierTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.PluginBundleImageApiTest
+2026-12-07 12:15:28,086 INFO  [com.vn9.ope.mod.plu.ser.PluginBundleImageService] (main) Building bundle image for s2bundle-109f3e97@1.0.0 outside transaction
+2026-12-07 12:15:28,707 INFO  [com.vn9.ope.mod.plu.ser.PluginBundleImageService] (executor-thread-1) Building bundle image for s2bundle-d8aa6d68@1.0.0 outside transaction
+2026-12-07 12:15:29,307 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s2bundle-d8aa6d68
+2026-12-07 12:15:29,857 INFO  [com.vn9.ope.mod.plu.ser.PluginBundleImageService] (main) Building bundle image for s2bundle-4c58a287@1.0.0 outside transaction
+2026-12-07 12:15:30,517 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s2bundle-4c58a287
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.970 s -- in com.vn9melody.openerp.modules.plugin.PluginBundleImageApiTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.PluginCredentialAndUploadTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.367 s -- in com.vn9melody.openerp.modules.plugin.PluginCredentialAndUploadTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.PluginLifecycleApiTest
+2026-12-07 12:15:31,669 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s3lt-c3f38cbe
+2026-12-07 12:15:32,971 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:15:33,979 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s3lt-fa685ae9
+2026-12-07 12:15:34,130 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:15:35,048 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s3lt-eba208eb
+2026-12-07 12:15:36,664 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s3lt-cd0839fd-host
+2026-12-07 12:15:37,121 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s3lt-cd0839fd-contrib
+2026-12-07 12:15:37,700 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:15:38,140 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin priv-c73b812e
+2026-12-07 12:15:38,253 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:15:39,532 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s3lt-d2574cbb
+2026-12-07 12:15:39,704 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:15:40,471 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s3lt-a19a63a9
+2026-12-07 12:15:41,096 INFO  [com.vn9.ope.mod.plu.ser.PluginBundleImageService] (executor-thread-1) Building bundle image for s3lt-25a317dd@1.0.0 outside transaction
+2026-12-07 12:15:42,978 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s3lt-25a317dd
+2026-12-07 12:15:43,752 WARN  [io.agr.pool] (executor-thread-1) Datasource '<default>': JDBC resources leaked: 1 ResultSet(s) and 1 Statement(s)
+2026-12-07 12:15:44,214 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s3lt-cda907d1
+2026-12-07 12:15:45,336 INFO  [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-1) Entity Registry: registered 0 entities for plugin s3lt-6672b761
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.26 s -- in com.vn9melody.openerp.modules.plugin.PluginLifecycleApiTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.PluginOperationRecoveryTest
+2026-12-07 12:15:47,117 INFO  [com.vn9.ope.mod.plu.ser.PluginOperationRecoveryService] (main) Recovered abandoned plugin operation for 351e5629-b755-4a29-a564-714ecb846751/rec-f343ea5b
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.235 s -- in com.vn9melody.openerp.modules.plugin.PluginOperationRecoveryTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.service.PluginPermissionSeederTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in com.vn9melody.openerp.modules.plugin.service.PluginPermissionSeederTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.service.PluginProvisioningServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.169 s -- in com.vn9melody.openerp.modules.plugin.service.PluginProvisioningServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   OutboxRelayDlqTest.unreachableBrokerMovesEventToDlqAfterMaxAttempts:51 expected: <DLQ> but was: <PUBLISHED>
+[INFO] 
+[ERROR] Tests run: 323, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17:49 min
+[INFO] Finished at: 2026-12-07T12:15:50+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.0:test (default-test) on project openerp-backend: There are test failures.
+[ERROR] 
+[ERROR] Please refer to D:\Projects\open-erp\src\backend\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+EXIT=1

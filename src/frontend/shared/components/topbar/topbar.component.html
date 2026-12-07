@@ -1,4 +1,4 @@
-<header class="h-11 lg:h-12 bg-topbar text-topbar-text border-b border-topbar-border px-3 sm:px-4 flex items-center justify-between gap-2 select-none">
+<header [attr.id]="hostId() || null" class="h-11 lg:h-12 bg-topbar text-topbar-text border-b border-topbar-border px-3 sm:px-4 flex items-center justify-between gap-2 select-none">
   <!-- Left section: Brand & Context (context hidden below lg) -->
   <div class="flex items-center gap-2 min-w-0">
     <div class="w-7 h-7 shrink-0 bg-accent text-accent-contrast flex items-center justify-center font-mono font-bold text-xs">
@@ -22,12 +22,14 @@
     <app-plugin-slot
       slot="core.layout.header.actions"
       [context]="pluginContext()"
-      (routeChange)="pluginNavigate.emit($event)"
+      (routeChange)="onPluginRouteChange($event)"
       (navigate)="pluginNavigate.emit($event)"
     />
 
     <div class="hidden lg:flex items-center gap-2">
       <app-user-menu
+        buttonId="core-user-menu-btn"
+        panelId="core-user-menu-panel"
         [userName]="userName()"
         [userEmail]="userEmail()"
         [settingsPath]="settingsPath()"
@@ -58,6 +60,7 @@
 
 <app-mobile-nav-drawer
   id="mobile-nav-drawer"
+  panelId="mobile-nav-drawer-panel"
   [isOpen]="mobileMenuOpen()"
   [tenantName]="tenantName()"
   [tenants]="pluginContext()?.tenants ?? []"

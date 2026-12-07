@@ -10,6 +10,8 @@ import { TranslatePipe } from '../../i18n';
   templateUrl: './attendance-status-badge.component.html'
 })
 export class AttendanceStatusBadgeComponent {
+  /** Stable id forwarded to the single root `<span>`. */
+  hostId = input<string>('');
   status = input<string>('ABSENT');
   needsReview = input<boolean>(false);
   shape = input<ShapeVariant | 'sharp' | 'soft'>(ShapeVariant.SHARP);

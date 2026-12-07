@@ -54,6 +54,8 @@ const RELATION_TYPES: CatalogRelationType[] = [
   templateUrl: './catalog-type-drawer.component.html'
 })
 export class CatalogTypeDrawerComponent {
+  /** Stable id forwarded to the drawer panel. */
+  panelId = input<string>('');
   private catalog = inject(CatalogAdminService);
   private i18n = inject(I18nService);
 

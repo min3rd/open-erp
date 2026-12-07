@@ -1,0 +1,92 @@
+[WebServer] 
+[WebServer]   harness\runtime.bundle.js[WebServer]   2.1mb
+[WebServer] 
+[WebServer] Done in 205ms
+
+Running 2 tests using 2 workers
+
+  x  1 [desktop-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids (16.6s)
+  x  2 [mobile-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids (16.7s)
+
+
+  1) [desktop-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('#catalog-admin-table-col-name')
+    Expected: "ascending"
+    Received: ""
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#catalog-admin-table-col-name') with timeout 5000ms
+      - waiting for locator('#catalog-admin-table-col-name')
+        14 × locator resolved to <th id="catalog-admin-table-col-name" class="border-b border-default cursor-pointer font-semibold hover:text-ink px-2 py-1.5 select-none text-[10px] text-muted text-start tracking-wider uppercase whitespace-nowrap">…</th>
+           - unexpected value "null"
+
+
+      59 |     const nameHeader = page.locator('#catalog-admin-table-col-name');
+      60 |     await nameHeader.click();
+    > 61 |     await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
+         |                              ^
+      62 |     await nameHeader.click();
+      63 |     await expect(nameHeader).toHaveAttribute('aria-sort', 'descending');
+      64 |
+        at D:\Projects\open-erp\e2e\tests\catalog-journey.e2e.ts:61:30
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-desktop-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-desktop-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [mobile-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('#catalog-admin-table-col-name')
+    Expected: "ascending"
+    Received: ""
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('#catalog-admin-table-col-name') with timeout 5000ms
+      - waiting for locator('#catalog-admin-table-col-name')
+        14 × locator resolved to <th id="catalog-admin-table-col-name" class="border-b border-default cursor-pointer font-semibold hover:text-ink px-2 py-1.5 select-none text-[10px] text-muted text-start tracking-wider uppercase whitespace-nowrap">…</th>
+           - unexpected value "null"
+
+
+      59 |     const nameHeader = page.locator('#catalog-admin-table-col-name');
+      60 |     await nameHeader.click();
+    > 61 |     await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
+         |                              ^
+      62 |     await nameHeader.click();
+      63 |     await expect(nameHeader).toHaveAttribute('aria-sort', 'descending');
+      64 |
+        at D:\Projects\open-erp\e2e\tests\catalog-journey.e2e.ts:61:30
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-mobile-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-mobile-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-mobile-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-mobile-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids 
+    [mobile-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids 

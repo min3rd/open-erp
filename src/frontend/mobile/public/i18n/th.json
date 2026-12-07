@@ -1579,6 +1579,8 @@
   "TENANT_LOCKED": "ผู้เช่าถูกล็อก",
   "TENANT_NOT_FOUND": "ไม่พบผู้เช่า",
   "TENANT_PLUGIN_NOT_ALLOWED": "ปลั๊กอินนี้ไม่ได้รับอนุญาตสำหรับผู้เช่ารายนี้",
+  "TENANT_CONTEXT_INVALID": "Tenant context is invalid",
+  "TENANT_CONTEXT_REQUIRED": "Tenant context is required",
   "TENANT_SUSPENDED": "ผู้เช่าถูกระงับ",
   "THEME_AMBER": "อำพัน",
   "THEME_DARK": "มืด",
@@ -3597,5 +3599,10 @@
   "office.pdf.indexing": "Indexing text…",
   "PLUGIN_EMPLOYEE_OPEN_IN_OFFICE": "Open in Office",
   "SHARED_FILE_OPEN_IN_OFFICE": "เปิดใน Office",
-  "SHARED_FILE_DOWNLOAD": "ดาวน์โหลด"
+  "SHARED_FILE_DOWNLOAD": "ดาวน์โหลด",
+  "PLUGIN_ROUTE_PAYLOAD_INVALID": "Plugin navigation payload is invalid",
+  "PLUGIN_ROUTE_PAYLOAD_UNSUPPORTED": "Plugin navigation payload version is not supported",
+  "PLUGIN_ROUTE_PATH_FORBIDDEN": "Plugin navigation path is not allowed",
+  "PLUGIN_ROUTE_PLUGIN_MISMATCH": "Plugin navigation does not belong to the mounted plugin",
+  "PLUGIN_RUNTIME_VERSION_MISMATCH": "Plugin framework version is incompatible with the host"
 }

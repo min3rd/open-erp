@@ -1,0 +1,23 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names                         |  Raw size | Estimated transfer size
+main.js             | main                          | 636.09 kB |               160.20 kB
+styles.css          | styles                        | 117.82 kB |                14.62 kB
+
+                    | Initial total                 | 753.90 kB |               174.82 kB
+
+Lazy chunk files    | Names                         |  Raw size | Estimated transfer size
+chunk-NQEJYGHW.js   | core                          |  18.19 kB |                 4.74 kB
+chunk-FPBBMBQU.js   | index                         |   4.30 kB |                 1.54 kB
+chunk-NQRWUEBO.js   | common                        |   3.29 kB |                 1.18 kB
+chunk-B6YOUP7W.js   | index                         |   2.76 kB |                 1.03 kB
+chunk-CBE7SUSQ.js   | router                        |   2.40 kB |               900 bytes
+chunk-LYWIGEMK.js   | forms                         |   2.05 kB |               743 bytes
+chunk-NHQFBODR.js   | plugin-shared-runtime-service |   1.71 kB |               622 bytes
+chunk-L4E5CSGD.js   | platform-browser              |   1.31 kB |               546 bytes
+chunk-UNCNEZHY.js   | http                          |   1.24 kB |               551 bytes
+
+Application bundle generation complete. [10.601 seconds] - 2026-12-07T07:23:33.489Z
+
+Output location: D:\Projects\open-erp\plugins\in-app-notification\src\main\resources\META-INF\resources
+

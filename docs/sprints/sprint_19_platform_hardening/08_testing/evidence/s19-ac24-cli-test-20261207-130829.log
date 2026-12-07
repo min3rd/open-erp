@@ -1,0 +1,33 @@
+== started: 2026-12-07T13:08:47+07:00
+== node: v24.15.0
+== npm: 11.12.1
+== command: npm --prefix tools/open-erp-cli test
+
+> @open-erp/cli@0.1.1 test
+> node --test test/*.test.mjs
+
+runnable backend jar not found (target/*-runner.jar) — packaging manifest only
+  FAIL entity SampleItem: invalid field type nope
+  FAIL invalid slot syntax: bad slot
+  FAIL migration V1.0.0__initial_schema.sql: checksum mismatch
+plugin.json INVALID (3 local error(s), 0 remote failure(s))
+✔ create scaffolds a valid plugin project (318.4581ms)
+✔ generate entity and ui-contribution update the manifest (568.6736ms)
+✔ generate crud emits Angular screen + Java CRUD and manifest queries (537.6098ms)
+✔ generate field and relation update manifest and migrations (714.0708ms)
+✔ inspect and package run without a built backend (430.6814ms)
+✔ create --with-web scaffolds a buildable Angular workspace (BUG-113) (175.2835ms)
+✔ package --skip-build emits an ImageBuilder bundle.zip with app.jar first (BUG-112) (365.4583ms)
+✔ validate rejects bad field, slot and migration checksum offline (279.0952ms)
+✔ validate --core-url checks entity and slot registries (626.1985ms)
+✔ upgrade --check/--apply updates template metadata without overwriting files (474.5701ms)
+✔ publish uploads a bundle and prints a registration payload (436.6007ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5097.8804
+== test exit: 0

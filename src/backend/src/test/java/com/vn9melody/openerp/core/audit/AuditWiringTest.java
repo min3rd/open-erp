@@ -76,7 +76,7 @@ public class AuditWiringTest {
             .get("/api/v1/iam/roles")
         .then()
             .statusCode(403)
-            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_FUNCTIONAL));
+            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_FUNCTIONAL.name()));
 
         assertEquals(1L, countAudit("IAM_PERMISSION_DENIED", "DENIED"));
     }
@@ -92,7 +92,7 @@ public class AuditWiringTest {
             .post("/api/v1/core/sample-records")
         .then()
             .statusCode(201)
-            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_CREATED));
+            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_CREATED.name()));
 
         assertEquals(1L, countAudit("CORE_SAMPLE_RECORD_CREATE", "SUCCESS"));
     }

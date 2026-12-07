@@ -1,6 +1,7 @@
 <div class="relative">
   <button
     type="button"
+    [attr.id]="hostId() ? hostId() + '-trigger' : null"
     class="flex w-full items-center justify-between gap-2 border border-default px-2 py-1.5 text-start text-xs hover:bg-surface-muted disabled:opacity-50"
     [disabled]="disabled() || tenants().length < 2"
     [attr.aria-expanded]="open()"
@@ -16,9 +17,10 @@
   </button>
 
   @if (open()) {
-    <div class="absolute inset-x-0 z-50 mt-1 max-h-72 overflow-y-auto border border-default bg-surface shadow-lg">
+    <div [attr.id]="hostId() ? hostId() + '-panel' : null" class="absolute inset-x-0 z-50 mt-1 max-h-72 overflow-y-auto border border-default bg-surface shadow-lg">
       <div class="border-b border-default p-1">
         <input
+          [attr.id]="hostId() ? hostId() + '-search' : null"
           type="search"
           class="w-full border border-default bg-surface px-2 py-1.5 text-xs outline-none focus:border-accent"
           [placeholder]="'COMMON_SEARCH' | translate"
@@ -29,6 +31,7 @@
       @for (item of filtered(); track item.id) {
         <button
           type="button"
+          [attr.id]="hostId() ? hostId() + '-option-' + item.id : null"
           class="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-start text-xs hover:bg-surface-muted disabled:opacity-50"
           [disabled]="item.status && item.status !== 'ACTIVE' && item.status !== 'TRIAL'"
           (click)="select(item)"

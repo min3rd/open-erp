@@ -19,6 +19,8 @@
     </div>
   } @else {
     <app-tab-strip
+      [hostId]="'settings-system-tabs'"
+      tabIdPrefix="settings-system"
       [tabs]="tabs()"
       [activeId]="activeTab()"
       (activeChange)="onTabChange($event)"

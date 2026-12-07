@@ -1,0 +1,21 @@
+[WebServer] 
+[WebServer]   harness\runtime.bundle.js  2.1mb
+[WebServer] 
+[WebServer] Done in 162ms
+
+Running 12 tests using 1 worker
+
+  ok  1 [desktop-chromium] › tests\shared-runtime.e2e.ts:117:3 › Sprint 19 shared MFE runtime proof › negotiates one shared Angular runtime for two plugins (731ms)
+  ok  2 [desktop-chromium] › tests\shared-runtime.e2e.ts:138:3 › Sprint 19 shared MFE runtime proof › mounts two plugins into Open Shadow DOM with theme tokens and stable ids (764ms)
+  ok  3 [desktop-chromium] › tests\shared-runtime.e2e.ts:168:3 › Sprint 19 shared MFE runtime proof › rolls back to Light DOM through the feature flag (579ms)
+  ok  4 [desktop-chromium] › tests\shared-runtime.e2e.ts:180:3 › Sprint 19 shared MFE runtime proof › preserves route and displayed data across shadow -> light -> shadow rollback (472ms)
+  ok  5 [desktop-chromium] › tests\shared-runtime.e2e.ts:241:3 › Sprint 19 shared MFE runtime proof › keeps zero horizontal overflow at the configured viewport (630ms)
+  ok  6 [desktop-chromium] › tests\shared-runtime.e2e.ts:258:3 › Sprint 19 shared MFE runtime proof › keeps every proof id unique and kebab-case (828ms)
+  ok  7 [mobile-chromium] › tests\shared-runtime.e2e.ts:117:3 › Sprint 19 shared MFE runtime proof › negotiates one shared Angular runtime for two plugins (665ms)
+  ok  8 [mobile-chromium] › tests\shared-runtime.e2e.ts:138:3 › Sprint 19 shared MFE runtime proof › mounts two plugins into Open Shadow DOM with theme tokens and stable ids (813ms)
+  ok  9 [mobile-chromium] › tests\shared-runtime.e2e.ts:168:3 › Sprint 19 shared MFE runtime proof › rolls back to Light DOM through the feature flag (674ms)
+  ok 10 [mobile-chromium] › tests\shared-runtime.e2e.ts:180:3 › Sprint 19 shared MFE runtime proof › preserves route and displayed data across shadow -> light -> shadow rollback (874ms)
+  ok 11 [mobile-chromium] › tests\shared-runtime.e2e.ts:241:3 › Sprint 19 shared MFE runtime proof › keeps zero horizontal overflow at the configured viewport (487ms)
+  ok 12 [mobile-chromium] › tests\shared-runtime.e2e.ts:258:3 › Sprint 19 shared MFE runtime proof › keeps every proof id unique and kebab-case (515ms)
+
+  12 passed (11.6s)

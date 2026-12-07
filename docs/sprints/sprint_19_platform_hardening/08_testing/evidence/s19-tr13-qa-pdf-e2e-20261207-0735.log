@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 [desktop-chromium] › tests\pdf-decrypt.e2e.ts:91:3 › G7 encrypted PDF password decrypt (real UI + real endpoint) › desktop/mobile: password panel, invalid password, server decrypt and render (9.6s)
+  ok 2 [mobile-chromium] › tests\pdf-decrypt.e2e.ts:91:3 › G7 encrypted PDF password decrypt (real UI + real endpoint) › desktop/mobile: password panel, invalid password, server decrypt and render (3.2s)
+
+  2 passed (40.4s)
+PIPELINE_EXIT=0

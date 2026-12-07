@@ -1,0 +1,13 @@
+QA DOM id audit - 2026-12-07T04:56:37Z - baseline e6be3e9d + working tree
+CMD: node e2e/scripts/dom-id-audit.mjs --base-url http://localhost:4200 --out docs/sprints/sprint_19_platform_hardening/08_testing/evidence/s19-tr15-qa-dom-20261207-1155
+[desktop-1440x900] login: ids=10 duplicates=0 shadow_roots=0 shadow_ids=0 shadow_duplicates=0 url=http://localhost:4200/login
+[desktop-1440x900] dashboard: ids=14 duplicates=0 shadow_roots=0 shadow_ids=0 shadow_duplicates=0 url=http://localhost:4200/dashboard
+[desktop-1440x900] catalog: ids=9 duplicates=0 shadow_roots=1 shadow_ids=53 shadow_duplicates=0 url=http://localhost:4200/settings/apps/catalog/all/-/20/1/-/list
+[desktop-1440x900] settings: ids=131 duplicates=0 shadow_roots=0 shadow_ids=0 shadow_duplicates=0 url=http://localhost:4200/settings/roles/all/-/20/1/-/list
+[mobile-390x844] login: ids=10 duplicates=0 shadow_roots=0 shadow_ids=0 shadow_duplicates=0 url=http://localhost:4200/login
+[mobile-390x844] dashboard: ids=14 duplicates=0 shadow_roots=0 shadow_ids=0 shadow_duplicates=0 url=http://localhost:4200/dashboard
+[mobile-390x844] catalog: ids=9 duplicates=0 shadow_roots=1 shadow_ids=53 shadow_duplicates=0 url=http://localhost:4200/settings/apps/catalog/all/-/20/1/-/list
+[mobile-390x844] settings: ids=131 duplicates=0 shadow_roots=0 shadow_ids=0 shadow_duplicates=0 url=http://localhost:4200/settings/roles/all/-/20/1/-/list
+
+DOM id audit: 8 screen(s), duplicate ids=0, shadow duplicate ids=0
+EXIT=0

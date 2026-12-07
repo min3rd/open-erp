@@ -1,0 +1,91 @@
+{
+  "generated_at": "2026-12-07T00:20:34.284Z",
+  "source": "kind openerp-gateway / namespace openerp-gateway-failover / otel-collector file exporter",
+  "gateway_direct_trace": [
+    {
+      "traceId": "11112222333344445555666677778888",
+      "spanId": "c6c169b1b038c18c",
+      "parentSpanId": "05b8b4e15f64f7de",
+      "name": "openerp.plugin.data.v1.PluginDataService/Execute",
+      "service": "openerp-plugin-gateway",
+      "attributes": {
+        "rpc.system": "grpc",
+        "server.port": "9091",
+        "rpc.grpc.status_code": "0",
+        "query_id": "catalog.types.visible",
+        "rpc.service": "openerp.plugin.data.v1.PluginDataService",
+        "rpc.method": "Execute",
+        "server.address": "openerp-plugin-gateway",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "plugin_key": "catalog",
+        "plugin_version": "1.0.0"
+      }
+    }
+  ],
+  "core_to_gateway_trace": [
+    {
+      "traceId": "aaaabbbbccccddddeeeeffff00001111",
+      "spanId": "edd7ac28d2d38df2",
+      "parentSpanId": "cc2dc0e9bd2c8978",
+      "name": "openerp.plugin.data.v1.PluginDataService/Execute",
+      "service": "openerp-plugin-gateway",
+      "attributes": {
+        "rpc.system": "grpc",
+        "server.port": "9091",
+        "rpc.grpc.status_code": "0",
+        "query_id": "catalog.types.visible",
+        "rpc.service": "openerp.plugin.data.v1.PluginDataService",
+        "rpc.method": "Execute",
+        "server.address": "openerp-plugin-gateway",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "plugin_key": "catalog",
+        "plugin_version": "1.0.0"
+      }
+    }
+  ],
+  "status": {
+    "gateway_direct_status": "PASS",
+    "core_to_gateway_status": "PARTIAL",
+    "gateway_direct_span": {
+      "traceId": "11112222333344445555666677778888",
+      "spanId": "c6c169b1b038c18c",
+      "parentSpanId": "05b8b4e15f64f7de",
+      "name": "openerp.plugin.data.v1.PluginDataService/Execute",
+      "service": "openerp-plugin-gateway",
+      "attributes": {
+        "rpc.system": "grpc",
+        "server.port": "9091",
+        "rpc.grpc.status_code": "0",
+        "query_id": "catalog.types.visible",
+        "rpc.service": "openerp.plugin.data.v1.PluginDataService",
+        "rpc.method": "Execute",
+        "server.address": "openerp-plugin-gateway",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "plugin_key": "catalog",
+        "plugin_version": "1.0.0"
+      }
+    },
+    "core_backend_span": null,
+    "core_gateway_span": {
+      "traceId": "aaaabbbbccccddddeeeeffff00001111",
+      "spanId": "edd7ac28d2d38df2",
+      "parentSpanId": "cc2dc0e9bd2c8978",
+      "name": "openerp.plugin.data.v1.PluginDataService/Execute",
+      "service": "openerp-plugin-gateway",
+      "attributes": {
+        "rpc.system": "grpc",
+        "server.port": "9091",
+        "rpc.grpc.status_code": "0",
+        "query_id": "catalog.types.visible",
+        "rpc.service": "openerp.plugin.data.v1.PluginDataService",
+        "rpc.method": "Execute",
+        "server.address": "openerp-plugin-gateway",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "plugin_key": "catalog",
+        "plugin_version": "1.0.0"
+      }
+    },
+    "plugin_runtime_status": "PARTIAL",
+    "plugin_runtime_note": "Catalog pom opt-in OTel profile compiles; plugin container span was not captured in this run. SDK traceparent injection needs a Java change outside the assigned write scope."
+  }
+}

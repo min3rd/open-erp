@@ -53,17 +53,32 @@ export function embedAnnotations(bytes: Uint8Array, annotations: PdfAnnotation[]
 }
 
 export function parseEmbeddedAnnotations(bytes: Uint8Array): PdfAnnotation[] {
-  const text = latin1Decode(bytes);
-  const index = text.lastIndexOf(MARKER);
+  // Byte-search the marker first: decoding a large PDF to a Latin-1 string just
+  // to look for annotations blocks the main thread before the worker starts.
+  const index = lastIndexOfAscii(bytes, MARKER);
   if (index < 0) return [];
-  const end = text.indexOf('\n', index);
-  const value = text.slice(index + MARKER.length, end < 0 ? text.length : end).trim();
+  let end = index + MARKER.length;
+  while (end < bytes.length && bytes[end] !== 10 && bytes[end] !== 13) end++;
+  const value = latin1Decode(bytes.subarray(index + MARKER.length, end)).trim();
   try {
     const parsed = JSON.parse(base64Decode(value));
     return Array.isArray(parsed) ? parsed.filter(isAnnotation) : [];
   } catch {
     return [];
   }
+}
+
+function lastIndexOfAscii(bytes: Uint8Array, text: string): number {
+  const last = text.length - 1;
+  for (let index = bytes.length - text.length; index >= 0; index--) {
+    if (bytes[index] !== text.charCodeAt(0)) continue;
+    let match = true;
+    for (let offset = 1; offset <= last; offset++) {
+      if (bytes[index + offset] !== text.charCodeAt(offset)) { match = false; break; }
+    }
+    if (match) return index;
+  }
+  return -1;
 }
 
 export function stripEmbeddedAnnotations(bytes: Uint8Array): Uint8Array {

@@ -1,0 +1,8 @@
+node_modules/
+harness/runtime.bundle.js
+harness/runtime.bundle.js.map
+reports/
+test-results/
+blob-report/
+playwright-report/
+.playwright/

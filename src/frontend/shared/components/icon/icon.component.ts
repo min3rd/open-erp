@@ -43,6 +43,8 @@ export class IconComponent {
    * on purpose: static template attributes (`name="x"`) are plain strings, and
    * the enum stays the source of truth for TS call sites.
    */
+  /** Stable id forwarded to the decorative `<svg>` when the consumer needs one. */
+  hostId = input<string>('');
   name = input.required<string>();
   size = input<SizeVariant | `${SizeVariant}`>(SizeVariant.SM);
   decorative = input<boolean>(false);

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createCommand } from './commands/create.js';
 import { generateCommand } from './commands/generate.js';
 import { runGenerateWizard, runWizard } from './interactive/wizard.js';
@@ -6,6 +7,8 @@ import { packageCommand } from './commands/package.js';
 import { devCommand, inspectCommand, linkCommand } from './commands/misc.js';
 import { publishCommand } from './commands/publish.js';
 import { upgradeCommand } from './commands/upgrade.js';
+
+const PACKAGE = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const HELP = `@open-erp/cli - Open-ERP plugin developer CLI
 
@@ -49,7 +52,7 @@ export async function run(argv) {
   }
   if (command === 'help' || command === '--help' || command === '-h' || command === '--version' || command === '-v') {
     if (command === '--version' || command === '-v') {
-      console.log('0.2.0');
+      console.log(PACKAGE.version);
       return;
     }
     console.log(HELP);

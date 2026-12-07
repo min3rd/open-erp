@@ -10,5 +10,6 @@ export * from './platform.enum';
 export * from './plugin.enum';
 export * from './sample-record.enum';
 export * from './response-key.enum';
+export * from './error-code.enum';
 
 

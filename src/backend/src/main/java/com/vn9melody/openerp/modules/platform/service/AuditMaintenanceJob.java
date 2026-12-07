@@ -1,5 +1,6 @@
 package com.vn9melody.openerp.modules.platform.service;
 
+import com.vn9melody.openerp.core.tenancy.TenantJpaContext;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.runtime.StartupEvent;
 import io.vertx.core.Future;
@@ -75,14 +76,18 @@ public class AuditMaintenanceJob {
     }
 
     private Future<Integer> runOnWorker(Callable<Integer> action, String name) {
-        return vertx.executeBlocking(() -> {
-            try {
-                return QuarkusTransaction.requiringNew().call(action);
-            } catch (Exception e) {
-                LOG.errorf("Audit maintenance job failed (%s): %s", name, e.getMessage());
-                return 0;
-            }
-        });
+        return vertx.executeBlocking(() ->
+            // Worker threads have no HTTP request context; Hibernate DATABASE
+            // multi-tenancy only resolves the shared tenant sentinel (and therefore
+            // the default datasource) while a request context is active.
+            TenantJpaContext.withPlatformContext(() -> {
+                try {
+                    return QuarkusTransaction.requiringNew().call(action);
+                } catch (Exception e) {
+                    LOG.errorf("Audit maintenance job failed (%s): %s", name, e.getMessage());
+                    return 0;
+                }
+            }));
     }
 
     @Transactional

@@ -1,5 +1,5 @@
 @if (operation(); as op) {
-  <div class="rounded-container border border-default p-2 text-xs">
+  <div [attr.id]="hostId() || null" class="rounded-container border border-default p-2 text-xs">
     <div class="flex items-center justify-between gap-2">
       <span class="font-medium text-ink">
         {{ 'PLUGIN_OPERATION_' + op.operation | translate }}

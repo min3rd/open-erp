@@ -162,7 +162,7 @@ public class PlatformTenantApiTest {
         withPlatform("POST", TENANTS_PATH + "/" + tenantId + "/lock", Map.of("reason", "Chưa thanh toán"))
             .then()
             .statusCode(400)
-            .body("code", equalTo(ErrorCode.VALIDATION_REQUIRED));
+            .body("code", equalTo(ErrorCode.VALIDATION_REQUIRED.name()));
 
         withPlatform("POST", TENANTS_PATH + "/" + tenantId + "/lock",
                 Map.of("reason", "Chưa thanh toán cước tháng 9",

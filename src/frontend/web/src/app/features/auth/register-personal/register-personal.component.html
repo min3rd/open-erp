@@ -17,6 +17,7 @@
 
       <form (ngSubmit)="handleRegister()" class="space-y-3">
         <app-sharp-input
+          [inputId]="'auth-register-personal-inp-1'"
           [label]="'AUTH_FULL_NAME_LABEL' | translate"
           [placeholder]="'AUTH_FULL_NAME_PLACEHOLDER' | translate"
           [(value)]="fullName"
@@ -24,6 +25,7 @@
         />
 
         <app-sharp-input
+          [inputId]="'auth-register-personal-inp-2'"
           [label]="'AUTH_EMAIL_LABEL' | translate"
           type="email"
           [placeholder]="'AUTH_EMAIL_PLACEHOLDER' | translate"
@@ -32,6 +34,7 @@
         />
 
         <app-sharp-input
+          [inputId]="'auth-register-personal-inp-3'"
           [label]="'ACCOUNT_PHONE_LABEL' | translate"
           type="tel"
           [placeholder]="'ACCOUNT_PHONE_PLACEHOLDER' | translate"
@@ -39,6 +42,7 @@
         />
 
         <app-sharp-input
+          [inputId]="'auth-register-personal-inp-4'"
           [label]="'AUTH_PASSWORD_LABEL' | translate"
           type="password"
           [placeholder]="'AUTH_PASSWORD_PLACEHOLDER' | translate"
@@ -49,6 +53,7 @@
 
         <div class="pt-2">
           <app-sharp-button
+            [buttonId]="'auth-register-personal-btn-1'"
             [type]="buttonTypeSubmit"
             [fullWidth]="true"
             [loading]="loading()"

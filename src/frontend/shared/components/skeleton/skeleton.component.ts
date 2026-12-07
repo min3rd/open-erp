@@ -43,6 +43,8 @@ const DEFAULT_HEIGHT: Record<SkeletonVariant, string> = {
   `]
 })
 export class SkeletonComponent {
+  /** Stable id forwarded to the decorative skeleton box. */
+  skeletonId = input<string>('');
   variant = input<SkeletonVariant>('line');
   /** CSS width. Defaults to `100%`, or to the resolved height for circles. */
   width = input<string>('');

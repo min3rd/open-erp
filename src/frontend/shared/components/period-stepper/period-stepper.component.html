@@ -1,8 +1,9 @@
-<div class="border border-neutral-200 dark:border-neutral-800 bg-surface p-2 rounded-none">
+<div [attr.id]="hostId() || null" class="border border-neutral-200 dark:border-neutral-800 bg-surface p-2 rounded-none">
   <div class="flex items-center justify-between gap-1 overflow-x-auto">
     @for (step of steps; track step.key; let last = $last) {
       <button
         type="button"
+        [attr.id]="hostId() ? hostId() + '-step-' + step.key.toLowerCase() : null"
         (click)="onSelectStep(step)"
         [disabled]="locked()"
         class="flex items-center gap-1.5 px-2 py-1 text-xs font-mono transition-colors rounded-none border"

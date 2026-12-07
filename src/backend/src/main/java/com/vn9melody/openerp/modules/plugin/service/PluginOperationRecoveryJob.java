@@ -1,5 +1,6 @@
 package com.vn9melody.openerp.modules.plugin.service;
 
+import com.vn9melody.openerp.core.tenancy.TenantJpaContext;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.runtime.StartupEvent;
 import io.vertx.core.Future;
@@ -45,14 +46,17 @@ public class PluginOperationRecoveryJob {
     }
 
     public Future<Integer> sweepNow() {
-        return vertx.executeBlocking(() -> {
-            try {
-                return QuarkusTransaction.requiringNew()
-                        .call(() -> recoveryService.recoverStale(staleMinutes, Instant.now()));
-            } catch (Exception e) {
-                LOG.errorf("Plugin operation recovery job failed: %s", e.getMessage());
-                return 0;
-            }
-        });
+        return vertx.executeBlocking(() ->
+            // Worker threads have no HTTP request context; Hibernate DATABASE
+            // multi-tenancy needs one to resolve the platform-shared sentinel.
+            TenantJpaContext.withPlatformContext(() -> {
+                try {
+                    return QuarkusTransaction.requiringNew()
+                            .call(() -> recoveryService.recoverStale(staleMinutes, Instant.now()));
+                } catch (Exception e) {
+                    LOG.errorf("Plugin operation recovery job failed: %s", e.getMessage());
+                    return 0;
+                }
+            }));
     }
 }

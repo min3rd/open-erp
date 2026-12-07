@@ -1,6 +1,7 @@
 package com.vn9melody.openerp.modules.workflow;
 
 import com.vn9melody.openerp.core.enums.TenantPluginStatus;
+import com.vn9melody.openerp.core.tenancy.TenantJpaContext;
 import com.vn9melody.openerp.modules.plugin.model.TenantPlugin;
 import com.vn9melody.openerp.modules.plugin.repository.TenantPluginRepository;
 import com.vn9melody.openerp.modules.plugin.service.PluginRuntimeGatewayService;
@@ -53,21 +54,27 @@ public class WorkflowSlaScanJob {
     }
 
     public int scanAll() {
-        int tenants = 0;
-        for (TenantPlugin ledger : tenantPluginRepository.list(
-                "pluginKey = ?1 and status = ?2", WORKFLOW_PLUGIN_KEY,
-                TenantPluginStatus.ACTIVE)) {
-            try {
-                gatewayService.forward(ledger.tenantId, null, Set.of(), Set.of(), Set.of(),
-                        WORKFLOW_PLUGIN_KEY, null, "POST",
-                        "/api/v1/workflow/internal/sla-scan", null,
-                        "application/json", new byte[0]);
-                tenants++;
-            } catch (Exception e) {
-                LOG.warnf("Workflow SLA scan failed for tenant %s: %s",
-                        ledger.tenantId, e.getMessage());
+        // The ledger lives on the platform-shared datasource: read it with no
+        // tenant bound, then forward each tick inside that ledger's tenant so the
+        // plugin runtime gateway resolves the correct tenant database.
+        return TenantJpaContext.withPlatformContext(() -> {
+            int tenants = 0;
+            for (TenantPlugin ledger : tenantPluginRepository.list(
+                    "pluginKey = ?1 and status = ?2", WORKFLOW_PLUGIN_KEY,
+                    TenantPluginStatus.ACTIVE)) {
+                try {
+                    TenantJpaContext.runAsTenant(ledger.tenantId, () ->
+                        gatewayService.forward(ledger.tenantId, null, Set.of(), Set.of(), Set.of(),
+                                WORKFLOW_PLUGIN_KEY, null, "POST",
+                                "/api/v1/workflow/internal/sla-scan", null,
+                                "application/json", new byte[0]));
+                    tenants++;
+                } catch (Exception e) {
+                    LOG.warnf("Workflow SLA scan failed for tenant %s: %s",
+                            ledger.tenantId, e.getMessage());
+                }
             }
-        }
-        return tenants;
+            return tenants;
+        });
     }
 }

@@ -1,0 +1,26 @@
+QA build workflow - 2026-12-07T04:54:24Z - baseline e6be3e9d + working tree
+CMD: npm --prefix src/frontend/web exec -- ng build workflow-plugin
+❯ Building...
+✔ Building...
+Initial chunk files | Names                         |  Raw size | Estimated transfer size
+main.js             | main                          | 716.37 kB |               175.99 kB
+styles.css          | styles                        | 117.64 kB |                14.61 kB
+
+                    | Initial total                 | 834.01 kB |               190.59 kB
+
+Lazy chunk files    | Names                         |  Raw size | Estimated transfer size
+chunk-NQEJYGHW.js   | core                          |  18.19 kB |                 4.74 kB
+chunk-FPBBMBQU.js   | index                         |   4.30 kB |                 1.54 kB
+chunk-NQRWUEBO.js   | common                        |   3.29 kB |                 1.18 kB
+chunk-B6YOUP7W.js   | index                         |   2.76 kB |                 1.03 kB
+chunk-CBE7SUSQ.js   | router                        |   2.40 kB |               900 bytes
+chunk-LYWIGEMK.js   | forms                         |   2.05 kB |               743 bytes
+chunk-NHQFBODR.js   | plugin-shared-runtime-service |   1.71 kB |               622 bytes
+chunk-L4E5CSGD.js   | platform-browser              |   1.31 kB |               546 bytes
+chunk-UNCNEZHY.js   | http                          |   1.24 kB |               551 bytes
+
+Application bundle generation complete. [12.052 seconds] - 2026-12-07T04:54:41.004Z
+
+Output location: D:\Projects\open-erp\plugins\workflow\src\main\resources\META-INF\resources
+
+EXIT=0

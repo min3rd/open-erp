@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LayoutId, ShapeId, ThemeId, ThemeMode } from '../../enums';
 import {
@@ -25,6 +25,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
   templateUrl: './theme-switcher.component.html'
 })
 export class ThemeSwitcherComponent {
+  /** Stable id prefix for the theme/shape/layout/mode controls. */
+  hostId = input<string>('');
   theme = inject(ThemeService);
 
   /** Only tenant owners/admins may change the tenant-wide default theme. */

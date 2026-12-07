@@ -101,7 +101,7 @@ public class PlatformRoleRequiredFilter implements ContainerRequestFilter {
         String authorization = requestContext.getHeaderString(HttpHeaders.AUTHORIZATION);
         if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)
                 || authorization.substring(7).trim().isEmpty()) {
-            abort(requestContext, 401, ErrorCode.UNAUTHORIZED, "Unauthorized access: platform token required");
+            abort(requestContext, 401, ErrorCode.UNAUTHORIZED.name(), "Unauthorized access: platform token required");
             return;
         }
 
@@ -110,20 +110,20 @@ public class PlatformRoleRequiredFilter implements ContainerRequestFilter {
             jwt = jwtParser.parse(authorization.substring(7).trim());
             String type = PlatformSupport.claim(jwt, "type");
             if (type != null && !type.isBlank()) {
-                abort(requestContext, 401, ErrorCode.UNAUTHORIZED, "Invalid or expired platform access token");
+                abort(requestContext, 401, ErrorCode.UNAUTHORIZED.name(), "Invalid or expired platform access token");
                 return;
             }
             if (expectedIssuer != null && !expectedIssuer.isBlank() && !expectedIssuer.equals(jwt.getIssuer())) {
-                abort(requestContext, 401, ErrorCode.UNAUTHORIZED, "Invalid or expired platform access token");
+                abort(requestContext, 401, ErrorCode.UNAUTHORIZED.name(), "Invalid or expired platform access token");
                 return;
             }
             long exp = jwt.getExpirationTime();
             if (exp > 0 && exp <= Instant.now().getEpochSecond()) {
-                abort(requestContext, 401, ErrorCode.UNAUTHORIZED, "Invalid or expired platform access token");
+                abort(requestContext, 401, ErrorCode.UNAUTHORIZED.name(), "Invalid or expired platform access token");
                 return;
             }
         } catch (Exception e) {
-            abort(requestContext, 401, ErrorCode.UNAUTHORIZED, "Invalid or expired platform access token");
+            abort(requestContext, 401, ErrorCode.UNAUTHORIZED.name(), "Invalid or expired platform access token");
             return;
         }
 
@@ -148,7 +148,7 @@ public class PlatformRoleRequiredFilter implements ContainerRequestFilter {
         try {
             userId = UUID.fromString(jwt.getSubject());
         } catch (Exception e) {
-            abort(requestContext, 401, ErrorCode.UNAUTHORIZED, "Invalid platform token subject");
+            abort(requestContext, 401, ErrorCode.UNAUTHORIZED.name(), "Invalid platform token subject");
             return;
         }
 
@@ -170,7 +170,7 @@ public class PlatformRoleRequiredFilter implements ContainerRequestFilter {
 
         String sessionId = PlatformSupport.claim(jwt, PlatformJwtService.CLAIM_SESSION_ID);
         if (sessionId == null || !sessionManager.isSessionActive(userId, sessionId)) {
-            abort(requestContext, 401, ErrorCode.UNAUTHORIZED, "Platform session is no longer active");
+            abort(requestContext, 401, ErrorCode.UNAUTHORIZED.name(), "Platform session is no longer active");
             return;
         }
 

@@ -1579,6 +1579,8 @@
   "TENANT_LOCKED": "Khách thuê đã bị khóa",
   "TENANT_NOT_FOUND": "Không tìm thấy khách thuê",
   "TENANT_PLUGIN_NOT_ALLOWED": "Plugin này không được phép sử dụng cho khách thuê",
+  "TENANT_CONTEXT_INVALID": "Ngữ cảnh khách thuê không hợp lệ",
+  "TENANT_CONTEXT_REQUIRED": "Cần có ngữ cảnh khách thuê",
   "TENANT_SUSPENDED": "Khách thuê đang bị tạm ngưng hoạt động",
   "THEME_AMBER": "Hổ phách",
   "THEME_DARK": "Tối",
@@ -3597,5 +3599,10 @@
   "office.pdf.indexing": "Đang lập chỉ mục văn bản…",
   "PLUGIN_EMPLOYEE_OPEN_IN_OFFICE": "Mở bằng Office",
   "SHARED_FILE_OPEN_IN_OFFICE": "Mở bằng Office",
-  "SHARED_FILE_DOWNLOAD": "Tải xuống"
+  "SHARED_FILE_DOWNLOAD": "Tải xuống",
+  "PLUGIN_ROUTE_PAYLOAD_INVALID": "Dữ liệu điều hướng của plugin không hợp lệ",
+  "PLUGIN_ROUTE_PAYLOAD_UNSUPPORTED": "Phiên bản dữ liệu điều hướng của plugin không được hỗ trợ",
+  "PLUGIN_ROUTE_PATH_FORBIDDEN": "Đường dẫn điều hướng của plugin không được phép",
+  "PLUGIN_ROUTE_PLUGIN_MISMATCH": "Điều hướng không thuộc plugin đang mở",
+  "PLUGIN_RUNTIME_VERSION_MISMATCH": "Phiên bản framework của plugin không tương thích với host"
 }

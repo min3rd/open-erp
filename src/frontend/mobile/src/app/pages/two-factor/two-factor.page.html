@@ -10,7 +10,7 @@
 <ion-content>
   <div class="max-w-md mx-auto p-3 space-y-3">
     <div class="flex flex-wrap items-center justify-end gap-2">
-      <app-language-switcher />
+      <app-language-switcher [selectId]="'mobile-two-factor-lang-1'" />
     </div>
 
     @if (errorMessage()) {
@@ -27,6 +27,7 @@
       @if (!useBackupCode()) {
         <div class="py-2">
           <app-pin-input
+            [inputId]="'mobile-two-factor-pin-1'"
             [disabled]="loading()"
             (completed)="handle2FaComplete($event)"
             [hasError]="!!errorMessage()"
@@ -42,12 +43,14 @@
         </div>
       } @else {
         <app-sharp-input
+          [inputId]="'mobile-two-factor-inp-1'"
           [label]="'ACCOUNT_BACKUP_CODES_TITLE' | translate"
           [placeholder]="'AUTH_BACKUP_CODE_PLACEHOLDER' | translate"
           [(value)]="backupCodeInput"
         />
         <div class="flex gap-2">
           <app-sharp-button
+            [buttonId]="'mobile-two-factor-btn-1'"
             [fullWidth]="true"
             [loading]="loading()"
             (clicked)="handleBackupCodeSubmit()"
@@ -55,6 +58,7 @@
             {{ 'COMMON_CONFIRM' | translate }}
           </app-sharp-button>
           <app-sharp-button
+            [buttonId]="'mobile-two-factor-btn-2'"
             [variant]="buttonVariantSecondary"
             (clicked)="useBackupCode.set(false)"
           >

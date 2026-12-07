@@ -1,0 +1,25 @@
+{
+  "name": "@open-erp/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sprint 19 Playwright dual-mode E2E harness (Desktop 1440x900, Mobile 390x844)",
+  "scripts": {
+    "test": "playwright test",
+    "build:runtime-harness": "node scripts/build-runtime-harness.mjs",
+    "test:harness": "playwright test tests/harness.dual-mode.e2e.ts",
+    "test:runtime": "npm run build:runtime-harness && playwright test tests/shared-runtime.e2e.ts",
+    "test:real": "playwright test tests/real-app.e2e.ts",
+    "test:pdf": "playwright test tests/pdf-decrypt.e2e.ts",
+    "serve:pdf": "node scripts/office-pdf-e2e-server.mjs",
+    "test:desktop": "playwright test --project=desktop-chromium",
+    "test:mobile": "playwright test --project=mobile-chromium",
+    "install:chromium": "playwright install chromium",
+    "report": "playwright show-report reports/playwright-report",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.runtime-proof.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0",
+    "typescript": "~6.0.2"
+  }
+}

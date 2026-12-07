@@ -15,9 +15,17 @@ export interface TabItem {
   templateUrl: './tab-strip.component.html',
 })
 export class TabStripComponent {
+  /** Stable id prefix for the root and each tab (`<prefix>-tab-<id>`). */
+  tabIdPrefix = input<string>('');
+  /** Stable id forwarded to the tablist root. */
+  hostId = input<string>('');
   tabs = input.required<ReadonlyArray<TabItem>>();
   activeId = input.required<string>();
   activeChange = output<string>();
+
+  tabId(id: string): string {
+    return this.tabIdPrefix() ? `${this.tabIdPrefix()}-tab-${id}` : `tab-${id}`;
+  }
 
   select(id: string): void {
     if (id !== this.activeId()) {
@@ -49,7 +57,7 @@ export class TabStripComponent {
     }
     event.preventDefault();
     this.select(tabs[next].id);
-    const target = document.getElementById(`tab-${tabs[next].id}`);
+    const target = document.getElementById(this.tabId(tabs[next].id));
     target?.focus();
   }
 }

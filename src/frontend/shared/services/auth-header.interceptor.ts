@@ -1,5 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+import { TraceContextService } from './trace-context.service';
 
 const TOKEN_KEY = 'openerp_token';
 const REFRESH_TOKEN_KEY = 'openerp_refresh_token';
@@ -7,31 +9,39 @@ const SESSION_ID_KEY = 'openerp_session_id';
 const USER_KEY = 'openerp_user';
 
 /**
- * Attaches the caller credentials for standalone plugin UIs.
- * If a 401 UNAUTHORIZED response is returned (e.g. JWT expired after 15m),
- * clears the session, dispatches 'openerp:session-expired' and redirects to login (BUG-179).
+ * Attaches the caller credentials for standalone plugin UIs plus the W3C
+ * `traceparent` correlation headers (AC-S19-31). If a 401 UNAUTHORIZED
+ * response is returned (e.g. JWT expired after 15m), clears the session,
+ * dispatches 'openerp:session-expired' and redirects to login (BUG-179).
  */
 export const authHeaderInterceptor: HttpInterceptorFn = (req, next) => {
+  const trace = inject(TraceContextService);
   const token = localStorage.getItem(TOKEN_KEY);
   const sessionId = localStorage.getItem(SESSION_ID_KEY);
   const publicPluginToken =
     typeof window !== 'undefined' ? (window as unknown as { __opPluginToken?: string }).__opPluginToken : undefined;
 
-  let authReq = req;
+  const headers: Record<string, string> = {};
   if (publicPluginToken && req.url.includes('/api/v1/plugins/runtime/')) {
     // Anonymous public surfaces (e.g. kiosk) mint a short-lived, device-scoped
     // plugin token; prefer it over any stale core session on the same origin.
-    authReq = req.clone({ setHeaders: { 'X-Plugin-Token': publicPluginToken } });
-  } else if (token || sessionId) {
-    const headers: Record<string, string> = {};
+    headers['X-Plugin-Token'] = publicPluginToken;
+  } else {
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
     if (sessionId) {
       headers['X-Session-Id'] = sessionId;
     }
-    authReq = req.clone({ setHeaders: headers });
   }
+  // Never overwrite a trace header a service already set (e.g. ApiService).
+  for (const [key, value] of Object.entries(trace.headersFor(req.url, req.body))) {
+    if (!req.headers.has(key)) {
+      headers[key] = value;
+    }
+  }
+
+  let authReq = Object.keys(headers).length ? req.clone({ setHeaders: headers }) : req;
 
   return next(authReq).pipe(
     catchError((error: unknown) => {

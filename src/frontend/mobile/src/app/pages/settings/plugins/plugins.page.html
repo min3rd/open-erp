@@ -42,14 +42,14 @@
           <ion-label class="!text-xs">
             <div class="flex flex-wrap items-center gap-1">
               <span class="text-xs font-medium text-ink">{{ item.name_key | translate }}</span>
-              <app-badge [variant]="statusVariant(item.status)">
+              <app-badge [badgeId]="'mobile-settings-plugins-badge-' + item.plugin_key + '-1'" [variant]="statusVariant(item.status)">
                 {{ 'PLUGIN_STATUS_' + item.status | translate }}
               </app-badge>
               @if (item.update_available) {
-                <app-badge [variant]="colorWarning">{{ 'PLUGIN_STATUS_UPDATE_AVAILABLE' | translate }}</app-badge>
+                <app-badge [badgeId]="'mobile-settings-plugins-badge-' + item.plugin_key + '-2'" [variant]="colorWarning">{{ 'PLUGIN_STATUS_UPDATE_AVAILABLE' | translate }}</app-badge>
               }
               @if (item.catalog_status === 'BLOCKED') {
-                <app-badge [variant]="colorDanger">{{ 'PLUGIN_STATUS_BLOCKED' | translate }}</app-badge>
+                <app-badge [badgeId]="'mobile-settings-plugins-badge-' + item.plugin_key + '-3'" [variant]="colorDanger">{{ 'PLUGIN_STATUS_BLOCKED' | translate }}</app-badge>
               }
             </div>
             <p class="mt-0.5 font-mono text-[10px] text-muted">

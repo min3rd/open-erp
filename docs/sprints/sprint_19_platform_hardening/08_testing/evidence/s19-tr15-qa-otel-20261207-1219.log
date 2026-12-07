@@ -1,0 +1,51 @@
+QA OTel web rerun - 2026-12-07T05:19:31Z - baseline e6be3e9d + working tree
+CMD: node scripts/otel-web-fullchain.mjs
+[otel-web] base=http://localhost:4200 catalog=/settings/apps/catalog traces=D:\Projects\open-erp\.tmp\s19-tr14\otel-out\traces.json
+[otel-web] login through the real Web UI
+[otel-web] login landed on http://localhost:4200/dashboard
+[otel-web] open catalog plugin route
+[otel-web] catalog screen and items rendered
+[otel-web] trigger the real forgot-password flow (outbox email event) in the same tab
+[otel-web] forgot-password HTTP 200
+[otel-web] web trace=5ac35e22cabb41bbb3d37220eb405796 catalog browser span=2a6fe0094a5ab3b3
+[otel-web] collector spans in trace=78
+[otel-web] PASS browser traceparent on catalog runtime request (00-5ac35e22cabb41bbb3d37220eb405796-2a6fe0094a5ab3b3-01)
+[otel-web] PASS Core HTTP server span parented by browser span (8fea9f54d2fe59ca)
+[otel-web] PASS plugin HTTP server span parented by Core span (61e2b1c790a18f69)
+[otel-web] FAIL plugin gRPC client span parented by plugin span ()
+[otel-web] FAIL gateway gRPC server span parented by plugin client ()
+[otel-web] FAIL gateway PostgreSQL span parented by gateway server ()
+[otel-web] PASS Redis span in the same trace (1f2450cd5b9f90eb)
+[otel-web] PASS outbox Kafka producer span in the same trace (d54964ad3219a4a0)
+[otel-web] PASS outbox consumer span in the same trace (47e604c64a46ccf6)
+[otel-web] PASS outbox consumer parented by Kafka producer span (d54964ad3219a4a0 <- d54964ad3219a4a0)
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-6f1080656f552b6a-01 query_id=ui-317b6c45999648e8 plugin_key=- url=http://localhost:4200/api/v1/auth/login core_span=792960d732d4bff5 core_parent=6f1080656f552b6a
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-25347648def06e3d-01 query_id=ui-6b9d43ec55edf5f9 plugin_key=- url=http://localhost:4200/api/v1/auth/me/tenants core_span=ff56343320dae1b7 core_parent=25347648def06e3d
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-8f133a924942738c-01 query_id=ui-96841a895a8996c0 plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=3699e6acaeb8e9a0 core_parent=8f133a924942738c
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-17a352a90c5bdb84-01 query_id=ui-79d725a5f4aa9a6e plugin_key=- url=http://localhost:4200/api/v1/plugins/ui-manifest core_span=5225da7f61754625 core_parent=17a352a90c5bdb84
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-6932610bdd24426e-01 query_id=ui-19b93856c98cea0a plugin_key=- url=http://localhost:4200/api/v1/auth/me/tenants core_span=85acd879de2c73ab core_parent=6932610bdd24426e
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-679c9f1b3aad8cd7-01 query_id=ui-984e4fa4c4322893 plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=a17b2e2c786cf8be core_parent=679c9f1b3aad8cd7
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-f376dc96de1dcaba-01 query_id=ui-3549bfe6fa9ffc85 plugin_key=- url=http://localhost:4200/api/v1/plugins/ui-manifest core_span=f7b4d8c140f60442 core_parent=f376dc96de1dcaba
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-ef4989f86311c7c1-01 query_id=ui-b18c4e8023ab560f plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=dd141a5b32342044 core_parent=ef4989f86311c7c1
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-47b8cf72fb655fb6-01 query_id=ui-e427d4cfb612408e plugin_key=- url=http://localhost:4200/api/v1/plugins/ui-manifest core_span=7079ba88af5f216d core_parent=47b8cf72fb655fb6
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-2576582d3f616e64-01 query_id=ui-c6fe737749f701ee plugin_key=- url=http://localhost:4200/api/v1/plugins/ui-manifest core_span=b8415fdc96c51370 core_parent=2576582d3f616e64
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-72f0b1a93cf44d8b-01 query_id=ui-b498c39fb01ed604 plugin_key=in-app-notification url=http://localhost:4200/api/v1/plugins/session-token core_span=a3640624f8b7872a core_parent=72f0b1a93cf44d8b
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-d485040b15c71e4e-01 query_id=ui-9f30b91fe6123ed8 plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=4ffb8d2f2467b913 core_parent=d485040b15c71e4e
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-fa00afd31a2f5f09-01 query_id=ui-47fce09636af7112 plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=ac12f6b0d6d1ff5b core_parent=fa00afd31a2f5f09
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-214dd3927f774055-01 query_id=ui-a72c32c79f2bc8f8 plugin_key=catalog url=http://localhost:4200/api/v1/plugins/session-token core_span=99c939820d0a2805 core_parent=214dd3927f774055
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-2a6fe0094a5ab3b3-01 query_id=ui-3ae483ac1b77a2e8 plugin_key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types core_span=8fea9f54d2fe59ca core_parent=2a6fe0094a5ab3b3
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-cf422910c4567a73-01 query_id=ui-849ef89133f2e05f plugin_key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types/COMMUNE/items?page=0&size=20 core_span=20816639ec748755 core_parent=cf422910c4567a73
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-bb5e7dda00dbf0c7-01 query_id=ui-c66c4457d721bbd3 plugin_key=- url=http://localhost:4200/api/v1/plugins/ui-manifest core_span=cc5bf058c16f7893 core_parent=bb5e7dda00dbf0c7
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-443e85cf47acfa8d-01 query_id=ui-a202b68f0c8d9d9c plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=11e24df9a9d098bf core_parent=443e85cf47acfa8d
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-9d80b6abdd11188d-01 query_id=ui-aa886722d5e0dfb4 plugin_key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types core_span=b2668acc3a47d384 core_parent=9d80b6abdd11188d
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-8f2448cc5f6f33a5-01 query_id=ui-56286a91b7f70ea8 plugin_key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types/COMMUNE/items?page=0&size=20 core_span=8492fc519f4e7d8e core_parent=8f2448cc5f6f33a5
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-0eb39f3677feb04f-01 query_id=ui-f5750c794e145e1b plugin_key=- url=http://localhost:4200/api/v1/auth/me/tenants core_span=d3d4ee2830449ea9 core_parent=0eb39f3677feb04f
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-34e48270784aba5f-01 query_id=ui-cdb20e3f46e2abeb plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=bedf422f1633f216 core_parent=34e48270784aba5f
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-a8a719e4c5707053-01 query_id=ui-5f31ed895fea767f plugin_key=- url=http://localhost:4200/api/v1/plugins/ui-manifest core_span=9abe9349a05d459f core_parent=a8a719e4c5707053
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-5ba00d041df6d0c1-01 query_id=ui-ac29895a844f1f08 plugin_key=- url=http://localhost:4200/api/v1/auth/forgot-password core_span=3e9be49eedd05184 core_parent=5ba00d041df6d0c1
+[otel-web] browser traceparent=00-5ac35e22cabb41bbb3d37220eb405796-89a1494328a9d490-01 query_id=ui-1867dd93dafeafc4 plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=1e96bf141bdf8ff1 core_parent=89a1494328a9d490
+[otel-web] evidence=D:\Projects\open-erp\docs\sprints\sprint_19_platform_hardening\08_testing\evidence\s19-tr15-otel-web-core-20261207-051932.json
+[otel-web] raw_subset=D:\Projects\open-erp\docs\sprints\sprint_19_platform_hardening\08_testing\evidence\s19-tr15-otel-collector-subset-20261207-051932.json
+[otel-web] browser_headers=D:\Projects\open-erp\docs\sprints\sprint_19_platform_hardening\08_testing\evidence\s19-tr15-otel-browser-headers-20261207-051932.log
+[otel-web] 3 chain check(s) failed
+EXIT=1

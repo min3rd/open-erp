@@ -1,4 +1,5 @@
 <app-drawer
+  [panelId]="'settings-roles-assign-users-drawer-drw-1'"
   [isOpen]="isOpen()"
   [title]="'IAM_ASSIGN_USERS_TITLE' | translate"
   [subtitle]="role()?.name || ''"
@@ -9,6 +10,7 @@
 >
   <div class="space-y-3">
     <app-sharp-input
+      [inputId]="'settings-roles-assign-users-drawer-inp-1'"
       [label]="'COMMON_SEARCH' | translate"
       [placeholder]="'IAM_ASSIGN_USERS_SEARCH' | translate"
       [value]="userSearch()"
@@ -31,7 +33,7 @@
                 <div class="font-medium truncate">{{ user.full_name || user.email }}</div>
                 <div class="text-[10px] font-mono text-muted truncate">{{ user.email }}</div>
               </div>
-              <app-badge [variant]="statusVariant(user.status)">{{ statusLabelKey(user.status) | translate }}</app-badge>
+              <app-badge [badgeId]="'settings-roles-assign-users-drawer-badge-' + user.id + '-1'" [variant]="statusVariant(user.status)">{{ statusLabelKey(user.status) | translate }}</app-badge>
             </div>
           </button>
         } @empty {
@@ -68,6 +70,7 @@
                 <div class="text-[10px] font-mono text-muted">{{ entry.item.code }}</div>
               </div>
               <app-sharp-toggle
+                [buttonId]="'settings-roles-assign-users-drawer-tgl-' + entry.item.id + '-1'"
                 [checked]="entry.checked"
                 [disabled]="entry.item.is_system && entry.item.code === 'TENANT_OWNER'"
                 [ariaLabel]="entry.item.name"
@@ -87,7 +90,7 @@
   </div>
 
   <div drawer-footer>
-    <app-sharp-button variant="secondary" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
-    <app-sharp-button [loading]="saving()" (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
+    <app-sharp-button [buttonId]="'settings-roles-assign-users-drawer-btn-1'" variant="secondary" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+    <app-sharp-button [buttonId]="'settings-roles-assign-users-drawer-btn-2'" [loading]="saving()" (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
   </div>
 </app-drawer>

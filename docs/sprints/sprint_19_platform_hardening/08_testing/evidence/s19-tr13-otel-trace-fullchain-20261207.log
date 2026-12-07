@@ -1,0 +1,125 @@
+========================================================================
+Sprint 19 - TASK-575 - OTel full-chain trace Core -> Gateway -> Plugin data
+Captured: 2026-12-07 (UTC), kind cluster openerp-gateway, namespace openerp-gateway-failover
+========================================================================
+
+Purpose
+-------
+Prove a single W3C trace_id is propagated from Core (backend gRPC
+PluginDataService) into the Plugin Data Gateway child span, and that the
+gateway span carries tenant_id, plugin_key, query_id and plugin_version.
+No secrets/tokens are recorded in this evidence.
+
+Environment
+-----------
+- kind cluster: openerp-gateway (single control-plane node)
+- images: host.docker.internal:5001/open-erp/plugin-gateway:1.0.0-g3
+          host.docker.internal:5001/openerp-backend:smoke-g3 (built with -Dquarkus.otel.enabled=true)
+- collector: otel/opentelemetry-collector-contrib, OTLP gRPC 4317, file exporter /out/traces.json
+- Core backend runtime OTel env:
+  QUARKUS_OTEL_ENABLED=true
+  QUARKUS_OPENTELEMETRY_ENABLED=true
+  QUARKUS_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://otel-collector:4317
+  OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+  QUARKUS_OTEL_PROPAGATORS=tracecontext,baggage
+- Gateway runtime OTel env (ConfigMap):
+  QUARKUS_OTEL_ENABLED=true
+  QUARKUS_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://otel-collector:4317
+  QUARKUS_OTEL_PROPAGATORS=tracecontext,baggage
+  QUARKUS_OTEL_TRACES_SAMPLER=parentbased_traceidratio, arg 0.1 (build-time)
+
+Commands executed (summary)
+---------------------------
+1. kubectl set env deployment/openerp-backend -n openerp-gateway-failover \
+     OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317 \
+     QUARKUS_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://otel-collector:4317 \
+     QUARKUS_OPENTELEMETRY_ENABLED=true QUARKUS_OTEL_ENABLED=true \
+     OTEL_TRACES_SAMPLER=always_on QUARKUS_OTEL_PROPAGATORS=tracecontext,baggage
+   kubectl rollout status deployment/openerp-backend -n openerp-gateway-failover --timeout=300s
+   Result: deployment "openerp-backend" successfully rolled out (1/1 Running).
+
+2. In-cluster probe executed the Core gRPC service through the Service name:
+   kubectl exec -n openerp-gateway-failover gateway-probe-manual -- \
+     java -cp '/probe/classes:/gateway/app/*:/gateway/lib/main/*:/gateway/lib/boot/*' \
+     GatewayProbe --mode execute --target openerp-backend-svc --port 9090 \
+     --token <service-token-not-logged> --query catalog.types.visible \
+     --probe-id otel-core-full-chain-1
+
+   Probe output (stdout):
+     probe_id=otel-core-full-chain-1
+     mode=execute
+     target=openerp-backend-svc:9090
+     trace_id=d6f70f6a799da7816ff987e2f4f9c6d5
+     traceparent=00-d6f70f6a799da7816ff987e2f4f9c6d5-c35a6bc8bab24e37-01
+     success=true
+     code=PLUGIN_DATA_SUCCESS
+     rows=0
+     total_rows=5
+     RESULT=OK
+
+3. Waited for collector batch export (12s), then copied the collector file
+   exporter output from the kind node:
+   /var/lib/kubelet/pods/06ea2319-7e53-4234-ba43-2359f0d1e423/
+     volumes/kubernetes.io~empty-dir/out/traces.json
+
+Trace result: PASS
+------------------
+Collector file: 60 JSON lines, 144 spans total, 9 distinct trace_ids.
+Target trace d6f70f6a799da7816ff987e2f4f9c6d5 contains 2 spans:
+
+Hop 1 - Core backend (service.name=openerp-backend)
+  name           = openerp.plugin.data.v1.PluginDataService/Execute
+  kind           = SERVER (gRPC 9090)
+  span_id        = 3f32bc7e1fdce20b
+  parent_span_id = c35a6bc8bab24e37 (caller/probe W3C parent from traceparent)
+  trace_id       = d6f70f6a799da7816ff987e2f4f9c6d5
+
+Hop 2 - Gateway (service.name=openerp-plugin-gateway)
+  name           = openerp.plugin.data.v1.PluginDataService/Execute
+  kind           = SERVER (gRPC 9091)
+  span_id        = c0bcfa7ca1f9cb79
+  parent_span_id = 3f32bc7e1fdce20b  <-- exact Core span id, child relationship proven
+  trace_id       = d6f70f6a799da7816ff987e2f4f9c6d5
+  attributes:
+    tenant_id     = 00000000-0000-0000-0000-000000000001
+    plugin_key    = catalog
+    query_id      = catalog.types.visible
+    plugin_version= 1.0.0
+    rpc.system    = grpc
+    rpc.grpc.status_code = 0
+    server.address = openerp-plugin-gateway
+
+The gateway then executed the query through GatewayDataExecutor against the
+plugin schema (total_rows=5, PLUGIN_DATA_SUCCESS). The execution attributes
+above are set on the gateway server span by GatewayDataExecutor.spanAttributes.
+
+Structured evidence: s19-tr13-otel-traces-fullchain-20261207.json
+
+Gateway-direct trace (also PASS, same collector file)
+-----------------------------------------------------
+trace_id 11112222333344445555666677778888
+Gateway span openerp.plugin.data.v1.PluginDataService/Execute with tenant_id,
+plugin_key=catalog, query_id=catalog.types.visible, plugin_version=1.0.0.
+This trace was started directly against the gateway (probe injects traceparent)
+and is stored in s19-tr13-otel-traces-20261207.json.
+
+Plugin runtime limitation (PARTIAL)
+-----------------------------------
+- plugins/catalog/pom.xml now has an opt-in Maven profile `opentelemetry`
+  activated only when env QUARKUS_OTEL_ENABLED=true; the catalog build with
+  that env includes quarkus-opentelemetry (verified in quarkus-application.dat).
+- In this deployment the catalog plugin data path is executed inside the
+  gateway (GatewayDataExecutor). No separate catalog container was running,
+  so no plugin-container span was captured.
+- Plugins that call Core as a gRPC client would need the SDK to inject W3C
+  traceparent into outbound PluginDataService calls (Java code in plugins/sdk
+  or plugin runtime). That change was outside the assigned write scope, so it
+  was not made. This item stays PARTIAL, not PASS.
+
+Verdict for TASK-575 infrastructure scope
+-----------------------------------------
+- Gateway OTel exporter/propagator + traceparent extraction: PASS.
+- Core -> Gateway single-trace span linkage: PASS.
+- Gateway span attributes tenant_id/plugin_key/query_id/plugin_version: PASS.
+- Plugin container execution span: PARTIAL/BLOCKED (see limitation above).
+- Kafka/outbox trace propagation: not exercised in this run.

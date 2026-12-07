@@ -8,9 +8,12 @@ import {
   PluginHostService,
   PluginModuleFederationLoaderComponent,
   PluginRenderMode,
+  PluginRouteChangePayload,
   PluginWebComponentLoaderComponent,
   PLUGIN_PERMISSION_CHECKER,
   TranslatePipe,
+  buildPluginRouteUrl,
+  validatePluginRoute,
 } from '@shared';
 import { AuthService } from '../../core/services/auth.service';
 import { PluginContextService } from '../../core/services/plugin-context.service';
@@ -32,6 +35,7 @@ import { PluginContextService } from '../../core/services/plugin-context.service
   templateUrl: './plugin-screen-host.component.html',
 })
 export class PluginScreenHostComponent implements OnInit {
+  private static legacyRouteWarned = new Set<string>();
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
@@ -48,6 +52,8 @@ export class PluginScreenHostComponent implements OnInit {
   loading = signal<boolean>(true);
   failed = signal<boolean>(false);
   forbidden = signal<boolean>(false);
+  /** Last `op:route-change` validation error (i18n code); never navigates. */
+  routeError = signal<string | null>(null);
 
   private lastSyncedUrl = '';
 
@@ -74,19 +80,58 @@ export class PluginScreenHostComponent implements OnInit {
     });
   }
 
-  /** Mirror a plugin-internal route into the core browser URL. */
-  onRouteChange(path: string): void {
-    const normalized = path.startsWith('/') ? path : `/${path}`;
-    // A plugin that boots from a bookmark may emit the path without the query
-    // it was mounted with; keep the Core query in that case.
-    const currentQuery = this.router.url.includes('?') ? this.router.url.slice(this.router.url.indexOf('?')) : '';
-    const query = normalized.includes('?') || !currentQuery ? '' : currentQuery;
-    const target = `/settings/apps/${this.pluginKey()}${normalized}${query}`;
+  /** Mirror a validated plugin-internal route into the Core browser URL. */
+  onRouteChange(payload: PluginRouteChangePayload): void {
+    const result = validatePluginRoute(payload, this.pluginKey());
+    if (!result.ok) {
+      this.routeError.set(result.code);
+      console.warn('[plugin-host] rejected op:route-change', {
+        plugin: this.pluginKey(),
+        code: result.code,
+        detail: result.detail,
+      });
+      return;
+    }
+    if (result.target.version === 1 && !PluginScreenHostComponent.legacyRouteWarned.has(this.pluginKey())) {
+      PluginScreenHostComponent.legacyRouteWarned.add(this.pluginKey());
+      console.warn('[plugin-host] legacy op:route-change v1 accepted', {
+        plugin: this.pluginKey(),
+      });
+    }
+    this.routeError.set(null);
+    const [, currentSearch] = this.router.url.split('?');
+    const query = new URLSearchParams(currentSearch ?? '');
+    const basePath = `/settings/apps/${this.pluginKey()}`;
+    const target = buildPluginRouteUrl(basePath, result.target, query);
     if (this.sameUrl(target, this.router.url)) {
       return;
     }
     this.lastSyncedUrl = target;
-    void this.router.navigateByUrl(target, { replaceUrl: true });
+    void this.router.navigateByUrl(target, {
+      replaceUrl: result.target.history !== 'push',
+    });
+  }
+
+  /** Plugin-declared framework major, when the manifest supplies it. */
+  requiredVersions(): Record<string, string> {
+    const framework = this.screen()?.framework_version;
+    return framework ? { '@angular/core': framework } : {};
+  }
+
+  /** True when the screen/entry manifest asks for an Open Shadow DOM mount. */
+  screenIsolation(): 'shadow' | 'light' {
+    if (!this.hostService.shadowDomEnabled()) {
+      return 'light';
+    }
+    const screen = this.screen();
+    if (screen?.isolation === 'shadow') {
+      return 'shadow';
+    }
+    const entry = screen?.entry ?? this.entryUrl();
+    if (entry.includes('isolation=shadow')) {
+      return 'shadow';
+    }
+    return 'light';
   }
 
   /** Cross-app navigation requested by a plugin (`op:navigate`). */

@@ -1,0 +1,99 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.vn9melody.openerp:openerp-backend >----------------
+[INFO] Building Open-ERP Core Backend 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend ---
+[INFO] Copying 58 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend ---
+[INFO] [io.quarkus.grpc.deployment.GrpcCodeGen] Successfully finished generating and post-processing sources from proto files
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 372 source files with javac [debug parameters release 21] to target\classes
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: D:\Projects\open-erp\src\backend\src\main\java\com\vn9melody\openerp\core\registry\ApplicationIndexProducer.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: Recompile with -Xlint:deprecation for details.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend ---
+[INFO] Copying 5 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 91 source files with javac [debug parameters release 21] to target\test-classes
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[29,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[32,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: D:\Projects\open-erp\src\backend\src\test\java\com\vn9melody\openerp\modules\platform\AuditChainTest.java uses unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[WARNING] The system property net.bytebuddy.experimental is configured twice! The property appears in <argLine/> and any of <systemPropertyVariables/>, <systemProperties/> or user property.
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.core.tenancy.BackgroundJobTenantContextTest
+2026-12-07 09:50:40,356 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 09:50:40,422 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 09:50:40,799 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 09:50:40,821 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 09:50:40,849 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 09:50:40,859 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 09:50:56,288 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-32) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 09:51:13,349 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 09:51:14,605 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 09:51:15,508 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 30 tenant(s)
+2026-12-07 09:51:15,725 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 09:51:16,320 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 09:51:16,321 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+WARNING: A Java agent has been loaded dynamically (C:\Users\Minh\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.15\byte-buddy-agent-1.14.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-07 09:51:18,848 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan failed for tenant cf7122da-5a32-4251-bebc-54d3a584f038: simulated workflow runtime failure
+2026-12-07 09:51:19,065 WARN  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (executor-thread-1) No actor user available for SYSTEM audit of tenant 1fb49a7e-af9c-4bfa-96a1-69ace1748fe6; entry skipped
+2026-12-07 09:51:19,129 INFO  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (executor-thread-1) Tenant lifecycle: 1 TRIAL tenant(s) moved to EXPIRED
+2026-12-07 09:51:19,475 INFO  [com.vn9.ope.mod.plu.ser.PluginOperationRecoveryService] (executor-thread-1) Recovered abandoned plugin operation for 9fae0670-3acf-4dd7-87cc-bfc110690ae9/workflow
+2026-12-07 09:51:19,986 INFO  [com.vn9.ope.mod.pla.ser.ImpersonationService] (executor-thread-1) Impersonation timeout: 1 overdue session(s) moved to TIMEOUT
+2026-12-07 09:51:21,085 INFO  [com.vn9.ope.mod.pla.ser.AuditMaintenanceJob] (executor-thread-1) Created audit partition platform_audit_logs_2027_02
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 40.06 s -- in com.vn9melody.openerp.core.tenancy.BackgroundJobTenantContextTest
+[INFO] Running com.vn9melody.openerp.modules.platform.AuditMaintenanceJobTest
+2026-12-07 09:51:32,540 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-64) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 09:51:49,752 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 09:51:51,620 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 09:51:51,686 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 09:51:51,838 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 09:51:51,839 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 09:51:51,858 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 09:51:52,535 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 35 tenant(s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 31.92 s -- in com.vn9melody.openerp.modules.platform.AuditMaintenanceJobTest
+[INFO] Running com.vn9melody.openerp.modules.platform.ImpersonationTimeoutJobTest
+2026-12-07 09:51:54,038 INFO  [com.vn9.ope.mod.pla.ser.ImpersonationService] (main) Impersonation timeout: 1 overdue session(s) moved to TIMEOUT
+2026-12-07 09:51:54,494 INFO  [com.vn9.ope.mod.pla.ser.ImpersonationService] (executor-thread-1) Impersonation timeout: 1 overdue session(s) moved to TIMEOUT
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.560 s -- in com.vn9melody.openerp.modules.platform.ImpersonationTimeoutJobTest
+[INFO] Running com.vn9melody.openerp.modules.platform.TenantLifecycleJobTest
+2026-12-07 09:51:55,135 INFO  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (executor-thread-1) Tenant lifecycle: 1 TRIAL tenant(s) moved to EXPIRED
+2026-12-07 09:51:55,177 WARN  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (executor-thread-1) Tenant lifecycle: 1 tenant(s) marked DELETED (soft)
+2026-12-07 09:51:55,900 INFO  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (main) Tenant lifecycle: 1 TRIAL tenant(s) moved to EXPIRED
+2026-12-07 09:51:56,330 INFO  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (main) Tenant lifecycle: 1 TRIAL tenant(s) moved to EXPIRED
+2026-12-07 09:51:56,360 WARN  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (main) Tenant lifecycle: 1 tenant(s) marked DELETED (soft)
+2026-12-07 09:51:56,754 WARN  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (main) Tenant lifecycle: 1 tenant(s) marked DELETED (soft)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.215 s -- in com.vn9melody.openerp.modules.platform.TenantLifecycleJobTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:30 min
+[INFO] Finished at: 2026-12-07T09:51:58+07:00
+[INFO] ------------------------------------------------------------------------

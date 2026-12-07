@@ -26,26 +26,28 @@
       </div>
     }
 
-    <app-sharp-button [fullWidth]="true" [variant]="buttonSecondary" (clicked)="toggleForm()">
+    <app-sharp-button [buttonId]="'mobile-settings-sample-records-btn-1'" [fullWidth]="true" [variant]="buttonSecondary" (clicked)="toggleForm()">
       {{ (showForm() ? 'COMMON_CANCEL' : 'SAMPLE_RECORD_NEW_TITLE') | translate }}
     </app-sharp-button>
 
     @if (showForm()) {
       <form class="rounded-container bg-surface border border-default p-2.5 space-y-2.5" (ngSubmit)="create()">
         <app-sharp-input
+          [inputId]="'mobile-settings-sample-records-inp-1'"
           [label]="'SAMPLE_RECORD_FIELD_TITLE' | translate"
           [placeholder]="'SAMPLE_RECORD_FIELD_TITLE' | translate"
           [(value)]="newTitle"
           [required]="true"
         />
         <app-sharp-input
+          [inputId]="'mobile-settings-sample-records-inp-2'"
           [label]="'SAMPLE_RECORD_FIELD_AMOUNT' | translate"
           type="number"
           placeholder="0"
           [(value)]="newAmount"
           [required]="true"
         />
-        <app-sharp-button [type]="'submit'" [fullWidth]="true" [loading]="creating()">
+        <app-sharp-button [buttonId]="'mobile-settings-sample-records-btn-2'" [type]="'submit'" [fullWidth]="true" [loading]="creating()">
           {{ 'COMMON_SAVE' | translate }}
         </app-sharp-button>
       </form>
@@ -67,14 +69,14 @@
             </span>
             <span class="shrink-0 flex items-center gap-1.5">
               <span class="text-[11px] font-mono text-ink">{{ record.amount | number }}</span>
-              <app-badge [variant]="record.status === 'ACTIVE' ? badgeSuccess : badgeDefault">{{ record.status }}</app-badge>
+              <app-badge [badgeId]="'mobile-settings-sample-records-badge-' + record.id + '-1'" [variant]="record.status === 'ACTIVE' ? badgeSuccess : badgeDefault">{{ record.status }}</app-badge>
             </span>
           </div>
         }
       </div>
 
       @if (recordsList.hasMore()) {
-        <app-sharp-button [fullWidth]="true" [variant]="buttonSecondary" [loading]="recordsList.loadingMore()" (clicked)="recordsList.load(false)">
+        <app-sharp-button [buttonId]="'mobile-settings-sample-records-btn-3'" [fullWidth]="true" [variant]="buttonSecondary" [loading]="recordsList.loadingMore()" (clicked)="recordsList.load(false)">
           {{ 'COMMON_LOAD_MORE' | translate }}
         </app-sharp-button>
       }

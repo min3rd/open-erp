@@ -1,6 +1,7 @@
 <div class="min-h-screen bg-surface-muted text-ink flex flex-col">
   <!-- TopBar (High density, sharp reusable component) -->
   <app-topbar
+    [hostId]="'core-topbar'"
     [tenantName]="auth.user()?.tenant_name || ''"
     [role]="auth.user()?.rbac_role || auth.user()?.role || 'MEMBER'"
     [userName]="auth.user()?.full_name || ''"
@@ -33,7 +34,7 @@
           </p>
         </div>
         <div class="w-full sm:w-auto shrink-0">
-          <app-sharp-button [fullWidth]="true" (clicked)="openAccount()">
+          <app-sharp-button [buttonId]="'dashboard-btn-1'" [fullWidth]="true" (clicked)="openAccount()">
             {{ 'COMMON_ACCOUNT_SETTINGS' | translate }}
           </app-sharp-button>
         </div>
@@ -52,7 +53,7 @@
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-xs font-bold uppercase tracking-wider text-ink" [appTranslate]="'DASHBOARD_WORKSPACE_READY'">
         </h2>
-        <app-badge [variant]="badgeVariantSuccess">{{ 'COMMON_100_DONE' | translate }}</app-badge>
+        <app-badge [badgeId]="'dashboard-badge-1'" [variant]="badgeVariantSuccess">{{ 'COMMON_100_DONE' | translate }}</app-badge>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -60,7 +61,7 @@
         <div class="rounded-container bg-surface border border-default p-3.5 space-y-2">
           <div class="flex justify-between items-center">
             <span class="text-xs font-semibold font-mono">[FEAT-01]</span>
-            <app-badge [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
+            <app-badge [badgeId]="'dashboard-badge-2'" [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
           </div>
           <h3 class="text-xs font-bold" [appTranslate]="'AUTH_REGISTER_PERSONAL_TAB'"></h3>
           <p class="text-[11px] text-muted" [appTranslate]="'AUTH_REGISTER_SUBTITLE'">
@@ -71,7 +72,7 @@
         <div class="rounded-container bg-surface border border-default p-3.5 space-y-2">
           <div class="flex justify-between items-center">
             <span class="text-xs font-semibold font-mono">[FEAT-02]</span>
-            <app-badge [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
+            <app-badge [badgeId]="'dashboard-badge-3'" [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
           </div>
           <h3 class="text-xs font-bold" [appTranslate]="'AUTH_REGISTER_BUSINESS_TAB'"></h3>
           <p class="text-[11px] text-muted" [appTranslate]="'AUTH_COMPANY_NAME_LABEL'">
@@ -82,7 +83,7 @@
         <div class="rounded-container bg-surface border border-default p-3.5 space-y-2">
           <div class="flex justify-between items-center">
             <span class="text-xs font-semibold font-mono">[FEAT-03]</span>
-            <app-badge [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
+            <app-badge [badgeId]="'dashboard-badge-4'" [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
           </div>
           <h3 class="text-xs font-bold" [appTranslate]="'AUTH_LOGIN_TITLE'"></h3>
           <p class="text-[11px] text-muted" [appTranslate]="'AUTH_SELECT_TENANT_INSTRUCTION'">
@@ -93,7 +94,7 @@
         <div class="rounded-container bg-surface border border-default p-3.5 space-y-2">
           <div class="flex justify-between items-center">
             <span class="text-xs font-semibold font-mono">[FEAT-04]</span>
-            <app-badge [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
+            <app-badge [badgeId]="'dashboard-badge-5'" [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
           </div>
           <h3 class="text-xs font-bold" [appTranslate]="'AUTH_FORGOT_PASS_TITLE'"></h3>
           <p class="text-[11px] text-muted" [appTranslate]="'AUTH_FORGOT_PASS_SUBTITLE'">
@@ -104,7 +105,7 @@
         <div class="rounded-container bg-surface border border-default p-3.5 space-y-2">
           <div class="flex justify-between items-center">
             <span class="text-xs font-semibold font-mono">[FEAT-05]</span>
-            <app-badge [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
+            <app-badge [badgeId]="'dashboard-badge-6'" [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
           </div>
           <h3 class="text-xs font-bold" [appTranslate]="'AUTH_2FA_TITLE'"></h3>
           <p class="text-[11px] text-muted" [appTranslate]="'ACCOUNT_2FA_SETUP_SUBTITLE'">
@@ -115,7 +116,7 @@
         <div class="rounded-container bg-surface border border-default p-3.5 space-y-2">
           <div class="flex justify-between items-center">
             <span class="text-xs font-semibold font-mono">[FEAT-06]</span>
-            <app-badge [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
+            <app-badge [badgeId]="'dashboard-badge-7'" [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
           </div>
           <h3 class="text-xs font-bold" [appTranslate]="'ACCOUNT_DRAWER_TITLE'"></h3>
           <p class="text-[11px] text-muted" [appTranslate]="'ACCOUNT_DRAWER_SUBTITLE'">

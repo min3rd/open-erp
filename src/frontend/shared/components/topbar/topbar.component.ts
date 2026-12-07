@@ -1,7 +1,8 @@
 import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ColorVariant } from '../../enums';
-import { PluginContext } from '../../plugin-host/plugin-host.model';
+import { PluginContext, PluginRouteChangePayload } from '../../plugin-host/plugin-host.model';
+import { pluginRouteHref } from '../../plugin-host/plugin-route';
 import { PluginSlotComponent } from '../../plugin-host/plugin-slot/plugin-slot.component';
 import { BadgeComponent } from '../badge/badge.component';
 import { IconComponent } from '../icon/icon.component';
@@ -24,6 +25,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
   templateUrl: './topbar.component.html'
 })
 export class TopbarComponent {
+  /** Stable id forwarded to the header root. */
+  hostId = input<string>('');
   tenantName = input<string>('');
   role = input<string>('MEMBER');
   userName = input<string>('');
@@ -50,5 +53,13 @@ export class TopbarComponent {
 
   onSwitchTenant(tenantId: string): void {
     void this.pluginContext()?.switchTenant?.(tenantId);
+  }
+
+  /** Slot contributions keep the legacy string navigation contract. */
+  onPluginRouteChange(payload: PluginRouteChangePayload): void {
+    const href = pluginRouteHref(payload);
+    if (href) {
+      this.pluginNavigate.emit(href);
+    }
   }
 }

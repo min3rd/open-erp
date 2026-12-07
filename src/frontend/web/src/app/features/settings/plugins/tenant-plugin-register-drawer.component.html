@@ -1,4 +1,4 @@
-<app-drawer [isOpen]="isOpen()" [title]="titleKey() | translate" [width]="'w-screen max-w-xl'" (close)="closed.emit()">
+<app-drawer [panelId]="'settings-plugins-tenant-plugin-register-drawer-drw-1'" [isOpen]="isOpen()" [title]="titleKey() | translate" [width]="'w-screen max-w-xl'" (close)="closed.emit()">
   <div class="space-y-3 p-3 text-xs">
     @if (errorText()) {
       <p class="rounded-container border border-rose-300 bg-rose-50 p-2 text-[11px] text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300">{{ errorText() }}</p>
@@ -54,17 +54,17 @@
                   <td class="border-b border-default px-1 py-1 text-end">
                     <span class="flex justify-end gap-1">
                       @if (version.release_status === 'DRAFT') {
-                        <app-sharp-button size="sm" variant="primary" (clicked)="versionAction(version, 'PUBLISH')">
+                        <app-sharp-button [buttonId]="'settings-plugins-tenant-plugin-register-drawer-btn-' + version.version + '-1'" size="sm" variant="primary" (clicked)="versionAction(version, 'PUBLISH')">
                           {{ 'PLUGIN_VERSION_PUBLISH' | translate }}
                         </app-sharp-button>
                       }
                       @if (version.release_status === 'PUBLISHED') {
-                        <app-sharp-button size="sm" variant="secondary" (clicked)="versionAction(version, 'DEPRECATE')">
+                        <app-sharp-button [buttonId]="'settings-plugins-tenant-plugin-register-drawer-btn-' + version.version + '-2'" size="sm" variant="secondary" (clicked)="versionAction(version, 'DEPRECATE')">
                           {{ 'PLUGIN_VERSION_DEPRECATE' | translate }}
                         </app-sharp-button>
                       }
                       @if (version.release_status !== 'PUBLISHED') {
-                        <app-sharp-button size="sm" variant="danger" (clicked)="removeVersion(version)">
+                        <app-sharp-button [buttonId]="'settings-plugins-tenant-plugin-register-drawer-btn-' + version.version + '-3'" size="sm" variant="danger" (clicked)="removeVersion(version)">
                           {{ 'PLUGIN_VERSION_REMOVE' | translate }}
                         </app-sharp-button>
                       }
@@ -83,7 +83,7 @@
 
     <div class="flex items-center gap-1">
       @for (item of ['DOCKER_HUB', 'IMAGE_REGISTRY', 'JAR_BUNDLE']; track item) {
-        <app-sharp-button size="sm" [variant]="source() === item ? 'primary' : 'outline'" (clicked)="source.set(item)">
+        <app-sharp-button [buttonId]="'settings-plugins-tenant-plugin-register-drawer-btn-' + $index + '-4'" size="sm" [variant]="source() === item ? 'primary' : 'outline'" (clicked)="source.set(item)">
           {{ 'PLUGIN_SOURCE_' + item | translate }}
         </app-sharp-button>
       }
@@ -150,7 +150,7 @@
       <div class="space-y-1">
         <input type="file" accept=".zip" (change)="onUploadFile($event)" class="w-full text-[11px]" />
         <div class="flex items-center gap-1">
-          <app-sharp-button size="sm" variant="secondary" [loading]="uploadBusy()" (clicked)="uploadBundle()">
+          <app-sharp-button [buttonId]="'settings-plugins-tenant-plugin-register-drawer-btn-5'" size="sm" variant="secondary" [loading]="uploadBusy()" (clicked)="uploadBundle()">
             {{ 'PLUGIN_ACTION_UPLOAD' | translate }}
           </app-sharp-button>
           @if (uploadResult()) {
@@ -183,10 +183,10 @@
     </label>
 
     <div class="flex justify-end gap-1">
-      <app-sharp-button size="sm" variant="ghost" (clicked)="closed.emit()">
+      <app-sharp-button [buttonId]="'settings-plugins-tenant-plugin-register-drawer-btn-6'" size="sm" variant="ghost" (clicked)="closed.emit()">
         {{ 'PLUGIN_ACTION_CLOSE' | translate }}
       </app-sharp-button>
-      <app-sharp-button size="sm" variant="primary" [loading]="busy()" [disabled]="!form().version" (clicked)="submit()">
+      <app-sharp-button [buttonId]="'settings-plugins-tenant-plugin-register-drawer-btn-7'" size="sm" variant="primary" [loading]="busy()" [disabled]="!form().version" (clicked)="submit()">
         {{ (manageMode() ? 'PLUGIN_ACTION_REGISTER_VERSION' : 'PLUGIN_ACTION_REGISTER_CATALOG') | translate }}
       </app-sharp-button>
     </div>

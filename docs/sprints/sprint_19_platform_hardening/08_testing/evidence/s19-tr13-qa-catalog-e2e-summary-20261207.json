@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-07T00:38:20.019Z",
+  "tests": [
+    {
+      "project": "desktop-chromium",
+      "title": "lists, filters, sorts (state/F5/Back/Forward) and propagates a W3C trace",
+      "status": "passed",
+      "duration_ms": 23550,
+      "attachments": [
+        {
+          "name": "final-desktop-chromium.png",
+          "contentType": "image/png"
+        }
+      ]
+    },
+    {
+      "project": "mobile-chromium",
+      "title": "lists, filters, sorts (state/F5/Back/Forward) and propagates a W3C trace",
+      "status": "passed",
+      "duration_ms": 13568,
+      "attachments": [
+        {
+          "name": "final-mobile-chromium.png",
+          "contentType": "image/png"
+        }
+      ]
+    }
+  ]
+}

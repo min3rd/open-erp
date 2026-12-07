@@ -1,0 +1,171 @@
+{
+  "generated_at": "2026-12-07T04:40:54.055Z",
+  "trace_id": "6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e",
+  "event_id": "04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193",
+  "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+  "producer": {
+    "service": "openerp-backend",
+    "name": "kafka publish openerp.events",
+    "kind": 4,
+    "span_id": "ce645b8181f7b946",
+    "parent_span_id": "0000000000000001",
+    "trace_id": "6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e",
+    "start_time_unix_nano": "1796618419740620654",
+    "end_time_unix_nano": "1796618421065365116",
+    "attributes": {
+      "messaging.destination.name": "openerp.events",
+      "messaging.operation": "publish",
+      "messaging.message.id": "04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193",
+      "query_id": "catalog.types.visible",
+      "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+      "plugin_key": "catalog",
+      "messaging.system": "kafka"
+    }
+  },
+  "consumer": {
+    "service": "openerp-backend",
+    "name": "outbox.consume",
+    "kind": 5,
+    "span_id": "ead48ad195d452ae",
+    "parent_span_id": "ce645b8181f7b946",
+    "trace_id": "6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e",
+    "start_time_unix_nano": "1796618421341880935",
+    "end_time_unix_nano": "1796618421402230782",
+    "attributes": {
+      "outbox.event_type": "email.welcome",
+      "messaging.destination.name": "openerp.events",
+      "messaging.operation": "process",
+      "messaging.message.id": "04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193",
+      "outbox.consumer_group": "outbox-email",
+      "outbox.status": "PROCESSED",
+      "query_id": "catalog.types.visible",
+      "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+      "plugin_key": "catalog",
+      "messaging.system": "kafka"
+    }
+  },
+  "consumer_parent_is_producer": true,
+  "kafka_headers": {
+    "event_id": "04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193",
+    "event_type": "email.welcome",
+    "idempotency_key": "s19-ac31-tenant-kafka-final-04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193",
+    "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+    "trace_id": "6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e",
+    "traceparent": "00-6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e-ce645b8181f7b946-01"
+  },
+  "checks": [
+    {
+      "name": "outbox Kafka PRODUCER span in the fixed trace",
+      "status": "PASS",
+      "detail": "ce645b8181f7b946"
+    },
+    {
+      "name": "outbox CONSUMER span in the fixed trace",
+      "status": "PASS",
+      "detail": "ead48ad195d452ae"
+    },
+    {
+      "name": "producer and consumer share one trace_id",
+      "status": "PASS",
+      "detail": "6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e"
+    },
+    {
+      "name": "consumer parent_span_id equals producer span_id",
+      "status": "PASS",
+      "detail": "ce645b8181f7b946 <- ce645b8181f7b946"
+    },
+    {
+      "name": "producer tenant_id=815326cf-1a59-4c18-bb70-605399d6c6d8",
+      "status": "PASS",
+      "detail": "815326cf-1a59-4c18-bb70-605399d6c6d8"
+    },
+    {
+      "name": "consumer tenant_id=815326cf-1a59-4c18-bb70-605399d6c6d8",
+      "status": "PASS",
+      "detail": "815326cf-1a59-4c18-bb70-605399d6c6d8"
+    },
+    {
+      "name": "producer plugin_key=catalog",
+      "status": "PASS",
+      "detail": "catalog"
+    },
+    {
+      "name": "consumer plugin_key=catalog",
+      "status": "PASS",
+      "detail": "catalog"
+    },
+    {
+      "name": "producer query_id=catalog.types.visible",
+      "status": "PASS",
+      "detail": "catalog.types.visible"
+    },
+    {
+      "name": "consumer query_id=catalog.types.visible",
+      "status": "PASS",
+      "detail": "catalog.types.visible"
+    },
+    {
+      "name": "Kafka header event_id matches the outbox row",
+      "status": "PASS",
+      "detail": "04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193"
+    },
+    {
+      "name": "Kafka header trace_id matches the fixed trace",
+      "status": "PASS",
+      "detail": "6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e"
+    },
+    {
+      "name": "Kafka traceparent carries the producer span id",
+      "status": "PASS",
+      "detail": "00-6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e-ce645b8181f7b946-01"
+    },
+    {
+      "name": "Kafka header tenant_id matches the tenant",
+      "status": "PASS",
+      "detail": "815326cf-1a59-4c18-bb70-605399d6c6d8"
+    }
+  ],
+  "spans_in_trace": [
+    {
+      "service": "openerp-backend",
+      "name": "kafka publish openerp.events",
+      "kind": 4,
+      "span_id": "ce645b8181f7b946",
+      "parent_span_id": "0000000000000001",
+      "trace_id": "6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e",
+      "start_time_unix_nano": "1796618419740620654",
+      "end_time_unix_nano": "1796618421065365116",
+      "attributes": {
+        "messaging.destination.name": "openerp.events",
+        "messaging.operation": "publish",
+        "messaging.message.id": "04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193",
+        "query_id": "catalog.types.visible",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "plugin_key": "catalog",
+        "messaging.system": "kafka"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "outbox.consume",
+      "kind": 5,
+      "span_id": "ead48ad195d452ae",
+      "parent_span_id": "ce645b8181f7b946",
+      "trace_id": "6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e",
+      "start_time_unix_nano": "1796618421341880935",
+      "end_time_unix_nano": "1796618421402230782",
+      "attributes": {
+        "outbox.event_type": "email.welcome",
+        "messaging.destination.name": "openerp.events",
+        "messaging.operation": "process",
+        "messaging.message.id": "04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193",
+        "outbox.consumer_group": "outbox-email",
+        "outbox.status": "PROCESSED",
+        "query_id": "catalog.types.visible",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "plugin_key": "catalog",
+        "messaging.system": "kafka"
+      }
+    }
+  ]
+}

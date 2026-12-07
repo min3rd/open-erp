@@ -1,0 +1,30 @@
+[kafka-evidence] trace_id=6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e event_id=04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193 tenant_id=815326cf-1a59-4c18-bb70-605399d6c6d8
+[db] outbox row and consumer checkpoint:
+[db]                   id                  |  event_type   |              tenant_id               |  status   | attempts |             trace_id             |         published_at          
+[db] --------------------------------------+---------------+--------------------------------------+-----------+----------+----------------------------------+-------------------------------
+[db]  04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193 | email.welcome | 815326cf-1a59-4c18-bb70-605399d6c6d8 | PUBLISHED |        1 | 6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e | 2026-12-07 04:40:21.065505+00
+[db] (1 row)
+[db]  consumer_group |               event_id               |         processed_at          
+[db] ----------------+--------------------------------------+-------------------------------
+[db]  outbox-email   | 04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193 | 2026-12-07 04:40:21.383118+00
+[db] (1 row)
+[kafka] record headers (value intentionally suppressed, no payload/PII):
+[kafka] event_id:04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193,event_type:email.welcome,idempotency_key:s19-ac31-tenant-kafka-final-04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193,tenant_id:815326cf-1a59-4c18-bb70-605399d6c6d8,trace_id:6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e,traceparent:00-6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e-ce645b8181f7b946-01
+[span] service=openerp-backend name=kafka publish openerp.events kind=4 span_id=ce645b8181f7b946 parent_span_id=0000000000000001 trace_id=6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e
+[span] attributes={"messaging.destination.name":"openerp.events","messaging.operation":"publish","messaging.message.id":"04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193","query_id":"catalog.types.visible","tenant_id":"815326cf-1a59-4c18-bb70-605399d6c6d8","plugin_key":"catalog","messaging.system":"kafka"}
+[span] service=openerp-backend name=outbox.consume kind=5 span_id=ead48ad195d452ae parent_span_id=ce645b8181f7b946 trace_id=6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e
+[span] attributes={"outbox.event_type":"email.welcome","messaging.destination.name":"openerp.events","messaging.operation":"process","messaging.message.id":"04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193","outbox.consumer_group":"outbox-email","outbox.status":"PROCESSED","query_id":"catalog.types.visible","tenant_id":"815326cf-1a59-4c18-bb70-605399d6c6d8","plugin_key":"catalog","messaging.system":"kafka"}
+PASS outbox Kafka PRODUCER span in the fixed trace (ce645b8181f7b946)
+PASS outbox CONSUMER span in the fixed trace (ead48ad195d452ae)
+PASS producer and consumer share one trace_id (6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e)
+PASS consumer parent_span_id equals producer span_id (ce645b8181f7b946 <- ce645b8181f7b946)
+PASS producer tenant_id=815326cf-1a59-4c18-bb70-605399d6c6d8 (815326cf-1a59-4c18-bb70-605399d6c6d8)
+PASS consumer tenant_id=815326cf-1a59-4c18-bb70-605399d6c6d8 (815326cf-1a59-4c18-bb70-605399d6c6d8)
+PASS producer plugin_key=catalog (catalog)
+PASS consumer plugin_key=catalog (catalog)
+PASS producer query_id=catalog.types.visible (catalog.types.visible)
+PASS consumer query_id=catalog.types.visible (catalog.types.visible)
+PASS Kafka header event_id matches the outbox row (04b0165e-6c1c-4d8a-aaf0-adfb6a6f9193)
+PASS Kafka header trace_id matches the fixed trace (6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e)
+PASS Kafka traceparent carries the producer span id (00-6b1d9e3f5a7c4b208d4e6f8a0b2c4d6e-ce645b8181f7b946-01)
+PASS Kafka header tenant_id matches the tenant (815326cf-1a59-4c18-bb70-605399d6c6d8)

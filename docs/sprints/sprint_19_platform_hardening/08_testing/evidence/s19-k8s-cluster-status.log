@@ -1,0 +1,88 @@
+=== Sprint 19 K8s cluster smoke final state ===
+timestamp: 2026-12-06T20:07:06Z
+
+=== nodes ===
+NAME                          STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                              CONTAINER-RUNTIME
+openerp-smoke-control-plane   Ready    control-plane   23m   v1.37.0   172.19.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.18.58.1-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+
+=== deployments ===
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                 SELECTOR
+openerp-backend          0/1     1            0           16m   backend      open-erp/backend:dev   app=openerp-backend
+openerp-smoke-postgres   1/1     1            1           15m   postgres     postgres:16-alpine     app=openerp-smoke-postgres
+openerp-smoke-redis      1/1     1            1           15m   redis        redis:7.2-alpine       app=openerp-smoke-redis
+openerp-web              0/1     1            0           15m   web          open-erp/web:dev       app=openerp-web
+
+=== replicasets ===
+NAME                                DESIRED   CURRENT   READY   AGE     CONTAINERS   IMAGES                  SELECTOR
+openerp-backend-59865ccdb6          1         1         0       13m     backend      open-erp/backend:dev    app=openerp-backend,pod-template-hash=59865ccdb6
+openerp-backend-69fd6f655c          1         1         0       4m58s   backend      openerp-backend:smoke   app=openerp-backend,pod-template-hash=69fd6f655c
+openerp-backend-fb9dff6bf           0         0         0       16m     backend      open-erp/backend:dev    app=openerp-backend,pod-template-hash=fb9dff6bf
+openerp-smoke-postgres-59657bfcf4   0         0         0       16m     postgres     postgres:16-alpine      app=openerp-smoke-postgres,pod-template-hash=59657bfcf4
+openerp-smoke-postgres-7f87b8995f   1         1         1       6m48s   postgres     postgres:16-alpine      app=openerp-smoke-postgres,pod-template-hash=7f87b8995f
+openerp-smoke-redis-66868fd4b4      1         1         1       15m     redis        redis:7.2-alpine        app=openerp-smoke-redis,pod-template-hash=66868fd4b4
+openerp-web-7b784f99bc              1         1         0       15m     web          open-erp/web:dev        app=openerp-web,pod-template-hash=7b784f99bc
+
+=== pods ===
+NAME                                      READY   STATUS             RESTARTS        AGE     IP            NODE                          NOMINATED NODE   READINESS GATES
+openerp-backend-59865ccdb6-xxtsr          0/1     CrashLoopBackOff   6 (2m23s ago)   13m     10.244.0.10   openerp-smoke-control-plane   <none>           <none>
+openerp-backend-69fd6f655c-8xn28          0/1     ImagePullBackOff   0               4m56s   10.244.0.13   openerp-smoke-control-plane   <none>           <none>
+openerp-smoke-postgres-7f87b8995f-tn47g   1/1     Running            1 (4m54s ago)   6m47s   10.244.0.12   openerp-smoke-control-plane   <none>           <none>
+openerp-smoke-probe-lkq9t                 0/1     Error              0               15m     10.244.0.9    openerp-smoke-control-plane   <none>           <none>
+openerp-smoke-redis-66868fd4b4-wbx4k      1/1     Running            0               15m     10.244.0.6    openerp-smoke-control-plane   <none>           <none>
+openerp-web-7b784f99bc-598vp              0/1     CrashLoopBackOff   6 (4m10s ago)   15m     10.244.0.8    openerp-smoke-control-plane   <none>           <none>
+
+=== services ===
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE
+openerp-backend-svc      ClusterIP   10.96.103.18    <none>        8080/TCP,9090/TCP   16m
+openerp-smoke-postgres   ClusterIP   10.96.220.237   <none>        5432/TCP            16m
+openerp-smoke-redis      ClusterIP   10.96.123.45    <none>        6379/TCP            16m
+openerp-web-svc          ClusterIP   10.96.47.252    <none>        80/TCP              16m
+
+=== jobs ===
+NAME                  STATUS   COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES                   SELECTOR
+openerp-smoke-probe   Failed   0/1           15m        15m   probe        curlimages/curl:8.10.1   batch.kubernetes.io/controller-uid=497f147a-fb87-4e12-94d0-1dd2c87d06d4
+
+=== deployment images ===
+openerp-backend: open-erp/backend:dev
+openerp-web: open-erp/web:dev
+openerp-smoke-postgres: postgres:16-alpine
+openerp-smoke-redis: redis:7.2-alpine
+
+=== managedFields (concurrent mutation evidence) ===
+--- openerp-backend ---
+kubectl-client-side-apply Update 2026-12-06T20:02:08Z
+kubectl-set Update 2026-12-06T20:04:45Z
+kube-controller-manager Update 2026-12-06T20:04:46Z
+--- openerp-smoke-postgres ---
+kubectl-client-side-apply Update 2026-12-06T20:00:18Z
+kube-controller-manager Update 2026-12-06T20:03:17Z
+--- openerp-web ---
+kubectl-client-side-apply Update 2026-12-06T19:51:09Z
+kube-controller-manager Update 2026-12-06T20:01:14Z
+
+=== recent events ===
+5m13s       Normal    SuccessfulDelete       replicaset/openerp-smoke-postgres-59657bfcf4   Deleted pod: openerp-smoke-postgres-59657bfcf4-lwgrn
+5m13s       Normal    Killing                pod/openerp-smoke-postgres-59657bfcf4-lwgrn    Stopping container postgres
+5m11s       Warning   Unhealthy              pod/openerp-smoke-postgres-59657bfcf4-lwgrn    Readiness probe failed: /run/postgresql:5432 - rejecting connections
+5m6s        Warning   BackOff                pod/openerp-backend-fb9dff6bf-mxg2c            Back-off restarting failed container backend in pod openerp-backend-fb9dff6bf-mxg2c_openerp-smoke(4fcb6c65-48f8-4705-8787-f452b22c74ae)
+5m1s        Warning   Unhealthy              pod/openerp-smoke-postgres-7f87b8995f-tn47g    Readiness probe failed: /run/postgresql:5432 - rejecting connections
+4m59s       Normal    ScalingReplicaSet      deployment/openerp-backend                     Scaled down replica set openerp-backend-fb9dff6bf from 1 to 0
+4m59s       Normal    SuccessfulDelete       replicaset/openerp-backend-fb9dff6bf           Deleted pod: openerp-backend-fb9dff6bf-mxg2c
+4m58s       Normal    ScalingReplicaSet      deployment/openerp-backend                     Scaled up replica set openerp-backend-69fd6f655c from 0 to 1
+4m57s       Normal    Scheduled              pod/openerp-backend-69fd6f655c-8xn28           Successfully assigned openerp-smoke/openerp-backend-69fd6f655c-8xn28 to openerp-smoke-control-plane
+4m57s       Normal    SuccessfulCreate       replicaset/openerp-backend-69fd6f655c          Created pod: openerp-backend-69fd6f655c-8xn28
+4m55s       Normal    Created                pod/openerp-smoke-postgres-7f87b8995f-tn47g    Container created
+4m55s       Normal    Pulled                 pod/openerp-smoke-postgres-7f87b8995f-tn47g    Container image "postgres:16-alpine" already present on machine and can be accessed by the pod
+4m54s       Normal    Started                pod/openerp-smoke-postgres-7f87b8995f-tn47g    Container started
+4m15s       Normal    Killing                pod/openerp-web-7b784f99bc-598vp               Container web failed liveness probe, will be restarted
+4m          Normal    Pulled                 pod/openerp-backend-59865ccdb6-xxtsr           Container image "open-erp/backend:dev" already present on machine and can be accessed by the pod
+3m58s       Normal    Created                pod/openerp-backend-59865ccdb6-xxtsr           Container created
+3m57s       Normal    Started                pod/openerp-backend-59865ccdb6-xxtsr           Container started
+3m7s        Warning   Unhealthy              pod/openerp-backend-59865ccdb6-xxtsr           Readiness probe failed: Get "http://10.244.0.10:8080/q/health/ready": dial tcp 10.244.0.10:8080: connect: connection refused
+2m55s       Normal    Killing                pod/openerp-backend-59865ccdb6-xxtsr           Container backend failed liveness probe, will be restarted
+115s        Warning   BackoffLimitExceeded   job/openerp-smoke-probe                        Job has reached the specified backoff limit
+115s        Normal    Pulling                pod/openerp-backend-69fd6f655c-8xn28           Pulling image "openerp-backend:smoke"
+112s        Warning   Failed                 pod/openerp-backend-69fd6f655c-8xn28           Failed to pull image "openerp-backend:smoke": failed to pull and unpack image "docker.io/library/openerp-backend:smoke": failed to resolve reference "docker.io/library/openerp-backend:smoke": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+112s        Warning   Failed                 pod/openerp-backend-69fd6f655c-8xn28           Error: ErrImagePull
+49s         Warning   Failed                 pod/openerp-backend-69fd6f655c-8xn28           Error: ImagePullBackOff
+0s          Normal    BackOff                pod/openerp-backend-69fd6f655c-8xn28           Back-off pulling image "openerp-backend:smoke"

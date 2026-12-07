@@ -1,4 +1,12 @@
-<div class="flex h-[calc(100vh-4.5rem)] min-h-[28rem] flex-col bg-surface text-xs text-ink" [attr.data-screen-id]="screenId()">
+<div class="flex h-[calc(100vh-4.5rem)] min-h-[28rem] flex-col bg-surface text-xs text-ink" [attr.data-screen-id]="screenId()" [id]="pluginKey() ? pluginKey() + '-screen' : null">
+  @if (routeError(); as error) {
+    <div class="mx-3 mt-2 flex items-center justify-between gap-2 border border-rose-300 bg-rose-50 px-2 py-1 text-[11px] text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200" role="alert" [id]="pluginKey() + '-route-error'" [attr.data-error-code]="error">
+      <span>{{ error | translate }}</span>
+      <button type="button" class="underline" [id]="pluginKey() + '-route-error-dismiss'" (click)="routeError.set(null)">
+        {{ 'COMMON_CLOSE' | translate }}
+      </button>
+    </div>
+  }
   <div class="min-h-0 flex-1">
     @if (loading()) {
       <div class="h-24 animate-pulse bg-surface-muted"></div>
@@ -19,6 +27,8 @@
             [tagName]="screen()?.tag_name || ''"
             [context]="pluginContext.context()"
             [route]="initialRoute()"
+            [isolation]="screenIsolation()"
+            [hostId]="pluginKey() + '-root'"
             (routeChange)="onRouteChange($event)"
             (navigate)="onNavigate($event)"
             (failed)="onFailed($event)"
@@ -28,6 +38,12 @@
           <app-plugin-module-federation-loader
             [entry]="entryUrl()"
             [pluginKey]="pluginKey()"
+            [context]="pluginContext.context()"
+            [route]="initialRoute()"
+            [isolation]="screenIsolation()"
+            [hostId]="pluginKey() + '-root'"
+            [requiredVersions]="requiredVersions()"
+            (routeChange)="onRouteChange($event)"
             (failed)="onFailed($event)"
           />
         }

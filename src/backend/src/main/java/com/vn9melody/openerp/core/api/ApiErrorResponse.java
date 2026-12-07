@@ -17,6 +17,18 @@ public class ApiErrorResponse {
     public ApiErrorResponse() {
     }
 
+    public ApiErrorResponse(ErrorCode code, String message) {
+        this(code.name(), message);
+    }
+
+    public ApiErrorResponse(ErrorCode code, String message, Map<String, Object> params) {
+        this(code.name(), message, params);
+    }
+
+    public ApiErrorResponse(ErrorCode code, String message, Map<String, Object> params, List<ApiFieldError> errors) {
+        this(code.name(), message, params, errors);
+    }
+
     public ApiErrorResponse(String code, String message) {
         this.code = code;
         this.message = message;

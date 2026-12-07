@@ -20,6 +20,11 @@ COPY plugins/catalog/pom.xml catalog/pom.xml
 COPY plugins/in-app-notification/pom.xml in-app-notification/pom.xml
 COPY plugins/organization/pom.xml organization/pom.xml
 COPY plugins/employee/pom.xml employee/pom.xml
+COPY plugins/form/pom.xml form/pom.xml
+COPY plugins/workflow/pom.xml workflow/pom.xml
+COPY plugins/attendance/pom.xml attendance/pom.xml
+COPY plugins/office-webapp/pom.xml office-webapp/pom.xml
+COPY plugins/document-template/pom.xml document-template/pom.xml
 RUN mvn -q -B -pl catalog -am dependency:go-offline || true
 COPY plugins/sdk/src/ sdk/src/
 COPY plugins/catalog/src/ catalog/src/

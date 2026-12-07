@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openerp-web
+  labels:
+    app: openerp-web
+    app.kubernetes.io/part-of: openerp
+    app.kubernetes.io/component: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openerp-web
+  template:
+    metadata:
+      labels:
+        app: openerp-web
+        app.kubernetes.io/part-of: openerp
+        app.kubernetes.io/component: web
+    spec:
+      containers:
+        - name: web
+          image: openerp-web:smoke
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 4200
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 30
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1024Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openerp-web-svc
+  labels:
+    app: openerp-web
+    app.kubernetes.io/part-of: openerp
+    app.kubernetes.io/component: web
+spec:
+  selector:
+    app: openerp-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 4200

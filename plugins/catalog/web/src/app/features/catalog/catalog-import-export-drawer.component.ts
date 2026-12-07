@@ -37,6 +37,8 @@ interface ImportPreviewRow {
   templateUrl: './catalog-import-export-drawer.component.html'
 })
 export class CatalogImportExportDrawerComponent {
+  /** Stable id forwarded to the drawer panel. */
+  panelId = input<string>('');
   private catalog = inject(CatalogAdminService);
   private i18n = inject(I18nService);
 

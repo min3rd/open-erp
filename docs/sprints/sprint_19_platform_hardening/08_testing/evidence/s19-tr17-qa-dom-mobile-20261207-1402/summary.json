@@ -1,0 +1,247 @@
+{
+  "generated_at": "2026-12-07T07:02:37.560Z",
+  "base_url": "http://localhost:8100",
+  "screens": [
+    {
+      "screen": "login",
+      "url": "http://localhost:8100/login",
+      "title": "Open ERP",
+      "total_ids": 5,
+      "unique_ids": 5,
+      "duplicate_count": 0,
+      "duplicates": [],
+      "shadow_root_count": 6,
+      "shadow_total_ids": 1,
+      "shadow_duplicate_count": 0,
+      "shadow_roots": [
+        {
+          "root": "document > ion-menu#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-menu#(no-id) > ion-backdrop#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-router-outlet#main-content",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-toolbar#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-title#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-content#(no-id)",
+          "total_ids": 1,
+          "unique_ids": 1,
+          "duplicate_count": 0,
+          "duplicates": []
+        }
+      ],
+      "body_text_length": 316
+    },
+    {
+      "screen": "dashboard",
+      "url": "http://localhost:8100/dashboard",
+      "title": "Open ERP",
+      "total_ids": 6,
+      "unique_ids": 6,
+      "duplicate_count": 0,
+      "duplicates": [],
+      "shadow_root_count": 9,
+      "shadow_total_ids": 1,
+      "shadow_duplicate_count": 0,
+      "shadow_roots": [
+        {
+          "root": "document > ion-menu#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-menu#(no-id) > ion-backdrop#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-router-outlet#main-content",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-toolbar#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-menu-button#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-menu-button#(no-id) > ion-icon#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-menu-button#(no-id) > ion-ripple-effect#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-title#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-content#(no-id)",
+          "total_ids": 1,
+          "unique_ids": 1,
+          "duplicate_count": 0,
+          "duplicates": []
+        }
+      ],
+      "body_text_length": 165
+    },
+    {
+      "screen": "account-detail",
+      "url": "http://localhost:8100/account/detail",
+      "title": "Open ERP",
+      "total_ids": 6,
+      "unique_ids": 6,
+      "duplicate_count": 0,
+      "duplicates": [],
+      "shadow_root_count": 12,
+      "shadow_total_ids": 1,
+      "shadow_duplicate_count": 0,
+      "shadow_roots": [
+        {
+          "root": "document > ion-menu#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-menu#(no-id) > ion-backdrop#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-router-outlet#main-content",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-toolbar#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-back-button#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-back-button#(no-id) > ion-icon#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-back-button#(no-id) > ion-ripple-effect#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-menu-button#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-menu-button#(no-id) > ion-icon#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-menu-button#(no-id) > ion-ripple-effect#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-title#(no-id)",
+          "total_ids": 0,
+          "unique_ids": 0,
+          "duplicate_count": 0,
+          "duplicates": []
+        },
+        {
+          "root": "document > ion-content#(no-id)",
+          "total_ids": 1,
+          "unique_ids": 1,
+          "duplicate_count": 0,
+          "duplicates": []
+        }
+      ],
+      "body_text_length": 201
+    }
+  ],
+  "errors": [],
+  "console_errors": [],
+  "summary": {
+    "duplicate_id_count": 0,
+    "shadow_duplicate_id_count": 0,
+    "screens": 3
+  }
+}

@@ -24,6 +24,8 @@ import { IconComponent } from '../icon/icon.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FileRowComponent {
+  /** Stable id prefix for the row and its open/download buttons. */
+  hostId = input<string>('');
   private pluginHost = inject(PluginHostService);
 
   constructor() {

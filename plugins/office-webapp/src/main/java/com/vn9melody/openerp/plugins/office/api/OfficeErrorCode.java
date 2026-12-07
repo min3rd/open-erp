@@ -19,6 +19,9 @@ public final class OfficeErrorCode {
     public static final String OFFICE_FILE_REQUIRED = "OFFICE_FILE_REQUIRED";
     public static final String OFFICE_FILE_TOO_LARGE = "OFFICE_FILE_TOO_LARGE";
     public static final String OFFICE_INVALID_MAGIC_BYTES = "OFFICE_INVALID_MAGIC_BYTES";
+    public static final String OFFICE_PDF_PASSWORD_REQUIRED = "OFFICE_PDF_PASSWORD_REQUIRED";
+    public static final String OFFICE_PDF_INVALID_PASSWORD = "OFFICE_PDF_INVALID_PASSWORD";
+    public static final String OFFICE_PDF_DECRYPT_FAILED = "OFFICE_PDF_DECRYPT_FAILED";
     public static final String OFFICE_MACRO_FILE_UNSUPPORTED = "OFFICE_MACRO_FILE_UNSUPPORTED";
     public static final String OFFICE_SUBJECT_TYPE_INVALID = "OFFICE_SUBJECT_TYPE_INVALID";
     public static final String OFFICE_SUBJECT_ID_REQUIRED = "OFFICE_SUBJECT_ID_REQUIRED";

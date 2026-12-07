@@ -2,6 +2,7 @@
   @for (digit of digits(); track $index) {
     <input
       #pinBox
+      [attr.id]="inputId() ? inputId() + '-' + $index : null"
       type="text"
       inputmode="numeric"
       pattern="[0-9]*"

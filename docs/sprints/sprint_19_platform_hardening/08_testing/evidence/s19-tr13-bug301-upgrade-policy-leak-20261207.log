@@ -1,0 +1,45 @@
+Sprint 19 / TR 1.3 - BUG-301 upgrade-path probe
+Recorded: 2026-12-07 (Asia/Ho_Chi_Minh) by PM
+Database: openerp_test (default test DB; Flyway V10.2.0 already applied)
+Command: docker exec <postgres> psql -U openerp -d openerp_test (password via PGPASSWORD, not logged)
+
+== 1. Applied Flyway history (V10.x) ==
+10.0.0|core rls tenant isolation|t|2026-12-06 23:19:05.327467
+10.0.1|tenant database registry|t|2026-12-06 23:19:05.784497
+10.1.0|event outbox|t|2026-12-06 23:19:06.090564
+10.2.0|event outbox rls|t|2026-12-07 04:50:04.313248
+
+== 2. All policies on public.event_outbox (stale PUBLIC policy present) ==
+pol_event_outbox_app_delete|{openerp_app}|DELETE|(tenant_id = op_current_tenant())
+pol_event_outbox_app_insert|{openerp_app}|INSERT|
+pol_event_outbox_app_select|{openerp_app}|SELECT|(tenant_id = op_current_tenant())
+pol_event_outbox_app_update|{openerp_app}|UPDATE|(tenant_id = op_current_tenant())
+pol_event_outbox_relay_select|{openerp_outbox_relay}|SELECT|true
+pol_event_outbox_relay_update|{openerp_outbox_relay}|UPDATE|true
+pol_event_outbox_tenant_read|{public}|SELECT|((tenant_id = op_current_tenant()) OR (tenant_id IS NULL))
+pol_event_outbox_tenant_write|{public}|ALL|(tenant_id = op_current_tenant())
+
+== 3. Runtime probe: owner inserts a NULL-tenant platform event, then openerp_app tenant A counts it ==
+BEGIN
+INSERT 0 1
+SET
+aaaaaaaa-1111-4111-8111-111111111111
+visible_null_rows_for_tenant_A=1
+ROLLBACK
+
+== 4. Failing full-suite assertion ==
+-------------------------------------------------------------------------------
+Test set: com.vn9melody.openerp.modules.eventhub.outbox.OutboxRlsIsolationTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 32.36 s <<< FAILURE! -- in com.vn9melody.openerp.modules.eventhub.outbox.OutboxRlsIsolationTest
+com.vn9melody.openerp.modules.eventhub.outbox.OutboxRlsIsolationTest.appInsertIsCheckedPerTenant -- Time elapsed: 0.220 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: NULL-tenant platform events must stay invisible to tenant sessions ==> expected: <0> but was: <1>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:166)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:664)
+	at com.vn9melody.openerp.modules.eventhub.outbox.OutboxRlsIsolationTest.appInsertIsCheckedPerTenant(OutboxRlsIsolationTest.java:149)
+
+Result: LEAK CONFIRMED on upgraded DB - legacy policy pol_event_outbox_tenant_read (TO PUBLIC) ORs tenant_id IS NULL into SELECT; canonical V10.2.0 policies alone are correct but do not drop legacy policies.
+Product fix required: new Flyway migration must remove non-canonical event_outbox policies; add upgrade-path assertion.

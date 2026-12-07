@@ -1,0 +1,10 @@
+QA docs check final - 2026-12-07T05:26:33Z
+CMD: node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_19_platform_hardening/08_testing/02_TR-S19-001_platform_hardening_qa.md
+{
+  "markdownFiles": 1,
+  "checkedLinks": 418,
+  "checkedItems": 579,
+  "checkedDocumentIds": 1,
+  "errors": []
+}
+EXIT=0

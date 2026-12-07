@@ -1,0 +1,111 @@
+
+Running 2 tests using 2 workers
+
+  x  2 [desktop-chromium] › tests\catalog-journey.e2e.ts:39:3 › Sprint 19 real catalog journey › lists, filters, sorts (state/F5/Back/Forward) and propagates a W3C trace (1.6m)
+  x  1 [mobile-chromium] › tests\catalog-journey.e2e.ts:39:3 › Sprint 19 real catalog journey › lists, filters, sorts (state/F5/Back/Forward) and propagates a W3C trace (1.6m)
+
+
+  1) [desktop-chromium] › tests\catalog-journey.e2e.ts:39:3 › Sprint 19 real catalog journey › lists, filters, sorts (state/F5/Back/Forward) and propagates a W3C trace 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('[id^="catalog-admin-type-row-"]:not([id*="-actions-"])').first()
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('[id^="catalog-admin-type-row-"]:not([id*="-actions-"])').first() with timeout 20000ms
+      - waiting for locator('[id^="catalog-admin-type-row-"]:not([id*="-actions-"])').first()
+
+
+      67 |
+      68 |     const typeRows = page.locator('[id^="catalog-admin-type-row-"]:not([id*="-actions-"])');
+    > 69 |     await expect(typeRows.first()).toBeVisible({ timeout: 20_000 });
+         |                                    ^
+      70 |     await typeRows.first().click();
+      71 |
+      72 |     const table = page.locator('#catalog-admin-table');
+        at D:\Projects\open-erp\e2e\tests\catalog-journey.e2e.ts:69:36
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\catalog-journey.e2e.ts-Spr-fd649--and-propagates-a-W3C-trace-desktop-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\catalog-journey.e2e.ts-Spr-fd649--and-propagates-a-W3C-trace-desktop-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\catalog-journey.e2e.ts-Spr-fd649--and-propagates-a-W3C-trace-desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\catalog-journey.e2e.ts-Spr-fd649--and-propagates-a-W3C-trace-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [mobile-chromium] › tests\catalog-journey.e2e.ts:39:3 › Sprint 19 real catalog journey › lists, filters, sorts (state/F5/Back/Forward) and propagates a W3C trace 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('[id^="catalog-admin-type-row-"]:not([id*="-actions-"])').first()
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('[id^="catalog-admin-type-row-"]:not([id*="-actions-"])').first() with timeout 20000ms
+      - waiting for locator('[id^="catalog-admin-type-row-"]:not([id*="-actions-"])').first()
+
+
+      67 |
+      68 |     const typeRows = page.locator('[id^="catalog-admin-type-row-"]:not([id*="-actions-"])');
+    > 69 |     await expect(typeRows.first()).toBeVisible({ timeout: 20_000 });
+         |                                    ^
+      70 |     await typeRows.first().click();
+      71 |
+      72 |     const table = page.locator('#catalog-admin-table');
+        at D:\Projects\open-erp\e2e\tests\catalog-journey.e2e.ts:69:36
+
+    Error: console.error output:
+    console.error: ERROR NotSupportedError: Failed to execute 'define' on 'CustomElementRegistry': the name "op-in-app-notification-app" has already been used with this registry
+        at TA (http://localhost:4200/api/v1/plugins/runtime/in-app-notification/main.js?plugin_token=[REDACTED_JWT]:5:180374)
+    console.error: ERROR NotSupportedError: Failed to execute 'define' on 'CustomElementRegistry': the name "op-in-app-notification-app" has already been used with this registry
+        at TA (http://localhost:4200/api/v1/plugins/runtime/in-app-notification/main.js?plugin_token=[REDACTED_JWT]:5:180374)
+    console.error: ERROR NotSupportedError: Failed to execute 'define' on 'CustomElementRegistry': the name "op-in-app-notification-app" has already been used with this registry
+        at TA (http://localhost:4200/api/v1/plugins/runtime/in-app-notification/main.js?plugin_token=[REDACTED_JWT]:5:180374)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "console.error: ERROR NotSupportedError: Failed to execute 'define' on 'CustomElementRegistry': the name \"op-in-app-notification-app\" has already been used with this registry
+    +     at TA (http://localhost:4200/api/v1/plugins/runtime/in-app-notification/main.js?plugin_token=[REDACTED_JWT]:5:180374)",
+    +   "console.error: ERROR NotSupportedError: Failed to execute 'define' on 'CustomElementRegistry': the name \"op-in-app-notification-app\" has already been used with this registry
+    +     at TA (http://localhost:4200/api/v1/plugins/runtime/in-app-notification/main.js?plugin_token=[REDACTED_JWT]:5:180374)",
+    +   "console.error: ERROR NotSupportedError: Failed to execute 'define' on 'CustomElementRegistry': the name \"op-in-app-notification-app\" has already been used with this registry
+    +     at TA (http://localhost:4200/api/v1/plugins/runtime/in-app-notification/main.js?plugin_token=[REDACTED_JWT]:5:180374)",
+    + ]
+        at TA (http://localhost:4200/api/v1/plugins/runtime/in-app-notification/main.js?plugin_token=[REDACTED_JWT]:5:180374)
+        at TA (http://localhost:4200/api/v1/plugins/runtime/in-app-notification/main.js?plugin_token=[REDACTED_JWT]:5:180374)
+        at TA (http://localhost:4200/api/v1/plugins/runtime/in-app-notification/main.js?plugin_token=[REDACTED_JWT]:5:180374)
+        at Object.exports.test._test.test.extend.diagnostics.auto (D:\Projects\open-erp\e2e\tests\fixtures.ts:60:9)
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\catalog-journey.e2e.ts-Spr-fd649--and-propagates-a-W3C-trace-mobile-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\catalog-journey.e2e.ts-Spr-fd649--and-propagates-a-W3C-trace-mobile-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\catalog-journey.e2e.ts-Spr-fd649--and-propagates-a-W3C-trace-mobile-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\catalog-journey.e2e.ts-Spr-fd649--and-propagates-a-W3C-trace-mobile-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-chromium] › tests\catalog-journey.e2e.ts:39:3 › Sprint 19 real catalog journey › lists, filters, sorts (state/F5/Back/Forward) and propagates a W3C trace 
+    [mobile-chromium] › tests\catalog-journey.e2e.ts:39:3 › Sprint 19 real catalog journey › lists, filters, sorts (state/F5/Back/Forward) and propagates a W3C trace 

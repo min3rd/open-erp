@@ -70,7 +70,7 @@ public class UserUiPreferencesApiTest {
                 .get(PATH)
                 .then()
                 .statusCode(200)
-                .body("code", equalTo(ErrorCode.USER_UI_PREFERENCES_FETCH_SUCCESS))
+                .body("code", equalTo(ErrorCode.USER_UI_PREFERENCES_FETCH_SUCCESS.name()))
                 .body("data.theme", nullValue())
                 .body("data.shape", nullValue())
                 .body("data.layout", nullValue())
@@ -87,7 +87,7 @@ public class UserUiPreferencesApiTest {
                 .put(PATH)
                 .then()
                 .statusCode(200)
-                .body("code", equalTo(ErrorCode.USER_UI_PREFERENCES_UPDATE_SUCCESS))
+                .body("code", equalTo(ErrorCode.USER_UI_PREFERENCES_UPDATE_SUCCESS.name()))
                 .body("data.theme", equalTo("amber"))
                 .body("data.shape", equalTo("rounded"))
                 .body("data.layout", equalTo("right"))
@@ -143,7 +143,7 @@ public class UserUiPreferencesApiTest {
                 .then()
                 .statusCode(400)
                 .body("success", equalTo(false))
-                .body("code", equalTo(ErrorCode.USER_UI_PREFERENCES_INVALID_VALUE));
+                .body("code", equalTo(ErrorCode.USER_UI_PREFERENCES_INVALID_VALUE.name()));
 
         given().header("Authorization", "Bearer " + tokenA)
                 .contentType(ContentType.JSON)
@@ -152,7 +152,7 @@ public class UserUiPreferencesApiTest {
                 .then()
                 .statusCode(400)
                 .body("success", equalTo(false))
-                .body("code", equalTo(ErrorCode.USER_UI_PREFERENCES_INVALID_VALUE));
+                .body("code", equalTo(ErrorCode.USER_UI_PREFERENCES_INVALID_VALUE.name()));
     }
 
     @Test

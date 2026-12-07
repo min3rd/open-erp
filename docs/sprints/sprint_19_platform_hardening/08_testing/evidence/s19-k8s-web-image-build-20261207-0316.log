@@ -1,0 +1,3820 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.web
+#1 transferring dockerfile:
+#1 transferring dockerfile: 738B 0.0s done
+#1 DONE 0.2s
+
+#2 [internal] load metadata for docker.io/library/nginx:1.27-alpine
+#2 DONE 0.4s
+
+#3 [internal] load metadata for docker.io/library/node:22-alpine
+#3 DONE 2.9s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 115B done
+#4 DONE 0.2s
+
+#5 [internal] load build context
+#5 transferring context: 37.51kB 0.1s done
+#5 DONE 0.4s
+
+#6 [build 1/7] FROM docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
+#6 resolve docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
+#6 resolve docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 0.8s done
+#6 DONE 1.0s
+
+#7 [stage-1 1/3] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#7 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.8s done
+#7 CACHED
+
+#8 [build 3/7] COPY src/frontend/web/package.json src/frontend/web/package-lock.json ./src/frontend/web/
+#8 CACHED
+
+#9 [build 2/7] WORKDIR /app
+#9 CACHED
+
+#10 [build 4/7] RUN cd src/frontend/web && npm ci --prefer-offline
+#10 CACHED
+
+#11 [build 5/7] COPY src/frontend/web ./src/frontend/web
+#11 DONE 0.9s
+
+#12 [build 6/7] COPY src/frontend/shared ./src/frontend/shared
+#12 DONE 1.2s
+
+#13 [build 7/7] RUN cd src/frontend/web && npm run build -- --configuration production
+#13 2.419 
+#13 2.419 > web@0.0.0 build
+#13 2.419 > ng build web --configuration production
+#13 2.419 
+#13 5.662 ❯ Building...
+#13 32.67 ✔ Building...
+#13 32.70 Application bundle generation failed. [27.003 seconds] - 2026-12-06T20:12:56.144Z
+#13 32.70 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/attendance-status-badge/attendance-status-badge.component.ts:1:43:
+#13 32.74       1 │ import { Component, computed, input } from '@angular/core';
+#13 32.74         ╵                                            ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/attendance-status-badge/attendance-status-badge.component.ts:1:43:
+#13 32.74       1 │ import { Component, computed, input } from '@angular/core';
+#13 32.74         ╵                                            ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/attendance-status-badge/attendance-status-badge.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/attendance-status-badge/attendance-status-badge.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/attendance-status-badge/attendance-status-badge.component.ts:6:0:
+#13 32.74       6 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/attendance-status-badge/attendance-status-badge.component.ts:9:12:
+#13 32.74       9 │   imports: [CommonModule, TranslatePipe],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/attendance-status-badge/attendance-status-badge.component.ts:9:12:
+#13 32.74       9 │   imports: [CommonModule, TranslatePipe],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/badge/badge.component.ts:1:33:
+#13 32.74       1 │ import { Component, input } from '@angular/core';
+#13 32.74         ╵                                  ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/badge/badge.component.ts:1:33:
+#13 32.74       1 │ import { Component, input } from '@angular/core';
+#13 32.74         ╵                                  ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/badge/badge.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/badge/badge.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/badge/badge.component.ts:5:0:
+#13 32.74       5 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/badge/badge.component.ts:8:12:
+#13 32.74       8 │   imports: [CommonModule],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/badge/badge.component.ts:8:12:
+#13 32.74       8 │   imports: [CommonModule],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:1:149:
+#13 32.74       1 │ ...t, inject, input, output, signal, viewChild } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core/rxjs-interop"
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:2:35:
+#13 32.74       2 │ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+#13 32.74         ╵                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core/rxjs-interop" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:14:7:
+#13 32.74       14 │ } from '@angular/core';
+#13 32.74          ╵        ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core/rxjs-interop' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:15:35:
+#13 32.74       15 │ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+#13 32.74          ╵                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:48:0:
+#13 32.74       48 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: changeDetection must be a member of ChangeDetectionStrategy enum from @angular/core
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:53:19:
+#13 32.74       53 │   changeDetection: ChangeDetectionStrategy.OnPush,
+#13 32.74          ╵                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:53:19:
+#13 32.74       53 │   changeDetection: ChangeDetectionStrategy.OnPush,
+#13 32.74          ╵                    ~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'item' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:137:31:
+#13 32.74       137 │     return !this.items().some((item) => item.name.toLowerCase() =...
+#13 32.74           ╵                                ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'res' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:257:15:
+#13 32.74       257 │         next: (res) => {
+#13 32.74           ╵                ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'list' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:263:31:
+#13 32.74       263 │             this.items.update((list) => [...list, ...(data.items ...
+#13 32.74           ╵                                ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'res' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:299:15:
+#13 32.74       299 │         next: (res) => {
+#13 32.74           ╵                ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'entry' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:410:32:
+#13 32.74       410 │       if (this.selected().some((entry) => entry.catalog_item_id =...
+#13 32.74           ╵                                 ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'list' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:413:28:
+#13 32.74       413 │       this.selected.update((list) => [...list, ref]);
+#13 32.74           ╵                             ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'entry' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:431:32:
+#13 32.74       431 │       if (this.selected().some((entry) => entry.catalog_item_id =...
+#13 32.74           ╵                                 ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'list' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:434:28:
+#13 32.74       434 │       this.selected.update((list) => [...list, ref]);
+#13 32.74           ╵                             ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'list' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:448:26:
+#13 32.74       448 │     this.selected.update((list) => list.filter((entry) => entry !...
+#13 32.74           ╵                           ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'entry' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:448:48:
+#13 32.74       448 │ ...selected.update((list) => list.filter((entry) => entry !== ref));
+#13 32.74           ╵                                           ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'entry' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:449:31:
+#13 32.74       449 │     if (!this.selected().some((entry) => entry.catalog_item_id ==...
+#13 32.74           ╵                                ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'res' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:476:15:
+#13 32.74       476 │         next: (res) => {
+#13 32.74           ╵                ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'entry' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/catalog-picker/catalog-picker.component.ts:495:33:
+#13 32.74       495 │ ...return this.selected().some((entry) => entry.catalog_item_id =...
+#13 32.74           ╵                                 ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/context-menu/context-menu.component.ts:1:117:
+#13 32.74       1 │ ...derEffect, inject, input, signal, viewChild } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/context-menu/context-menu.component.ts:11:7:
+#13 32.74       11 │ } from '@angular/core';
+#13 32.74          ╵        ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/context-menu/context-menu.component.ts:24:0:
+#13 32.74       24 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/context-menu/context-menu.service.ts:1:35:
+#13 32.74       1 │ import { Injectable, signal } from '@angular/core';
+#13 32.74         ╵                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/context-menu/context-menu.service.ts:1:35:
+#13 32.74       1 │ import { Injectable, signal } from '@angular/core';
+#13 32.74         ╵                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/context-menu/context-menu.service.ts:18:0:
+#13 32.74       18 │ @Injectable({ providedIn: 'root' })
+#13 32.74          ╵ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/credential-form/credential-form.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/credential-form/credential-form.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/credential-form/credential-form.component.ts:2:65:
+#13 32.74       2 │ ...nent, effect, inject, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/credential-form/credential-form.component.ts:2:65:
+#13 32.74       2 │ ...nent, effect, inject, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/forms"
+#13 32.74 
+#13 32.74     ../shared/components/credential-form/credential-form.component.ts:3:61:
+#13 32.74       3 │ ...rmBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+#13 32.74         ╵                                                      ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/forms" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/forms' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/credential-form/credential-form.component.ts:3:61:
+#13 32.74       3 │ ...rmBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+#13 32.74         ╵                                                      ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/credential-form/credential-form.component.ts:10:0:
+#13 32.74       10 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/credential-form/credential-form.component.ts:13:12:
+#13 32.74       13 │   imports: [CommonModule, ReactiveFormsModule, TranslatePipe, Shar...
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/credential-form/credential-form.component.ts:13:12:
+#13 32.74       13 │   imports: [CommonModule, ReactiveFormsModule, TranslatePipe, Shar...
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/credential-form/credential-form.component.ts:13:26:
+#13 32.74       13 │ ...ports: [CommonModule, ReactiveFormsModule, TranslatePipe, Sharp...
+#13 32.74          ╵                          ~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/credential-form/credential-form.component.ts:13:26:
+#13 32.74       13 │ ...ports: [CommonModule, ReactiveFormsModule, TranslatePipe, Sharp...
+#13 32.74          ╵                          ~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/date-field/date-field.component.ts:1:58:
+#13 32.74       1 │ ...{ Component, computed, input, model, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/date-field/date-field.component.ts:1:58:
+#13 32.74       1 │ ...{ Component, computed, input, model, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/date-field/date-field.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/date-field/date-field.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/date-field/date-field.component.ts:9:0:
+#13 32.74       9 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/date-field/date-field.component.ts:12:12:
+#13 32.74       12 │   imports: [CommonModule, IconComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/date-field/date-field.component.ts:12:12:
+#13 32.74       12 │   imports: [CommonModule, IconComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/drawer/drawer.component.ts:1:114:
+#13 32.74       1 │ ...t, inject, input, output, signal, viewChild } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/drawer/drawer.component.ts:1:114:
+#13 32.74       1 │ ...t, inject, input, output, signal, viewChild } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/drawer/drawer.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/drawer/drawer.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/drawer/drawer.component.ts:15:0:
+#13 32.74       15 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/drawer/drawer.component.ts:18:12:
+#13 32.74       18 │   imports: [CommonModule, TranslatePipe, IconComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/drawer/drawer.component.ts:18:12:
+#13 32.74       18 │   imports: [CommonModule, TranslatePipe, IconComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'value' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/drawer/drawer.component.ts:68:30:
+#13 32.74       68 │         this.stackTick.update(value => value + 1);
+#13 32.74          ╵                               ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'value' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/drawer/drawer.component.ts:72:30:
+#13 32.74       72 │         this.stackTick.update(value => value + 1);
+#13 32.74          ╵                               ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2322: Type 'unknown[]' is not assignable to type 'HTMLElement[]'.
+#13 32.74   Type 'unknown' is not assignable to type 'HTMLElement'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/drawer/drawer.component.ts:129:4:
+#13 32.74       129 │     return Array.from(panel.querySelectorAll<HTMLElement>(FOCUSAB...
+#13 32.74           ╵     ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'element' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/drawer/drawer.component.ts:130:26:
+#13 32.74       130 │       .filter(element => !element.hasAttribute('disabled') && ele...
+#13 32.74           ╵                           ~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'element' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/drawer/drawer.component.ts:130:62:
+#13 32.74       130 │ ...=> !element.hasAttribute('disabled') && element.tabIndex !== -1);
+#13 32.74           ╵                                            ~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/file-row/file-row.component.ts:1:84:
+#13 32.74       1 │ ... Component, computed, inject, input, output } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/file-row/file-row.component.ts:1:84:
+#13 32.74       1 │ ... Component, computed, inject, input, output } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "rxjs"
+#13 32.74 
+#13 32.74     ../shared/components/file-row/file-row.component.ts:2:33:
+#13 32.74       2 │ import { Observable, take } from 'rxjs';
+#13 32.74         ╵                                  ~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "rxjs" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module 'rxjs' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/file-row/file-row.component.ts:2:33:
+#13 32.74       2 │ import { Observable, take } from 'rxjs';
+#13 32.74         ╵                                  ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/file-row/file-row.component.ts:19:0:
+#13 32.74       19 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: changeDetection must be a member of ChangeDetectionStrategy enum from @angular/core
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/file-row/file-row.component.ts:24:19:
+#13 32.74       24 │   changeDetection: ChangeDetectionStrategy.OnPush,
+#13 32.74          ╵                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/file-row/file-row.component.ts:24:19:
+#13 32.74       24 │   changeDetection: ChangeDetectionStrategy.OnPush,
+#13 32.74          ╵                    ~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'screen' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/file-row/file-row.component.ts:63:36:
+#13 32.74       63 │ ...s.pluginHost.screens().some((screen) => screen.plugin_key === '...
+#13 32.74          ╵                                 ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'url' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/file-row/file-row.component.ts:86:15:
+#13 32.74       86 │         next: (url) => {
+#13 32.74          ╵                ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/filter-strip/filter-strip.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/filter-strip/filter-strip.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/filter-strip/filter-strip.component.ts:2:114:
+#13 32.74       2 │ ...extRender, computed, input, output, signal, } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/filter-strip/filter-strip.component.ts:12:7:
+#13 32.74       12 │ } from '@angular/core';
+#13 32.74          ╵        ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/filter-strip/filter-strip.component.ts:35:0:
+#13 32.74       35 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/filter-strip/filter-strip.component.ts:38:12:
+#13 32.74       38 │   imports: [CommonModule, TranslatePipe, IconComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/filter-strip/filter-strip.component.ts:38:12:
+#13 32.74       38 │   imports: [CommonModule, TranslatePipe, IconComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/gps-indicator/gps-indicator.component.ts:1:43:
+#13 32.74       1 │ import { Component, computed, input } from '@angular/core';
+#13 32.74         ╵                                            ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/gps-indicator/gps-indicator.component.ts:1:43:
+#13 32.74       1 │ import { Component, computed, input } from '@angular/core';
+#13 32.74         ╵                                            ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/gps-indicator/gps-indicator.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/gps-indicator/gps-indicator.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/gps-indicator/gps-indicator.component.ts:5:0:
+#13 32.74       5 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/gps-indicator/gps-indicator.component.ts:8:12:
+#13 32.74       8 │   imports: [CommonModule, TranslatePipe],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/gps-indicator/gps-indicator.component.ts:8:12:
+#13 32.74       8 │   imports: [CommonModule, TranslatePipe],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/icon/icon.component.ts:1:51:
+#13 32.74       1 │ import { Component, computed, inject, input } from '@angular/core';
+#13 32.74         ╵                                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/icon/icon.component.ts:1:51:
+#13 32.74       1 │ import { Component, computed, inject, input } from '@angular/core';
+#13 32.74         ╵                                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/platform-browser"
+#13 32.74 
+#13 32.74     ../shared/components/icon/icon.component.ts:2:39:
+#13 32.74       2 │ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+#13 32.74         ╵                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/platform-browser" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/platform-browser' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/icon/icon.component.ts:2:39:
+#13 32.74       2 │ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+#13 32.74         ╵                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/icon/icon.component.ts:21:0:
+#13 32.74       21 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/language-switcher/language-switcher.component.ts:1:41:
+#13 32.74       1 │ import { Component, inject, input } from '@angular/core';
+#13 32.74         ╵                                          ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/language-switcher/language-switcher.component.ts:1:41:
+#13 32.74       1 │ import { Component, inject, input } from '@angular/core';
+#13 32.74         ╵                                          ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/language-switcher/language-switcher.component.ts:12:0:
+#13 32.74       12 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/leave-balance-card/leave-balance-card.component.ts:1:33:
+#13 32.74       1 │ import { Component, input } from '@angular/core';
+#13 32.74         ╵                                  ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/leave-balance-card/leave-balance-card.component.ts:1:33:
+#13 32.74       1 │ import { Component, input } from '@angular/core';
+#13 32.74         ╵                                  ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/leave-balance-card/leave-balance-card.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/leave-balance-card/leave-balance-card.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/leave-balance-card/leave-balance-card.component.ts:5:0:
+#13 32.74       5 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/leave-balance-card/leave-balance-card.component.ts:8:12:
+#13 32.74       8 │   imports: [CommonModule, TranslatePipe],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/leave-balance-card/leave-balance-card.component.ts:8:12:
+#13 32.74       8 │   imports: [CommonModule, TranslatePipe],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/mobile-nav-drawer/mobile-nav-drawer.component.ts:1:59:
+#13 32.74       1 │ ... Component, computed, inject, input, output } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/mobile-nav-drawer/mobile-nav-drawer.component.ts:1:59:
+#13 32.74       1 │ ... Component, computed, inject, input, output } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/mobile-nav-drawer/mobile-nav-drawer.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/mobile-nav-drawer/mobile-nav-drawer.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/router"
+#13 32.74 
+#13 32.74     ../shared/components/mobile-nav-drawer/mobile-nav-drawer.component.ts:3:29:
+#13 32.74       3 │ import { RouterModule } from '@angular/router';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/router" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/router' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/mobile-nav-drawer/mobile-nav-drawer.component.ts:3:29:
+#13 32.74       3 │ import { RouterModule } from '@angular/router';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/mobile-nav-drawer/mobile-nav-drawer.component.ts:15:0:
+#13 32.74       15 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/mobile-nav-drawer/mobile-nav-drawer.component.ts:19:4:
+#13 32.74       19 │     CommonModule,
+#13 32.74          ╵     ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/mobile-nav-drawer/mobile-nav-drawer.component.ts:19:4:
+#13 32.74       19 │     CommonModule,
+#13 32.74          ╵     ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/mobile-nav-drawer/mobile-nav-drawer.component.ts:20:4:
+#13 32.74       20 │     RouterModule,
+#13 32.74          ╵     ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/mobile-nav-drawer/mobile-nav-drawer.component.ts:20:4:
+#13 32.74       20 │     RouterModule,
+#13 32.74          ╵     ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/month-field/month-field.component.ts:1:58:
+#13 32.74       1 │ ...{ Component, computed, input, model, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/month-field/month-field.component.ts:1:58:
+#13 32.74       1 │ ...{ Component, computed, input, model, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/month-field/month-field.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/month-field/month-field.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/month-field/month-field.component.ts:6:0:
+#13 32.74       6 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/month-field/month-field.component.ts:9:12:
+#13 32.74       9 │   imports: [CommonModule, IconComponent],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/month-field/month-field.component.ts:9:12:
+#13 32.74       9 │   imports: [CommonModule, IconComponent],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/operation-progress/operation-progress.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/operation-progress/operation-progress.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/operation-progress/operation-progress.component.ts:2:43:
+#13 32.74       2 │ import { Component, computed, input } from '@angular/core';
+#13 32.74         ╵                                            ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/operation-progress/operation-progress.component.ts:2:43:
+#13 32.74       2 │ import { Component, computed, input } from '@angular/core';
+#13 32.74         ╵                                            ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/operation-progress/operation-progress.component.ts:8:0:
+#13 32.74       8 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/operation-progress/operation-progress.component.ts:11:12:
+#13 32.74       11 │   imports: [CommonModule, TranslatePipe, BadgeComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/operation-progress/operation-progress.component.ts:11:12:
+#13 32.74       11 │   imports: [CommonModule, TranslatePipe, BadgeComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/pagination/pagination.component.ts:1:51:
+#13 32.74       1 │ import { Component, computed, input, output } from '@angular/core';
+#13 32.74         ╵                                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/pagination/pagination.component.ts:1:51:
+#13 32.74       1 │ import { Component, computed, input, output } from '@angular/core';
+#13 32.74         ╵                                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/pagination/pagination.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/pagination/pagination.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/pagination/pagination.component.ts:5:0:
+#13 32.74       5 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/pagination/pagination.component.ts:8:12:
+#13 32.74       8 │   imports: [CommonModule, TranslatePipe],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/pagination/pagination.component.ts:8:12:
+#13 32.74       8 │   imports: [CommonModule, TranslatePipe],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/period-stepper/period-stepper.component.ts:1:51:
+#13 32.74       1 │ import { Component, computed, input, output } from '@angular/core';
+#13 32.74         ╵                                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/period-stepper/period-stepper.component.ts:1:51:
+#13 32.74       1 │ import { Component, computed, input, output } from '@angular/core';
+#13 32.74         ╵                                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/period-stepper/period-stepper.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/period-stepper/period-stepper.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/period-stepper/period-stepper.component.ts:11:0:
+#13 32.74       11 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/period-stepper/period-stepper.component.ts:14:12:
+#13 32.74       14 │   imports: [CommonModule, TranslatePipe],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/period-stepper/period-stepper.component.ts:14:12:
+#13 32.74       14 │   imports: [CommonModule, TranslatePipe],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/pin-input/pin-input.component.ts:1:59:
+#13 32.74       1 │ ... Component, computed, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/pin-input/pin-input.component.ts:1:59:
+#13 32.74       1 │ ... Component, computed, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/pin-input/pin-input.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/pin-input/pin-input.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/pin-input/pin-input.component.ts:4:0:
+#13 32.74       4 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/pin-input/pin-input.component.ts:7:12:
+#13 32.74       7 │   imports: [CommonModule],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/pin-input/pin-input.component.ts:7:12:
+#13 32.74       7 │   imports: [CommonModule],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/plugin-card/plugin-card.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/plugin-card/plugin-card.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/plugin-card/plugin-card.component.ts:2:49:
+#13 32.74       2 │ import { Component, inject, input, output } from '@angular/core';
+#13 32.74         ╵                                                  ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/plugin-card/plugin-card.component.ts:2:49:
+#13 32.74       2 │ import { Component, inject, input, output } from '@angular/core';
+#13 32.74         ╵                                                  ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/plugin-card/plugin-card.component.ts:12:0:
+#13 32.74       12 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/plugin-card/plugin-card.component.ts:15:12:
+#13 32.74       15 │   imports: [CommonModule, TranslatePipe, BadgeComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/plugin-card/plugin-card.component.ts:15:12:
+#13 32.74       15 │   imports: [CommonModule, TranslatePipe, BadgeComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/request-timeline/request-timeline.component.ts:1:33:
+#13 32.74       1 │ import { Component, input } from '@angular/core';
+#13 32.74         ╵                                  ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/request-timeline/request-timeline.component.ts:1:33:
+#13 32.74       1 │ import { Component, input } from '@angular/core';
+#13 32.74         ╵                                  ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/request-timeline/request-timeline.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/request-timeline/request-timeline.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/request-timeline/request-timeline.component.ts:15:0:
+#13 32.74       15 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/request-timeline/request-timeline.component.ts:18:12:
+#13 32.74       18 │   imports: [CommonModule, TranslatePipe],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/request-timeline/request-timeline.component.ts:18:12:
+#13 32.74       18 │   imports: [CommonModule, TranslatePipe],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:1:93:
+#13 32.74       1 │ ...er, computed, inject, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:1:93:
+#13 32.74       1 │ ...er, computed, inject, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/router"
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:2:68:
+#13 32.74       2 │ ...End, Router, RouterLink, RouterLinkActive } from '@angular/router';
+#13 32.74         ╵                                                     ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/router" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/router' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:2:68:
+#13 32.74       2 │ ...End, Router, RouterLink, RouterLinkActive } from '@angular/router';
+#13 32.74         ╵                                                     ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core/rxjs-interop"
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:3:25:
+#13 32.74       3 │ import { toSignal } from '@angular/core/rxjs-interop';
+#13 32.74         ╵                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core/rxjs-interop" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core/rxjs-interop' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:3:25:
+#13 32.74       3 │ import { toSignal } from '@angular/core/rxjs-interop';
+#13 32.74         ╵                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "rxjs"
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:4:28:
+#13 32.74       4 │ import { filter, map } from 'rxjs';
+#13 32.74         ╵                             ~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "rxjs" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module 'rxjs' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:4:28:
+#13 32.74       4 │ import { filter, map } from 'rxjs';
+#13 32.74         ╵                             ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:31:0:
+#13 32.74       31 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:34:12:
+#13 32.74       34 │   imports: [RouterLink, RouterLinkActive, TranslatePipe, IconCompo...
+#13 32.74          ╵             ~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:34:12:
+#13 32.74       34 │   imports: [RouterLink, RouterLinkActive, TranslatePipe, IconCompo...
+#13 32.74          ╵             ~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:34:24:
+#13 32.74       34 │   imports: [RouterLink, RouterLinkActive, TranslatePipe, IconCompo...
+#13 32.74          ╵                         ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:34:24:
+#13 32.74       34 │   imports: [RouterLink, RouterLinkActive, TranslatePipe, IconCompo...
+#13 32.74          ╵                         ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'event' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:46:14:
+#13 32.74       46 │       filter((event): event is NavigationEnd => event instanceof N...
+#13 32.74          ╵               ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'event' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/section-nav/section-nav.component.ts:47:11:
+#13 32.74       47 │       map((event) => event.urlAfterRedirects)
+#13 32.74          ╵            ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-button/sharp-button.component.ts:1:41:
+#13 32.74       1 │ import { Component, input, output } from '@angular/core';
+#13 32.74         ╵                                          ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-button/sharp-button.component.ts:1:41:
+#13 32.74       1 │ import { Component, input, output } from '@angular/core';
+#13 32.74         ╵                                          ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-button/sharp-button.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-button/sharp-button.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-button/sharp-button.component.ts:6:0:
+#13 32.74       6 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-button/sharp-button.component.ts:9:12:
+#13 32.74       9 │   imports: [CommonModule, IconComponent],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/sharp-button/sharp-button.component.ts:9:12:
+#13 32.74       9 │   imports: [CommonModule, IconComponent],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-input/sharp-input.component.ts:1:40:
+#13 32.74       1 │ import { Component, input, model } from '@angular/core';
+#13 32.74         ╵                                         ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-input/sharp-input.component.ts:1:40:
+#13 32.74       1 │ import { Component, input, model } from '@angular/core';
+#13 32.74         ╵                                         ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-input/sharp-input.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-input/sharp-input.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/forms"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-input/sharp-input.component.ts:3:28:
+#13 32.74       3 │ import { FormsModule } from '@angular/forms';
+#13 32.74         ╵                             ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/forms" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/forms' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-input/sharp-input.component.ts:3:28:
+#13 32.74       3 │ import { FormsModule } from '@angular/forms';
+#13 32.74         ╵                             ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-input/sharp-input.component.ts:5:0:
+#13 32.74       5 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-input/sharp-input.component.ts:8:12:
+#13 32.74       8 │   imports: [CommonModule, FormsModule],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/sharp-input/sharp-input.component.ts:8:12:
+#13 32.74       8 │   imports: [CommonModule, FormsModule],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-input/sharp-input.component.ts:8:26:
+#13 32.74       8 │   imports: [CommonModule, FormsModule],
+#13 32.74         ╵                           ~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/sharp-input/sharp-input.component.ts:8:26:
+#13 32.74       8 │   imports: [CommonModule, FormsModule],
+#13 32.74         ╵                           ~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-select/sharp-select.component.ts:1:40:
+#13 32.74       1 │ import { Component, input, model } from '@angular/core';
+#13 32.74         ╵                                         ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-select/sharp-select.component.ts:1:40:
+#13 32.74       1 │ import { Component, input, model } from '@angular/core';
+#13 32.74         ╵                                         ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-select/sharp-select.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-select/sharp-select.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/forms"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-select/sharp-select.component.ts:3:28:
+#13 32.74       3 │ import { FormsModule } from '@angular/forms';
+#13 32.74         ╵                             ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/forms" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/forms' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-select/sharp-select.component.ts:3:28:
+#13 32.74       3 │ import { FormsModule } from '@angular/forms';
+#13 32.74         ╵                             ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-select/sharp-select.component.ts:7:0:
+#13 32.74       7 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-select/sharp-select.component.ts:10:12:
+#13 32.74       10 │   imports: [CommonModule, FormsModule, TranslatePipe],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/sharp-select/sharp-select.component.ts:10:12:
+#13 32.74       10 │   imports: [CommonModule, FormsModule, TranslatePipe],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-select/sharp-select.component.ts:10:26:
+#13 32.74       10 │   imports: [CommonModule, FormsModule, TranslatePipe],
+#13 32.74          ╵                           ~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/sharp-select/sharp-select.component.ts:10:26:
+#13 32.74       10 │   imports: [CommonModule, FormsModule, TranslatePipe],
+#13 32.74          ╵                           ~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-textarea/sharp-textarea.component.ts:1:40:
+#13 32.74       1 │ import { Component, input, model } from '@angular/core';
+#13 32.74         ╵                                         ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-textarea/sharp-textarea.component.ts:1:40:
+#13 32.74       1 │ import { Component, input, model } from '@angular/core';
+#13 32.74         ╵                                         ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-textarea/sharp-textarea.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-textarea/sharp-textarea.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/forms"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-textarea/sharp-textarea.component.ts:3:28:
+#13 32.74       3 │ import { FormsModule } from '@angular/forms';
+#13 32.74         ╵                             ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/forms" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/forms' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-textarea/sharp-textarea.component.ts:3:28:
+#13 32.74       3 │ import { FormsModule } from '@angular/forms';
+#13 32.74         ╵                             ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-textarea/sharp-textarea.component.ts:5:0:
+#13 32.74       5 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-textarea/sharp-textarea.component.ts:8:12:
+#13 32.74       8 │   imports: [CommonModule, FormsModule],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/sharp-textarea/sharp-textarea.component.ts:8:12:
+#13 32.74       8 │   imports: [CommonModule, FormsModule],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-textarea/sharp-textarea.component.ts:8:26:
+#13 32.74       8 │   imports: [CommonModule, FormsModule],
+#13 32.74         ╵                           ~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/sharp-textarea/sharp-textarea.component.ts:8:26:
+#13 32.74       8 │   imports: [CommonModule, FormsModule],
+#13 32.74         ╵                           ~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-toggle/sharp-toggle.component.ts:1:40:
+#13 32.74       1 │ import { Component, input, model } from '@angular/core';
+#13 32.74         ╵                                         ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-toggle/sharp-toggle.component.ts:1:40:
+#13 32.74       1 │ import { Component, input, model } from '@angular/core';
+#13 32.74         ╵                                         ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/sharp-toggle/sharp-toggle.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-toggle/sharp-toggle.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-toggle/sharp-toggle.component.ts:6:0:
+#13 32.74       6 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/sharp-toggle/sharp-toggle.component.ts:9:12:
+#13 32.74       9 │   imports: [CommonModule],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/sharp-toggle/sharp-toggle.component.ts:9:12:
+#13 32.74       9 │   imports: [CommonModule],
+#13 32.74         ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/skeleton/skeleton-card.component.ts:1:33:
+#13 32.74       1 │ import { Component, input } from '@angular/core';
+#13 32.74         ╵                                  ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/skeleton/skeleton-card.component.ts:1:33:
+#13 32.74       1 │ import { Component, input } from '@angular/core';
+#13 32.74         ╵                                  ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/skeleton/skeleton-card.component.ts:8:0:
+#13 32.74       8 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/skeleton/skeleton-table.component.ts:1:43:
+#13 32.74       1 │ import { Component, computed, input } from '@angular/core';
+#13 32.74         ╵                                            ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/skeleton/skeleton-table.component.ts:1:43:
+#13 32.74       1 │ import { Component, computed, input } from '@angular/core';
+#13 32.74         ╵                                            ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/skeleton/skeleton-table.component.ts:10:0:
+#13 32.74       10 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/skeleton/skeleton.component.ts:1:43:
+#13 32.74       1 │ import { Component, computed, input } from '@angular/core';
+#13 32.74         ╵                                            ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/skeleton/skeleton.component.ts:1:43:
+#13 32.74       1 │ import { Component, computed, input } from '@angular/core';
+#13 32.74         ╵                                            ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/skeleton/skeleton.component.ts:15:0:
+#13 32.74       15 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type 'Record<SkeletonVariant, string>'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/skeleton/skeleton.component.ts:55:60:
+#13 32.74       55 │ ...= computed(() => this.height() || DEFAULT_HEIGHT[this.variant()]);
+#13 32.74          ╵                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/tab-strip/tab-strip.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/tab-strip/tab-strip.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/tab-strip/tab-strip.component.ts:2:41:
+#13 32.74       2 │ import { Component, input, output } from '@angular/core';
+#13 32.74         ╵                                          ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/tab-strip/tab-strip.component.ts:2:41:
+#13 32.74       2 │ import { Component, input, output } from '@angular/core';
+#13 32.74         ╵                                          ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/tab-strip/tab-strip.component.ts:11:0:
+#13 32.74       11 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/tab-strip/tab-strip.component.ts:14:12:
+#13 32.74       14 │   imports: [CommonModule, TranslatePipe],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/tab-strip/tab-strip.component.ts:14:12:
+#13 32.74       14 │   imports: [CommonModule, TranslatePipe],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:1:73:
+#13 32.74       1 │ ...stListener, computed, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:1:73:
+#13 32.74       1 │ ...stListener, computed, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:15:0:
+#13 32.74       15 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:18:12:
+#13 32.74       18 │   imports: [CommonModule, TranslatePipe, IconComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:18:12:
+#13 32.74       18 │   imports: [CommonModule, TranslatePipe, IconComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'c' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:43:74:
+#13 32.74       43 │ ....order().length ? this.order() : this.columns().map((c) => c.key);
+#13 32.74          ╵                                                         ^
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'key' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:45:12:
+#13 32.74       45 │       .map((key) => this.columns().find((c) => c.key === key))
+#13 32.74          ╵             ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'c' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:45:41:
+#13 32.74       45 │       .map((key) => this.columns().find((c) => c.key === key))
+#13 32.74          ╵                                          ^
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'column' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:46:15:
+#13 32.74       46 │       .filter((column): column is TableColumnOption => Boolean(col...
+#13 32.74          ╵                ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'item' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:55:30:
+#13 32.74       55 │       ? this.hidden().filter((item) => item !== key)
+#13 32.74          ╵                               ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'c' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-columns/table-columns.component.ts:61:37:
+#13 32.74       61 │     const keys = this.ordered().map((c) => c.key);
+#13 32.74          ╵                                      ^
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/table-sort/table-sort-header.directive.ts:1:65:
+#13 32.74       1 │ ...tive, HostListener, computed, inject, input } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-sort/table-sort-header.directive.ts:1:65:
+#13 32.74       1 │ ...tive, HostListener, computed, inject, input } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-sort/table-sort-header.directive.ts:4:0:
+#13 32.74       4 │ @Directive({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/table-sort/table-sort.service.ts:1:35:
+#13 32.74       1 │ import { Injectable, signal } from '@angular/core';
+#13 32.74         ╵                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-sort/table-sort.service.ts:1:35:
+#13 32.74       1 │ import { Injectable, signal } from '@angular/core';
+#13 32.74         ╵                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-sort/table-sort.service.ts:11:0:
+#13 32.74       11 │ @Injectable({ providedIn: 'root' })
+#13 32.74          ╵ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'all' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table-sort/table-sort.service.ts:19:23:
+#13 32.74       19 │     this.state.update((all) => ({ ...all, [tableId]: { key, direct...
+#13 32.74          ╵                        ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/table/table.component.ts:1:76:
+#13 32.74       1 │ ...ateRef, contentChild, inject, input, output } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table/table.component.ts:1:76:
+#13 32.74       1 │ ...ateRef, contentChild, inject, input, output } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/table/table.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table/table.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table/table.component.ts:9:0:
+#13 32.74       9 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/table/table.component.ts:12:12:
+#13 32.74       12 │   imports: [CommonModule, TranslatePipe, IconComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/table/table.component.ts:12:12:
+#13 32.74       12 │   imports: [CommonModule, TranslatePipe, IconComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/tenant-switcher/tenant-switcher.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/tenant-switcher/tenant-switcher.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/tenant-switcher/tenant-switcher.component.ts:2:93:
+#13 32.74       2 │ ...er, computed, inject, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/tenant-switcher/tenant-switcher.component.ts:2:93:
+#13 32.74       2 │ ...er, computed, inject, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/tenant-switcher/tenant-switcher.component.ts:19:0:
+#13 32.74       19 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/tenant-switcher/tenant-switcher.component.ts:22:12:
+#13 32.74       22 │   imports: [CommonModule, TranslatePipe, IconComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/tenant-switcher/tenant-switcher.component.ts:22:12:
+#13 32.74       22 │   imports: [CommonModule, TranslatePipe, IconComponent],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'item' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/tenant-switcher/tenant-switcher.component.ts:42:22:
+#13 32.74       42 │       ? items.filter((item) =>
+#13 32.74          ╵                       ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'item' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/tenant-switcher/tenant-switcher.component.ts:47:25:
+#13 32.74       47 │     this.tenants().find((item) => item.id === this.currentTenantId...
+#13 32.74          ╵                          ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'value' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/tenant-switcher/tenant-switcher.component.ts:63:24:
+#13 32.74       63 │       this.open.update((value) => !value);
+#13 32.74          ╵                         ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/theme-switcher/theme-switcher.component.ts:1:51:
+#13 32.74       1 │ import { Component, computed, inject, input } from '@angular/core';
+#13 32.74         ╵                                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/theme-switcher/theme-switcher.component.ts:1:51:
+#13 32.74       1 │ import { Component, computed, inject, input } from '@angular/core';
+#13 32.74         ╵                                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/theme-switcher/theme-switcher.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/theme-switcher/theme-switcher.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/theme-switcher/theme-switcher.component.ts:21:0:
+#13 32.74       21 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/theme-switcher/theme-switcher.component.ts:24:12:
+#13 32.74       24 │   imports: [CommonModule, RequirePermissionDirective, TranslateDir...
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/theme-switcher/theme-switcher.component.ts:24:12:
+#13 32.74       24 │   imports: [CommonModule, RequirePermissionDirective, TranslateDir...
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/top-progress-bar/top-progress-bar.component.ts:1:41:
+#13 32.74       1 │ import { Component, inject, input } from '@angular/core';
+#13 32.74         ╵                                          ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/top-progress-bar/top-progress-bar.component.ts:1:41:
+#13 32.74       1 │ import { Component, inject, input } from '@angular/core';
+#13 32.74         ╵                                          ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/top-progress-bar/top-progress-bar.component.ts:9:0:
+#13 32.74       9 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/topbar/topbar.component.ts:1:49:
+#13 32.74       1 │ import { Component, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                  ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/topbar/topbar.component.ts:1:49:
+#13 32.74       1 │ import { Component, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                  ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/topbar/topbar.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/topbar/topbar.component.ts:2:29:
+#13 32.74       2 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/topbar/topbar.component.ts:13:0:
+#13 32.74       13 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/topbar/topbar.component.ts:17:4:
+#13 32.74       17 │     CommonModule,
+#13 32.74          ╵     ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/topbar/topbar.component.ts:17:4:
+#13 32.74       17 │     CommonModule,
+#13 32.74          ╵     ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'open' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/topbar/topbar.component.ts:47:31:
+#13 32.74       47 │     this.mobileMenuOpen.update(open => !open);
+#13 32.74          ╵                                ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/user-menu/user-menu.component.ts:1:101:
+#13 32.74       1 │ ...it, computed, inject, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/user-menu/user-menu.component.ts:1:101:
+#13 32.74       1 │ ...it, computed, inject, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/router"
+#13 32.74 
+#13 32.74     ../shared/components/user-menu/user-menu.component.ts:2:27:
+#13 32.74       2 │ import { RouterLink } from '@angular/router';
+#13 32.74         ╵                            ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/router" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/router' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/user-menu/user-menu.component.ts:2:27:
+#13 32.74       2 │ import { RouterLink } from '@angular/router';
+#13 32.74         ╵                            ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/user-menu/user-menu.component.ts:18:0:
+#13 32.74       18 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/user-menu/user-menu.component.ts:21:12:
+#13 32.74       21 │   imports: [RouterLink, LanguageSwitcherComponent, ThemeSwitcherCo...
+#13 32.74          ╵             ~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/user-menu/user-menu.component.ts:21:12:
+#13 32.74       21 │   imports: [RouterLink, LanguageSwitcherComponent, ThemeSwitcherCo...
+#13 32.74          ╵             ~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'value' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/user-menu/user-menu.component.ts:69:22:
+#13 32.74       69 │     this.open.update((value) => !value);
+#13 32.74          ╵                       ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/components/version-timeline/version-timeline.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/version-timeline/version-timeline.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/components/version-timeline/version-timeline.component.ts:2:41:
+#13 32.74       2 │ import { Component, input, output } from '@angular/core';
+#13 32.74         ╵                                          ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/version-timeline/version-timeline.component.ts:2:41:
+#13 32.74       2 │ import { Component, input, output } from '@angular/core';
+#13 32.74         ╵                                          ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/version-timeline/version-timeline.component.ts:9:0:
+#13 32.74       9 │ @Component({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/components/version-timeline/version-timeline.component.ts:12:12:
+#13 32.74       12 │   imports: [CommonModule, TranslatePipe, BadgeComponent, SharpButt...
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/components/version-timeline/version-timeline.component.ts:12:12:
+#13 32.74       12 │   imports: [CommonModule, TranslatePipe, BadgeComponent, SharpButt...
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/directives/context-menu-trigger.directive.ts:1:77:
+#13 32.74       1 │ ...tRef, HostListener, computed, inject, input } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/directives/context-menu-trigger.directive.ts:1:77:
+#13 32.74       1 │ ...tRef, HostListener, computed, inject, input } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/directives/context-menu-trigger.directive.ts:11:0:
+#13 32.74       11 │ @Directive({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/directives/require-permission.directive.ts:1:80:
+#13 32.74       1 │ ...ef, ViewContainerRef, effect, inject, input } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/directives/require-permission.directive.ts:1:80:
+#13 32.74       1 │ ...ef, ViewContainerRef, effect, inject, input } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/directives/require-permission.directive.ts:11:0:
+#13 32.74       11 │ @Directive({ selector: '[appRequirePermission]', standalone: true })
+#13 32.74          ╵ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/i18n/i18n.service.ts:1:69:
+#13 32.74       1 │ ...e, signal, computed, inject, ApplicationRef } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/i18n/i18n.service.ts:1:69:
+#13 32.74       1 │ ...e, signal, computed, inject, ApplicationRef } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common/http"
+#13 32.74 
+#13 32.74     ../shared/i18n/i18n.service.ts:2:27:
+#13 32.74       2 │ import { HttpClient } from '@angular/common/http';
+#13 32.74         ╵                            ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common/http" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common/http' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/i18n/i18n.service.ts:2:27:
+#13 32.74       2 │ import { HttpClient } from '@angular/common/http';
+#13 32.74         ╵                            ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "rxjs"
+#13 32.74 
+#13 32.74     ../shared/i18n/i18n.service.ts:3:31:
+#13 32.74       3 │ import { firstValueFrom } from 'rxjs';
+#13 32.74         ╵                                ~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "rxjs" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module 'rxjs' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/i18n/i18n.service.ts:3:31:
+#13 32.74       3 │ import { firstValueFrom } from 'rxjs';
+#13 32.74         ╵                                ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/i18n/i18n.service.ts:9:0:
+#13 32.74       9 │ @Injectable({
+#13 32.74         ╵ ~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'v' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/i18n/i18n.service.ts:136:39:
+#13 32.74       136 │         this.dictVersionSignal.update((v) => v + 1);
+#13 32.74           ╵                                        ^
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'v' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/i18n/i18n.service.ts:153:35:
+#13 32.74       153 │     this.dictVersionSignal.update((v) => v + 1);
+#13 32.74           ╵                                    ^
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/i18n/translate.directive.ts:1:61:
+#13 32.74       1 │ ...irective, ElementRef, Input, effect, inject } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/i18n/translate.directive.ts:1:61:
+#13 32.74       1 │ ...irective, ElementRef, Input, effect, inject } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/i18n/translate.directive.ts:4:0:
+#13 32.74       4 │ @Directive({
+#13 32.74         ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/i18n/translate.pipe.ts:1:44:
+#13 32.74       1 │ import { Pipe, PipeTransform, inject } from '@angular/core';
+#13 32.74         ╵                                             ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/i18n/translate.pipe.ts:1:44:
+#13 32.74       1 │ import { Pipe, PipeTransform, inject } from '@angular/core';
+#13 32.74         ╵                                             ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/i18n/translate.pipe.ts:4:0:
+#13 32.74       4 │ @Pipe({
+#13 32.74         ╵ ~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/contribution-outlet/contribution-outlet.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/contribution-outlet/contribution-outlet.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/contribution-outlet/contribution-outlet.component.ts:2:75:
+#13 32.74       2 │ ...it, computed, inject, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/contribution-outlet/contribution-outlet.component.ts:2:75:
+#13 32.74       2 │ ...it, computed, inject, input, output, signal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/contribution-outlet/contribution-outlet.component.ts:19:0:
+#13 32.74       19 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/contribution-outlet/contribution-outlet.component.ts:23:4:
+#13 32.74       23 │     CommonModule,
+#13 32.74          ╵     ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/plugin-host/contribution-outlet/contribution-outlet.component.ts:23:4:
+#13 32.74       23 │     CommonModule,
+#13 32.74          ╵     ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/module-federation-loader/module-federation-loader.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/module-federation-loader/module-federation-loader.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/module-federation-loader/module-federation-loader.component.ts:2:107:
+#13 32.74       2 │ ..., effect, inject, input, output, viewChild, } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/module-federation-loader/module-federation-loader.component.ts:12:7:
+#13 32.74       12 │ } from '@angular/core';
+#13 32.74          ╵        ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/module-federation-loader/module-federation-loader.component.ts:32:0:
+#13 32.74       32 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/module-federation-loader/module-federation-loader.component.ts:35:12:
+#13 32.74       35 │   imports: [CommonModule],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/plugin-host/module-federation-loader/module-federation-loader.component.ts:35:12:
+#13 32.74       35 │   imports: [CommonModule],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2531: Object is possibly 'null'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/module-federation-loader/module-federation-loader.component.ts:186:6:
+#13 32.74       186 │       this.shadowRoot.innerHTML = '';
+#13 32.74           ╵       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2345: Argument of type 'ShadowRoot | null' is not assignable to parameter of type 'ShadowRoot'.
+#13 32.74   Type 'null' is not assignable to type 'ShadowRoot'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/module-federation-loader/module-federation-loader.component.ts:187:34:
+#13 32.74       187 │       appendPluginShadowBaseStyle(this.shadowRoot);
+#13 32.74           ╵                                   ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2531: Object is possibly 'null'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/module-federation-loader/module-federation-loader.component.ts:189:6:
+#13 32.74       189 │       this.shadowRoot.appendChild(wrapper);
+#13 32.74           ╵       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common/http"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-host.service.ts:1:27:
+#13 32.74       1 │ import { HttpClient } from '@angular/common/http';
+#13 32.74         ╵                            ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common/http" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common/http' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-host.service.ts:1:27:
+#13 32.74       1 │ import { HttpClient } from '@angular/common/http';
+#13 32.74         ╵                            ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-host.service.ts:2:53:
+#13 32.74       2 │ import { Injectable, computed, inject, signal } from '@angular/core';
+#13 32.74         ╵                                                      ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-host.service.ts:2:53:
+#13 32.74       2 │ import { Injectable, computed, inject, signal } from '@angular/core';
+#13 32.74         ╵                                                      ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "rxjs"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-host.service.ts:3:31:
+#13 32.74       3 │ import { firstValueFrom } from 'rxjs';
+#13 32.74         ╵                                ~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "rxjs" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module 'rxjs' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-host.service.ts:3:31:
+#13 32.74       3 │ import { firstValueFrom } from 'rxjs';
+#13 32.74         ╵                                ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-host.service.ts:24:0:
+#13 32.74       24 │ @Injectable({ providedIn: 'root' })
+#13 32.74          ╵ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'slot' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-host.service.ts:45:30:
+#13 32.74       45 │     return this.slots().find((slot) => slot.slot_code === slotCode...
+#13 32.74          ╵                               ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-host.tokens.ts:1:31:
+#13 32.74       1 │ import { InjectionToken } from '@angular/core';
+#13 32.74         ╵                                ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-host.tokens.ts:1:31:
+#13 32.74       1 │ import { InjectionToken } from '@angular/core';
+#13 32.74         ╵                                ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:1:27:
+#13 32.74       1 │ import { Injectable } from '@angular/core';
+#13 32.74         ╵                            ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:2:24:
+#13 32.74       2 │ import { VERSION } from '@angular/core';
+#13 32.74         ╵                         ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:2:24:
+#13 32.74       2 │ import { VERSION } from '@angular/core';
+#13 32.74         ╵                         ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:42:27:
+#13 32.74       42 │         load: () => import('@angular/core'),
+#13 32.74          ╵                            ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle. You can also add ".catch()" here to handle this failure at run-time instead of bundle-time.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:47:23:
+#13 32.74       47 │     load: () => import('@angular/core'),
+#13 32.74          ╵                        ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:48:27:
+#13 32.74       48 │         load: () => import('@angular/common'),
+#13 32.74          ╵                            ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle. You can also add ".catch()" here to handle this failure at run-time instead of bundle-time.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:53:23:
+#13 32.74       53 │     load: () => import('@angular/common'),
+#13 32.74          ╵                        ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common/http"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:54:27:
+#13 32.74       54 │         load: () => import('@angular/common/http'),
+#13 32.74          ╵                            ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common/http" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle. You can also add ".catch()" here to handle this failure at run-time instead of bundle-time.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common/http' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:59:23:
+#13 32.74       59 │     load: () => import('@angular/common/http'),
+#13 32.74          ╵                        ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/forms"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:60:27:
+#13 32.74       60 │         load: () => import('@angular/forms'),
+#13 32.74          ╵                            ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/forms" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle. You can also add ".catch()" here to handle this failure at run-time instead of bundle-time.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/forms' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:65:23:
+#13 32.74       65 │     load: () => import('@angular/forms'),
+#13 32.74          ╵                        ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/router"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:66:27:
+#13 32.74       66 │         load: () => import('@angular/router'),
+#13 32.74          ╵                            ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/router" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle. You can also add ".catch()" here to handle this failure at run-time instead of bundle-time.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/router' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:71:23:
+#13 32.74       71 │     load: () => import('@angular/router'),
+#13 32.74          ╵                        ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/platform-browser"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:72:27:
+#13 32.74       72 │         load: () => import('@angular/platform-browser'),
+#13 32.74          ╵                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/platform-browser" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle. You can also add ".catch()" here to handle this failure at run-time instead of bundle-time.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/platform-browser' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:77:23:
+#13 32.74       77 │     load: () => import('@angular/platform-browser'),
+#13 32.74          ╵                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "rxjs"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:78:27:
+#13 32.74       78 │         load: () => import('rxjs'),
+#13 32.74          ╵                            ~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "rxjs" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle. You can also add ".catch()" here to handle this failure at run-time instead of bundle-time.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module 'rxjs' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:83:23:
+#13 32.74       83 │     load: () => import('rxjs'),
+#13 32.74          ╵                        ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "rxjs/operators"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:84:27:
+#13 32.74       84 │         load: () => import('rxjs/operators'),
+#13 32.74          ╵                            ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "rxjs/operators" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle. You can also add ".catch()" here to handle this failure at run-time instead of bundle-time.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module 'rxjs/operators' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:89:23:
+#13 32.74       89 │     load: () => import('rxjs/operators'),
+#13 32.74          ╵                        ~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-shared-runtime.service.ts:107:0:
+#13 32.74       107 │ @Injectable({ providedIn: 'root' })
+#13 32.74           ╵ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-slot/plugin-slot.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-slot/plugin-slot.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-slot/plugin-slot.component.ts:2:67:
+#13 32.74       2 │ ...nt, OnInit, computed, inject, input, output } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-slot/plugin-slot.component.ts:2:67:
+#13 32.74       2 │ ...nt, OnInit, computed, inject, input, output } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-slot/plugin-slot.component.ts:18:0:
+#13 32.74       18 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-slot/plugin-slot.component.ts:21:12:
+#13 32.74       21 │   imports: [CommonModule, TranslatePipe, PluginContributionOutletC...
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/plugin-host/plugin-slot/plugin-slot.component.ts:21:12:
+#13 32.74       21 │   imports: [CommonModule, TranslatePipe, PluginContributionOutletC...
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/web-component-loader/web-component-loader.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/web-component-loader/web-component-loader.component.ts:1:29:
+#13 32.74       1 │ import { CommonModule } from '@angular/common';
+#13 32.74         ╵                              ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/plugin-host/web-component-loader/web-component-loader.component.ts:2:107:
+#13 32.74       2 │ ..., effect, inject, input, output, viewChild, } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/web-component-loader/web-component-loader.component.ts:12:7:
+#13 32.74       12 │ } from '@angular/core';
+#13 32.74          ╵        ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/web-component-loader/web-component-loader.component.ts:21:0:
+#13 32.74       21 │ @Component({
+#13 32.74          ╵ ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+#13 32.74   Value could not be determined statically. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/web-component-loader/web-component-loader.component.ts:24:12:
+#13 32.74       24 │   imports: [CommonModule],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   Unknown reference.
+#13 32.74 
+#13 32.74     ../shared/plugin-host/web-component-loader/web-component-loader.component.ts:24:12:
+#13 32.74       24 │   imports: [CommonModule],
+#13 32.74          ╵             ~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2531: Object is possibly 'null'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/web-component-loader/web-component-loader.component.ts:109:8:
+#13 32.74       109 │         this.shadowRoot.innerHTML = '';
+#13 32.74           ╵         ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2345: Argument of type 'ShadowRoot | null' is not assignable to parameter of type 'ShadowRoot'.
+#13 32.74   Type 'null' is not assignable to type 'ShadowRoot'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/web-component-loader/web-component-loader.component.ts:110:35:
+#13 32.74       110 │         this.appendShadowBaseStyle(this.shadowRoot);
+#13 32.74           ╵                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2531: Object is possibly 'null'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/plugin-host/web-component-loader/web-component-loader.component.ts:112:8:
+#13 32.74       112 │         this.shadowRoot.appendChild(element);
+#13 32.74           ╵         ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:1:51:
+#13 32.74       1 │ import { Injectable, InjectionToken, inject } from '@angular/core';
+#13 32.74         ╵                                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:1:51:
+#13 32.74       1 │ import { Injectable, InjectionToken, inject } from '@angular/core';
+#13 32.74         ╵                                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common/http"
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:2:46:
+#13 32.74       2 │ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+#13 32.74         ╵                                               ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common/http" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common/http' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:2:46:
+#13 32.74       2 │ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+#13 32.74         ╵                                               ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "rxjs"
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:3:51:
+#13 32.74       3 │ import { Observable, catchError, throwError } from 'rxjs';
+#13 32.74         ╵                                                    ~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "rxjs" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module 'rxjs' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:3:51:
+#13 32.74       3 │ import { Observable, catchError, throwError } from 'rxjs';
+#13 32.74         ╵                                                    ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:16:0:
+#13 32.74       16 │ @Injectable({ providedIn: 'root' })
+#13 32.74          ╵ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'error' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:48:10:
+#13 32.74       48 │       if (error.status === 401 && typeof window !== 'undefined') {
+#13 32.74          ╵           ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'error' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:64:10:
+#13 32.74       64 │       if (error.error && typeof error.error === 'object' && (error...
+#13 32.74          ╵           ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'error' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:64:32:
+#13 32.74       64 │       if (error.error && typeof error.error === 'object' && (error...
+#13 32.74          ╵                                 ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'error' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:64:61:
+#13 32.74       64 │ ...error.error === 'object' && (error.error as ApiErrorResponse).c...
+#13 32.74          ╵                                 ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'error' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:65:32:
+#13 32.74       65 │         return throwError(() => error.error as ApiErrorResponse);
+#13 32.74          ╵                                 ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'error' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:77:32:
+#13 32.74       77 │       const code = codeByStatus[error.status] ?? 'INTERNAL_SERVER_...
+#13 32.74          ╵                                 ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'error' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/api.service.ts:78:48:
+#13 32.74       78 │ ...rror(() => ({ code, message: error.message } as ApiErrorRespons...
+#13 32.74          ╵                                 ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common/http"
+#13 32.74 
+#13 32.74     ../shared/services/auth-header.interceptor.ts:1:53:
+#13 32.74       1 │ ...HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+#13 32.74         ╵                                                ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common/http" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common/http' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/auth-header.interceptor.ts:1:53:
+#13 32.74       1 │ ...HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+#13 32.74         ╵                                                ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "rxjs"
+#13 32.74 
+#13 32.74     ../shared/services/auth-header.interceptor.ts:2:39:
+#13 32.74       2 │ import { catchError, throwError } from 'rxjs';
+#13 32.74         ╵                                        ~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "rxjs" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module 'rxjs' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/auth-header.interceptor.ts:2:39:
+#13 32.74       2 │ import { catchError, throwError } from 'rxjs';
+#13 32.74         ╵                                        ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'req' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/auth-header.interceptor.ts:14:57:
+#13 32.74       14 │ ... const authHeaderInterceptor: HttpInterceptorFn = (req, next) => {
+#13 32.74          ╵                                                       ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'next' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/auth-header.interceptor.ts:14:62:
+#13 32.74       14 │ ... const authHeaderInterceptor: HttpInterceptorFn = (req, next) => {
+#13 32.74          ╵                                                            ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'error' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/auth-header.interceptor.ts:38:48:
+#13 32.74       38 │ ... if (error instanceof HttpErrorResponse && error.status === 401) {
+#13 32.74          ╵                                               ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/common/http"
+#13 32.74 
+#13 32.74     ../shared/services/catalog.service.ts:1:58:
+#13 32.74       1 │ ...lient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+#13 32.74         ╵                                                ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/common/http" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common/http' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/catalog.service.ts:1:58:
+#13 32.74       1 │ ...lient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+#13 32.74         ╵                                                ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/services/catalog.service.ts:2:62:
+#13 32.74       2 │ ...jectable, InjectionToken, inject, isDevMode } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/catalog.service.ts:2:62:
+#13 32.74       2 │ ...jectable, InjectionToken, inject, isDevMode } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "rxjs"
+#13 32.74 
+#13 32.74     ../shared/services/catalog.service.ts:3:51:
+#13 32.74       3 │ import { Observable, catchError, throwError } from 'rxjs';
+#13 32.74         ╵                                                    ~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "rxjs" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module 'rxjs' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/catalog.service.ts:3:51:
+#13 32.74       3 │ import { Observable, catchError, throwError } from 'rxjs';
+#13 32.74         ╵                                                    ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/catalog.service.ts:34:0:
+#13 32.74       34 │ @Injectable({ providedIn: 'root' })
+#13 32.74          ╵ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'error' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/catalog.service.ts:100:23:
+#13 32.74       100 │       const envelope = error.error as ApiErrorResponse | null;
+#13 32.74           ╵                        ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'error' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/catalog.service.ts:113:52:
+#13 32.74       113 │ ...(() => ({ code: codeByStatus[error.status] ?? 'INTERNAL_SERVER...
+#13 32.74           ╵                                 ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/common/http' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/loading.interceptor.ts:1:34:
+#13 32.74       1 │ import { HttpInterceptorFn } from '@angular/common/http';
+#13 32.74         ╵                                   ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/services/loading.interceptor.ts:2:23:
+#13 32.74       2 │ import { inject } from '@angular/core';
+#13 32.74         ╵                        ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/loading.interceptor.ts:2:23:
+#13 32.74       2 │ import { inject } from '@angular/core';
+#13 32.74         ╵                        ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "rxjs"
+#13 32.74 
+#13 32.74     ../shared/services/loading.interceptor.ts:3:25:
+#13 32.74       3 │ import { finalize } from 'rxjs';
+#13 32.74         ╵                          ~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "rxjs" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module 'rxjs' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/loading.interceptor.ts:3:25:
+#13 32.74       3 │ import { finalize } from 'rxjs';
+#13 32.74         ╵                          ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'req' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/loading.interceptor.ts:10:54:
+#13 32.74       10 │ export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
+#13 32.74          ╵                                                       ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'next' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/loading.interceptor.ts:10:59:
+#13 32.74       10 │ export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
+#13 32.74          ╵                                                            ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/services/loading.service.ts:1:35:
+#13 32.74       1 │ import { Injectable, signal } from '@angular/core';
+#13 32.74         ╵                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/loading.service.ts:1:35:
+#13 32.74       1 │ import { Injectable, signal } from '@angular/core';
+#13 32.74         ╵                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/services/loading.service.ts:13:0:
+#13 32.74       13 │ @Injectable({ providedIn: 'root' })
+#13 32.74          ╵ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/theme/theme.service.ts:1:69:
+#13 32.74       1 │ ...e, inject, signal, computed, WritableSignal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/theme/theme.service.ts:1:69:
+#13 32.74       1 │ ...e, inject, signal, computed, WritableSignal } from '@angular/core';
+#13 32.74         ╵                                                       ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/theme/theme.service.ts:37:0:
+#13 32.74       37 │ @Injectable({
+#13 32.74          ╵ ~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'preferences' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/theme/theme.service.ts:195:13:
+#13 32.74       195 │       next: (preferences) => this.applyPreferences(preferences),
+#13 32.74           ╵              ~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/theme/ui-preferences-api.ts:1:31:
+#13 32.74       1 │ import { InjectionToken } from '@angular/core';
+#13 32.74         ╵                                ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/theme/ui-preferences-api.ts:1:31:
+#13 32.74       1 │ import { InjectionToken } from '@angular/core';
+#13 32.74         ╵                                ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module 'rxjs' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/theme/ui-preferences-api.ts:2:27:
+#13 32.74       2 │ import { Observable } from 'rxjs';
+#13 32.74         ╵                            ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/core"
+#13 32.74 
+#13 32.74     ../shared/utils/path-list-state.ts:1:35:
+#13 32.74       1 │ import { Injectable, inject } from '@angular/core';
+#13 32.74         ╵                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/core" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/core' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/utils/path-list-state.ts:1:35:
+#13 32.74       1 │ import { Injectable, inject } from '@angular/core';
+#13 32.74         ╵                                    ~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "@angular/router"
+#13 32.74 
+#13 32.74     ../shared/utils/path-list-state.ts:2:57:
+#13 32.74       2 │ ... ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
+#13 32.74         ╵                                                     ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "@angular/router" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module '@angular/router' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/utils/path-list-state.ts:2:57:
+#13 32.74       2 │ ... ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
+#13 32.74         ╵                                                     ~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] Could not resolve "rxjs"
+#13 32.74 
+#13 32.74     ../shared/utils/path-list-state.ts:3:30:
+#13 32.74       3 │ import { combineLatest } from 'rxjs';
+#13 32.74         ╵                               ~~~~~~
+#13 32.74 
+#13 32.74   You can mark the path "rxjs" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2307: Cannot find module 'rxjs' or its corresponding type declarations. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/utils/path-list-state.ts:3:30:
+#13 32.74       3 │ import { combineLatest } from 'rxjs';
+#13 32.74         ╵                               ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2354: This syntax requires an imported helper but module 'tslib' cannot be found. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/utils/path-list-state.ts:327:0:
+#13 32.74       327 │ @Injectable()
+#13 32.74           ╵ ~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7031: Binding element 'params' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/utils/path-list-state.ts:342:77:
+#13 32.74       342 │ ...rams, this.route.queryParamMap]).subscribe(([params, query]) => {
+#13 32.74           ╵                                                 ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7031: Binding element 'query' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     ../shared/utils/path-list-state.ts:342:85:
+#13 32.74       342 │ ...rams, this.route.queryParamMap]).subscribe(([params, query]) => {
+#13 32.74           ╵                                                         ~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'screen' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/app.ts:58:41:
+#13 32.74       58 │ ...s.pluginHost.screens().some((screen) => screen.plugin_key === '...
+#13 32.74          ╵                                 ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'res' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:113:13:
+#13 32.74       113 │       next: (res) => this.tenantsSignal.set((res.data?.items ?? [...
+#13 32.74           ╵              ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'item' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:113:73:
+#13 32.74       113 │ ...> this.tenantsSignal.set((res.data?.items ?? []).map((item) => ({
+#13 32.74           ╵                                                          ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:127:12:
+#13 32.74       127 │         if (res.success && res.data?.access_token && res.data.use...
+#13 32.74           ╵             ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:127:27:
+#13 32.74       127 │         if (res.success && res.data?.access_token && res.data.use...
+#13 32.74           ╵                            ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:127:53:
+#13 32.74       127 │ ...    if (res.success && res.data?.access_token && res.data.user) {
+#13 32.74           ╵                                                     ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:128:26:
+#13 32.74       128 │           this.setSession(res.data.access_token, res.data.session...
+#13 32.74           ╵                           ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:128:49:
+#13 32.74       128 │ ...ession(res.data.access_token, res.data.session_id || '', res.d...
+#13 32.74           ╵                                  ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:128:76:
+#13 32.74       128 │ ...n, res.data.session_id || '', res.data.user, res.data.refresh_...
+#13 32.74           ╵                                  ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:128:91:
+#13 32.74       128 │ ...es.data.session_id || '', res.data.user, res.data.refresh_token);
+#13 32.74           ╵                                             ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:169:12:
+#13 32.74       169 │         if (res.success && res.data?.access_token && res.data.use...
+#13 32.74           ╵             ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:169:27:
+#13 32.74       169 │         if (res.success && res.data?.access_token && res.data.use...
+#13 32.74           ╵                            ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:169:53:
+#13 32.74       169 │ ...    if (res.success && res.data?.access_token && res.data.user) {
+#13 32.74           ╵                                                     ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:170:26:
+#13 32.74       170 │           this.setSession(res.data.access_token, res.data.session...
+#13 32.74           ╵                           ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:170:49:
+#13 32.74       170 │ ...ession(res.data.access_token, res.data.session_id || '', res.d...
+#13 32.74           ╵                                  ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:170:76:
+#13 32.74       170 │ ...n, res.data.session_id || '', res.data.user, res.data.refresh_...
+#13 32.74           ╵                                  ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:170:91:
+#13 32.74       170 │ ...es.data.session_id || '', res.data.user, res.data.refresh_token);
+#13 32.74           ╵                                             ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:179:12:
+#13 32.74       179 │         if (res.success && res.data?.access_token && res.data.use...
+#13 32.74           ╵             ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:179:27:
+#13 32.74       179 │         if (res.success && res.data?.access_token && res.data.use...
+#13 32.74           ╵                            ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:179:53:
+#13 32.74       179 │ ...    if (res.success && res.data?.access_token && res.data.user) {
+#13 32.74           ╵                                                     ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:180:26:
+#13 32.74       180 │           this.setSession(res.data.access_token, res.data.session...
+#13 32.74           ╵                           ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:180:49:
+#13 32.74       180 │ ...ession(res.data.access_token, res.data.session_id || '', res.d...
+#13 32.74           ╵                                  ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:180:76:
+#13 32.74       180 │ ...n, res.data.session_id || '', res.data.user, res.data.refresh_...
+#13 32.74           ╵                                  ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:180:91:
+#13 32.74       180 │ ...es.data.session_id || '', res.data.user, res.data.refresh_token);
+#13 32.74           ╵                                             ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:189:12:
+#13 32.74       189 │         if (res.success && res.data?.access_token && res.data.use...
+#13 32.74           ╵             ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:189:27:
+#13 32.74       189 │         if (res.success && res.data?.access_token && res.data.use...
+#13 32.74           ╵                            ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:189:53:
+#13 32.74       189 │ ...    if (res.success && res.data?.access_token && res.data.user) {
+#13 32.74           ╵                                                     ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:190:26:
+#13 32.74       190 │           this.setSession(res.data.access_token, res.data.session...
+#13 32.74           ╵                           ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:190:49:
+#13 32.74       190 │ ...ession(res.data.access_token, res.data.session_id || '', res.d...
+#13 32.74           ╵                                  ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:190:76:
+#13 32.74       190 │ ...n, res.data.session_id || '', res.data.user, res.data.refresh_...
+#13 32.74           ╵                                  ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/auth.service.ts:190:91:
+#13 32.74       190 │ ...es.data.session_id || '', res.data.user, res.data.refresh_token);
+#13 32.74           ╵                                             ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2698: Spread types may only be created from object types. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/iam.service.ts:70:8:
+#13 32.74       70 │         ...res,
+#13 32.74          ╵         ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/iam.service.ts:72:13:
+#13 32.74       72 │           ...res.data,
+#13 32.74          ╵              ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/iam.service.ts:73:18:
+#13 32.74       73 │           items: (res.data?.items || []).map((permission) => ({
+#13 32.74          ╵                   ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'permission' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/iam.service.ts:73:46:
+#13 32.74       73 │           items: (res.data?.items || []).map((permission) => ({
+#13 32.74          ╵                                               ~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2698: Spread types may only be created from object types. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/iam.service.ts:108:8:
+#13 32.74       108 │         ...res,
+#13 32.74           ╵         ~~~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/iam.service.ts:110:13:
+#13 32.74       110 │           ...res.data,
+#13 32.74           ╵              ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS18046: 'res' is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/iam.service.ts:111:18:
+#13 32.74       111 │           items: (res.data?.items || []).map((user) => ({
+#13 32.74           ╵                   ~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS7006: Parameter 'user' implicitly has an 'any' type. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/core/services/iam.service.ts:111:46:
+#13 32.74       111 │           items: (res.data?.items || []).map((user) => ({
+#13 32.74           ╵                                               ~~~~
+#13 32.74 
+#13 32.74 
+#13 32.74 ✘ [ERROR] TS2571: Object is of type 'unknown'. [plugin angular-compiler]
+#13 32.74 
+#13 32.74     src/app/features/apps/plugin-screen-host.component.ts:177:9:
+#13 32.74       177 │     if (!this.permissionChecker(match.permission)) {
+#13 32.74           ╵          ~~~~~~~~~~~~~~~~~~~~~~
+#13 32.74 
+#13 32.74 
+#13 ERROR: process "/bin/sh -c cd src/frontend/web && npm run build -- --configuration production" did not complete successfully: exit code: 1
+------
+ > [build 7/7] RUN cd src/frontend/web && npm run build -- --configuration production:
+32.74           ╵                                               ~~~~
+32.74 
+32.74 
+32.74 ✘ [ERROR] TS2571: Object is of type 'unknown'. [plugin angular-compiler]
+32.74 
+32.74     src/app/features/apps/plugin-screen-host.component.ts:177:9:
+32.74       177 │     if (!this.permissionChecker(match.permission)) {
+32.74           ╵          ~~~~~~~~~~~~~~~~~~~~~~
+32.74 
+32.74 
+------
+Dockerfile.web:13
+--------------------
+  11 |     COPY src/frontend/shared ./src/frontend/shared
+  12 |     
+  13 | >>> RUN cd src/frontend/web && npm run build -- --configuration production
+  14 |     
+  15 |     FROM nginx:1.27-alpine
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c cd src/frontend/web && npm run build -- --configuration production" did not complete successfully: exit code: 1
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/30oinljud0bup0aj075069yze

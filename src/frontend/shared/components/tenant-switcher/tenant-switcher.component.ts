@@ -25,6 +25,8 @@ export interface TenantSwitcherItem {
 export class TenantSwitcherComponent {
   private host = inject(ElementRef<HTMLElement>);
 
+  /** Stable id prefix for the trigger, panel, search and tenant options. */
+  hostId = input<string>('');
   tenants = input<TenantSwitcherItem[]>([]);
   currentTenantId = input<string | null>(null);
   disabled = input(false);

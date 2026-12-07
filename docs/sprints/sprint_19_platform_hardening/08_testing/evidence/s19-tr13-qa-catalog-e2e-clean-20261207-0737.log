@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 [desktop-chromium] › tests\catalog-journey.e2e.ts:39:3 › Sprint 19 real catalog journey › lists, filters, sorts (state/F5/Back/Forward) and propagates a W3C trace (23.6s)
+  ok 2 [mobile-chromium] › tests\catalog-journey.e2e.ts:39:3 › Sprint 19 real catalog journey › lists, filters, sorts (state/F5/Back/Forward) and propagates a W3C trace (13.6s)
+
+  2 passed (40.7s)
+PIPELINE_EXIT=0

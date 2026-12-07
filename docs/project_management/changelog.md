@@ -6,6 +6,72 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 19 — TR 1.7: đóng 5 AC Partial, 32/32 AC Pass, 0 bug mở (2026-12-07)
+
+- **AC-S19-12**: gateway proto compat **2/2** (legacy v1 + unknown fields → gateway hiện tại; v2 client → legacy v1 in-process) + gRPC **5/5**, module **7/7** sau test-isolation fix; giới hạn legacy binary mô phỏng.
+- **AC-S19-19**: Light DOM rollback **12/12**, route/query/data/marker giữ nguyên, `reloadCount=0`, 0 console desktop+mobile.
+- **AC-S19-21**: `op:route-change` v2/v1 trên app thật **2/2**; chặn `javascript:`/traversal/query key xấu, URL/rows không đổi; fix `plugin-route.ts` xác nhận.
+- **AC-S19-24**: Node **24.15.0** pins/engines/lockfile/CI khớp; `npm ci` CLI/web/mobile exit 0; CLI 11/11; web/mobile build exit 0.
+- **AC-S19-28**: office **679/0**; PDF E2E **8/8** (progress/cancel/recovery, oversize i18n, decrypt abort), 10 ảnh.
+- **Regression**: full suite **323/0/0/0 — BUILD SUCCESS** (15m39s, PostgreSQL/Redis thật, OCI 4/4); build **11/11**; strict ID **1.398/0**; DOM 8+3 **0 trùng**; OTel tái sử dụng.
+- **Gate**: QA `TR-S19-001` 1.7 **PASS 32/32 AC**, 0 Critical/High/Medium/Low; PM `REV-S19-001` 1.5 **ĐẠT kỹ thuật**; `TASK-560` backlog Sprint 20; customer acceptance Pending; không commit/push.
+
+### Sprint 19 — TR 1.6: BUG-306 Resolved, OTel full-chain + Kafka tenant PASS, 0 open (2026-12-07)
+
+- **BUG-306/AC-S19-23**: codemod 98 template/1.205 mount/1.212 attribute, strict audit **1.220→0** (1.398 mount), idempotent; build web/mobile/9 plugin **11/11**; DOM 8 web + 3 Ionic **0 trùng ID/0 console**; `BUG-306` Resolved.
+- **OTel/AC-S19-31/32**: web trace `c8a40e…` **72 span/10 check** (browser→Core→plugin→gRPC→PostgreSQL/Redis) + QA rerun `12c8d437…` **98 span**; Kafka tenant `6b1d9e…` **14/14** với producer/consumer `tenant_id/plugin_key/query_id`; `TASK-575` Done.
+- **Full suite**: 1.5 đỏ 323/1 do `OutboxRelayDlqTest` test-config; fix một dòng, `BUG-310` Resolved; retest 1.6 **323/0/0/0 — BUILD SUCCESS** (15m51s, PostgreSQL/Redis thật, OCI 4/4).
+- **Gate**: QA `TR-S19-001` 1.6 **PASS**; PM `REV-S19-001` 1.4 **ĐẠT kỹ thuật**; 0 Critical/High/Medium/Low; `TASK-560` backlog Sprint 20; customer acceptance Pending; không commit/push.
+
+### Sprint 19 — TR 1.4: G2 job tenancy PASS, OTel 7 span plugin→gateway→DB/Redis, Kafka Partial (2026-12-07)
+
+- **G2**: 5 job nền bọc `TenantJpaContext` (platform `__shared__`, workflow từng tenant, fail-closed); `BackgroundJobTenantContextTest` 7/7 + job tests 7/7 — **14/14 PASS**. `%dedicated-jpa` vẫn opt-in; dashboard/restore staging backlog Sprint 20.
+- **OTel fallback**: trace `c1b2c3d4e5f60718293a4b5c6d7e8f90` — **7 span** plugin HTTP server → Redis `get` x2 + `setex` + plugin gRPC client → gateway gRPC server → gateway PostgreSQL; QA rerun `e1b2c3d4…` 7 span. **Kafka producer span chưa có runtime evidence**, Web/Core full causal chưa chạy lại → AC-S19-31/32 Partial; `TASK-575` chưa đóng.
+- **Full suite**: **323 tests / 0 failures / 0 errors / 0 skipped — BUILD SUCCESS** (18:34) trên `openerp_test` drop/recreate, PostgreSQL/Redis thật, OCI **4/4**; lần clean đầu có 1 flake `OutboxRlsIsolationTest`, targeted 5/5 hai lần.
+- **Gate**: QA `TR-S19-001` 1.4 **PASS (có ngoại lệ)**; PM `REV-S19-001` 1.3 **ĐẠT kỹ thuật có ngoại lệ**; 0 Critical/High; Medium `BUG-306`; customer acceptance Pending; không commit/push.
+
+### Sprint 19 — TR 1.3: G2/G3/G4/G6/G7 PASS, OTel full-chain Partial (2026-12-07)
+
+- **Kết quả**: full backend suite **316 tests / 0 failures / 0 errors / 1 skipped — BUILD SUCCESS** (31:01, PostgreSQL/Redis thật, không H2); skip có điều kiện `OciRegistryClientTest`, retest riêng **4/4 PASS** khi bật registry.
+- **G2**: JPA/EntityManager Database-per-Tenant opt-in `%dedicated-jpa`; resolver/connection provider, dedicated pool, provisioning Flyway, health, backup/restore, fail-closed; `TenantJpaRoutingTest` 5/5 + `TenantDatabaseProvisioningTest` 1/1.
+- **G3**: gateway 2 replica + PDB; kill pod thật trên kind, Service còn 1 endpoint, pod còn lại phục vụ health/ping/execute, recovery 2/2 — **FAILOVER_PASS**.
+- **G4**: Kafka production acks/idempotence/retry/DLQ/retention + Micrometer; `OutboxKafkaProductionTest` 1/1, `OutboxKafkaRelayTest` 1/1, `OutboxRelayDlqTest` 1/1.
+- **G6/G7**: `BUG-309` fixed, catalog journey **2/2**; PDF AES-128 Playwright **2/2** desktop/mobile correct/wrong password, 6 ảnh, 0 application console/overflow.
+- **BUG-301 upgrade path**: `V10.2.1` dọn policy non-canonical trên DB đã migrate; 8→6 policy/0 PUBLIC; probe leak 1→0; test fresh + upgrade **10/10 PASS** hai lần; `BUG-301` Resolved.
+- **OTel**: Core → Gateway cùng trace id `d6f70f6a...`, parent-child, attributes tenant/plugin/query; **plugin container + Kafka span chưa có** → AC-S19-31 Partial; `TASK-575` giữ In Progress.
+- **Tồn đọng**: `BUG-306` Medium (ID backlog Sprint 20, owner `REFACTOR-3`); `BUG-307`/`BUG-309` Resolved; `TASK-560` ops dashboard/staging restore để Sprint 20; 5 job nền cần bọc request context trước khi bật `dedicated-jpa` production.
+- **Gate**: QA `TR-S19-001` 1.3 **PASS (có ngoại lệ)**; PM `REV-S19-001` 1.2 **ĐẠT kỹ thuật có ngoại lệ**; customer acceptance Pending; không commit/push.
+
+### Sprint 19 — Close-out kỹ thuật: QA 1.2 PASS có ngoại lệ, PM DoD ĐẠT kỹ thuật (2026-12-07)
+
+- **Kết quả**: full backend suite **308/308 PASS** (PostgreSQL/Redis thật, không H2); G5 runtime **10/10**; G8 Playwright harness 10/10 + login 6/6 + catalog journey 2/2; K8s kind smoke **PASS** (đã teardown); OCI local PASS; OTel trace HTTP/Core/Redis có `trace_id`/`tenant_id`/`plugin_key`/`query_id` (partial); PDFBox backend 25/25 + office 679/679 + PDF worker PASS; Verdaccio publish/install PASS, CLI 0.1.1.
+- **Bug**: `BUG-301` High **Resolved**; 0 Critical/High. Medium backlog `BUG-306` (1.220 IDs), `BUG-307` (browser PDF E2E), `BUG-309` (catalog sort UI). `BUG-302/303/304/305/308` Resolved.
+- **Gate**: QA `TR-S19-001` 1.2 **PASS (có ngoại lệ)**; PM `REV-S19-001` 1.1 **ĐẠT kỹ thuật**; customer acceptance Pending; không commit/push.
+- **Giới hạn**: DBT JPA route chưa triển khai; OTel chưa full Web/Gateway/Plugin/DB/Kafka; gateway 2-replica failover chưa deploy; browser E2E PDF mã hóa chưa chạy; 1.220 consumer ID còn thiếu.
+
+### Sprint 19 — Thực thi 8 nhóm Platform Hardening (Owner-directed, 2026-12-07)
+
+- **Trạng thái**: code + cấu hình + test hiện thực trong working tree; `CONF-S19-001` **Owner-directed implementation**, `SOL/ADR/DES` + `IMP-S19-001` **Implementation Baseline (Self-reviewed) 1.0**; QA/PM DoD/customer acceptance **Pending**.
+- **G1**: `TenantBaseEntity`, RLS generic `V10.0.0`, role `openerp_app` NOBYPASSRLS, `TenantGucFilter`/`TenantGucSupport`; 24/24 test targeted PASS trên DB fresh.
+- **G2**: read/write datasource, `ReadQueryExecutor`, replica streaming, PgBouncer transaction pooling, `tenant_database_registry`; `ReadWriteRoutingTest`/`TenantDatasourceResolverTest` PASS.
+- **G3**: module `src/plugin-gateway` + Core proxy; gRPC tests **5/5** PASS.
+- **G4**: `event_outbox`/checkpoint, relay Kafka retry/DLQ, OTP/welcome after commit, cache invalidation `plugin-sdk`; 12/12 outbox tests + SDK 4/4 PASS.
+- **G5/G6**: shared singleton runtime + Open Shadow DOM (feature flag), List State/route-change v2, `ErrorCode` enum TS parity 99 mã, stable ID API, Node 24.15.0, `npm pack` CLI/UI SDK; Web/Mobile/Catalog/Employee build PASS, i18n strict 100%.
+- **G7**: PDF worker/OffscreenCanvas + main-thread fallback + WASM/server adapter, configurable file limit, controlled encrypted PDF error; office 679/679, PDF worker QA PASS.
+- **G8**: Playwright dual-mode 12 PASS/2 skipped, OCI push/pull PASS; K8s deploy BLOCKED (không cluster), OTel collector thật chưa kiểm, WASM decryptor thật chưa có.
+- **Backend full suite**: **299/299 PASS, 0 failure/0 error** trên PostgreSQL/Redis thật (`openerp_test_s19_fix`, không H2); fix audit DENIED rollback, platform account allowlist, plugin provisioning role riêng, bundle transaction suspend, test-resource isolation.
+- **QA/DoD**: `TR-S19-001` 1.1 **FAIL/Withheld** (9 ảnh, full suite PASS nhưng còn `BUG-301` High + `BUG-306/307/308` Medium, K8s/OTel Blocked); `REV-S19-001` 1.0 **KHÔNG ĐẠT DoD**; Sprint 19 chưa đóng, chưa có customer acceptance. BUG-302/303/304/305 đã `Resolved (QA retest)`.
+- **Không commit/push**. Chi tiết item/handoff: `docs/sprints/sprint_19_platform_hardening/07_items/`; QA canonical `TR-S19-001` chưa ban hành.
+
+### Sprint 19 — Khởi tạo Platform Hardening: Pack 00–07 draft, gate Pending (2026-12-06)
+
+- **Mở Sprint 19** `sprint_19_platform_hardening` theo goal trực tiếp của Chủ dự án ngày 2026-12-06, baseline `develop` commit `e6be3e9d`; 8 nhóm cải tiến nền tảng: RLS + `TenantBaseEntity` + tenant GUC; Read/Write datasource + PgBouncer + Database-per-Tenant; Plugin Data Gateway độc lập; Outbox/Kafka/cache invalidation; shared MFE runtime + Open Shadow DOM; List State/route-change/`ErrorCode`/`#id`/Node/SDK; PDF Worker/WASM; Playwright/K8s smoke/OTel.
+- **BA**: [RAW-S19-001](../sprints/sprint_19_platform_hardening/01_raw_notes/01_RAW-S19-001_platform_hardening_requirements.md), [ANL-S19-001](../sprints/sprint_19_platform_hardening/02_analysis/01_ANL-S19-001_platform_hardening_analysis.md), [BENCH-S19-001](../sprints/sprint_19_platform_hardening/03_benchmarks/01_BENCH-S19-001_platform_hardening_benchmarks.md), [CONF-S19-001](../sprints/sprint_19_platform_hardening/04_confirmation/01_CONF-S19-001_sprint_19_scope_and_ac.md) 0.9 Draft — Pending owner sign-off; 32 AC, 14 câu hỏi owner.
+- **Architect**: [SOL-S19-001](../sprints/sprint_19_platform_hardening/05_solutions/01_SOL-S19-001_platform_hardening_solution.md), [SOL-S19-002](../sprints/sprint_19_platform_hardening/05_solutions/02_SOL-S19-002_tranche_2_3_roadmap.md), ADR-S19-001…004, DES-ARCH/DB/API/UI Tranche 1 — tất cả Draft (Provisional) 0.1, chưa Design ready.
+- **PM**: cấp 36 item (`FEAT-54`…`FEAT-64`, `TASK-554`…`TASK-575`, `REFACTOR-1`…`REFACTOR-3`); Tranche 1 Blocked chờ CONF/design review; cập nhật reading guide, task board, docs/README, developer reading guide, work log.
+- **Kiểm chứng**: `check-docs` Sprint 19 PASS (51 file, 284 link, 0 lỗi); repo-wide PASS (49 entrypoint, 1.718 link, 0 lỗi).
+- **Gate**: Scope approval, Design ready, QA, PM DoD, Customer acceptance, Closure đều Pending; không code/không TR, không tuyên bố Done/PASS/Approved. Không commit/push.
+
 ### Sprint 16 — UI remediation hoàn tất: QA 4.3 PASS, PM DoD 2.0 (2026-12-06)
 
 - **Kết quả**: [`TR-S16-001` 4.3](../sprints/sprint_16_plugin_document_template/08_testing/01_TR-S16-001_sprint_16_qa.md) **PASS**, 0 `Critical`/`High`/`Medium`/`Low` mở; [`REV-S16-001` 2.0](../sprints/sprint_16_plugin_document_template/09_review/01_REV-S16-001_sprint_16_dod_review.md) **PM DoD PASS — Ready for Owner Acceptance**; Sprint 16 chưa đóng, chờ Chủ dự án nghiệm thu.

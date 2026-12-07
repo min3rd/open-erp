@@ -14,6 +14,10 @@ export interface PluginHostScreen {
   exposed_module?: string;
   platforms?: string[];
   read_only?: boolean;
+  /** Host mount isolation; defaults to Light DOM for older manifests. */
+  isolation?: 'shadow' | 'light';
+  /** Optional framework major declared by the plugin for runtime negotiation. */
+  framework_version?: string;
 }
 
 /** A component contributed by a plugin into a core- or plugin-hosted slot. */
@@ -31,6 +35,8 @@ export interface PluginHostContribution {
   permission?: string;
   order?: number;
   contract_version: string;
+  /** Optional framework major declared by the plugin for runtime negotiation. */
+  framework_version?: string;
 }
 
 export interface PluginHostSlot {
@@ -89,3 +95,15 @@ export interface PluginRuntimeSession {
   expires_in_seconds: number;
   entry: string;
 }
+
+// Route payload types live in their own module; re-exported here so loaders
+// can keep importing the host model alongside the host contract.
+export type {
+  PluginRouteChangePayload,
+  PluginRouteChangeV1,
+  PluginRouteChangeV2,
+  PluginRouteErrorCode,
+  PluginRouteSource,
+  PluginRouteTarget,
+  PluginRouteValidation,
+} from './plugin-route';

@@ -1,0 +1,11 @@
+[WebServer] 
+[WebServer]   [WebServer] harness\runtime.bundle.js  2.1mb
+[WebServer] 
+[WebServer] Done in 494ms
+
+Running 2 tests using 2 workers
+
+  ok 1 [mobile-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids (6.3s)
+  ok 2 [desktop-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids (7.8s)
+
+  2 passed (10.7s)

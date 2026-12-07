@@ -1,0 +1,105 @@
+
+  plugins\office-webapp\web\.tmp\qa-pdf-engine-check.mjs  111.9kb
+
+Done in 35ms
+[node] engine contract PASS {
+  engine: 'main-thread',
+  encrypted: 'OFFICE_PDF_ENCRYPTED_REQUIRES_ENGINE',
+  wasm: 'OFFICE_PDF_ENGINE_UNAVAILABLE',
+  server: 'OFFICE_PDF_ENGINE_UNAVAILABLE',
+  openMs: 12.4,
+  firstPageTextMs: 11.8
+}
+[browser] worker raw {
+  engine: 'client-worker',
+  decrypt: 'false',
+  readyMs: 3207,
+  pageCount: 546,
+  dropAt: 4530,
+  longTaskCount: 2,
+  longTasks: [
+    { start: 4549.800000000745, duration: 181, name: 'self' },
+    { start: 6682.60000000149, duration: 74, name: 'self' }
+  ],
+  maxLongTaskMs: 181,
+  maxFrameGapMs: 166.6,
+  textRuns: 24,
+  canvasCount: 1,
+  canvas: { width: 816, height: 1056 },
+  pixels: { scanned: 102400, nonWhite: 11031 },
+  errorCode: '',
+  errorMessage: '',
+  passwordPanel: false,
+  passwordInputs: 0,
+  storedPasswords: 0,
+  url: ''
+}
+[browser] worker large PASS {
+  engine: 'client-worker',
+  readyMs: 3207,
+  maxLongTaskMs: 181,
+  maxFrameGapMs: 166.6,
+  textRuns: 24
+}
+[browser] main-thread raw {
+  engine: 'main-thread',
+  decrypt: 'false',
+  readyMs: 3446,
+  pageCount: 546,
+  dropAt: 3469,
+  longTaskCount: 7,
+  longTasks: [
+    { start: 3488.5, duration: 1029, name: 'self' },
+    { start: 5479.300000000745, duration: 221, name: 'self' },
+    { start: 5703.300000000745, duration: 71, name: 'self' },
+    { start: 5774.300000000745, duration: 143, name: 'self' },
+    { start: 6007.300000000745, duration: 81, name: 'self' },
+    { start: 6125.800000000745, duration: 69, name: 'self' },
+    { start: 6377.60000000149, duration: 71, name: 'self' }
+  ],
+  maxLongTaskMs: 1029,
+  maxFrameGapMs: 1016.7,
+  textRuns: 24,
+  canvasCount: 1,
+  canvas: { width: 816, height: 1056 },
+  pixels: { scanned: 102400, nonWhite: 11031 },
+  errorCode: '',
+  errorMessage: '',
+  passwordPanel: false,
+  passwordInputs: 0,
+  storedPasswords: 0,
+  url: ''
+}
+[browser] main-thread large PASS {
+  engine: 'main-thread',
+  readyMs: 3446,
+  maxLongTaskMs: 1029,
+  maxFrameGapMs: 1016.7
+}
+[browser] encrypted controlled error PASS {
+  code: 'OFFICE_PDF_ENCRYPTED_REQUIRES_ENGINE',
+  message: 'Tệp PDF được mã hóa. Trình duyệt hiện chưa có bộ giải mã PDF khả dụng; vui lòng ',
+  passwordPanel: false
+}
+[browser] configurable size limit PASS { error: 'Tệp vượt quá dung lượng cho phép.' }
+
+G7 PDF worker QA PASS
+{
+  "result": "PASS",
+  "comparison": {
+    "maxLongTaskMs": {
+      "worker": 181,
+      "mainThread": 1029
+    },
+    "maxFrameGapMs": {
+      "worker": 166.6,
+      "mainThread": 1016.7
+    },
+    "readyMs": {
+      "worker": 3207,
+      "mainThread": 3446
+    }
+  },
+  "consoleErrors": 0,
+  "evidence": "D:\\Projects\\open-erp\\plugins\\office-webapp\\web\\.tmp\\qa-pdf-worker\\qa-pdf-worker.json"
+}

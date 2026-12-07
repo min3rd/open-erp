@@ -1,0 +1,43 @@
+[smoke-k8s] Manifest validation: 11 objects (Deployment, Job, Namespace, Service)
+[smoke-k8s] Ensuring namespace openerp-smoke
+[smoke-k8s] Ensuring smoke Secret openerp-smoke-secrets (values not logged)
+[smoke-k8s] Applying smoke manifests
+namespace/openerp-smoke configured
+service/backend-dev created
+service/openerp-backend-svc created
+service/openerp-smoke-postgres created
+service/openerp-smoke-redis created
+service/openerp-web-svc created
+deployment.apps/openerp-backend created
+deployment.apps/openerp-smoke-postgres created
+deployment.apps/openerp-smoke-redis created
+deployment.apps/openerp-web created
+job.batch/openerp-smoke-probe created
+[smoke-k8s] Waiting for deployment/openerp-smoke-postgres
+[smoke-k8s] Waiting for deployment/openerp-smoke-redis
+[smoke-k8s] Waiting for deployment/openerp-backend
+[smoke-k8s] Waiting for deployment/openerp-web
+[smoke-k8s] Waiting for smoke probe Job
+curl: (7) Failed to connect to openerp-backend-svc port 8080 after 2 ms: Could not connect to server
+curl: (7) Failed to connect to openerp-backend-svc port 8080 after 1 ms: Could not connect to server
+curl: (7) Failed to connect to openerp-backend-svc port 8080 after 1 ms: Could not connect to server
+curl: (7) Failed to connect to openerp-backend-svc port 8080 after 1 ms: Could not connect to server
+curl: (7) Failed to connect to openerp-backend-svc port 8080 after 3 ms: Could not connect to server
+curl: (7) Failed to connect to openerp-backend-svc port 8080 after 9 ms: Could not connect to server
+curl: (7) Failed to connect to openerp-backend-svc port 8080 after 1 ms: Could not connect to server
+curl: (7) Failed to connect to openerp-backend-svc port 8080 after 1 ms: Could not connect to server
+curl: (7) Failed to connect to openerp-backend-svc port 8080 after 1 ms: Could not connect to server
+OK: backend liveness
+OK: backend readiness
+OK: web shell served
+OK: backend auth error envelope
+OK: web proxy to backend
+SMOKE PASS: backend live/ready, web shell, auth error envelope and web proxy verified
+NAME                                      READY   STATUS      RESTARTS      AGE     IP           NODE                          NOMINATED NODE   READINESS GATES
+openerp-backend-786b9cb577-wxm9x          1/1     Running     1 (74s ago)   2m23s   10.244.0.5   openerp-smoke-control-plane   <none>           <none>
+openerp-smoke-postgres-7f87b8995f-cz6mx   1/1     Running     0             2m23s   10.244.0.6   openerp-smoke-control-plane   <none>           <none>
+openerp-smoke-probe-plxs6                 0/1     Completed   0             2m21s   10.244.0.9   openerp-smoke-control-plane   <none>           <none>
+openerp-smoke-redis-66868fd4b4-k9mfd      1/1     Running     0             2m23s   10.244.0.7   openerp-smoke-control-plane   <none>           <none>
+openerp-web-6875987f76-sgt4s              1/1     Running     0             2m22s   10.244.0.8   openerp-smoke-control-plane   <none>           <none>
+[smoke-k8s] RESULT: PASS - cluster smoke completed in namespace openerp-smoke
+[smoke-k8s] Keeping namespace openerp-smoke and cluster state (--keep).

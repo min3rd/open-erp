@@ -21,7 +21,7 @@
         {{ 'DASHBOARD_WELCOME' | translate:{ name: auth.user()?.full_name || auth.user()?.email } }}
       </h1>
       <div class="flex items-center gap-2 mt-1.5">
-        <app-badge [variant]="badgeInfo">{{ auth.user()?.rbac_role || auth.user()?.role }}</app-badge>
+        <app-badge [badgeId]="'mobile-dashboard-badge-1'" [variant]="badgeInfo">{{ auth.user()?.rbac_role || auth.user()?.role }}</app-badge>
         <span class="text-[11px] text-muted truncate">
           {{ auth.user()?.tenant_name }}
         </span>
@@ -33,11 +33,11 @@
 
       <div class="mt-3 space-y-2">
         @if (canBrowseCatalog()) {
-          <app-sharp-button [fullWidth]="true" [variant]="buttonSecondary" (clicked)="openCatalog()">
+          <app-sharp-button [buttonId]="'mobile-dashboard-btn-1'" [fullWidth]="true" [variant]="buttonSecondary" (clicked)="openCatalog()">
             {{ 'CATALOG_BROWSE_TITLE' | translate }}
           </app-sharp-button>
         }
-        <app-sharp-button [fullWidth]="true" (clicked)="openAccount()">
+        <app-sharp-button [buttonId]="'mobile-dashboard-btn-2'" [fullWidth]="true" (clicked)="openAccount()">
           {{ 'ACCOUNT_DRAWER_TITLE' | translate }}
         </app-sharp-button>
       </div>

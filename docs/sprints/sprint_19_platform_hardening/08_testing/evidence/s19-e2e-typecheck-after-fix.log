@@ -1,0 +1,4 @@
+
+> @open-erp/e2e@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.runtime-proof.json
+

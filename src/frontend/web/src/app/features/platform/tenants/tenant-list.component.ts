@@ -26,7 +26,7 @@ import {
 import { PlatformService } from '../../../core/services/platform.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ImpersonationService } from '../../../core/services/impersonation.service';
-import { PathListState, PathListStateService } from '@shared';
+import { ListState, ListStateOptions, PathListStateService } from '@shared';
 import { TenantQuotaDrawerComponent } from './tenant-quota-drawer.component';
 import { ImpersonateConfirmDrawerComponent } from './impersonate-confirm-drawer.component';
 
@@ -85,7 +85,7 @@ export class TenantListComponent implements OnInit {
 
   private loadedListKey = '';
   private loadedDrawerKey = '';
-  private currentState: PathListState | null = null;
+  private currentState: ListState | null = null;
 
   readonly columns: TableColumn[] = [
     { key: 'name', labelKey: 'PLATFORM_TENANT_COL_NAME' },
@@ -112,7 +112,7 @@ export class TenantListComponent implements OnInit {
     this.listState.bind('/platform/tenants', (state, keyword) => this.applyState(state, keyword));
   }
 
-  private applyState(state: PathListState, keyword: string): void {
+  private applyState(state: ListState, keyword: string): void {
     this.page.set(state.page - 1);
     this.size.set(state.pageSize);
     this.keyword.set(keyword);
@@ -126,7 +126,7 @@ export class TenantListComponent implements OnInit {
     this.applySelection(state);
   }
 
-  private applySelection(state: PathListState): void {
+  private applySelection(state: ListState): void {
     const drawerKey = `${state.mode}|${state.id ?? ''}`;
     if (drawerKey !== this.loadedDrawerKey) {
       this.loadedDrawerKey = drawerKey;
@@ -149,8 +149,12 @@ export class TenantListComponent implements OnInit {
     }
   }
 
-  private updateState(patch: Partial<PathListState>, keyword?: string | null): void {
-    this.listState.set(patch, keyword);
+  private updateState(
+    patch: Partial<ListState>,
+    keyword?: string | null,
+    options: ListStateOptions = {},
+  ): void {
+    void this.listState.set(patch, keyword, undefined, options);
   }
 
   load() {
@@ -184,11 +188,17 @@ export class TenantListComponent implements OnInit {
   }
 
   applyFilters() {
-    this.updateState({ page: 1, id: null, mode: 'list' }, this.keyword());
+    // Search is a continuous action: replace history instead of one entry per
+    // debounce/Enter (ADR-S19-004 2.1).
+    this.updateState({ page: 1, id: null, mode: 'list' }, this.keyword(), { history: 'replace' });
   }
 
   resetFilters() {
-    this.updateState({ filter: 'all', sort: '-', pageSize: 20, page: 1, id: null, mode: 'list' }, '');
+    this.updateState(
+      { filter: 'all', sort: '-', pageSize: 20, page: 1, id: null, mode: 'list' },
+      '',
+      { history: 'replace' },
+    );
   }
 
   changePage(nextPage: number) {
@@ -232,26 +242,26 @@ export class TenantListComponent implements OnInit {
     }
     return [
       {
-        id: 'quota',
+        id: 'platform-tenant-list-context-menu-quota',
         labelKey: 'PLATFORM_TENANT_QUOTA_BTN',
         icon: IconName.GRID,
         action: () => this.openQuota(tenant)
       },
       {
-        id: 'impersonate',
+        id: 'platform-tenant-list-context-menu-impersonate',
         labelKey: 'PLATFORM_TENANT_IMPERSONATE_BTN',
         icon: IconName.USER,
         action: () => this.openImpersonate(tenant)
       },
       tenant.is_locked
         ? {
-            id: 'unlock',
+            id: 'platform-tenant-list-context-menu-unlock',
             labelKey: 'PLATFORM_TENANT_UNLOCK_BTN',
             icon: IconName.KEY,
             action: () => this.askUnlock(tenant)
           }
         : {
-            id: 'lock',
+            id: 'platform-tenant-list-context-menu-lock',
             labelKey: 'PLATFORM_TENANT_LOCK_BTN',
             icon: IconName.LOCK,
             danger: true,

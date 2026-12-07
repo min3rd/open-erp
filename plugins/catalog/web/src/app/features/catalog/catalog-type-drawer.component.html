@@ -1,4 +1,5 @@
 <app-drawer
+  [panelId]="panelId()"
   [isOpen]="isOpen()"
   [title]="titleKey() | translate"
   [width]="'w-screen max-w-3xl'"
@@ -15,6 +16,7 @@
 
     <div class="grid grid-cols-2 gap-2">
       <app-sharp-input
+        [inputId]="'catalog-type-drawer-inp-1'"
         [label]="'CATALOG_TYPE_FIELD_CODE' | translate"
         [value]="code()"
         [disabled]="isEdit()"
@@ -22,6 +24,7 @@
         (valueChange)="code.set($event)"
       />
       <app-sharp-input
+        [inputId]="'catalog-type-drawer-inp-2'"
         [label]="'CATALOG_TYPE_FIELD_NAME_KEY' | translate"
         [hint]="'CATALOG_TYPE_FIELD_NAME_KEY_HINT' | translate"
         [value]="nameKey()"
@@ -29,23 +32,27 @@
         (valueChange)="nameKey.set($event)"
       />
       <app-sharp-input
+        [inputId]="'catalog-type-drawer-inp-3'"
         [label]="'CATALOG_TYPE_FIELD_DESCRIPTION_KEY' | translate"
         [value]="descriptionKey()"
         (valueChange)="descriptionKey.set($event)"
       />
       <app-sharp-select
+        [inputId]="'catalog-type-drawer-sel-1'"
         [label]="'CATALOG_TYPE_FIELD_HIERARCHY_MODE' | translate"
         [options]="hierarchyOptions"
         [value]="hierarchyMode()"
         (valueChange)="hierarchyMode.set($any($event))"
       />
       <app-sharp-input
+        [inputId]="'catalog-type-drawer-inp-4'"
         [label]="'CATALOG_TYPE_FIELD_MAX_DEPTH' | translate"
         type="number"
         [value]="maxDepth()"
         (valueChange)="maxDepth.set($event)"
       />
       <app-sharp-input
+        [inputId]="'catalog-type-drawer-inp-5'"
         [label]="'CATALOG_TYPE_FIELD_MIN_PARENTS' | translate"
         type="number"
         [value]="minParents()"
@@ -59,6 +66,7 @@
         @for (relation of relationTypes; track relation) {
           <label class="flex items-center gap-1.5 px-1.5 py-1 border border-default text-[11px] cursor-pointer hover:bg-surface-muted">
             <app-sharp-toggle
+              [buttonId]="'catalog-type-drawer-tgl-' + $index + '-1'"
               [checked]="hasRelation(relation)"
               [ariaLabel]="('CATALOG_RELATION_' + relation) | translate"
               (checkedChange)="toggleRelation(relation, $event)"
@@ -126,21 +134,22 @@
 
     <div class="grid grid-cols-3 gap-2">
       <label class="flex items-center gap-1.5 text-[11px]">
-        <app-sharp-toggle [checked]="allowFreeText()" (checkedChange)="allowFreeText.set($event)" />
+        <app-sharp-toggle [buttonId]="'catalog-type-drawer-tgl-2'" [checked]="allowFreeText()" (checkedChange)="allowFreeText.set($event)" />
         {{ 'CATALOG_TYPE_FIELD_ALLOW_FREE_TEXT' | translate }}
       </label>
       <label class="flex items-center gap-1.5 text-[11px]">
-        <app-sharp-toggle [checked]="versioned()" (checkedChange)="versioned.set($event)" />
+        <app-sharp-toggle [buttonId]="'catalog-type-drawer-tgl-3'" [checked]="versioned()" (checkedChange)="versioned.set($event)" />
         {{ 'CATALOG_TYPE_FIELD_VERSIONED' | translate }}
       </label>
       <label class="flex items-center gap-1.5 text-[11px]">
-        <app-sharp-toggle [checked]="effectiveDated()" (checkedChange)="effectiveDated.set($event)" />
+        <app-sharp-toggle [buttonId]="'catalog-type-drawer-tgl-4'" [checked]="effectiveDated()" (checkedChange)="effectiveDated.set($event)" />
         {{ 'CATALOG_TYPE_FIELD_EFFECTIVE_DATED' | translate }}
       </label>
     </div>
 
     <div class="grid grid-cols-2 gap-2">
       <app-sharp-select
+        [inputId]="'catalog-type-drawer-sel-2'"
         [label]="'CATALOG_TYPE_FIELD_STATUS' | translate"
         [options]="statusOptions"
         [value]="status()"
@@ -149,6 +158,7 @@
     </div>
 
     <app-sharp-textarea
+      [inputId]="'catalog-type-drawer-txt-1'"
       [label]="'CATALOG_TYPE_FIELD_ATTRIBUTES_SCHEMA' | translate"
       [rows]="6"
       [value]="attributesSchema()"
@@ -158,10 +168,10 @@
   </div>
 
   <div drawer-footer class="flex items-center gap-2">
-    <app-sharp-button variant="secondary" size="sm" (clicked)="close.emit()">
+    <app-sharp-button [buttonId]="'catalog-type-drawer-btn-1'" variant="secondary" size="sm" (clicked)="close.emit()">
       {{ 'COMMON_CANCEL' | translate }}
     </app-sharp-button>
-    <app-sharp-button size="sm" [loading]="saving()" (clicked)="save()">
+    <app-sharp-button [buttonId]="'catalog-type-drawer-btn-2'" size="sm" [loading]="saving()" (clicked)="save()">
       {{ 'COMMON_SAVE' | translate }}
     </app-sharp-button>
   </div>

@@ -10,7 +10,7 @@
 <ion-content>
   <div class="max-w-md mx-auto p-3 space-y-3">
     <div class="flex flex-wrap items-center justify-end gap-2">
-      <app-language-switcher />
+      <app-language-switcher [selectId]="'mobile-select-tenant-lang-1'" />
     </div>
 
     @if (errorMessage()) {
@@ -41,13 +41,14 @@
               </div>
             </div>
             @if (tenant.is_default) {
-              <app-badge [variant]="badgeVariantInfo">{{ 'COMMON_DEFAULT' | translate }}</app-badge>
+              <app-badge [badgeId]="'mobile-select-tenant-badge-' + tenant.tenant_id + '-1'" [variant]="badgeVariantInfo">{{ 'COMMON_DEFAULT' | translate }}</app-badge>
             }
           </button>
         }
       </div>
 
       <app-sharp-button
+        [buttonId]="'mobile-select-tenant-btn-1'"
         [variant]="buttonVariantSecondary"
         [fullWidth]="true"
         (clicked)="goBackToLogin()"

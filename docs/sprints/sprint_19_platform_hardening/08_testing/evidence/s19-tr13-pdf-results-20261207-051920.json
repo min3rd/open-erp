@@ -1,0 +1,252 @@
+{
+  "config": {
+    "argv": [
+      "C:\\nvm4w\\nodejs\\node.exe",
+      "D:\\Projects\\open-erp\\e2e\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/pdf-decrypt.e2e.ts",
+      "--project=desktop-chromium",
+      "--project=mobile-chromium",
+      "--workers=1",
+      "--reporter=list,json"
+    ],
+    "configFile": "D:\\Projects\\open-erp\\e2e\\playwright.config.ts",
+    "rootDir": "D:/Projects/open-erp/e2e/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/Projects/open-erp/e2e/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desktop-chromium",
+        "name": "desktop-chromium",
+        "testDir": "D:/Projects/open-erp/e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.e2e.ts"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/Projects/open-erp/e2e/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "mobile-chromium",
+        "name": "mobile-chromium",
+        "testDir": "D:/Projects/open-erp/e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.e2e.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\Projects\\open-erp\\e2e\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "desktop-chromium",
+        "testDir": "D:\\Projects\\open-erp\\e2e\\tests",
+        "snapshotDir": "D:\\Projects\\open-erp\\e2e\\tests",
+        "testIgnore": [],
+        "testMatch": "**/*.e2e.ts",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4173",
+          "actionTimeout": 10000,
+          "navigationTimeout": 20000,
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "off",
+          "browserName": "chromium",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "isMobile": false,
+          "hasTouch": false,
+          "deviceScaleFactor": 1
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "desktop-chromium"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\Projects\\open-erp\\e2e\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "mobile-chromium",
+        "testDir": "D:\\Projects\\open-erp\\e2e\\tests",
+        "snapshotDir": "D:\\Projects\\open-erp\\e2e\\tests",
+        "testIgnore": [],
+        "testMatch": "**/*.e2e.ts",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4173",
+          "actionTimeout": 10000,
+          "navigationTimeout": 20000,
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "off",
+          "browserName": "chromium",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "isMobile": true,
+          "hasTouch": true,
+          "deviceScaleFactor": 2
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "mobile-chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "pdf-decrypt.e2e.ts",
+      "file": "pdf-decrypt.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "G7 encrypted PDF password decrypt (real UI + real endpoint)",
+          "file": "pdf-decrypt.e2e.ts",
+          "line": 87,
+          "column": 6,
+          "specs": [
+            {
+              "title": "desktop/mobile: password panel, invalid password, server decrypt and render",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13030,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T22:21:48.176Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "pdf-decrypt-flow",
+                          "contentType": "application/json",
+                          "body": "ewogICJwcm9qZWN0IjogImRlc2t0b3AtY2hyb21pdW0iLAogICJ2aWV3cG9ydCI6IHsKICAgICJ3aWR0aCI6IDE0NDAsCiAgICAiaGVpZ2h0IjogOTAwCiAgfSwKICAib2ZmaWNlVXJsIjogImh0dHA6Ly8xMjcuMC4wLjE6NDE4MCIsCiAgImZpeHR1cmVQYXRoIjogIkQ6XFxQcm9qZWN0c1xcb3Blbi1lcnBcXHBsdWdpbnNcXG9mZmljZS13ZWJhcHBcXHdlYlxcc2FtcGxlc1xccGRmLXFhLWVuY3J5cHRlZC5wZGYiLAogICJ3cm9uZ1N0YXR1cyI6IDQwMCwKICAiY29ycmVjdFN0YXR1cyI6IDIwMCwKICAicGFuZWxUaXRsZSI6ICJUw6BpIGxp4buHdSDEkcaw4bujYyBi4bqjbyB24buHIiwKICAiZXJyb3JUZXh0IjogIk3huq10IGto4bqpdSBQREYga2jDtG5nIMSRw7puZy4gVnVpIGzDsm5nIHRo4butIGzhuqFpLiIsCiAgImNhbnZhc0luayI6IDYxMzQsCiAgIm92ZXJmbG93IjogMCwKICAiYXBwbGljYXRpb25Db25zb2xlRXJyb3JzIjogMCwKICAiZXhwZWN0ZWROZXR3b3JrTG9ncyI6IDEsCiAgImZhaWxlZEh0dHBSZXNwb25zZXMiOiBbCiAgICB7CiAgICAgICJ1cmwiOiAiaHR0cDovLzEyNy4wLjAuMTo0MTgwL2FwaS92MS9vZmZpY2UvcGRmL2RlY3J5cHQiLAogICAgICAic3RhdHVzIjogNDAwCiAgICB9CiAgXSwKICAicGFnZUVycm9ycyI6IDAsCiAgInNjcmVlbnNob3RzIjogWwogICAgInMxOS1nNy1wZGYtZGVza3RvcC1wYXNzd29yZC1wYW5lbC5wbmciLAogICAgInMxOS1nNy1wZGYtZGVza3RvcC1pbnZhbGlkLXBhc3N3b3JkLnBuZyIsCiAgICAiczE5LWc3LXBkZi1kZXNrdG9wLXVubG9ja2VkLnBuZyIKICBdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "mobile-chromium",
+                  "projectName": "mobile-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15835,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T22:22:03.375Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "pdf-decrypt-flow",
+                          "contentType": "application/json",
+                          "body": "ewogICJwcm9qZWN0IjogIm1vYmlsZS1jaHJvbWl1bSIsCiAgInZpZXdwb3J0IjogewogICAgIndpZHRoIjogMzkwLAogICAgImhlaWdodCI6IDg0NAogIH0sCiAgIm9mZmljZVVybCI6ICJodHRwOi8vMTI3LjAuMC4xOjQxODAiLAogICJmaXh0dXJlUGF0aCI6ICJEOlxcUHJvamVjdHNcXG9wZW4tZXJwXFxwbHVnaW5zXFxvZmZpY2Utd2ViYXBwXFx3ZWJcXHNhbXBsZXNcXHBkZi1xYS1lbmNyeXB0ZWQucGRmIiwKICAid3JvbmdTdGF0dXMiOiA0MDAsCiAgImNvcnJlY3RTdGF0dXMiOiAyMDAsCiAgInBhbmVsVGl0bGUiOiAiVMOgaSBsaeG7h3UgxJHGsOG7o2MgYuG6o28gduG7hyIsCiAgImVycm9yVGV4dCI6ICJN4bqtdCBraOG6qXUgUERGIGtow7RuZyDEkcO6bmcuIFZ1aSBsw7JuZyB0aOG7rSBs4bqhaS4iLAogICJjYW52YXNJbmsiOiA2MjUyLAogICJvdmVyZmxvdyI6IDAsCiAgImFwcGxpY2F0aW9uQ29uc29sZUVycm9ycyI6IDAsCiAgImV4cGVjdGVkTmV0d29ya0xvZ3MiOiAxLAogICJmYWlsZWRIdHRwUmVzcG9uc2VzIjogWwogICAgewogICAgICAidXJsIjogImh0dHA6Ly8xMjcuMC4wLjE6NDE4MC9hcGkvdjEvb2ZmaWNlL3BkZi9kZWNyeXB0IiwKICAgICAgInN0YXR1cyI6IDQwMAogICAgfQogIF0sCiAgInBhZ2VFcnJvcnMiOiAwLAogICJzY3JlZW5zaG90cyI6IFsKICAgICJzMTktZzctcGRmLW1vYmlsZS1wYXNzd29yZC1wYW5lbC5wbmciLAogICAgInMxOS1nNy1wZGYtbW9iaWxlLWludmFsaWQtcGFzc3dvcmQucG5nIiwKICAgICJzMTktZzctcGRmLW1vYmlsZS11bmxvY2tlZC5wbmciCiAgXQp9"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d85d6b2f457ca98b6f1b-b19849a619ff1261ce63",
+              "file": "pdf-decrypt.e2e.ts",
+              "line": 91,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-06T22:19:24.114Z",
+    "duration": 177775.686,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

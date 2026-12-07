@@ -83,7 +83,7 @@ public class ImpersonationSecretGuardTest {
             .post(EXPORT_PATH + "?format=csv")
         .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_EXPORTED));
+            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_EXPORTED.name()));
     }
 
     @Test
@@ -98,7 +98,7 @@ public class ImpersonationSecretGuardTest {
             .statusCode(403)
         .extract().response();
 
-        assertTrue(response.asString().contains(ErrorCode.SUPERADMIN_IMPERSONATION_SECRET_EXPORT_FORBIDDEN),
+        assertTrue(response.asString().contains(ErrorCode.SUPERADMIN_IMPERSONATION_SECRET_EXPORT_FORBIDDEN.name()),
             "Expected blocked export code in body: " + response.asString());
     }
 
@@ -113,6 +113,6 @@ public class ImpersonationSecretGuardTest {
             .post(CHANGE_PASSWORD_PATH)
         .then()
             .statusCode(403)
-            .body("code", equalTo(ErrorCode.SUPERADMIN_IMPERSONATION_SECRET_EXPORT_FORBIDDEN));
+            .body("code", equalTo(ErrorCode.SUPERADMIN_IMPERSONATION_SECRET_EXPORT_FORBIDDEN.name()));
     }
 }

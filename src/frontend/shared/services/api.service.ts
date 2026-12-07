@@ -2,6 +2,7 @@ import { Injectable, InjectionToken, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, throwError } from 'rxjs';
 import { ApiErrorResponse, ApiResponse } from '../models';
+import { TraceContextService } from './trace-context.service';
 
 /**
  * Base URL for core/plugin API calls. Core provides the environment URL;
@@ -17,30 +18,54 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
 export class ApiService {
   private http = inject(HttpClient);
   private baseUrl = inject(API_BASE_URL);
+  private trace = inject(TraceContextService);
 
   get<T>(path: string): Observable<ApiResponse<T>> {
-    return this.http.get<ApiResponse<T>>(`${this.baseUrl}${path}`).pipe(catchError(this.handleError));
+    return this.http
+      .get<ApiResponse<T>>(`${this.baseUrl}${path}`, this.traceOptions(path))
+      .pipe(catchError(this.handleError));
   }
 
   post<T>(path: string, body: unknown): Observable<ApiResponse<T>> {
-    return this.http.post<ApiResponse<T>>(`${this.baseUrl}${path}`, body).pipe(catchError(this.handleError));
+    return this.http
+      .post<ApiResponse<T>>(`${this.baseUrl}${path}`, body, this.traceOptions(path, body))
+      .pipe(catchError(this.handleError));
   }
 
   postForm<T>(path: string, form: FormData): Observable<ApiResponse<T>> {
-    return this.http.post<ApiResponse<T>>(`${this.baseUrl}${path}`, form).pipe(catchError(this.handleError));
+    return this.http
+      .post<ApiResponse<T>>(`${this.baseUrl}${path}`, form, this.traceOptions(path))
+      .pipe(catchError(this.handleError));
   }
 
   put<T>(path: string, body: unknown): Observable<ApiResponse<T>> {
-    return this.http.put<ApiResponse<T>>(`${this.baseUrl}${path}`, body).pipe(catchError(this.handleError));
+    return this.http
+      .put<ApiResponse<T>>(`${this.baseUrl}${path}`, body, this.traceOptions(path, body))
+      .pipe(catchError(this.handleError));
   }
 
   patch<T>(path: string, body: unknown): Observable<ApiResponse<T>> {
-    return this.http.patch<ApiResponse<T>>(`${this.baseUrl}${path}`, body).pipe(catchError(this.handleError));
+    return this.http
+      .patch<ApiResponse<T>>(`${this.baseUrl}${path}`, body, this.traceOptions(path, body))
+      .pipe(catchError(this.handleError));
   }
 
   delete<T>(path: string, body?: unknown): Observable<ApiResponse<T>> {
-    const options = body !== undefined ? { body } : {};
-    return this.http.delete<ApiResponse<T>>(`${this.baseUrl}${path}`, options).pipe(catchError(this.handleError));
+    const options: { body?: unknown; headers?: Record<string, string> } =
+      body !== undefined ? { body } : {};
+    const trace = this.trace.headersFor(`${this.baseUrl}${path}`, body);
+    if (Object.keys(trace).length) {
+      options.headers = trace;
+    }
+    return this.http
+      .delete<ApiResponse<T>>(`${this.baseUrl}${path}`, options)
+      .pipe(catchError(this.handleError));
+  }
+
+  /** W3C traceparent + safe correlation headers; empty when not applicable. */
+  private traceOptions(path: string, body?: unknown): { headers?: Record<string, string> } {
+    const headers = this.trace.headersFor(`${this.baseUrl}${path}`, body);
+    return Object.keys(headers).length ? { headers } : {};
   }
 
   private handleError(error: unknown) {

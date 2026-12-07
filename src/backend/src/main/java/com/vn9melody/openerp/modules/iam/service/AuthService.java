@@ -2,6 +2,7 @@ package com.vn9melody.openerp.modules.iam.service;
 
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.EntityManager;
 import jakarta.inject.Inject;
 import jakarta.transaction.Status;
 import jakarta.transaction.Synchronization;
@@ -29,6 +30,8 @@ import com.vn9melody.openerp.core.security.*;
 import com.vn9melody.openerp.modules.iam.dto.*;
 import com.vn9melody.openerp.modules.iam.dto.response.*;
 import com.vn9melody.openerp.modules.iam.model.*;
+import com.vn9melody.openerp.modules.eventhub.outbox.OutboxEventType;
+import com.vn9melody.openerp.modules.eventhub.outbox.OutboxService;
 import com.vn9melody.openerp.modules.platform.service.PlatformLoginService;
 import com.vn9melody.openerp.modules.plugin.service.PluginProvisioningService;
 
@@ -55,6 +58,9 @@ public class AuthService {
     PluginProvisioningService pluginProvisioningService;
 
     @Inject
+    EntityManager entityManager;
+
+    @Inject
     TransactionSynchronizationRegistry transactionSynchronizationRegistry;
 
     @Inject
@@ -74,6 +80,9 @@ public class AuthService {
 
     @Inject
     EmailNotificationService emailNotificationService;
+
+    @Inject
+    OutboxService outboxService;
 
     @Inject
     PlatformLoginService platformLoginService;
@@ -125,8 +134,7 @@ public class AuthService {
         profile.phone = req.phone;
         profile.persist();
 
-        String otp = verificationOtpService.issueOtp(user.id);
-        emailNotificationService.sendVerificationOtp(user.email, otp);
+        scheduleVerificationOtp(user);
 
         return new PersonalRegisterResponse(user.id.toString(), user.email, user.status);
     }
@@ -152,6 +160,7 @@ public class AuthService {
         personalTenant.name = "Không gian cá nhân";
         personalTenant.type = TenantType.PERSONAL;
         personalTenant.persist();
+        bindTenantForProvisioning(personalTenant.id);
 
         // TASK-269 / BUG-53: the shared user-provisioning quota entry point.
         accountService.enforceUserQuota(personalTenant.id);
@@ -201,6 +210,7 @@ public class AuthService {
         tenant.companySize = req.tenant.companySize;
         tenant.currency = req.tenant.currency != null ? req.tenant.currency : "VND";
         tenant.persist();
+        bindTenantForProvisioning(tenant.id);
 
         // TASK-269 / BUG-53: quota is checked before the first membership is written.
         accountService.enforceUserQuota(tenant.id);
@@ -254,7 +264,7 @@ public class AuthService {
             }
         });
 
-        emailNotificationService.sendBusinessWelcomeEmail(user.email, tenant.name, tenant.slug);
+        scheduleBusinessWelcome(user, tenant);
 
         return new BusinessRegisterResponse(tenant.id.toString(), tenant.slug, user.id.toString(), UserRole.TENANT_ADMIN);
     }
@@ -307,6 +317,7 @@ public class AuthService {
         return resolveTenantAndIssueToken(user, device, ipAddress);
     }
 
+    @Transactional
     public AuthResponse resolveTenantAndIssueToken(User user, String device, String ipAddress) {
         List<UserTenant> userTenants = UserTenant.listByUserId(user.id);
 
@@ -316,6 +327,7 @@ public class AuthService {
             personalTenant.name = "Không gian cá nhân";
             personalTenant.type = TenantType.PERSONAL;
             personalTenant.persist();
+            bindTenantForProvisioning(personalTenant.id);
 
             // TASK-269 / BUG-53: the shared user-provisioning quota entry point.
             accountService.enforceUserQuota(personalTenant.id);
@@ -532,9 +544,8 @@ public class AuthService {
             throw new ApiException(429, ErrorCode.AUTH_OTP_RESEND_TOO_SOON, "Please wait before requesting a new verification code", params);
         }
 
-        String otp = verificationOtpService.issueOtp(user.id);
         verificationOtpService.markResent(user.id);
-        emailNotificationService.sendVerificationOtp(user.email, otp);
+        scheduleVerificationOtp(user);
     }
 
     @Transactional
@@ -550,7 +561,7 @@ public class AuthService {
             prt.expiresAt = Instant.now().plusSeconds(RESET_TOKEN_TTL_SECONDS);
             prt.persist();
 
-            emailNotificationService.sendPasswordResetEmail(user.email, rawToken);
+            schedulePasswordReset(user, rawToken);
         }
     }
 
@@ -634,6 +645,91 @@ public class AuthService {
             return false;
         }
         return Tenant.findBySlug(normalized) == null;
+    }
+
+    /**
+     * Binds the newly-created tenant to the transaction-local GUC before any
+     * RLS-protected provisioning row is written (roles/data policies/outbox).
+     * Registration endpoints are whitelisted from {@code TenantGucFilter}, so
+     * this is the first point where the new tenant id exists. The GUC disappears
+     * on commit/rollback (BUG-301 follow-up; production may run as openerp_app).
+     */
+    private void bindTenantForProvisioning(UUID tenantId) {
+        entityManager.createNativeQuery(
+                "SELECT set_config('" + TenantGucSupport.CURRENT_TENANT_GUC + "', ?1, true), "
+                    + "set_config('" + TenantGucSupport.LEGACY_TENANT_GUC + "', ?1, true)")
+            .setParameter(1, tenantId.toString())
+            .getSingleResult();
+    }
+
+    /**
+     * OTP/welcome/reset emails must not be sent before the business transaction
+     * commits. With the outbox enabled the relay owns delivery; otherwise a
+     * transaction synchronization dispatches after commit. The OTP itself is
+     * only written to Redis after commit, never inside a transaction that may
+     * roll back.
+     */
+    private void scheduleVerificationOtp(User user) {
+        if (outboxService.enabled()) {
+            outboxService.enqueue(null, OutboxEventType.EMAIL_VERIFICATION_OTP, "user",
+                    user.id.toString(),
+                    Map.of("user_id", user.id.toString(), "email", user.email),
+                    UUID.randomUUID().toString());
+            return;
+        }
+        afterCommit(() -> {
+            String otp = verificationOtpService.issueOtp(user.id);
+            emailNotificationService.sendVerificationOtp(user.email, otp);
+        });
+    }
+
+    private void scheduleBusinessWelcome(User user, Tenant tenant) {
+        if (outboxService.enabled()) {
+            outboxService.enqueue(tenant.id, OutboxEventType.EMAIL_BUSINESS_WELCOME, "tenant",
+                    tenant.id.toString(),
+                    Map.of("email", user.email, "tenant_name", tenant.name, "tenant_slug", tenant.slug),
+                    UUID.randomUUID().toString());
+            return;
+        }
+        afterCommit(() -> emailNotificationService.sendBusinessWelcomeEmail(
+                user.email, tenant.name, tenant.slug));
+    }
+
+    private void schedulePasswordReset(User user, String rawToken) {
+        if (outboxService.enabled()) {
+            outboxService.enqueue(null, OutboxEventType.EMAIL_PASSWORD_RESET, "user",
+                    user.id.toString(),
+                    Map.of("email", user.email, "reset_token", rawToken),
+                    UUID.randomUUID().toString());
+            return;
+        }
+        afterCommit(() -> emailNotificationService.sendPasswordResetEmail(user.email, rawToken));
+    }
+
+    private void afterCommit(Runnable action) {
+        try {
+            transactionSynchronizationRegistry.registerInterposedSynchronization(new Synchronization() {
+                @Override
+                public void beforeCompletion() {
+                    // no-op
+                }
+
+                @Override
+                public void afterCompletion(int status) {
+                    if (status != Status.STATUS_COMMITTED) {
+                        return;
+                    }
+                    try {
+                        action.run();
+                    } catch (RuntimeException e) {
+                        LOG.warnf("Post-commit notification failed: %s", e.getMessage());
+                    }
+                }
+            });
+        } catch (IllegalStateException e) {
+            // No active transaction (direct unit invocation): deliver immediately.
+            action.run();
+        }
     }
 
     private String generateSecureToken() {

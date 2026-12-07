@@ -1,11 +1,12 @@
 <div
+  [attr.id]="cardId() || null"
   class="flex w-full flex-col gap-1 rounded-container border p-2 text-xs shadow-panel transition-colors"
   [class]="selected()
     ? 'border-accent bg-surface-muted'
     : 'border-default bg-surface hover:bg-surface-muted'"
 >
   <div class="flex items-start justify-between gap-2">
-    <button type="button" class="min-w-0 flex-1 text-start" (click)="onPick()">
+    <button type="button" [attr.id]="cardId() ? cardId() + '-select' : null" class="min-w-0 flex-1 text-start" (click)="onPick()">
       <div class="flex flex-wrap items-center gap-1">
         <span class="truncate text-sm font-medium text-ink">{{ displayName() }}</span>
         <span class="font-mono text-[10px] text-muted">{{ pluginKey() }}</span>

@@ -1,4 +1,5 @@
 <app-drawer
+  [panelId]="'platform-audit-logs-audit-log-detail-drawer-drw-1'"
   [isOpen]="isOpen()"
   [title]="'PLATFORM_AUDIT_DETAIL_TITLE' | translate"
   [subtitle]="log()?.event_id || ''"
@@ -21,9 +22,9 @@
         <div class="text-muted">{{ 'PLATFORM_AUDIT_COL_ACTION' | translate }}</div>
         <div class="font-mono">{{ detail.action }}</div>
         <div class="text-muted">{{ 'PLATFORM_AUDIT_COL_SCOPE' | translate }}</div>
-        <div><app-badge variant="info">{{ ('AUDIT_SCOPE_' + detail.scope) | translate }}</app-badge></div>
+        <div><app-badge [badgeId]="'platform-audit-logs-audit-log-detail-drawer-badge-1'" variant="info">{{ ('AUDIT_SCOPE_' + detail.scope) | translate }}</app-badge></div>
         <div class="text-muted">{{ 'PLATFORM_AUDIT_COL_RESULT' | translate }}</div>
-        <div><app-badge [variant]="resultVariant(detail.result)">{{ ('AUDIT_RESULT_' + detail.result) | translate }}</app-badge></div>
+        <div><app-badge [badgeId]="'platform-audit-logs-audit-log-detail-drawer-badge-2'" [variant]="resultVariant(detail.result)">{{ ('AUDIT_RESULT_' + detail.result) | translate }}</app-badge></div>
         <div class="text-muted">{{ 'PLATFORM_AUDIT_COL_ACTOR' | translate }}</div>
         <div class="font-mono">{{ detail.actor_email || '-' }} ({{ detail.actor_type }})</div>
         <div class="text-muted">{{ 'PLATFORM_AUDIT_TARGET' | translate }}</div>
@@ -69,7 +70,7 @@
           <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
             {{ 'PLATFORM_AUDIT_CHAIN' | translate }}
           </span>
-          <app-badge variant="success">{{ 'PLATFORM_AUDIT_CHAIN_VERIFIED' | translate }}</app-badge>
+          <app-badge [badgeId]="'platform-audit-logs-audit-log-detail-drawer-badge-3'" variant="success">{{ 'PLATFORM_AUDIT_CHAIN_VERIFIED' | translate }}</app-badge>
         </div>
         <div class="text-[10px] font-mono break-all">
           <span class="text-muted">{{ 'PLATFORM_AUDIT_PREV_HASH' | translate }}: </span>{{ detail.prev_hash || '-' }}

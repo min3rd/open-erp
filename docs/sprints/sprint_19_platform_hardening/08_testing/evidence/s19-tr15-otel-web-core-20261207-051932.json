@@ -1,0 +1,1924 @@
+{
+  "generated_at": "2026-12-07T05:19:46.668Z",
+  "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+  "browser": {
+    "base_url": "http://localhost:4200",
+    "catalog_path": "/settings/apps/catalog",
+    "requests": [
+      {
+        "method": "POST",
+        "url": "http://localhost:4200/api/v1/auth/login",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-6f1080656f552b6a-01",
+        "query_id": "ui-317b6c45999648e8",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:34.254Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/auth/me/tenants",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-25347648def06e3d-01",
+        "query_id": "ui-6b9d43ec55edf5f9",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:34.483Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/account/ui-preferences",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-8f133a924942738c-01",
+        "query_id": "ui-96841a895a8996c0",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:34.490Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/plugins/ui-manifest",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-17a352a90c5bdb84-01",
+        "query_id": "ui-79d725a5f4aa9a6e",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:34.497Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/auth/me/tenants",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-6932610bdd24426e-01",
+        "query_id": "ui-19b93856c98cea0a",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:34.798Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/account/ui-preferences",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-679c9f1b3aad8cd7-01",
+        "query_id": "ui-984e4fa4c4322893",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:34.798Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/plugins/ui-manifest",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-f376dc96de1dcaba-01",
+        "query_id": "ui-3549bfe6fa9ffc85",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:34.799Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/account/ui-preferences",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-ef4989f86311c7c1-01",
+        "query_id": "ui-b18c4e8023ab560f",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:35.099Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/plugins/ui-manifest",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-47b8cf72fb655fb6-01",
+        "query_id": "ui-e427d4cfb612408e",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:35.238Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/plugins/ui-manifest",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-2576582d3f616e64-01",
+        "query_id": "ui-c6fe737749f701ee",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:35.249Z"
+      },
+      {
+        "method": "POST",
+        "url": "http://localhost:4200/api/v1/plugins/session-token",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-72f0b1a93cf44d8b-01",
+        "query_id": "ui-b498c39fb01ed604",
+        "plugin_key": "in-app-notification",
+        "timestamp": "2026-12-07T05:19:35.250Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/account/ui-preferences",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-d485040b15c71e4e-01",
+        "query_id": "ui-9f30b91fe6123ed8",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:35.427Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/account/ui-preferences",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-fa00afd31a2f5f09-01",
+        "query_id": "ui-47fce09636af7112",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:35.834Z"
+      },
+      {
+        "method": "POST",
+        "url": "http://localhost:4200/api/v1/plugins/session-token",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-214dd3927f774055-01",
+        "query_id": "ui-a72c32c79f2bc8f8",
+        "plugin_key": "catalog",
+        "timestamp": "2026-12-07T05:19:35.834Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-2a6fe0094a5ab3b3-01",
+        "query_id": "ui-3ae483ac1b77a2e8",
+        "plugin_key": "catalog",
+        "timestamp": "2026-12-07T05:19:37.711Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types/COMMUNE/items?page=0&size=20",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-cf422910c4567a73-01",
+        "query_id": "ui-849ef89133f2e05f",
+        "plugin_key": "catalog",
+        "timestamp": "2026-12-07T05:19:37.760Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/plugins/ui-manifest",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-bb5e7dda00dbf0c7-01",
+        "query_id": "ui-c66c4457d721bbd3",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:37.888Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/account/ui-preferences",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-443e85cf47acfa8d-01",
+        "query_id": "ui-a202b68f0c8d9d9c",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:38.135Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-9d80b6abdd11188d-01",
+        "query_id": "ui-aa886722d5e0dfb4",
+        "plugin_key": "catalog",
+        "timestamp": "2026-12-07T05:19:38.148Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types/COMMUNE/items?page=0&size=20",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-8f2448cc5f6f33a5-01",
+        "query_id": "ui-56286a91b7f70ea8",
+        "plugin_key": "catalog",
+        "timestamp": "2026-12-07T05:19:38.160Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/auth/me/tenants",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-0eb39f3677feb04f-01",
+        "query_id": "ui-f5750c794e145e1b",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:38.632Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/account/ui-preferences",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-34e48270784aba5f-01",
+        "query_id": "ui-cdb20e3f46e2abeb",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:38.632Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/plugins/ui-manifest",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-a8a719e4c5707053-01",
+        "query_id": "ui-5f31ed895fea767f",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:38.632Z"
+      },
+      {
+        "method": "POST",
+        "url": "http://localhost:4200/api/v1/auth/forgot-password",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-5ba00d041df6d0c1-01",
+        "query_id": "ui-ac29895a844f1f08",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:38.830Z"
+      },
+      {
+        "method": "GET",
+        "url": "http://localhost:4200/api/v1/account/ui-preferences",
+        "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-89a1494328a9d490-01",
+        "query_id": "ui-1867dd93dafeafc4",
+        "plugin_key": "",
+        "timestamp": "2026-12-07T05:19:38.965Z"
+      }
+    ],
+    "catalog_request": {
+      "method": "GET",
+      "url": "http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types",
+      "traceparent": "00-5ac35e22cabb41bbb3d37220eb405796-2a6fe0094a5ab3b3-01",
+      "query_id": "ui-3ae483ac1b77a2e8",
+      "plugin_key": "catalog",
+      "timestamp": "2026-12-07T05:19:37.711Z"
+    },
+    "catalog_browser_span": {
+      "traceId": "5ac35e22cabb41bbb3d37220eb405796",
+      "spanId": "2a6fe0094a5ab3b3",
+      "flags": "01"
+    }
+  },
+  "chain": {
+    "browser": {
+      "traceId": "5ac35e22cabb41bbb3d37220eb405796",
+      "spanId": "2a6fe0094a5ab3b3",
+      "flags": "01"
+    },
+    "core_http_server": {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/plugins/runtime/{pluginKey}/{path:.*}",
+      "kind": 2,
+      "span_id": "8fea9f54d2fe59ca",
+      "parent_span_id": "2a6fe0094a5ab3b3",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777604529736",
+      "end_time_unix_nano": "1796620777700915778",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-3ae483ac1b77a2e8",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "plugin_key": "catalog",
+        "http.response.status_code": "200",
+        "http.response.body.size": "2516",
+        "http.route": "/api/v1/plugins/runtime/{pluginKey}/{path:.*}",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/plugins/runtime/catalog/api/v1/catalog/types",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginRuntimeGatewayResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    "plugin_http_server": {
+      "service": "plugin-catalog",
+      "name": "GET /api/v1/catalog/types",
+      "kind": 2,
+      "span_id": "61e2b1c790a18f69",
+      "parent_span_id": "8fea9f54d2fe59ca",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777635992887",
+      "end_time_unix_nano": "1796620777684748161",
+      "attributes": {
+        "http.request.method": "GET",
+        "code.function": "list",
+        "http.route": "/api/v1/catalog/types",
+        "user_agent.original": "Java-http-client/21.0.13.1",
+        "client.address": "172.18.0.7",
+        "http.response.status_code": "200",
+        "url.path": "/api/v1/catalog/types",
+        "code.namespace": "com.vn9melody.openerp.plugins.catalog.resource.CatalogTypeResource",
+        "url.scheme": "http",
+        "http.response.body.size": "2516"
+      }
+    },
+    "plugin_grpc_client": null,
+    "gateway_grpc_server": null,
+    "gateway_postgresql": null,
+    "redis": {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "1f2450cd5b9f90eb",
+      "parent_span_id": "61e2b1c790a18f69",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777651696160",
+      "end_time_unix_nano": "1796620777658431592",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    }
+  },
+  "outbox": {
+    "producer": {
+      "service": "openerp-backend",
+      "name": "kafka publish openerp.events",
+      "kind": 4,
+      "span_id": "d54964ad3219a4a0",
+      "parent_span_id": "0000000000000001",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620779467789130",
+      "end_time_unix_nano": "1796620779544213399",
+      "attributes": {
+        "messaging.destination.name": "openerp.events",
+        "messaging.operation": "publish",
+        "messaging.message.id": "0b8739ae-a14e-45be-8ffd-f074be7a4da3",
+        "messaging.system": "kafka"
+      }
+    },
+    "consumer": {
+      "service": "openerp-backend",
+      "name": "outbox.consume",
+      "kind": 5,
+      "span_id": "47e604c64a46ccf6",
+      "parent_span_id": "d54964ad3219a4a0",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620779564476001",
+      "end_time_unix_nano": "1796620779575130200",
+      "attributes": {
+        "outbox.event_type": "email.password-reset",
+        "messaging.destination.name": "openerp.events",
+        "messaging.operation": "process",
+        "messaging.message.id": "0b8739ae-a14e-45be-8ffd-f074be7a4da3",
+        "outbox.consumer_group": "outbox-email",
+        "outbox.status": "PROCESSED",
+        "messaging.system": "kafka"
+      }
+    },
+    "consumer_parent_is_producer": true
+  },
+  "checks": [
+    {
+      "name": "browser traceparent on catalog runtime request",
+      "status": "PASS",
+      "detail": "00-5ac35e22cabb41bbb3d37220eb405796-2a6fe0094a5ab3b3-01"
+    },
+    {
+      "name": "Core HTTP server span parented by browser span",
+      "status": "PASS",
+      "detail": "8fea9f54d2fe59ca"
+    },
+    {
+      "name": "plugin HTTP server span parented by Core span",
+      "status": "PASS",
+      "detail": "61e2b1c790a18f69"
+    },
+    {
+      "name": "plugin gRPC client span parented by plugin span",
+      "status": "FAIL"
+    },
+    {
+      "name": "gateway gRPC server span parented by plugin client",
+      "status": "FAIL"
+    },
+    {
+      "name": "gateway PostgreSQL span parented by gateway server",
+      "status": "FAIL"
+    },
+    {
+      "name": "Redis span in the same trace",
+      "status": "PASS",
+      "detail": "1f2450cd5b9f90eb"
+    },
+    {
+      "name": "outbox Kafka producer span in the same trace",
+      "status": "PASS",
+      "detail": "d54964ad3219a4a0"
+    },
+    {
+      "name": "outbox consumer span in the same trace",
+      "status": "PASS",
+      "detail": "47e604c64a46ccf6"
+    },
+    {
+      "name": "outbox consumer parented by Kafka producer span",
+      "status": "PASS",
+      "detail": "d54964ad3219a4a0 <- d54964ad3219a4a0"
+    }
+  ],
+  "spans": [
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "e5dd0d0699fd780c",
+      "parent_span_id": "792960d732d4bff5",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774285482181",
+      "end_time_unix_nano": "1796620774286509578",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "del",
+      "kind": 3,
+      "span_id": "d14437a3a329762e",
+      "parent_span_id": "792960d732d4bff5",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774428310826",
+      "end_time_unix_nano": "1796620774429620150",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "del",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "setex",
+      "kind": 3,
+      "span_id": "306ffffdae82071d",
+      "parent_span_id": "792960d732d4bff5",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774442852095",
+      "end_time_unix_nano": "1796620774443663071",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "setex",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "sadd",
+      "kind": 3,
+      "span_id": "62bb08b1f9e82fea",
+      "parent_span_id": "792960d732d4bff5",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774444603060",
+      "end_time_unix_nano": "1796620774445320828",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "sadd",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "expire",
+      "kind": 3,
+      "span_id": "d2cff6deae414d76",
+      "parent_span_id": "792960d732d4bff5",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774446107102",
+      "end_time_unix_nano": "1796620774446769964",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "expire",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "5c5c0d59f53b3cef",
+      "parent_span_id": "792960d732d4bff5",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774448026982",
+      "end_time_unix_nano": "1796620774449090882",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "7128dc4e5ec9ed30",
+      "parent_span_id": "792960d732d4bff5",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774464040590",
+      "end_time_unix_nano": "1796620774464795861",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "POST /api/v1/auth/login",
+      "kind": 2,
+      "span_id": "792960d732d4bff5",
+      "parent_span_id": "6f1080656f552b6a",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774278279403",
+      "end_time_unix_nano": "1796620774468178679",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-317b6c45999648e8",
+        "code.function": "login",
+        "http.request.body.size": "65",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "http.response.status_code": "200",
+        "http.response.body.size": "5725",
+        "http.route": "/api/v1/auth/login",
+        "http.request.method": "POST",
+        "url.path": "/api/v1/auth/login",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.AuthResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/auth/me/tenants",
+      "kind": 2,
+      "span_id": "ff56343320dae1b7",
+      "parent_span_id": "25347648def06e3d",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774481417026",
+      "end_time_unix_nano": "1796620774501515718",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-6b9d43ec55edf5f9",
+        "code.function": "myTenants",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "292",
+        "http.route": "/api/v1/auth/me/tenants",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/auth/me/tenants",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.AuthResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "1353d9357b8307aa",
+      "parent_span_id": "3699e6acaeb8e9a0",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774516798856",
+      "end_time_unix_nano": "1796620774517961165",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "03d6974f4c95e12d",
+      "parent_span_id": "5225da7f61754625",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774516800256",
+      "end_time_unix_nano": "1796620774518169985",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/account/ui-preferences",
+      "kind": 2,
+      "span_id": "3699e6acaeb8e9a0",
+      "parent_span_id": "8f133a924942738c",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774498685051",
+      "end_time_unix_nano": "1796620774526905007",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-96841a895a8996c0",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "203",
+        "http.route": "/api/v1/account/ui-preferences",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/account/ui-preferences",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.UserUiPreferencesResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/plugins/ui-manifest",
+      "kind": 2,
+      "span_id": "5225da7f61754625",
+      "parent_span_id": "17a352a90c5bdb84",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774498694252",
+      "end_time_unix_nano": "1796620774638182082",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-79d725a5f4aa9a6e",
+        "code.function": "manifest",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "5107",
+        "http.route": "/api/v1/plugins/ui-manifest",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/plugins/ui-manifest",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginUiManifestResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/auth/me/tenants",
+      "kind": 2,
+      "span_id": "85acd879de2c73ab",
+      "parent_span_id": "6932610bdd24426e",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774853160920",
+      "end_time_unix_nano": "1796620774874194700",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-19b93856c98cea0a",
+        "code.function": "myTenants",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "292",
+        "http.route": "/api/v1/auth/me/tenants",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/auth/me/tenants",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.AuthResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "15a228f5b76bfa00",
+      "parent_span_id": "f7b4d8c140f60442",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774886167428",
+      "end_time_unix_nano": "1796620774887347439",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "71a04282eadcf3ec",
+      "parent_span_id": "a17b2e2c786cf8be",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774894974157",
+      "end_time_unix_nano": "1796620774895993053",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/account/ui-preferences",
+      "kind": 2,
+      "span_id": "a17b2e2c786cf8be",
+      "parent_span_id": "679c9f1b3aad8cd7",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774869104121",
+      "end_time_unix_nano": "1796620774918631884",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-984e4fa4c4322893",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "203",
+        "http.route": "/api/v1/account/ui-preferences",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/account/ui-preferences",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.UserUiPreferencesResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/plugins/ui-manifest",
+      "kind": 2,
+      "span_id": "f7b4d8c140f60442",
+      "parent_span_id": "f376dc96de1dcaba",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620774853111516",
+      "end_time_unix_nano": "1796620775055877803",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-3549bfe6fa9ffc85",
+        "code.function": "manifest",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "5107",
+        "http.route": "/api/v1/plugins/ui-manifest",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/plugins/ui-manifest",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginUiManifestResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "7e9d49589c7dbb5b",
+      "parent_span_id": "dd141a5b32342044",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620775241945219",
+      "end_time_unix_nano": "1796620775242820501",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "cf0445656d3059f7",
+      "parent_span_id": "7079ba88af5f216d",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620775241946319",
+      "end_time_unix_nano": "1796620775243410357",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/account/ui-preferences",
+      "kind": 2,
+      "span_id": "dd141a5b32342044",
+      "parent_span_id": "ef4989f86311c7c1",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620775221197766",
+      "end_time_unix_nano": "1796620775256242365",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-b18c4e8023ab560f",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "203",
+        "http.route": "/api/v1/account/ui-preferences",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/account/ui-preferences",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.UserUiPreferencesResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "172aa35845153156",
+      "parent_span_id": "a3640624f8b7872a",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620775321529311",
+      "end_time_unix_nano": "1796620775322600812",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "POST /api/v1/plugins/session-token",
+      "kind": 2,
+      "span_id": "a3640624f8b7872a",
+      "parent_span_id": "72f0b1a93cf44d8b",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620775299261214",
+      "end_time_unix_nano": "1796620775353390310",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-b498c39fb01ed604",
+        "code.function": "issue",
+        "http.request.body.size": "36",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "plugin_key": "in-app-notification",
+        "http.response.status_code": "200",
+        "http.response.body.size": "4567",
+        "http.route": "/api/v1/plugins/session-token",
+        "http.request.method": "POST",
+        "url.path": "/api/v1/plugins/session-token",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginRuntimeSessionResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/plugins/ui-manifest",
+      "kind": 2,
+      "span_id": "7079ba88af5f216d",
+      "parent_span_id": "47b8cf72fb655fb6",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620775221341979",
+      "end_time_unix_nano": "1796620775407307285",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-e427d4cfb612408e",
+        "code.function": "manifest",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "5107",
+        "http.route": "/api/v1/plugins/ui-manifest",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/plugins/ui-manifest",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginUiManifestResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "e58df5b94a0f14f7",
+      "parent_span_id": "b8415fdc96c51370",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620775501994399",
+      "end_time_unix_nano": "1796620775503009594",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "8c7c6d4b1a55c9d7",
+      "parent_span_id": "4ffb8d2f2467b913",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620775527880935",
+      "end_time_unix_nano": "1796620775529825918",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/account/ui-preferences",
+      "kind": 2,
+      "span_id": "4ffb8d2f2467b913",
+      "parent_span_id": "d485040b15c71e4e",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620775510726320",
+      "end_time_unix_nano": "1796620775558006571",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-9f30b91fe6123ed8",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "203",
+        "http.route": "/api/v1/account/ui-preferences",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/account/ui-preferences",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.UserUiPreferencesResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/plugins/ui-manifest",
+      "kind": 2,
+      "span_id": "b8415fdc96c51370",
+      "parent_span_id": "2576582d3f616e64",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620775481081330",
+      "end_time_unix_nano": "1796620775745716542",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-c6fe737749f701ee",
+        "code.function": "manifest",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "5107",
+        "http.route": "/api/v1/plugins/ui-manifest",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/plugins/ui-manifest",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginUiManifestResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "b055bb214a9d3766",
+      "parent_span_id": "ac12f6b0d6d1ff5b",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620776262010143",
+      "end_time_unix_nano": "1796620776262989335",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/account/ui-preferences",
+      "kind": 2,
+      "span_id": "ac12f6b0d6d1ff5b",
+      "parent_span_id": "fa00afd31a2f5f09",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620776245254566",
+      "end_time_unix_nano": "1796620776280300165",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-47fce09636af7112",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "203",
+        "http.route": "/api/v1/account/ui-preferences",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/account/ui-preferences",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.UserUiPreferencesResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "bbea38dc382784a4",
+      "parent_span_id": "99c939820d0a2805",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620776493989354",
+      "end_time_unix_nano": "1796620776507066581",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "POST /api/v1/plugins/session-token",
+      "kind": 2,
+      "span_id": "99c939820d0a2805",
+      "parent_span_id": "214dd3927f774055",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620776474474124",
+      "end_time_unix_nano": "1796620776524989062",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-a72c32c79f2bc8f8",
+        "code.function": "issue",
+        "http.request.body.size": "24",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "plugin_key": "catalog",
+        "http.response.status_code": "200",
+        "http.response.body.size": "4527",
+        "http.route": "/api/v1/plugins/session-token",
+        "http.request.method": "POST",
+        "url.path": "/api/v1/plugins/session-token",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginRuntimeSessionResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "582c7b8ec4867c5a",
+      "parent_span_id": "8fea9f54d2fe59ca",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777612065843",
+      "end_time_unix_nano": "1796620777613203650",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/plugins/runtime/{pluginKey}/{path:.*}",
+      "kind": 2,
+      "span_id": "8fea9f54d2fe59ca",
+      "parent_span_id": "2a6fe0094a5ab3b3",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777604529736",
+      "end_time_unix_nano": "1796620777700915778",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-3ae483ac1b77a2e8",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "plugin_key": "catalog",
+        "http.response.status_code": "200",
+        "http.response.body.size": "2516",
+        "http.route": "/api/v1/plugins/runtime/{pluginKey}/{path:.*}",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/plugins/runtime/catalog/api/v1/catalog/types",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginRuntimeGatewayResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "0077e036ed6b4191",
+      "parent_span_id": "20816639ec748755",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777776624181",
+      "end_time_unix_nano": "1796620777780542248",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/plugins/runtime/{pluginKey}/{path:.*}",
+      "kind": 2,
+      "span_id": "20816639ec748755",
+      "parent_span_id": "cf422910c4567a73",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777768190989",
+      "end_time_unix_nano": "1796620777855741103",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-849ef89133f2e05f",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "plugin_key": "catalog",
+        "http.response.status_code": "200",
+        "http.response.body.size": "2350",
+        "http.route": "/api/v1/plugins/runtime/{pluginKey}/{path:.*}",
+        "http.request.method": "GET",
+        "url.query": "page=0&size=20",
+        "url.path": "/api/v1/plugins/runtime/catalog/api/v1/catalog/types/COMMUNE/items",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginRuntimeGatewayResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "1fc65d0827d3596a",
+      "parent_span_id": "cc5bf058c16f7893",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777929029478",
+      "end_time_unix_nano": "1796620777930459112",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/plugins/ui-manifest",
+      "kind": 2,
+      "span_id": "cc5bf058c16f7893",
+      "parent_span_id": "bb5e7dda00dbf0c7",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777907085119",
+      "end_time_unix_nano": "1796620778051573674",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-c66c4457d721bbd3",
+        "code.function": "manifest",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "5107",
+        "http.route": "/api/v1/plugins/ui-manifest",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/plugins/ui-manifest",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginUiManifestResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "90f62bdef235c157",
+      "parent_span_id": "b2668acc3a47d384",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778096216762",
+      "end_time_unix_nano": "1796620778097007636",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "4a42ef1477c4d06c",
+      "parent_span_id": "11e24df9a9d098bf",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778098185346",
+      "end_time_unix_nano": "1796620778099028825",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/account/ui-preferences",
+      "kind": 2,
+      "span_id": "11e24df9a9d098bf",
+      "parent_span_id": "443e85cf47acfa8d",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778084455458",
+      "end_time_unix_nano": "1796620778109318691",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-a202b68f0c8d9d9c",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "203",
+        "http.route": "/api/v1/account/ui-preferences",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/account/ui-preferences",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.UserUiPreferencesResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/plugins/runtime/{pluginKey}/{path:.*}",
+      "kind": 2,
+      "span_id": "b2668acc3a47d384",
+      "parent_span_id": "9d80b6abdd11188d",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778089081692",
+      "end_time_unix_nano": "1796620778136469938",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-aa886722d5e0dfb4",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "plugin_key": "catalog",
+        "http.response.status_code": "200",
+        "http.response.body.size": "2516",
+        "http.route": "/api/v1/plugins/runtime/{pluginKey}/{path:.*}",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/plugins/runtime/catalog/api/v1/catalog/types",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginRuntimeGatewayResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "baca3beb42a0d2c4",
+      "parent_span_id": "8492fc519f4e7d8e",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778175761324",
+      "end_time_unix_nano": "1796620778180908307",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/plugins/runtime/{pluginKey}/{path:.*}",
+      "kind": 2,
+      "span_id": "8492fc519f4e7d8e",
+      "parent_span_id": "8f2448cc5f6f33a5",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778168155710",
+      "end_time_unix_nano": "1796620778252110286",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-56286a91b7f70ea8",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "plugin_key": "catalog",
+        "http.response.status_code": "200",
+        "http.response.body.size": "2350",
+        "http.route": "/api/v1/plugins/runtime/{pluginKey}/{path:.*}",
+        "http.request.method": "GET",
+        "url.query": "page=0&size=20",
+        "url.path": "/api/v1/plugins/runtime/catalog/api/v1/catalog/types/COMMUNE/items",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginRuntimeGatewayResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/auth/me/tenants",
+      "kind": 2,
+      "span_id": "d3d4ee2830449ea9",
+      "parent_span_id": "0eb39f3677feb04f",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778728637089",
+      "end_time_unix_nano": "1796620778744920616",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-f5750c794e145e1b",
+        "code.function": "myTenants",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "292",
+        "http.route": "/api/v1/auth/me/tenants",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/auth/me/tenants",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.AuthResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "03ebeda59e8b6718",
+      "parent_span_id": "9abe9349a05d459f",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778810318551",
+      "end_time_unix_nano": "1796620778812953099",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "f737bcac2e00d07f",
+      "parent_span_id": "bedf422f1633f216",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778927310628",
+      "end_time_unix_nano": "1796620778928389429",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/account/ui-preferences",
+      "kind": 2,
+      "span_id": "bedf422f1633f216",
+      "parent_span_id": "34e48270784aba5f",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778901413198",
+      "end_time_unix_nano": "1796620778941278538",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-cdb20e3f46e2abeb",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "203",
+        "http.route": "/api/v1/account/ui-preferences",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/account/ui-preferences",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.UserUiPreferencesResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/plugins/ui-manifest",
+      "kind": 2,
+      "span_id": "9abe9349a05d459f",
+      "parent_span_id": "a8a719e4c5707053",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778797506850",
+      "end_time_unix_nano": "1796620778959132912",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-5f31ed895fea767f",
+        "code.function": "manifest",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "5107",
+        "http.route": "/api/v1/plugins/ui-manifest",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/plugins/ui-manifest",
+        "code.namespace": "com.vn9melody.openerp.modules.plugin.resource.PluginUiManifestResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "get",
+      "kind": 3,
+      "span_id": "f975035a733e90df",
+      "parent_span_id": "1e96bf141bdf8ff1",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620779145363482",
+      "end_time_unix_nano": "1796620779146550394",
+      "attributes": {
+        "db.redis.database_index": "0",
+        "db.operation": "get",
+        "db.system": "redis",
+        "db.connection_string": "redis:6379"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "GET /api/v1/account/ui-preferences",
+      "kind": 2,
+      "span_id": "1e96bf141bdf8ff1",
+      "parent_span_id": "89a1494328a9d490",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620779124013780",
+      "end_time_unix_nano": "1796620779160338787",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-1867dd93dafeafc4",
+        "code.function": "get",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "http.response.status_code": "200",
+        "http.response.body.size": "203",
+        "http.route": "/api/v1/account/ui-preferences",
+        "http.request.method": "GET",
+        "url.path": "/api/v1/account/ui-preferences",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.UserUiPreferencesResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "POST /api/v1/auth/forgot-password",
+      "kind": 2,
+      "span_id": "3e9be49eedd05184",
+      "parent_span_id": "5ba00d041df6d0c1",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620779034238658",
+      "end_time_unix_nano": "1796620779220900969",
+      "attributes": {
+        "url.scheme": "http",
+        "server.port": "8080",
+        "query_id": "ui-ac29895a844f1f08",
+        "code.function": "forgotPassword",
+        "http.request.body.size": "35",
+        "user_agent.original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "http.response.status_code": "200",
+        "http.response.body.size": "150",
+        "http.route": "/api/v1/auth/forgot-password",
+        "http.request.method": "POST",
+        "url.path": "/api/v1/auth/forgot-password",
+        "code.namespace": "com.vn9melody.openerp.modules.iam.resource.AuthResource",
+        "server.address": "backend-dev",
+        "client.address": "172.18.0.8"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "1f2450cd5b9f90eb",
+      "parent_span_id": "61e2b1c790a18f69",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777651696160",
+      "end_time_unix_nano": "1796620777658431592",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "45334cbeff123469",
+      "parent_span_id": "61e2b1c790a18f69",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777660643199",
+      "end_time_unix_nano": "1796620777662100736",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "GET /api/v1/catalog/types",
+      "kind": 2,
+      "span_id": "61e2b1c790a18f69",
+      "parent_span_id": "8fea9f54d2fe59ca",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777635992887",
+      "end_time_unix_nano": "1796620777684748161",
+      "attributes": {
+        "http.request.method": "GET",
+        "code.function": "list",
+        "http.route": "/api/v1/catalog/types",
+        "user_agent.original": "Java-http-client/21.0.13.1",
+        "client.address": "172.18.0.7",
+        "http.response.status_code": "200",
+        "url.path": "/api/v1/catalog/types",
+        "code.namespace": "com.vn9melody.openerp.plugins.catalog.resource.CatalogTypeResource",
+        "url.scheme": "http",
+        "http.response.body.size": "2516"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "47d4bbdc9bf4a8a8",
+      "parent_span_id": "819d1f9b0a920446",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777814592341",
+      "end_time_unix_nano": "1796620777815514528",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "656a6fe6a553491c",
+      "parent_span_id": "819d1f9b0a920446",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777816633933",
+      "end_time_unix_nano": "1796620777818523810",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "f572bcbc33a4f877",
+      "parent_span_id": "819d1f9b0a920446",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777822325467",
+      "end_time_unix_nano": "1796620777823302559",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "1b7c5dfe43ddd1a2",
+      "parent_span_id": "819d1f9b0a920446",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777824763596",
+      "end_time_unix_nano": "1796620777828514748",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "f44b826800586b65",
+      "parent_span_id": "819d1f9b0a920446",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777833308397",
+      "end_time_unix_nano": "1796620777834421102",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "a04c6403d2497e03",
+      "parent_span_id": "819d1f9b0a920446",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777835531506",
+      "end_time_unix_nano": "1796620777836564303",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "1f903cc1e30d6c03",
+      "parent_span_id": "819d1f9b0a920446",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777845327725",
+      "end_time_unix_nano": "1796620777846947177",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "d4100ee639c4b5e9",
+      "parent_span_id": "819d1f9b0a920446",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777847977573",
+      "end_time_unix_nano": "1796620777848826153",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "GET /api/v1/catalog/types/{code}/items",
+      "kind": 2,
+      "span_id": "819d1f9b0a920446",
+      "parent_span_id": "20816639ec748755",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620777809061023",
+      "end_time_unix_nano": "1796620777853346777",
+      "attributes": {
+        "http.request.method": "GET",
+        "code.function": "listItems",
+        "http.route": "/api/v1/catalog/types/{code}/items",
+        "user_agent.original": "Java-http-client/21.0.13.1",
+        "client.address": "172.18.0.7",
+        "http.response.status_code": "200",
+        "url.query": "page=0&size=20",
+        "url.path": "/api/v1/catalog/types/COMMUNE/items",
+        "code.namespace": "com.vn9melody.openerp.plugins.catalog.resource.CatalogTypeResource",
+        "url.scheme": "http",
+        "http.response.body.size": "2350"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "e46ed0e90525f5eb",
+      "parent_span_id": "c8f2bc281b014ac1",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778121029489",
+      "end_time_unix_nano": "1796620778122801555",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "6c8e25ddcbf42b5c",
+      "parent_span_id": "c8f2bc281b014ac1",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778124806843",
+      "end_time_unix_nano": "1796620778127633008",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "GET /api/v1/catalog/types",
+      "kind": 2,
+      "span_id": "c8f2bc281b014ac1",
+      "parent_span_id": "b2668acc3a47d384",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778116330548",
+      "end_time_unix_nano": "1796620778134525755",
+      "attributes": {
+        "http.request.method": "GET",
+        "code.function": "list",
+        "http.route": "/api/v1/catalog/types",
+        "user_agent.original": "Java-http-client/21.0.13.1",
+        "client.address": "172.18.0.7",
+        "http.response.status_code": "200",
+        "url.path": "/api/v1/catalog/types",
+        "code.namespace": "com.vn9melody.openerp.plugins.catalog.resource.CatalogTypeResource",
+        "url.scheme": "http",
+        "http.response.body.size": "2516"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "dbcf3c01bfa9a69a",
+      "parent_span_id": "f121caf46b076983",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778200927784",
+      "end_time_unix_nano": "1796620778207136466",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "4e517e87a7a4a759",
+      "parent_span_id": "f121caf46b076983",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778208484493",
+      "end_time_unix_nano": "1796620778209494988",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "b9656ab434cf5a1b",
+      "parent_span_id": "f121caf46b076983",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778213433557",
+      "end_time_unix_nano": "1796620778214386447",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "b98cc4a6dd54d06d",
+      "parent_span_id": "f121caf46b076983",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778216135311",
+      "end_time_unix_nano": "1796620778217753662",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "0fe0e91be254c4e1",
+      "parent_span_id": "f121caf46b076983",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778226368971",
+      "end_time_unix_nano": "1796620778227282356",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "ae5e75027b779931",
+      "parent_span_id": "f121caf46b076983",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778228590779",
+      "end_time_unix_nano": "1796620778231013106",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "a7c46143ad41f141",
+      "parent_span_id": "f121caf46b076983",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778235515029",
+      "end_time_unix_nano": "1796620778237818745",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "2c76e44755b24213",
+      "parent_span_id": "f121caf46b076983",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778240877632",
+      "end_time_unix_nano": "1796620778242313966",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "GET /api/v1/catalog/types/{code}/items",
+      "kind": 2,
+      "span_id": "f121caf46b076983",
+      "parent_span_id": "8492fc519f4e7d8e",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620778194527684",
+      "end_time_unix_nano": "1796620778249274619",
+      "attributes": {
+        "http.request.method": "GET",
+        "code.function": "listItems",
+        "http.route": "/api/v1/catalog/types/{code}/items",
+        "user_agent.original": "Java-http-client/21.0.13.1",
+        "client.address": "172.18.0.7",
+        "http.response.status_code": "200",
+        "url.query": "page=0&size=20",
+        "url.path": "/api/v1/catalog/types/COMMUNE/items",
+        "code.namespace": "com.vn9melody.openerp.plugins.catalog.resource.CatalogTypeResource",
+        "url.scheme": "http",
+        "http.response.body.size": "2350"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "kafka publish openerp.events",
+      "kind": 4,
+      "span_id": "d54964ad3219a4a0",
+      "parent_span_id": "0000000000000001",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620779467789130",
+      "end_time_unix_nano": "1796620779544213399",
+      "attributes": {
+        "messaging.destination.name": "openerp.events",
+        "messaging.operation": "publish",
+        "messaging.message.id": "0b8739ae-a14e-45be-8ffd-f074be7a4da3",
+        "messaging.system": "kafka"
+      }
+    },
+    {
+      "service": "openerp-backend",
+      "name": "outbox.consume",
+      "kind": 5,
+      "span_id": "47e604c64a46ccf6",
+      "parent_span_id": "d54964ad3219a4a0",
+      "trace_id": "5ac35e22cabb41bbb3d37220eb405796",
+      "start_time_unix_nano": "1796620779564476001",
+      "end_time_unix_nano": "1796620779575130200",
+      "attributes": {
+        "outbox.event_type": "email.password-reset",
+        "messaging.destination.name": "openerp.events",
+        "messaging.operation": "process",
+        "messaging.message.id": "0b8739ae-a14e-45be-8ffd-f074be7a4da3",
+        "outbox.consumer_group": "outbox-email",
+        "outbox.status": "PROCESSED",
+        "messaging.system": "kafka"
+      }
+    }
+  ]
+}

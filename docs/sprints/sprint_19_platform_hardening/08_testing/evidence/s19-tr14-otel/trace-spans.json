@@ -1,0 +1,130 @@
+{
+  "trace_id": "c1b2c3d4e5f60718293a4b5c6d7e8f90",
+  "span_count": 7,
+  "spans": [
+    {
+      "service": "openerp-plugin-gateway",
+      "name": "postgresql catalog.types.visible",
+      "kind": 3,
+      "span_id": "39e20bf48d557213",
+      "parent_span_id": "497a8f8fb693f45a",
+      "trace_id": "c1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "start_time_unix_nano": "1796607139283997016",
+      "attributes": {
+        "db.statement": "SELECT t.\"id\" AS \"id\", t.\"tenant_id\" AS \"tenant_id\", t.\"code\" AS \"code\", t.\"name_key\" AS \"name_key\", t.\"description_key\" AS \"description_key\", t.\"hierarchy_mode\" AS \"hierarchy_mode\", t.\"allowed_relations\" AS \"allowed_relations\", t.\"allowed_parent_types\" AS \"allowed_parent_types\", t.\"max_depth\" AS \"max_depth\", t.\"min_parents\" AS \"min_parents\", t.\"allow_free_text\" AS \"allow_free_text\", t.\"versioned\" AS \"versioned\", t.\"effective_dated\" AS \"effective_dated\", t.\"status\" AS \"status\", t.\"created_at\" AS \"created_at...",
+        "query_id": "catalog.types.visible",
+        "db.system": "postgresql",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "plugin_key": "catalog",
+        "plugin_version": "1.0.0",
+        "db.operation": "LIST",
+        "db.response.returned_rows": "5",
+        "db.sql.table": "catalog_types"
+      }
+    },
+    {
+      "service": "openerp-plugin-gateway",
+      "name": "openerp.plugin.data.v1.PluginDataService/Execute",
+      "kind": 2,
+      "span_id": "497a8f8fb693f45a",
+      "parent_span_id": "94dcac5ab02947d4",
+      "trace_id": "c1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "start_time_unix_nano": "1796607139276135971",
+      "attributes": {
+        "rpc.service": "openerp.plugin.data.v1.PluginDataService",
+        "rpc.method": "Execute",
+        "server.port": "9091",
+        "rpc.grpc.status_code": "0",
+        "server.address": "s19-plugin-gateway",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "plugin_key": "catalog",
+        "rpc.system": "grpc"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "44a7ef86ea67be07",
+      "parent_span_id": "d9ae64f583ab9ed2",
+      "trace_id": "c1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "start_time_unix_nano": "1796607138477637302",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "get",
+      "kind": 3,
+      "span_id": "cb3f864372e2b729",
+      "parent_span_id": "d9ae64f583ab9ed2",
+      "trace_id": "c1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "start_time_unix_nano": "1796607138490008189",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "get"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "setex",
+      "kind": 3,
+      "span_id": "d39b1ae34c47c0df",
+      "parent_span_id": "d9ae64f583ab9ed2",
+      "trace_id": "c1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "start_time_unix_nano": "1796607139476698877",
+      "attributes": {
+        "db.system": "redis",
+        "db.connection_string": "redis:6379",
+        "db.redis.database_index": "0",
+        "db.operation": "setex"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "GET /api/v1/catalog/types",
+      "kind": 2,
+      "span_id": "d9ae64f583ab9ed2",
+      "parent_span_id": "abcdef1234567890",
+      "trace_id": "c1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "start_time_unix_nano": "1796607137725116359",
+      "attributes": {
+        "http.request.method": "GET",
+        "server.port": "8080",
+        "code.function": "list",
+        "http.route": "/api/v1/catalog/types",
+        "server.address": "s19-plugin-catalog-otel",
+        "client.address": "172.18.0.18",
+        "user_agent.original": "curl/8.10.1",
+        "http.response.status_code": "200",
+        "url.path": "/api/v1/catalog/types",
+        "code.namespace": "com.vn9melody.openerp.plugins.catalog.resource.CatalogTypeResource",
+        "url.scheme": "http",
+        "http.response.body.size": "2516"
+      }
+    },
+    {
+      "service": "plugin-catalog",
+      "name": "plugin.data.gateway.Execute",
+      "kind": 3,
+      "span_id": "94dcac5ab02947d4",
+      "parent_span_id": "d9ae64f583ab9ed2",
+      "trace_id": "c1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "start_time_unix_nano": "1796607138518986572",
+      "attributes": {
+        "query_id": "catalog.types.visible",
+        "rpc.service": "openerp.plugin.data.v1.PluginDataService",
+        "rpc.method": "Execute",
+        "plugin_key": "catalog",
+        "tenant_id": "815326cf-1a59-4c18-bb70-605399d6c6d8",
+        "rpc.system": "grpc"
+      }
+    }
+  ]
+}

@@ -85,7 +85,7 @@ public class AccountAvatarApiTest {
             .when().post(AVATAR_PATH)
             .then()
                 .statusCode(200)
-                .body("code", equalTo(ErrorCode.ACCOUNT_AVATAR_UPLOAD_SUCCESS))
+                .body("code", equalTo(ErrorCode.ACCOUNT_AVATAR_UPLOAD_SUCCESS.name()))
                 .body("data.avatar_url", startsWith(AVATAR_PATH + "?ref="))
                 .extract().response();
 
@@ -126,7 +126,7 @@ public class AccountAvatarApiTest {
             .then()
                 .statusCode(400)
                 .body("success", equalTo(false))
-                .body("code", equalTo(ErrorCode.ACCOUNT_AVATAR_INVALID_TYPE));
+                .body("code", equalTo(ErrorCode.ACCOUNT_AVATAR_INVALID_TYPE.name()));
 
         given()
                 .header("Authorization", "Bearer " + user.accessToken)
@@ -135,7 +135,7 @@ public class AccountAvatarApiTest {
             .when().post(AVATAR_PATH)
             .then()
                 .statusCode(400)
-                .body("code", equalTo(ErrorCode.ACCOUNT_AVATAR_INVALID_TYPE));
+                .body("code", equalTo(ErrorCode.ACCOUNT_AVATAR_INVALID_TYPE.name()));
     }
 
     @Test
@@ -144,13 +144,13 @@ public class AccountAvatarApiTest {
         given().when().get(AVATAR_PATH)
             .then()
                 .statusCode(400)
-                .body("code", equalTo(ErrorCode.ACCOUNT_AVATAR_NOT_FOUND));
+                .body("code", equalTo(ErrorCode.ACCOUNT_AVATAR_NOT_FOUND.name()));
 
         given().queryParam("ref", "tenant-files/00000000-0000-0000-0000-000000000000/avatars/x/y.png")
             .when().get(AVATAR_PATH)
             .then()
                 .statusCode(404)
-                .body("code", equalTo(ErrorCode.ACCOUNT_AVATAR_NOT_FOUND));
+                .body("code", equalTo(ErrorCode.ACCOUNT_AVATAR_NOT_FOUND.name()));
     }
 
     private UserSession createVerifiedUser(String email) {
@@ -177,7 +177,7 @@ public class AccountAvatarApiTest {
             .body(Map.of("email", email, "password", PASSWORD))
             .when().post(LOGIN_PATH)
             .then().statusCode(200)
-            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS))
+            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS.name()))
             .extract().response();
 
         UserSession session = new UserSession();

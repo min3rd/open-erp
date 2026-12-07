@@ -35,11 +35,8 @@ export class DrawerComponent {
 
   close = output<void>();
 
-  /** Legacy fallback for consumers that have not migrated to `panelId` yet. */
-  private readonly fallbackTitleId = `drawer-title-${Math.random().toString(36).substring(2, 9)}`;
-
-  get titleId(): string {
-    return this.panelId() ? `${this.panelId()}-title` : this.fallbackTitleId;
+  get titleId(): string | null {
+    return this.panelId() ? `${this.panelId()}-title` : null;
   }
 
   get closeId(): string | null {

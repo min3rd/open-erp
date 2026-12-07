@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -30,7 +30,7 @@ import {
 
 import { AuthService } from '../../../core/services/auth.service';
 import { IamService } from '../../../core/services/iam.service';
-import { PathListState, PathListStateService } from '@shared';
+import { ListState, PathListStateService } from '@shared';
 import { RoleFormDrawerComponent } from './role-form-drawer.component';
 import { AssignUsersDrawerComponent } from './assign-users-drawer.component';
 
@@ -59,13 +59,14 @@ interface PermissionGroup {
   providers: [PathListStateService],
   templateUrl: './role-matrix.component.html'
 })
-export class RoleMatrixComponent implements OnInit {
+export class RoleMatrixComponent implements OnInit, OnDestroy {
   private iam = inject(IamService);
   private i18n = inject(I18nService);
   private auth = inject(AuthService);
   private listState = inject(PathListStateService);
 
-  private pendingState: PathListState | null = null;
+  private pendingState: ListState | null = null;
+  private searchTimer?: ReturnType<typeof setTimeout>;
 
   readonly roles = signal<Role[]>([]);
   readonly permissions = signal<Permission[]>([]);
@@ -136,9 +137,23 @@ export class RoleMatrixComponent implements OnInit {
     this.loadInitialData();
   }
 
+  ngOnDestroy(): void {
+    clearTimeout(this.searchTimer);
+  }
+
+  /** Search is continuous: debounce and replace history (ADR-S19-004 2.1). */
+  onRoleSearch(value: string): void {
+    this.roleSearch.set(value);
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => {
+      void this.listState.set({ q: value.trim() }, undefined, undefined, { history: 'replace' });
+    }, 250);
+  }
+
   /** Deep-link / F5: restore the selected role and any open drawer from the route. */
-  private applyRouteState(state: PathListState) {
+  private applyRouteState(state: ListState) {
     this.pendingState = state;
+    this.roleSearch.set(state.q);
     if (!this.roles().length) {
       return;
     }

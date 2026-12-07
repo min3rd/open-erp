@@ -1,0 +1,480 @@
+Sprint 19 TASK-562 gateway failover evidence 2026-12-06T23:55:53.232Z
+
+===== 2026-12-06T23:56:36.994Z registry push localhost:5001/open-erp/plugin-gateway:1.0.0-g3 =====
+The push refers to repository [localhost:5001/open-erp/plugin-gateway]
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+07873f573b71: Waiting
+7665f818ddd2: Waiting
+061e132f6062: Waiting
+c2d34507a29a: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+9004965b544b: Waiting
+e47a06f485bb: Waiting
+c5eac377b848: Waiting
+8b57624ddccb: Waiting
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+9004965b544b: Waiting
+e47a06f485bb: Waiting
+c5eac377b848: Waiting
+8b57624ddccb: Waiting
+e47a06f485bb: Waiting
+c5eac377b848: Waiting
+8b57624ddccb: Waiting
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+9004965b544b: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+9004965b544b: Waiting
+e47a06f485bb: Waiting
+c5eac377b848: Waiting
+8b57624ddccb: Waiting
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+9004965b544b: Waiting
+e47a06f485bb: Waiting
+c5eac377b848: Waiting
+8b57624ddccb: Waiting
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+9004965b544b: Waiting
+e47a06f485bb: Waiting
+c5eac377b848: Waiting
+8b57624ddccb: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+9004965b544b: Waiting
+e47a06f485bb: Waiting
+c5eac377b848: Waiting
+8b57624ddccb: Waiting
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+9004965b544b: Waiting
+e47a06f485bb: Waiting
+c5eac377b848: Waiting
+8b57624ddccb: Waiting
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+9004965b544b: Waiting
+e47a06f485bb: Waiting
+c5eac377b848: Waiting
+8b57624ddccb: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+9004965b544b: Waiting
+e47a06f485bb: Waiting
+c5eac377b848: Waiting
+8b57624ddccb: Waiting
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+9004965b544b: Waiting
+e47a06f485bb: Waiting
+c5eac377b848: Waiting
+8b57624ddccb: Waiting
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+9004965b544b: Waiting
+e47a06f485bb: Waiting
+c5eac377b848: Waiting
+8b57624ddccb: Waiting
+40bfe1c32771: Waiting
+d2c2ed7d0ffa: Waiting
+c2d34507a29a: Layer already exists
+07873f573b71: Layer already exists
+061e132f6062: Layer already exists
+9004965b544b: Layer already exists
+e47a06f485bb: Layer already exists
+c5eac377b848: Layer already exists
+8b57624ddccb: Layer already exists
+40bfe1c32771: Already exists
+d2c2ed7d0ffa: Layer already exists
+7665f818ddd2: Layer already exists
+1.0.0-g3: digest: sha256:0ca99d9ca1398a490d5869e55fc7f29bb96abf705cc6fa80306a9d3a73edd08d size: 856
+
+===== 2026-12-06T23:59:33.374Z crictl pull host.docker.internal:5001/open-erp/plugin-gateway:1.0.0-g3 =====
+Image is up to date for sha256:159090722eb92a30efe8a1670783116327327be16811cd8c47f71e3e2d2618c4
+
+===== 2026-12-06T23:59:41.455Z registry push localhost:5001/open-erp/gateway-probe:1.0.0-g3 =====
+The push refers to repository [localhost:5001/open-erp/gateway-probe]
+8f22d1ff6850: Waiting
+8f22d1ff6850: Waiting
+4d4206d7c8b0: Waiting
+7665f818ddd2: Waiting
+8b57624ddccb: Waiting
+061e132f6062: Waiting
+6f1deac0b95a: Waiting
+2b4765ba2c5d: Waiting
+e47a06f485bb: Waiting
+07873f573b71: Waiting
+c2d34507a29a: Waiting
+e47a06f485bb: Waiting
+07873f573b71: Waiting
+c2d34507a29a: Waiting
+8f22d1ff6850: Waiting
+4d4206d7c8b0: Waiting
+7665f818ddd2: Waiting
+8b57624ddccb: Waiting
+061e132f6062: Waiting
+6f1deac0b95a: Waiting
+2b4765ba2c5d: Waiting
+8f22d1ff6850: Waiting
+4d4206d7c8b0: Waiting
+7665f818ddd2: Waiting
+8b57624ddccb: Waiting
+061e132f6062: Waiting
+6f1deac0b95a: Waiting
+2b4765ba2c5d: Waiting
+e47a06f485bb: Waiting
+07873f573b71: Waiting
+c2d34507a29a: Waiting
+2b4765ba2c5d: Waiting
+e47a06f485bb: Waiting
+07873f573b71: Waiting
+c2d34507a29a: Waiting
+8f22d1ff6850: Waiting
+4d4206d7c8b0: Waiting
+7665f818ddd2: Waiting
+8b57624ddccb: Waiting
+061e132f6062: Waiting
+6f1deac0b95a: Waiting
+8f22d1ff6850: Waiting
+4d4206d7c8b0: Waiting
+7665f818ddd2: Waiting
+8b57624ddccb: Waiting
+061e132f6062: Waiting
+6f1deac0b95a: Waiting
+2b4765ba2c5d: Waiting
+e47a06f485bb: Waiting
+07873f573b71: Waiting
+c2d34507a29a: Waiting
+8f22d1ff6850: Already exists
+4d4206d7c8b0: Waiting
+7665f818ddd2: Waiting
+8b57624ddccb: Waiting
+061e132f6062: Waiting
+6f1deac0b95a: Waiting
+2b4765ba2c5d: Waiting
+e47a06f485bb: Waiting
+07873f573b71: Waiting
+c2d34507a29a: Waiting
+4d4206d7c8b0: Layer already exists
+7665f818ddd2: Layer already exists
+8b57624ddccb: Layer already exists
+061e132f6062: Layer already exists
+6f1deac0b95a: Layer already exists
+2b4765ba2c5d: Layer already exists
+e47a06f485bb: Layer already exists
+07873f573b71: Layer already exists
+c2d34507a29a: Layer already exists
+1.0.0-g3: digest: sha256:355d3a77c6cd79afcf3a2abb5b46c2828bfa7bfbe9483ab13c8ad641784c8912 size: 856
+
+===== 2026-12-07T00:00:27.945Z crictl pull host.docker.internal:5001/open-erp/gateway-probe:1.0.0-g3 =====
+Image is up to date for sha256:b568b9b235fed06ae70ae1235248d1221a8b1821263baede37e83f443a4f9b1b
+
+===== 2026-12-07T00:00:31.670Z registry push localhost:5001/openerp-backend:smoke-g3 =====
+The push refers to repository [localhost:5001/openerp-backend]
+0eac46c57206: Waiting
+0eac46c57206: Waiting
+2038357c1836: Waiting
+07873f573b71: Waiting
+061e132f6062: Waiting
+061e132f6062: Waiting
+8b57624ddccb: Waiting
+e47a06f485bb: Waiting
+35e7210b34c3: Waiting
+77de1e6e9ee0: Waiting
+cc6f3c946fc0: Waiting
+7ee11fce8f33: Waiting
+0eac46c57206: Waiting
+2038357c1836: Waiting
+07873f573b71: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+c2d34507a29a: Waiting
+061e132f6062: Waiting
+8b57624ddccb: Waiting
+e47a06f485bb: Waiting
+35e7210b34c3: Waiting
+77de1e6e9ee0: Waiting
+cc6f3c946fc0: Waiting
+7ee11fce8f33: Waiting
+0eac46c57206: Waiting
+2038357c1836: Waiting
+07873f573b71: Waiting
+7665f818ddd2: Waiting
+0eac46c57206: Waiting
+2038357c1836: Waiting
+07873f573b71: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+061e132f6062: Waiting
+8b57624ddccb: Waiting
+e47a06f485bb: Waiting
+35e7210b34c3: Waiting
+77de1e6e9ee0: Waiting
+cc6f3c946fc0: Waiting
+7ee11fce8f33: Waiting
+061e132f6062: Waiting
+8b57624ddccb: Waiting
+e47a06f485bb: Waiting
+35e7210b34c3: Waiting
+77de1e6e9ee0: Waiting
+cc6f3c946fc0: Waiting
+7ee11fce8f33: Waiting
+0eac46c57206: Waiting
+2038357c1836: Waiting
+07873f573b71: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+0eac46c57206: Already exists
+2038357c1836: Waiting
+07873f573b71: Waiting
+7665f818ddd2: Waiting
+c2d34507a29a: Waiting
+061e132f6062: Waiting
+8b57624ddccb: Waiting
+e47a06f485bb: Waiting
+35e7210b34c3: Waiting
+77de1e6e9ee0: Waiting
+cc6f3c946fc0: Waiting
+7ee11fce8f33: Waiting
+7665f818ddd2: Layer already exists
+c2d34507a29a: Waiting
+061e132f6062: Layer already exists
+8b57624ddccb: Waiting
+e47a06f485bb: Layer already exists
+35e7210b34c3: Layer already exists
+77de1e6e9ee0: Layer already exists
+cc6f3c946fc0: Layer already exists
+7ee11fce8f33: Layer already exists
+2038357c1836: Layer already exists
+07873f573b71: Layer already exists
+c2d34507a29a: Layer already exists
+8b57624ddccb: Layer already exists
+smoke-g3: digest: sha256:2e5f36dcdd8d9b97baca5e51d9fc632745fdd293c6fc51c85171ff980c9fd413 size: 856
+
+===== 2026-12-07T00:01:14.093Z crictl pull host.docker.internal:5001/openerp-backend:smoke-g3 =====
+Image is up to date for sha256:7d20fccb4eb158297c70d00f6af196ecfd16d1f7f0ff07a9fbfe911a8e104a08
+
+===== 2026-12-07T00:01:20.732Z registry push localhost:5001/postgres:16-alpine =====
+The push refers to repository [localhost:5001/postgres]
+6cedc56424d1: Unavailable
+881fc932939e: Unavailable
+b9f6a8f632b2: Unavailable
+7a36a4ed4172: Unavailable
+576cb8ef4643: Unavailable
+59b353deb50e: Unavailable
+98e9a0326760: Unavailable
+cc382d912eb7: Unavailable
+47714f1b82c2: Unavailable
+8e5860b895ab: Unavailable
+98e9a0326760: Unavailable
+cc382d912eb7: Unavailable
+47714f1b82c2: Unavailable
+8e5860b895ab: Unavailable
+6cedc56424d1: Unavailable
+881fc932939e: Unavailable
+b9f6a8f632b2: Unavailable
+7a36a4ed4172: Unavailable
+576cb8ef4643: Unavailable
+59b353deb50e: Unavailable
+881fc932939e: Unavailable
+b9f6a8f632b2: Unavailable
+7a36a4ed4172: Unavailable
+576cb8ef4643: Unavailable
+59b353deb50e: Unavailable
+98e9a0326760: Unavailable
+cc382d912eb7: Unavailable
+47714f1b82c2: Unavailable
+8e5860b895ab: Unavailable
+6cedc56424d1: Unavailable
+6cedc56424d1: Unavailable
+881fc932939e: Unavailable
+b9f6a8f632b2: Unavailable
+7a36a4ed4172: Unavailable
+576cb8ef4643: Unavailable
+59b353deb50e: Unavailable
+98e9a0326760: Unavailable
+cc382d912eb7: Unavailable
+47714f1b82c2: Unavailable
+8e5860b895ab: Unavailable
+98e9a0326760: Unavailable
+cc382d912eb7: Unavailable
+47714f1b82c2: Unavailable
+8e5860b895ab: Unavailable
+6cedc56424d1: Unavailable
+881fc932939e: Unavailable
+b9f6a8f632b2: Unavailable
+7a36a4ed4172: Unavailable
+576cb8ef4643: Unavailable
+59b353deb50e: Unavailable
+b9f6a8f632b2: Unavailable
+7a36a4ed4172: Unavailable
+576cb8ef4643: Unavailable
+59b353deb50e: Unavailable
+98e9a0326760: Unavailable
+cc382d912eb7: Unavailable
+47714f1b82c2: Unavailable
+8e5860b895ab: Unavailable
+6cedc56424d1: Unavailable
+881fc932939e: Unavailable
+98e9a0326760: Layer already exists
+cc382d912eb7: Layer already exists
+47714f1b82c2: Layer already exists
+8e5860b895ab: Layer already exists
+6cedc56424d1: Layer already exists
+881fc932939e: Layer already exists
+b9f6a8f632b2: Layer already exists
+7a36a4ed4172: Layer already exists
+576cb8ef4643: Layer already exists
+59b353deb50e: Layer already exists
+16-alpine: digest: sha256:9d9e487c1bd6413c52ccb3c02f46c8e37fa1e1d1a32a84519eb4e68d0ad1da30 size: 2866
+
+ Info -> Not all multiplatform-content is present and only the available single-platform image was pushed
+         sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d -> sha256:9d9e487c1bd6413c52ccb3c02f46c8e37fa1e1d1a32a84519eb4e68d0ad1da30
+
+===== 2026-12-07T00:03:21.644Z crictl pull host.docker.internal:5001/postgres:16-alpine =====
+Image is up to date for sha256:a3c40a6a77a9a545ed6d766860c45f82ab8bc254148266e56c4139f91beec635
+
+===== 2026-12-07T00:03:25.991Z registry push localhost:5001/redis:7.2-alpine =====
+The push refers to repository [localhost:5001/redis]
+9ebcd7b2727e: Unavailable
+72763e7e2d5b: Unavailable
+4bda9ae471e2: Unavailable
+4f4fb700ef54: Unavailable
+d1851ff947af: Unavailable
+7c0ab5b58d6e: Unavailable
+710f3da1112f: Unavailable
+710f3da1112f: Unavailable
+9ebcd7b2727e: Unavailable
+72763e7e2d5b: Unavailable
+4bda9ae471e2: Unavailable
+4f4fb700ef54: Unavailable
+d1851ff947af: Unavailable
+7c0ab5b58d6e: Unavailable
+d1851ff947af: Unavailable
+7c0ab5b58d6e: Unavailable
+710f3da1112f: Unavailable
+9ebcd7b2727e: Unavailable
+72763e7e2d5b: Unavailable
+4bda9ae471e2: Unavailable
+4f4fb700ef54: Unavailable
+4bda9ae471e2: Unavailable
+4f4fb700ef54: Unavailable
+d1851ff947af: Unavailable
+7c0ab5b58d6e: Unavailable
+710f3da1112f: Unavailable
+9ebcd7b2727e: Unavailable
+72763e7e2d5b: Unavailable
+d1851ff947af: Unavailable
+7c0ab5b58d6e: Unavailable
+710f3da1112f: Unavailable
+9ebcd7b2727e: Unavailable
+72763e7e2d5b: Unavailable
+4bda9ae471e2: Unavailable
+4f4fb700ef54: Unavailable
+9ebcd7b2727e: Unavailable
+72763e7e2d5b: Unavailable
+4bda9ae471e2: Unavailable
+4f4fb700ef54: Unavailable
+d1851ff947af: Unavailable
+7c0ab5b58d6e: Unavailable
+710f3da1112f: Unavailable
+4bda9ae471e2: Layer already exists
+4f4fb700ef54: Layer already exists
+d1851ff947af: Unavailable
+7c0ab5b58d6e: Layer already exists
+710f3da1112f: Unavailable
+9ebcd7b2727e: Unavailable
+72763e7e2d5b: Unavailable
+d1851ff947af: Layer already exists
+710f3da1112f: Layer already exists
+9ebcd7b2727e: Layer already exists
+72763e7e2d5b: Layer already exists
+7.2-alpine: digest: sha256:a2c8f9d7c49c74ebd2945e3798c71606545c5f0d90d03e9ec4a2bb8d4f56df36 size: 2287
+
+ Info -> Not all multiplatform-content is present and only the available single-platform image was pushed
+         sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335 -> sha256:a2c8f9d7c49c74ebd2945e3798c71606545c5f0d90d03e9ec4a2bb8d4f56df36
+
+===== 2026-12-07T00:03:50.711Z crictl pull host.docker.internal:5001/redis:7.2-alpine =====
+Image is up to date for sha256:80e30606f3b71dd33a2bd4c915ad9af30882ed738815829b35a19b111a0f923d
+
+===== 2026-12-07T00:03:53.491Z registry push localhost:5001/otel/opentelemetry-collector-contrib:0.120.0 =====
+The push refers to repository [localhost:5001/otel/opentelemetry-collector-contrib]
+99fbe93a0772: Unavailable
+2f39ca5316c6: Unavailable
+498d4d9019b7: Unavailable
+99fbe93a0772: Unavailable
+2f39ca5316c6: Unavailable
+498d4d9019b7: Unavailable
+2f39ca5316c6: Unavailable
+498d4d9019b7: Unavailable
+99fbe93a0772: Unavailable
+498d4d9019b7: Unavailable
+99fbe93a0772: Unavailable
+2f39ca5316c6: Unavailable
+498d4d9019b7: Unavailable
+99fbe93a0772: Unavailable
+2f39ca5316c6: Unavailable
+498d4d9019b7: Unavailable
+99fbe93a0772: Unavailable
+2f39ca5316c6: Unavailable
+498d4d9019b7: Layer already exists
+99fbe93a0772: Layer already exists
+2f39ca5316c6: Layer already exists
+0.120.0: digest: sha256:efc087bee79bd6f6f12842830186b31af8bea92f7935f4f6c136175a760d10cf size: 946
+
+ Info -> Not all multiplatform-content is present and only the available single-platform image was pushed
+         sha256:85ac41c2db88d0df9bd6145e608a3cb023f5d8443868adbfbbf66efb51087917 -> sha256:efc087bee79bd6f6f12842830186b31af8bea92f7935f4f6c136175a760d10cf
+
+===== 2026-12-07T00:06:00.243Z crictl pull host.docker.internal:5001/otel/opentelemetry-collector-contrib:0.120.0 =====
+Image is up to date for sha256:c67f607546f4563c31a04f5c3a2b964678c8bf8069abb42f8206316c97e09005

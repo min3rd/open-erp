@@ -1,4 +1,5 @@
 <app-drawer
+  [panelId]="panelId()"
   [isOpen]="isOpen()"
   [title]="'CATALOG_DETAIL_TITLE' | translate"
   [subtitle]="subtitle()"
@@ -22,7 +23,7 @@
     @if (!item()) {
       <div class="space-y-1" aria-busy="true">
         @for (row of [1, 2, 3, 4]; track row) {
-          <app-skeleton variant="line" height="1rem" />
+          <app-skeleton [skeletonId]="'catalog-item-detail-drawer-skl-' + $index + '-1'" variant="line" height="1rem" />
         }
       </div>
     } @else {
@@ -30,14 +31,14 @@
         <p class="text-xs font-semibold">{{ item()!.name }}</p>
         <p class="text-[10px] font-mono text-muted">{{ item()!.code }} · v{{ item()!.version }}</p>
         <div class="flex flex-wrap items-center gap-1 mt-1">
-          <app-badge [variant]="statusVariant(item()!.status)">
+          <app-badge [badgeId]="'catalog-item-detail-drawer-badge-1'" [variant]="statusVariant(item()!.status)">
             {{ 'CATALOG_STATUS_' + item()!.status | translate }}
           </app-badge>
           @if (isSystemItem()) {
-            <app-badge variant="info">{{ 'CATALOG_BADGE_SYSTEM' | translate }}</app-badge>
+            <app-badge [badgeId]="'catalog-item-detail-drawer-badge-2'" variant="info">{{ 'CATALOG_BADGE_SYSTEM' | translate }}</app-badge>
           }
           @if (item()!.overridden) {
-            <app-badge variant="warning">{{ 'CATALOG_BADGE_OVERRIDE' | translate }}</app-badge>
+            <app-badge [badgeId]="'catalog-item-detail-drawer-badge-3'" variant="warning">{{ 'CATALOG_BADGE_OVERRIDE' | translate }}</app-badge>
           }
         </div>
         @if (canMutate()) {
@@ -72,7 +73,7 @@
       @if (loading()) {
         <div class="space-y-1" aria-busy="true">
           @for (row of [1, 2, 3, 4]; track row) {
-            <app-skeleton variant="line" height="1rem" />
+            <app-skeleton [skeletonId]="'catalog-item-detail-drawer-skl-' + $index + '-2'" variant="line" height="1rem" />
           }
         </div>
       } @else if (error()) {
@@ -131,7 +132,7 @@
                   <span class="flex items-center gap-1">
                     <span class="font-mono text-[10px]">{{ parent.code }}</span>
                     <span class="truncate">{{ parent.name }}</span>
-                    <app-badge variant="neutral">{{ relationLabelKey(parent.relation_type) | translate }}</app-badge>
+                    <app-badge [badgeId]="'catalog-item-detail-drawer-badge-' + parent.edge_id + '-4'" variant="neutral">{{ relationLabelKey(parent.relation_type) | translate }}</app-badge>
                     @if (confirmEdgeId() === parent.edge_id) {
                       <span class="ms-auto flex items-center gap-1">
                         <button type="button" class="px-1 py-0.5 text-[10px] bg-red-600 text-white" (click)="confirmRemoveEdge(parent)">
@@ -166,12 +167,13 @@
                 <li class="px-1.5 py-1 text-[11px] flex items-center gap-1">
                   <span class="font-mono text-[10px]">{{ child.code }}</span>
                   <span class="truncate">{{ child.name }}</span>
-                  <app-badge variant="neutral">{{ relationLabelKey(child.relation_type) | translate }}</app-badge>
+                  <app-badge [badgeId]="'catalog-item-detail-drawer-badge-' + child.edge_id + '-5'" variant="neutral">{{ relationLabelKey(child.relation_type) | translate }}</app-badge>
                 </li>
               }
             </ul>
             @if (childrenTotalPages() > 1) {
               <app-pagination
+                [paginationId]="'catalog-item-detail-drawer-pag-1'"
                 [page]="childrenPage()"
                 [size]="childrenPageSize"
                 [totalItems]="children().length"
@@ -204,7 +206,7 @@
                     <td class="px-1.5 py-1 font-mono">v{{ version.version }}</td>
                     <td class="px-1.5 py-1 font-mono">{{ historyValidity(version) }}</td>
                     <td class="px-1.5 py-1">
-                      <app-badge [variant]="version.valid_to ? 'neutral' : 'success'">
+                      <app-badge [badgeId]="'catalog-item-detail-drawer-badge-' + version.id + '-6'" [variant]="version.valid_to ? 'neutral' : 'success'">
                         {{ (version.valid_to ? 'CATALOG_HISTORY_CLOSED' : 'CATALOG_HISTORY_CURRENT') | translate }}
                       </app-badge>
                     </td>

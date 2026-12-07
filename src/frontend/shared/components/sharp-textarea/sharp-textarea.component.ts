@@ -10,7 +10,10 @@ import { FormsModule } from '@angular/forms';
   host: { class: 'block' }
 })
 export class SharpTextareaComponent {
-  id = input<string>(`textarea-${Math.random().toString(36).substring(2, 7)}`);
+  /** Explicit stable id forwarded to the single native `<textarea>` (preferred). */
+  inputId = input<string>('');
+  /** Legacy alias kept for backwards compatibility; new code must use `inputId`. */
+  id = input<string>('');
   label = input<string>('');
   placeholder = input<string>('');
   rows = input<number>(3);

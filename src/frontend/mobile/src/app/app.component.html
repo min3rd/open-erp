@@ -1,5 +1,5 @@
 <ion-app>
-  <app-top-progress-bar />
+  <app-top-progress-bar [hostId]="'mobile-app-progress-1'" />
   <!--
     ponytail: pages keep their Ionic `ion-menu-button` hamburgers, so the shell
     hosts an empty `ion-menu` purely as the open/close trigger and shows the
@@ -14,6 +14,7 @@
   ></ion-menu>
 
   <app-mobile-nav-drawer
+    [panelId]="'mobile-nav-drawer-panel'"
     [isOpen]="menuOpen()"
     [zIndex]="1100"
     [tenantName]="auth.user()?.tenant_name || ''"

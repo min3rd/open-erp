@@ -1,0 +1,102 @@
+
+  plugins\office-webapp\web\.tmp\qa-pdf-engine-check.mjs  113.5kb
+
+Done in 114ms
+[node] engine contract PASS {
+  engine: 'main-thread',
+  encrypted: 'OFFICE_PDF_ENCRYPTED_REQUIRES_ENGINE',
+  wasm: 'OFFICE_PDF_ENGINE_UNAVAILABLE',
+  server: 'OFFICE_PDF_ENGINE_UNAVAILABLE',
+  openMs: 12.9,
+  firstPageTextMs: 24.6
+}
+[browser] worker raw {
+  engine: 'client-worker',
+  decrypt: 'false',
+  readyMs: 2536,
+  pageCount: 546,
+  dropAt: 5238,
+  longTaskCount: 2,
+  longTasks: [
+    { start: 5247.099999997765, duration: 87, name: 'self' },
+    { start: 6222.099999997765, duration: 75, name: 'self' }
+  ],
+  maxLongTaskMs: 87,
+  maxFrameGapMs: 83.4,
+  textRuns: 24,
+  canvasCount: 1,
+  canvas: { width: 816, height: 1056 },
+  pixels: { scanned: 102400, nonWhite: 11031 },
+  errorCode: '',
+  errorMessage: '',
+  passwordPanel: false,
+  passwordInputs: 0,
+  storedPasswords: 0,
+  url: ''
+}
+[browser] worker large PASS {
+  engine: 'client-worker',
+  readyMs: 2536,
+  maxLongTaskMs: 87,
+  maxFrameGapMs: 83.4,
+  textRuns: 24
+}
+[browser] main-thread raw {
+  engine: 'main-thread',
+  decrypt: 'false',
+  readyMs: 1995,
+  pageCount: 546,
+  dropAt: 3210,
+  longTaskCount: 4,
+  longTasks: [
+    { start: 3219.5, duration: 407, name: 'self' },
+    { start: 4052.7000000029802, duration: 98, name: 'self' },
+    { start: 4185, duration: 68, name: 'self' },
+    { start: 4507.70000000298, duration: 74, name: 'self' }
+  ],
+  maxLongTaskMs: 407,
+  maxFrameGapMs: 383.3,
+  textRuns: 24,
+  canvasCount: 1,
+  canvas: { width: 816, height: 1056 },
+  pixels: { scanned: 102400, nonWhite: 11031 },
+  errorCode: '',
+  errorMessage: '',
+  passwordPanel: false,
+  passwordInputs: 0,
+  storedPasswords: 0,
+  url: ''
+}
+[browser] main-thread large PASS {
+  engine: 'main-thread',
+  readyMs: 1995,
+  maxLongTaskMs: 407,
+  maxFrameGapMs: 383.3
+}
+[browser] encrypted controlled error PASS {
+  code: 'OFFICE_PDF_ENCRYPTED_REQUIRES_ENGINE',
+  message: 'Tệp PDF được mã hóa. Trình duyệt hiện chưa có bộ giải mã PDF khả dụng; vui lòng ',
+  passwordPanel: false
+}
+[browser] configurable size limit PASS { error: 'Tệp vượt quá dung lượng cho phép.' }
+
+G7 PDF worker QA PASS
+{
+  "result": "PASS",
+  "comparison": {
+    "maxLongTaskMs": {
+      "worker": 87,
+      "mainThread": 407
+    },
+    "maxFrameGapMs": {
+      "worker": 83.4,
+      "mainThread": 383.3
+    },
+    "readyMs": {
+      "worker": 2536,
+      "mainThread": 1995
+    }
+  },
+  "consoleErrors": 0,
+  "evidence": "D:\\Projects\\open-erp\\plugins\\office-webapp\\web\\.tmp\\qa-pdf-worker\\qa-pdf-worker.json"
+}

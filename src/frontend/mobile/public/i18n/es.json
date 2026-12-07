@@ -1579,6 +1579,8 @@
   "TENANT_LOCKED": "El inquilino está bloqueado",
   "TENANT_NOT_FOUND": "Inquilino no encontrado",
   "TENANT_PLUGIN_NOT_ALLOWED": "Este plugin no está permitido para el inquilino",
+  "TENANT_CONTEXT_INVALID": "Tenant context is invalid",
+  "TENANT_CONTEXT_REQUIRED": "Tenant context is required",
   "TENANT_SUSPENDED": "El inquilino está suspendido",
   "THEME_AMBER": "Ámbar",
   "THEME_DARK": "Oscuro",
@@ -3597,5 +3599,10 @@
   "office.pdf.indexing": "Indexing text…",
   "PLUGIN_EMPLOYEE_OPEN_IN_OFFICE": "Open in Office",
   "SHARED_FILE_OPEN_IN_OFFICE": "Abrir en Office",
-  "SHARED_FILE_DOWNLOAD": "Descargar"
+  "SHARED_FILE_DOWNLOAD": "Descargar",
+  "PLUGIN_ROUTE_PAYLOAD_INVALID": "Plugin navigation payload is invalid",
+  "PLUGIN_ROUTE_PAYLOAD_UNSUPPORTED": "Plugin navigation payload version is not supported",
+  "PLUGIN_ROUTE_PATH_FORBIDDEN": "Plugin navigation path is not allowed",
+  "PLUGIN_ROUTE_PLUGIN_MISMATCH": "Plugin navigation does not belong to the mounted plugin",
+  "PLUGIN_RUNTIME_VERSION_MISMATCH": "Plugin framework version is incompatible with the host"
 }

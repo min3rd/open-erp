@@ -1,0 +1,11 @@
+=== Sprint 19 K8s cluster smoke environment ===
+timestamp: 2026-12-06T19:41:05Z
+kind: kind v0.33.0 go1.26.7 windows/amd64
+kind binary sha256: 4b22adaa135368c5a465d56bbd8e520cbea87272a06ca00b6078e7b81515c9fc
+kubectl: Client Version: v1.36.1 Kustomize Version: v5.8.1 
+docker: client=29.6.2 server=29.6.2
+backend image: id=sha256:77aa276ae7b779020ff1d746603fd210f93969aaa22ba37d9ef9f93a641cb7c5 created=2026-12-06T02:04:29.663112551Z size=209088441
+web image: id=sha256:f9cffebccb598a044500c0fecec6bd34485ee0755349f1f482e1f902dc3f83ab created=2026-12-06T01:45:59.15074003Z size=187866053
+
+command:
+  PATH=<repo>/.tmp/tools:$PATH node scripts/smoke-k8s.mjs --cluster --create-kind-cluster --skip-build --backend-image open-erp/backend:dev --web-image open-erp/web:dev --keep --timeout 600

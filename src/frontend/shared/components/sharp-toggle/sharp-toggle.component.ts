@@ -11,6 +11,8 @@ export type ToggleSize = 'sm' | 'touch';
   host: { class: 'block' }
 })
 export class SharpToggleComponent {
+  /** Stable id forwarded to the single native `<button role="switch">`. */
+  buttonId = input<string>('');
   checked = model<boolean>(false);
   disabled = input<boolean>(false);
   ariaLabel = input<string>('');

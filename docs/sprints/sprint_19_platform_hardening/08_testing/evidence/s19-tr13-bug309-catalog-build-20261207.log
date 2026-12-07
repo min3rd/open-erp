@@ -1,0 +1,36 @@
+Sprint 19 BUG-309 catalog runtime build evidence 2026-12-07
+Command: docker build -f plugins/catalog/deploy/Dockerfile -t open-erp/catalog:1.0.0 .
+=== catalog UI production build (host, npx ng build catalog-plugin) ===
+chunk-LYWIGEMK.js   | forms                         |   2.05 kB |               743 bytes
+chunk-NHQFBODR.js   | plugin-shared-runtime-service |   1.71 kB |               622 bytes
+chunk-L4E5CSGD.js   | platform-browser              |   1.31 kB |               546 bytes
+chunk-UNCNEZHY.js   | http                          |   1.24 kB |               551 bytes
+
+Application bundle generation complete. [36.958 seconds] - 2026-12-06T22:53:18.598Z
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mbundle initial exceeded maximum budget. Budget 800.00 kB was not met by 63.77 kB with a total of 863.77 kB.[0m
+
+
+Output location: D:\Projects\open-erp\plugins\catalog\src\main\resources\META-INF\resources
+
+
+[exited with code 0]
+=== catalog JAR (host, mvn -q -B -pl catalog -am package -DskipTests) ===
+EXIT=0
+
+[exited with code 0]
+=== catalog runtime image (official Dockerfile) ===
+#42 exporting attestation manifest sha256:3547bdb8b179709177036a3cd5e6b01a234e7bce51bd37b5339a8d7403b91989 3.4s done
+#42 exporting manifest list sha256:9a9663c60c7b6cacbed329d63a1354fb2dd4dcc00c75bed51c62606cb954702a
+#42 exporting manifest list sha256:9a9663c60c7b6cacbed329d63a1354fb2dd4dcc00c75bed51c62606cb954702a 4.0s done
+#42 naming to docker.io/open-erp/catalog:1.0.0
+#42 naming to docker.io/open-erp/catalog:1.0.0 0.2s done
+#42 unpacking to docker.io/open-erp/catalog:1.0.0
+#42 unpacking to docker.io/open-erp/catalog:1.0.0 18.2s done
+#42 DONE 79.8s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/9qzedimr56g1yshb0gc7f4mq4
+
+[exited with code 0]
+=== image ===
+open-erp/catalog:1.0.0 9a9663c60c7b 412MB 2026-12-07 06:02:05 +0700 +07

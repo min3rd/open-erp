@@ -55,7 +55,7 @@ public class TenantQuotaServiceTest {
         ApiException exception = Assertions.assertThrows(ApiException.class,
             () -> tenantQuotaService.checkUserQuota(tenantId));
         Assertions.assertEquals(409, exception.getStatusCode());
-        Assertions.assertEquals(ErrorCode.PLATFORM_TENANT_QUOTA_EXCEEDED, exception.getErrorCode());
+        Assertions.assertEquals(ErrorCode.PLATFORM_TENANT_QUOTA_EXCEEDED.name(), exception.getErrorCode());
         Assertions.assertEquals(2, ((Number) exception.getParams().get("quota")).intValue());
         Assertions.assertEquals(2, ((Number) exception.getParams().get("current")).intValue());
         Assertions.assertEquals(2, ((Number) exception.getParams().get("limit")).intValue());
@@ -105,7 +105,7 @@ public class TenantQuotaServiceTest {
         Assertions.assertDoesNotThrow(() -> tenantQuotaService.checkStorageQuota(tenantId, 512 * 1024L));
         ApiException exception = Assertions.assertThrows(ApiException.class,
             () -> tenantQuotaService.checkStorageQuota(tenantId, 2 * 1024L * 1024L));
-        Assertions.assertEquals(ErrorCode.PLATFORM_TENANT_QUOTA_EXCEEDED, exception.getErrorCode());
+        Assertions.assertEquals(ErrorCode.PLATFORM_TENANT_QUOTA_EXCEEDED.name(), exception.getErrorCode());
         Assertions.assertEquals(1024L * 1024L, ((Number) exception.getParams().get("quota")).longValue());
     }
 }

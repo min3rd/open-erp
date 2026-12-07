@@ -1,0 +1,17 @@
+{
+  "screen": "login",
+  "viewport": "desktop-1440x900",
+  "requested_url": "http://localhost:4200/login",
+  "url": "http://localhost:4200/login",
+  "title": "Open-ERP",
+  "total_ids": 10,
+  "unique_ids": 10,
+  "duplicate_count": 0,
+  "duplicates": [],
+  "shadow_root_count": 0,
+  "shadow_total_ids": 0,
+  "shadow_duplicate_count": 0,
+  "shadow_roots": [],
+  "empty_id_attributes": 0,
+  "body_text_length": 414
+}

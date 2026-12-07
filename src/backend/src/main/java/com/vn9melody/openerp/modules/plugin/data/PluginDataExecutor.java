@@ -4,10 +4,21 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.Value;
 import com.vn9melody.openerp.core.enums.TenantPluginStatus;
+import com.vn9melody.openerp.modules.eventhub.service.CacheInvalidationService;
 import com.vn9melody.openerp.modules.plugin.model.TenantPlugin;
 import com.vn9melody.openerp.modules.plugin.repository.TenantPluginRepository;
+import io.opentelemetry.api.GlobalOpenTelemetry;
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.api.trace.SpanKind;
+import io.opentelemetry.api.trace.StatusCode;
+import io.opentelemetry.api.trace.Tracer;
+import io.opentelemetry.context.Scope;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Status;
+import jakarta.transaction.Synchronization;
+import jakarta.transaction.TransactionSynchronizationRegistry;
 import jakarta.transaction.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -53,6 +64,12 @@ public class PluginDataExecutor {
 
     @Inject
     ObjectMapper objectMapper;
+
+    @Inject
+    CacheInvalidationService cacheInvalidationService;
+
+    @Inject
+    TransactionSynchronizationRegistry transactionSynchronizationRegistry;
 
     @ConfigProperty(name = "openerp.plugin.data.default-timeout-ms", defaultValue = "3000")
     int defaultTimeoutMs;
@@ -163,7 +180,8 @@ public class PluginDataExecutor {
                 : query.scope();
         PluginQueryCompiler.CompiledQuery compiled = compiler.compile(
                 manifest, query, safeParams, resolved.schema(), scope);
-        try {
+        Span dbSpan = startDbSpan(identity, queryId, query, manifest, compiled);
+        try (Scope ignored = dbSpan.makeCurrent()) {
             long total = 0;
             if (compiled.countSql() != null) {
                 total = count(connection, compiled);
@@ -173,16 +191,95 @@ public class PluginDataExecutor {
             List<Map<String, Object>> rows = run(connection, compiled, rowLimit);
             long affected = query.mode() == PluginQueryDescriptor.Mode.WRITE ? rows.size() : 0;
             long durationMs = (System.nanoTime() - started) / 1_000_000;
-            LOG.debugf("plugin-data %s %s tenant=%s query=%s rows=%d total=%d durationMs=%d requestId=%s",
+            spanAttributes(identity, queryId, resolved);
+            dbSpan.setAttribute("db.response.returned_rows", rows.size());
+            LOG.debugf("plugin-data %s %s tenant=%s query=%s rows=%d total=%d durationMs=%d requestId=%s trace_id=%s",
                     query.mode(), identity.pluginKey(), identity.tenantId(), queryId,
-                    rows.size(), total, durationMs, requestId);
+                    rows.size(), total, durationMs, requestId, traceId());
+            if (query.mode() == PluginQueryDescriptor.Mode.WRITE) {
+                publishInvalidationAfterCommit(identity, resolved, queryId);
+            }
             return new Result(rows, affected, total);
         } catch (SQLException e) {
+            dbSpan.recordException(e);
+            dbSpan.setStatus(StatusCode.ERROR, "SQL error");
             LOG.errorf("plugin-data execution failed plugin=%s tenant=%s query=%s: %s",
                     identity.pluginKey(), identity.tenantId(), queryId, e.getMessage());
             throw new PluginDataException(PluginDataException.Code.EXECUTION_FAILED,
                     "PLUGIN_DATA_EXECUTION_FAILED", e);
+        } finally {
+            dbSpan.end();
         }
+    }
+
+    /**
+     * Manual JDBC span for the Core compatibility executor. The compiled SQL
+     * only contains bind placeholders; row values are never attached.
+     */
+    private Span startDbSpan(PluginServiceIdentity identity, String queryId,
+                             PluginQueryDescriptor query, PluginManifest manifest,
+                             PluginQueryCompiler.CompiledQuery compiled) {
+        String table = manifest.requireEntity(query.entity()).table();
+        var builder = tracer().spanBuilder("postgresql " + queryId)
+                .setSpanKind(SpanKind.CLIENT)
+                .setAttribute("db.system", "postgresql")
+                .setAttribute("db.operation", query.operation().name())
+                .setAttribute("db.sql.table", table)
+                .setAttribute("tenant_id", identity.tenantId().toString())
+                .setAttribute("plugin_key", identity.pluginKey())
+                .setAttribute("query_id", queryId)
+                .setAttribute("db.statement", sanitizedStatement(compiled.sql()));
+        return builder.startSpan();
+    }
+
+    private static String sanitizedStatement(String sql) {
+        if (sql == null) {
+            return "";
+        }
+        String compact = sql.replaceAll("\\s+", " ").trim();
+        return compact.length() > 512 ? compact.substring(0, 512) + "..." : compact;
+    }
+
+    private static Tracer tracer() {
+        OpenTelemetry openTelemetry = GlobalOpenTelemetry.get();
+        return openTelemetry.getTracer("com.vn9melody.openerp.modules.plugin.data");
+    }
+
+    private void spanAttributes(PluginServiceIdentity identity, String queryId, Resolved resolved) {
+        Span span = Span.current();
+        if (span.getSpanContext().isValid()) {
+            span.setAttribute("tenant_id", identity.tenantId().toString());
+            span.setAttribute("plugin_key", identity.pluginKey());
+            span.setAttribute("query_id", queryId);
+            span.setAttribute("plugin_version", resolved.version());
+        }
+    }
+
+    private void publishInvalidationAfterCommit(PluginServiceIdentity identity, Resolved resolved,
+                                                String queryId) {
+        String namespace = "plugin:" + resolved.targetPlugin();
+        try {
+            transactionSynchronizationRegistry.registerInterposedSynchronization(new Synchronization() {
+                @Override
+                public void beforeCompletion() {
+                    // no-op
+                }
+
+                @Override
+                public void afterCompletion(int status) {
+                    if (status == Status.STATUS_COMMITTED) {
+                        cacheInvalidationService.publish(identity.tenantId(), namespace, queryId,
+                                resolved.version());
+                    }
+                }
+            });
+        } catch (IllegalStateException e) {
+            cacheInvalidationService.publish(identity.tenantId(), namespace, queryId, resolved.version());
+        }
+    }
+
+    private static String traceId() {
+        return Span.current().getSpanContext().getTraceId();
     }
 
     private void configureSession(Connection connection, Resolved resolved, int timeoutMs)

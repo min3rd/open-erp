@@ -1,0 +1,13 @@
+=== installed versions ===
+registry-consumer@1.0.0 D:\Projects\open-erp\.tmp\registry-consumer
++-- @open-erp/cli@0.1.0
+`-- @open-erp/ui-sdk@0.1.0
+
+
+=== npx open-erp --version ===
+0.2.0
+npx exit: 0
+
+=== node node_modules/@open-erp/cli/bin/open-erp.js --version ===
+0.2.0
+node cli exit: 0

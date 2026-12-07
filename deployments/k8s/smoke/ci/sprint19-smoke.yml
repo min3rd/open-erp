@@ -1,0 +1,88 @@
+# Sprint 19 CI smoke workflow template (AC-S19-29, AC-S19-30).
+#
+# The repository currently has no .github/workflows directory, so this file is
+# intentionally stored under deployments/k8s/smoke/ci/. Copy it to
+# .github/workflows/sprint19-smoke.yml when CI is enabled.
+name: Sprint 19 E2E and K8s/OCI smoke
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - e2e/**
+      - deployments/k8s/smoke/**
+      - scripts/smoke-k8s.mjs
+      - src/backend/Dockerfile
+      - src/frontend/web/**
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Playwright desktop + mobile
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Upload Playwright evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-evidence
+          path: |
+            e2e/reports
+            e2e/test-results
+          if-no-files-found: ignore
+
+  k8s-smoke:
+    name: OCI push/pull + kind smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: openerp-smoke
+          wait: 180s
+
+      - name: Generate throwaway JWT keys
+        run: node scripts/dev/generate_jwt_keys.js --force
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build, push, pull, deploy and probe
+        env:
+          SMOKE_REGISTRY: ghcr.io/${{ github.repository }}
+          SMOKE_TAG: s19-${{ github.sha }}
+        run: node scripts/smoke-k8s.mjs --cluster --build --push --keep --timeout 600
+
+      - name: Collect cluster diagnostics
+        if: always()
+        run: |
+          kubectl get all -n openerp-smoke -o wide || true
+          kubectl logs -n openerp-smoke job/openerp-smoke-probe --tail=200 || true
+
+      - name: Delete smoke namespace
+        if: always()
+        run: kubectl delete namespace openerp-smoke --ignore-not-found --wait=false || true

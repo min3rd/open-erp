@@ -1,0 +1,58 @@
+QA independent audit - 2026-12-07T04:48:18Z - baseline e6be3e9d + working tree
+CMD: node scripts/audit-shared-ids.mjs --strict
+Shared components scanned: 39
+
+PASS D:\Projects\open-erp\src\frontend\shared\components\attendance-status-badge\attendance-status-badge inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\badge\badge inputs=[badgeId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\catalog-picker\catalog-picker inputs=[inputId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\context-menu\context-menu inputs=[panelId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\credential-form\credential-form inputs=[formId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\date-field\date-field inputs=[inputId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\drawer\drawer inputs=[panelId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\file-row\file-row inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\filter-strip\filter-strip inputs=[idPrefix]
+PASS D:\Projects\open-erp\src\frontend\shared\components\gps-indicator\gps-indicator inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\icon\icon inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\language-switcher\language-switcher inputs=[selectId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\leave-balance-card\leave-balance-card inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\mobile-nav-drawer\mobile-nav-drawer inputs=[panelId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\month-field\month-field inputs=[inputId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\operation-progress\operation-progress inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\pagination\pagination inputs=[paginationId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\period-stepper\period-stepper inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\pin-input\pin-input inputs=[inputId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\plugin-card\plugin-card inputs=[cardId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\request-timeline\request-timeline inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\section-nav\section-nav inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\sharp-button\sharp-button inputs=[buttonId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\sharp-input\sharp-input inputs=[inputId] flags=LEGACY_ID_ALIAS
+PASS D:\Projects\open-erp\src\frontend\shared\components\sharp-select\sharp-select inputs=[inputId] flags=LEGACY_ID_ALIAS
+PASS D:\Projects\open-erp\src\frontend\shared\components\sharp-textarea\sharp-textarea inputs=[inputId] flags=LEGACY_ID_ALIAS
+PASS D:\Projects\open-erp\src\frontend\shared\components\sharp-toggle\sharp-toggle inputs=[buttonId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\skeleton\skeleton inputs=[skeletonId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\skeleton\skeleton-card inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\skeleton\skeleton-table inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\tab-strip\tab-strip inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\table-columns\table-columns inputs=[buttonId,panelId,itemIdPrefix]
+PASS D:\Projects\open-erp\src\frontend\shared\components\table\table inputs=[tableId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\tenant-switcher\tenant-switcher inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\theme-switcher\theme-switcher inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\top-progress-bar\top-progress-bar inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\topbar\topbar inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\user-menu\user-menu inputs=[buttonId,panelId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\version-timeline\version-timeline inputs=[hostId]
+
+Consumers: 1398 mounts, 0 without an explicit id input.
+
+Shared-ID audit PASS (component API level).
+EXIT=0
+CMD: node scripts/codemod-shared-ids.mjs --dry-run
+Mode: dry-run (no files written)
+Consumer files with missing ids: 0
+Mounts to fix: 0; attributes inserted: 0
+Static id inputs preserved as bindings: 0
+
+tag -> mounts
+
+files:
+EXIT=0

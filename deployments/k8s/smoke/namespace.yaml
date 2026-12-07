@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openerp-smoke
+  labels:
+    app.kubernetes.io/part-of: openerp
+    app.kubernetes.io/component: smoke

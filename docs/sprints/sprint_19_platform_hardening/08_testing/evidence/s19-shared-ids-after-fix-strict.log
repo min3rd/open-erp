@@ -1,0 +1,82 @@
+Shared components scanned: 39
+
+PASS D:\Projects\open-erp\src\frontend\shared\components\attendance-status-badge\attendance-status-badge inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\badge\badge inputs=[badgeId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\catalog-picker\catalog-picker inputs=[inputId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\context-menu\context-menu inputs=[panelId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\credential-form\credential-form inputs=[formId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\date-field\date-field inputs=[inputId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\drawer\drawer inputs=[panelId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\file-row\file-row inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\filter-strip\filter-strip inputs=[idPrefix]
+PASS D:\Projects\open-erp\src\frontend\shared\components\gps-indicator\gps-indicator inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\icon\icon inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\language-switcher\language-switcher inputs=[selectId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\leave-balance-card\leave-balance-card inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\mobile-nav-drawer\mobile-nav-drawer inputs=[panelId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\month-field\month-field inputs=[inputId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\operation-progress\operation-progress inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\pagination\pagination inputs=[paginationId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\period-stepper\period-stepper inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\pin-input\pin-input inputs=[inputId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\plugin-card\plugin-card inputs=[cardId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\request-timeline\request-timeline inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\section-nav\section-nav inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\sharp-button\sharp-button inputs=[buttonId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\sharp-input\sharp-input inputs=[inputId] flags=LEGACY_ID_ALIAS
+PASS D:\Projects\open-erp\src\frontend\shared\components\sharp-select\sharp-select inputs=[inputId] flags=LEGACY_ID_ALIAS
+PASS D:\Projects\open-erp\src\frontend\shared\components\sharp-textarea\sharp-textarea inputs=[inputId] flags=LEGACY_ID_ALIAS
+PASS D:\Projects\open-erp\src\frontend\shared\components\sharp-toggle\sharp-toggle inputs=[buttonId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\skeleton\skeleton inputs=[skeletonId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\skeleton\skeleton-card inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\skeleton\skeleton-table inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\tab-strip\tab-strip inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\table-columns\table-columns inputs=[buttonId,panelId,itemIdPrefix]
+PASS D:\Projects\open-erp\src\frontend\shared\components\table\table inputs=[tableId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\tenant-switcher\tenant-switcher inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\theme-switcher\theme-switcher inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\top-progress-bar\top-progress-bar inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\topbar\topbar inputs=[hostId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\user-menu\user-menu inputs=[buttonId,panelId]
+PASS D:\Projects\open-erp\src\frontend\shared\components\version-timeline\version-timeline inputs=[hostId]
+
+Consumers: 1398 mounts, 1220 without an explicit id input.
+  app-attendance-status-badge: 8 (e.g. plugins/attendance/web/src/app/attendance-screen.component.html:389, plugins/attendance/web/src/app/attendance-screen.component.html:504, plugins/attendance/web/src/app/attendance-screen.component.html:813)
+  app-badge: 157 (e.g. src/frontend/web/src/app/features/auth/select-tenant/select-tenant.component.html:43, src/frontend/web/src/app/features/dashboard/account-drawer/account-security-tab.component.html:74, src/frontend/web/src/app/features/dashboard/account-drawer/account-security-tab.component.html:76)
+  app-catalog-picker: 4 (e.g. plugins/catalog/web/src/app/features/catalog/catalog-edge-drawer.component.html:35, plugins/catalog/web/src/app/features/catalog/catalog-edge-drawer.component.html:60, plugins/catalog/web/src/app/features/catalog/catalog-item-drawer.component.html:173)
+  app-context-menu: 7 (e.g. plugins/attendance/web/src/app/attendance-screen.component.html:4450, plugins/catalog/web/src/app/catalog-plugin-shell.component.html:3, plugins/document-template/web/src/app/pages/batch-jobs.component.html:87)
+  app-credential-form: 1 (e.g. src/frontend/web/src/app/features/settings/plugins/plugin-credentials.component.html:67)
+  app-date-field: 7 (e.g. plugins/attendance/web/src/app/attendance-screen.component.html:1222, plugins/attendance/web/src/app/attendance-screen.component.html:1226, plugins/attendance/web/src/app/attendance-screen.component.html:2498)
+  app-drawer: 48 (e.g. src/frontend/web/src/app/features/dashboard/account-drawer/account-drawer.component.html:1, src/frontend/web/src/app/features/dashboard/account-drawer/disable-2fa-drawer.component.html:1, src/frontend/web/src/app/features/dashboard/account-drawer/setup-2fa-drawer.component.html:1)
+  app-file-row: 1 (e.g. plugins/employee/web/src/app/employee-screen.component.html:179)
+  app-filter-strip: 2 (e.g. src/frontend/mobile/src/app/pages/settings/roles/roles.page.html:23, plugins/attendance/web/src/app/attendance-screen.component.html:84)
+  app-gps-indicator: 2 (e.g. plugins/attendance/web/src/app/attendance-screen.component.html:397, plugins/attendance/web/src/app/attendance-screen.component.html:882)
+  app-icon: 283 (e.g. src/frontend/web/src/app/features/auth/login/login.component.html:46, src/frontend/web/src/app/features/settings/settings-layout.component.html:35, plugins/attendance/web/src/app/attendance-screen.component.html:5)
+  app-language-switcher: 13 (e.g. src/frontend/web/src/app/features/auth/select-tenant/select-tenant.component.html:3, src/frontend/web/src/app/features/auth/verify-2fa/verify-2fa.component.html:3, src/frontend/web/src/app/features/auth/verify-email/verify-email.component.html:3)
+  app-leave-balance-card: 2 (e.g. plugins/attendance/web/src/app/attendance-screen.component.html:470, plugins/attendance/web/src/app/attendance-screen.component.html:1028)
+  app-mobile-nav-drawer: 1 (e.g. src/frontend/mobile/src/app/app.component.html:16)
+  app-month-field: 6 (e.g. plugins/attendance/web/src/app/attendance-screen.component.html:2356, plugins/attendance/web/src/app/attendance-screen.component.html:2363, plugins/attendance/web/src/app/attendance-screen.component.html:2723)
+  app-operation-progress: 2 (e.g. src/frontend/web/src/app/features/platform/plugins/platform-plugin-list.component.html:25, src/frontend/web/src/app/features/settings/plugins/plugin-marketplace.component.html:28)
+  app-pagination: 21 (e.g. src/frontend/web/src/app/features/platform/audit-logs/audit-log-list.component.html:88, src/frontend/web/src/app/features/platform/tenants/tenant-list.component.html:162, src/frontend/web/src/app/features/platform/users/platform-user-list.component.html:120)
+  app-period-stepper: 1 (e.g. plugins/attendance/web/src/app/attendance-screen.component.html:1755)
+  app-pin-input: 6 (e.g. src/frontend/web/src/app/features/auth/verify-2fa/verify-2fa.component.html:29, src/frontend/web/src/app/features/auth/verify-email/verify-email.component.html:35, src/frontend/web/src/app/features/dashboard/account-drawer/setup-2fa-drawer.component.html:101)
+  app-plugin-card: 3 (e.g. src/frontend/web/src/app/features/settings/plugins/plugin-marketplace.component.html:75, src/frontend/web/src/app/features/settings/plugins/plugin-marketplace.component.html:120, src/frontend/web/src/app/features/settings/plugins/plugin-marketplace.component.html:147)
+  app-section-nav: 4 (e.g. src/frontend/web/src/app/features/platform/platform-layout.component.html:8, src/frontend/web/src/app/features/settings/settings-layout.component.html:22, src/frontend/web/src/app/features/settings/settings-layout.component.html:47)
+  app-sharp-button: 304 (e.g. src/frontend/web/src/app/features/auth/forgot-password/forgot-password.component.html:32, src/frontend/web/src/app/features/auth/register-business/register-business.component.html:70, src/frontend/web/src/app/features/auth/register-business/register-business.component.html:153)
+  app-sharp-input: 174 (e.g. src/frontend/web/src/app/features/auth/forgot-password/forgot-password.component.html:24, src/frontend/web/src/app/features/auth/register-business/register-business.component.html:43, src/frontend/web/src/app/features/auth/register-business/register-business.component.html:50)
+  app-sharp-select: 76 (e.g. src/frontend/web/src/app/features/platform/admins/grant-admin-drawer.component.html:10, src/frontend/web/src/app/features/platform/audit-logs/audit-log-list.component.html:7, src/frontend/web/src/app/features/platform/audit-logs/audit-log-list.component.html:13)
+  app-sharp-textarea: 16 (e.g. src/frontend/web/src/app/features/platform/admins/platform-admin-list.component.html:114, src/frontend/web/src/app/features/platform/tenants/impersonate-confirm-drawer.component.html:31, src/frontend/web/src/app/features/platform/users/break-glass-drawer.component.html:42)
+  app-sharp-toggle: 35 (e.g. src/frontend/web/src/app/features/platform/notification-settings/platform-notification-settings.component.html:24, src/frontend/web/src/app/features/platform/notification-settings/platform-notification-settings.component.html:28, src/frontend/web/src/app/features/platform/plugins/platform-plugin-list.component.html:228)
+  app-skeleton: 6 (e.g. src/frontend/web/src/app/features/settings/plugins/plugin-marketplace.component.html:225, src/frontend/web/src/app/features/settings/plugins/plugin-marketplace.component.html:226, src/frontend/web/src/app/features/settings/plugins/plugin-marketplace.component.html:227)
+  app-skeleton-card: 3 (e.g. src/frontend/web/src/app/features/settings/plugins/plugin-marketplace.component.html:38, src/frontend/web/src/app/features/settings/plugins/plugin-marketplace.component.html:39, src/frontend/web/src/app/features/settings/plugins/plugin-marketplace.component.html:40)
+  app-skeleton-table: 5 (e.g. src/frontend/web/src/app/features/settings/roles/role-matrix.component.html:48, src/frontend/web/src/app/features/settings/roles/role-matrix.component.html:124, src/frontend/web/src/app/features/settings/roles/role-matrix.component.html:193)
+  app-tab-strip: 1 (e.g. src/frontend/web/src/app/features/settings/system/system-settings.component.html:21)
+  app-table: 11 (e.g. src/frontend/web/src/app/features/platform/admins/platform-admin-list.component.html:20, src/frontend/web/src/app/features/platform/audit-logs/audit-log-list.component.html:54, src/frontend/web/src/app/features/platform/tenants/tenant-list.component.html:42)
+  app-table-columns: 3 (e.g. plugins/attendance/web/src/app/attendance-screen.component.html:2210, plugins/attendance/web/src/app/attendance-screen.component.html:2617, plugins/attendance/web/src/app/attendance-screen.component.html:2867)
+  app-theme-switcher: 1 (e.g. src/frontend/web/src/app/features/platform/change-password/change-password.component.html:13)
+  app-top-progress-bar: 1 (e.g. src/frontend/mobile/src/app/app.component.html:2)
+  app-topbar: 2 (e.g. src/frontend/web/src/app/features/dashboard/dashboard.component.html:3, src/frontend/web/src/app/features/settings/settings-layout.component.html:2)
+  app-user-menu: 1 (e.g. src/frontend/web/src/app/features/platform/platform-topbar/platform-topbar.component.html:19)
+  app-version-timeline: 2 (e.g. src/frontend/web/src/app/features/platform/plugins/platform-plugin-list.component.html:145, src/frontend/web/src/app/features/settings/plugins/plugin-marketplace.component.html:220)
+
+Shared-ID audit FAILED (strict): 1220 consumer mount(s) miss an explicit id.

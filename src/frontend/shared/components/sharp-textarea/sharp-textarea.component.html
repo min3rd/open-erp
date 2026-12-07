@@ -1,6 +1,6 @@
 <div class="space-y-1">
   @if (label()) {
-    <label [for]="id()" class="block text-[11px] font-medium text-ink">
+    <label [for]="inputId() || id() || null" class="block text-[11px] font-medium text-ink">
       {{ label() }}
       @if (required()) {
         <span class="text-red-500">*</span>
@@ -8,7 +8,7 @@
     </label>
   }
   <textarea
-    [id]="id()"
+    [id]="inputId() || id() || null"
     [rows]="rows()"
     [placeholder]="placeholder()"
     [attr.maxlength]="maxlength() ?? null"

@@ -1,0 +1,43 @@
+{
+  "name": "@open-erp/ui-sdk",
+  "version": "0.1.0",
+  "description": "Open-ERP shared Angular UI SDK: components, enums, models, i18n and the plugin-host contract",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.9ms.io.vn/"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "packageManager": "npm@11.12.1",
+  "scripts": {
+    "build": "node ../../src/frontend/web/node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.lib.json",
+    "prepack": "npm run build",
+    "pack:test": "npm pack --dry-run",
+    "typecheck": "tsc -p tsconfig.lib.json --noEmit"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=22.0.0 <23",
+    "@angular/core": ">=22.0.0 <23",
+    "@angular/forms": ">=22.0.0 <23",
+    "@angular/platform-browser": ">=22.0.0 <23",
+    "@angular/router": ">=22.0.0 <23",
+    "rxjs": "^7.8.0"
+  },
+  "license": "UNLICENSED"
+}

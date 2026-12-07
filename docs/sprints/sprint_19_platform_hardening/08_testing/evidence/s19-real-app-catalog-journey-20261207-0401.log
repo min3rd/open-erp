@@ -1,0 +1,92 @@
+[WebServer] 
+[WebServer]   harness\runtime.bundle.js  2.1mb
+[WebServer] 
+[WebServer] Done in 248ms
+
+Running 2 tests using 2 workers
+
+  x  2 [desktop-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids (30.5s)
+  x  1 [mobile-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids (30.6s)
+
+
+  1) [desktop-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('#catalog-admin-screen')
+    Expected: visible
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('#catalog-admin-screen') with timeout 30000ms
+      - waiting for locator('#catalog-admin-screen')
+      - Test timeout of 30000ms exceeded.
+
+
+      34 |     await page.goto(new URL(catalogPath, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
+      35 |     await expect(page.locator(SHELL_ROOT)).toBeVisible();
+    > 36 |     await expect(page.locator('#catalog-admin-screen')).toBeVisible({ timeout: 30_000 });
+         |                                                         ^
+      37 |
+      38 |     const typeRows = page.locator('[id^="catalog-admin-type-row-"]:not([id*="-actions-"])');
+      39 |     await expect(typeRows.first()).toBeVisible({ timeout: 20_000 });
+        at D:\Projects\open-erp\e2e\tests\catalog-journey.e2e.ts:36:57
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-desktop-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-desktop-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [mobile-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('#catalog-admin-screen')
+    Expected: visible
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('#catalog-admin-screen') with timeout 30000ms
+      - waiting for locator('#catalog-admin-screen')
+      - Test timeout of 30000ms exceeded.
+
+
+      34 |     await page.goto(new URL(catalogPath, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
+      35 |     await expect(page.locator(SHELL_ROOT)).toBeVisible();
+    > 36 |     await expect(page.locator('#catalog-admin-screen')).toBeVisible({ timeout: 30_000 });
+         |                                                         ^
+      37 |
+      38 |     const typeRows = page.locator('[id^="catalog-admin-type-row-"]:not([id*="-actions-"])');
+      39 |     await expect(typeRows.first()).toBeVisible({ timeout: 20_000 });
+        at D:\Projects\open-erp\e2e\tests\catalog-journey.e2e.ts:36:57
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-mobile-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-mobile-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-mobile-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\catalog-journey.e2e.ts-Spr-4c8ba-l-drawer-through-stable-ids-mobile-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids 
+    [mobile-chromium] › tests\catalog-journey.e2e.ts:27:3 › Sprint 19 real catalog journey › lists, filters, sorts and opens the catalog detail drawer through stable ids 

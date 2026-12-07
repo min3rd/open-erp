@@ -1,0 +1,48 @@
+=== 2026-12-07 QA upgrade-path probe: clone openerp_test_s19_fix -> openerp_test_upgrade ===
+=== 1. recreate clone and legacy policies (simulate earlier V10.2.0 draft) ===
+DROP DATABASE
+CREATE DATABASE
+CREATE POLICY
+CREATE POLICY
+=== 2. policies before cleanup (expect 8; legacy TO PUBLIC) ===
+pol_event_outbox_app_delete|DELETE|{openerp_app}|(tenant_id = op_current_tenant())
+pol_event_outbox_app_insert|INSERT|{openerp_app}|
+pol_event_outbox_app_select|SELECT|{openerp_app}|(tenant_id = op_current_tenant())
+pol_event_outbox_app_update|UPDATE|{openerp_app}|(tenant_id = op_current_tenant())
+pol_event_outbox_relay_select|SELECT|{openerp_outbox_relay}|true
+pol_event_outbox_relay_update|UPDATE|{openerp_outbox_relay}|true
+pol_event_outbox_tenant_read|SELECT|{public}|((tenant_id = op_current_tenant()) OR (tenant_id IS NULL))
+pol_event_outbox_tenant_write|ALL|{public}|(tenant_id = op_current_tenant())
+=== 3. visibility probe BEFORE cleanup (expect visible_null_rows=1) ===
+BEGIN
+INSERT 0 1
+SET
+aaaaaaaa-1111-4111-8111-111111111111|aaaaaaaa-1111-4111-8111-111111111111
+visible_null_rows=1
+ROLLBACK
+=== 4. apply V10.2.1 cleanup ===
+NOTICE:  Sprint 19 BUG-301: dropped non-canonical event_outbox policy pol_event_outbox_tenant_read
+NOTICE:  Sprint 19 BUG-301: dropped non-canonical event_outbox policy pol_event_outbox_tenant_write
+NOTICE:  Sprint 19 BUG-301: event_outbox policy cleanup complete (dropped=2, remaining=6, public=0, roles_present=t)
+DO
+=== 5. policies after cleanup (expect 6 canonical, 0 PUBLIC) ===
+6|0
+pol_event_outbox_app_delete|DELETE|{openerp_app}
+pol_event_outbox_app_insert|INSERT|{openerp_app}
+pol_event_outbox_app_select|SELECT|{openerp_app}
+pol_event_outbox_app_update|UPDATE|{openerp_app}
+pol_event_outbox_relay_select|SELECT|{openerp_outbox_relay}
+pol_event_outbox_relay_update|UPDATE|{openerp_outbox_relay}
+=== 6. visibility probe AFTER cleanup (expect visible_null_rows=0) ===
+BEGIN
+INSERT 0 1
+SET
+aaaaaaaa-1111-4111-8111-111111111111|aaaaaaaa-1111-4111-8111-111111111111
+visible_null_rows=0
+ROLLBACK
+=== 7. re-run V10.2.1 (idempotent, expect dropped=0) ===
+NOTICE:  Sprint 19 BUG-301: event_outbox policy cleanup complete (dropped=0, remaining=6, public=0, roles_present=t)
+DO
+=== 8. drop probe database ===
+DROP DATABASE
+EXIT:0

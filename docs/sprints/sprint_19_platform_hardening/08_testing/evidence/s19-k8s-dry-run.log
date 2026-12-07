@@ -1,0 +1,7 @@
+[smoke-k8s] Manifest validation: 10 objects (Deployment, Job, Namespace, Service)
+[smoke-k8s] Kubernetes cluster is not configured.
+[smoke-k8s] Rendered images:
+  backend: openerp-backend:smoke
+  web:     openerp-web:smoke
+[smoke-k8s] RESULT: BLOCKED - manifest validation only; no K8s deploy/health smoke executed (11855 bytes rendered).
+[smoke-k8s] No PASS is claimed for the blocked part.

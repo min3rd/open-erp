@@ -1,0 +1,75 @@
+===== Sprint 19 TASK-562 gateway failover (manual evidence run) 20261207-070701 =====
+kube_context=kubernetes-admin@openerp-gateway
+gateway_replicas=2
+===== namespace setup =====
+Error from server (AlreadyExists): object is being deleted: namespaces "openerp-smoke-g3" already exists
+base_secret=openerp-smoke-secrets (values not logged)
+Error from server (Forbidden): error when creating "STDIN": secrets "openerp-smoke-secrets" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (Forbidden): error when creating "STDIN": secrets "openerp-plugin-gateway-secret" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+===== apply core manifests =====
+Error from server (Forbidden): error when creating "D:/Projects/open-erp/deployments/k8s/smoke/postgres.yaml": deployments.apps "openerp-smoke-postgres" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (Forbidden): error when creating "D:/Projects/open-erp/deployments/k8s/smoke/postgres.yaml": services "openerp-smoke-postgres" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (Forbidden): error when creating "D:/Projects/open-erp/deployments/k8s/smoke/redis.yaml": deployments.apps "openerp-smoke-redis" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (Forbidden): error when creating "D:/Projects/open-erp/deployments/k8s/smoke/redis.yaml": services "openerp-smoke-redis" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (Forbidden): error when creating "D:/Projects/open-erp/deployments/k8s/smoke/backend.yaml": deployments.apps "openerp-backend" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (Forbidden): error when creating "D:/Projects/open-erp/deployments/k8s/smoke/backend.yaml": services "backend-dev" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (Forbidden): error when creating "D:/Projects/open-erp/deployments/k8s/smoke/backend.yaml": services "openerp-backend-svc" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (NotFound): deployments.apps "openerp-smoke-postgres" not found
+Error from server (NotFound): deployments.apps "openerp-smoke-redis" not found
+Error from server (NotFound): deployments.apps "openerp-backend" not found
+Error from server (NotFound): deployments.apps "openerp-backend" not found
+===== apply gateway =====
+Error from server (Forbidden): error when creating "D:/Projects/open-erp/deployments/k8s/smoke/gateway.yaml": configmaps "openerp-plugin-gateway-config" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (Forbidden): error when creating "D:/Projects/open-erp/deployments/k8s/smoke/gateway.yaml": deployments.apps "openerp-plugin-gateway" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (Forbidden): error when creating "D:/Projects/open-erp/deployments/k8s/smoke/gateway.yaml": services "openerp-plugin-gateway" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (Forbidden): error when creating "D:/Projects/open-erp/deployments/k8s/smoke/gateway.yaml": poddisruptionbudgets.policy "openerp-plugin-gateway" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (NotFound): deployments.apps "openerp-plugin-gateway" not found
+Error from server (NotFound): deployments.apps "openerp-smoke-postgres" not found
+Error from server (NotFound): deployments.apps "openerp-smoke-redis" not found
+===== ensure postgres host auth =====
+postgres_host_auth_retry=1
+postgres_host_auth_retry=2
+postgres_host_auth_retry=3
+postgres_host_auth_retry=4
+postgres_host_auth_retry=5
+postgres_host_auth_retry=6
+postgres_host_auth_retry=7
+postgres_host_auth_retry=8
+postgres_host_auth_retry=9
+postgres_host_auth_retry=10
+Error from server (NotFound): deployments.apps "openerp-backend" not found
+Error from server (NotFound): deployments.apps "openerp-plugin-gateway" not found
+===== probe pod =====
+Error from server (Forbidden): error when creating "STDIN": pods "gateway-probe-manual" is forbidden: unable to create new content in namespace openerp-smoke-g3 because it is being terminated
+Error from server (NotFound): pods "gateway-probe-manual" not found
+service_token=issued (not logged)
+===== before: pods and endpoints =====
+No resources found in openerp-smoke-g3 namespace.
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+Error from server (NotFound): endpoints "openerp-plugin-gateway" not found
+Error from server (NotFound): poddisruptionbudgets.policy "openerp-plugin-gateway" not found
+----- before health manual-before-health-0 -----
+Error from server (NotFound): pods "gateway-probe-manual" not found
+----- before health manual-before-health-1 -----
+Error from server (NotFound): pods "gateway-probe-manual" not found
+----- before health manual-before-health-2 -----
+Error from server (NotFound): pods "gateway-probe-manual" not found
+----- before health manual-before-health-3 -----
+Error from server (NotFound): pods "gateway-probe-manual" not found
+----- before gRPC ping -----
+Error from server (NotFound): pods "gateway-probe-manual" not found
+----- before gRPC execute catalog.types.visible -----
+Error from server (NotFound): pods "gateway-probe-manual" not found
+error: error executing jsonpath "{.items[0].metadata.name}": Error executing template: array index out of bounds: index 0, length 0. Printing more information for debugging the template:
+	template was:
+		{.items[0].metadata.name}
+	object given to jsonpath engine was:
+		map[string]interface {}{"apiVersion":"v1", "items":[]interface {}{}, "kind":"List", "metadata":map[string]interface {}{"resourceVersion":""}}
+
+
+serving_pod_before=
+===== kill gateway pod =====
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+error: resource name may not be empty
+killed_pod=
+===== wait for service to converge to one endpoint =====

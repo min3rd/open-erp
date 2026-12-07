@@ -1,0 +1,13 @@
+[kafka-topics] openerp.events: Dynamic configs for topic openerp.events are:
+  cleanup.policy=delete sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:cleanup.policy=delete, DEFAULT_CONFIG:log.cleanup.policy=delete}
+  retention.bytes=10737418240 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.bytes=10737418240, DEFAULT_CONFIG:log.retention.bytes=-1}
+  retention.ms=604800000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.ms=604800000}
+[kafka-topics] Topic: openerp.events	TopicId: 2LVCrTTjTrGFCN9P6QM0HQ	PartitionCount: 1	ReplicationFactor: 1	Configs: cleanup.policy=delete,retention.ms=604800000,retention.bytes=10737418240
+	Topic: openerp.events	Partition: 0	Leader: 1	Replicas: 1	Isr: 1
+[kafka-topics] openerp.events.dlq: Dynamic configs for topic openerp.events.dlq are:
+  cleanup.policy=delete sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:cleanup.policy=delete, DEFAULT_CONFIG:log.cleanup.policy=delete}
+  retention.bytes=5368709120 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.bytes=5368709120, DEFAULT_CONFIG:log.retention.bytes=-1}
+  retention.ms=2592000000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.ms=2592000000}
+[kafka-topics] Topic: openerp.events.dlq	TopicId: 0HGjxvjGSgy0_oKwc8Mu4A	PartitionCount: 1	ReplicationFactor: 1	Configs: cleanup.policy=delete,retention.ms=2592000000,retention.bytes=5368709120
+	Topic: openerp.events.dlq	Partition: 0	Leader: 1	Replicas: 1	Isr: 1
+[kafka-topics] retention configuration converged and verified

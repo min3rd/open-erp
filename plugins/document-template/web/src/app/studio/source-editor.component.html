@@ -32,7 +32,7 @@
                [placeholder]="'doctpl.sources.searchCatalog' | translate" [attr.aria-label]="'doctpl.sources.searchCatalog' | translate">
         <button id="doctpl-source-btn-refresh-catalog" type="button" class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface hover:bg-surface-muted sm:h-9 sm:w-9"
                 [title]="'doctpl.action.refresh' | translate" [attr.aria-label]="'doctpl.action.refresh' | translate" (click)="loadCatalog()">
-          <app-icon name="refresh-cw" size="xs"></app-icon>
+          <app-icon [hostId]="'document-template-studio-source-editor-icon-1'" name="refresh-cw" size="xs"></app-icon>
         </button>
       </div>
       @if (catalogLoading()) {
@@ -48,9 +48,9 @@
                     [disabled]="!item.available"
                     (click)="selectCatalog(item)">
               <div class="flex w-full items-center gap-1.5">
-                <app-icon [name]="item.source_kind === 'FORM' ? 'file-text' : item.source_kind === 'WORKFLOW' ? 'git-branch' : item.source_kind === 'PARAM' ? 'sliders' : 'database'" size="sm" class="text-muted"></app-icon>
+                <app-icon [hostId]="'document-template-studio-source-editor-icon-' + $index + '-2'" [name]="item.source_kind === 'FORM' ? 'file-text' : item.source_kind === 'WORKFLOW' ? 'git-branch' : item.source_kind === 'PARAM' ? 'sliders' : 'database'" size="sm" class="text-muted"></app-icon>
                 <span class="truncate text-xs font-semibold">{{ item.display_name }}</span>
-                <app-badge class="ms-auto" [variant]="item.cardinality_hint === 'MANY' ? 'warning' : 'default'">{{ item.cardinality_hint | doctplLabel:'cardinality' }}</app-badge>
+                <app-badge [badgeId]="'document-template-studio-source-editor-badge-' + $index + '-1'" class="ms-auto" [variant]="item.cardinality_hint === 'MANY' ? 'warning' : 'default'">{{ item.cardinality_hint | doctplLabel:'cardinality' }}</app-badge>
               </div>
               <div class="flex w-full items-center gap-1 text-[11px] text-muted">
                 <span class="truncate">{{ item.source_kind | doctplLabel:'source_type' }}</span>
@@ -58,7 +58,7 @@
                   <span class="ms-auto text-amber-600" [title]="item.unavailable_reason || ''">{{ 'doctpl.sources.unavailable' | translate }}</span>
                 } @else if (selectedCatalog()?.named_query_id === item.named_query_id) {
                   <span class="ms-auto inline-flex items-center text-accent" [attr.aria-label]="'COMMON_SELECT' | translate">
-                    <app-icon name="check" size="xs"></app-icon>
+                    <app-icon [hostId]="'document-template-studio-source-editor-icon-' + $index + '-3'" name="check" size="xs"></app-icon>
                   </span>
                 }
               </div>
@@ -81,7 +81,7 @@
                           [value]="data.cardinality" (valueChange)="patch({ cardinality: $any($event) })"></app-sharp-select>
       </div>
       <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
-        <app-badge variant="default">{{ data.cardinality | doctplLabel:'cardinality' }}</app-badge>
+        <app-badge [badgeId]="'document-template-studio-source-editor-badge-2'" variant="default">{{ data.cardinality | doctplLabel:'cardinality' }}</app-badge>
         <span class="font-mono">{{ data.source_key }}</span>
         @if (selectedCatalog(); as selected) {
           <span class="text-muted">{{ selected.display_name }}</span>
@@ -100,7 +100,7 @@
               <span [title]="data.schema_hash">{{ schemaHashShort() }}</span>
               <button id="doctpl-source-copy-schema" type="button" class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default px-1.5 sm:min-h-7 sm:min-w-0"
                       [title]="'doctpl.action.copyId' | translate" [attr.aria-label]="'doctpl.action.copyId' | translate" (click)="copySchemaHash()">
-                <app-icon name="copy" size="xs"></app-icon>
+                <app-icon [hostId]="'document-template-studio-source-editor-icon-4'" name="copy" size="xs"></app-icon>
               </button>
             </dd>
           </div>
@@ -129,9 +129,9 @@
                          [value]="field.alias" (input)="setAlias(index, $any($event.target).value)">
                 </td>
                 <td class="px-2 py-1.5">
-                  <app-badge variant="default">{{ field.field_type | doctplLabel:'field_type' }}</app-badge>
+                  <app-badge [badgeId]="'document-template-studio-source-editor-badge-' + field.field_id + '-3'" variant="default">{{ field.field_type | doctplLabel:'field_type' }}</app-badge>
                   @if (field.sensitivity !== 'PUBLIC') {
-                    <app-badge variant="warning">{{ field.sensitivity | doctplLabel:'sensitivity' }}</app-badge>
+                    <app-badge [badgeId]="'document-template-studio-source-editor-badge-' + field.field_id + '-4'" variant="warning">{{ field.sensitivity | doctplLabel:'sensitivity' }}</app-badge>
                   }
                 </td>
                 <td class="px-2 py-1.5">
@@ -194,14 +194,14 @@
     @if (step === 5 && form(); as data) {
       <div class="space-y-2">
         <div class="flex flex-wrap items-center gap-2 border border-default bg-surface p-2 text-xs">
-          <app-badge variant="default">{{ data.source_key }}</app-badge>
+          <app-badge [badgeId]="'document-template-studio-source-editor-badge-5'" variant="default">{{ data.source_key }}</app-badge>
           <span class="text-muted">{{ data.source_kind | doctplLabel:'source_type' }}</span>
           <span class="ms-auto">{{ data.cardinality | doctplLabel:'cardinality' }}</span>
         </div>
         @if (errors().length) {
           <div id="doctpl-source-errors" class="border border-red-300 bg-red-50 p-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
             @for (error of errors(); track error) {
-              <div class="flex items-center gap-1"><app-icon name="alert-triangle" size="xs"></app-icon><span [title]="error">{{ error | doctplError }}</span></div>
+              <div class="flex items-center gap-1"><app-icon [hostId]="'document-template-studio-source-editor-icon-' + $index + '-5'" name="alert-triangle" size="xs"></app-icon><span [title]="error">{{ error | doctplError }}</span></div>
             }
           </div>
         }

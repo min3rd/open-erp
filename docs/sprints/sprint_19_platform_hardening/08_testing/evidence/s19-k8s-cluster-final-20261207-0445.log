@@ -1,0 +1,20 @@
+[smoke-k8s] Manifest validation: 11 objects (Deployment, Job, Namespace, Service)
+[smoke-k8s] Ensuring namespace openerp-smoke
+[smoke-k8s] Ensuring smoke Secret openerp-smoke-secrets (values not logged)
+[smoke-k8s] Applying smoke manifests
+namespace/openerp-smoke configured
+service/backend-dev created
+service/openerp-backend-svc created
+service/openerp-smoke-postgres created
+service/openerp-smoke-redis created
+service/openerp-web-svc created
+deployment.apps/openerp-backend created
+deployment.apps/openerp-smoke-postgres created
+deployment.apps/openerp-smoke-redis created
+deployment.apps/openerp-web created
+job.batch/openerp-smoke-probe created
+[smoke-k8s] Waiting for deployment/openerp-smoke-postgres
+[smoke-k8s] Waiting for deployment/openerp-smoke-redis
+[smoke-k8s] Waiting for deployment/openerp-backend
+[smoke-k8s] Waiting for deployment/openerp-web
+[smoke-k8s] Waiting for smoke probe Job

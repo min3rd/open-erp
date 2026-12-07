@@ -1,4 +1,5 @@
 <app-drawer
+  [panelId]="'dashboard-account-drawer-drw-1'"
   [isOpen]="isOpen()"
   [title]="'ACCOUNT_DRAWER_TITLE' | translate"
   [subtitle]="'ACCOUNT_DRAWER_SUBTITLE' | translate"
@@ -39,7 +40,7 @@
   <ng-content></ng-content>
 
   <div drawer-footer>
-    <app-sharp-button [variant]="buttonVariantSecondary" (clicked)="onClose()">
+    <app-sharp-button [buttonId]="'dashboard-account-drawer-btn-1'" [variant]="buttonVariantSecondary" (clicked)="onClose()">
       {{ 'COMMON_CLOSE' | translate }}
     </app-sharp-button>
   </div>

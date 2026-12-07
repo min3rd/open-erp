@@ -1,0 +1,46 @@
+Sprint 19 / TR-14 OTel full-chain evidence run (2026-12-07)
+Environment: docker network openerp-net; collector s19-otel-collector file exporter -> .tmp/s19-tr14/otel-out/traces.json
+Images: open-erp/catalog:otel-tr14, open-erp/plugin-gateway:otel-tr14 (Quarkus OTel build-time enabled)
+Trace id: c1b2c3d4e5f60718293a4b5c6d7e8f90 (remote parent span abcdef1234567890)
+
+Command:
+docker run --rm --network openerp-net curlimages/curl:8.10.1 -sS --retry 12 --retry-connrefused --retry-delay 1 --max-time 25 -w 'HTTP=%{http_code} BYTES=%{size_download}\n' -o /dev/null \
+ -H "traceparent: 00-c1b2c3d4e5f60718293a4b5c6d7e8f90-abcdef1234567890-01" \
+ -H "X-Tenant-Id: 815326cf-1a59-4c18-bb70-605399d6c6d8" \
+ -H "X-User-Permissions: catalog:item:read" \
+ -H "X-User-Roles: TENANT_ADMIN" \
+ -H "X-User-Id: 00000000-0000-0000-0000-000000000002" \
+ http://s19-plugin-catalog-otel:8080/api/v1/catalog/types
+Result: HTTP=200 BYTES=2516 (first attempt refused while catalog restarted, retry succeeded)
+
+Spans in trace (7):
+1 plugin-catalog            SERVER  GET /api/v1/catalog/types                parent=abcdef1234567890 (curl remote parent)
+2 plugin-catalog            CLIENT  get (redis)                             parent=HTTP server
+3 plugin-catalog            CLIENT  get (redis)                             parent=HTTP server
+4 plugin-catalog            CLIENT  plugin.data.gateway.Execute (gRPC)      parent=HTTP server
+5 openerp-plugin-gateway    SERVER  PluginDataService/Execute (gRPC)        parent=plugin SDK client
+6 openerp-plugin-gateway    CLIENT  postgresql catalog.types.visible        parent=gateway server
+7 plugin-catalog            CLIENT  setex (redis)                           parent=HTTP server
+
+Result: same trace_id on all 7 spans. W3C traceparent propagated plugin SDK -> gRPC metadata -> gateway server.
+Gateway DB span carries db.system=postgresql, db.operation=LIST, db.sql.table=catalog_types, rows=5.
+Kafka: NOT exercised in this run (no Kafka broker in the reduced environment); OutboxPublisher producer span added in source but not verified end-to-end.
+
+Earlier failed attempt note:
+- a1b2c3d4e5f60718293a4b5c6d7e8f90: plugin HTTP + SDK client span present, gateway span missing/zero trace id because the gateway image had been built without -Dquarkus.otel.enabled=true (Quarkus build-time fixed false). Rebuilt with the flag; c1b2 run is the valid evidence.
+
+Build / verification commands (working tree, no commit):
+1. QUARKUS_OTEL_ENABLED=true mvn -q -B -f plugins/pom.xml -pl catalog -am package -DskipTests   -> PASS
+2. mvn -q -B -f src/plugin-gateway/pom.xml package -DskipTests -Dquarkus.otel.enabled=true     -> PASS (must pass OTel flag at build time)
+3. mvn -q -B -f plugins/pom.xml -pl sdk,catalog -am test                                      -> PASS (SDK: 4 tests, catalog: no test sources)
+4. mvn -q -B -f src/backend/pom.xml -DskipTests compile                                       -> PASS
+5. mvn -q -B -f src/plugin-gateway/pom.xml test                                               -> see gateway-test.log (real PostgreSQL/Redis)
+Images:
+- open-erp/catalog:otel-tr14 built from plugins/catalog/target with .tmp/s19-tr13/catalog-otel-image/Dockerfile
+- open-erp/plugin-gateway:otel-tr14 built from src/plugin-gateway/target with .tmp/s19-tr14/gateway-otel-image/Dockerfile
+
+Test summary (surefire):
+- plugins/sdk: Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+- plugins/catalog: no test sources in this working tree
+- src/plugin-gateway: com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest -> Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 (real PostgreSQL + Redis)
+- src/backend: mvn -DskipTests compile PASS (no backend test run; QA owns the full suite)

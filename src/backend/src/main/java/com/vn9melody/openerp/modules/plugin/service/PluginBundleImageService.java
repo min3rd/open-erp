@@ -9,6 +9,10 @@ import com.vn9melody.openerp.modules.plugin.repository.PluginVersionRepository;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.InvalidTransactionException;
+import jakarta.transaction.SystemException;
+import jakarta.transaction.Transaction;
+import jakarta.transaction.TransactionManager;
 import java.util.List;
 import org.jboss.logging.Logger;
 
@@ -32,6 +36,9 @@ public class PluginBundleImageService {
     @Inject
     PluginImageBuilder imageBuilder;
 
+    @Inject
+    TransactionManager transactionManager;
+
     /**
      * Idempotent, non-transactional pre-flight: no-op when the plugin is not a
      * JAR_BUNDLE or the image is already cached in the version distribution.
@@ -42,8 +49,35 @@ public class PluginBundleImageService {
             return;
         }
         LOG.infof("Building bundle image for %s@%s outside transaction", pluginKey, target.version());
-        String imageRef = imageBuilder.build(pluginKey, target.version(), target.artifactRef());
+        String imageRef = buildOutsideTransaction(pluginKey, target);
         QuarkusTransaction.requiringNew().run(() -> cacheImageRef(pluginKey, target.version(), imageRef));
+    }
+
+    /**
+     * The tenant request filter already started a JTA transaction for the
+     * request thread; a {@code requiringNew} block commits by itself but the
+     * outer transaction is resumed afterwards. Suspend it explicitly so the
+     * image build never observes an active transaction (BUG-116) and a builder
+     * failure can never mark the request transaction rollback-only.
+     */
+    private String buildOutsideTransaction(String pluginKey, BuildTarget target) {
+        Transaction suspended;
+        try {
+            suspended = transactionManager.suspend();
+        } catch (SystemException e) {
+            throw new RuntimeException("Cannot suspend transaction before building the plugin image", e);
+        }
+        try {
+            return imageBuilder.build(pluginKey, target.version(), target.artifactRef());
+        } finally {
+            if (suspended != null) {
+                try {
+                    transactionManager.resume(suspended);
+                } catch (SystemException | InvalidTransactionException e) {
+                    throw new RuntimeException("Cannot resume transaction after building the plugin image", e);
+                }
+            }
+        }
     }
 
     private BuildTarget resolveTarget(String pluginKey, String requestedVersion) {

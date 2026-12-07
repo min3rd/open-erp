@@ -1,11 +1,11 @@
 package com.vn9melody.openerp.modules.iam.service;
 
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.redis.datasource.RedisDataSource;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
@@ -59,18 +59,17 @@ public class TwoFactorServiceTest {
     private User activeUser;
 
     @BeforeEach
-    @Transactional
     public void setup() {
-        TestDbCleanup.cleanup(entityManager);
+        QuarkusTransaction.requiringNew().run(() -> TestDbCleanup.cleanup(entityManager));
         RedisTestSupport.clearAll(redis);
 
         PersonalRegisterRequest reg = new PersonalRegisterRequest();
         reg.email = "twofactor.test@example.com";
         reg.password = "Mypassword123!";
         reg.fullName = "Ngô Bảo Mật";
-        authService.registerPersonal(reg);
-
-        activeUser = User.findByEmail(reg.email);
+        // OTP is sent by an after-commit synchronization, so registration must
+        // commit in its own transaction before the email mock can be verified.
+        QuarkusTransaction.requiringNew().run(() -> authService.registerPersonal(reg));
 
         ArgumentCaptor<String> otpCaptor = ArgumentCaptor.forClass(String.class);
         Mockito.verify(emailNotificationService).sendVerificationOtp(ArgumentMatchers.eq(reg.email), otpCaptor.capture());
@@ -78,7 +77,10 @@ public class TwoFactorServiceTest {
         VerifyEmailRequest ver = new VerifyEmailRequest();
         ver.email = reg.email;
         ver.otpCode = otpCaptor.getValue();
-        authService.verifyEmail(ver);
+        activeUser = QuarkusTransaction.requiringNew().call(() -> {
+            authService.verifyEmail(ver);
+            return User.findByEmail(reg.email);
+        });
     }
 
     @Test
@@ -90,7 +92,7 @@ public class TwoFactorServiceTest {
         Assertions.assertTrue(setupResult.qrCodeUri().contains("otpauth://totp/"));
 
         ApiException ex = Assertions.assertThrows(ApiException.class, () -> twoFactorService.enable2Fa(activeUser.id, "000000"));
-        Assertions.assertEquals(ErrorCode.AUTH_2FA_CODE_INVALID, ex.getErrorCode());
+        Assertions.assertEquals(ErrorCode.AUTH_2FA_CODE_INVALID.name(), ex.getErrorCode());
 
         String validCode = totpService.generateCurrentCode(secretKey);
         TwoFactorEnableResponse enableResult = twoFactorService.enable2Fa(activeUser.id, validCode);
@@ -147,13 +149,13 @@ public class TwoFactorServiceTest {
         for (int i = 0; i < 2; i++) {
             ApiException invalid = Assertions.assertThrows(ApiException.class,
                 () -> twoFactorService.verifyLogin2Fa(activeUser.id, jti, "000000", "Chrome", "1.2.3.4"));
-            Assertions.assertEquals(ErrorCode.AUTH_2FA_CODE_INVALID, invalid.getErrorCode());
+            Assertions.assertEquals(ErrorCode.AUTH_2FA_CODE_INVALID.name(), invalid.getErrorCode());
             Assertions.assertEquals(400, invalid.getHttpStatus());
         }
 
         ApiException exceeded = Assertions.assertThrows(ApiException.class,
             () -> twoFactorService.verifyLogin2Fa(activeUser.id, jti, "000000", "Chrome", "1.2.3.4"));
-        Assertions.assertEquals(ErrorCode.AUTH_2FA_ATTEMPTS_EXCEEDED, exceeded.getErrorCode());
+        Assertions.assertEquals(ErrorCode.AUTH_2FA_ATTEMPTS_EXCEEDED.name(), exceeded.getErrorCode());
         Assertions.assertEquals(401, exceeded.getHttpStatus());
         Assertions.assertNull(preAuthSessionService.getPurpose(jti), "Pre-auth session phải bị hủy sau 3 lần sai");
     }

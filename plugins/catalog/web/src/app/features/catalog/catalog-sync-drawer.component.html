@@ -1,4 +1,5 @@
 <app-drawer
+  [panelId]="panelId()"
   [isOpen]="isOpen()"
   [title]="'CATALOG_SYNC_TITLE' | translate"
   [subtitle]="type()?.code ?? ''"
@@ -40,6 +41,7 @@
                 <td class="px-1.5 py-1">{{ value(conflict.system) }}</td>
                 <td class="px-1.5 py-1">
                   <app-sharp-select
+                    [inputId]="'catalog-sync-drawer-sel-' + $index + '-1'"
                     [options]="actionOptions"
                     [value]="actionFor(conflict)"
                     (valueChange)="setAction(conflict, $event)"
@@ -54,10 +56,10 @@
   </div>
 
   <div drawer-footer class="flex items-center gap-2">
-    <app-sharp-button variant="secondary" size="sm" (clicked)="close.emit()">
+    <app-sharp-button [buttonId]="'catalog-sync-drawer-btn-1'" variant="secondary" size="sm" (clicked)="close.emit()">
       {{ 'COMMON_CANCEL' | translate }}
     </app-sharp-button>
-    <app-sharp-button size="sm" [loading]="saving()" [disabled]="loading() || !conflicts().length" (clicked)="apply()">
+    <app-sharp-button [buttonId]="'catalog-sync-drawer-btn-2'" size="sm" [loading]="saving()" [disabled]="loading() || !conflicts().length" (clicked)="apply()">
       {{ 'CATALOG_SYNC_APPLY' | translate }}
     </app-sharp-button>
   </div>

@@ -1,0 +1,185 @@
+{
+  "capturedAt": "2026-12-06T18:27:42.785Z",
+  "baselineCommit": "e6be3e9d5b255e504a0aa05199a613f5a5a18881",
+  "harnessRoot": "D:\\Projects\\open-erp\\e2e\\harness",
+  "baseUrl": "http://127.0.0.1:4180",
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "documentScrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "overflowPx": 0
+    },
+    "consoleErrors": [],
+    "pageErrors": [],
+    "states": [
+      {
+        "name": "filter-page",
+        "pageLabel": "Page 2 / 3",
+        "rowCount": 5,
+        "overflow": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "documentScrollWidth": 1440,
+          "bodyScrollWidth": 1440,
+          "overflowPx": 0
+        },
+        "stickyBefore": {
+          "scrollHeight": 273,
+          "clientHeight": 260,
+          "headerTop": 129,
+          "footerTop": 389,
+          "scrollTop": 0
+        }
+      },
+      {
+        "name": "sticky-scrolled",
+        "stickyAfter": {
+          "scrollHeight": 273,
+          "clientHeight": 260,
+          "headerTop": 129,
+          "footerTop": 389,
+          "scrollTop": 13
+        },
+        "headerDeltaPx": 0,
+        "footerDeltaPx": 0
+      },
+      {
+        "name": "context-menu",
+        "visible": true
+      },
+      {
+        "name": "drawer-edit",
+        "drawerValue": "Lan Pham"
+      },
+      {
+        "name": "saved-toast",
+        "toast": "Saved",
+        "firstRowName": "Lan Pham QA"
+      },
+      {
+        "name": "sticky-scrolled-full-page",
+        "rowCount": 12,
+        "stickyBefore": {
+          "scrollHeight": 616,
+          "clientHeight": 260,
+          "headerTop": 129,
+          "footerTop": 389,
+          "scrollTop": 13
+        },
+        "stickyAfter": {
+          "scrollHeight": 616,
+          "clientHeight": 260,
+          "headerTop": 129,
+          "footerTop": 389,
+          "scrollTop": 356
+        },
+        "headerDeltaPx": 0,
+        "footerDeltaPx": 0
+      }
+    ],
+    "firstRowAfterSortDesc": "s19-harness-row-emp-018"
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "overflow": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "documentScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "overflowPx": 0
+    },
+    "consoleErrors": [],
+    "pageErrors": [],
+    "states": [
+      {
+        "name": "mobile-nav",
+        "overflow": {
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "documentScrollWidth": 390,
+          "bodyScrollWidth": 390,
+          "overflowPx": 0
+        }
+      },
+      {
+        "name": "filter-page",
+        "pageLabel": "Page 2 / 3",
+        "rowCount": 5,
+        "overflow": {
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "documentScrollWidth": 390,
+          "bodyScrollWidth": 390,
+          "overflowPx": 0
+        },
+        "touchTargets": {
+          "targets": [
+            {
+              "selector": "#s19-harness-btn-open-drawer",
+              "height": 40,
+              "width": 88.75
+            },
+            {
+              "selector": "#s19-harness-filter-status",
+              "height": 40,
+              "width": 79
+            },
+            {
+              "selector": "#s19-harness-search",
+              "height": 40,
+              "width": 163
+            },
+            {
+              "selector": "#s19-harness-page-size",
+              "height": 40,
+              "width": 51
+            },
+            {
+              "selector": "#s19-harness-btn-sort-name",
+              "height": 40,
+              "width": 74.39
+            },
+            {
+              "selector": "#s19-harness-page-prev",
+              "height": 40,
+              "width": 41.81
+            },
+            {
+              "selector": "#s19-harness-page-next",
+              "height": 40,
+              "width": 43.94
+            },
+            {
+              "selector": "#s19-harness-row-actions-emp-009",
+              "height": 40,
+              "width": 40
+            }
+          ],
+          "minHeight": 40,
+          "allAtLeast40": true
+        }
+      },
+      {
+        "name": "drawer-edit",
+        "drawerValue": "Lan Pham",
+        "overflow": {
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "documentScrollWidth": 390,
+          "bodyScrollWidth": 390,
+          "overflowPx": 0
+        }
+      }
+    ]
+  },
+  "serverLog": "[e2e-harness] serving D:\\Projects\\open-erp\\e2e\\harness at http://127.0.0.1:4180"
+}

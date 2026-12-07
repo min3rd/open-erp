@@ -1,5 +1,6 @@
 package com.vn9melody.openerp.modules.platform.service;
 
+import com.vn9melody.openerp.core.tenancy.TenantJpaContext;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.runtime.StartupEvent;
 import io.vertx.core.Future;
@@ -48,14 +49,17 @@ public class ImpersonationTimeoutJob {
      * never kill the scheduler or throw on the event loop.
      */
     public Future<Integer> sweepNow() {
-        return vertx.executeBlocking(() -> {
-            try {
-                return QuarkusTransaction.requiringNew().call(this::runTimeoutSweep);
-            } catch (Exception e) {
-                LOG.errorf("Impersonation timeout job failed: %s", e.getMessage());
-                return 0;
-            }
-        });
+        return vertx.executeBlocking(() ->
+            // Worker threads have no HTTP request context; Hibernate DATABASE
+            // multi-tenancy needs one to resolve the platform-shared sentinel.
+            TenantJpaContext.withPlatformContext(() -> {
+                try {
+                    return QuarkusTransaction.requiringNew().call(this::runTimeoutSweep);
+                } catch (Exception e) {
+                    LOG.errorf("Impersonation timeout job failed: %s", e.getMessage());
+                    return 0;
+                }
+            }));
     }
 
     /** Closes every overdue impersonation session; returns the number closed. */

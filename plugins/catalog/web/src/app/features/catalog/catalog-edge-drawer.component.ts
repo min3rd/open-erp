@@ -44,6 +44,8 @@ import {
   templateUrl: './catalog-edge-drawer.component.html'
 })
 export class CatalogEdgeDrawerComponent {
+  /** Stable id forwarded to the drawer panel. */
+  panelId = input<string>('');
   private catalog = inject(CatalogAdminService);
   private i18n = inject(I18nService);
 

@@ -1,0 +1,5 @@
+
+> open-erp@1.0.0 error-code:check
+> node scripts/generate-error-code-ts.mjs --check
+
+ErrorCode parity OK (99 codes)

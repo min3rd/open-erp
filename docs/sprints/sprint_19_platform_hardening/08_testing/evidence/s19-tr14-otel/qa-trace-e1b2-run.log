@@ -1,0 +1,5 @@
+Sprint 19 / TR-14 OTel QA independent re-run (2026-12-07)
+traceparent: 00-e1b2c3d4e5f60718293a4b5c6d7e8f90-fedcba9876543210-01
+target: s19-plugin-catalog-otel:8080/api/v1/catalog/types
+---
+HTTP=200 BYTES=2516

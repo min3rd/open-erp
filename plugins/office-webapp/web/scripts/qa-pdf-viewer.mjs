@@ -163,11 +163,11 @@ try {
       document.querySelector('.op-office-root').dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
       for (let index = 0; index < 150; index++) {
         if (document.querySelector('.op-pdf-canvas') && document.querySelectorAll('.op-pdf-textrun').length) break;
-        if (document.querySelector('.op-error')) break;
+        if (document.querySelector('.op-error, .op-pdf-error')) break;
         await wait(200);
       }
       await wait(700);
-      return document.querySelector('.op-error')?.textContent?.trim() ?? '';
+      return document.querySelector('.op-error, .op-pdf-error')?.textContent?.trim() ?? '';
     })()`);
   }
 
@@ -420,7 +420,7 @@ try {
 
   activeScope = 'desktop:encrypted';
   const encryptedError = await openDesktop('pdf-qa-encrypted.pdf');
-  assert(encryptedError.includes('OFFICE_ENCRYPTED_FILE_UNSUPPORTED'), `encrypted PDF error missing: ${encryptedError}`);
+  assert(encryptedError.includes('OFFICE_PDF_ENCRYPTED_REQUIRES_ENGINE'), `encrypted PDF error missing: ${encryptedError}`);
   await capture('pdf-desktop-encrypted-1440.png');
   report.desktop.encrypted = encryptedError;
   console.log('[desktop] encrypted rejection PASS');

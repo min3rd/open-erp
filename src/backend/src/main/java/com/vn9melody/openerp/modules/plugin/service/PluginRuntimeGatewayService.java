@@ -9,6 +9,9 @@ import com.vn9melody.openerp.core.security.JwtTokenService;
 import com.vn9melody.openerp.modules.plugin.api.PluginErrorCode;
 import com.vn9melody.openerp.modules.plugin.model.TenantPlugin;
 import com.vn9melody.openerp.modules.plugin.repository.TenantPluginRepository;
+import io.opentelemetry.api.GlobalOpenTelemetry;
+import io.opentelemetry.context.Context;
+import io.opentelemetry.context.propagation.TextMapSetter;
 import io.smallrye.jwt.auth.principal.ParseException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -33,6 +36,12 @@ public class PluginRuntimeGatewayService {
 
     private static final Logger LOG = Logger.getLogger(PluginRuntimeGatewayService.class);
     private static final int MAX_BODY_BYTES = 26 * 1024 * 1024;
+    private static final TextMapSetter<HttpRequest.Builder> HTTP_REQUEST_SETTER =
+            (builder, key, value) -> {
+                if (builder != null && key != null && value != null) {
+                    builder.header(key, value);
+                }
+            };
 
     @Inject
     TenantPluginRepository tenantPluginRepository;
@@ -141,6 +150,11 @@ public class PluginRuntimeGatewayService {
         builder.method(method, body == null
                 ? HttpRequest.BodyPublishers.noBody()
                 : HttpRequest.BodyPublishers.ofByteArray(body));
+        // Continue the caller's W3C trace across the runtime hop (AC-S19-31):
+        // the current context is the Core HTTP server span, so injecting here
+        // makes the plugin HTTP server span its child instead of a new root.
+        GlobalOpenTelemetry.get().getPropagators().getTextMapPropagator()
+                .inject(Context.current(), builder, HTTP_REQUEST_SETTER);
         try {
             HttpResponse<byte[]> response = httpClient.send(builder.build(),
                     HttpResponse.BodyHandlers.ofByteArray());

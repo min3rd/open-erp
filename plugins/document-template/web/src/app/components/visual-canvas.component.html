@@ -102,7 +102,7 @@
                 }
                 @case ('BARCODE') {
                   <div class="flex h-full flex-col items-center justify-center border border-dashed border-slate-300 text-[8px] text-slate-400">
-                    <app-icon name="grid" size="xs"></app-icon>
+                    <app-icon [hostId]="'document-template-visual-canvas-icon-' + element.id + '-1'" name="grid" size="xs"></app-icon>
                     <span class="truncate">{{ symbologyLabel(element) }}</span>
                   </div>
                 }

@@ -19,7 +19,13 @@ public class AccessTokenVerifier {
     @ConfigProperty(name = "mp.jwt.verify.issuer")
     String expectedIssuer;
 
-    public record VerifiedAccessToken(UUID userId, String jti, String sessionId, String role) {}
+    public record VerifiedAccessToken(UUID userId, String jti, String sessionId, String role,
+                                      UUID tenantId, String platformRole, String scope) {
+        public boolean isPlatformToken() {
+            return (platformRole != null && !platformRole.isBlank())
+                || "PLATFORM".equalsIgnoreCase(scope);
+        }
+    }
 
     public VerifiedAccessToken verifyBearer(String authorizationHeader) {
         if (authorizationHeader == null || !authorizationHeader.regionMatches(true, 0, "Bearer ", 0, 7)) {
@@ -50,11 +56,24 @@ public class AccessTokenVerifier {
             }
 
             UUID userId = UUID.fromString(jwt.getSubject());
-            return new VerifiedAccessToken(userId, jwt.getTokenID(), jwt.getClaim("session_id"), jwt.getClaim("role"));
+            return new VerifiedAccessToken(userId, jwt.getTokenID(), jwt.getClaim("session_id"),
+                jwt.getClaim("role"), parseUuid(jwt.getClaim("tenant_id")),
+                jwt.getClaim("platform_role"), jwt.getClaim("scope"));
         } catch (ApiException e) {
             throw e;
         } catch (Exception e) {
             throw new ApiException(401, ErrorCode.UNAUTHORIZED, "Invalid or expired access token");
+        }
+    }
+
+    private UUID parseUuid(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(value.trim());
+        } catch (IllegalArgumentException e) {
+            return null;
         }
     }
 }

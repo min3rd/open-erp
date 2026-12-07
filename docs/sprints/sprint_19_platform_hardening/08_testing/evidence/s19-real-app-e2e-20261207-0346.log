@@ -1,0 +1,15 @@
+[WebServer] 
+[WebServer]   harness\runtime.bundle.js  2.1mb
+[WebServer] 
+[WebServer] Done in 216ms
+
+Running 6 tests using 4 workers
+
+  ok 1 [mobile-chromium] › tests\real-app.e2e.ts:42:3 › Sprint 19 real application smoke › serves the Angular shell with the stable root id and no horizontal overflow (3.8s)
+  ok 3 [desktop-chromium] › tests\real-app.e2e.ts:42:3 › Sprint 19 real application smoke › serves the Angular shell with the stable root id and no horizontal overflow (3.7s)
+  ok 4 [desktop-chromium] › tests\real-app.e2e.ts:53:3 › Sprint 19 real application smoke › exposes stable ids on the login form (3.9s)
+  ok 5 [mobile-chromium] › tests\real-app.e2e.ts:53:3 › Sprint 19 real application smoke › exposes stable ids on the login form (2.1s)
+  ok 2 [desktop-chromium] › tests\real-app.e2e.ts:70:3 › Sprint 19 real application smoke › logs in through stable ids and reaches the authenticated shell (6.5s)
+  ok 6 [mobile-chromium] › tests\real-app.e2e.ts:70:3 › Sprint 19 real application smoke › logs in through stable ids and reaches the authenticated shell (1.7s)
+
+  6 passed (11.2s)

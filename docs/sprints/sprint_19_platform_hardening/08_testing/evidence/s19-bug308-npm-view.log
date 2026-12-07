@@ -1,0 +1,124 @@
+=== npm view @open-erp/cli@0.1.0 (registry http://localhost:4873/) ===
+{
+  "name": "@open-erp/cli",
+  "versions": [
+    "0.1.0"
+  ],
+  "time": {
+    "modified": "2026-12-06T19:34:14.189Z",
+    "created": "2026-12-06T19:34:14.189Z",
+    "0.1.0": "2026-12-06T19:34:14.189Z"
+  },
+  "users": {},
+  "dist-tags": {
+    "latest": "0.1.0"
+  },
+  "_rev": "3-af3f560619fa0325",
+  "_id": "@open-erp/cli@0.1.0",
+  "_attachments": {},
+  "_contentLength": 4575,
+  "version": "0.1.0",
+  "description": "Open-ERP ecosystem CLI: plugin scaffolding, generation, validation and packaging",
+  "type": "module",
+  "bin": {
+    "open-erp": "bin/open-erp.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "UNLICENSED",
+  "packageManager": "npm@11.12.1",
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.9ms.io.vn/"
+  },
+  "readmeFilename": "README.md",
+  "gitHead": "e6be3e9d5b255e504a0aa05199a613f5a5a18881",
+  "_nodeVersion": "24.15.0",
+  "_npmVersion": "11.12.1",
+  "dist": {
+    "integrity": "sha512-zPKStIlNbVKcqHPg60zi1HEs5uC/fIqk1YI4FW321wy+AkyVuzz5+7zY0QwVlc0BbkoIT607GYxMSkWQarCLmQ==",
+    "shasum": "c174619adf315d8a7d7a45daff23cebd62f0404a",
+    "tarball": "http://localhost:4873/@open-erp/cli/-/cli-0.1.0.tgz"
+  },
+  "contributors": []
+}
+
+=== npm view @open-erp/ui-sdk@0.1.0 (registry http://localhost:4873/) ===
+{
+  "name": "@open-erp/ui-sdk",
+  "versions": [
+    "0.1.0"
+  ],
+  "time": {
+    "modified": "2026-12-06T19:34:23.236Z",
+    "created": "2026-12-06T19:34:23.236Z",
+    "0.1.0": "2026-12-06T19:34:23.236Z"
+  },
+  "users": {},
+  "dist-tags": {
+    "latest": "0.1.0"
+  },
+  "_rev": "3-ead73d0bf7c2143b",
+  "_id": "@open-erp/ui-sdk@0.1.0",
+  "_attachments": {},
+  "_contentLength": 3222,
+  "version": "0.1.0",
+  "description": "Open-ERP shared Angular UI SDK: components, enums, models, i18n and the plugin-host contract",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.9ms.io.vn/"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "packageManager": "npm@11.12.1",
+  "scripts": {
+    "build": "node ../../src/frontend/web/node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p tsconfig.lib.json",
+    "prepack": "npm run build",
+    "pack:test": "npm pack --dry-run",
+    "typecheck": "tsc -p tsconfig.lib.json --noEmit"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=22.0.0 <23",
+    "@angular/core": ">=22.0.0 <23",
+    "@angular/forms": ">=22.0.0 <23",
+    "@angular/platform-browser": ">=22.0.0 <23",
+    "@angular/router": ">=22.0.0 <23",
+    "rxjs": "^7.8.0"
+  },
+  "license": "UNLICENSED",
+  "readmeFilename": "README.md",
+  "gitHead": "e6be3e9d5b255e504a0aa05199a613f5a5a18881",
+  "_nodeVersion": "24.15.0",
+  "_npmVersion": "11.12.1",
+  "dist": {
+    "integrity": "sha512-Xl/xEyYeLS0pdAhoBafVxqKKd/G6UpebBXT3oQ2CRH8aC0I7ITpKZs/5A8Y+BjVAO4Uq+lX7NZH6MG8nZwPbvg==",
+    "shasum": "685596241417c14fc23212c07cd7975da9e4e3b3",
+    "tarball": "http://localhost:4873/@open-erp/ui-sdk/-/ui-sdk-0.1.0.tgz"
+  },
+  "contributors": []
+}

@@ -22,6 +22,27 @@ public class ApiResponse<T> {
         this.data = data;
     }
 
+    public static <T> ApiResponse<T> success(ErrorCode code, String message, T data) {
+        return success(code.name(), message, data);
+    }
+
+    public static <T> ApiResponse<T> success(ErrorCode code, String message, Map<String, Object> params, T data) {
+        return success(code.name(), message, params, data);
+    }
+
+    public static <T> ApiResponse<PagedData<T>> successPaged(ErrorCode code, String message, List<T> items,
+                                                             int page, int size, long totalItems) {
+        return successPaged(code.name(), message, items, page, size, totalItems);
+    }
+
+    public static <T> ApiResponse<ListData<T>> successList(ErrorCode code, String message, List<T> items) {
+        return successList(code.name(), message, items);
+    }
+
+    /**
+     * Legacy overload for plugin-defined codes (kept until plugins move to
+     * their own enums in a later tranche).
+     */
     public static <T> ApiResponse<T> success(String code, String message, T data) {
         return new ApiResponse<>(true, code, message, new HashMap<>(), data);
     }
@@ -30,7 +51,8 @@ public class ApiResponse<T> {
         return new ApiResponse<>(true, code, message, params, data);
     }
 
-    public static <T> ApiResponse<PagedData<T>> successPaged(String code, String message, List<T> items, int page, int size, long totalItems) {
+    public static <T> ApiResponse<PagedData<T>> successPaged(String code, String message, List<T> items,
+                                                             int page, int size, long totalItems) {
         return new ApiResponse<>(true, code, message, new HashMap<>(), PagedData.of(items, page, size, totalItems));
     }
 

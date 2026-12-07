@@ -1,0 +1,11 @@
+=== npm ls --depth=0 ===
+registry-consumer-cli@1.0.0 D:\Projects\open-erp\.tmp\registry-consumer-cli
+`-- @open-erp/cli@0.1.1
+
+
+=== npx open-erp --version ===
+0.1.1
+npx exit: 0
+
+=== node import subpath ===
+subpath import ok: ensureDir,listFiles,writeFile

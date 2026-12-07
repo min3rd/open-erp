@@ -274,8 +274,9 @@
         "title_key": "CATALOG_SECTION_TITLE",
         "permission": "catalog:item:read",
         "render_mode": "WEB_COMPONENT",
-        "entry": "/plugins-runtime/catalog/main.js",
+        "entry": "/plugins-runtime/catalog/main.js?isolation=shadow",
         "tag_name": "op-catalog-app",
+        "isolation": "shadow",
         "order": 150,
         "platforms": [
           "desktop",
@@ -287,8 +288,9 @@
         "title_key": "CATALOG_SECTION_TITLE",
         "permission": "catalog:system:manage",
         "render_mode": "WEB_COMPONENT",
-        "entry": "/plugins-runtime/catalog/main.js",
+        "entry": "/plugins-runtime/catalog/main.js?isolation=shadow",
         "tag_name": "op-catalog-app",
+        "isolation": "shadow",
         "order": 200,
         "platforms": [
           "desktop"

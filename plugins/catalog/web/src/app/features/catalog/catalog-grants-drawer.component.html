@@ -1,4 +1,5 @@
 <app-drawer
+  [panelId]="panelId()"
   [isOpen]="isOpen()"
   [title]="'CATALOG_GRANT_TITLE' | translate"
   [subtitle]="type()?.name_key ? (type()!.name_key | translate) : ''"
@@ -42,6 +43,7 @@
               <td class="px-2 py-1 text-center">
                 <span class="inline-flex justify-center">
                   <app-sharp-toggle
+                    [buttonId]="'catalog-grants-drawer-tgl-' + row.role.id + '-1'"
                     [checked]="row.can_read"
                     [ariaLabel]="('CATALOG_GRANT_COL_READ' | translate) + ' — ' + row.role.name"
                     (checkedChange)="setRead(row.role.id, $event)"
@@ -51,6 +53,7 @@
               <td class="px-2 py-1 text-center">
                 <span class="inline-flex justify-center">
                   <app-sharp-toggle
+                    [buttonId]="'catalog-grants-drawer-tgl-' + row.role.id + '-2'"
                     [checked]="row.can_write"
                     [ariaLabel]="('CATALOG_GRANT_COL_WRITE' | translate) + ' — ' + row.role.name"
                     (checkedChange)="setWrite(row.role.id, $event)"
@@ -65,10 +68,10 @@
   </div>
 
   <div drawer-footer class="flex items-center gap-2">
-    <app-sharp-button variant="secondary" size="sm" (clicked)="close.emit()">
+    <app-sharp-button [buttonId]="'catalog-grants-drawer-btn-1'" variant="secondary" size="sm" (clicked)="close.emit()">
       {{ 'COMMON_CANCEL' | translate }}
     </app-sharp-button>
-    <app-sharp-button size="sm" [loading]="saving()" [disabled]="loading() || loadError()" (clicked)="save()">
+    <app-sharp-button [buttonId]="'catalog-grants-drawer-btn-2'" size="sm" [loading]="saving()" [disabled]="loading() || loadError()" (clicked)="save()">
       {{ 'COMMON_SAVE' | translate }}
     </app-sharp-button>
   </div>

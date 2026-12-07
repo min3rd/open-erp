@@ -16,6 +16,7 @@
   </div>
 
   <app-sharp-input
+    [inputId]="'mobile-account-detail-inp-1'"
     [label]="'AUTH_FULL_NAME_LABEL' | translate"
     [placeholder]="'AUTH_FULL_NAME_PLACEHOLDER' | translate"
     [(value)]="profileFullName"
@@ -23,6 +24,7 @@
   />
 
   <app-sharp-input
+    [inputId]="'mobile-account-detail-inp-2'"
     [label]="'ACCOUNT_PHONE_LABEL' | translate"
     type="tel"
     [placeholder]="'ACCOUNT_PHONE_PLACEHOLDER' | translate"
@@ -30,6 +32,7 @@
   />
 
   <app-sharp-input
+    [inputId]="'mobile-account-detail-inp-3'"
     [label]="'ACCOUNT_AVATAR_URL_LABEL' | translate"
     placeholder="https://..."
     [(value)]="profileAvatarUrl"
@@ -48,12 +51,14 @@
   </div>
 
   <app-sharp-input
+    [inputId]="'mobile-account-detail-inp-4'"
     [label]="'ACCOUNT_TIMEZONE_LABEL' | translate"
     placeholder="Asia/Ho_Chi_Minh"
     [(value)]="profileTimezone"
   />
 
   <app-sharp-button
+    [buttonId]="'mobile-account-detail-btn-1'"
     [fullWidth]="true"
     [loading]="loadingProfileUpdate()"
     (clicked)="handleUpdateProfile()"

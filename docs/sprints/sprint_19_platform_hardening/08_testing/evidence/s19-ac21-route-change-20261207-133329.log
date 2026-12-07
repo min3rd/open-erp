@@ -1,0 +1,11 @@
+[WebServer] 
+[WebServer]   harness\runtime.bundle.js  2.1mb
+[WebServer] 
+[WebServer] Done in 365ms
+
+Running 2 tests using 1 worker
+
+  ok 1 [desktop-chromium] › tests\route-change.e2e.ts:114:3 › Sprint 19 real plugin route-change contract › sanitizes v2, rejects malicious payloads and accepts v1 on the real catalog host (14.8s)
+  ok 2 [mobile-chromium] › tests\route-change.e2e.ts:114:3 › Sprint 19 real plugin route-change contract › sanitizes v2, rejects malicious payloads and accepts v1 on the real catalog host (30.3s)
+
+  2 passed (54.3s)

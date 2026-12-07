@@ -66,9 +66,9 @@
               </span>
               <span class="shrink-0 flex items-center gap-1.5">
                 @if (branch.is_default) {
-                  <app-badge [variant]="badgeSuccess">{{ 'COMMON_DEFAULT' | translate }}</app-badge>
+                  <app-badge [badgeId]="'mobile-settings-organization-badge-' + branch.id + '-1'" [variant]="badgeSuccess">{{ 'COMMON_DEFAULT' | translate }}</app-badge>
                 }
-                <app-badge [variant]="badgeDefault">{{ branch.status || 'ACTIVE' }}</app-badge>
+                <app-badge [badgeId]="'mobile-settings-organization-badge-' + branch.id + '-2'" [variant]="badgeDefault">{{ branch.status || 'ACTIVE' }}</app-badge>
               </span>
             </div>
           }
@@ -105,6 +105,7 @@
       }
     } @else {
       <app-sharp-input
+        [inputId]="'mobile-settings-organization-inp-1'"
         [placeholder]="'IAM_ASSIGN_USERS_SEARCH' | translate"
         [value]="memberSearch()"
         (valueChange)="onMemberSearchChange($event)"
@@ -127,9 +128,9 @@
                 </span>
                 <span class="shrink-0 flex items-center gap-1.5">
                   @if (membershipOf(user.id)?.is_primary) {
-                    <app-badge [variant]="badgeSuccess">{{ 'ORGANIZATION_PRIMARY_BADGE' | translate }}</app-badge>
+                    <app-badge [badgeId]="'mobile-settings-organization-badge-' + user.id + '-3'" [variant]="badgeSuccess">{{ 'ORGANIZATION_PRIMARY_BADGE' | translate }}</app-badge>
                   }
-                  <app-badge [variant]="userStatusVariant(user.status)">{{ userStatusLabelKey(user.status) | translate }}</app-badge>
+                  <app-badge [badgeId]="'mobile-settings-organization-badge-' + user.id + '-4'" [variant]="userStatusVariant(user.status)">{{ userStatusLabelKey(user.status) | translate }}</app-badge>
                 </span>
               </div>
               @if (membershipOf(user.id); as membership) {
@@ -162,7 +163,7 @@
       }
     }
 
-    <app-sharp-button [fullWidth]="true" [variant]="buttonSecondary" [loading]="loading()" (clicked)="load()">
+    <app-sharp-button [buttonId]="'mobile-settings-organization-btn-1'" [fullWidth]="true" [variant]="buttonSecondary" [loading]="loading()" (clicked)="load()">
       {{ 'COMMON_REFRESH' | translate }}
     </app-sharp-button>
   </div>

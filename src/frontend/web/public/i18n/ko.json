@@ -1960,6 +1960,8 @@
   "TENANT_STATUS_PENDING_DELETION": "삭제 대기",
   "TENANT_STATUS_SUSPENDED": "정지",
   "TENANT_STATUS_TRIAL": "체험판",
+  "TENANT_CONTEXT_INVALID": "Tenant context is invalid",
+  "TENANT_CONTEXT_REQUIRED": "Tenant context is required",
   "TENANT_SUSPENDED": "테넌트가 정지되었습니다",
   "THEME_AMBER": "앰버",
   "THEME_DARK": "다크",
@@ -4746,5 +4748,10 @@
   "doctpl.tooltip.batch.record": "Short record id; copy to get the full id",
   "doctpl.verify.sourceStatus.PUBLISHED": "Published",
   "doctpl.error.DOCTPL_QR_TOKEN_INVALID": "Invalid QR token",
-  "doctpl.error.DOCTPL_TEMPLATE_NOT_PUBLISHED": "Template is not published"
+  "doctpl.error.DOCTPL_TEMPLATE_NOT_PUBLISHED": "Template is not published",
+  "PLUGIN_ROUTE_PAYLOAD_INVALID": "Plugin navigation payload is invalid",
+  "PLUGIN_ROUTE_PAYLOAD_UNSUPPORTED": "Plugin navigation payload version is not supported",
+  "PLUGIN_ROUTE_PATH_FORBIDDEN": "Plugin navigation path is not allowed",
+  "PLUGIN_ROUTE_PLUGIN_MISMATCH": "Plugin navigation does not belong to the mounted plugin",
+  "PLUGIN_RUNTIME_VERSION_MISMATCH": "Plugin framework version is incompatible with the host"
 }

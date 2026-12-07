@@ -12,6 +12,7 @@ import com.vn9melody.openerp.plugin.data.v1.PingRequest;
 import com.vn9melody.openerp.plugin.data.v1.PingResponse;
 import com.vn9melody.openerp.plugin.data.v1.PluginDataServiceGrpc;
 import com.vn9melody.openerp.plugin.data.v1.Row;
+import com.vn9melody.openerp.modules.plugin.gateway.PluginDataGatewayClient;
 import io.grpc.Metadata;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
@@ -21,6 +22,7 @@ import jakarta.inject.Inject;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 /**
@@ -42,6 +44,13 @@ public class PluginDataGrpcService extends PluginDataServiceGrpc.PluginDataServi
     @Inject
     PluginDataExecutor executor;
 
+    @Inject
+    PluginDataGatewayClient gatewayClient;
+
+    /** Opt-in only: when false, a gateway failure is returned as UNAVAILABLE (no Core data path). */
+    @ConfigProperty(name = "openerp.plugin.data.gateway-fallback-enabled", defaultValue = "false")
+    boolean gatewayFallbackEnabled;
+
     @Override
     public void ping(PingRequest request, StreamObserver<PingResponse> responseObserver) {
         responseObserver.onNext(PingResponse.newBuilder()
@@ -54,6 +63,20 @@ public class PluginDataGrpcService extends PluginDataServiceGrpc.PluginDataServi
     @Override
     public void execute(ExecuteRequest request, StreamObserver<ExecuteResponse> responseObserver) {
         try {
+            if (gatewayClient.enabled()) {
+                try {
+                    ExecuteResponse proxied = gatewayClient.execute(request, metadata());
+                    responseObserver.onNext(proxied);
+                    responseObserver.onCompleted();
+                    return;
+                } catch (RuntimeException gatewayError) {
+                    if (!gatewayFallbackEnabled) {
+                        throw gatewayError;
+                    }
+                    LOG.warnf("Plugin data gateway unavailable, falling back to Core executor: %s",
+                            gatewayError.getMessage());
+                }
+            }
             PluginServiceIdentity identity = identity();
             PluginDataExecutor.Result result = executor.execute(identity, request.getQueryId(),
                     request.getRequestId(), request.getParamsMap(), request.getIdempotencyKey());
@@ -68,6 +91,20 @@ public class PluginDataGrpcService extends PluginDataServiceGrpc.PluginDataServi
     public void executeBatch(ExecuteBatchRequest request,
                              StreamObserver<ExecuteBatchResponse> responseObserver) {
         try {
+            if (gatewayClient.enabled()) {
+                try {
+                    ExecuteBatchResponse proxied = gatewayClient.executeBatch(request, metadata());
+                    responseObserver.onNext(proxied);
+                    responseObserver.onCompleted();
+                    return;
+                } catch (RuntimeException gatewayError) {
+                    if (!gatewayFallbackEnabled) {
+                        throw gatewayError;
+                    }
+                    LOG.warnf("Plugin data gateway unavailable, falling back to Core executor: %s",
+                            gatewayError.getMessage());
+                }
+            }
             PluginServiceIdentity identity = identity();
             List<PluginDataExecutor.BatchStatement> statements = request.getStatementsList().stream()
                     .map(statement -> new PluginDataExecutor.BatchStatement(statement.getQueryId(),
@@ -91,8 +128,12 @@ public class PluginDataGrpcService extends PluginDataServiceGrpc.PluginDataServi
     }
 
     private PluginServiceIdentity identity() {
+        return identityResolver.resolve(metadata());
+    }
+
+    private Metadata metadata() {
         Metadata metadata = PluginDataMetadataInterceptor.METADATA.get();
-        return identityResolver.resolve(metadata != null ? metadata : new Metadata());
+        return metadata != null ? metadata : new Metadata();
     }
 
     private ExecuteResponse response(String requestId, PluginDataExecutor.Result result) {

@@ -1,0 +1,8 @@
+# QA role privilege check (2026-12-07)
+## openerp_test_s19 privileges
+openerp_test_s19|t|f
+## event_outbox RLS state
+event_outbox|f
+## database ACL (observed after full suite; grant not present in repo migration)
+openerp_test_s19|{=Tc/openerp,openerp=CTc/openerp,openerp_app=C/openerp}
+## source migration grant search: no GRANT CREATE ON DATABASE in src/backend/src/main/resources/db/migration

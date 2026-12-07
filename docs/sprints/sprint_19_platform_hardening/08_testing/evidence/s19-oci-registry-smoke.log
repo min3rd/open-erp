@@ -1,0 +1,209 @@
+[smoke-k8s] Tagging open-erp/backend:dev -> localhost:5001/openerp-backend:s19-smoke
+[smoke-k8s] Tagging open-erp/web:dev -> localhost:5001/openerp-web:s19-smoke
+[smoke-k8s] Pushing localhost:5001/openerp-backend:s19-smoke
+The push refers to repository [localhost:5001/openerp-backend]
+e47a06f485bb: Waiting
+061e132f6062: Waiting
+8b57624ddccb: Waiting
+61a1d4b9e006: Waiting
+fa5ed259674e: Waiting
+32da82ee7530: Waiting
+ba30d0aec903: Waiting
+07873f573b71: Waiting
+77de1e6e9ee0: Waiting
+74edfa35927a: Waiting
+5e8c429f1163: Waiting
+2ac1a55fe7d9: Waiting
+c2d34507a29a: Waiting
+7665f818ddd2: Waiting
+32da82ee7530: Waiting
+ba30d0aec903: Waiting
+07873f573b71: Waiting
+77de1e6e9ee0: Waiting
+74edfa35927a: Waiting
+5e8c429f1163: Waiting
+2ac1a55fe7d9: Waiting
+c2d34507a29a: Waiting
+7665f818ddd2: Waiting
+e47a06f485bb: Waiting
+061e132f6062: Waiting
+8b57624ddccb: Waiting
+61a1d4b9e006: Waiting
+fa5ed259674e: Waiting
+61a1d4b9e006: Waiting
+fa5ed259674e: Waiting
+32da82ee7530: Waiting
+ba30d0aec903: Waiting
+07873f573b71: Waiting
+77de1e6e9ee0: Waiting
+74edfa35927a: Waiting
+5e8c429f1163: Waiting
+2ac1a55fe7d9: Waiting
+c2d34507a29a: Waiting
+7665f818ddd2: Waiting
+e47a06f485bb: Waiting
+061e132f6062: Waiting
+8b57624ddccb: Waiting
+c2d34507a29a: Waiting
+7665f818ddd2: Waiting
+e47a06f485bb: Waiting
+061e132f6062: Waiting
+8b57624ddccb: Waiting
+61a1d4b9e006: Waiting
+fa5ed259674e: Waiting
+32da82ee7530: Waiting
+ba30d0aec903: Waiting
+07873f573b71: Waiting
+77de1e6e9ee0: Waiting
+74edfa35927a: Waiting
+5e8c429f1163: Waiting
+2ac1a55fe7d9: Waiting
+7665f818ddd2: Waiting
+e47a06f485bb: Waiting
+061e132f6062: Waiting
+8b57624ddccb: Waiting
+61a1d4b9e006: Waiting
+fa5ed259674e: Waiting
+32da82ee7530: Waiting
+ba30d0aec903: Waiting
+07873f573b71: Waiting
+77de1e6e9ee0: Waiting
+74edfa35927a: Waiting
+5e8c429f1163: Waiting
+2ac1a55fe7d9: Waiting
+c2d34507a29a: Waiting
+5e8c429f1163: Waiting
+2ac1a55fe7d9: Waiting
+c2d34507a29a: Waiting
+7665f818ddd2: Waiting
+e47a06f485bb: Waiting
+061e132f6062: Waiting
+8b57624ddccb: Waiting
+61a1d4b9e006: Waiting
+fa5ed259674e: Waiting
+32da82ee7530: Waiting
+ba30d0aec903: Waiting
+07873f573b71: Waiting
+77de1e6e9ee0: Waiting
+74edfa35927a: Waiting
+c2d34507a29a: Layer already exists
+7665f818ddd2: Waiting
+e47a06f485bb: Layer already exists
+061e132f6062: Layer already exists
+8b57624ddccb: Waiting
+61a1d4b9e006: Waiting
+fa5ed259674e: Waiting
+32da82ee7530: Waiting
+ba30d0aec903: Waiting
+07873f573b71: Layer already exists
+77de1e6e9ee0: Layer already exists
+74edfa35927a: Layer already exists
+5e8c429f1163: Layer already exists
+2ac1a55fe7d9: Waiting
+2ac1a55fe7d9: Already exists
+7665f818ddd2: Layer already exists
+8b57624ddccb: Layer already exists
+61a1d4b9e006: Layer already exists
+fa5ed259674e: Layer already exists
+32da82ee7530: Layer already exists
+ba30d0aec903: Layer already exists
+s19-smoke: digest: sha256:77aa276ae7b779020ff1d746603fd210f93969aaa22ba37d9ef9f93a641cb7c5 size: 856
+[smoke-k8s] Pulling localhost:5001/openerp-backend:s19-smoke back from the registry
+s19-smoke: Pulling from openerp-backend
+Digest: sha256:77aa276ae7b779020ff1d746603fd210f93969aaa22ba37d9ef9f93a641cb7c5
+Status: Image is up to date for localhost:5001/openerp-backend:s19-smoke
+localhost:5001/openerp-backend:s19-smoke
+[smoke-k8s] Pushing localhost:5001/openerp-web:s19-smoke
+The push refers to repository [localhost:5001/openerp-web]
+38bc9501b558: Waiting
+4f4fb700ef54: Waiting
+8082ec7f613b: Waiting
+b07246eedb32: Waiting
+74ffdc983e6b: Waiting
+deb463624ece: Waiting
+0940cb64c9c1: Waiting
+b3f52a4ee1cb: Waiting
+cdf991752116: Waiting
+dfcb74123c08: Waiting
+0c9f6302a7fe: Waiting
+916b0eb93fde: Waiting
+deb463624ece: Waiting
+0940cb64c9c1: Waiting
+b3f52a4ee1cb: Waiting
+cdf991752116: Waiting
+dfcb74123c08: Waiting
+0c9f6302a7fe: Waiting
+916b0eb93fde: Waiting
+38bc9501b558: Waiting
+4f4fb700ef54: Waiting
+8082ec7f613b: Waiting
+b07246eedb32: Waiting
+74ffdc983e6b: Waiting
+0c9f6302a7fe: Waiting
+916b0eb93fde: Waiting
+38bc9501b558: Waiting
+4f4fb700ef54: Waiting
+8082ec7f613b: Waiting
+b07246eedb32: Waiting
+74ffdc983e6b: Waiting
+deb463624ece: Waiting
+0940cb64c9c1: Waiting
+b3f52a4ee1cb: Waiting
+cdf991752116: Waiting
+dfcb74123c08: Waiting
+cdf991752116: Waiting
+dfcb74123c08: Waiting
+0c9f6302a7fe: Waiting
+916b0eb93fde: Waiting
+38bc9501b558: Waiting
+4f4fb700ef54: Waiting
+8082ec7f613b: Waiting
+b07246eedb32: Waiting
+74ffdc983e6b: Waiting
+deb463624ece: Waiting
+0940cb64c9c1: Waiting
+b3f52a4ee1cb: Waiting
+0c9f6302a7fe: Waiting
+916b0eb93fde: Waiting
+38bc9501b558: Waiting
+4f4fb700ef54: Waiting
+8082ec7f613b: Waiting
+b07246eedb32: Waiting
+74ffdc983e6b: Waiting
+deb463624ece: Waiting
+0940cb64c9c1: Waiting
+b3f52a4ee1cb: Waiting
+cdf991752116: Waiting
+dfcb74123c08: Waiting
+dfcb74123c08: Waiting
+0c9f6302a7fe: Waiting
+916b0eb93fde: Waiting
+38bc9501b558: Waiting
+4f4fb700ef54: Waiting
+8082ec7f613b: Waiting
+b07246eedb32: Waiting
+74ffdc983e6b: Waiting
+deb463624ece: Waiting
+0940cb64c9c1: Waiting
+b3f52a4ee1cb: Waiting
+cdf991752116: Waiting
+b07246eedb32: Layer already exists
+74ffdc983e6b: Layer already exists
+deb463624ece: Already exists
+0940cb64c9c1: Layer already exists
+b3f52a4ee1cb: Layer already exists
+cdf991752116: Layer already exists
+dfcb74123c08: Layer already exists
+0c9f6302a7fe: Layer already exists
+916b0eb93fde: Layer already exists
+38bc9501b558: Layer already exists
+4f4fb700ef54: Layer already exists
+8082ec7f613b: Layer already exists
+s19-smoke: digest: sha256:f9cffebccb598a044500c0fecec6bd34485ee0755349f1f482e1f902dc3f83ab size: 856
+[smoke-k8s] Pulling localhost:5001/openerp-web:s19-smoke back from the registry
+s19-smoke: Pulling from openerp-web
+Digest: sha256:f9cffebccb598a044500c0fecec6bd34485ee0755349f1f482e1f902dc3f83ab
+Status: Image is up to date for localhost:5001/openerp-web:s19-smoke
+localhost:5001/openerp-web:s19-smoke
+[smoke-k8s] RESULT: PARTIAL PASS - OCI push/pull verified against a real registry.
+[smoke-k8s] Kubernetes deploy/health smoke was NOT executed.

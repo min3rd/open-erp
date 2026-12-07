@@ -1,0 +1,60 @@
+[
+  {
+    "project": "desktop-chromium",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "officeUrl": "http://127.0.0.1:4180",
+    "fixturePath": "D:\\Projects\\open-erp\\plugins\\office-webapp\\web\\samples\\pdf-qa-encrypted.pdf",
+    "wrongStatus": 400,
+    "correctStatus": 200,
+    "panelTitle": "Tài liệu được bảo vệ",
+    "errorText": "Mật khẩu PDF không đúng. Vui lòng thử lại.",
+    "canvasInk": 6134,
+    "overflow": 0,
+    "applicationConsoleErrors": 0,
+    "expectedNetworkLogs": 1,
+    "failedHttpResponses": [
+      {
+        "url": "http://127.0.0.1:4180/api/v1/office/pdf/decrypt",
+        "status": 400
+      }
+    ],
+    "pageErrors": 0,
+    "screenshots": [
+      "s19-g7-pdf-desktop-password-panel.png",
+      "s19-g7-pdf-desktop-invalid-password.png",
+      "s19-g7-pdf-desktop-unlocked.png"
+    ]
+  },
+  {
+    "project": "mobile-chromium",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "officeUrl": "http://127.0.0.1:4180",
+    "fixturePath": "D:\\Projects\\open-erp\\plugins\\office-webapp\\web\\samples\\pdf-qa-encrypted.pdf",
+    "wrongStatus": 400,
+    "correctStatus": 200,
+    "panelTitle": "Tài liệu được bảo vệ",
+    "errorText": "Mật khẩu PDF không đúng. Vui lòng thử lại.",
+    "canvasInk": 6252,
+    "overflow": 0,
+    "applicationConsoleErrors": 0,
+    "expectedNetworkLogs": 1,
+    "failedHttpResponses": [
+      {
+        "url": "http://127.0.0.1:4180/api/v1/office/pdf/decrypt",
+        "status": 400
+      }
+    ],
+    "pageErrors": 0,
+    "screenshots": [
+      "s19-g7-pdf-mobile-password-panel.png",
+      "s19-g7-pdf-mobile-invalid-password.png",
+      "s19-g7-pdf-mobile-unlocked.png"
+    ]
+  }
+]

@@ -197,7 +197,7 @@ public class ImpersonationApiTest {
             .when().get("/api/v1/core/sample-records")
             .then()
             .statusCode(200)
-            .body("code", equalTo(com.vn9melody.openerp.core.api.ErrorCode.CORE_SAMPLE_RECORD_LIST_SUCCESS));
+            .body("code", equalTo(com.vn9melody.openerp.core.api.ErrorCode.CORE_SAMPLE_RECORD_LIST_SUCCESS.name()));
 
         given().header("Authorization", "Bearer " + token)
             .when().get("/api/v1/iam/roles")
@@ -217,7 +217,7 @@ public class ImpersonationApiTest {
             .when().get("/api/v1/iam/roles")
             .then()
             .statusCode(401)
-            .body("code", equalTo(com.vn9melody.openerp.core.api.ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(com.vn9melody.openerp.core.api.ErrorCode.UNAUTHORIZED.name()));
     }
 
     @Test

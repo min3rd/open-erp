@@ -1,4 +1,5 @@
 <app-drawer
+  [panelId]="panelId()"
   [isOpen]="isOpen()"
   [title]="(isChildMode() ? 'CATALOG_EDGE_FORM_TITLE_CHILD' : 'CATALOG_EDGE_FORM_TITLE') | translate"
   [subtitle]="(isChildMode() ? parent()?.name : child()?.name) ?? ''"
@@ -16,6 +17,7 @@
 
     @if (isChildMode()) {
       <app-sharp-select
+        [inputId]="'catalog-edge-drawer-sel-1'"
         [label]="'CATALOG_EDGE_FIELD_RELATION_TYPE' | translate"
         [options]="relationOptions()"
         [value]="relationType()"
@@ -23,6 +25,7 @@
       />
       @if (childTypeOptions().length > 1) {
         <app-sharp-select
+          [inputId]="'catalog-edge-drawer-sel-2'"
           [label]="'CATALOG_EDGE_FIELD_CHILD_TYPE' | translate"
           [options]="childTypeOptions()"
           [value]="childTypeCode()"
@@ -32,6 +35,7 @@
       <div class="space-y-1">
         <p class="text-[11px] font-medium">{{ 'CATALOG_EDGE_FIELD_CHILD' | translate }}</p>
         <app-catalog-picker
+          [inputId]="'catalog-edge-drawer-picker-1'"
           [typeCode]="childTypeCode()"
           [mode]="'single'"
           [placeholderKey]="'CATALOG_EDGE_SELECT_CHILD'"
@@ -39,6 +43,7 @@
         />
       </div>
       <app-sharp-input
+        [inputId]="'catalog-edge-drawer-inp-1'"
         [label]="'CATALOG_EDGE_FIELD_SORT_ORDER' | translate"
         type="number"
         [value]="sortOrder()"
@@ -47,6 +52,7 @@
     } @else {
       @if (parentTypeOptions().length > 1) {
         <app-sharp-select
+          [inputId]="'catalog-edge-drawer-sel-3'"
           [label]="'CATALOG_EDGE_FIELD_PARENT_TYPE' | translate"
           [options]="parentTypeOptions()"
           [value]="parentTypeCode()"
@@ -57,6 +63,7 @@
       <div class="space-y-1">
         <p class="text-[11px] font-medium">{{ 'CATALOG_EDGE_FIELD_PARENT' | translate }}</p>
         <app-catalog-picker
+          [inputId]="'catalog-edge-drawer-picker-2'"
           [typeCode]="parentTypeCode()"
           [mode]="'single'"
           [placeholderKey]="'CATALOG_EDGE_SELECT_PARENT'"
@@ -66,12 +73,14 @@
 
       <div class="grid grid-cols-2 gap-2">
         <app-sharp-select
+          [inputId]="'catalog-edge-drawer-sel-4'"
           [label]="'CATALOG_EDGE_FIELD_RELATION_TYPE' | translate"
           [options]="relationOptions()"
           [value]="relationType()"
           (valueChange)="relationType.set($any($event))"
         />
         <app-sharp-input
+          [inputId]="'catalog-edge-drawer-inp-2'"
           [label]="'CATALOG_EDGE_FIELD_SORT_ORDER' | translate"
           type="number"
           [value]="sortOrder()"
@@ -82,10 +91,10 @@
   </div>
 
   <div drawer-footer class="flex items-center gap-2">
-    <app-sharp-button variant="secondary" size="sm" (clicked)="close.emit()">
+    <app-sharp-button [buttonId]="'catalog-edge-drawer-btn-1'" variant="secondary" size="sm" (clicked)="close.emit()">
       {{ 'COMMON_CANCEL' | translate }}
     </app-sharp-button>
-    <app-sharp-button size="sm" [loading]="saving()" (clicked)="save()">
+    <app-sharp-button [buttonId]="'catalog-edge-drawer-btn-2'" size="sm" [loading]="saving()" (clicked)="save()">
       {{ (isChildMode() ? 'CATALOG_EDGE_ADD_CHILD' : 'CATALOG_DETAIL_ADD_PARENT') | translate }}
     </app-sharp-button>
   </div>

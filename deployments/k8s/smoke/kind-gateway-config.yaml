@@ -1,0 +1,17 @@
+# Kind cluster used by scripts/smoke-gateway-k8s.mjs. Docker Desktop on this
+# workstation needs a longer kubeadm API/bootstrap timeout than the 1m default;
+# the control plane otherwise becomes healthy after kind has already failed.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+kubeadmConfigPatches:
+  - |
+    kind: InitConfiguration
+    timeouts:
+      controlPlaneComponentHealthCheck: 10m0s
+      kubeletHealthCheck: 10m0s
+      kubernetesAPICall: 10m0s
+      etcdAPICall: 5m0s
+      discovery: 10m0s
+      tlsBootstrap: 10m0s

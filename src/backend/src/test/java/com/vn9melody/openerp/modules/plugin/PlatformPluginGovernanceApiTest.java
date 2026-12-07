@@ -154,7 +154,7 @@ public class PlatformPluginGovernanceApiTest {
 
         given().get(PLATFORM_PATH + "/tenant-private-plugins")
                 .then().statusCode(401)
-                .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+                .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
     }
 
     @Test

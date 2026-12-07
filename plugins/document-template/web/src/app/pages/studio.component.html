@@ -3,18 +3,18 @@
     <div class="flex flex-wrap items-center gap-2 px-3 py-2">
       <button id="doctpl-studio-btn-back" type="button" class="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-default bg-surface text-muted hover:bg-surface-muted hover:text-ink"
               [title]="'doctpl.action.back' | translate" [attr.aria-label]="'doctpl.action.back' | translate" (click)="back()">
-        <app-icon name="chevron-left" size="sm"></app-icon>
+        <app-icon [hostId]="'document-template-studio-icon-1'" name="chevron-left" size="sm"></app-icon>
       </button>
       <div class="min-w-0 flex-1">
         <div class="flex min-w-0 items-center gap-2">
           <h1 class="truncate text-sm font-semibold leading-tight text-ink">{{ summary()?.name || ('doctpl.common.none' | translate) }}</h1>
-          <app-badge [variant]="scopeVariant(summary()?.scope_level ?? 'TENANT')">{{ (summary()?.scope_level ?? 'TENANT') | doctplLabel:'scope' }}</app-badge>
+          <app-badge [badgeId]="'document-template-studio-badge-1'" [variant]="scopeVariant(summary()?.scope_level ?? 'TENANT')">{{ (summary()?.scope_level ?? 'TENANT') | doctplLabel:'scope' }}</app-badge>
           @if (versionStatus(); as status) {
-            <app-badge [variant]="statusVariant(status)">{{ status | doctplLabel:'status' }}</app-badge>
+            <app-badge [badgeId]="'document-template-studio-badge-2'" [variant]="statusVariant(status)">{{ status | doctplLabel:'status' }}</app-badge>
           }
           @if (dirty()) {
             <span class="inline-flex items-center gap-1 text-[11px] text-amber-600">
-              <app-icon name="alert-triangle" size="xs"></app-icon>
+              <app-icon [hostId]="'document-template-studio-icon-2'" name="alert-triangle" size="xs"></app-icon>
               {{ 'doctpl.studio.unsaved' | translate }}
             </span>
           }
@@ -40,24 +40,24 @@
         </select>
         <button id="doctpl-studio-btn-new-version" type="button" class="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted sm:h-9"
                 [title]="'doctpl.action.newVersion' | translate" [attr.aria-label]="'doctpl.action.newVersion' | translate" (click)="createVersion()">
-          <app-icon name="file-plus" size="xs"></app-icon>
+          <app-icon [hostId]="'document-template-studio-icon-3'" name="file-plus" size="xs"></app-icon>
           <span class="hidden xl:inline">{{ 'doctpl.action.newVersion' | translate }}</span>
         </button>
         <button id="doctpl-studio-btn-validate" type="button" class="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted disabled:opacity-50 sm:h-9"
                 [title]="'doctpl.action.validate' | translate" [attr.aria-label]="'doctpl.action.validate' | translate"
                 [disabled]="validating()" (click)="validate()">
-          <app-icon name="check-circle" size="xs"></app-icon>
+          <app-icon [hostId]="'document-template-studio-icon-4'" name="check-circle" size="xs"></app-icon>
           <span class="hidden xl:inline">{{ 'doctpl.action.validate' | translate }}</span>
         </button>
         <button id="doctpl-studio-btn-save" type="button" class="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 border border-default bg-surface px-2.5 text-xs text-ink hover:bg-surface-muted disabled:opacity-50 sm:h-9"
                 [title]="'doctpl.action.saveDraft' | translate" [attr.aria-label]="'doctpl.action.saveDraft' | translate"
                 [disabled]="saving()" (click)="saveDraft()">
-          <app-icon name="edit-2" size="xs"></app-icon>
+          <app-icon [hostId]="'document-template-studio-icon-5'" name="edit-2" size="xs"></app-icon>
           <span class="hidden xl:inline">{{ 'doctpl.action.saveDraft' | translate }}</span>
         </button>
         <button id="doctpl-studio-btn-submit" type="button" class="inline-flex h-10 items-center gap-1.5 border border-accent bg-accent px-3 text-xs font-medium text-accent-contrast hover:bg-accent/90 disabled:opacity-50 sm:h-9"
                 [disabled]="submitting()" (click)="submit()">
-          <app-icon name="send" size="xs"></app-icon>
+          <app-icon [hostId]="'document-template-studio-icon-6'" name="send" size="xs"></app-icon>
           <span>{{ 'doctpl.action.submit' | translate }}</span>
         </button>
       </div>
@@ -69,7 +69,7 @@
                 [title]="('doctpl.studio.tab.' + tab) | translate"
                 [class]="studioTab() === tab ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:border-default hover:text-ink'"
                 (click)="setStudioTab($any(tab))">
-          <app-icon [name]="tab === 'design' ? 'layout' : tab === 'sources' ? 'database' : tab === 'email' ? 'mail' : 'sliders'" size="xs"></app-icon>
+          <app-icon [hostId]="'document-template-studio-icon-' + $index + '-7'" [name]="tab === 'design' ? 'layout' : tab === 'sources' ? 'database' : tab === 'email' ? 'mail' : 'sliders'" size="xs"></app-icon>
           <span class="hidden sm:inline">{{ ('doctpl.studio.tab.' + tab) | translate }}</span>
           @if (tab === 'sources' && sources().length) {
             <span class="inline-flex min-w-5 items-center justify-center border border-default bg-surface-muted px-1 text-[11px] text-muted">{{ sources().length }}</span>
@@ -83,21 +83,21 @@
                   [title]="(leftOpen() ? 'doctpl.studio.panels.hideLeft' : 'doctpl.studio.panels.showLeft') | translate"
                   [attr.aria-label]="(leftOpen() ? 'doctpl.studio.panels.hideLeft' : 'doctpl.studio.panels.showLeft') | translate"
                   [attr.aria-pressed]="leftOpen()" (click)="toggleLeft()">
-            <app-icon name="sidebar" size="xs"></app-icon>
+            <app-icon [hostId]="'document-template-studio-icon-8'" name="sidebar" size="xs"></app-icon>
           </button>
           <button id="doctpl-studio-btn-toggle-right" type="button" class="inline-flex h-8 w-8 items-center justify-center border"
                   [class]="rightOpen() ? 'border-accent bg-accent/5 text-accent' : 'border-default bg-surface text-muted hover:text-ink'"
                   [title]="(rightOpen() ? 'doctpl.studio.panels.hideRight' : 'doctpl.studio.panels.showRight') | translate"
                   [attr.aria-label]="(rightOpen() ? 'doctpl.studio.panels.hideRight' : 'doctpl.studio.panels.showRight') | translate"
                   [attr.aria-pressed]="rightOpen()" (click)="toggleRight()">
-            <app-icon name="columns" size="xs"></app-icon>
+            <app-icon [hostId]="'document-template-studio-icon-9'" name="columns" size="xs"></app-icon>
           </button>
           <button id="doctpl-studio-btn-focus" type="button" class="inline-flex h-8 w-8 items-center justify-center border"
                   [class]="focusMode() ? 'border-accent bg-accent text-accent-contrast' : 'border-default bg-surface text-muted hover:text-ink'"
                   [title]="'doctpl.studio.panels.focus' | translate"
                   [attr.aria-label]="'doctpl.studio.panels.focus' | translate"
                   [attr.aria-pressed]="focusMode()" (click)="toggleFocus()">
-            <app-icon name="maximize-2" size="xs"></app-icon>
+            <app-icon [hostId]="'document-template-studio-icon-10'" name="maximize-2" size="xs"></app-icon>
           </button>
         </div>
       }
@@ -110,7 +110,7 @@
     <div class="min-h-0 flex-1 overflow-auto p-3">
       @if (studioTab() === 'design') {
         <div class="flex items-start gap-2 border border-default bg-surface p-2.5">
-          <app-icon name="info" size="sm" class="mt-0.5 shrink-0 text-muted"></app-icon>
+          <app-icon [hostId]="'document-template-studio-icon-11'" name="info" size="sm" class="mt-0.5 shrink-0 text-muted"></app-icon>
           <div class="min-w-0 text-xs">
             <div class="font-semibold">{{ 'doctpl.studio.mobileReadonly' | translate }}</div>
             <div class="mt-0.5 truncate font-mono text-[11px] text-muted">{{ summary()?.template_code }} · v{{ version()?.version_number }}</div>
@@ -122,8 +122,8 @@
             <div class="border border-default bg-surface p-2" [id]="'doctpl-studio-mobile-source-' + safeIdPart(group.source_key)">
               <div class="flex items-center gap-1 text-xs">
                 <span class="truncate font-mono font-semibold">{{ group.source_key }}</span>
-                <app-badge [variant]="group.cardinality === 'MANY' ? 'warning' : 'default'">{{ group.cardinality | doctplLabel:'cardinality' }}</app-badge>
-                <app-badge class="ms-auto" [variant]="sourceStatusVariant(group.status)">{{ group.status | doctplLabel:'source_status' }}</app-badge>
+                <app-badge [badgeId]="'document-template-studio-badge-' + group.source_key + '-3'" [variant]="group.cardinality === 'MANY' ? 'warning' : 'default'">{{ group.cardinality | doctplLabel:'cardinality' }}</app-badge>
+                <app-badge [badgeId]="'document-template-studio-badge-' + group.source_key + '-4'" class="ms-auto" [variant]="sourceStatusVariant(group.status)">{{ group.status | doctplLabel:'source_status' }}</app-badge>
               </div>
               <div class="mt-1 flex flex-wrap gap-1">
                 @for (field of group.fields; track field.field_id) {
@@ -145,7 +145,7 @@
             <span class="text-xs font-semibold">{{ 'doctpl.sources.title' | translate }}</span>
             <button id="doctpl-studio-mobile-btn-add-source" type="button" class="ms-auto inline-flex min-h-10 items-center gap-1 border border-accent bg-accent px-2 text-xs text-accent-contrast"
                     (click)="openSourceEditor(1)">
-              <app-icon name="plus" size="xs"></app-icon>
+              <app-icon [hostId]="'document-template-studio-icon-12'" name="plus" size="xs"></app-icon>
               {{ 'doctpl.sources.add' | translate }}
             </button>
           </div>
@@ -153,12 +153,12 @@
             <button [id]="'doctpl-studio-mobile-source-item-' + safeIdPart(source.source_key)" type="button" class="flex w-full items-center gap-2 border p-2 text-start text-xs"
                     [class]="selectedSourceKey() === source.source_key ? 'border-accent bg-accent/5' : 'border-default bg-surface'"
                     [title]="source.named_query_id" (click)="selectSource(source.source_key)">
-              <app-icon name="database" size="sm" class="text-muted"></app-icon>
+              <app-icon [hostId]="'document-template-studio-icon-' + source.source_key + '-13'" name="database" size="sm" class="text-muted"></app-icon>
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-mono font-semibold">{{ source.source_key }}</span>
                 <span class="block truncate text-[11px] text-muted">{{ source.source_kind | doctplLabel:'source_kind' }}</span>
               </span>
-              <app-badge [variant]="sourceStatusVariant(source.status)">{{ source.status | doctplLabel:'source_status' }}</app-badge>
+              <app-badge [badgeId]="'document-template-studio-badge-' + source.source_key + '-5'" [variant]="sourceStatusVariant(source.status)">{{ source.status | doctplLabel:'source_status' }}</app-badge>
             </button>
           }
           @if (!sources().length) {
@@ -193,7 +193,7 @@
                           (dragstart)="$any($event).dataTransfer?.setData('application/x-doctpl-element', item.type); $any($event).dataTransfer?.setData('text/plain', item.type)"
                           (click)="addElement(item.type)"
                           [title]="(item.labelKey | translate) + ' · ' + ('doctpl.palette.hint' | translate)">
-                    <app-icon [name]="item.icon" size="sm" class="text-muted"></app-icon>
+                    <app-icon [hostId]="'document-template-studio-icon-' + item.type + '-14'" [name]="item.icon" size="sm" class="text-muted"></app-icon>
                     <span class="truncate">{{ item.labelKey | translate }}</span>
                   </button>
                 }
@@ -212,7 +212,7 @@
                     <button [id]="'doctpl-studio-layer-' + safeIdPart(element.id)" type="button" class="flex w-full items-center gap-1.5 border border-transparent px-1.5 py-1 text-start hover:border-default hover:bg-surface-muted"
                             [class]="selectedElementId() === element.id ? 'border-accent bg-accent/5' : ''"
                             (click)="selectLayer(element.id)">
-                      <app-icon [name]="iconFor(element.type)" size="xs" class="shrink-0 text-muted"></app-icon>
+                      <app-icon [hostId]="'document-template-studio-icon-' + band.id + '-' + element.id + '-15'" [name]="iconFor(element.type)" size="xs" class="shrink-0 text-muted"></app-icon>
                       <span class="min-w-0 flex-1 truncate text-xs">{{ element.type | doctplLabel:'element' }}</span>
                       <span class="max-w-[92px] truncate text-[11px] text-muted">{{ elementSummary(element) }}</span>
                     </button>
@@ -236,13 +236,13 @@
                         [class]="selectedSourceKey() === source.source_key ? 'border-accent bg-accent/5' : 'border-default bg-surface hover:bg-surface-muted'"
                         (click)="selectSource(source.source_key)">
                   <span class="flex w-full items-center gap-1">
-                    <app-icon [name]="source.source_kind === 'FORM' ? 'file-text' : source.source_kind === 'WORKFLOW' ? 'git-branch' : source.source_kind === 'PARAM' ? 'sliders' : 'database'" size="xs"></app-icon>
+                    <app-icon [hostId]="'document-template-studio-icon-' + source.source_key + '-16'" [name]="source.source_kind === 'FORM' ? 'file-text' : source.source_kind === 'WORKFLOW' ? 'git-branch' : source.source_kind === 'PARAM' ? 'sliders' : 'database'" size="xs"></app-icon>
                     <span class="truncate font-mono text-xs font-semibold">{{ source.source_key }}</span>
-                    <app-badge class="ms-auto" [variant]="source.cardinality === 'MANY' ? 'warning' : 'default'">{{ source.cardinality | doctplLabel:'cardinality' }}</app-badge>
+                    <app-badge [badgeId]="'document-template-studio-badge-' + source.source_key + '-6'" class="ms-auto" [variant]="source.cardinality === 'MANY' ? 'warning' : 'default'">{{ source.cardinality | doctplLabel:'cardinality' }}</app-badge>
                   </span>
                   <span class="flex w-full items-center gap-1 text-[11px] text-muted">
                     <span class="truncate">{{ source.source_kind | doctplLabel:'source_kind' }}</span>
-                    <app-badge class="ms-auto" [variant]="sourceStatusVariant(source.status)">{{ source.status | doctplLabel:'source_status' }}</app-badge>
+                    <app-badge [badgeId]="'document-template-studio-badge-' + source.source_key + '-7'" class="ms-auto" [variant]="sourceStatusVariant(source.status)">{{ source.status | doctplLabel:'source_status' }}</app-badge>
                   </span>
                 </button>
               }
@@ -251,7 +251,7 @@
               }
 
               <div class="relative mt-2">
-                <app-icon name="search" size="xs" class="pointer-events-none absolute start-1.5 top-1/2 -translate-y-1/2 text-muted"></app-icon>
+                <app-icon [hostId]="'document-template-studio-icon-17'" name="search" size="xs" class="pointer-events-none absolute start-1.5 top-1/2 -translate-y-1/2 text-muted"></app-icon>
                 <input id="doctpl-studio-field-search" type="search" class="h-10 w-full border border-default bg-surface ps-6 pe-1 text-xs outline-none focus:border-accent sm:h-8"
                        [placeholder]="'doctpl.sources.searchField' | translate" [attr.aria-label]="'doctpl.sources.searchField' | translate"
                        [value]="fieldSearch()" (input)="fieldSearch.set($any($event.target).value)">
@@ -261,10 +261,10 @@
                   <div class="mb-1.5">
                     <div class="flex items-center gap-1 px-1 py-0.5">
                       <span class="truncate font-mono text-[11px] font-semibold text-ink">{{ group.source_key }}</span>
-                      <app-badge [variant]="group.cardinality === 'MANY' ? 'warning' : 'default'">{{ group.cardinality | doctplLabel:'cardinality' }}</app-badge>
+                      <app-badge [badgeId]="'document-template-studio-badge-' + group.source_key + '-8'" [variant]="group.cardinality === 'MANY' ? 'warning' : 'default'">{{ group.cardinality | doctplLabel:'cardinality' }}</app-badge>
                       @if (group.cardinality === 'MANY') {
                         <button [id]="'doctpl-studio-btn-copy-block-' + safeIdPart(group.source_key)" type="button" class="ms-auto inline-flex min-h-10 min-w-10 items-center justify-center text-muted hover:text-ink sm:min-h-0 sm:min-w-0" [title]="'doctpl.sources.copyBlock' | translate" [attr.aria-label]="'doctpl.sources.copyBlock' | translate" (click)="copyBlock(group)">
-                          <app-icon name="copy" size="xs"></app-icon>
+                          <app-icon [hostId]="'document-template-studio-icon-' + group.source_key + '-18'" name="copy" size="xs"></app-icon>
                         </button>
                       }
                     </div>
@@ -275,7 +275,7 @@
                         @if (field.sensitivity !== 'PUBLIC') {
                           <span class="ms-auto text-[10px] uppercase text-amber-600">{{ field.sensitivity | doctplLabel:'sensitivity' }}</span>
                         }
-                        <app-icon name="copy" size="xs" class="text-muted"></app-icon>
+                        <app-icon [hostId]="'document-template-studio-icon-' + group.source_key + '-' + field.field_id + '-19'" name="copy" size="xs" class="text-muted"></app-icon>
                       </button>
                     }
                   </div>
@@ -291,8 +291,8 @@
           <button id="doctpl-studio-btn-show-left-design" type="button" class="hidden w-10 shrink-0 flex-col items-center gap-1.5 border-e border-default bg-surface pt-2 text-muted hover:text-ink md:flex"
                   [title]="'doctpl.studio.panels.showLeft' | translate" [attr.aria-label]="'doctpl.studio.panels.showLeft' | translate"
                   (click)="toggleLeft()">
-            <app-icon name="sidebar" size="xs"></app-icon>
-            <app-icon name="chevron-right" size="xs"></app-icon>
+            <app-icon [hostId]="'document-template-studio-icon-20'" name="sidebar" size="xs"></app-icon>
+            <app-icon [hostId]="'document-template-studio-icon-21'" name="chevron-right" size="xs"></app-icon>
           </button>
         }
 
@@ -304,12 +304,12 @@
             <span class="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-800"></span>
             <button id="doctpl-studio-btn-zoom-out" type="button" class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
                     [title]="'doctpl.preview.zoom' | translate" [attr.aria-label]="'doctpl.preview.zoom' | translate" (click)="zoomBy(-1)">
-              <app-icon name="minus" size="xs"></app-icon>
+              <app-icon [hostId]="'document-template-studio-icon-22'" name="minus" size="xs"></app-icon>
             </button>
             <span class="min-w-10 text-center text-xs text-muted">{{ canvasZoom() }}%</span>
             <button id="doctpl-studio-btn-zoom-in" type="button" class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
                     [title]="'doctpl.preview.zoom' | translate" [attr.aria-label]="'doctpl.preview.zoom' | translate" (click)="zoomBy(1)">
-              <app-icon name="plus" size="xs"></app-icon>
+              <app-icon [hostId]="'document-template-studio-icon-23'" name="plus" size="xs"></app-icon>
             </button>
             <button id="doctpl-studio-btn-fit" type="button" class="inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-2 text-[11px] text-muted hover:text-ink sm:min-h-8"
                     (click)="fitCanvas()">{{ 'doctpl.studio.fit' | translate }}</button>
@@ -317,14 +317,14 @@
             @if (selectedElement(); as element) {
               <span class="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-800"></span>
               <span class="inline-flex min-w-0 items-center gap-1 text-xs">
-                <app-icon [name]="iconFor(element.type)" size="xs" class="text-muted"></app-icon>
+                <app-icon [hostId]="'document-template-studio-icon-24'" [name]="iconFor(element.type)" size="xs" class="text-muted"></app-icon>
                 <span class="truncate font-medium">{{ element.type | doctplLabel:'element' }}</span>
                 <span class="hidden font-mono text-[11px] text-muted lg:inline"
                       [title]="'doctpl.tooltip.studio.elementId' | translate:{ id: element.id }">{{ element.id.slice(0, 14) }}…</span>
               </span>
               <button id="doctpl-studio-btn-delete-element" type="button" class="ms-auto inline-flex min-h-10 items-center gap-1 border border-red-300 px-2 text-[11px] text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-950 sm:min-h-8"
                       (click)="deleteSelected()">
-                <app-icon name="trash-2" size="xs"></app-icon>
+                <app-icon [hostId]="'document-template-studio-icon-25'" name="trash-2" size="xs"></app-icon>
                 {{ 'COMMON_DELETE' | translate }}
               </button>
             }
@@ -332,16 +332,17 @@
 
           @if (summary()?.designer_mode === 'OFFICE_FILE') {
             <div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-default bg-surface px-2 py-1.5">
-              <app-icon name="file-text" size="sm" class="text-muted"></app-icon>
+              <app-icon [hostId]="'document-template-studio-icon-26'" name="file-text" size="sm" class="text-muted"></app-icon>
               <div class="flex min-w-0 items-center gap-1 text-xs">
                 <span class="font-medium">{{ 'doctpl.studio.office.title' | translate }}</span>
                 <span class="text-[11px] text-muted">{{ version()?.source_format || ('doctpl.studio.office.none' | translate) }}</span>
-                <app-icon name="info" size="xs" class="text-muted"
+                <app-icon
+                  [hostId]="'document-template-studio-icon-27'" name="info" size="xs" class="text-muted"
                           [title]="'doctpl.tooltip.studio.officeLimits' | translate"
                           [attr.aria-label]="'doctpl.tooltip.studio.officeLimits' | translate"></app-icon>
               </div>
               <label class="ms-auto inline-flex min-h-10 cursor-pointer items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted sm:min-h-8">
-                <app-icon name="upload" size="xs"></app-icon>
+                <app-icon [hostId]="'document-template-studio-icon-28'" name="upload" size="xs"></app-icon>
                 <span>{{ uploading() ? ('COMMON_LOADING' | translate) : ('doctpl.studio.office.upload' | translate) }}</span>
                 <input id="doctpl-studio-office-upload" type="file" class="hidden" accept=".docx,.xlsx" (change)="uploadOffice($event)">
               </label>
@@ -392,11 +393,11 @@
               </select>
               <button id="doctpl-studio-btn-refresh-preview" type="button" class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
                       [title]="'doctpl.action.refreshPreview' | translate" [attr.aria-label]="'doctpl.action.refreshPreview' | translate" (click)="loadPreview()">
-                <app-icon name="refresh-cw" size="xs"></app-icon>
+                <app-icon [hostId]="'document-template-studio-icon-29'" name="refresh-cw" size="xs"></app-icon>
               </button>
               <button id="doctpl-studio-btn-download-pdf" type="button" class="inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted sm:min-h-8"
                       (click)="downloadPdf()">
-                <app-icon name="download" size="xs"></app-icon>
+                <app-icon [hostId]="'document-template-studio-icon-30'" name="download" size="xs"></app-icon>
                 {{ 'doctpl.action.pdf' | translate }}
               </button>
             </div>
@@ -412,7 +413,7 @@
                 @for (item of diagnostics().slice(0, 10); track $index) {
                   <div class="mb-0.5 flex items-center gap-1 text-[11px]"
                        [class]="item.severity === 'FAIL' ? 'text-red-600' : 'text-amber-600'">
-                    <app-icon name="alert-triangle" size="xs"></app-icon>
+                    <app-icon [hostId]="'document-template-studio-icon-' + $index + '-31'" name="alert-triangle" size="xs"></app-icon>
                     <span class="truncate" [title]="item.code">{{ item.code | doctplError }}</span>
                     @if (item.source_key) { <span class="text-muted">· {{ item.source_key }}</span> }
                   </div>
@@ -504,7 +505,7 @@
                 </div>
               } @else {
                 <div class="flex h-full min-h-40 flex-col items-center justify-center gap-2 text-center text-xs text-muted">
-                  <app-icon name="move" size="lg"></app-icon>
+                  <app-icon [hostId]="'document-template-studio-icon-32'" name="move" size="lg"></app-icon>
                   <span>{{ 'doctpl.studio.selectElement' | translate }}</span>
                 </div>
               }
@@ -515,8 +516,8 @@
           <button id="doctpl-studio-btn-show-right-design" type="button" class="hidden w-10 shrink-0 flex-col items-center gap-1.5 border-s border-default bg-surface pt-2 text-muted hover:text-ink md:flex"
                   [title]="'doctpl.studio.panels.showRight' | translate" [attr.aria-label]="'doctpl.studio.panels.showRight' | translate"
                   (click)="toggleRight()">
-            <app-icon name="columns" size="xs"></app-icon>
-            <app-icon name="chevron-left" size="xs"></app-icon>
+            <app-icon [hostId]="'document-template-studio-icon-33'" name="columns" size="xs"></app-icon>
+            <app-icon [hostId]="'document-template-studio-icon-34'" name="chevron-left" size="xs"></app-icon>
           </button>
         }
       } @else if (studioTab() === 'sources') {
@@ -527,7 +528,7 @@
             <span class="text-[11px] text-muted">{{ sources().length }}</span>
             <button id="doctpl-studio-btn-add-source" type="button" class="ms-auto inline-flex min-h-10 items-center gap-1 border border-accent bg-accent px-2 text-[11px] text-accent-contrast sm:min-h-8"
                     (click)="openSourceEditor(1)">
-              <app-icon name="plus" size="xs"></app-icon>
+              <app-icon [hostId]="'document-template-studio-icon-35'" name="plus" size="xs"></app-icon>
               {{ 'doctpl.sources.add' | translate }}
             </button>
           </div>
@@ -541,13 +542,13 @@
                       [class]="selectedSourceKey() === source.source_key ? 'border-accent bg-accent/5' : 'border-default bg-surface hover:bg-surface-muted'"
                       (click)="selectSource(source.source_key)">
                 <span class="flex w-full items-center gap-1.5">
-                  <app-icon [name]="source.source_kind === 'FORM' ? 'file-text' : source.source_kind === 'WORKFLOW' ? 'git-branch' : source.source_kind === 'PARAM' ? 'sliders' : 'database'" size="sm"></app-icon>
+                  <app-icon [hostId]="'document-template-studio-icon-' + source.source_key + '-36'" [name]="source.source_kind === 'FORM' ? 'file-text' : source.source_kind === 'WORKFLOW' ? 'git-branch' : source.source_kind === 'PARAM' ? 'sliders' : 'database'" size="sm"></app-icon>
                   <span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold">{{ source.source_key }}</span>
-                  <app-badge [variant]="source.cardinality === 'MANY' ? 'warning' : 'default'">{{ source.cardinality | doctplLabel:'cardinality' }}</app-badge>
+                  <app-badge [badgeId]="'document-template-studio-badge-' + source.source_key + '-9'" [variant]="source.cardinality === 'MANY' ? 'warning' : 'default'">{{ source.cardinality | doctplLabel:'cardinality' }}</app-badge>
                 </span>
                 <span class="flex w-full items-center gap-1 text-[11px] text-muted">
                   <span class="truncate">{{ source.source_kind | doctplLabel:'source_kind' }}</span>
-                  <app-badge class="ms-auto" [variant]="sourceStatusVariant(source.status)">{{ source.status | doctplLabel:'source_status' }}</app-badge>
+                  <app-badge [badgeId]="'document-template-studio-badge-' + source.source_key + '-10'" class="ms-auto" [variant]="sourceStatusVariant(source.status)">{{ source.status | doctplLabel:'source_status' }}</app-badge>
                 </span>
               </button>
             }
@@ -557,26 +558,26 @@
           <button id="doctpl-studio-btn-show-left-sources" type="button" class="hidden w-10 shrink-0 flex-col items-center gap-1.5 border-e border-default bg-surface pt-2 text-muted hover:text-ink md:flex"
                   [title]="'doctpl.studio.panels.showLeft' | translate" [attr.aria-label]="'doctpl.studio.panels.showLeft' | translate"
                   (click)="toggleLeft()">
-            <app-icon name="sidebar" size="xs"></app-icon>
-            <app-icon name="chevron-right" size="xs"></app-icon>
+            <app-icon [hostId]="'document-template-studio-icon-37'" name="sidebar" size="xs"></app-icon>
+            <app-icon [hostId]="'document-template-studio-icon-38'" name="chevron-right" size="xs"></app-icon>
           </button>
         }
 
         <div class="flex min-h-0 min-w-0 flex-1 flex-col border-e border-default bg-surface-muted">
           @if (selectedSource(); as source) {
             <div class="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-default bg-surface px-2 py-2">
-              <app-badge [variant]="source.cardinality === 'MANY' ? 'warning' : 'default'">{{ source.cardinality | doctplLabel:'cardinality' }}</app-badge>
+              <app-badge [badgeId]="'document-template-studio-badge-11'" [variant]="source.cardinality === 'MANY' ? 'warning' : 'default'">{{ source.cardinality | doctplLabel:'cardinality' }}</app-badge>
               <span class="font-mono text-xs font-semibold">{{ source.source_key }}</span>
               <span class="truncate text-[11px] text-muted" [title]="source.named_query_id">{{ source.source_kind | doctplLabel:'source_kind' }}</span>
-              <app-badge [variant]="sourceStatusVariant(source.status)">{{ source.status | doctplLabel:'source_status' }}</app-badge>
+              <app-badge [badgeId]="'document-template-studio-badge-12'" [variant]="sourceStatusVariant(source.status)">{{ source.status | doctplLabel:'source_status' }}</app-badge>
               <button id="doctpl-studio-btn-edit-source" type="button" class="ms-auto inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted sm:min-h-8"
                       (click)="openSourceEditor(2, source)">
-                <app-icon name="edit-2" size="xs"></app-icon>
+                <app-icon [hostId]="'document-template-studio-icon-39'" name="edit-2" size="xs"></app-icon>
                 {{ 'COMMON_EDIT' | translate }}
               </button>
               <button id="doctpl-studio-btn-delete-source" type="button" class="inline-flex min-h-10 items-center gap-1 border border-red-300 px-2 text-[11px] text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-950 sm:min-h-8"
                       (click)="deleteSelectedSource()">
-                <app-icon name="trash-2" size="xs"></app-icon>
+                <app-icon [hostId]="'document-template-studio-icon-40'" name="trash-2" size="xs"></app-icon>
                 {{ 'doctpl.sources.delete' | translate }}
               </button>
             </div>
@@ -588,7 +589,7 @@
               }
               <button id="doctpl-studio-btn-validate-all" type="button" class="ms-auto inline-flex min-h-10 shrink-0 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted disabled:opacity-50 sm:min-h-8"
                       [disabled]="validating()" (click)="validate()">
-                <app-icon name="check-circle" size="xs"></app-icon>
+                <app-icon [hostId]="'document-template-studio-icon-41'" name="check-circle" size="xs"></app-icon>
                 {{ 'doctpl.action.validateAll' | translate }}
               </button>
             </div>
@@ -607,15 +608,15 @@
                         <tr class="hover:bg-surface-muted/70" [id]="'doctpl-studio-source-field-' + safeIdPart(field.field_id)" [attr.data-field-id]="field.field_id">
                           <td class="px-2 py-1.5 font-mono text-xs">{{ field.field_path }}</td>
                           <td class="px-2 py-1.5 font-mono text-xs">{{ field.alias }}</td>
-                          <td class="px-2 py-1.5"><app-badge variant="default">{{ field.field_type | doctplLabel:'field_type' }}</app-badge></td>
+                          <td class="px-2 py-1.5"><app-badge [badgeId]="'document-template-studio-badge-13'" variant="default">{{ field.field_type | doctplLabel:'field_type' }}</app-badge></td>
                           <td class="px-2 py-1.5">
-                            <app-badge [variant]="field.sensitivity === 'PUBLIC' ? 'default' : 'warning'">{{ field.sensitivity | doctplLabel:'sensitivity' }}</app-badge>
+                            <app-badge [badgeId]="'document-template-studio-badge-14'" [variant]="field.sensitivity === 'PUBLIC' ? 'default' : 'warning'">{{ field.sensitivity | doctplLabel:'sensitivity' }}</app-badge>
                           </td>
                           <td class="px-2 py-1.5 text-xs text-muted">{{ formatterLabel(field.formatter) }}</td>
                           <td class="px-2 py-1.5 text-end">
                             <button [id]="'doctpl-studio-btn-copy-tag-' + safeIdPart(field.field_id)" type="button" [attr.data-field-id]="field.field_id" class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:min-h-7 sm:min-w-7"
                                     [title]="'doctpl.sources.copyTag' | translate" [attr.aria-label]="'doctpl.sources.copyTag' | translate" (click)="copyTag(field)">
-                              <app-icon name="copy" size="xs"></app-icon>
+                              <app-icon [hostId]="'document-template-studio-icon-42'" name="copy" size="xs"></app-icon>
                             </button>
                           </td>
                         </tr>
@@ -672,11 +673,11 @@
             <span class="text-xs font-semibold">{{ 'doctpl.preview.title' | translate }}</span>
             <button id="doctpl-studio-sources-btn-refresh-preview" type="button" class="ms-auto inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
                     [title]="'doctpl.action.refreshPreview' | translate" [attr.aria-label]="'doctpl.action.refreshPreview' | translate" (click)="loadPreview()">
-              <app-icon name="refresh-cw" size="xs"></app-icon>
+              <app-icon [hostId]="'document-template-studio-icon-43'" name="refresh-cw" size="xs"></app-icon>
             </button>
             <button id="doctpl-studio-sources-btn-download-pdf" type="button" class="inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted sm:min-h-8"
                     (click)="downloadPdf()">
-              <app-icon name="download" size="xs"></app-icon>
+              <app-icon [hostId]="'document-template-studio-icon-44'" name="download" size="xs"></app-icon>
               {{ 'doctpl.action.pdf' | translate }}
             </button>
           </div>
@@ -700,8 +701,8 @@
           <button id="doctpl-studio-btn-show-right-sources" type="button" class="hidden w-10 shrink-0 flex-col items-center gap-1.5 border-s border-default bg-surface pt-2 text-muted hover:text-ink md:flex"
                   [title]="'doctpl.studio.panels.showRight' | translate" [attr.aria-label]="'doctpl.studio.panels.showRight' | translate"
                   (click)="toggleRight()">
-            <app-icon name="columns" size="xs"></app-icon>
-            <app-icon name="chevron-left" size="xs"></app-icon>
+            <app-icon [hostId]="'document-template-studio-icon-45'" name="columns" size="xs"></app-icon>
+            <app-icon [hostId]="'document-template-studio-icon-46'" name="chevron-left" size="xs"></app-icon>
           </button>
         }
       } @else if (studioTab() === 'email') {
@@ -710,11 +711,11 @@
             <div class="mb-2 flex flex-wrap items-center gap-2">
               <span class="text-xs font-semibold">{{ 'doctpl.email.title' | translate }}</span>
               <button id="doctpl-studio-email-btn-preview" type="button" class="ms-auto inline-flex min-h-10 items-center gap-1 border border-default bg-surface px-2 text-[11px] hover:bg-surface-muted sm:min-h-8" (click)="previewEmail()">
-                <app-icon name="eye" size="xs"></app-icon>
+                <app-icon [hostId]="'document-template-studio-icon-47'" name="eye" size="xs"></app-icon>
                 {{ 'doctpl.email.preview' | translate }}
               </button>
               <button id="doctpl-studio-email-btn-save" type="button" class="inline-flex min-h-10 items-center gap-1 border border-accent bg-accent px-2 text-[11px] text-accent-contrast sm:min-h-8" (click)="saveEmailConfig()">
-                <app-icon name="edit-2" size="xs"></app-icon>
+                <app-icon [hostId]="'document-template-studio-icon-48'" name="edit-2" size="xs"></app-icon>
                 {{ 'COMMON_SAVE' | translate }}
               </button>
             </div>
@@ -744,7 +745,8 @@
           <div class="mx-auto max-w-3xl">
             <div class="mb-2 flex flex-wrap items-center gap-2">
               <span class="text-xs font-semibold">{{ 'doctpl.params.title' | translate }}</span>
-              <app-icon name="info" size="xs" class="text-muted"
+              <app-icon
+                [hostId]="'document-template-studio-icon-49'" name="info" size="xs" class="text-muted"
                         [title]="'doctpl.tooltip.settings.params' | translate"
                         [attr.aria-label]="'doctpl.tooltip.settings.params' | translate"></app-icon>
             </div>
@@ -754,11 +756,11 @@
               <ul class="space-y-1">
                 @for (item of params(); track item.id) {
                   <li [id]="'doctpl-studio-param-' + safeIdPart(item.id)" class="flex flex-wrap items-center gap-2 border border-default bg-surface p-2.5 text-xs">
-                    <app-badge variant="default">{{ item.scope_level | doctplLabel:'scope' }}</app-badge>
+                    <app-badge [badgeId]="'document-template-studio-badge-' + item.id + '-15'" variant="default">{{ item.scope_level | doctplLabel:'scope' }}</app-badge>
                     <span class="font-mono font-semibold">{{ item.template_code }}</span>
                     <span class="text-muted">{{ item.entity_type }}</span>
                     <span class="ms-auto font-mono text-[11px] text-muted" [title]="maskId(item.form_id)">{{ item.pinned_form_version ? ('v' + item.pinned_form_version) : ('doctpl.common.none' | translate) }}</span>
-                    <app-badge [variant]="item.active ? 'success' : 'default'">{{ item.active | doctplLabel:'active' }}</app-badge>
+                    <app-badge [badgeId]="'document-template-studio-badge-' + item.id + '-16'" [variant]="item.active ? 'success' : 'default'">{{ item.active | doctplLabel:'active' }}</app-badge>
                   </li>
                 }
               </ul>

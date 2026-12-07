@@ -1,6 +1,7 @@
 <div class="relative">
   <button
     type="button"
+    [attr.id]="buttonId() || null"
     (click)="toggle()"
     [attr.aria-expanded]="open()"
     aria-haspopup="menu"
@@ -24,6 +25,7 @@
   @if (open()) {
     <div
       role="menu"
+      [attr.id]="panelId() || null"
       class="op-pop absolute end-0 top-full z-50 mt-1 w-80 rounded-container border border-default bg-surface shadow-panel p-2 space-y-2"
     >
       <div class="border-b border-default pb-2">
@@ -51,7 +53,7 @@
           slot="core.layout.user-menu.items"
           [context]="pluginContext()"
           (navigate)="onPluginNavigate($event)"
-          (routeChange)="onPluginNavigate($event)"
+          (routeChange)="onPluginRouteChange($event)"
         />
         @if (settingsPath()) {
           <a

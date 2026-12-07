@@ -16,6 +16,7 @@
     </p>
     @if (!confirmRevokeOthers()) {
       <app-sharp-button
+        [buttonId]="'dashboard-account-drawer-account-sessions-tab-btn-1'"
         [variant]="buttonVariantSecondary"
         [size]="buttonSizeSm"
         (clicked)="requestRevokeOtherSessions()"
@@ -31,6 +32,7 @@
       <p [appTranslate]="'ACCOUNT_REVOKE_OTHERS_CONFIRM'"></p>
       <div class="flex gap-2">
         <app-sharp-button
+          [buttonId]="'dashboard-account-drawer-account-sessions-tab-btn-2'"
           [variant]="buttonVariantDanger"
           [size]="buttonSizeSm"
           [loading]="loadingRevoke()"
@@ -39,6 +41,7 @@
           {{ 'COMMON_CONFIRM' | translate }}
         </app-sharp-button>
         <app-sharp-button
+          [buttonId]="'dashboard-account-drawer-account-sessions-tab-btn-3'"
           [variant]="buttonVariantSecondary"
           [size]="buttonSizeSm"
           (clicked)="cancelRevokeOtherSessions()"
@@ -61,7 +64,7 @@
               {{ session.device }}
             </span>
             @if (session.is_current) {
-              <app-badge [variant]="badgeVariantInfo">{{ 'ACCOUNT_CURRENT_SESSION_BADGE' | translate }}</app-badge>
+              <app-badge [badgeId]="'dashboard-account-drawer-account-sessions-tab-badge-' + session.session_id + '-1'" [variant]="badgeVariantInfo">{{ 'ACCOUNT_CURRENT_SESSION_BADGE' | translate }}</app-badge>
             }
           </div>
           <div class="text-[10px] font-mono text-muted mt-1">
@@ -71,6 +74,7 @@
 
         @if (!session.is_current && sessionToRevoke() !== session.session_id) {
           <app-sharp-button
+            [buttonId]="'dashboard-account-drawer-account-sessions-tab-btn-' + session.session_id + '-4'"
             [variant]="buttonVariantDanger"
             [size]="buttonSizeSm"
             (clicked)="requestRevokeSession(session.session_id)"
@@ -86,6 +90,7 @@
           <p [appTranslate]="'ACCOUNT_REVOKE_SESSION_CONFIRM'"></p>
           <div class="flex gap-2">
             <app-sharp-button
+              [buttonId]="'dashboard-account-drawer-account-sessions-tab-btn-' + session.session_id + '-5'"
               [variant]="buttonVariantDanger"
               [size]="buttonSizeSm"
               [loading]="loadingRevoke()"
@@ -94,6 +99,7 @@
               {{ 'COMMON_CONFIRM' | translate }}
             </app-sharp-button>
             <app-sharp-button
+              [buttonId]="'dashboard-account-drawer-account-sessions-tab-btn-' + session.session_id + '-6'"
               [variant]="buttonVariantSecondary"
               [size]="buttonSizeSm"
               (clicked)="cancelRevokeSession()"

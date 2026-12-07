@@ -1,7 +1,7 @@
 <div class="space-y-2">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'PLATFORM_ADMINS_TITLE' | translate }}</h1>
-    <app-sharp-button (clicked)="openGrant()">{{ 'PLATFORM_ADMIN_GRANT_BTN' | translate }}</app-sharp-button>
+    <app-sharp-button [buttonId]="'platform-admins-platform-admin-list-btn-1'" (clicked)="openGrant()">{{ 'PLATFORM_ADMIN_GRANT_BTN' | translate }}</app-sharp-button>
   </div>
 
   @if (errorText()) {
@@ -17,7 +17,7 @@
     </div>
   }
 
-  <app-table [columns]="columns" [rows]="admins()" [loading]="loading()" [contextMenuItems]="adminContextMenu">
+  <app-table [tableId]="'platform-admins-platform-admin-list-tbl-1'" [columns]="columns" [rows]="admins()" [loading]="loading()" [contextMenuItems]="adminContextMenu">
     <ng-template let-a>
       <tr class="hover:bg-surface-muted align-top">
         <td class="px-2 py-1.5">
@@ -25,18 +25,18 @@
           <div class="text-[10px] font-mono text-muted">{{ a.email }}</div>
         </td>
         <td class="px-2 py-1.5">
-          <app-badge [variant]="roleVariant(a.role)">{{ ('PLATFORM_ADMIN_ROLE_' + a.role) | translate }}</app-badge>
+          <app-badge [badgeId]="'platform-admins-platform-admin-list-badge-1'" [variant]="roleVariant(a.role)">{{ ('PLATFORM_ADMIN_ROLE_' + a.role) | translate }}</app-badge>
         </td>
         <td class="px-2 py-1.5">
-          <app-badge [variant]="statusVariant(a.status)">{{ ('PLATFORM_ADMIN_STATUS_' + a.status) | translate }}</app-badge>
+          <app-badge [badgeId]="'platform-admins-platform-admin-list-badge-2'" [variant]="statusVariant(a.status)">{{ ('PLATFORM_ADMIN_STATUS_' + a.status) | translate }}</app-badge>
         </td>
         <td class="px-2 py-1.5 text-center">
           @if (a.is_2fa_enabled) {
-            <app-badge variant="success">{{ 'COMMON_ENABLED' | translate }}</app-badge>
+            <app-badge [badgeId]="'platform-admins-platform-admin-list-badge-3'" variant="success">{{ 'COMMON_ENABLED' | translate }}</app-badge>
           } @else if (a.two_factor_required) {
-            <app-badge variant="warning">{{ 'PLATFORM_ADMIN_2FA_REQUIRED_NOT_ENABLED' | translate }}</app-badge>
+            <app-badge [badgeId]="'platform-admins-platform-admin-list-badge-4'" variant="warning">{{ 'PLATFORM_ADMIN_2FA_REQUIRED_NOT_ENABLED' | translate }}</app-badge>
           } @else {
-            <app-badge variant="default">{{ 'COMMON_DISABLED' | translate }}</app-badge>
+            <app-badge [badgeId]="'platform-admins-platform-admin-list-badge-5'" variant="default">{{ 'COMMON_DISABLED' | translate }}</app-badge>
           }
         </td>
         <td class="px-2 py-1.5 text-[10px] font-mono text-muted">
@@ -106,21 +106,21 @@
                 </span>
                 @if (confirmAction() === confirmDisable2Fa) {
                   <div class="w-56">
-                    <app-sharp-input [label]="'PLATFORM_IMPERSONATE_TICKET' | translate" [required]="true" [(value)]="confirmTicket" />
+                    <app-sharp-input [inputId]="'platform-admins-platform-admin-list-inp-1'" [label]="'PLATFORM_IMPERSONATE_TICKET' | translate" [required]="true" [(value)]="confirmTicket" />
                   </div>
                 }
                 @if (confirmAction() !== confirmResetPassword) {
                   <div class="w-72">
-                    <app-sharp-textarea [label]="'COMMON_REASON' | translate" [rows]="1" [required]="true" [(value)]="confirmReason" />
+                    <app-sharp-textarea [inputId]="'platform-admins-platform-admin-list-txt-1'" [label]="'COMMON_REASON' | translate" [rows]="1" [required]="true" [(value)]="confirmReason" />
                   </div>
                   <div class="w-56">
-                    <app-sharp-input type="password" [label]="'COMMON_CONFIRM_PASSWORD' | translate" [required]="true" [(value)]="confirmPassword" />
+                    <app-sharp-input [inputId]="'platform-admins-platform-admin-list-inp-2'" type="password" [label]="'COMMON_CONFIRM_PASSWORD' | translate" [required]="true" [(value)]="confirmPassword" />
                   </div>
                 }
-                <app-sharp-button variant="danger" [loading]="confirmSaving()" (clicked)="submitConfirm()">
+                <app-sharp-button [buttonId]="'platform-admins-platform-admin-list-btn-2'" variant="danger" [loading]="confirmSaving()" (clicked)="submitConfirm()">
                   {{ 'COMMON_CONFIRM' | translate }}
                 </app-sharp-button>
-                <app-sharp-button variant="secondary" (clicked)="cancelConfirm()">
+                <app-sharp-button [buttonId]="'platform-admins-platform-admin-list-btn-3'" variant="secondary" (clicked)="cancelConfirm()">
                   {{ 'COMMON_CANCEL' | translate }}
                 </app-sharp-button>
               </div>

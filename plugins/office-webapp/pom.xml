@@ -14,6 +14,10 @@
     <artifactId>plugin-office-webapp</artifactId>
     <name>Open-ERP Office WebApp Plugin</name>
 
+    <properties>
+        <pdfbox.version>3.0.3</pdfbox.version>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>com.vn9melody.openerp.plugins</groupId>
@@ -27,6 +31,12 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-health</artifactId>
+        </dependency>
+        <!-- Sprint 19 / BUG-307: real server-side PDF password decryptor. -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>

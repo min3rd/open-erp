@@ -1,1 +1,1 @@
-<div #host class="block w-full"></div>
+<div #host [attr.id]="(hostId() || pluginKey() + '-root') + '-mount'" class="block w-full"></div>

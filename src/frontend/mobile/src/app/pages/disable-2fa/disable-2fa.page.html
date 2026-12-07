@@ -24,6 +24,7 @@
 
     <div class="rounded-container bg-surface border border-default p-3 space-y-3">
       <app-sharp-input
+        [inputId]="'mobile-disable-2fa-inp-1'"
         [label]="'ACCOUNT_2FA_DISABLE_PASSWORD_LABEL' | translate"
         type="password"
         [placeholder]="'AUTH_PASSWORD_PLACEHOLDER' | translate"
@@ -32,6 +33,7 @@
       />
 
       <app-sharp-input
+        [inputId]="'mobile-disable-2fa-inp-2'"
         [label]="'ACCOUNT_2FA_DISABLE_OTP_LABEL' | translate"
         [placeholder]="'AUTH_BACKUP_CODE_PLACEHOLDER' | translate"
         [(value)]="code"
@@ -40,6 +42,7 @@
 
       <div class="flex gap-2">
         <app-sharp-button
+          [buttonId]="'mobile-disable-2fa-btn-1'"
           [fullWidth]="true"
           [variant]="buttonVariantDanger"
           [loading]="loading()"
@@ -48,6 +51,7 @@
           {{ 'ACCOUNT_2FA_CONFIRM_DISABLE' | translate }}
         </app-sharp-button>
         <app-sharp-button
+          [buttonId]="'mobile-disable-2fa-btn-2'"
           [fullWidth]="true"
           [variant]="buttonVariantSecondary"
           (clicked)="cancel()"

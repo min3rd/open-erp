@@ -1,7 +1,7 @@
 @if (!versions().length) {
   <p class="p-2 text-xs text-muted">{{ 'PLUGIN_VERSION_EMPTY' | translate }}</p>
 } @else {
-  <ul class="rounded-container divide-y divide-default border border-default">
+  <ul [attr.id]="hostId() || null" class="rounded-container divide-y divide-default border border-default">
     @for (item of versions(); track item.version) {
       <li class="flex flex-wrap items-center justify-between gap-2 p-2 text-xs">
         <div class="flex min-w-0 flex-wrap items-center gap-2">

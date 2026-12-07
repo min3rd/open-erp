@@ -1,0 +1,24 @@
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-a2cfa8245b2a6557-01 x-query-id=ui-44b44ea21f1dd10c x-plugin-key=- url=http://localhost:4200/api/v1/auth/login
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-b6199c418dfdf380-01 x-query-id=ui-33b8f6a0b4bde90c x-plugin-key=- url=http://localhost:4200/api/v1/auth/me/tenants
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-05da159f3385119a-01 x-query-id=ui-7ee5d6444ed0d14f x-plugin-key=- url=http://localhost:4200/api/v1/account/ui-preferences
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-540c5c45d358ff9c-01 x-query-id=ui-0f8f604eebd955a0 x-plugin-key=- url=http://localhost:4200/api/v1/plugins/ui-manifest
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-ed43658c027e8550-01 x-query-id=ui-7314e44f74b356ca x-plugin-key=- url=http://localhost:4200/api/v1/auth/me/tenants
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-5b96f53c01739e3b-01 x-query-id=ui-963b960054bd049b x-plugin-key=- url=http://localhost:4200/api/v1/account/ui-preferences
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-4c5e96874d30569c-01 x-query-id=ui-de344b0dc528feef x-plugin-key=- url=http://localhost:4200/api/v1/plugins/ui-manifest
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-5c310a7872dcc575-01 x-query-id=ui-07aae5707d52f3f0 x-plugin-key=- url=http://localhost:4200/api/v1/account/ui-preferences
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-a45e3ff9d89d0985-01 x-query-id=ui-c9bf0cb8ee2ae50d x-plugin-key=- url=http://localhost:4200/api/v1/plugins/ui-manifest
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-ce2129bc0f06ec25-01 x-query-id=ui-681cbd2bd2a07113 x-plugin-key=- url=http://localhost:4200/api/v1/plugins/ui-manifest
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-39f9b1174bbe50f3-01 x-query-id=ui-17e87bcf6bb278c5 x-plugin-key=in-app-notification url=http://localhost:4200/api/v1/plugins/session-token
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-e4f17a1b9f0e406c-01 x-query-id=ui-ef49cdad70458aee x-plugin-key=- url=http://localhost:4200/api/v1/account/ui-preferences
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-b029563c4f741cd5-01 x-query-id=ui-9b2cdb6fd1904a4e x-plugin-key=- url=http://localhost:4200/api/v1/account/ui-preferences
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-1555e686cf31ba23-01 x-query-id=ui-0c273238cff57b38 x-plugin-key=catalog url=http://localhost:4200/api/v1/plugins/session-token
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-5dcf6bdade3bd47b-01 x-query-id=ui-14e9c641f7add8ca x-plugin-key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-435732f6a955cec6-01 x-query-id=ui-878160973f7b0a0e x-plugin-key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types/COMMUNE/items?page=0&size=20
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-3a47154f098e004e-01 x-query-id=ui-213cf80cfa16c960 x-plugin-key=- url=http://localhost:4200/api/v1/plugins/ui-manifest
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-43aa7148fb9a6d50-01 x-query-id=ui-2f493bf2aa3fb7e1 x-plugin-key=- url=http://localhost:4200/api/v1/account/ui-preferences
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-299a5bfb98c4a008-01 x-query-id=ui-bc55822e4db0ee5d x-plugin-key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-f9f95250ea52764c-01 x-query-id=ui-1045ef0939febe96 x-plugin-key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types/COMMUNE/items?page=0&size=20
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-55349e90a692d667-01 x-query-id=ui-9c5f86691bcfd034 x-plugin-key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types/COMMUNE/items?sort=name&direction=asc&page=0&size=20
+[web-trace] traceparent=00-37b07d4229820d8afe93d2511f977b52-9527c1eb7a7b5b4f-01 x-query-id=ui-9884b00af8019be0 x-plugin-key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types/COMMUNE/items?sort=name&direction=asc&page=0&size=20
+[web-trace] requests=22 distinct_trace_ids=1 trace_id=37b07d4229820d8afe93d2511f977b52
+[web-trace] plugin_runtime_calls=6

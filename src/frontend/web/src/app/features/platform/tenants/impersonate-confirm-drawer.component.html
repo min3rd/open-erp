@@ -1,4 +1,5 @@
 <app-drawer
+  [panelId]="panelId()"
   [isOpen]="isOpen()"
   [title]="'PLATFORM_IMPERSONATE_TITLE' | translate"
   [subtitle]="tenant()?.name || ''"
@@ -16,18 +17,21 @@
       </div>
 
       <app-sharp-input
+        [inputId]="'platform-tenants-impersonate-confirm-drawer-inp-1'"
         [label]="'PLATFORM_IMPERSONATE_TARGET' | translate"
         [placeholder]="'PLATFORM_IMPERSONATE_TARGET_PLACEHOLDER' | translate"
         [(value)]="targetUserId"
       />
 
       <app-sharp-input
+        [inputId]="'platform-tenants-impersonate-confirm-drawer-inp-2'"
         [label]="'PLATFORM_IMPERSONATE_TICKET' | translate"
         [required]="true"
         [(value)]="supportTicket"
       />
 
       <app-sharp-textarea
+        [inputId]="'platform-tenants-impersonate-confirm-drawer-txt-1'"
         [label]="'PLATFORM_IMPERSONATE_REASON' | translate"
         [required]="true"
         [rows]="3"
@@ -35,6 +39,7 @@
       />
 
       <app-sharp-input
+        [inputId]="'platform-tenants-impersonate-confirm-drawer-inp-3'"
         type="password"
         [label]="'COMMON_CONFIRM_PASSWORD' | translate"
         [required]="true"
@@ -55,7 +60,7 @@
   }
 
   <div drawer-footer>
-    <app-sharp-button variant="secondary" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
-    <app-sharp-button [loading]="saving()" (clicked)="start()">{{ 'PLATFORM_IMPERSONATE_START' | translate }}</app-sharp-button>
+    <app-sharp-button [buttonId]="'platform-tenants-impersonate-confirm-drawer-btn-1'" variant="secondary" (clicked)="onClose()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+    <app-sharp-button [buttonId]="'platform-tenants-impersonate-confirm-drawer-btn-2'" [loading]="saving()" (clicked)="start()">{{ 'PLATFORM_IMPERSONATE_START' | translate }}</app-sharp-button>
   </div>
 </app-drawer>

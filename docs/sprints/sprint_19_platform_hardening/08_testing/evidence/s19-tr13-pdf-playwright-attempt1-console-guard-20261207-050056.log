@@ -1,0 +1,129 @@
+[WebServer] 
+[WebServer]   harness\runtime.bundle.js  2.1mb[WebServer] 
+[WebServer] 
+[WebServer] Done in 1295ms
+
+Running 2 tests using 1 worker
+
+  x  1 [desktop-chromium] › tests\pdf-decrypt.e2e.ts:88:3 › G7 encrypted PDF password decrypt (real UI + real endpoint) › desktop/mobile: password panel, invalid password, server decrypt and render (11.1s)
+  x  2 [mobile-chromium] › tests\pdf-decrypt.e2e.ts:88:3 › G7 encrypted PDF password decrypt (real UI + real endpoint) › desktop/mobile: password panel, invalid password, server decrypt and render (5.5s)
+
+
+  1) [desktop-chromium] › tests\pdf-decrypt.e2e.ts:88:3 › G7 encrypted PDF password decrypt (real UI + real endpoint) › desktop/mobile: password panel, invalid password, server decrypt and render 
+
+    Error: Failed to load resource: the server responded with a status of 400 (Bad Request)
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  ["Failed to load resource: the server responded with a status of 400 (Bad Request)"]
+
+      185 |     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+      186 |     expect(pageErrors, pageErrors.join('\n')).toHaveLength(0);
+    > 187 |     expect(consoleErrors, consoleErrors.join('\n')).toHaveLength(0);
+          |                                                     ^
+      188 |
+      189 |     await page.screenshot({
+      190 |       path: path.join(evidenceDir, `s19-g7-pdf-${suffix}-unlocked.png`),
+        at D:\Projects\open-erp\e2e\tests\pdf-decrypt.e2e.ts:187:53
+
+    Error: console.error output:
+    console.error: Failed to load resource: the server responded with a status of 400 (Bad Request)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "console.error: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    + ]
+
+       at fixtures.ts:60
+
+      58 |         diagnostics.consoleErrors,
+      59 |         `console.error output:\n${diagnostics.consoleErrors.join('\n')}`,
+    > 60 |       ).toEqual([]);
+         |         ^
+      61 |     },
+      62 |     { auto: true },
+      63 |   ],
+        at Object.exports.test._test.test.extend.diagnostics.auto (D:\Projects\open-erp\e2e\tests\fixtures.ts:60:9)
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pdf-decrypt.e2e.ts-G7-encr-2c620-d-server-decrypt-and-render-desktop-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pdf-decrypt.e2e.ts-G7-encr-2c620-d-server-decrypt-and-render-desktop-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pdf-decrypt.e2e.ts-G7-encr-2c620-d-server-decrypt-and-render-desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pdf-decrypt.e2e.ts-G7-encr-2c620-d-server-decrypt-and-render-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [mobile-chromium] › tests\pdf-decrypt.e2e.ts:88:3 › G7 encrypted PDF password decrypt (real UI + real endpoint) › desktop/mobile: password panel, invalid password, server decrypt and render 
+
+    Error: Failed to load resource: the server responded with a status of 400 (Bad Request)
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  ["Failed to load resource: the server responded with a status of 400 (Bad Request)"]
+
+      185 |     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+      186 |     expect(pageErrors, pageErrors.join('\n')).toHaveLength(0);
+    > 187 |     expect(consoleErrors, consoleErrors.join('\n')).toHaveLength(0);
+          |                                                     ^
+      188 |
+      189 |     await page.screenshot({
+      190 |       path: path.join(evidenceDir, `s19-g7-pdf-${suffix}-unlocked.png`),
+        at D:\Projects\open-erp\e2e\tests\pdf-decrypt.e2e.ts:187:53
+
+    Error: console.error output:
+    console.error: Failed to load resource: the server responded with a status of 400 (Bad Request)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "console.error: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    + ]
+
+       at fixtures.ts:60
+
+      58 |         diagnostics.consoleErrors,
+      59 |         `console.error output:\n${diagnostics.consoleErrors.join('\n')}`,
+    > 60 |       ).toEqual([]);
+         |         ^
+      61 |     },
+      62 |     { auto: true },
+      63 |   ],
+        at Object.exports.test._test.test.extend.diagnostics.auto (D:\Projects\open-erp\e2e\tests\fixtures.ts:60:9)
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pdf-decrypt.e2e.ts-G7-encr-2c620-d-server-decrypt-and-render-mobile-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pdf-decrypt.e2e.ts-G7-encr-2c620-d-server-decrypt-and-render-mobile-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pdf-decrypt.e2e.ts-G7-encr-2c620-d-server-decrypt-and-render-mobile-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pdf-decrypt.e2e.ts-G7-encr-2c620-d-server-decrypt-and-render-mobile-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-chromium] › tests\pdf-decrypt.e2e.ts:88:3 › G7 encrypted PDF password decrypt (real UI + real endpoint) › desktop/mobile: password panel, invalid password, server decrypt and render 
+    [mobile-chromium] › tests\pdf-decrypt.e2e.ts:88:3 › G7 encrypted PDF password decrypt (real UI + real endpoint) › desktop/mobile: password panel, invalid password, server decrypt and render 
+EXIT:1

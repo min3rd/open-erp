@@ -1,0 +1,151 @@
+Mode: apply
+Consumer files with missing ids: 98
+Mounts to fix: 1205; attributes inserted: 1212
+Static id inputs preserved as bindings: 15
+
+tag -> mounts
+  app-attendance-status-badge      8
+  app-badge                        157
+  app-catalog-picker               4
+  app-context-menu                 7
+  app-credential-form              1
+  app-date-field                   7
+  app-drawer                       48
+  app-file-row                     1
+  app-filter-strip                 1
+  app-gps-indicator                2
+  app-icon                         283
+  app-language-switcher            13
+  app-leave-balance-card           2
+  app-month-field                  6
+  app-operation-progress           2
+  app-pagination                   19
+  app-period-stepper               1
+  app-pin-input                    6
+  app-plugin-card                  3
+  app-section-nav                  4
+  app-sharp-button                 300
+  app-sharp-input                  172
+  app-sharp-select                 75
+  app-sharp-textarea               16
+  app-sharp-toggle                 35
+  app-skeleton                     6
+  app-skeleton-card                3
+  app-skeleton-table               5
+  app-table                        10
+  app-table-columns                3
+  app-theme-switcher               1
+  app-top-progress-bar             1
+  app-user-menu                    1
+  app-version-timeline             2
+
+static id inputs converted to bindings
+  app-filter-strip                 1
+  app-mobile-nav-drawer            1
+  app-pagination                   2
+  app-sharp-button                 4
+  app-sharp-input                  2
+  app-sharp-select                 1
+  app-tab-strip                    1
+  app-table                        1
+  app-topbar                       2
+
+files:
+  plugins/attendance/web/src/app/attendance-screen.component.html
+  plugins/catalog/web/src/app/catalog-plugin-shell.component.html
+  plugins/catalog/web/src/app/features/catalog/catalog-admin.component.html
+  plugins/catalog/web/src/app/features/catalog/catalog-edge-drawer.component.html
+  plugins/catalog/web/src/app/features/catalog/catalog-grants-drawer.component.html
+  plugins/catalog/web/src/app/features/catalog/catalog-import-export-drawer.component.html
+  plugins/catalog/web/src/app/features/catalog/catalog-item-detail-drawer.component.html
+  plugins/catalog/web/src/app/features/catalog/catalog-item-drawer.component.html
+  plugins/catalog/web/src/app/features/catalog/catalog-sync-drawer.component.html
+  plugins/catalog/web/src/app/features/catalog/catalog-type-drawer.component.html
+  plugins/document-template/web/src/app/components/visual-canvas.component.html
+  plugins/document-template/web/src/app/document-template-app.component.html
+  plugins/document-template/web/src/app/drawers/output-drawer.component.html
+  plugins/document-template/web/src/app/pages/batch-jobs.component.html
+  plugins/document-template/web/src/app/pages/mail-log.component.html
+  plugins/document-template/web/src/app/pages/output-history.component.html
+  plugins/document-template/web/src/app/pages/settings.component.html
+  plugins/document-template/web/src/app/pages/studio.component.html
+  plugins/document-template/web/src/app/pages/template-registry.component.html
+  plugins/document-template/web/src/app/pages/verify.component.html
+  plugins/document-template/web/src/app/studio/source-editor.component.html
+  plugins/employee/web/src/app/employee-screen.component.html
+  plugins/form/web/src/app/form-fill.component.html
+  plugins/form/web/src/app/form-screen.component.html
+  plugins/in-app-notification/web/src/app/notification-bell.component.html
+  plugins/in-app-notification/web/src/app/notification-screen.component.html
+  plugins/in-app-notification/web/src/app/notification-settings.component.html
+  plugins/organization/web/src/app/branch-form-drawer.component.html
+  plugins/organization/web/src/app/department-form-drawer.component.html
+  plugins/organization/web/src/app/org-branch-access.component.html
+  plugins/organization/web/src/app/org-members.component.html
+  plugins/organization/web/src/app/org-structure.component.html
+  plugins/workflow/web/src/app/workflow-screen.component.html
+  src/frontend/mobile/src/app/app.component.html
+  src/frontend/mobile/src/app/pages/account/account-detail/account-detail.component.html
+  src/frontend/mobile/src/app/pages/account/account-security/account-security.component.html
+  src/frontend/mobile/src/app/pages/account/account-sessions/account-sessions.component.html
+  src/frontend/mobile/src/app/pages/dashboard/dashboard.page.html
+  src/frontend/mobile/src/app/pages/disable-2fa/disable-2fa.page.html
+  src/frontend/mobile/src/app/pages/forgot-password/forgot-password.page.html
+  src/frontend/mobile/src/app/pages/login/login.page.html
+  src/frontend/mobile/src/app/pages/platform/change-password/change-password.page.html
+  src/frontend/mobile/src/app/pages/platform/emergency/emergency.page.html
+  src/frontend/mobile/src/app/pages/register-business/register-business.page.html
+  src/frontend/mobile/src/app/pages/register-personal/register-personal.page.html
+  src/frontend/mobile/src/app/pages/reset-password/reset-password.page.html
+  src/frontend/mobile/src/app/pages/select-tenant/select-tenant.page.html
+  src/frontend/mobile/src/app/pages/settings/organization/organization.page.html
+  src/frontend/mobile/src/app/pages/settings/plugins/plugins.page.html
+  src/frontend/mobile/src/app/pages/settings/roles/role-detail/role-detail.page.html
+  src/frontend/mobile/src/app/pages/settings/roles/roles.page.html
+  src/frontend/mobile/src/app/pages/settings/sample-records/sample-records.page.html
+  src/frontend/mobile/src/app/pages/setup-2fa/setup-2fa.page.html
+  src/frontend/mobile/src/app/pages/two-factor/two-factor.page.html
+  src/frontend/mobile/src/app/pages/verify-email/verify-email.page.html
+  src/frontend/web/src/app/features/auth/forgot-password/forgot-password.component.html
+  src/frontend/web/src/app/features/auth/login/login.component.html
+  src/frontend/web/src/app/features/auth/register-business/register-business.component.html
+  src/frontend/web/src/app/features/auth/register-personal/register-personal.component.html
+  src/frontend/web/src/app/features/auth/reset-password/reset-password.component.html
+  src/frontend/web/src/app/features/auth/select-tenant/select-tenant.component.html
+  src/frontend/web/src/app/features/auth/verify-2fa/verify-2fa.component.html
+  src/frontend/web/src/app/features/auth/verify-email/verify-email.component.html
+  src/frontend/web/src/app/features/dashboard/account-drawer/account-detail-tab.component.html
+  src/frontend/web/src/app/features/dashboard/account-drawer/account-drawer.component.html
+  src/frontend/web/src/app/features/dashboard/account-drawer/account-security-tab.component.html
+  src/frontend/web/src/app/features/dashboard/account-drawer/account-sessions-tab.component.html
+  src/frontend/web/src/app/features/dashboard/account-drawer/disable-2fa-drawer.component.html
+  src/frontend/web/src/app/features/dashboard/account-drawer/setup-2fa-drawer.component.html
+  src/frontend/web/src/app/features/dashboard/dashboard.component.html
+  src/frontend/web/src/app/features/platform/admins/grant-admin-drawer.component.html
+  src/frontend/web/src/app/features/platform/admins/platform-admin-list.component.html
+  src/frontend/web/src/app/features/platform/audit-logs/audit-log-detail-drawer.component.html
+  src/frontend/web/src/app/features/platform/audit-logs/audit-log-list.component.html
+  src/frontend/web/src/app/features/platform/change-password/change-password.component.html
+  src/frontend/web/src/app/features/platform/health/platform-health.component.html
+  src/frontend/web/src/app/features/platform/impersonation-banner/impersonation-banner.component.html
+  src/frontend/web/src/app/features/platform/notification-settings/platform-notification-settings.component.html
+  src/frontend/web/src/app/features/platform/platform-layout.component.html
+  src/frontend/web/src/app/features/platform/platform-topbar/platform-topbar.component.html
+  src/frontend/web/src/app/features/platform/plugins/platform-plugin-list.component.html
+  src/frontend/web/src/app/features/platform/plugins/platform-tenant-private-plugins.component.html
+  src/frontend/web/src/app/features/platform/tenants/impersonate-confirm-drawer.component.html
+  src/frontend/web/src/app/features/platform/tenants/plugin-switch-list.component.html
+  src/frontend/web/src/app/features/platform/tenants/tenant-list.component.html
+  src/frontend/web/src/app/features/platform/tenants/tenant-quota-drawer.component.html
+  src/frontend/web/src/app/features/platform/users/break-glass-drawer.component.html
+  src/frontend/web/src/app/features/platform/users/platform-user-list.component.html
+  src/frontend/web/src/app/features/settings/plugins/plugin-credentials.component.html
+  src/frontend/web/src/app/features/settings/plugins/plugin-marketplace.component.html
+  src/frontend/web/src/app/features/settings/plugins/tenant-plugin-register-drawer.component.html
+  src/frontend/web/src/app/features/settings/roles/assign-users-drawer.component.html
+  src/frontend/web/src/app/features/settings/roles/role-form-drawer.component.html
+  src/frontend/web/src/app/features/settings/roles/role-matrix.component.html
+  src/frontend/web/src/app/features/settings/sample-records/sample-record-form-drawer.component.html
+  src/frontend/web/src/app/features/settings/sample-records/sample-record-list.component.html
+  src/frontend/web/src/app/features/settings/settings-layout.component.html
+  src/frontend/web/src/app/features/settings/system/system-settings.component.html

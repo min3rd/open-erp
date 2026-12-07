@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-07T00:24:51.203Z",
+  "scenario": "probe(with W3C traceparent) -> Core gRPC PluginDataService.Execute -> Gateway gRPC PluginDataService.Execute -> gateway query execution",
+  "collector_file": "/out/traces.json read from kind node (OTLP file exporter)",
+  "collector_lines": 60,
+  "collector_spans_total": 144,
+  "target_trace_id": "d6f70f6a799da7816ff987e2f4f9c6d5",
+  "span_count_in_trace": 2,
+  "chain": [
+    {
+      "hop": 1,
+      "service": "openerp-backend",
+      "name": "openerp.plugin.data.v1.PluginDataService/Execute",
+      "span_id": "3f32bc7e1fdce20b",
+      "parent_span_id": "c35a6bc8bab24e37",
+      "same_trace": true,
+      "trace_id": "d6f70f6a799da7816ff987e2f4f9c6d5"
+    },
+    {
+      "hop": 2,
+      "service": "openerp-plugin-gateway",
+      "name": "openerp.plugin.data.v1.PluginDataService/Execute",
+      "span_id": "c0bcfa7ca1f9cb79",
+      "parent_span_id": "3f32bc7e1fdce20b",
+      "same_trace": true,
+      "trace_id": "d6f70f6a799da7816ff987e2f4f9c6d5"
+    }
+  ],
+  "spans": [
+    {
+      "service": "openerp-backend",
+      "host": "openerp-backend-7456dc788d-t7k8w",
+      "trace_id": "d6f70f6a799da7816ff987e2f4f9c6d5",
+      "span_id": "3f32bc7e1fdce20b",
+      "parent_span_id": "c35a6bc8bab24e37",
+      "name": "openerp.plugin.data.v1.PluginDataService/Execute",
+      "kind": "SERVER",
+      "start_time_unix_nano": "1796603018554555402",
+      "end_time_unix_nano": "1796603019095672574",
+      "attributes": {
+        "server.port": "9090",
+        "rpc.grpc.status_code": "0",
+        "rpc.system": "grpc",
+        "rpc.method": "Execute",
+        "rpc.service": "openerp.plugin.data.v1.PluginDataService",
+        "server.address": "openerp-backend-svc"
+      }
+    },
+    {
+      "service": "openerp-plugin-gateway",
+      "host": "openerp-plugin-gateway-7f9db79564-vzcdv",
+      "trace_id": "d6f70f6a799da7816ff987e2f4f9c6d5",
+      "span_id": "c0bcfa7ca1f9cb79",
+      "parent_span_id": "3f32bc7e1fdce20b",
+      "name": "openerp.plugin.data.v1.PluginDataService/Execute",
+      "kind": "SERVER",
+      "start_time_unix_nano": "1796603019061900408",
+      "end_time_unix_nano": "1796603019073103330",
+      "attributes": {
+        "rpc.system": "grpc",
+        "server.port": "9091",
+        "rpc.grpc.status_code": "0",
+        "query_id": "catalog.types.visible",
+        "rpc.service": "openerp.plugin.data.v1.PluginDataService",
+        "rpc.method": "Execute",
+        "server.address": "openerp-plugin-gateway",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "plugin_key": "catalog",
+        "plugin_version": "1.0.0"
+      }
+    }
+  ],
+  "verdict": {
+    "core_span": true,
+    "gateway_child_span": true,
+    "gateway_attributes": {
+      "rpc.system": "grpc",
+      "server.port": "9091",
+      "rpc.grpc.status_code": "0",
+      "query_id": "catalog.types.visible",
+      "rpc.service": "openerp.plugin.data.v1.PluginDataService",
+      "rpc.method": "Execute",
+      "server.address": "openerp-plugin-gateway",
+      "tenant_id": "00000000-0000-0000-0000-000000000001",
+      "plugin_key": "catalog",
+      "plugin_version": "1.0.0"
+    },
+    "status": "PASS"
+  }
+}

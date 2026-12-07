@@ -3,11 +3,14 @@ package com.vn9melody.openerp.modules.plugin.datasource;
 import com.vn9melody.openerp.core.api.ApiException;
 import com.vn9melody.openerp.modules.plugin.api.PluginErrorCode;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 import java.security.SecureRandom;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Base64;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
@@ -16,6 +19,14 @@ import org.jboss.logging.Logger;
  * Tenant Datasource Router (SOL-02 section 3, TASK-337): provisions one
  * PostgreSQL schema + login role per (tenant, plugin) with least privilege.
  * Credentials are re-generated on every deploy and never persisted in plain text.
+ *
+ * <p>Sprint 19 / G1 follow-up: DDL/DCL must not run on the request
+ * {@code EntityManager}. Tenant requests execute inside the filter transaction
+ * as {@code openerp_app} (NOBYPASSRLS, NOCREATEROLE), so {@code CREATE
+ * SCHEMA}/{@code CREATE ROLE} would fail with SQLState 42501. Provisioning
+ * therefore opens its own JDBC connection authenticated as the owner/provisioner
+ * role ({@code openerp.plugin.provisioning.username}, falling back to the
+ * primary datasource user) and never joins the request transaction.</p>
  */
 @ApplicationScoped
 public class TenantDatasourceService {
@@ -23,8 +34,17 @@ public class TenantDatasourceService {
     private static final Logger LOG = Logger.getLogger(TenantDatasourceService.class);
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    @Inject
-    EntityManager entityManager;
+    @ConfigProperty(name = "openerp.plugin.provisioning.username")
+    Optional<String> provisioningUsername;
+
+    @ConfigProperty(name = "openerp.plugin.provisioning.password")
+    Optional<String> provisioningPassword;
+
+    @ConfigProperty(name = "quarkus.datasource.username")
+    Optional<String> datasourceUsername;
+
+    @ConfigProperty(name = "quarkus.datasource.password")
+    Optional<String> datasourcePassword;
 
     @ConfigProperty(name = "openerp.plugin.datasource.schema-prefix", defaultValue = "tenant_")
     String schemaPrefix;
@@ -43,39 +63,47 @@ public class TenantDatasourceService {
         String schema = schemaPrefix + suffix + "_" + sanitize(pluginKey);
         String role = schema + "_app";
         String password = randomPassword();
-        try {
-            entityManager.createNativeQuery("CREATE SCHEMA IF NOT EXISTS " + schema).executeUpdate();
-            entityManager.createNativeQuery("""
+        try (Connection connection = DriverManager.getConnection(jdbcUrl,
+                resolveProvisioningUser(), resolveProvisioningPassword());
+                Statement statement = connection.createStatement()) {
+            statement.execute("CREATE SCHEMA IF NOT EXISTS " + schema);
+            statement.execute("""
                     DO $$
                     BEGIN
                         IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '%s') THEN
                             CREATE ROLE %s LOGIN;
                         END IF;
                     END $$;
-                    """.formatted(role, role)).executeUpdate();
-            entityManager.createNativeQuery("ALTER ROLE " + role + " WITH PASSWORD '" + password + "'")
-                    .executeUpdate();
-            entityManager.createNativeQuery("GRANT USAGE, CREATE ON SCHEMA " + schema + " TO " + role)
-                    .executeUpdate();
+                    """.formatted(role, role));
+            statement.execute("ALTER ROLE " + role + " WITH PASSWORD '" + password + "'");
+            statement.execute("GRANT USAGE, CREATE ON SCHEMA " + schema + " TO " + role);
             // Core migrations seed the tenant schema before the plugin container
             // starts, so the runtime role must also get privileges on existing
             // tables/sequences (and on future ones created by the owner).
-            entityManager.createNativeQuery("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA " + schema + " TO " + role)
-                    .executeUpdate();
-            entityManager.createNativeQuery("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA " + schema + " TO " + role)
-                    .executeUpdate();
-            entityManager.createNativeQuery("ALTER DEFAULT PRIVILEGES IN SCHEMA " + schema
-                    + " GRANT ALL PRIVILEGES ON TABLES TO " + role).executeUpdate();
-            entityManager.createNativeQuery("ALTER DEFAULT PRIVILEGES IN SCHEMA " + schema
-                    + " GRANT ALL PRIVILEGES ON SEQUENCES TO " + role).executeUpdate();
-            entityManager.createNativeQuery("REVOKE ALL ON SCHEMA public FROM " + role).executeUpdate();
-        } catch (Exception e) {
+            statement.execute("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA " + schema + " TO " + role);
+            statement.execute("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA " + schema + " TO " + role);
+            statement.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA " + schema
+                    + " GRANT ALL PRIVILEGES ON TABLES TO " + role);
+            statement.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA " + schema
+                    + " GRANT ALL PRIVILEGES ON SEQUENCES TO " + role);
+            statement.execute("REVOKE ALL ON SCHEMA public FROM " + role);
+        } catch (SQLException e) {
             LOG.errorf("Plugin datasource provisioning failed for tenant %s plugin %s: %s",
                     tenantId, pluginKey, e.getMessage());
             throw new ApiException(500, PluginErrorCode.PLUGIN_TENANT_DATASOURCE_FAILED,
                     "Cannot provision tenant datasource");
         }
         return new TenantDatasource(schema, role, password, jdbcUrl);
+    }
+
+    private String resolveProvisioningUser() throws SQLException {
+        return provisioningUsername.or(() -> datasourceUsername)
+                .filter(value -> !value.isBlank())
+                .orElseThrow(() -> new SQLException("No plugin provisioning database user configured"));
+    }
+
+    private String resolveProvisioningPassword() {
+        return provisioningPassword.or(() -> datasourcePassword).orElse("");
     }
 
     private String sanitize(String pluginKey) {

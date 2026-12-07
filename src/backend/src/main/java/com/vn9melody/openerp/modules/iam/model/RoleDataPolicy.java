@@ -1,8 +1,8 @@
 package com.vn9melody.openerp.modules.iam.model;
 
 import com.vn9melody.openerp.core.enums.DataScope;
+import com.vn9melody.openerp.core.persistence.TenantBaseEntity;
 import com.vn9melody.openerp.core.registry.RegisterEntity;
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
@@ -19,14 +19,11 @@ import java.util.UUID;
     },
     relations = {"tenants", "roles"}
 )
-public class RoleDataPolicy extends PanacheEntityBase {
+public class RoleDataPolicy extends TenantBaseEntity {
     @Id
     @GeneratedValue
     @Column(name = "id", nullable = false)
     public UUID id;
-
-    @Column(name = "tenant_id", nullable = false)
-    public UUID tenantId;
 
     @Column(name = "role_id", nullable = false)
     public UUID roleId;

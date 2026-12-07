@@ -14,6 +14,8 @@ const CELL_WIDTHS = ['90%', '70%', '80%', '55%', '65%'];
   templateUrl: './skeleton-table.component.html'
 })
 export class SkeletonTableComponent {
+  /** Stable id forwarded to the skeleton table root. */
+  hostId = input<string>('');
   rows = input<number>(5);
   columns = input<number>(4);
 

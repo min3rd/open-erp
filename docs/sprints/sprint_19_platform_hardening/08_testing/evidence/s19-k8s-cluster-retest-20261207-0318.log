@@ -1,0 +1,46 @@
+[smoke-k8s] Creating kind cluster openerp-smoke
+Creating cluster "openerp-smoke" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 3m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 3m0s for control-plane = Ready ⏳
+ • Ready after 37s 💚
+Set kubectl context to "kind-openerp-smoke"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-openerp-smoke
+
+Thanks for using kind! 😊
+[smoke-k8s] Loading images into kind cluster openerp-smoke
+Image: "open-erp/backend:dev" with ID "sha256:77aa276ae7b779020ff1d746603fd210f93969aaa22ba37d9ef9f93a641cb7c5" not yet present on node "openerp-smoke-control-plane", loading...
+Image: "open-erp/web:dev" with ID "sha256:f9cffebccb598a044500c0fecec6bd34485ee0755349f1f482e1f902dc3f83ab" not yet present on node "openerp-smoke-control-plane", loading...
+[smoke-k8s] Manifest validation: 11 objects (Deployment, Job, Namespace, Service)
+[smoke-k8s] Ensuring namespace openerp-smoke
+[smoke-k8s] Ensuring smoke Secret openerp-smoke-secrets (values not logged)
+[smoke-k8s] Applying smoke manifests
+namespace/openerp-smoke configured
+service/backend-dev created
+service/openerp-backend-svc created
+service/openerp-smoke-postgres created
+service/openerp-smoke-redis created
+service/openerp-web-svc created
+deployment.apps/openerp-backend created
+deployment.apps/openerp-smoke-postgres created
+deployment.apps/openerp-smoke-redis created
+deployment.apps/openerp-web created
+job.batch/openerp-smoke-probe created
+[smoke-k8s] Waiting for deployment/openerp-smoke-postgres
+[smoke-k8s] Waiting for deployment/openerp-smoke-redis
+[smoke-k8s] Waiting for deployment/openerp-backend
+[smoke-k8s] Waiting for deployment/openerp-web
+[smoke-k8s] Waiting for smoke probe Job

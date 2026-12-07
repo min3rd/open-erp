@@ -1,7 +1,7 @@
 import { provideBrowserGlobalErrorListeners } from '@angular/core';
 import { createCustomElement } from '@angular/elements';
 import { createApplication } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
 import { PlatformLocation } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { MemoryPlatformLocation } from './app/core/memory-platform-location';
@@ -16,23 +16,30 @@ async function bootstrap(): Promise<void> {
   const app = await createApplication({
     providers: [
       provideBrowserGlobalErrorListeners(),
-      provideRouter([
-        {
-          path: '',
-          pathMatch: 'full',
-          redirectTo: 'all/-/20/1/-/list',
-        },
-        {
-          path: ':filter/:sort/:pageSize/:page/:id/:mode',
-          component: CatalogAdminComponent,
-          data: { catalogScope: CatalogScope.TENANT },
-        },
-        {
-          path: '**',
-          component: CatalogAdminComponent,
-          data: { catalogScope: CatalogScope.TENANT },
-        },
-      ]),
+      // The Core host owns the initial route: it mounts the web component with
+      // the deep-linked list state (filter/sort/page). The plugin router must
+      // not run its own `/` -> default redirect first, otherwise the default
+      // state overwrites the host route on F5/deep links (BUG-309).
+      provideRouter(
+        [
+          {
+            path: '',
+            pathMatch: 'full',
+            redirectTo: 'all/-/20/1/-/list',
+          },
+          {
+            path: ':filter/:sort/:pageSize/:page/:id/:mode',
+            component: CatalogAdminComponent,
+            data: { catalogScope: CatalogScope.TENANT },
+          },
+          {
+            path: '**',
+            component: CatalogAdminComponent,
+            data: { catalogScope: CatalogScope.TENANT },
+          },
+        ],
+        withDisabledInitialNavigation(),
+      ),
       provideHttpClient(withInterceptors([authHeaderInterceptor])),
       { provide: PlatformLocation, useClass: MemoryPlatformLocation },
       {

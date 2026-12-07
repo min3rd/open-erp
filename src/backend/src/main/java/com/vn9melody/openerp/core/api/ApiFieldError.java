@@ -18,6 +18,14 @@ public class ApiFieldError {
     public ApiFieldError() {
     }
 
+    public ApiFieldError(String field, ErrorCode code, Map<String, Object> params) {
+        this(field, code.name(), params);
+    }
+
+    /**
+     * Legacy overload for plugin-defined/validation-library codes that are not
+     * part of the Core enum.
+     */
     public ApiFieldError(String field, String code, Map<String, Object> params) {
         this.field = field;
         this.code = code;

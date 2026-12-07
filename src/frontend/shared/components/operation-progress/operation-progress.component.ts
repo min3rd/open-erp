@@ -12,6 +12,8 @@ import { BadgeComponent } from '../badge/badge.component';
   templateUrl: './operation-progress.component.html',
 })
 export class OperationProgressComponent {
+  /** Stable id forwarded to the single root `<div>`. */
+  hostId = input<string>('');
   operation = input<PluginOperationStatus | null>(null);
 
   running = computed<boolean>(() => {

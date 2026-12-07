@@ -89,10 +89,26 @@
             <artifactId>quarkus-redis-client</artifactId>
         </dependency>
 
+        <!-- Sprint 19: Transactional Outbox relay (G4) and tracing (G8). -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-kafka-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-opentelemetry</artifactId>
+        </dependency>
+
         <!-- Health Checks (BUG-64: /q/health, DB/Redis/Pool) -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-health</artifactId>
+        </dependency>
+
+        <!-- Sprint 19 / G4: Kafka producer + outbox metrics on /q/metrics (Prometheus). -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-micrometer-registry-prometheus</artifactId>
         </dependency>
 
         <!-- Mailer (Mailpit SMTP) -->
@@ -167,7 +183,7 @@
                         <maven.home>${maven.home}</maven.home>
                         <net.bytebuddy.experimental>true</net.bytebuddy.experimental>
                     </systemPropertyVariables>
-                    <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+                    <argLine>-Dnet.bytebuddy.experimental=true -Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
                 </configuration>
             </plugin>
         </plugins>

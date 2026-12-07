@@ -9,6 +9,8 @@ import { TranslatePipe } from '../../i18n';
   templateUrl: './gps-indicator.component.html'
 })
 export class GpsIndicatorComponent {
+  /** Stable id forwarded to the single root `<div>`. */
+  hostId = input<string>('');
   lat = input<number | null>(null);
   lng = input<number | null>(null);
   accuracy = input<number | null>(null);

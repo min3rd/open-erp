@@ -11,6 +11,8 @@ import { IconComponent } from '../icon/icon.component';
   host: { class: 'block' },
 })
 export class MonthFieldComponent {
+  /** Stable id forwarded to the visible text input; picker derives `<inputId>-picker`. */
+  inputId = input<string>('');
   value = model<string>('');
   placeholder = input<string>('mm/yyyy');
   disabled = input<boolean>(false);

@@ -37,6 +37,8 @@ interface GrantRow {
   templateUrl: './catalog-grants-drawer.component.html'
 })
 export class CatalogGrantsDrawerComponent {
+  /** Stable id forwarded to the drawer panel. */
+  panelId = input<string>('');
   private catalog = inject(CatalogAdminService);
   private api = inject(ApiService);
   private i18n = inject(I18nService);

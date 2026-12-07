@@ -1,0 +1,28 @@
+=== node import('@open-erp/ui-sdk') ===
+IMPORT FAIL: Directory import 'D:\Projects\open-erp\.tmp\registry-consumer\node_modules\@open-erp\ui-sdk\dist\enums' is not supported resolving ES modules imported from D:\Projects\open-erp\.tmp\registry-consumer\node_modules\@open-erp\ui-sdk\dist\index.js
+import exit: 1
+
+=== resolved package path/version ===
+node:internal/modules/cjs/loader:692
+      throw e;
+      ^
+
+Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './package.json' is not defined by "exports" in D:\Projects\open-erp\.tmp\registry-consumer\node_modules\@open-erp\ui-sdk\package.json
+    at exportsNotFound (node:internal/modules/esm/resolve:310:10)
+    at packageExportsResolve (node:internal/modules/esm/resolve:658:9)
+    at resolveExports (node:internal/modules/cjs/loader:685:36)
+    at Module._findPath (node:internal/modules/cjs/loader:752:31)
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1461:27)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1049:27)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1094:12)
+    at require.resolve (node:internal/modules/helpers:171:31)
+    at [eval]:1:40
+    at runScriptInThisContext (node:internal/vm:219:10) {
+  code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'
+}
+
+Node.js v24.15.0
+
+=== node --experimental-specifier-resolution=node import attempt ===
+IMPORT FAIL: Directory import 'D:\Projects\open-erp\.tmp\registry-consumer\node_modules\@open-erp\ui-sdk\dist\enums' is not supported resolving ES modules imported from D:\Projects\open-erp\.tmp\registry-consumer\node_modules\@open-erp\ui-sdk\dist\index.js
+exit: 1

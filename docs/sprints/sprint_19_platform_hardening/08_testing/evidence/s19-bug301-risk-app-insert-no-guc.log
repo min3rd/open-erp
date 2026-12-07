@@ -1,0 +1,69 @@
+=====================================================================
+Sprint 19 / BUG-301 — risk evidence: app-role INSERT without tenant GUC
+Date: 2026-12-07
+Database: openerp_test_s19_fix (localhost:5432), Flyway V10.2.0 applied
+Purpose: demonstrate the interaction between the approved INSERT policy
+  WITH CHECK (tenant_id IS NULL OR tenant_id = public.op_current_tenant())
+and the public business-registration flow.
+=====================================================================
+
+Context code path:
+- com.vn9melody.openerp.modules.iam.service.AuthService#registerBusiness
+  (public endpoint /api/v1/auth/register/business, no tenant GUC per
+  TenantRequestPolicy allowlist "api/v1/auth").
+- AuthService#scheduleBusinessWelcome enqueues
+  outboxService.enqueue(tenant.id, EMAIL_BUSINESS_WELCOME, ...)
+  with the newly created tenant id.
+- In production the datasource user is openerp_app (baseline 3.1) and is
+  not a superuser; RLS applies.
+
+Reproduction (psql, transaction rolled back):
+$ docker exec -i openerp-postgres-primary psql -U openerp -d openerp_test_s19_fix
+BEGIN;
+SET LOCAL ROLE openerp_app;
+SELECT current_user, public.op_current_tenant() AS current_tenant;
+INSERT INTO event_outbox (id, tenant_id, event_type, idempotency_key)
+VALUES (gen_random_uuid(), 'cccccccc-3333-4333-8333-333333333333', 'email.welcome', 'sim-welcome-no-guc');
+ROLLBACK;
+BEGIN;
+SET LOCAL ROLE openerp_app;
+INSERT INTO event_outbox (id, tenant_id, event_type, idempotency_key)
+VALUES (gen_random_uuid(), NULL, 'email.otp', 'sim-null-tenant');
+SELECT count(*) AS null_rows_inserted FROM event_outbox WHERE idempotency_key = 'sim-null-tenant';
+ROLLBACK;
+
+Output (2026-12-07):
+BEGIN
+SET
+ current_user | current_tenant
+--------------+----------------
+ openerp_app  |
+(1 row)
+
+ERROR:  new row violates row-level security policy for table "event_outbox"
+ROLLBACK
+BEGIN
+SET
+INSERT 0 1
+ null_rows_inserted
+--------------------
+                  0
+(1 row)
+
+ROLLBACK
+
+Interpretation:
+- A tenant-scoped INSERT from a session without the tenant GUC is rejected
+  (as designed for cross-tenant protection).
+- The NULL-tenant platform/auth event INSERT succeeds but is invisible to
+  the tenant session on SELECT (fail-closed).
+- Therefore, when the runtime connection is openerp_app (or any non-superuser
+  owner with FORCE RLS), AuthService#registerBusiness will fail at
+  scheduleBusinessWelcome unless the registration transaction sets the GUC
+  to the new tenant id or the welcome event is written as a NULL-tenant
+  platform event. This requires an Architect/PM decision; it is NOT changed
+  by this work order.
+- Dev/test pass because the datasource user openerp is a superuser and
+  bypasses RLS, so the full test suite does not catch this path.
+
+No passwords/tokens are included in this evidence.

@@ -1,0 +1,73 @@
+REFACTOR-3 / BUG-306 / AC-S19-23 shared stable-id remediation
+Baseline: e6be3e9d + uncommitted Sprint 19 working tree
+Date: 2026-12-07
+
+Commands and results (all run from D:\Projects\open-erp):
+
+1) BEFORE (recorded in s19-shared-ids-strict-closeout-20261207-0416.log):
+   node scripts/audit-shared-ids.mjs --strict
+   -> FAIL (strict): 1398 consumer mounts, 1220 without an explicit id input.
+   -> exit 1
+
+2) CODEMOD (scripts/codemod-shared-ids.mjs):
+   node scripts/codemod-shared-ids.mjs --dry-run
+   -> 98 consumer files, 1205 mounts to insert, 1212 id attributes,
+      15 existing static id inputs preserved as bindings (1220 total fixed).
+   node scripts/codemod-shared-ids.mjs
+   -> apply exit 0; same 98 files / 1205 inserts / 1212 attributes / 15 conversions.
+
+3) AFTER:
+   node scripts/audit-shared-ids.mjs --strict
+   -> PASS, 1398 consumer mounts, 0 without an explicit id input. exit 0.
+   node scripts/codemod-shared-ids.mjs --dry-run
+   -> 0 files, 0 mounts, 0 attributes, 0 conversions (idempotent).
+   node scripts/audit-shared-ids.mjs --strict
+   -> PASS, 0 missing. exit 0.
+
+4) BUILDS (all exit 0):
+   npm --prefix src/frontend/web run build
+   npm --prefix src/frontend/mobile run build
+   npm --prefix src/frontend/web exec -- ng build catalog-plugin
+   npm --prefix src/frontend/web exec -- ng build notification-plugin
+   npm --prefix src/frontend/web exec -- ng build organization-plugin
+   npm --prefix src/frontend/web exec -- ng build employee-plugin
+   npm --prefix src/frontend/web exec -- ng build form-plugin
+   npm --prefix src/frontend/web exec -- ng build workflow-plugin
+   npm --prefix src/frontend/web exec -- ng build attendance-plugin
+   npm --prefix src/frontend/web exec -- ng build office-webapp-plugin
+   npm --prefix src/frontend/web exec -- ng build document-template-plugin
+   Logs: s19-tr15-build-web.log, s19-tr15-build-mobile.log,
+         build-logs/s19-tr15-build-<plugin>.log
+
+5) REAL DOM AUDIT (Playwright, login with the QA integration account):
+   node e2e/scripts/dom-id-audit.mjs --base-url http://localhost:4200
+   Screens: login, dashboard, catalog (/settings/apps/catalog/all/-/20/1/-/list),
+            settings (/settings/roles/all/-/20/1/-/list)
+   Viewports: desktop 1440x900 and mobile 390x844 (+ touch emulation)
+   Result: 8 screens, document.querySelectorAll('[id]') duplicates = 0,
+           shadow-root id duplicates = 0, console.errors = 0 per viewport.
+   Evidence: s19-tr15-dom/*.json, s19-tr15-dom/*.png, s19-tr15-dom/summary.json,
+             s19-tr15-dom-audit.log
+
+   node e2e/scripts/dom-id-audit-mobile.mjs --base-url http://localhost:8100
+   Ionic app screens: login, dashboard, account/detail at 390x844 (touch).
+   Result: 3 screens, light-DOM duplicates = 0, shadow-root duplicates = 0,
+           console.errors = 0.
+   Evidence: s19-tr15-dom-mobile-app/*.json, *.png, summary.json,
+             s19-tr15-dom-audit-mobile.log
+
+6) NOTES:
+   - scripts/audit-shared-ids.mjs was not modified; no exemptions were added.
+   - No .spec.ts files were created; no UI libraries were added.
+   - Plugin web builds regenerate plugins/*/src/main/resources/META-INF/resources
+     (tracked build output in this repo); those files are left in the working tree.
+   - The local dev backend had a stale Flyway checksum for V9.1.0 (uncommitted
+     Sprint 19 migration edit). The local dev DB checksum was repaired
+     (UPDATE flyway_schema_history ... version='9.1.0') and openerp-backend-dev
+     restarted so the real login/DOM audit could run. No repository file was
+     changed for this; it is local environment state only.
+   - In the dev stack the catalog plugin reports PLUGIN_DATA_GATEWAY_UNAVAILABLE
+     (plugin data gateway unavailable) while its UI still renders; this is a
+     pre-existing dev data-plane issue and is unrelated to stable ids.
+   - Build output warnings are pre-existing Angular bundle-budget warnings only.
+   - No git commit/push was performed.

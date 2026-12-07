@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { SkeletonComponent } from '../skeleton/skeleton.component';
 
 /**
@@ -11,4 +11,7 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
   imports: [SkeletonComponent],
   templateUrl: './skeleton-card.component.html'
 })
-export class SkeletonCardComponent {}
+export class SkeletonCardComponent {
+  /** Stable id forwarded to the single root `<div>`. */
+  hostId = input<string>('');
+}

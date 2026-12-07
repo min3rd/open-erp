@@ -1579,6 +1579,8 @@
   "TENANT_LOCKED": "테넌트가 잠겨 있습니다",
   "TENANT_NOT_FOUND": "테넌트를 찾을 수 없습니다",
   "TENANT_PLUGIN_NOT_ALLOWED": "이 테넌트에서 허용되지 않는 플러그인입니다",
+  "TENANT_CONTEXT_INVALID": "Tenant context is invalid",
+  "TENANT_CONTEXT_REQUIRED": "Tenant context is required",
   "TENANT_SUSPENDED": "테넌트가 정지되었습니다",
   "THEME_AMBER": "앰버",
   "THEME_DARK": "다크",
@@ -3597,5 +3599,10 @@
   "office.pdf.indexing": "Indexing text…",
   "PLUGIN_EMPLOYEE_OPEN_IN_OFFICE": "Open in Office",
   "SHARED_FILE_OPEN_IN_OFFICE": "Office에서 열기",
-  "SHARED_FILE_DOWNLOAD": "다운로드"
+  "SHARED_FILE_DOWNLOAD": "다운로드",
+  "PLUGIN_ROUTE_PAYLOAD_INVALID": "Plugin navigation payload is invalid",
+  "PLUGIN_ROUTE_PAYLOAD_UNSUPPORTED": "Plugin navigation payload version is not supported",
+  "PLUGIN_ROUTE_PATH_FORBIDDEN": "Plugin navigation path is not allowed",
+  "PLUGIN_ROUTE_PLUGIN_MISMATCH": "Plugin navigation does not belong to the mounted plugin",
+  "PLUGIN_RUNTIME_VERSION_MISMATCH": "Plugin framework version is incompatible with the host"
 }

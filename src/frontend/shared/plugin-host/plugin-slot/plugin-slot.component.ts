@@ -6,6 +6,7 @@ import {
   PluginContext,
   PluginHostContribution,
   PluginNotifyPayload,
+  PluginRouteChangePayload,
 } from '../plugin-host.model';
 import { PluginContributionOutletComponent } from '../contribution-outlet/contribution-outlet.component';
 
@@ -29,7 +30,7 @@ export class PluginSlotComponent implements OnInit {
   maxContributions = input<number | null>(null);
 
   failed = output<{ contribution: PluginHostContribution; code: string }>();
-  routeChange = output<string>();
+  routeChange = output<PluginRouteChangePayload>();
   navigate = output<string>();
   notify = output<PluginNotifyPayload>();
 

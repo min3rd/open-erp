@@ -1,0 +1,5 @@
+# QA replica streaming check (2026-12-07)
+## replica pg_is_in_recovery()
+t
+## primary pg_stat_replication
+walreceiver|streaming|async

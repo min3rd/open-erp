@@ -1,0 +1,47 @@
+
+> web@0.0.0 build
+> ng build web
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names                                     |  Raw size | Estimated transfer size
+chunk-DyzmrRRE.js   | -                                         | 307.86 kB |                88.44 kB
+chunk-OQx7bFb7.js   | -                                         | 164.49 kB |                35.89 kB
+chunk-Cs8s7d-_.js   | -                                         |  99.27 kB |                24.58 kB
+styles-XDOK27FL.css | styles                                    |  70.67 kB |                10.41 kB
+chunk-Bm2uT-4m.js   | -                                         |  63.20 kB |                12.13 kB
+chunk-CcAUzva0.js   | -                                         |  59.52 kB |                16.30 kB
+chunk-DeJKb-hH.js   | -                                         |  41.99 kB |                12.24 kB
+chunk-CCLkJ8T3.js   | -                                         |  35.64 kB |                10.78 kB
+main-VOE6UXOV.js    | main                                      |  22.23 kB |                 6.02 kB
+chunk-DKbEsJit.js   | -                                         |  19.26 kB |                 6.21 kB
+chunk-D-TU00uy.js   | -                                         |   8.00 kB |                 2.66 kB
+chunk-D57wkbRu.js   | -                                         |   2.23 kB |               760 bytes
+
+                    | Initial total                             | 894.36 kB |               226.41 kB
+
+Lazy chunk files    | Names                                     |  Raw size | Estimated transfer size
+chunk-CjDaB00J.js   | platform-plugin-list-component            |  42.74 kB |                 8.73 kB
+chunk-BqC3h0Ex2.js  | plugin-marketplace-component              |  40.46 kB |                 8.17 kB
+chunk-BrJBAFtk2.js  | role-matrix-component                     |  37.06 kB |                 8.22 kB
+chunk-DkF7v0Du2.js  | tenant-list-component                     |  36.42 kB |                 8.13 kB
+chunk-BvAq7sML2.js  | setup-2fa-drawer-component                |  32.49 kB |                10.80 kB
+chunk-BRmUsy6z2.js  | sample-record-list-component              |  22.15 kB |                 5.41 kB
+chunk-DJbfKtlE2.js  | platform-admin-list-component             |  18.98 kB |                 4.65 kB
+chunk-DUmz4zW7.js   | core                                      |  18.00 kB |                 5.39 kB
+chunk-BPPqQdk02.js  | platform-user-list-component              |  17.74 kB |                 4.56 kB
+chunk-Dh6I5XIK2.js  | audit-log-list-component                  |  16.70 kB |                 4.50 kB
+chunk-DO63XXmt2.js  | account-security-tab-component            |  13.15 kB |                 3.33 kB
+chunk-UJC2w1cp.js   | register-business-component               |  12.42 kB |                 3.50 kB
+chunk-DurTQCLc2.js  | plugin-credentials-component              |  10.46 kB |                 3.00 kB
+chunk-hVfLXCS7.js   | dashboard-component                       |   9.08 kB |                 2.71 kB
+chunk-C9dNmJqX2.js  | platform-tenant-private-plugins-component |   8.62 kB |                 2.69 kB
+...and 30 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [49.691 seconds] - 2026-12-06T20:40:28.302Z
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mbundle initial exceeded maximum budget. Budget 800.00 kB was not met by 94.36 kB with a total of 894.36 kB.[0m
+
+
+Output location: D:\Projects\open-erp\src\frontend\web\dist\web
+

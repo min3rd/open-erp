@@ -2,7 +2,7 @@
   <div class="shrink-0 border-b border-default bg-surface px-3 py-2">
     <div class="flex flex-wrap items-center gap-2">
       <div class="relative min-w-[180px] flex-1">
-        <app-icon name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
+        <app-icon [hostId]="'document-template-output-history-icon-1'" name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
         <input id="doctpl-outputs-search" type="search" class="h-10 w-full border border-default bg-surface ps-7 pe-2 text-xs sm:h-8"
                [placeholder]="'doctpl.searchOutputs' | translate" [attr.aria-label]="'doctpl.searchOutputs' | translate"
                [value]="search()" (input)="onSearch($any($event.target).value)" (change)="onSearchCommit()">
@@ -19,7 +19,7 @@
               class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
               [title]="'doctpl.action.refresh' | translate" [attr.aria-label]="'doctpl.action.refresh' | translate"
               (click)="load()">
-        <app-icon name="refresh-cw" size="xs"></app-icon>
+        <app-icon [hostId]="'document-template-output-history-icon-2'" name="refresh-cw" size="xs"></app-icon>
       </button>
     </div>
     <div class="mt-1 flex items-center gap-2 text-[11px] text-muted">
@@ -66,7 +66,7 @@
                         class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:min-h-8 sm:min-w-8"
                         [title]="'doctpl.tooltip.table.rowActions' | translate" [attr.aria-label]="'COMMON_ACTIONS' | translate"
                         (click)="$event.stopPropagation(); rowActions(row)">
-                  <app-icon name="more-vertical" size="sm"></app-icon>
+                  <app-icon [hostId]="'document-template-output-history-icon-' + column.key + '-3'" name="more-vertical" size="sm"></app-icon>
                 </button>
               </td>
             } @else {
@@ -81,7 +81,7 @@
     <app-pagination [paginationId]="'doctpl-outputs-pagination'" [page]="page()" [size]="size()" [totalItems]="total()" [totalPages]="totalPages()"
                     [pageSizeOptions]="pageSizeOptions" (pageChange)="onPage($event)" (pageSizeChange)="onSize($event)"></app-pagination>
   </footer>
-  <app-context-menu></app-context-menu>
+  <app-context-menu [panelId]="'document-template-output-history-ctx-1'"></app-context-menu>
 </section>
 
 <app-drawer [panelId]="'doctpl-output-drawer'" [isOpen]="detailOpen()" [title]="'doctpl.drawer.outputDetail' | translate" width="w-screen max-w-2xl"
@@ -119,20 +119,22 @@
       <div class="mt-2 border border-default bg-surface p-2 text-xs">
         <div class="flex items-center gap-1 text-[10px] uppercase text-muted">
           <span>{{ 'doctpl.table.sha256' | translate }}</span>
-          <app-icon name="info" size="xs" [title]="'doctpl.tooltip.output.sha256' | translate"
+          <app-icon
+            [hostId]="'document-template-output-history-icon-4'" name="info" size="xs" [title]="'doctpl.tooltip.output.sha256' | translate"
                     [attr.aria-label]="'doctpl.tooltip.output.sha256' | translate"></app-icon>
         </div>
         <div class="break-all font-mono text-[11px]">{{ row.sha256_hash }}</div>
         <button id="doctpl-outputs-drawer-copy-sha" type="button" class="mt-1 inline-flex min-h-10 items-center gap-1 border border-default px-2 text-[11px] sm:min-h-7"
                 (click)="copySha(row)">
-          <app-icon name="copy" size="xs"></app-icon>
+          <app-icon [hostId]="'document-template-output-history-icon-5'" name="copy" size="xs"></app-icon>
           {{ 'doctpl.context.copySha' | translate }}
         </button>
       </div>
       <div class="mt-2 border border-default bg-surface p-2">
         <div class="mb-1 flex items-center gap-1 text-[10px] uppercase text-muted">
           <span>{{ 'doctpl.table.provenance' | translate }}</span>
-          <app-icon name="info" size="xs" [title]="'doctpl.tooltip.output.provenance' | translate"
+          <app-icon
+            [hostId]="'document-template-output-history-icon-6'" name="info" size="xs" [title]="'doctpl.tooltip.output.provenance' | translate"
                     [attr.aria-label]="'doctpl.tooltip.output.provenance' | translate"></app-icon>
         </div>
         @if (provenancePairs().length) {
@@ -165,7 +167,7 @@
   <div drawer-footer class="bg-transparent flex items-center gap-2">
     @if (selected(); as row) {
       <app-sharp-button variant="primary" [buttonId]="'doctpl-outputs-drawer-download'" (clicked)="download(row)">
-        <app-icon name="download" size="xs"></app-icon>
+        <app-icon [hostId]="'document-template-output-history-icon-7'" name="download" size="xs"></app-icon>
         {{ 'doctpl.action.download' | translate }}
       </app-sharp-button>
     }

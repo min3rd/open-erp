@@ -88,7 +88,7 @@ public class PermissionFilterTest {
         .then()
             .statusCode(403)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_FUNCTIONAL))
+            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_FUNCTIONAL.name()))
             .body("params.permission", equalTo("core:sample-record:create"))
             .body("params.required_permission", equalTo("core:sample-record:create"));
     }
@@ -103,7 +103,7 @@ public class PermissionFilterTest {
         .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_LIST_SUCCESS));
+            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_LIST_SUCCESS.name()));
     }
 
     @Test
@@ -115,7 +115,7 @@ public class PermissionFilterTest {
         .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
     }
 
     @Test
@@ -126,8 +126,8 @@ public class PermissionFilterTest {
             .get(PROFILE_PATH)
         .then()
             .statusCode(401)
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED))
-            .body("code", not(equalTo(ErrorCode.IAM_PERMISSION_DENIED_FUNCTIONAL)));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()))
+            .body("code", not(equalTo(ErrorCode.IAM_PERMISSION_DENIED_FUNCTIONAL.name())));
     }
 
     @Test
@@ -145,7 +145,7 @@ public class PermissionFilterTest {
         .when()
             .get(LIST_PATH)
         .then()
-            .body("code", not(equalTo(ErrorCode.IAM_PERMISSION_DENIED_FUNCTIONAL)))
+            .body("code", not(equalTo(ErrorCode.IAM_PERMISSION_DENIED_FUNCTIONAL.name())))
             .body("success", not(nullValue()));
     }
 

@@ -1579,6 +1579,8 @@
   "TENANT_LOCKED": "租户已锁定",
   "TENANT_NOT_FOUND": "未找到租户",
   "TENANT_PLUGIN_NOT_ALLOWED": "此租户不允许使用该插件",
+  "TENANT_CONTEXT_INVALID": "Tenant context is invalid",
+  "TENANT_CONTEXT_REQUIRED": "Tenant context is required",
   "TENANT_SUSPENDED": "租户已暂停",
   "THEME_AMBER": "琥珀色",
   "THEME_DARK": "深色",
@@ -3597,5 +3599,10 @@
   "office.pdf.indexing": "Indexing text…",
   "PLUGIN_EMPLOYEE_OPEN_IN_OFFICE": "Open in Office",
   "SHARED_FILE_OPEN_IN_OFFICE": "在 Office 中打开",
-  "SHARED_FILE_DOWNLOAD": "下载"
+  "SHARED_FILE_DOWNLOAD": "下载",
+  "PLUGIN_ROUTE_PAYLOAD_INVALID": "Plugin navigation payload is invalid",
+  "PLUGIN_ROUTE_PAYLOAD_UNSUPPORTED": "Plugin navigation payload version is not supported",
+  "PLUGIN_ROUTE_PATH_FORBIDDEN": "Plugin navigation path is not allowed",
+  "PLUGIN_ROUTE_PLUGIN_MISMATCH": "Plugin navigation does not belong to the mounted plugin",
+  "PLUGIN_RUNTIME_VERSION_MISMATCH": "Plugin framework version is incompatible with the host"
 }

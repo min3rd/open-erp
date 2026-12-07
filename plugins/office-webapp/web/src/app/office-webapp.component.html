@@ -2001,10 +2001,20 @@
       <div class="op-panel-scrim" aria-hidden="true" (click)="closeActiveWordPanel()"></div>
     }
     @if (error()) {
-      <div class="op-error" role="alert">
-        <span>{{ errorMessageKey(error()!) | translate }}</span>
-        <code>{{ error() }}</code>
-        <button type="button" class="op-text-btn" (click)="error.set(null)">{{ 'office.action.dismiss' | translate }}</button>
+      <div class="op-error" id="office-error" role="alert">
+        <span id="office-error-message">{{ errorMessageKey(error()!) | translate }}</span>
+        <code id="office-error-code">{{ error() }}</code>
+        <button type="button" class="op-text-btn" id="office-error-dismiss" (click)="error.set(null)">{{ 'office.action.dismiss' | translate }}</button>
+      </div>
+    }
+    @if (busy()) {
+      <div class="op-doc-progress" id="office-doc-progress" role="status" aria-live="polite">
+        <span>{{ 'office.viewer.loading' | translate }}</span>
+        @if (docLoadPercent() !== null) {
+          <progress id="office-doc-progress-bar" [value]="docLoadPercent() ?? 0" max="100"></progress>
+          <span class="op-doc-progress-value">{{ docLoadPercent() }}%</span>
+        }
+        <button type="button" class="op-text-btn" id="office-doc-cancel" (click)="cancelDocLoad()">{{ 'office.action.cancel' | translate }}</button>
       </div>
     }
     @if (pendingDiscardAction(); as discard) {
@@ -4573,7 +4583,8 @@
     }
 
     @if (doc() && app() === 'pdf') {
-      <section class="op-pdf-stage">
+      <section class="op-pdf-stage" id="office-pdf-stage"
+               [attr.data-pdf-engine]="pdfEngineKind()" [attr.data-pdf-decrypt]="pdfCapabilities()?.decrypt ?? false">
         <div class="op-pdf-toolbar" role="toolbar" [attr.aria-label]="'office.app.pdf' | translate">
           <div class="op-pdf-group">
             <button type="button" class="op-pdf-btn" (click)="prevPdfPage()" [disabled]="pdfPage() <= 1"
@@ -4650,7 +4661,14 @@
                    [placeholder]="'office.pdf.searchPlaceholder' | translate"
                    [attr.aria-label]="'office.pdf.searchPlaceholder' | translate" />
             @if (pdfIndexing()) {
-              <span class="op-pdf-search-count">{{ 'office.pdf.indexing' | translate }}</span>
+              <span class="op-pdf-search-count" id="office-pdf-index-progress">
+                {{ 'office.pdf.indexing' | translate }}
+                @if (pdfIndexProgress(); as progress) {
+                  {{ progress.done }} / {{ progress.total }}
+                }
+              </span>
+              <button type="button" class="op-text-btn" id="office-pdf-index-cancel"
+                      (click)="cancelPdfIndex()">{{ 'office.action.cancel' | translate }}</button>
             } @else {
               <span class="op-pdf-search-count">{{ pdfSearchPosition().position }} / {{ pdfSearchPosition().total }}</span>
             }
@@ -4678,11 +4696,51 @@
             </ul>
           }
         }
-        @if (pdfReader()) {
-          <div class="op-pdf-body">
+        @if (pdfPasswordRequired()) {
+          <div class="op-pdf-password" id="office-pdf-password" role="group"
+               aria-labelledby="office-pdf-password-title">
+            <strong id="office-pdf-password-title">{{ 'office.pdf.password.title' | translate }}</strong>
+            <span class="op-pdf-password-hint">{{ 'office.pdf.password.hint' | translate }}</span>
+            <div class="op-pdf-password-row">
+              <input #pdfPasswordInput class="op-share-input" id="office-pdf-password-input" type="password"
+                     autocomplete="off" spellcheck="false"
+                     [placeholder]="'office.pdf.password.placeholder' | translate"
+                     [attr.aria-label]="'office.pdf.password.placeholder' | translate" />
+              <button type="button" class="op-text-btn" id="office-pdf-password-submit"
+                      [disabled]="pdfPasswordBusy()" (click)="submitPdfPassword(pdfPasswordInput)">
+                {{ 'office.pdf.password.submit' | translate }}
+              </button>
+              <button type="button" class="op-text-btn" id="office-pdf-password-cancel"
+                      (click)="cancelPdfPassword()">
+                {{ 'office.pdf.password.cancel' | translate }}
+              </button>
+            </div>
+            @if (pdfPasswordBusy()) {
+              <div class="op-doc-progress" id="office-pdf-decrypt-progress" role="status" aria-live="polite">
+                <span>{{ 'office.pdf.password.decrypting' | translate }}</span>
+                @if (pdfDecryptPercent() !== null) {
+                  <progress id="office-pdf-decrypt-progress-bar" [value]="pdfDecryptPercent() ?? 0" max="100"></progress>
+                  <span class="op-doc-progress-value">{{ pdfDecryptPercent() }}%</span>
+                }
+                <button type="button" class="op-text-btn" id="office-pdf-decrypt-cancel"
+                        (click)="cancelPdfDecrypt()">
+                  {{ 'office.action.cancel' | translate }}
+                </button>
+              </div>
+            }
+            @if (pdfPasswordError()) {
+              <span class="op-pdf-password-error" id="office-pdf-password-error" role="alert">
+                {{ errorMessageKey(pdfPasswordError()!) | translate }}
+              </span>
+            }
+          </div>
+        }
+        @if (pdfEngine()) {
+          <div class="op-pdf-body" id="office-pdf-body" [attr.data-pdf-engine]="pdfEngineKind()">
             <aside class="op-pdf-thumbs" (scroll)="onPdfThumbsScroll($event)">
               @for (page of pdfPageNumbers(); track page) {
                 <button type="button" class="op-pdf-thumb" [class.op-pdf-thumb-active]="pdfPage() === page"
+                        [attr.id]="'office-pdf-thumb-' + page"
                         (click)="setPdfPage(page)" [title]="('office.pdf.page' | translate) + ' ' + page">
                   @if (pdfThumbImage(page); as thumb) {
                     <img class="op-pdf-thumb-frame" [src]="thumb" [alt]="('office.pdf.page' | translate) + ' ' + page" draggable="false" />
@@ -4693,12 +4751,12 @@
                 </button>
               }
             </aside>
-            <div class="op-pdf-page-scroll">
-              <div class="op-pdf-page" [style.width.px]="pdfPageWidthPx()" [style.height.px]="pdfPageHeightPx()">
-                <canvas #pdfCanvas class="op-pdf-canvas"
+            <div class="op-pdf-page-scroll" id="office-pdf-scroll">
+              <div class="op-pdf-page" id="office-pdf-page" [style.width.px]="pdfPageWidthPx()" [style.height.px]="pdfPageHeightPx()">
+                <canvas #pdfCanvas id="office-pdf-canvas" class="op-pdf-canvas"
                         [style.width.px]="pdfPageWidthPx()" [style.height.px]="pdfPageHeightPx()"
                         [attr.aria-label]="doc()!.fileName"></canvas>
-                <div class="op-pdf-textlayer" [class.op-pdf-textlayer-empty]="!pdfRuns().length">
+                <div class="op-pdf-textlayer" id="office-pdf-textlayer" [class.op-pdf-textlayer-empty]="!pdfRuns().length">
                   @for (run of pdfRuns(); track $index) {
                     <span class="op-pdf-textrun"
                           [style.left.%]="run.x * 100" [style.top.%]="run.y * 100"
@@ -4755,12 +4813,13 @@
             </div>
           </div>
         } @else if (pdfRenderError()) {
-          <div class="op-pdf-error" role="alert">
+          <div class="op-pdf-error" id="office-pdf-error" role="alert">
+            <span>{{ errorMessageKey(pdfRenderError()!) | translate }}</span>
             <code>{{ pdfRenderError() }}</code>
-            <button type="button" class="op-text-btn" (click)="pickFile()">{{ 'office.action.openLocal' | translate }}</button>
+            <button type="button" class="op-text-btn" id="office-pdf-open-local" (click)="pickFile()">{{ 'office.action.openLocal' | translate }}</button>
           </div>
         } @else {
-          <div class="op-empty">{{ 'office.pdf.loading' | translate }}</div>
+          <div class="op-empty" id="office-pdf-loading">{{ 'office.pdf.loading' | translate }}</div>
         }
         @if (annotationTool() === 'note') {
           <div class="op-pdf-note">
@@ -8477,5 +8536,5 @@
     </div>
   }
 
-  <input #fileInput type="file" class="op-hidden-input" accept=".docx,.doc,.dotx,.docm,.rtf,.odt,.xml,.xlsx,.xls,.csv,.pptx,.pdf" (change)="onFileInput($event)" />
+  <input #fileInput id="office-file-input" type="file" class="op-hidden-input" accept=".docx,.doc,.dotx,.docm,.rtf,.odt,.xml,.xlsx,.xls,.csv,.pptx,.pdf" (change)="onFileInput($event)" />
 </div>

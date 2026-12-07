@@ -1,0 +1,17 @@
+{
+  "screen": "settings",
+  "viewport": "desktop-1440x900",
+  "requested_url": "http://localhost:4200/settings/roles/all/-/20/1/-/list",
+  "url": "http://localhost:4200/settings/roles/all/-/20/1/-/list",
+  "title": "Open-ERP",
+  "total_ids": 131,
+  "unique_ids": 131,
+  "duplicate_count": 0,
+  "duplicates": [],
+  "shadow_root_count": 0,
+  "shadow_total_ids": 0,
+  "shadow_duplicate_count": 0,
+  "shadow_roots": [],
+  "empty_id_attributes": 0,
+  "body_text_length": 8347
+}

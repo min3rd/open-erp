@@ -72,4 +72,25 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- TASK-575: opt-in OTel for plugin containers. The profile is only
+             active when the image/CI build sets QUARKUS_OTEL_ENABLED=true, so
+             normal local builds keep the extension out of the runtime. -->
+        <profile>
+            <id>opentelemetry</id>
+            <activation>
+                <property>
+                    <name>env.QUARKUS_OTEL_ENABLED</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <dependencies>
+                <dependency>
+                    <groupId>io.quarkus</groupId>
+                    <artifactId>quarkus-opentelemetry</artifactId>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
 </project>

@@ -1960,6 +1960,8 @@
   "TENANT_STATUS_PENDING_DELETION": "Pendiente de eliminación",
   "TENANT_STATUS_SUSPENDED": "Suspendido",
   "TENANT_STATUS_TRIAL": "Prueba",
+  "TENANT_CONTEXT_INVALID": "Tenant context is invalid",
+  "TENANT_CONTEXT_REQUIRED": "Tenant context is required",
   "TENANT_SUSPENDED": "El inquilino está suspendido",
   "THEME_AMBER": "Ámbar",
   "THEME_DARK": "Oscuro",
@@ -4746,5 +4748,10 @@
   "doctpl.tooltip.batch.record": "Short record id; copy to get the full id",
   "doctpl.verify.sourceStatus.PUBLISHED": "Published",
   "doctpl.error.DOCTPL_QR_TOKEN_INVALID": "Invalid QR token",
-  "doctpl.error.DOCTPL_TEMPLATE_NOT_PUBLISHED": "Template is not published"
+  "doctpl.error.DOCTPL_TEMPLATE_NOT_PUBLISHED": "Template is not published",
+  "PLUGIN_ROUTE_PAYLOAD_INVALID": "Plugin navigation payload is invalid",
+  "PLUGIN_ROUTE_PAYLOAD_UNSUPPORTED": "Plugin navigation payload version is not supported",
+  "PLUGIN_ROUTE_PATH_FORBIDDEN": "Plugin navigation path is not allowed",
+  "PLUGIN_ROUTE_PLUGIN_MISMATCH": "Plugin navigation does not belong to the mounted plugin",
+  "PLUGIN_RUNTIME_VERSION_MISMATCH": "Plugin framework version is incompatible with the host"
 }

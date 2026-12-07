@@ -1,0 +1,35 @@
+npm notice
+npm notice package: @open-erp/cli@0.1.0
+npm notice Tarball Contents
+npm notice 2.9kB README.md
+npm notice 186B bin/open-erp.js
+npm notice 565B package.json
+npm notice 4.5kB src/cli.js
+npm notice 3.8kB src/commands/create.js
+npm notice 16.3kB src/commands/generate.js
+npm notice 3.6kB src/commands/misc.js
+npm notice 5.7kB src/commands/package.js
+npm notice 3.6kB src/commands/publish.js
+npm notice 3.9kB src/commands/upgrade.js
+npm notice 4.0kB src/commands/validate.js
+npm notice 1.8kB src/interactive/prompt.js
+npm notice 4.1kB src/interactive/wizard.js
+npm notice 527B src/lib/checksum.js
+npm notice 672B src/lib/fsx.js
+npm notice 36.7kB src/lib/generator/crud.js
+npm notice 8.8kB src/lib/manifest.js
+npm notice 152B src/lib/semver.js
+npm notice 24.0kB src/lib/templates.js
+npm notice 2.9kB src/lib/zip.js
+npm notice Tarball Details
+npm notice name: @open-erp/cli
+npm notice version: 0.1.0
+npm notice filename: open-erp-cli-0.1.0.tgz
+npm notice package size: 34.7 kB
+npm notice unpacked size: 128.6 kB
+npm notice shasum: c174619adf315d8a7d7a45daff23cebd62f0404a
+npm notice integrity: sha512-zPKStIlNbVKcq[...]YxMSkWQarCLmQ==
+npm notice total files: 20
+npm notice
+npm notice Publishing to http://localhost:4873/ with tag latest and restricted access
++ @open-erp/cli@0.1.0

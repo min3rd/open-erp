@@ -1,0 +1,17 @@
+[WebServer] 
+[WebServer]   harness\runtime.bundle.js  2.1mb
+[WebServer] 
+[WebServer] Done in 239ms
+
+Running 8 tests using 4 workers
+
+  ok 2 [desktop-chromium] › tests\pdf-large-file.e2e.ts:174:3 › AC-S19-28 large PDF progress, cancel and threshold › desktop/mobile: large PDF shows real progress, cancel aborts the load and the viewer recovers (11.4s)
+  ok 4 [desktop-chromium] › tests\pdf-decrypt.e2e.ts:91:3 › G7 encrypted PDF password decrypt (real UI + real endpoint) › desktop/mobile: password panel, invalid password, server decrypt and render (11.3s)
+  ok 1 [mobile-chromium] › tests\pdf-decrypt.e2e.ts:91:3 › G7 encrypted PDF password decrypt (real UI + real endpoint) › desktop/mobile: password panel, invalid password, server decrypt and render (11.6s)
+  ok 3 [mobile-chromium] › tests\pdf-large-file.e2e.ts:174:3 › AC-S19-28 large PDF progress, cancel and threshold › desktop/mobile: large PDF shows real progress, cancel aborts the load and the viewer recovers (12.2s)
+  ok 5 [desktop-chromium] › tests\pdf-large-file.e2e.ts:259:3 › AC-S19-28 large PDF progress, cancel and threshold › desktop/mobile: PDF above the configured limit shows the controlled i18n error (2.4s)
+  ok 6 [mobile-chromium] › tests\pdf-large-file.e2e.ts:259:3 › AC-S19-28 large PDF progress, cancel and threshold › desktop/mobile: PDF above the configured limit shows the controlled i18n error (2.0s)
+  ok 7 [desktop-chromium] › tests\pdf-large-file.e2e.ts:319:5 › AC-S19-28 large PDF progress, cancel and threshold › encrypted decrypt progress › desktop/mobile: decrypt progress is visible and cancel aborts the request (2.0s)
+  ok 8 [mobile-chromium] › tests\pdf-large-file.e2e.ts:319:5 › AC-S19-28 large PDF progress, cancel and threshold › encrypted decrypt progress › desktop/mobile: decrypt progress is visible and cancel aborts the request (2.0s)
+
+  8 passed (22.5s)

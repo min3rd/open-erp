@@ -52,6 +52,8 @@ import {
   templateUrl: './catalog-item-drawer.component.html'
 })
 export class CatalogItemDrawerComponent {
+  /** Stable id forwarded to the drawer panel. */
+  panelId = input<string>('');
   private catalog = inject(CatalogAdminService);
   private i18n = inject(I18nService);
 

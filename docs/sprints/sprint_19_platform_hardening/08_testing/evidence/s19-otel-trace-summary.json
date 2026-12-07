@@ -1,0 +1,17 @@
+{
+  "batches": 3,
+  "span_count": 23,
+  "correlated_span_count": 1,
+  "correlated": [
+    {
+      "trace_id": "44cdfbaeff320ae57a747dc28743a7ca",
+      "span_id": "a126752343bdc4e9",
+      "name": "GET /api/v1/test/tenant-guc-probe",
+      "tenant_id": "664eebe9-4258-4f48-8996-327a9f97450a",
+      "plugin_key": "catalog",
+      "query_id": "s19-otel-e2e-1",
+      "http_route": "/api/v1/test/tenant-guc-probe",
+      "status": "200"
+    }
+  ]
+}

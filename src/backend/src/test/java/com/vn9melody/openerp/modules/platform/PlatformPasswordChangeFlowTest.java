@@ -105,7 +105,7 @@ public class PlatformPasswordChangeFlowTest {
             .when().post(CHANGE_PASSWORD_PATH)
             .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.ACCOUNT_PASSWORD_CHANGE_SUCCESS));
+            .body("code", equalTo(ErrorCode.ACCOUNT_PASSWORD_CHANGE_SUCCESS.name()));
 
         // 3b. BUG-76: the stale token must be rejected after the change (the forced
         // change revoked its session and the DB flag is already false).

@@ -1,0 +1,13 @@
+QA console.error audit - 2026-12-07T05:19:03Z - baseline e6be3e9d + working tree
+CMD: node .tmp/s19-tr15-qa/console-audit.mjs http://localhost:4200
+[desktop-1440x900] login: console_errors=0 url=http://localhost:4200/login
+[desktop-1440x900] dashboard: console_errors=0 url=http://localhost:4200/dashboard
+[desktop-1440x900] catalog: console_errors=0 url=http://localhost:4200/settings/apps/catalog/all/-/20/1/-/list
+[desktop-1440x900] settings: console_errors=0 url=http://localhost:4200/settings/roles/all/-/20/1/-/list
+[mobile-390x844] login: console_errors=0 url=http://localhost:4200/login
+[mobile-390x844] dashboard: console_errors=0 url=http://localhost:4200/dashboard
+[mobile-390x844] catalog: console_errors=0 url=http://localhost:4200/settings/apps/catalog/all/-/20/1/-/list
+[mobile-390x844] settings: console_errors=0 url=http://localhost:4200/settings/roles/all/-/20/1/-/list
+
+QA console audit: 2 viewports, 8 screens, console.error/pageerror=0
+EXIT=0

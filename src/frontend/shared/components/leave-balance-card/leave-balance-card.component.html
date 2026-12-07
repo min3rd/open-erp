@@ -1,4 +1,4 @@
-<div class="border border-neutral-200 dark:border-neutral-800 bg-surface rounded-none p-3 shadow-none">
+<div [attr.id]="hostId() || null" class="border border-neutral-200 dark:border-neutral-800 bg-surface rounded-none p-3 shadow-none">
   <div class="flex items-center justify-between mb-2">
     <span class="font-mono text-xs font-semibold uppercase tracking-wider text-default">
       {{ leaveTypeName() }}

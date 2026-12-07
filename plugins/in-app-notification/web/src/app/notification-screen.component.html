@@ -7,10 +7,11 @@
       </p>
     </div>
     <div class="flex gap-1">
-      <app-sharp-button variant="outline" size="sm" shape="sharp" (clicked)="load()">
+      <app-sharp-button [buttonId]="'in-app-notification-notification-screen-btn-1'" variant="outline" size="sm" shape="sharp" (clicked)="load()">
         {{ 'COMMON_RETRY' | translate }}
       </app-sharp-button>
       <app-sharp-button
+        [buttonId]="'in-app-notification-notification-screen-btn-2'"
         variant="primary"
         size="sm"
         shape="sharp"
@@ -59,7 +60,7 @@
                 }
               </td>
               <td class="p-1.5">
-                <app-badge [variant]="badge(item.level)">{{ ('PLUGIN_IN_APP_NOTIFICATION_LEVEL_' + item.level) | translate }}</app-badge>
+                <app-badge [badgeId]="'in-app-notification-notification-screen-badge-' + item.id + '-1'" [variant]="badge(item.level)">{{ ('PLUGIN_IN_APP_NOTIFICATION_LEVEL_' + item.level) | translate }}</app-badge>
               </td>
               <td class="p-1.5 text-muted">{{ item.created_at | date:'short' }}</td>
               <td class="p-1.5 text-end">
@@ -83,10 +84,10 @@
   }
 
   @if (selected(); as item) {
-    <app-drawer [isOpen]="true" [title]="item.title" (close)="close()">
+    <app-drawer [panelId]="'in-app-notification-notification-screen-drw-1'" [isOpen]="true" [title]="item.title" (close)="close()">
       <div class="space-y-2 text-xs">
         <div class="flex items-center gap-2">
-          <app-badge [variant]="badge(item.level)">
+          <app-badge [badgeId]="'in-app-notification-notification-screen-badge-2'" [variant]="badge(item.level)">
             {{ ('PLUGIN_IN_APP_NOTIFICATION_LEVEL_' + item.level) | translate }}
           </app-badge>
           <span class="text-[11px] text-muted">{{ item.created_at | date:'short' }}</span>
@@ -95,11 +96,11 @@
           <p class="whitespace-pre-line border border-default p-2">{{ item.body }}</p>
         }
         <div class="flex justify-end gap-1">
-          <app-sharp-button variant="outline" size="sm" shape="sharp" (clicked)="close()">
+          <app-sharp-button [buttonId]="'in-app-notification-notification-screen-btn-3'" variant="outline" size="sm" shape="sharp" (clicked)="close()">
             {{ 'COMMON_CLOSE' | translate }}
           </app-sharp-button>
           @if (!item.read_at) {
-            <app-sharp-button variant="primary" size="sm" shape="sharp" (clicked)="markRead(item)">
+            <app-sharp-button [buttonId]="'in-app-notification-notification-screen-btn-4'" variant="primary" size="sm" shape="sharp" (clicked)="markRead(item)">
               {{ 'PLUGIN_IN_APP_NOTIFICATION_MARK_READ' | translate }}
             </app-sharp-button>
           }

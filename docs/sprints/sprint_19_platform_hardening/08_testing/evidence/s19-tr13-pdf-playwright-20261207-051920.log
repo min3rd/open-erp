@@ -1,0 +1,12 @@
+[WebServer] 
+[WebServer]   harness\runtime.bundle.js  [WebServer] 2.1mb
+[WebServer] 
+[WebServer] Done in 7320ms
+
+Running 2 tests using 1 worker
+
+  ok 1 [desktop-chromium] › tests\pdf-decrypt.e2e.ts:91:3 › G7 encrypted PDF password decrypt (real UI + real endpoint) › desktop/mobile: password panel, invalid password, server decrypt and render (13.0s)
+  ok 2 [mobile-chromium] › tests\pdf-decrypt.e2e.ts:91:3 › G7 encrypted PDF password decrypt (real UI + real endpoint) › desktop/mobile: password panel, invalid password, server decrypt and render (15.8s)
+
+  2 passed (3.0m)
+EXIT:0

@@ -1,0 +1,130 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openerp-backend
+  labels:
+    app: openerp-backend
+    app.kubernetes.io/part-of: openerp
+    app.kubernetes.io/component: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openerp-backend
+  template:
+    metadata:
+      labels:
+        app: openerp-backend
+        app.kubernetes.io/part-of: openerp
+        app.kubernetes.io/component: backend
+    spec:
+      containers:
+        - name: backend
+          image: openerp-backend:smoke
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: grpc
+              containerPort: 9090
+          env:
+            - name: QUARKUS_HTTP_PORT
+              value: "8080"
+            - name: QUARKUS_DATASOURCE_JDBC_URL
+              value: jdbc:postgresql://openerp-smoke-postgres:5432/openerp_smoke
+            - name: QUARKUS_DATASOURCE_USERNAME
+              value: openerp
+            - name: QUARKUS_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openerp-smoke-secrets
+                  key: postgres-password
+            - name: QUARKUS_DATASOURCE_READ_JDBC_URL
+              value: jdbc:postgresql://openerp-smoke-postgres:5432/openerp_smoke
+            - name: QUARKUS_DATASOURCE_READ_USERNAME
+              value: openerp
+            - name: QUARKUS_DATASOURCE_READ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openerp-smoke-secrets
+                  key: postgres-password
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openerp-smoke-secrets
+                  key: redis-password
+            - name: QUARKUS_REDIS_HOSTS
+              value: redis://:$(REDIS_PASSWORD)@openerp-smoke-redis:6379
+            - name: OPENERP_SECURITY_AES_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: openerp-smoke-secrets
+                  key: aes-key
+            - name: QUARKUS_MAILER_MOCK
+              value: "true"
+            - name: QUARKUS_MAILER_HEALTH_ENABLED
+              value: "false"
+            - name: OPENERP_FRONTEND_URL
+              value: http://openerp-web-svc
+            - name: OPENERP_PLUGIN_FANOUT_TOKEN
+              value: smoke-fanout-token
+          readinessProbe:
+            httpGet:
+              path: /q/health/ready
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 120
+          livenessProbe:
+            httpGet:
+              path: /q/health/live
+              port: http
+            initialDelaySeconds: 120
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 30
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1024Mi"
+---
+# The dev web image proxies /api to http://backend-dev:8080 (same alias used by
+# docker-compose). This smoke-only Service makes that alias resolve in-cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-dev
+  labels:
+    app: openerp-backend
+    app.kubernetes.io/part-of: openerp
+    app.kubernetes.io/component: backend
+spec:
+  selector:
+    app: openerp-backend
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openerp-backend-svc
+  labels:
+    app: openerp-backend
+    app.kubernetes.io/part-of: openerp
+    app.kubernetes.io/component: backend
+spec:
+  selector:
+    app: openerp-backend
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+    - name: grpc
+      port: 9090
+      targetPort: grpc

@@ -7,7 +7,7 @@
       <span class="hidden sm:inline text-[11px] font-bold uppercase tracking-wider text-neutral-100 whitespace-nowrap">
         {{ 'PLATFORM_PORTAL_TITLE' | translate }}
       </span>
-      <app-badge class="shrink-0" [variant]="badgeVariantInfo">{{ roleBadgeKey() | translate }}</app-badge>
+      <app-badge [badgeId]="'platform-topbar-badge-1'" class="shrink-0" [variant]="badgeVariantInfo">{{ roleBadgeKey() | translate }}</app-badge>
       @if (!isSuperAdmin()) {
         <span class="hidden lg:inline text-[10px] uppercase tracking-wider text-amber-300 whitespace-nowrap">
           {{ 'PLATFORM_SUPPORT_READ_ONLY_HINT' | translate }}
@@ -17,6 +17,8 @@
 
     <div class="flex flex-1 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 sm:gap-x-3 min-w-0">
       <app-user-menu
+        [buttonId]="'platform-topbar-usermenu-btn-1'"
+        [panelId]="'platform-topbar-usermenu-panel-1'"
         class="shrink-0"
         [userName]="userEmail()"
         [userEmail]="userEmail()"

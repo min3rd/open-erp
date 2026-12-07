@@ -8,6 +8,7 @@ import com.vn9melody.openerp.core.enums.AuditScope;
 import com.vn9melody.openerp.core.enums.PlatformAdminRole;
 import com.vn9melody.openerp.core.enums.PlatformAdminStatus;
 import com.vn9melody.openerp.core.enums.TenantStatus;
+import com.vn9melody.openerp.core.tenancy.TenantJpaContext;
 import com.vn9melody.openerp.modules.iam.model.Tenant;
 import com.vn9melody.openerp.modules.platform.repository.PlatformSuperAdminRepository;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -82,14 +83,17 @@ public class TenantLifecycleJob {
      * never kills the scheduler.
      */
     public Future<LifecycleResult> runOnce() {
-        return vertx.executeBlocking(() -> {
-            try {
-                return QuarkusTransaction.requiringNew().call(() -> runLifecycle(Instant.now()));
-            } catch (Exception e) {
-                LOG.errorf("Tenant lifecycle job failed: %s", e.getMessage());
-                return null;
-            }
-        });
+        return vertx.executeBlocking(() ->
+            // Worker threads have no HTTP request context; Hibernate DATABASE
+            // multi-tenancy needs one to resolve the platform-shared sentinel.
+            TenantJpaContext.withPlatformContext(() -> {
+                try {
+                    return QuarkusTransaction.requiringNew().call(() -> runLifecycle(Instant.now()));
+                } catch (Exception e) {
+                    LOG.errorf("Tenant lifecycle job failed: %s", e.getMessage());
+                    return null;
+                }
+            }));
     }
 
     @Transactional

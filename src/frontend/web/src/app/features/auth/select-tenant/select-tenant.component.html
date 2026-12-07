@@ -1,6 +1,6 @@
 <div class="min-h-screen bg-surface-muted flex flex-col justify-center py-12 sm:px-6 lg:px-8">
   <div class="absolute top-4 end-4">
-    <app-language-switcher />
+    <app-language-switcher [selectId]="'auth-select-tenant-lang-1'" />
   </div>
 
   <div class="sm:mx-auto sm:w-full sm:max-w-md">
@@ -40,7 +40,7 @@
               </div>
             </div>
             @if (tenant.is_default) {
-              <app-badge [variant]="badgeVariantInfo">{{ 'COMMON_DEFAULT' | translate }}</app-badge>
+              <app-badge [badgeId]="'auth-select-tenant-badge-' + tenant.tenant_id + '-1'" [variant]="badgeVariantInfo">{{ 'COMMON_DEFAULT' | translate }}</app-badge>
             }
           </button>
         }
@@ -53,6 +53,7 @@
 
       <div class="mt-4">
         <app-sharp-button
+          [buttonId]="'auth-select-tenant-btn-1'"
           [variant]="buttonVariantSecondary"
           [fullWidth]="true"
           (clicked)="handleBack()"

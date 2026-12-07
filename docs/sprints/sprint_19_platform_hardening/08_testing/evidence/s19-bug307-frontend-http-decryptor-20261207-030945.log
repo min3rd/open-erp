@@ -1,0 +1,6 @@
+PASS http-pdf-decryptor {
+  required: 'OFFICE_PDF_PASSWORD_REQUIRED',
+  invalid: 'OFFICE_PDF_INVALID_PASSWORD',
+  failed: 'OFFICE_PDF_ENGINE_UNAVAILABLE',
+  noBody: 'OFFICE_PDF_ENGINE_UNAVAILABLE'
+}

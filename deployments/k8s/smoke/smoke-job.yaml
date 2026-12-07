@@ -1,0 +1,88 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: openerp-smoke-probe
+  labels:
+    app: openerp-smoke-probe
+    app.kubernetes.io/part-of: openerp
+    app.kubernetes.io/component: smoke-probe
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: openerp-smoke-probe
+        app.kubernetes.io/part-of: openerp
+        app.kubernetes.io/component: smoke-probe
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: probe
+          image: curlimages/curl:8.10.1
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -eu
+
+              BACKEND="http://openerp-backend-svc:8080"
+              WEB="http://openerp-web-svc"
+              SMOKE_EMAIL="s19-smoke-invalid@example.com"
+
+              wait_http() {
+                url="$1"
+                label="$2"
+                attempt=0
+                while [ "$attempt" -lt 120 ]; do
+                  if curl -fsS -o /dev/null "$url"; then
+                    echo "OK: $label"
+                    return 0
+                  fi
+                  attempt=$((attempt + 1))
+                  sleep 5
+                done
+                echo "FAIL: $label ($url) after 600s"
+                return 1
+              }
+
+              wait_http "$BACKEND/q/health/live" "backend liveness"
+              wait_http "$BACKEND/q/health/ready" "backend readiness"
+
+              curl -fsS "$WEB/" -o /tmp/web.html
+              grep -q '<app-root' /tmp/web.html
+              echo "OK: web shell served"
+
+              login_status=$(curl -sS -o /tmp/login.json -w '%{http_code}' \
+                -H 'Content-Type: application/json' \
+                --data "{\"email\":\"$SMOKE_EMAIL\",\"password\":\"invalid-password\"}" \
+                "$BACKEND/api/v1/auth/login" || true)
+              if [ "$login_status" != "401" ]; then
+                echo "FAIL: backend login rejected status $login_status (expected 401)"
+                cat /tmp/login.json || true
+                exit 1
+              fi
+              grep -q 'AUTH_INVALID_CREDENTIALS' /tmp/login.json
+              echo "OK: backend auth error envelope"
+
+              proxy_status=$(curl -sS -o /tmp/proxy-login.json -w '%{http_code}' \
+                -H 'Content-Type: application/json' \
+                --data "{\"email\":\"$SMOKE_EMAIL\",\"password\":\"invalid-password\"}" \
+                "$WEB/api/v1/auth/login" || true)
+              if [ "$proxy_status" != "401" ]; then
+                echo "FAIL: web proxy login status $proxy_status (expected 401)"
+                cat /tmp/proxy-login.json || true
+                exit 1
+              fi
+              grep -q 'AUTH_INVALID_CREDENTIALS' /tmp/proxy-login.json
+              echo "OK: web proxy to backend"
+
+              echo "SMOKE PASS: backend live/ready, web shell, auth error envelope and web proxy verified"
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "32Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"

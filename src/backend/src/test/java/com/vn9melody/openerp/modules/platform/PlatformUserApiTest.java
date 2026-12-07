@@ -190,6 +190,6 @@ public class PlatformUserApiTest {
                 "confirm_password", PlatformTestSupport.PASSWORD))
             .then()
             .statusCode(400)
-            .body("code", equalTo(ErrorCode.VALIDATION_INVALID));
+            .body("code", equalTo(ErrorCode.VALIDATION_INVALID.name()));
     }
 }

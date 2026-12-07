@@ -44,6 +44,8 @@ const FALLBACK_PLUGIN_CATALOG: PlatformPlugin[] = [
   templateUrl: './tenant-quota-drawer.component.html'
 })
 export class TenantQuotaDrawerComponent {
+  /** Stable id forwarded to the drawer panel. */
+  panelId = input<string>('');
   private platform = inject(PlatformService);
   private i18n = inject(I18nService);
 

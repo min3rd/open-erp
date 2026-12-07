@@ -40,6 +40,7 @@
             }
           </div>
           <app-sharp-toggle
+            [buttonId]="'platform-tenants-plugin-switch-list-tgl-' + item.key + '-1'"
             class="shrink-0"
             [checked]="true"
             [disabled]="true"
@@ -67,6 +68,7 @@
             }
           </div>
           <app-sharp-toggle
+            [buttonId]="'platform-tenants-plugin-switch-list-tgl-' + item.key + '-2'"
             class="shrink-0"
             [checked]="isChecked(item.key)"
             [disabled]="disabled()"

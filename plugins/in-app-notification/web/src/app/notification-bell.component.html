@@ -6,7 +6,7 @@
   class="relative inline-flex min-h-10 min-w-10 items-center justify-center border border-transparent px-1.5 text-topbar-text hover:bg-topbar-text/10"
   [attr.aria-label]="titleKey | translate"
 >
-  <app-icon name="bell" size="sm" [decorative]="true" />
+  <app-icon [hostId]="'in-app-notification-notification-bell-icon-1'" name="bell" size="sm" [decorative]="true" />
   @if (unread() > 0) {
     <span class="absolute -top-1 -end-1 inline-flex min-w-4 items-center justify-center bg-rose-600 px-1 text-[9px] font-bold leading-4 text-white">
       {{ unread() > 99 ? '99+' : unread() }}
@@ -16,6 +16,7 @@
 
 <div #drawerPortal>
   <app-drawer
+    [panelId]="'in-app-notification-notification-bell-drw-1'"
     [isOpen]="open()"
     [title]="'PLUGIN_IN_APP_NOTIFICATION_MENU' | translate"
     [subtitle]="'PLUGIN_IN_APP_NOTIFICATION_UNREAD' | translate:{ count: unread() }"
@@ -43,7 +44,7 @@
           >
             <span class="flex items-center justify-between gap-2">
               <span class="truncate text-xs font-medium text-ink">{{ item.title }}</span>
-              <app-badge [variant]="badge(item.level)">
+              <app-badge [badgeId]="'in-app-notification-notification-bell-badge-' + item.id + '-1'" [variant]="badge(item.level)">
                 {{ ('PLUGIN_IN_APP_NOTIFICATION_LEVEL_' + item.level) | translate }}
               </app-badge>
             </span>
@@ -60,7 +61,7 @@
               class="flex min-h-9 items-center gap-1 border-t border-default px-2 text-[11px] font-semibold text-accent underline decoration-dotted hover:bg-surface-muted"
               (click)="markRead(item)"
             >
-              <app-icon name="external-link" size="sm" [decorative]="true" />
+              <app-icon [hostId]="'in-app-notification-notification-bell-icon-' + item.id + '-2'" name="external-link" size="sm" [decorative]="true" />
               <span class="truncate">{{ link }}</span>
             </a>
           }
@@ -78,7 +79,7 @@
     }
   </div>
 
-  <app-sharp-button drawer-footer variant="primary" size="sm" shape="sharp" (clicked)="viewAll()">
+  <app-sharp-button [buttonId]="'in-app-notification-notification-bell-btn-1'" drawer-footer variant="primary" size="sm" shape="sharp" (clicked)="viewAll()">
     {{ 'PLUGIN_IN_APP_NOTIFICATION_VIEW_ALL' | translate }}
   </app-sharp-button>
   </app-drawer>

@@ -32,6 +32,7 @@
               {{ data.secret_key }}
             </div>
             <app-sharp-button
+              [buttonId]="'mobile-setup-2fa-btn-1'"
               [fullWidth]="true"
               (clicked)="copySecret()"
             >
@@ -45,6 +46,7 @@
               {{ 'ACCOUNT_2FA_URI_LABEL' | translate:{ uri: data.qr_code_uri } }}
             </div>
             <app-sharp-button
+              [buttonId]="'mobile-setup-2fa-btn-2'"
               [fullWidth]="true"
               [variant]="buttonVariantSecondary"
               (clicked)="copyUri()"
@@ -56,8 +58,9 @@
           <!-- OTP confirmation -->
           <div class="border-t border-default pt-3 space-y-2">
             <div class="text-[11px] font-medium text-ink" [appTranslate]="'ACCOUNT_2FA_STEP_3'"></div>
-            <app-pin-input (changed)="otpCode.set($event)" [hasError]="!!errorMessage()" />
+            <app-pin-input [inputId]="'mobile-setup-2fa-pin-1'" (changed)="otpCode.set($event)" [hasError]="!!errorMessage()" />
             <app-sharp-button
+              [buttonId]="'mobile-setup-2fa-btn-3'"
               [fullWidth]="true"
               [loading]="loadingEnable()"
               (clicked)="handleEnable(otpCode())"
@@ -83,6 +86,7 @@
               }
             </div>
             <app-sharp-button
+              [buttonId]="'mobile-setup-2fa-btn-4'"
               [fullWidth]="true"
               [variant]="buttonVariantSecondary"
               (clicked)="copyBackupCodes()"
@@ -94,7 +98,7 @@
           <p class="text-[11px] text-muted" [appTranslate]="'ACCOUNT_2FA_ENABLED_NO_CODES'"></p>
         }
 
-        <app-sharp-button [fullWidth]="true" (clicked)="finish()">
+        <app-sharp-button [buttonId]="'mobile-setup-2fa-btn-5'" [fullWidth]="true" (clicked)="finish()">
           {{ 'ACCOUNT_2FA_BACKUP_CODES_SAVED' | translate }}
         </app-sharp-button>
       </div>

@@ -1,0 +1,43 @@
+npm http fetch GET 200 http://localhost:4873/@open-erp%2fcli 422ms (cache revalidated)
+npm http fetch GET 200 http://localhost:4873/@open-erp%2fui-sdk 161ms (cache revalidated)
+npm http fetch GET 200 http://localhost:4873/@angular%2fcommon 2699ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/@angular%2fcore 2412ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/@angular%2fcompiler 2614ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/rxjs 875ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/zone.js 447ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/@angular%2fforms 2327ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/@angular%2fplatform-browser 2715ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/@angular%2fanimations 2763ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/@angular%2frouter 589ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/@standard-schema%2fspec 456ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/tslib 645ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/tslib 658ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/tslib 663ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/tslib 668ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/tslib 669ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/tslib 237ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/zod 748ms (cache miss)
+npm http cache tslib@http://localhost:4873/tslib/-/tslib-2.9.1.tgz 0ms (cache hit)
+npm http cache @standard-schema/spec@http://localhost:4873/@standard-schema/spec/-/spec-1.1.0.tgz 0ms (cache hit)
+npm http cache zod@http://localhost:4873/zod/-/zod-4.6.7.tgz 0ms (cache hit)
+npm http cache @angular/router@http://localhost:4873/@angular/router/-/router-22.3.2.tgz 0ms (cache hit)
+npm http cache @angular/platform-browser@http://localhost:4873/@angular/platform-browser/-/platform-browser-22.3.2.tgz 0ms (cache hit)
+npm http cache rxjs@http://localhost:4873/rxjs/-/rxjs-7.8.2.tgz 0ms (cache hit)
+npm http cache @angular/forms@http://localhost:4873/@angular/forms/-/forms-22.3.2.tgz 0ms (cache hit)
+npm http cache @angular/core@http://localhost:4873/@angular/core/-/core-22.3.2.tgz 0ms (cache hit)
+npm http cache @angular/common@http://localhost:4873/@angular/common/-/common-22.3.2.tgz 0ms (cache hit)
+npm http cache @open-erp/cli@http://localhost:4873/@open-erp/cli/-/cli-0.1.0.tgz 0ms (cache hit)
+npm http cache @open-erp/ui-sdk@http://localhost:4873/@open-erp/ui-sdk/-/ui-sdk-0.1.0.tgz 0ms (cache hit)
+npm http fetch GET 200 http://localhost:4873/@angular/platform-browser/-/platform-browser-22.3.2.tgz 3807ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/@angular/router/-/router-22.3.2.tgz 4254ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/@angular/forms/-/forms-22.3.2.tgz 4749ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/@angular/core/-/core-22.3.2.tgz 13683ms (cache miss)
+npm http fetch GET 200 http://localhost:4873/@angular/common/-/common-22.3.2.tgz 177218ms (cache miss)
+
+added 11 packages in 3m
+
+=== resolved tarball URLs from package-lock.json ===
+node_modules/@open-erp/cli -> http://localhost:4873/@open-erp/cli/-/cli-0.1.0.tgz
+node_modules/@open-erp/ui-sdk -> http://localhost:4873/@open-erp/ui-sdk/-/ui-sdk-0.1.0.tgz
+node_modules/@angular/core -> http://localhost:4873/@angular/core/-/core-22.3.2.tgz
+node_modules/rxjs -> http://localhost:4873/rxjs/-/rxjs-7.8.2.tgz

@@ -4,7 +4,7 @@
       <h2 class="text-sm font-semibold">{{ 'ORGANIZATION_BRANCH_ASSIGNMENT_TITLE' | translate }}</h2>
       <p class="mt-1 text-[11px] text-muted">{{ 'ORGANIZATION_BRANCH_ASSIGNMENT_HINT' | translate }}</p>
     </div>
-    <app-sharp-button *appRequirePermission="'organization:branch-access:manage'" size="sm" shape="sharp" (clicked)="openCreate()">
+    <app-sharp-button [buttonId]="'organization-org-branch-access-btn-1'" *appRequirePermission="'organization:branch-access:manage'" size="sm" shape="sharp" (clicked)="openCreate()">
       + {{ 'ORGANIZATION_BRANCH_ASSIGNMENT_ASSIGN_BTN' | translate }}
     </app-sharp-button>
   </div>
@@ -36,12 +36,12 @@
             <td class="p-2">{{ item.branch_code || item.branch_id }}</td>
             <td class="p-2 text-center">
               @if (item.is_primary) {
-                <app-badge variant="info">{{ 'ORGANIZATION_MEMBER_PRIMARY' | translate }}</app-badge>
+                <app-badge [badgeId]="'organization-org-branch-access-badge-' + item.id + '-1'" variant="info">{{ 'ORGANIZATION_MEMBER_PRIMARY' | translate }}</app-badge>
               }
             </td>
             <td class="p-2 text-center">
               @if (item.can_manage) {
-                <app-badge variant="success">{{ 'ORGANIZATION_BRANCH_ASSIGNMENT_MANAGE_COL' | translate }}</app-badge>
+                <app-badge [badgeId]="'organization-org-branch-access-badge-' + item.id + '-2'" variant="success">{{ 'ORGANIZATION_BRANCH_ASSIGNMENT_MANAGE_COL' | translate }}</app-badge>
               }
             </td>
             <td class="p-2 text-end">
@@ -63,28 +63,34 @@
   </div>
 </section>
 
-<app-drawer [isOpen]="drawerOpen()" [title]="(editingId() ? 'COMMON_EDIT' : 'ORGANIZATION_BRANCH_ASSIGNMENT_ASSIGN_BTN') | translate"
+<app-drawer
+  [panelId]="'organization-org-branch-access-drw-1'" [isOpen]="drawerOpen()" [title]="(editingId() ? 'COMMON_EDIT' : 'ORGANIZATION_BRANCH_ASSIGNMENT_ASSIGN_BTN') | translate"
   width="w-screen max-w-xl" (close)="closeDrawer()">
   <div class="space-y-3">
-    <app-sharp-select [label]="'ORGANIZATION_USER_ASSIGN_USER' | translate" [required]="true"
+    <app-sharp-select
+      [inputId]="'organization-org-branch-access-sel-1'" [label]="'ORGANIZATION_USER_ASSIGN_USER' | translate" [required]="true"
       [options]="userOptions()" [value]="form.userId" (valueChange)="form.userId = $event" />
-    <app-sharp-select [label]="'ORGANIZATION_MEMBER_BRANCH' | translate" [required]="true"
+    <app-sharp-select
+      [inputId]="'organization-org-branch-access-sel-2'" [label]="'ORGANIZATION_MEMBER_BRANCH' | translate" [required]="true"
       [options]="branchOptions()" [value]="form.branchId" (valueChange)="form.branchId = $event" />
     <div class="grid gap-2 sm:grid-cols-2">
       <label class="flex min-h-10 items-center gap-2 text-[11px] font-medium">
-        <app-sharp-toggle [checked]="form.isPrimary" size="touch" [ariaLabel]="'ORGANIZATION_BRANCH_ASSIGNMENT_PRIMARY_BRANCH' | translate"
+        <app-sharp-toggle
+          [buttonId]="'organization-org-branch-access-tgl-1'" [checked]="form.isPrimary" size="touch" [ariaLabel]="'ORGANIZATION_BRANCH_ASSIGNMENT_PRIMARY_BRANCH' | translate"
           (checkedChange)="form.isPrimary = $event" />
         {{ 'ORGANIZATION_BRANCH_ASSIGNMENT_PRIMARY_BRANCH' | translate }}
       </label>
       <label class="flex min-h-10 items-center gap-2 text-[11px] font-medium">
-        <app-sharp-toggle [checked]="form.canManage" size="touch" [ariaLabel]="'ORGANIZATION_BRANCH_ASSIGNMENT_MANAGE_COL' | translate"
+        <app-sharp-toggle
+          [buttonId]="'organization-org-branch-access-tgl-2'" [checked]="form.canManage" size="touch" [ariaLabel]="'ORGANIZATION_BRANCH_ASSIGNMENT_MANAGE_COL' | translate"
           (checkedChange)="form.canManage = $event" />
         {{ 'ORGANIZATION_BRANCH_ASSIGNMENT_MANAGE_COL' | translate }}
       </label>
     </div>
     <div class="flex justify-end gap-2 border-t border-default pt-3">
-      <app-sharp-button variant="outline" size="sm" shape="sharp" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
-      <app-sharp-button size="sm" shape="sharp"
+      <app-sharp-button [buttonId]="'organization-org-branch-access-btn-2'" variant="outline" size="sm" shape="sharp" (clicked)="closeDrawer()">{{ 'COMMON_CANCEL' | translate }}</app-sharp-button>
+      <app-sharp-button
+        [buttonId]="'organization-org-branch-access-btn-3'" size="sm" shape="sharp"
         [disabled]="saving() || !form.userId || !form.branchId"
         (clicked)="save()">{{ 'COMMON_SAVE' | translate }}</app-sharp-button>
     </div>

@@ -1,0 +1,81 @@
+[WebServer] 
+[WebServer]   harness\runtime.bundle.js[WebServer]   2.1mb
+[WebServer] 
+[WebServer] Done in 156ms
+
+Running 6 tests using 4 workers
+
+  ok 4 [desktop-chromium] › tests\real-app.e2e.ts:42:3 › Sprint 19 real application smoke › serves the Angular shell with the stable root id and no horizontal overflow (1.8s)
+  ok 3 [mobile-chromium] › tests\real-app.e2e.ts:42:3 › Sprint 19 real application smoke › serves the Angular shell with the stable root id and no horizontal overflow (2.0s)
+  ok 2 [desktop-chromium] › tests\real-app.e2e.ts:53:3 › Sprint 19 real application smoke › exposes stable ids on the login form (2.2s)
+  x  1 [desktop-chromium] › tests\real-app.e2e.ts:70:3 › Sprint 19 real application smoke › logs in through stable ids and reaches the authenticated shell (3.2s)
+  x  5 [mobile-chromium] › tests\real-app.e2e.ts:70:3 › Sprint 19 real application smoke › logs in through stable ids and reaches the authenticated shell (3.4s)
+  ok 6 [mobile-chromium] › tests\real-app.e2e.ts:53:3 › Sprint 19 real application smoke › exposes stable ids on the login form (1.3s)
+
+
+  1) [desktop-chromium] › tests\real-app.e2e.ts:70:3 › Sprint 19 real application smoke › logs in through stable ids and reaches the authenticated shell 
+
+    Error: page.goto: net::ERR_FILE_NOT_FOUND at c:/Program%20Files/Git/settings/apps/form
+    Call log:
+      - navigating to "c:/Program%20Files/Git/settings/apps/form", waiting until "domcontentloaded"
+
+
+      31 |
+      32 | async function gotoShell(page: import('@playwright/test').Page, url: string): Promise<void> {
+    > 33 |   const response = await page.goto(url, { waitUntil: 'domcontentloaded' });
+         |                               ^
+      34 |   expect(response, `no response from ${url}`).not.toBeNull();
+      35 |   expect(response!.status()).toBeLessThan(400);
+      36 |   await page.waitForFunction((selector) => document.querySelector(selector) !== null, SHELL_ROOT);
+        at gotoShell (D:\Projects\open-erp\e2e\tests\real-app.e2e.ts:33:31)
+        at D:\Projects\open-erp\e2e\tests\real-app.e2e.ts:96:13
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\real-app.e2e.ts-Sprint-19--71ab5-hes-the-authenticated-shell-desktop-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\real-app.e2e.ts-Sprint-19--71ab5-hes-the-authenticated-shell-desktop-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\real-app.e2e.ts-Sprint-19--71ab5-hes-the-authenticated-shell-desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\real-app.e2e.ts-Sprint-19--71ab5-hes-the-authenticated-shell-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [mobile-chromium] › tests\real-app.e2e.ts:70:3 › Sprint 19 real application smoke › logs in through stable ids and reaches the authenticated shell 
+
+    Error: page.goto: net::ERR_FILE_NOT_FOUND at c:/Program%20Files/Git/settings/apps/form
+    Call log:
+      - navigating to "c:/Program%20Files/Git/settings/apps/form", waiting until "domcontentloaded"
+
+
+      31 |
+      32 | async function gotoShell(page: import('@playwright/test').Page, url: string): Promise<void> {
+    > 33 |   const response = await page.goto(url, { waitUntil: 'domcontentloaded' });
+         |                               ^
+      34 |   expect(response, `no response from ${url}`).not.toBeNull();
+      35 |   expect(response!.status()).toBeLessThan(400);
+      36 |   await page.waitForFunction((selector) => document.querySelector(selector) !== null, SHELL_ROOT);
+        at gotoShell (D:\Projects\open-erp\e2e\tests\real-app.e2e.ts:33:31)
+        at D:\Projects\open-erp\e2e\tests\real-app.e2e.ts:96:13
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\real-app.e2e.ts-Sprint-19--71ab5-hes-the-authenticated-shell-mobile-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\real-app.e2e.ts-Sprint-19--71ab5-hes-the-authenticated-shell-mobile-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\real-app.e2e.ts-Sprint-19--71ab5-hes-the-authenticated-shell-mobile-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\real-app.e2e.ts-Sprint-19--71ab5-hes-the-authenticated-shell-mobile-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-chromium] › tests\real-app.e2e.ts:70:3 › Sprint 19 real application smoke › logs in through stable ids and reaches the authenticated shell 
+    [mobile-chromium] › tests\real-app.e2e.ts:70:3 › Sprint 19 real application smoke › logs in through stable ids and reaches the authenticated shell 
+  4 passed (7.9s)

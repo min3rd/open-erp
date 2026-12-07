@@ -1,0 +1,26 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names                         |  Raw size | Estimated transfer size
+main.js             | main                          | 881.97 kB |               198.82 kB
+styles.css          | styles                        | 117.58 kB |                14.65 kB
+
+                    | Initial total                 | 999.55 kB |               213.47 kB
+
+Lazy chunk files    | Names                         |  Raw size | Estimated transfer size
+chunk-NQEJYGHW.js   | core                          |  18.19 kB |                 4.74 kB
+chunk-FPBBMBQU.js   | index                         |   4.30 kB |                 1.54 kB
+chunk-NQRWUEBO.js   | common                        |   3.29 kB |                 1.18 kB
+chunk-B6YOUP7W.js   | index                         |   2.76 kB |                 1.03 kB
+chunk-CBE7SUSQ.js   | router                        |   2.40 kB |               900 bytes
+chunk-LYWIGEMK.js   | forms                         |   2.05 kB |               743 bytes
+chunk-NHQFBODR.js   | plugin-shared-runtime-service |   1.71 kB |               622 bytes
+chunk-L4E5CSGD.js   | platform-browser              |   1.31 kB |               546 bytes
+chunk-UNCNEZHY.js   | http                          |   1.24 kB |               551 bytes
+
+Application bundle generation complete. [17.786 seconds] - 2026-12-07T03:57:00.295Z
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mbundle initial exceeded maximum budget. Budget 900.00 kB was not met by 99.55 kB with a total of 999.55 kB.[0m
+
+
+Output location: D:\Projects\open-erp\plugins\form\src\main\resources\META-INF\resources
+

@@ -4,6 +4,7 @@
     <div class="flex flex-wrap items-end gap-2">
       <div class="w-36">
         <app-sharp-select
+          [inputId]="'platform-users-platform-user-list-sel-1'"
           [label]="'PLATFORM_USER_COL_STATUS' | translate"
           [options]="statusOptions"
           [value]="statusFilter()"
@@ -12,6 +13,7 @@
       </div>
       <div class="w-56">
         <app-sharp-input
+          [inputId]="'platform-users-platform-user-list-inp-1'"
           [label]="'COMMON_SEARCH' | translate"
           [placeholder]="'PLATFORM_USER_SEARCH_PLACEHOLDER' | translate"
           [value]="keyword()"
@@ -19,8 +21,8 @@
           (keyup.enter)="applyFilters()"
         />
       </div>
-      <app-sharp-button (clicked)="applyFilters()">{{ 'COMMON_APPLY' | translate }}</app-sharp-button>
-      <app-sharp-button variant="secondary" (clicked)="resetFilters()">{{ 'COMMON_RESET' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-users-platform-user-list-btn-1'" (clicked)="applyFilters()">{{ 'COMMON_APPLY' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-users-platform-user-list-btn-2'" variant="secondary" (clicked)="resetFilters()">{{ 'COMMON_RESET' | translate }}</app-sharp-button>
     </div>
   </div>
 
@@ -37,7 +39,7 @@
     </div>
   }
 
-  <app-table [columns]="columns" [rows]="users()" [loading]="loading()" [contextMenuItems]="userContextMenu">
+  <app-table [tableId]="'platform-users-platform-user-list-tbl-1'" [columns]="columns" [rows]="users()" [loading]="loading()" [contextMenuItems]="userContextMenu">
     <ng-template let-u>
       <tr class="hover:bg-surface-muted align-top">
         <td class="px-2 py-1.5">
@@ -45,7 +47,7 @@
           <div class="text-[10px] font-mono text-muted">{{ u.email }}</div>
         </td>
         <td class="px-2 py-1.5">
-          <app-badge [variant]="statusVariant(u.status)">{{ ('PLATFORM_USER_STATUS_' + u.status) | translate }}</app-badge>
+          <app-badge [badgeId]="'platform-users-platform-user-list-badge-1'" [variant]="statusVariant(u.status)">{{ ('PLATFORM_USER_STATUS_' + u.status) | translate }}</app-badge>
         </td>
         <td class="px-2 py-1.5">
           <div>{{ u.tenant_name || '-' }}</div>
@@ -54,9 +56,9 @@
         <td class="px-2 py-1.5 text-[10px] font-mono text-muted">{{ formatDateTime(u.last_login_at) }}</td>
         <td class="px-2 py-1.5 text-center">
           @if (u.is_2fa_enabled) {
-            <app-badge variant="success">{{ 'COMMON_ENABLED' | translate }}</app-badge>
+            <app-badge [badgeId]="'platform-users-platform-user-list-badge-2'" variant="success">{{ 'COMMON_ENABLED' | translate }}</app-badge>
           } @else {
-            <app-badge variant="warning">{{ 'COMMON_DISABLED' | translate }}</app-badge>
+            <app-badge [badgeId]="'platform-users-platform-user-list-badge-3'" variant="warning">{{ 'COMMON_DISABLED' | translate }}</app-badge>
           }
         </td>
         <td class="px-2 py-1.5">
@@ -103,10 +105,10 @@
                 <span class="text-[11px] font-semibold uppercase text-amber-700 dark:text-amber-300">
                   {{ (confirmAction() === 'LOCK' ? 'PLATFORM_USER_LOCK_CONFIRM' : 'PLATFORM_USER_UNLOCK_CONFIRM') | translate }}
                 </span>
-                <app-sharp-button [loading]="confirmSaving()" (clicked)="submitConfirm()">
+                <app-sharp-button [buttonId]="'platform-users-platform-user-list-btn-3'" [loading]="confirmSaving()" (clicked)="submitConfirm()">
                   {{ 'COMMON_CONFIRM' | translate }}
                 </app-sharp-button>
-                <app-sharp-button variant="secondary" (clicked)="cancelConfirm()">
+                <app-sharp-button [buttonId]="'platform-users-platform-user-list-btn-4'" variant="secondary" (clicked)="cancelConfirm()">
                   {{ 'COMMON_CANCEL' | translate }}
                 </app-sharp-button>
               </div>
@@ -118,6 +120,7 @@
   </app-table>
 
   <app-pagination
+    [paginationId]="'platform-users-platform-user-list-pag-1'"
     [page]="page()"
     [size]="size()"
     [totalItems]="totalItems()"

@@ -102,7 +102,7 @@ public class AuthServiceTest {
         failVerify.email = req.email;
         failVerify.otpCode = "000000";
         ApiException ex = Assertions.assertThrows(ApiException.class, () -> authService.verifyEmail(failVerify));
-        Assertions.assertEquals(ErrorCode.AUTH_OTP_INVALID_OR_EXPIRED, ex.getErrorCode());
+        Assertions.assertEquals(ErrorCode.AUTH_OTP_INVALID_OR_EXPIRED.name(), ex.getErrorCode());
 
         VerifyEmailRequest successVerify = new VerifyEmailRequest();
         successVerify.email = req.email;
@@ -127,7 +127,7 @@ public class AuthServiceTest {
         authService.registerPersonal(req);
 
         ApiException ex = Assertions.assertThrows(ApiException.class, () -> authService.registerPersonal(req));
-        Assertions.assertEquals(ErrorCode.AUTH_EMAIL_ALREADY_EXISTS, ex.getErrorCode());
+        Assertions.assertEquals(ErrorCode.AUTH_EMAIL_ALREADY_EXISTS.name(), ex.getErrorCode());
         Assertions.assertEquals(409, ex.getHttpStatus());
     }
 
@@ -166,8 +166,34 @@ public class AuthServiceTest {
         duplicateReq.admin.fullName = "Admin 2";
 
         ApiException ex = Assertions.assertThrows(ApiException.class, () -> authService.registerBusiness(duplicateReq));
-        Assertions.assertEquals(ErrorCode.AUTH_TENANT_SLUG_DUPLICATE, ex.getErrorCode());
+        Assertions.assertEquals(ErrorCode.AUTH_TENANT_SLUG_DUPLICATE.name(), ex.getErrorCode());
         Assertions.assertEquals(409, ex.getHttpStatus());
+    }
+
+    @Test
+    @DisplayName("BUG-301: registerBusiness binds the new tenant GUC before RLS-protected provisioning")
+    public void testBusinessRegistrationBindsTenantGucForRls() {
+        BusinessRegisterRequest req = new BusinessRegisterRequest();
+        req.tenant = new BusinessRegisterRequest.TenantInfo();
+        req.tenant.name = "Công ty RLS";
+        req.tenant.slug = "cong-ty-rls-" + java.util.UUID.randomUUID().toString().substring(0, 8);
+        req.tenant.currency = "VND";
+        req.admin = new BusinessRegisterRequest.AdminInfo();
+        req.admin.fullName = "RLS Admin";
+        req.admin.email = "rls-" + java.util.UUID.randomUUID() + "@example.invalid";
+        req.admin.password = "RlsP@ss123";
+
+        BusinessRegisterResponse result = QuarkusTransaction.requiringNew().call(() -> {
+            entityManager.createNativeQuery("SET LOCAL ROLE openerp_app").executeUpdate();
+            return authService.registerBusiness(req);
+        });
+
+        long policies = QuarkusTransaction.requiringNew().call(() -> ((Number) entityManager
+            .createNativeQuery("SELECT count(*) FROM role_data_policies WHERE tenant_id = ?1")
+            .setParameter(1, java.util.UUID.fromString(result.tenantId()))
+            .getSingleResult()).longValue());
+        Assertions.assertTrue(policies > 0,
+            "registerBusiness must set the tenant GUC so RLS-protected policies can be inserted");
     }
 
     @Test
@@ -191,11 +217,11 @@ public class AuthServiceTest {
 
         for (int i = 0; i < 5; i++) {
             ApiException ex = Assertions.assertThrows(ApiException.class, () -> authService.login(wrongReq, "Chrome", "127.0.0.1"));
-            Assertions.assertEquals(ErrorCode.AUTH_INVALID_CREDENTIALS, ex.getErrorCode());
+            Assertions.assertEquals(ErrorCode.AUTH_INVALID_CREDENTIALS.name(), ex.getErrorCode());
         }
 
         ApiException lockedEx = Assertions.assertThrows(ApiException.class, () -> authService.login(wrongReq, "Chrome", "127.0.0.1"));
-        Assertions.assertEquals(ErrorCode.AUTH_ACCOUNT_LOCKED, lockedEx.getErrorCode());
+        Assertions.assertEquals(ErrorCode.AUTH_ACCOUNT_LOCKED.name(), lockedEx.getErrorCode());
         Assertions.assertEquals(423, lockedEx.getHttpStatus());
 
         User user = User.findByEmail(reg.email);
@@ -246,7 +272,7 @@ public class AuthServiceTest {
 
         ApiException lockedEx = Assertions.assertThrows(ApiException.class,
             () -> authService.login(correctReq, "Chrome", "127.0.0.1"));
-        Assertions.assertEquals(ErrorCode.AUTH_ACCOUNT_LOCKED, lockedEx.getErrorCode());
+        Assertions.assertEquals(ErrorCode.AUTH_ACCOUNT_LOCKED.name(), lockedEx.getErrorCode());
         Assertions.assertEquals(423, lockedEx.getHttpStatus());
 
         // Rút ngắn TTL khóa để mô phỏng hết hạn khóa 15 phút mà không phải chờ thật
@@ -324,7 +350,7 @@ public class AuthServiceTest {
         authService.logout(user.id, loginRes.sessionId(), accessJwt.getTokenID(), 900);
 
         ApiException ex = Assertions.assertThrows(ApiException.class, () -> authService.refresh(loginRes.refreshToken()));
-        Assertions.assertEquals(ErrorCode.AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED, ex.getErrorCode());
+        Assertions.assertEquals(ErrorCode.AUTH_REFRESH_TOKEN_INVALID_OR_REVOKED.name(), ex.getErrorCode());
         Assertions.assertEquals(401, ex.getHttpStatus());
     }
 
@@ -340,7 +366,7 @@ public class AuthServiceTest {
         authService.resendVerification(reg.email);
 
         ApiException ex = Assertions.assertThrows(ApiException.class, () -> authService.resendVerification(reg.email));
-        Assertions.assertEquals(ErrorCode.AUTH_OTP_RESEND_TOO_SOON, ex.getErrorCode());
+        Assertions.assertEquals(ErrorCode.AUTH_OTP_RESEND_TOO_SOON.name(), ex.getErrorCode());
         Assertions.assertEquals(429, ex.getHttpStatus());
         Assertions.assertTrue(ex.getParams().containsKey("retry_after"));
     }

@@ -5,7 +5,7 @@
       @if (lastUpdated()) {
         <span>{{ 'PLATFORM_HEALTH_LAST_UPDATED' | translate }}: {{ lastUpdated() }}</span>
       }
-      <app-sharp-button variant="secondary" size="sm" [loading]="loading()" (clicked)="load()">
+      <app-sharp-button [buttonId]="'platform-health-platform-health-btn-1'" variant="secondary" size="sm" [loading]="loading()" (clicked)="load()">
         {{ 'COMMON_REFRESH' | translate }}
       </app-sharp-button>
     </div>
@@ -23,22 +23,22 @@
         <div class="text-[10px] uppercase tracking-wider text-muted">{{ 'PLATFORM_HEALTH_SYSTEM_STATUS' | translate }}</div>
         <div class="text-lg font-bold font-mono">{{ ('HEALTH_STATUS_' + h.system_status) | translate }}</div>
       </div>
-      <app-badge [variant]="systemVariant(h.system_status)">{{ ('HEALTH_STATUS_' + h.system_status) | translate }}</app-badge>
+      <app-badge [badgeId]="'platform-health-platform-health-badge-1'" [variant]="systemVariant(h.system_status)">{{ ('HEALTH_STATUS_' + h.system_status) | translate }}</app-badge>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
       <div class="rounded-container border border-default bg-surface p-2.5 space-y-1.5">
         <div class="flex items-center justify-between">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'PLATFORM_HEALTH_DB' | translate }}</span>
-          <app-badge [variant]="subsystemVariant(h.database.primary)">{{ h.database.primary }}</app-badge>
+          <app-badge [badgeId]="'platform-health-platform-health-badge-2'" [variant]="subsystemVariant(h.database.primary)">{{ h.database.primary }}</app-badge>
         </div>
         <div class="flex justify-between text-[11px]">
           <span class="text-muted">{{ 'PLATFORM_HEALTH_PRIMARY' | translate }}</span>
-          <app-badge [variant]="subsystemVariant(h.database.primary)">{{ h.database.primary }}</app-badge>
+          <app-badge [badgeId]="'platform-health-platform-health-badge-3'" [variant]="subsystemVariant(h.database.primary)">{{ h.database.primary }}</app-badge>
         </div>
         <div class="flex justify-between text-[11px]">
           <span class="text-muted">{{ 'PLATFORM_HEALTH_REPLICA' | translate }}</span>
-          <app-badge [variant]="subsystemVariant(h.database.replica)">{{ h.database.replica }}</app-badge>
+          <app-badge [badgeId]="'platform-health-platform-health-badge-4'" [variant]="subsystemVariant(h.database.replica)">{{ h.database.replica }}</app-badge>
         </div>
         <div class="flex justify-between text-[11px] font-mono">
           <span class="text-muted">{{ 'PLATFORM_HEALTH_LAG' | translate }}</span>
@@ -53,7 +53,7 @@
       <div class="rounded-container border border-default bg-surface p-2.5 space-y-1.5">
         <div class="flex items-center justify-between">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'PLATFORM_HEALTH_REDIS' | translate }}</span>
-          <app-badge [variant]="subsystemVariant(h.redis.status)">{{ h.redis.status }}</app-badge>
+          <app-badge [badgeId]="'platform-health-platform-health-badge-5'" [variant]="subsystemVariant(h.redis.status)">{{ h.redis.status }}</app-badge>
         </div>
         <div class="flex justify-between text-[11px] font-mono">
           <span class="text-muted">{{ 'PLATFORM_HEALTH_MEMORY' | translate }}</span>
@@ -68,7 +68,7 @@
       <div class="rounded-container border border-default bg-surface p-2.5 space-y-1.5">
         <div class="flex items-center justify-between">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'PLATFORM_HEALTH_KAFKA' | translate }}</span>
-          <app-badge [variant]="subsystemVariant(h.kafka.status)">{{ h.kafka.status }}</app-badge>
+          <app-badge [badgeId]="'platform-health-platform-health-badge-6'" [variant]="subsystemVariant(h.kafka.status)">{{ h.kafka.status }}</app-badge>
         </div>
         <div class="flex justify-between text-[11px] font-mono">
           <span class="text-muted">{{ 'PLATFORM_HEALTH_CLUSTER' | translate }}</span>

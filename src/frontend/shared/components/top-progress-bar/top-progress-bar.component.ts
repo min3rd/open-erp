@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { LoadingService } from '../../services/loading.service';
 
 /**
@@ -46,6 +46,8 @@ import { LoadingService } from '../../services/loading.service';
   `]
 })
 export class TopProgressBarComponent {
+  /** Stable id forwarded to the progress track when visible. */
+  hostId = input<string>('');
   private loadingService = inject(LoadingService);
   readonly loading = this.loadingService.loading;
 }

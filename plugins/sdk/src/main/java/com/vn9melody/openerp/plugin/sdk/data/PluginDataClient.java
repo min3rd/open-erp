@@ -23,6 +23,15 @@ import io.grpc.netty.shaded.io.grpc.netty.GrpcSslContexts;
 import io.grpc.netty.shaded.io.grpc.netty.NettyChannelBuilder;
 import io.grpc.netty.shaded.io.netty.handler.ssl.SslContext;
 import io.grpc.stub.MetadataUtils;
+import io.opentelemetry.api.GlobalOpenTelemetry;
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.api.trace.SpanKind;
+import io.opentelemetry.api.trace.StatusCode;
+import io.opentelemetry.api.trace.Tracer;
+import io.opentelemetry.context.Context;
+import io.opentelemetry.context.Scope;
+import io.opentelemetry.context.propagation.TextMapSetter;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.ContextNotActiveException;
@@ -58,6 +67,13 @@ public class PluginDataClient {
             Metadata.Key.of("x-scope", Metadata.ASCII_STRING_MARSHALLER);
     private static final Metadata.Key<String> ERROR_CODE =
             Metadata.Key.of("x-error-code", Metadata.ASCII_STRING_MARSHALLER);
+    private static final String INSTRUMENTATION_NAME = "com.vn9melody.openerp.plugin.sdk.data";
+    /** Injects the W3C traceparent into gRPC metadata so gateway spans join the plugin trace. */
+    private static final TextMapSetter<Metadata> METADATA_SETTER = (metadata, key, value) -> {
+        if (metadata != null && key != null && value != null) {
+            metadata.put(Metadata.Key.of(key, Metadata.ASCII_STRING_MARSHALLER), value);
+        }
+    };
 
     @Inject
     TenantContext tenantContext;
@@ -120,11 +136,18 @@ public class PluginDataClient {
         if (params != null) {
             params.forEach((key, value) -> request.putParams(key, toValue(value)));
         }
-        try {
-            ExecuteResponse response = stub().execute(request.build());
+        Metadata metadata = metadata();
+        Span span = clientSpan("plugin.data.gateway.Execute", "Execute", queryId, metadata);
+        try (Scope ignored = span.makeCurrent()) {
+            injectTraceContext(metadata);
+            ExecuteResponse response = stub(metadata).execute(request.build());
             return new PluginQueryResult(rows(response), response.getTotalRows(), response.getAffectedRows());
         } catch (StatusRuntimeException e) {
+            span.recordException(e);
+            span.setStatus(StatusCode.ERROR, e.getStatus().getCode().name());
             throw mapError(queryId, e);
+        } finally {
+            span.end();
         }
     }
 
@@ -151,19 +174,52 @@ public class PluginDataClient {
             if (statement.params() != null) {
                 statement.params().forEach((key, value) -> item.putParams(key, toValue(value)));
             }
-            request.addStatements(item);        }
-        try {
-            ExecuteBatchResponse response = stub().executeBatch(request.build());
+            request.addStatements(item);
+        }
+        Metadata metadata = metadata();
+        Span span = clientSpan("plugin.data.gateway.ExecuteBatch", "ExecuteBatch", "__batch__", metadata);
+        try (Scope ignored = span.makeCurrent()) {
+            injectTraceContext(metadata);
+            ExecuteBatchResponse response = stub(metadata).executeBatch(request.build());
             return response.getStatementsList().stream()
                     .map(item -> new PluginQueryResult(rows(item), item.getTotalRows(), item.getAffectedRows()))
                     .toList();
         } catch (StatusRuntimeException e) {
+            span.recordException(e);
+            span.setStatus(StatusCode.ERROR, e.getStatus().getCode().name());
             throw mapError("__batch__", e);
+        } finally {
+            span.end();
         }
     }
 
-    private PluginDataServiceGrpc.PluginDataServiceBlockingStub stub() {
-        Metadata metadata = metadata();
+    private Span clientSpan(String name, String method, String queryId, Metadata metadata) {
+        var builder = tracer().spanBuilder(name)
+                .setSpanKind(SpanKind.CLIENT)
+                .setAttribute("rpc.system", "grpc")
+                .setAttribute("rpc.service", "openerp.plugin.data.v1.PluginDataService")
+                .setAttribute("rpc.method", method)
+                .setAttribute("plugin_key", pluginKey)
+                .setAttribute("query_id", queryId);
+        String tenantId = metadata.get(TENANT_ID);
+        if (tenantId != null && !tenantId.isBlank()) {
+            builder.setAttribute("tenant_id", tenantId);
+        }
+        return builder.startSpan();
+    }
+
+    /** OTel is optional: without the SDK GlobalOpenTelemetry is a no-op. */
+    private static Tracer tracer() {
+        OpenTelemetry openTelemetry = GlobalOpenTelemetry.get();
+        return openTelemetry.getTracer(INSTRUMENTATION_NAME);
+    }
+
+    private static void injectTraceContext(Metadata metadata) {
+        GlobalOpenTelemetry.get().getPropagators().getTextMapPropagator()
+                .inject(Context.current(), metadata, METADATA_SETTER);
+    }
+
+    private PluginDataServiceGrpc.PluginDataServiceBlockingStub stub(Metadata metadata) {
         return PluginDataServiceGrpc.newBlockingStub(channel())
                 .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(metadata))
                 .withDeadlineAfter(deadlineMs, TimeUnit.MILLISECONDS);

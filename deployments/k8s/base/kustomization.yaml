@@ -5,3 +5,6 @@ resources:
   - backend-deployment.yaml
   - web-deployment.yaml
   - ingress.yaml
+  - pgbouncer-configmap.yaml
+  - pgbouncer-deployment.yaml
+  - pgbouncer-service.yaml

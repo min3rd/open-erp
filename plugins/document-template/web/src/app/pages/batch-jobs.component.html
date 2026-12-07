@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-center gap-2">
       <span class="text-xs font-semibold">{{ 'doctpl.batch.title' | translate }}</span>
       <div class="relative min-w-[150px] flex-1">
-        <app-icon name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
+        <app-icon [hostId]="'document-template-batch-jobs-icon-1'" name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
         <input id="doctpl-batch-search" type="search" class="h-10 w-full border border-default bg-surface ps-7 pe-2 text-xs sm:h-8"
                [placeholder]="'doctpl.searchBatches' | translate" [attr.aria-label]="'doctpl.searchBatches' | translate"
                [value]="search()" (input)="onSearch($any($event.target).value)" (change)="onSearchCommit()">
@@ -20,12 +20,12 @@
               class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
               [title]="'doctpl.action.refresh' | translate" [attr.aria-label]="'doctpl.action.refresh' | translate"
               (click)="load()">
-        <app-icon name="refresh-cw" size="xs"></app-icon>
+        <app-icon [hostId]="'document-template-batch-jobs-icon-2'" name="refresh-cw" size="xs"></app-icon>
       </button>
       <button id="doctpl-batch-btn-new" type="button"
               class="inline-flex min-h-10 min-w-10 items-center justify-center gap-1 border border-accent bg-accent px-2 text-xs font-medium text-accent-contrast"
               [title]="'doctpl.action.newBatch' | translate" (click)="openCreate()">
-        <app-icon name="plus" size="xs"></app-icon>
+        <app-icon [hostId]="'document-template-batch-jobs-icon-3'" name="plus" size="xs"></app-icon>
         <span class="hidden sm:inline">{{ 'doctpl.action.newBatch' | translate }}</span>
       </button>
     </div>
@@ -69,7 +69,7 @@
                         class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:min-h-8 sm:min-w-8"
                         [title]="'doctpl.tooltip.table.rowActions' | translate" [attr.aria-label]="'COMMON_ACTIONS' | translate"
                         (click)="$event.stopPropagation(); rowActions(row)">
-                  <app-icon name="more-vertical" size="sm"></app-icon>
+                  <app-icon [hostId]="'document-template-batch-jobs-icon-' + column.key + '-4'" name="more-vertical" size="sm"></app-icon>
                 </button>
               </td>
             } @else {
@@ -84,7 +84,7 @@
     <app-pagination [paginationId]="'doctpl-batch-pagination'" [page]="page()" [size]="size()" [totalItems]="total()" [totalPages]="totalPages()"
                     [pageSizeOptions]="pageSizeOptions" (pageChange)="onPage($event)" (pageSizeChange)="onSize($event)"></app-pagination>
   </footer>
-  <app-context-menu></app-context-menu>
+  <app-context-menu [panelId]="'document-template-batch-jobs-ctx-1'"></app-context-menu>
 </section>
 
 <app-drawer [panelId]="'doctpl-batch-create-drawer'" [isOpen]="createOpen()" [title]="'doctpl.drawer.newBatch' | translate" width="w-screen max-w-lg"
@@ -131,13 +131,13 @@
   @if (selected(); as job) {
     <div class="min-h-0 flex-1 overflow-auto p-3">
       <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
-        <app-badge [variant]="statusVariant(job.status)">{{ job.status | doctplLabel:'batch_status' }}</app-badge>
+        <app-badge [badgeId]="'document-template-batch-jobs-badge-1'" [variant]="statusVariant(job.status)">{{ job.status | doctplLabel:'batch_status' }}</app-badge>
         <span class="font-mono text-[11px]" [title]="jobIdShort(job)">{{ jobIdShort(job) }}</span>
         <span class="text-muted">{{ job.processed_count }}/{{ job.total_count }}</span>
         <button [id]="'doctpl-batch-errors-download'" type="button"
                 class="ms-auto inline-flex min-h-10 items-center gap-1 border border-default px-1.5 text-[10px] sm:min-h-7"
                 (click)="download(job)">
-          <app-icon name="download" size="xs"></app-icon>
+          <app-icon [hostId]="'document-template-batch-jobs-icon-5'" name="download" size="xs"></app-icon>
           {{ 'doctpl.action.download' | translate }}
         </button>
       </div>
@@ -157,7 +157,8 @@
                     <span>{{ item.label }}</span>
                   } @else if (item.recordId) {
                     <span [title]="errorRecordTitle(item)">{{ 'doctpl.common.none' | translate }}</span>
-                    <app-icon name="info" size="xs" class="ms-1 text-muted"
+                    <app-icon
+                      [hostId]="'document-template-batch-jobs-icon-' + $index + '-6'" name="info" size="xs" class="ms-1 text-muted"
                               [title]="'doctpl.tooltip.batch.record' | translate"
                               [attr.aria-label]="'doctpl.tooltip.batch.record' | translate"></app-icon>
                     <button [id]="'doctpl-batch-errors-copy-record-' + $index" type="button"
@@ -165,7 +166,7 @@
                             [title]="'doctpl.common.copyTechnicalId' | translate"
                             [attr.aria-label]="'doctpl.common.copyTechnicalId' | translate"
                             (click)="copyErrorRecord(item)">
-                      <app-icon name="copy" size="xs"></app-icon>
+                      <app-icon [hostId]="'document-template-batch-jobs-icon-' + $index + '-7'" name="copy" size="xs"></app-icon>
                     </button>
                   } @else {
                     <span>{{ item.key }}</span>

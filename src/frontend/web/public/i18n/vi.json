@@ -1960,6 +1960,8 @@
   "TENANT_STATUS_PENDING_DELETION": "Chờ xóa",
   "TENANT_STATUS_SUSPENDED": "Tạm ngưng",
   "TENANT_STATUS_TRIAL": "Dùng thử",
+  "TENANT_CONTEXT_INVALID": "Ngữ cảnh khách thuê không hợp lệ",
+  "TENANT_CONTEXT_REQUIRED": "Cần có ngữ cảnh khách thuê",
   "TENANT_SUSPENDED": "Khách thuê đang bị tạm ngưng hoạt động",
   "THEME_AMBER": "Hổ phách",
   "THEME_DARK": "Tối",
@@ -4746,5 +4748,10 @@
   "doctpl.tooltip.batch.record": "Mã chứng từ rút gọn; sao chép để lấy ID đầy đủ",
   "doctpl.verify.sourceStatus.PUBLISHED": "Đã phát hành",
   "doctpl.error.DOCTPL_QR_TOKEN_INVALID": "Mã QR không hợp lệ",
-  "doctpl.error.DOCTPL_TEMPLATE_NOT_PUBLISHED": "Mẫu tài liệu chưa được phát hành"
+  "doctpl.error.DOCTPL_TEMPLATE_NOT_PUBLISHED": "Mẫu tài liệu chưa được phát hành",
+  "PLUGIN_ROUTE_PAYLOAD_INVALID": "Dữ liệu điều hướng của plugin không hợp lệ",
+  "PLUGIN_ROUTE_PAYLOAD_UNSUPPORTED": "Phiên bản dữ liệu điều hướng của plugin không được hỗ trợ",
+  "PLUGIN_ROUTE_PATH_FORBIDDEN": "Đường dẫn điều hướng của plugin không được phép",
+  "PLUGIN_ROUTE_PLUGIN_MISMATCH": "Điều hướng không thuộc plugin đang mở",
+  "PLUGIN_RUNTIME_VERSION_MISMATCH": "Phiên bản framework của plugin không tương thích với host"
 }

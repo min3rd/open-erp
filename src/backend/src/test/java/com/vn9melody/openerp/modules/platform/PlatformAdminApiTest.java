@@ -149,7 +149,7 @@ public class PlatformAdminApiTest {
         withAdmin("POST", ADMINS_PATH, Map.of("email", newEmail, "role", "NOT_A_ROLE"))
             .then()
             .statusCode(400)
-            .body("code", equalTo(ErrorCode.VALIDATION_INVALID));
+            .body("code", equalTo(ErrorCode.VALIDATION_INVALID.name()));
     }
 
     @Test

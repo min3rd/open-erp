@@ -11,8 +11,10 @@ import {
 import {
   PluginHostScreen,
   PluginHostService,
+  PluginRouteChangePayload,
   PluginWebComponentLoaderComponent,
   TranslatePipe,
+  pluginRouteHref,
 } from '@shared';
 import { PluginContextService } from '../../../core/plugin-context.service';
 
@@ -39,6 +41,8 @@ export class PluginScreenPage implements OnInit {
   readonly screen = signal<PluginHostScreen | null>(null);
   readonly loading = signal(true);
   readonly failed = signal(false);
+  /** Plugin-internal route kept in sync through `op:route-change`. */
+  readonly pluginRoute = signal<string>('');
 
   async ngOnInit(): Promise<void> {
     const pluginKey = this.route.snapshot.paramMap.get('pluginKey') ?? '';
@@ -53,6 +57,26 @@ export class PluginScreenPage implements OnInit {
 
   onNavigate(path: string): void {
     this.pluginContext.navigate(path);
+  }
+
+  onRouteChange(payload: PluginRouteChangePayload): void {
+    const href = pluginRouteHref(payload);
+    if (href) {
+      this.pluginRoute.set(href.startsWith('/') ? href : `/${href}`);
+    }
+  }
+
+  /** Shadow isolation declared by the manifest or the entry query fallback. */
+  screenIsolation(): 'shadow' | 'light' {
+    if (!this.host.shadowDomEnabled()) {
+      return 'light';
+    }
+    const screen = this.screen();
+    if (screen?.isolation === 'shadow') {
+      return 'shadow';
+    }
+    const entry = screen?.entry ?? '';
+    return entry.includes('isolation=shadow') ? 'shadow' : 'light';
   }
 
   retry(): void {

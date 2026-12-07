@@ -29,6 +29,7 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.resteasy.reactive.server.multipart.FormValue;
 import org.jboss.resteasy.reactive.server.multipart.MultipartFormDataInput;
 
@@ -47,7 +48,13 @@ import java.util.UUID;
 @Consumes(MediaType.APPLICATION_JSON)
 public class OfficeDocumentResource {
 
-    private static final int MAX_UPLOAD_READ_BYTES = 25 * 1024 * 1024;
+    /**
+     * Sprint 19 G7: the old hardcoded 25 MB limit is now deployment config.
+     * Keep `quarkus.http.limits.max-body-size` at or above this value
+     * (application.properties links both to environment variables).
+     */
+    @ConfigProperty(name = "office.upload.max-bytes", defaultValue = "104857600")
+    int maxUploadBytes;
 
     @Inject
     OfficeDocumentService service;
@@ -134,7 +141,7 @@ public class OfficeDocumentResource {
         FormValue file = firstFile(input);
         byte[] bytes;
         try (InputStream content = file.getFileItem().getInputStream()) {
-            bytes = readBounded(content, MAX_UPLOAD_READ_BYTES);
+            bytes = readBounded(content);
         } catch (IOException e) {
             throw new ApiException(400, OfficeErrorCode.OFFICE_FILE_REQUIRED, "Cannot read the uploaded file",
                     Map.of(OfficeResponseKey.FIELD.key(), "file"));
@@ -184,7 +191,8 @@ public class OfficeDocumentResource {
                 service.delete(id));
     }
 
-    private static byte[] readBounded(InputStream input, int maxBytes) throws IOException {
+    private byte[] readBounded(InputStream input) throws IOException {
+        int maxBytes = maxUploadBytes > 0 ? maxUploadBytes : 104857600;
         ByteArrayOutputStream out = new ByteArrayOutputStream(Math.min(64 * 1024, maxBytes));
         byte[] buf = new byte[8192];
         int total = 0;
@@ -194,7 +202,7 @@ public class OfficeDocumentResource {
             if (total > maxBytes) {
                 throw new ApiException(400, OfficeErrorCode.OFFICE_FILE_TOO_LARGE,
                         "Office file is too large",
-                        Map.of(OfficeResponseKey.MAX_MB.key(), 25));
+                        Map.of(OfficeResponseKey.MAX_MB.key(), Math.max(1, (int) Math.ceil(maxBytes / (1024.0 * 1024.0)))));
             }
             out.write(buf, 0, n);
         }

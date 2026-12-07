@@ -1,0 +1,18 @@
+== started: 2026-12-07T13:09:03+07:00
+== node: v24.15.0
+== npm: 11.12.1
+== web lockfileVersion: 3
+== command: npm ci --prefix src/frontend/web
+
+added 357 packages, and audited 358 packages in 19m
+
+104 packages are looking for funding
+  run `npm fund` for details
+
+15 vulnerabilities (5 moderate, 7 high, 3 critical)
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+== npm ci exit: 0

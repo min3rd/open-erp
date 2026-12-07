@@ -1,0 +1,55 @@
+AC-S19-24 Node/package/CI sync + real npm ci - verification summary
+====================================================================
+Run start: 2026-12-07T13:08:29+07:00
+Host: Windows 10 Pro 10.0.19045, Git Bash, D:\Projects\open-erp
+Baseline: develop e6be3e9d + uncommitted working tree
+Node: v24.15.0
+npm: 11.12.1
+
+PINS
+----
+.nvmrc: 24.15.0 (untracked file created before this run)
+.node-version: 24.15.0 (new)
+Root package.json engines: ^22.22.3 || ^24.15.0 || >=26.0.0; packageManager npm@11.12.1
+web/mobile/CLI package.json: same engines and packageManager
+Lockfiles (all lockfileVersion 3; packages[""].engines = ^22.22.3 || ^24.15.0 || >=26.0.0):
+- src/frontend/web/package-lock.json
+- src/frontend/mobile/package-lock.json
+- tools/open-erp-cli/package-lock.json
+e2e/package-lock.json: lockfileVersion 3 (used by CI npm ci), no engines field
+Result: no engines/packageManager/lockfile mismatch found; no manifest or lockfile edits made.
+
+CI
+--
+deployments/k8s/smoke/ci/sprint19-smoke.yml
+- e2e job: actions/setup-node@v4 node-version 24.15.0 (was 24); cache e2e/package-lock.json; npm ci
+- k8s-smoke job: actions/setup-node@v4 node-version 24.15.0 (was 24)
+YAML parse check: jobs = e2e, k8s-smoke; both pins read back as 24.15.0.
+
+COMMANDS (sequential, raw logs)
+-------------------------------
+CLI:
+  npm ci --prefix tools/open-erp-cli        -> exit 0; "up to date, audited 1 package in 729ms"; 0 vulnerabilities
+  npm --prefix tools/open-erp-cli test      -> exit 0; tests 11, pass 11, fail 0, cancelled 0, skipped 0
+WEB:
+  npm ci --prefix src/frontend/web          -> exit 0; "added 357 packages, and audited 358 packages in 19m"
+  npm --prefix src/frontend/web run build   -> exit 0; initial total 896.97 kB; budget warning 800 kB exceeded by 96.97 kB
+MOBILE:
+  npm ci --prefix src/frontend/mobile       -> exit 0; "added 534 packages, and audited 535 packages in 11m"
+  npm --prefix src/frontend/mobile run build -> exit 0; initial total 1.29 MB; budget warnings (1.10 MB budget; office-viewer.page.css 7.66 kB vs 4 kB)
+npm audit summaries emitted by npm ci (pre-existing dependency advisories, not remediated by this AC):
+  web: 15 vulnerabilities (5 moderate, 7 high, 3 critical)
+  mobile: 28 vulnerabilities (3 low, 8 moderate, 13 high, 4 critical)
+
+FILES CHANGED BY THIS WORK ORDER
+--------------------------------
+deployments/k8s/smoke/ci/sprint19-smoke.yml (both Node pins 24 -> 24.15.0)
+.node-version (new, 24.15.0)
+docs/sprints/sprint_19_platform_hardening/08_testing/evidence/s19-ac24-*.log (this summary + 6 command logs)
+No Angular source, manifest, or lockfile changes.
+
+LIMITATIONS / NOTES
+-------------------
+- Host npm ci rewrote host src/frontend/web/node_modules and src/frontend/mobile/node_modules; running dev containers use separate named volumes and are unaffected.
+- Web npm ci took 19m because another agent started "ng build office-webapp-plugin" at 13:20 during the install. It still exited 0, and the web build was rerun afterward with exit 0.
+- .nvmrc, .node-version, the CI workflow template, and tools/open-erp-cli/package-lock.json are untracked in git; PM/user must commit them.

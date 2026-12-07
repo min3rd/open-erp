@@ -1,4 +1,4 @@
-<div class="flex h-full min-h-0 flex-col overflow-hidden">
+<div id="catalog-admin-screen" class="flex h-full min-h-0 flex-col overflow-hidden">
   <!-- Header -->
   <div class="mx-2 mt-2 flex shrink-0 flex-wrap items-start justify-between gap-2 bg-surface pb-1">
     <div>
@@ -12,6 +12,7 @@
     <div class="flex flex-wrap items-center gap-1">
       @if (!readOnly) {
         <button
+          id="catalog-admin-import-export"
           type="button"
           class="px-2 py-1 text-[11px] border border-default hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed"
           [disabled]="!selectedType() && !items().length"
@@ -20,6 +21,7 @@
           {{ 'CATALOG_IMPORT_EXPORT_TITLE' | translate }}
         </button>
         <button
+          id="catalog-admin-type-create"
           type="button"
           *appRequirePermission="typePermission()"
           class="px-2 py-1 text-[11px] border border-default hover:bg-surface-muted"
@@ -28,6 +30,7 @@
           + {{ 'CATALOG_TYPE_ADD' | translate }}
         </button>
         <button
+          id="catalog-admin-item-create"
           type="button"
           *appRequirePermission="itemPermission()"
           class="px-2 py-1 text-[11px] bg-accent text-accent-contrast border border-transparent hover:bg-accent/90 disabled:opacity-40 disabled:cursor-not-allowed"
@@ -42,24 +45,25 @@
 
   <!-- Feedback banners -->
   @if (errorText()) {
-    <div class="border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300 flex justify-between items-center" role="alert">
+    <div id="catalog-admin-error" class="border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300 flex justify-between items-center" role="alert">
       <span>{{ errorText() }}</span>
-      <button type="button" class="underline" (click)="errorText.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
+      <button id="catalog-admin-error-close" type="button" class="underline" (click)="errorText.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
     </div>
   }
   @if (successText()) {
-    <div class="border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1.5 text-[11px] text-emerald-700 dark:text-emerald-300 flex justify-between items-center" role="status" aria-live="polite">
+    <div id="catalog-admin-success" class="border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1.5 text-[11px] text-emerald-700 dark:text-emerald-300 flex justify-between items-center" role="status" aria-live="polite">
       <span>{{ successText() }}</span>
-      <button type="button" class="underline" (click)="successText.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
+      <button id="catalog-admin-success-close" type="button" class="underline" (click)="successText.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
     </div>
   }
   @if (confirmClose(); as pending) {
-    <div class="border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 px-2 py-1.5 flex flex-wrap items-center justify-between gap-2">
+    <div id="catalog-admin-close-confirm-panel" class="border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 px-2 py-1.5 flex flex-wrap items-center justify-between gap-2">
       <span class="text-[11px] text-rose-700 dark:text-rose-300">
         {{ 'CATALOG_ITEM_CLOSE_CONFIRM' | translate:{ name: pending.name } }}
       </span>
       <span class="flex gap-1">
         <button
+          id="catalog-admin-close-confirm"
           type="button"
           class="px-2 py-0.5 text-[11px] bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
           [disabled]="closingItem()"
@@ -67,7 +71,7 @@
         >
           {{ 'CATALOG_ITEM_CLOSE_ACTION' | translate }}
         </button>
-        <button type="button" class="px-2 py-0.5 text-[11px] border border-default hover:bg-surface-muted" (click)="cancelCloseItem()">
+        <button id="catalog-admin-close-cancel" type="button" class="px-2 py-0.5 text-[11px] border border-default hover:bg-surface-muted" (click)="cancelCloseItem()">
           {{ 'COMMON_CANCEL' | translate }}
         </button>
       </span>
@@ -82,6 +86,7 @@
         {{ 'CATALOG_TYPE_LIST_TITLE' | translate }}
       </h2>
       <app-sharp-input
+        [inputId]="'catalog-admin-type-search'"
         [placeholder]="'CATALOG_TYPE_SEARCH_PLACEHOLDER' | translate"
         [value]="typeSearch()"
         (valueChange)="typeSearch.set($event)"
@@ -90,21 +95,22 @@
       @if (typesError()) {
         <div class="px-1 py-2 text-[11px] text-muted" role="status">
           <span>{{ 'COMMON_LOAD_ERROR' | translate }}</span>
-          <button type="button" class="ms-2 underline" (click)="loadTypes()">{{ 'COMMON_RETRY' | translate }}</button>
+          <button id="catalog-admin-type-retry" type="button" class="ms-2 underline" (click)="loadTypes()">{{ 'COMMON_RETRY' | translate }}</button>
         </div>
       } @else if (typesLoading()) {
         <div class="space-y-1" aria-busy="true">
           @for (row of [1, 2, 3, 4, 5, 6]; track row) {
-            <app-skeleton variant="line" height="1.25rem" />
+            <app-skeleton variant="line" height="1.25rem" [skeletonId]="'catalog-admin-type-loading-' + row" />
           }
         </div>
       } @else if (!filteredTypes().length) {
-        <p class="px-1 py-2 text-[11px] text-muted">{{ 'CATALOG_TYPE_EMPTY' | translate }}</p>
+        <p id="catalog-admin-type-empty" class="px-1 py-2 text-[11px] text-muted">{{ 'CATALOG_TYPE_EMPTY' | translate }}</p>
       } @else {
         <ul class="space-y-0.5">
           @for (type of filteredTypes(); track type.id) {
             <li>
               <div
+                [attr.id]="'catalog-admin-type-row-' + type.id"
                 role="button"
                 tabindex="0"
                 class="w-full text-start px-1.5 py-1 border transition-colors cursor-pointer"
@@ -120,29 +126,30 @@
                     <span class="text-[10px] text-muted font-mono">{{ type.code }}</span>
                     @if (!readOnly) {
                       <button
+                        [attr.id]="'catalog-admin-type-row-actions-' + type.id"
                         type="button"
                         class="p-0.5 text-muted hover:text-ink"
                         [attr.aria-label]="'COMMON_MORE_ACTIONS' | translate"
                         (click)="openTypeMenuAt($event, type)"
                       >
-                        <app-icon name="more-vertical" size="xs" />
+                        <app-icon [hostId]="'catalog-admin-icon-' + type.id + '-1'" name="more-vertical" size="xs" />
                       </button>
                     }
                   </span>
                 </span>
                 <span class="flex flex-wrap items-center gap-1 mt-0.5">
-                  <app-badge variant="neutral">{{ 'CATALOG_MODE_' + type.hierarchy_mode | translate }}</app-badge>
+                  <app-badge [badgeId]="'catalog-admin-badge-' + type.id + '-1'" variant="neutral">{{ 'CATALOG_MODE_' + type.hierarchy_mode | translate }}</app-badge>
                   @if (isSystemType(type)) {
-                    <app-badge variant="info">{{ 'CATALOG_BADGE_SYSTEM' | translate }}</app-badge>
+                    <app-badge [badgeId]="'catalog-admin-badge-' + type.id + '-2'" variant="info">{{ 'CATALOG_BADGE_SYSTEM' | translate }}</app-badge>
                   }
                   @if (type.is_clone) {
-                    <app-badge variant="warning">{{ 'CATALOG_BADGE_CLONE' | translate }}</app-badge>
+                    <app-badge [badgeId]="'catalog-admin-badge-' + type.id + '-3'" variant="warning">{{ 'CATALOG_BADGE_CLONE' | translate }}</app-badge>
                   }
                   @if (type.overridden) {
-                    <app-badge variant="warning">{{ 'CATALOG_BADGE_OVERRIDE' | translate }}</app-badge>
+                    <app-badge [badgeId]="'catalog-admin-badge-' + type.id + '-4'" variant="warning">{{ 'CATALOG_BADGE_OVERRIDE' | translate }}</app-badge>
                   }
                   @if (type.allow_free_text) {
-                    <app-badge variant="neutral">{{ 'CATALOG_BADGE_FREE_TEXT' | translate }}</app-badge>
+                    <app-badge [badgeId]="'catalog-admin-badge-' + type.id + '-5'" variant="neutral">{{ 'CATALOG_BADGE_FREE_TEXT' | translate }}</app-badge>
                   }
                 </span>
               </div>
@@ -162,6 +169,7 @@
           @if (selectedType(); as type) {
             <span class="text-[11px] text-ink truncate">· {{ type.name_key | translate }}</span>
             <button
+              id="catalog-admin-api"
               type="button"
               class="shrink-0 min-h-10 min-w-10 px-1.5 py-0.5 text-[10px] border border-default hover:bg-surface-muted"
               (click)="openApiDrawer()"
@@ -173,6 +181,7 @@
         <div class="flex items-center gap-1" role="group" [attr.aria-label]="'CATALOG_VIEW_MODE_LABEL' | translate">
           @for (mode of viewModes; track mode) {
             <button
+              [attr.id]="'catalog-admin-view-' + mode"
               type="button"
               class="min-h-10 min-w-10 px-1.5 py-0.5 text-[10px] border"
               [class]="viewMode() === mode ? 'bg-accent/10 border-accent/60 text-ink' : 'border-default text-muted hover:bg-surface-muted'"
@@ -188,12 +197,14 @@
       <!-- Filters -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
         <app-sharp-input
+          [inputId]="'catalog-admin-search'"
           [label]="'COMMON_SEARCH' | translate"
           [placeholder]="'CATALOG_ITEM_SEARCH_PLACEHOLDER' | translate"
           [value]="q()"
           (valueChange)="onSearchInput($event)"
         />
         <app-sharp-select
+          [inputId]="'catalog-admin-filter-status'"
           [label]="'CATALOG_FILTER_STATUS' | translate"
           [options]="statusOptions"
           [value]="statusFilter()"
@@ -201,6 +212,7 @@
         />
         @if (selectedType()?.effective_dated) {
           <app-sharp-input
+            [inputId]="'catalog-admin-filter-as-of'"
             type="date"
             [label]="'CATALOG_FILTER_AS_OF' | translate"
             [value]="asOf()"
@@ -209,6 +221,7 @@
         }
         @if (relationOptions().length > 1) {
           <app-sharp-select
+            [inputId]="'catalog-admin-filter-relation'"
             [label]="'CATALOG_FILTER_RELATION' | translate"
             [options]="relationOptions()"
             [value]="relationFilter()"
@@ -219,18 +232,19 @@
 
       <div class="min-h-0 flex-1 overflow-auto max-lg:overflow-visible">
       @if (!selectedType()) {
-        <p class="px-1 py-4 text-center text-[11px] text-muted">{{ 'CATALOG_ITEM_SELECT_TYPE' | translate }}</p>
+        <p id="catalog-admin-item-select-type" class="px-1 py-4 text-center text-[11px] text-muted">{{ 'CATALOG_ITEM_SELECT_TYPE' | translate }}</p>
       } @else if (itemsError()) {
-        <div class="px-1 py-4 text-center text-[11px] text-muted" role="status">
+        <div id="catalog-admin-items-error" class="px-1 py-4 text-center text-[11px] text-muted" role="status">
           <span>{{ 'COMMON_LOAD_ERROR' | translate }}</span>
-          <button type="button" class="ms-2 underline" (click)="refreshItems()">{{ 'COMMON_RETRY' | translate }}</button>
+          <button id="catalog-admin-items-retry" type="button" class="ms-2 underline" (click)="refreshItems()">{{ 'COMMON_RETRY' | translate }}</button>
         </div>
       } @else if (itemsLoading()) {
-        <app-skeleton-table [rows]="6" [columns]="columns.length" />
+        <app-skeleton-table [hostId]="'catalog-admin-items-loading'" [rows]="6" [columns]="columns.length" />
       } @else if (!items().length) {
-        <p class="px-1 py-4 text-center text-[11px] text-muted">{{ 'CATALOG_ITEM_EMPTY' | translate }}</p>
+        <p id="catalog-admin-item-empty" class="px-1 py-4 text-center text-[11px] text-muted">{{ 'CATALOG_ITEM_EMPTY' | translate }}</p>
       } @else if (viewMode() === 'list' || (viewMode() === 'tree' && !selectedItem())) {
         <app-table
+          [tableId]="'catalog-admin-table'"
           [columns]="columns"
           [rows]="items()"
           [sortField]="sortField()"
@@ -240,6 +254,7 @@
         >
           <ng-template let-r>
             <tr
+              [attr.id]="'catalog-admin-row-' + r.id"
               class="hover:bg-surface-muted cursor-pointer align-top"
               [class.bg-accent/5]="selectedItem()?.id === r.id"
               (click)="selectItem(r)"
@@ -248,29 +263,30 @@
               <td class="px-2 py-1 min-w-[9rem]">
                 {{ r.name }}
                 @if (r.overridden && !selectedType()?.is_clone) {
-                  <app-badge variant="warning">{{ 'CATALOG_BADGE_OVERRIDE' | translate }}</app-badge>
+                  <app-badge [badgeId]="'catalog-admin-badge-6'" variant="warning">{{ 'CATALOG_BADGE_OVERRIDE' | translate }}</app-badge>
                 }
               </td>
               <td class="px-2 py-1 text-[10px] text-muted whitespace-nowrap">{{ parentLabel(r) }}</td>
               <td class="px-2 py-1 text-[10px] font-mono whitespace-nowrap">v{{ r.version }}</td>
               <td class="px-2 py-1 text-[10px] text-muted whitespace-nowrap">{{ validityLabel(r) }}</td>
               <td class="px-2 py-1">
-                <app-badge [variant]="statusVariant(r.status)">{{ 'CATALOG_STATUS_' + r.status | translate }}</app-badge>
+                <app-badge [badgeId]="'catalog-admin-row-' + r.id + '-status'" [variant]="statusVariant(r.status)">{{ 'CATALOG_STATUS_' + r.status | translate }}</app-badge>
               </td>
               <!-- Row actions live in the context menu and the detail panel; keep only the
                    read-only lock here so the table stays narrow and dense. -->
               <td class="px-2 py-1 text-end">
                 @if (isSystemItem(r)) {
-                  <app-icon name="lock" [labelKey]="'CATALOG_SYSTEM_READONLY'" />
+                  <app-icon [hostId]="'catalog-admin-icon-2'" name="lock" [labelKey]="'CATALOG_SYSTEM_READONLY'" />
                 }
                 @if (!readOnly) {
                   <button
+                    [attr.id]="'catalog-admin-row-actions-' + r.id"
                     type="button"
                     class="p-0.5 text-muted hover:text-ink"
                     [attr.aria-label]="'COMMON_MORE_ACTIONS' | translate"
                     (click)="openItemMenuAt($event, r)"
                   >
-                    <app-icon name="more-vertical" size="xs" />
+                    <app-icon [hostId]="'catalog-admin-icon-3'" name="more-vertical" size="xs" />
                   </button>
                 }
               </td>
@@ -279,7 +295,7 @@
         </app-table>
       } @else if (viewMode() === 'tree') {
         @if (!selectedItem()) {
-          <p class="px-1 py-4 text-center text-[11px] text-muted">{{ 'CATALOG_TREE_SELECT_HINT' | translate }}</p>
+          <p id="catalog-admin-tree-select-hint" class="px-1 py-4 text-center text-[11px] text-muted">{{ 'CATALOG_TREE_SELECT_HINT' | translate }}</p>
         } @else {
           <div class="border border-default divide-y divide-default">
             <div class="flex flex-wrap items-center gap-1 bg-surface-muted px-2 py-1 text-[10px] text-muted">
@@ -301,16 +317,17 @@
             @if (treeLoading()) {
               <div class="p-2 space-y-1" aria-busy="true">
                 @for (row of [1, 2, 3]; track row) {
-                  <app-skeleton variant="line" height="1rem" />
+                  <app-skeleton [skeletonId]="'catalog-admin-skl-' + $index + '-1'" variant="line" height="1rem" />
                 }
               </div>
             } @else if (!descendants().length) {
-              <p class="px-2 py-3 text-center text-[11px] text-muted">{{ 'CATALOG_TREE_EMPTY' | translate }}</p>
+              <p id="catalog-admin-tree-empty" class="px-2 py-3 text-center text-[11px] text-muted">{{ 'CATALOG_TREE_EMPTY' | translate }}</p>
             } @else {
               <ul class="divide-y divide-default">
                 @for (node of descendants(); track node.id) {
                   <li>
                     <button
+                      [attr.id]="'catalog-admin-tree-node-' + node.id"
                       type="button"
                       class="w-full text-start flex items-center gap-1.5 px-2 py-1 text-xs hover:bg-surface-muted"
                       [style.padding-inline-start.px]="(node.depth ?? 1) * 14"
@@ -319,7 +336,7 @@
                       <span class="text-muted">↳</span>
                       <span class="font-mono text-[10px]">{{ node.code }}</span>
                       <span class="truncate">{{ node.name }}</span>
-                      <app-badge [variant]="statusVariant(node.status)">{{ 'CATALOG_STATUS_' + node.status | translate }}</app-badge>
+                      <app-badge [badgeId]="'catalog-admin-badge-' + node.id + '-7'" [variant]="statusVariant(node.status)">{{ 'CATALOG_STATUS_' + node.status | translate }}</app-badge>
                     </button>
                   </li>
                 }
@@ -339,20 +356,21 @@
                 @for (item of group.items; track item.id) {
                   <li>
                     <button
+                      [attr.id]="'catalog-admin-group-item-' + item.id"
                       type="button"
                       class="w-full text-start flex flex-wrap items-center gap-1.5 px-2 py-1 text-xs hover:bg-surface-muted"
                       (click)="selectItem(item)"
                     >
                       <span class="font-mono text-[10px]">{{ item.code }}</span>
                       <span class="truncate">{{ item.name }}</span>
-                      <app-badge [variant]="statusVariant(item.status)">{{ 'CATALOG_STATUS_' + item.status | translate }}</app-badge>
+                      <app-badge [badgeId]="'catalog-admin-badge-' + group.count + '-' + item.id + '-8'" [variant]="statusVariant(item.status)">{{ 'CATALOG_STATUS_' + item.status | translate }}</app-badge>
                       @if (item.overridden && !selectedType()?.is_clone) {
-                        <app-badge variant="warning">{{ 'CATALOG_BADGE_OVERRIDE' | translate }}</app-badge>
+                        <app-badge [badgeId]="'catalog-admin-badge-' + group.count + '-' + item.id + '-9'" variant="warning">{{ 'CATALOG_BADGE_OVERRIDE' | translate }}</app-badge>
                       }
                       @if (item.parents?.length) {
                         <span class="ms-auto flex flex-wrap gap-1">
                           @for (parent of item.parents ?? []; track parent.edge_id) {
-                            <app-badge variant="neutral">{{ parent.name || parent.code || parent.item_id }}</app-badge>
+                            <app-badge [badgeId]="'catalog-admin-badge-' + group.count + '-' + item.id + '-' + parent.edge_id + '-10'" variant="neutral">{{ parent.name || parent.code || parent.item_id }}</app-badge>
                           }
                         </span>
                       }
@@ -367,6 +385,7 @@
       </div>
       @if (viewMode() === 'list' && selectedType() && !itemsError() && !itemsLoading()) {
         <app-pagination
+          [paginationId]="'catalog-admin-pagination'"
           class="shrink-0"
           [page]="page()"
           [size]="size()"
@@ -382,6 +401,7 @@
 
   <!-- Stacked drawers (never modals) -->
   <app-catalog-item-detail-drawer
+    [panelId]="'catalog-admin-drawer-item-detail'"
     [isOpen]="detailDrawerOpen()"
     [item]="selectedItem()"
     [type]="selectedType()"
@@ -398,11 +418,13 @@
     (edgeRemoved)="onDetailEdgeRemoved($event)"
   />
   <app-catalog-api-drawer
+    [panelId]="'catalog-admin-drawer-api'"
     [isOpen]="apiDrawerOpen()"
     [type]="selectedType()"
     (close)="closeDrawer()"
   />
   <app-catalog-type-drawer
+    [panelId]="'catalog-admin-drawer-type'"
     [isOpen]="typeDrawerOpen()"
     [type]="editingType()"
     [types]="types()"
@@ -411,6 +433,7 @@
     (saved)="onTypeSaved($event)"
   />
   <app-catalog-item-drawer
+    [panelId]="'catalog-admin-drawer-item'"
     [isOpen]="itemDrawerOpen()"
     [item]="editingItem()"
     [type]="selectedType()"
@@ -419,6 +442,7 @@
     (savedItem)="onItemSaved($event)"
   />
   <app-catalog-edge-drawer
+    [panelId]="'catalog-admin-drawer-edge'"
     [isOpen]="edgeDrawerOpen()"
     [child]="selectedItem()"
     [parent]="edgeParent()"
@@ -429,6 +453,7 @@
     (created)="onEdgeCreated($event)"
   />
   <app-catalog-sync-drawer
+    [panelId]="'catalog-admin-drawer-sync'"
     [isOpen]="syncDrawerOpen()"
     [type]="selectedType()"
     [scope]="scope()"
@@ -436,12 +461,14 @@
     (applied)="onSynced()"
   />
   <app-catalog-grants-drawer
+    [panelId]="'catalog-admin-drawer-grants'"
     [isOpen]="grantsDrawerOpen()"
     [type]="selectedType()"
     (close)="closeDrawer()"
     (saved)="onGrantsSaved($event)"
   />
   <app-catalog-import-export-drawer
+    [panelId]="'catalog-admin-drawer-import-export'"
     [isOpen]="importDrawerOpen()"
     [type]="selectedType()"
     [scope]="scope()"

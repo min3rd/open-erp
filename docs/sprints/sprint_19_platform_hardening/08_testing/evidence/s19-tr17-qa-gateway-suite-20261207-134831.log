@@ -1,0 +1,84 @@
+== QA gateway module full suite
+== started: 2026-12-07T13:48:36+0700
+== baseline: e6be3e9d + working tree Sprint 19
+== cmd: mvn -f src/plugin-gateway/pom.xml test
+
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp:openerp-plugin-gateway >------------
+[INFO] Building Open-ERP Plugin Data Gateway 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-plugin-gateway ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-plugin-gateway ---
+[INFO] [io.quarkus.grpc.deployment.GrpcCodeGen] Successfully finished generating and post-processing sources from proto files
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-plugin-gateway ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 32 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-plugin-gateway ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-plugin-gateway ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-plugin-gateway ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-plugin-gateway ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[WARNING] The system property net.bytebuddy.experimental is configured twice! The property appears in <argLine/> and any of <systemPropertyVariables/>, <systemProperties/> or user property.
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+2026-12-07 13:49:13,091 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 13:49:16,046 INFO  [com.vn9.ope.gat.dat.GatewayDescriptorRegistry] (executor-thread-1) Gateway descriptors loaded: 1 queries for gateway-demo@1.0.0
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.79 s -- in com.vn9melody.openerp.gateway.PluginDataGatewayCompatibilityTest
+[INFO] Running com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] Tests run: 5, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 4.382 s <<< FAILURE! -- in com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+[ERROR] com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest.executesWriteDescriptorAndKeepsTenantPredicate -- Time elapsed: 0.566 s <<< ERROR!
+io.grpc.StatusRuntimeException: PERMISSION_DENIED: PLUGIN_DATA_QUERY_NOT_ALLOWED
+	at io.grpc.stub.ClientCalls.toStatusRuntimeException(ClientCalls.java:268)
+	at io.grpc.stub.ClientCalls.getUnchecked(ClientCalls.java:249)
+	at io.grpc.stub.ClientCalls.blockingUnaryCall(ClientCalls.java:167)
+	at com.vn9melody.openerp.plugin.data.v1.PluginDataServiceGrpc$PluginDataServiceBlockingStub.execute(PluginDataServiceGrpc.java:194)
+	at com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest.executesWriteDescriptorAndKeepsTenantPredicate(PluginDataGatewayGrpcTest.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.test.junit.QuarkusTestExtension.runExtensionMethod(QuarkusTestExtension.java:973)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestMethod(QuarkusTestExtension.java:823)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   PluginDataGatewayGrpcTest.executesWriteDescriptorAndKeepsTenantPredicate:104 » StatusRuntime PERMISSION_DENIED: PLUGIN_DATA_QUERY_NOT_ALLOWED
+[INFO] 
+[ERROR] Tests run: 7, Failures: 0, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  43.863 s
+[INFO] Finished at: 2026-12-07T13:49:22+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.0:test (default-test) on project openerp-plugin-gateway: 
+[ERROR] 
+[ERROR] Please refer to D:\Projects\open-erp\src\plugin-gateway\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+
+== mvn exit: 0

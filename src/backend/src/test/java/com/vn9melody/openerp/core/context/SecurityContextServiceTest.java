@@ -163,22 +163,22 @@ public class SecurityContextServiceTest {
         updateTenantState("UPDATE tenants SET is_locked = TRUE WHERE id = ?1", tenantId);
         ApiException locked = Assertions.assertThrows(ApiException.class,
             () -> securityContextService.buildContext(tenantId, managerUserId));
-        Assertions.assertEquals(ErrorCode.TENANT_LOCKED, locked.getErrorCode());
+        Assertions.assertEquals(ErrorCode.TENANT_LOCKED.name(), locked.getErrorCode());
 
         updateTenantState("UPDATE tenants SET is_locked = FALSE, status = 'SUSPENDED' WHERE id = ?1", tenantId);
         ApiException suspended = Assertions.assertThrows(ApiException.class,
             () -> securityContextService.buildContext(tenantId, managerUserId));
-        Assertions.assertEquals(ErrorCode.TENANT_SUSPENDED, suspended.getErrorCode());
+        Assertions.assertEquals(ErrorCode.TENANT_SUSPENDED.name(), suspended.getErrorCode());
 
         updateTenantState("UPDATE tenants SET status = 'DELETED' WHERE id = ?1", tenantId);
         ApiException deleted = Assertions.assertThrows(ApiException.class,
             () -> securityContextService.buildContext(tenantId, managerUserId));
-        Assertions.assertEquals(ErrorCode.TENANT_NOT_FOUND, deleted.getErrorCode());
+        Assertions.assertEquals(ErrorCode.TENANT_NOT_FOUND.name(), deleted.getErrorCode());
 
         UUID missing = UUID.randomUUID();
         ApiException notFound = Assertions.assertThrows(ApiException.class,
             () -> securityContextService.buildContext(missing, managerUserId));
-        Assertions.assertEquals(ErrorCode.TENANT_NOT_FOUND, notFound.getErrorCode());
+        Assertions.assertEquals(ErrorCode.TENANT_NOT_FOUND.name(), notFound.getErrorCode());
     }
 
     @Test

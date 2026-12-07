@@ -1,0 +1,10 @@
+[desktop-1440x900] login: ids=10 duplicates=0 shadow_roots=0 shadow_ids=0 shadow_duplicates=0 url=http://localhost:4200/login
+[desktop-1440x900] dashboard: ids=14 duplicates=0 shadow_roots=0 shadow_ids=0 shadow_duplicates=0 url=http://localhost:4200/dashboard
+[desktop-1440x900] catalog: ids=9 duplicates=0 shadow_roots=1 shadow_ids=53 shadow_duplicates=0 url=http://localhost:4200/settings/apps/catalog/all/-/20/1/-/list
+[desktop-1440x900] settings: ids=131 duplicates=0 shadow_roots=0 shadow_ids=0 shadow_duplicates=0 url=http://localhost:4200/settings/roles/all/-/20/1/-/list
+[mobile-390x844] login: ids=10 duplicates=0 shadow_roots=0 shadow_ids=0 shadow_duplicates=0 url=http://localhost:4200/login
+[mobile-390x844] dashboard: ids=14 duplicates=0 shadow_roots=0 shadow_ids=0 shadow_duplicates=0 url=http://localhost:4200/dashboard
+[mobile-390x844] catalog: ids=9 duplicates=0 shadow_roots=1 shadow_ids=53 shadow_duplicates=0 url=http://localhost:4200/settings/apps/catalog/all/-/20/1/-/list
+[mobile-390x844] settings: ids=131 duplicates=0 shadow_roots=0 shadow_ids=0 shadow_duplicates=0 url=http://localhost:4200/settings/roles/all/-/20/1/-/list
+
+DOM id audit: 8 screen(s), duplicate ids=0, shadow duplicate ids=0

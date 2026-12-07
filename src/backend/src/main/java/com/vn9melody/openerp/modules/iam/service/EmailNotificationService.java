@@ -18,7 +18,7 @@ public class EmailNotificationService {
     String frontendUrl;
 
     public void sendVerificationOtp(String toEmail, String otpCode) {
-        LOG.infof("Sending account verification OTP email to: %s", toEmail);
+        LOG.info("Sending account verification OTP email");
         try {
             mailer.send(Mail.withText(
                 toEmail,
@@ -31,7 +31,7 @@ public class EmailNotificationService {
     }
 
     public void sendPasswordResetEmail(String toEmail, String resetToken) {
-        LOG.infof("Sending password reset email to: %s", toEmail);
+        LOG.info("Sending password reset email");
         String resetLink = resolveFrontendBaseUrl() + "/reset-password?token=" + resetToken;
         try {
             mailer.send(Mail.withText(
@@ -45,7 +45,7 @@ public class EmailNotificationService {
     }
 
     public void sendBusinessWelcomeEmail(String toEmail, String tenantName, String tenantSlug) {
-        LOG.infof("Sending business workspace welcome email to: %s", toEmail);
+        LOG.info("Sending business workspace welcome email");
         String workspaceLink = resolveFrontendBaseUrl() + "/login?tenant=" + tenantSlug;
         try {
             mailer.send(Mail.withText(
@@ -59,7 +59,7 @@ public class EmailNotificationService {
     }
 
     public void send2FaDisabledAlert(String toEmail) {
-        LOG.warnf("Security alert: 2FA was disabled for user: %s", toEmail);
+        LOG.warn("Security alert: 2FA was disabled for a user");
         try {
             mailer.send(Mail.withText(
                 toEmail,

@@ -13,7 +13,7 @@
     <div class="rounded-container bg-surface border border-indigo-300 dark:border-indigo-800 p-2.5 space-y-1">
       <div class="flex items-center justify-between gap-2">
         <h1 class="text-xs font-bold uppercase tracking-wider text-ink" [appTranslate]="'PLATFORM_EMERGENCY_TITLE'"></h1>
-        <app-badge [variant]="systemStatusVariant()">{{ health()?.system_status || 'UNKNOWN' }}</app-badge>
+        <app-badge [badgeId]="'mobile-platform-emergency-badge-1'" [variant]="systemStatusVariant()">{{ health()?.system_status || 'UNKNOWN' }}</app-badge>
       </div>
       <p class="text-[10px] text-muted" [appTranslate]="'PLATFORM_EMERGENCY_SUBTITLE'"></p>
       @if (!isSuperAdmin()) {
@@ -65,7 +65,7 @@
       <div class="space-y-1.5">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-[10px] font-bold uppercase tracking-wider text-ink" [appTranslate]="'PLATFORM_EMERGENCY_TENANTS'"></h2>
-          <app-sharp-button [size]="'sm'" [variant]="buttonSecondary" [loading]="loading()" (clicked)="load()">
+          <app-sharp-button [buttonId]="'mobile-platform-emergency-btn-1'" [size]="'sm'" [variant]="buttonSecondary" [loading]="loading()" (clicked)="load()">
             {{ 'COMMON_REFRESH' | translate }}
           </app-sharp-button>
         </div>
@@ -79,9 +79,9 @@
               </span>
               <span class="shrink-0 flex items-center gap-1">
                 @if (tenant.is_locked) {
-                  <app-badge [variant]="badgeDanger">{{ 'PLATFORM_EMERGENCY_LOCKED_BADGE' | translate }}</app-badge>
+                  <app-badge [badgeId]="'mobile-platform-emergency-badge-' + tenant.tenant_id + '-2'" [variant]="badgeDanger">{{ 'PLATFORM_EMERGENCY_LOCKED_BADGE' | translate }}</app-badge>
                 }
-                <app-badge [variant]="tenantStatusVariant(tenant)">{{ tenant.status }}</app-badge>
+                <app-badge [badgeId]="'mobile-platform-emergency-badge-' + tenant.tenant_id + '-3'" [variant]="tenantStatusVariant(tenant)">{{ tenant.status }}</app-badge>
               </span>
             </div>
 
@@ -101,11 +101,11 @@
               </div>
               @if (isSuperAdmin()) {
                 @if (tenant.is_locked) {
-                  <app-sharp-button [size]="'sm'" [variant]="buttonSecondary" [disabled]="submitting()" (clicked)="openTenantPanel(tenant, 'unlock')">
+                  <app-sharp-button [buttonId]="'mobile-platform-emergency-btn-' + tenant.tenant_id + '-2'" [size]="'sm'" [variant]="buttonSecondary" [disabled]="submitting()" (clicked)="openTenantPanel(tenant, 'unlock')">
                     {{ 'PLATFORM_EMERGENCY_UNLOCK' | translate }}
                   </app-sharp-button>
                 } @else {
-                  <app-sharp-button [size]="'sm'" [variant]="buttonDanger" [disabled]="submitting()" (clicked)="openTenantPanel(tenant, 'lock')">
+                  <app-sharp-button [buttonId]="'mobile-platform-emergency-btn-' + tenant.tenant_id + '-3'" [size]="'sm'" [variant]="buttonDanger" [disabled]="submitting()" (clicked)="openTenantPanel(tenant, 'lock')">
                     {{ 'PLATFORM_EMERGENCY_LOCK' | translate }}
                   </app-sharp-button>
                 }
@@ -117,7 +117,7 @@
                 <span class="text-[9px] uppercase tracking-wide text-muted" [appTranslate]="'PLATFORM_EMERGENCY_PLUGINS'"></span>
                 @for (pluginKey of tenant.allowed_plugins; track pluginKey) {
                   <span class="flex items-center gap-1">
-                    <app-sharp-toggle size="touch" [checked]="true" [disabled]="true" [ariaLabel]="pluginLabel(pluginKey)" />
+                    <app-sharp-toggle [buttonId]="'mobile-platform-emergency-tgl-' + tenant.tenant_id + '-' + $index + '-1'" size="touch" [checked]="true" [disabled]="true" [ariaLabel]="pluginLabel(pluginKey)" />
                     <span class="text-[10px] text-ink">{{ pluginLabel(pluginKey) }}</span>
                   </span>
                 }
@@ -137,7 +137,7 @@
             [placeholder]="'PLATFORM_EMERGENCY_USER_SEARCH_PLACEHOLDER' | translate"
             class="flex-1 min-w-0 min-h-10 px-2.5 py-1.5 text-xs bg-surface border border-default rounded-control text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
           />
-          <app-sharp-button [variant]="buttonSecondary" [loading]="usersLoading()" (clicked)="loadUsers()">
+          <app-sharp-button [buttonId]="'mobile-platform-emergency-btn-4'" [variant]="buttonSecondary" [loading]="usersLoading()" (clicked)="loadUsers()">
             {{ 'COMMON_SEARCH' | translate }}
           </app-sharp-button>
         </div>
@@ -156,14 +156,14 @@
                 </span>
               </span>
               <span class="shrink-0 flex items-center gap-1.5">
-                <app-badge [variant]="userStatusVariant(user)">{{ user.status }}</app-badge>
+                <app-badge [badgeId]="'mobile-platform-emergency-badge-' + user.user_id + '-4'" [variant]="userStatusVariant(user)">{{ user.status }}</app-badge>
                 @if (isSuperAdmin()) {
                   @if (isUserLocked(user)) {
-                    <app-sharp-button [size]="'sm'" [variant]="buttonSecondary" [disabled]="submitting()" (clicked)="confirmUserAction(user, 'unlock')">
+                    <app-sharp-button [buttonId]="'mobile-platform-emergency-btn-' + user.user_id + '-5'" [size]="'sm'" [variant]="buttonSecondary" [disabled]="submitting()" (clicked)="confirmUserAction(user, 'unlock')">
                       {{ 'PLATFORM_EMERGENCY_UNLOCK' | translate }}
                     </app-sharp-button>
                   } @else {
-                    <app-sharp-button [size]="'sm'" [variant]="buttonDanger" [disabled]="submitting()" (clicked)="confirmUserAction(user, 'lock')">
+                    <app-sharp-button [buttonId]="'mobile-platform-emergency-btn-' + user.user_id + '-6'" [size]="'sm'" [variant]="buttonDanger" [disabled]="submitting()" (clicked)="confirmUserAction(user, 'lock')">
                       {{ 'PLATFORM_EMERGENCY_LOCK' | translate }}
                     </app-sharp-button>
                   }
@@ -196,12 +196,14 @@
 
     @if (target.action === 'lock') {
       <app-sharp-input
+        [inputId]="'mobile-platform-emergency-inp-1'"
         [label]="'PLATFORM_EMERGENCY_LOCK_REASON' | translate"
         [(value)]="lockReason"
         [required]="true"
       />
     }
     <app-sharp-input
+      [inputId]="'mobile-platform-emergency-inp-2'"
       [label]="'PLATFORM_EMERGENCY_CONFIRM_PASSWORD' | translate"
       type="password"
       [(value)]="confirmPassword"
@@ -209,6 +211,7 @@
     />
 
     <app-sharp-button
+      [buttonId]="'mobile-platform-emergency-btn-7'"
       [fullWidth]="true"
       [variant]="target.action === 'lock' ? buttonDanger : buttonSecondary"
       [loading]="submitting()"

@@ -30,6 +30,8 @@ import { PlatformService } from '../../../core/services/platform.service';
   templateUrl: './impersonate-confirm-drawer.component.html'
 })
 export class ImpersonateConfirmDrawerComponent {
+  /** Stable id forwarded to the drawer panel. */
+  panelId = input<string>('');
   private platform = inject(PlatformService);
   private i18n = inject(I18nService);
 

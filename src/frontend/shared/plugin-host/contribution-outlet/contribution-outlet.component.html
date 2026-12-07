@@ -8,6 +8,7 @@
           [tagName]="contribution().tag_name || ''"
           [context]="context()"
           [isolation]="contribution().isolation || 'light'"
+          [hostId]="(contribution().id || contribution().tag_name || contribution().plugin_key) + '-root'"
           (failed)="onFailed($event)"
           (routeChange)="routeChange.emit($event)"
           (navigate)="navigate.emit($event)"
@@ -22,6 +23,9 @@
           [pluginKey]="contribution().plugin_key"
           [exposedModule]="contribution().exposed_module || './mount'"
           [context]="context()"
+          [isolation]="contribution().isolation || 'light'"
+          [requiredVersions]="requiredVersions()"
+          [hostId]="(contribution().id || contribution().tag_name || contribution().plugin_key) + '-root'"
           (failed)="onFailed($event)"
           (routeChange)="routeChange.emit($event)"
           (notify)="notify.emit($event)"
@@ -32,7 +36,7 @@
 
   @if (errorCode()) {
     <span class="inline-flex items-center gap-1 text-[11px] text-muted">
-      {{ 'PLUGIN_CONTRIBUTION_ERROR' | translate }}
+      {{ (errorCode() || 'PLUGIN_CONTRIBUTION_ERROR') | translate }}
     </span>
   }
 }

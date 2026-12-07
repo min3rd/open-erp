@@ -581,6 +581,8 @@ export interface PdfPageInfo {
   pageCount: number;
   width: number;
   height: number;
+  /** True when the trailer declares `/Encrypt`; opening needs a decrypt engine. */
+  encrypted?: boolean;
 }
 
 export interface OfficeDocument {

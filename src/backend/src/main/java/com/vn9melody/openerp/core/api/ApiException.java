@@ -11,6 +11,27 @@ public class ApiException extends RuntimeException {
     private final Map<String, Object> params;
     private final List<ApiFieldError> errors;
 
+    public ApiException(int statusCode, ErrorCode code, String message) {
+        this(statusCode, code.name(), message);
+    }
+
+    public ApiException(int statusCode, ErrorCode code, String message, Map<String, Object> params) {
+        this(statusCode, code.name(), message, params);
+    }
+
+    public ApiException(int statusCode, ErrorCode code, String message, List<ApiFieldError> errors) {
+        this(statusCode, code.name(), message, errors);
+    }
+
+    public ApiException(int statusCode, ErrorCode code, String message, Map<String, Object> params,
+                        List<ApiFieldError> errors) {
+        this(statusCode, code.name(), message, params, errors);
+    }
+
+    /**
+     * Legacy overload kept for plugin-defined codes ({@code PluginErrorCode},
+     * {@code CatalogErrorCode}, ...) that are not part of the Core enum.
+     */
     public ApiException(int statusCode, String code, String message) {
         super(message);
         this.statusCode = statusCode;
@@ -35,7 +56,8 @@ public class ApiException extends RuntimeException {
         this.errors = errors != null ? errors : new ArrayList<>();
     }
 
-    public ApiException(int statusCode, String code, String message, Map<String, Object> params, List<ApiFieldError> errors) {
+    public ApiException(int statusCode, String code, String message, Map<String, Object> params,
+                        List<ApiFieldError> errors) {
         super(message);
         this.statusCode = statusCode;
         this.code = code;

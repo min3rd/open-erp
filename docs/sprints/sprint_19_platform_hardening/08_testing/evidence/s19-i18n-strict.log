@@ -1,0 +1,34 @@
+
+> open-erp@1.0.0 i18n:check:strict
+> node scripts/check-i18n-parity.mjs --strict
+
+
+web (reference en: 4755 keys)
+  ar: 100.0% missing=0 extra=0 [OK]
+  de: 100.0% missing=0 extra=0 [OK]
+  es: 100.0% missing=0 extra=0 [OK]
+  fr: 100.0% missing=0 extra=0 [OK]
+  id: 100.0% missing=0 extra=0 [OK]
+  ja: 100.0% missing=0 extra=0 [OK]
+  ko: 100.0% missing=0 extra=0 [OK]
+  pt-BR: 100.0% missing=0 extra=0 [OK]
+  ru: 100.0% missing=0 extra=0 [OK]
+  th: 100.0% missing=0 extra=0 [OK]
+  vi: 100.0% missing=0 extra=0 [OK]
+  zh-CN: 100.0% missing=0 extra=0 [OK]
+
+mobile (reference en: 3606 keys)
+  ar: 100.0% missing=0 extra=0 [OK]
+  de: 100.0% missing=0 extra=0 [OK]
+  es: 100.0% missing=0 extra=0 [OK]
+  fr: 100.0% missing=0 extra=0 [OK]
+  id: 100.0% missing=0 extra=0 [OK]
+  ja: 100.0% missing=0 extra=0 [OK]
+  ko: 100.0% missing=0 extra=0 [OK]
+  pt-BR: 100.0% missing=0 extra=0 [OK]
+  ru: 100.0% missing=0 extra=0 [OK]
+  th: 100.0% missing=0 extra=0 [OK]
+  vi: 100.0% missing=0 extra=0 [OK]
+  zh-CN: 100.0% missing=0 extra=0 [OK]
+
+i18n parity check done.

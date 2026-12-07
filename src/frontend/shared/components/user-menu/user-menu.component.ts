@@ -5,7 +5,8 @@ import { ThemeSwitcherComponent } from '../theme-switcher/theme-switcher.compone
 import { TenantSwitcherComponent, TenantSwitcherItem } from '../tenant-switcher/tenant-switcher.component';
 import { IconComponent } from '../icon/icon.component';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { PluginContext } from '../../plugin-host/plugin-host.model';
+import { PluginContext, PluginRouteChangePayload } from '../../plugin-host/plugin-host.model';
+import { pluginRouteHref } from '../../plugin-host/plugin-route';
 import { PluginSlotComponent } from '../../plugin-host/plugin-slot/plugin-slot.component';
 import { PluginHostService } from '../../plugin-host/plugin-host.service';
 
@@ -24,6 +25,10 @@ export class UserMenuComponent implements OnInit {
   private host = inject(ElementRef<HTMLElement>);
   private pluginHost = inject(PluginHostService);
 
+  /** Stable id forwarded to the account-menu trigger. */
+  buttonId = input<string>('');
+  /** Stable id forwarded to the account-menu panel. */
+  panelId = input<string>('');
   userName = input<string>('');
   userEmail = input<string>('');
   showAccount = input<boolean>(true);
@@ -77,6 +82,10 @@ export class UserMenuComponent implements OnInit {
   onPluginNavigate(path: string): void {
     this.open.set(false);
     this.pluginNavigate.emit(path);
+  }
+
+  onPluginRouteChange(payload: PluginRouteChangePayload): void {
+    this.onPluginNavigate(pluginRouteHref(payload));
   }
 
   onLogout(): void {

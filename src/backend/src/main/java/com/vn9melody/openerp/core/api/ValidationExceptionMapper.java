@@ -65,19 +65,19 @@ public class ValidationExceptionMapper implements ExceptionMapper<ResteasyReacti
         if (isStandardErrorCode(message)) {
             code = message;
         } else if (annotation instanceof NotBlank || annotation instanceof NotNull || annotation instanceof NotEmpty) {
-            code = ErrorCode.VALIDATION_REQUIRED;
+            code = ErrorCode.VALIDATION_REQUIRED.name();
         } else if (annotation instanceof Email) {
-            code = ErrorCode.VALIDATION_EMAIL;
+            code = ErrorCode.VALIDATION_EMAIL.name();
         } else if (annotation instanceof Size) {
-            code = ErrorCode.VALIDATION_SIZE;
+            code = ErrorCode.VALIDATION_SIZE.name();
         } else if (annotation instanceof Pattern) {
-            code = ErrorCode.VALIDATION_PATTERN;
+            code = ErrorCode.VALIDATION_PATTERN.name();
         } else if (annotation instanceof Min) {
-            code = ErrorCode.VALIDATION_MIN;
+            code = ErrorCode.VALIDATION_MIN.name();
         } else if (annotation instanceof Max) {
-            code = ErrorCode.VALIDATION_MAX;
+            code = ErrorCode.VALIDATION_MAX.name();
         } else {
-            code = ErrorCode.VALIDATION_INVALID;
+            code = ErrorCode.VALIDATION_INVALID.name();
         }
 
         return new ApiFieldError(field, code, params);

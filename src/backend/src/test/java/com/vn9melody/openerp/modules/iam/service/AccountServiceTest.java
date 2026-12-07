@@ -1,11 +1,11 @@
 package com.vn9melody.openerp.modules.iam.service;
 
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.redis.datasource.RedisDataSource;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.transaction.Transactional;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,9 +51,8 @@ public class AccountServiceTest {
     private User activeUser;
 
     @BeforeEach
-    @Transactional
     public void setup() {
-        TestDbCleanup.cleanup(entityManager);
+        QuarkusTransaction.requiringNew().run(() -> TestDbCleanup.cleanup(entityManager));
         RedisTestSupport.clearAll(redis);
 
         PersonalRegisterRequest reg = new PersonalRegisterRequest();
@@ -61,9 +60,9 @@ public class AccountServiceTest {
         reg.password = "InitialPassword123!";
         reg.fullName = "Đặng Quản Lý";
         reg.phone = "0988776655";
-        authService.registerPersonal(reg);
-
-        activeUser = User.findByEmail(reg.email);
+        // OTP is sent by an after-commit synchronization, so registration must
+        // commit in its own transaction before the email mock can be verified.
+        QuarkusTransaction.requiringNew().run(() -> authService.registerPersonal(reg));
 
         ArgumentCaptor<String> otpCaptor = ArgumentCaptor.forClass(String.class);
         Mockito.verify(emailNotificationService).sendVerificationOtp(ArgumentMatchers.eq(reg.email), otpCaptor.capture());
@@ -71,7 +70,10 @@ public class AccountServiceTest {
         VerifyEmailRequest ver = new VerifyEmailRequest();
         ver.email = reg.email;
         ver.otpCode = otpCaptor.getValue();
-        authService.verifyEmail(ver);
+        activeUser = QuarkusTransaction.requiringNew().call(() -> {
+            authService.verifyEmail(ver);
+            return User.findByEmail(reg.email);
+        });
     }
 
     @Test
@@ -103,7 +105,7 @@ public class AccountServiceTest {
         wrongReq.currentPassword = "SaiPassword";
         wrongReq.newPassword = "NewSecretPassword456!";
         ApiException ex = Assertions.assertThrows(ApiException.class, () -> accountService.changePassword(activeUser.id, wrongReq, "session-1"));
-        Assertions.assertEquals(ErrorCode.ACCOUNT_OLD_PASSWORD_INCORRECT, ex.getErrorCode());
+        Assertions.assertEquals(ErrorCode.ACCOUNT_OLD_PASSWORD_INCORRECT.name(), ex.getErrorCode());
 
         ChangePasswordRequest correctReq = new ChangePasswordRequest();
         correctReq.currentPassword = "InitialPassword123!";

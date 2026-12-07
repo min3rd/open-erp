@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sprint 19 shared runtime proof</title>
+    <style>
+      :root {
+        --op-surface: #ffffff;
+        --op-text: #111111;
+        --op-border: #d4d4d4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100%;
+        overflow-x: hidden;
+        font-family: system-ui, sans-serif;
+        font-size: 12px;
+      }
+      #s19-runtime-root {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+        max-width: 100%;
+        padding: 8px;
+      }
+      .runtime-host {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-height: 48px;
+        border: 1px solid #d4d4d4;
+      }
+      #s19-runtime-proof-status {
+        display: block;
+        padding: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="s19-runtime-root">
+      <span id="s19-runtime-proof-status" data-status="pending">pending</span>
+      <div
+        id="s19-runtime-plugin-a-host"
+        data-runtime-shadow-host
+        class="runtime-host"
+      ></div>
+      <div
+        id="s19-runtime-plugin-b-host"
+        data-runtime-shadow-host
+        class="runtime-host"
+      ></div>
+      <div id="s19-runtime-plugin-light-flag-host" class="runtime-host"></div>
+      <div id="s19-runtime-plugin-light-isolation-host" class="runtime-host"></div>
+      <div
+        id="s19-runtime-plugin-rollback-host"
+        data-runtime-shadow-host
+        class="runtime-host"
+      ></div>
+    </div>
+    <script type="module" src="./runtime.bundle.js"></script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-<div class="space-y-2">
+<div id="settings-roles-screen" class="space-y-2">
   @if (errorText()) {
     <div class="rounded-container border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300 flex justify-between items-center">
       <span>{{ errorText() }}</span>
@@ -16,10 +16,10 @@
     <section class="rounded-container border border-default bg-surface">
       <div class="px-2 py-1.5 border-b border-default flex items-center justify-between gap-2">
         <span class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'IAM_ROLE_COL_CODE' | translate }}</span>
-        <app-sharp-button size="sm" (clicked)="openCreateRole()">+ {{ 'IAM_ROLE_ADD_BTN' | translate }}</app-sharp-button>
+        <app-sharp-button [buttonId]="'settings-roles-btn-create'" size="sm" (clicked)="openCreateRole()">+ {{ 'IAM_ROLE_ADD_BTN' | translate }}</app-sharp-button>
       </div>
       <div class="p-2 border-b border-default">
-        <app-sharp-input [placeholder]="'IAM_ROLE_SEARCH_PLACEHOLDER' | translate" [(value)]="roleSearch" />
+        <app-sharp-input [inputId]="'settings-roles-search'" [placeholder]="'IAM_ROLE_SEARCH_PLACEHOLDER' | translate" [value]="roleSearch()" (valueChange)="onRoleSearch($event)" />
       </div>
 
       @if (confirmDeleteRole(); as pending) {
@@ -28,10 +28,10 @@
             {{ 'IAM_ROLE_DELETE_CONFIRM' | translate:{ name: pending.name } }}
           </p>
           <div class="flex gap-1">
-            <app-sharp-button size="sm" variant="danger" [loading]="deletingRole()" (clicked)="confirmDelete()">
+            <app-sharp-button [buttonId]="'settings-roles-role-matrix-btn-1'" size="sm" variant="danger" [loading]="deletingRole()" (clicked)="confirmDelete()">
               {{ 'COMMON_DELETE' | translate }}
             </app-sharp-button>
-            <app-sharp-button size="sm" variant="secondary" (clicked)="cancelDeleteRole()">
+            <app-sharp-button [buttonId]="'settings-roles-role-matrix-btn-2'" size="sm" variant="secondary" (clicked)="cancelDeleteRole()">
               {{ 'COMMON_CANCEL' | translate }}
             </app-sharp-button>
           </div>
@@ -45,10 +45,11 @@
             <button type="button" class="ms-2 underline" (click)="loadRoles()">{{ 'COMMON_RETRY' | translate }}</button>
           </div>
         } @else if (loadingRoles()) {
-          <app-skeleton-table [rows]="6" [columns]="1" />
+          <app-skeleton-table [hostId]="'settings-roles-role-matrix-sklt-1'" [rows]="6" [columns]="1" />
         } @else {
           @for (role of filteredRoles(); track role.id) {
             <div
+              [id]="'settings-roles-row-' + role.id"
               class="px-2 py-1.5 cursor-pointer transition-colors"
               [class.bg-surface-muted]="selectedRole()?.id === role.id"
               [appContextMenuTrigger]="contextMenuItems(role)"
@@ -60,9 +61,9 @@
                   <div class="text-[10px] font-mono text-muted truncate">{{ role.code }}</div>
                 </div>
                 @if (role.is_system) {
-                  <app-badge [variant]="badgeVariantDefault">[SYS]</app-badge>
+                  <app-badge [badgeId]="'settings-roles-row-' + role.id + '-status'" [variant]="badgeVariantDefault">[SYS]</app-badge>
                 } @else {
-                  <app-badge [variant]="badgeVariantSuccess">[*]</app-badge>
+                  <app-badge [badgeId]="'settings-roles-row-' + role.id + '-status'" [variant]="badgeVariantSuccess">[*]</app-badge>
                 }
               </div>
               <div class="flex items-center justify-between mt-0.5">
@@ -71,6 +72,7 @@
                   <button
                     type="button"
                     *appRequirePermission="'core:role:manage'"
+                    [id]="'settings-roles-row-' + role.id + '-edit'"
                     class="text-[10px] underline text-muted hover:text-ink"
                     (click)="openEditRole(role)"
                   >
@@ -80,6 +82,7 @@
                     <button
                       type="button"
                       *appRequirePermission="'core:role:manage'"
+                      [id]="'settings-roles-row-' + role.id + '-delete'"
                       class="text-[10px] underline text-rose-600 dark:text-rose-400"
                       (click)="askDeleteRole(role)"
                     >
@@ -107,7 +110,7 @@
           </div>
           <div class="flex items-center gap-1">
             <span class="text-[10px] text-muted font-mono">{{ grantedCount() }}</span>
-            <app-sharp-button size="sm" (clicked)="openAssignUsers()">{{ 'IAM_ASSIGN_USERS_BTN' | translate }}</app-sharp-button>
+            <app-sharp-button [buttonId]="'settings-roles-btn-assign-users'" size="sm" (clicked)="openAssignUsers()">{{ 'IAM_ASSIGN_USERS_BTN' | translate }}</app-sharp-button>
           </div>
         </div>
 
@@ -118,7 +121,7 @@
           </div>
         } @else if (loadingCatalog() || loadingPermissions()) {
           <div [attr.aria-busy]="loadingCatalog() || loadingPermissions()">
-            <app-skeleton-table [rows]="5" [columns]="2" />
+            <app-skeleton-table [hostId]="'settings-roles-role-matrix-sklt-2'" [rows]="5" [columns]="2" />
           </div>
         } @else {
           <div class="max-h-[460px] overflow-y-auto">
@@ -145,6 +148,7 @@
                           }
                         </div>
                         <app-sharp-toggle
+                          [buttonId]="'settings-roles-role-matrix-tgl-' + group.domain + '-' + permission.id + '-1'"
                           [checked]="hasPermission(permission.id)"
                           [ariaLabel]="permission.code"
                           (checkedChange)="togglePermission(permission.id, $event)"
@@ -159,7 +163,7 @@
             }
           </div>
           <div class="px-2 py-1.5 border-t border-default flex justify-end">
-            <app-sharp-button size="sm" [loading]="savingPermissions()" (clicked)="savePermissions()">
+            <app-sharp-button [buttonId]="'settings-roles-role-matrix-btn-3'" size="sm" [loading]="savingPermissions()" (clicked)="savePermissions()">
               {{ 'COMMON_SAVE' | translate }}
             </app-sharp-button>
           </div>
@@ -175,7 +179,7 @@
           <span class="text-[10px] font-semibold uppercase tracking-wider text-muted">
             {{ 'IAM_TAB_DATA_SCOPES' | translate }} — {{ role.code }}
           </span>
-          <app-sharp-button size="sm" [loading]="savingPolicies()" (clicked)="savePolicies()">
+          <app-sharp-button [buttonId]="'settings-roles-role-matrix-btn-4'" size="sm" [loading]="savingPolicies()" (clicked)="savePolicies()">
             {{ 'COMMON_SAVE' | translate }}
           </app-sharp-button>
         </div>
@@ -187,7 +191,7 @@
           </div>
         } @else if (loadingResources() || loadingPolicies()) {
           <div [attr.aria-busy]="loadingResources() || loadingPolicies()">
-            <app-skeleton-table [rows]="5" [columns]="3" />
+            <app-skeleton-table [hostId]="'settings-roles-role-matrix-sklt-3'" [rows]="5" [columns]="3" />
           </div>
         } @else {
           <div class="overflow-x-auto">

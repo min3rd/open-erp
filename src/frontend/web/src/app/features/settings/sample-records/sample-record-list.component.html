@@ -79,15 +79,15 @@
         <button type="button" class="ms-2 underline" (click)="load()">{{ 'COMMON_RETRY' | translate }}</button>
       </div>
     } @else if (loading()) {
-      <app-skeleton-table [rows]="6" [columns]="columns.length" />
+      <app-skeleton-table [hostId]="'settings-sample-records-sample-record-list-sklt-1'" [rows]="6" [columns]="columns.length" />
     } @else {
-      <app-table [columns]="columns" [rows]="records()" [contextMenuItems]="recordContextMenu">
+      <app-table [tableId]="'settings-sample-records-sample-record-list-tbl-1'" [columns]="columns" [rows]="records()" [contextMenuItems]="recordContextMenu">
         <ng-template let-r>
       <tr class="hover:bg-surface-muted align-top">
         <td class="px-2 py-1.5 font-medium">{{ r.title }}</td>
         <td class="px-2 py-1.5 text-end font-mono text-[10px]">{{ r.amount }}</td>
         <td class="px-2 py-1.5">
-          <app-badge [variant]="statusVariant(r.status)">{{ ('SAMPLE_RECORD_STATUS_' + r.status) | translate }}</app-badge>
+          <app-badge [badgeId]="'settings-sample-records-sample-record-list-badge-1'" [variant]="statusVariant(r.status)">{{ ('SAMPLE_RECORD_STATUS_' + r.status) | translate }}</app-badge>
         </td>
         <td class="px-2 py-1.5 text-[11px]">{{ r.branch_name || '-' }}</td>
         <td class="px-2 py-1.5 text-[11px]">{{ r.department_name || '-' }}</td>
@@ -120,6 +120,7 @@
   </div>
 
   <app-pagination
+    [paginationId]="'settings-sample-records-sample-record-list-pag-1'"
     [page]="page()"
     [size]="size()"
     [totalItems]="totalItems()"

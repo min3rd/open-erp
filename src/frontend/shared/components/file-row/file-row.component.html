@@ -1,4 +1,4 @@
-<div class="flex min-w-0 flex-1 items-center gap-2">
+<div [attr.id]="hostId() || null" class="flex min-w-0 flex-1 items-center gap-2">
   <app-icon name="file-text" size="sm" [decorative]="true" class="text-muted" />
   <div class="min-w-0 flex-1">
     <p class="truncate text-xs font-medium text-ink">{{ fileName() }}</p>
@@ -11,6 +11,7 @@
     @if (canOpenInOffice()) {
       <button
         type="button"
+        [attr.id]="hostId() ? hostId() + '-open' : null"
         class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default text-muted transition-colors hover:bg-surface-muted hover:text-ink sm:min-h-8 sm:min-w-8"
         (click)="openFile()"
         [title]="'SHARED_FILE_OPEN_IN_OFFICE' | translate"
@@ -22,6 +23,7 @@
     @if (showDownload() && hasFile()) {
       <button
         type="button"
+        [attr.id]="hostId() ? hostId() + '-download' : null"
         class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default text-muted transition-colors hover:bg-surface-muted hover:text-ink sm:min-h-8 sm:min-w-8"
         (click)="download()"
         [title]="'SHARED_FILE_DOWNLOAD' | translate"

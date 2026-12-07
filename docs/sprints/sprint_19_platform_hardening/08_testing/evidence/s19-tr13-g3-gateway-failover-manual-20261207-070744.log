@@ -1,0 +1,711 @@
+===== Sprint 19 TASK-562 gateway failover (manual evidence run) 20261207-070744 =====
+kube_context=kubernetes-admin@openerp-gateway
+gateway_replicas=2
+===== namespace setup =====
+namespace/openerp-gateway-failover created
+base_secret=openerp-smoke-secrets (values not logged)
+===== apply core manifests =====
+deployment.apps/openerp-smoke-postgres created
+service/openerp-smoke-postgres created
+deployment.apps/openerp-smoke-redis created
+service/openerp-smoke-redis created
+deployment.apps/openerp-backend created
+service/backend-dev created
+service/openerp-backend-svc created
+deployment.apps/openerp-smoke-postgres image updated
+deployment.apps/openerp-smoke-redis image updated
+deployment.apps/openerp-backend image updated
+deployment.apps/openerp-backend env updated
+===== apply gateway =====
+configmap/openerp-plugin-gateway-config created
+deployment.apps/openerp-plugin-gateway created
+service/openerp-plugin-gateway created
+poddisruptionbudget.policy/openerp-plugin-gateway created
+deployment.apps/openerp-plugin-gateway image updated
+Waiting for deployment spec update to be observed...
+Waiting for deployment spec update to be observed...
+Waiting for deployment "openerp-smoke-postgres" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "openerp-smoke-postgres" rollout to finish: 0 of 1 updated replicas are available...
+
+===== BLOCKER 2026-12-07T00:12:02Z =====
+The kind control plane became unstable under concurrent host load:
+kube-controller-manager and kube-scheduler are CrashLoopBackOff (etcd request timeouts),
+so Deployments cannot create ReplicaSets/Pods and the kill/failover step cannot run.
+
+NAME                            STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                              CONTAINER-RUNTIME
+openerp-gateway-control-plane   Ready    control-plane   23m   v1.37.0   172.19.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.18.58.1-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+
+NAME                                                    READY   STATUS             RESTARTS        AGE   IP           NODE                            NOMINATED NODE   READINESS GATES
+coredns-559f6c778d-crd5x                                1/1     Running            0               22m   10.244.0.3   openerp-gateway-control-plane   <none>           <none>
+coredns-559f6c778d-v2qlz                                1/1     Running            0               22m   10.244.0.2   openerp-gateway-control-plane   <none>           <none>
+etcd-openerp-gateway-control-plane                      1/1     Running            0               23m   172.19.0.2   openerp-gateway-control-plane   <none>           <none>
+kindnet-skdd5                                           1/1     Running            0               18m   172.19.0.2   openerp-gateway-control-plane   <none>           <none>
+kube-apiserver-openerp-gateway-control-plane            1/1     Running            2 (24m ago)     22m   172.19.0.2   openerp-gateway-control-plane   <none>           <none>
+kube-controller-manager-openerp-gateway-control-plane   1/1     Running            8 (6m40s ago)   23m   172.19.0.2   openerp-gateway-control-plane   <none>           <none>
+kube-proxy-dt6j8                                        1/1     Running            0               22m   172.19.0.2   openerp-gateway-control-plane   <none>           <none>
+kube-scheduler-openerp-gateway-control-plane            0/1     CrashLoopBackOff   6 (5m9s ago)    22m   172.19.0.2   openerp-gateway-control-plane   <none>           <none>
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                                       SELECTOR
+openerp-backend          0/1     1            0           4m9s    backend      host.docker.internal:5001/openerp-backend:smoke-g3           app=openerp-backend
+openerp-plugin-gateway   0/2     2            0           4m1s    gateway      host.docker.internal:5001/open-erp/plugin-gateway:1.0.0-g3   app.kubernetes.io/name=openerp-plugin-gateway
+openerp-smoke-postgres   0/1     1            0           4m14s   postgres     host.docker.internal:5001/postgres:16-alpine                 app=openerp-smoke-postgres
+openerp-smoke-redis      0/1     1            0           4m12s   redis        host.docker.internal:5001/redis:7.2-alpine                   app=openerp-smoke-redis
+
+NAME                                      READY   STATUS    RESTARTS   AGE   IP       NODE     NOMINATED NODE   READINESS GATES
+openerp-backend-695cbf7bb4-5wpfk          0/1     Pending   0          54s   <none>   <none>   <none>           <none>
+openerp-plugin-gateway-7f9db79564-pn68r   0/1     Pending   0          54s   <none>   <none>   <none>           <none>
+openerp-plugin-gateway-7f9db79564-vzcdv   0/1     Pending   0          54s   <none>   <none>   <none>           <none>
+openerp-smoke-postgres-6474d85dd5-km6zx   0/1     Pending   0          54s   <none>   <none>   <none>           <none>
+openerp-smoke-redis-6b4645bdf8-4dqj9      0/1     Pending   0          54s   <none>   <none>   <none>           <none>
+
+LAST SEEN   TYPE     REASON              OBJECT                                         MESSAGE
+56s         Normal   ScalingReplicaSet   deployment/openerp-smoke-redis                 Scaled up replica set openerp-smoke-redis-6b4645bdf8 from 0 to 1
+55s         Normal   ScalingReplicaSet   deployment/openerp-backend                     Scaled up replica set openerp-backend-695cbf7bb4 from 0 to 1
+55s         Normal   NoPods              poddisruptionbudget/openerp-plugin-gateway     No matching pods found
+55s         Normal   ScalingReplicaSet   deployment/openerp-plugin-gateway              Scaled up replica set openerp-plugin-gateway-7f9db79564 from 0 to 2
+55s         Normal   ScalingReplicaSet   deployment/openerp-smoke-postgres              Scaled up replica set openerp-smoke-postgres-6474d85dd5 from 0 to 1
+54s         Normal   SuccessfulCreate    replicaset/openerp-backend-695cbf7bb4          Created pod: openerp-backend-695cbf7bb4-5wpfk
+54s         Normal   SuccessfulCreate    replicaset/openerp-plugin-gateway-7f9db79564   Created pod: openerp-plugin-gateway-7f9db79564-pn68r
+54s         Normal   SuccessfulCreate    replicaset/openerp-smoke-postgres-6474d85dd5   Created pod: openerp-smoke-postgres-6474d85dd5-km6zx
+54s         Normal   SuccessfulCreate    replicaset/openerp-smoke-redis-6b4645bdf8      Created pod: openerp-smoke-redis-6b4645bdf8-4dqj9
+53s         Normal   SuccessfulCreate    replicaset/openerp-plugin-gateway-7f9db79564   Created pod: openerp-plugin-gateway-7f9db79564-vzcdv
+error: timed out waiting for the condition
+
+===== RESUMED failover test 2026-12-07T00:16:17Z =====
+All stack pods are Ready; controller-manager/scheduler recovered.
+===== probe pod =====
+pod/gateway-probe-manual condition met
+service_token=issued (not logged)
+===== BEFORE: pods, endpoints, PDB =====
+NAME                                      READY   STATUS    RESTARTS   AGE     IP           NODE                            NOMINATED NODE   READINESS GATES
+openerp-plugin-gateway-7f9db79564-pn68r   1/1     Running   0          5m21s   10.244.0.8   openerp-gateway-control-plane   <none>           <none>
+openerp-plugin-gateway-7f9db79564-vzcdv   1/1     Running   0          5m21s   10.244.0.6   openerp-gateway-control-plane   <none>           <none>
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+apiVersion: v1
+kind: Endpoints
+metadata:
+  annotations:
+    endpoints.kubernetes.io/last-change-trigger-time: "2026-12-07T00:14:12Z"
+  creationTimestamp: "2026-12-07T00:11:08Z"
+  labels:
+    app.kubernetes.io/name: openerp-plugin-gateway
+    app.kubernetes.io/part-of: openerp
+    endpoints.kubernetes.io/managed-by: endpoint-controller
+  name: openerp-plugin-gateway
+  namespace: openerp-gateway-failover
+  resourceVersion: "2104"
+  uid: 3134bb4a-359a-457b-a83c-fa1be6857d4a
+subsets:
+- addresses:
+  - ip: 10.244.0.6
+    nodeName: openerp-gateway-control-plane
+    targetRef:
+      kind: Pod
+      name: openerp-plugin-gateway-7f9db79564-vzcdv
+      namespace: openerp-gateway-failover
+      uid: 18f10eeb-d800-4894-aa42-c9b4cd0a5424
+  - ip: 10.244.0.8
+    nodeName: openerp-gateway-control-plane
+    targetRef:
+      kind: Pod
+      name: openerp-plugin-gateway-7f9db79564-pn68r
+      namespace: openerp-gateway-failover
+      uid: 7982a3e9-5205-4587-8964-c43fff494e24
+  ports:
+  - name: http
+    port: 8089
+    protocol: TCP
+  - name: grpc
+    port: 9091
+    protocol: TCP
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"policy/v1","kind":"PodDisruptionBudget","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"openerp-plugin-gateway","app.kubernetes.io/part-of":"openerp"},"name":"openerp-plugin-gateway","namespace":"openerp-gateway-failover"},"spec":{"minAvailable":1,"selector":{"matchLabels":{"app.kubernetes.io/name":"openerp-plugin-gateway"}}}}
+  creationTimestamp: "2026-12-07T00:08:04Z"
+  generation: 1
+  labels:
+    app.kubernetes.io/name: openerp-plugin-gateway
+    app.kubernetes.io/part-of: openerp
+  name: openerp-plugin-gateway
+  namespace: openerp-gateway-failover
+  resourceVersion: "2103"
+  uid: 270e09b6-4d4b-4450-8e10-964d97246e4d
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: openerp-plugin-gateway
+status:
+  conditions:
+  - lastTransitionTime: "2026-12-07T00:14:12Z"
+    message: ""
+    observedGeneration: 1
+    reason: SufficientPods
+    status: "True"
+    type: DisruptionAllowed
+  currentHealthy: 2
+  desiredHealthy: 1
+  disruptionsAllowed: 1
+  expectedPods: 2
+  observedGeneration: 1
+----- before health manual-before-health-0 -----
+probe_id=manual-before-health-0
+mode=health
+target=openerp-plugin-gateway:8089
+trace_id=01f593a19c23567eb80051919f8091e1
+traceparent=00-01f593a19c23567eb80051919f8091e1-4901d6f43159189b-01
+http_status=200
+http_body={
+    "status": "UP",
+    "checks": [
+        {
+            "name": "gRPC Server",
+            "status": "UP",
+            "data": {
+                "openerp.plugin.data.v1.PluginDataService": true,
+                "grpc.health.v1.Health": true
+            }
+        },
+        {
+            "name": 
+RESULT=OK
+----- before health manual-before-health-1 -----
+probe_id=manual-before-health-1
+mode=health
+target=openerp-plugin-gateway:8089
+trace_id=98da52d4872f252b361a6ba9069257fe
+traceparent=00-98da52d4872f252b361a6ba9069257fe-efdfb60996c80f0c-01
+http_status=200
+http_body={
+    "status": "UP",
+    "checks": [
+        {
+            "name": "Database connections health check",
+            "status": "UP",
+            "data": {
+                "<default>": "UP"
+            }
+        },
+        {
+            "name": "gRPC Server",
+            "status": "UP",
+            "
+RESULT=OK
+----- before health manual-before-health-2 -----
+probe_id=manual-before-health-2
+mode=health
+target=openerp-plugin-gateway:8089
+trace_id=e1406fdb88e195bc540a97e4317c6276
+traceparent=00-e1406fdb88e195bc540a97e4317c6276-39e4e970caf4153e-01
+http_status=200
+http_body={
+    "status": "UP",
+    "checks": [
+        {
+            "name": "Database connections health check",
+            "status": "UP",
+            "data": {
+                "<default>": "UP"
+            }
+        },
+        {
+            "name": "gRPC Server",
+            "status": "UP",
+            "
+RESULT=OK
+----- before health manual-before-health-3 -----
+probe_id=manual-before-health-3
+mode=health
+target=openerp-plugin-gateway:8089
+trace_id=39555dcfd2b47ee58a977afebcc27b80
+traceparent=00-39555dcfd2b47ee58a977afebcc27b80-905158e2b0afe7aa-01
+http_status=200
+http_body={
+    "status": "UP",
+    "checks": [
+        {
+            "name": "Database connections health check",
+            "status": "UP",
+            "data": {
+                "<default>": "UP"
+            }
+        },
+        {
+            "name": "gRPC Server",
+            "status": "UP",
+            "
+RESULT=OK
+----- before gRPC ping -----
+probe_id=manual-before-ping
+mode=ping
+target=openerp-plugin-gateway:9091
+trace_id=f10874fc23aa01b0fb938ffaa22e2e26
+traceparent=00-f10874fc23aa01b0fb938ffaa22e2e26-7ba4ec3775b206ff-01
+service=openerp-plugin-data
+version=1.0.0
+RESULT=OK
+----- before gRPC execute catalog.types.visible -----
+probe_id=manual-before-exec
+mode=execute
+target=openerp-plugin-gateway:9091
+trace_id=adbbc06c55e7f929f437883b9b08f02a
+traceparent=00-adbbc06c55e7f929f437883b9b08f02a-7c920ceec3d21bcc-01
+success=true
+code=PLUGIN_DATA_SUCCESS
+rows=0
+total_rows=5
+RESULT=OK
+serving_pod_before=openerp-plugin-gateway-7f9db79564-pn68r
+===== KILL gateway pod =====
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "openerp-plugin-gateway-7f9db79564-pn68r" force deleted from openerp-gateway-failover namespace
+killed_pod=openerp-plugin-gateway-7f9db79564-pn68r
+===== wait for one Service endpoint =====
+endpoints_after_kill=1
+NAME                                      READY   STATUS              RESTARTS   AGE     IP           NODE                            NOMINATED NODE   READINESS GATES
+openerp-plugin-gateway-7f9db79564-dvwfp   0/1     ContainerCreating   0          2s      <none>       openerp-gateway-control-plane   <none>           <none>
+openerp-plugin-gateway-7f9db79564-vzcdv   1/1     Running             0          6m59s   10.244.0.6   openerp-gateway-control-plane   <none>           <none>
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+apiVersion: v1
+kind: Endpoints
+metadata:
+  creationTimestamp: "2026-12-07T00:11:08Z"
+  labels:
+    app.kubernetes.io/name: openerp-plugin-gateway
+    app.kubernetes.io/part-of: openerp
+    endpoints.kubernetes.io/managed-by: endpoint-controller
+  name: openerp-plugin-gateway
+  namespace: openerp-gateway-failover
+  resourceVersion: "2457"
+  uid: 3134bb4a-359a-457b-a83c-fa1be6857d4a
+subsets:
+- addresses:
+  - ip: 10.244.0.6
+    nodeName: openerp-gateway-control-plane
+    targetRef:
+      kind: Pod
+      name: openerp-plugin-gateway-7f9db79564-vzcdv
+      namespace: openerp-gateway-failover
+      uid: 18f10eeb-d800-4894-aa42-c9b4cd0a5424
+  ports:
+  - name: http
+    port: 8089
+    protocol: TCP
+  - name: grpc
+    port: 9091
+    protocol: TCP
+----- after health manual-after-health-0 -----
+probe_id=manual-after-health-0
+mode=health
+target=openerp-plugin-gateway:8089
+trace_id=65d29961c2f61e1d688bbd21f6de10e2
+traceparent=00-65d29961c2f61e1d688bbd21f6de10e2-a9a1be5f03b5be46-01
+http_status=200
+http_body={
+    "status": "UP",
+    "checks": [
+        {
+            "name": "gRPC Server",
+            "status": "UP",
+            "data": {
+                "openerp.plugin.data.v1.PluginDataService": true,
+                "grpc.health.v1.Health": true
+            }
+        },
+        {
+            "name": 
+RESULT=OK
+----- after health manual-after-health-1 -----
+probe_id=manual-after-health-1
+mode=health
+target=openerp-plugin-gateway:8089
+trace_id=ad9b443607d1b6d41457084b10cbe4f9
+traceparent=00-ad9b443607d1b6d41457084b10cbe4f9-8c06994922f3a393-01
+http_status=200
+http_body={
+    "status": "UP",
+    "checks": [
+        {
+            "name": "gRPC Server",
+            "status": "UP",
+            "data": {
+                "openerp.plugin.data.v1.PluginDataService": true,
+                "grpc.health.v1.Health": true
+            }
+        },
+        {
+            "name": 
+RESULT=OK
+----- after health manual-after-health-2 -----
+probe_id=manual-after-health-2
+mode=health
+target=openerp-plugin-gateway:8089
+trace_id=40c5444f2f427549ae04708ce5d550ec
+traceparent=00-40c5444f2f427549ae04708ce5d550ec-96ee8f6cf63cf2ce-01
+http_status=200
+http_body={
+    "status": "UP",
+    "checks": [
+        {
+            "name": "gRPC Server",
+            "status": "UP",
+            "data": {
+                "openerp.plugin.data.v1.PluginDataService": true,
+                "grpc.health.v1.Health": true
+            }
+        },
+        {
+            "name": 
+RESULT=OK
+----- after health manual-after-health-3 -----
+probe_id=manual-after-health-3
+mode=health
+target=openerp-plugin-gateway:8089
+trace_id=8a121ceb9fe4f47f20565fbba7fcb2bf
+traceparent=00-8a121ceb9fe4f47f20565fbba7fcb2bf-b214270ea2ce1bdc-01
+http_status=200
+http_body={
+    "status": "UP",
+    "checks": [
+        {
+            "name": "gRPC Server",
+            "status": "UP",
+            "data": {
+                "openerp.plugin.data.v1.PluginDataService": true,
+                "grpc.health.v1.Health": true
+            }
+        },
+        {
+            "name": 
+RESULT=OK
+----- after gRPC ping -----
+probe_id=manual-after-ping
+mode=ping
+target=openerp-plugin-gateway:9091
+trace_id=cc81903f1863d246b500b8f64c3f53f0
+traceparent=00-cc81903f1863d246b500b8f64c3f53f0-51f2956e35f01405-01
+service=openerp-plugin-data
+version=1.0.0
+RESULT=OK
+----- after gRPC execute catalog.types.visible -----
+probe_id=manual-after-exec
+mode=execute
+target=openerp-plugin-gateway:9091
+trace_id=104bdd694916fbcede5cc403b01f7d9e
+traceparent=00-104bdd694916fbcede5cc403b01f7d9e-b3161f38b0f23f85-01
+success=true
+code=PLUGIN_DATA_SUCCESS
+rows=0
+total_rows=5
+RESULT=OK
+===== surviving gateway access logs =====
+[pod/openerp-plugin-gateway-7f9db79564-dvwfp/gateway] __  ____  __  _____   ___  __ ____  ______ 
+[pod/openerp-plugin-gateway-7f9db79564-dvwfp/gateway]  --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+[pod/openerp-plugin-gateway-7f9db79564-dvwfp/gateway]  -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+[pod/openerp-plugin-gateway-7f9db79564-dvwfp/gateway] --\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+[pod/openerp-plugin-gateway-7f9db79564-dvwfp/gateway] 2026-12-07 00:18:21,979 WARN  [io.qua.run.con.ConfigRecorder] (main) Build time property cannot be changed at runtime:
+[pod/openerp-plugin-gateway-7f9db79564-dvwfp/gateway]  - quarkus.otel.traces.sampler is set to 'always_on' but it is build time fixed to 'parentbased_traceidratio'. Did you change the property quarkus.otel.traces.sampler after building the application?
+[pod/openerp-plugin-gateway-7f9db79564-dvwfp/gateway] 2026-12-07 00:18:25,668 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+[pod/openerp-plugin-gateway-7f9db79564-dvwfp/gateway] 2026-12-07 00:18:28,174 INFO  [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-0) Started gRPC server on 0.0.0.0:9091 [TLS enabled: false]
+[pod/openerp-plugin-gateway-7f9db79564-dvwfp/gateway] 2026-12-07 00:18:29,178 INFO  [io.quarkus] (main) openerp-plugin-gateway 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.15.1) started in 12.944s. Listening on: http://0.0.0.0:8089
+[pod/openerp-plugin-gateway-7f9db79564-dvwfp/gateway] 2026-12-07 00:18:29,180 INFO  [io.quarkus] (main) Profile prod activated. 
+[pod/openerp-plugin-gateway-7f9db79564-dvwfp/gateway] 2026-12-07 00:18:29,180 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, grpc-server, jdbc-postgresql, narayana-jta, opentelemetry, redis-client, security, smallrye-context-propagation, smallrye-health, smallrye-jwt, vertx]
+[pod/openerp-plugin-gateway-7f9db79564-dvwfp/gateway] 2026-12-07 00:18:35,680 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] __  ____  __  _____   ___  __ ____  ______ 
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway]  --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway]  -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] --\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:08,468 WARN  [io.qua.run.con.ConfigRecorder] (main) Build time property cannot be changed at runtime:
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway]  - quarkus.otel.traces.sampler is set to 'always_on' but it is build time fixed to 'parentbased_traceidratio'. Did you change the property quarkus.otel.traces.sampler after building the application?
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:18,858 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:22,409 WARN  [io.ver.cor.imp.BlockedThreadChecker] (vertx-blocked-thread-checker) Thread Thread[vert.x-eventloop-thread-1,5,main] has been blocked for 3525 ms, time limit is 2000 ms: io.vertx.core.VertxException: Thread blocked
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.lang.ClassLoader.defineClass(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.bootstrap.runner.RunnerClassLoader.defineClass(RunnerClassLoader.java:152)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.bootstrap.runner.RunnerClassLoader.loadClass(RunnerClassLoader.java:111)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.bootstrap.runner.RunnerClassLoader.loadClass(RunnerClassLoader.java:72)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.opentelemetry.sdk.autoconfigure.AutoConfiguredOpenTelemetrySdkBuilder.computeConfigProperties(AutoConfiguredOpenTelemetrySdkBuilder.java:630)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.opentelemetry.sdk.autoconfigure.AutoConfiguredOpenTelemetrySdkBuilder.getConfig(AutoConfiguredOpenTelemetrySdkBuilder.java:624)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.opentelemetry.sdk.autoconfigure.AutoConfiguredOpenTelemetrySdkBuilder.build(AutoConfiguredOpenTelemetrySdkBuilder.java:429)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.opentelemetry.runtime.OpenTelemetryRecorder$1.apply(OpenTelemetryRecorder.java:81)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.opentelemetry.runtime.OpenTelemetryRecorder$1.apply(OpenTelemetryRecorder.java:54)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.opentelemetry.api.OpenTelemetry_Le6zQbzkojAYO_OiKIQWJf4lGa4_Synthetic_Bean.createSynthetic(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.opentelemetry.api.OpenTelemetry_Le6zQbzkojAYO_OiKIQWJf4lGa4_Synthetic_Bean.doCreate(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.opentelemetry.api.OpenTelemetry_Le6zQbzkojAYO_OiKIQWJf4lGa4_Synthetic_Bean.create(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.opentelemetry.api.OpenTelemetry_Le6zQbzkojAYO_OiKIQWJf4lGa4_Synthetic_Bean.create(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.LazyValue.get(LazyValue.java:32)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.ComputingCache.computeIfAbsent(ComputingCache.java:69)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.ComputingCacheContextInstances.computeIfAbsent(ComputingCacheContextInstances.java:19)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.opentelemetry.api.OpenTelemetry_Le6zQbzkojAYO_OiKIQWJf4lGa4_Synthetic_Bean.get(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.opentelemetry.api.OpenTelemetry_Le6zQbzkojAYO_OiKIQWJf4lGa4_Synthetic_Bean.get(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.opentelemetry.runtime.tracing.intrumentation.grpc.GrpcTracingServerInterceptor_Bean.doCreate(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.opentelemetry.runtime.tracing.intrumentation.grpc.GrpcTracingServerInterceptor_Bean.create(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.opentelemetry.runtime.tracing.intrumentation.grpc.GrpcTracingServerInterceptor_Bean.create(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.LazyValue.get(LazyValue.java:32)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.ComputingCache.computeIfAbsent(ComputingCache.java:69)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.ComputingCacheContextInstances.computeIfAbsent(ComputingCacheContextInstances.java:19)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.opentelemetry.runtime.tracing.intrumentation.grpc.GrpcTracingServerInterceptor_Bean.get(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.opentelemetry.runtime.tracing.intrumentation.grpc.GrpcTracingServerInterceptor_Bean.get(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.ArcContainerImpl.beanInstanceHandle(ArcContainerImpl.java:559)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.ArcContainerImpl.beanInstanceHandle(ArcContainerImpl.java:539)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.ArcContainerImpl.beanInstanceHandle(ArcContainerImpl.java:572)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.ArcContainerImpl.instanceHandle(ArcContainerImpl.java:534)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.arc.impl.ArcContainerImpl.instance(ArcContainerImpl.java:294)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.grpc.runtime.Interceptors.getSortedGlobalInterceptors(Interceptors.java:75)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.grpc.runtime.GrpcContainer.getSortedGlobalInterceptors(GrpcContainer.java:29)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.grpc.runtime.GrpcContainer_ClientProxy.getSortedGlobalInterceptors(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.grpc.runtime.GrpcServerRecorder.buildServer(GrpcServerRecorder.java:534)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.start(GrpcServerRecorder.java:632)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.vertx.core.impl.DeploymentManager.lambda$doDeploy$5(DeploymentManager.java:210)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.vertx.core.impl.ContextInternal.dispatch(ContextInternal.java:270)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.vertx.core.impl.ContextInternal.dispatch(ContextInternal.java:252)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.vertx.core.impl.ContextInternal.lambda$runOnContext$0(ContextInternal.java:50)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.lang.Thread.run(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:24,468 WARN  [io.ver.cor.imp.BlockedThreadChecker] (vertx-blocked-thread-checker) Thread Thread[vert.x-eventloop-thread-1,5,main] has been blocked for 5525 ms, time limit is 2000 ms: io.vertx.core.VertxException: Thread blocked
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.lang.ClassLoader.findBootstrapClass(Native Method)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.lang.ClassLoader.findBootstrapClassOrNull(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.lang.System$2.findBootstrapClassOrNull(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/jdk.internal.loader.BootLoader.loadClassOrNull(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/jdk.internal.loader.BootLoader.loadClass(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.lang.Class.forName(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.lang.Class.forName(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/sun.util.resources.Bundles.findBundleOf(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/sun.util.resources.Bundles.findBundleOf(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/sun.util.resources.Bundles.loadBundleOf(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/sun.util.resources.Bundles.of(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/sun.util.resources.LocaleData$1.run(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/sun.util.resources.LocaleData$1.run(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.security.AccessController.doPrivileged(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/sun.util.resources.LocaleData.getBundle(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/sun.util.resources.LocaleData.getNumberFormatData(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/sun.util.locale.provider.LocaleResources.getDecimalFormatSymbolsData(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.text.DecimalFormatSymbols.initialize(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.text.DecimalFormatSymbols.<init>(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/sun.util.locale.provider.DecimalFormatSymbolsProviderImpl.getInstance(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.text.DecimalFormatSymbols.getInstance(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.util.Formatter.getDecimalFormatSymbols(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.util.Formatter.getZero(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.util.Formatter$FormatSpecifier.localizedMagnitude(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.util.Formatter$FormatSpecifier.print(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.util.Formatter$FormatSpecifier.print(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.util.Formatter$FormatSpecifier.printInteger(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.util.Formatter$FormatSpecifier.print(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.util.Formatter.format(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.util.Formatter.format(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.lang.String.format(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.grpc.runtime.GrpcServerRecorder.buildServer(GrpcServerRecorder.java:555)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.start(GrpcServerRecorder.java:632)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.vertx.core.impl.DeploymentManager.lambda$doDeploy$5(DeploymentManager.java:210)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.vertx.core.impl.ContextInternal.dispatch(ContextInternal.java:270)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.vertx.core.impl.ContextInternal.dispatch(ContextInternal.java:252)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.vertx.core.impl.ContextInternal.lambda$runOnContext$0(ContextInternal.java:50)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 	at java.base/java.lang.Thread.run(Unknown Source)
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:26,511 INFO  [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-0) Started gRPC server on 0.0.0.0:9091 [TLS enabled: false]
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:28,479 INFO  [io.quarkus] (main) openerp-plugin-gateway 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.15.1) started in 53.067s. Listening on: http://0.0.0.0:8089
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:28,489 INFO  [io.quarkus] (main) Profile prod activated. 
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:28,490 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, grpc-server, jdbc-postgresql, narayana-jta, opentelemetry, redis-client, security, smallrye-context-propagation, smallrye-health, smallrye-jwt, vertx]
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:37,493 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:37,593 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:39,323 WARN  [io.agr.pool] (agroal-11) Datasource '<default>': Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:39,324 WARN  [io.agr.pool] (agroal-11) Datasource '<default>': Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:39,328 INFO  [io.sma.health] (vert.x-eventloop-thread-1) SRHCK01001: Reporting health down status: {"status":"DOWN","checks":[{"name":"gRPC Server","status":"UP","data":{"openerp.plugin.data.v1.PluginDataService":true,"grpc.health.v1.Health":true}},{"name":"Database connections health check","status":"DOWN","data":{"<default>":"Unable to execute the validation check for the default DataSource: Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections."}},{"name":"Redis connection health check","status":"UP","data":{"default":"PONG"}}]}
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:39,333 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 503
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:39,342 INFO  [io.sma.health] (vert.x-eventloop-thread-1) SRHCK01001: Reporting health down status: {"status":"DOWN","checks":[{"name":"gRPC Server","status":"UP","data":{"openerp.plugin.data.v1.PluginDataService":true,"grpc.health.v1.Health":true}},{"name":"Database connections health check","status":"DOWN","data":{"<default>":"Unable to execute the validation check for the default DataSource: Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections."}},{"name":"Redis connection health check","status":"UP","data":{"default":"PONG"}}]}
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:39,347 WARN  [io.agr.pool] (agroal-11) Datasource '<default>': Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:39,349 INFO  [io.sma.health] (vert.x-eventloop-thread-0) SRHCK01001: Reporting health down status: {"status":"DOWN","checks":[{"name":"gRPC Server","status":"UP","data":{"openerp.plugin.data.v1.PluginDataService":true,"grpc.health.v1.Health":true}},{"name":"Database connections health check","status":"DOWN","data":{"<default>":"Unable to execute the validation check for the default DataSource: Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections."}},{"name":"Redis connection health check","status":"UP","data":{"default":"PONG"}}]}
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:39,361 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 503
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:41,941 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:44,545 WARN  [io.agr.pool] (agroal-11) Datasource '<default>': Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:46,389 INFO  [io.sma.health] (vert.x-eventloop-thread-0) SRHCK01001: Reporting health down status: {"status":"DOWN","checks":[{"name":"gRPC Server","status":"UP","data":{"openerp.plugin.data.v1.PluginDataService":true,"grpc.health.v1.Health":true}},{"name":"Database connections health check","status":"DOWN","data":{"<default>":"Unable to execute the validation check for the default DataSource: Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections."}},{"name":"Redis connection health check","status":"UP","data":{"default":"PONG"}}]}
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:46,395 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 503
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:49,362 WARN  [io.agr.pool] (agroal-11) Datasource '<default>': Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:49,364 INFO  [io.sma.health] (vert.x-eventloop-thread-1) SRHCK01001: Reporting health down status: {"status":"DOWN","checks":[{"name":"gRPC Server","status":"UP","data":{"openerp.plugin.data.v1.PluginDataService":true,"grpc.health.v1.Health":true}},{"name":"Database connections health check","status":"DOWN","data":{"<default>":"Unable to execute the validation check for the default DataSource: Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections."}},{"name":"Redis connection health check","status":"UP","data":{"default":"PONG"}}]}
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:49,368 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 503
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:50,179 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-1) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:50,179 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-1) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:51,882 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:54,336 WARN  [io.agr.pool] (agroal-11) Datasource '<default>': Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:54,340 INFO  [io.sma.health] (vert.x-eventloop-thread-1) SRHCK01001: Reporting health down status: {"status":"DOWN","checks":[{"name":"gRPC Server","status":"UP","data":{"openerp.plugin.data.v1.PluginDataService":true,"grpc.health.v1.Health":true}},{"name":"Database connections health check","status":"DOWN","data":{"<default>":"Unable to execute the validation check for the default DataSource: Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections."}},{"name":"Redis connection health check","status":"UP","data":{"default":"PONG"}}]}
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:54,342 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 503
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:55,905 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-1) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:55,907 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-1) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:59,344 WARN  [io.agr.pool] (agroal-11) Datasource '<default>': Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:59,349 INFO  [io.sma.health] (vert.x-eventloop-thread-0) SRHCK01001: Reporting health down status: {"status":"DOWN","checks":[{"name":"gRPC Server","status":"UP","data":{"openerp.plugin.data.v1.PluginDataService":true,"grpc.health.v1.Health":true}},{"name":"Database connections health check","status":"DOWN","data":{"<default>":"Unable to execute the validation check for the default DataSource: Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections."}},{"name":"Redis connection health check","status":"UP","data":{"default":"PONG"}}]}
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:13:59,357 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 503
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:04,351 WARN  [io.agr.pool] (agroal-11) Datasource '<default>': Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:04,352 INFO  [io.sma.health] (vert.x-eventloop-thread-0) SRHCK01001: Reporting health down status: {"status":"DOWN","checks":[{"name":"gRPC Server","status":"UP","data":{"openerp.plugin.data.v1.PluginDataService":true,"grpc.health.v1.Health":true}},{"name":"Database connections health check","status":"DOWN","data":{"<default>":"Unable to execute the validation check for the default DataSource: Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections."}},{"name":"Redis connection health check","status":"UP","data":{"default":"PONG"}}]}
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:04,354 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 503
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:04,929 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:05,593 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-1) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:05,594 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-1) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:10,902 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:11,362 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:11,363 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:11,878 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:14,395 WARN  [io.agr.pool] (agroal-11) Datasource '<default>': Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:14,412 INFO  [io.sma.health] (vert.x-eventloop-thread-1) SRHCK01001: Reporting health down status: {"status":"DOWN","checks":[{"name":"gRPC Server","status":"UP","data":{"openerp.plugin.data.v1.PluginDataService":true,"grpc.health.v1.Health":true}},{"name":"Database connections health check","status":"DOWN","data":{"<default>":"validation check failed for the default DataSource"}},{"name":"Redis connection health check","status":"UP","data":{"default":"PONG"}}]}
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:14,411 WARN  [io.agr.pool] (agroal-11) Datasource '<default>': Closing connection in incorrect state VALIDATION
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:14,427 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 503
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:20,398 WARN  [io.agr.pool] (agroal-11) Datasource '<default>': Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:20,410 INFO  [io.sma.health] (vert.x-eventloop-thread-0) SRHCK01001: Reporting health down status: {"status":"DOWN","checks":[{"name":"gRPC Server","status":"UP","data":{"openerp.plugin.data.v1.PluginDataService":true,"grpc.health.v1.Health":true}},{"name":"Database connections health check","status":"DOWN","data":{"<default>":"Unable to execute the validation check for the default DataSource: Connection to openerp-smoke-postgres:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections."}},{"name":"Redis connection health check","status":"UP","data":{"default":"PONG"}}]}
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:20,418 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 503
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:20,960 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:20,961 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:21,880 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:24,538 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:26,529 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:26,530 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:29,353 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:35,593 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:35,633 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:36,373 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:36,373 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:39,376 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:41,892 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:42,396 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:42,397 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:44,334 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:51,427 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:51,880 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:52,242 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:52,243 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:54,333 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:58,071 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:58,072 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:14:59,333 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:01,898 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:07,101 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:07,983 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:07,984 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:09,341 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:11,873 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:13,791 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Too many log messages detected. Will only log once per minute from now on.
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:13,792 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:13,792 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Too many log messages detected. Will only log once per minute from now on.
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:13,793 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:14,336 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:21,901 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:22,824 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:24,332 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:29,332 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:29,479 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:29,485 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:31,883 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:34,328 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:39,329 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:41,888 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:44,322 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:45,088 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:45,089 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:49,395 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:54,115 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:54,325 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:15:59,322 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:00,455 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:00,455 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:01,861 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:04,318 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:09,501 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:11,875 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:14,387 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:16,069 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:16,069 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:19,423 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:21,862 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:25,185 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:29,443 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:31,932 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:31,997 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:31,998 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:34,326 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:41,074 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:41,874 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:44,606 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:47,844 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:47,845 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:49,343 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:51,884 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:56,881 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:16:59,466 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:01,858 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:04,080 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.9 GET /q/health/ready HTTP/2 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:04,312 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:04,903 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:04,903 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:09,309 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:11,952 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:14,493 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:19,628 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:20,637 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:20,637 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:22,221 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:24,457 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:32,070 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:34,135 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:34,660 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:35,080 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:35,086 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:39,342 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:41,848 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:44,308 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:51,849 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:51,953 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:52,689 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:52,692 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:54,308 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:17:59,306 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:01,860 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:07,296 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:08,085 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:08,085 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:09,300 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:11,844 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:12,050 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.9 GET /q/health/ready HTTP/2 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:14,305 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:14,398 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.9 GET /q/health/ready HTTP/2 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:17,436 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.9 GET /q/health/ready HTTP/2 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:22,909 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:22,926 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:22,929 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.9 GET /q/health/ready HTTP/2 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:23,398 WARNING [io.qua.ope.run.exp.otl.sen.VertxGrpcSender] (vert.x-eventloop-thread-0) Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:23,399 WARNING [io.ope.exp.int.grp.GrpcExporter] (vert.x-eventloop-thread-0) Failed to export spans. Server responded with gRPC status code 2. Error message: Failed to export TraceRequestMarshalers. The request could not be executed. Full error message: otel-collector
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:24,309 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:29,321 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-0) 10.244.0.1 GET /q/health/ready HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:31,845 INFO  [io.qua.htt.access-log] (vert.x-eventloop-thread-1) 10.244.0.1 GET /q/health/live HTTP/1.1 200
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:36,554 INFO  [com.vn9.ope.gat.dat.GatewayDescriptorRegistry] (executor-thread-1) Gateway descriptors loaded: 77 queries for catalog@1.0.0
+[pod/openerp-plugin-gateway-7f9db79564-vzcdv/gateway] 2026-12-07 00:18:36,632 DEBUG [com.vn9.ope.gat.dat.GatewayDataExecutor] (executor-thread-1) gateway plugin-data READ catalog tenant=00000000-0000-0000-0000-000000000001 query=catalog.types.visible rows=0 total=5 durationMs=7 requestId=manual-after-exec trace_id=104bdd694916fbcede5cc403b01f7d9e
+===== recovery to 2 ready replicas =====
+recovered_ready_replicas=2
+NAME                                      READY   STATUS    RESTARTS   AGE     IP            NODE                            NOMINATED NODE   READINESS GATES
+openerp-plugin-gateway-7f9db79564-dvwfp   1/1     Running   0          33s     10.244.0.10   openerp-gateway-control-plane   <none>           <none>
+openerp-plugin-gateway-7f9db79564-vzcdv   1/1     Running   0          7m30s   10.244.0.6    openerp-gateway-control-plane   <none>           <none>
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                       SELECTOR
+openerp-plugin-gateway   2/2     2            2           10m   gateway      host.docker.internal:5001/open-erp/plugin-gateway:1.0.0-g3   app.kubernetes.io/name=openerp-plugin-gateway
+RESULT=FAILOVER_PASS killed_pod=openerp-plugin-gateway-7f9db79564-pn68r

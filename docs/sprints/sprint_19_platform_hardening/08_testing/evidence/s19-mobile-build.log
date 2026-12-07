@@ -1,0 +1,65 @@
+
+> open-erp@1.0.0 mobile:build
+> npm --prefix src/frontend/mobile run build
+
+
+> mobile@0.0.0 build
+> ng build
+
+❯ Building...
+✔ Building...
+Initial chunk files   | Names                      |  Raw size | Estimated transfer size
+main-HRAGGTYY.js      | main                       | 469.35 kB |                93.47 kB
+chunk-Cos7_g6x.js     | -                          | 308.09 kB |                88.43 kB
+chunk-Ce1ixL_p.js     | -                          | 100.02 kB |                24.79 kB
+styles-MQMWOOOI.css   | styles                     |  82.95 kB |                12.84 kB
+chunk-etT5oSK9.js     | -                          |  63.23 kB |                12.15 kB
+chunk-BeCP-LnG.js     | -                          |  59.56 kB |                16.27 kB
+chunk-De2GmZcv.js     | -                          |  41.33 kB |                12.01 kB
+chunk-u4aIxE3u.js     | -                          |  37.41 kB |                12.92 kB
+polyfills-LVNOU2XZ.js | polyfills                  |  35.88 kB |                11.64 kB
+chunk-DqfVMVxT.js     | -                          |  35.74 kB |                10.82 kB
+chunk-C_I9T3cT.js     | -                          |  19.33 kB |                 6.22 kB
+chunk-CjqK6IeF.js     | -                          |   9.25 kB |                 3.39 kB
+chunk-D4O52puY.js     | -                          |   7.99 kB |                 2.66 kB
+chunk-Y10kHtij.js     | -                          |   5.65 kB |                 2.07 kB
+chunk-B4OidpXV.js     | -                          |   2.99 kB |                 1.15 kB
+chunk-DHcxh1Rh.js     | -                          |   2.23 kB |               763 bytes
+chunk-C556ZJYX.js     | -                          |   1.15 kB |               515 bytes
+chunk-CfGiXeoo.js     | -                          |   1.03 kB |               473 bytes
+chunk-CoStA1C9.js     | -                          |   1.00 kB |                 1.00 kB
+chunk-CzY0Ix3d.js     | -                          | 845 bytes |               845 bytes
+chunk-EB0A36lp.js     | -                          | 549 bytes |               549 bytes
+chunk-D9AI81tR.js     | -                          | 102 bytes |               102 bytes
+chunk-DyCCjJ77.js     | -                          |  51 bytes |                51 bytes
+
+                      | Initial total              |   1.29 MB |               315.14 kB
+
+Lazy chunk files      | Names                      |  Raw size | Estimated transfer size
+chunk-Ci-bm_U_2.js    | office-viewer-page         | 432.93 kB |               108.23 kB
+chunk-HVFsQsYn2.js    | emergency-page             |  18.92 kB |                 4.89 kB
+chunk-DDFaPVE72.js    | role-detail-page           |  18.27 kB |                 4.90 kB
+chunk-BC7KOzPa.js     | core                       |  18.00 kB |                 5.42 kB
+chunk-M7dArI632.js    | organization-page          |  12.19 kB |                 3.54 kB
+chunk--Xm9_vDA.js     | register-business-page     |   9.93 kB |                 3.04 kB
+chunk-DMetBD-y.js     | account-security-component |   9.89 kB |                 2.78 kB
+chunk-DTzOqKT7.js     | roles-page                 |   7.63 kB |                 2.77 kB
+chunk-Bwu_84mI2.js    | setup-2fa-page             |   7.29 kB |                 2.37 kB
+chunk-BafzViZ22.js    | sample-records-page        |   6.87 kB |                 2.36 kB
+chunk-CLH_erUu.js     | plugins-page               |   5.61 kB |                 1.98 kB
+chunk-ClazznY2.js     | account-detail-component   |   5.48 kB |                 1.80 kB
+chunk-_9wHk3rt2.js    | two-factor-page            |   5.08 kB |                 1.94 kB
+chunk-C5bQ3Gdy.js     | verify-email-page          |   5.07 kB |                 1.86 kB
+chunk-CCaBgODj.js     | p-DmzFY5IC                 |   5.06 kB |                 2.00 kB
+...and 33 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [30.138 seconds] - 2026-12-06T18:15:13.900Z
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mbundle initial exceeded maximum budget. Budget 1.10 MB was not met by 185.73 kB with a total of 1.29 MB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1msrc/app/pages/office-viewer/office-viewer.page.css exceeded maximum budget. Budget 4.00 kB was not met by 3.66 kB with a total of 7.66 kB.[0m
+
+
+Output location: D:\Projects\open-erp\src\frontend\mobile\dist\app
+

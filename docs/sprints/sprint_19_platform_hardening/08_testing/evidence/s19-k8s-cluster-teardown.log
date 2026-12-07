@@ -1,0 +1,20 @@
+=== Sprint 19 K8s smoke teardown ===
+timestamp: 2026-12-06T20:08:19Z
+
+--- delete namespace ---
+namespace "openerp-smoke" deleted
+namespace exit: 0
+
+--- delete kind cluster ---
+Deleting cluster "openerp-smoke" ...
+Deleted nodes: ["openerp-smoke-control-plane"]
+kind exit: 0
+
+--- remaining kind clusters ---
+No kind clusters found.
+
+--- kubectl contexts ---
+CURRENT   NAME   CLUSTER   AUTHINFO   NAMESPACE
+
+--- remaining kind containers ---
+none

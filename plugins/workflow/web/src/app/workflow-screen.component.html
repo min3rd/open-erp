@@ -4,24 +4,24 @@
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0">
         <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
-          <app-icon name="grid" size="sm" [decorative]="true" />
+          <app-icon [hostId]="'workflow-screen-icon-1'" name="grid" size="sm" [decorative]="true" />
           <span>{{ 'PLUGIN_WORKFLOW_WORKSPACE' | translate }}</span>
         </div>
         <div class="flex items-center gap-1.5">
           <h1 class="mt-1 text-lg font-semibold tracking-tight text-ink">{{ 'PLUGIN_WORKFLOW_TITLE' | translate }}</h1>
           <span class="inline-flex cursor-help text-muted hover:text-ink" [title]="'PLUGIN_WORKFLOW_SUBTITLE' | translate">
-            <app-icon name="help-circle" size="xs" [decorative]="true" />
+            <app-icon [hostId]="'workflow-screen-icon-2'" name="help-circle" size="xs" [decorative]="true" />
           </span>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         @if (canManageFlows()) {
-          <app-sharp-button size="sm" shape="sharp" (clicked)="startCreateFlow()">
-            <span class="inline-flex items-center gap-1"><app-icon name="plus" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_NEW_FLOW' | translate }}</span>
+          <app-sharp-button [buttonId]="'workflow-screen-btn-1'" size="sm" shape="sharp" (clicked)="startCreateFlow()">
+            <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-3'" name="plus" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_NEW_FLOW' | translate }}</span>
           </app-sharp-button>
         }
-        <app-sharp-button variant="ghost" size="sm" shape="sharp" (clicked)="loadInbox(); loadFlows(); loadRuns()">
-          <span class="inline-flex items-center gap-1"><app-icon name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
+        <app-sharp-button [buttonId]="'workflow-screen-btn-2'" variant="ghost" size="sm" shape="sharp" (clicked)="loadInbox(); loadFlows(); loadRuns()">
+          <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-4'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
         </app-sharp-button>
       </div>
     </div>
@@ -31,28 +31,28 @@
       <div class="border border-default bg-surface p-2.5" [title]="'PLUGIN_WORKFLOW_KPI_TOTAL_HINT' | translate">
         <div class="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
           <span>{{ 'PLUGIN_WORKFLOW_KPI_TOTAL' | translate }}</span>
-          <app-icon name="refresh-cw" size="sm" [decorative]="true" />
+          <app-icon [hostId]="'workflow-screen-icon-5'" name="refresh-cw" size="sm" [decorative]="true" />
         </div>
         <p class="mt-1 text-xl font-semibold leading-none">{{ instances().length }}</p>
       </div>
       <div class="border border-default bg-surface p-2.5" [title]="'PLUGIN_WORKFLOW_KPI_MY_TASKS_HINT' | translate">
         <div class="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
           <span>{{ 'PLUGIN_WORKFLOW_KPI_MY_TASKS' | translate }}</span>
-          <app-icon name="bell" size="sm" [decorative]="true" />
+          <app-icon [hostId]="'workflow-screen-icon-6'" name="bell" size="sm" [decorative]="true" />
         </div>
         <p class="mt-1 text-xl font-semibold leading-none text-accent">{{ pendingTaskCount() }}</p>
       </div>
       <div class="border border-default bg-surface p-2.5" [title]="'PLUGIN_WORKFLOW_KPI_OVERDUE_HINT' | translate">
         <div class="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
           <span>{{ 'PLUGIN_WORKFLOW_KPI_OVERDUE' | translate }}</span>
-          <app-icon name="alert-triangle" size="sm" [decorative]="true" />
+          <app-icon [hostId]="'workflow-screen-icon-7'" name="alert-triangle" size="sm" [decorative]="true" />
         </div>
         <p class="mt-1 text-xl font-semibold leading-none" [class.text-rose-600]="reportStats().overdue > 0">{{ reportStats().overdue }}</p>
       </div>
       <div class="border border-default bg-surface p-2.5" [title]="'PLUGIN_WORKFLOW_KPI_FLOWS_HINT' | translate">
         <div class="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted">
           <span>{{ 'PLUGIN_WORKFLOW_KPI_FLOWS' | translate }}</span>
-          <app-icon name="grid" size="sm" [decorative]="true" />
+          <app-icon [hostId]="'workflow-screen-icon-8'" name="grid" size="sm" [decorative]="true" />
         </div>
         <p class="mt-1 text-xl font-semibold leading-none text-emerald-600 dark:text-emerald-400">{{ activeFlowCount() }}</p>
       </div>
@@ -72,7 +72,7 @@
         [class.hover:text-ink]="tab() !== item.key"
         (click)="selectTab(item.key)"
       >
-        <app-icon [name]="item.icon" size="sm" [decorative]="true" />
+        <app-icon [hostId]="'workflow-screen-icon-' + item.key + '-9'" [name]="item.icon" size="sm" [decorative]="true" />
         <span>{{ item.labelKey | translate }}</span>
         @if (item.count !== undefined && item.count > 0) {
           <span class="min-w-5 border border-default bg-surface-muted px-1 text-center text-[10px] font-semibold text-muted">{{ item.count }}</span>
@@ -86,7 +86,7 @@
     @if (error(); as code) {
       <div class="flex items-start justify-between gap-2 border border-red-300 bg-red-50 p-2.5 text-[11px] text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200" role="alert">
         <div class="flex items-center gap-2">
-          <app-icon name="alert-triangle" size="sm" [decorative]="true" />
+          <app-icon [hostId]="'workflow-screen-icon-10'" name="alert-triangle" size="sm" [decorative]="true" />
           <span>{{ code | translate }}</span>
         </div>
         <button type="button" class="underline" (click)="error.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
@@ -95,7 +95,7 @@
     @if (success(); as msg) {
       <div class="flex items-start justify-between gap-2 border border-emerald-300 bg-emerald-50 p-2.5 text-[11px] text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200" role="status">
         <div class="flex items-center gap-2">
-          <app-icon name="check" size="sm" [decorative]="true" />
+          <app-icon [hostId]="'workflow-screen-icon-11'" name="check" size="sm" [decorative]="true" />
           <span>{{ msg | translate }}</span>
         </div>
         <button type="button" class="underline" (click)="success.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
@@ -109,6 +109,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex">
               <app-sharp-button
+                [buttonId]="'workflow-screen-btn-3'"
                 size="sm"
                 [variant]="inboxScope() === 'MINE' ? 'primary' : 'outline'"
                 [shape]="'sharp'"
@@ -117,6 +118,7 @@
                 {{ 'PLUGIN_WORKFLOW_SCOPE_MINE' | translate }}
               </app-sharp-button>
               <app-sharp-button
+                [buttonId]="'workflow-screen-btn-4'"
                 size="sm"
                 [variant]="inboxScope() === 'ALL' ? 'primary' : 'outline'"
                 [shape]="'sharp'"
@@ -127,6 +129,7 @@
             </div>
             <div class="w-64 max-w-full">
               <app-sharp-input
+                [inputId]="'workflow-screen-inp-1'"
                 [placeholder]="'PLUGIN_WORKFLOW_SEARCH_TASKS' | translate"
                 [value]="taskSearch()"
                 (valueChange)="taskSearch.set($event)"
@@ -134,6 +137,7 @@
             </div>
             <div class="w-44">
               <app-sharp-select
+                [inputId]="'workflow-screen-sel-1'"
                 [options]="statusOptions"
                 [value]="statusFilter()"
                 (valueChange)="statusFilter.set($event)"
@@ -152,6 +156,7 @@
         </div>
 
         <app-table
+          [tableId]="'workflow-screen-tbl-1'"
           [columns]="taskColumns"
           [rows]="filteredTasks()"
           [loading]="inboxLoading()"
@@ -177,16 +182,16 @@
               <td class="px-2 py-1.5">
                 <span [class.text-red-600]="isOverdue(task)">{{ formatDate(task.due_at) }}</span>
                 @if (isOverdue(task)) {
-                  <app-badge variant="danger" [shape]="'sharp'">{{ 'PLUGIN_WORKFLOW_OVERDUE' | translate }}</app-badge>
+                  <app-badge [badgeId]="'workflow-screen-badge-1'" variant="danger" [shape]="'sharp'">{{ 'PLUGIN_WORKFLOW_OVERDUE' | translate }}</app-badge>
                 }
               </td>
               <td class="px-2 py-1.5">
-                <app-badge [variant]="taskVariant(task)" [shape]="'sharp'">
+                <app-badge [badgeId]="'workflow-screen-badge-2'" [variant]="taskVariant(task)" [shape]="'sharp'">
                   {{ statusLabel(task.status) }}
                 </app-badge>
               </td>
               <td class="px-2 py-1.5 text-end">
-                <app-sharp-button size="sm" variant="outline" [shape]="'sharp'" (clicked)="openTask(task)">
+                <app-sharp-button [buttonId]="'workflow-screen-btn-5'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="openTask(task)">
                   {{ 'PLUGIN_WORKFLOW_OPEN' | translate }}
                 </app-sharp-button>
               </td>
@@ -201,6 +206,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <div class="w-64 max-w-full">
               <app-sharp-input
+                [inputId]="'workflow-screen-inp-2'"
                 [placeholder]="'PLUGIN_WORKFLOW_SEARCH_FLOWS' | translate"
                 [value]="flowSearch()"
                 (valueChange)="flowSearch.set($event)"
@@ -208,13 +214,14 @@
             </div>
             <div class="w-44">
               <app-sharp-select
+                [inputId]="'workflow-screen-sel-2'"
                 [options]="flowStatusOptions"
                 [value]="statusFilter()"
                 (valueChange)="statusFilter.set($event)"
               />
             </div>
-            <app-sharp-button size="sm" variant="ghost" [shape]="'sharp'" (clicked)="loadFlows()">
-              <span class="inline-flex items-center gap-1"><app-icon name="refresh-cw" [size]="'sm'" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
+            <app-sharp-button [buttonId]="'workflow-screen-btn-6'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="loadFlows()">
+              <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-12'" name="refresh-cw" [size]="'sm'" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
             </app-sharp-button>
           </div>
           <span class="font-mono text-[10px] uppercase tracking-wider text-muted">
@@ -223,6 +230,7 @@
         </div>
 
         <app-table
+          [tableId]="'workflow-screen-tbl-2'"
           [columns]="flowColumns"
           [rows]="filteredDefinitions()"
           [loading]="flowsLoading()"
@@ -238,7 +246,7 @@
               </td>
               <td class="px-2 py-1.5 font-mono">v{{ definition.version }}</td>
               <td class="px-2 py-1.5">
-                <app-badge [variant]="flowVariant(definition.status)" [shape]="'sharp'">
+                <app-badge [badgeId]="'workflow-screen-badge-3'" [variant]="flowVariant(definition.status)" [shape]="'sharp'">
                   {{ statusLabel(definition.status) }}
                 </app-badge>
               </td>
@@ -248,19 +256,19 @@
                 <div class="flex flex-wrap items-center justify-end gap-1">
                   @if (pendingPublishId() === definition.id) {
                     <span class="text-[10px] text-muted">{{ 'PLUGIN_WORKFLOW_PUBLISH_CONFIRM' | translate }}</span>
-                    <app-sharp-button size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="confirmPublish(definition)">
+                    <app-sharp-button [buttonId]="'workflow-screen-btn-7'" size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="confirmPublish(definition)">
                       {{ 'PLUGIN_WORKFLOW_PUBLISH' | translate }}
                     </app-sharp-button>
-                    <app-sharp-button size="sm" variant="ghost" [shape]="'sharp'" (clicked)="cancelPublish()">
+                    <app-sharp-button [buttonId]="'workflow-screen-btn-8'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="cancelPublish()">
                       {{ 'COMMON_CANCEL' | translate }}
                     </app-sharp-button>
                   } @else {
                     @if (canManageFlows()) {
-                      <app-sharp-button size="sm" variant="outline" [shape]="'sharp'" (clicked)="editFlow(definition)">
-                        <span class="inline-flex items-center gap-1"><app-icon name="edit-2" [size]="'sm'" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_EDIT' | translate }}</span>
+                      <app-sharp-button [buttonId]="'workflow-screen-btn-9'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="editFlow(definition)">
+                        <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-13'" name="edit-2" [size]="'sm'" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_EDIT' | translate }}</span>
                       </app-sharp-button>
                       @if (definition.status !== 'PUBLISHED') {
-                        <app-sharp-button size="sm" variant="primary" [shape]="'sharp'" (clicked)="requestPublish(definition)">
+                        <app-sharp-button [buttonId]="'workflow-screen-btn-10'" size="sm" variant="primary" [shape]="'sharp'" (clicked)="requestPublish(definition)">
                           {{ 'PLUGIN_WORKFLOW_PUBLISH' | translate }}
                         </app-sharp-button>
                       }
@@ -281,6 +289,7 @@
             <div class="flex flex-wrap items-end gap-2">
               <div class="w-56">
                 <app-sharp-input
+                  [inputId]="'workflow-screen-inp-3'"
                   [label]="'PLUGIN_WORKFLOW_KEY' | translate"
                   [value]="flowKey()"
                   (valueChange)="flowKey.set($event); dirty.set(true)"
@@ -288,19 +297,21 @@
               </div>
               <div class="w-44">
                 <app-sharp-select
+                  [inputId]="'workflow-screen-sel-3'"
                   [label]="'PLUGIN_WORKFLOW_NODE_TYPE' | translate"
                   [options]="typeOptions"
                   [value]="addNodeType()"
                   (valueChange)="addNodeType.set($any($event))"
                 />
               </div>
-              <app-sharp-button size="sm" variant="outline" [shape]="'sharp'" (clicked)="addNode(addNodeType())">
-                <span class="inline-flex items-center gap-1"><app-icon name="plus" [size]="'sm'" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_ADD_NODE' | translate }}</span>
+              <app-sharp-button [buttonId]="'workflow-screen-btn-11'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="addNode(addNodeType())">
+                <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-14'" name="plus" [size]="'sm'" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_ADD_NODE' | translate }}</span>
               </app-sharp-button>
 
               <!-- Graph Orientation & Auto-Align Controls -->
               <div class="inline-flex border border-default bg-surface-muted p-0.5">
                 <app-sharp-button
+                  [buttonId]="'workflow-screen-btn-12'"
                   size="sm"
                   [variant]="graphDirection() === 'LR' ? 'primary' : 'ghost'"
                   [shape]="'sharp'"
@@ -309,6 +320,7 @@
                   {{ 'PLUGIN_WORKFLOW_GRAPH_LR' | translate }}
                 </app-sharp-button>
                 <app-sharp-button
+                  [buttonId]="'workflow-screen-btn-13'"
                   size="sm"
                   [variant]="graphDirection() === 'TB' ? 'primary' : 'ghost'"
                   [shape]="'sharp'"
@@ -317,13 +329,14 @@
                   {{ 'PLUGIN_WORKFLOW_GRAPH_TB' | translate }}
                 </app-sharp-button>
               </div>
-              <app-sharp-button size="sm" variant="ghost" [shape]="'sharp'" (clicked)="autoAlignGraph()">
-                <span class="inline-flex items-center gap-1"><app-icon name="refresh-cw" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_AUTO_ALIGN' | translate }}</span>
+              <app-sharp-button [buttonId]="'workflow-screen-btn-14'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="autoAlignGraph()">
+                <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-15'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_AUTO_ALIGN' | translate }}</span>
               </app-sharp-button>
 
               <!-- Undo / Redo Controls -->
               <div class="inline-flex border border-default bg-surface-muted p-0.5">
                 <app-sharp-button
+                  [buttonId]="'workflow-screen-btn-15'"
                   size="sm"
                   variant="ghost"
                   [shape]="'sharp'"
@@ -332,11 +345,12 @@
                   (clicked)="undo()"
                 >
                   <span class="inline-flex items-center gap-1">
-                    <app-icon name="corner-up-left" size="sm" [decorative]="true" />
+                    <app-icon [hostId]="'workflow-screen-icon-16'" name="corner-up-left" size="sm" [decorative]="true" />
                     <span class="hidden md:inline">{{ 'PLUGIN_WORKFLOW_UNDO' | translate }}</span>
                   </span>
                 </app-sharp-button>
                 <app-sharp-button
+                  [buttonId]="'workflow-screen-btn-16'"
                   size="sm"
                   variant="ghost"
                   [shape]="'sharp'"
@@ -345,7 +359,7 @@
                   (clicked)="redo()"
                 >
                   <span class="inline-flex items-center gap-1">
-                    <app-icon name="corner-up-right" size="sm" [decorative]="true" />
+                    <app-icon [hostId]="'workflow-screen-icon-17'" name="corner-up-right" size="sm" [decorative]="true" />
                     <span class="hidden md:inline">{{ 'PLUGIN_WORKFLOW_REDO' | translate }}</span>
                   </span>
                 </app-sharp-button>
@@ -354,19 +368,19 @@
 
             <div class="flex flex-wrap items-center gap-1">
               @if (savedDefinitionId()) {
-                <app-badge variant="info" [shape]="'sharp'">{{ 'PLUGIN_WORKFLOW_SAVED_DRAFT' | translate }}</app-badge>
+                <app-badge [badgeId]="'workflow-screen-badge-4'" variant="info" [shape]="'sharp'">{{ 'PLUGIN_WORKFLOW_SAVED_DRAFT' | translate }}</app-badge>
               }
               @if (dirty()) {
-                <app-badge variant="warning" [shape]="'sharp'">{{ 'PLUGIN_WORKFLOW_UNSAVED' | translate }}</app-badge>
+                <app-badge [badgeId]="'workflow-screen-badge-5'" variant="warning" [shape]="'sharp'">{{ 'PLUGIN_WORKFLOW_UNSAVED' | translate }}</app-badge>
               }
-              <app-sharp-button size="sm" variant="ghost" [shape]="'sharp'" (clicked)="setTab('flows')">
+              <app-sharp-button [buttonId]="'workflow-screen-btn-17'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="setTab('flows')">
                 {{ 'PLUGIN_WORKFLOW_BACK_TO_FLOWS' | translate }}
               </app-sharp-button>
-              <app-sharp-button size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="saveFlow()">
-                <span class="inline-flex items-center gap-1"><app-icon name="check" size="sm" [decorative]="true" />{{ 'COMMON_SAVE' | translate }}</span>
+              <app-sharp-button [buttonId]="'workflow-screen-btn-18'" size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="saveFlow()">
+                <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-18'" name="check" size="sm" [decorative]="true" />{{ 'COMMON_SAVE' | translate }}</span>
               </app-sharp-button>
-              <app-sharp-button size="sm" variant="outline" [shape]="'sharp'" [disabled]="!savedDefinitionId()" (clicked)="publishSaved()">
-                <span class="inline-flex items-center gap-1"><app-icon name="upload" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_PUBLISH' | translate }}</span>
+              <app-sharp-button [buttonId]="'workflow-screen-btn-19'" size="sm" variant="outline" [shape]="'sharp'" [disabled]="!savedDefinitionId()" (clicked)="publishSaved()">
+                <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-19'" name="upload" size="sm" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_PUBLISH' | translate }}</span>
               </app-sharp-button>
             </div>
           </div>
@@ -377,10 +391,10 @@
             <section class="flex min-h-0 flex-col border border-default bg-surface">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-default bg-surface-muted px-3 py-1.5">
                 <div class="flex items-center gap-2">
-                  <app-icon name="grid" size="sm" [decorative]="true" />
+                  <app-icon [hostId]="'workflow-screen-icon-20'" name="grid" size="sm" [decorative]="true" />
                   <h2 class="text-[10px] font-semibold uppercase tracking-wider">{{ 'PLUGIN_WORKFLOW_GRAPH_TITLE' | translate }}</h2>
-                  <app-badge variant="info" [shape]="'sharp'">{{ nodes().length }} {{ 'PLUGIN_WORKFLOW_NODES' | translate }}</app-badge>
-                  <app-badge variant="default" [shape]="'sharp'">{{ graphLayout().edges.length }} {{ 'PLUGIN_WORKFLOW_EDGES' | translate }}</app-badge>
+                  <app-badge [badgeId]="'workflow-screen-badge-6'" variant="info" [shape]="'sharp'">{{ nodes().length }} {{ 'PLUGIN_WORKFLOW_NODES' | translate }}</app-badge>
+                  <app-badge [badgeId]="'workflow-screen-badge-7'" variant="default" [shape]="'sharp'">{{ graphLayout().edges.length }} {{ 'PLUGIN_WORKFLOW_EDGES' | translate }}</app-badge>
                 </div>
                 @if (linkingFromIndex() !== null) {
                   <div class="flex items-center gap-2 bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
@@ -389,7 +403,7 @@
                   </div>
                 } @else {
                   <span class="inline-flex cursor-help text-muted hover:text-ink" [title]="'PLUGIN_WORKFLOW_GRAPH_HINT' | translate">
-                    <app-icon name="help-circle" size="xs" [decorative]="true" />
+                    <app-icon [hostId]="'workflow-screen-icon-21'" name="help-circle" size="xs" [decorative]="true" />
                   </span>
                 }
               </div>
@@ -531,6 +545,7 @@
                       <div class="flex items-center justify-between gap-1 px-2 py-1 text-[10px] font-semibold" [ngClass]="nodeHeaderClass(view.node.type)">
                         <div class="flex min-w-0 items-center gap-1">
                           <app-icon
+                            [hostId]="'workflow-screen-icon-' + view.node.id + '-22'"
                             [name]="isHuman(view.node) ? 'user' : (view.node.type === 'END' ? 'check' : 'grid')"
                             size="sm"
                             [decorative]="true"
@@ -588,7 +603,7 @@
                             [title]="'COMMON_DELETE' | translate"
                             (click)="deleteNode(view.index)"
                           >
-                            <app-icon name="trash-2" size="sm" [decorative]="true" />
+                            <app-icon [hostId]="'workflow-screen-icon-' + view.node.id + '-23'" name="trash-2" size="sm" [decorative]="true" />
                           </button>
                         }
                       </div>
@@ -603,11 +618,12 @@
               @if (selectedNode(); as node) {
                 <div class="flex items-center justify-between gap-2 border-b border-default bg-surface-muted px-2.5 py-1.5">
                   <h2 class="text-[10px] font-semibold uppercase tracking-wider">{{ 'PLUGIN_WORKFLOW_PROPERTIES' | translate }}</h2>
-                  <app-badge variant="info" [shape]="'sharp'">{{ ('PLUGIN_WORKFLOW_NODE_' + node.type) | translate }}</app-badge>
+                  <app-badge [badgeId]="'workflow-screen-badge-8'" variant="info" [shape]="'sharp'">{{ ('PLUGIN_WORKFLOW_NODE_' + node.type) | translate }}</app-badge>
                 </div>
 
                 <div class="space-y-3 p-2.5">
                   <app-sharp-input
+                    [inputId]="'workflow-screen-inp-4'"
                     [label]="'PLUGIN_WORKFLOW_NODE_NAME' | translate"
                     [value]="node.name ?? ''"
                     (valueChange)="updateNode({ name: $event })"
@@ -616,18 +632,20 @@
                   <div class="flex items-end gap-1">
                     <div class="min-w-0 flex-1">
                       <app-sharp-input
+                        [inputId]="'workflow-screen-inp-5'"
                         [label]="'PLUGIN_WORKFLOW_NODE_ID' | translate"
                         [value]="node.id"
                         [required]="true"
                         (valueChange)="renameNodeId(node.id, $event)"
                       />
                     </div>
-                    <app-sharp-button size="sm" variant="outline" [shape]="'sharp'" (clicked)="autoGenerateNodeIdFromName()">
+                    <app-sharp-button [buttonId]="'workflow-screen-btn-20'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="autoGenerateNodeIdFromName()">
                       {{ 'PLUGIN_WORKFLOW_AUTO_ID' | translate }}
                     </app-sharp-button>
                   </div>
 
                   <app-sharp-select
+                    [inputId]="'workflow-screen-sel-4'"
                     [label]="'PLUGIN_WORKFLOW_NODE_TYPE' | translate"
                     [options]="typeOptions"
                     [value]="node.type"
@@ -658,6 +676,7 @@
                       </div>
                       @if (nextOptions().length > 1) {
                         <app-sharp-select
+                          [inputId]="'workflow-screen-sel-5'"
                           [options]="nextOptions()"
                           [value]="''"
                           (valueChange)="addNextTargetToSelected($event)"
@@ -668,6 +687,7 @@
 
                   @if (node.type === 'END') {
                     <app-sharp-select
+                      [inputId]="'workflow-screen-sel-6'"
                       [label]="'PLUGIN_WORKFLOW_OUTCOME' | translate"
                       [options]="outcomeOptions"
                       [value]="node.outcome ?? 'APPROVED'"
@@ -679,6 +699,7 @@
                     <div class="space-y-2.5 border-t border-default pt-2">
                       @if (node.type === 'APPROVAL') {
                         <app-sharp-select
+                          [inputId]="'workflow-screen-sel-7'"
                           [label]="'PLUGIN_WORKFLOW_TASK_MODE' | translate"
                           [options]="approvalModeOptions"
                           [value]="node.approval_mode ?? 'ANY_ONE'"
@@ -686,6 +707,7 @@
                         />
                         @if (node.approval_mode === 'VOTE_RATIO') {
                           <app-sharp-input
+                            [inputId]="'workflow-screen-inp-6'"
                             [label]="'PLUGIN_WORKFLOW_VOTE_RATIO' | translate"
                             type="number"
                             [value]="numText(node.vote_ratio ?? 0.5)"
@@ -695,6 +717,7 @@
                       }
 
                       <app-sharp-select
+                        [inputId]="'workflow-screen-sel-8'"
                         [label]="'PLUGIN_WORKFLOW_ASSIGN_KIND' | translate"
                         [options]="assignmentKindOptions"
                         [value]="nodeAssignment(node).kind"
@@ -721,7 +744,7 @@
                           <div class="flex items-center justify-between gap-2 border border-default bg-surface px-2.5 py-1.5">
                             <div class="flex min-w-0 items-center gap-2">
                               <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center bg-accent text-[10px] font-bold text-white">
-                                <app-icon name="user" size="sm" [decorative]="true" />
+                                <app-icon [hostId]="'workflow-screen-icon-24'" name="user" size="sm" [decorative]="true" />
                               </span>
                               <div class="min-w-0">
                                 <p class="truncate text-[11px] font-semibold text-ink">
@@ -738,6 +761,7 @@
                           @if (userPickerOpen() || !nodeAssignment(node).user_id) {
                             <div class="space-y-1 pt-1">
                               <app-sharp-input
+                                [inputId]="'workflow-screen-inp-7'"
                                 [placeholder]="'PLUGIN_WORKFLOW_SEARCH_USER_PLACEHOLDER' | translate"
                                 [value]="userPickerSearch()"
                                 (valueChange)="userPickerSearch.set($event)"
@@ -755,7 +779,7 @@
                                       <p class="truncate text-[10px] text-muted">{{ u.email }}</p>
                                     </div>
                                     @if (uidOf(u) === nodeAssignment(node).user_id) {
-                                      <app-badge variant="success" [shape]="'sharp'">✓</app-badge>
+                                      <app-badge [badgeId]="'workflow-screen-badge-' + $index + '-9'" variant="success" [shape]="'sharp'">✓</app-badge>
                                     }
                                   </button>
                                 } @empty {
@@ -768,6 +792,7 @@
                       } @else if (nodeAssignment(node).kind === 'ROLE') {
                         <!-- SEARCHABLE ROLE PICKER -->
                         <app-sharp-select
+                          [inputId]="'workflow-screen-sel-9'"
                           [label]="'PLUGIN_WORKFLOW_ASSIGN_ROLE' | translate"
                           [options]="roleOptions()"
                           [value]="nodeAssignment(node).role"
@@ -776,6 +801,7 @@
                       } @else if (nodeAssignment(node).kind === 'FIELD_REF') {
                         <!-- SEARCHABLE FIELD REFERENCE PICKER -->
                         <app-sharp-select
+                          [inputId]="'workflow-screen-sel-10'"
                           [label]="'PLUGIN_WORKFLOW_ASSIGN_FIELD' | translate"
                           [options]="fieldRefOptions()"
                           [value]="nodeAssignment(node).field_ref"
@@ -785,12 +811,14 @@
 
                       <div class="grid grid-cols-2 gap-2">
                         <app-sharp-input
+                          [inputId]="'workflow-screen-inp-8'"
                           [label]="'PLUGIN_WORKFLOW_DUE_HOURS' | translate"
                           type="number"
                           [value]="nodeDueHours(node)"
                           (valueChange)="updateSla('due_hours', $event)"
                         />
                         <app-sharp-input
+                          [inputId]="'workflow-screen-inp-9'"
                           [label]="'PLUGIN_WORKFLOW_REMIND_HOURS' | translate"
                           type="number"
                           [value]="nodeRemindHours(node)"
@@ -813,13 +841,14 @@
                     @if (showAdvancedJson()) {
                       <div class="mt-1.5 space-y-1.5">
                         <app-sharp-textarea
+                          [inputId]="'workflow-screen-txt-1'"
                           [rows]="6"
                           [value]="nodeJson()"
                           (valueChange)="nodeJson.set($event)"
                         />
                         <div class="flex items-center justify-between gap-2">
                           <p class="text-[10px] text-muted">{{ 'PLUGIN_WORKFLOW_ADVANCED_HINT' | translate }}</p>
-                          <app-sharp-button size="sm" variant="outline" [shape]="'sharp'" (clicked)="applyNodeJson()">
+                          <app-sharp-button [buttonId]="'workflow-screen-btn-21'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="applyNodeJson()">
                             {{ 'PLUGIN_WORKFLOW_APPLY_JSON' | translate }}
                           </app-sharp-button>
                         </div>
@@ -829,7 +858,7 @@
                 </div>
               } @else {
                 <div class="flex h-full min-h-40 flex-col items-center justify-center gap-2 p-6 text-center text-muted">
-                  <app-icon name="grid" [size]="'lg'" [decorative]="true" />
+                  <app-icon [hostId]="'workflow-screen-icon-25'" name="grid" [size]="'lg'" [decorative]="true" />
                   <p class="text-[11px]">{{ 'PLUGIN_WORKFLOW_NO_NODE_SELECTED' | translate }}</p>
                 </div>
               }
@@ -844,13 +873,14 @@
           <div class="flex flex-wrap items-center gap-2">
             <div class="w-64 max-w-full">
               <app-sharp-input
+                [inputId]="'workflow-screen-inp-10'"
                 [placeholder]="'PLUGIN_WORKFLOW_SEARCH_RUNS' | translate"
                 [value]="runSearch()"
                 (valueChange)="runSearch.set($event)"
               />
             </div>
-            <app-sharp-button size="sm" variant="ghost" [shape]="'sharp'" (clicked)="loadRuns()">
-              <span class="inline-flex items-center gap-1"><app-icon name="refresh-cw" [size]="'sm'" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
+            <app-sharp-button [buttonId]="'workflow-screen-btn-22'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="loadRuns()">
+              <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-26'" name="refresh-cw" [size]="'sm'" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
             </app-sharp-button>
           </div>
           <span class="font-mono text-[10px] uppercase tracking-wider text-muted">
@@ -860,6 +890,7 @@
 
         <div class="grid min-h-0 gap-2 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <app-table
+            [tableId]="'workflow-screen-tbl-3'"
             [columns]="runColumns"
             [rows]="filteredRuns()"
             [loading]="runsLoading()"
@@ -878,13 +909,13 @@
                   </div>
                 </td>
                 <td class="px-2 py-1.5">
-                  <app-badge [variant]="instanceVariant(instance.status)" [shape]="'sharp'">
+                  <app-badge [badgeId]="'workflow-screen-badge-10'" [variant]="instanceVariant(instance.status)" [shape]="'sharp'">
                     {{ statusLabel(instance.status) }}
                   </app-badge>
                 </td>
                 <td class="px-2 py-1.5">
                   @if (instance.outcome) {
-                    <app-badge [variant]="instance.outcome === 'REJECTED' ? 'danger' : 'success'" [shape]="'sharp'">
+                    <app-badge [badgeId]="'workflow-screen-badge-11'" [variant]="instance.outcome === 'REJECTED' ? 'danger' : 'success'" [shape]="'sharp'">
                       {{ instance.outcome }}
                     </app-badge>
                   } @else {
@@ -894,7 +925,7 @@
                 <td class="px-2 py-1.5">{{ instance.trigger_type }}</td>
                 <td class="px-2 py-1.5 text-muted">{{ formatDate(instance.created_at) }}</td>
                 <td class="px-2 py-1.5 text-end">
-                  <app-sharp-button size="sm" variant="outline" [shape]="'sharp'" (clicked)="$event.stopPropagation(); openRun(instance)">
+                  <app-sharp-button [buttonId]="'workflow-screen-btn-23'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="$event.stopPropagation(); openRun(instance)">
                     {{ 'PLUGIN_WORKFLOW_OPEN' | translate }}
                   </app-sharp-button>
                 </td>
@@ -912,11 +943,11 @@
                   <p class="font-mono text-[10px] text-muted">{{ definitionLabel(run.instance.definition_id) }} · #{{ shortId(run.instance.id) }}</p>
                 </div>
                 <div class="flex items-center gap-1">
-                  <app-badge [variant]="instanceVariant(run.instance.status)" [shape]="'sharp'">
+                  <app-badge [badgeId]="'workflow-screen-badge-12'" [variant]="instanceVariant(run.instance.status)" [shape]="'sharp'">
                     {{ statusLabel(run.instance.status) }}
                   </app-badge>
                   @if (run.instance.outcome) {
-                    <app-badge variant="info" [shape]="'sharp'">{{ run.instance.outcome }}</app-badge>
+                    <app-badge [badgeId]="'workflow-screen-badge-13'" variant="info" [shape]="'sharp'">{{ run.instance.outcome }}</app-badge>
                   }
                 </div>
               </div>
@@ -956,7 +987,7 @@
                           <tr>
                             <td class="px-1.5 py-1 font-mono text-[10px]">{{ task.node_id }}</td>
                             <td class="px-1.5 py-1">
-                              <app-badge [variant]="taskVariant(task)" [shape]="'sharp'">{{ statusLabel(task.status) }}</app-badge>
+                              <app-badge [badgeId]="'workflow-screen-badge-' + task.id + '-14'" [variant]="taskVariant(task)" [shape]="'sharp'">{{ statusLabel(task.status) }}</app-badge>
                             </td>
                             <td class="px-1.5 py-1" [class.text-red-600]="isOverdue(task)">{{ formatDate(task.due_at) }}</td>
                           </tr>
@@ -976,7 +1007,7 @@
                     @for (event of timeline(run); track event.id) {
                       <li class="relative">
                         <div class="flex flex-wrap items-center gap-1">
-                          <app-badge [variant]="eventVariant(event)" [shape]="'sharp'">{{ eventLabel(event) }}</app-badge>
+                          <app-badge [badgeId]="'workflow-screen-badge-' + event.id + '-15'" [variant]="eventVariant(event)" [shape]="'sharp'">{{ eventLabel(event) }}</app-badge>
                           <span class="font-mono text-[10px] text-muted">{{ formatDate(event.created_at) }}</span>
                           @if (event.actor_user_id) {
                             <span class="text-[10px] font-medium text-ink">· {{ userLabel(event.actor_user_id) }}</span>
@@ -994,7 +1025,7 @@
               </div>
             } @else {
               <div class="flex h-full min-h-40 flex-col items-center justify-center gap-2 p-6 text-center text-muted">
-                <app-icon name="grid" [size]="'lg'" [decorative]="true" />
+                <app-icon [hostId]="'workflow-screen-icon-27'" name="grid" [size]="'lg'" [decorative]="true" />
                 <p class="text-[11px]">{{ 'PLUGIN_WORKFLOW_SELECT_RUN' | translate }}</p>
               </div>
             }
@@ -1006,8 +1037,8 @@
       @case ('reports') {
         <div class="flex flex-wrap items-center justify-between gap-2 border border-default bg-surface p-2">
           <div class="flex items-center gap-2">
-            <app-sharp-button size="sm" variant="ghost" [shape]="'sharp'" (clicked)="loadReports()">
-              <span class="inline-flex items-center gap-1"><app-icon name="refresh-cw" [size]="'sm'" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
+            <app-sharp-button [buttonId]="'workflow-screen-btn-24'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="loadReports()">
+              <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-28'" name="refresh-cw" [size]="'sm'" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
             </app-sharp-button>
           </div>
           @if (reportsLoading()) {
@@ -1086,6 +1117,7 @@
 
   <!-- Task drawer -->
   <app-drawer
+    [panelId]="'workflow-screen-drw-1'"
     [isOpen]="taskDrawerOpen()"
     [title]="'PLUGIN_WORKFLOW_TASK_DETAIL' | translate"
     [subtitle]="selectedTask() ? (taskNodeLabel(selectedTask()) + ' · #' + shortId(selectedTask()?.instance_id)) : ''"
@@ -1119,7 +1151,7 @@
           <div>
             <dt class="text-[10px] uppercase tracking-wider text-muted">{{ 'PLUGIN_WORKFLOW_TASK_STATUS' | translate }}</dt>
             <dd>
-              <app-badge [variant]="taskVariant(task)" [shape]="'sharp'">{{ statusLabel(task.status) }}</app-badge>
+              <app-badge [badgeId]="'workflow-screen-badge-16'" [variant]="taskVariant(task)" [shape]="'sharp'">{{ statusLabel(task.status) }}</app-badge>
             </dd>
           </div>
         </dl>
@@ -1131,7 +1163,7 @@
               @for (event of timeline(run); track event.id) {
                 <li>
                   <div class="flex flex-wrap items-center gap-1">
-                    <app-badge [variant]="eventVariant(event)" [shape]="'sharp'">{{ eventLabel(event) }}</app-badge>
+                    <app-badge [badgeId]="'workflow-screen-badge-' + event.id + '-17'" [variant]="eventVariant(event)" [shape]="'sharp'">{{ eventLabel(event) }}</app-badge>
                     <span class="font-mono text-[10px] text-muted">{{ formatDate(event.created_at) }}</span>
                   </div>
                 </li>
@@ -1144,6 +1176,7 @@
 
         <div class="border-t border-default pt-2">
           <app-sharp-textarea
+            [inputId]="'workflow-screen-txt-2'"
             [label]="'PLUGIN_WORKFLOW_COMMENT' | translate"
             [rows]="3"
             [value]="comment()"
@@ -1158,13 +1191,14 @@
             <!-- Return Step Select (No Raw Input) -->
             <div class="space-y-1.5 border border-default p-2">
               <app-sharp-select
+                [inputId]="'workflow-screen-sel-11'"
                 [label]="'PLUGIN_WORKFLOW_RETURN_TARGET' | translate"
                 [options]="taskReturnTargets()"
                 [value]="returnTarget()"
                 (valueChange)="returnTarget.set($event)"
               />
               <div class="pt-1">
-                <app-sharp-button size="sm" variant="outline" [shape]="'sharp'" [loading]="busy()" (clicked)="act('RETURN')">
+                <app-sharp-button [buttonId]="'workflow-screen-btn-25'" size="sm" variant="outline" [shape]="'sharp'" [loading]="busy()" (clicked)="act('RETURN')">
                   {{ 'PLUGIN_WORKFLOW_RETURN' | translate }}
                 </app-sharp-button>
               </div>
@@ -1186,6 +1220,7 @@
               @if (reassignPickerOpen()) {
                 <div class="space-y-1">
                   <app-sharp-input
+                    [inputId]="'workflow-screen-inp-11'"
                     [placeholder]="'PLUGIN_WORKFLOW_SEARCH_USER_PLACEHOLDER' | translate"
                     [value]="reassignPickerSearch()"
                     (valueChange)="reassignPickerSearch.set($event)"
@@ -1205,7 +1240,7 @@
                 </div>
               }
               <div class="pt-1">
-                <app-sharp-button size="sm" variant="outline" [shape]="'sharp'" [loading]="busy()" (clicked)="act('REASSIGN')">
+                <app-sharp-button [buttonId]="'workflow-screen-btn-26'" size="sm" variant="outline" [shape]="'sharp'" [loading]="busy()" (clicked)="act('REASSIGN')">
                   {{ 'PLUGIN_WORKFLOW_REASSIGN' | translate }}
                 </app-sharp-button>
               </div>
@@ -1215,18 +1250,18 @@
       </div>
     }
     <div drawer-footer class="flex items-center gap-2">
-      <app-sharp-button size="sm" variant="ghost" [shape]="'sharp'" (clicked)="closeTask()">
+      <app-sharp-button [buttonId]="'workflow-screen-btn-27'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="closeTask()">
         {{ 'COMMON_CLOSE' | translate }}
       </app-sharp-button>
       @if (selectedTask()?.status === 'PENDING') {
-        <app-sharp-button size="sm" variant="outline" [shape]="'sharp'" [loading]="busy()" (clicked)="act('CLAIM')">
+        <app-sharp-button [buttonId]="'workflow-screen-btn-28'" size="sm" variant="outline" [shape]="'sharp'" [loading]="busy()" (clicked)="act('CLAIM')">
           {{ 'PLUGIN_WORKFLOW_CLAIM' | translate }}
         </app-sharp-button>
       }
-      <app-sharp-button size="sm" variant="danger" [shape]="'sharp'" [loading]="busy()" (clicked)="act('REJECT')">
+      <app-sharp-button [buttonId]="'workflow-screen-btn-29'" size="sm" variant="danger" [shape]="'sharp'" [loading]="busy()" (clicked)="act('REJECT')">
         {{ 'PLUGIN_WORKFLOW_REJECT' | translate }}
       </app-sharp-button>
-      <app-sharp-button size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="act('APPROVE')">
+      <app-sharp-button [buttonId]="'workflow-screen-btn-30'" size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="act('APPROVE')">
         {{ 'PLUGIN_WORKFLOW_APPROVE' | translate }}
       </app-sharp-button>
     </div>

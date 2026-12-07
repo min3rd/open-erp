@@ -4,6 +4,8 @@ import { firstValueFrom } from 'rxjs';
 import { ApiResponse } from '../models';
 import { I18nService } from '../i18n/i18n.service';
 import { API_BASE_URL } from '../services/api.service';
+import { TraceContextService } from '../services/trace-context.service';
+import { PluginFeatureFlag, readPluginFeatureFlag } from './plugin-feature-flags';
 import {
   PluginHostSlot,
   PluginRuntimeSession,
@@ -25,6 +27,7 @@ const EMPTY_MANIFEST: PluginUiManifest = {
 export class PluginHostService {
   private http = inject(HttpClient);
   private i18n = inject(I18nService);
+  private trace = inject(TraceContextService);
   /** Empty when the host proxies `/api` on the same origin (web); absolute on mobile. */
   private apiBaseUrl = (inject(API_BASE_URL) ?? '').replace(/\/$/, '');
 
@@ -62,8 +65,11 @@ export class PluginHostService {
 
   private async fetchManifest(): Promise<PluginUiManifest | null> {
     try {
+      const url = `${this.apiBaseUrl}/api/v1/plugins/ui-manifest`;
       const response = await firstValueFrom(
-        this.http.get<ApiResponse<PluginUiManifest>>(`${this.apiBaseUrl}/api/v1/plugins/ui-manifest`)
+        this.http.get<ApiResponse<PluginUiManifest>>(url, {
+          headers: this.trace.headersFor(url),
+        })
       );
       const manifest = response?.data ?? EMPTY_MANIFEST;
       this.manifestSignal.set({
@@ -115,9 +121,11 @@ export class PluginHostService {
       return cached.session;
     }
     try {
+      const url = `${this.apiBaseUrl}/api/v1/plugins/session-token`;
+      const body = { plugin_key: pluginKey };
       const response = await firstValueFrom(
-        this.http.post<ApiResponse<PluginRuntimeSession>>(`${this.apiBaseUrl}/api/v1/plugins/session-token`, {
-          plugin_key: pluginKey,
+        this.http.post<ApiResponse<PluginRuntimeSession>>(url, body, {
+          headers: this.trace.headersFor(url, body),
         })
       );
       const session = response?.data ?? null;
@@ -136,6 +144,23 @@ export class PluginHostService {
       this.sessions.delete(cacheKey);
       return null;
     }
+  }
+
+  /**
+   * Runtime feature flag with a localStorage override:
+   * `openerp.feature.shadowDom=off` and `openerp.feature.sharedRuntime=off`
+   * roll back to Light DOM / legacy `container.init({})` without a deploy.
+   */
+  featureFlag(name: PluginFeatureFlag, fallback = true): boolean {
+    return readPluginFeatureFlag(name, fallback);
+  }
+
+  shadowDomEnabled(): boolean {
+    return this.featureFlag('shadowDom', true);
+  }
+
+  sharedRuntimeEnabled(): boolean {
+    return this.featureFlag('sharedRuntime', true);
   }
 
   themeMode(): string {

@@ -1,0 +1,5 @@
+[after type select] url=http://localhost:4200/settings/apps/catalog/COMMUNE/-/20/1/-/list?view=list aria-sort=null rows=4 names=["Alpha","Bravo","Charlie","Delta"]
+[after sort click 1] url=http://localhost:4200/settings/apps/catalog/COMMUNE/name-asc/20/1/-/list?view=list aria-sort=null rows=4 names=["Alpha","Bravo","Charlie","Delta"]
+[after sort click 2] url=http://localhost:4200/settings/apps/catalog/COMMUNE/name-asc/20/1/-/list?view=list aria-sort=null rows=4 names=["Alpha","Bravo","Charlie","Delta"]
+[after F5 on sorted URL] url=http://localhost:4200/settings/apps/catalog/all/-/20/1/-/list aria-sort=null rows=4 names=["Alpha","Bravo","Charlie","Delta"]
+console errors: []

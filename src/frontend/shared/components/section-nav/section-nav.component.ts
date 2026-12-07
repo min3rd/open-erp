@@ -35,6 +35,8 @@ export type SectionNavVariant = 'rail' | 'bar';
   templateUrl: './section-nav.component.html'
 })
 export class SectionNavComponent {
+  /** Stable id forwarded to the active `<nav>` root. */
+  hostId = input<string>('');
   private host = inject(ElementRef<HTMLElement>);
   private router = inject(Router);
 

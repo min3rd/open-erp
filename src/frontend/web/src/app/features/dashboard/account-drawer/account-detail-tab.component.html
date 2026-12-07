@@ -13,18 +13,21 @@
 
   <div class="space-y-3">
     <app-sharp-input
+      [inputId]="'dashboard-account-drawer-account-detail-tab-inp-1'"
       [label]="'AUTH_EMAIL_LABEL' | translate"
       [value]="profile()?.email || ''"
       [disabled]="true"
     />
 
     <app-sharp-input
+      [inputId]="'dashboard-account-drawer-account-detail-tab-inp-2'"
       [label]="'AUTH_FULL_NAME_LABEL' | translate"
       [(value)]="profileFullName"
       [required]="true"
     />
 
     <app-sharp-input
+      [inputId]="'dashboard-account-drawer-account-detail-tab-inp-3'"
       [label]="'ACCOUNT_PHONE_LABEL' | translate"
       type="tel"
       [placeholder]="'ACCOUNT_PHONE_PLACEHOLDER' | translate"
@@ -86,6 +89,7 @@
 
     <div class="pt-2">
       <app-sharp-button
+        [buttonId]="'dashboard-account-drawer-account-detail-tab-btn-1'"
         [loading]="loadingProfileUpdate()"
         (clicked)="handleUpdateProfile()"
       >

@@ -1,5 +1,6 @@
 package com.vn9melody.openerp.modules.eventhub.service;
 
+import com.vn9melody.openerp.core.tenancy.TenantJpaContext;
 import io.quarkus.runtime.StartupEvent;
 import io.vertx.core.Vertx;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -35,19 +36,20 @@ public class PluginEventRelayJob {
         if (!enabled) {
             return;
         }
-        vertx.setPeriodic(intervalSeconds * 1000L, id -> vertx.executeBlocking(() -> {
-            // Panache needs an active transaction: same pattern as
-            // AuditMaintenanceJob (BUG-82) — open it on the worker thread.
-            try {
-                return io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().call(() -> {
-                    hubService.relayPending();
+        vertx.setPeriodic(intervalSeconds * 1000L, id -> vertx.executeBlocking(() ->
+            // Panache needs an active transaction and an active request context
+            // (Hibernate DATABASE multitenancy) on the worker thread.
+            TenantJpaContext.withPlatformContext(() -> {
+                try {
+                    return io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().call(() -> {
+                        hubService.relayPending();
+                        return 0;
+                    });
+                } catch (Exception e) {
+                    LOG.errorf("Event hub relay pass failed: %s", e.getMessage());
                     return 0;
-                });
-            } catch (Exception e) {
-                LOG.errorf("Event hub relay pass failed: %s", e.getMessage());
-                return 0;
-            }
-        }));
+                }
+            })));
         LOG.info("Plugin event hub relay timer registered");
     }
 }

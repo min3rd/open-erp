@@ -1,0 +1,44 @@
+
+> @open-erp/e2e@0.1.0 test
+> playwright test
+
+[WebServer] 
+[WebServer]   harness\runtime.bundle.js[WebServer]   2.1mb
+[WebServer] 
+[WebServer] Done in 230ms
+
+Running 30 tests using 4 workers
+
+  ok  4 [desktop-chromium] › tests\harness.dual-mode.e2e.ts:25:3 › Sprint 19 harness dual-mode › matches the configured viewport and has no horizontal page overflow (2.3s)
+  ok  1 [desktop-chromium] › tests\harness.dual-mode.e2e.ts:128:3 › Sprint 19 harness dual-mode › opens the context menu and drawer with #id selectors (2.4s)
+  ok  2 [desktop-chromium] › tests\harness.dual-mode.e2e.ts:55:3 › Sprint 19 harness dual-mode › keeps table header and footer fixed while only the content scrolls (2.4s)
+  -   5 [desktop-chromium] › tests\harness.dual-mode.e2e.ts:143:3 › Sprint 19 harness dual-mode › opens the mobile navigation only in the mobile project
+  -   8 [desktop-chromium] › tests\real-app.e2e.ts:42:3 › Sprint 19 real application smoke › serves the Angular shell with the stable root id and no horizontal overflow
+  -   9 [desktop-chromium] › tests\real-app.e2e.ts:53:3 › Sprint 19 real application smoke › exposes stable ids on the login form
+  -  10 [desktop-chromium] › tests\real-app.e2e.ts:70:3 › Sprint 19 real application smoke › logs in through stable ids and reaches the authenticated shell
+  -   7 [desktop-chromium] › tests\harness.dual-mode.e2e.ts:165:3 › Sprint 19 harness dual-mode › keeps mobile touch targets at least 40px
+  ok  6 [desktop-chromium] › tests\harness.dual-mode.e2e.ts:152:3 › Sprint 19 harness dual-mode › keeps every DOM id unique and kebab-case (2.2s)
+  ok 11 [desktop-chromium] › tests\shared-runtime.e2e.ts:74:3 › Sprint 19 shared MFE runtime proof › negotiates one shared Angular runtime for two plugins (961ms)
+  ok  3 [desktop-chromium] › tests\harness.dual-mode.e2e.ts:96:3 › Sprint 19 harness dual-mode › filters, searches, sorts, pages and saves through stable #id selectors (4.9s)
+  ok 12 [desktop-chromium] › tests\shared-runtime.e2e.ts:95:3 › Sprint 19 shared MFE runtime proof › mounts two plugins into Open Shadow DOM with theme tokens and stable ids (1.5s)
+  ok 13 [desktop-chromium] › tests\shared-runtime.e2e.ts:125:3 › Sprint 19 shared MFE runtime proof › rolls back to Light DOM through the feature flag (1.1s)
+  ok 14 [desktop-chromium] › tests\shared-runtime.e2e.ts:137:3 › Sprint 19 shared MFE runtime proof › keeps zero horizontal overflow at the configured viewport (1.4s)
+  ok 15 [desktop-chromium] › tests\shared-runtime.e2e.ts:154:3 › Sprint 19 shared MFE runtime proof › keeps every proof id unique and kebab-case (1.1s)
+  ok 16 [mobile-chromium] › tests\harness.dual-mode.e2e.ts:25:3 › Sprint 19 harness dual-mode › matches the configured viewport and has no horizontal page overflow (1.3s)
+  ok 17 [mobile-chromium] › tests\harness.dual-mode.e2e.ts:55:3 › Sprint 19 harness dual-mode › keeps table header and footer fixed while only the content scrolls (1.5s)
+  ok 19 [mobile-chromium] › tests\harness.dual-mode.e2e.ts:143:3 › Sprint 19 harness dual-mode › opens the mobile navigation only in the mobile project (1.4s)
+  ok 20 [mobile-chromium] › tests\harness.dual-mode.e2e.ts:152:3 › Sprint 19 harness dual-mode › keeps every DOM id unique and kebab-case (1.2s)
+  -  23 [mobile-chromium] › tests\real-app.e2e.ts:42:3 › Sprint 19 real application smoke › serves the Angular shell with the stable root id and no horizontal overflow
+  -  24 [mobile-chromium] › tests\real-app.e2e.ts:53:3 › Sprint 19 real application smoke › exposes stable ids on the login form
+  -  25 [mobile-chromium] › tests\real-app.e2e.ts:70:3 › Sprint 19 real application smoke › logs in through stable ids and reaches the authenticated shell
+  ok 22 [mobile-chromium] › tests\harness.dual-mode.e2e.ts:165:3 › Sprint 19 harness dual-mode › keeps mobile touch targets at least 40px (1.6s)
+  ok 21 [mobile-chromium] › tests\harness.dual-mode.e2e.ts:128:3 › Sprint 19 harness dual-mode › opens the context menu and drawer with #id selectors (1.8s)
+  ok 18 [mobile-chromium] › tests\harness.dual-mode.e2e.ts:96:3 › Sprint 19 harness dual-mode › filters, searches, sorts, pages and saves through stable #id selectors (2.9s)
+  ok 26 [mobile-chromium] › tests\shared-runtime.e2e.ts:74:3 › Sprint 19 shared MFE runtime proof › negotiates one shared Angular runtime for two plugins (1.9s)
+  ok 27 [mobile-chromium] › tests\shared-runtime.e2e.ts:95:3 › Sprint 19 shared MFE runtime proof › mounts two plugins into Open Shadow DOM with theme tokens and stable ids (1.6s)
+  ok 29 [mobile-chromium] › tests\shared-runtime.e2e.ts:137:3 › Sprint 19 shared MFE runtime proof › keeps zero horizontal overflow at the configured viewport (1.4s)
+  ok 28 [mobile-chromium] › tests\shared-runtime.e2e.ts:125:3 › Sprint 19 shared MFE runtime proof › rolls back to Light DOM through the feature flag (1.5s)
+  ok 30 [mobile-chromium] › tests\shared-runtime.e2e.ts:154:3 › Sprint 19 shared MFE runtime proof › keeps every proof id unique and kebab-case (1.4s)
+
+  8 skipped
+  22 passed (23.3s)

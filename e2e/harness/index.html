@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sprint 19 E2E Harness</title>
+    <link rel="stylesheet" href="./harness.css" />
+  </head>
+  <body>
+    <div id="s19-harness-root" class="harness-root">
+      <header id="s19-harness-topbar" class="topbar">
+        <span id="s19-harness-brand" class="brand">Open-ERP E2E Harness</span>
+        <button
+          id="s19-harness-btn-mobile-nav"
+          class="mobile-nav-button"
+          type="button"
+          aria-controls="s19-harness-mobile-nav"
+          aria-expanded="false"
+        >
+          Menu
+        </button>
+      </header>
+
+      <nav id="s19-harness-mobile-nav" class="mobile-nav" aria-label="Harness navigation" hidden>
+        <a id="s19-harness-mobile-nav-records" href="#s19-harness-list-table">Records</a>
+        <a id="s19-harness-mobile-nav-drawer" href="#s19-harness-drawer">Open drawer</a>
+      </nav>
+
+      <main id="s19-harness-main" class="screen">
+        <div id="s19-harness-toolbar" class="toolbar">
+          <div class="field">
+            <label for="s19-harness-filter-status">Status</label>
+            <select id="s19-harness-filter-status">
+              <option value="all">All</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="s19-harness-search">Search</label>
+            <input id="s19-harness-search" type="search" autocomplete="off" placeholder="Name" />
+          </div>
+
+          <div class="field">
+            <label for="s19-harness-page-size">Rows</label>
+            <select id="s19-harness-page-size">
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="20" selected>20</option>
+            </select>
+          </div>
+
+          <button id="s19-harness-btn-sort-name" class="button" type="button" aria-sort="ascending">
+            Sort name
+          </button>
+          <button id="s19-harness-btn-open-drawer" class="button primary" type="button">
+            Open drawer
+          </button>
+        </div>
+
+        <section id="s19-harness-list-table" class="data-table" aria-label="Sample records">
+          <div id="s19-harness-table-scroll" class="table-scroll" tabindex="0">
+            <table id="s19-harness-records-table">
+              <thead id="s19-harness-table-head">
+                <tr>
+                  <th id="s19-harness-col-name" scope="col">Name</th>
+                  <th id="s19-harness-col-status" scope="col">Status</th>
+                  <th id="s19-harness-col-owner" scope="col">Owner</th>
+                  <th id="s19-harness-col-actions" scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="s19-harness-table-body"></tbody>
+            </table>
+          </div>
+
+          <footer id="s19-harness-table-footer" class="table-footer">
+            <span id="s19-harness-page-label">Page 1 / 1</span>
+            <span id="s19-harness-row-count" class="row-count">0 rows</span>
+            <div class="footer-actions">
+              <button id="s19-harness-page-prev" class="button" type="button">Prev</button>
+              <button id="s19-harness-page-next" class="button" type="button">Next</button>
+            </div>
+          </footer>
+        </section>
+
+        <p id="s19-harness-empty-state" class="empty-state" hidden>No records match the current filter.</p>
+      </main>
+
+      <aside
+        id="s19-harness-drawer"
+        class="drawer"
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby="s19-harness-drawer-title"
+        hidden
+      >
+        <header id="s19-harness-drawer-header" class="drawer-header">
+          <h2 id="s19-harness-drawer-title">Record</h2>
+          <button id="s19-harness-drawer-close" class="button" type="button">Close</button>
+        </header>
+        <form id="s19-harness-drawer-form" class="drawer-body">
+          <label for="s19-harness-drawer-input-name">Name</label>
+          <input id="s19-harness-drawer-input-name" name="name" type="text" autocomplete="off" required />
+          <p id="s19-harness-drawer-hint" class="hint">Changes are stored in the harness only.</p>
+          <div class="drawer-actions">
+            <button id="s19-harness-drawer-save" class="button primary" type="submit">Save</button>
+            <button id="s19-harness-drawer-cancel" class="button" type="button">Cancel</button>
+          </div>
+        </form>
+      </aside>
+
+      <div id="s19-harness-toast" class="toast" role="status" aria-live="polite" hidden>Saved</div>
+
+      <div id="s19-harness-context-menu" class="context-menu" role="menu" hidden>
+        <button id="s19-harness-context-edit" class="context-menu-item" type="button" role="menuitem">
+          Edit
+        </button>
+        <button id="s19-harness-context-delete" class="context-menu-item" type="button" role="menuitem">
+          Delete
+        </button>
+      </div>
+    </div>
+
+    <script src="./harness.js"></script>
+  </body>
+</html>

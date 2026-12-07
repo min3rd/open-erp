@@ -1,0 +1,20 @@
+QA AC-S19-32 %test config review - 2026-12-07T05:02:33Z - baseline e6be3e9d + working tree
+FILE src/backend/src/main/resources/application.properties
+66:quarkus.mailer.mock=false
+159:openerp.plugin.deployer.runtime=docker
+170:openerp.plugin.image-builder=docker
+198:%test.openerp.plugin.deployer.runtime=noop
+199:%test.openerp.plugin.image-builder=noop
+307:%test.quarkus.mailer.mock=true
+316:quarkus.otel.enabled=${QUARKUS_OPENTELEMETRY_ENABLED:false}
+318:quarkus.otel.traces.sampler=${OTEL_TRACES_SAMPLER:parentbased_traceidratio}
+319:quarkus.otel.traces.sampler.arg=${OTEL_TRACES_SAMPLER_ARG:0.1}
+320:%test.quarkus.otel.enabled=false
+FILE src/backend/src/test/resources/application.properties
+36:quarkus.mailer.mock=true
+66:quarkus.otel.enabled=false
+FILE docs/07_deployment_guides/plugin_manager_infrastructure_guide.md
+11:# Deployer runtime: docker (local) | kubernetes (staging/prod) | noop (test)
+25:# Image builder: docker | kaniko | noop
+117:| `PLUGIN_RUNTIME_UNAVAILABLE` (gateway) | Ledger không ACTIVE hoặc runtime `noop` | Kiểm tra trạng thái cài trong `/settings/plugins` |
+RESULT: %test uses deployer/image-builder noop, mailer mock=true, OTel disabled in test; production defaults are docker/docker and sampler env-configurable.

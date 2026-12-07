@@ -72,7 +72,7 @@ public class TenantUiPreferencesApiTest {
                 .get(PATH)
                 .then()
                 .statusCode(200)
-                .body("code", equalTo(ErrorCode.TENANT_UI_PREFERENCES_FETCH_SUCCESS))
+                .body("code", equalTo(ErrorCode.TENANT_UI_PREFERENCES_FETCH_SUCCESS.name()))
                 .body("data.theme", equalTo("industrial"))
                 .body("data.available_themes", hasSize(4));
     }
@@ -86,7 +86,7 @@ public class TenantUiPreferencesApiTest {
                 .put(PATH)
                 .then()
                 .statusCode(200)
-                .body("code", equalTo(ErrorCode.TENANT_UI_PREFERENCES_UPDATE_SUCCESS))
+                .body("code", equalTo(ErrorCode.TENANT_UI_PREFERENCES_UPDATE_SUCCESS.name()))
                 .body("data.theme", equalTo("emerald"));
 
         given().header("Authorization", "Bearer " + token)
@@ -106,7 +106,7 @@ public class TenantUiPreferencesApiTest {
                 .then()
                 .statusCode(400)
                 .body("success", equalTo(false))
-                .body("code", equalTo(ErrorCode.TENANT_UI_PREFERENCES_INVALID_THEME));
+                .body("code", equalTo(ErrorCode.TENANT_UI_PREFERENCES_INVALID_THEME.name()));
     }
 
     @Test

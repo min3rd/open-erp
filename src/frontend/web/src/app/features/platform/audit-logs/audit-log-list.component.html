@@ -5,43 +5,49 @@
 
   <div class="rounded-container border border-default bg-surface p-2 grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2 items-end">
     <app-sharp-select
+      [inputId]="'platform-audit-logs-audit-log-list-sel-1'"
       [label]="'PLATFORM_AUDIT_SCOPE' | translate"
       [options]="scopeOptions"
       [value]="scopeFilter()"
       (valueChange)="onScopeChange($event)"
     />
     <app-sharp-select
+      [inputId]="'platform-audit-logs-audit-log-list-sel-2'"
       [label]="'PLATFORM_AUDIT_RESULT' | translate"
       [options]="resultOptions"
       [value]="resultFilter()"
       (valueChange)="onResultChange($event)"
     />
     <app-sharp-input
+      [inputId]="'platform-audit-logs-audit-log-list-inp-1'"
       [label]="'PLATFORM_AUDIT_COL_ACTION' | translate"
       [value]="actionFilter()"
       (valueChange)="actionFilter.set($event)"
     />
     <app-sharp-input
+      [inputId]="'platform-audit-logs-audit-log-list-inp-2'"
       type="date"
       [label]="'PLATFORM_AUDIT_FILTER_FROM' | translate"
       [value]="fromDate()"
       (valueChange)="fromDate.set($event)"
     />
     <app-sharp-input
+      [inputId]="'platform-audit-logs-audit-log-list-inp-3'"
       type="date"
       [label]="'PLATFORM_AUDIT_FILTER_TO' | translate"
       [value]="toDate()"
       (valueChange)="toDate.set($event)"
     />
     <app-sharp-input
+      [inputId]="'platform-audit-logs-audit-log-list-inp-4'"
       [label]="'COMMON_SEARCH' | translate"
       [value]="keyword()"
       (valueChange)="keyword.set($event)"
       (keyup.enter)="applyFilters()"
     />
     <div class="flex gap-1">
-      <app-sharp-button (clicked)="applyFilters()">{{ 'COMMON_APPLY' | translate }}</app-sharp-button>
-      <app-sharp-button variant="secondary" (clicked)="resetFilters()">{{ 'COMMON_RESET' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-audit-logs-audit-log-list-btn-1'" (clicked)="applyFilters()">{{ 'COMMON_APPLY' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'platform-audit-logs-audit-log-list-btn-2'" variant="secondary" (clicked)="resetFilters()">{{ 'COMMON_RESET' | translate }}</app-sharp-button>
     </div>
   </div>
 
@@ -51,20 +57,20 @@
     </div>
   }
 
-  <app-table [columns]="columns" [rows]="logs()" [loading]="loading()" [contextMenuItems]="logContextMenu">
+  <app-table [tableId]="'platform-audit-logs-audit-log-list-tbl-1'" [columns]="columns" [rows]="logs()" [loading]="loading()" [contextMenuItems]="logContextMenu">
     <ng-template let-log>
       <tr class="hover:bg-surface-muted align-top">
         <td class="px-2 py-1.5 text-[10px] font-mono text-muted">{{ formatDateTime(log.created_at) }}</td>
         <td class="px-2 py-1.5">
           <div class="font-mono text-[10px]">{{ log.actor_email || '-' }}</div>
-          <app-badge variant="default">{{ log.actor_type }}</app-badge>
+          <app-badge [badgeId]="'platform-audit-logs-audit-log-list-badge-1'" variant="default">{{ log.actor_type }}</app-badge>
         </td>
         <td class="px-2 py-1.5 font-mono text-[10px]">{{ log.action }}</td>
         <td class="px-2 py-1.5">
-          <app-badge [variant]="scopeVariant(log.scope)">{{ ('AUDIT_SCOPE_' + log.scope) | translate }}</app-badge>
+          <app-badge [badgeId]="'platform-audit-logs-audit-log-list-badge-2'" [variant]="scopeVariant(log.scope)">{{ ('AUDIT_SCOPE_' + log.scope) | translate }}</app-badge>
         </td>
         <td class="px-2 py-1.5">
-          <app-badge [variant]="resultVariant(log.result)">{{ ('AUDIT_RESULT_' + log.result) | translate }}</app-badge>
+          <app-badge [badgeId]="'platform-audit-logs-audit-log-list-badge-3'" [variant]="resultVariant(log.result)">{{ ('AUDIT_RESULT_' + log.result) | translate }}</app-badge>
         </td>
         <td class="px-2 py-1.5 font-mono text-[10px]" [title]="log.correlation_id">{{ shortCorrelation(log.correlation_id) }}</td>
         <td class="px-2 py-1.5 text-[10px]">
@@ -86,6 +92,7 @@
   </app-table>
 
   <app-pagination
+    [paginationId]="'platform-audit-logs-audit-log-list-pag-1'"
     [page]="page()"
     [size]="size()"
     [totalItems]="totalItems()"

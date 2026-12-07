@@ -1,0 +1,16 @@
+Sprint 19 TASK-562 gateway failover evidence 2026-12-06T23:33:16.851Z
+
+===== 2026-12-06T23:33:25.684Z failure =====
+Error: kind export kubeconfig --name openerp-gateway exited with 1
+
+ERROR: failed to get cluster internal kubeconfig: command "docker exec --privileged openerp-gateway-control-plane cat /etc/kubernetes/admin.conf" failed with error: exit status 128
+
+Command Output: OCI runtime exec failed: exec failed: unable to start container process: error executing setns process: exit status 1
+
+    at run (file:///D:/Projects/open-erp/scripts/smoke-gateway-k8s.mjs:183:11)
+    at ensureCluster (file:///D:/Projects/open-erp/scripts/smoke-gateway-k8s.mjs:232:5)
+    at main (file:///D:/Projects/open-erp/scripts/smoke-gateway-k8s.mjs:1308:3)
+    at file:///D:/Projects/open-erp/scripts/smoke-gateway-k8s.mjs:1330:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)

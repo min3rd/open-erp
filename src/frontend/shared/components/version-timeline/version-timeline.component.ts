@@ -13,6 +13,8 @@ import { SharpButtonComponent } from '../sharp-button/sharp-button.component';
   templateUrl: './version-timeline.component.html',
 })
 export class VersionTimelineComponent {
+  /** Stable id forwarded to the version list. */
+  hostId = input<string>('');
   versions = input<PluginVersionItem[]>([]);
   currentVersion = input<string | null>(null);
   editable = input<boolean>(false);

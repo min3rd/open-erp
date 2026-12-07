@@ -23,7 +23,10 @@
       [pluginKey]="item.plugin_key"
       [tagName]="item.tag_name || ''"
       [context]="pluginContext.context()"
-      [route]="item.route"
+      [route]="pluginRoute() || item.route"
+      [isolation]="screenIsolation()"
+      [hostId]="item.plugin_key + '-root'"
+      (routeChange)="onRouteChange($event)"
       (navigate)="onNavigate($event)"
     />
   }

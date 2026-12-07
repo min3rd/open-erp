@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openerp-smoke-redis
+  labels:
+    app: openerp-smoke-redis
+    app.kubernetes.io/part-of: openerp
+    app.kubernetes.io/component: smoke-cache
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openerp-smoke-redis
+  template:
+    metadata:
+      labels:
+        app: openerp-smoke-redis
+        app.kubernetes.io/part-of: openerp
+        app.kubernetes.io/component: smoke-cache
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.2-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: redis
+              containerPort: 6379
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openerp-smoke-secrets
+                  key: redis-password
+          command: ["sh", "-c"]
+          args: ["exec redis-server --requirepass \"$REDIS_PASSWORD\""]
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "redis-cli -a \"$REDIS_PASSWORD\" ping | grep -q PONG"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "redis-cli -a \"$REDIS_PASSWORD\" ping | grep -q PONG"]
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openerp-smoke-redis
+  labels:
+    app: openerp-smoke-redis
+    app.kubernetes.io/part-of: openerp
+    app.kubernetes.io/component: smoke-cache
+spec:
+  selector:
+    app: openerp-smoke-redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis

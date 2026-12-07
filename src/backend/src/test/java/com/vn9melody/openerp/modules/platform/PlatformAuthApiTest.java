@@ -98,7 +98,7 @@ public class PlatformAuthApiTest {
             .then()
             .statusCode(200)
             .body("success", equalTo(true))
-            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS))
+            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS.name()))
             .body("data.access_token", not(emptyOrNullString()))
             .body("data.user.role", equalTo("SUPER_ADMIN"))
             .body("data.user.tenant_id", org.hamcrest.Matchers.nullValue())
@@ -126,7 +126,7 @@ public class PlatformAuthApiTest {
         given().when().get(TENANTS_PATH)
             .then()
             .statusCode(401)
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
     }
 
     @Test
@@ -174,7 +174,7 @@ public class PlatformAuthApiTest {
         String token = login(email, PlatformTestSupport.PASSWORD)
             .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS))
+            .body("code", equalTo(ErrorCode.AUTH_LOGIN_SUCCESS.name()))
             .extract().path("data.access_token");
 
         JsonWebToken jwt = jwtParser.parse(token);
@@ -198,6 +198,6 @@ public class PlatformAuthApiTest {
             .then()
             .statusCode(401)
             .body("success", equalTo(false))
-            .body("code", equalTo(ErrorCode.AUTH_INVALID_CREDENTIALS));
+            .body("code", equalTo(ErrorCode.AUTH_INVALID_CREDENTIALS.name()));
     }
 }

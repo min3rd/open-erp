@@ -1,0 +1,16 @@
+2026-12-07 13:21:46,751 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 13:21:53,983 INFO  [com.vn9.ope.gat.dat.GatewayDescriptorRegistry] (executor-thread-2) Gateway descriptors loaded: 2 queries for gateway-demo@1.0.0
+MAVEN_EXIT=0
+
+=== SUREFIRE SUMMARY (appended) ===
+-------------------------------------------------------------------------------
+Test set: com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.43 s -- in com.vn9melody.openerp.gateway.PluginDataGatewayGrpcTest
+
+=== TEST CASES (from surefire XML) ===
+<testcase name="rejectsTenantThatDoesNotHavePluginInstalled"
+<testcase name="executesReadDescriptorWithServiceToken"
+<testcase name="healthEndpointReportsReady"
+<testcase name="executesWriteDescriptorAndKeepsTenantPredicate"
+<testcase name="rejectsMissingServiceToken"

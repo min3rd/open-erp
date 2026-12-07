@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-center gap-2">
       <span class="text-xs font-semibold">{{ 'doctpl.emails.title' | translate }}</span>
       <div class="relative min-w-[160px] flex-1">
-        <app-icon name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
+        <app-icon [hostId]="'document-template-mail-log-icon-1'" name="search" size="xs" class="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted"></app-icon>
         <input id="doctpl-emails-search" type="search" class="h-10 w-full border border-default bg-surface ps-7 pe-2 text-xs sm:h-8"
                [placeholder]="'doctpl.searchEmails' | translate" [attr.aria-label]="'doctpl.searchEmails' | translate"
                [value]="search()" (input)="onSearch($any($event.target).value)" (change)="onSearchCommit()">
@@ -20,7 +20,7 @@
               class="inline-flex h-10 w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:h-8 sm:w-8"
               [title]="'doctpl.action.refresh' | translate" [attr.aria-label]="'doctpl.action.refresh' | translate"
               (click)="load()">
-        <app-icon name="refresh-cw" size="xs"></app-icon>
+        <app-icon [hostId]="'document-template-mail-log-icon-2'" name="refresh-cw" size="xs"></app-icon>
       </button>
     </div>
     <div class="mt-1 flex items-center gap-2 text-[11px] text-muted">
@@ -63,7 +63,7 @@
                         class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface text-muted hover:text-ink sm:min-h-8 sm:min-w-8"
                         [title]="'doctpl.tooltip.table.rowActions' | translate" [attr.aria-label]="'COMMON_ACTIONS' | translate"
                         (click)="$event.stopPropagation(); rowActions(row)">
-                  <app-icon name="more-vertical" size="sm"></app-icon>
+                  <app-icon [hostId]="'document-template-mail-log-icon-' + column.key + '-3'" name="more-vertical" size="sm"></app-icon>
                 </button>
               </td>
             } @else {
@@ -78,7 +78,7 @@
     <app-pagination [paginationId]="'doctpl-emails-pagination'" [page]="page()" [size]="size()" [totalItems]="total()" [totalPages]="totalPages()"
                     [pageSizeOptions]="pageSizeOptions" (pageChange)="onPage($event)" (pageSizeChange)="onSize($event)"></app-pagination>
   </footer>
-  <app-context-menu></app-context-menu>
+  <app-context-menu [panelId]="'document-template-mail-log-ctx-1'"></app-context-menu>
 </section>
 
 <app-drawer [panelId]="'doctpl-emails-detail-drawer'" [isOpen]="detailOpen()" [title]="'doctpl.drawer.emailDetail' | translate" width="w-screen max-w-2xl"
@@ -92,7 +92,7 @@
         </div>
         <div class="border border-default bg-surface p-2 text-xs">
           <div class="text-[10px] uppercase text-muted">{{ 'doctpl.table.status' | translate }}</div>
-          <app-badge [variant]="statusVariant(row.status)">{{ row.status | doctplLabel:'email_status' }}</app-badge>
+          <app-badge [badgeId]="'document-template-mail-log-badge-1'" [variant]="statusVariant(row.status)">{{ row.status | doctplLabel:'email_status' }}</app-badge>
         </div>
         <div class="border border-default bg-surface p-2 text-xs">
           <div class="text-[10px] uppercase text-muted">{{ 'doctpl.table.trigger' | translate }}</div>
@@ -114,7 +114,7 @@
               <button [id]="'doctpl-emails-drawer-copy-provider'" type="button" class="ms-auto inline-flex min-h-10 min-w-10 items-center justify-center border border-default px-1.5 sm:min-h-7 sm:min-w-0"
                       [title]="'doctpl.action.copyId' | translate" [attr.aria-label]="'doctpl.action.copyId' | translate"
                       (click)="ui.copy(row.provider_message_id || '', 'doctpl.toast.copyTechnical')">
-                <app-icon name="copy" size="xs"></app-icon>
+                <app-icon [hostId]="'document-template-mail-log-icon-4'" name="copy" size="xs"></app-icon>
               </button>
             </div>
           </div>
@@ -143,7 +143,7 @@
   <div drawer-footer class="bg-transparent flex items-center gap-2">
     @if (selected(); as row) {
       <app-sharp-button variant="primary" [buttonId]="'doctpl-emails-drawer-resend'" (clicked)="resend(row)">
-        <app-icon name="send" size="xs"></app-icon>
+        <app-icon [hostId]="'document-template-mail-log-icon-5'" name="send" size="xs"></app-icon>
         {{ 'doctpl.action.resend' | translate }}
       </app-sharp-button>
     }

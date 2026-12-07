@@ -19,6 +19,8 @@ export interface TimelineNode {
   templateUrl: './request-timeline.component.html'
 })
 export class RequestTimelineComponent {
+  /** Stable id forwarded to the single root `<div>`. */
+  hostId = input<string>('');
   nodes = input<TimelineNode[]>([]);
 }
 

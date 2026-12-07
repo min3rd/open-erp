@@ -6,7 +6,7 @@
           | translate:{ admin_email: active.admin_email, ticket: active.support_ticket, 'mm:ss': countdown() }
       }}
     </span>
-    <app-sharp-button [variant]="buttonVariantPrimary" (clicked)="exitSession()">
+    <app-sharp-button [buttonId]="'platform-impersonation-banner-btn-1'" [variant]="buttonVariantPrimary" (clicked)="exitSession()">
       {{ 'IMPERSONATION_EXIT_BTN' | translate }}
     </app-sharp-button>
   </div>

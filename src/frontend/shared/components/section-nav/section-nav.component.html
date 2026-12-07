@@ -1,6 +1,6 @@
 @if (variant() === 'bar') {
   <!-- Horizontal placement: level 1 groups open a dropdown (one at a time) -->
-  <nav class="flex flex-row items-center gap-1" [attr.aria-label]="titleKey() ? (titleKey() | translate) : null">
+  <nav [attr.id]="hostId() || null" class="flex flex-row items-center gap-1" [attr.aria-label]="titleKey() ? (titleKey() | translate) : null">
     @if (titleKey()) {
       <span class="shrink-0 px-1 text-[10px] font-bold uppercase tracking-wider text-sidebar-text/70">
         {{ titleKey() | translate }}
@@ -52,7 +52,7 @@
   </nav>
 } @else {
   <!-- Vertical placement: the collapse action lives in the menu header -->
-  <nav class="flex flex-col" [attr.aria-label]="titleKey() ? (titleKey() | translate) : null">
+  <nav [attr.id]="hostId() || null" class="flex flex-col" [attr.aria-label]="titleKey() ? (titleKey() | translate) : null">
     <div class="mb-1 flex items-center gap-1 border-b border-default/60 px-1.5 pb-1 pt-0.5">
       @if (!collapsed()) {
         <p class="min-w-0 flex-1 truncate text-[10px] font-bold uppercase tracking-wider text-sidebar-text/70">

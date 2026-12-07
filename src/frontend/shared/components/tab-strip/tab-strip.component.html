@@ -1,4 +1,5 @@
 <div
+  [attr.id]="hostId() || null"
   class="flex items-stretch gap-0.5 overflow-x-auto border-b border-default bg-surface"
   role="tablist"
 >
@@ -6,7 +7,7 @@
     <button
       type="button"
       role="tab"
-      [id]="'tab-' + tab.id"
+      [id]="tabId(tab.id)"
       [attr.aria-selected]="tab.id === activeId()"
       [attr.tabindex]="tab.id === activeId() ? 0 : -1"
       (click)="select(tab.id)"

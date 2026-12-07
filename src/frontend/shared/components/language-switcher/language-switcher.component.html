@@ -1,6 +1,7 @@
 <div class="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-2 text-[11px] select-none">
   <span class="truncate text-muted font-semibold text-[10px] uppercase" [appTranslate]="'COMMON_LANGUAGE_SHORT'"></span>
   <select
+    [attr.id]="selectId() || null"
     (change)="onSelect($event)"
     [attr.aria-label]="'COMMON_LANGUAGE_SHORT' | translate"
     class="w-full min-w-0 min-h-10 max-sm:min-w-10 rounded-inline border border-default bg-surface px-1.5 py-0.5 text-[11px] text-ink cursor-pointer sm:min-h-0"

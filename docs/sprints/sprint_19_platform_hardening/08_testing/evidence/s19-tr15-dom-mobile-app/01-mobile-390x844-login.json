@@ -1,0 +1,58 @@
+{
+  "screen": "login",
+  "requested_url": "http://localhost:8100/login",
+  "url": "http://localhost:8100/login",
+  "title": "Open ERP",
+  "total_ids": 5,
+  "unique_ids": 5,
+  "duplicate_count": 0,
+  "duplicates": [],
+  "shadow_root_count": 6,
+  "shadow_total_ids": 1,
+  "shadow_duplicate_count": 0,
+  "shadow_roots": [
+    {
+      "root": "document > ion-menu#(no-id)",
+      "total_ids": 0,
+      "unique_ids": 0,
+      "duplicate_count": 0,
+      "duplicates": []
+    },
+    {
+      "root": "document > ion-menu#(no-id) > ion-backdrop#(no-id)",
+      "total_ids": 0,
+      "unique_ids": 0,
+      "duplicate_count": 0,
+      "duplicates": []
+    },
+    {
+      "root": "document > ion-router-outlet#main-content",
+      "total_ids": 0,
+      "unique_ids": 0,
+      "duplicate_count": 0,
+      "duplicates": []
+    },
+    {
+      "root": "document > ion-toolbar#(no-id)",
+      "total_ids": 0,
+      "unique_ids": 0,
+      "duplicate_count": 0,
+      "duplicates": []
+    },
+    {
+      "root": "document > ion-title#(no-id)",
+      "total_ids": 0,
+      "unique_ids": 0,
+      "duplicate_count": 0,
+      "duplicates": []
+    },
+    {
+      "root": "document > ion-content#(no-id)",
+      "total_ids": 1,
+      "unique_ids": 1,
+      "duplicate_count": 0,
+      "duplicates": []
+    }
+  ],
+  "body_text_length": 316
+}

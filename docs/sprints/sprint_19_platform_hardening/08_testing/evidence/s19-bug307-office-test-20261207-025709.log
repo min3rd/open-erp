@@ -1,0 +1,724 @@
+
+> open-erp@1.0.0 office:test
+> node scripts/check-office-manifest.mjs && node scripts/run-office-smoke.mjs
+
+{
+  "id": "office-webapp",
+  "version": "1.0.0",
+  "entities": 3,
+  "queries": 11,
+  "migrations": 4,
+  "screens": 1,
+  "errors": []
+}
+
+  plugins\office-webapp\web\.tmp\smoke.mjs  2.3mb
+
+Done in 1572ms
+PASS  crc32 vector  cbf43926
+PASS  zip magic
+PASS  zip deflate round-trip
+PASS  xml doctype blocked  code=OFFICE_XML_UNSAFE
+PASS  docx paragraphs  blocks=3
+PASS  docx heading
+PASS  docx bold
+PASS  docx table
+PASS  docx page size  {"width":816,"height":1056}
+PASS  docx word count  words=16
+PASS  xlsx sheet
+PASS  xlsx shared string
+PASS  xlsx number
+PASS  xlsx formula
+PASS  xlsx merge
+PASS  excel cell style parse  {"bold":true,"color":"#FF0000","sizePt":14,"font":"Arial","fill":"#FFFF00","border":true,"numberFormat":"0.00%","align":"center"}
+PASS  excel number format display  50.00%
+PASS  excel style map
+PASS  excel cell style apply  {"bold":true,"italic":true,"underline":false,"doubleUnderline":true,"strike":true,"font":"Times New Roman","sizePt":12,"color":"#0000FF","fill":"#00FF00","border":true,"align":"right","numberFormat":"#,##0.00"}
+PASS  excel cell style round-trip  {"bold":true,"italic":true,"doubleUnderline":true,"strike":true,"color":"#0000FF","sizePt":12,"font":"Times New Roman","fill":"#00FF00","border":true,"numberFormat":"#,##0.00","align":"right"}
+PASS  excel styles.xml written  {"fonts":3,"fills":4,"borders":2,"xfs":3}
+PASS  excel freeze pane round-trip  {"row":1,"col":1}
+PASS  excel unfreeze
+PASS  excel sort asc  ["Bình","Chi","An"]
+PASS  excel sort round-trip  ["Bình","Chi","An"]
+PASS  excel find cell  [{"ref":"A3","row":3,"col":1,"value":"Bình","type":"string","xmlNode":{"name":"c","attrs":{"r":"A3","t":"inlineStr"},"children":[{"name":"is","attrs":{},"children":[{"name":"t","attrs":{},"children":[],"text":"Bình"}],"text":""}],"text":""}}]
+PASS  excel filter rows  [1,4]
+PASS  excel filter headerless rows  [4]
+PASS  excel current region  {"firstRow":1,"lastRow":4,"firstCol":1,"lastCol":2}
+PASS  excel range sort keeps header  ["An","Chi","Bình"]
+PASS  excel headerless sort includes first range row  ["Bình","Chi","An"]
+PASS  excel sort shifts relative formula refs  ["=B4*2",null]
+PASS  excel insert cells right  ["30","0.5"]
+PASS  excel insert cells round-trip  "30"
+PASS  excel insert row
+PASS  excel insert column
+PASS  excel delete cells up  ["0.5","20"]
+PASS  excel delete row
+PASS  excel delete column  ["20",null]
+PASS  excel autosum  {"formula":"=SUM(B2:B4)","value":"50.5"}
+PASS  excel autosum round-trip  {"ref":"B5","row":5,"col":2,"value":"50.5","formula":"=SUM(B2:B4)","type":"number","xmlNode":{"name":"c","attrs":{"r":"B5"},"children":[{"name":"f","attrs":{},"children":[],"text":"SUM(B2:B4)"},{"name":"v","attrs":{},"children":[],"text":"50.5"}],"text":""}}
+PASS  excel clear variants  ["",null]
+PASS  excel merge center  ["A2:C2"]
+PASS  excel unmerge
+PASS  excel wrap/indent/valign round-trip  {"sizePt":11,"font":"Calibri","verticalAlign":"middle","wrapText":true,"indent":2,"rotation":45}
+PASS  excel custom sort 2 keys  ["Bình","An","Chi"]
+PASS  excel cf create two rules
+PASS  excel cf remove one
+PASS  excel cf clear all
+PASS  excel defined name add
+PASS  excel defined name round-trip  [{"name":"Scores","formula":"Data!$B$2:$B$4","localSheetId":0}]
+PASS  excel defined name remove
+PASS  excel protection set
+PASS  excel protection round-trip  {"sheet":true,"workbook":true}
+PASS  excel comments parts
+PASS  excel comments round-trip  [{"ref":"A2","author":"QA","text":"Ghi chú An"},{"ref":"B3","author":"QA","text":"Ghi chú Bình"}]
+PASS  excel comments parse helper
+PASS  excel accounting format display  30 ₫
+PASS  pptx slide size  1280x720
+PASS  pptx slide count
+PASS  pptx shape text
+PASS  pptx shape geometry
+PASS  csv delimiter
+PASS  csv quoted comma
+PASS  docx edit + save  Đã sửa bằng trình soạn thảo thế giới
+PASS  docx save content types  <?xml version="1.0"?><Types><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentTy
+PASS  xlsx edit + save
+PASS  formula SUM  350
+PASS  formula arithmetic  510
+PASS  pptx edit + save
+PASS  encrypted docx blocked  code=OFFICE_ENCRYPTED_FILE_UNSUPPORTED
+PASS  formula catalogue >= 100  size=505
+PASS  formula AVERAGE  25
+PASS  formula MEDIAN  25
+PASS  formula MIN/MAX
+PASS  formula COUNT
+PASS  formula ROUND  12.35
+PASS  formula POWER/SQRT
+PASS  formula MOD  1
+PASS  formula IF/AND  yes
+PASS  formula COUNTIF  2
+PASS  formula SUMIF  40
+PASS  formula SUMIFS  30
+PASS  formula VLOOKUP  5
+PASS  formula INDEX/MATCH  20
+PASS  formula XLOOKUP  40
+PASS  formula LEFT/RIGHT/MID
+PASS  formula UPPER/PROPER
+PASS  formula TEXT  1234.50
+PASS  formula TEXT percent/grouping  50%/1,234.50
+PASS  formula ROUND half away from zero  3/-3
+PASS  formula ROUNDUP/ROUNDDOWN negative  -2/-1
+PASS  formula MOD sign follows divisor  1/-1
+PASS  formula PRODUCT no arguments  #VALUE!
+PASS  formula AND/OR propagate errors  #DIV/0!/#DIV/0!/TRUE/FALSE
+PASS  formula TODAY/NOW local wall clock  46363/46363.12320052084
+PASS  formula volatile ranges  0.1531140788221349/3
+PASS  formula RANDARRAY shape/range  [[2,1],[3,3]]
+PASS  formula IMTANH  0.761594155956
+PASS  formula EUROCONVERT  1.95583
+PASS  formula TRIMRANGE  10
+PASS  formula JIS full-width to half-width  ABC
+PASS  formula ISOMITTED provided  FALSE
+PASS  formula ISBLANK empty string  FALSE
+PASS  formula WEEKDAY return_type  4
+PASS  formula EDATE clamps month end  46081
+PASS  formula YEARFRAC default 30/360  0.5
+PASS  formula NUMBERVALUE locale separators  1234.5
+PASS  formula PMT  8775.715700887993
+PASS  formula error propagate  #DIV/0!
+PASS  formula circular error
+PASS  recalc chain  2/7/9
+PASS  recalc propagates change  6/11/17
+PASS  recalc circular detected  #CIRCULAR!/0
+PASS  pivot row keys  Bắc,Nam/Q1,Q2
+PASS  pivot cells  [[[100],[150]],[[80],[120]]]
+PASS  pivot totals  250/200/450
+PASS  pivot average aggregate  125/112.5
+PASS  pivot invalid source
+PASS  chart model  [10,25,15]
+PASS  chart bars + scale
+PASS  chart pie slices  slices=3
+PASS  chart line points
+PASS  conditional parse  rules=2
+PASS  conditional cellIs style  {"background":"#ffc7ce","color":"#9c0006","barColor":"#638ec6","barRatio":1,"barGradient":true}
+PASS  conditional data bar  {"barColor":"#638ec6","barRatio":0.22727272727272727,"barGradient":true}
+PASS  validation parse  {"ranges":["A2:A5"],"type":"list","operator":"between","formula1":"\"Việt Nam,Lào,Campuchia\"","allowBlank":false,"showErrorMessage":true,"errorStyle":"stop"}
+PASS  validation list ok
+PASS  validation list reject  {"valid":false,"code":"VALIDATION_LIST","params":{"value":"Thái Lan"}}
+PASS  validation whole between
+PASS  validation decimal reject
+PASS  comment parse existing  [{"id":0,"parentId":null,"author":"Alice","initials":"AL","date":"2026-11-16T00:00:00Z","text":"Bình luận gốc","resolved":false,"paragraphIndex":0}]
+PASS  comment create + anchor
+PASS  comment reply + resolve  <?xml version="1.0" encoding="UTF-8" standalone="yes"?><w15:commentsEx xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml"><w15:commentEx w15:paraId="073D1CD0" w15:done="1"/><w15:commentEx w15:paraId="B38EA4
+PASS  comment thread model
+PASS  comment save round-trip  ["0:Alice","1:Bob","2:Alice"]
+PASS  comment delete thread  [0]
+PASS  track parse revisions  [{"id":1,"type":"insert","author":"Alice","date":"2026-11-16T00:00:00Z","text":"mới","paragraphIndex":0},{"id":2,"type":"delete","author":"Alice","date":"2026-11-16T00:00:00Z","text":"cũ","paragraphIndex":0}]
+PASS  track accept insert + reject delete  mớicũ
+PASS  track accept all  mới
+PASS  track reject all  cũ
+PASS  track edit records ins + del  [{"id":90,"type":"insert","author":"Bob","date":"2026-11-16T04:00:00Z","text":"Nội dung mới","paragraphIndex":0},{"id":91,"type":"delete","author":"Bob","date":"2026-11-16T04:00:00Z","text":"Nội dung cũ","paragraphIndex":0}]
+PASS  track edit accept keeps new text  Nội dung mới
+PASS  pPrChange parsed as format revision  {"align":"left","pPrRevisions":[{"id":901,"type":"format","author":"Alice","date":"2026-11-16T05:00:00Z","text":"Định dạng đoạn","paragraphIndex":0}]}
+PASS  pPrChange reject restores paragraph format  {"align":"center","indent":720}
+PASS  pPrChange reject round-trip  {"align":"center"}
+PASS  pPrChange accept keeps current format  {"align":"left"}
+PASS  word styles resolve body metrics  {"align":"justify","lineSpacing":1.0791666666666666,"fontSizePt":14,"fontFamily":"Times New Roman","spaceAfterPx":10.67,"storedBreakOffsets":[],"runs":[{"text":"Thân văn bản","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Thân văn bản"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Thân văn bản"}],"text":""}],"text":""}}
+PASS  word styles resolve heading  {"style":"Heading1","headingLevel":1,"align":"justify","lineSpacing":1.2708333333333333,"fontSizePt":16,"fontFamily":"Times New Roman","spaceBeforePx":16,"spaceAfterPx":8,"numbering":{"id":"7","level":0},"styledHeading":true,"storedBreakOffsets":[],"runs":[{"text":"Tiêu đề","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tiêu đề"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:pPr","attrs":{},"children":[{"name":"w:pStyle","attrs":{"w:val":"Heading1"},"children":[],"text":""}],"text":""},{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tiêu đề"}],"text":""}],"text":""}}
+PASS  word heading numbering comes from the style  {"heading":{"id":"7","level":0},"body":null,"format":{"format":"upperLetter","text":"%1","start":1}}
+PASS  word table style applies compact metrics but keeps cell font  {"cellParagraph":{"align":"justify","lineSpacing":1,"fontSizePt":14,"fontFamily":"Times New Roman","spaceAfterPx":0,"storedBreakOffsets":[],"runs":[{"text":"Ô một","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Ô một"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Ô một"}],"text":""}],"text":""}},"grid":[50,50]}
+PASS  word cell style from tcPr  [[{"fill":"#D9D9D9","valign":"center","hasExplicitBorders":true,"borderTop":true,"borderTopStyle":"solid","borderLeft":false,"borderWidthPx":1,"padLeftPx":7.2,"padRightPx":7.2,"padTopPx":0,"padBottomPx":0},{"padLeftPx":7.2,"padRightPx":7.2,"padTopPx":0,"padBottomPx":0}]]
+PASS  word table keeps authored grid width  {"width":320,"cols":[160,160]}
+PASS  word page margins parsed  {"top":96,"bottom":66.2,"left":96,"right":60}
+PASS  ppt transition push round-trip  {"type":"push","durationMs":700}
+PASS  ppt transition morph round-trip
+PASS  ppt transition none removes node
+PASS  ppt animations round-trip  [{"targetId":"2","effect":"fade","durationMs":500,"delayMs":0,"trigger":"click"},{"targetId":"3","effect":"fly-in","durationMs":600,"delayMs":300,"trigger":"after"}]
+PASS  ppt animations clear
+PASS  pptx smartart shape  undefined:Slide | video:[video] | audio:[audio] | smartart:Ý tưởng · Triển khai | chart:[chart] Doanh thu
+PASS  pptx video shape  undefined:Slide | video:[video] | audio:[audio] | smartart:Ý tưởng · Triển khai | chart:[chart] Doanh thu
+PASS  pptx chart shape  undefined:Slide | video:[video] | audio:[audio] | smartart:Ý tưởng · Triển khai | chart:[chart] Doanh thu
+PASS  pptx audio shape  undefined:Slide | video:[video] | audio:[audio] | smartart:Ý tưởng · Triển khai | chart:[chart] Doanh thu
+PASS  pptx transition parse  {"type":"fade","durationMs":500}
+PASS  pptx smartart nodes parsed  ["Ý tưởng","Triển khai"]
+PASS  pptx smartart edit round-trip  Ý tưởng mới · Triển khai nhanh
+PASS  pptx media bytes available  14/32
+PASS  pptx media mime
+PASS  pptx media preserved after save
+PASS  pptx add slide  ["ppt/slides/slide1.xml","ppt/slides/slide2.xml"]
+PASS  pptx duplicate slide  ["Báo cáo Sprint 12"]
+PASS  pptx slide ops apply  {"width":960,"hidden":true,"bg":"#112233"}
+PASS  pptx slide ops round-trip  {"slides":3,"notes":"Ghi chú slide 1","comments":[{"id":1,"author":"QA","text":"Bình luận QA","date":"2026-11-16T00:00:00Z"}]}
+PASS  pptx delete slide
+PASS  pptx delete slide round-trip  [1,0]
+PASS  pptx delete comment
+PASS  pdf annotation create
+PASS  pdf annotation page filter
+PASS  pdf annotation embed round-trip  ["highlight","note"]
+PASS  pdf annotation keeps bytes
+PASS  pdf annotation strip
+PASS  pdf annotation remove
+PASS  pdf annotation json round-trip
+PASS  pdf text extract pages  [{"page":1,"text":"Open-ERP Page One"},{"page":2,"text":"Second Page content"}]
+PASS  pdf text search hits  [{"page":1,"index":0,"before":"Open-ERP ","match":"Page","after":" One"},{"page":2,"index":1,"before":"Second ","match":"Page","after":" content"}]
+PASS  pdf text search no result
+PASS  pdf search summary  {"position":2,"total":2}
+PASS  pdf text survives annotation embed  ["Open-ERP Page One","Second Page content"]
+PASS  pdf text flate decode  [{"page":1,"text":"Compressed PDF body"}]
+PASS  pdf reader page tree  2
+PASS  pdf reader page size  {"widthPt":612,"heightPt":792,"widthPx":816,"heightPx":1056,"rotate":0}
+PASS  pdf reader text pages  [{"page":1,"text":"Open-ERP Office WebApp - Page 1"},{"page":2,"text":"Open-ERP Office WebApp - Page 2"}]
+PASS  pdf reader positioned text runs  [{"text":"Open-ERP Office WebApp - Page 1","x":0.11764705882352941,"y":0.091919191919192,"width":0.6070588235294118,"height":0.030303030303030304,"fontSize":0.030303030303030304,"angle":0,"fontFamily":"Arial, Helvetica, \"Segoe UI\", sans-serif","bold":false,"italic":false,"color":"#000000","index":0}]
+PASS  pdf reader search hits  [{"page":1,"index":0,"before":"Open-ERP Office WebApp - ","match":"Page","after":" 1"},{"page":2,"index":1,"before":"Open-ERP Office WebApp - ","match":"Page","after":" 2"}]
+PASS  pdf reader flate content  Compressed PDF body
+PASS  pdf reader rotate swaps page  {"rotatedSize":{"widthPt":792,"heightPt":612,"widthPx":1056,"heightPx":816,"rotate":90},"rotatedRun":{"text":"Rotated page","x":0.8808080808080807,"y":0.11764705882352941,"width":0.015151515151515152,"height":0.11564705882352941,"fontSize":0.0196078431372549,"angle":1.5707963267948966,"fontFamily":"Arial, Helvetica, sans-serif","bold":false,"italic":false,"color":"#000000","index":0}}
+PASS  pdf reader encrypted rejection  OFFICE_ENCRYPTED_FILE_UNSUPPORTED
+PASS  office open link docId  https://erp.example/settings/apps/office-webapp?docId=doc-1&version=3
+PASS  office open link keeps router base  https://erp.example/erp/settings/apps/office-webapp?docId=doc-2
+PASS  office open link fileUrl  https://erp.example/settings/apps/office-webapp?fileUrl=%2Fapi%2Ffiles%2F1&fileName=hop-dong.docx
+PASS  office same-origin file resolution  null
+PASS  office anchor target resolution  {"linkTarget":{"fileUrl":"https://erp.example/files/hop-dong.docx","fileName":"hop-dong.docx"},"signedTarget":{"fileUrl":"https://erp.example/api/files/signed/uuid","fileName":"phu-luc.xlsx"},"foreignTarget":null,"imageTarget":null}
+PASS  office file extension allowlist
+PASS  office open target calls window.open  {"opened":true,"openedUrl":"https://erp.example/settings/apps/office-webapp?docId=doc-3"}
+PASS  word section parse  "decimal"
+PASS  word header/footer create  word/header1.xml/word/footer1.xml
+PASS  word page numbering settings
+PASS  word header/footer round-trip  ["Công ty ABC"]
+PASS  word page numbering round-trip  {"fmt":"upperRoman","start":3,"title":true}
+PASS  word header/footer edit persists  Đã sửa chân trang
+PASS  word existing header preserved  Header có sẵn
+PASS  word existing header round-trip  ["Header có sẵn"]
+PASS  word header parts unique per section  ["word/header1.xml","word/header2.xml"]
+PASS  word per-section headers round-trip  [["Header one"],["Header two"]]
+PASS  word complex PAGE field detected  {"hasPageNumber":true,"text":""}
+PASS  word paginate paragraphs  [8,8,8,6]
+PASS  word paginate table rows  {"pages":12,"ranges":12}
+PASS  word repeat table header rows  {"pages":13,"continuationItems":12,"bodyRows":184}
+PASS  word table rows share one table per page  {"pages":4,"items":[1,1,1,1],"rows":[17,17,17,12],"flowBodyRows":59}
+PASS  word table break hints derive page fragment  {"first":{"start":0,"end":4,"clipTop":0,"clipBottom":100},"second":{"start":4,"end":8,"clipTop":0,"clipBottom":100},"cursor":8}
+PASS  word text lines wrap at word boundaries  [{"start":0,"end":10},{"start":10,"end":19}]
+PASS  word text lines keep long words whole  [{"start":0,"end":13},{"start":13,"end":15}]
+PASS  word text lines break after hyphens  [{"start":0,"end":8},{"start":8,"end":14}]
+PASS  word text lines keep hard breaks  [{"start":0,"end":9},{"start":10,"end":14}]
+PASS  word paragraph flows across pages at line boundaries  {"pages":2,"fragments":[[0,50],[50,100]]}
+PASS  word split row keeps cell tail  {"pages":4,"chars":620}
+PASS  word multi-paragraph cell slices across paragraphs  {"firstSlice":"Một","middleSlice":"Hai","tailSlice":"Ba"}
+PASS  word cell lines keep an offset per spacing line  {"offsets":[0,0,1,21,22,38],"lines":5,"coverSliced":"|Gói thầu số 072/ĐTRR|Hà Nội, 06/2026"}
+PASS  word paginate explicit page break  [1,1]
+PASS  word mail merge parse rows  {"fields":["Name","Company","City"],"recipients":[{"Name":"An","Company":"SOpen","City":"Hà Nội"},{"Name":"Bình","Company":"VN9","City":"Đà Nẵng"}]}
+PASS  word MERGEFIELD parsed  [{"text":"«Name»","mergeField":"Name"},{"text":"Cũ","mergeField":"Company"},{"text":"«City»","mergeField":"City"}]
+PASS  word mail merge check errors  []
+PASS  word mail merge NEXT mid-record  {"nextTexts":["A An","","B Bình","","A Cường",""],"nextPageBreaks":1}
+PASS  word NEXT field parsed  [{"text":"A "},{"text":"«Name»","field":"Name"},{"text":"","rule":{"kind":"next"}},{"text":" B "},{"text":"«Name»","field":"Name"}]
+PASS  word mail merge NEXT inside paragraph  {"runLevelText":"A An B Bình","blocks":1}
+PASS  word NEXT inside paragraph save round-trip  A |An|| B |Bình
+PASS  word mail merge finish  Kính gửi An
+SOpen
+Hà Nội
+
+Kính gửi Bình
+VN9
+Đà Nẵng
+PASS  word mail merge save round-trip  {"blocks":7}
+PASS  word insert merge field  {"kind":"paragraph","paragraph":{"align":"left","storedBreakOffsets":[],"runs":[{"text":"Xin chào ","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Xin chào "}],"text":""}},{"text":"«Name»","mergeField":"Name"}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Xin chào "}],"text":""},{"name":"w:fldSimple","attrs":{"w:instr":" MERGEFIELD Name "},"text":"","children":[{"name":"w:r","attrs":{},"text":"","children":[{"name":"w:t","attrs":{"xml:space":"preserve"},"text":"«Name»","children":[]}]}]}],"text":""}},"sectionIndex":0}
+PASS  word paragraph borders  true
+PASS  word paragraph borders round-trip  true
+PASS  word index mark entry  [{"term":"Alpha","blockIndex":0},{"term":"Beta","blockIndex":1}]
+PASS  word index insert  ["IndexHeading","Index1","Index1"]
+PASS  word index save round-trip  [null,null,"IndexHeading","Index1","Index1"]
+PASS  word index clear  3
+PASS  word floating anchor parse  {"x":100,"y":50,"wrap":"square","z":10,"rotate":30,"hidden":false,"anchorId":"8"}
+PASS  word inline to floating  {"x":120,"y":80,"wrap":"tight","z":251658240,"rotate":90,"hidden":false,"anchorId":"00000007"}
+PASS  word wpg grouping  {"children":2,"wpg":1}
+PASS  word wpg group round-trip  {"children":["Hộp nổi","Neo"]}
+PASS  word wpg ungroup  [{"text":"Hộp nổi","float":{"x":120,"y":80,"wrap":"front","z":251658241,"rotate":90,"hidden":false,"anchorId":"0000000A"}},{"text":"Neo","float":{"x":100,"y":50,"wrap":"front","z":251658241,"rotate":30,"hidden":false,"anchorId":"0000000B"}}]
+PASS  word columns parse default  {"columns":1,"width":11906}
+PASS  word columns/page applied
+PASS  word section break inserted  2
+PASS  word columns/page round-trip  [{"c":2,"o":"landscape","w":16838},{"c":2,"o":"landscape","w":16838}]
+PASS  word custom margins round-trip  {"top":850,"right":1134,"bottom":1417,"left":1701}
+PASS  word accessibility scan  ["HEADING_SKIP","EMPTY_HEADING","IMAGE_ALT_MISSING","TABLE_NO_HEADER"]
+PASS  word accessibility fixes applied  ["HEADING_SKIP","EMPTY_HEADING"]
+PASS  word accessibility round-trip  {"alt":"Ảnh minh họa","header":true}
+PASS  word page border/color apply
+PASS  word page border/color round-trip  {"border":{"style":"double","size":1.5,"color":"FF0000"},"line":{"restart":"newPage","countBy":2},"color":"#FFF2CC"}
+PASS  word page border/color clear
+PASS  word find matches  [{"blockIndex":0,"scope":"body","start":0,"end":8,"before":"","match":"Tài liệu","after":" tài liệu"},{"blockIndex":0,"scope":"body","start":9,"end":17,"before":"Tài liệu ","match":"tài liệu","after":""},{"blockIndex":1,"scope":"body","start":0,"end":8,"before":"","match":"Tài liệu","after":" hướng dẫn"}]
+PASS  word find match case
+PASS  word find whole word  []
+PASS  word replace text  báo cáo báo cáo
+PASS  word replace round-trip  ["báo cáo báo cáo","báo cáo hướng dẫn"]
+PASS  word undo snapshot restore  {"kind":"paragraph","paragraph":{"align":"left","storedBreakOffsets":[],"runs":[{"text":"Tài liệu tài liệu","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}],"text":""}},"sectionIndex":0}
+PASS  word insert table block  {"kind":"table","rows":[[[{"runs":[],"xmlNode":{"name":"w:p","attrs":{},"text":"","children":[]}}],[{"runs":[],"xmlNode":{"name":"w:p","attrs":{},"text":"","children":[]}}],[{"runs":[],"xmlNode":{"name":"w:p","attrs":{},"text":"","children":[]}}]],[[{"runs":[],"xmlNode":{"name":"w:p","attrs":{},"text":"","children":[]}}],[{"runs":[],"xmlNode":{"name":"w:p","attrs":{},"text":"","children":[]}}],[{"runs":[],"xmlNode":{"name":"w:p","attrs":{},"text":"","children":[]}}]]],"grid":[33.33,33.33,33.33],"widthPct":100,"xmlNode":{"name":"w:tbl","attrs":{},"text":"","children":[{"name":"w:tblPr","attrs":{},"text":"","children":[{"name":"w:tblW","attrs":{"w:w":"0","w:type":"auto"},"text":"","children":[]},{"name":"w:tblBorders","attrs":{},"text":"","children":[{"name":"w:top","attrs":{"w:val":"single","w:sz":"4","w:space":"0","w:color":"auto"},"text":"","children":[]},{"name":"w:left","attrs":{"w:val":"single","w:sz":"4","w:space":"0","w:color":"auto"},"text":"","children":[]},{"name":"w:bottom","attrs":{"w:val":"single","w:sz":"4","w:space":"0","w:color":"auto"},"text":"","children":[]},{"name":"w:right","attrs":{"w:val":"single","w:sz":"4","w:space":"0","w:color":"auto"},"text":"","children":[]},{"name":"w:insideH","attrs":{"w:val":"single","w:sz":"4","w:space":"0","w:color":"auto"},"text":"","children":[]},{"name":"w:insideV","attrs":{"w:val":"single","w:sz":"4","w:space":"0","w:color":"auto"},"text":"","children":[]}]}]},{"name":"w:tblGrid","attrs":{},"text":"","children":[{"name":"w:gridCol","attrs":{"w:w":"3120"},"text":"","children":[]},{"name":"w:gridCol","attrs":{"w:w":"3120"},"text":"","children":[]},{"name":"w:gridCol","attrs":{"w:w":"3120"},"text":"","children":[]}]},{"name":"w:tr","attrs":{},"text":"","children":[{"name":"w:tc","attrs":{},"text":"","children":[{"name":"w:tcPr","attrs":{},"text":"","children":[{"name":"w:tcW","attrs":{"w:w":"3120","w:type":"dxa"},"text":"","children":[]}]},{"name":"w:p","attrs":{},"text":"","children":[]}]},{"name":"w:tc","attrs":{},"text":"","children":[{"name":"w:tcPr","attrs":{},"text":"","children":[{"name":"w:tcW","attrs":{"w:w":"3120","w:type":"dxa"},"text":"","children":[]}]},{"name":"w:p","attrs":{},"text":"","children":[]}]},{"name":"w:tc","attrs":{},"text":"","children":[{"name":"w:tcPr","attrs":{},"text":"","children":[{"name":"w:tcW","attrs":{"w:w":"3120","w:type":"dxa"},"text":"","children":[]}]},{"name":"w:p","attrs":{},"text":"","children":[]}]}]},{"name":"w:tr","attrs":{},"text":"","children":[{"name":"w:tc","attrs":{},"text":"","children":[{"name":"w:tcPr","attrs":{},"text":"","children":[{"name":"w:tcW","attrs":{"w:w":"3120","w:type":"dxa"},"text":"","children":[]}]},{"name":"w:p","attrs":{},"text":"","children":[]}]},{"name":"w:tc","attrs":{},"text":"","children":[{"name":"w:tcPr","attrs":{},"text":"","children":[{"name":"w:tcW","attrs":{"w:w":"3120","w:type":"dxa"},"text":"","children":[]}]},{"name":"w:p","attrs":{},"text":"","children":[]}]},{"name":"w:tc","attrs":{},"text":"","children":[{"name":"w:tcPr","attrs":{},"text":"","children":[{"name":"w:tcW","attrs":{"w:w":"3120","w:type":"dxa"},"text":"","children":[]}]},{"name":"w:p","attrs":{},"text":"","children":[]}]}]}]}}
+PASS  word insert table round-trip  2
+PASS  word table options are independent flags  {"look":{"firstRow":true,"lastRow":true,"firstCol":true,"lastCol":true,"bandedRows":false,"bandedCols":true},"attrs":{"w:firstRow":"1","w:lastRow":"1","w:firstColumn":"1","w:lastColumn":"1","w:noHBand":"1","w:noVBand":"0","w:val":"03E0"}}
+PASS  word table options round-trip  {"firstRow":true,"lastRow":true,"firstCol":true,"lastCol":true,"bandedRows":false,"bandedCols":true}
+PASS  word table options repaint a styled table  {"resolvedPreset":"banded","bandedBefore":"#F2F2F2","look":{"firstRow":true,"lastRow":false,"firstCol":false,"lastCol":false,"bandedRows":false,"bandedCols":false}}
+PASS  word table gallery applies every imported style  60/60 
+PASS  word table last column option paints the region  {"lastColBoldOn":true,"lastColBoldOff":false}
+PASS  word insert image parts  {"kind":"paragraph","bytes":11,"rels":true,"types":true}
+PASS  word insert image round-trip  {"text":"","imagePath":"word/media/image1.png","imageWidth":120,"imageHeight":60,"alt":"logo.png","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:drawing","attrs":{},"children":[{"name":"wp:inline","attrs":{},"children":[{"name":"wp:extent","attrs":{"cx":"1143000","cy":"571500"},"children":[],"text":""},{"name":"wp:docPr","attrs":{"id":"1","name":"logo.png","descr":"logo.png"},"children":[],"text":""},{"name":"a:graphic","attrs":{},"children":[{"name":"a:graphicData","attrs":{"uri":"http://schemas.openxmlformats.org/drawingml/2006/picture"},"children":[{"name":"pic:pic","attrs":{},"children":[{"name":"pic:nvPicPr","attrs":{},"children":[{"name":"pic:cNvPr","attrs":{"id":"1","name":"logo.png","descr":"logo.png"},"children":[],"text":""},{"name":"pic:cNvPicPr","attrs":{},"children":[],"text":""}],"text":""},{"name":"pic:blipFill","attrs":{},"children":[{"name":"a:blip","attrs":{"r:embed":"rIdImg1"},"children":[],"text":""},{"name":"a:stretch","attrs":{},"children":[{"name":"a:fillRect","attrs":{},"children":[],"text":""}],"text":""}],"text":""},{"name":"pic:spPr","attrs":{},"children":[{"name":"a:xfrm","attrs":{},"children":[{"name":"a:off","attrs":{"x":"0","y":"0"},"children":[],"text":""},{"name":"a:ext","attrs":{"cx":"1143000","cy":"571500"},"children":[],"text":""}],"text":""},{"name":"a:prstGeom","attrs":{"prst":"rect"},"children":[{"name":"a:avLst","attrs":{},"children":[],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}}
+PASS  word picture style/border/crop round-trip  {"style":"dropShadow","crop":{"left":10,"top":5,"right":10,"bottom":5},"src":{"l":"10000","t":"5000","r":"10000","b":"5000"}}
+PASS  word picture border override round-trip  {"border":{"color":"#FF0000","widthPx":3}}
+PASS  word picture style catalog round-trip  {"styles":28,"id":"metalOval"}
+PASS  word picture transparency/rotation/alt round-trip  {"transparency":40,"rotate":45,"alpha":{"amt":"60000"},"rot":{"rot":"2700000"}}
+PASS  word picture crop handles clamp edges  {"start":{"left":5,"top":5,"right":5,"bottom":5},"west":{"left":15,"top":5,"right":5,"bottom":5},"se":{"left":5,"top":5,"right":13,"bottom":14}}
+PASS  word picture crop pixels <-> srcRect percent  {"pxCrop":{"top":10,"bottom":10,"left":10,"right":10},"backToPx":{"top":12,"bottom":12,"left":22,"right":22}}
+PASS  word numbering parse  [["1","bullet"],["2","number"]]
+PASS  word paragraph props parse  {"kind":"paragraph","paragraph":{"align":"center","indent":720,"hangingIndent":360,"lineSpacing":1.5,"listType":"bullet","listLevel":0,"listNumId":"1","storedBreakOffsets":[],"runs":[{"text":"Bullet","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Bullet"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:pPr","attrs":{},"children":[{"name":"w:numPr","attrs":{},"children":[{"name":"w:ilvl","attrs":{"w:val":"0"},"children":[],"text":""},{"name":"w:numId","attrs":{"w:val":"1"},"children":[],"text":""}],"text":""},{"name":"w:ind","attrs":{"w:left":"720"},"children":[],"text":""},{"name":"w:spacing","attrs":{"w:line":"360","w:lineRule":"auto"},"children":[],"text":""},{"name":"w:jc","attrs":{"w:val":"center"},"children":[],"text":""}],"text":""},{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Bullet"}],"text":""}],"text":""}},"sectionIndex":0}
+PASS  word paragraph format applied  {"kind":"paragraph","paragraph":{"style":"Heading2","headingLevel":2,"align":"center","indent":720,"lineSpacing":1.5,"listType":"bullet","listLevel":0,"listNumId":"9001","storedBreakOffsets":[],"runs":[{"text":"Tài liệu tài liệu","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:pPr","attrs":{},"text":"","children":[{"name":"w:pStyle","attrs":{"w:val":"Heading2"},"text":"","children":[]},{"name":"w:numPr","attrs":{},"text":"","children":[{"name":"w:ilvl","attrs":{"w:val":"0"},"text":"","children":[]},{"name":"w:numId","attrs":{"w:val":"9001"},"text":"","children":[]}]},{"name":"w:spacing","attrs":{"w:line":"360","w:lineRule":"auto"},"text":"","children":[]},{"name":"w:ind","attrs":{"w:left":"720"},"text":"","children":[]},{"name":"w:jc","attrs":{"w:val":"center"},"text":"","children":[]}]},{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}],"text":""}},"sectionIndex":0}
+PASS  word paragraph format round-trip  {"kind":"paragraph","paragraph":{"style":"Heading2","headingLevel":2,"align":"center","indent":720,"hangingIndent":360,"lineSpacing":1.5,"listType":"bullet","listLevel":0,"listNumId":"9001","storedBreakOffsets":[],"runs":[{"text":"Tài liệu tài liệu","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:pPr","attrs":{},"children":[{"name":"w:pStyle","attrs":{"w:val":"Heading2"},"children":[],"text":""},{"name":"w:numPr","attrs":{},"children":[{"name":"w:ilvl","attrs":{"w:val":"0"},"children":[],"text":""},{"name":"w:numId","attrs":{"w:val":"9001"},"children":[],"text":""}],"text":""},{"name":"w:spacing","attrs":{"w:line":"360","w:lineRule":"auto"},"children":[],"text":""},{"name":"w:ind","attrs":{"w:left":"720"},"children":[],"text":""},{"name":"w:jc","attrs":{"w:val":"center"},"children":[],"text":""}],"text":""},{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}],"text":""}},"sectionIndex":0}
+PASS  word numbering part written
+PASS  word paragraph metrics indentRight/spacing round-trip  {"kind":"paragraph","paragraph":{"align":"left","indentRight":360,"spaceBeforePx":12,"spaceAfterPx":6,"storedBreakOffsets":[],"runs":[{"text":"Tài liệu tài liệu","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:pPr","attrs":{},"children":[{"name":"w:spacing","attrs":{"w:before":"180","w:after":"90"},"children":[],"text":""},{"name":"w:ind","attrs":{"w:right":"360"},"children":[],"text":""}],"text":""},{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}],"text":""}},"sectionIndex":0}
+PASS  word paragraph RTL direction round-trip  {"rtl":true,"bidi":1}
+PASS  word paragraph special indent round-trip  {"hanging":{"w:right":"360","w:hanging":"720"},"firstLine":{"w:right":"360","w:firstLine":"720"},"none":{"w:right":"360"}}
+PASS  word multilevel list numbering part  {"numId":"9003","hasAbstract":true}
+PASS  word list library paren/bullet presets  {"numId":"9004","parenText":true}
+PASS  word paragraph normal reset  {"kind":"paragraph","paragraph":{"align":"left","storedBreakOffsets":[],"runs":[{"text":"Tài liệu tài liệu","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:pPr","attrs":{},"text":"","children":[]},{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}],"text":""}},"sectionIndex":0}
+PASS  word page break block  {"kind":"paragraph","paragraph":{"runs":[{"text":"","pageBreak":true}],"xmlNode":{"name":"w:p","attrs":{},"text":"","children":[{"name":"w:r","attrs":{},"text":"","children":[{"name":"w:br","attrs":{"w:type":"page"},"text":"","children":[]}]}]}},"sectionIndex":0}
+PASS  word page break round-trip  {"kind":"paragraph","paragraph":{"align":"left","storedBreakOffsets":[],"runs":[{"text":"","pageBreak":true,"xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:br","attrs":{"w:type":"page"},"children":[],"text":""}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:r","attrs":{},"children":[{"name":"w:br","attrs":{"w:type":"page"},"children":[],"text":""}],"text":""}],"text":""}},"sectionIndex":0}
+PASS  word run format partial  {"kind":"paragraph","paragraph":{"align":"left","storedBreakOffsets":[],"runs":[{"text":"Tài liệu ","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}},{"text":"tài liệu","bold":true,"xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:r","attrs":{},"text":"","children":[{"name":"w:t","attrs":{"xml:space":"preserve"},"text":"Tài liệu ","children":[]}]},{"name":"w:r","attrs":{},"text":"","children":[{"name":"w:rPr","attrs":{},"text":"","children":[{"name":"w:b","attrs":{},"text":"","children":[]}]},{"name":"w:t","attrs":{"xml:space":"preserve"},"text":"tài liệu","children":[]}]}],"text":""}},"sectionIndex":0}
+PASS  word run format partial round-trip  {"kind":"paragraph","paragraph":{"align":"left","storedBreakOffsets":[],"runs":[{"text":"Tài liệu ","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{"xml:space":"preserve"},"children":[],"text":"Tài liệu "}],"text":""}},{"text":"tài liệu","bold":true,"xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:rPr","attrs":{},"children":[{"name":"w:b","attrs":{},"children":[],"text":""}],"text":""},{"name":"w:t","attrs":{"xml:space":"preserve"},"children":[],"text":"tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{"xml:space":"preserve"},"children":[],"text":"Tài liệu "}],"text":""},{"name":"w:r","attrs":{},"children":[{"name":"w:rPr","attrs":{},"children":[{"name":"w:b","attrs":{},"children":[],"text":""}],"text":""},{"name":"w:t","attrs":{"xml:space":"preserve"},"children":[],"text":"tài liệu"}],"text":""}],"text":""}},"sectionIndex":0}
+PASS  word run font round-trip  {"text":"Tài liệu tài liệu","bold":true,"italic":true,"underline":true,"underlineStyle":"single","strike":true,"color":"#FF0000","sizePt":14,"font":"Arial","highlight":"yellow","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:rPr","attrs":{},"children":[{"name":"w:rFonts","attrs":{"w:ascii":"Arial","w:eastAsia":"Arial","w:hAnsi":"Arial","w:cs":"Arial"},"children":[],"text":""},{"name":"w:b","attrs":{},"children":[],"text":""},{"name":"w:i","attrs":{},"children":[],"text":""},{"name":"w:strike","attrs":{},"children":[],"text":""},{"name":"w:color","attrs":{"w:val":"FF0000"},"children":[],"text":""},{"name":"w:sz","attrs":{"w:val":"28"},"children":[],"text":""},{"name":"w:szCs","attrs":{"w:val":"28"},"children":[],"text":""},{"name":"w:highlight","attrs":{"w:val":"yellow"},"children":[],"text":""},{"name":"w:u","attrs":{"w:val":"single"},"children":[],"text":""}],"text":""},{"name":"w:t","attrs":{"xml:space":"preserve"},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}
+PASS  word run clear format  {"kind":"paragraph","paragraph":{"align":"left","storedBreakOffsets":[],"runs":[{"text":"Tài liệu tài liệu"}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:r","attrs":{},"text":"","children":[{"name":"w:t","attrs":{"xml:space":"preserve"},"text":"Tài liệu tài liệu","children":[]}]}],"text":""}},"sectionIndex":0}
+PASS  word range replace  {"kind":"paragraph","paragraph":{"align":"left","storedBreakOffsets":[],"runs":[{"text":"Báo cáo tài liệu","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:r","attrs":{},"text":"","children":[{"name":"w:t","attrs":{"xml:space":"preserve"},"text":"Báo cáo tài liệu","children":[]}]}],"text":""}},"sectionIndex":0}
+PASS  word range replace round-trip  {"kind":"paragraph","paragraph":{"align":"left","storedBreakOffsets":[],"runs":[{"text":"Báo cáo tài liệu","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{"xml:space":"preserve"},"children":[],"text":"Báo cáo tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{"xml:space":"preserve"},"children":[],"text":"Báo cáo tài liệu"}],"text":""}],"text":""}},"sectionIndex":0}
+PASS  word range insert (paste)  {"kind":"paragraph","paragraph":{"align":"left","storedBreakOffsets":[],"runs":[{"text":"Tài liệu tài liệu mới","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:r","attrs":{},"text":"","children":[{"name":"w:t","attrs":{"xml:space":"preserve"},"text":"Tài liệu tài liệu mới","children":[]}]}],"text":""}},"sectionIndex":0}
+PASS  word page-split fragment edit keeps the other page and run styles  {"fragmentText":"Tài liệuX tài liệu","runs":[{"text":"Tài liệuX","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}},{"text":" tài liệu","bold":true,"xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}]}
+PASS  word no spacing style  {"kind":"paragraph","paragraph":{"style":"NoSpacing","align":"left","storedBreakOffsets":[],"runs":[{"text":"Tài liệu tài liệu","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:pPr","attrs":{},"text":"","children":[{"name":"w:pStyle","attrs":{"w:val":"NoSpacing"},"text":"","children":[]}]},{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}],"text":""}},"sectionIndex":0}
+PASS  word no spacing round-trip  {"kind":"paragraph","paragraph":{"style":"NoSpacing","align":"left","storedBreakOffsets":[],"runs":[{"text":"Tài liệu tài liệu","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:pPr","attrs":{},"children":[{"name":"w:pStyle","attrs":{"w:val":"NoSpacing"},"children":[],"text":""}],"text":""},{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}],"text":""}},"sectionIndex":0}
+PASS  word ribbon 11 base + 3 contextual tabs  ["home","insert","table","tableLayout","picture","shape","draw","design","layout","references","mailings","review","view","help"]
+PASS  word ribbon groups unique  ["clipboard","font","paragraph","styles","editing","pages","tables","illustrations","media","links","comments","headerFooter","text","tableStyle","tableBorders","tableRows","tableMerge","tableLayout","tableAlign","tableData","pictureAdjust","pictureStyles","pictureArrange","shapeStyles","shapeArrange","shapeAccessibility","pens","drawSelection","drawTools","documentFormatting","documentStyles","pageBackground","pageSetup","breaks","paragraphLayout","arrange","pageBackgroundLayout","toc","notes","citations","captions","index","mailCreate","mailStart","mailFields","mailPreview","mailFinish","proofing","inkReview","protect","reviewComments","tracking","views","pageMovement","show","zoomGroup","window","helpGroup"]
+PASS  word ribbon commands unique per tab  {"commands":309}
+PASS  word ribbon covers Office groups  []
+PASS  word ribbon dropdowns  ["fontName","fontSize","highlight","fontColor","multilevelList","spacing","specialIndent","shading","style","borderLine","spacing","style","margins","orientation","pageSize","columns","lineNumbers","hyphenation","spacing","zoom"]
+PASS  word classic paragraph rows match Word web  {"row1":["bullets","numbering","multilevelList","checklist","indentDec","indentInc","textDirectionLtr","textDirectionRtl","showMarks"],"row2":["alignLeft","alignCenter","alignRight","alignJustify","spacing","specialIndent","paragraphBorders","shading"]}
+PASS  word ribbon Office commands present  ["paste","cut","copy","painter","fontName","fontSize","growFont","shrinkFont","clearFormat","bold","italic","underline","strike","subscript","superscript","changeCase","highlight","fontColor","bullets","numbering","multilevelList","checklist","indentDec","indentInc","textDirectionLtr","textDirectionRtl","showMarks","alignLeft","alignCenter","alignRight","alignJustify","spacing","specialIndent","paragraphBorders","shading","sortParagraphs","paragraphOptions","style","find","replace","selectAll","coverPage","blankPage","pageBreak","table","picture","shapes","icons","smartArt","chart","drawing","video","link","bookmark","crossReference","insertTocInsert","newComment","header","footer","pageNumber","textBox","equation","symbol","emoji","tableStyleGrid","tableStyleHeader","tableStyleBanded","tableStyleList","tableStyleShaded","tableStyleNone","tableStyleGridLight","tableStyleAccentHeader","tableStyleAccentStriped","tableStyleOutline","tableStyleBandedColumns","tableStyleFirstCol","tableStyleLastRow","tableStyleGridThick","tableStyleWordGrid","tableStyleWordDarkListAccent1","tableStyleWordDarkListAccent2","tableStyleWordDarkListAccent3","tableStyleWordDarkListAccent4","tableStyleWordDarkListAccent5","tableStyleWordDarkListAccent6","tableStyleWordGridTable1LightAccent1","tableStyleWordGridTable1LightAccent2","tableStyleWordGridTable1LightAccent3","tableStyleWordGridTable1LightAccent4","tableStyleWordGridTable1LightAccent5","tableStyleWordGridTable1LightAccent6","tableStyleWordLightGridAccent1","tableStyleWordLightGridAccent2","tableStyleWordLightGridAccent3","tableStyleWordLightGridAccent4","tableStyleWordLightGridAccent5","tableStyleWordLightGridAccent6","tableStyleWordLightListAccent1","tableStyleWordLightListAccent2","tableStyleWordLightListAccent3","tableStyleWordLightListAccent4","tableStyleWordLightListAccent5","tableStyleWordLightListAccent6","tableStyleWordLightShadingAccent1","tableStyleWordLightShadingAccent2","tableStyleWordLightShadingAccent3","tableStyleWordLightShadingAccent4","tableStyleWordLightShadingAccent5","tableStyleWordLightShadingAccent6","tableStyleWordListTable1LightAccent1","tableStyleWordListTable1LightAccent2","tableStyleWordListTable1LightAccent3","tableStyleWordListTable1LightAccent4","tableStyleWordListTable1LightAccent5","tableStyleWordListTable1LightAccent6","tableStyleWordMediumGrid1Accent1","tableStyleWordMediumGrid1Accent2","tableStyleWordMediumGrid1Accent3","tableStyleWordMediumGrid1Accent4","tableStyleWordMediumGrid1Accent5","tableStyleWordMediumGrid1Accent6","tableStyleWordMediumList1Accent1","tableStyleWordMediumList1Accent2","tableStyleWordMediumList1Accent3","tableStyleWordMediumList1Accent4","tableStyleWordMediumList1Accent5","tableStyleWordMediumList1Accent6","tableStyleWordMediumShading1Accent1","tableStyleWordMediumShading1Accent2","tableStyleWordMediumShading1Accent3","tableStyleWordMediumShading1Accent4","tableStyleWordMediumShading1Accent5","tableStyleWordMediumShading1Accent6","tableStyleWordMediumShading2Accent1","tableStyleWordMediumShading2Accent2","tableStyleWordMediumShading2Accent3","tableStyleWordMediumShading2Accent4","tableStyleWordMediumShading2Accent5","tableStyleWordMediumShading2Accent6","tableBorderTop","tableBorderBottom","tableBorderLeft","tableBorderRight","tableBorderDiagDown","tableBorderDiagUp","tableBorderNone","borderLine","tableInsertRowAbove","tableInsertRowBelow","tableInsertColumnLeft","tableInsertColumnRight","tableDeleteRow","tableDeleteColumn","tableDelete","tableMergeCells","tableSplitCells","tableSplit","tableHeaderRow","tableDistributeColumns","tableCellTop","tableCellCenter","tableCellBottom","tableAlignLeft","tableAlignCenter","tableAlignRight","tableSort","tableAutoFit","tableProperties","altText","resetPicture","deleteObject","objectSize","position","wrapText","bringForward","sendBackward","selectionPane","alignObjects","groupObjects","rotateObjects","shapeFill","shapeOutline","objectSize","position","wrapText","bringForward","sendBackward","selectionPane","alignObjects","groupObjects","rotateObjects","altText","deleteObject","drawPen","drawHighlighter","drawEraser","eraserSmall","eraserMedium","penFavorite","addPenFavorite","drawSelect","lassoSelect","drawInkMode","fingerPainting","drawRuler","drawClear","themes","styleSets","designSpacing","style","pageColor","pageBorders","watermark","margins","orientation","pageSize","columns","columnsMore","lineNumbers","hyphenation","breakPage","breakColumn","breakSection","layoutIndentDec","layoutIndentInc","layoutSpacing","position","wrapText","bringForward","sendBackward","selectionPane","alignObjects","groupObjects","rotateObjects","layoutPageColor","layoutPageBorders","insertToc","updateToc","insertFootnote","insertEndnote","nextNote","insertCitation","bibliography","insertCaption","tableOfFigures","bookmarkRef","crossRef","markEntry","insertIndex","updateIndex","envelopes","labels","startMailMerge","selectRecipients","editRecipients","highlightMergeFields","addressBlock","greetingLine","insertMergeField","mergeRules","previewResults","findRecipient","checkErrors","finishMerge","spelling","thesaurus","wordCount","accessibility","inkStart","inkHide","inkDeleteAll","restrictEditing","reviewCommentNew","reviewCommentDelete","reviewCommentPrev","reviewCommentNext","showComments","filterComments","markAllRead","trackChanges","markup","reviewPane","acceptAll","acceptPrev","acceptNext","rejectAll","rejectPrev","rejectNext","readMode","printLayout","webLayout","immersive","darkMode","separatePages","switchBackground","ruler","navigation","viewHeaderFooter","viewFootnotes","viewEndnotes","zoom","zoom100","pageWidth","wholePage","newWindow","fullscreen","macros","help","shortcuts"]
+PASS  word ribbon disabled states documented  {"disabled":1}
+PASS  word hyperlink insert
+PASS  word hyperlink round-trip  {"text":"OpenAI©","underline":true,"underlineStyle":"single","color":"#0563C1","link":"https://openai.com","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:rPr","attrs":{},"children":[{"name":"w:color","attrs":{"w:val":"0563C1"},"children":[],"text":""},{"name":"w:u","attrs":{"w:val":"single"},"children":[],"text":""}],"text":""},{"name":"w:t","attrs":{"xml:space":"preserve"},"children":[],"text":"OpenAI©"}],"text":""}}
+PASS  word insert video round-trip  {"text":"","imagePath":"word/media/image1.png","imageWidth":480,"imageHeight":270,"videoUrl":"https://youtu.be/inserted","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:drawing","attrs":{},"children":[{"name":"wp:inline","attrs":{},"children":[{"name":"wp:extent","attrs":{"cx":"4572000","cy":"2571750"},"children":[],"text":""},{"name":"wp:docPr","attrs":{"id":"1","name":"Video"},"children":[{"name":"a:hlinkClick","attrs":{"r:id":"rId1"},"children":[],"text":""}],"text":""},{"name":"a:graphic","attrs":{},"children":[{"name":"a:graphicData","attrs":{"uri":"http://schemas.openxmlformats.org/drawingml/2006/picture"},"children":[{"name":"pic:pic","attrs":{},"children":[{"name":"pic:nvPicPr","attrs":{},"children":[{"name":"pic:cNvPr","attrs":{"id":"1","name":"Video"},"children":[{"name":"a:extLst","attrs":{},"children":[{"name":"a:ext","attrs":{"uri":"{C809E66F-F1BF-436E-B5F7-EEA9579F0CBA}"},"children":[{"name":"wp15:webVideoPr","attrs":{"xmlns:wp15":"http://schemas.microsoft.com/office/word/2012/wordprocessingDrawing","href":"https://youtu.be/inserted","embeddedUrl":"https://youtu.be/inserted"},"children":[],"text":""}],"text":""}],"text":""}],"text":""},{"name":"pic:cNvPicPr","attrs":{},"children":[],"text":""}],"text":""},{"name":"pic:blipFill","attrs":{},"children":[{"name":"a:blip","attrs":{"r:embed":"rIdImg1"},"children":[],"text":""},{"name":"a:stretch","attrs":{},"children":[{"name":"a:fillRect","attrs":{},"children":[],"text":""}],"text":""}],"text":""},{"name":"pic:spPr","attrs":{},"children":[{"name":"a:xfrm","attrs":{},"children":[{"name":"a:off","attrs":{"x":"0","y":"0"},"children":[],"text":""},{"name":"a:ext","attrs":{"cx":"4572000","cy":"2571750"},"children":[],"text":""}],"text":""},{"name":"a:prstGeom","attrs":{"prst":"rect"},"children":[{"name":"a:avLst","attrs":{},"children":[],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}}
+PASS  word spellcheck detect  [{"paragraphIndex":0,"scope":"body","start":0,"end":7,"word":"the the","suggestion":"the","kind":"repeated"},{"paragraphIndex":0,"scope":"body","start":8,"end":15,"word":"recieve","suggestion":"receive","kind":"spelling","alternatives":["relieve"]},{"paragraphIndex":0,"scope":"body","start":16,"end":22,"word":"adress","suggestion":"address","kind":"spelling","alternatives":["addresses","addressing"]}]
+PASS  word spellcheck fix  the the receive adress
+PASS  word grammar checks  [{"paragraphIndex":0,"scope":"body","start":5,"end":7,"word":"  ","suggestion":" ","kind":"grammar"},{"paragraphIndex":0,"scope":"body","start":12,"end":14,"word":" .","suggestion":".","kind":"grammar"},{"paragraphIndex":0,"scope":"body","start":13,"end":14,"word":".","suggestion":". ","kind":"grammar"},{"paragraphIndex":0,"scope":"body","start":33,"end":34,"word":".","suggestion":". ","kind":"grammar"},{"paragraphIndex":0,"scope":"body","start":27,"end":29,"word":"!!","suggestion":"!","kind":"grammar"},{"paragraphIndex":0,"scope":"body","start":30,"end":31,"word":"e","suggestion":"E","kind":"grammar"}]
+PASS  word spell dictionary expanded  ["the","government","environment","weird","successful"]
+PASS  word spell Vietnamese dictionary  [{"paragraphIndex":0,"scope":"body","start":0,"end":5,"word":"khong","suggestion":"không","kind":"spelling","alternatives":["khổng"]},{"paragraphIndex":0,"scope":"body","start":6,"end":10,"word":"duoc","suggestion":"được","kind":"spelling","alternatives":["đước"]},{"paragraphIndex":0,"scope":"body","start":11,"end":15,"word":"viec","suggestion":"việc","kind":"spelling","alternatives":["vực"]}]
+PASS  word grammar punctuation spacing  [{"word":" ,","suggestion":","},{"word":"( ","suggestion":"("},{"word":" )","suggestion":")"},{"word":";","suggestion":"; "},{"word":",","suggestion":", "}]
+PASS  word grammar Editor rules  ["He goes","report is","an apple","depend on","Những người"]
+PASS  word grammar Editor apply  {"editorEnglishApplied":"The report is ready. He goes to work every day. This is an apple. We depend on the supplier.","editorVietnameseApplied":"Những người này làm việc tốt."}
+PASS  word grammar Editor no residual  []
+PASS  word grammar Editor round-trip  {"english":"The report is ready. He goes to work every day. This is an apple. We depend on the supplier.","vietnamese":"Những người này làm việc tốt."}
+PASS  word grammar Editor uncountable/comparative  ["advice","information is","better"]
+PASS  word cover page insert  [{"kind":"paragraph","paragraph":{"style":"Title","align":"center","runs":[{"text":"Báo cáo thử","sizePt":30,"bold":true}],"xmlNode":{"name":"w:p","attrs":{},"text":"","children":[{"name":"w:pPr","attrs":{},"text":"","children":[{"name":"w:pStyle","attrs":{"w:val":"Title"},"text":"","children":[]},{"name":"w:spacing","attrs":{"w:before":"2400","w:after":"240"},"text":"","children":[]},{"name":"w:jc","attrs":{"w:val":"center"},"text":"","children":[]}]},{"name":"w:r","attrs":{},"text":"","children":[{"name":"w:rPr","attrs":{},"text":"","children":[{"name":"w:b","attrs":{},"text":"","children":[]},{"name":"w:sz","attrs":{"w:val":"60"},"text":"","children":[]}]},{"name":"w:t","attrs":{"xml:space":"preserve"},"text":"Báo cáo thử","children":[]}]}]}}},{"kind":"paragraph","paragraph":{"style":"Subtitle","align":"center","runs":[{"text":"Phòng QA","sizePt":14}],"xmlNode":{"name":"w:p","attrs":{},"text":"","children":[{"name":"w:pPr","attrs":{},"text":"","children":[{"name":"w:pStyle","attrs":{"w:val":"Subtitle"},"text":"","children":[]},{"name":"w:spacing","attrs":{"w:before":"0","w:after":"240"},"text":"","children":[]},{"name":"w:jc","attrs":{"w:val":"center"},"text":"","children":[]}]},{"name":"w:r","attrs":{},"text":"","children":[{"name":"w:rPr","attrs":{},"text":"","children":[{"name":"w:sz","attrs":{"w:val":"28"},"text":"","children":[]}]},{"name":"w:t","attrs":{"xml:space":"preserve"},"text":"Phòng QA","children":[]}]}]}}},{"kind":"paragraph","paragraph":{"align":"center","runs":[{"text":"16/11/2026","sizePt":11}],"xmlNode":{"name":"w:p","attrs":{},"text":"","children":[{"name":"w:pPr","attrs":{},"text":"","children":[{"name":"w:spacing","attrs":{"w:before":"0","w:after":"0"},"text":"","children":[]},{"name":"w:jc","attrs":{"w:val":"center"},"text":"","children":[]}]},{"name":"w:r","attrs":{},"text":"","children":[{"name":"w:rPr","attrs":{},"text":"","children":[{"name":"w:sz","attrs":{"w:val":"22"},"text":"","children":[]}]},{"name":"w:t","attrs":{"xml:space":"preserve"},"text":"16/11/2026","children":[]}]}]}}},{"kind":"paragraph","paragraph":{"runs":[{"text":"","pageBreak":true}],"xmlNode":{"name":"w:p","attrs":{},"text":"","children":[{"name":"w:r","attrs":{},"text":"","children":[{"name":"w:br","attrs":{"w:type":"page"},"text":"","children":[]}]}]}}}]
+PASS  word cover page round-trip  ["Báo cáo thử","Phòng QA","16/11/2026","\n"]
+PASS  word text box round-trip  {"text":"","textBox":{"text":"Hộp ghi chú","width":240,"height":90,"shape":"rect","fill":"#EAF1FB","outline":"#8EAADB"},"xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:drawing","attrs":{},"children":[{"name":"wp:inline","attrs":{},"children":[{"name":"wp:extent","attrs":{"cx":"2286000","cy":"857250"},"children":[],"text":""},{"name":"wp:docPr","attrs":{"id":"1","name":"rect1"},"children":[],"text":""},{"name":"a:graphic","attrs":{},"children":[{"name":"a:graphicData","attrs":{"uri":"http://schemas.microsoft.com/office/word/2010/wordprocessingShape"},"children":[{"name":"wps:wsp","attrs":{},"children":[{"name":"wps:cNvSpPr","attrs":{"txBox":"1"},"children":[],"text":""},{"name":"wps:spPr","attrs":{},"children":[{"name":"a:xfrm","attrs":{},"children":[{"name":"a:off","attrs":{"x":"0","y":"0"},"children":[],"text":""},{"name":"a:ext","attrs":{"cx":"2286000","cy":"857250"},"children":[],"text":""}],"text":""},{"name":"a:prstGeom","attrs":{"prst":"rect"},"children":[{"name":"a:avLst","attrs":{},"children":[],"text":""}],"text":""},{"name":"a:solidFill","attrs":{},"children":[{"name":"a:srgbClr","attrs":{"val":"EAF1FB"},"children":[],"text":""}],"text":""},{"name":"a:ln","attrs":{"w":"12700"},"children":[{"name":"a:solidFill","attrs":{},"children":[{"name":"a:srgbClr","attrs":{"val":"8EAADB"},"children":[],"text":""}],"text":""}],"text":""}],"text":""},{"name":"wps:txbx","attrs":{},"children":[{"name":"w:txbxContent","attrs":{},"children":[{"name":"w:p","attrs":{},"children":[{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{"xml:space":"preserve"},"children":[],"text":"Hộp ghi chú"}],"text":""}],"text":""}],"text":""}],"text":""},{"name":"wps:bodyPr","attrs":{"rot":"0","wrap":"square","lIns":"91440","tIns":"45720","rIns":"91440","bIns":"45720"},"children":[],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}}
+PASS  word caption insert round-trip  ["Tài liệu tài liệu","Tài liệu hướng dẫn","Hình 1: Sơ đồ hệ thống","Hình 2: Luồng xử lý"]
+PASS  word watermark round-trip  {"watermark":"CONFIDENTIAL","path":"word/header1.xml"}
+PASS  word watermark remove
+PASS  word missing Office commands present  ["zoom100","pageWidth","wholePage","newWindow","fullscreen","macros","help","shortcuts"]
+PASS  word ribbon icons for large buttons
+PASS  word draw highlighter/ruler + ink review  ["drawHighlighter","eraserSmall","eraserMedium","penFavorite","addPenFavorite","lassoSelect","drawInkMode","fingerPainting","drawRuler","inkStart","inkHide","inkDeleteAll"]
+PASS  word shapes round-trip  [{"text":"","width":200,"height":80,"shape":"ellipse","fill":"#FFCC00","outline":"#8EAADB"},{"text":"","width":180,"height":90,"shape":"roundRect","fill":"#EAF1FB","outline":"#8EAADB"}]
+PASS  word shape inserts inline like Word web  {"floats":0,"anchors":0}
+PASS  word shape fill/outline/size/alt round-trip  {"fill":"#FF0000","outline":"#0000FF","width":320,"alt":"Mô tả hình"}
+PASS  word table of figures  ["Tài liệu tài liệu","Tài liệu hướng dẫn","Hình 1: Kiến trúc","Hình 2: Luồng dữ liệu","Danh mục hình","Hình 1: Kiến trúc  .....  1","Hình 2: Luồng dữ liệu  .....  2"]
+PASS  word sort paragraphs  ["Alpha","Mango","Zebra"]
+PASS  word paragraph shading round-trip  {"kind":"paragraph","paragraph":{"align":"left","shading":"#FFF2CC","storedBreakOffsets":[],"runs":[{"text":"Tài liệu tài liệu","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:pPr","attrs":{},"children":[{"name":"w:shd","attrs":{"w:val":"clear","w:color":"auto","w:fill":"FFF2CC"},"children":[],"text":""}],"text":""},{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Tài liệu tài liệu"}],"text":""}],"text":""}},"sectionIndex":0}
+PASS  word paragraph shading clear round-trip
+PASS  word paragraph bottom border round-trip
+PASS  word paragraph border clear round-trip
+PASS  word cursor pageBreak mid-doc
+PASS  word insertBlankPage mid-doc
+PASS  word single-line icons present  []
+PASS  word layered accent & distinct grow/shrink icons
+PASS  word theme round-trip  {"accent":"#C00000","font":"Arial","accents":["#C00000"],"minorFont":"Arial","colors":{"accent1":"#C00000"}}
+PASS  word style set round-trip  {"styleSet":"modern","styles":true}
+PASS  word restrict editing round-trip  {"protected":true}
+PASS  word restrict editing off
+PASS  word auto hyphenation round-trip  {"auto":true,"part":true}
+PASS  word auto hyphenation off
+PASS  word auto hyphenation schema order
+PASS  word thesaurus  ["tường trình","bản báo cáo","tài liệu tổng hợp"]
+PASS  word sdt + anchor link + nested table  {"blocks":3,"cellText":"Outer","nestedText":"Inner"}
+PASS  word sdt round-trip  {"blocks":3,"tables":2}
+PASS  word nested table depth 3  {"deepText":"Level3"}
+PASS  word notes parse empty
+PASS  word note create  1/1
+PASS  word footnote round-trip  [{"id":1,"kind":"footnote","text":"Ghi chú chân trang 1","refParagraph":0,"numbering":1}]
+PASS  word endnote round-trip  [{"id":1,"kind":"endnote","text":"Ghi chú cuối 1","refParagraph":1,"numbering":1}]
+PASS  word note numbering round-trip  lowerRoman/eachSect
+PASS  word footnote delete  {"f":0,"e":1}
+PASS  word existing note preserved  [{"id":3,"kind":"footnote","text":"Chú thích có sẵn","refParagraph":0,"numbering":1}]
+PASS  word existing note round-trip  Chú thích có sẵn
+PASS  word citation add source  Nguyen2024
+PASS  word citation insert + bookmark + toc  {"cited":true,"referenced":true,"tocCount":1}
+PASS  word toc entries  [{"level":1,"text":"Báo cáo Sprint 12(Nguyen, 2024)","page":1,"paragraphIndex":0}]
+PASS  word toc page map  {"removed":2,"inserted":1}
+PASS  word toc remove  2
+PASS  word toc auto page sync  {"tocSyncText":"Chương A\t5","tocSyncFirst":1,"tocSyncSecond":0}
+PASS  word toc auto page sync round-trip  ["Chương A\t5"]
+PASS  word toc duplicate headings keep document order  ["1.6 Kết luận\t37","2.6 Kết luận\t61"]
+PASS  word citation round-trip  [{"tag":"Nguyen2024","type":"book","author":"Nguyen, An","title":"Phân tích dữ liệu ERP","year":"2024","publisher":"NXB Khoa học"}]
+PASS  word citation field round-trip   CITATION Nguyen2024 | REF BaoCao \h  / Báo cáo Sprint 12(Nguyen, 2024)
+PASS  word bookmark round-trip  [{"id":1,"name":"BaoCao","paragraphIndex":0}]
+PASS  word cross-reference round-trip   CITATION Nguyen2024 | REF BaoCao \h 
+PASS  word toc round-trip  Báo cáo Sprint 12(Nguyen, 2024)
+Đoạn thứ haiBáo cáo Sprint 12(Nguyen, 2024)
+Mục lục
+Báo cáo Sprint 12(Nguyen, 2024)	1
+PASS  word existing sources preserved  [{"tag":"CoSan2020","type":"book","author":"Tran, Binh","title":"Nguồn có sẵn","year":"2020"}]
+PASS  word existing sources round-trip  Nguồn có sẵn
+PASS  word equation insert all kinds  ["1/2","√(16)","x^3","a_n","E = mc^2"]
+PASS  word equation round-trip  ["1/2","√(16)","x^3","a_n","E = mc^2"]
+PASS  word equation delete  4
+PASS  word ink add stroke  [{"x":0.1,"y":0.2,"pressure":0.35},{"x":0.3,"y":0.4,"pressure":0.8},{"x":0.5,"y":0.3,"pressure":0.5}]
+PASS  word ink round-trip  [{"id":"ink-mxc9jgfh-plv","color":"#dc2626","width":3.000188976377953,"style":"highlighter","lineStyle":"dashed","page":0,"points":[{"x":0.09998992443324936,"y":0.20003561887800533,"pressure":0.35},{"x":0.29996977329974805,"y":0.3999857524487979,"pressure":0.8},{"x":0.4999496221662468,"y":0.2999679430097952,"pressure":0.5}]}]
+PASS  word ink InkML part  {"part":2254}
+PASS  word ink OOXML package wiring  {"rel":true,"contentType":true}
+PASS  word ink anchor bookmark
+PASS  word ink clear  0
+PASS  word existing ink preserved  [{"id":"s1","color":"#2563eb","width":2,"page":0,"points":[{"x":0.2,"y":0.2},{"x":0.4,"y":0.5}]}]
+PASS  word existing ink round-trip  1
+PASS  word InkML differential trace parse  [{"id":"t1","color":"#3165BB","width":3.000188976377953,"page":0,"points":[{"x":0.0037647058823529413,"y":0.05772727272727273,"pressure":0.275},{"x":0.007764705882352942,"y":0.05772727272727273,"pressure":0.384},{"x":0.011764705882352941,"y":0.05772727272727273,"pressure":0.788}]}]
+PASS  word image parse  {"text":"","imagePath":"word/media/image1.png","imageWidth":96,"imageHeight":48,"alt":"Logo ERP","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:drawing","attrs":{},"children":[{"name":"wp:inline","attrs":{},"children":[{"name":"wp:extent","attrs":{"cx":"914400","cy":"457200"},"children":[],"text":""},{"name":"wp:docPr","attrs":{"id":"1","name":"Logo","descr":"Logo ERP"},"children":[],"text":""},{"name":"a:graphic","attrs":{},"children":[{"name":"a:graphicData","attrs":{},"children":[{"name":"pic:pic","attrs":{},"children":[{"name":"pic:blipFill","attrs":{},"children":[{"name":"a:blip","attrs":{"r:embed":"rIdImg"},"children":[],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}}
+PASS  word online video parse  {"text":"","videoUrl":"https://youtu.be/demo","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:drawing","attrs":{},"children":[{"name":"wp:inline","attrs":{},"children":[{"name":"wp:extent","attrs":{"cx":"914400","cy":"457200"},"children":[],"text":""},{"name":"wp:docPr","attrs":{"id":"2","name":"Video"},"children":[],"text":""},{"name":"wp15:webVideoPr","attrs":{"href":"https://youtu.be/demo","embeddedUrl":"https://youtu.be/embed/demo"},"children":[],"text":""}],"text":""}],"text":""}],"text":""}}
+PASS  word format revision parsed  {"id":5,"type":"format","author":"Alice","date":"2026-11-16T00:00:00Z","text":"A","paragraphIndex":0}
+PASS  word rPrChange reject restores formatting  []
+PASS  word video + format round-trip  {"text":"","videoUrl":"https://youtu.be/demo","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:drawing","attrs":{},"children":[{"name":"wp:inline","attrs":{},"children":[{"name":"wp:extent","attrs":{"cx":"914400","cy":"457200"},"children":[],"text":""},{"name":"wp:docPr","attrs":{"id":"2","name":"Video"},"children":[],"text":""},{"name":"wp15:webVideoPr","attrs":{"href":"https://youtu.be/demo","embeddedUrl":"https://youtu.be/embed/demo"},"children":[],"text":""}],"text":""}],"text":""}],"text":""}}
+PASS  word markup all segments  [{"text":"A","kind":"normal"},{"text":"B","kind":"insert"},{"text":"C","kind":"delete"}]
+PASS  word markup simple/none  [{"text":"A","kind":"normal"},{"text":"B","kind":"normal"}]
+PASS  word markup revision flag
+PASS  word tracked runs include insertion  AB
+PASS  word markup accept integrates  [{"text":"A","kind":"normal"},{"text":"B","kind":"normal"},{"text":"C","kind":"delete"}]
+PASS  word markup reject integrates  [{"text":"A","kind":"normal"},{"text":"B","kind":"insert"},{"text":"C","kind":"normal"}]
+PASS  word markup edit accepted text  [{"text":"Nội dung đã sửa","kind":"normal"}]
+PASS  word markup edit + image round-trip  {"text":"","imagePath":"word/media/image1.png","imageWidth":96,"imageHeight":48,"alt":"Logo ERP","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:drawing","attrs":{},"children":[{"name":"wp:inline","attrs":{},"children":[{"name":"wp:extent","attrs":{"cx":"914400","cy":"457200"},"children":[],"text":""},{"name":"wp:docPr","attrs":{"id":"1","name":"Logo","descr":"Logo ERP"},"children":[],"text":""},{"name":"a:graphic","attrs":{},"children":[{"name":"a:graphicData","attrs":{},"children":[{"name":"pic:pic","attrs":{},"children":[{"name":"pic:blipFill","attrs":{},"children":[{"name":"a:blip","attrs":{"r:embed":"rIdImg"},"children":[],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}],"text":""}}
+PASS  excel analysis parse empty
+PASS  excel analysis round-trip  {"pivots":[{"id":"pivot1","source":"A1:C3","title":"Khu vực × Doanh thu","rowField":{"column":1,"header":"Khu vực"},"columnField":{"column":2,"header":"Quý"},"values":[{"column":3,"aggregate":"SUM","header":"Doanh thu"}]}],"charts":[{"id":"chart1","type":"line","categories":"A2:A3","series":[{"range":"C2:C3","label":"Doanh thu"}],"title":"Doanh thu theo khu vực","showLegend":false,"axisTitle":"VND"}],"tables":[],"slicers":[],"objects":[],"sparklines":[]}
+PASS  excel saved pivot rebuild  [[[100],[0]],[[0],[150]]]
+PASS  excel saved chart rebuild  {"values":[100,150],"legend":0,"axis":{"x":44,"y":16,"label":"VND"}}
+PASS  formula catalogue >= 250  size=505
+PASS  formula SUMSQ  25
+PASS  formula GCD/LCM
+PASS  formula FACT/COMBIN
+PASS  formula STDEV.S  12.909944487358056
+PASS  formula PERCENTILE.INC  25
+PASS  formula CORREL  0.9797958971132712
+PASS  formula COUNTIFS/MAXIFS  1/30
+PASS  formula TEXTJOIN  Việt Nam-Lào-Việt Nam-Campuchia
+PASS  formula LOOKUP  20
+PASS  formula DATEVALUE/WORKDAY  46342/46342
+PASS  formula IPMT  8333.333333333334
+PASS  formula DEC2HEX  FF
+PASS  formula IRR  0.13066238629180746
+PASS  formula DSUM  250
+PASS  formula catalogue >= 400  size=505
+PASS  formula CEILING/FLOOR.MATH  -4/-6
+PASS  formula GAMMA/GAMMALN  23.99999999999996
+PASS  formula ERF/NORM.S.DIST  0.5
+PASS  formula NORM.INV  10
+PASS  formula BINOM.DIST  0.6874999999999983
+PASS  formula POISSON.DIST  0.36787944117144267
+PASS  formula BETA/T/F distributions  0.5000000000000002/0.5/0.5000000000000021/0.04999999465319516
+PASS  formula AVERAGEA/STDEVA  25
+PASS  formula PERCENTRANK  0.5
+PASS  formula SUBTOTAL/AGGREGATE  100/30
+PASS  formula ADDRESS/COLUMNS  $C$2/1
+PASS  formula WORKDAY.INTL  46342
+PASS  formula LEFTB/FINDB
+PASS  formula CUMIPMT  -99749.8026480249
+PASS  formula XNPV  -1.4210854715202004e-14
+PASS  formula COMPLEX/IMABS  3+4i/5/3+3i
+PASS  formula CONVERT
+PASS  excel cf rule round-trip  [{"range":"C2:C3","type":"cellIs","operator":"greaterThan","formulas":["120"],"percent":false,"bottom":false,"aboveAverage":true,"equalAverage":false,"gradient":true,"style":{"background":"#ffc7ce","color":"#9c0006","bold":false}}]
+PASS  excel dv rule round-trip  [{"ranges":["C2:C3"],"type":"whole","operator":"between","formula1":"1","formula2":"200","allowBlank":true,"showErrorMessage":true,"errorStyle":"stop"}]
+PASS  excel table create  ["Khu vực","Quý","Doanh thu"]
+PASS  excel table/slicer round-trip  [{"id":"slicer1","tableId":"table-mxc9jgk3","column":"Khu vực","selected":["Bắc"]}]
+PASS  excel native table part  <?xml version="1.0" encoding="UTF-8" standalone="yes"?><table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="Sales" displayName="Sales" ref="A1:C3" totalsRowShown="0"><autoFilter ref="A1:C
+PASS  excel native table sheet wiring  true/true
+PASS  excel native table parse  [{"id":"table-mxc9jgk3","name":"Sales","source":"A1:C3","columns":["Khu vực","Quý","Doanh thu"]}]
+PASS  excel slicer filters rows  [{"key":"2","cells":["Bắc","Q1","100"]}]
+PASS  excel slicer values  Bắc,Nam
+PASS  word real proposal parse  {"blocks":543,"tables":13,"words":81149}
+PASS  word contextual spacing collapses list spacing  {"contextual":186}
+PASS  word stored page breaks parsed  {"storedBreaks":28}
+PASS  word real proposal round-trip  {"entries":30,"bytes":1158330}
+PASS  word real proposal spellcheck  {"issues":93,"spellMs":393,"kinds":{"repeated":7,"misspelled":0,"grammar":86}}
+PASS  word table layout parsed  {"width":100,"align":"center"}
+PASS  word table insert row  [2,2,2]
+PASS  word inserted row cells are saveable
+PASS  word table insert column  {"grid":[33.33,33.33,33.33],"rows":[3,3,3]}
+PASS  word inserted column cells are saveable
+PASS  word table header row toggle
+PASS  word table cell vertical align
+PASS  word table distribute columns  [33.33,33.33,33.33]
+PASS  word table delete column  [2,2,2]
+PASS  word table delete row
+PASS  word table alignment
+PASS  word table cell shading + width + height  {"fill":"#FFCC00","width":144,"height":48}
+PASS  word table delete table
+PASS  word merged cells parsed  {"top":{"colSpan":2,"rowSpan":2,"covered":false},"continueCell":{"colSpan":2,"rowSpan":1,"covered":true},"columns":3}
+PASS  word table merge cells  [2,2,2]
+PASS  word table merge writes gridSpan  {"gridSpan":"2"}
+PASS  word table merge joins text  ["A","B"]
+PASS  word table split cells  [2,2,3]
+PASS  BUG-214 delete column shrinks a merged cell and keeps the grid rectangular  {"rows":[2,2,2,2],"spans":[2,2,2,2]}
+PASS  BUG-214 insert column inside another row merge widens that merge, no extra cell  {"spans":[4,4,4,4],"row0":2}
+PASS  BUG-214 deleting a vMerge restart row promotes the continuation and shifts nested rows  {"merge":"restart","nested":[2]}
+PASS  BUG-214 split cells adds grid columns and keeps every row rectangular  {"columns":4,"spans":[4,4,4,4]}
+PASS  BUG-214 shading a merged cell follows its grid columns, not raw cell indexes  {"row1":[{"padLeftPx":7.2,"padRightPx":7.2,"padTopPx":0,"padBottomPx":0,"fill":"#FFCC00"},{"padLeftPx":7.2,"padRightPx":7.2,"padTopPx":0,"padBottomPx":0,"fill":"#FFCC00"},{"padLeftPx":7.2,"padRightPx":7.2,"padTopPx":0,"padBottomPx":0}],"spans":[[{"colSpan":2},null],[null,null,null],[null,null,{"vMerge":"restart"}],[null,null,{"vMerge":"continue"}]],"row0":[{"padLeftPx":7.2,"padRightPx":7.2,"padTopPx":0,"padBottomPx":0,"fill":"#FFCC00"},{"padLeftPx":7.2,"padRightPx":7.2,"padTopPx":0,"padBottomPx":0}]}
+PASS  BUG-214 column width addresses the real grid column on merged rows  {"width":"1800","px":[208,208,120]}
+PASS  word table theme-linked preset  {"cell":{"padLeftPx":7.2,"padRightPx":7.2,"padTopPx":0,"padBottomPx":0,"fill":"#FF0000"},"run":{"text":"A","bold":true,"color":"#FFFFFF","font":"Arial","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"A"}],"text":""}}}
+PASS  word plain table presets 2-5  {"styleId":"PlainTable3","styles":7}
+PASS  word table border painter range  {"painted":true,"edge":"single"}
+PASS  word table border painter clears  {"padLeftPx":7.2,"padRightPx":7.2,"padTopPx":0,"padBottomPx":0,"borderBottom":false,"borderWidthPx":1,"borderColor":"#000","borderPainter":true}
+PASS  word table style part firstRow  {"tableStyleId":"OpenErpTableAccentHeader","part":"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:style w:type=\"table\" "}
+PASS  word table style part band1Horz  {"bandedId":"OpenErpTableAccentStriped","band1":"band1Horz\"><w:tcPr><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"DBDBFF\"></w:shd></w:tcPr></w:tblStylePr></w:style></w:sty"}
+PASS  word merged table insert column  {"beforeColumns":3,"afterColumns":4}
+PASS  word merged cells save round-trip  [[{"colSpan":2,"vMerge":"restart"}],[{"colSpan":2,"vMerge":"continue"}]]
+PASS  word markdown export headings/format/list/table  # Tiêu đề
+
+**đậm** thường
+
+- mục
+
+| A | B |
+| --- | --- |
+| 1 | 2 |
+
+PASS  word pdf export structure  {"pageCount":2,"width":816,"height":1056,"encrypted":false}
+PASS  word smartart standard data+layout parts  ["word/diagrams/data1.xml","word/diagrams/layout1.xml","word/diagrams/quickStyle1.xml","word/diagrams/colors1.xml"]
+PASS  word smartart round-trip  ["Ý tưởng","Triển khai","Kết quả"]
+PASS  word smartart edit round-trip  ["Một","Hai"]
+PASS  ole2 streams listed from real doc  ["WordDocument","\u0005DocumentSummaryInformation","\u0005SummaryInformation","1Table","\u0001CompObj","Data"]
+PASS  ole2 invalid header blocked  OFFICE_OLE2_CORRUPT
+PASS  ole2 fat cycle blocked  OFFICE_OLE2_CORRUPT
+PASS  real word16 docx opened  {"blocks":10}
+PASS  real word16 doc opened  {"warnings":["OFFICE_LEGACY_FORMAT_READONLY"],"rows":3,"span":[[{"colSpan":2},null],[null,null,null],[null,null,null]],"img":{"text":"","imagePath":"word/media/image1.png","imageWidth":96,"imageHeight":48},"snippet":"Báo cáo kiểm thử đa định dạng Word — Tiếng Việt có dấu đầy đủ\nPhần 1: Định dạng chữ, liên kết và chú thích\nChữ thường Chữ đậm Chữ nghiêng Gạch chân Gạch ngang.  Open-ERP Portal\nMục gạch đầu dòng số 1\nMục gạch đầu dòng số 2\nMục đánh số thứ tự 1\nMục đánh số thứ "}
+PASS  legacy doc saveAs docx round-trip  {"blocks":10}
+PASS  real word16 rtf opened  {"footnotes":[{"id":1,"kind":"footnote","text":"Chú thích tiếng Việt kiểm thử footnote đa định dạng.","refParagraph":2,"numbering":1}],"warnings":["OFFICE_LEGACY_FORMAT_READONLY"],"span":[[{"colSpan":2},null],[null,null,null],[null,null,null]]}
+PASS  real word16 odt opened  {"rows":[2,3,3],"span":[[{"colSpan":2},null],[null,null,null],[null,null,null]]}
+PASS  real word16 dotx opened
+PASS  real word16 flat opc xml opened
+PASS  real word16 word2003 xml opened
+PASS  macro docm rejected  OFFICE_MACRO_FILE_UNSUPPORTED
+PASS  macro dotm rejected  OFFICE_MACRO_FILE_UNSUPPORTED
+PASS  rtf disguised as doc opened
+PASS  html disguised as doc opened
+PASS  encrypted doc rejected  OFFICE_ENCRYPTED_FILE_UNSUPPORTED
+PASS  zip drive-letter zip-slip blocked  OFFICE_ZIP_UNSAFE_PATH
+PASS  rich docx rStyle/theme/smallCaps/uNone/shd/pBdr
+PASS  rich docx inline MathML equation
+PASS  rich docx AlternateContent + DrawingML chart
+PASS  rich docx VML pict + EMF warning + sym/noBreakHyphen
+PASS  rich docx tableBorders + firstRow shading
+PASS  rich docx sections/headers/evenAndOdd/NUMPAGES/pageBreakBefore
+PASS  odt export round-trip heading/lists/table/fill
+PASS  OOXML insertInSchemaOrder enforces CT_RPR_ORDER
+PASS  XML escapeXml strips control chars & parseXml allows text <!DOCTYPE while blocking prolog
+PASS  ZIP writeZip store:true keeps mimetype uncompressed (method=0)
+PASS  word-runs splitRunsAtOffset & applyFormatToParagraph preserve surrounding run styles
+PASS  word-runs replaceRangeInParagraph works cleanly with undefined document
+PASS  findWordMatches locates matches inside table cells with cell coordinates
+PASS  trackWordDiffEdit preserves unchanged prefix/suffix and wraps diff in w:ins
+PASS  word-history snapshotWord/restoreWord preserves comments & notes
+PASS  word-paginate preserves nested table fragments & keeps trailing empty block on last page
+PASS  docx-save ensurePackageRels writes _rels/.rels when missing from minimal docx
+PASS  docx phantom pBdr w:val="none" w:sz="0" does NOT set paragraph borders  {}
+PASS  docx styleName "heading 2" & w:outlineLvl resolve headingLevel  {"h2":2,"h3":3}
+PASS  docx numbering.xml bullet list inherits w:ind left/hanging  {"list":"bullet","indent":720,"hang":360}
+PASS  docx soft line break w:br round-trips cleanly through saveDocx -> parseDocx  "Line 1\nLine 2"
+PASS  docx edited soft break \n persists as w:br after saveDocx -> parseDocx  [{"text":"First\nSecond","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{"xml:space":"preserve"},"children":[],"text":"First"},{"name":"w:br","attrs":{},"children":[],"text":""},{"name":"w:t","attrs":{"xml:space":"preserve"},"children":[],"text":"Second"}],"text":""}}]
+PASS  zip allows dotted filenames like report..v2.png
+PASS  zip rejects corrupted entry or central directory checksum
+PASS  xml ignores <!DOCTYPE> inside HTML/XML comment
+PASS  xml guards out-of-range numeric entities without RangeError
+PASS  sanitizeLinkUrl blocks javascript/data/vbscript and keeps safe URLs
+PASS  wordToMarkdown trims bold outer spaces, blocks javascript: links, escapes cell breaks  **Hello**  Click[OpenERP](https://openerp.9ms.io.vn)
+
+| Line1<br>Line2 |
+| --- |
+
+PASS  imagesToPdf emits ToUnicode beginbfchar CMap and /DW 520 for Unicode text
+PASS  rtf resets listType on \ls0 and strips unsafe field hyperlinks  {"first":"bullet","second":{"runs":[{"text":"bad plain\nwrapped","font":"Arial"}],"xmlNode":{"name":"w:p","attrs":{},"text":"","children":[{"name":"w:r","attrs":{},"text":"","children":[{"name":"w:rPr","attrs":{},"text":"","children":[{"name":"w:rFonts","attrs":{"w:ascii":"Arial","w:hAnsi":"Arial","w:cs":"Arial"},"text":"","children":[]}]},{"name":"w:t","attrs":{"xml:space":"preserve"},"text":"bad plain","children":[]},{"name":"w:br","attrs":{},"text":"","children":[]},{"name":"w:t","attrs":{"xml:space":"preserve"},"text":"wrapped","children":[]}]}]}}}
+PASS  word-xml HTML table stack avoids flattening nested table and sanitizes href  {"rows":1,"cols":1,"runs":[{"text":"Bad"}]}
+PASS  odt skips tracked-changes/annotation and repeated covered-table-cell without slice desync  {"p0":[{"text":"Alpha "},{"text":"Link"},{"text":" Beta"}],"cols":3}
+PASS  parseWordXml strips unsafe w:hlink javascript URL  [{"text":"SafeText"}]
+PASS  saveOdt emits valid paragraph page break style and distinct ftn/edn IDs  <?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument
+PASS  ensureContentTypeXml matches single-quoted or mixed-case attributes
+PASS  BUG-206 ensureNumberingPart keeps abstractNum inside w:numbering and before w:num  ["w:abstractNum","w:abstractNum","w:abstractNum","w:abstractNum","w:abstractNum","w:abstractNum","w:num","w:num","w:num","w:num","w:num","w:num"]
+PASS  BUG-206 reserved id collision allocates a fresh numId and keeps the original list  {"appliedNumId":"9021","originalIdKept":true}
+PASS  BUG-206 saved docx reparses numbering with one w:numbering root and the fresh id  {"appliedNumId":"9021","root":"w:numbering"}
+PASS  BUG-208 sequential trackWordDiffEdit preserves prior w:ins and bold w:r
+PASS  BUG-208 trackWordDiffEdit keeps an untouched hyperlink and inserts a revision beside it  {"link":"Portal","ins":1}
+PASS  BUG-208 mid-paragraph bookmark stays around its own run after an edit  {"text":"AlphaXBetaGamma","order":["w:r:Alpha","w:bookmarkStart:","w:r:XBet","w:bookmarkEnd:","w:r:aGamma"]}
+PASS  BUG-208 spellcheck keeps external hyperlink and exact comment range end before tail text  {"runs":[{"text":"Portal","link":"https://openerp.9ms.io.vn"},{"text":" receive"}],"crsIdx":0,"creIdx":2,"tailRunIdx":3}
+PASS  BUG-222 insertWordTable cell edits persist after saveDocx -> parseDocx  CellSaved
+PASS  BUG-222 new table keeps cell formatting and an inserted row after save  {"cell":[{"text":"Bold cell","bold":true,"xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:rPr","attrs":{},"children":[{"name":"w:b","attrs":{},"children":[],"text":""}],"text":""},{"name":"w:t","attrs":{"xml:space":"preserve"},"children":[],"text":"Bold cell"}],"text":""}}],"newRow":"New row"}
+PASS  BUG-222 insertLabels cell edits persist after saveDocx -> parseDocx   X«Ten»
+PASS  BUG-231 RTF fcharset0 inherits ansicpg1258 Vietnamese  Đđ
+PASS  BUG-231 RTF stray closing brace does not throw
+PASS  BUG-231 ODT tracked-changes deletion does not shift body paragraphs  First body|Second body
+PASS  BUG-231 XML invalid code point is ignored instead of throwing  &#x110000; A
+PASS  BUG-231 docx field text spanning paragraphs is kept  |PageOneText
+PASS  BUG-231 docx mc:AlternateContent renders the Choice branch once  Chosen
+PASS  BUG-223 insertSectionBreak preserves unsaved header without dangling rId  [[{"text":"UnsavedHeaderKeep","relId":"rIdHdr1"}],[]]
+PASS  BUG-223 custom mainDocumentPath writes header rels to document2.xml.rels  {"path":"word/document2.xml","refId":"rId1","target":"header1.xml","rels":"<?xml version=\"1.0\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rIdHdr1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml\" Target=\"customXml/item9.xml\"/><Relationship"}
+PASS  BUG-223 watermark survives insertSectionBreak and save -> parse  {"watermark":"CONFIDENTIAL","sections":2}
+PASS  BUG-224 finishMerge selected[], spaced field, XML IF eval, blank numeric guard, table errors  {"mmErrs":["MISSING_FIELD:Full Name"],"mmP0Text":"R2Pass","mmNoBlankNumeric":"No"}
+PASS  BUG-224 finishMerge emits exactly the selected recipients in model and saved docx  {"mm2Text":"A1||A3","mm2SavedText":"A1||A3"}
+PASS  BUG-224 NEXT advances to the next selected recipient, not the next raw record  B1B2
+PASS  BUG-232 word-ink preserves top y=0.05, updates bounds on stroke 2, clearInk removes anchor & bookmark  {"topPointY":0.05,"firstPosY":483870,"updatedExtentCy":9090660}
+PASS  BUG-232 insertWordVideo wires a:hlinkClick/@r:id, a:blip/@r:embed, wp15:webVideoPr under pic:cNvPr extLst
+PASS  BUG-232 arrange removes wpg:wgpPr, sets 8-hex wp14:anchorId, wp:docPr/@hidden & keeps transparency in group
+PASS  BUG-232 citations keep existing item1.xml cover properties and parse b:NameList author
+PASS  BUG-232 section keeps w:pPr first in header paragraph and sets displayBackgroundShape
+PASS  BUG-232 word-object inserts a:ln and a:alphaModFix before a:extLst  {"spNames":["a:xfrm","a:prstGeom","a:ln","a:extLst"],"blipNames":["a:alphaModFix","a:extLst"]}
+PASS  BUG-232 synthetic save emits run properties in CT_RPr order  ["w:u","w:shd","w:vertAlign"]
+PASS  BUG-221 synthetic new-document package round-trips its text  Synth
+PASS  BUG-232 bookmark skips existing _Toc id collision and removes cross-paragraph bookmarkEnd
+PASS  BUG-232 comments support level-2 replies, table anchoring, paraId sync, mixed-run stripAnchors
+PASS  BUG-232 word-link reverse attrs, word-notes nested deletion/relabel & endnote eachPage clamp  {"rel":"rIdRev99","label":"1","restart":"eachSect"}
+PASS  BUG-235 chart multiLvlStrCache, 100% pie two-arc + category legend, sparse idx, horiz bar, scatter xValues
+PASS  BUG-235 wrapTextLines preserves double hyphen and trailing hyphen  {"wrappedDoubleHyphen":[{"start":0,"end":5},{"start":5,"end":8}],"rebuiltWrapped":"foo--bar"}
+PASS  BUG-235 parseEquations scans tables and deleteEquation removes both XML and run
+PASS  BUG-235 wholeWord find & replace locate overlapping candidate after partial match  {"wwHits":[{"blockIndex":0,"scope":"body","start":3,"end":6,"before":"xa ","match":"a a","after":""}],"wwReplaced":"xa Z"}
+PASS  BUG-235 spell avoids hệ thông tin / khống / giãi / URL false positives and catches mixed repeated words  [{"paragraphIndex":1,"scope":"body","start":8,"end":15,"word":"the the","suggestion":"the","kind":"repeated"}]
+PASS  BUG-235 parseProtection enforces ST_OnOff and blocks unlocking hashed protection without forceUnlock
+PASS  BUG-235 insertWordImage satisfies IMAGE_ALT_MISSING and scanAccessibility reports real block index  [{"c":"TABLE_NO_HEADER","p":2}]
+PASS  BUG-235 index complex XE & w:tab, cover format, caption ignores body text, multi \m CITATION & v:shapetype watermark
+PASS  BUG-220 XSS sanitizers escape quotes, reject bad CSS tokens, and strip active SVG payloads  <svg xmlns="http://www.w3.org/2000/svg"><a><rect width="10" height="10"/></a><use/></svg>
+PASS  BUG-216 restoreWord preserves multi-section indexes, restores doc props, and clears post-snapshot comments  {"s0":0,"s2":1,"wm":"ORIG","bg":"#F1F5F9","hy":true,"cmts":0}
+PASS  BUG-221 synthetic Excel and PPT packages save and round-trip without source buffers
+PASS  BUG-228 reject sole ins clears ghost runs, pPrChange keeps sectPr, nested level-2 listRevisions, fallback id & monotonic seq  {"afterRejectOnly":"","keptSectPr":true,"revs":[-1,33],"acceptedNoId":true,"seqIds":["1000","1002"]}
+PASS  BUG-215 sliceParagraph preserves zero-length special run at start=0 without duplicating into fragment 2
+PASS  BUG-207 nested table cell paragraph edits persist through saveDocx -> parseDocx
+PASS  TASK-531 Normal style resets all spacing/indents, initializes packageEntries, and custom cell border color persists
+PASS  TASK-527 2-col pagination fills 2x height, columnBreak advances column, insertSectionBreak splits at caret
+PASS  TASK-528 table col width and row height resize update model
+PASS  TASK-520 Table Properties writes w:tblW/w:tblCellMar/w:tblBorders/w:cantSplit  {"before":{"widthMode":"auto","margins":{"top":0,"bottom":0,"left":7.2,"right":7.2},"allowRowBreak":true},"after":{"widthMode":"px","widthPx":520,"margins":{"top":2,"bottom":3,"left":9,"right":10},"borders":{"top":"2px solid #1A2B3C","bottom":"2px solid #1A2B3C","left":"2px solid #1A2B3C","right":"2px solid #1A2B3C","insideH":"none","insideV":"none"},"allowRowBreak":false},"set":true}
+PASS  TASK-520 Table Properties round-trips through saveDocx -> parseDocx  {"widthMode":"px","widthPx":520,"margins":{"top":2,"bottom":3,"left":9,"right":10},"borders":{"top":"2px solid #1A2B3C","bottom":"2px solid #1A2B3C","left":"2px solid #1A2B3C","right":"2px solid #1A2B3C","insideH":"none","insideV":"none"},"allowRowBreak":false}
+PASS  TASK-521 Split Table moves rows into a second w:tbl without losing order  {"rows":2,"tables":2,"before":1}
+PASS  TASK-521 Split Table round-trips as two tables  {"tables":2,"rows":3}
+PASS  TASK-521 merge cells with a nested table keeps the nested model and XML  {"nested":"Level2","tables":1}
+PASS  TASK-521 nested table merge round-trips through saveDocx -> parseDocx  {"text":"Level2","deep":"Level3"}
+PASS  TASK-529 firstLineIndent, tabs & updated hyperlink persist across saveDocx -> parseDocx
+PASS  TASK-530 double-space find, table spell fix, MathML equation update, rich HF & editable note persist  {"ds":1,"spellFixed":true,"eqLabel":"∑(x_i)","hasMathMlRun":true,"hfText":"Multi Header 1\nMulti Header 2","hfBold":true,"fn":"Edited footnote"}
+PASS  TASK-526 ribbon parity includes Online Video, unified headerFooterMenu, and Table Layout Sort/AutoFit/Properties
+PASS  TASK-526 applyParagraphFormat listVariant square writes w:lvlText w:val="▪" and updates numberingFormats  {"listNumId":"9011","listFmt":{"format":"bullet","text":"▪","start":1,"indentTwips":720,"hangingTwips":360}}
+PASS  TASK-532 docx parser populates borderless and tableBorders on WordNestedTable  {"hasNested":true,"syntheticBorderless":true}
+PASS  TASK-526 applyTableStyle applies custom #0F6CBD accent fill without dropping explicit cell look  [["#0F6CBD","#0F6CBD"],["#DDEAF6","#DDEAF6"]]
+PASS  BUG-207 ONLYOFFICE split-row sliceCellParagraphs & fragment reconcile preserve both halves & run styles  {"slices1":{"align":"left","storedBreakOffsets":[],"runs":[{"text":"First half ","bold":true,"xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:rPr","attrs":{},"children":[{"name":"w:b","attrs":{},"children":[],"text":""}],"text":""},{"name":"w:t","attrs":{},"children":[],"text":"First half "}],"text":""}}],"sourceIndex":0,"charStart":0,"charEnd":11},"slices2":{"align":"left","storedBreakOffsets":[],"runs":[{"text":"Second half","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Second half"}],"text":""}}],"sourceIndex":0,"charStart":11,"charEnd":22},"splitSavedText":"Edited-1 Second half","firstBold":true}
+PASS  BUG-230 PdfWriter emits /FontFile2 SFNT stream, /CIDToGIDMap, /W, Tz scaling & ISO 32000-1 ToUnicode for Vietnamese + non-BMP  {"hasFontFile2":true,"sfntIdx":161}
+PASS  BUG-217 saveDocx cleans orphan comment refs, writes w:eastAsia/w:b val=0, places footnote mid-paragraph + w:footnoteRef  {"noCommentsPart":true,"noCommentsRel":true,"noCommentsCt":true,"eastAsia":true,"boldZero":true,"fnRefTag":true,"fnRefPos":396,"betaPos":614}
+PASS  ONLYOFFICE layout rules: cantSplit, keepLines, widowControl parsed and enforced without orphan/split  {"p2Keep":true,"p3Widow":true,"tCant":true,"wc":[1,1],"kl":[1,1],"cs":[1,1]}
+PASS  Word spellcheck ignores space before file extension (.docx/.pdf) while catching stray space before period  {"extSpellIssues":[],"spaceDotIssues":[{"paragraphIndex":0,"scope":"body","start":8,"end":10,"word":" .","suggestion":".","kind":"grammar"}]}
+PASS  Wingdings/Symbol/Courier bullet decoder maps PUA codepoints and symbols cleanly
+PASS  normalizeWordFontName extracts weight/italic suffixes cleanly
+PASS  DOCX parser preserves style numPr indent, normalized Bold font, per-level hybrid lists, numId=0 suppression, and PUA bullets  {"f0":{"f":"Times New Roman","i":720,"h":540,"sh":true},"f2":{"align":"left","firstLineIndent":360,"fontSizePt":14,"fontFamily":"Times New Roman","listType":"bullet","listLevel":0,"listNumId":"3","storedBreakOffsets":[],"runs":[{"text":"Dash Item","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Dash Item"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:pPr","attrs":{},"children":[{"name":"w:numPr","attrs":{},"children":[{"name":"w:ilvl","attrs":{"w:val":"0"},"children":[],"text":""},{"name":"w:numId","attrs":{"w:val":"3"},"children":[],"text":""}],"text":""},{"name":"w:ind","attrs":{"w:left":"0","w:firstLine":"360"},"children":[],"text":""}],"text":""},{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Dash Item"}],"text":""}],"text":""}},"f3":{"align":"left","indent":1440,"hangingIndent":360,"fontSizePt":14,"fontFamily":"Times New Roman","listType":"number","listLevel":1,"listNumId":"10","storedBreakOffsets":[],"runs":[{"text":"Sub Step","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Sub Step"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:pPr","attrs":{},"children":[{"name":"w:numPr","attrs":{},"children":[{"name":"w:ilvl","attrs":{"w:val":"1"},"children":[],"text":""},{"name":"w:numId","attrs":{"w:val":"10"},"children":[],"text":""}],"text":""}],"text":""},{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"Sub Step"}],"text":""}],"text":""}},"f4":{"style":"a0","align":"left","fontSizePt":14,"fontFamily":"Times New Roman","storedBreakOffsets":[],"runs":[{"text":"No Bullet","xmlNode":{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"No Bullet"}],"text":""}}],"xmlNode":{"name":"w:p","attrs":{},"children":[{"name":"w:pPr","attrs":{},"children":[{"name":"w:pStyle","attrs":{"w:val":"a0"},"children":[],"text":""},{"name":"w:numPr","attrs":{},"children":[{"name":"w:ilvl","attrs":{"w:val":"0"},"children":[],"text":""},{"name":"w:numId","attrs":{"w:val":"0"},"children":[],"text":""}],"text":""}],"text":""},{"name":"w:r","attrs":{},"children":[{"name":"w:t","attrs":{},"children":[],"text":"No Bullet"}],"text":""}],"text":""}}}
+PASS  formula catalogue >= 500 functions  size=505
+PASS  formula all 95 audit missingClient functions implemented  []
+PASS  formula cross-sheet & quoted name
+PASS  formula whole column SUM(A:A)
+PASS  formula whole row SUM(1:1)
+PASS  formula defined name resolution
+PASS  formula structured table sum
+PASS  formula short-circuit IF skips div0
+PASS  formula short-circuit IFERROR catches div0
+PASS  formula array literal SUM({1,2;3,4})
+PASS  formula array broadcast sum
+PASS  formula LET & LAMBDA curried
+PASS  formula MAP & LAMBDA
+PASS  formula REDUCE
+PASS  formula SCAN
+PASS  formula BYROW
+PASS  formula BYCOL
+PASS  formula MAKEARRAY
+PASS  formula SEQUENCE spill & A1#
+PASS  formula #SPILL! on obstruction
+PASS  formula FILTER SORT UNIQUE HSTACK VSTACK TAKE DROP TRANSPOSE
+PASS  formula TEXTSPLIT & REGEX
+PASS  formula MMULT & MINVERSE & MUNIT
+PASS  formula INDIRECT OFFSET FORMULATEXT CELL ROW COLUMN ISFORMULA ISREF
+PASS  formula stats/eng/fin extras (GAUSS, PHI, LINEST, BESSELJ, IMCSC, EUROCONVERT)
+PASS  excel smart input parser covers %, $, VND, dates, times, boolean & literal
+PASS  excel autofill numbers, Q1 series, dates, and shifted formulas
+PASS  excel formula F4 cycle, shiftFormulaRefs & structural adjust
+PASS  excel formula auditing, catalog search & cursor argument hint
+PASS  excel validation resolves range list and custom formulas
+PASS  excel boolean/error/string formula xlsx save round-trip
+PASS  BUG-261 blank/added sheet protect + dv + cf + tabColor + merge round-trip
+PASS  BUG-261 saveCsv exports selected sheet index
+PASS  BUG-269 date cell detected and formatted cleanly
+PASS  BUG-270 negative values bar chart zero baseline
+PASS  TASK-540 5 CF groups parsed
+PASS  TASK-540 CF duplicate/unique/top/above/bar/scale/icon
+PASS  TASK-540 moveConditionalRule reorders priority
+PASS  TASK-540 evaluateFormulaSteps
+PASS  TASK-541 textToColumns splits CSV range
+PASS  TASK-541 removeDuplicates  {"dupRemoved":{"removed":1,"kept":2},"a3":"Binh","cells":["A1","B1","A2","B2","A3","B3"]}
+PASS  TASK-541 flashFillColumn
+PASS  TASK-541 uniqueColumnValues
+PASS  TASK-541 groupRows/Cols & computeSubtotal
+PASS  TASK-541 findSpecialCells
+PASS  TASK-541 goalSeek converges  {"gsRes":{"converged":true,"iterations":2,"value":50,"targetResult":250},"a2":{"ref":"A2","row":2,"col":1,"value":"250","formula":"=A1*5","type":"number"}}
+PASS  TASK-541 computeDataTable 2-var
+PASS  TASK-541 exportSheetJson/importJsonToSheet roundtrip
+PASS  TASK-542 floating objects & sparklines
+PASS  TASK-542 checkbox toggle & hyperlink XML sync
+PASS  TASK-542 table style options & convertTableToRange
+PASS  TASK-542 buildWorkbookPivot multi-sheet
+PASS  TASK-543 pageSetup XML, breaks, printArea & CSS  {"orientation":true,"margin":true,"rtl":true,"rowBrk":true,"colBrk":true,"printArea":true,"printTitles":true,"css":true,"reset":true}
+PASS  TASK-543 parseXls OLE2 BIFF8
+PASS  TASK-544 threaded comments round-trip
+PASS  TASK-544 sheet protection password, granular rights & pause
+PASS  TASK-544 offline spelling, accessibility & performance checks
+PASS  TASK-544 spelling fix rewrites the cell
+PASS  TASK-545 Excel ink persists to xl/drawings and round-trips
+PASS  TASK-545 named sheet view persists in analysis and hides rows
+PASS  TASK-546 DAG dirty closure, topological order & worker serialization
+
+679 passed, 0 failed

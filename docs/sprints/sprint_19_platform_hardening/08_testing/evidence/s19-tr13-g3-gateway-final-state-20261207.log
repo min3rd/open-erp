@@ -1,0 +1,31 @@
+===== Sprint 19 TASK-562 final gateway state before teardown 2026-12-07T00:26:47Z =====
+kind_cluster=openerp-gateway namespace=openerp-gateway-failover
+
+--- deployment ---
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                       SELECTOR
+openerp-plugin-gateway   2/2     2            2           18m   gateway      host.docker.internal:5001/open-erp/plugin-gateway:1.0.0-g3   app.kubernetes.io/name=openerp-plugin-gateway
+
+--- rollout status ---
+deployment "openerp-plugin-gateway" successfully rolled out
+
+--- pods ---
+NAME                                      READY   STATUS    RESTARTS   AGE     IP            NODE                            NOMINATED NODE   READINESS GATES
+openerp-plugin-gateway-7f9db79564-dvwfp   1/1     Running   0          8m41s   10.244.0.10   openerp-gateway-control-plane   <none>           <none>
+openerp-plugin-gateway-7f9db79564-vzcdv   1/1     Running   0          15m     10.244.0.6    openerp-gateway-control-plane   <none>           <none>
+
+--- service ---
+NAME                     TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)             AGE   SELECTOR
+openerp-plugin-gateway   ClusterIP   10.96.13.90   <none>        8089/TCP,9091/TCP   18m   app.kubernetes.io/name=openerp-plugin-gateway
+
+--- endpoints ---
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                     ENDPOINTS                                                       AGE
+openerp-plugin-gateway   10.244.0.10:8089,10.244.0.6:8089,10.244.0.10:9091 + 1 more...   15m
+
+--- pdb ---
+NAME                     MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+openerp-plugin-gateway   1               N/A               1                     18m
+
+--- collector ---
+NAME                              READY   STATUS    RESTARTS   AGE     IP            NODE                            NOMINATED NODE   READINESS GATES
+otel-collector-69f57bc9c9-ch9fh   1/1     Running   0          7m42s   10.244.0.12   openerp-gateway-control-plane   <none>           <none>

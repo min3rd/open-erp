@@ -17,6 +17,7 @@
     <label class="flex min-h-10 items-center justify-between gap-2 border border-default px-2">
       <span class="text-xs text-ink">{{ 'PLUGIN_IN_APP_NOTIFICATION_INHERIT_DEFAULTS' | translate }}</span>
       <app-sharp-toggle
+        [buttonId]="'in-app-notification-notification-settings-tgl-1'"
         [checked]="inherit()"
         (checkedChange)="inherit.set($event)"
         [ariaLabel]="'PLUGIN_IN_APP_NOTIFICATION_INHERIT_DEFAULTS' | translate"
@@ -26,11 +27,13 @@
     @if (!inherit()) {
       <div class="grid gap-2 lg:grid-cols-2">
         <app-sharp-input
+          [inputId]="'in-app-notification-notification-settings-inp-1'"
           [label]="'PLUGIN_IN_APP_NOTIFICATION_DISPLAY_NAME' | translate"
           [value]="displayName()"
           (valueChange)="displayName.set($event)"
         />
         <app-sharp-input
+          [inputId]="'in-app-notification-notification-settings-inp-2'"
           type="email"
           [label]="'PLUGIN_IN_APP_NOTIFICATION_SUPPORT_EMAIL' | translate"
           [value]="supportEmail()"
@@ -39,6 +42,7 @@
         <label class="flex min-h-10 items-center justify-between gap-2 border border-default px-2">
           <span class="text-xs text-ink">{{ 'PLUGIN_IN_APP_NOTIFICATION_CHANNEL_IN_APP' | translate }}</span>
           <app-sharp-toggle
+            [buttonId]="'in-app-notification-notification-settings-tgl-2'"
             [checked]="channelInApp()"
             (checkedChange)="channelInApp.set($event)"
             [ariaLabel]="'PLUGIN_IN_APP_NOTIFICATION_CHANNEL_IN_APP' | translate"
@@ -47,6 +51,7 @@
         <label class="flex min-h-10 items-center justify-between gap-2 border border-default px-2">
           <span class="text-xs text-ink">{{ 'PLUGIN_IN_APP_NOTIFICATION_CHANNEL_EMAIL' | translate }}</span>
           <app-sharp-toggle
+            [buttonId]="'in-app-notification-notification-settings-tgl-3'"
             [checked]="channelEmail()"
             (checkedChange)="channelEmail.set($event)"
             [ariaLabel]="'PLUGIN_IN_APP_NOTIFICATION_CHANNEL_EMAIL' | translate"
@@ -55,6 +60,7 @@
       </div>
 
       <app-sharp-select
+        [inputId]="'in-app-notification-notification-settings-sel-1'"
         [label]="'PLUGIN_IN_APP_NOTIFICATION_LEVEL_MIN' | translate"
         [options]="levels"
         [value]="levelMin()"
@@ -70,6 +76,7 @@
 
     <div class="flex justify-end">
       <app-sharp-button
+        [buttonId]="'in-app-notification-notification-settings-btn-1'"
         variant="primary"
         size="sm"
         shape="sharp"

@@ -1,0 +1,15 @@
+[WebServer] 
+[WebServer]   harness\runtime.bundle.js  2.1mb
+[WebServer] 
+[WebServer] Done in 392ms
+
+Running 6 tests using 2 workers
+
+  ok 1 [desktop-chromium] › tests\pdf-large-file.e2e.ts:174:3 › AC-S19-28 large PDF progress, cancel and threshold › desktop/mobile: large PDF shows real progress, cancel aborts the load and the viewer recovers (14.2s)
+  ok 2 [mobile-chromium] › tests\pdf-large-file.e2e.ts:174:3 › AC-S19-28 large PDF progress, cancel and threshold › desktop/mobile: large PDF shows real progress, cancel aborts the load and the viewer recovers (14.7s)
+  ok 3 [desktop-chromium] › tests\pdf-large-file.e2e.ts:258:3 › AC-S19-28 large PDF progress, cancel and threshold › desktop/mobile: PDF above the configured limit shows the controlled i18n error (2.2s)
+  ok 4 [mobile-chromium] › tests\pdf-large-file.e2e.ts:258:3 › AC-S19-28 large PDF progress, cancel and threshold › desktop/mobile: PDF above the configured limit shows the controlled i18n error (2.7s)
+  ok 5 [desktop-chromium] › tests\pdf-large-file.e2e.ts:318:5 › AC-S19-28 large PDF progress, cancel and threshold › encrypted decrypt progress › desktop/mobile: decrypt progress is visible and cancel aborts the request (3.4s)
+  ok 6 [mobile-chromium] › tests\pdf-large-file.e2e.ts:318:5 › AC-S19-28 large PDF progress, cancel and threshold › encrypted decrypt progress › desktop/mobile: decrypt progress is visible and cancel aborts the request (2.7s)
+
+  6 passed (32.6s)

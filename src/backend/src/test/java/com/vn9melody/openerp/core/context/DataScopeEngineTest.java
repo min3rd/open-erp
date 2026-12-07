@@ -154,7 +154,7 @@ public class DataScopeEngineTest {
         ApiException denied = Assertions.assertThrows(ApiException.class,
             () -> engine.assertCanMutate(context, RESOURCE, DataOperation.UPDATE,
                 new DataScopeTarget(null, null, context.userId(), null)));
-        Assertions.assertEquals(ErrorCode.IAM_PERMISSION_DENIED_DATA_SCOPE, denied.getErrorCode());
+        Assertions.assertEquals(ErrorCode.IAM_PERMISSION_DENIED_DATA_SCOPE.name(), denied.getErrorCode());
     }
 
     @Test
@@ -177,7 +177,7 @@ public class DataScopeEngineTest {
             policies(DataOperation.EXPORT, DataScope.NONE)).memberBranchIds(Set.of(UUID.randomUUID())).build();
         ApiException exception = Assertions.assertThrows(ApiException.class,
             () -> engine.assertExportAllowed(denied, RESOURCE));
-        Assertions.assertEquals(ErrorCode.IAM_PERMISSION_DENIED_EXPORT, exception.getErrorCode());
+        Assertions.assertEquals(ErrorCode.IAM_PERMISSION_DENIED_EXPORT.name(), exception.getErrorCode());
         Assertions.assertEquals(403, exception.getStatusCode());
 
         UserSecurityContext allowed = context(UUID.randomUUID(), UUID.randomUUID(),
@@ -208,7 +208,7 @@ public class DataScopeEngineTest {
 
         ApiException denied = Assertions.assertThrows(ApiException.class,
             () -> engine.resolveCreateTarget(context, RESOURCE, foreign, null));
-        Assertions.assertEquals(ErrorCode.IAM_PERMISSION_DENIED_DATA_SCOPE, denied.getErrorCode());
+        Assertions.assertEquals(ErrorCode.IAM_PERMISSION_DENIED_DATA_SCOPE.name(), denied.getErrorCode());
     }
 
     @Test

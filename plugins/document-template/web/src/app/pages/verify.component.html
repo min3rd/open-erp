@@ -2,11 +2,12 @@
   <div class="mx-auto w-full max-w-2xl">
     <div class="flex items-center gap-2 border border-default bg-surface p-2.5">
       <span class="inline-flex h-9 w-9 items-center justify-center border border-default bg-surface-muted">
-        <app-icon name="shield" size="sm"></app-icon>
+        <app-icon [hostId]="'document-template-verify-icon-1'" name="shield" size="sm"></app-icon>
       </span>
       <div class="flex min-w-0 items-center gap-1">
         <span class="text-sm font-semibold">{{ 'doctpl.verify.title' | translate }}</span>
-        <app-icon name="info" size="xs" class="text-muted"
+        <app-icon
+          [hostId]="'document-template-verify-icon-2'" name="info" size="xs" class="text-muted"
                   [title]="'doctpl.tooltip.verify' | translate"
                   [attr.aria-label]="'doctpl.tooltip.verify' | translate"></app-icon>
       </div>
@@ -30,15 +31,16 @@
       <div id="doctpl-verify-result" class="mt-2 border bg-surface p-2.5"
            [class]="data.status === 'VALID' ? 'border-emerald-300 dark:border-emerald-800' : data.status === 'REVOKED' ? 'border-amber-300 dark:border-amber-800' : 'border-red-300 dark:border-red-800'">
         <div class="flex flex-wrap items-center gap-2">
-          <app-icon [name]="data.status === 'VALID' ? 'check-circle' : 'alert-triangle'" size="sm"></app-icon>
-          <app-badge [variant]="variant(data.status)">{{ data.status | doctplLabel:'verify' }}</app-badge>
+          <app-icon [hostId]="'document-template-verify-icon-3'" [name]="data.status === 'VALID' ? 'check-circle' : 'alert-triangle'" size="sm"></app-icon>
+          <app-badge [badgeId]="'document-template-verify-badge-1'" [variant]="variant(data.status)">{{ data.status | doctplLabel:'verify' }}</app-badge>
           <span class="ms-auto font-mono text-xs">{{ data.document_code || ('doctpl.common.none' | translate) }}</span>
         </div>
         <dl class="mt-2 grid gap-2 text-xs sm:grid-cols-2">
           <div class="border border-default p-2">
             <dt class="flex items-center gap-1 text-[10px] uppercase text-muted">
               {{ 'doctpl.verify.sourceStatus' | translate }}
-              <app-icon name="info" size="xs" [title]="'doctpl.tooltip.verify.sourceStatus' | translate"
+              <app-icon
+                [hostId]="'document-template-verify-icon-4'" name="info" size="xs" [title]="'doctpl.tooltip.verify.sourceStatus' | translate"
                         [attr.aria-label]="'doctpl.tooltip.verify.sourceStatus' | translate"></app-icon>
             </dt>
             <dd>{{ (data.source_status | doctplLabel:'verify_source') || ('doctpl.common.unknown' | translate) }}</dd>

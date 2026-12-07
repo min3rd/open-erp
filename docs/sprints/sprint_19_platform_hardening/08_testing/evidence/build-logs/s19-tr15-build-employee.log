@@ -1,0 +1,23 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names                         |  Raw size | Estimated transfer size
+main.js             | main                          | 739.72 kB |               176.31 kB
+styles.css          | styles                        | 117.48 kB |                14.56 kB
+
+                    | Initial total                 | 857.20 kB |               190.87 kB
+
+Lazy chunk files    | Names                         |  Raw size | Estimated transfer size
+chunk-NQEJYGHW.js   | core                          |  18.19 kB |                 4.74 kB
+chunk-FPBBMBQU.js   | index                         |   4.30 kB |                 1.54 kB
+chunk-NQRWUEBO.js   | common                        |   3.29 kB |                 1.18 kB
+chunk-B6YOUP7W.js   | index                         |   2.76 kB |                 1.03 kB
+chunk-CBE7SUSQ.js   | router                        |   2.40 kB |               900 bytes
+chunk-LYWIGEMK.js   | forms                         |   2.05 kB |               743 bytes
+chunk-NHQFBODR.js   | plugin-shared-runtime-service |   1.71 kB |               622 bytes
+chunk-L4E5CSGD.js   | platform-browser              |   1.31 kB |               546 bytes
+chunk-UNCNEZHY.js   | http                          |   1.24 kB |               551 bytes
+
+Application bundle generation complete. [16.984 seconds] - 2026-12-07T03:56:38.994Z
+
+Output location: D:\Projects\open-erp\plugins\employee\src\main\resources\META-INF\resources
+

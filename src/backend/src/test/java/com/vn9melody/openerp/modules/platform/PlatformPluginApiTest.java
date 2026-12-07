@@ -107,7 +107,7 @@ public class PlatformPluginApiTest {
             .when().get(PLUGINS_PATH)
             .then()
             .statusCode(401)
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
     }
 
     @Test
@@ -137,7 +137,7 @@ public class PlatformPluginApiTest {
             .when().get(PLUGINS_PATH)
             .then()
             .statusCode(400)
-            .body("code", equalTo(ErrorCode.VALIDATION_FAILED));
+            .body("code", equalTo(ErrorCode.VALIDATION_FAILED.name()));
     }
 
     private String login(String email) {

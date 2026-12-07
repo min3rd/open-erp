@@ -5,6 +5,7 @@ import {
   HostListener,
   afterRenderEffect,
   inject,
+  input,
   signal,
   viewChild
 } from '@angular/core';
@@ -28,6 +29,8 @@ const VIEWPORT_MARGIN = 8;
   host: { class: 'contents' }
 })
 export class ContextMenuComponent {
+  /** Stable id forwarded to the single menu panel. */
+  panelId = input<string>('context-menu-panel');
   private service = inject(ContextMenuService);
   private panel = viewChild<ElementRef<HTMLElement>>('panel');
 

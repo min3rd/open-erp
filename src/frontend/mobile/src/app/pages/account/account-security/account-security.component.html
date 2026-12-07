@@ -15,6 +15,7 @@
     }
 
     <app-sharp-input
+      [inputId]="'mobile-account-security-inp-1'"
       [label]="'ACCOUNT_CURRENT_PASSWORD_LABEL' | translate"
       type="password"
       [placeholder]="'AUTH_PASSWORD_PLACEHOLDER' | translate"
@@ -23,6 +24,7 @@
     />
 
     <app-sharp-input
+      [inputId]="'mobile-account-security-inp-2'"
       [label]="'AUTH_NEW_PASSWORD_LABEL' | translate"
       type="password"
       [placeholder]="'AUTH_PASSWORD_PLACEHOLDER' | translate"
@@ -32,6 +34,7 @@
     />
 
     <app-sharp-input
+      [inputId]="'mobile-account-security-inp-3'"
       [label]="'ACCOUNT_NEW_PASSWORD_CONFIRM_LABEL' | translate"
       type="password"
       [placeholder]="'AUTH_PASSWORD_PLACEHOLDER' | translate"
@@ -45,6 +48,7 @@
     </label>
 
     <app-sharp-button
+      [buttonId]="'mobile-account-security-btn-1'"
       [fullWidth]="true"
       [loading]="loadingPasswordChange()"
       (clicked)="handleChangePassword()"
@@ -58,9 +62,9 @@
     <div class="flex items-center justify-between">
       <h3 class="text-xs font-bold uppercase tracking-wider text-ink" [appTranslate]="'ACCOUNT_2FA_SECTION_TITLE'"></h3>
       @if (twoFactorStatus()?.is_enabled) {
-        <app-badge [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
+        <app-badge [badgeId]="'mobile-account-security-badge-1'" [variant]="badgeVariantSuccess">{{ 'COMMON_ACTIVE' | translate }}</app-badge>
       } @else {
-        <app-badge [variant]="badgeVariantWarning">{{ 'COMMON_INACTIVE' | translate }}</app-badge>
+        <app-badge [badgeId]="'mobile-account-security-badge-2'" [variant]="badgeVariantWarning">{{ 'COMMON_INACTIVE' | translate }}</app-badge>
       }
     </div>
 
@@ -74,6 +78,7 @@
 
       <div class="flex gap-2">
         <app-sharp-button
+          [buttonId]="'mobile-account-security-btn-2'"
           [fullWidth]="true"
           [variant]="buttonVariantSecondary"
           (clicked)="showRegenerateForm.set(!showRegenerateForm())"
@@ -81,6 +86,7 @@
           {{ 'ACCOUNT_REGENERATE_BACKUP_CODES' | translate }}
         </app-sharp-button>
         <app-sharp-button
+          [buttonId]="'mobile-account-security-btn-3'"
           [fullWidth]="true"
           [variant]="buttonVariantDanger"
           (clicked)="openDisable2Fa()"
@@ -98,12 +104,14 @@
             </div>
           }
           <app-sharp-input
+            [inputId]="'mobile-account-security-inp-4'"
             [label]="'ACCOUNT_CURRENT_PASSWORD_LABEL' | translate"
             type="password"
             [placeholder]="'AUTH_PASSWORD_PLACEHOLDER' | translate"
             [(value)]="regeneratePassword"
           />
           <app-sharp-button
+            [buttonId]="'mobile-account-security-btn-4'"
             [fullWidth]="true"
             [loading]="loadingRegenerate()"
             (clicked)="handleRegenerateBackupCodes()"
@@ -126,7 +134,7 @@
       }
     } @else {
       <p class="text-[11px] text-muted" [appTranslate]="'ACCOUNT_2FA_DESC_DISABLED'"></p>
-      <app-sharp-button [fullWidth]="true" (clicked)="openSetup2Fa()">
+      <app-sharp-button [buttonId]="'mobile-account-security-btn-5'" [fullWidth]="true" (clicked)="openSetup2Fa()">
         {{ 'ACCOUNT_ENABLE_2FA_BUTTON' | translate }}
       </app-sharp-button>
     }

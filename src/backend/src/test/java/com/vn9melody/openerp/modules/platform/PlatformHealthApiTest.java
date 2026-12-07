@@ -90,6 +90,6 @@ public class PlatformHealthApiTest {
         given().when().get(HEALTH_PATH)
             .then()
             .statusCode(401)
-            .body("code", equalTo(ErrorCode.UNAUTHORIZED));
+            .body("code", equalTo(ErrorCode.UNAUTHORIZED.name()));
     }
 }

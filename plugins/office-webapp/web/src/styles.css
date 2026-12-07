@@ -1092,6 +1092,11 @@
 .op-error code { font-size: 11px; }
 .op-error .op-text-btn { margin-left: auto; }
 
+.op-doc-progress { display: flex; align-items: center; gap: 8px; margin: 8px; padding: 6px 10px; border: 1px solid var(--op-border); background: #f3f4f6; color: #1f2937; font-size: 12px; }
+.op-doc-progress progress { width: 180px; height: 10px; }
+.op-doc-progress-value { color: #6b7280; font-variant-numeric: tabular-nums; }
+.op-doc-progress .op-text-btn { margin-left: auto; }
+
 .op-word-stage { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 16px; padding: 24px 12px 40px; }
 /* Format Painter is armed: Word swaps the pointer for a paintbrush until the
    user paints a target (or cancels with Esc). */
@@ -4636,6 +4641,11 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-pdf-rendering { position: absolute; top: 8px; right: 8px; padding: 2px 6px; background: rgba(17, 24, 39, .72); color: #fff; font-size: 10px; pointer-events: none; }
 .op-pdf-error { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; color: #991b1b; background: #fff; }
 .op-pdf-error code { font-size: 12px; }
+.op-pdf-password { display: flex; flex-direction: column; gap: 6px; margin: 8px; padding: 8px 10px; border: 1px solid #fcd34d; background: #fffbeb; color: #78350f; }
+.op-pdf-password-hint { font-size: 11px; }
+.op-pdf-password-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.op-pdf-password-row .op-share-input { max-width: 280px; height: 26px; }
+.op-pdf-password-error { color: #991b1b; font-size: 11px; }
 .op-pdf-stage:fullscreen { height: 100vh; background: #525659; }
 .op-pdf-stage:fullscreen .op-pdf-body { height: calc(100vh - 44px); }
 
@@ -4691,6 +4701,8 @@ input.op-name-box { box-sizing: border-box; width: 92px; height: 24px; }
 .op-office-root.op-host-dark .op-pdf-thumbs { background: #1b1a19; border-color: #3b3a39; }
 .op-office-root.op-host-dark .op-pdf-searchbar,
 .op-office-root.op-host-dark .op-pdf-hits { background: #252423; border-color: #3b3a39; color: #e6e6e6; }
+.op-office-root.op-host-dark .op-pdf-password { background: #2b2110; border-color: #8a6d1f; color: #f0d9a6; }
+.op-office-root.op-host-dark .op-doc-progress { background: #252423; border-color: #3b3a39; color: #e6e6e6; }
 .op-office-root.op-host-dark .op-erp-drawer,
 .op-office-root.op-host-dark .op-info-drawer,
 .op-office-root.op-host-dark .op-data-drawer { background: #252423; color: #e6e6e6; border-color: #3b3a39; box-shadow: -6px 0 18px rgba(0, 0, 0, .5); }

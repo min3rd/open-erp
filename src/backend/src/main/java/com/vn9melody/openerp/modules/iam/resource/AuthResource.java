@@ -98,7 +98,7 @@ public class AuthResource {
         }
 
         boolean available = authService.isTenantSlugAvailable(normalizedSlug);
-        String code = available ? ErrorCode.AUTH_TENANT_SLUG_AVAILABLE : ErrorCode.AUTH_TENANT_SLUG_DUPLICATE;
+        String code = available ? ErrorCode.AUTH_TENANT_SLUG_AVAILABLE.name() : ErrorCode.AUTH_TENANT_SLUG_DUPLICATE.name();
         String message = available ? "Tenant slug is available." : "Tenant slug is already taken.";
         SlugCheckResponse data = new SlugCheckResponse(normalizedSlug, available);
         return Response.ok(ApiResponse.success(code, message, data)).build();

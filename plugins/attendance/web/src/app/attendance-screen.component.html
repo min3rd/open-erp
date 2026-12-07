@@ -2,7 +2,7 @@
   @if (kioskAccessDenied()) {
   <div class="fixed inset-0 bg-surface text-ink flex flex-col items-center justify-center gap-4 p-6 select-none font-mono z-50 text-center">
     <div class="w-16 h-16 border-2 border-danger text-danger flex items-center justify-center">
-      <app-icon name="lock" size="lg" [decorative]="true" />
+      <app-icon [hostId]="'attendance-screen-icon-1'" name="lock" size="lg" [decorative]="true" />
     </div>
     <h1 class="text-lg font-bold uppercase tracking-wider text-danger">
       {{ 'attendance.kiosk.access_denied_title' | translate }}
@@ -82,6 +82,7 @@
           <!-- Department Filter Strip (Single-line Horizontal Scroll) -->
           <div class="w-full">
             <app-filter-strip
+              [idPrefix]="'attendance-screen-filter-1'"
               [items]="kioskDeptFilterItems"
               [selectedId]="kioskDeptFilter()"
               (selectedChange)="setKioskDept($event)"
@@ -350,7 +351,7 @@
   <!-- Toast Floating Notification -->
   @if (toastMessage()) {
     <div class="fixed top-4 right-4 z-50 flex items-center gap-2 border border-primary bg-primary px-4 py-2.5 text-xs font-bold text-ink shadow-xl animate-fade-in">
-      <app-icon name="check" size="sm" [decorative]="true" />
+      <app-icon [hostId]="'attendance-screen-icon-2'" name="check" size="sm" [decorative]="true" />
       <span>{{ toastMessage() }}</span>
     </div>
   }
@@ -386,7 +387,7 @@
         <div class="text-sm font-bold font-mono tracking-tight text-primary">
           {{ 'PLUGIN_ATTENDANCE_TITLE' | translate }}
         </div>
-        <app-attendance-status-badge [status]="todayStatus()"></app-attendance-status-badge>
+        <app-attendance-status-badge [hostId]="'attendance-screen-status-1'" [status]="todayStatus()"></app-attendance-status-badge>
       </div>
 
       <!-- Mobile Tab Content -->
@@ -395,6 +396,7 @@
         @if (activeMobileTab() === 'm-punch') {
           <div class="space-y-3">
             <app-gps-indicator
+              [hostId]="'attendance-screen-gps-1'"
               [lat]="gpsLat()"
               [lng]="gpsLng()"
               [accuracy]="gpsAccuracy()"
@@ -468,6 +470,7 @@
                 </div>
                 @for (b of myPersonalLeaveBalances(); track b.id) {
                   <app-leave-balance-card
+                    [hostId]="'attendance-screen-leave-' + b.id + '-1'"
                     [leaveTypeName]="b.leave_type_name || b.leave_type_code || ''"
                     [granted]="b.granted"
                     [used]="b.used"
@@ -501,7 +504,7 @@
                   <div class="flex items-center gap-2">
                     <span class="text-[11px] text-ink font-medium">{{ item.shift }}</span>
                     @if (item.status) {
-                      <app-attendance-status-badge [status]="item.status"></app-attendance-status-badge>
+                      <app-attendance-status-badge [hostId]="'attendance-screen-status-' + item.date + '-2'" [status]="item.status"></app-attendance-status-badge>
                     }
                   </div>
                 </div>
@@ -776,7 +779,7 @@
           <div class="flex min-w-0 items-center gap-1.5">
             <h1 class="text-base font-semibold tracking-tight text-ink">{{ 'PLUGIN_ATTENDANCE_TITLE' | translate }}</h1>
             <span class="inline-flex cursor-help text-muted hover:text-ink" [title]="'PLUGIN_ATTENDANCE_SUBTITLE' | translate">
-              <app-icon name="help-circle" size="xs" [decorative]="true" />
+              <app-icon [hostId]="'attendance-screen-icon-3'" name="help-circle" size="xs" [decorative]="true" />
             </span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
@@ -788,18 +791,18 @@
                 class="inline-flex items-center gap-1 border border-default bg-surface px-1.5 py-1 text-[10px] font-semibold uppercase text-muted hover:text-ink cursor-pointer"
                 [title]="'attendance.kpi.toggle_hint' | translate"
               >
-                <app-icon name="chevron-down" size="xs" [decorative]="true" class="transition-transform" [class.rotate-180]="kpiExpanded()" />
+                <app-icon [hostId]="'attendance-screen-icon-4'" name="chevron-down" size="xs" [decorative]="true" class="transition-transform" [class.rotate-180]="kpiExpanded()" />
                 <span>{{ 'attendance.kpi.summary' | translate }}</span>
               </button>
             }
-            <app-sharp-button size="sm" shape="sharp" (clicked)="openCreateRequestDrawer()">
-              <span class="inline-flex items-center gap-1"><app-icon name="plus" size="sm" [decorative]="true" />{{ 'attendance.request.new' | translate }}</span>
+            <app-sharp-button [buttonId]="'attendance-screen-btn-1'" size="sm" shape="sharp" (clicked)="openCreateRequestDrawer()">
+              <span class="inline-flex items-center gap-1"><app-icon [hostId]="'attendance-screen-icon-5'" name="plus" size="sm" [decorative]="true" />{{ 'attendance.request.new' | translate }}</span>
             </app-sharp-button>
-            <app-sharp-button variant="outline" size="sm" shape="sharp" (clicked)="exportTimesheets()" *ngIf="canExportAdmin()">
-              <span class="inline-flex items-center gap-1"><app-icon name="download" size="sm" [decorative]="true" />{{ 'attendance.report.export_csv' | translate }}</span>
+            <app-sharp-button [buttonId]="'attendance-screen-btn-2'" variant="outline" size="sm" shape="sharp" (clicked)="exportTimesheets()" *ngIf="canExportAdmin()">
+              <span class="inline-flex items-center gap-1"><app-icon [hostId]="'attendance-screen-icon-6'" name="download" size="sm" [decorative]="true" />{{ 'attendance.report.export_csv' | translate }}</span>
             </app-sharp-button>
-            <app-sharp-button variant="ghost" size="sm" shape="sharp" (clicked)="loadInitialData()">
-              <span class="inline-flex items-center gap-1"><app-icon name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
+            <app-sharp-button [buttonId]="'attendance-screen-btn-3'" variant="ghost" size="sm" shape="sharp" (clicked)="loadInitialData()">
+              <span class="inline-flex items-center gap-1"><app-icon [hostId]="'attendance-screen-icon-7'" name="refresh-cw" size="sm" [decorative]="true" />{{ 'COMMON_REFRESH' | translate }}</span>
             </app-sharp-button>
           </div>
         </div>
@@ -810,7 +813,7 @@
               <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'attendance.kpi.today_status' | translate }}</div>
               <div class="mt-0.5 flex items-center justify-between gap-1">
                 <span class="text-sm font-semibold text-ink">{{ ('attendance.status.' + todayStatus()) | translate }}</span>
-                <app-attendance-status-badge [status]="todayStatus()"></app-attendance-status-badge>
+                <app-attendance-status-badge [hostId]="'attendance-screen-status-3'" [status]="todayStatus()"></app-attendance-status-badge>
               </div>
             </div>
             <div class="border border-default bg-surface px-2 py-1.5" [title]="'attendance.kpi.punches_today_hint' | translate">
@@ -846,7 +849,7 @@
             [class.hover:text-ink]="activeTab() !== item.key"
             (click)="selectTab(item.key)"
           >
-            <app-icon [name]="item.icon" size="sm" [decorative]="true" />
+            <app-icon [hostId]="'attendance-screen-icon-' + item.key + '-8'" [name]="item.icon" size="sm" [decorative]="true" />
             <span>{{ item.labelKey | translate }}</span>
             @if (item.count !== undefined && item.count > 0) {
               <span class="min-w-5 border border-default bg-surface-muted px-1 text-center text-[10px] font-semibold text-muted">{{ item.count }}</span>
@@ -880,6 +883,7 @@
                 </div>
 
                 <app-gps-indicator
+                  [hostId]="'attendance-screen-gps-2'"
                   [lat]="gpsLat()"
                   [lng]="gpsLng()"
                   [accuracy]="gpsAccuracy()"
@@ -918,7 +922,7 @@
                     (click)="openMyKioskPinDrawer()"
                     class="inline-flex items-center gap-1 border border-default bg-surface px-2 py-1 text-[11px] text-ink hover:bg-surface-muted cursor-pointer"
                   >
-                    <app-icon name="lock" size="xs" [decorative]="true" />
+                    <app-icon [hostId]="'attendance-screen-icon-9'" name="lock" size="xs" [decorative]="true" />
                     <span>{{ 'attendance.kiosk.set_my_pin' | translate }}</span>
                   </button>
                 </div>
@@ -941,7 +945,7 @@
                       <div class="text-[11px] truncate" [title]="item.shift || ''">{{ item.shift }}</div>
                       @if (item.status) {
                         <div class="pt-1">
-                          <app-attendance-status-badge [status]="item.status"></app-attendance-status-badge>
+                          <app-attendance-status-badge [hostId]="'attendance-screen-status-' + item.date + '-4'" [status]="item.status"></app-attendance-status-badge>
                         </div>
                       }
                     </div>
@@ -1006,6 +1010,7 @@
                   </table>
                 </div>
                 <app-pagination
+                  [paginationId]="'attendance-screen-pag-1'"
                   [page]="myLogsPage()"
                   [size]="myLogsSize()"
                   [totalItems]="myLogsTotal()"
@@ -1026,6 +1031,7 @@
                 <div class="space-y-3">
                   @for (b of myPersonalLeaveBalances(); track b.id) {
                     <app-leave-balance-card
+                      [hostId]="'attendance-screen-leave-' + b.id + '-2'"
                       [leaveTypeName]="b.leave_type_name || b.leave_type_code || ''"
                       [granted]="b.granted"
                       [used]="b.used"
@@ -1159,7 +1165,7 @@
                         <td class="p-2 font-bold text-ink">{{ rec.work_hours | number: '1.0-1' }}h</td>
                         <td class="p-2 font-medium" [ngClass]="rec.late_minutes > 0 ? 'text-warning font-bold' : 'text-muted'">{{ rec.late_minutes }}m</td>
                         <td class="p-2 text-primary font-bold">{{ rec.ot_hours | number: '1.0-1' }}h</td>
-                        <td class="p-2"><app-attendance-status-badge [status]="rec.status" /></td>
+                        <td class="p-2"><app-attendance-status-badge [hostId]="'attendance-screen-status-' + rec.id + '-5'" [status]="rec.status" /></td>
                       </tr>
                     } @empty {
                       <tr>
@@ -1219,11 +1225,11 @@
               </label>
               <label class="flex flex-col gap-0.5">
                 <span class="text-muted uppercase">{{ 'attendance.request.from_date' | translate }}</span>
-                <app-date-field [value]="requestDateFrom()" (valueChange)="requestDateFrom.set($event); myRequestsPage.set(0)" />
+                <app-date-field [inputId]="'attendance-screen-date-1'" [value]="requestDateFrom()" (valueChange)="requestDateFrom.set($event); myRequestsPage.set(0)" />
               </label>
               <label class="flex flex-col gap-0.5">
                 <span class="text-muted uppercase">{{ 'attendance.request.to_date' | translate }}</span>
-                <app-date-field [value]="requestDateTo()" (valueChange)="requestDateTo.set($event); myRequestsPage.set(0)" />
+                <app-date-field [inputId]="'attendance-screen-date-2'" [value]="requestDateTo()" (valueChange)="requestDateTo.set($event); myRequestsPage.set(0)" />
               </label>
               <span class="ml-auto text-muted">{{ filteredMyRequests().length }}</span>
             </div>
@@ -1271,6 +1277,7 @@
               </table>
             </div>
             <app-pagination
+              [paginationId]="'attendance-screen-pag-2'"
               [page]="myRequestsPage()"
               [size]="myRequestsSize()"
               [totalItems]="filteredMyRequests().length"
@@ -1387,6 +1394,7 @@
                   </div>
 
                   <app-pagination
+                    [paginationId]="'attendance-screen-pag-3'"
                     [page]="inboxPage()"
                     [size]="inboxSize()"
                     [totalItems]="filteredInboxRequests().length"
@@ -1753,6 +1761,7 @@
                 </div>
 
                 <app-period-stepper
+                  [hostId]="'attendance-screen-period-1'"
                   [currentStep]="selectedTimesheet()?.step || 'S1_LOGS'"
                   [locked]="selectedTimesheet()?.locked || false"
                   (stepChange)="changeTimesheetStep($event)"
@@ -1994,6 +2003,7 @@
                     </table>
                   </div>
                   <app-pagination
+                    [paginationId]="'attendance-screen-pag-4'"
                     [page]="timesheetSummaryPage()"
                     [size]="timesheetSummarySize()"
                     [totalItems]="filteredTimesheetSummaries().length"
@@ -2109,6 +2119,7 @@
                 </table>
               </div>
               <app-pagination
+                [paginationId]="'attendance-screen-pag-5'"
                 [page]="timesheetsPage()"
                 [size]="timesheetsSize()"
                 [totalItems]="filteredTimesheets().length"
@@ -2134,11 +2145,11 @@
                   </h3>
                 </div>
                 <div class="flex items-center gap-2">
-                  <app-sharp-button variant="primary" size="sm" shape="sharp" (clicked)="openKioskDrawer()">
-                    <span class="inline-flex items-center gap-1"><app-icon name="plus" size="sm" [decorative]="true" />{{ 'attendance.kiosk.add_device' | translate }}</span>
+                  <app-sharp-button [buttonId]="'attendance-screen-btn-4'" variant="primary" size="sm" shape="sharp" (clicked)="openKioskDrawer()">
+                    <span class="inline-flex items-center gap-1"><app-icon [hostId]="'attendance-screen-icon-10'" name="plus" size="sm" [decorative]="true" />{{ 'attendance.kiosk.add_device' | translate }}</span>
                   </app-sharp-button>
-                  <app-sharp-button variant="outline" size="sm" shape="sharp" (clicked)="openPublicKiosk()">
-                    <span class="inline-flex items-center gap-1"><app-icon name="external-link" size="sm" [decorative]="true" />{{ 'attendance.kiosk.open_public' | translate }}</span>
+                  <app-sharp-button [buttonId]="'attendance-screen-btn-5'" variant="outline" size="sm" shape="sharp" (clicked)="openPublicKiosk()">
+                    <span class="inline-flex items-center gap-1"><app-icon [hostId]="'attendance-screen-icon-11'" name="external-link" size="sm" [decorative]="true" />{{ 'attendance.kiosk.open_public' | translate }}</span>
                   </app-sharp-button>
                 </div>
               </div>
@@ -2208,6 +2219,9 @@
                       </select>
                     </label>
                     <app-table-columns
+                      [buttonId]="'attendance-screen-cols-btn-1'"
+                      [panelId]="'attendance-screen-cols-panel-1'"
+                      [itemIdPrefix]="'attendance-screen-cols-item-1'"
                       [columns]="kioskColumnOptions"
                       [order]="kioskColumns()"
                       [hidden]="kioskHiddenColumns()"
@@ -2327,6 +2341,7 @@
                   </table>
                 </div>
                 <app-pagination
+                  [paginationId]="'attendance-screen-pag-6'"
                   [page]="kioskDevicesPage()"
                   [size]="kioskDevicesSize()"
                   [totalItems]="filteredKioskDevices().length"
@@ -2354,6 +2369,7 @@
               <label class="flex flex-col gap-0.5">
                 <span class="text-muted uppercase">{{ 'attendance.report.from_month' | translate }}</span>
                 <app-month-field
+                  [inputId]="'attendance-screen-month-1'"
                   [value]="teamFrom()"
                   (valueChange)="teamFrom.set($event); teamPage.set(0); applyTeamRange()"
                 />
@@ -2361,6 +2377,7 @@
               <label class="flex flex-col gap-0.5">
                 <span class="text-muted uppercase">{{ 'attendance.report.to_month' | translate }}</span>
                 <app-month-field
+                  [inputId]="'attendance-screen-month-2'"
                   [value]="teamTo()"
                   (valueChange)="teamTo.set($event); teamPage.set(0); applyTeamRange()"
                 />
@@ -2449,6 +2466,7 @@
               </table>
             </div>
             <app-pagination
+              [paginationId]="'attendance-screen-pag-7'"
               [page]="teamPage()"
               [size]="teamSize()"
               [totalItems]="filteredTeam().length"
@@ -2495,11 +2513,11 @@
               </label>
               <label class="flex flex-col gap-0.5">
                 <span class="text-muted uppercase">{{ 'attendance.request.from_date' | translate }}</span>
-                <app-date-field [value]="logFrom()" (valueChange)="logFrom.set($event); adminLogsPage.set(0); loadAdminLogs()" />
+                <app-date-field [inputId]="'attendance-screen-date-3'" [value]="logFrom()" (valueChange)="logFrom.set($event); adminLogsPage.set(0); loadAdminLogs()" />
               </label>
               <label class="flex flex-col gap-0.5">
                 <span class="text-muted uppercase">{{ 'attendance.request.to_date' | translate }}</span>
-                <app-date-field [value]="logTo()" (valueChange)="logTo.set($event); adminLogsPage.set(0); loadAdminLogs()" />
+                <app-date-field [inputId]="'attendance-screen-date-4'" [value]="logTo()" (valueChange)="logTo.set($event); adminLogsPage.set(0); loadAdminLogs()" />
               </label>
               <label class="flex flex-col gap-0.5">
                 <span class="text-muted uppercase">{{ 'COMMON_SEARCH' | translate }}</span>
@@ -2517,7 +2535,7 @@
             <div class="op-table-scroll relative border border-default">
               @if (logsLoading()) {
                 <div class="absolute inset-0 z-10 flex items-center justify-center bg-surface/70">
-                  <app-icon name="refresh-cw" size="sm" [decorative]="true" class="animate-spin text-accent" />
+                  <app-icon [hostId]="'attendance-screen-icon-12'" name="refresh-cw" size="sm" [decorative]="true" class="animate-spin text-accent" />
                 </div>
               }
               <table class="w-full text-left text-xs font-mono">
@@ -2559,6 +2577,7 @@
               </table>
             </div>
             <app-pagination
+              [paginationId]="'attendance-screen-pag-8'"
               [page]="adminLogsPage()"
               [size]="adminLogsSize()"
               [totalItems]="filteredLogs().length"
@@ -2576,7 +2595,7 @@
             <div class="p-4 bg-surface border border-default space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-default pb-2">
                 <h3 class="text-sm font-bold uppercase tracking-wider text-ink flex items-center gap-1.5" [title]="'attendance.workflows.subtitle' | translate">
-                  <app-icon name="git-branch" size="sm" [decorative]="true" />
+                  <app-icon [hostId]="'attendance-screen-icon-13'" name="git-branch" size="sm" [decorative]="true" />
                   <span>{{ 'attendance.workflows.title' | translate }}</span>
                 </h3>
                 <button
@@ -2615,6 +2634,9 @@
                   </label>
                 </div>
                 <app-table-columns
+                  [buttonId]="'attendance-screen-cols-btn-2'"
+                  [panelId]="'attendance-screen-cols-panel-2'"
+                  [itemIdPrefix]="'attendance-screen-cols-item-2'"
                   [columns]="workflowColumnOptions"
                   [order]="workflowColumns()"
                   [hidden]="workflowHiddenColumns()"
@@ -2678,6 +2700,7 @@
                 </table>
               </div>
               <app-pagination
+                [paginationId]="'attendance-screen-pag-9'"
                 [page]="workflowsPage()"
                 [size]="workflowsSize()"
                 [totalItems]="filteredRequestTypes().length"
@@ -2721,6 +2744,7 @@
               <label class="flex flex-col gap-0.5">
                 <span class="text-muted uppercase">{{ 'attendance.shifts.coverage_month' | translate }}</span>
                 <app-month-field
+                  [inputId]="'attendance-screen-month-3'"
                   [value]="coverageMonth()"
                   (valueChange)="coverageMonth.set($event); loadShiftCoverage()"
                 />
@@ -2808,6 +2832,7 @@
               }
             </div>
             <app-pagination
+              [paginationId]="'attendance-screen-pag-10'"
               [page]="shiftsPage()"
               [size]="shiftsSize()"
               [totalItems]="filteredShifts().length"
@@ -2865,6 +2890,9 @@
                 </label>
                 <div class="ml-auto">
                   <app-table-columns
+                    [buttonId]="'attendance-screen-cols-btn-3'"
+                    [panelId]="'attendance-screen-cols-panel-3'"
+                    [itemIdPrefix]="'attendance-screen-cols-item-3'"
                     [columns]="auditColumnOptions"
                     [order]="auditColumns()"
                     [hidden]="auditHiddenColumns()"
@@ -2936,6 +2964,7 @@
               </div>
 
               <app-pagination
+                [paginationId]="'attendance-screen-pag-11'"
                 [page]="auditPage()"
                 [size]="auditSize()"
                 [totalItems]="auditTotal()"
@@ -2970,6 +2999,7 @@
               <label class="flex flex-col gap-0.5">
                 <span class="text-muted uppercase">{{ 'attendance.table.work_date' | translate }}</span>
                 <app-date-field
+                  [inputId]="'attendance-screen-date-5'"
                   [value]="recordDate()"
                   (valueChange)="recordDate.set($event); adminRecordsPage.set(0); loadAdminRecords()"
                 />
@@ -2998,7 +3028,7 @@
             <div class="op-table-scroll relative border border-default">
               @if (recordsLoading()) {
                 <div class="absolute inset-0 z-10 flex items-center justify-center bg-surface/70">
-                  <app-icon name="refresh-cw" size="sm" [decorative]="true" class="animate-spin text-accent" />
+                  <app-icon [hostId]="'attendance-screen-icon-14'" name="refresh-cw" size="sm" [decorative]="true" class="animate-spin text-accent" />
                 </div>
               }
               <table class="w-full text-left text-xs font-mono">
@@ -3028,7 +3058,7 @@
                       <td class="p-2 font-bold text-ink">{{ rec.work_hours | number: '1.0-1' }}h</td>
                       <td class="p-2 font-medium" [ngClass]="rec.late_minutes > 0 ? 'text-warning font-bold' : 'text-muted'">{{ rec.late_minutes }}m</td>
                       <td class="p-2 font-bold text-primary">{{ rec.ot_hours | number: '1.0-1' }}h</td>
-                      <td class="p-2"><app-attendance-status-badge [status]="rec.status" /></td>
+                      <td class="p-2"><app-attendance-status-badge [hostId]="'attendance-screen-status-' + rec.id + '-6'" [status]="rec.status" /></td>
                     </tr>
                   } @empty {
                     <tr>
@@ -3039,6 +3069,7 @@
               </table>
             </div>
             <app-pagination
+              [paginationId]="'attendance-screen-pag-12'"
               [page]="adminRecordsPage()"
               [size]="adminRecordsSize()"
               [totalItems]="filteredRecords().length"
@@ -3193,6 +3224,7 @@
                 </table>
               </div>
               <app-pagination
+                [paginationId]="'attendance-screen-pag-13'"
                 [page]="leaveTypesPage()"
                 [size]="leaveTypesSize()"
                 [totalItems]="filteredLeaveTypes().length"
@@ -3237,6 +3269,7 @@
                 </table>
               </div>
               <app-pagination
+                [paginationId]="'attendance-screen-pag-14'"
                 [page]="leaveBalancesPage()"
                 [size]="leaveBalancesSize()"
                 [totalItems]="filteredLeaveBalances().length"
@@ -3279,6 +3312,7 @@
                 </table>
               </div>
               <app-pagination
+                [paginationId]="'attendance-screen-pag-15'"
                 [page]="leaveLedgerPage()"
                 [size]="leaveLedgerSize()"
                 [totalItems]="filteredLeaveLedger().length"
@@ -3319,6 +3353,7 @@
                 <label class="flex flex-col gap-0.5">
                   <span class="text-muted uppercase">{{ 'attendance.report.from_month' | translate }}</span>
                   <app-month-field
+                    [inputId]="'attendance-screen-month-4'"
                     [value]="reportFrom()"
                     (valueChange)="reportFrom.set($event); applyReportRange()"
                   />
@@ -3326,6 +3361,7 @@
                 <label class="flex flex-col gap-0.5">
                   <span class="text-muted uppercase">{{ 'attendance.report.to_month' | translate }}</span>
                   <app-month-field
+                    [inputId]="'attendance-screen-month-5'"
                     [value]="reportTo()"
                     (valueChange)="reportTo.set($event); applyReportRange()"
                   />
@@ -3448,6 +3484,7 @@
   <!-- Drawers (Rule 10: Anti-Modal, Rule 26: No bg/border-t on drawer-footer) -->
   <!-- 1. Drawer: New Request -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-1'"
     [isOpen]="newRequestDrawerOpen()"
     [title]="'attendance.request.new' | translate"
     (close)="newRequestDrawerOpen.set(false)"
@@ -3470,6 +3507,7 @@
         <div>
           <label class="block text-muted text-[11px] mb-1">{{ 'attendance.request.from_date' | translate }}</label>
           <app-date-field
+            [inputId]="'attendance-screen-date-6'"
             [value]="requestFromDate()"
             (valueChange)="requestFromDate.set($event)"
           />
@@ -3477,6 +3515,7 @@
         <div>
           <label class="block text-muted text-[11px] mb-1">{{ 'attendance.request.to_date' | translate }}</label>
           <app-date-field
+            [inputId]="'attendance-screen-date-7'"
             [value]="requestToDate()"
             (valueChange)="requestToDate.set($event)"
           />
@@ -3518,6 +3557,7 @@
 
   <!-- 2. Drawer: Lock Timesheet Confirm -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-2'"
     [isOpen]="lockDrawerOpen()"
     [title]="'attendance.timesheet.lock' | translate"
     (close)="lockDrawerOpen.set(false)"
@@ -3561,6 +3601,7 @@
 
   <!-- 3. Drawer: Shift Definition -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-3'"
     [isOpen]="shiftDrawerOpen()"
     [title]="'attendance.shifts.create' | translate"
     (close)="shiftDrawerOpen.set(false)"
@@ -3628,6 +3669,7 @@
 
   <!-- DRAWER: CREATE LEAVE TYPE -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-4'"
     [isOpen]="newLeaveTypeDrawerOpen()"
     [title]="'attendance.leave.type_create' | translate"
     (close)="newLeaveTypeDrawerOpen.set(false)"
@@ -3684,6 +3726,7 @@
 
   <!-- DRAWER: GRANT LEAVE -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-5'"
     [isOpen]="grantLeaveDrawerOpen()"
     [title]="'attendance.leave.grant_new' | translate"
     (close)="grantLeaveDrawerOpen.set(false)"
@@ -3755,6 +3798,7 @@
 
   <!-- DRAWER: BULK SHIFT ASSIGNMENT -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-6'"
     [isOpen]="bulkAssignDrawerOpen()"
     [title]="'attendance.shifts.bulk_assign' | translate"
     (close)="bulkAssignDrawerOpen.set(false)"
@@ -3776,6 +3820,7 @@
         <div>
           <label class="block text-muted uppercase text-[11px] mb-1">{{ 'attendance.shifts.bulk_month' | translate }}</label>
           <app-month-field
+            [inputId]="'attendance-screen-month-6'"
             [value]="bulkAssignMonth()"
             (valueChange)="bulkAssignMonth.set($event)"
           />
@@ -3882,6 +3927,7 @@
 
   <!-- DRAWER: CREATE TIMESHEET PERIOD -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-7'"
     [isOpen]="newTimesheetDrawerOpen()"
     [title]="'attendance.timesheet.create' | translate"
     (close)="newTimesheetDrawerOpen.set(false)"
@@ -3933,6 +3979,7 @@
 
   <!-- DRAWER: IMPORT CHẤM CÔNG CSV -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-8'"
     [isOpen]="importLogsDrawerOpen()"
     [title]="'attendance.logs.import_csv' | translate"
     (close)="importLogsDrawerOpen.set(false)"
@@ -3970,6 +4017,7 @@
 
   <!-- DRAWER: MY REQUEST DETAIL -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-9'"
     [isOpen]="myRequestDrawerOpen()"
     [title]="'attendance.request.detail' | translate"
     (close)="myRequestDrawerOpen.set(false)"
@@ -4026,7 +4074,7 @@
           </div>
           @for (node of myRequestTimeline(); track node.title) {
             <div class="flex items-start gap-2 border-b border-default px-2 py-1.5 last:border-b-0">
-              <app-icon [name]="node.isFailed ? 'x' : (node.isDone ? 'check' : 'clock')" size="xs" [decorative]="true" />
+              <app-icon [hostId]="'attendance-screen-icon-' + node.title + '-15'" [name]="node.isFailed ? 'x' : (node.isDone ? 'check' : 'clock')" size="xs" [decorative]="true" />
               <div class="min-w-0">
                 <div class="font-semibold text-ink">{{ node.title }}</div>
                 <div class="text-[10px] text-muted">
@@ -4074,6 +4122,7 @@
 
   <!-- DRAWER: MY KIOSK PIN -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-10'"
     [isOpen]="myKioskPinDrawerOpen()"
     [title]="'attendance.kiosk.set_my_pin' | translate"
     (close)="myKioskPinDrawerOpen.set(false)"
@@ -4115,6 +4164,7 @@
 
 
   <app-drawer
+    [panelId]="'attendance-screen-drw-11'"
     [isOpen]="kioskDrawerOpen()"
     [title]="'attendance.kiosk.add_device' | translate"
     (close)="kioskDrawerOpen.set(false)"
@@ -4176,6 +4226,7 @@
 
 
   <app-drawer
+    [panelId]="'attendance-screen-drw-12'"
     [isOpen]="recordDetailDrawerOpen()"
     [title]="'attendance.detail.record_title' | translate"
     (close)="recordDetailDrawerOpen.set(false)"
@@ -4187,7 +4238,7 @@
             <div class="text-sm font-bold text-ink">{{ rec.employee_code }} · {{ rec.employee_name || '—' }}</div>
             <div class="text-[11px] text-muted">{{ formatDate(rec.work_date) }} · {{ rec.shift_name_snapshot || rec.shift_code || '—' }}</div>
           </div>
-          <app-attendance-status-badge [status]="rec.status" />
+          <app-attendance-status-badge [hostId]="'attendance-screen-status-7'" [status]="rec.status" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div class="border border-default p-2">
@@ -4239,6 +4290,7 @@
 
   <!-- DRAWER: ATTENDANCE LOG DETAIL -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-13'"
     [isOpen]="logDetailDrawerOpen()"
     [title]="'attendance.detail.log_title' | translate"
     (close)="logDetailDrawerOpen.set(false)"
@@ -4284,6 +4336,7 @@
 
   <!-- DRAWER: EMPLOYEE ATTENDANCE (TEAM / TIMESHEET) -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-14'"
     [isOpen]="employeeRecordDrawerOpen()"
     [title]="'attendance.detail.employee_timesheet' | translate"
     (close)="employeeRecordDrawerOpen.set(false)"
@@ -4322,7 +4375,7 @@
         <div class="op-table-scroll relative border border-default" style="max-height: 24rem">
           @if (employeeRecordsLoading()) {
             <div class="absolute inset-0 z-10 flex items-center justify-center bg-surface/70">
-              <app-icon name="refresh-cw" size="sm" [decorative]="true" class="animate-spin text-accent" />
+              <app-icon [hostId]="'attendance-screen-icon-16'" name="refresh-cw" size="sm" [decorative]="true" class="animate-spin text-accent" />
             </div>
           }
           <table class="w-full text-left text-xs font-mono">
@@ -4348,7 +4401,7 @@
                   <td class="p-2 font-bold text-ink">{{ record.work_hours | number: '1.0-1' }}h</td>
                   <td class="p-2 text-warning">{{ record.late_minutes }}m</td>
                   <td class="p-2 text-primary">{{ record.ot_hours | number: '1.0-1' }}h</td>
-                  <td class="p-2"><app-attendance-status-badge [status]="record.status" /></td>
+                  <td class="p-2"><app-attendance-status-badge [hostId]="'attendance-screen-status-' + record.id + '-8'" [status]="record.status" /></td>
                 </tr>
               } @empty {
                 <tr>
@@ -4369,6 +4422,7 @@
 
   <!-- DRAWER: SHIFT DETAIL -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-15'"
     [isOpen]="shiftDetailDrawerOpen()"
     [title]="'attendance.detail.shift_title' | translate"
     (close)="shiftDetailDrawerOpen.set(false)"
@@ -4424,6 +4478,7 @@
 
   <!-- DRAWER: LEAVE DETAIL -->
   <app-drawer
+    [panelId]="'attendance-screen-drw-16'"
     [isOpen]="leaveDetailDrawerOpen()"
     [title]="'attendance.detail.leave_title' | translate"
     (close)="leaveDetailDrawerOpen.set(false)"
@@ -4447,7 +4502,7 @@
     </div>
   </app-drawer>
 
-  <app-context-menu />
+  <app-context-menu [panelId]="'attendance-screen-ctx-1'" />
 </section>
 }
 

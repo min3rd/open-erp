@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { LangCode } from '../../enums/lang.enum';
 import { I18nService } from '../../i18n/i18n.service';
 import { LanguageInfo, releasedLanguages } from '../../i18n/language-registry';
@@ -16,6 +16,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
   templateUrl: './language-switcher.component.html'
 })
 export class LanguageSwitcherComponent {
+  /** Stable id forwarded to the single language `<select>`. */
+  selectId = input<string>('');
   i18n = inject(I18nService);
 
   readonly languages: readonly LanguageInfo[] = releasedLanguages();

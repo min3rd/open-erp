@@ -163,7 +163,7 @@ public class SampleRecordApiTest {
             .get(BASE_PATH)
         .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_LIST_SUCCESS))
+            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_LIST_SUCCESS.name()))
             .body("data.total_items", equalTo(1))
             .body("data.items[0].id", equalTo(hnRecordId.toString()))
             .body("data.items.id", not(hasItem(hcmRecordId.toString())));
@@ -202,7 +202,7 @@ public class SampleRecordApiTest {
             .get(BASE_PATH + "/" + dnRecordId)
         .then()
             .statusCode(403)
-            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_DATA_SCOPE));
+            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_DATA_SCOPE.name()));
 
         given()
             .contentType(ContentType.JSON)
@@ -212,7 +212,7 @@ public class SampleRecordApiTest {
             .post(BASE_PATH + "/export")
         .then()
             .statusCode(403)
-            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_EXPORT));
+            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_EXPORT.name()));
     }
 
     @Test
@@ -227,7 +227,7 @@ public class SampleRecordApiTest {
             .post(BASE_PATH)
         .then()
             .statusCode(201)
-            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_CREATED))
+            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_CREATED.name()))
             .body("data.title", equalTo(title))
             .body("data.branch_id", equalTo(hnBranchId.toString()))
             .body("data.department_id", equalTo(hnRootDepartmentId.toString()))
@@ -242,7 +242,7 @@ public class SampleRecordApiTest {
             .patch(BASE_PATH + "/" + createdId)
         .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_UPDATED))
+            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_UPDATED.name()))
             .body("data.title", equalTo(title + "-updated"));
 
         given()
@@ -251,7 +251,7 @@ public class SampleRecordApiTest {
             .delete(BASE_PATH + "/" + createdId)
         .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_DELETED))
+            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_DELETED.name()))
             .body("data.status", equalTo("ARCHIVED"));
 
         String archivedStatus = io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().call(() ->
@@ -280,7 +280,7 @@ public class SampleRecordApiTest {
             .post(BASE_PATH + "/" + hnRecordId + "/share")
         .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_SHARED))
+            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_SHARED.name()))
             .body("data.assignee_id", equalTo(otherUserId.toString()));
 
         given()
@@ -291,7 +291,7 @@ public class SampleRecordApiTest {
             .post(BASE_PATH + "/" + hnRecordId + "/share")
         .then()
             .statusCode(403)
-            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_DATA_SCOPE));
+            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_DATA_SCOPE.name()));
     }
 
     @Test
@@ -305,7 +305,7 @@ public class SampleRecordApiTest {
             .post(BASE_PATH + "/export")
         .then()
             .statusCode(200)
-            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_EXPORTED))
+            .body("code", equalTo(ErrorCode.CORE_SAMPLE_RECORD_EXPORTED.name()))
             .body("data.total_records", equalTo(3))
             .body("data.file_url", not(nullValue()))
             .body("data.download_url", not(nullValue()));
@@ -329,7 +329,7 @@ public class SampleRecordApiTest {
             .get(BASE_PATH + "/" + dnRecordId)
         .then()
             .statusCode(403)
-            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_DATA_SCOPE));
+            .body("code", equalTo(ErrorCode.IAM_PERMISSION_DENIED_DATA_SCOPE.name()));
     }
 
     private Map<String, Object> createBody(String title, int amount) {

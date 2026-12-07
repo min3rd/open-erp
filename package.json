@@ -4,7 +4,7 @@
   "private": true,
   "description": "Open-ERP monorepo automation: Quarkus backend, Angular 22 web, Ionic 8 mobile, @open-erp/cli and Docker/K8s infra (cross-platform via Node)",
   "engines": {
-    "node": ">=20"
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "packageManager": "npm@11.12.1",
   "scripts": {
@@ -83,6 +83,11 @@
     "document-template:server:build": "mvn -f plugins/pom.xml -pl document-template -am -DskipTests package",
     "document-template:server:test": "mvn -f plugins/pom.xml -pl document-template -am test",
     "document-template:validate": "cd plugins/document-template && node ../../tools/open-erp-cli/bin/open-erp.js validate",
-    "document-template:ui:audit": "node scripts/qa/audit-doctpl-ui.mjs"
+    "document-template:ui:audit": "node scripts/qa/audit-doctpl-ui.mjs",
+    "error-code:check": "node scripts/generate-error-code-ts.mjs --check",
+    "audit:shared-ids": "node scripts/audit-shared-ids.mjs",
+    "ui-sdk:build": "npm --prefix packages/ui-sdk run build",
+    "ui-sdk:pack": "npm --prefix packages/ui-sdk pack",
+    "employee:ui:build": "node scripts/link-plugin-node-modules.mjs && npm --prefix src/frontend/web exec -- ng build employee-plugin"
   }
 }

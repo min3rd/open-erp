@@ -1,0 +1,78 @@
+[WebServer] 
+[WebServer]   harness\runtime.bundle.js  2.1mb
+[WebServer] 
+[WebServer] Done in 346ms
+
+Running 2 tests using 1 worker
+
+  x  1 [desktop-chromium] › tests\route-change.e2e.ts:124:3 › Sprint 19 real plugin route-change contract › sanitizes v2, rejects malicious payloads and accepts v1 on the real catalog host (28.1s)
+  x  2 [mobile-chromium] › tests\route-change.e2e.ts:124:3 › Sprint 19 real plugin route-change contract › sanitizes v2, rejects malicious payloads and accepts v1 on the real catalog host (24.8s)
+
+
+  1) [desktop-chromium] › tests\route-change.e2e.ts:124:3 › Sprint 19 real plugin route-change contract › sanitizes v2, rejects malicious payloads and accepts v1 on the real catalog host 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+    Call Log:
+    - Timeout 20000ms exceeded while waiting on the predicate
+
+      83 |       expected,
+      84 |     );
+    > 85 |   }, { timeout: 20_000 }).toBe(true);
+         |                           ^
+      86 | }
+      87 |
+      88 | /** Asserts the banner exposes the exact i18n code and its translation. */
+        at expectPluginRouteState (D:\Projects\open-erp\e2e\tests\route-change.e2e.ts:85:27)
+        at D:\Projects\open-erp\e2e\tests\route-change.e2e.ts:154:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\route-change.e2e.ts-Sprint-42fc0-v1-on-the-real-catalog-host-desktop-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\route-change.e2e.ts-Sprint-42fc0-v1-on-the-real-catalog-host-desktop-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\route-change.e2e.ts-Sprint-42fc0-v1-on-the-real-catalog-host-desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\route-change.e2e.ts-Sprint-42fc0-v1-on-the-real-catalog-host-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [mobile-chromium] › tests\route-change.e2e.ts:124:3 › Sprint 19 real plugin route-change contract › sanitizes v2, rejects malicious payloads and accepts v1 on the real catalog host 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+    Call Log:
+    - Timeout 20000ms exceeded while waiting on the predicate
+
+      83 |       expected,
+      84 |     );
+    > 85 |   }, { timeout: 20_000 }).toBe(true);
+         |                           ^
+      86 | }
+      87 |
+      88 | /** Asserts the banner exposes the exact i18n code and its translation. */
+        at expectPluginRouteState (D:\Projects\open-erp\e2e\tests\route-change.e2e.ts:85:27)
+        at D:\Projects\open-erp\e2e\tests\route-change.e2e.ts:154:11
+
+    Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile 'D:\Projects\open-erp\e2e\test-results\.playwright-artifacts-1\traces\700b71eb130cdbe2804f-50f59476863e4f2f8f08-recording1.network' -> 'D:\Projects\open-erp\e2e\test-results\.playwright-artifacts-1\traces\700b71eb130cdbe2804f-50f59476863e4f2f8f08-recording1-pwnetcopy-1.network'
+
+    Error: browserContext._wrapApiCall: ENOENT: no such file or directory, open 'D:\Projects\open-erp\e2e\test-results\.playwright-artifacts-1\traces\700b71eb130cdbe2804f-50f59476863e4f2f8f08.trace'
+
+    Error: ENOENT: no such file or directory, open 'D:\Projects\open-erp\e2e\test-results\.playwright-artifacts-1\31c7a0df903d0b2121201e0affc8cd9d.zip'
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\route-change.e2e.ts-Sprint-42fc0-v1-on-the-real-catalog-host-mobile-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-chromium] › tests\route-change.e2e.ts:124:3 › Sprint 19 real plugin route-change contract › sanitizes v2, rejects malicious payloads and accepts v1 on the real catalog host 
+    [mobile-chromium] › tests\route-change.e2e.ts:124:3 › Sprint 19 real plugin route-change contract › sanitizes v2, rejects malicious payloads and accepts v1 on the real catalog host 

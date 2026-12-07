@@ -13,14 +13,14 @@
     } @else if (submitted()) {
       <div class="border border-default bg-surface p-6 text-center">
         <span class="mx-auto mb-3 flex h-12 w-12 items-center justify-center border border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-          <app-icon name="check" [size]="'lg'" [decorative]="true" />
+          <app-icon [hostId]="'form-fill-icon-1'" name="check" [size]="'lg'" [decorative]="true" />
         </span>
         <h1 class="text-base font-semibold">{{ 'PLUGIN_FORM_FILL_THANKS' | translate }}</h1>
         <p class="mt-1 text-[11px] text-muted">
           {{ 'PLUGIN_FORM_FILL_REFERENCE' | translate }}:
           <code class="font-mono text-ink">{{ submitted() }}</code>
         </p>
-        <app-sharp-button class="mt-4 inline-block" size="sm" variant="outline" [shape]="'sharp'" (clicked)="submitted.set('')">
+        <app-sharp-button [buttonId]="'form-fill-btn-1'" class="mt-4 inline-block" size="sm" variant="outline" [shape]="'sharp'" (clicked)="submitted.set('')">
           {{ 'PLUGIN_FORM_FILL_AGAIN' | translate }}
         </app-sharp-button>
       </div>
@@ -43,7 +43,7 @@
 
       @if (error()) {
         <div class="flex items-start gap-1.5 border border-red-300 bg-red-50 px-2 py-1.5 text-[11px] text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300" role="alert">
-          <app-icon name="alert-triangle" [size]="'sm'" [decorative]="true" />
+          <app-icon [hostId]="'form-fill-icon-2'" name="alert-triangle" [size]="'sm'" [decorative]="true" />
           <span>{{ error() | translate }}</span>
         </div>
       }
@@ -515,7 +515,7 @@
                     <div class="space-y-1">
                       <div class="flex flex-wrap items-center gap-2">
                         <label class="inline-flex min-h-10 cursor-pointer items-center gap-1 border border-default px-2 py-1 text-[11px] hover:bg-surface-muted sm:min-h-0">
-                          <app-icon name="upload" [size]="'sm'" [decorative]="true" />
+                          <app-icon [hostId]="'form-fill-icon-' + $index + '-3'" name="upload" [size]="'sm'" [decorative]="true" />
                           {{ (uploadingRef() === item.ref ? 'PLUGIN_FORM_UPLOADING' : 'PLUGIN_FORM_FILE_CHOOSE') | translate }}
                           <input
                             type="file"
@@ -533,7 +533,7 @@
                         <div class="flex items-center justify-between gap-2 border border-default bg-surface-muted px-2 py-1">
                           <a class="truncate text-[11px] underline" [href]="file.url" target="_blank" rel="noopener">{{ file.original_name || file.file_id }}</a>
                           <button type="button" class="shrink-0 p-0.5 text-muted hover:text-red-600" (click)="removeFile(item, fileIndex)">
-                            <app-icon name="x" [size]="'sm'" [decorative]="true" />
+                            <app-icon [hostId]="'form-fill-icon-' + $index + '-' + file.file_id + '-4'" name="x" [size]="'sm'" [decorative]="true" />
                           </button>
                         </div>
                       }
@@ -559,7 +559,7 @@
                         [title]="(isPasswordVisible(item.ref ?? '') ? 'PLUGIN_FORM_PASSWORD_HIDE' : 'PLUGIN_FORM_PASSWORD_SHOW') | translate"
                         (click)="togglePassword(item.ref ?? '')"
                       >
-                        <app-icon [name]="isPasswordVisible(item.ref ?? '') ? 'eye-off' : 'eye'" size="xs" [decorative]="true" />
+                        <app-icon [hostId]="'form-fill-icon-' + $index + '-5'" [name]="isPasswordVisible(item.ref ?? '') ? 'eye-off' : 'eye'" size="xs" [decorative]="true" />
                       </button>
                     </div>
                   }
@@ -663,7 +663,7 @@
                         [ngModel]="textAnswer(item)"
                         (ngModelChange)="setAnswer(item.ref ?? '', $event)"
                       />
-                      <span class="absolute start-2 text-muted"><app-icon name="mail" size="xs" [decorative]="true" /></span>
+                      <span class="absolute start-2 text-muted"><app-icon [hostId]="'form-fill-icon-' + $index + '-6'" name="mail" size="xs" [decorative]="true" /></span>
                     </div>
                   }
                   @case ('PHONE') {
@@ -677,7 +677,7 @@
                         [ngModel]="textAnswer(item)"
                         (ngModelChange)="setAnswer(item.ref ?? '', $event)"
                       />
-                      <span class="absolute start-2 text-muted"><app-icon name="phone" size="xs" [decorative]="true" /></span>
+                      <span class="absolute start-2 text-muted"><app-icon [hostId]="'form-fill-icon-' + $index + '-7'" name="phone" size="xs" [decorative]="true" /></span>
                     </div>
                   }
                   @case ('URL') {
@@ -691,7 +691,7 @@
                         [ngModel]="textAnswer(item)"
                         (ngModelChange)="setAnswer(item.ref ?? '', $event)"
                       />
-                      <span class="absolute start-2 text-muted"><app-icon name="link" size="xs" [decorative]="true" /></span>
+                      <span class="absolute start-2 text-muted"><app-icon [hostId]="'form-fill-icon-' + $index + '-8'" name="link" size="xs" [decorative]="true" /></span>
                     </div>
                   }
                   @case ('CURRENCY') {
@@ -720,7 +720,7 @@
                         [ngModel]="textAnswer(item)"
                         (ngModelChange)="setAnswer(item.ref ?? '', $event)"
                       />
-                      <span class="absolute start-2 text-muted"><app-icon name="clock" size="xs" [decorative]="true" /></span>
+                      <span class="absolute start-2 text-muted"><app-icon [hostId]="'form-fill-icon-' + $index + '-9'" name="clock" size="xs" [decorative]="true" /></span>
                     </div>
                   }
                   @case ('DATE_RANGE') {
@@ -773,12 +773,12 @@
                             [title]="'PLUGIN_FORM_IMAGE_REMOVE' | translate"
                             (click)="removeImage(item)"
                           >
-                            <app-icon name="trash-2" size="xs" [decorative]="true" />
+                            <app-icon [hostId]="'form-fill-icon-' + $index + '-10'" name="trash-2" size="xs" [decorative]="true" />
                           </button>
                         </div>
                       } @else {
                         <label class="flex flex-col items-center justify-center gap-1.5 border border-dashed border-default bg-surface p-4 text-center cursor-pointer hover:border-accent hover:bg-surface-muted transition-colors" [class.border-red-500]="isInvalid(item)">
-                          <app-icon name="image" size="md" class="text-accent" [decorative]="true" />
+                          <app-icon [hostId]="'form-fill-icon-' + $index + '-11'" name="image" size="md" class="text-accent" [decorative]="true" />
                           <span class="text-xs text-ink font-medium">{{ 'PLUGIN_FORM_IMAGE_CHOOSE' | translate }}</span>
                           <span class="text-[10px] text-muted">PNG, JPG, WebP (≤{{ item.file_limits?.max_size_mb ?? 5 }}MB)</span>
                           <input type="file" accept="image/*" class="sr-only" (change)="onImageSelected(item, $event)" />
@@ -804,7 +804,7 @@
                         ></canvas>
                         @if (!hasSignature(item)) {
                           <div class="absolute inset-0 flex items-center justify-center pointer-events-none text-muted text-xs italic">
-                            <span class="flex items-center gap-1"><app-icon name="edit-3" size="xs" [decorative]="true" />{{ 'PLUGIN_FORM_SIGNATURE_HINT' | translate }}</span>
+                            <span class="flex items-center gap-1"><app-icon [hostId]="'form-fill-icon-' + $index + '-12'" name="edit-3" size="xs" [decorative]="true" />{{ 'PLUGIN_FORM_SIGNATURE_HINT' | translate }}</span>
                           </div>
                         }
                       </div>
@@ -1013,6 +1013,7 @@
           <div>
             @if (isWizard() && !isFirstStep()) {
               <app-sharp-button
+                [buttonId]="'form-fill-btn-2'"
                 type="button"
                 size="md"
                 variant="outline"
@@ -1028,6 +1029,7 @@
           <div class="flex items-center gap-2">
             @if (isWizard() && !isLastStep()) {
               <app-sharp-button
+                [buttonId]="'form-fill-btn-3'"
                 type="button"
                 size="md"
                 variant="primary"
@@ -1038,6 +1040,7 @@
               </app-sharp-button>
             } @else {
               <app-sharp-button
+                [buttonId]="'form-fill-btn-4'"
                 type="submit"
                 size="md"
                 variant="primary"

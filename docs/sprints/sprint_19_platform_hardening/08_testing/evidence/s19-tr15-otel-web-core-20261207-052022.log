@@ -1,0 +1,47 @@
+[otel-web] base=http://localhost:4200 catalog=/settings/apps/catalog traces=D:\Projects\open-erp\.tmp\s19-tr14\otel-out\traces.json
+[otel-web] login through the real Web UI
+[otel-web] login landed on http://localhost:4200/dashboard
+[otel-web] open catalog plugin route
+[otel-web] catalog screen and items rendered
+[otel-web] trigger the real forgot-password flow (outbox email event) in the same tab
+[otel-web] forgot-password HTTP 200
+[otel-web] web trace=12c8d437f8aa60f6ba1ab08ffa83c90d catalog browser span=d0e7ded187f11640
+[otel-web] collector spans in trace=98
+[otel-web] PASS browser traceparent on catalog runtime request (00-12c8d437f8aa60f6ba1ab08ffa83c90d-d0e7ded187f11640-01)
+[otel-web] PASS Core HTTP server span parented by browser span (d362645ae870c6c6)
+[otel-web] PASS plugin HTTP server span parented by Core span (28aeec123f731980)
+[otel-web] PASS plugin gRPC client span parented by plugin span (9f4a5218de8f6534)
+[otel-web] PASS gateway gRPC server span parented by plugin client (0544776b115c127f)
+[otel-web] PASS gateway PostgreSQL span parented by gateway server (6a29744621c5b2d5)
+[otel-web] PASS Redis span in the same trace (fb56cf9ec507aa2a)
+[otel-web] PASS outbox Kafka producer span in the same trace (168f550925747180)
+[otel-web] PASS outbox consumer span in the same trace (837acae7ab191831)
+[otel-web] PASS outbox consumer parented by Kafka producer span (168f550925747180 <- 168f550925747180)
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-15803baf2e08b9e6-01 query_id=ui-3825a84daea16c9c plugin_key=- url=http://localhost:4200/api/v1/auth/login core_span=f18dcd234662bf7c core_parent=15803baf2e08b9e6
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-ab015f7e6e43f1f6-01 query_id=ui-a18525bbb64f37c0 plugin_key=- url=http://localhost:4200/api/v1/auth/me/tenants core_span=1f60f1b4465b9572 core_parent=ab015f7e6e43f1f6
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-21ca54f1752043a3-01 query_id=ui-b10d919b8bcfad6e plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=0f3a9d6f08322f73 core_parent=21ca54f1752043a3
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-13ab7ef907125eef-01 query_id=ui-220ed08aec4f349f plugin_key=- url=http://localhost:4200/api/v1/plugins/ui-manifest core_span=c42dfc047d44131b core_parent=13ab7ef907125eef
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-353abc34c61b5ffa-01 query_id=ui-fb5e82ed22d48306 plugin_key=- url=http://localhost:4200/api/v1/auth/me/tenants core_span=55ad45c87157f037 core_parent=353abc34c61b5ffa
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-20357283869f98b7-01 query_id=ui-27fcf9c8959878c0 plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=1c9aadb358b23d0f core_parent=20357283869f98b7
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-be6dc521077313d3-01 query_id=ui-539ea5a96bc12046 plugin_key=- url=http://localhost:4200/api/v1/plugins/ui-manifest core_span=5f3a6e4d80c1020f core_parent=be6dc521077313d3
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-a3d4d4fd021d5ea2-01 query_id=ui-bb0b17ff318ceeed plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=104cb7e56c0246a2 core_parent=a3d4d4fd021d5ea2
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-4b07d258ee64ff77-01 query_id=ui-66f6463a4de17183 plugin_key=- url=http://localhost:4200/api/v1/plugins/ui-manifest core_span=dd0d7a0a1f5d2564 core_parent=4b07d258ee64ff77
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-6b52a256dd3a4b3d-01 query_id=ui-745612803007a64b plugin_key=- url=http://localhost:4200/api/v1/plugins/ui-manifest core_span=1df3e8900c693983 core_parent=6b52a256dd3a4b3d
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-d95b765bd8d56fb4-01 query_id=ui-f96f0e16b0ce0ba4 plugin_key=in-app-notification url=http://localhost:4200/api/v1/plugins/session-token core_span=ef801de29900436c core_parent=d95b765bd8d56fb4
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-02ce0be2e3974724-01 query_id=ui-2af540c7e867cc99 plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=f9c835eeadec89bf core_parent=02ce0be2e3974724
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-2f5c2b1c37437ae0-01 query_id=ui-aaf3f76b98cd9da7 plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=df463582bd132c25 core_parent=2f5c2b1c37437ae0
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-d2f38b81e15e478f-01 query_id=ui-ec0d62e544dcb01c plugin_key=catalog url=http://localhost:4200/api/v1/plugins/session-token core_span=4635ab8881ec8c48 core_parent=d2f38b81e15e478f
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-d0e7ded187f11640-01 query_id=ui-27ce637e7f4ebd3f plugin_key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types core_span=d362645ae870c6c6 core_parent=d0e7ded187f11640
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-77114a18679a8236-01 query_id=ui-098482ee2bb63fce plugin_key=- url=http://localhost:4200/api/v1/plugins/ui-manifest core_span=4bb68f1ec803b2e5 core_parent=77114a18679a8236
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-4dd6cd9ae512076d-01 query_id=ui-e35fd12590896739 plugin_key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types/COMMUNE/items?page=0&size=20 core_span=5a76fd8219331fd9 core_parent=4dd6cd9ae512076d
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-e75c0f50ec855122-01 query_id=ui-39809fc91f25ba19 plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=00a570ed2c1bc16c core_parent=e75c0f50ec855122
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-a23b7742f7edbd26-01 query_id=ui-d993aa8dcfc90bdf plugin_key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types core_span=9c775b3c039399f6 core_parent=a23b7742f7edbd26
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-4a5af37a5756755b-01 query_id=ui-b7955c2ee6eb1567 plugin_key=catalog url=http://localhost:4200/api/v1/plugins/runtime/catalog/api/v1/catalog/types/COMMUNE/items?page=0&size=20 core_span=e087416779021173 core_parent=4a5af37a5756755b
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-8194e784c2a1f080-01 query_id=ui-5bdaeaa444f8e19c plugin_key=- url=http://localhost:4200/api/v1/auth/me/tenants core_span=eefe3f25350159fc core_parent=8194e784c2a1f080
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-572c4833c1178fc9-01 query_id=ui-eb3999a383222c99 plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=1d80c56374867e8a core_parent=572c4833c1178fc9
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-39ae59cd5d501a68-01 query_id=ui-07bfae3272c09f85 plugin_key=- url=http://localhost:4200/api/v1/plugins/ui-manifest core_span=3a71ca42aec37648 core_parent=39ae59cd5d501a68
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-8f8e33495f7796c7-01 query_id=ui-6a88f7911e405d13 plugin_key=- url=http://localhost:4200/api/v1/account/ui-preferences core_span=668f4cf128412d9f core_parent=8f8e33495f7796c7
+[otel-web] browser traceparent=00-12c8d437f8aa60f6ba1ab08ffa83c90d-f2a9ba5a66a67256-01 query_id=ui-ee4832c213e0a768 plugin_key=- url=http://localhost:4200/api/v1/auth/forgot-password core_span=a9a8f940ecd34285 core_parent=f2a9ba5a66a67256
+[otel-web] evidence=D:\Projects\open-erp\docs\sprints\sprint_19_platform_hardening\08_testing\evidence\s19-tr15-otel-web-core-20261207-052022.json
+[otel-web] raw_subset=D:\Projects\open-erp\docs\sprints\sprint_19_platform_hardening\08_testing\evidence\s19-tr15-otel-collector-subset-20261207-052022.json
+[otel-web] browser_headers=D:\Projects\open-erp\docs\sprints\sprint_19_platform_hardening\08_testing\evidence\s19-tr15-otel-browser-headers-20261207-052022.log

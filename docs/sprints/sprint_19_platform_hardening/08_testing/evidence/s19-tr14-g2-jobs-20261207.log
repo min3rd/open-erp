@@ -1,0 +1,75 @@
+2026-12-07 08:39:18,732 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 08:39:18,770 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 08:39:19,073 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 08:39:19,090 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 08:39:19,111 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 08:39:19,120 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-07 08:39:31,705 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-14) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 08:39:47,828 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 08:39:48,139 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 08:39:49,422 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 36 tenant(s)
+2026-12-07 08:39:49,451 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 08:39:50,047 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 08:39:50,173 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+WARNING: A Java agent has been loaded dynamically (C:\Users\Minh\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.15\byte-buddy-agent-1.14.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-07 08:39:51,746 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan failed for tenant 811482c6-d9ea-481a-8b6b-66fe32d60dba: simulated workflow runtime failure
+2026-12-07 08:39:51,957 WARN  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (executor-thread-1) No actor user available for SYSTEM audit of tenant 04796811-e919-4473-9645-be77ec0d2b9e; entry skipped
+2026-12-07 08:39:51,984 INFO  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (executor-thread-1) Tenant lifecycle: 1 TRIAL tenant(s) moved to EXPIRED
+2026-12-07 08:39:52,242 INFO  [com.vn9.ope.mod.plu.ser.PluginOperationRecoveryService] (executor-thread-1) Recovered abandoned plugin operation for 1e7527da-f822-4e8b-b7cb-45f5f3830252/workflow
+2026-12-07 08:39:52,642 INFO  [com.vn9.ope.mod.pla.ser.ImpersonationService] (executor-thread-1) Impersonation timeout: 1 overdue session(s) moved to TIMEOUT
+2026-12-07 08:39:53,299 INFO  [com.vn9.ope.mod.pla.ser.AuditMaintenanceJob] (executor-thread-1) Created audit partition platform_audit_logs_2027_02
+2026-12-07 08:40:02,533 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-24) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-07 08:40:18,105 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-07 08:40:18,303 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-07 08:40:18,384 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-07 08:40:19,048 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-07 08:40:19,763 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 41 tenant(s)
+2026-12-07 08:40:19,811 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-07 08:40:20,236 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-07 08:40:21,208 INFO  [com.vn9.ope.mod.pla.ser.ImpersonationService] (main) Impersonation timeout: 1 overdue session(s) moved to TIMEOUT
+2026-12-07 08:40:21,573 INFO  [com.vn9.ope.mod.pla.ser.ImpersonationService] (executor-thread-1) Impersonation timeout: 1 overdue session(s) moved to TIMEOUT
+2026-12-07 08:40:22,101 INFO  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (executor-thread-1) Tenant lifecycle: 1 TRIAL tenant(s) moved to EXPIRED
+2026-12-07 08:40:22,145 WARN  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (executor-thread-1) Tenant lifecycle: 1 tenant(s) marked DELETED (soft)
+2026-12-07 08:40:22,792 INFO  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (main) Tenant lifecycle: 1 TRIAL tenant(s) moved to EXPIRED
+2026-12-07 08:40:23,274 INFO  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (main) Tenant lifecycle: 1 TRIAL tenant(s) moved to EXPIRED
+2026-12-07 08:40:23,302 WARN  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (main) Tenant lifecycle: 1 tenant(s) marked DELETED (soft)
+2026-12-07 08:40:23,812 WARN  [com.vn9.ope.mod.pla.ser.TenantLifecycleJob] (main) Tenant lifecycle: 1 tenant(s) marked DELETED (soft)
+
+================================================================================
+Sprint 19 / G2 (TR14) - background job tenant context targeted verification
+Baseline: develop e6be3e9d + uncommitted Sprint 19 working tree
+Run at: 2026-12-07 08:39-08:40 (Asia/Ho_Chi_Minh)
+Command: mvn -q -B -f src/backend/pom.xml -Dtest=BackgroundJobTenantContextTest,AuditMaintenanceJobTest,ImpersonationTimeoutJobTest,TenantLifecycleJobTest test
+Environment: PostgreSQL openerp_test (real server, no H2), real Redis; Maven exit code 0
+Profile: legacy 3 classes on the default test profile; BackgroundJobTenantContextTest
+         enables quarkus.hibernate-orm.multitenant=DATABASE (dedicated-jpa equivalent)
+Note: -q suppressed the console test summary; the Surefire summaries below were
+      appended from target/surefire-reports immediately after the run.
+
+----- Surefire: BackgroundJobTenantContextTest -----
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 34.12 s
+
+----- Surefire: AuditMaintenanceJobTest -----
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.16 s
+
+----- Surefire: ImpersonationTimeoutJobTest -----
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.175 s
+
+----- Surefire: TenantLifecycleJobTest -----
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.203 s
+
+TOTAL: Tests run 14, Failures 0, Errors 0, Skipped 0 - PASS
+================================================================================
+
+Build note (transparency): at run time the untracked, out-of-scope file
+src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/outbox/OutboxPublisher.java
+did not compile (io.opentelemetry.api.trace.SpanId#generate does not exist in
+opentelemetry-api 1.39.0/1.62.0). A temporary one-line local workaround was
+applied only to obtain a compilable module for this run and the file was then
+restored byte-for-byte (SHA-256 3d9e0b7209e3eb90ac50f0f7b960c90cf1ecf2a31c3e9729cb3cb2207e9f71cb).
+The workaround is unrelated to tenancy/job code; the five job sources exercised
+here were the real working-tree sources. QA must wait for the OutboxPublisher
+owner to fix that compile error before re-running this command.

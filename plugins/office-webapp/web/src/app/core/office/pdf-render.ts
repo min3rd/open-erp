@@ -36,6 +36,31 @@ export interface PdfRenderResult {
   hasText: boolean;
 }
 
+/**
+ * Canvas target shared by the main-thread renderer and the PDF worker.
+ * `OffscreenCanvas` exists in dedicated workers; the DOM canvas is used by the
+ * legacy fallback path and by the visible viewer.
+ */
+export type PdfCanvasTarget = HTMLCanvasElement | OffscreenCanvas;
+
+/**
+ * Structural context type covering the 2D APIs used by this renderer. Both
+ * `CanvasRenderingContext2D` and `OffscreenCanvasRenderingContext2D` implement
+ * this surface, which lets the same content interpreter run in a worker.
+ */
+export type PdfCanvas2DContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+/** Creates the correct canvas type for the current environment. */
+export function createPdfCanvas(width: number, height: number): PdfCanvasTarget {
+  if (typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+  }
+  return new OffscreenCanvas(width, height);
+}
+
 interface Matrix {
   a: number; b: number; c: number; d: number; e: number; f: number;
 }
@@ -308,7 +333,7 @@ export class PdfPageRenderer {
 
   constructor(private readonly doc: PdfDocument) {}
 
-  async render(pageIndex: number, canvas: HTMLCanvasElement, cssWidth: number, devicePixelRatio = 1, rotationOffset = 0): Promise<PdfRenderResult> {
+  async render(pageIndex: number, canvas: PdfCanvasTarget, cssWidth: number, devicePixelRatio = 1, rotationOffset = 0): Promise<PdfRenderResult> {
     const page = this.doc.getPage(pageIndex);
     const rotate = (((page.rotate + rotationOffset) % 360) + 360) % 360;
     const box = page.cropBox;
@@ -322,7 +347,7 @@ export class PdfPageRenderer {
     const dpr = Math.max(1, Math.min(4, devicePixelRatio || 1));
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    const context = canvas.getContext('2d', { alpha: false });
+    const context = (canvas as HTMLCanvasElement).getContext('2d', { alpha: false }) as PdfCanvas2DContext | null;
     if (!context) return { widthPx: width, heightPx: height, textRuns: [], hasText: false };
     context.save();
     context.setTransform(1, 0, 0, 1, 0, 0);
@@ -339,8 +364,13 @@ export class PdfPageRenderer {
   }
 
   async renderThumbnail(pageIndex: number, targetWidth = 96): Promise<string> {
-    const canvas = document.createElement('canvas');
+    const canvas = createPdfCanvas(Math.max(1, targetWidth), 1);
     await this.render(pageIndex, canvas, targetWidth, 1);
+    if (!('toDataURL' in canvas)) {
+      // Offscreen thumbnails are produced by the worker through
+      // transferToImageBitmap/convertToBlob, not by this DOM-only helper.
+      throw new Error('OFFICE_PDF_RENDER_FAILED');
+    }
     return canvas.toDataURL('image/png');
   }
 
@@ -403,7 +433,7 @@ export class PdfPageRenderer {
   private async interpret(
     content: Uint8Array,
     resources: PdfDict,
-    context: CanvasRenderingContext2D | null,
+    context: PdfCanvas2DContext | null,
     initialState: GraphicsState,
     runs: PdfTextRun[],
     widthPx: number,
@@ -635,7 +665,7 @@ export class PdfPageRenderer {
     value: PdfValue,
     state: GraphicsState,
     runs: PdfTextRun[],
-    context: CanvasRenderingContext2D | null,
+    context: PdfCanvas2DContext | null,
     widthPx: number,
     heightPx: number,
   ): void {
@@ -738,7 +768,7 @@ export class PdfPageRenderer {
   }
 
   private paintPath(
-    context: CanvasRenderingContext2D | null,
+    context: PdfCanvas2DContext | null,
     state: GraphicsState,
     path: PathCollector,
     mode: 'stroke' | 'fill' | 'both',
@@ -780,7 +810,7 @@ export class PdfPageRenderer {
   private async drawXObject(
     name: string,
     resources: PdfDict,
-    context: CanvasRenderingContext2D | null,
+    context: PdfCanvas2DContext | null,
     state: GraphicsState,
     runs: PdfTextRun[],
     widthPx: number,
@@ -832,7 +862,7 @@ export class PdfPageRenderer {
     dict: PdfDict,
     data: Uint8Array,
     resources: PdfDict,
-    context: CanvasRenderingContext2D | null,
+    context: PdfCanvas2DContext | null,
     state: GraphicsState,
   ): Promise<void> {
     if (!context) return;
@@ -846,7 +876,7 @@ export class PdfPageRenderer {
     await this.drawImage(stream, context, state);
   }
 
-  private async drawImage(stream: PdfStream, context: CanvasRenderingContext2D, state: GraphicsState): Promise<void> {
+  private async drawImage(stream: PdfStream, context: PdfCanvas2DContext, state: GraphicsState): Promise<void> {
     const asset = await this.loadImage(stream);
     if (!asset) return;
     context.save();
@@ -1149,11 +1179,9 @@ function unpackSamples(bytes: Uint8Array, width: number, height: number, bits: n
   return output;
 }
 
-function imageDataToCanvas(data: ImageData): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = data.width;
-  canvas.height = data.height;
-  canvas.getContext('2d')?.putImageData(data, 0, 0);
+function imageDataToCanvas(data: ImageData): PdfCanvasTarget {
+  const canvas = createPdfCanvas(data.width, data.height);
+  (canvas as HTMLCanvasElement).getContext('2d')?.putImageData(data, 0, 0);
   return canvas;
 }
 

@@ -64,7 +64,7 @@ public class PermissionEnforcementFilter implements ContainerRequestFilter {
             recordDenied(claims.tenantId(), claims.userId(), "SUPERADMIN_IMPERSONATION_SECRET_EXPORT_FORBIDDEN",
                 "IMPERSONATION_GUARD",
                 Map.of(ResponseKey.RESOURCE.getKey(), requestContext.getUriInfo().getPath()));
-            abort(requestContext, 403, ErrorCode.SUPERADMIN_IMPERSONATION_SECRET_EXPORT_FORBIDDEN,
+            abort(requestContext, 403, ErrorCode.SUPERADMIN_IMPERSONATION_SECRET_EXPORT_FORBIDDEN.name(),
                 "Secret export is forbidden in impersonation mode", Map.of());
             return;
         }
@@ -81,7 +81,7 @@ public class PermissionEnforcementFilter implements ContainerRequestFilter {
             return;
         }
         if (claims.userId() == null || claims.tenantId() == null) {
-            abort(requestContext, 401, ErrorCode.UNAUTHORIZED, "Unauthorized access: valid token required",
+            abort(requestContext, 401, ErrorCode.UNAUTHORIZED.name(), "Unauthorized access: valid token required",
                 Map.of());
             return;
         }
@@ -99,7 +99,7 @@ public class PermissionEnforcementFilter implements ContainerRequestFilter {
             params.put(ResponseKey.PERMISSION.getKey(), required.value());
             params.put(ResponseKey.REQUIRED_PERMISSION.getKey(), required.value());
             recordDenied(context, required.value());
-            abort(requestContext, 403, ErrorCode.IAM_PERMISSION_DENIED_FUNCTIONAL,
+            abort(requestContext, 403, ErrorCode.IAM_PERMISSION_DENIED_FUNCTIONAL.name(),
                 "You do not have permission for this function", params);
         }
     }

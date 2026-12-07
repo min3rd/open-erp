@@ -18,6 +18,8 @@ import { BadgeComponent } from '../badge/badge.component';
 export class PluginCardComponent {
   private i18n = inject(I18nService);
 
+  /** Stable id for the card and its pick button. */
+  cardId = input<string>('');
   pluginKey = input.required<string>();
   nameKey = input<string>('');
   descriptionKey = input<string>('');

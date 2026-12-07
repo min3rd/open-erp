@@ -9,6 +9,8 @@ import { TranslatePipe } from '../../i18n';
   templateUrl: './leave-balance-card.component.html'
 })
 export class LeaveBalanceCardComponent {
+  /** Stable id forwarded to the single root `<div>`. */
+  hostId = input<string>('');
   leaveTypeName = input<string>('');
   granted = input<number>(0);
   used = input<number>(0);

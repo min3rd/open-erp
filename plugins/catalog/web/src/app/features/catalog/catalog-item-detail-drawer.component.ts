@@ -41,6 +41,8 @@ const CHILDREN_PAGE_SIZE = 10;
   templateUrl: './catalog-item-detail-drawer.component.html'
 })
 export class CatalogItemDetailDrawerComponent {
+  /** Stable id forwarded to the drawer panel. */
+  panelId = input<string>('');
   private catalog = inject(CatalogAdminService);
   private i18n = inject(I18nService);
 

@@ -1,0 +1,17 @@
+=== 2026-12-07T05:30:36+07:00 tenant-db-ops health openerp_tenant_jpa ===
+[tenant-db] openerp_tenant_jpa: UP (successful migrations: 54)
+=== backup ===
+[tenant-db] openerp_tenant_jpa -> C:\Users\Minh\AppData\Local\Temp\s19-tenant-db-backup\openerp_tenant_jpa.dump (200446 bytes, sha256=91711ec16525edb934800ed63756c71fde744ab0c70eef41ceec50da849e5510)
+=== restore probe ===
+[tenant-db] created openerp_tenant_jpa_restore_probe
+[tenant-db] restored C:\Users\Minh\AppData\Local\Temp\s19-tenant-db-backup\openerp_tenant_jpa.dump into openerp_tenant_jpa_restore_probe
+[tenant-db] openerp_tenant_jpa_restore_probe: UP (successful migrations: 54)
+=== health restored ===
+[tenant-db] openerp_tenant_jpa_restore_probe: UP (successful migrations: 54)
+=== drop restore probe ===
+ pg_terminate_backend 
+----------------------
+(0 rows)
+
+DROP DATABASE
+EXIT:0

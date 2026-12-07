@@ -1,0 +1,153 @@
+{
+  "generated_at": "2026-12-07T07:01:25.165Z",
+  "base_url": "http://localhost:4200",
+  "viewports": {
+    "desktop-1440x900": [
+      {
+        "screen": "login",
+        "url": "http://localhost:4200/login",
+        "title": "Open-ERP",
+        "total_ids": 10,
+        "unique_ids": 10,
+        "duplicate_count": 0,
+        "duplicates": [],
+        "shadow_root_count": 0,
+        "shadow_total_ids": 0,
+        "shadow_duplicate_count": 0,
+        "shadow_roots": [],
+        "empty_id_attributes": 0,
+        "body_text_length": 414
+      },
+      {
+        "screen": "dashboard",
+        "url": "http://localhost:4200/dashboard",
+        "title": "Open-ERP",
+        "total_ids": 14,
+        "unique_ids": 14,
+        "duplicate_count": 0,
+        "duplicates": [],
+        "shadow_root_count": 0,
+        "shadow_total_ids": 0,
+        "shadow_duplicate_count": 0,
+        "shadow_roots": [],
+        "empty_id_attributes": 0,
+        "body_text_length": 793
+      },
+      {
+        "screen": "catalog",
+        "url": "http://localhost:4200/settings/apps/catalog/all/-/20/1/-/list",
+        "title": "Open-ERP",
+        "total_ids": 9,
+        "unique_ids": 9,
+        "duplicate_count": 0,
+        "duplicates": [],
+        "shadow_root_count": 1,
+        "shadow_total_ids": 53,
+        "shadow_duplicate_count": 0,
+        "shadow_roots": [
+          {
+            "root": "document > div#catalog-root-mount",
+            "total_ids": 53,
+            "unique_ids": 53,
+            "duplicate_count": 0,
+            "duplicates": []
+          }
+        ],
+        "empty_id_attributes": 0,
+        "body_text_length": 272
+      },
+      {
+        "screen": "settings",
+        "url": "http://localhost:4200/settings/roles/all/-/20/1/-/list",
+        "title": "Open-ERP",
+        "total_ids": 131,
+        "unique_ids": 131,
+        "duplicate_count": 0,
+        "duplicates": [],
+        "shadow_root_count": 0,
+        "shadow_total_ids": 0,
+        "shadow_duplicate_count": 0,
+        "shadow_roots": [],
+        "empty_id_attributes": 0,
+        "body_text_length": 8347
+      }
+    ],
+    "mobile-390x844": [
+      {
+        "screen": "login",
+        "url": "http://localhost:4200/login",
+        "title": "Open-ERP",
+        "total_ids": 10,
+        "unique_ids": 10,
+        "duplicate_count": 0,
+        "duplicates": [],
+        "shadow_root_count": 0,
+        "shadow_total_ids": 0,
+        "shadow_duplicate_count": 0,
+        "shadow_roots": [],
+        "empty_id_attributes": 0,
+        "body_text_length": 310
+      },
+      {
+        "screen": "dashboard",
+        "url": "http://localhost:4200/dashboard",
+        "title": "Open-ERP",
+        "total_ids": 14,
+        "unique_ids": 14,
+        "duplicate_count": 0,
+        "duplicates": [],
+        "shadow_root_count": 0,
+        "shadow_total_ids": 0,
+        "shadow_duplicate_count": 0,
+        "shadow_roots": [],
+        "empty_id_attributes": 0,
+        "body_text_length": 730
+      },
+      {
+        "screen": "catalog",
+        "url": "http://localhost:4200/settings/apps/catalog/all/-/20/1/-/list",
+        "title": "Open-ERP",
+        "total_ids": 9,
+        "unique_ids": 9,
+        "duplicate_count": 0,
+        "duplicates": [],
+        "shadow_root_count": 1,
+        "shadow_total_ids": 53,
+        "shadow_duplicate_count": 0,
+        "shadow_roots": [
+          {
+            "root": "document > div#catalog-root-mount",
+            "total_ids": 53,
+            "unique_ids": 53,
+            "duplicate_count": 0,
+            "duplicates": []
+          }
+        ],
+        "empty_id_attributes": 0,
+        "body_text_length": 209
+      },
+      {
+        "screen": "settings",
+        "url": "http://localhost:4200/settings/roles/all/-/20/1/-/list",
+        "title": "Open-ERP",
+        "total_ids": 131,
+        "unique_ids": 131,
+        "duplicate_count": 0,
+        "duplicates": [],
+        "shadow_root_count": 0,
+        "shadow_total_ids": 0,
+        "shadow_duplicate_count": 0,
+        "shadow_roots": [],
+        "empty_id_attributes": 0,
+        "body_text_length": 8284
+      }
+    ]
+  },
+  "errors": [],
+  "summary": {
+    "duplicate_id_count": 0,
+    "shadow_duplicate_id_count": 0,
+    "screens": 8,
+    "shadow_roots": 2
+  }
+}

@@ -1,0 +1,5 @@
+[mobile-390x844] login: ids=5 duplicates=0 shadow_roots=6 shadow_ids=1 shadow_duplicates=0 url=http://localhost:8100/login
+[mobile-390x844] dashboard: ids=6 duplicates=0 shadow_roots=9 shadow_ids=1 shadow_duplicates=0 url=http://localhost:8100/dashboard
+[mobile-390x844] account-detail: ids=6 duplicates=0 shadow_roots=12 shadow_ids=1 shadow_duplicates=0 url=http://localhost:8100/account/detail
+
+Mobile DOM id audit: 3 screen(s), duplicate ids=0, shadow duplicate ids=0

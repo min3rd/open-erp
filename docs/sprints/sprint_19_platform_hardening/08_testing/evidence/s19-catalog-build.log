@@ -1,0 +1,30 @@
+
+> open-erp@1.0.0 catalog:ui:build
+> node scripts/link-plugin-node-modules.mjs && npm --prefix src/frontend/web exec ng build catalog-plugin
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names                         |  Raw size | Estimated transfer size
+main.js             | main                          | 786.50 kB |               185.95 kB
+styles.css          | styles                        | 117.67 kB |                14.71 kB
+
+                    | Initial total                 | 904.17 kB |               200.66 kB
+
+Lazy chunk files    | Names                         |  Raw size | Estimated transfer size
+chunk-NQEJYGHW.js   | core                          |  18.19 kB |                 4.74 kB
+chunk-FPBBMBQU.js   | index                         |   4.30 kB |                 1.54 kB
+chunk-NQRWUEBO.js   | common                        |   3.29 kB |                 1.18 kB
+chunk-B6YOUP7W.js   | index                         |   2.76 kB |                 1.03 kB
+chunk-CBE7SUSQ.js   | router                        |   2.40 kB |               900 bytes
+chunk-LYWIGEMK.js   | forms                         |   2.05 kB |               743 bytes
+chunk-NHQFBODR.js   | plugin-shared-runtime-service |   1.71 kB |               622 bytes
+chunk-L4E5CSGD.js   | platform-browser              |   1.31 kB |               546 bytes
+chunk-UNCNEZHY.js   | http                          |   1.24 kB |               551 bytes
+
+Application bundle generation complete. [21.031 seconds] - 2026-12-06T18:15:51.153Z
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mbundle initial exceeded maximum budget. Budget 800.00 kB was not met by 104.17 kB with a total of 904.17 kB.[0m
+
+
+Output location: D:\Projects\open-erp\plugins\catalog\src\main\resources\META-INF\resources
+

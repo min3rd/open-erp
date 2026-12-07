@@ -32,6 +32,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 export class MobileNavDrawerComponent {
   private theme = inject(ThemeService);
 
+  /** Stable id forwarded to the underlying drawer panel. */
+  panelId = input<string>('mobile-nav-drawer');
   tenantName = input<string>('');
   tenants = input<TenantSwitcherItem[]>([]);
   currentTenantId = input<string | null>(null);

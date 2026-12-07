@@ -8,6 +8,7 @@ import com.vn9melody.openerp.core.enums.ActorType;
 import com.vn9melody.openerp.core.enums.AuditResult;
 import com.vn9melody.openerp.core.enums.AuditScope;
 import com.vn9melody.openerp.modules.platform.model.PlatformAuditLog;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -25,10 +26,13 @@ import org.jboss.logging.Logger;
 /**
  * Single write path for the immutable audit trail (SOL-01 sections 3.2/3.3/3.5).
  *
- * <p>Every entry is inserted inside the caller transaction (propagation REQUIRED)
- * so a failed audit write rolls the business change back (fail-closed). The
- * SHA-256 hash chain is serialized with a PostgreSQL transaction-scoped advisory
- * lock, one chain per scope/tenant.</p>
+ * <p>SUCCESS entries are inserted inside the caller transaction (propagation
+ * REQUIRED) so a failed audit write rolls the business change back
+ * (fail-closed). DENIED entries are committed in their own transaction because
+ * {@code TenantGucFilter} rolls the request transaction back for 4xx responses,
+ * which would otherwise discard the denial record. The SHA-256 hash chain is
+ * serialized with a PostgreSQL transaction-scoped advisory lock, one chain per
+ * scope/tenant.</p>
  */
 @ApplicationScoped
 public class AuditLogService implements AuditRecorder {
@@ -43,6 +47,10 @@ public class AuditLogService implements AuditRecorder {
 
     @Transactional
     public PlatformAuditLog record(AuditLogEntry entry) {
+        return recordInternal(entry);
+    }
+
+    private PlatformAuditLog recordInternal(AuditLogEntry entry) {
         if (entry.action == null || entry.action.isBlank()) {
             throw new IllegalArgumentException("Audit action is required");
         }
@@ -169,7 +177,15 @@ public class AuditLogService implements AuditRecorder {
         if (event.details() != null && !event.details().isEmpty()) {
             entry.details(objectMapper.valueToTree(event.details()));
         }
-        record(entry);
+        if (entry.result == AuditResult.DENIED) {
+            // The request transaction is rolled back when the response is 4xx, so
+            // the denial must commit on its own before that rollback happens.
+            // SUCCESS entries keep REQUIRED propagation (fail-closed with the
+            // business transaction).
+            QuarkusTransaction.requiringNew().run(() -> recordInternal(entry));
+            return;
+        }
+        recordInternal(entry);
     }
 
     private boolean recorderEnabled() {

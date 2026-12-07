@@ -2,8 +2,8 @@
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h1 class="text-sm font-bold uppercase tracking-wider">{{ 'ORGANIZATION_STRUCTURE' | translate }}</h1>
     <div class="flex gap-1">
-      <app-sharp-button size="sm" (clicked)="openCreateDepartment(null)">+ {{ 'ORGANIZATION_DEPARTMENT_ADD' | translate }}</app-sharp-button>
-      <app-sharp-button size="sm" variant="secondary" (clicked)="openCreateBranch()">+ {{ 'ORGANIZATION_BRANCH_ADD' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'organization-org-structure-btn-1'" size="sm" (clicked)="openCreateDepartment(null)">+ {{ 'ORGANIZATION_DEPARTMENT_ADD' | translate }}</app-sharp-button>
+      <app-sharp-button [buttonId]="'organization-org-structure-btn-2'" size="sm" variant="secondary" (clicked)="openCreateBranch()">+ {{ 'ORGANIZATION_BRANCH_ADD' | translate }}</app-sharp-button>
     </div>
   </div>
 
@@ -26,10 +26,10 @@
         {{ (pending.type === 'BRANCH' ? 'ORGANIZATION_BRANCH_DELETE_CONFIRM' : 'ORGANIZATION_DEPARTMENT_DELETE_CONFIRM') | translate:{ name: pending.name } }}
       </span>
       <span class="flex gap-1">
-        <app-sharp-button size="sm" variant="danger" [loading]="deleting()" (clicked)="confirmDeleteAction()">
+        <app-sharp-button [buttonId]="'organization-org-structure-btn-3'" size="sm" variant="danger" [loading]="deleting()" (clicked)="confirmDeleteAction()">
           {{ 'COMMON_DELETE' | translate }}
         </app-sharp-button>
-        <app-sharp-button size="sm" variant="secondary" (clicked)="cancelDelete()">
+        <app-sharp-button [buttonId]="'organization-org-structure-btn-4'" size="sm" variant="secondary" (clicked)="cancelDelete()">
           {{ 'COMMON_CANCEL' | translate }}
         </app-sharp-button>
       </span>
@@ -84,7 +84,7 @@
           <button type="button" class="ms-2 underline" (click)="loadDepartments()">{{ 'COMMON_RETRY' | translate }}</button>
         </div>
       } @else if (departmentsLoading()) {
-        <app-skeleton-table [rows]="5" [columns]="2" />
+        <app-skeleton-table [hostId]="'organization-org-structure-sklt-1'" [rows]="5" [columns]="2" />
       } @else if (viewMode() === 'list') {
         <div class="op-stagger max-h-[540px] overflow-y-auto">
           @for (node of visibleOrgNodes(); track node.id) {
@@ -207,13 +207,13 @@
             <div>{{ 'ORGANIZATION_DEPARTMENT_DEPTH' | translate }}: {{ depthOf(selected.id) }}</div>
           </div>
           <div class="flex flex-wrap gap-1">
-            <app-sharp-button size="sm" (clicked)="openCreateDepartment(selected.id)">
+            <app-sharp-button [buttonId]="'organization-org-structure-btn-5'" size="sm" (clicked)="openCreateDepartment(selected.id)">
               + {{ 'ORGANIZATION_DEPARTMENT_ADD_CHILD' | translate }}
             </app-sharp-button>
-            <app-sharp-button size="sm" variant="secondary" (clicked)="openEditDepartment(selected)">
+            <app-sharp-button [buttonId]="'organization-org-structure-btn-6'" size="sm" variant="secondary" (clicked)="openEditDepartment(selected)">
               {{ 'COMMON_EDIT' | translate }}
             </app-sharp-button>
-            <app-sharp-button size="sm" variant="danger" (clicked)="askDeleteDepartment(selected)">
+            <app-sharp-button [buttonId]="'organization-org-structure-btn-7'" size="sm" variant="danger" (clicked)="askDeleteDepartment(selected)">
               {{ 'COMMON_DELETE' | translate }}
             </app-sharp-button>
           </div>
@@ -237,7 +237,7 @@
           <button type="button" class="ms-2 underline" (click)="loadBranches()">{{ 'COMMON_RETRY' | translate }}</button>
         </div>
       } @else {
-        <app-table [columns]="branchColumns" [rows]="branches()" [loading]="branchesLoading()">
+        <app-table [tableId]="'organization-org-structure-tbl-1'" [columns]="branchColumns" [rows]="branches()" [loading]="branchesLoading()">
         <ng-template let-b>
           <tr class="hover:bg-surface-muted">
             <td class="px-2 py-1.5 font-mono text-[10px]">{{ b.code }}</td>

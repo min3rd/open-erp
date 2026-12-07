@@ -28,6 +28,15 @@ interface SettingsMenuNode {
   children?: ReadonlyArray<SettingsMenuNode>;
 }
 
+/** Minimal shape from the plugin UI manifest used by the settings menu. */
+interface PluginMenuScreen {
+  plugin_key: string;
+  title_key: string;
+  route?: string;
+  order?: number;
+  permission?: string;
+}
+
 @Component({
   selector: 'app-settings-layout',
   standalone: true,
@@ -110,17 +119,18 @@ export class SettingsLayoutComponent implements OnInit {
    */
   private readonly pluginMenuScreens = computed<ReadonlyArray<SettingsMenuNode>>(() => {
     const seen = new Set<string>();
-    return this.pluginHost.screens()
-      .filter((screen) => screen.route?.startsWith('/apps/') && this.canSee(screen.permission))
-      .sort((left, right) => (left.order ?? 0) - (right.order ?? 0))
-      .filter((screen) => {
+    const screens = this.pluginHost.screens() as ReadonlyArray<PluginMenuScreen>;
+    return screens
+      .filter((screen: PluginMenuScreen) => screen.route?.startsWith('/apps/') && this.canSee(screen.permission))
+      .sort((left: PluginMenuScreen, right: PluginMenuScreen) => (left.order ?? 0) - (right.order ?? 0))
+      .filter((screen: PluginMenuScreen) => {
         if (seen.has(screen.plugin_key)) {
           return false;
         }
         seen.add(screen.plugin_key);
         return true;
       })
-      .map((screen) => ({
+      .map((screen: PluginMenuScreen) => ({
         path: `/settings/apps/${screen.plugin_key}`,
         labelKey: screen.title_key,
         icon: IconName.GRID,

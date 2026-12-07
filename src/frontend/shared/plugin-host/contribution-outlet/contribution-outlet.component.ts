@@ -7,6 +7,7 @@ import {
   PluginContext,
   PluginHostContribution,
   PluginNotifyPayload,
+  PluginRouteChangePayload,
 } from '../plugin-host.model';
 import { PluginModuleFederationLoaderComponent } from '../module-federation-loader/module-federation-loader.component';
 import { PluginWebComponentLoaderComponent } from '../web-component-loader/web-component-loader.component';
@@ -34,12 +35,21 @@ export class PluginContributionOutletComponent implements OnInit {
   hostContractVersion = input<string>('1.0');
 
   failed = output<string>();
-  routeChange = output<string>();
+  routeChange = output<PluginRouteChangePayload>();
   navigate = output<string>();
   notify = output<PluginNotifyPayload>();
 
   readonly errorCode = signal<string | null>(null);
   readonly renderMode = PluginRenderMode;
+
+  readonly requiredVersions = computed<Record<string, string>>(() => {
+    const versions: Record<string, string> = {};
+    const framework = this.contribution().framework_version;
+    if (framework) {
+      versions['@angular/core'] = framework;
+    }
+    return versions;
+  });
 
   readonly contractMatches = computed(() =>
     major(this.contribution().contract_version) === major(this.hostContractVersion())

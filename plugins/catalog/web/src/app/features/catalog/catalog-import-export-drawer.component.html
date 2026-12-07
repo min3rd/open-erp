@@ -1,4 +1,5 @@
 <app-drawer
+  [panelId]="panelId()"
   [isOpen]="isOpen()"
   [title]="'CATALOG_IMPORT_EXPORT_TITLE' | translate"
   [subtitle]="type()?.name_key ? (type()!.name_key | translate) : ''"
@@ -27,13 +28,13 @@
           (change)="onFileSelected($event)"
         />
         <span class="text-[11px] text-muted font-mono">{{ file()?.name || ('CATALOG_IMPORT_NO_FILE' | translate) }}</span>
-        <app-sharp-button size="sm" variant="secondary" [disabled]="!file()" [loading]="busy()" (clicked)="runDryRun()">
+        <app-sharp-button [buttonId]="'catalog-import-export-drawer-btn-1'" size="sm" variant="secondary" [disabled]="!file()" [loading]="busy()" (clicked)="runDryRun()">
           {{ 'CATALOG_IMPORT_DRY_RUN' | translate }}
         </app-sharp-button>
-        <app-sharp-button size="sm" [disabled]="!dryRunReport() || !!writeReport()" [loading]="busy()" (clicked)="askWrite()">
+        <app-sharp-button [buttonId]="'catalog-import-export-drawer-btn-2'" size="sm" [disabled]="!dryRunReport() || !!writeReport()" [loading]="busy()" (clicked)="askWrite()">
           {{ 'CATALOG_IMPORT_RUN' | translate }}
         </app-sharp-button>
-        <app-sharp-button size="sm" variant="outline" [disabled]="!type()" [loading]="exporting()" (clicked)="downloadTemplate()">
+        <app-sharp-button [buttonId]="'catalog-import-export-drawer-btn-3'" size="sm" variant="outline" [disabled]="!type()" [loading]="exporting()" (clicked)="downloadTemplate()">
           {{ 'CATALOG_IMPORT_TEMPLATE_BTN' | translate }}
         </app-sharp-button>
       </div>
@@ -42,10 +43,10 @@
         <div class="border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-2 py-1.5 flex flex-wrap items-center justify-between gap-2">
           <span class="text-[11px] text-amber-700 dark:text-amber-300">{{ 'CATALOG_IMPORT_WRITE_CONFIRM' | translate }}</span>
           <span class="flex gap-1">
-            <app-sharp-button size="sm" [loading]="busy()" (clicked)="runWrite()">
+            <app-sharp-button [buttonId]="'catalog-import-export-drawer-btn-4'" size="sm" [loading]="busy()" (clicked)="runWrite()">
               {{ 'CATALOG_IMPORT_RUN' | translate }}
             </app-sharp-button>
-            <app-sharp-button size="sm" variant="secondary" (clicked)="cancelWrite()">
+            <app-sharp-button [buttonId]="'catalog-import-export-drawer-btn-5'" size="sm" variant="secondary" (clicked)="cancelWrite()">
               {{ 'COMMON_CANCEL' | translate }}
             </app-sharp-button>
           </span>
@@ -73,7 +74,7 @@
                   <tr>
                     <td class="px-1.5 py-1 font-mono">{{ row.row }}</td>
                     <td class="px-1.5 py-1">
-                      <app-badge [variant]="actionVariant(row.actionKey)">{{ row.actionKey | translate }}</app-badge>
+                      <app-badge [badgeId]="'catalog-import-export-drawer-badge-' + row.row + '-1'" [variant]="actionVariant(row.actionKey)">{{ row.actionKey | translate }}</app-badge>
                     </td>
                     <td class="px-1.5 py-1 font-mono">{{ row.code }}</td>
                     <td class="px-1.5 py-1 text-red-700 dark:text-red-300">{{ row.message }}</td>
@@ -106,7 +107,7 @@
                   <tr>
                     <td class="px-1.5 py-1 font-mono">{{ row.row }}</td>
                     <td class="px-1.5 py-1">
-                      <app-badge [variant]="actionVariant(row.actionKey)">{{ row.actionKey | translate }}</app-badge>
+                      <app-badge [badgeId]="'catalog-import-export-drawer-badge-' + row.row + '-2'" [variant]="actionVariant(row.actionKey)">{{ row.actionKey | translate }}</app-badge>
                     </td>
                     <td class="px-1.5 py-1 font-mono">{{ row.code }}</td>
                     <td class="px-1.5 py-1 text-red-700 dark:text-red-300">{{ row.message }}</td>
@@ -124,10 +125,10 @@
       <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'CATALOG_EXPORT_TITLE' | translate }}</h3>
       <p class="text-[11px] text-muted">{{ 'CATALOG_EXPORT_HINT' | translate }}</p>
       <div class="flex flex-wrap items-center gap-2">
-        <app-sharp-button size="sm" variant="secondary" [disabled]="!type()" [loading]="exporting()" (clicked)="exportType()">
+        <app-sharp-button [buttonId]="'catalog-import-export-drawer-btn-6'" size="sm" variant="secondary" [disabled]="!type()" [loading]="exporting()" (clicked)="exportType()">
           {{ 'CATALOG_EXPORT_TYPE_BTN' | translate }}
         </app-sharp-button>
-        <app-sharp-button size="sm" variant="outline" [loading]="exporting()" (clicked)="exportAll()">
+        <app-sharp-button [buttonId]="'catalog-import-export-drawer-btn-7'" size="sm" variant="outline" [loading]="exporting()" (clicked)="exportAll()">
           {{ 'CATALOG_EXPORT_ALL_BTN' | translate }}
         </app-sharp-button>
       </div>
@@ -135,7 +136,7 @@
   </div>
 
   <div drawer-footer class="flex items-center gap-2">
-    <app-sharp-button variant="secondary" size="sm" (clicked)="close.emit()">
+    <app-sharp-button [buttonId]="'catalog-import-export-drawer-btn-8'" variant="secondary" size="sm" (clicked)="close.emit()">
       {{ 'COMMON_CLOSE' | translate }}
     </app-sharp-button>
   </div>

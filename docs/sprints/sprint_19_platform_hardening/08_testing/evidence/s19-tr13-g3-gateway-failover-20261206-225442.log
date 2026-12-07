@@ -1,0 +1,46 @@
+Sprint 19 TASK-562 gateway failover evidence 2026-12-06T22:54:44.907Z
+
+===== 2026-12-06T22:55:01.603Z image verification =====
+all 6 images present in kind (--skip-load)
+
+===== 2026-12-06T22:55:13.541Z namespace and secrets =====
+created openerp-smoke; credentials are not logged
+
+===== 2026-12-06T22:55:25.139Z apply postgres.yaml =====
+$ kubectl apply -n openerp-smoke -f postgres.yaml
+exit=0
+deployment.apps/openerp-smoke-postgres created
+service/openerp-smoke-postgres created
+
+===== 2026-12-06T22:55:45.464Z apply redis.yaml =====
+$ kubectl apply -n openerp-smoke -f redis.yaml
+exit=0
+deployment.apps/openerp-smoke-redis created
+service/openerp-smoke-redis created
+
+===== 2026-12-06T22:55:56.586Z apply backend.yaml =====
+$ kubectl apply -n openerp-smoke -f backend.yaml
+exit=0
+deployment.apps/openerp-backend created
+service/backend-dev created
+service/openerp-backend-svc created
+
+===== 2026-12-06T22:56:05.610Z apply otel-collector.yaml =====
+$ kubectl apply -n openerp-smoke -f otel-collector.yaml
+exit=0
+configmap/otel-collector-config created
+deployment.apps/otel-collector created
+service/otel-collector created
+
+===== 2026-12-06T22:56:11.267Z apply gateway.yaml =====
+$ kubectl apply -n openerp-smoke -f gateway.yaml
+exit=0
+configmap/openerp-plugin-gateway-config created
+deployment.apps/openerp-plugin-gateway created
+service/openerp-plugin-gateway created
+poddisruptionbudget.policy/openerp-plugin-gateway created
+
+===== 2026-12-06T22:56:12.383Z backend gateway/OTel env =====
+$ kubectl set env deployment/openerp-backend OPENERP_PLUGIN_DATA_GATEWAY_URL=http://openerp-plugin-gateway:9091 OPENERP_PLUGIN_DATA_GATEWAY_FALLBACK_ENABLED=false OPENERP_PLUGIN_DATA_GATEWAY_DEADLINE_MS=15000 QUARKUS_OTEL_ENABLED=true QUARKUS_OPENTELEMETRY_ENABLED=true OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317 QUARKUS_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://otel-collector:4317 OTEL_TRACES_SAMPLER=always_on QUARKUS_OTEL_TRACES_SAMPLER=always_on QUARKUS_OTEL_PROPAGATORS=tracecontext,baggage
+exit=0
+deployment.apps/openerp-backend env updated

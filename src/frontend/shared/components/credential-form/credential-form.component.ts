@@ -14,6 +14,8 @@ import { SharpButtonComponent } from '../sharp-button/sharp-button.component';
   templateUrl: './credential-form.component.html',
 })
 export class CredentialFormComponent {
+  /** Stable id prefix for the form and its fields (`<formId>-name`, ...). */
+  formId = input<string>('');
   private fb = inject(FormBuilder);
   private i18n = inject(I18nService);
 

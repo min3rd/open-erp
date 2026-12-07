@@ -31,13 +31,13 @@ public class WebApplicationExceptionMapper implements ExceptionMapper<WebApplica
         }
 
         String code = switch (status) {
-            case 400 -> ErrorCode.VALIDATION_FAILED;
-            case 401 -> ErrorCode.UNAUTHORIZED;
-            case 403 -> ErrorCode.FORBIDDEN;
-            case 404 -> ErrorCode.NOT_FOUND;
-            case 405 -> ErrorCode.METHOD_NOT_ALLOWED;
-            case 415 -> ErrorCode.UNSUPPORTED_MEDIA_TYPE;
-            default -> status >= 500 ? ErrorCode.INTERNAL_SERVER_ERROR : ErrorCode.BAD_REQUEST;
+            case 400 -> ErrorCode.VALIDATION_FAILED.name();
+            case 401 -> ErrorCode.UNAUTHORIZED.name();
+            case 403 -> ErrorCode.FORBIDDEN.name();
+            case 404 -> ErrorCode.NOT_FOUND.name();
+            case 405 -> ErrorCode.METHOD_NOT_ALLOWED.name();
+            case 415 -> ErrorCode.UNSUPPORTED_MEDIA_TYPE.name();
+            default -> status >= 500 ? ErrorCode.INTERNAL_SERVER_ERROR.name() : ErrorCode.BAD_REQUEST.name();
         };
 
         LOG.debugf("WebApplicationException handled: status=%d, code=%s", status, code);
