@@ -2,6 +2,14 @@
 
 Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng công đoạn của các Agent theo thời gian thực. Phụ trách: **PM Agent**.
 
+## 2026-12-08 — Sprint 20: D4 sửa BUG-324 plugin runtime 414, QA 1.3 PASS browser 9/9, Sprint CLOSED lại
+
+- **Báo lỗi**: người dùng test UI sau cài local báo mọi plugin `PLUGIN_HOST_UNAVAILABLE`. PM/QA tái hiện asset `main.js?plugin_token=<JWT>` trả **414**; JWT **4.303–4.323** ký tự, URI **4.374–4.409** > Vert.x `max-initial-line-length` **4.096**; QA 1.2 chỉ test API nên bỏ sót browser. Mở **`BUG-324` (High)**; `REV-S20-001` 1.4 **REOPENED**; PR #170 giữ mở.
+- **Developer D4**: thêm `max-initial-line-length=16384` (Core + bundle); nginx `client_header_buffer_size 16k`, `large_client_header_buffers 4 16k`; `log_format` dùng `$uri` + bỏ Referer; `proxy_max_temp_file_size 0`; rebuild backend/web image, redeploy local. Không chọn token opaque trong hotfix; đề xuất backlog giảm token/opaque nếu permission set tăng.
+- **QA retest `TR-S20-001` 1.3**: cài sạch lại bằng một lệnh **73 s**, rerun **5 s**, 4/4 container healthy, 1 BUSINESS + 1 TENANT_ADMIN, login 200, 9/9 plugin ACTIVE; browser Chromium **9/9 plugin render**, asset 200, **0 `PLUGIN_HOST_UNAVAILABLE`, 0 console.error**, mobile 390×844 overflow 0; log web/backend **0 `plugin_token=`/`eyJ`**; backend **7/7** test PostgreSQL/Redis thật; **11 ảnh nhúng TR §7.3**. `BUG-324` **Done (QA)**; 0 Critical/High/Medium/Low.
+- **PM gate**: `REV-S20-001` **1.5 CLOSED — local acceptance scope (D4)**; reading guide 2.1, CONF 1.3, task board/changelog/work log/docs README đồng bộ; `check-docs` Sprint 20 exit 0 (57 file/261 link/620 item). Commit/push nhánh `feature/sprint-20-one-click-onprem` và cập nhật PR #170 (không merge/không đóng).
+- **Residual**: production/VM Linux, HTTPS thật, air-gap, upgrade/rollback, clean-VM restore, SaaS container, full backend suite, UI touch target/F5 sâu vẫn backlog hardening; không mở lại Sprint.
+
 ## 2026-12-08 — Sprint 20: D3 + QA retest 1.2 PASS local, Customer Accepted, Sprint CLOSED (local scope)
 
 - **Nguồn chỉ đạo**: người dùng phiên chính yêu cầu ngày 2026-12-08 hoàn thiện Sprint 20 với kết quả "1-click install ra port chạy local", không test VM/HTTPS/ngoài; reverse proxy/TLS hướng dẫn qua docs; tạo nhánh riêng và commit. PM ghi điều chỉnh vào `CONF-S20-001` **1.2 §4.3** (LAS-01…LAS-08), không tự ký thay khách hàng.
