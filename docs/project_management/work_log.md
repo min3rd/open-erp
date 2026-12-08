@@ -2,15 +2,16 @@
 
 Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng công đoạn của các Agent theo thời gian thực. Phụ trách: **PM Agent**.
 
-## 2026-12-08 — Sprint 20: D3 + QA retest 1.2 PASS local, DoD MET local
+## 2026-12-08 — Sprint 20: D3 + QA retest 1.2 PASS local, Customer Accepted, Sprint CLOSED (local scope)
 
 - **Nguồn chỉ đạo**: người dùng phiên chính yêu cầu ngày 2026-12-08 hoàn thiện Sprint 20 với kết quả "1-click install ra port chạy local", không test VM/HTTPS/ngoài; reverse proxy/TLS hướng dẫn qua docs; tạo nhánh riêng và commit. PM ghi điều chỉnh vào `CONF-S20-001` **1.2 §4.3** (LAS-01…LAS-08), không tự ký thay khách hàng.
 - **Nhánh**: `feature/sprint-20-one-click-onprem` từ `develop` HEAD `86198b68`; mọi thay đổi D3/QA/PM nằm trên nhánh này.
 - **Developer D3**: hoàn thiện `install.mjs` một lệnh local Windows (preflight disk/port/clock/DNS, `--local`, password policy, image check/build/load, compose up, health-gate, first-run, auto-install 4 plugin tùy chọn, summary/đổi mật khẩu); sửa `BUG-316/320/321/322/323`; `PluginMigrationExecutor` dùng connection owner riêng + `RESET ROLE` + transaction riêng; `TenantDatasourceService` chuẩn hoá owner/grant schema; `OnpremPluginCatalogSeeder` idempotent trước first-run; audit SYSTEM actor trước first-run; docs deployment/operator/user/developer.
 - **QA retest độc lập**: rebuild Core + 9 plugin + `fast-jar` + image glibc; dừng riêng stack on-prem, **không đụng dev infra**; chạy đúng một lệnh `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"` từ sạch → exit 0/**454 s**; rerun **16 s**, secret không đổi; 4/4 container healthy; web 8080 200; first-run 1 BUSINESS + 1 TENANT_ADMIN; login 200; business/personal lần hai 403 + audit trước (SYSTEM)/sau (admin) first-run; 9/9 plugin ACTIVE; preflight âm/dương; backup/verify/tamper/restore DB tách; doctor; compose 4/5; docs/check-docs; 7/7 backend test PostgreSQL/Redis thật (không H2).
-- **Kết quả**: `TR-S20-001` **1.2 PASS — local acceptance scope**, LAS-01…LAS-08 Pass, **0 Critical/High/Medium/Low mở**; `BUG-316/320/321/322/323` **Done (QA)**; không bug mới. PM `REV-S20-001` **1.2 DoD MET local**, Sprint **Ready for Owner Acceptance** (customer acceptance Pending). Item `FEAT-65…70`/`TASK-576…595` Done; reading guide 1.8, task board, changelog, work log, docs/README đồng bộ.
-- **Residual**: VM Linux 8 vCPU/16 GiB/25 phiên, HTTPS thật, air-gap, upgrade/rollback N-1→N, clean-VM restore, SaaS container regression, browser Desktop/Mobile + ảnh, full backend suite, Linux file mode/rotate, ca âm disk/clock — backlog production hardening tại REV §3; không tuyên bố production Pass.
-- **Gate/tiếp theo**: QA PASS local; PM DoD MET local; customer acceptance Pending; PM commit trên nhánh sau khi `check-docs`/i18n/error-code Pass. Không push.
+- **Kết quả**: `TR-S20-001` **1.2 PASS — local acceptance scope**, LAS-01…LAS-08 Pass, **0 Critical/High/Medium/Low mở**; `BUG-316/320/321/322/323` **Done (QA)**; không bug mới. PM `REV-S20-001` **1.2 DoD MET local**. Item `FEAT-65…70`/`TASK-576…595` Done; reading guide 1.8, task board, changelog, work log, docs/README đồng bộ.
+- **Owner acceptance/closure**: người dùng phiên chính xác nhận ngày 2026-12-08 (nguyên văn qua điều phối: "ok commit và push rồi tạo pull request trên github đi nhé") → `REV-S20-001` **1.3**: **Customer acceptance Approved — local acceptance scope**, **Sprint 20 CLOSED — local acceptance scope**; reading guide 1.9.
+- **Residual**: VM Linux 8 vCPU/16 GiB/25 phiên, HTTPS thật, air-gap, upgrade/rollback N-1→N, clean-VM restore, SaaS container regression, browser Desktop/Mobile + ảnh, full backend suite, Linux file mode/rotate, ca âm disk/clock — backlog production hardening tại REV §3; không phải Critical/High, không mở lại Sprint, không tuyên bố production Pass.
+- **Gate/tiếp theo**: QA PASS local; PM DoD MET local; customer acceptance Approved; Sprint CLOSED local scope. Commit code/docs `f10ff6ed` + commit docs đóng sprint trên nhánh `feature/sprint-20-one-click-onprem`; push nhánh và tạo PR theo yêu cầu người dùng.
 
 ## 2026-12-08 — Sprint 21: Scope Approved Q1–Q12; giao Architect
 
