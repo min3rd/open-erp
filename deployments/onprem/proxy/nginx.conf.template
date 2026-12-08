@@ -1,9 +1,23 @@
 # Sprint 20 / FEAT-66 (TASK-587, AC-S20-08): HTTPS reverse proxy template.
 # scripts/onprem/install.mjs substitutes ${OPENERP_DOMAIN}; the proxy profile
 # mounts the rendered file at /etc/nginx/conf.d/default.conf.
+#
+# BUG-324: runtime plugin asset URLs carry a ~4.3 KB `plugin_token` query
+# string. Buffer the request line explicitly and never log query strings:
+# `$uri` is the path only, and the Referer is omitted because it can also carry
+# the token when a plugin page is opened through the gateway.
+log_format openerp_main '$remote_addr - $remote_user [$time_local] '
+                        '"$request_method $uri $server_protocol" $status $body_bytes_sent '
+                        '"$http_user_agent"';
+
+client_header_buffer_size 16k;
+large_client_header_buffers 4 16k;
+
 server {
     listen 80;
     server_name ${OPENERP_DOMAIN};
+
+    access_log /dev/stdout openerp_main;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -18,6 +32,8 @@ server {
     listen 443 ssl;
     http2 on;
     server_name ${OPENERP_DOMAIN};
+
+    access_log /dev/stdout openerp_main;
 
     ssl_certificate     /etc/nginx/certs/server.crt;
     ssl_certificate_key /etc/nginx/certs/server.key;
@@ -38,6 +54,9 @@ server {
     location / {
         proxy_pass http://web:8080;
         proxy_http_version 1.1;
+        # BUG-324: same reason as the web shell. Large plugin bundles must not
+        # be buffered to a temp file; the [warn] line would quote the URI.
+        proxy_max_temp_file_size 0;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | CONF-S20-001 / Confirmation / Sprint 20 (`sprint_20_one_click_onpremise`) |
-| Trạng thái / phiên bản / cập nhật | **Approved — Scope approval; điều chỉnh phạm vi nghiệm thu local (D3)** / **1.2** / 2026-12-08 |
+| Trạng thái / phiên bản / cập nhật | **Approved — Scope approval; điều chỉnh nghiệm thu local (D3); D4 bug-fix note (BUG-324)** / **1.3** / 2026-12-08 |
 | Owner / reviewer | `sdlc-ba` / Người dùng phiên chính (quyết định scope); PM đối soát nguồn |
 | Đầu vào | [RAW-S20-001](../01_raw_notes/01_RAW-S20-001_onpremise_one_click_requirements.md) 0.2; [ANL-S20-001](../02_analysis/01_ANL-S20-001_onpremise_one_click_analysis.md) 0.1; [BENCH-S20-001](../03_benchmarks/01_BENCH-S20-001_onpremise_one_click_benchmarks.md) 0.1; baseline `develop` commit `8281238e`; chỉ thị người dùng phiên chính 2026-12-08 (D3) |
 | Đọc trước / đọc tiếp | [00_READING_GUIDE.md](../00_READING_GUIDE.md) · [ANL-S20-001](../02_analysis/01_ANL-S20-001_onpremise_one_click_analysis.md) / `SOL-S20-001`, `ADR-S20-001..003`, `DES` |
@@ -133,6 +133,12 @@ Quyết định Q3 **không miễn trừ** các guardrail kiến trúc của d�
 
 **Ràng buộc giữ nguyên:** không dùng H2/in-memory; PostgreSQL/Redis thật trong container; không hạ bảo mật (secret sinh tự động, không default password, không PEM trong artifact, secret 0600 trên Linux); không phá compose dev; `SINGLE_COMPANY` vẫn giữ `tenant_id`/RLS và đường `SAAS` plugin-container không bị sửa. Đường Linux production vẫn phải strict preflight và giữ khả năng chạy; chế độ local chỉ là bổ sung có kiểm soát.
 
+### 4.4. Hậu kiểm D4 — BUG-324 (2026-12-08)
+
+Sau nghiệm thu local D3, người dùng test UI và báo mọi plugin `PLUGIN_HOST_UNAVAILABLE`. PM/QA tái hiện: `GET /api/v1/plugins/runtime/<plugin>/main.js?plugin_token=<JWT>` trả **414 Request-URI Too Large**; `plugin_token` JWT dài **4.303–4.323** ký tự, URI **4.374–4.409** > mặc định Vert.x `max-initial-line-length` **4.096**; config chưa set giới hạn này. Mở **`BUG-324` (High)**; Sprint 20 reopen.
+
+D4 đã sửa: thêm `quarkus.http.limits.max-initial-line-length=16384` (Core + bundle), nginx `client_header_buffer_size 16k`/`large_client_header_buffers 4 16k`, `log_format` dùng `$uri` + bỏ Referer, `proxy_max_temp_file_size 0`; rebuild backend/web image và redeploy local. QA `TR-S20-001` **1.3** PASS — local acceptance scope (D4): cài sạch lại bằng một lệnh **73 s**, rerun **5 s**, 4/4 container healthy, 1 BUSINESS + 1 TENANT_ADMIN, login 200, 9/9 plugin ACTIVE; **browser 9/9 plugin render**, asset `main.js` **200** (không còn 414), **0 `PLUGIN_HOST_UNAVAILABLE`, 0 console.error**, mobile 390×844 overflow 0; log web/backend **0 `plugin_token=`/`eyJ`**; backend 7/7 test PostgreSQL/Redis thật; 11 ảnh nhúng TR §7.3. `BUG-324` **Done (QA)**; `REV-S20-001` **1.5 CLOSED — local acceptance scope (D4)**; 0 Critical/High/Medium/Low. Scope/AC không đổi; đây là bug-fix trong cùng phạm vi local đã chấp thuận.
+
 ## 5. Câu hỏi cần người có quyền trả lời
 
 Cột "Trả lời" **để trống** cho đến khi người dùng/chủ dự án trả lời. BA không điền thay, không suy diễn approval.
@@ -232,3 +238,4 @@ Nguồn: người dùng phiên chính 2026-12-07, ghi qua điều phối. B-03 l
 | 1.0 | 2026-12-07 | **Scope approval Approved.** Q1 = 8 vCPU/16 GB/160 GB; Q3 = plugin in-process cùng Core cho `SINGLE_COMPANY`, `SAAS` giữ plugin-container; Q6 = offline ngay; Q10 = ≤100 user/≤25 đồng thời; các câu còn lại dùng đề xuất mặc định. Cập nhật AC-S20-01/02/03/05/06/12, topology 4–5 container, ràng buộc kiến trúc mục 4.2, mở bước 05 | Người dùng phiên chính 2026-12-07 (nguồn: điều phối ghi lại); PM ghi nhận; BA không tự ký |
 | 1.1 | 2026-12-07 | **B-01…B-05 resolved:** B-01 cho phép spike S1–S7 (`TASK-576`); B-02 đo RAM giữ ngưỡng 4/10 GiB; B-03 mở scope 6 Dockerfile/pipeline (`TASK-577…583`) và AC-S20-12 phủ 9 plugin; B-04 chấp nhận bundle/version; B-05 giữ `TASK-560` tại Sprint 19. Design ready vẫn Pending tới khi spike Pass + reviewer | Người dùng phiên chính 2026-12-07 qua điều phối; PM ghi nhận |
 | 1.2 | 2026-12-08 | **Điều chỉnh phạm vi bằng chứng nghiệm thu (D3):** kết quả bắt buộc là một lệnh cài chạy được trên Windows 10 + Docker Desktop hiện tại, mở port web local `http://localhost:8080`, first-run 1 BUSINESS + 1 TENANT_ADMIN, login admin, chặn tenant thứ hai 403 + audit, 9/9 plugin cài được ACTIVE, preflight local + audit denial, backup/restore/doctor smoke; **không** test VM Linux/HTTPS/air-gap/môi trường ngoài — reverse proxy/TLS chỉ hướng dẫn trong docs và `--profile tls config` hợp lệ. Thêm §4.3 LAS-01…LAS-08; các AC VM/HTTPS/air-gap/SaaS giữ `Not Run` và chuyển backlog production hardening | Người dùng phiên chính 2026-12-08 (tin nhắn trực tiếp); PM ghi nhận; BA không tự ký |
+| 1.3 | 2026-12-08 | **D4 bug-fix note — `BUG-324` High:** UI plugin `PLUGIN_HOST_UNAVAILABLE` do asset runtime 414 vì `plugin_token` JWT 4,3 KB > `max-initial-line-length` 4.096; sửa config Core/bundle + nginx buffer/log redaction, rebuild/redeploy. QA `TR-S20-001` 1.3 PASS browser 9/9 plugin, asset 200, 0 console.error; `REV-S20-001` 1.5 CLOSED lại — local acceptance scope (D4). Scope/AC không đổi; không mở lại scope | PM từ báo cáo người dùng 2026-12-08 và QA retest D4 |

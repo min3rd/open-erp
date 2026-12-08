@@ -6,6 +6,14 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 20 — D4: sửa BUG-324 plugin runtime 414, browser 9/9 plugin, Sprint CLOSED lại (local scope) (2026-12-08)
+
+- **Báo lỗi sau nghiệm thu**: người dùng mở plugin sau cài local thấy `PLUGIN_HOST_UNAVAILABLE` cho mọi plugin. PM/QA tái hiện: asset runtime `main.js?plugin_token=<JWT>` trả **414 Request-URI Too Large**; `plugin_token` JWT **4.303–4.323** ký tự, URI **4.374–4.409** > mặc định Vert.x `max-initial-line-length` **4.096**; config chưa set giới hạn. QA 1.2 Pass oan phần UI vì chỉ test API. Mở `BUG-324` High; Sprint 20 **REOPENED** (`REV-S20-001` 1.4).
+- **D4 fix**: `quarkus.http.limits.max-initial-line-length=16384` (Core + bundle); nginx `client_header_buffer_size 16k` + `large_client_header_buffers 4 16k`; `log_format` dùng `$uri` + bỏ Referer; `proxy_max_temp_file_size 0`; rebuild backend/web image, redeploy local. Không chọn token opaque trong hotfix (JWT stateless giữ nguyên; đề xuất backlog giảm token/opaque nếu cần).
+- **QA `TR-S20-001` 1.3 PASS — local acceptance scope (D4)**: cài sạch lại **73 s**, rerun **5 s**, 4/4 container healthy, 1 BUSINESS + 1 TENANT_ADMIN, login 200, 9/9 plugin ACTIVE; browser Chromium **9/9 plugin render**, asset `main.js` **200** (không 414), **0 `PLUGIN_HOST_UNAVAILABLE`, 0 console.error**, mobile 390×844 overflow 0; log web/backend **0 `plugin_token=`/`eyJ`**; backend **7/7** test PostgreSQL/Redis thật; **11 ảnh nhúng TR §7.3**. `BUG-324` **Done (QA)**; 0 Critical/High/Medium/Low.
+- **PM `REV-S20-001` 1.5**: **CLOSED — local acceptance scope (D4)**; Customer acceptance Approved giữ lịch sử; PR #170 cập nhật, không merge/không đóng. Production/VM/HTTPS/air-gap/upgrade/SaaS/full suite/UI touch target vẫn backlog hardening.
+- **Gate**: QA PASS D4; PM DoD MET local; 0 Critical/High; `check-docs` Sprint 20 exit 0 (57 file/261 link/620 item); commit/push + cập nhật PR #170.
+
 ### Sprint 20 — D3 + QA 1.2: một lệnh cài local PASS, Customer Accepted, Sprint CLOSED (local scope) (2026-12-08)
 
 - **Chỉ thị người dùng 2026-12-08**: hoàn thiện Sprint 20 với kết quả **một lệnh cài chạy trên Windows 10 + Docker Desktop, mở port web local**; không test VM Linux/HTTPS/air-gap/môi trường ngoài; reverse proxy/TLS chỉ hướng dẫn trong docs. Ghi tại `CONF-S20-001` **1.2 §4.3** (LAS-01…LAS-08), không phải QA tự Pass.

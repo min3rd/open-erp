@@ -2,8 +2,8 @@
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / scope / trạng thái / phiên bản | REV-S20-001 / Sprint 20 / **DoD MET — LOCAL ACCEPTANCE SCOPE (D3); CUSTOMER ACCEPTED; SPRINT CLOSED** / **1.3** |
-| Cập nhật / owner / reviewer | 2026-12-08 / `sdlc-pm` / Người dùng phiên chính nghiệm thu phạm vi local; chưa có reviewer kỹ thuật độc lập |
+| ID / scope / trạng thái / phiên bản | REV-S20-001 / Sprint 20 / **CLOSED — LOCAL ACCEPTANCE SCOPE (D4); BUG-324 FIXED; CUSTOMER ACCEPTED** / **1.5** |
+| Cập nhật / owner / reviewer | 2026-12-08 / `sdlc-pm` / QA retest D4 `TR-S20-001` 1.3; người dùng phiên chính báo lỗi và yêu cầu sửa/PR |
 | Input / đọc trước / đọc tiếp | `CONF-S20-001` 1.2 §4.3; `TP-S20-001` 1.2; `TR-S20-001` 1.2; `ADR/DES` 1.1; items `FEAT-65…70`, `TASK-576…595`, `BUG-311…323` / [TR-S20-001](../08_testing/02_TR-S20-001_sprint_20_qa.md) / backlog production hardening tại mục 3 |
 
 ## 1. Mục tiêu và kết quả
@@ -16,25 +16,29 @@ Kết quả sau D3 + QA retest 1.2: **đạt phạm vi nghiệm thu local** theo
 
 **Đóng Sprint:** người dùng phiên chính đã xác nhận ngày 2026-12-08 (nguyên văn qua điều phối: *"ok commit và push rồi tạo pull request trên github đi nhé"*), chấp thuận phạm vi nghiệm thu local D3 sau khi xem QA/PM report. **Sprint 20 CLOSED — local acceptance scope**; các mục production `Not Run` chuyển backlog hardening, không mở lại Sprint và không phải Critical/High.
 
+**REOPENED — 2026-12-08 (hậu kiểm sau nghiệm thu):** người dùng test giao diện sau cài local và báo **"vào các plugin đều báo lỗi plugin không khả dụng"**. PM/QA xác minh: asset plugin runtime trả **414 Request-URI Too Large** vì `plugin_token` JWT dài 4.307 ký tự làm URI 4.381 ký tự, vượt mặc định 4.096 của Vert.x `max-initial-line-length`; `application.properties` chưa set giới hạn này. Backend inventory/health/API vẫn 200 nên QA 1.2 đã Pass oan phần UI (chỉ test API, chưa browser navigation). Mở **BUG-324 (High)**; Sprint 20 **REOPENED**, PR #170 giữ mở, chỉ đóng lại khi BUG-324 `Done (QA)` và 0 Critical/High.
+
+**D4 FIXED — 2026-12-08:** Developer thêm `quarkus.http.limits.max-initial-line-length=16384` (Core + bundle), nginx `client_header_buffer_size 16k`/`large_client_header_buffers 4 16k`, `log_format` dùng `$uri` + bỏ Referer, `proxy_max_temp_file_size 0`; rebuild backend/web image, redeploy local. QA retest độc lập `TR-S20-001` **1.3**: cài sạch lại bằng một lệnh exit 0/**73 s**, rerun **5 s**, 4/4 container healthy, 1 BUSINESS + 1 TENANT_ADMIN, login 200, 9/9 plugin ACTIVE; **browser Chromium thật mở 9/9 plugin**, asset `main.js` **200** (không còn 414), 9/9 màn hình render, **0 `PLUGIN_HOST_UNAVAILABLE`, 0 console.error**, mobile 390×844 overflow 0; log web/backend **0 `plugin_token=`/`eyJ`**; backend 7/7 test PostgreSQL/Redis thật; 11 ảnh nhúng TR §7.3. **BUG-324 Done (QA)**; **0 Critical/High/Medium/Low mở**. Sprint 20 **CLOSED lại — local acceptance scope (D4)**; PR #170 cập nhật, không merge/không đóng.
+
 ## 2. DoD có bằng chứng
 
 | Điều kiện | Số/kết quả thực tế | Bằng chứng/baseline | Đánh giá |
 | :--- | :--- | :--- | :--- |
 | Critical chưa Done | **0 mở** — `BUG-311`/`BUG-314` Done từ 1.1; không bug Critical mới | `TR-S20-001` 1.2 §1, §5 | **Đạt** |
-| High chưa Done (kể cả task con) | **0 mở** — `BUG-316`, `BUG-320`, `BUG-321` **Done (QA)** sau retest D3 | `TR-S20-001` 1.2 §1, §5; bug files | **Đạt** |
+| High chưa Done (kể cả task con) | **0 mở** — `BUG-324` (High) **Done (QA)** sau D4: asset 9/9 200, browser 9/9 render, 0 console.error; các bug High cũ `BUG-316/320/321` Done (QA) | `TR-S20-001` 1.3; BUG-324; QA retest 2026-12-08 | **Đạt** |
 | Medium/Low | **0 mở** — `BUG-322` Medium, `BUG-323` Low **Done (QA)**; `BUG-322` ghi giới hạn ca âm disk/clock chưa mô phỏng | `TR-S20-001` 1.2 §5 | **Đạt** |
-| Một lệnh cài local | `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"` → **exit 0, 454 s**; rerun **16 s**, `SECRETS_UNCHANGED=YES` | `logs/s20qa3/install-local.log`, `install-rerun.log` | **Đạt (LAS-01/03)** |
+| Một lệnh cài local | `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"` → D4 cài sạch **exit 0, 73 s**; rerun **5 s**, `SECRETS_UNCHANGED=YES` (D3: 454 s/16 s, giữ lịch sử) | `logs/s20qa4/install-local.log`, `install-rerun.log` | **Đạt (LAS-01/03)** |
 | Topology/health | 4/4 container healthy (`openerp-onprem-{postgres,redis,backend,web}`); backend health 200 (DB/Redis/gRPC UP); web 200; quan sát ~30 phút, `RestartCount=0`; 0 dịch vụ nặng/plugin container | `docker-ps.txt`, `health-ready.json`, `stability.txt` | **Đạt (LAS-02)** |
 | First-run/single-company | 1 `BUSINESS` ACTIVE + 1 `TENANT_ADMIN`; login 200; business/personal 403 + audit trước/sau first-run; setup/context 200; support mode Pass | `sql-*.txt`, `login.json`, `register-*.json`, `prefirst-audit.txt`, `support-*.json` | **Đạt (LAS-03/04)** |
-| Plugin in-process | Inventory 9/9, ledger 9 ACTIVE, 9 schema có 3–22 bảng; ad-hoc uninstall/install `in-app-notification` 200/ACTIVE | `inventory.json`, `sql-plugin-*.txt`, `ad-hoc-*.json` | **Đạt (LAS-05)** |
+| Plugin in-process | Inventory 9/9, ledger 9 ACTIVE, 9 schema có 3–22 bảng; ad-hoc uninstall/install `in-app-notification` 200/ACTIVE; **browser 9/9 plugin render**, asset `main.js` 200, 0 `PLUGIN_HOST_UNAVAILABLE`, 0 console.error | `inventory.json`, `sql-plugin-*.txt`, `browser-retest.json`, TR §7.3 | **Đạt (LAS-05/D4)** |
 | Preflight | Local không chặn nhầm dev 5432/6379; thiếu email/port bận/DNS sai exit 10 đúng mã; clock thật +0,894 s; code `DISK_LOW`/`CLOCK_SKEW` có thật; ca âm disk/clock **Not Run** | `preflight-*.log`, `clock-w32tm.txt`, `preflight-code-checks.txt` | **Đạt có giới hạn (LAS-06)** |
 | Ops smoke | Backup `.enc` 132.464 B, verify `files=3 app=1.0.0 flyway=10.3.4`; tamper fail trước ghi đè; restore DB tách đúng 1/1/10.3.4; doctor 41.957 B che secret; compose 4 service + TLS 5 service exit 0 | `backup*.log`, `sql-restore-counts.txt`, `doctor.json`, `compose-*.txt` | **Đạt (LAS-07)** |
-| Backend tests PostgreSQL/Redis thật | **7/7 Pass** (0 fail/error/skip): `AccountTenantIsolationApiTest` 4, `PluginMigrationExecutorTest` 2, `OnpremOptionalPluginInstallTest` 1; không H2 | `logs/s20qa3/backend-test-targeted-rerun.log` | **Đạt** |
-| Một TR canonical, version hiện hành, ảnh luồng nhúng đủ | Đúng **một** `TR-S20-001` **1.2**, giữ lịch sử 1.0/1.1; **không ảnh** vì không có browser automation/VM — ghi rõ `Not Run`, không ảnh giả | `08_testing/02_TR-S20-001_sprint_20_qa.md` | TR canonical **Đạt**; ảnh **N/A theo phạm vi local** |
-| AC coverage, guides, docs/link | AC local: 8 Pass/4 Not Run (03/08/10/11); deployment guide + operator runbook + user guide first-run + developer guide; `check-docs` exit 0 (56 file/253 link/619 item); i18n/error-code OK | `TR-S20-001` 1.2 §2, §7; `docs-*.txt`, `check-docs-final4.log` | **Đạt local** |
-| Residual production hardening có owner/đích | VM Linux 8 vCPU/16 GiB & 25 phiên, HTTPS thật, air-gap, upgrade/rollback, clean-VM restore, SaaS 9-plugin/2-tenant, browser Desktop/Mobile, full backend suite, Linux file mode/rotate — xem mục 3 | `TR-S20-001` 1.2 §8; `CONF-S20-001` 1.2 §4.3 | **Đạt** (không chặn local) |
+| Backend tests PostgreSQL/Redis thật | **7/7 Pass** (0 fail/error/skip): `AccountTenantIsolationApiTest` 4, `PluginMigrationExecutorTest` 2, `OnpremOptionalPluginInstallTest` 1; không H2 | `logs/s20qa4/backend-test-*.log` | **Đạt** |
+| Một TR canonical, version hiện hành, ảnh luồng nhúng đủ | Đúng **một** `TR-S20-001` **1.3**, giữ lịch sử 1.0/1.1/1.2; **11 ảnh browser/mobile nhúng TR §7.3**; không ảnh giả | `08_testing/02_TR-S20-001_sprint_20_qa.md` | **Đạt** |
+| AC coverage, guides, docs/link | AC local: 8 Pass/4 Not Run (03/08/10/11); deployment guide + operator runbook + user guide first-run + developer guide; `check-docs` exit 0 (57 file/261 link/620 item); i18n/error-code OK | `TR-S20-001` 1.3 §2, §7; `check-docs-final.log` | **Đạt local** |
+| Residual production hardening có owner/đích | VM Linux 8 vCPU/16 GiB & 25 phiên, HTTPS thật, air-gap, upgrade/rollback, clean-VM restore, SaaS 9-plugin/2-tenant, full backend suite, Linux file mode/rotate, UI touch target/F5 sâu — xem mục 3 | `TR-S20-001` 1.3 §8; `CONF-S20-001` 1.2 §4.3 | **Đạt** (không chặn local) |
 
-**Kết luận DoD:** **MET trong phạm vi nghiệm thu local D3**; người dùng phiên chính đã nghiệm thu ngày 2026-12-08 → **Customer acceptance Approved**, **Sprint 20 CLOSED — local acceptance scope**. PM **không** tuyên bố production hoàn tất; các mục production vẫn là backlog hardening.
+**Kết luận DoD:** **MET — local acceptance scope (D4)**; `BUG-324` High đã **Done (QA)**, browser 9/9 plugin Pass, 0 Critical/High/Medium/Low mở. Sprint 20 **CLOSED lại — local acceptance scope (D4)**; Customer acceptance trước đó cho phạm vi local vẫn giữ, PR #170 được cập nhật nhưng **không merge/không đóng**. Các mục production `Not Run` vẫn là backlog hardening, không mở lại Sprint.
 
 ## 3. Backlog production hardening (giữ nguyên ID/không tái sử dụng)
 
@@ -60,8 +64,8 @@ Không mục Critical/High nào bị `Deferred`. Backlog trên là phần **ngo�
 | Design ready | Ready for implementation (conditional) | PM, 2026-12-07; ADR/DES 1.1; B-02/B-06 vẫn ghi nhận |
 | QA sign-off | **PASS — local acceptance scope (D3)** | `sdlc-qa`, 2026-12-08; `TR-S20-001` 1.2; LAS 8/8 Pass; 0 Critical/High |
 | PM DoD | **MET — local acceptance scope (D3)** | PM, 2026-12-08; `TR-S20-001` 1.2; 0 Critical/High/Medium/Low mở |
-| Customer acceptance | **Approved — local acceptance scope (D3)** | Người dùng phiên chính, 2026-12-08 (nguyên văn qua điều phối: "ok commit và push rồi tạo pull request trên github đi nhé"), sau khi xem `TR-S20-001` 1.2 và `REV-S20-001` 1.2; PM ghi nhận, không tự ký |
-| Sprint closure | **CLOSED — local acceptance scope (D3)** | PM, 2026-12-08, sau Customer acceptance Approved; production hardening chuyển backlog, không mở lại Sprint |
+| Customer acceptance | **Approved — local acceptance scope (D3); giữ lịch sử** | Người dùng phiên chính, 2026-12-08 (nguyên văn qua điều phối: "ok commit và push rồi tạo pull request trên github đi nhé"), sau khi xem `TR-S20-001` 1.2 và `REV-S20-001` 1.2; PM ghi nhận, không tự ký |
+| Sprint closure | **CLOSED — local acceptance scope (D4)** | PM, 2026-12-08, sau QA `TR-S20-001` 1.3 Pass; `BUG-324` Done (QA); 0 Critical/High; PR #170 cập nhật, không merge/không đóng |
 
 > **Nguồn điều chỉnh:** người dùng phiên chính yêu cầu ngày 2026-12-08 hoàn thiện Sprint 20 với kết quả "1-click install ra port chạy local", không test VM/HTTPS/ngoài; hướng dẫn reverse proxy qua docs. Đây là điều chỉnh **phạm vi bằng chứng**, không phải QA tự Pass và không thay thế nghiệm thu khách hàng.
 
@@ -71,7 +75,7 @@ Không mục Critical/High nào bị `Deferred`. Backlog trên là phần **ngo�
 
 **Vấn đề/giới hạn đã ghi rõ:** (1) web image dùng lại D3 do `npm ci` treo >15 phút, frontend không đổi; (2) ca âm `DISK_LOW`/`CLOCK_SKEW` chưa mô phỏng được; (3) lần test backend đầu bị port 8081/9001 do tiến trình Maven khác, đã rerun với PG/Redis và port riêng — giữ log, không tính lỗi sản phẩm; (4) các mục VM/HTTPS/air-gap/upgrade/SaaS/browser/ảnh vẫn `Not Run` theo phạm vi local.
 
-**Hành động tiếp theo:** Sprint 20 đã **CLOSED — local acceptance scope** theo xác nhận người dùng 2026-12-08. Nếu cần production, lập kế hoạch hardening riêng cho các mục ở §3 (VM Linux, HTTPS thật, air-gap, upgrade/rollback, SaaS regression, browser/ảnh); không mở lại Sprint 20, không tạo TR mới. Mọi retest phát sinh sau này cập nhật `TR-S20-001`.
+**Hành động tiếp theo:** D4 đã hoàn tất — Developer sửa `BUG-324` (config + nginx + log redaction + rebuild/redeploy); QA `TR-S20-001` 1.3 Pass browser 9/9 plugin, asset 200, 0 console.error, 11 ảnh nhúng; PM commit/push và cập nhật PR #170 (không merge/không đóng). Các mục production `Not Run` (VM Linux, HTTPS thật, air-gap, upgrade/rollback, clean-VM restore, SaaS container, full backend suite, UI touch target/F5 sâu) vẫn là backlog hardening; không mở lại Sprint.
 
 ## 6. Lịch sử
 
@@ -81,3 +85,5 @@ Không mục Critical/High nào bị `Deferred`. Backlog trên là phần **ngo�
 | 1.1 | 2026-12-08 | Sau D2 + QA retest `TR-S20-001` **1.1**: 8/9 bug cũ Done (0 Critical mở), còn 3 High (`BUG-316` In Review, `BUG-320`, `BUG-321`), `BUG-322` Medium, `BUG-323` Low; AC 0 Pass/4 Fail/6 Blocked/2 Not Run; DoD vẫn **NOT MET**, Sprint **chưa đóng** | PM |
 | 1.2 | 2026-12-08 | Sau D3 + QA retest `TR-S20-001` **1.2**: **PASS — local acceptance scope**; LAS-01…LAS-08 Pass; 0 Critical/High/Medium/Low mở; `BUG-316/320/321/322/323` Done (QA); một lệnh cài local 454 s, rerun idempotent, 9/9 plugin ACTIVE, 7/7 backend test PG/Redis thật; PM DoD **MET local**, **Ready for Owner Acceptance**; VM/HTTPS/air-gap/upgrade/SaaS/browser chuyển backlog production hardening; customer acceptance Pending | PM |
 | 1.3 | 2026-12-08 | **Đóng Sprint 20 — local acceptance scope.** Customer acceptance **Approved** theo xác nhận người dùng phiên chính 2026-12-08 (nguyên văn qua điều phối: "ok commit và push rồi tạo pull request trên github đi nhé"); Sprint closure **CLOSED**; DoD MET local; các mục production `Not Run` giữ nguyên là backlog hardening, không phải Critical/High, không mở lại Sprint. Commit docs đóng sprint + push nhánh + PR theo yêu cầu | PM |
+| 1.4 | 2026-12-08 | **REOPENED — High `BUG-324`.** Người dùng test UI sau cài local báo mọi plugin `PLUGIN_HOST_UNAVAILABLE`; PM/QA tái hiện asset runtime **414** do `plugin_token` JWT 4.307 ký tự > `max-initial-line-length` 4.096. QA 1.2 Pass oan phần UI vì chỉ test API; Sprint 20 **REOPENED**, PR #170 giữ mở; giao Developer D4 + QA retest `TR-S20-001` 1.3 (browser 9/9 plugin, 0 console.error). Chỉ đóng lại khi BUG-324 Done + 0 Critical/High | PM, từ báo cáo người dùng + tái hiện thực tế |
+| 1.5 | 2026-12-08 | **CLOSED lại — local acceptance scope (D4); `BUG-324` Done (QA).** Developer thêm `max-initial-line-length=16384`, nginx buffer 16k, log redaction `$uri`, rebuild/redeploy. QA `TR-S20-001` 1.3: cài sạch 73 s, rerun 5 s, 4/4 healthy, first-run/login 1/1, 9/9 plugin ACTIVE; browser 9/9 plugin render, asset 200, 0 `PLUGIN_HOST_UNAVAILABLE`/console.error, mobile overflow 0; log 0 token; backend 7/7 PG/Redis thật; 11 ảnh nhúng. 0 Critical/High/Medium/Low; PR #170 cập nhật, không merge | QA `TR-S20-001` 1.3; Developer D4; PM gate |

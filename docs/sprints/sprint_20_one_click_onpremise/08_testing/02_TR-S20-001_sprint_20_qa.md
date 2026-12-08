@@ -3,18 +3,38 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TR-S20-001 / Test Report / Sprint 20 (`sprint_20_one_click_onpremise`) |
-| Trạng thái / phiên bản / cập nhật | **PASS — local acceptance scope (D3); 0 Critical/High; LAS-01…LAS-08 Pass; AC VM/HTTPS/air-gap/upgrade/SaaS ghi Not Run** / **1.2** / 2026-12-08 |
+| Trạng thái / phiên bản / cập nhật | **PASS — local acceptance scope (D4); 0 Critical/High; BUG-324 Done (QA); browser 9/9 plugin + mobile Pass; AC VM/HTTPS/air-gap/upgrade/SaaS ghi Not Run** / **1.3** / 2026-12-08 |
 | Owner / tester / reviewer | `sdlc-qa` / `sdlc-qa` / Chưa review độc lập |
-| Baseline | `develop` commit `86198b68da7e709cc3ff4e999d365e0403bba03c` + working tree Sprint 20 D3 (chưa commit; `git status` dirty; không commit/push trong phiên QA). Rebuild độc lập D3: Core lib + 9 plugin lib + `fast-jar` + guard + image `openerp-backend-onprem:1.0.0` (id `sha256:06bab3b6…`, base `eclipse-temurin:21-jre-jammy`); web image `openerp-web-onprem:1.0.0` dùng lại (frontend không đổi, image chứa `core-setup-*`/`core-forbidden-*`). |
-| Môi trường | Windows 10 Pro 10.0.19045 (MINGW64), 8 CPU/15,1 GiB RAM; JDK Temurin 21.0.12.1, Maven 3.9.12, Node 24.15.0/npm 11.12.1; Docker 29.6.2 + Compose v5.3.1. D3 dựng stack `openerp-onprem-{postgres,redis,backend,web}` (PostgreSQL 16.16, Redis 7.2) trên `http://localhost:8080`; test backend trên PostgreSQL 16.16/Redis 7.2 tạm `qa3-test-*` (55432/56379). |
-| Tenant / tài khoản / role | DB sạch `openerp` trên `openerp-onprem-postgres`; công ty `Open ERP` slug `open-erp`; admin `admin@example.com` role `TENANT_ADMIN`; system actor `system@openerp.local`; restore DB `openerp_restore_qa3`; DB pre-first-run `openerp_prefirst_qa3` (đã drop sau test). Không dùng dữ liệu production. (1.0/1.1 dùng `qa-s20-a`/`qa-s20-b`/`qa2-*`, giữ lịch sử.) |
+| Baseline | `feature/sprint-20-one-click-onprem` commit `558ac9f1` + working tree D4 chưa commit (4 file cấu hình `application.properties` Core/bundle + `nginx.conf` web/proxy; `git status` dirty; không commit/push trong phiên QA). Image D4: `openerp-backend-onprem:1.0.0` (id `sha256:0f90a2ac936f…`, base jammy) chứa `quarkus.http.limits.max-initial-line-length=16384`; `openerp-web-onprem:1.0.0` (id `sha256:e6a21274621a…`) chứa `large_client_header_buffers 4 16k` + `log_format openerp_main`. Lịch sử D3: `86198b68` + working tree D3, image backend `sha256:06bab3b6…`, web dùng lại. |
+| Môi trường | Windows 10 Pro 10.0.19045 (MINGW64), 8 CPU/15,1 GiB RAM; JDK Temurin 21.0.12.1, Maven 3.9.12, Node 24.15.0/npm 11.12.1; Docker 29.6.2 + Compose v5.3.1. D4 dựng lại stack `openerp-onprem-{postgres,redis,backend,web}` (PostgreSQL 16.16, Redis 7.2) trên `http://localhost:8080`; browser Python Playwright 1.62 + Chromium 151 headless (Desktop 1280×800, Mobile 390×844); test backend trên PostgreSQL 16.16 + Redis 7.2 thật (DB sạch `openerp_qa_s20_d4`, read DB `openerp_qa_s20_d4_read`, Redis DB 2). |
+| Tenant / tài khoản / role | DB sạch `openerp` trên `openerp-onprem-postgres`; công ty `Open ERP` slug `open-erp`; admin `admin@example.com` role `TENANT_ADMIN`; system actor `system@openerp.local`; hồ sơ employee QA `EMP-QA-D4` liên kết admin (setup D4 để loại trừ 404 self-profile by design); restore DB `openerp_restore_qa3` (lịch sử D3). Không dùng dữ liệu production. (1.0/1.1 dùng `qa-s20-a`/`qa-s20-b`/`qa2-*`, giữ lịch sử.) |
 | Báo cáo canonical | **File này là TR duy nhất của Sprint 20** |
-| Test plan | [TP-S20-001](./01_TP-S20-001_sprint_20_test_plan.md) 1.2 |
+| Test plan | [TP-S20-001](./01_TP-S20-001_sprint_20_test_plan.md) 1.3 |
 | Đọc trước / đọc tiếp | [CONF-S20-001](../04_confirmation/01_CONF-S20-001_sprint_20_scope_and_ac.md) 1.2 §4.3; [ADR-S20-002](../05_solutions/03_ADR-S20-002_plugin_inprocess_vs_container.md) 1.1; [DES-ARCH-S20-001](../06_designs/architecture/01_DES-ARCH-S20-001_onpremise_runtime_and_install_flow.md) 1.1; [DES-ARCH-S20-002](../06_designs/architecture/02_DES-ARCH-S20-002_plugin_inprocess_runtime.md) 1.1; [DES-DB-S20-001](../06_designs/db/01_DES-DB-S20-001_single_tenant_seed_migration_backup.md) 1.1; [DES-API-S20-001](../06_designs/api/01_DES-API-S20-001_first_run_health_diagnostics.md) 1.0; [DES-UI-S20-001](../06_designs/ui/01_DES-UI-S20-001_first_run_single_company.md) 1.0; `FEAT-65…70`, `TASK-584…595` / `REV-S20-001` (PM) |
 
 > **Quy tắc bất biến:** mỗi sprint chỉ có một TR canonical. Mọi lần chạy lại/retest/sửa bug/bổ sung ảnh cập nhật **file này**, tăng version và giữ lịch sử; không tạo report thứ hai.
 
 ## 1. Tóm tắt và verdict
+
+### 1.3. Retest D4 — TR 1.3 (2026-12-08)
+
+QA retest độc lập D4 sau báo lỗi UI của người dùng, **không dùng log Developer làm bằng chứng**: dừng/xoá riêng stack + volume + runtime onprem (giữ nguyên dev infra), chạy đúng một lệnh cài `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"` từ trạng thái sạch; xác minh 4/4 container healthy, web/backend 200, first-run 1 BUSINESS + 1 TENANT_ADMIN, login 200, 9/9 plugin ACTIVE; rerun installer idempotent; đo lại **9/9 asset runtime** qua API và **browser Chromium thật** mở lần lượt 9 plugin qua `/apps/<pluginKey>`; kiểm mobile 390×844, log redaction và test backend mục tiêu trên PostgreSQL/Redis thật.
+
+**Kết quả: PASS — local acceptance scope (D4).** BUG-324 (High) được chuyển **Done (QA)**: 9/9 asset **200** (không còn 414), 9/9 plugin host render, 0 `PLUGIN_HOST_UNAVAILABLE`, 0 pageerror, **0 console.error** ở lần chạy chính thức, mobile overflow 0, log web/backend 0 `plugin_token=`/`eyJ`, ảnh nghiệm thu nhúng §7.3. Đây **không phải** tuyên bố production Pass: VM Linux, HTTPS/domain/cert thật, air-gap, upgrade/rollback, SaaS 2-tenant/9-plugin container và full backend suite vẫn **Not Run/Blocked** theo `CONF-S20-001` 1.2 §4.3.
+
+| Kết quả (1.3) | Giá trị |
+| :--- | :--- |
+| Cài sạch | `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"` → **exit 0, 73 s**; 4/4 container healthy, `RestartCount=0`; web `/healthz` 200, backend `/q/health/ready` 200; setup `READY`, 9/9 plugin ACTIVE |
+| First-run / login | 1 BUSINESS + 1 TENANT_ADMIN `admin@example.com`; login 200 `AUTH_LOGIN_SUCCESS`; context `SINGLE_COMPANY` 200; business/personal 403 đúng mã + audit; rerun **exit 0, 5 s**, `SECRETS_UNCHANGED=YES` |
+| Plugin asset (API) | 9/9 `main.js` **200**, `application/javascript; charset=utf-8`, 636.095–3.216.788 byte; URI 4.374–4.409; **0 414** |
+| Browser Desktop 1280×800 | 9/9 plugin render qua `/apps/<key>`; không `PLUGIN_HOST_UNAVAILABLE`; 0 pageerror; **0 console.error**; 9 ảnh full viewport |
+| Browser Mobile 390×844 | Catalog render; `scrollWidth = innerWidth = 390` → overflow **0**; 0 console.error/pageerror; 1 ảnh |
+| Log redaction | Web: `plugin_token=` **0**, `eyJ` **0**, `buffered to a temporary file` **0**; access log chỉ path; backend: 0 token/JWT |
+| Test backend | **7/7 Pass** trên PostgreSQL 16.16 + Redis 7.2 thật (`AccountTenantIsolationApiTest` 4, `PluginMigrationExecutorTest` 2, `OnpremOptionalPluginInstallTest` 1); không H2 |
+| Bug | `BUG-324` **Done (QA)**; **0 bug Critical/High/Medium/Low mở**; observation by design/Low ngoài D4 ghi §8.3 (employee 404, touch target mobile pre-existing) |
+| Ảnh nghiệm thu | 11 PNG trong `08_testing/evidence/sprint_20_d4/`, nhúng đầy đủ tại §7.3 |
+
+**Bằng chứng chính:** `logs/s20qa4/` (gitignored) — `install-local.log`, `install-timing.txt`, `stack-status.txt`, `health-ready.json`, `setup-status.json`, `sql-*.txt`, `api-retest.json`, `browser-retest.json`, `browser-retest-clean-install.json`, `browser-retest-with-employee-profile.json`, `web-container.log`, `backend-container.log`, `log-redaction.txt`, `secret-leak-scan.json`, `check-distribution.log`, `backend-test-d4.log`, `compose-config-*.yml`, `doctor.json`, `backup*.log`.
 
 ### 1.2. Retest D3 — TR 1.2 (2026-12-08)
 
@@ -70,6 +90,23 @@ Lần chạy 1.0 (cùng baseline `8281238e` + working tree, trước D2) kết q
 | Baseline/build đã kiểm | `8281238e` + working tree D2; rebuild Core + 9 plugin + `fast-jar`; guard OK; image `openerp-backend-onprem:qa2` (glibc) / `openerp-web-onprem:1.0.0`; `web:build` exit 0 |
 
 ## 2. Phạm vi và truy vết AC
+
+### 2.0. Truy vết AC — retest D4 (TR 1.3)
+
+| AC | LAS / flow D4 | Kết quả 1.3 (D4) | Bằng chứng 1.3 |
+| :--- | :--- | :--- | :--- |
+| AC-S20-01 | LAS-01, LAS-06 / F-13 | **Pass local** — một lệnh cài từ sạch exit 0/73 s; rerun 5 s `SECRETS_UNCHANGED=YES`; preflight local/âm **kế thừa D3** (D4 không đổi installer/preflight), VM Linux ≤15 phút **Not Run** | `install-local.log`, `install-timing.txt`, `install-rerun.log`; TR 1.2 LAS-06 |
+| AC-S20-02 | LAS-01, LAS-02 / F-13 | **Pass local** — 4/4 container healthy, RestartCount=0; web `/healthz` 200; backend `/q/health/ready` 200 (DB/Redis/gRPC UP); 0 dịch vụ nặng/plugin container; đo 10 phút trên VM **Not Run** | `stack-status.txt`, `health-ready.json`, `web-http.txt`, `compose-config-default.yml` |
+| AC-S20-03 | — | **Not Run** — không đo 25 phiên/RSS/swap trên 8 vCPU/16 GiB | — |
+| AC-S20-04 | LAS-03 / F-13 | **Pass local API/UI smoke** — 1 BUSINESS + 1 TENANT_ADMIN; login UI/API 200; setup `READY`; browser đăng nhập được và mở plugin; empty-state dashboard Desktop/Mobile riêng **Not Run** | `sql-tenants.txt`, `sql-users.txt`, `setup-status.json`, `api-retest.json`, `desktop-00-after-login.png` |
+| AC-S20-05 | LAS-04 / F-13 | **Pass local API** — context `single_company=true`; business/personal 403 đúng mã; audit `DENIED` actor admin; support mode/switcher browser **Not Run** (không đổi D4) | `api-retest.json`, `sql-audit-after-firstrun.txt`; TR 1.2 |
+| AC-S20-06 | LAS-05 / F-13 | **Pass local UI/API** — 9/9 plugin inventory ACTIVE; 9/9 asset 200 (không 414); browser 9/9 render, không `PLUGIN_HOST_UNAVAILABLE`, 0 console.error; catalog/form/workflow **E2E nghiệp vụ** (tạo/sửa/submit/approve) **Not Run** trong D4 | `api-retest.json`, `browser-retest.json`, §7.3; BUG-324 |
+| AC-S20-07 | LAS-01, LAS-07 / F-13 | **Pass local artifact/secret** — 20 secret runtime 0 leak trong inspect/`.env`/install log/web/backend log; 0 PEM/default trong image; `check-distribution: OK`; file mode Linux/rotate **Not Run** | `secret-leak-scan.json`, `image-secret-scan.txt`, `check-distribution.log` |
+| AC-S20-08 | — | **Not Run** — chỉ compose `--profile tls config` exit 0; HTTPS/domain/cert/renew thật chưa test | `compose-config-tls.yml` |
+| AC-S20-09 | LAS-07 / F-13 | **Pass local smoke** — backup `.enc` 136.656 B, verify `files=3 app=1.0.0 flyway=10.3.4`; tamper/restore DB tách **kế thừa D3** (D4 không đổi backup/restore), restore máy sạch **Not Run** | `backup.log`, `backup-verify.log`; TR 1.2 LAS-07 |
+| AC-S20-10 | — | **Not Run** — chưa có bundle N-1/N, upgrade/rollback/RTO | — |
+| AC-S20-11 | — | **Not Run** — D4 không chạy lại air-gap; cơ chế bundle kế thừa D2/D3 | — |
+| AC-S20-12 | LAS-07, LAS-08 / F-13 | **Pass local** — doctor exit 0, flyway 10.3.4, 0 secret/PII; compose 4/5 service exit 0; 7/7 test backend PG/Redis thật; mobile 390×844 Pass; SaaS 9-plugin/2-tenant và full suite **Not Run** | `doctor.json`, `compose-config-*.yml`, `backend-test-d4.log`, §7.3 |
 
 ### 2.1. Truy vết AC — retest D3 (TR 1.2)
 
@@ -133,6 +170,18 @@ Chỉ ghi Pass khi có baseline, actual/expected và log tương ứng. Not Run/
 - **Test backend:** `mvn -f src/backend/pom.xml test -Dtest=OnpremOptionalPluginInstallTest,PluginMigrationExecutorTest,AccountTenantIsolationApiTest` với PostgreSQL 16.16/Redis 7.2 tạm `qa3-test-postgres`/`qa3-test-redis` và override URL/port test 18081/19001; kết quả 7/7 Pass. Lần chạy đầu trên `openerp_test` dev bị tiến trình Maven khác chiếm 8081/9001, được giữ trong `backend-test-targeted.log` và không tính là lỗi sản phẩm.
 - **Dữ liệu:** DB `openerp` sạch trên stack onprem; DB `openerp_prefirst_qa3` cho kịch bản trước first-run (drop sau test); DB `openerp_restore_qa3` cho restore; không dùng dữ liệu production.
 - **Evidence:** toàn bộ trong `logs/s20qa3/` (gitignored), không chép giá trị secret.
+
+### 3.3. Retest D4 — môi trường và lệnh (TR 1.3, 2026-12-08)
+
+- **Baseline:** `feature/sprint-20-one-click-onprem` `558ac9f1` + working tree D4 chưa commit (4 file cấu hình; `git status` dirty); QA không commit/push, không sửa source nghiệp vụ.
+- **Dọn trước test:** `docker compose -p openerp-onprem -f deployments/onprem/docker-compose.onprem.yml down -v`; xoá volume `openerp-onprem-*` còn lại và `deployments/onprem/runtime`; xác nhận dev infra `openerp-postgres-primary`/`openerp-redis`/`openerp-kafka` vẫn Up.
+- **Image:** `openerp-backend-onprem:1.0.0` id `sha256:0f90a2ac936f…`; `openerp-web-onprem:1.0.0` id `sha256:e6a21274621a…`; QA tự kiểm bên trong: JAR có `quarkus.http.limits.max-initial-line-length=16384`; nginx có `client_header_buffer_size 16k`, `large_client_header_buffers 4 16k`, `log_format openerp_main`, `proxy_max_temp_file_size 0`.
+- **Lệnh cài chính (đúng tài liệu, không `--fresh`):** `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"`; exit 0, 73 s; out mặc định `deployments/onprem/runtime`.
+- **Rerun idempotent:** cùng lệnh, không `--fresh` → exit 0, 5 s; SHA-256 toàn bộ secret trước/sau giống nhau (`SECRETS_UNCHANGED=YES`).
+- **Browser:** Python Playwright 1.62 + Chromium 151 headless; Desktop 1280×800, Mobile 390×844; script `logs/s20qa4/browser-retest.py` và `mobile-content-shot.py`; login `#auth-login-email`/`#auth-login-password`/`#auth-login-submit`; route `/apps/<pluginKey>` (redirect `/settings/apps/<pluginKey>`); theo dõi response `**/api/v1/plugins/runtime/**/main.js*` + `styles.css`, console error, pageerror; ảnh full viewport.
+- **Dữ liệu:** sau cài sạch 1 BUSINESS `open-erp` + 1 TENANT_ADMIN; QA tạo 1 hồ sơ employee `EMP-QA-D4` liên kết admin qua API trước lần chạy browser chính thức (để loại trừ 404 self-profile by design); lần chạy clean-install trước setup vẫn được lưu trong `browser-retest-clean-install.json`.
+- **Test backend:** `mvn -f src/backend/pom.xml test -Dtest=OnpremOptionalPluginInstallTest,PluginMigrationExecutorTest,AccountTenantIsolationApiTest` với DB sạch `openerp_qa_s20_d4` + read DB `openerp_qa_s20_d4_read`, Redis DB 2, test port 18081/19001; PostgreSQL 16.16/Redis 7.2 thật; không H2.
+- **Evidence:** `logs/s20qa4/` (gitignored), không chép giá trị secret/token.
 
 ## 4. Kiểm thử theo luồng sử dụng (1.0 baseline — lịch sử)
 
@@ -430,6 +479,37 @@ Bảng dưới tóm tắt lần chạy lại độc lập 1.1; actual/expected 1
 | 10 | Test backend PostgreSQL/Redis thật | 7/7 Pass, không H2 | 7/7 Pass trên PG 16.16/Redis 7.2 tạm; 0 H2 | Pass |
 | 11 | VM Linux/HTTPS/air-gap/upgrade/SaaS | Pass theo AC gốc | Không có môi trường; **Not Run/Blocked** | Not Run |
 
+## 4C. Retest D4 (TR 1.3) — actual/expected theo flow
+
+### F-13 — Cài sạch D4, first-run, 9/9 plugin qua browser, mobile, log redaction
+
+| Thuộc tính | Giá trị |
+| :--- | :--- |
+| Actor / mục tiêu | Operator + QA / cài lại từ sạch bằng một lệnh, đăng nhập và mở đủ 9 plugin trên UI thật, xác nhận BUG-324 đã hết |
+| Tiền điều kiện | Không container/volume/runtime onprem; image D4 `openerp-backend-onprem:1.0.0` + `openerp-web-onprem:1.0.0`; dev infra giữ nguyên; Playwright Chromium |
+| AC / LAS liên quan | AC-S20-01/02/04/05/06/07/09/12; LAS-01…LAS-08 (phần liên quan) |
+| Kết quả | **Pass** |
+
+| # | Thao tác | Kỳ vọng | Thực tế | Kết quả |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `docker compose -p openerp-onprem -f deployments/onprem/docker-compose.onprem.yml down -v`; xoá volume/runtime onprem; kiểm dev infra | 0 container/volume/runtime onprem; dev infra nguyên | 0 container onprem; volume `openerp-onprem-*` đã xoá; `openerp-postgres-primary`/`openerp-redis`/`openerp-kafka` vẫn Up | Pass |
+| 2 | `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"` | Exit 0; stack healthy; web local | **Exit 0, 73 s**; 4/4 healthy; web `/healthz` 200; backend health 200 (DB/Redis/gRPC UP); setup `READY` 9/9 | Pass |
+| 3 | SQL first-run + login admin | 1 BUSINESS + 1 TENANT_ADMIN; login 200 | 1 BUSINESS ACTIVE + 1 SYSTEM; `admin@example.com` TENANT_ADMIN ACTIVE; login 200 `AUTH_LOGIN_SUCCESS` | Pass |
+| 4 | Context + register business/personal + audit | Context 200; 403 đúng mã; audit | `SINGLE_COMPANY`, `single_company=true`; 403 `DEPLOYMENT_SECOND_TENANT_FORBIDDEN`/`PERSONAL_TENANT_DISABLED`; audit `DENIED` actor admin | Pass |
+| 5 | Inventory/ledger/schema | 9/9 ACTIVE, schema có bảng | Inventory 9/9 ACTIVE; ledger business 9 ACTIVE; 9 schema `tenant_5eb77ef0_*` có 3–22 bảng | Pass |
+| 6 | Rerun installer không `--fresh`; so SHA-256 secret | Idempotent; secret không đổi | Exit 0, 5 s; `SECRETS_UNCHANGED=YES`; login/inventory vẫn Pass; không trùng tenant | Pass |
+| 7 | API asset matrix 9 plugin với token thật | 200, không 414 | 9/9 **200** (`application/javascript`), 636.095–3.216.788 B; URI 4.374–4.409; **0 414** | Pass |
+| 8 | Browser Desktop 1280×800: login qua `#auth-login-*`, mở `/apps/<key>` đủ 9 plugin | 9/9 render; asset 200; 0 console.error/pageerror; không `PLUGIN_HOST_UNAVAILABLE` | 9/9 render (custom element `op-*-app`, shadow DOM employee); asset + styles 200; **0 console.error**, 0 pageerror; không còn text `Plugin không khả dụng`; 9 ảnh full viewport | Pass |
+| 9 | Browser Mobile 390×844: login + catalog | Overflow 0; 0 console.error; ảnh | Catalog render; `scrollWidth = innerWidth = 390` → overflow **0**; 0 console.error/pageerror; 1 ảnh | Pass |
+| 10 | `docker logs` web/backend sau browse; `nginx -T` | 0 token/JWT; access log path-only; buffer 16k | Web `plugin_token=` **0**, `eyJ` **0**, temp-file warning **0**; access log chỉ path; backend 0 token/JWT; nginx có `client_header_buffer_size 16k`, `large_client_header_buffers 4 16k`, `log_format openerp_main`, `access_log /dev/stdout openerp_main` | Pass |
+| 11 | `docker inspect`/`.env`/install log; image scan; `check-distribution` | 0 secret/PEM/default | 20 secret runtime: 0 occurrence ở cả 5 nguồn; image 0 PEM/default; guard `OK sha256=b0bd90627a478757` | Pass |
+| 12 | Test backend mục tiêu trên PostgreSQL/Redis thật | 7/7 Pass, không H2 | 7/7 Pass (4+2+1), 0 fail/error/skip; DB sạch `openerp_qa_s20_d4`, Redis DB 2; 0 H2 | Pass |
+| 13 | Quan sát console employee trên tenant sạch chưa có hồ sơ | Không lỗi host; empty state | 1 console network entry `404 EMPLOYEE_PROFILE_NOT_FOUND` (by design DES-S07), plugin vẫn render; sau khi liên kết `EMP-QA-D4`, `/me` 200 và **0 console.error** | Observation (Low, ngoài BUG-324) |
+
+**Actual/expected BUG-324:** trước D4 asset 414 → UI `PLUGIN_HOST_UNAVAILABLE`; sau D4 asset 200 → UI render 9/9, log sạch. Không còn 414/`PLUGIN_HOST_UNAVAILABLE` trên cài sạch.
+
+**Ảnh nghiệm thu:** xem §7.3 (11 ảnh full viewport được nhúng).
+
 ## 5. Defect phát hiện
 
 ### 5.1. Retest D3 (TR 1.2)
@@ -443,6 +523,14 @@ Bảng dưới tóm tắt lần chạy lại độc lập 1.1; actual/expected 1
 | [BUG-323](../07_items/BUG-323_onprem_prefirstrun_denial_not_audited.md) | Low | Denial tenant thứ hai trước first-run không audit | DB sạch trước first-run: 2 denial 403 + 2 audit `DENIED` actor SYSTEM `system@openerp.local`; sau first-run audit actor admin | **Done (QA)** |
 
 **Không có bug Critical/High mới trong D3.** Các bug 1.0/1.1 đã Done (QA) trước đó vẫn giữ nguyên.
+
+### 5.2. Retest D4 (TR 1.3)
+
+| ID | Severity | Mô tả | Kết quả retest 1.3 (D4 actual) | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- |
+| [BUG-324](../07_items/BUG-324_plugin_runtime_414_long_plugin_token.md) | High | Asset plugin runtime 414 do `plugin_token` JWT 4.303–4.323 ký tự > `max-initial-line-length` 4.096; UI `PLUGIN_HOST_UNAVAILABLE` | Cài sạch exit 0/73 s; 9/9 asset 200 (URI 4.374–4.409); browser 9/9 render; 0 414/`PLUGIN_HOST_UNAVAILABLE`/pageerror/console.error; mobile overflow 0; log 0 token/JWT; 7/7 test backend PG/Redis | **Done (QA)** |
+
+**Không có bug Critical/High mới trong D4.** Observation Low (không tạo file bug vì chưa có ID PM): admin chưa liên kết hồ sơ nhân viên nhận 404 `EMPLOYEE_PROFILE_NOT_FOUND` by design khi plugin employee gọi `/me`; Chromium ghi 1 console network entry ở lần clean-install trước setup. Không liên quan 414; plugin xử lý empty state và 0 console.error sau khi liên kết hồ sơ. Đề nghị PM cân nhắc bug riêng nếu muốn loại console noise.
 
 ### 5.0. Defect phát hiện 1.0/1.1 (giữ lịch sử)
 
@@ -536,9 +624,26 @@ Không đóng Sprint khi còn Critical/High. Giữ lịch sử Fail/Blocked cũ 
 | Bảo mật | Quét secret/`docker inspect`/image/mode/PID 1 | 20 secret: 0 leak; 0 PEM/default; PID 1 UID 10001; staged 0600; host 644 | `secret-*.txt`, `image-*.txt`, `backend-pid1-user.txt` |
 | Stable ID | `grep 'id="core-setup-*'`, `core-forbidden-*` | Có `#id` ổn định; browser runtime Not Run | `stable-ids-source.txt` |
 
+### 6.3. Retest D4 (TR 1.3) — kiểm chứng bổ trợ
+
+| Hạng mục | Lệnh/cách chạy | Kết quả 1.3 | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| Cài sạch một lệnh | `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"` | Exit 0, 73 s; 4/4 healthy; web/backend 200; 9/9 plugin | `logs/s20qa4/install-local.log`, `install-timing.txt` |
+| Rerun idempotent | Cùng lệnh, không `--fresh`; so SHA-256 secret | Exit 0, 5 s; `SECRETS_UNCHANGED=YES` | `install-rerun.log`, `secrets-*-rerun.txt` |
+| First-run/login/context | SQL + `/api/v1/setup/status` + `/auth/login` + `/deployment/context` | 1 BUSINESS + 1 TENANT_ADMIN; login 200; context single-company; 403 business/personal + audit | `sql-*.txt`, `setup-status.json`, `api-retest.json` |
+| Asset matrix API | `logs/s20qa4/api-retest.mjs` (login + session-token + asset 9 plugin) | 9/9 asset 200; 0 414; content-type JS đúng; URI 4.374–4.409 | `api-retest.json` |
+| Browser Desktop | Playwright Chromium 1280×800; login `#auth-login-*`; `/apps/<key>` 9 plugin; response `**/runtime/**/main.js*` + `styles.css`; console/pageerror | 9/9 render; 9/9 main.js 200; 0 console.error/pageerror; không `PLUGIN_HOST_UNAVAILABLE` | `browser-retest.json`, `browser-retest-with-employee-profile.json`, ảnh §7.3 |
+| Browser clean-install (trước setup) | Cùng script trước khi liên kết hồ sơ employee | 9/9 render/asset 200; 1 console entry 404 `EMPLOYEE_PROFILE_NOT_FOUND` by design ở employee | `browser-retest-clean-install.json`, `diagnose-employee.json`; observation §8.3 |
+| Mobile 390×844 | Playwright Chromium; login + catalog; đo overflow | Overflow 0; 0 console.error/pageerror; ảnh content | `mobile-content-shot.json`, ảnh §7.3 |
+| Log redaction | `docker logs` web/backend; `nginx -T`; grep `plugin_token=`/`eyJ`/temp-file | 0/0/0 web; 0/0 backend; access log path-only; buffer/log_format đúng | `web-container.log`, `backend-container.log`, `log-redaction.txt` |
+| Secret/artifact | `security-scan.mjs` trên inspect/`.env`/install log/container log; image scan; `check-distribution` | 0 secret occurrence; 0 PEM/default; guard OK `sha256=b0bd90627a478757` | `secret-leak-scan.json`, `image-secret-scan.txt`, `check-distribution.log` |
+| Doctor/compose/backup | `doctor.mjs`; `docker compose config` default+TLS; `backup.mjs backup/verify` | Doctor exit 0, flyway 10.3.4, 0 secret/PII; compose 4/5 service exit 0; backup 136.656 B verify OK | `doctor.json`, `compose-config-*.yml`, `backup*.log` |
+| Test backend | `mvn -f src/backend/pom.xml test -Dtest=OnpremOptionalPluginInstallTest,PluginMigrationExecutorTest,AccountTenantIsolationApiTest` với DB sạch + Redis DB 2, port 18081/19001 | **7/7 Pass**, 0 fail/error/skip; PostgreSQL 16.16/Redis 7.2 thật; 0 H2 | `backend-test-d4.log`, surefire 3 class |
+| H2 scan | grep `h2database`/`<artifactId>h2</artifactId>` trên pom | 0 | Không H2 |
+
 ## 7. Evidence index
 
-**Không có ảnh nghiệm thu.** Lý do 1.0: Sprint 20 chưa có UI first-run/single-company. D2 (1.1) đã thêm `/setup` (3 bước, route `?step=`), `/forbidden`, guard `single-company`/`registration-enabled` với `#id` ổn định (`core-setup-*`, `core-forbidden-*`) và `web:build` Pass, **nhưng phiên QA không có browser automation/VM** để mở UI Desktop 1280px+ và Mobile 390×844 (F5/Back/Forward, 0 `console.error`, overflow 0). Vì vậy các flow UI vẫn ghi `Blocked`; QA không tạo hoặc nhúng ảnh giả. Khi có browser/VM, QA phải chụp full viewport Desktop/Mobile, nhúng vào đúng flow và tăng version.
+**Ảnh nghiệm thu 1.3 (D4):** QA đã có browser automation (Python Playwright 1.62 + Chromium 151 headless) và chụp **11 ảnh full viewport** cho luồng cài sạch → login → 9 plugin Desktop 1280×800 + mobile 390×844. Toàn bộ ảnh nằm trong [`08_testing/evidence/sprint_20_d4/`](./evidence/sprint_20_d4/) và được **nhúng đầy đủ tại §7.3**; không có ảnh ngoài repo. Lịch sử 1.0/1.1/1.2 không có ảnh vì chưa có harness — giữ nguyên ghi chú cũ: 1.0/1.1/1.2 QA **không tạo ảnh giả**, các flow UI khi đó ghi `Blocked`/`Not Run`; D4 mới là lần đầu chạy browser thật.
 
 | Hạng mục | File/log (cục bộ, gitignored) | Flow | Nội dung |
 | :--- | :--- | :--- | :--- |
@@ -594,7 +699,7 @@ Không đóng Sprint khi còn Critical/High. Giữ lịch sử Fail/Blocked cũ 
 | 19 | `logs/s20qa2/web-build.log` | F-08 | `web:build` exit 0 |
 | 20 | `check-docs` output | F-09 | exit 0, 0 error (52/249/615) |
 
-Tất cả log trên là evidence cục bộ trong `logs/s20qa2/` (gitignored, không commit). Không có file ảnh nào trong `08_testing/evidence/`; không có ảnh được nhúng. 1.0 dùng `logs/sprint20-qa/` (mục trên).
+Tất cả log trên là evidence cục bộ trong `logs/s20qa2/` (gitignored, không commit). Tại thời điểm D2 **không có file ảnh nào** trong `08_testing/evidence/` và không có ảnh được nhúng; D4 (1.3) đã bổ sung 11 ảnh browser thật tại §7.3. 1.0 dùng `logs/sprint20-qa/` (mục trên).
 
 ### 7.2. Evidence retest D3 (TR 1.2) — `logs/s20qa3/` (gitignored)
 
@@ -623,7 +728,78 @@ Tất cả log trên là evidence cục bộ trong `logs/s20qa2/` (gitignored, k
 | 21 | `support-*.json`, `sql-support-audit.txt` | BUG-316 | Enable 200 / second 409 / disable 200 + audit |
 | 22 | `i18n-check.log`, `error-code-check.log` | LAS-08 | i18n parity OK; error-code 132 codes OK |
 
-**Ảnh nghiệm thu:** D3 không có browser automation (không Playwright/Puppeteer trong repo; chỉ có Chrome/Edge cài sẵn nhưng không có harness). QA **không tạo ảnh giả**; các flow UI Desktop/Mobile ghi `Not Run`. Khi có harness, QA phải chụp full viewport Desktop/Mobile, nhúng vào đúng flow và tăng version.
+**Ảnh nghiệm thu D3 (lịch sử):** D3 không có browser automation (không Playwright/Puppeteer trong repo; chỉ có Chrome/Edge cài sẵn nhưng không có harness). QA **không tạo ảnh giả**; các flow UI Desktop/Mobile khi đó ghi `Not Run`. D4 mới chụp browser thật; xem §7.3.
+
+### 7.3. Ảnh nghiệm thu D4 — browser Chromium thật (nhúng toàn bộ)
+
+Ảnh chụp **full viewport** (không full-page) trên `http://localhost:8080`, baseline `558ac9f1` + working tree D4, stack cài sạch ngày 2026-12-08; browser Chromium 151 headless. Không có token/JWT trong ảnh.
+
+**Desktop 1280×800 — đăng nhập và 9/9 plugin:**
+
+![Desktop 1280×800 — dashboard sau đăng nhập admin@example.com, chứng minh login UI thành công](evidence/sprint_20_d4/desktop-00-after-login.png)
+
+*Caption: Sau đăng nhập qua `#auth-login-email`/`#auth-login-password`/`#auth-login-submit`, app điều hướng vào dashboard tenant `Open ERP` (role `TENANT_ADMIN`).*
+
+![Desktop 1280×800 — plugin Catalog render danh mục hệ thống, asset runtime 200](evidence/sprint_20_d4/desktop-01-catalog.png)
+
+*Caption: `catalog` — màn hình Danh mục render đầy đủ; `main.js` 200 (796.608 B), `styles.css` 200; 0 console.error.*
+
+![Desktop 1280×800 — plugin Cơ cấu tổ chức render sơ đồ và danh mục chi nhánh](evidence/sprint_20_d4/desktop-02-org-structure.png)
+
+*Caption: `org-structure` — Cơ cấu tổ chức render; `main.js` 200 (700.601 B); 0 console.error.*
+
+![Desktop 1280×800 — plugin Nhân sự render không gian nhân sự với hồ sơ admin đã liên kết](evidence/sprint_20_d4/desktop-03-employee.png)
+
+*Caption: `employee` — Nhân sự render (shadow DOM, `op-employee-app`); hồ sơ `EMP-QA-D4` liên kết admin để loại trừ 404 self-profile by design; `main.js` 200; 0 console.error.*
+
+![Desktop 1280×800 — plugin Biểu mẫu động render danh sách biểu mẫu](evidence/sprint_20_d4/desktop-04-form.png)
+
+*Caption: `form` — Biểu mẫu động render; `main.js` 200 (882.077 B); 0 console.error.*
+
+![Desktop 1280×800 — plugin Quy trình phê duyệt render không gian quy trình](evidence/sprint_20_d4/desktop-05-workflow.png)
+
+*Caption: `workflow` — Quy trình phê duyệt render; `main.js` 200 (716.446 B); 0 console.error.*
+
+![Desktop 1280×800 — plugin Chấm công và Bảng công render màn hình chấm công](evidence/sprint_20_d4/desktop-06-attendance.png)
+
+*Caption: `attendance` — Chấm công & Bảng công render; `main.js` 200 (972.190 B); 0 console.error.*
+
+![Desktop 1280×800 — plugin Thiết kế và Kết xuất tài liệu render kho mẫu](evidence/sprint_20_d4/desktop-07-document-template.png)
+
+*Caption: `document-template` — Thiết kế & Kết xuất tài liệu render 2 mẫu; `main.js` 200 (1.026.118 B); 0 console.error.*
+
+![Desktop 1280×800 — plugin Thông báo trong ứng dụng render hộp thư trống](evidence/sprint_20_d4/desktop-08-in-app-notification.png)
+
+*Caption: `in-app-notification` — Thông báo render trạng thái "Chưa có thông báo"; `main.js` 200 (636.095 B); 0 console.error.*
+
+![Desktop 1280×800 — plugin Office WebApp render màn hình mở tệp Word/Excel/PowerPoint/PDF](evidence/sprint_20_d4/desktop-09-office-webapp.png)
+
+*Caption: `office-webapp` — Office WebApp render đầy đủ; `main.js` 200 (3.216.788 B); 0 console.error.*
+
+**Mobile 390×844 — login + plugin Catalog:**
+
+![Mobile 390×844 — plugin Catalog render, overflow 0, 0 console.error](evidence/sprint_20_d4/mobile-390x844-catalog.png)
+
+*Caption: Mobile emulation 390×844; plugin Catalog render sau khi cuộn vùng nội dung; `documentElement.scrollWidth = innerWidth = 390` (overflow 0), 0 console.error/pageerror.*
+
+**Tổng:** 11 ảnh full viewport, tất cả nhúng trong TR; không ảnh ngoài repo.
+
+### 7.4. Evidence retest D4 — `logs/s20qa4/` (gitignored)
+
+| # | File/log | Flow/LAS | Nội dung |
+| :--- | :--- | :--- | :--- |
+| 1 | `pre-clean-state.txt`, `cleanup.log`, `volumes-after-down.txt`, `stack-status.txt` | LAS-01/02 | Dọn riêng stack/volume onprem; 4/4 healthy, RestartCount=0; dev infra nguyên |
+| 2 | `install-local.log`, `install-timing.txt`, `install-rerun.log`, `install-rerun-timing.txt`, `secrets-*-rerun.txt` | LAS-01/02/03 | Cài sạch exit 0/73 s; rerun exit 0/5 s; secret unchanged |
+| 3 | `web-http.txt`, `health-ready.json`, `setup-status.json`, `sql-tenants.txt`, `sql-users.txt` | LAS-02/03 | Web/backend 200; setup READY; 1 BUSINESS + 1 TENANT_ADMIN |
+| 4 | `api-retest.json` (login/context/register) + `sql-audit-after-firstrun.txt` | LAS-04 | Context `SINGLE_COMPANY`; business/personal 403; audit `DENIED` actor admin |
+| 5 | `sql-plugin-ledger.txt`, `sql-plugin-ledger-detail.txt`, `sql-plugin-schemas.txt` | LAS-05 | 9 plugin business ACTIVE; 9 schema có 3–22 bảng |
+| 6 | `api-retest.json`, `api-retest-after-rerun.stdout.txt` | LAS-05/BUG-324 | 9/9 asset 200; 0 414; URI 4.374–4.409; inventory 9/9 |
+| 7 | `browser-retest.json`, `browser-retest-with-employee-profile.json`, `browser-retest-clean-install.json`, `diagnose-employee.json`, `employee-linked-check.json` | LAS-05/AC-S20-06 | 9/9 render; asset 200; 0 console/pageerror; observation employee 404 by design |
+| 8 | `mobile-content-shot.json` | LAS-05 | Mobile 390×844; overflow 0; 0 console.error |
+| 9 | `web-container.log`, `backend-container.log`, `log-redaction.txt` | AC-S20-07 | 0 `plugin_token=`/`eyJ`/temp-file; access log path-only |
+| 10 | `secret-leak-scan.json`, `image-secret-scan.txt`, `check-distribution.log` | AC-S20-07 | 0 secret leak; 0 PEM/default; guard OK |
+| 11 | `doctor.json`, `doctor.log`, `compose-config-default.yml`, `compose-config-tls.yml`, `backup.log`, `backup-verify.log` | LAS-07/08 | Doctor 10.3.4; compose 4/5; backup/verify OK |
+| 12 | `backend-test-d4.log` + surefire 3 class | AC-S20-12 | 7/7 Pass trên PG/Redis thật; không H2 |
 
 ## 8. Rủi ro tồn đọng và giới hạn
 
@@ -650,15 +826,29 @@ Tất cả log trên là evidence cục bộ trong `logs/s20qa2/` (gitignored, k
 7. **Flaky:** BUG-320 phụ thuộc byte ngẫu nhiên (~25%); cần test vòng lặp ≥20 lần để xác nhận sửa dứt điểm. BUG-321 cần test cài cả 4 plugin tùy chọn, không chỉ attendance.
 8. **Không có ảnh:** xem mục 7; không tạo ảnh giả. Điều này giới hạn nghiệm thu UI cho tới khi có browser/VM.
 
+### 8.3. Rủi ro/giới hạn 1.3 (D4)
+
+1. **Không còn Critical/High mở.** `BUG-324` High đã **Done (QA)**; các bug cũ `BUG-316/320/321/322/323` vẫn Done (QA). Observation Low `EMPLOYEE_PROFILE_NOT_FOUND` (by design) không phải bug Critical/High và không chặn BUG-324.
+2. **Employee console noise trên tenant sạch:** admin chưa liên kết hồ sơ nhân viên sẽ thấy 1 `console.error` network `404 EMPLOYEE_PROFILE_NOT_FOUND` khi mở plugin employee; đây là hành vi thiết kế DES-S07 (plugin xử lý empty state). Lần chạy chính thức của D4 đã liên kết hồ sơ `EMP-QA-D4` nên 0 console.error; lần chạy clean-install trước setup được giữ trong `browser-retest-clean-install.json`. Đề nghị PM cân nhắc bug Low riêng nếu muốn loại console noise.
+3. **Token vẫn nằm trong URL:** D4 chỉ nâng giới hạn request line/buffer và redact log; `plugin_token` JWT ~4,3 KB vẫn trong query string. Biên 16 KiB ≈ 3,7 lần URI 4,4 KB; nếu permission set tăng mạnh có thể vượt lại. Backlog token ngắn/opaque giữ nguyên.
+4. **Phạm vi nghiệm thu local, không phải production:** AC-S20-03 (RAM/25 phiên), AC-S20-08 (HTTPS/domain/cert thật), AC-S20-10 (upgrade/rollback), AC-S20-11 (air-gap) và AC-S20-12 phần SaaS 9-plugin/2-tenant vẫn **Not Run/Blocked** theo `CONF-S20-001` 1.2 §4.3. Không tuyên bố production Pass.
+5. **Browser mới kiểm phạm vi BUG-324:** 9/9 plugin render + asset 200 + console/pageerror + mobile overflow; **chưa** kiểm F5/Back/Forward sâu, theme sáng/tối, i18n vi/en, context menu, table filter/sort/page hay CRUD nghiệp vụ catalog/form/workflow trong D4. Các mục này vẫn là backlog UI hardening.
+6. **Backend test mục tiêu:** 7/7 Pass (3 class) trên PostgreSQL/Redis thật; **full suite** và `PluginLifecycleApiTest` không chạy trong D4 (file surefire `PluginLifecycleApiTest.txt` còn từ lần trước, không tính vào kết quả 1.3). Không H2.
+7. **Image/rebuild:** QA dùng image D4 Developer đã build nhưng **tự xác minh** nội dung: backend JAR có `max-initial-line-length=16384`; web image có buffer 16k + `log_format openerp_main`; `check-distribution` OK. QA không rebuild lại image từ source trong phiên này; nếu source thay đổi sau D4 phải rebuild.
+8. **File mode Linux/rotate:** host Windows; mode 0600/owner root trên Linux và rotate rehearsal vẫn **Not Run** (kế thừa D3).
+9. **Secret:** TR/bug chỉ ghi đường dẫn, hash, số lần xuất hiện; 20 secret runtime 0 occurrence trong inspect/`.env`/install log/container log. Không ghi giá trị token/JWT/mật khẩu vào TR, log commit hay ảnh.
+10. **Mobile touch target/stable ID (pre-existing, ngoài D4):** đo tại 390×844 thấy nút "Thu gọn menu" 28×28 (không có `id`), nút toolbar catalog (`#catalog-admin-import-export`, `#catalog-admin-type-create`, `#catalog-admin-item-create`) cao 24,7 px và nút "Thao tác khác" 16×20 px — dưới chuẩn touch target ≥40 px. Đây là UI catalog/settings có từ trước, D4 không sửa; mobile D4 vẫn Pass theo tiêu chí overflow 0/0 console.error/ảnh, nhưng đề nghị PM đưa vào backlog UI hardening (touch target + stable ID cho nút thu gọn menu).
+
 ## 9. Sign-off
 
 | Vai trò | Kết quả | Người/ngày | Nguồn/baseline |
 | :--- | :--- | :--- | :--- |
-| QA sign-off | **PASS — local acceptance scope (D3)** | `sdlc-qa` / 2026-12-08 | TR-S20-001 1.2; `86198b68` + working tree D3; LAS-01…LAS-08 Pass; 0 Critical/High; `BUG-316/320/321/322/323` Done (QA) |
-| PM DoD | Pending | PM / — | `REV-S20-001`/`REV-S20-002`; cần đối soát TR 1.2 và backlog production hardening |
+| QA sign-off 1.3 (D4) | **PASS — local acceptance scope (D4)** | `sdlc-qa` / 2026-12-08 | TR-S20-001 1.3; `558ac9f1` + working tree D4; cài sạch exit 0/73 s; 4/4 healthy; first-run 1/1; login 200; 9/9 plugin ACTIVE; browser 9/9 render + asset 200 + 0 414 + 0 console.error; mobile overflow 0; log 0 token/JWT; 7/7 test PG/Redis; `BUG-324` Done (QA); 0 Critical/High |
+| QA sign-off 1.2 (D3, lịch sử) | **PASS — local acceptance scope (D3)** | `sdlc-qa` / 2026-12-08 | TR-S20-001 1.2; `86198b68` + working tree D3; LAS-01…LAS-08 Pass; 0 Critical/High; `BUG-316/320/321/322/323` Done (QA) |
+| PM DoD | Pending | PM / — | `REV-S20-001` 1.4 REOPENED; cần đối soát TR 1.3 + BUG-324 Done và quyết định đóng sprint/backlog production hardening |
 | Customer acceptance | Pending | Khách hàng / — | Chưa có; đây chỉ là nghiệm thu local theo `CONF-S20-001` 1.2 §4.3 |
 
-QA **sign-off phạm vi local D3** sau khi retest độc lập: một lệnh cài local chạy được, web `http://localhost:8080` 200, first-run 1 BUSINESS + 1 TENANT_ADMIN, login admin, chặn tenant thứ hai 403 + audit trước/sau first-run, 9/9 plugin ACTIVE, preflight local, backup/restore/doctor/compose smoke, docs và 7/7 test backend trên PostgreSQL/Redis thật. **Không** tuyên bố production Pass: VM Linux 8 vCPU/16 GiB, HTTPS/domain/cert thật, air-gap, upgrade/rollback, SaaS 2-tenant/9-plugin container và browser Desktop/Mobile vẫn `Not Run/Blocked` và là backlog production hardening. Lịch sử 1.1 vẫn giữ nguyên **FAIL/withheld**; mọi lần retest sau cập nhật cùng file này.
+QA **sign-off phạm vi local D4** sau retest độc lập BUG-324: dừng/xoá riêng stack onprem, cài lại một lệnh từ sạch (exit 0/73 s), 4/4 container healthy, first-run 1 BUSINESS + 1 TENANT_ADMIN, login UI/API 200, 9/9 plugin ACTIVE, **browser Chromium thật mở 9/9 plugin** với asset 200 (không 414), 0 `PLUGIN_HOST_UNAVAILABLE`, 0 console.error/pageerror, mobile 390×844 overflow 0, log redaction sạch và 7/7 test backend trên PostgreSQL/Redis thật. **Không** tuyên bố production Pass: VM Linux 8 vCPU/16 GiB, HTTPS/domain/cert thật, air-gap, upgrade/rollback, SaaS 2-tenant/9-plugin container, full backend suite và các kiểm UI sâu (F5/Back/Forward, theme, i18n, context menu, CRUD nghiệp vụ) vẫn `Not Run/Blocked` và là backlog hardening. Lịch sử 1.1 vẫn giữ nguyên **FAIL/withheld**; 1.2 giữ nguyên **PASS D3**; 1.3 là bản hiện hành; mọi lần retest sau cập nhật cùng file này.
 
 ## 10. Lịch sử phiên bản
 
@@ -667,3 +857,4 @@ QA **sign-off phạm vi local D3** sau khi retest độc lập: một lệnh cà
 | 1.0 | 2026-12-08 | `sdlc-qa` | `8281238e` + working tree Sprint 20 | Lần chạy đầu: build/runtime/installer/bundle/backup/doctor/RLS; tạo `TP-S20-001`; xác nhận BUG-311/312; tạo BUG-313…319 | **FAIL** — 0 AC Pass; 2 Critical + 6 High + 1 Medium open; sign-off withheld |
 | 1.1 | 2026-12-08 | `sdlc-qa` | `8281238e` + working tree D2; rebuild độc lập; image `openerp-backend-onprem:qa2` (glibc) | Retest D2 không dùng log Dev: build+guard, prod `*_FILE`, first-run/login, gate, backup/restore, doctor, DB-ahead, offline bundle, compose, `web:build`, check-docs. Đóng BUG-311/312/313/314/315/317/318/319; BUG-316 In Review; tạo BUG-320 (High), BUG-321 (High), BUG-322 (Medium), BUG-323 (Low) | **FAIL** — 2 High mới + 1 High In Review; AC VM/HTTPS/air-gap Blocked/Not Run; sign-off withheld |
 | 1.2 | 2026-12-08 | `sdlc-qa` | `86198b68` + working tree D3; rebuild độc lập Core+9 plugin+`fast-jar`; image `openerp-backend-onprem:1.0.0` (`sha256:06bab3b6…`); web image dùng lại | Retest D3 local theo CONF 1.2 §4.3: một lệnh cài 454 s exit 0; 4 container healthy; first-run 1/1; login; rerun idempotent; chặn tenant 403+audit trước/sau first-run; 9/9 plugin + schema + ad-hoc API; preflight dương/âm; backup/verify/tamper/restore; doctor; compose 4/5; docs/check-docs; 7/7 test PG/Redis thật. Đóng BUG-316/320/321/322/323; không bug mới | **PASS — local acceptance scope (D3)**; 0 Critical/High; VM/HTTPS/air-gap/upgrade/SaaS/browser Not Run |
+| 1.3 | 2026-12-08 | `sdlc-qa` | `feature/sprint-20-one-click-onprem` `558ac9f1` + working tree D4; image backend `0f90a2ac…` + web `e6a21274…`; Playwright Chromium 151 | Retest D4/BUG-324 độc lập: dọn riêng stack+volume+runtime, cài sạch exit 0/73 s, 4/4 healthy, first-run 1/1, login 200, 9/9 plugin ACTIVE, rerun 5 s secret unchanged; API 9/9 asset 200; browser 9/9 plugin render, 0 414/`PLUGIN_HOST_UNAVAILABLE`/console.error; mobile overflow 0; log redaction 0 token/JWT; doctor/compose/backup smoke; 7/7 test PG/Redis; 11 ảnh nhúng §7.3. BUG-324 Done (QA); observation Low employee 404 by design | **PASS — local acceptance scope (D4)**; 0 Critical/High; production/VM/HTTPS/air-gap/upgrade/SaaS/full suite Not Run |
