@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / sprint / severity / trạng thái | FEAT-69 / Sprint 20 / High / **In Progress — QA Fail 1.1** (QA retest TR-S20-001 1.1) |
+| ID / sprint / severity / trạng thái | FEAT-69 / Sprint 20 / High / **Done (QA — local acceptance 1.2; upgrade/rollback Not Run backlog)** |
 | Owner / reviewer / cập nhật | `sdlc-developer` / `sdlc-architect` + QA / 2026-12-07 |
 | Input / dependency | `CONF-S20-001` 1.1 (Q8, Q12, Q13); `ADR-S20-003` 1.0; `DES-ARCH-S20-001` §7; `DES-DB-S20-001` §5–6 / `FEAT-68` |
 
@@ -22,8 +22,8 @@ Là người vận hành on-premise, tôi muốn backup/restore có checksum và
 
 | ID/link file | Owner | depends_on | Write scope | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
-| [TASK-593](./TASK-593_onprem_backup_restore_checksum_encryption.md) | `sdlc-developer` | `FEAT-68`, `DES-DB-S20-001` | `deployments/onprem/**`, `scripts/onprem/**`, `src/backend/**` (backup metadata) | **In Review** |
-| [TASK-594](./TASK-594_onprem_upgrade_rollback_migration_guard_doctor.md) | `sdlc-developer` | `TASK-593`, `DES-DB-S20-001` §5 | `deployments/onprem/**`, `scripts/onprem/**`, `src/backend/**` (migration guard/doctor) | **Blocked — Partial** |
+| [TASK-593](./TASK-593_onprem_backup_restore_checksum_encryption.md) | `sdlc-developer` | `FEAT-68`, `DES-DB-S20-001` | `deployments/onprem/**`, `scripts/onprem/**`, `src/backend/**` (backup metadata) | **Done (QA — 1.2)** |
+| [TASK-594](./TASK-594_onprem_upgrade_rollback_migration_guard_doctor.md) | `sdlc-developer` | `TASK-593`, `DES-DB-S20-001` §5 | `deployments/onprem/**`, `scripts/onprem/**`, `src/backend/**` (migration guard/doctor) | **Done (QA — 1.2)** |
 
 ## 4. Bàn giao
 
@@ -32,3 +32,9 @@ CLI + runbook, manifest/checksum mẫu, log kiểm chứng positive/negative (ch
 ## QA
 
 - `TR-S20-001` **1.1** (2026-12-08): **FAIL** — QA sign-off withheld. AC-S20-09/10 Blocked/Not Run. Chi tiết tại `08_testing/02_TR-S20-001_sprint_20_qa.md`.
+
+## PM Gate — 2026-12-08 (D3)
+
+- QA canonical `TR-S20-001` 1.2 **PASS — local acceptance scope** theo `CONF-S20-001` 1.2 §4.3; LAS-01…LAS-08 Pass; **0 Critical/High/Medium/Low mở**.
+- Task con đã chuyển `Done (QA — 1.2)`; phần VM Linux/HTTPS thật/air-gap/upgrade/rollback/browser/SaaS ghi `Not Run` và chuyển backlog production hardening tại `REV-S20-001` 1.2 §3.
+- Sprint **Ready for Owner Acceptance**, **chưa đóng**; customer acceptance Pending.

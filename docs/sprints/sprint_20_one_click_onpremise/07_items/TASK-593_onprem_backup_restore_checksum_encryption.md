@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-593 / Task / Sprint 20 |
-| Severity / trạng thái | High / **In Progress — QA Fail 1.1** (QA retest TR-S20-001 1.1) |
+| Severity / trạng thái | High / **Done (QA — backup/restore smoke; clean-VM restore Not Run)** |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-architect` + QA |
 | Cập nhật / input version | 2026-12-07 / `CONF-S20-001` 1.1 (Q8, Q13); `ADR-S20-003` 1.0; `DES-DB-S20-001` §6 |
 | depends_on / blocks / parent | `FEAT-68`, `DES-DB-S20-001` / `TASK-594`, QA / [FEAT-69](./FEAT-69_onprem_backup_restore_upgrade_diagnostics.md) |

@@ -2,6 +2,7 @@ package com.vn9melody.openerp.modules.deployment.service;
 
 import com.vn9melody.openerp.core.enums.DeploymentMode;
 import com.vn9melody.openerp.modules.deployment.dto.FirstRunRequest;
+import com.vn9melody.openerp.modules.plugin.runtime.OnpremPluginCatalogSeeder;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
@@ -30,6 +31,9 @@ public class FirstRunBootstrap {
 
     @Inject
     FirstRunService firstRunService;
+
+    @Inject
+    OnpremPluginCatalogSeeder catalogSeeder;
 
     @ConfigProperty(name = "openerp.bootstrap.business-name")
     Optional<String> businessName;
@@ -65,6 +69,14 @@ public class FirstRunBootstrap {
                 || deploymentStateService.firstRunCompleted()) {
             return;
         }
+        // The bundle catalog must exist before provisioning installs the locked
+        // defaults; otherwise Flyway's older plugin_versions rows win.
+        try {
+            catalogSeeder.ensureSeeded();
+        } catch (RuntimeException e) {
+            LOG.errorf(e, "FIRST_RUN_DEFERRED: PLUGIN_CATALOG_SEED_FAILED %s", e.getMessage());
+            return;
+        }
         armSetupToken();
         String name = businessName.orElse("");
         String email = adminEmail.orElse("");
@@ -89,6 +101,14 @@ public class FirstRunBootstrap {
             LOG.warn("FIRST_RUN_DEFERRED: admin password file is empty");
             return;
         }
+        // BUG-320: fail with an explicit code instead of letting first-run throw
+        // a generic validation error. Never log or rewrite the secret value.
+        if (!FirstRunService.isPasswordPolicyCompliant(password)) {
+            LOG.error("FIRST_RUN_BOOTSTRAP_PASSWORD_POLICY_INVALID: admin password file does not "
+                    + "satisfy the policy (min 12, upper, lower, digit, special); first-run was not "
+                    + "started. Rotate the password file deliberately and rerun.");
+            return;
+        }
         FirstRunRequest request = new FirstRunRequest();
         request.companyName = name;
         request.companySlug = companySlug.orElse("").isBlank() ? slugify(name) : companySlug.orElse("");
@@ -99,7 +119,9 @@ public class FirstRunBootstrap {
             firstRunService.firstRun(request, secret);
             LOG.info("FIRST_RUN_COMPLETED_BY_BOOTSTRAP");
         } catch (RuntimeException e) {
-            LOG.errorf(e, "FIRST_RUN_BOOTSTRAP_FAILED; the setup API remains available");
+            String code = e instanceof com.vn9melody.openerp.core.api.ApiException api
+                    ? api.getCode() : e.getClass().getSimpleName();
+            LOG.errorf(e, "FIRST_RUN_BOOTSTRAP_FAILED code=%s; the setup API remains available", code);
         }
     }
 

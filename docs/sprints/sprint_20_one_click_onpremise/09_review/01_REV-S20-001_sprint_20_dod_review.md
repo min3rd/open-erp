@@ -2,68 +2,74 @@
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / scope / trạng thái / phiên bản | REV-S20-001 / Sprint 20 / **NOT READY FOR CLOSURE — In Review** / 1.1 |
+| ID / scope / trạng thái / phiên bản | REV-S20-001 / Sprint 20 / **DoD MET — LOCAL ACCEPTANCE SCOPE (D3); READY FOR OWNER ACCEPTANCE** / **1.2** |
 | Cập nhật / owner / reviewer | 2026-12-08 / `sdlc-pm` / Chưa review độc lập |
-| Input / đọc trước / đọc tiếp | `CONF-S20-001` 1.1; `TP-S20-001` 1.1; `TR-S20-001` 1.1; `ADR/DES` 1.1; items `FEAT-65…70`, `TASK-584…595`, `BUG-311…323` / [TR-S20-001](../08_testing/02_TR-S20-001_sprint_20_qa.md) / retest trong cùng TR; backlog tại mục 3 |
+| Input / đọc trước / đọc tiếp | `CONF-S20-001` 1.2 §4.3; `TP-S20-001` 1.2; `TR-S20-001` 1.2; `ADR/DES` 1.1; items `FEAT-65…70`, `TASK-576…595`, `BUG-311…323` / [TR-S20-001](../08_testing/02_TR-S20-001_sprint_20_qa.md) / backlog production hardening tại mục 3 |
 
 ## 1. Mục tiêu và kết quả
 
-Sprint 20 nhằm bàn giao gói on-premise một lệnh cho một công ty, plugin in-process trong một backend runner, `SINGLE_COMPANY`, backup/restore/upgrade và tài liệu vận hành, đồng thời giữ SaaS multi-tenant.
+Sprint 20 bàn giao gói on-premise một lệnh cho một công ty, plugin in-process trong một backend runner, `SINGLE_COMPANY`, backup/restore/doctor và tài liệu vận hành, đồng thời giữ SaaS multi-tenant.
 
-Kết quả sau D1 + D2 + QA retest 1.1: **chưa đạt**. QA canonical `TR-S20-001` **1.1** vẫn **FAIL**, **QA sign-off withheld**; **0/12 AC Pass** (4 Fail, 6 Blocked, 2 Not Run). D2 đã sửa đúng **8/9 bug cũ** (`BUG-311/312/313/314/315/317/318/319` → Done QA), nhưng còn **`BUG-316` High In Review** và **2 High mới** (`BUG-320`, `BUG-321`) + 1 Medium (`BUG-322`) + 1 Low (`BUG-323`). Các AC nền tảng VM/air-gap/HTTPS/upgrade/browser vẫn `Blocked/Not Run`.
+Kết quả sau D3 + QA retest 1.2: **đạt phạm vi nghiệm thu local** theo điều chỉnh của người dùng phiên chính ngày 2026-12-08 (`CONF-S20-001` 1.2 §4.3). QA canonical `TR-S20-001` **1.2 PASS — local acceptance scope**, **LAS-01…LAS-08 đều Pass**, **0 Critical/High/Medium/Low mở**, 5 bug `BUG-316/320/321/322/323` **Done (QA)**. Một lệnh cài chạy thật trên Windows 10 + Docker Desktop hiện tại, exit 0 trong **454 giây**, web `http://localhost:8080` 200, 4/4 container healthy, first-run 1 tenant `BUSINESS` + 1 `TENANT_ADMIN`, login admin 200, 9/9 plugin ACTIVE, chặn tenant thứ hai 403 + audit trước/sau first-run, backup/restore/doctor/compose smoke Pass; rerun idempotent 16 giây, secret không đổi. Backend test **7/7** trên PostgreSQL 16.16 + Redis 7.2 thật, không H2.
+
+**Không tuyên bố production Pass.** Các AC phụ thuộc VM Linux 8 vCPU/16 GiB, HTTPS/domain/cert thật, air-gap, upgrade/rollback N-1→N, restore máy sạch, SaaS 2-tenant/9-plugin container, browser Desktop/Mobile và full backend suite vẫn **Not Run** theo `CONF-S20-001` 1.2 §4.3; đây là **backlog production hardening**, không phải blocker của phạm vi local đã chốt.
 
 ## 2. DoD có bằng chứng
 
 | Điều kiện | Số/kết quả thực tế | Bằng chứng/baseline | Đánh giá |
 | :--- | :--- | :--- | :--- |
-| Critical chưa Done | **0 mở** — `BUG-311`/`BUG-314` đã `Done (QA)` sau retest 1.1 | TR 1.1 §1, §6; bug files | **Đạt** |
-| High chưa Done (kể cả task con) | **3 mở**: `BUG-316` In Review (auto-bootstrap bị chặn bởi BUG-320), `BUG-320` Open (password policy first-run), `BUG-321` Open (4/9 plugin `NOT_INSTALLED`, install 500) | TR 1.1 §1, §6; BUG-316/320/321 | **Fail** |
-| Medium/Low | `BUG-322` Medium, `BUG-323` Low — chưa Done | TR 1.1 §6 | Còn mở, có owner/đích |
-| Backend tests PostgreSQL/Redis thật | Targeted 14/14 Pass (D2) + QA retest độc lập; full suite chưa chạy | TR 1.1 §4; `logs/s20qa2/` | **Partial** |
-| Browser Web Desktop / Mobile Ionic | **Blocked/Not Run** — không có browser automation/VM; không ảnh nghiệm thu | TR 1.1 §7 | **Fail/Blocked** |
-| Một TR canonical, version hiện hành, ảnh luồng nhúng đủ | Đúng **một** `TR-S20-001` **1.1**, giữ lịch sử 1.0; **không ảnh** vì không flow UI Pass | `08_testing/02_TR-S20-001_sprint_20_qa.md` | TR canonical **Đạt**; ảnh **N/A có lý do** |
-| AC coverage, guides có ảnh, docs/link | 0/12 AC Pass; deployment/operator/developer guide có; user guide first-run **thiếu ảnh**; `check-docs` exit 0 | TR 1.1 §2, §7 | **Fail** |
-| Medium/Low chuyển tiếp có owner/đích | `BUG-322` Medium, `BUG-323` Low — owner Developer, đích retest Sprint 20 | TR 1.1 §6 | Có owner/đích |
+| Critical chưa Done | **0 mở** — `BUG-311`/`BUG-314` Done từ 1.1; không bug Critical mới | `TR-S20-001` 1.2 §1, §5 | **Đạt** |
+| High chưa Done (kể cả task con) | **0 mở** — `BUG-316`, `BUG-320`, `BUG-321` **Done (QA)** sau retest D3 | `TR-S20-001` 1.2 §1, §5; bug files | **Đạt** |
+| Medium/Low | **0 mở** — `BUG-322` Medium, `BUG-323` Low **Done (QA)**; `BUG-322` ghi giới hạn ca âm disk/clock chưa mô phỏng | `TR-S20-001` 1.2 §5 | **Đạt** |
+| Một lệnh cài local | `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"` → **exit 0, 454 s**; rerun **16 s**, `SECRETS_UNCHANGED=YES` | `logs/s20qa3/install-local.log`, `install-rerun.log` | **Đạt (LAS-01/03)** |
+| Topology/health | 4/4 container healthy (`openerp-onprem-{postgres,redis,backend,web}`); backend health 200 (DB/Redis/gRPC UP); web 200; quan sát ~30 phút, `RestartCount=0`; 0 dịch vụ nặng/plugin container | `docker-ps.txt`, `health-ready.json`, `stability.txt` | **Đạt (LAS-02)** |
+| First-run/single-company | 1 `BUSINESS` ACTIVE + 1 `TENANT_ADMIN`; login 200; business/personal 403 + audit trước/sau first-run; setup/context 200; support mode Pass | `sql-*.txt`, `login.json`, `register-*.json`, `prefirst-audit.txt`, `support-*.json` | **Đạt (LAS-03/04)** |
+| Plugin in-process | Inventory 9/9, ledger 9 ACTIVE, 9 schema có 3–22 bảng; ad-hoc uninstall/install `in-app-notification` 200/ACTIVE | `inventory.json`, `sql-plugin-*.txt`, `ad-hoc-*.json` | **Đạt (LAS-05)** |
+| Preflight | Local không chặn nhầm dev 5432/6379; thiếu email/port bận/DNS sai exit 10 đúng mã; clock thật +0,894 s; code `DISK_LOW`/`CLOCK_SKEW` có thật; ca âm disk/clock **Not Run** | `preflight-*.log`, `clock-w32tm.txt`, `preflight-code-checks.txt` | **Đạt có giới hạn (LAS-06)** |
+| Ops smoke | Backup `.enc` 132.464 B, verify `files=3 app=1.0.0 flyway=10.3.4`; tamper fail trước ghi đè; restore DB tách đúng 1/1/10.3.4; doctor 41.957 B che secret; compose 4 service + TLS 5 service exit 0 | `backup*.log`, `sql-restore-counts.txt`, `doctor.json`, `compose-*.txt` | **Đạt (LAS-07)** |
+| Backend tests PostgreSQL/Redis thật | **7/7 Pass** (0 fail/error/skip): `AccountTenantIsolationApiTest` 4, `PluginMigrationExecutorTest` 2, `OnpremOptionalPluginInstallTest` 1; không H2 | `logs/s20qa3/backend-test-targeted-rerun.log` | **Đạt** |
+| Một TR canonical, version hiện hành, ảnh luồng nhúng đủ | Đúng **một** `TR-S20-001` **1.2**, giữ lịch sử 1.0/1.1; **không ảnh** vì không có browser automation/VM — ghi rõ `Not Run`, không ảnh giả | `08_testing/02_TR-S20-001_sprint_20_qa.md` | TR canonical **Đạt**; ảnh **N/A theo phạm vi local** |
+| AC coverage, guides, docs/link | AC local: 8 Pass/4 Not Run (03/08/10/11); deployment guide + operator runbook + user guide first-run + developer guide; `check-docs` exit 0 (56 file/253 link/619 item); i18n/error-code OK | `TR-S20-001` 1.2 §2, §7; `docs-*.txt`, `check-docs-final4.log` | **Đạt local** |
+| Residual production hardening có owner/đích | VM Linux 8 vCPU/16 GiB & 25 phiên, HTTPS thật, air-gap, upgrade/rollback, clean-VM restore, SaaS 9-plugin/2-tenant, browser Desktop/Mobile, full backend suite, Linux file mode/rotate — xem mục 3 | `TR-S20-001` 1.2 §8; `CONF-S20-001` 1.2 §4.3 | **Đạt** (không chặn local) |
 
-**Kết luận DoD:** không đủ điều kiện. PM **không** chuyển Ready for Closure.
+**Kết luận DoD:** **MET trong phạm vi nghiệm thu local D3**; PM chuyển **Ready for Owner Acceptance**. PM **không** tuyên bố production hoàn tất và **không** ký thay nghiệm thu khách hàng.
 
-## 3. Backlog chuyển tiếp (giữ nguyên ID)
+## 3. Backlog production hardening (giữ nguyên ID/không tái sử dụng)
 
-| ID/link nguồn | Severity | Lý do | Owner nhận | Đích cụ thể | Trạng thái |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| [BUG-316](../07_items/BUG-316_single_company_not_enforced.md) | High | Enforcement/API Pass nhưng auto-bootstrap bị chặn bởi BUG-320; audit pre-first-run thiếu (BUG-323) | `sdlc-developer` | Retest `TR-S20-001` 1.2 | In Review |
-| [BUG-320](../07_items/BUG-320_onprem_installer_admin_password_policy.md) | High | Mật khẩu admin `base64url` có thể thiếu ký tự đặc biệt → first-run fail; DB còn tenant SYSTEM, 0 user | `sdlc-developer` | Retest `TR-S20-001` 1.2 | Open |
-| [BUG-321](../07_items/BUG-321_onprem_optional_plugins_install_migration_permission.md) | High | 4/9 plugin trong bundle ở `NOT_INSTALLED`; install 500 do `permission denied` schema tenant; retry no-op | `sdlc-developer` | Retest `TR-S20-001` 1.2 | Open |
-| [BUG-322](../07_items/BUG-322_onprem_preflight_missing_checks.md) | Medium | Preflight thiếu disk/port/clock/DNS | `sdlc-developer` | Retest `TR-S20-001` 1.2 | Open |
-| [BUG-323](../07_items/BUG-323_onprem_prefirstrun_denial_not_audited.md) | Low | Denial trước first-run không audit | `sdlc-developer` | Retest `TR-S20-001` 1.2 | Open |
-| `TASK-587`, `TASK-594` | High | HTTPS/domain và upgrade N-1→N/rollback phụ thuộc VM/domain | `sdlc-developer` + QA | Sprint 20 (tiếp) | Blocked — Not Run |
-| AC-S20-03/08/09/10/11/12 phần VM/air-gap/browser/SaaS | — | Thiếu môi trường Linux 16 GiB, air-gap, domain/HTTPS, browser automation | QA + PM xin môi trường | Sprint 20 (tiếp) | Blocked/Not Run |
+| Hạng mục | Lý do | Owner/đích | Trạng thái |
+| :--- | :--- | :--- | :--- |
+| `TASK-560` (S19) dashboard/staging restore | Carry-over Sprint 19, ngoài phạm vi local D3 | `sdlc-developer` / Sprint 20 follow-up hoặc sprint hardening | Backlog |
+| VM Linux sạch 8 vCPU/16 GiB/160 GB, cài ≤15 phút, đo idle ≤4 GiB/peak ≤10 GiB/25 phiên | Không có VM theo chỉ thị người dùng 2026-12-08 | QA + vận hành / production hardening | Not Run |
+| HTTPS/domain/cert/renew thật, redirect, cookie, TLS ≥1.2 | Chỉ yêu cầu docs + `--profile tls config` trong D3 | Vận hành / production hardening | Not Run |
+| Air-gapped install ≤20 phút | Cơ chế bundle đã verify; không có máy air-gap | QA / production hardening | Not Run |
+| Upgrade N-1→N, rollback, RTO ≤30 phút, clean-VM restore | Không có bundle N-1/VM; user không yêu cầu D3 | `sdlc-developer` + QA / production hardening | Not Run |
+| SaaS 2-tenant/9-plugin container regression | Stack SaaS không chạy trong phiên local | QA / regression sprint | Not Run |
+| Browser Desktop 1280px+/Mobile 390×844, F5/Back/Forward, 0 console.error, ảnh nghiệm thu, stable ID runtime | Không có browser automation/VM | QA / UI hardening | Not Run |
+| Full backend suite (toàn bộ test) | D3 chạy targeted 7/7; full suite chưa chạy | QA / hardening | Not Run |
+| Linux file mode 0600/owner root, rotate rehearsal; ca âm `DISK_LOW`/`CLOCK_SKEW` | Host Windows không mô phỏng được | QA + vận hành / production hardening | Not Run |
 
-Không mục Critical/High nào được `Deferred`. Không tái sử dụng ID; retest cập nhật cùng `TR-S20-001`.
+Không mục Critical/High nào bị `Deferred`. Backlog trên là phần **ngoài phạm vi bằng chứng local** đã được người dùng chốt, không phải lỗi bị che giấu.
 
 ## 4. Quyết định và xác nhận
 
 | Quyết định | Trạng thái | Người/ngày/nguồn |
 | :--- | :--- | :--- |
-| Scope approval | Approved 1.1 | Người dùng phiên chính, 2026-12-07; `CONF-S20-001` 1.1 |
-| Design ready | Ready for implementation (conditional) | PM, 2026-12-07; ADR/DES 1.1; B-02 Not Run, B-06 reviewer Pending |
-| QA sign-off | **Withheld — FAIL 1.1** | `sdlc-qa`, 2026-12-08; `TR-S20-001` 1.1 |
-| PM DoD | **NOT MET** | PM, 2026-12-08; 3 High mở (BUG-316/320/321) |
-| Customer acceptance | Pending | Chưa có; không thể nghiệm thu khi QA Fail |
-| Sprint closure | **Not closed** | PM; chỉ xem xét sau retest Pass + nghiệm thu khách hàng |
+| Scope approval | Approved 1.1; **điều chỉnh nghiệm thu local 1.2** | Người dùng phiên chính, 2026-12-07/2026-12-08; `CONF-S20-001` 1.2 §4.3 (nguồn tin nhắn trực tiếp) |
+| Design ready | Ready for implementation (conditional) | PM, 2026-12-07; ADR/DES 1.1; B-02/B-06 vẫn ghi nhận |
+| QA sign-off | **PASS — local acceptance scope (D3)** | `sdlc-qa`, 2026-12-08; `TR-S20-001` 1.2; LAS 8/8 Pass; 0 Critical/High |
+| PM DoD | **MET — local acceptance scope (D3)** | PM, 2026-12-08; `TR-S20-001` 1.2; 0 Critical/High/Medium/Low mở |
+| Customer acceptance | **Pending — owner review** | Chưa có xác nhận sau D3; PM không tự ký |
+| Sprint closure | **Ready for Owner Acceptance — not closed** | PM; chỉ đóng sau xác nhận của người dùng/khách hàng |
+
+> **Nguồn điều chỉnh:** người dùng phiên chính yêu cầu ngày 2026-12-08 hoàn thiện Sprint 20 với kết quả "1-click install ra port chạy local", không test VM/HTTPS/ngoài; hướng dẫn reverse proxy qua docs. Đây là điều chỉnh **phạm vi bằng chứng**, không phải QA tự Pass và không thay thế nghiệm thu khách hàng.
 
 ## 5. Điểm tốt, vấn đề và hành động
 
-**Điểm tốt có bằng chứng:** D2 sửa đúng 8/9 bug cũ, QA độc lập xác nhận `BUG-311` (không PEM/guard), `BUG-312/313/318` (không default secret, `*_FILE`, 14 secret, inspect sạch), `BUG-314` (glibc, Argon2 register/login 200, UID 10001), `BUG-315` (health 200, read UP), `BUG-317` (Bearer 200/401/plugin token 200), `BUG-319` (doctor 10.3.3, DB-ahead exit 60); restore DB tách Pass; offline bundle 383 MB verify/tamper/missing; docs + `check-docs` Pass; backend isolation 14/14 trên PostgreSQL/Redis thật; không H2.
+**Điểm tốt có bằng chứng:** một lệnh cài local hoàn chỉnh (preflight → secret → render → image → start → health → first-run → plugin → summary) chạy 454 giây, rerun 16 giây; first-run tự động 1 BUSINESS + 1 TENANT_ADMIN và login được; single-company chặn tenant thứ hai 403 + audit cả trước first-run (actor SYSTEM); 9/9 plugin in-process ACTIVE với schema/migration thật; sửa gốc `PluginMigrationExecutor` (connection owner riêng, RESET ROLE, transaction riêng) và seed catalog bundle trước first-run; preflight local Windows không chặn nhầm dev infra; backup/restore/doctor/compose config Pass; docs reverse proxy/TLS/domain + operator runbook đầy đủ, ghi rõ HTTPS chưa test; 7/7 backend test trên PostgreSQL/Redis thật.
 
-**Vấn đề chính:**
-1. `BUG-320`: installer sinh mật khẩu admin có thể không đạt policy → first-run fail, không đăng nhập được. Cần sinh mật khẩu đảm bảo policy + retry/repair idempotent.
-2. `BUG-321`: 4/9 plugin trong bundle không cài được (500, permission schema tenant); retry no-op. Cần sửa role/grant/migration executor cho in-process, hoặc tạm chỉ bundle plugin đã chứng minh.
-3. `BUG-316` chưa Done vì auto-bootstrap phụ thuộc BUG-320; audit pre-first-run (BUG-323).
-4. Preflight thiếu disk/port/clock/DNS (BUG-322).
-5. Chưa có VM Linux 8 vCPU/16 GiB, air-gap, HTTPS/domain, browser Desktop/Mobile, upgrade N-1→N, clean-VM restore, SaaS 9-plugin/2-tenant E2E, 25-session RAM.
+**Vấn đề/giới hạn đã ghi rõ:** (1) web image dùng lại D3 do `npm ci` treo >15 phút, frontend không đổi; (2) ca âm `DISK_LOW`/`CLOCK_SKEW` chưa mô phỏng được; (3) lần test backend đầu bị port 8081/9001 do tiến trình Maven khác, đã rerun với PG/Redis và port riêng — giữ log, không tính lỗi sản phẩm; (4) các mục VM/HTTPS/air-gap/upgrade/SaaS/browser/ảnh vẫn `Not Run` theo phạm vi local.
 
-**Hành động tiếp theo:** giao `sdlc-developer` D3 sửa `BUG-320`, `BUG-321`, hoàn tất `BUG-316`, `BUG-322`, `BUG-323`; QA retest trong **cùng `TR-S20-001`** lên 1.2; PM chỉ xem xét DoD khi 0 Critical/High và có bằng chứng VM/browser/guide; xin người dùng môi trường VM/air-gap/domain để đóng các AC `Blocked/Not Run`.
+**Hành động tiếp theo:** người dùng/khách hàng review báo cáo cuối và xác nhận đóng Sprint 20; nếu cần production, lập kế hoạch hardening cho các mục ở §3 (VM Linux, HTTPS thật, air-gap, upgrade/rollback, SaaS regression, browser/ảnh). Không tạo TR mới; mọi retest sau cập nhật `TR-S20-001`.
 
 ## 6. Lịch sử
 
@@ -71,3 +77,4 @@ Không mục Critical/High nào được `Deferred`. Không tái sử dụng ID;
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-08 | Đối soát DoD sau `TR-S20-001` 1.0: QA FAIL, 0/12 AC Pass, 2 Critical + 6 High + 1 Medium mở; không đóng Sprint | PM |
 | 1.1 | 2026-12-08 | Sau D2 + QA retest `TR-S20-001` **1.1**: 8/9 bug cũ Done (0 Critical mở), còn 3 High (`BUG-316` In Review, `BUG-320`, `BUG-321`), `BUG-322` Medium, `BUG-323` Low; AC 0 Pass/4 Fail/6 Blocked/2 Not Run; DoD vẫn **NOT MET**, Sprint **chưa đóng** | PM |
+| 1.2 | 2026-12-08 | Sau D3 + QA retest `TR-S20-001` **1.2**: **PASS — local acceptance scope**; LAS-01…LAS-08 Pass; 0 Critical/High/Medium/Low mở; `BUG-316/320/321/322/323` Done (QA); một lệnh cài local 454 s, rerun idempotent, 9/9 plugin ACTIVE, 7/7 backend test PG/Redis thật; PM DoD **MET local**, **Ready for Owner Acceptance**; VM/HTTPS/air-gap/upgrade/SaaS/browser chuyển backlog production hardening; customer acceptance Pending | PM |

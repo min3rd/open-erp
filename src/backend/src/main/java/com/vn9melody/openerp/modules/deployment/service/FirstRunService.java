@@ -188,10 +188,19 @@ public class FirstRunService {
         }
     }
 
+    /**
+     * Single source of truth for the first-run admin password policy. The
+     * installer generates and the startup bootstrap validates against this
+     * exact predicate (BUG-320).
+     */
+    public static boolean isPasswordPolicyCompliant(String password) {
+        return password != null && password.length() >= 12
+                && password.matches(".*[a-z].*") && password.matches(".*[A-Z].*")
+                && password.matches(".*\\d.*") && password.matches(".*[^A-Za-z0-9].*");
+    }
+
     private void validatePassword(String password) {
-        if (password == null || password.length() < 12
-                || !password.matches(".*[a-z].*") || !password.matches(".*[A-Z].*")
-                || !password.matches(".*\\d.*") || !password.matches(".*[^A-Za-z0-9].*")) {
+        if (!isPasswordPolicyCompliant(password)) {
             Map<String, Object> params = Map.of(ResponseKey.MIN.getKey(), 12);
             List<ApiFieldError> errors = List.of(
                 new ApiFieldError("admin_password", ErrorCode.VALIDATION_PASSWORD_TOO_WEAK, params));

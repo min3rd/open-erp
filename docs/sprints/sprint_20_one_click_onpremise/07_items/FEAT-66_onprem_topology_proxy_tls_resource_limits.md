@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / sprint / severity / trạng thái | FEAT-66 / Sprint 20 / High / **In Progress — QA Fail 1.1** (QA retest TR-S20-001 1.1) |
+| ID / sprint / severity / trạng thái | FEAT-66 / Sprint 20 / High / **Done (QA — local acceptance 1.2; HTTPS runtime Not Run)** |
 | Owner / reviewer / cập nhật | `sdlc-developer` / `sdlc-architect` + QA / 2026-12-07 |
 | Input / dependency | `CONF-S20-001` 1.1 (Q1, Q5, Q7, Q10); `DES-ARCH-S20-001` 1.0/1.1 §3 / `FEAT-68` |
 
@@ -22,8 +22,8 @@ Là người vận hành, tôi muốn một compose profile on-premise gọn v�
 
 | ID/link file | Owner | depends_on | Write scope | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
-| [TASK-586](./TASK-586_onprem_compose_profile_topology_resource_limits.md) | `sdlc-developer` | `DES-ARCH-S20-001`; `FEAT-68` | `deployments/onprem/**` | **In Review** |
-| [TASK-587](./TASK-587_onprem_reverse_proxy_tls_domain.md) | `sdlc-developer` | `TASK-586` | `deployments/onprem/**` | **In Review** |
+| [TASK-586](./TASK-586_onprem_compose_profile_topology_resource_limits.md) | `sdlc-developer` | `DES-ARCH-S20-001`; `FEAT-68` | `deployments/onprem/**` | **Done (QA — 1.2)** |
+| [TASK-587](./TASK-587_onprem_reverse_proxy_tls_domain.md) | `sdlc-developer` | `TASK-586` | `deployments/onprem/**` | **Done (QA — 1.2)** |
 
 ## 4. Bàn giao
 
@@ -32,3 +32,9 @@ Compose/profile, proxy config, resource limits, lệnh health; QA đo `docker ps
 ## QA
 
 - `TR-S20-001` **1.1** (2026-12-08): **FAIL** — QA sign-off withheld. AC-S20-02/03 Blocked (VM). Chi tiết tại `08_testing/02_TR-S20-001_sprint_20_qa.md`.
+
+## PM Gate — 2026-12-08 (D3)
+
+- QA canonical `TR-S20-001` 1.2 **PASS — local acceptance scope** theo `CONF-S20-001` 1.2 §4.3; LAS-01…LAS-08 Pass; **0 Critical/High/Medium/Low mở**.
+- Task con đã chuyển `Done (QA — 1.2)`; phần VM Linux/HTTPS thật/air-gap/upgrade/rollback/browser/SaaS ghi `Not Run` và chuyển backlog production hardening tại `REV-S20-001` 1.2 §3.
+- Sprint **Ready for Owner Acceptance**, **chưa đóng**; customer acceptance Pending.

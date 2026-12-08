@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | READ-S20-001 / Reading guide / Sprint 20 — `sprint_20_one_click_onpremise` |
-| Trạng thái / phiên bản / cập nhật | Scope Approved 1.1 — **QA FAIL 1.1**, 0 Critical/3 High mở, Sprint **NOT CLOSED** / 1.7 / 2026-12-08 |
+| Trạng thái / phiên bản / cập nhật | **QA PASS local 1.2 — DoD MET local, Ready for Owner Acceptance; 0 Critical/High/Medium/Low mở; production hardening Not Run** / **1.8** / 2026-12-08 |
 | Owner / reviewer | `sdlc-pm` / Chưa review độc lập |
 | Đầu vào | Yêu cầu trực tiếp của người dùng ngày 2026-12-07 (nguyên văn tại `01_raw_notes/01_RAW-S20-001`); baseline `develop` commit `8281238e`, working tree sạch tại thời điểm mở sprint |
 | Đọc trước / đọc tiếp | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [documentation_standards.md](../../../.agents/rules/documentation_standards.md) / [RAW-S20-001](./01_raw_notes/01_RAW-S20-001_onpremise_one_click_requirements.md) |
@@ -78,6 +78,20 @@ PM và QA đã kiểm tra trực tiếp file, không suy từ item. Baseline `82
 
 **Kết luận gap:** "một backend runner + một web artifact" đã có artifact production build được, nhưng chưa đủ điều kiện bàn giao do Critical/High bảo mật/runtime và thiếu first-run/single-company/docs/VM. Đây là gap triển khai trong scope đã duyệt, không phải scope-change.
 
+### 3.2. Kết quả D3 và QA retest 1.2 (2026-12-08)
+
+Theo điều chỉnh phạm vi bằng chứng của người dùng phiên chính (`CONF-S20-001` 1.2 §4.3), D3 hoàn thiện **một lệnh cài local trên Windows 10 + Docker Desktop** và QA retest độc lập trong cùng `TR-S20-001`:
+
+- Lệnh chính: `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"` → **exit 0, 454 giây**, web `http://localhost:8080` 200; rerun **16 giây**, `SECRETS_UNCHANGED=YES`.
+- 4/4 container healthy (PostgreSQL, Redis, backend bundle, web), backend `/q/health/ready` 200, quan sát ~30 phút `RestartCount=0`.
+- First-run tự tạo **1 tenant BUSINESS + 1 TENANT_ADMIN**, login 200; business/personal lần hai **403** + audit (trước first-run actor `SYSTEM`, sau first-run actor admin); setup/context 200.
+- **9/9 plugin ACTIVE**, 9 schema `tenant_*_<plugin>` có bảng; ad-hoc uninstall/install 200/ACTIVE.
+- Preflight local kiểm disk/port/clock/DNS, không chặn nhầm dev 5432/6379; backup/verify/tamper/restore/doctor/compose 4–5 service Pass.
+- Backend test **7/7** trên PostgreSQL 16.16 + Redis 7.2 thật, không H2; `check-docs` exit 0; i18n/error-code OK.
+- **Not Run** theo phạm vi local: VM Linux 8 vCPU/16 GiB/25 phiên, HTTPS/domain/cert thật, air-gap, upgrade/rollback N-1→N, restore máy sạch, SaaS 2-tenant/9-plugin container, browser Desktop/Mobile/ảnh, full backend suite, ca âm disk/clock.
+
+**Kết luận:** QA `TR-S20-001` 1.2 **PASS — local acceptance scope**; PM `REV-S20-001` 1.2 **DoD MET local**, Sprint **Ready for Owner Acceptance** (chưa đóng, customer acceptance Pending).
+
 ## 4. Lộ trình đọc và bản đồ tài liệu
 
 Khách hàng đọc 01–04 và 08–09. Developer đọc CONF, SOL/ADR, DES, item, QA/review. Người mới đọc [Developer Reading Guide](../../08_developer_guides/00_READING_GUIDE.md) trước.
@@ -98,7 +112,7 @@ Khách hàng đọc 01–04 và 08–09. Developer đọc CONF, SOL/ADR, DES, it
 | 06.03 | DES-DB-S20-001 | [01_DES-DB-S20-001_single_tenant_seed_migration_backup.md](./06_designs/db/01_DES-DB-S20-001_single_tenant_seed_migration_backup.md) | Seed tenant đơn, migration guard, backup/restore, không fork schema | Architect | Draft (Proposed) **1.1** — seeder checksum, S7 ordering caveat |
 | 06.04 | DES-API-S20-001 | [01_DES-API-S20-001_first_run_health_diagnostics.md](./06_designs/api/01_DES-API-S20-001_first_run_health_diagnostics.md) | API first-run/setup, health, diagnostics, contract lỗi | Architect | Draft (Proposed) 1.0 |
 | 06.05 | DES-UI-S20-001 | [01_DES-UI-S20-001_first_run_single_company.md](./06_designs/ui/01_DES-UI-S20-001_first_run_single_company.md) | First-run wizard, chế độ single-company, ẩn/hiện màn hình đa tenant | Architect | Draft (Proposed) 1.0 |
-| 07 | FEAT/TASK | `07_items/` | `TASK-576` spike; `TASK-577…583` Dockerfile/pipeline; `FEAT-65…70` + `TASK-584…595` code on-prem; `BUG-311…323` | Developer | QA Fail 1.1: 8/9 bug cũ Done; 3 High mở (`BUG-316/320/321`); FEAT/TASK `In Progress/Blocked — QA Fail 1.1` |
+| 07 | FEAT/TASK | `07_items/` | `TASK-576` spike; `TASK-577…583` Dockerfile/pipeline; `FEAT-65…70` + `TASK-584…595` code on-prem; `BUG-311…323` | Developer | **D3 Done:** `FEAT-65…70`/`TASK-576…595` `Done (QA — 1.2)`; `BUG-311…323` `Done (QA)`; 0 Critical/High/Medium/Low mở; residual production hardening tại REV 1.2 §3 |
 | 08.01 | TP-S20-001 | [01_TP-S20-001_sprint_20_test_plan.md](./08_testing/01_TP-S20-001_sprint_20_test_plan.md) | Test plan 16 TC, trace AC-S20-01…12, 10 flow | QA | 1.0, 2026-12-08 |
 | 08.02 | TR-S20-001 | [02_TR-S20-001_sprint_20_qa.md](./08_testing/02_TR-S20-001_sprint_20_qa.md) — một TR canonical duy nhất | **FAIL 1.1**, 0/12 AC Pass; 0 Critical, 3 High (`BUG-316/320/321`); sign-off withheld | QA | 1.1, 2026-12-08 |
 | 09.01 | REV-S20-001 | [01_REV-S20-001_sprint_20_dod_review.md](./09_review/01_REV-S20-001_sprint_20_dod_review.md) | PM DoD **NOT MET**; backlog D3; chưa đóng Sprint | PM | 1.1, 2026-12-08 |
@@ -107,12 +121,12 @@ Khách hàng đọc 01–04 và 08–09. Developer đọc CONF, SOL/ADR, DES, it
 
 | Gate | Trạng thái | Người quyết định | Nguồn/phiên bản/ngày |
 | :--- | :--- | :--- | :--- |
-| Scope approval | **Approved 1.1** | Người dùng phiên chính | Q1/Q3/Q6/Q10 + đề xuất mặc định Q2/Q4/Q5/Q7/Q8/Q9/Q11/Q12/Q13/Q14; `CONF-S20-001` 1.1, 2026-12-07 |
+| Scope approval | **Approved 1.1; điều chỉnh nghiệm thu local 1.2** | Người dùng phiên chính | Q1/Q3/Q6/Q10 + đề xuất mặc định Q2/Q4/Q5/Q7/Q8/Q9/Q11/Q12/Q13/Q14 (`CONF-S20-001` 1.1, 2026-12-07); điều chỉnh phạm vi bằng chứng local + không test VM/HTTPS/ngoài (`CONF-S20-001` 1.2 §4.3, 2026-12-08) |
 | Design ready | **Ready for implementation (conditional) — 2026-12-07** | PM sau đối soát Architect | `ADR-S20-002`/`DES-ARCH-S20-002` **1.1** hợp nhất D-01…D-07 + evidence spike; B-02 `Not Run` (QA); B-06 reviewer độc lập Pending; **không phải QA Pass** |
-| QA sign-off | **Withheld — FAIL 1.1** | QA | `TR-S20-001` 1.1, 2026-12-08; 0 Critical, 3 High (`BUG-316` In Review, `BUG-320`, `BUG-321`) + 1 Medium + 1 Low mở |
-| PM đánh giá DoD | **NOT MET** | PM | `REV-S20-001` 1.1, 2026-12-08; 0/12 AC Pass (4 Fail/6 Blocked/2 Not Run) |
-| Customer acceptance | Pending | Người dùng/khách hàng | Chưa có; không thể nghiệm thu khi QA Fail |
-| Closure | **Not closed** | PM sau retest + nghiệm thu | Sprint 20 tiếp tục; retest trong cùng `TR-S20-001` |
+| QA sign-off | **PASS — local acceptance scope (D3)** | QA | `TR-S20-001` 1.2, 2026-12-08; LAS-01…LAS-08 Pass; 0 Critical/High/Medium/Low mở; `BUG-316/320/321/322/323` Done (QA) |
+| PM đánh giá DoD | **MET — local acceptance scope (D3)** | PM | `REV-S20-001` 1.2, 2026-12-08; AC local 8 Pass/4 Not Run (03/08/10/11); production hardening backlog |
+| Customer acceptance | Pending — owner review | Người dùng/khách hàng | Chưa có xác nhận sau D3; PM không tự ký |
+| Closure | **Ready for Owner Acceptance — not closed** | PM sau nghiệm thu người dùng | Sprint 20 chỉ đóng sau xác nhận của người dùng/khách hàng; mọi retest cập nhật cùng `TR-S20-001` |
 
 ## 6. Confirmation Checklist
 
@@ -121,11 +135,11 @@ Khách hàng đọc 01–04 và 08–09. Developer đọc CONF, SOL/ADR, DES, it
 | `RAW-S20-001` | Giữ nguyên văn yêu cầu, tách diễn giải/ràng buộc khỏi lời người dùng | Draft 0.2 | PM ghi nhận; BA chuẩn hóa, giữ nguyên mục 1 |
 | `ANL-S20-001` | Problem statement, persona, scope, rules, AC nháp, risk, open questions | Draft 0.1 | BA đã tạo; PM đối soát nguồn, chưa review độc lập |
 | `BENCH-S20-001` | Có nguồn thật cho các gói self-host/one-click; bài học áp dụng | Draft 0.1 | BA đã tạo; 6 hệ thống, 16 bài học, có URL/ngày truy cập |
-| `CONF-S20-001` | Scope/AC và Q1–Q14 được trả lời, có nguồn/ngày/phiên bản | **Approved 1.1** | 12 AC và 14 câu hỏi đã chốt; nguồn người dùng phiên chính 2026-12-07; BA không tự ký |
+| `CONF-S20-001` | Scope/AC và Q1–Q14 được trả lời, có nguồn/ngày/phiên bản | **Approved 1.1; điều chỉnh nghiệm thu local 1.2** | 12 AC và 14 câu hỏi đã chốt; nguồn người dùng phiên chính 2026-12-07; §4.3 LAS-01…LAS-08 theo chỉ thị người dùng 2026-12-08; BA không tự ký |
 | `SOL/ADR` | Chốt deployment mode, topology, plugin in-process/container, backup/rollback, trade-off | Draft (Proposed) 1.1 | ADR-S20-002 1.1 hợp nhất D-01…D-07; Self-reviewed; reviewer độc lập B-06 Pending |
 | `DES` | Đủ contract DB/API/UI/ops để code: first-run, seed, migration, health, upgrade | Draft (Proposed) 1.1 | DES-ARCH-001/002 và DES-DB 1.1; DES-API/UI 1.0 đủ contract; B-02 `Not Run` do QA |
 | Item files | Mỗi FEAT/TASK có file riêng, dependency, severity, write scope | `FEAT-65…70` + `TASK-584…595` created | 6 FEAT và 12 TASK có file riêng; `TASK-576…583` In Review; nhóm G4 Critical |
-| QA | Một `TR-S20-001` canonical; VM sạch; đo thời gian/RAM/container; SaaS regression | **FAIL 1.1 — sign-off withheld** | TR 0/12 AC Pass; 0 Critical, 3 High (`BUG-316/320/321`), 1 Medium, 1 Low mở |
+| QA | Một `TR-S20-001` canonical; máy local sạch; đo thời gian/container; SaaS/browser ghi rõ Not Run | **PASS 1.2 — local acceptance scope (D3)** | LAS-01…LAS-08 Pass; 0 Critical/High/Medium/Low mở; one-command 454 s; 9/9 plugin ACTIVE; 7/7 backend test PG/Redis thật; VM/HTTPS/air-gap/upgrade/SaaS/browser Not Run theo CONF 1.2 §4.3 |
 
 ## 7. Danh mục ID và reservation
 
@@ -196,6 +210,8 @@ Nguồn chốt duy nhất là [`CONF-S20-001`](./04_confirmation/01_CONF-S20-001
 | AC-S20-11 | Bundle offline |
 | AC-S20-12 | SaaS regression, diagnostics, tài liệu, không H2 |
 
+**Đợt D3 (2026-12-08):** nghiệm thu theo **LAS-01…LAS-08** tại `CONF-S20-001` 1.2 §4.3. `TR-S20-001` 1.2 ghi AC local **8 Pass/4 Not Run** (`AC-S20-03/08/10/11` Not Run do không test VM/HTTPS/air-gap/upgrade); không đánh Pass cho phần chưa chạy. Production hardening được liệt kê tại `REV-S20-001` 1.2 §3.
+
 ## 10. Quyết định đã chốt (Q1–Q14)
 
 Nguồn: người dùng phiên chính, ghi qua điều phối ngày 2026-12-07; chi tiết trả lời trong `CONF-S20-001` 1.0.
@@ -247,9 +263,9 @@ Architect đã đồng bộ ADR-S20-002 và DES-ARCH-S20-002 lên **1.1**, hợp
 1. `CONF-S20-001` 1.1 duyệt scope; người dùng chốt dứt khoát GOAL dual-deployment thuộc Sprint 20 (không mở lại Sprint 12).
 2. `sdlc-architect` đã đồng bộ `ADR-S20-002` và `DES-ARCH-S20-002` lên **1.1**, hợp nhất D-01…D-07 và cập nhật §10 theo evidence spike; reviewer độc lập vẫn Pending (B-06).
 3. PM đã chốt **Design ready có điều kiện**, tạo `FEAT-65…70` + `TASK-584…595` và giao `sdlc-developer`.
-4. Developer D1 bàn giao một phần; D2 sửa `BUG-311…319` + `TASK-588/589/595`: bỏ PEM/default secret, base `jammy`, entrypoint `*_FILE`, migrations + setup/first-run/support, UI `/setup`/`/forbidden`, restore DB tách, 3 guide.
-5. QA `TP-S20-001` 1.1 + **một** `TR-S20-001` **1.1** (giữ 1.0): **FAIL**, 0/12 AC Pass (4 Fail/6 Blocked/2 Not Run), sign-off withheld. 8/9 bug cũ `Done (QA)`; còn `BUG-316` In Review + **`BUG-320`/`BUG-321` High mới**, `BUG-322` Medium, `BUG-323` Low. PM `REV-S20-001` 1.1: DoD **NOT MET**, Sprint **không đóng**.
-6. Việc tiếp theo: `sdlc-developer` D3 sửa `BUG-320` (password policy), `BUG-321` (4/9 plugin install 500), hoàn tất `BUG-316/322/323`; QA retest trong **cùng `TR-S20-001`** lên 1.2; PM chỉ xem xét DoD/closure khi 0 Critical/High + bằng chứng VM/browser/guide + nghiệm thu khách hàng. Cần người dùng xác nhận môi trường VM Linux 8 vCPU/16 GiB, air-gap, domain/HTTPS cho các AC đang `Blocked/Not Run`.
+4. D1/D2 đã sửa bundle/secret/`*_FILE`/first-run/single-company/docs; QA 1.1 còn 3 High (`BUG-316/320/321`) + `BUG-322` Medium + `BUG-323` Low.
+5. **D3 + QA retest 1.2 (2026-12-08):** một lệnh cài local Windows 10 + Docker Desktop exit 0/454 s; 4/4 container healthy; first-run 1 BUSINESS + 1 TENANT_ADMIN; login 200; 9/9 plugin ACTIVE; tenant thứ hai 403 + audit trước/sau first-run; backup/restore/doctor/compose Pass; 7/7 backend test PostgreSQL/Redis thật; `BUG-316/320/321/322/323` **Done (QA)**. `TR-S20-001` 1.2 **PASS — local acceptance scope**; `REV-S20-001` 1.2 **DoD MET local**; **0 Critical/High/Medium/Low mở**.
+6. Việc tiếp theo: người dùng/khách hàng review báo cáo cuối và **xác nhận đóng Sprint 20**. Nếu cần production, lập kế hoạch hardening cho VM Linux 8 vCPU/16 GiB/25 phiên, HTTPS thật, air-gap, upgrade/rollback N-1→N, clean-VM restore, SaaS 2-tenant/9-plugin, browser Desktop/Mobile + ảnh, full backend suite, Linux file mode/rotate. Không tạo TR mới; mọi retest cập nhật `TR-S20-001`.
 
 ## 13. Lịch sử
 
@@ -266,3 +282,4 @@ Architect đã đồng bộ ADR-S20-002 và DES-ARCH-S20-002 lên **1.1**, hợp
 | 1.5 | 2026-12-08 | **QA FAIL, Sprint không đóng.** `TP-S20-001` + một `TR-S20-001` 1.0: 0/12 AC Pass (7 Fail/3 Blocked/2 Not Run), 2 Critical + 6 High + 1 Medium mở; PM `REV-S20-001` 1.0 DoD NOT MET; item sync `In Progress/Blocked — QA Fail 1.0`; PM thu hồi private key khỏi artifact, ghi `BUG-311` | QA `TR-S20-001` 1.0; PM `REV-S20-001` 1.0; `check-docs` exit 0; không commit |
 | 1.6 | 2026-12-08 | **D2 bàn giao, chờ QA retest.** Developer sửa BUG-311…319 + TASK-588/589/595: bỏ PEM/default secret, base image `jammy`, entrypoint `*_FILE`, read datasource `postgres`, first-run/single-company API/UI/migrations, doctor version, restore DB tách, 3 guide; bug/task chuyển `In Review — D2`. QA Q2 đã rebuild nhưng chưa xuất `TR-S20-001` 1.1; gate vẫn **QA FAIL 1.0 / DoD NOT MET / Not closed** | Developer D2 handoff; PM đối soát file; QA retest chưa hoàn tất trong lượt; `check-docs` exit 0; không commit |
 | 1.7 | 2026-12-08 | **QA retest 1.1 hoàn tất.** `TR-S20-001` 1.1 FAIL: 0 Critical (BUG-311/314 Done), 8/9 bug cũ Done; còn 3 High (`BUG-316` In Review, `BUG-320` password policy, `BUG-321` 4/9 plugin install 500), `BUG-322` Medium, `BUG-323` Low; AC 0 Pass/4 Fail/6 Blocked/2 Not Run. PM `REV-S20-001` 1.1 DoD NOT MET; Sprint **không đóng** | QA `TR-S20-001` 1.1; PM `REV-S20-001` 1.1; `check-docs` exit 0; không commit |
+| 1.8 | 2026-12-08 | **D3 + QA retest 1.2 PASS local.** Scope được điều chỉnh theo chỉ thị người dùng 2026-12-08 (`CONF-S20-001` 1.2 §4.3): một lệnh cài local Windows 10 + Docker Desktop, web `http://localhost:8080`, first-run 1 BUSINESS + 1 TENANT_ADMIN, login, chặn tenant thứ hai + audit, 9/9 plugin ACTIVE, backup/restore/doctor/compose smoke; không test VM/HTTPS/air-gap/ngoài. `TR-S20-001` 1.2 **PASS — local acceptance scope**; `REV-S20-001` 1.2 **DoD MET local**, **0 Critical/High/Medium/Low**; Sprint **Ready for Owner Acceptance** (customer acceptance Pending). Item `FEAT-65…70`/`TASK-576…595`/`BUG-311…323` Done; production hardening backlog tại REV §3 | QA `TR-S20-001` 1.2; PM `REV-S20-001` 1.2; `check-docs` exit 0; chưa commit |

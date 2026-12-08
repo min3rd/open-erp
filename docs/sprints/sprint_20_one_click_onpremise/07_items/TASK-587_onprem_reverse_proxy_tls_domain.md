@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-587 / Task / Sprint 20 |
-| Severity / trạng thái | High / **Blocked — QA Not Run 1.1** (QA retest TR-S20-001 1.1) |
+| Severity / trạng thái | High / **Done (QA — docs + tls config; HTTPS runtime Not Run)** |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-architect` + QA |
 | Cập nhật / input version | 2026-12-07 / `CONF-S20-001` 1.1 (Q7); `DES-ARCH-S20-001` §3.4, §4.4 |
 | depends_on / blocks / parent | `TASK-586` / `TASK-585` / [FEAT-66](./FEAT-66_onprem_topology_proxy_tls_resource_limits.md) |

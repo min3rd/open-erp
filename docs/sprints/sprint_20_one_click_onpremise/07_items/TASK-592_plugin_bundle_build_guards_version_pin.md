@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-592 / Task / Sprint 20 |
-| Severity / trạng thái | High / **In Progress — QA Fail 1.1** (QA retest TR-S20-001 1.1) |
+| Severity / trạng thái | High / **Done (QA — local install 1.2)** |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-architect` + QA |
 | Cập nhật / input version | 2026-12-07 / `ADR-S20-002` 1.0/1.1 D-02, D-05; `DES-ARCH-S20-002` 1.0/1.1 |
 | depends_on / blocks / parent | `TASK-590` / QA bundle / [FEAT-68](./FEAT-68_inprocess_plugin_runtime_onprem.md) |

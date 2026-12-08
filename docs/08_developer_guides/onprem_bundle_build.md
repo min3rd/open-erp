@@ -4,7 +4,7 @@
 | :--- | :--- |
 | Phạm vi | Sprint 20 / TASK-590, TASK-591, TASK-592, TASK-595 |
 | Đối tượng | Developer backend/plugin, build engineer |
-| Trạng thái | D2 — cập nhật build guard và image glibc |
+| Trạng thái | D3 — build trên Windows dùng `cmd.exe` cho `mvn`/`npm`; Flyway max `10.3.4`; test BUG-321 |
 
 ## 1. Thành phần
 
@@ -20,6 +20,8 @@
 node scripts/onprem/build-backend-bundle.mjs --out=logs/sprint20-onprem
 ```
 
+Windows: script tự gọi `mvn`/`npm` qua `cmd.exe /d /s /c` (không thể `spawn` trực tiếp file `.cmd`). Không cần mở Git Bash đặc biệt; PowerShell/cmd đều chạy được miễn `mvn`, `node`, `docker` có trên `PATH`.
+
 Script thực hiện:
 
 1. `mvn -f src/backend/pom.xml install -DskipTests`
@@ -28,7 +30,7 @@ Script thực hiện:
 4. `mvn -f deployments/onprem/backend-bundle/pom.xml clean package -DskipTests -Dquarkus.package.type=fast-jar`
 5. **Sanitize**: xóa entry `privateKey.pem`/`publicKey.pem` khỏi mọi JAR trong `quarkus-app/lib` (Core lib vẫn giữ khóa dev cho `%dev`/`%test`).
 6. **Distribution guard**: `node scripts/onprem/check-distribution.mjs deployments/onprem/backend-bundle/target/quarkus-app`
-7. Ghi `onprem-bundle.json` (SHA-256 plugin JAR/manifest/migration/UI) vào `target/` cho Dockerfile.
+7. Ghi `onprem-bundle.json` (SHA-256 plugin JAR/manifest/migration/UI) vào `target/` cho Dockerfile. `flyway_max_version` hiện là `10.3.4` (khớp migration mới nhất).
 
 Nếu bước 5/6 báo lỗi, build fail. Không được bỏ qua guard.
 
@@ -80,6 +82,8 @@ node scripts/onprem/bundle-images.mjs --verify=dist/onprem-bundle
 
 ```bash
 mvn -f src/backend/pom.xml test -Dtest=AccountTenantIsolationApiTest
+mvn -f src/backend/pom.xml test -Dtest=OnpremOptionalPluginInstallTest,PluginMigrationExecutorTest
+node scripts/onprem/selftest-admin-password.mjs 200
 node scripts/onprem/check-plugin-jar.mjs plugins/*/target/*-lib.jar
 node scripts/onprem/check-distribution.mjs
 node scripts/onprem/bundle-images.mjs --verify=dist/onprem-bundle
@@ -89,7 +93,8 @@ npm run error-code:check
 node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_20_one_click_onpremise
 ```
 
-Không dùng H2/in-memory cho luồng chính. Frontend không viết `.spec.ts`.
+- `OnpremOptionalPluginInstallTest` chạy PostgreSQL/Redis thật: dựng tenant, cài 5 plugin mặc định rồi cài cả 4 plugin tùy chọn trong transaction có `SET LOCAL ROLE openerp_app` (mô phỏng request filter) và kiểm schema có bảng. Test stage migration files vào `src/backend/target/test-migrations/<pluginKey>` vì executor đọc layout `<dir>/<pluginKey>` như image on-prem.
+- Không dùng H2/in-memory cho luồng chính. Frontend không viết `.spec.ts`.
 
 ## 8. Pitfall đã gặp
 
@@ -101,3 +106,6 @@ Không dùng H2/in-memory cho luồng chính. Frontend không viết `.spec.ts`.
 | Read datasource `localhost` gây health 503 | Trỏ service `postgres` hoặc tắt read routing |
 | Compose truyền `*_FILE` nhưng Quarkus không đọc | Entrypoint export biến giá trị trước Java |
 | `DB/Redis` mật khẩu nằm trong `.env` | Chỉ truyền `*_FILE`; `.env` chứa đường dẫn |
+| Windows `spawnSync('mvn')`/`npm` trả `ENOENT` | Gọi qua `cmd.exe` (đã xử lý trong `build-backend-bundle.mjs`/`install.mjs`) |
+| Plugin tùy chọn install 500 `permission denied for schema` | Migration phải chạy trên connection owner (`PluginMigrationExecutor`), không dùng connection request đang `SET LOCAL ROLE openerp_app` |
+| Admin password installer không đủ ký tự đặc biệt | Dùng `scripts/onprem/lib/admin-password.mjs` (sinh đủ 4 nhóm) và validate trước khi ghi |

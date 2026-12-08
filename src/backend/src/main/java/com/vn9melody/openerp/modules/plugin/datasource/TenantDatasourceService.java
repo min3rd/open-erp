@@ -72,6 +72,7 @@ public class TenantDatasourceService {
                 resolveProvisioningUser(), resolveProvisioningPassword());
                 Statement statement = connection.createStatement()) {
             statement.execute("CREATE SCHEMA IF NOT EXISTS " + schema);
+            alignSchemaOwner(statement, schema);
             // D-04: the in-process executor assumes this role with SET LOCAL ROLE,
             // so it never needs a login/password. Container mode keeps LOGIN for
             // compatibility with older installations.
@@ -130,6 +131,53 @@ public class TenantDatasourceService {
                     + quoteIdent(resolveProvisioningUser()));
         } catch (SQLException e) {
             LOG.warnf("Plugin role backfill failed for schema %s: %s", schema, e.getMessage());
+        }
+    }
+
+    /**
+     * BUG-321: migrations run on an owner connection. If the schema already
+     * exists and was created by another role (older installs, restored
+     * databases), take ownership when allowed, otherwise at least grant the
+     * provisioner USAGE+CREATE so CREATE TABLE can run. Fail with a clear
+     * provisioning error when neither is possible.
+     */
+    private void alignSchemaOwner(Statement statement, String schema) throws SQLException {
+        String provisioner;
+        try {
+            provisioner = resolveProvisioningUser();
+        } catch (SQLException e) {
+            return;
+        }
+        String owner = null;
+        try (java.sql.PreparedStatement query = statement.getConnection().prepareStatement(
+                "SELECT pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname = ?")) {
+            query.setString(1, schema);
+            try (java.sql.ResultSet resultSet = query.executeQuery()) {
+                if (resultSet.next()) {
+                    owner = resultSet.getString(1);
+                }
+            }
+        } catch (SQLException e) {
+            LOG.debugf("Cannot inspect owner of plugin schema %s: %s", schema, e.getMessage());
+        }
+        if (owner == null || owner.equals(provisioner)) {
+            return;
+        }
+        try {
+            statement.execute("ALTER SCHEMA " + quoteIdent(schema) + " OWNER TO " + quoteIdent(provisioner));
+            LOG.infof("Plugin schema %s ownership moved from %s to %s", schema, owner, provisioner);
+            return;
+        } catch (SQLException alterError) {
+            LOG.warnf("Cannot move plugin schema %s owner %s to %s: %s",
+                    schema, owner, provisioner, alterError.getMessage());
+        }
+        try {
+            statement.execute("GRANT USAGE, CREATE ON SCHEMA " + quoteIdent(schema)
+                    + " TO " + quoteIdent(provisioner));
+        } catch (SQLException grantError) {
+            LOG.errorf("Plugin schema %s is owned by %s and provisioning user %s cannot be granted "
+                    + "USAGE/CREATE: %s", schema, owner, provisioner, grantError.getMessage());
+            throw new SQLException("PLUGIN_SCHEMA_OWNERSHIP_CONFLICT:" + schema, grantError);
         }
     }
 

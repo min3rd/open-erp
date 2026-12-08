@@ -273,10 +273,11 @@ public class DeploymentStateService {
 
     private void audit(PlatformAction action, Map<String, Object> details, AuditResult result) {
         try {
+            // BUG-323: before first-run there is no tenant admin. Use the seeded
+            // platform system actor instead of skipping the denial record.
             UUID actor = firstTenantAdmin();
             if (actor == null) {
-                LOG.warnf("DEPLOYMENT_AUDIT_SKIPPED action=%s: no actor available", action.name());
-                return;
+                actor = AuditRecorder.SYSTEM_ACTOR_ID;
             }
             auditRecorder.record(new AuditRecorder.AuditEvent(
                 null, actor, action.name(), "DEPLOYMENT", null, result, details, null));

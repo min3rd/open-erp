@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-595 / Task / Sprint 20 |
-| Severity / trạng thái | High / **In Progress — QA Fail 1.1** (QA retest TR-S20-001 1.1) |
+| Severity / trạng thái | High / **Done (QA — docs/check-docs 1.2)** |
 | Owner/agent / reviewer | `sdlc-developer` / PM + QA |
 | Cập nhật / input version | 2026-12-07 / `CONF-S20-001` 1.1 (AC-S20-11, AC-S20-12); toàn bộ DES Sprint 20 |
 | depends_on / blocks / parent | `TASK-584…594` / QA docs / [FEAT-70](./FEAT-70_onprem_documentation_and_qa.md) |

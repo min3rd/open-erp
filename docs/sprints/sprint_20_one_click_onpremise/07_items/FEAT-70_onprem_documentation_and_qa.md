@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / sprint / severity / trạng thái | FEAT-70 / Sprint 20 / High / **In Progress — QA Fail 1.1** (QA retest TR-S20-001 1.1) |
+| ID / sprint / severity / trạng thái | FEAT-70 / Sprint 20 / High / **Done (QA — local acceptance 1.2; browser/VM Not Run)** |
 | Owner / reviewer / cập nhật | `sdlc-developer` (docs) → `sdlc-qa` (nghiệm thu) / PM / 2026-12-07 |
 | Input / dependency | `CONF-S20-001` 1.1 (AC-S20-11, AC-S20-12); toàn bộ DES Sprint 20 / `FEAT-65…69` |
 
@@ -21,7 +21,7 @@ Là khách hàng và người vận hành, tôi muốn deployment guide on-premi
 
 | ID/link file | Owner | depends_on | Write scope | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
-| [TASK-595](./TASK-595_onprem_deployment_guide_runbook_user_guide.md) | `sdlc-developer` | `TASK-584…594` | `docs/07_deployment_guides/**`, `docs/06_user_guides/**`, `docs/08_developer_guides/**` | **Blocked — Not Implemented** |
+| [TASK-595](./TASK-595_onprem_deployment_guide_runbook_user_guide.md) | `sdlc-developer` | `TASK-584…594` | `docs/07_deployment_guides/**`, `docs/06_user_guides/**`, `docs/08_developer_guides/**` | **Done (QA — 1.2)** |
 
 QA lập `TP-S20-001` và cập nhật duy nhất `TR-S20-001` trong `08_testing/`; ảnh nhúng trong TR. PM lập `REV-S20-001` sau QA.
 
@@ -40,3 +40,9 @@ Guide + ảnh + link `check-docs`; TR canonical có baseline/môi trường/lệ
 ## QA
 
 - `TR-S20-001` **1.1** (2026-12-08): **FAIL** — QA sign-off withheld. docs Pass một phần; AC-S20-12 Fail (SaaS/ảnh guide). Chi tiết tại `08_testing/02_TR-S20-001_sprint_20_qa.md`.
+
+## PM Gate — 2026-12-08 (D3)
+
+- QA canonical `TR-S20-001` 1.2 **PASS — local acceptance scope** theo `CONF-S20-001` 1.2 §4.3; LAS-01…LAS-08 Pass; **0 Critical/High/Medium/Low mở**.
+- Task con đã chuyển `Done (QA — 1.2)`; phần VM Linux/HTTPS thật/air-gap/upgrade/rollback/browser/SaaS ghi `Not Run` và chuyển backlog production hardening tại `REV-S20-001` 1.2 §3.
+- Sprint **Ready for Owner Acceptance**, **chưa đóng**; customer acceptance Pending.

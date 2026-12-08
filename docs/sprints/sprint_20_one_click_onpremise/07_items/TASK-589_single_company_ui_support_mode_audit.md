@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-589 / Task / Sprint 20 |
-| Severity / trạng thái | High / **In Progress — QA Fail 1.1** (QA retest TR-S20-001 1.1) |
+| Severity / trạng thái | High / **Done (QA — API/support/audit Pass; browser Not Run)** |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-architect` + QA |
 | Cập nhật / input version | 2026-12-07 / `CONF-S20-001` 1.1 (Q2, Q14); `DES-UI-S20-001` §3–11; `DES-API-S20-001` §3.6 |
 | depends_on / blocks / parent | `TASK-588` / `TASK-595`, QA / [FEAT-67](./FEAT-67_single_company_deployment_mode.md) |

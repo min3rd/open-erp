@@ -3,9 +3,9 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TP-S20-001 / Test Plan / Sprint 20 (`sprint_20_one_click_onpremise`) |
-| Trạng thái / phiên bản / cập nhật | Active / **1.1** / 2026-12-08 |
+| Trạng thái / phiên bản / cập nhật | Active / **1.2** / 2026-12-08 |
 | Owner / reviewer | `sdlc-qa` / PM (chưa review) |
-| Đầu vào | [CONF-S20-001](../04_confirmation/01_CONF-S20-001_sprint_20_scope_and_ac.md) 1.1 §4 AC-S20-01…12; [ADR-S20-002](../05_solutions/03_ADR-S20-002_plugin_inprocess_vs_container.md) 1.1; [DES-ARCH-S20-001](../06_designs/architecture/01_DES-ARCH-S20-001_onpremise_runtime_and_install_flow.md) 1.1; [DES-ARCH-S20-002](../06_designs/architecture/02_DES-ARCH-S20-002_plugin_inprocess_runtime.md) 1.1; [DES-DB-S20-001](../06_designs/db/01_DES-DB-S20-001_single_tenant_seed_migration_backup.md) 1.1; [DES-API-S20-001](../06_designs/api/01_DES-API-S20-001_first_run_health_diagnostics.md) 1.0; [DES-UI-S20-001](../06_designs/ui/01_DES-UI-S20-001_first_run_single_company.md) 1.0; `FEAT-65…70`, `TASK-584…595`, `BUG-311`/`BUG-312` |
+| Đầu vào | [CONF-S20-001](../04_confirmation/01_CONF-S20-001_sprint_20_scope_and_ac.md) 1.2 §4/§4.3 AC-S20-01…12 + LAS-01…08; [ADR-S20-002](../05_solutions/03_ADR-S20-002_plugin_inprocess_vs_container.md) 1.1; [DES-ARCH-S20-001](../06_designs/architecture/01_DES-ARCH-S20-001_onpremise_runtime_and_install_flow.md) 1.1; [DES-ARCH-S20-002](../06_designs/architecture/02_DES-ARCH-S20-002_plugin_inprocess_runtime.md) 1.1; [DES-DB-S20-001](../06_designs/db/01_DES-DB-S20-001_single_tenant_seed_migration_backup.md) 1.1; [DES-API-S20-001](../06_designs/api/01_DES-API-S20-001_first_run_health_diagnostics.md) 1.0; [DES-UI-S20-001](../06_designs/ui/01_DES-UI-S20-001_first_run_single_company.md) 1.0; `FEAT-65…70`, `TASK-584…595`, `BUG-311`…`BUG-323` |
 | Đọc trước / đọc tiếp | [TR-S20-001](./02_TR-S20-001_sprint_20_qa.md) (kết quả canonical) / `REV-S20-001` (PM) |
 
 > **Bất biến:** Sprint 20 chỉ có một TR canonical là [TR-S20-001](./02_TR-S20-001_sprint_20_qa.md). Mọi lần chạy lại/retest cập nhật cùng file, tăng version, giữ lịch sử. TP này chỉ là kế hoạch; kết quả thực tế nằm trong TR.
@@ -13,6 +13,8 @@
 ## 1. Mục tiêu và phạm vi
 
 Mục tiêu: kiểm chứng độc lập artifact Sprint 20 trên baseline thật, ưu tiên phần chạy được trong môi trường hiện có: build bundle 9 plugin, runtime in-process trên PostgreSQL/Redis thật, installer/compose, bundle offline, backup/tamper, doctor, tenant isolation và các guard bảo mật AC-S20-07.
+
+**Bổ sung 1.2 (D3):** theo chỉ thị người dùng 2026-12-08 và `CONF-S20-001` 1.2 §4.3, phạm vi nghiệm thu bắt buộc là **một lệnh cài chạy trên Windows 10 + Docker Desktop**, mở `http://localhost:8080`, first-run 1 BUSINESS + 1 TENANT_ADMIN, login admin, chặn tenant thứ hai 403 + audit (kể cả trước first-run), 9/9 plugin ACTIVE, preflight local, backup/restore/doctor/compose smoke và docs reverse proxy/TLS. Các phần VM Linux, HTTPS thật, air-gap, upgrade/rollback, SaaS 2-tenant/9-plugin container và browser Mobile/Desktop không bắt buộc trong D3, phải ghi `Not Run`/`Blocked` có lý do.
 
 Phạm vi:
 
@@ -34,7 +36,9 @@ Ngoài phạm vi: sửa code/design/confirmation; ký thay khách hàng; tạo r
 | Toolchain | Temurin JDK 21.0.12.1, Maven 3.9.12, Node 24.15.0/npm 11.12.1, Docker 29.6.2, Docker Compose v5.3.1 |
 | Hạ tầng thật | PostgreSQL 16.16 (`postgres:16-alpine`, container `openerp-onprem-postgres`, healthy), Redis 7.2 (`redis:7.2-alpine`, `PING` → `PONG`) |
 | Database test | 1.0: DB sạch `openerp_qa_s20c` (Flyway 55 → `10.2.1`), crash-test `openerp_qa_s20d`. 1.1: DB sạch `openerp` trên `qa2-postgres` (Flyway 59 → `10.3.3`), restore `openerp_restore_qa2`; không dùng H2/in-memory |
-| Image | 1.0: `openerp-backend-onprem:1.0.0` (Alpine). 1.1 (D2): `openerp-backend-onprem:qa2` base `eclipse-temurin:21-jre-jammy` (glibc, digest `sha256:af1b0093…`), `openerp-web-onprem:1.0.0` |
+| Image | 1.0: `openerp-backend-onprem:1.0.0` (Alpine). 1.1 (D2): `openerp-backend-onprem:qa2` base `eclipse-temurin:21-jre-jammy` (glibc, digest `sha256:af1b0093…`), `openerp-web-onprem:1.0.0`. 1.2 (D3): `openerp-backend-onprem:1.0.0` build lại từ working tree D3 (image id `sha256:06bab3b6…`, glibc jammy); `openerp-web-onprem:1.0.0` dùng lại vì frontend không đổi, image chứa `core-setup-*`/`core-forbidden-*` |
+| Stack on-prem D3 | 4 container `openerp-onprem-{postgres,redis,backend,web}` healthy; project `openerp-onprem`; web `http://localhost:8080`; DB `openerp` sạch; runtime `deployments/onprem/runtime` do installer sinh; không đụng dev infra `openerp-postgres-primary`/`openerp-redis` |
+| Test backend D3 | PostgreSQL 16.16 + Redis 7.2 container tạm riêng `qa3-test-postgres` (55432) / `qa3-test-redis` (56379) để tránh tiến trình Maven khác đang dùng `openerp_test`; không H2/in-memory |
 | Tài khoản/tenant test | Tenant A `qa-s20-a` (`4bfe7f02-…`), tenant B `qa-s20-b` (`32ee23a1-…`), admin A `qa.a@example.test`, admin B `qa.b@example.test`; tenant system `00000000-…`; không dùng dữ liệu production |
 | UI/browser | Không có first-run/single-company UI (FEAT-67/70 `Blocked — Not Implemented`); không có công cụ browser automation trong phiên. Không chụp ảnh giả. |
 | Giới hạn | Không có VM Linux sạch, air-gapped, domain/TLS thật, 25 phiên đồng thời, 9 plugin container SaaS, N-1 bundle |
@@ -73,6 +77,14 @@ Ngoài phạm vi: sửa code/design/confirmation; ký thay khách hàng; tạo r
 | TC-20 | AC-S20-09 | F-07 | (1.1) `backup.mjs restore --target-db=<db tách> --confirm` | Restore DB tách, counts tenant/user/flyway khớp, không ghi đè live | TR F-07 |
 | TC-21 | AC-S20-01 | F-05 | (1.1) Preflight thiếu disk/port/clock/DNS | Fail rõ từng mã lỗi trước khi cài | TR F-05; BUG-322 |
 | TC-22 | AC-S20-05 | F-03 | (1.1) Denial đăng ký tenant thứ hai trước first-run | Có audit `DEPLOYMENT_REGISTRATION_BLOCKED\|DENIED` | TR F-03; BUG-323 |
+| TC-23 | LAS-01, LAS-02 | F-11 | (1.2) Từ sạch (không container/volume/runtime on-prem), chạy đúng một lệnh `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"`; đếm container, web, health | Exit 0; 4 container healthy; web 200; backend health 200 | TR LAS-01/02 |
+| TC-24 | LAS-03 | F-11 | (1.2) SQL đếm tenant/user; login admin; rerun installer không `--fresh`; so SHA-256 secret | 1 BUSINESS + 1 TENANT_ADMIN; login 200; rerun idempotent; secret không đổi | TR LAS-03; BUG-316/320 |
+| TC-25 | LAS-04 | F-11 | (1.2) Register business/personal sau first-run; context; audit; DB sạch + backend defer trước first-run rồi register | 403 đúng mã; audit actor admin; trước first-run audit actor SYSTEM | TR LAS-04; BUG-316/323 |
+| TC-26 | LAS-05 | F-11 | (1.2) Inventory 9 plugin; SQL ledger/schema; cài ad-hoc 1 plugin qua API; test `OnpremOptionalPluginInstallTest` | 9/9 ACTIVE, schema có bảng, ad-hoc 200/ACTIVE, test Pass | TR LAS-05; BUG-321 |
+| TC-27 | LAS-06 | F-11 | (1.2) Preflight: local dương; thiếu email; port bận; Windows strict + domain không phân giải; clock; code disk/clock | Fail đúng mã; local không chặn nhầm; audit trước first-run có | TR LAS-06; BUG-322/323 |
+| TC-28 | LAS-07 | F-11 | (1.2) Backup `.enc`; verify; tamper; restore DB tách; doctor; compose config mặc định/TLS | Backup/verify OK; tamper exit 1 trước ghi đè; restore đúng counts; doctor exit 0 che secret; 4/5 service | TR LAS-07 |
+| TC-29 | LAS-08 | F-11 | (1.2) Docs deployment/runbook/user guide; `check-docs`; i18n/error-code | Có nginx/TLS/domain/Let's Encrypt/self-signed/X-Forwarded/cookie; check-docs exit 0 | TR LAS-08 |
+| TC-30 | AC-S20-07, AC-S20-12 | F-11 | (1.2) Quét secret trong `docker inspect`/`.env`/install log/doctor; PEM/default trong image; mode file; UID 1 | 0 leak, 0 PEM, 0 default; PID 1 UID 10001; mode Windows ghi nhận | TR LAS-01/02/07 và mục bảo mật |
 
 ## 5. Dữ liệu và tài khoản
 
@@ -98,6 +110,9 @@ Ngoài phạm vi: sửa code/design/confirmation; ký thay khách hàng; tạo r
 4. Image production Alpine crash Argon2 (BUG-314) làm đăng ký/login không chạy; phần runtime còn lại được đối chứng trên image glibc để tách nguyên nhân, không thay nghiệm thu sản phẩm.
 5. Host Windows/Docker Desktop có thể khác Linux về JNA/native; kết luận crash Alpine dựa trên `hs_err` + đối chứng glibc, cần retest trên Linux VM.
 6. `logs/sprint20-qa/` là evidence cục bộ (gitignored), không phải artifact commit; TR ghi đường dẫn để PM đối soát.
+7. **D3 — nguồn nhiễu:** trong phiên retest có tiến trình Maven khác từ working copy `D:/Projects/open-erp` dùng chung PostgreSQL/Redis dev và port test 8081/9001. Lần chạy test đầu bị `Port(s) already bound`; QA dựng PostgreSQL/Redis tạm riêng (`qa3-test-*`) và rerun với port 18081/19001 để có kết quả độc lập. Lần fail do môi trường được giữ trong log, không tính là lỗi sản phẩm.
+8. **D3 — web build:** `node_modules` frontend không có sẵn; `npm ci` treo >15 phút không tiến triển nên QA dừng và dùng lại image web D3 đã có (frontend không đổi, image chứa `core-setup-*`/`core-forbidden-*`). Đây là giới hạn build lại web, không phải lỗi chức năng.
+9. **D3 — ca âm chưa mô phỏng:** `DISK_LOW` (không tạo được ổ <10 GiB) và `CLOCK_SKEW` (không đổi clock host) chỉ kiểm bằng code inspection + clock thật +0.894 s; ghi `Not Run` cho ca âm, không đánh Pass giả.
 
 ## 8. Lịch sử
 
@@ -105,3 +120,4 @@ Ngoài phạm vi: sửa code/design/confirmation; ký thay khách hàng; tạo r
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-08 | Lập TP cho 12 AC, 16 TC, 10 flow; baseline `8281238e` + working tree; ghi rõ giới hạn VM/browser/SaaS | `sdlc-qa` |
 | 1.1 | 2026-12-08 | Thêm TC-17…TC-22 (auto first-run mật khẩu installer, cài 4 plugin tùy chọn, DB-ahead guard, restore DB tách, preflight đầy đủ, audit denial trước first-run) theo retest D2 | `sdlc-qa` |
+| 1.2 | 2026-12-08 | Thêm phạm vi nghiệm thu local D3 (CONF 1.2 §4.3) và TC-23…TC-30 cho LAS-01…LAS-08; baseline image/stack/test D3; ghi rõ Not Run VM/HTTPS/air-gap/upgrade/SaaS/browser | `sdlc-qa` |

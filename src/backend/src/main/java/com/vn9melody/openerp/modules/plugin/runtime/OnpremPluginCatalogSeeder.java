@@ -58,9 +58,22 @@ public class OnpremPluginCatalogSeeder {
             defaultValue = "00000000-0000-0000-0000-000000000001")
     String systemTenantId;
 
+    private volatile boolean seeded;
+
     @Priority(10)
     void onStart(@Observes StartupEvent event) {
-        if (!"inprocess".equalsIgnoreCase(runtimeMode)) {
+        ensureSeeded();
+    }
+
+    /**
+     * Idempotent and safe to call from startup observers in any order. The
+     * single-company first-run must see the bundle versions before it provisions
+     * the default plugins; relying on observer ordering alone installed the
+     * stale Flyway-seeded versions (catalog 1.0.0 instead of the bundled
+     * 1.0.10) on a fresh database.
+     */
+    public synchronized void ensureSeeded() {
+        if (seeded || !"inprocess".equalsIgnoreCase(runtimeMode)) {
             return;
         }
         OnpremBundleRegistry.Bundle bundle = bundleRegistry.load()
@@ -73,6 +86,7 @@ public class OnpremPluginCatalogSeeder {
         for (OnpremBundleRegistry.BundlePlugin plugin : bundle.plugins()) {
             QuarkusTransaction.requiringNew().run(() -> seed(plugin, systemTenant));
         }
+        seeded = true;
         LOG.infof("PLUGIN_CATALOG_SEED_OK bundle=%s plugins=%d core=%s",
                 bundle.bundleVersion(), bundle.plugins().size(), coreVersion);
     }
@@ -118,12 +132,34 @@ public class OnpremPluginCatalogSeeder {
         if (catalog.id == null) {
             catalogRepository.flush();
         }
-        if (versionRepository.findByCatalogAndVersion(catalog.id, version).isPresent()) {
+        var distribution = objectMapper.createObjectNode();
+        distribution.put("type", PluginDistributionType.IN_PROCESS.name());
+        distribution.put("artifact_ref", "");
+        distribution.put("image_ref", "");
+        PluginVersion existing = versionRepository.findByCatalogAndVersion(catalog.id, version)
+                .orElse(null);
+        if (existing != null) {
+            // BUG-321 follow-up: the bundle is the source of truth on-prem.
+            // Flyway seeds can carry stale manifest checksums for a version that
+            // the bundle rebuilt (document-template 1.0.0 was the observed
+            // case); refreshing here keeps the migration executor and the files
+            // in the image consistent without a new Flyway release per plugin.
+            applyManifest(existing, manifest, compatibility, distribution);
+            existing.publishedAt = existing.publishedAt != null ? existing.publishedAt : Instant.now();
             return;
         }
         PluginVersion row = new PluginVersion();
         row.catalogId = catalog.id;
         row.version = version;
+        applyManifest(row, manifest, compatibility, distribution);
+        row.createdAt = Instant.now();
+        row.publishedAt = row.createdAt;
+        row.publishReason = "onprem-bundle";
+        versionRepository.persist(row);
+    }
+
+    private void applyManifest(PluginVersion row, JsonNode manifest, String compatibility,
+                               JsonNode distribution) {
         row.releaseStatus = PluginReleaseStatus.PUBLISHED;
         row.coreCompatibility = compatibility.isBlank() ? ">=1.0.0 <2.0.0" : compatibility;
         row.dependencies = json(manifest, "dependencies");
@@ -132,20 +168,12 @@ public class OnpremPluginCatalogSeeder {
         row.entities = json(manifest, "entities");
         row.uiManifest = json(manifest, "ui_manifest");
         row.manifest = manifest;
-        var distribution = objectMapper.createObjectNode();
-        distribution.put("type", PluginDistributionType.IN_PROCESS.name());
-        distribution.put("artifact_ref", "");
-        distribution.put("image_ref", "");
         row.distribution = distribution;
         row.migrationPolicy = enumValue(PluginMigrationPolicy.class,
                 manifest.path("migration_policy").asText(""), PluginMigrationPolicy.COMPATIBLE);
         row.rollbackStrategy = enumValue(PluginRollbackStrategy.class,
                 manifest.path("rollback_strategy").asText(""), PluginRollbackStrategy.SNAPSHOT_RESTORE);
         row.templateVersion = manifest.path("template_version").asText(null);
-        row.createdAt = Instant.now();
-        row.publishedAt = row.createdAt;
-        row.publishReason = "onprem-bundle";
-        versionRepository.persist(row);
     }
 
     private JsonNode json(JsonNode manifest, String field) {

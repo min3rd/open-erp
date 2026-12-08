@@ -5,7 +5,6 @@ import com.vn9melody.openerp.modules.plugin.artifact.ArtifactStorage;
 import com.vn9melody.openerp.modules.plugin.service.PluginSemver;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,6 +14,7 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -27,7 +27,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-import javax.sql.DataSource;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
@@ -44,16 +43,35 @@ public class PluginMigrationExecutor {
     public record Migration(String version, String file, String checksum, String description) {}
 
     @Inject
-    DataSource dataSource;
-
-    @Inject
     ArtifactStorage artifactStorage;
+
+    /**
+     * BUG-321: DDL must run as the schema-owning provisioner, never through the
+     * request transaction. Tenant requests execute as {@code openerp_app}
+     * ({@code SET LOCAL ROLE}) and that role has no CREATE on
+     * {@code tenant_<id8>_<plugin>}, which made every ad-hoc optional-plugin
+     * install fail with "permission denied for schema". A dedicated connection
+     * mirrors TenantDatasourceService and keeps DDL outside the tenant role.
+     */
+    @ConfigProperty(name = "openerp.plugin.provisioning.username")
+    java.util.Optional<String> provisioningUsername;
+
+    @ConfigProperty(name = "openerp.plugin.provisioning.password")
+    java.util.Optional<String> provisioningPassword;
+
+    @ConfigProperty(name = "quarkus.datasource.username")
+    java.util.Optional<String> datasourceUsername;
+
+    @ConfigProperty(name = "quarkus.datasource.password")
+    java.util.Optional<String> datasourcePassword;
+
+    @ConfigProperty(name = "quarkus.datasource.jdbc.url")
+    String jdbcUrl;
 
     /** Mounted directory with {@code <pluginKey>/<file>} when no artifact bundle is uploaded. */
     @ConfigProperty(name = "openerp.plugin.migrations.dir")
     java.util.Optional<String> migrationsDir;
 
-    @Transactional
     public int migrate(String pluginKey, String pluginVersion, JsonNode manifest,
                        JsonNode distribution, String schema) {
         List<Migration> migrations = parse(manifest != null ? manifest.path("migrations") : null);
@@ -73,42 +91,83 @@ public class PluginMigrationExecutor {
             files = readDirectory(pluginKey, migrations.stream().map(Migration::file).toList());
         }
         migrations.sort(Comparator.comparing(item -> PluginSemver.Version.parse(item.version())));
-        try (Connection connection = dataSource.getConnection()) {
-            configureSearchPath(connection, schema);
-            ensureHistory(connection, schema);
-            Map<String, String> applied = applied(connection, schema);
-            int count = 0;
-            for (Migration migration : migrations) {
-                byte[] content = files.get(migration.file());
-                if (content == null) {
-                    throw new PluginDataException(PluginDataException.Code.INVALID_QUERY,
-                            "PLUGIN_DATA_MIGRATION_FILE_MISSING:" + migration.file());
-                }
-                String checksum = checksum(content);
-                if (!checksum.equals(migration.checksum())) {
-                    throw new PluginDataException(PluginDataException.Code.INVALID_QUERY,
-                            "PLUGIN_DATA_MIGRATION_CHECKSUM_MISMATCH:" + migration.version());
-                }
-                String previous = applied.get(migration.version());
-                if (previous != null) {
-                    if (!previous.equals(checksum)) {
+        try (Connection connection = openOwnerConnection()) {
+            // search_path set with set_config(..., is_local=true) only survives
+            // for the current transaction; keep the owner session transactional
+            // so unqualified CREATE/ALTER statements land in the tenant schema.
+            connection.setAutoCommit(false);
+            boolean committed = false;
+            try {
+                configureSearchPath(connection, schema);
+                ensureHistory(connection, schema);
+                Map<String, String> applied = applied(connection, schema);
+                int count = 0;
+                for (Migration migration : migrations) {
+                    byte[] content = files.get(migration.file());
+                    if (content == null) {
                         throw new PluginDataException(PluginDataException.Code.INVALID_QUERY,
-                                "PLUGIN_DATA_MIGRATION_ALREADY_APPLIED:" + migration.version());
+                                "PLUGIN_DATA_MIGRATION_FILE_MISSING:" + migration.file());
                     }
-                    continue;
+                    String checksum = checksum(content);
+                    if (!checksum.equals(migration.checksum())) {
+                        throw new PluginDataException(PluginDataException.Code.INVALID_QUERY,
+                                "PLUGIN_DATA_MIGRATION_CHECKSUM_MISMATCH:" + migration.version());
+                    }
+                    String previous = applied.get(migration.version());
+                    if (previous != null) {
+                        if (!previous.equals(checksum)) {
+                            throw new PluginDataException(PluginDataException.Code.INVALID_QUERY,
+                                    "PLUGIN_DATA_MIGRATION_ALREADY_APPLIED:" + migration.version());
+                        }
+                        continue;
+                    }
+                    apply(connection, schema, migration, content);
+                    count++;
                 }
-                apply(connection, schema, migration, content);
-                count++;
+                connection.commit();
+                committed = true;
+                LOG.infof("Plugin migrations: %s@%s applied %d migration(s) to %s",
+                        pluginKey, pluginVersion, count, schema);
+                return count;
+            } finally {
+                if (!committed) {
+                    try {
+                        connection.rollback();
+                    } catch (SQLException rollbackError) {
+                        LOG.warnf("Plugin migration rollback failed for %s: %s",
+                                schema, rollbackError.getMessage());
+                    }
+                }
             }
-            LOG.infof("Plugin migrations: %s@%s applied %d migration(s) to %s",
-                    pluginKey, pluginVersion, count, schema);
-            return count;
         } catch (SQLException e) {
-            LOG.errorf("Plugin migration failed plugin=%s version=%s schema=%s: %s",
-                    pluginKey, pluginVersion, schema, e.getMessage());
-            throw new PluginDataException(PluginDataException.Code.EXECUTION_FAILED,
-                    "PLUGIN_DATA_MIGRATION_FAILED", e);
+            String code = "42501".equals(e.getSQLState())
+                    ? "PLUGIN_DATA_MIGRATION_PERMISSION_DENIED"
+                    : "PLUGIN_DATA_MIGRATION_FAILED";
+            LOG.errorf("Plugin migration failed plugin=%s version=%s schema=%s sqlstate=%s: %s",
+                    pluginKey, pluginVersion, schema, e.getSQLState(), e.getMessage());
+            throw new PluginDataException(PluginDataException.Code.EXECUTION_FAILED, code, e);
         }
+    }
+
+    /**
+     * Opens a session as the plugin provisioning/owner role. The caller sets
+     * autocommit/transaction state and closes it; the DDL transaction commits
+     * only after every migration and history row succeeded.
+     */
+    private Connection openOwnerConnection() throws SQLException {
+        String username = provisioningUsername.or(() -> datasourceUsername)
+                .filter(value -> !value.isBlank())
+                .orElseThrow(() -> new SQLException("No plugin provisioning database user configured"));
+        String password = provisioningPassword.or(() -> datasourcePassword).orElse("");
+        Connection connection = DriverManager.getConnection(jdbcUrl, username, password);
+        try (Statement statement = connection.createStatement()) {
+            // A pooled/session role must never leak into DDL.
+            statement.execute("RESET ROLE");
+        } catch (SQLException e) {
+            connection.close();
+            throw e;
+        }
+        return connection;
     }
 
     private void configureSearchPath(Connection connection, String schema) throws SQLException {

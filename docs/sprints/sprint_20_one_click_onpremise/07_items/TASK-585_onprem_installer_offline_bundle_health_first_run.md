@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-585 / Task / Sprint 20 |
-| Severity / trạng thái | High / **In Progress — QA Fail 1.1** (QA retest TR-S20-001 1.1) |
+| Severity / trạng thái | High / **Done (QA — local install 1.2; air-gap Not Run backlog)** |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-architect` + QA |
 | Cập nhật / input version | 2026-12-07 / `CONF-S20-001` 1.1 (Q6); `DES-ARCH-S20-001` §5.5–5.8, §6 |
 | depends_on / blocks / parent | `TASK-584`, `TASK-586`, `TASK-590` / `TASK-595` / [FEAT-65](./FEAT-65_one_click_installer_offline_first_run.md) |

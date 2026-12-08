@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / sprint / severity / trạng thái | FEAT-65 / Sprint 20 / High / **In Progress — QA Fail 1.1** (QA retest TR-S20-001 1.1) |
+| ID / sprint / severity / trạng thái | FEAT-65 / Sprint 20 / High / **Done (QA — local acceptance 1.2)** |
 | Owner / reviewer / cập nhật | `sdlc-developer` / `sdlc-architect` + QA / 2026-12-07 |
 | Input / dependency | `CONF-S20-001` 1.1 (Q6, Q11); `DES-ARCH-S20-001` 1.0/1.1; `DES-API-S20-001` 1.0; `DES-DB-S20-001` 1.0 / `FEAT-68`, `FEAT-66` |
 
@@ -22,8 +22,8 @@ Là người vận hành công ty nhỏ, tôi muốn cài open-erp on-premise b�
 
 | ID/link file | Owner | depends_on | Write scope | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
-| [TASK-584](./TASK-584_onprem_installer_cli_preflight_secrets_config.md) | `sdlc-developer` | `DES-ARCH-S20-001`; `FEAT-68` | `deployments/onprem/**`, `scripts/onprem/**`, `package.json` | **In Review** |
-| [TASK-585](./TASK-585_onprem_installer_offline_bundle_health_first_run.md) | `sdlc-developer` | `TASK-584`, `TASK-586`, `TASK-590` | `deployments/onprem/**`, `scripts/onprem/**` | **In Review** |
+| [TASK-584](./TASK-584_onprem_installer_cli_preflight_secrets_config.md) | `sdlc-developer` | `DES-ARCH-S20-001`; `FEAT-68` | `deployments/onprem/**`, `scripts/onprem/**`, `package.json` | **Done (QA — 1.2)** |
+| [TASK-585](./TASK-585_onprem_installer_offline_bundle_health_first_run.md) | `sdlc-developer` | `TASK-584`, `TASK-586`, `TASK-590` | `deployments/onprem/**`, `scripts/onprem/**` | **Done (QA — 1.2)** |
 
 ## 4. Bàn giao
 
@@ -32,3 +32,9 @@ Baseline `develop` `8281238e` + working tree; output CLI, bundle manifest, log c
 ## QA
 
 - `TR-S20-001` **1.1** (2026-12-08): **FAIL** — QA sign-off withheld. BUG-322, AC-S20-02 Blocked. Chi tiết tại `08_testing/02_TR-S20-001_sprint_20_qa.md`.
+
+## PM Gate — 2026-12-08 (D3)
+
+- QA canonical `TR-S20-001` 1.2 **PASS — local acceptance scope** theo `CONF-S20-001` 1.2 §4.3; LAS-01…LAS-08 Pass; **0 Critical/High/Medium/Low mở**.
+- Task con đã chuyển `Done (QA — 1.2)`; phần VM Linux/HTTPS thật/air-gap/upgrade/rollback/browser/SaaS ghi `Not Run` và chuyển backlog production hardening tại `REV-S20-001` 1.2 §3.
+- Sprint **Ready for Owner Acceptance**, **chưa đóng**; customer acceptance Pending.

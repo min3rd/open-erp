@@ -33,13 +33,41 @@ const PLUGINS = [
 const BUNDLE_VERSION = '1.0.0';
 const APP_VERSION = '1.0.0';
 const CORE_VERSION = '1.0.0';
-const FLYWAY_MAX_VERSION = '10.3.3';
+const FLYWAY_MAX_VERSION = '10.3.4';
 const PLUGIN_ARTIFACT_VERSION = '1.0.0';
 
 const args = process.argv.slice(2);
 const skipBuild = args.includes('--skip-build');
 const outArg = args.find((arg) => arg.startsWith('--out='));
 const outDir = outArg ? outArg.slice('--out='.length) : join(ROOT, 'logs', 'sprint20-onprem');
+
+/**
+ * Windows cannot spawn `.cmd` shims (mvn/npm) directly; run them through
+ * cmd.exe. Arguments here are repository-relative paths/tags, so quoting is
+ * limited to values that actually contain spaces.
+ */
+function runTool(name, toolArgs, options = {}) {
+  if (process.platform === 'win32' && (name === 'mvn' || name === 'npm')) {
+    const quoted = toolArgs
+      .map((item) => (/[\s"]/.test(item) ? `"${String(item).replace(/"/g, '""')}"` : item))
+      .join(' ');
+    console.log(`\n==> ${name} ${toolArgs.join(' ')}`);
+    const result = spawnSync('cmd.exe', ['/d', '/s', '/c', `${name} ${quoted}`], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: options.capture ? 'pipe' : 'inherit',
+    });
+    if (result.status !== 0) {
+      if (options.capture) {
+        console.error(result.stdout || '');
+        console.error(result.stderr || '');
+      }
+      throw new Error(`${name} exited with ${result.status}`);
+    }
+    return result;
+  }
+  return run(name, toolArgs, options);
+}
 
 function run(command, commandArgs, options = {}) {
   console.log(`\n==> ${command} ${commandArgs.join(' ')}`);
@@ -80,8 +108,8 @@ function pluginManifest(plugin) {
 }
 
 if (!skipBuild) {
-  run('mvn', ['-q', '-f', 'src/backend/pom.xml', 'install', '-DskipTests']);
-  run('mvn', ['-q', '-f', 'plugins/pom.xml', 'install', '-DskipTests']);
+  runTool('mvn', ['-q', '-f', 'src/backend/pom.xml', 'install', '-DskipTests']);
+  runTool('mvn', ['-q', '-f', 'plugins/pom.xml', 'install', '-DskipTests']);
 }
 
 const jars = PLUGINS.map(libJar);
@@ -93,7 +121,7 @@ for (const jar of jars) {
 run('node', ['scripts/onprem/check-plugin-jar.mjs', ...jars]);
 
 if (!skipBuild) {
-  run('mvn', ['-q', '-f', 'deployments/onprem/backend-bundle/pom.xml', 'clean', 'package',
+  runTool('mvn', ['-q', '-f', 'deployments/onprem/backend-bundle/pom.xml', 'clean', 'package',
     '-DskipTests', '-Dquarkus.package.type=fast-jar']);
 }
 

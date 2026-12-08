@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint theo dõi / sprint nguồn | BUG-322 / Sprint 20 / Sprint 20 |
-| Severity / trạng thái | **Medium** — cài trên host thiếu disk/port/DNS/clock vẫn qua preflight rồi lỗi muộn ở image/start/health, trái yêu cầu "Fail rõ ràng trước khi cài" của AC-S20-01 / **Open** |
+| Severity / trạng thái | **Medium** — cài trên host thiếu disk/port/DNS/clock vẫn qua preflight rồi lỗi muộn ở image/start/health, trái yêu cầu "Fail rõ ràng trước khi cài" của AC-S20-01 / **Done (QA) — retest D3 Pass; ca âm DISK_LOW/CLOCK_SKEW chưa mô phỏng được** |
 | Reporter / owner-agent / reviewer | QA (`TR-S20-001` 1.1) / `sdlc-developer` / QA |
 | Cập nhật / baseline / môi trường | 2026-12-08 / `develop` `8281238e` + working tree Sprint 20 (D2) / Windows 10 (Git Bash) + Docker 29.6.2 |
 | Input / dependency / write scope | `AC-S20-01`; `DES-ARCH-S20-001` §5.1 / `TASK-584` / `scripts/onprem/install.mjs` |
@@ -45,3 +45,33 @@ AC-S20-01 yêu cầu preflight "Fail rõ ràng (mã lỗi + hướng dẫn)" cho
 ## 6. Bàn giao
 
 Files: `scripts/onprem/install.mjs`. Không commit; QA retest trước Done.
+
+## 7. D3 fix — 2026-12-08
+
+| Hạng mục | Kết quả |
+| :--- | :--- |
+| Chế độ local | Thêm `--local` (documented) cho Windows 10 + Docker Desktop; không còn `UNSUPPORTED_OS` khi chạy local. Linux production không có `--local` giữ nguyên nhánh strict. |
+| Docker | Kiểm `docker --version`, `docker compose version`, `docker info --format {{.OSType}}`; daemon tắt → `DOCKER_UNAVAILABLE`, không phải Linux containers → `DOCKER_NOT_LINUX_CONTAINERS`, mỗi mã có remediation. |
+| Disk | `fs.statfsSync` trên `<out>`: local fail < 10 GiB, warn < 40 GiB; Linux fail < 40 GiB; không xác định được → local warn, Linux `DISK_UNKNOWN` fail. |
+| Port | TCP connect thật: local kiểm cổng web (`--port`, mặc định 8080) + 80/443 khi TLS; Linux kiểm 80/443/8080/5432/6379/9090. Cổng đang do `openerp-onprem-web` phục vụ được coi là resume hợp lệ; còn lại fail `PORT_IN_USE` + hướng dẫn. |
+| Clock | Linux `timedatectl timesync-status`/`chronyc tracking`; Windows `w32tm /stripchart`; fallback HTTP `Date`. Lệch > 5 phút fail `CLOCK_SKEW`; local warn nếu không xác định nguồn, Linux fail. |
+| DNS | Chỉ khi có `--domain` và không phải local: `dns.promises.lookup` thật, fail `DNS_UNRESOLVED` + hướng dẫn. |
+| RAM/email/domain | Local warn < 8 GiB; Linux fail < 8, warn < 16; email bắt buộc và validate cả khi HTTP; domain bắt buộc trên Linux trừ `--allow-http`. |
+| Evidence dương | `logs/s20d3/install-local.log`: `preflight: OK` với local/Docker OSType/ports. |
+| Evidence âm | `logs/s20d3/preflight-negative.log`: exit 10, `UNSUPPORTED_OS`, `DOMAIN_REQUIRED`, `PORT_IN_USE` 5432/6379 (Linux strict trên host có infra dev). `logs/s20d3/preflight-port.log`: exit 10, `PORT_IN_USE` 18080 khi có listener giả. |
+| Chưa mô phỏng | `DISK_LOW` (không tạo được ổ <10 GiB trong phiên), `DNS_UNRESOLVED`/`CLOCK_SKEW` trên Linux (không có VM Linux). Ghi rõ để QA/backlog, không đánh Pass các mục này. |
+| Trạng thái | Giữ **Open** cho QA retest; Developer không đánh Done. |
+
+## 8. QA retest D3 — 2026-12-08 (TR-S20-001 1.2)
+
+| Lần / baseline / môi trường / lệnh-bước | Actual / expected | Kết quả | Evidence / QA / ngày |
+| :--- | :--- | :--- | :--- |
+| Positive local / `install.mjs --local --email=admin@example.com --company="Open ERP"` trên host có infra dev 5432/6379 | `preflight: OK`; không `UNSUPPORTED_OS`; không chặn nhầm 5432/6379 của dev infra; stack 4 container cài thành công / local Windows hợp lệ | **Pass** | `logs/s20qa3/install-local.log` (dòng preflight), `docker-ps.txt`; QA 2026-12-08 |
+| Thiếu email | Exit **10**, `EMAIL_REQUIRED` + remediation / fail rõ trước cài | **Pass** | `logs/s20qa3/preflight-noemail.log`; QA 2026-12-08 |
+| Port web bị chiếm (listener 18080) | Exit **10**, `PORT_IN_USE TCP port 18080` + remediation / fail rõ | **Pass** | `logs/s20qa3/preflight-port.log`; QA 2026-12-08 |
+| Windows không `--local`, domain không phân giải | Exit **10**, `UNSUPPORTED_OS`, `DNS_UNRESOLVED`, `PORT_IN_USE` 5432/6379 (Linux-strict) / giữ nhánh production chặt | **Pass** | `logs/s20qa3/preflight-strict.log`; QA 2026-12-08 |
+| Clock | `w32tm /stripchart` offset **+0.894 s** (< 300 s); preflight local không fail / clock hợp lệ | **Pass** | `logs/s20qa3/clock-w32tm.txt`; QA 2026-12-08 |
+| Code path `DISK_LOW`, `CLOCK_SKEW`, `DOCKER_UNAVAILABLE`, `DOCKER_NOT_LINUX_CONTAINERS` | Tồn tại trong `install.mjs` dòng 347/352/381/417/419/423/436; local fail < 10 GiB, Linux < 40 GiB; clock fail > 5 phút / kiểm tra có thật | **Pass (code inspection)** | `logs/s20qa3/preflight-code-checks.txt`; QA 2026-12-08 |
+| Mô phỏng âm `DISK_LOW`/`CLOCK_SKEW` | Không tạo được ổ < 10 GiB và không đổi clock host trong phiên QA; ghi rõ **Not Run** cho ca âm này / không đánh Pass giả | **Not Run (môi trường)** | Lý do ghi tại TR 1.2 mục 8; QA 2026-12-08 |
+
+**Kết luận QA:** preflight đã có đủ disk/port/clock/DNS, local không chặn nhầm, Linux-strict và DNS/port/email fail đúng mã; hai ca âm disk/clock chưa mô phỏng được nhưng code path đã kiểm. Trạng thái **Done (QA)** kèm giới hạn đã ghi.
