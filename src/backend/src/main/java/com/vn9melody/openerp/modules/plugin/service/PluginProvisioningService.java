@@ -65,6 +65,7 @@ public class PluginProvisioningService {
      * was introduced (or whose best-effort install failed). Only tenants that
      * are missing at least one ACTIVE locked default are touched.
      */
+    @jakarta.annotation.Priority(100)
     void reconcileTenantDefaults(@Observes StartupEvent event) {
         if (!reconcileOnStartup) {
             return;

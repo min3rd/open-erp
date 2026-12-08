@@ -31,9 +31,29 @@
       </h2>
       <p class="mt-1 text-center text-xs text-muted" [appTranslate]="'AUTH_LOGIN_SUBTITLE'">
       </p>
+      <p id="core-login-company-name" class="mt-1 text-center text-xs font-semibold text-ink">{{ companyName() }}</p>
 
       <div class="mt-4">
         <div class="rounded-container bg-surface p-4 sm:p-6 shadow-sm border border-default sm:px-8">
+
+          @if (setupCompleteNotice()) {
+            <div id="core-login-notice" class="rounded-container mb-4 p-2.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs">
+              {{ 'AUTH_LOGIN_NOTICE_SETUP_COMPLETE' | translate }}
+            </div>
+          }
+
+          @if (registrationDisabledNotice()) {
+            <div id="core-login-notice-registration" class="rounded-container mb-4 p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-xs">
+              {{ 'DEPLOYMENT_REGISTRATION_DISABLED' | translate }}
+            </div>
+          }
+
+          @if (setupRequired()) {
+            <div id="core-login-notice-setup" class="rounded-container mb-4 p-2.5 bg-surface-muted border border-default text-ink text-xs">
+              {{ 'AUTH_LOGIN_NOTICE_SETUP_REQUIRED' | translate }}
+              <a id="core-login-link-setup" routerLink="/setup" class="ms-1 font-medium underline">{{ 'SETUP_TITLE' | translate }}</a>
+            </div>
+          }
 
           @if (verifiedNotice()) {
             <div class="rounded-container mb-4 p-2.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs">
@@ -90,17 +110,19 @@
             </app-sharp-button>
           </form>
 
-          <div class="mt-5 border-t border-default pt-4 space-y-2">
-            <p class="text-xs text-center text-muted" [appTranslate]="'AUTH_NO_ACCOUNT'"></p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <a id="auth-login-register-personal" routerLink="/register/personal" class="text-center rounded-control py-1.5 border border-default text-xs font-medium text-ink hover:bg-surface-muted">
-                {{ 'AUTH_REGISTER_PERSONAL_TAB' | translate }}
-              </a>
-              <a id="auth-login-register-business" routerLink="/register/business" class="text-center rounded-control py-1.5 border border-default text-xs font-medium text-ink hover:bg-surface-muted">
-                {{ 'AUTH_REGISTER_BUSINESS_TAB' | translate }}
-              </a>
+          @if (registrationEnabled()) {
+            <div class="mt-5 border-t border-default pt-4 space-y-2">
+              <p class="text-xs text-center text-muted" [appTranslate]="'AUTH_NO_ACCOUNT'"></p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <a id="auth-login-register-personal" routerLink="/register/personal" class="text-center rounded-control py-1.5 border border-default text-xs font-medium text-ink hover:bg-surface-muted">
+                  {{ 'AUTH_REGISTER_PERSONAL_TAB' | translate }}
+                </a>
+                <a id="auth-login-register-business" routerLink="/register/business" class="text-center rounded-control py-1.5 border border-default text-xs font-medium text-ink hover:bg-surface-muted">
+                  {{ 'AUTH_REGISTER_BUSINESS_TAB' | translate }}
+                </a>
+              </div>
             </div>
-          </div>
+          }
 
         </div>
       </div>

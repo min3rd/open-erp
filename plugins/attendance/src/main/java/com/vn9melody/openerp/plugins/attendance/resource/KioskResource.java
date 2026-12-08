@@ -26,7 +26,7 @@ import java.util.UUID;
 /**
  * Public and session-based endpoints for Attendance Kiosk tablets (ADR-S09-005 §2.1, DES-API §2).
  */
-@Path("/kiosks")
+@Path("/api/v1/attendance/kiosks")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @ApplicationScoped

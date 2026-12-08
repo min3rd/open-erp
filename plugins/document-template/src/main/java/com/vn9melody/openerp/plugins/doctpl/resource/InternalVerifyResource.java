@@ -6,6 +6,7 @@ import com.vn9melody.openerp.plugins.doctpl.dto.DocumentTemplateDtos;
 import com.vn9melody.openerp.plugins.doctpl.service.OutputService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
+import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -16,6 +17,7 @@ import jakarta.ws.rs.core.MediaType;
  * Tenant isolation comes from the core-forwarded X-Tenant-Id header, never
  * from the token payload.
  */
+@Blocking
 @Path("/api/v1/doctpl/internal")
 @Produces(MediaType.APPLICATION_JSON)
 public class InternalVerifyResource {

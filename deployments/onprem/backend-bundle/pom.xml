@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sprint 20 / FEAT-68 (TASK-590): production on-premise backend distribution.
+
+  This module is the ONLY place that knows the plugin bundle. Core does not
+  depend on any business plugin (ADR-S20-002 2.2). Build-time composition:
+  Core library JAR + plugin library JARs + Quarkus index -> one JVM, one HTTP
+  server. No container/plugin, no image builder, no registry.
+
+  Build (from repo root, after Core + plugins are installed into the reactor):
+    scripts/onprem/build-backend-bundle.mjs
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.vn9melody.openerp.onprem</groupId>
+    <artifactId>openerp-backend-onprem</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+    <name>Open-ERP On-Premise Backend Bundle</name>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <quarkus.platform.version>3.15.1</quarkus.platform.version>
+        <openerp.core.version>1.0.0-SNAPSHOT</openerp.core.version>
+        <plugin.version>1.0.0</plugin.version>
+        <!-- Plugin versions are pinned by plugin.json and verified by build guard. -->
+        <plugin.catalog.version>1.0.0</plugin.catalog.version>
+        <plugin.organization.version>1.0.0</plugin.organization.version>
+        <plugin.employee.version>1.0.0</plugin.employee.version>
+        <plugin.form.version>1.0.0</plugin.form.version>
+        <plugin.workflow.version>1.0.0</plugin.workflow.version>
+        <plugin.attendance.version>1.0.0</plugin.attendance.version>
+        <plugin.document-template.version>1.0.0</plugin.document-template.version>
+        <plugin.in-app-notification.version>1.0.0</plugin.in-app-notification.version>
+        <plugin.office-webapp.version>1.0.0</plugin.office-webapp.version>
+        <compiler-plugin.version>3.13.0</compiler-plugin.version>
+        <surefire-plugin.version>3.5.0</surefire-plugin.version>
+        <antrun-plugin.version>3.1.0</antrun-plugin.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.quarkus.platform</groupId>
+                <artifactId>quarkus-bom</artifactId>
+                <version>${quarkus.platform.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- Core library JAR: classes + resources + Jandex, no application.properties. -->
+        <dependency>
+            <groupId>com.vn9melody.openerp</groupId>
+            <artifactId>openerp-backend</artifactId>
+            <version>${openerp.core.version}</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-sdk</artifactId>
+            <version>${plugin.version}</version>
+        </dependency>
+
+        <!-- Nine-plugin bundle (task scope B-03 / AC-S20-12). -->
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-catalog</artifactId>
+            <version>${plugin.catalog.version}</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-organization</artifactId>
+            <version>${plugin.organization.version}</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-employee</artifactId>
+            <version>${plugin.employee.version}</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-form</artifactId>
+            <version>${plugin.form.version}</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-workflow</artifactId>
+            <version>${plugin.workflow.version}</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-attendance</artifactId>
+            <version>${plugin.attendance.version}</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-document-template</artifactId>
+            <version>${plugin.document-template.version}</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-in-app-notification</artifactId>
+            <version>${plugin.in-app-notification.version}</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-office-webapp</artifactId>
+            <version>${plugin.office-webapp.version}</version>
+            <classifier>lib</classifier>
+        </dependency>
+
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-junit5</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+              Assemble the on-prem assets that live outside each plugin JAR:
+              UI under META-INF/plugin-ui/<key>/, migrations under
+              plugin-migrations/<key>/ and the pinned plugin.json manifests.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>${antrun-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>assemble-onprem-assets</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <property name="plugins.dir" value="${project.basedir}/../../../plugins"/>
+                                <property name="out.dir" value="${project.build.outputDirectory}"/>
+                                <!-- catalog -->
+                                <copy todir="${out.dir}/META-INF/plugin-ui/catalog" failonerror="false">
+                                    <fileset dir="${plugins.dir}/catalog/src/main/resources/META-INF/resources"/>
+                                </copy>
+                                <copy todir="${out.dir}/plugin-migrations/catalog">
+                                    <fileset dir="${plugins.dir}/catalog/migrations"/>
+                                </copy>
+                                <copy file="${plugins.dir}/catalog/plugin.json"
+                                      tofile="${out.dir}/META-INF/openerp/plugin-manifests/catalog.json"/>
+                                <!-- organization -> org-structure -->
+                                <copy todir="${out.dir}/META-INF/plugin-ui/org-structure" failonerror="false">
+                                    <fileset dir="${plugins.dir}/organization/src/main/resources/META-INF/resources"/>
+                                </copy>
+                                <copy todir="${out.dir}/plugin-migrations/org-structure">
+                                    <fileset dir="${plugins.dir}/organization/migrations"/>
+                                </copy>
+                                <copy file="${plugins.dir}/organization/plugin.json"
+                                      tofile="${out.dir}/META-INF/openerp/plugin-manifests/org-structure.json"/>
+                                <!-- employee -->
+                                <copy todir="${out.dir}/META-INF/plugin-ui/employee" failonerror="false">
+                                    <fileset dir="${plugins.dir}/employee/src/main/resources/META-INF/resources"/>
+                                </copy>
+                                <copy todir="${out.dir}/plugin-migrations/employee">
+                                    <fileset dir="${plugins.dir}/employee/migrations"/>
+                                </copy>
+                                <copy file="${plugins.dir}/employee/plugin.json"
+                                      tofile="${out.dir}/META-INF/openerp/plugin-manifests/employee.json"/>
+                                <!-- form -->
+                                <copy todir="${out.dir}/META-INF/plugin-ui/form" failonerror="false">
+                                    <fileset dir="${plugins.dir}/form/src/main/resources/META-INF/resources"/>
+                                </copy>
+                                <copy todir="${out.dir}/plugin-migrations/form">
+                                    <fileset dir="${plugins.dir}/form/migrations"/>
+                                </copy>
+                                <copy file="${plugins.dir}/form/plugin.json"
+                                      tofile="${out.dir}/META-INF/openerp/plugin-manifests/form.json"/>
+                                <!-- workflow -->
+                                <copy todir="${out.dir}/META-INF/plugin-ui/workflow" failonerror="false">
+                                    <fileset dir="${plugins.dir}/workflow/src/main/resources/META-INF/resources"/>
+                                </copy>
+                                <copy todir="${out.dir}/plugin-migrations/workflow">
+                                    <fileset dir="${plugins.dir}/workflow/migrations"/>
+                                </copy>
+                                <copy file="${plugins.dir}/workflow/plugin.json"
+                                      tofile="${out.dir}/META-INF/openerp/plugin-manifests/workflow.json"/>
+                                <!-- attendance -->
+                                <copy todir="${out.dir}/META-INF/plugin-ui/attendance" failonerror="false">
+                                    <fileset dir="${plugins.dir}/attendance/src/main/resources/META-INF/resources"/>
+                                </copy>
+                                <copy todir="${out.dir}/plugin-migrations/attendance">
+                                    <fileset dir="${plugins.dir}/attendance/migrations"/>
+                                </copy>
+                                <copy file="${plugins.dir}/attendance/plugin.json"
+                                      tofile="${out.dir}/META-INF/openerp/plugin-manifests/attendance.json"/>
+                                <!-- document-template -->
+                                <copy todir="${out.dir}/META-INF/plugin-ui/document-template" failonerror="false">
+                                    <fileset dir="${plugins.dir}/document-template/src/main/resources/META-INF/resources"/>
+                                </copy>
+                                <copy todir="${out.dir}/plugin-migrations/document-template">
+                                    <fileset dir="${plugins.dir}/document-template/migrations"/>
+                                </copy>
+                                <copy file="${plugins.dir}/document-template/plugin.json"
+                                      tofile="${out.dir}/META-INF/openerp/plugin-manifests/document-template.json"/>
+                                <!-- in-app-notification -->
+                                <copy todir="${out.dir}/META-INF/plugin-ui/in-app-notification" failonerror="false">
+                                    <fileset dir="${plugins.dir}/in-app-notification/src/main/resources/META-INF/resources"/>
+                                </copy>
+                                <copy todir="${out.dir}/plugin-migrations/in-app-notification">
+                                    <fileset dir="${plugins.dir}/in-app-notification/migrations"/>
+                                </copy>
+                                <copy file="${plugins.dir}/in-app-notification/plugin.json"
+                                      tofile="${out.dir}/META-INF/openerp/plugin-manifests/in-app-notification.json"/>
+                                <!-- office-webapp -->
+                                <copy todir="${out.dir}/META-INF/plugin-ui/office-webapp" failonerror="false">
+                                    <fileset dir="${plugins.dir}/office-webapp/src/main/resources/META-INF/resources"/>
+                                </copy>
+                                <copy todir="${out.dir}/plugin-migrations/office-webapp">
+                                    <fileset dir="${plugins.dir}/office-webapp/migrations"/>
+                                </copy>
+                                <copy file="${plugins.dir}/office-webapp/plugin.json"
+                                      tofile="${out.dir}/META-INF/openerp/plugin-manifests/office-webapp.json"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>io.quarkus.platform</groupId>
+                <artifactId>quarkus-maven-plugin</artifactId>
+                <version>${quarkus.platform.version}</version>
+                <extensions>true</extensions>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>build</goal>
+                            <goal>generate-code</goal>
+                            <goal>generate-code-tests</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${compiler-plugin.version}</version>
+                <configuration>
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire-plugin.version}</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+                        <maven.home>${maven.home}</maven.home>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

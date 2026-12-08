@@ -11,6 +11,7 @@ import com.vn9melody.openerp.plugins.attendance.service.LeaveLedgerService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
+import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
@@ -22,7 +23,8 @@ import java.util.UUID;
  * Self-service leave balances. Lives on the root path because the {@code /admin}
  * prefix is owned by the admin resource classes (RESTEasy routes by class prefix).
  */
-@Path("/")
+@Blocking
+@Path("/api/v1/attendance")
 @Produces(MediaType.APPLICATION_JSON)
 @ApplicationScoped
 public class MyLeaveResource {

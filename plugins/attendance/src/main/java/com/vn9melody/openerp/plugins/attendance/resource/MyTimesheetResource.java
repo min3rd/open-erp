@@ -12,6 +12,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
+import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
@@ -23,7 +24,8 @@ import java.util.UUID;
  * Self-service timesheet periods. Lives on the root path because {@code /admin}
  * is owned by the admin resource classes (RESTEasy routes by class prefix).
  */
-@Path("/")
+@Blocking
+@Path("/api/v1/attendance")
 @Produces(MediaType.APPLICATION_JSON)
 @ApplicationScoped
 public class MyTimesheetResource {

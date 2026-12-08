@@ -2,6 +2,7 @@ package com.vn9melody.openerp.core.tenancy;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.Locale;
+import java.util.Optional;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -28,11 +29,11 @@ public class TenantSecretResolver {
     static final String ENV_PREFIX = "secret://env/";
     static final String LOCAL_DEDICATED_PREFIX = "secret://openerp/dedicated/";
 
-    @ConfigProperty(name = "openerp.datasource.dedicated.username", defaultValue = "")
-    String localUsername;
+    @ConfigProperty(name = "openerp.datasource.dedicated.username")
+    Optional<String> localUsername;
 
-    @ConfigProperty(name = "openerp.datasource.dedicated.password", defaultValue = "")
-    String localPassword;
+    @ConfigProperty(name = "openerp.datasource.dedicated.password")
+    Optional<String> localPassword;
 
     public Credentials resolve(String secretRef) {
         if (secretRef == null || secretRef.isBlank()) {
@@ -43,12 +44,13 @@ public class TenantSecretResolver {
             return resolveEnvironment(ref.substring(ENV_PREFIX.length()));
         }
         if (ref.startsWith(LOCAL_DEDICATED_PREFIX)) {
-            if (localUsername == null || localUsername.isBlank()
-                || localPassword == null || localPassword.isBlank()) {
+            String username = localUsername.orElse("");
+            String password = localPassword.orElse("");
+            if (username.isBlank() || password.isBlank()) {
                 throw new IllegalStateException(
                     "Dedicated tenant credentials are not configured for the local secret reference");
             }
-            return new Credentials(localUsername, localPassword);
+            return new Credentials(username, password);
         }
         throw new IllegalStateException("Unsupported tenant database secret reference scheme");
     }

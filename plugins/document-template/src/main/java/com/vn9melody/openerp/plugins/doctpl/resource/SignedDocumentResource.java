@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.doctpl.resource;
 import com.vn9melody.openerp.plugins.doctpl.service.OutputService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
+import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -15,6 +16,7 @@ import jakarta.ws.rs.core.Response;
  * {@code /signed-documents/} path marker; this resource verifies the canonical
  * HMAC + TTL and tenant before streaming the blob.
  */
+@Blocking
 @Path("/api/v1/doctpl/signed-documents")
 public class SignedDocumentResource {
 

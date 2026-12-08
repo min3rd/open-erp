@@ -80,6 +80,10 @@ public class PluginDataExecutor {
     @ConfigProperty(name = "openerp.plugin.data.max-export-rows", defaultValue = "20000")
     int maxExportRows;
 
+    /** Sprint 20 / FEAT-68 D-04: assume the tenant plugin role on the executor connection. */
+    @ConfigProperty(name = "openerp.plugin.data.tenant-role-enabled", defaultValue = "false")
+    boolean tenantRoleEnabled;
+
     @Transactional
     public Result execute(PluginServiceIdentity identity, String queryId, String requestId,
                           Map<String, Value> params) {
@@ -104,7 +108,13 @@ public class PluginDataExecutor {
             if (idempotency.replay() != null) {
                 return objectMapper.readValue(idempotency.replay(), Result.class);
             }
-            Result result = executeOne(identity, resolved, queryId, requestId, params, connection);
+            Result result;
+            applyTenantRole(connection, resolved);
+            try {
+                result = executeOne(identity, resolved, queryId, requestId, params, connection);
+            } finally {
+                resetRole(connection);
+            }
             finishIdempotency(connection, idempotency, result);
             return result;
         } catch (SQLException e) {
@@ -135,9 +145,14 @@ public class PluginDataExecutor {
                 return objectMapper.readValue(idempotency.replay(), new TypeReference<List<Result>>() {});
             }
             List<Result> results = new ArrayList<>(statements.size());
-            for (BatchStatement statement : statements) {
-                results.add(executeOne(identity, resolved, statement.queryId(),
-                        statement.requestId(), statement.params(), connection));
+            applyTenantRole(connection, resolved);
+            try {
+                for (BatchStatement statement : statements) {
+                    results.add(executeOne(identity, resolved, statement.queryId(),
+                            statement.requestId(), statement.params(), connection));
+                }
+            } finally {
+                resetRole(connection);
             }
             finishBatchIdempotency(connection, idempotency, results);
             return results;
@@ -287,11 +302,41 @@ public class PluginDataExecutor {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT set_config('search_path', ?, true),"
                         + " set_config('app.tenant_id', ?, true),"
+                        + " set_config('app.current_tenant_id', ?, true),"
                         + " set_config('statement_timeout', ?, true)")) {
             statement.setString(1, resolved.schema() + ", public");
             statement.setString(2, resolved.tenantId().toString());
-            statement.setString(3, String.valueOf(timeoutMs));
+            statement.setString(3, resolved.tenantId().toString());
+            statement.setString(4, String.valueOf(timeoutMs));
             statement.execute();
+        }
+    }
+
+    /**
+     * D-04: plugin queries run as tenant_<id8>_<plugin>_app, never as
+     * openerp_app (which has no privileges on the tenant schema). The role is
+     * NOLOGIN and granted to the provisioning/owner session by
+     * TenantDatasourceService / PluginRoleBackfillJob. Core-owned idempotency
+     * bookkeeping runs before the role switch and after RESET ROLE.
+     */
+    private void applyTenantRole(Connection connection, Resolved resolved) throws SQLException {
+        if (!tenantRoleEnabled) {
+            return;
+        }
+        String role = resolved.schema() + "_app";
+        try (java.sql.Statement statement = connection.createStatement()) {
+            statement.execute("SET LOCAL ROLE \"" + role.replace("\"", "\"\"") + "\"");
+        }
+    }
+
+    private void resetRole(Connection connection) {
+        if (!tenantRoleEnabled) {
+            return;
+        }
+        try (java.sql.Statement statement = connection.createStatement()) {
+            statement.execute("RESET ROLE");
+        } catch (SQLException e) {
+            LOG.debugf("Plugin tenant role reset failed: %s", e.getMessage());
         }
     }
 

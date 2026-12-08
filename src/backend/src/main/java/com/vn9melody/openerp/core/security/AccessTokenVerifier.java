@@ -3,10 +3,14 @@ package com.vn9melody.openerp.core.security;
 import com.vn9melody.openerp.core.api.ApiException;
 import com.vn9melody.openerp.core.api.ErrorCode;
 import io.smallrye.jwt.auth.principal.JWTParser;
+import jakarta.json.JsonString;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
@@ -20,7 +24,8 @@ public class AccessTokenVerifier {
     String expectedIssuer;
 
     public record VerifiedAccessToken(UUID userId, String jti, String sessionId, String role,
-                                      UUID tenantId, String platformRole, String scope) {
+                                      UUID tenantId, String platformRole, String scope,
+                                      Set<String> permissions) {
         public boolean isPlatformToken() {
             return (platformRole != null && !platformRole.isBlank())
                 || "PLATFORM".equalsIgnoreCase(scope);
@@ -58,7 +63,8 @@ public class AccessTokenVerifier {
             UUID userId = UUID.fromString(jwt.getSubject());
             return new VerifiedAccessToken(userId, jwt.getTokenID(), jwt.getClaim("session_id"),
                 jwt.getClaim("role"), parseUuid(jwt.getClaim("tenant_id")),
-                jwt.getClaim("platform_role"), jwt.getClaim("scope"));
+                jwt.getClaim("platform_role"), jwt.getClaim("scope"),
+                stringSet(jwt.getClaim("permissions")));
         } catch (ApiException e) {
             throw e;
         } catch (Exception e) {
@@ -75,5 +81,36 @@ public class AccessTokenVerifier {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    /**
+     * Permissions claim as a set. The access token carries the resolved
+     * functional permission codes; the in-process gate reuses them for plugin
+     * authorization (BUG-317). Core enforcement still re-resolves from the DB.
+     */
+    private Set<String> stringSet(Object claim) {
+        if (claim == null) {
+            return Set.of();
+        }
+        if (claim instanceof JsonString jsonString) {
+            String value = jsonString.getString();
+            return value.isBlank() ? Set.of() : Set.of(value.trim());
+        }
+        if (claim instanceof Collection<?> values) {
+            return values.stream()
+                .map(value -> value instanceof JsonString jsonString
+                    ? jsonString.getString() : String.valueOf(value))
+                .map(String::trim)
+                .filter(value -> !value.isEmpty())
+                .collect(Collectors.toUnmodifiableSet());
+        }
+        String text = String.valueOf(claim);
+        if (text.isBlank()) {
+            return Set.of();
+        }
+        return java.util.Arrays.stream(text.split(","))
+            .map(String::trim)
+            .filter(value -> !value.isEmpty())
+            .collect(Collectors.toUnmodifiableSet());
     }
 }

@@ -6,6 +6,7 @@ import com.vn9melody.openerp.plugins.workflow.service.WorkflowTriggerService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
+import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
@@ -16,6 +17,7 @@ import java.util.Map;
  * ADR-S08-002 §2.1). The relay forwards matching events; the trigger table
  * decides which definition runs.
  */
+@Blocking
 @Path("/api/v1/workflow/internal-events")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)

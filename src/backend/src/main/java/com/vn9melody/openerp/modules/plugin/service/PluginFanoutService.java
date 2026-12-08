@@ -21,6 +21,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
@@ -54,8 +55,9 @@ public class PluginFanoutService {
         defaultValue = "00000000-0000-0000-0000-000000000001")
     String systemTenantId;
 
-    @ConfigProperty(name = "openerp.plugin.fanout.token", defaultValue = "")
-    String fanoutToken;
+    /** D-07: no default; missing key disables internal fanout auth (fail closed). */
+    @ConfigProperty(name = "openerp.plugin.fanout.token")
+    Optional<String> fanoutToken;
 
     @ConfigProperty(name = "openerp.plugin.fanout.timeout-seconds", defaultValue = "60")
     int timeoutSeconds;
@@ -150,9 +152,8 @@ public class PluginFanoutService {
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(gatewayService.baseUrl(ledger) + path))
             .timeout(Duration.ofSeconds(timeoutSeconds))
             .header("Accept", "application/json");
-        if (fanoutToken != null && !fanoutToken.isBlank()) {
-            builder.header("X-Plugin-Fanout-Token", fanoutToken);
-        }
+        fanoutToken.filter(value -> !value.isBlank())
+            .ifPresent(value -> builder.header("X-Plugin-Fanout-Token", value));
         return builder;
     }
 

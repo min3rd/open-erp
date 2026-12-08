@@ -6,5 +6,7 @@ package com.vn9melody.openerp.core.enums;
 public enum PluginDistributionType {
     DOCKER_HUB,
     IMAGE_REGISTRY,
-    JAR_BUNDLE;
+    JAR_BUNDLE,
+    /** Sprint 20 / FEAT-68: build-time composition inside the Core JVM. */
+    IN_PROCESS;
 }

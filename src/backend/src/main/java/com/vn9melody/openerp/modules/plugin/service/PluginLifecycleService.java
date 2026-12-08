@@ -86,8 +86,9 @@ public class PluginLifecycleService {
     @org.eclipse.microprofile.config.inject.ConfigProperty(name = "openerp.core.version", defaultValue = "1.0.0")
     String coreVersion;
 
-    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "openerp.plugin.fanout.token", defaultValue = "")
-    String fanoutToken;
+    /** D-07: optional; a missing key disables event fanout and internal auth. */
+    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "openerp.plugin.fanout.token")
+    java.util.Optional<String> fanoutToken;
 
     @org.eclipse.microprofile.config.inject.ConfigProperty(name = "openerp.platform.system-tenant-id",
             defaultValue = "00000000-0000-0000-0000-000000000001")
@@ -95,6 +96,11 @@ public class PluginLifecycleService {
 
     @org.eclipse.microprofile.config.inject.ConfigProperty(name = "openerp.plugin.runtime.scope", defaultValue = "tenant")
     String runtimeScope;
+
+    /** Sprint 20 / FEAT-68: `container` (SaaS) or `inprocess` (on-premise). */
+    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "openerp.plugin.runtime.mode",
+            defaultValue = "container")
+    String runtimeMode;
 
     @org.eclipse.microprofile.config.inject.ConfigProperty(name = "openerp.plugin.runtime.gateway-url",
             defaultValue = "http://backend-dev:9090")
@@ -189,16 +195,26 @@ public class PluginLifecycleService {
                     datasource.schema());
             log(operationId, tenantId, pluginKey, PluginOperationType.INSTALL, "MIGRATE", "OK", steps, null);
 
-            String imageRef = resolveImageRef(pluginKey, version);
-            deployed = deployer.deploy(new ProcessPluginRuntimeDeployer.DeployRequest(tenantId, pluginKey, version.version,
-                    imageRef, datasource.schema(), runtimeEnv(tenantId, pluginKey, version.version)));
-            log(operationId, tenantId, pluginKey, PluginOperationType.INSTALL, "DEPLOY", "OK", steps, null);
+            if (isInProcess()) {
+                // D-01/D-03: no container, no image builder. The plugin is
+                // already indexed in this JVM; health is the local ledger and
+                // the bundle inventory. Bootstrap goes through the loopback
+                // gateway with a Core-minted service token.
+                deployed = new ProcessPluginRuntimeDeployer.DeploymentRef("inprocess", pluginKey, pluginKey, true);
+                log(operationId, tenantId, pluginKey, PluginOperationType.INSTALL, "DEPLOY", "OK", steps, null);
+                log(operationId, tenantId, pluginKey, PluginOperationType.INSTALL, "HEALTH", "OK", steps, null);
+            } else {
+                String imageRef = resolveImageRef(pluginKey, version);
+                deployed = deployer.deploy(new ProcessPluginRuntimeDeployer.DeployRequest(tenantId, pluginKey,
+                        version.version, imageRef, datasource.schema(), runtimeEnv(tenantId, pluginKey, version.version)));
+                log(operationId, tenantId, pluginKey, PluginOperationType.INSTALL, "DEPLOY", "OK", steps, null);
 
-            ProcessPluginRuntimeDeployer.DeploymentHealth health = deployer.health(deployed);
-            if (!health.healthy()) {
-                throw new ApiException(503, PluginErrorCode.PLUGIN_SERVICE_UNHEALTHY, health.detail());
+                ProcessPluginRuntimeDeployer.DeploymentHealth health = deployer.health(deployed);
+                if (!health.healthy()) {
+                    throw new ApiException(503, PluginErrorCode.PLUGIN_SERVICE_UNHEALTHY, health.detail());
+                }
+                log(operationId, tenantId, pluginKey, PluginOperationType.INSTALL, "HEALTH", "OK", steps, null);
             }
-            log(operationId, tenantId, pluginKey, PluginOperationType.INSTALL, "HEALTH", "OK", steps, null);
             tenantBootstrapService.bootstrap(deployed, tenantId, pluginKey, isSystem(tenantId));
             log(operationId, tenantId, pluginKey, PluginOperationType.INSTALL, "TENANT_BOOTSTRAP", "OK", steps, null);
 
@@ -210,7 +226,7 @@ public class PluginLifecycleService {
             ledger.installedVersion = version.version;
             ledger.targetVersion = null;
             ledger.storageSchema = datasource.schema();
-            ledger.deployRef = toJson(deployed);
+            ledger.deployRef = toJson(deployed, version.version);
             ledger.installedAt = Instant.now();
             ledger.activatedAt = ledger.installedAt;
             ledger.operationId = null;
@@ -294,7 +310,7 @@ public class PluginLifecycleService {
             ledger.uninstalledAt = Instant.now();
             ledger.operationId = null;
             ledger.updatedAt = ledger.uninstalledAt;
-            if (ref != null && countOtherTenantsOnVersion(pluginKey, version, tenantId) == 0) {
+            if (ref != null && !isInProcess() && countOtherTenantsOnVersion(pluginKey, version, tenantId) == 0) {
                 deployer.undeploy(ref);
             }
             log(operationId, tenantId, pluginKey, PluginOperationType.UNINSTALL, "UNDEPLOY", "OK", steps, null);
@@ -385,19 +401,28 @@ public class PluginLifecycleService {
                 PluginVersion version = resolveInstallableVersion(catalog, ledger.installedVersion);
                 TenantDatasourceService.TenantDatasource datasource =
                         datasourceService.ensureDatasource(tenantId, pluginKey);
-                ProcessPluginRuntimeDeployer.DeploymentRef ref = deployer.deploy(
-                        new ProcessPluginRuntimeDeployer.DeployRequest(tenantId, pluginKey, version.version,
-                                resolveImageRef(pluginKey, version), datasource.schema(),
-                                runtimeEnv(tenantId, pluginKey, version.version)));
-                ProcessPluginRuntimeDeployer.DeploymentHealth health = deployer.health(ref);
-                if (!health.healthy()) {
-                    throw new ApiException(503, PluginErrorCode.PLUGIN_SERVICE_UNHEALTHY, health.detail());
+                if (isInProcess()) {
+                    ProcessPluginRuntimeDeployer.DeploymentRef ref =
+                            new ProcessPluginRuntimeDeployer.DeploymentRef("inprocess", pluginKey, pluginKey, true);
+                    tenantBootstrapService.bootstrap(ref, tenantId, pluginKey, isSystem(tenantId));
+                    ledger.deployRef = toJson(ref, version.version);
+                } else {
+                    ProcessPluginRuntimeDeployer.DeploymentRef ref = deployer.deploy(
+                            new ProcessPluginRuntimeDeployer.DeployRequest(tenantId, pluginKey, version.version,
+                                    resolveImageRef(pluginKey, version), datasource.schema(),
+                                    runtimeEnv(tenantId, pluginKey, version.version)));
+                    ProcessPluginRuntimeDeployer.DeploymentHealth health = deployer.health(ref);
+                    if (!health.healthy()) {
+                        throw new ApiException(503, PluginErrorCode.PLUGIN_SERVICE_UNHEALTHY, health.detail());
+                    }
+                    tenantBootstrapService.bootstrap(ref, tenantId, pluginKey, isSystem(tenantId));
+                    ledger.deployRef = toJson(ref, version.version);
                 }
-                tenantBootstrapService.bootstrap(ref, tenantId, pluginKey, isSystem(tenantId));
-                ledger.deployRef = toJson(ref);
             } else {
                 // The runtime container is shared by every tenant on this plugin
                 // version; disabling one tenant must not stop it for the others.
+                // In-process disable only changes the ledger; the gate blocks
+                // requests without unloading classes.
             }
             ledger.status = deployOnEnable ? TenantPluginStatus.ACTIVE : TenantPluginStatus.INACTIVE;
             ledger.operationId = null;
@@ -478,15 +503,21 @@ public class PluginLifecycleService {
                         datasource.schema(), "pre-upgrade").ref();
                 log(operationId, tenantId, pluginKey, PluginOperationType.UPGRADE, "SNAPSHOT", "OK", steps, null);
             }
-            newRef = deployer.deploy(new ProcessPluginRuntimeDeployer.DeployRequest(tenantId, pluginKey, target.version,
-                    resolveImageRef(pluginKey, target), datasource.schema(),
-                    runtimeEnv(tenantId, pluginKey, target.version)));
-            log(operationId, tenantId, pluginKey, PluginOperationType.UPGRADE, "DEPLOY", "OK", steps, null);
-            ProcessPluginRuntimeDeployer.DeploymentHealth health = deployer.health(newRef);
-            if (!health.healthy()) {
-                throw new ApiException(503, PluginErrorCode.PLUGIN_SERVICE_UNHEALTHY, health.detail());
+            if (isInProcess()) {
+                newRef = new ProcessPluginRuntimeDeployer.DeploymentRef("inprocess", pluginKey, pluginKey, true);
+                log(operationId, tenantId, pluginKey, PluginOperationType.UPGRADE, "DEPLOY", "OK", steps, null);
+                log(operationId, tenantId, pluginKey, PluginOperationType.UPGRADE, "HEALTH", "OK", steps, null);
+            } else {
+                newRef = deployer.deploy(new ProcessPluginRuntimeDeployer.DeployRequest(tenantId, pluginKey,
+                        target.version, resolveImageRef(pluginKey, target), datasource.schema(),
+                        runtimeEnv(tenantId, pluginKey, target.version)));
+                log(operationId, tenantId, pluginKey, PluginOperationType.UPGRADE, "DEPLOY", "OK", steps, null);
+                ProcessPluginRuntimeDeployer.DeploymentHealth health = deployer.health(newRef);
+                if (!health.healthy()) {
+                    throw new ApiException(503, PluginErrorCode.PLUGIN_SERVICE_UNHEALTHY, health.detail());
+                }
+                log(operationId, tenantId, pluginKey, PluginOperationType.UPGRADE, "HEALTH", "OK", steps, null);
             }
-            log(operationId, tenantId, pluginKey, PluginOperationType.UPGRADE, "HEALTH", "OK", steps, null);
             tenantBootstrapService.bootstrap(newRef, tenantId, pluginKey, isSystem(tenantId));
             log(operationId, tenantId, pluginKey, PluginOperationType.UPGRADE, "TENANT_BOOTSTRAP", "OK", steps, null);
 
@@ -495,12 +526,15 @@ public class PluginLifecycleService {
             ledger.targetVersion = null;
             ledger.storageSchema = datasource.schema();
             ledger.deployRef = toJsonWithSnapshot(newRef, snapshotRef);
+            if (isInProcess()) {
+                ((ObjectNode) ledger.deployRef).put("version", target.version);
+            }
             ledger.activatedAt = Instant.now();
             ledger.operationId = null;
             ledger.lastErrorCode = null;
             ledger.updatedAt = ledger.activatedAt;
             log(operationId, tenantId, pluginKey, PluginOperationType.UPGRADE, "ACTIVATE", "OK", steps, null);
-            if (previousRef != null
+            if (previousRef != null && !isInProcess()
                     && countOtherTenantsOnVersion(pluginKey, previousVersionString, tenantId) == 0) {
                 deployer.undeploy(previousRef);
             }
@@ -532,7 +566,7 @@ public class PluginLifecycleService {
                 }
             }
             boolean rolledBack = false;
-            if (ledger != null && previousVersion != null && restored) {
+            if (!isInProcess() && ledger != null && previousVersion != null && restored) {
                 try {
                     TenantDatasourceService.TenantDatasource datasource =
                             datasourceService.ensureDatasource(tenantId, pluginKey);
@@ -588,6 +622,10 @@ public class PluginLifecycleService {
         TenantPlugin ledger = null;
         try {
             ledger = requireLedger(tenantId, pluginKey);
+            if (isInProcess()) {
+                throw new ApiException(409, PluginErrorCode.PLUGIN_INPROCESS_ROLLBACK_UNSUPPORTED,
+                        "Per-plugin rollback is not supported in-process; restore the previous bundle/backup");
+            }
             if (ledger.status != TenantPluginStatus.ACTIVE) {
                 throw new ApiException(409, PluginErrorCode.PLUGIN_NOT_INSTALLED, "Only active plugins can roll back");
             }
@@ -706,7 +744,7 @@ public class PluginLifecycleService {
 
     private void undeployIfUnused(String pluginKey, String version, UUID tenantId,
                                   ProcessPluginRuntimeDeployer.DeploymentRef ref) {
-        if (ref == null) {
+        if (ref == null || isInProcess()) {
             return;
         }
         if (countOtherTenantsOnVersion(pluginKey, version, tenantId) > 0) {
@@ -789,6 +827,8 @@ public class PluginLifecycleService {
                     yield (registry.isEmpty() ? "" : registry + "/") + repository + ":" + tag;
                 }
                 case JAR_BUNDLE -> resolveBundleImage(pluginKey, version, distribution);
+                case IN_PROCESS -> throw new ApiException(500, PluginErrorCode.PLUGIN_DEPLOY_FAILED,
+                        "In-process plugins are not deployed as containers");
             };
         } catch (IllegalArgumentException e) {
             throw new ApiException(500, PluginErrorCode.PLUGIN_DEPLOY_FAILED, "Unknown distribution type");
@@ -814,7 +854,8 @@ public class PluginLifecycleService {
         Map<String, String> env = new HashMap<>();
         env.put("PLUGIN_KEY", pluginKey);
         env.put("PLUGIN_VERSION", version);
-        env.put("PLUGIN_FANOUT_TOKEN", fanoutToken);
+        fanoutToken.filter(value -> !value.isBlank())
+                .ifPresent(value -> env.put("PLUGIN_FANOUT_TOKEN", value));
         boolean system = isSystem(tenantId);
         env.put("PLUGIN_SCOPE", system ? "platform" : "tenant");
         env.put("PLUGIN_DATA_GATEWAY_URL", runtimeGatewayUrl);
@@ -835,12 +876,27 @@ public class PluginLifecycleService {
                 || tenantId.toString().equals(systemTenantId);
     }
 
+    /** Sprint 20 / FEAT-68: on-premise build-time composition has no container. */
+    private boolean isInProcess() {
+        return "inprocess".equalsIgnoreCase(runtimeMode);
+    }
+
     private JsonNode toJson(ProcessPluginRuntimeDeployer.DeploymentRef ref) {
+        return toJson(ref, null);
+    }
+
+    private JsonNode toJson(ProcessPluginRuntimeDeployer.DeploymentRef ref, String version) {
         ObjectNode node = objectMapper.createObjectNode();
         node.put("runtime", ref.runtime());
         node.put("deployment", ref.deployment());
         node.put("service", ref.service());
         node.put("healthy", ref.healthy());
+        if ("inprocess".equalsIgnoreCase(ref.runtime())) {
+            node.put("plugin_key", ref.deployment());
+            if (version != null) {
+                node.put("version", version);
+            }
+        }
         return node;
     }
 

@@ -5,6 +5,8 @@ import { platformRoleGuard, platformSuperAdminGuard } from './core/guards/platfo
 import { permissionGuard } from './core/guards/permission.guard';
 import { legacyPluginRedirectGuard } from './core/guards/legacy-plugin-redirect.guard';
 import { mustChangePasswordGuard } from './core/guards/must-change-password.guard';
+import { registrationEnabledGuard } from './core/guards/registration-enabled.guard';
+import { singleCompanyGuard } from './core/guards/single-company.guard';
 
 /**
  * Path-segment list state: /:filter/:sort/:pageSize/:page/:id/:mode
@@ -56,15 +58,26 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
   },
   {
+    // Sprint 20 / DES-UI-S20-001: optional first-run wizard (?step=1|2|3).
+    path: 'setup',
+    loadComponent: () => import('./features/setup/setup.component').then(m => m.SetupComponent)
+  },
+  {
+    path: 'forbidden',
+    loadComponent: () => import('./features/forbidden/forbidden.component').then(m => m.ForbiddenComponent)
+  },
+  {
     path: 'public/kiosk/:tenantSlug/:deviceCode',
     loadComponent: () => import('./features/public-kiosk/public-kiosk.component').then(m => m.PublicKioskComponent)
   },
   {
     path: 'register/personal',
+    canActivate: [registrationEnabledGuard],
     loadComponent: () => import('./features/auth/register-personal/register-personal.component').then(m => m.RegisterPersonalComponent)
   },
   {
     path: 'register/business',
+    canActivate: [registrationEnabledGuard],
     loadComponent: () => import('./features/auth/register-business/register-business.component').then(m => m.RegisterBusinessComponent)
   },
   {
@@ -73,6 +86,7 @@ export const routes: Routes = [
   },
   {
     path: 'select-tenant',
+    canActivate: [singleCompanyGuard],
     loadComponent: () => import('./features/auth/select-tenant/select-tenant.component').then(m => m.SelectTenantComponent)
   },
   {

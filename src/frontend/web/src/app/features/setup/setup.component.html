@@ -1,0 +1,195 @@
+<div id="core-setup-screen" class="min-h-screen bg-surface-muted px-3 py-6 sm:px-6">
+  <div class="mx-auto w-full max-w-2xl space-y-3">
+    <header class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-8 w-8 items-center justify-center bg-accent font-mono text-xs font-bold text-accent-contrast">ERP</span>
+        <h1 class="text-sm font-bold uppercase tracking-wider text-ink">{{ 'SETUP_TITLE' | translate }}</h1>
+      </div>
+      <app-badge badgeId="core-setup-mode-badge" [variant]="'default'">{{ 'DEPLOYMENT_MODE_SINGLE_COMPANY' | translate }}</app-badge>
+    </header>
+
+    @if (success(); as result) {
+      <section id="core-setup-success" class="rounded-container border border-default bg-surface p-4 space-y-3">
+        <div class="flex items-center gap-2 text-success">
+          <app-icon hostId="core-setup-success-icon" name="check-circle" size="sm" [decorative]="true" />
+          <span class="text-sm font-semibold">{{ 'SETUP_SUCCESS_TITLE' | translate }}</span>
+        </div>
+        <p class="text-xs text-muted">{{ 'SETUP_SUCCESS_MESSAGE' | translate }}</p>
+        @if (alreadyCompleted()) {
+          <div id="core-setup-already-complete" class="rounded-control border border-default bg-surface-muted p-2 text-xs text-ink">
+            {{ 'SETUP_ALREADY_COMPLETE' | translate }}
+          </div>
+        }
+        @if (pluginsPending()) {
+          <div id="core-setup-plugins-pending" class="rounded-control border border-default bg-surface-muted p-2 space-y-2">
+            <p class="text-xs text-ink">{{ 'SETUP_PLUGINS_PENDING' | translate }}</p>
+            <app-sharp-button buttonId="core-setup-btn-retry-plugins" size="sm" variant="outline" (clicked)="retryPlugins()">
+              {{ 'SETUP_BTN_RETRY_PLUGINS' | translate }}
+            </app-sharp-button>
+          </div>
+        }
+        <app-sharp-button buttonId="core-setup-btn-go-login" [fullWidth]="true" (clicked)="goLogin()">
+          {{ 'SETUP_BTN_GO_LOGIN' | translate }}
+        </app-sharp-button>
+      </section>
+    } @else {
+      <div id="core-setup-wizard" class="rounded-container border border-default bg-surface p-4 sm:p-6">
+        <ol id="core-setup-step-indicator" class="mb-4 grid grid-cols-3 gap-1 text-[10px] font-mono uppercase tracking-wider">
+          <li id="core-setup-step-company-indicator" class="border-b-2 pb-1" [class.border-accent]="step() >= 1" [class.text-ink]="step() >= 1" [class.text-muted]="step() < 1">
+            {{ 'SETUP_STEP_COMPANY' | translate }}
+          </li>
+          <li id="core-setup-step-admin-indicator" class="border-b-2 pb-1" [class.border-accent]="step() >= 2" [class.text-ink]="step() >= 2" [class.text-muted]="step() < 2">
+            {{ 'SETUP_STEP_ADMIN' | translate }}
+          </li>
+          <li id="core-setup-step-review-indicator" class="border-b-2 pb-1" [class.border-accent]="step() >= 3" [class.text-ink]="step() >= 3" [class.text-muted]="step() < 3">
+            {{ 'SETUP_STEP_REVIEW' | translate }}
+          </li>
+        </ol>
+
+        @if (step() === 1) {
+          <section id="core-setup-step-company" class="space-y-3">
+            <app-sharp-input
+              inputId="core-setup-input-company-name"
+              [label]="'SETUP_FIELD_COMPANY_NAME' | translate"
+              [value]="companyName"
+              (valueChange)="onCompanyNameChange($event)"
+              [required]="true"
+              [error]="!companyValid() && companyName.length > 0 ? ('SETUP_ERROR_COMPANY_NAME' | translate) : null"
+            />
+            <app-sharp-input
+              inputId="core-setup-input-company-slug"
+              [label]="'SETUP_FIELD_COMPANY_SLUG' | translate"
+              [hint]="'SETUP_HINT_COMPANY_SLUG' | translate"
+              [value]="companySlug"
+              (valueChange)="onSlugChange($event)"
+              [required]="true"
+              [error]="!companyValid() && companySlug.length > 0 ? ('SETUP_ERROR_COMPANY_SLUG' | translate) : null"
+            />
+            <div class="flex justify-end">
+              <app-sharp-button buttonId="core-setup-btn-next-company" [disabled]="!companyValid()" (clicked)="nextFromCompany()">
+                {{ 'SETUP_BTN_NEXT' | translate }}
+              </app-sharp-button>
+            </div>
+          </section>
+        }
+
+        @if (step() === 2) {
+          <section id="core-setup-step-admin" class="space-y-3">
+            <app-sharp-input
+              inputId="core-setup-input-admin-full-name"
+              [label]="'SETUP_FIELD_ADMIN_FULL_NAME' | translate"
+              [(value)]="adminFullName"
+              [required]="true"
+            />
+            <app-sharp-input
+              inputId="core-setup-input-admin-email"
+              type="email"
+              [label]="'SETUP_FIELD_ADMIN_EMAIL' | translate"
+              [(value)]="adminEmail"
+              [required]="true"
+              [error]="fieldErrors()['admin_email'] ? t(fieldErrors()['admin_email']) : null"
+            />
+            <div class="space-y-1">
+              <app-sharp-input
+                inputId="core-setup-input-admin-password"
+                [type]="showPassword ? 'text' : 'password'"
+                [label]="'SETUP_FIELD_PASSWORD' | translate"
+                [(value)]="adminPassword"
+                [required]="true"
+              />
+              <div class="flex items-center justify-between gap-2">
+                <span id="core-setup-password-strength" class="text-[10px] uppercase tracking-wider text-muted">{{ passwordStrength() | translate }}</span>
+                <app-sharp-button buttonId="core-setup-btn-toggle-password" size="sm" variant="ghost" (clicked)="togglePassword()">
+                  {{ (showPassword ? 'SETUP_BTN_HIDE_PASSWORD' : 'SETUP_BTN_SHOW_PASSWORD') | translate }}
+                </app-sharp-button>
+              </div>
+            </div>
+            <app-sharp-input
+              inputId="core-setup-input-admin-password-confirm"
+              [type]="showPassword ? 'text' : 'password'"
+              [label]="'SETUP_FIELD_PASSWORD_CONFIRM' | translate"
+              [(value)]="adminPasswordConfirm"
+              [required]="true"
+              [error]="adminPasswordConfirm.length > 0 && adminPassword !== adminPasswordConfirm ? ('SETUP_ERROR_PASSWORD_MISMATCH' | translate) : null"
+            />
+            <div class="flex items-center justify-between">
+              <app-sharp-button buttonId="core-setup-btn-back-admin" variant="outline" (clicked)="backTo(1)">
+                {{ 'SETUP_BTN_BACK' | translate }}
+              </app-sharp-button>
+              <app-sharp-button buttonId="core-setup-btn-next-admin" [disabled]="!isAdminValid()" (clicked)="nextFromAdmin()">
+                {{ 'SETUP_BTN_NEXT' | translate }}
+              </app-sharp-button>
+            </div>
+          </section>
+        }
+
+        @if (step() === 3) {
+          <section id="core-setup-step-review" class="space-y-3">
+            <div id="core-setup-review-company" class="rounded-control border border-default bg-surface-muted p-2 text-xs">
+              <span class="font-mono uppercase text-muted">{{ 'SETUP_FIELD_COMPANY_NAME' | translate }}</span>
+              <div class="text-ink">{{ companyName }} ({{ companySlug }})</div>
+            </div>
+            <div id="core-setup-review-admin" class="rounded-control border border-default bg-surface-muted p-2 text-xs">
+              <span class="font-mono uppercase text-muted">{{ 'SETUP_FIELD_ADMIN_EMAIL' | translate }}</span>
+              <div class="text-ink">{{ adminFullName }} &lt;{{ adminEmail }}&gt;</div>
+            </div>
+            <app-sharp-input
+              inputId="core-setup-input-setup-token"
+              type="password"
+              [label]="'SETUP_FIELD_SETUP_TOKEN' | translate"
+              [hint]="'SETUP_HINT_SETUP_TOKEN' | translate"
+              [(value)]="setupToken"
+            />
+
+            @if (errorCode()) {
+              <div id="core-setup-error" role="alert" class="rounded-control border border-red-300 bg-red-50 p-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300">
+                {{ message(errorCode()) }}
+              </div>
+            }
+
+            <div class="flex items-center justify-between">
+              <app-sharp-button buttonId="core-setup-btn-back-review" variant="outline" (clicked)="backTo(2)">
+                {{ 'SETUP_BTN_BACK' | translate }}
+              </app-sharp-button>
+              <app-sharp-button buttonId="core-setup-btn-submit" [loading]="loading()" [disabled]="loading()" (clicked)="submit()">
+                {{ 'SETUP_BTN_SUBMIT' | translate }}
+              </app-sharp-button>
+            </div>
+            @if (loading()) {
+              <div id="core-setup-loading" class="text-xs text-muted" aria-busy="true">{{ 'COMMON_LOADING' | translate }}</div>
+            }
+          </section>
+        }
+      </div>
+
+      <section class="rounded-container border border-default bg-surface p-3 space-y-2">
+        <button id="core-setup-btn-cli-instructions" type="button" class="flex w-full items-center justify-between text-xs font-medium text-ink" (click)="showCli.set(!showCli())">
+          <span>{{ 'SETUP_CLI_REQUIRED' | translate }}</span>
+          <app-icon hostId="core-setup-icon-cli" name="terminal" size="xs" [decorative]="true" />
+        </button>
+        @if (showCli()) {
+          <div id="core-setup-cli-instructions" class="space-y-2">
+            <code id="core-setup-cli-command" class="block rounded-control border border-default bg-surface-muted p-2 font-mono text-[11px] text-ink">
+              ./openerp-onprem install --domain erp.example.com --admin-email admin@example.com
+            </code>
+            <div class="flex items-center gap-2">
+              <app-sharp-button buttonId="core-setup-btn-copy-cli" size="sm" variant="outline" (clicked)="copyCli()">
+                {{ (copied() ? 'COMMON_COPIED' : 'COMMON_COPY') | translate }}
+              </app-sharp-button>
+              <app-sharp-button buttonId="core-setup-btn-refresh-status" size="sm" variant="ghost" (clicked)="refreshStatus()">
+                {{ 'COMMON_RETRY' | translate }}
+              </app-sharp-button>
+            </div>
+            <p class="text-[11px] text-muted">{{ 'SETUP_CLI_COMMAND_HINT' | translate }}</p>
+          </div>
+        }
+        @if (status(); as current) {
+          <div id="core-setup-status-mode" class="flex items-center gap-2 text-[11px] text-muted">
+            <app-icon hostId="core-setup-icon-status" name="info" size="xs" [decorative]="true" />
+            <span class="font-mono">{{ current.state }} · {{ current.mode }}</span>
+          </div>
+        }
+      </section>
+    }
+  </div>
+</div>

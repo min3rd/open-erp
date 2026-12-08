@@ -1,5 +1,6 @@
 package com.vn9melody.openerp.plugin.sdk.api;
 
+import jakarta.annotation.Priority;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -8,6 +9,7 @@ import java.util.Map;
 import org.jboss.logging.Logger;
 
 @Provider
+@Priority(5000)
 public class GenericExceptionMapper implements ExceptionMapper<Throwable> {
 
     private static final Logger LOG = Logger.getLogger(GenericExceptionMapper.class);

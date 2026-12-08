@@ -2,7 +2,7 @@ package com.vn9melody.openerp.modules.eventhub.service;
 
 import com.vn9melody.openerp.core.api.ApiException;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
+import java.util.Optional;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -16,12 +16,13 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 @ApplicationScoped
 public class InternalCallAuthService {
 
-    @ConfigProperty(name = "openerp.plugin.fanout.token", defaultValue = "")
-    String fanoutToken;
+    /** D-07: no default; a missing key disables fanout auth (fail closed). */
+    @ConfigProperty(name = "openerp.plugin.fanout.token")
+    Optional<String> fanoutToken;
 
     public boolean fanoutTokenValid(String presented) {
-        return fanoutToken != null && !fanoutToken.isBlank()
-                && fanoutToken.equals(presented);
+        return fanoutToken.isPresent() && !fanoutToken.get().isBlank()
+                && fanoutToken.get().equals(presented);
     }
 
     public ApiException unauthorized() {

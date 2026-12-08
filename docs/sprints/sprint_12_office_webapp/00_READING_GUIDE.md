@@ -8,6 +8,8 @@
 | Đầu vào / đọc trước | Yêu cầu trực tiếp chủ dự án 2026-11-15 ([RAW-S12-001](01_raw_notes/01_RAW-S12-001_office_webapp_requirements.md)) / [Developer Reading Guide](../../08_developer_guides/00_READING_GUIDE.md), [Sprint 06 — Plugin Dev Platform](../sprint_06_plugin_dev_platform/00_READING_GUIDE.md) |
 | Đọc tiếp | [RAW-S12-001](01_raw_notes/01_RAW-S12-001_office_webapp_requirements.md) → [ANL-S12-001](02_analysis/01_ANL-S12-001_office_webapp_plugin.md) → [BENCH-S12-001](03_benchmarks/01_BENCH-S12-001_office_webapp_benchmarks.md) → [CONF-S12-001](04_confirmation/01_CONF-S12-001_sprint_12_scope_and_ac.md) |
 
+> **Ghi chú định tuyến (2026-12-07):** Yêu cầu dual-deployment (SaaS multi-tenant + On-Premise một công ty, gom plugin triển khai một lần) được theo dõi tại [Sprint 20](../sprint_20_one_click_onpremise/00_READING_GUIDE.md), không thuộc phạm vi Sprint 12. Sprint 12 giữ nguyên phạm vi plugin Office WebApp đã đóng.
+
 ## 1. Đọc để hiểu gì?
 
 Sprint 12 xây dựng **plugin `office-webapp`** (tên đề xuất) cho phép người dùng **xem và chỉnh sửa các tệp định dạng Microsoft Office** (`.docx`, `.xlsx`, `.pptx`) trực tiếp trên trình duyệt theo trải nghiệm tương tự **Microsoft 365 for the Web (Office 365)**.

@@ -5,6 +5,7 @@ import com.vn9melody.openerp.plugins.employee.service.EmployeeService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
+import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
@@ -16,6 +17,7 @@ import java.util.UUID;
  * through webhook/automation paths, so the change-request mirror syncs on
  * `workflow.instance.completed` in addition to the synchronous approve path.
  */
+@Blocking
 @Path("/api/v1/employee/internal-events")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)

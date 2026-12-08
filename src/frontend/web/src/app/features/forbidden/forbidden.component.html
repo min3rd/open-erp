@@ -1,0 +1,18 @@
+<div id="core-forbidden-screen" class="min-h-screen bg-surface-muted flex items-center justify-center px-3 py-8">
+  <section class="w-full max-w-xl rounded-container border border-default bg-surface p-6 text-center space-y-3">
+    <app-icon hostId="core-forbidden-icon" name="shield" size="xl" [decorative]="true" class="mx-auto text-danger" />
+    <h1 id="core-forbidden-title" class="text-sm font-bold uppercase tracking-wider text-ink">
+      {{ titleKey() | translate }}
+    </h1>
+    <p id="core-forbidden-message" class="text-xs text-muted">{{ messageKey() | translate }}</p>
+    <p id="core-forbidden-reason" [attr.data-reason]="reason()" class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ reason() }}</p>
+    <div class="flex flex-col gap-2 sm:flex-row sm:justify-center">
+      <app-sharp-button buttonId="core-forbidden-btn-back" variant="outline" (clicked)="back()">
+        {{ 'FORBIDDEN_BACK' | translate }}
+      </app-sharp-button>
+      <app-sharp-button buttonId="core-forbidden-btn-logout" variant="ghost" (clicked)="logout()">
+        {{ 'FORBIDDEN_LOGOUT' | translate }}
+      </app-sharp-button>
+    </div>
+  </section>
+</div>

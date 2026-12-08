@@ -7,6 +7,7 @@ import com.vn9melody.openerp.plugins.catalog.service.CatalogPermissionGuard;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
+import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
@@ -25,6 +26,7 @@ import jakarta.ws.rs.core.Response;
  * {@link CatalogTypeResource} for the same reason; the platform copies live in
  * {@link PlatformCatalogResource}.</p>
  */
+@Blocking
 @Path("/api/v1/catalog/export")
 public class CatalogImportExportResource {
 

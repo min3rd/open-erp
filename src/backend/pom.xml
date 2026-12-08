@@ -19,6 +19,8 @@
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
         <quarkus.platform.version>3.15.1</quarkus.platform.version>
         <surefire-plugin.version>3.5.0</surefire-plugin.version>
+        <maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
+        <jandex-plugin.version>3.2.0</jandex-plugin.version>
         <argon2.version>2.11</argon2.version>
         <poi.version>5.5.1</poi.version>
         <!-- Java 25 workaround: ByteBuddy in Quarkus 3.15 needs the experimental flag for
@@ -185,6 +187,50 @@
                     </systemPropertyVariables>
                     <argLine>-Dnet.bytebuddy.experimental=true -Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
                 </configuration>
+            </plugin>
+            <!--
+              Sprint 20 / FEAT-68 (TASK-590): publish the Core classes as a
+              library JAR (classifier `lib`) consumed by the on-premise
+              distribution. The SaaS Quarkus application build is unchanged;
+              the distribution is the only module that knows the plugin list.
+              Config and dev key material are excluded: the distribution
+              application.properties and mounted secrets are the sole source.
+            -->
+            <plugin>
+                <groupId>io.smallrye</groupId>
+                <artifactId>jandex-maven-plugin</artifactId>
+                <version>${jandex-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>core-lib-index</id>
+                        <goals>
+                            <goal>jandex</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>${maven-jar-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>core-lib-jar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                        <configuration>
+                            <classifier>lib</classifier>
+                            <excludes>
+                                <exclude>application.properties</exclude>
+                                <exclude>privateKey.pem</exclude>
+                                <exclude>publicKey.pem</exclude>
+                                <exclude>META-INF/microprofile-config.properties</exclude>
+                            </excludes>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

@@ -52,6 +52,10 @@ public class TenantDatasourceService {
     @ConfigProperty(name = "quarkus.datasource.jdbc.url")
     String jdbcUrl;
 
+    /** Sprint 20 / FEAT-68 D-04: in-process roles are NOLOGIN. */
+    @ConfigProperty(name = "openerp.plugin.runtime.mode", defaultValue = "container")
+    String runtimeMode;
+
     public record TenantDatasource(String schema, String role, String password, String jdbcUrl) {}
 
     public TenantDatasource ensureDatasource(UUID tenantId, String pluginKey) {
@@ -63,19 +67,31 @@ public class TenantDatasourceService {
         String schema = schemaPrefix + suffix + "_" + sanitize(pluginKey);
         String role = schema + "_app";
         String password = randomPassword();
+        boolean inprocess = "inprocess".equalsIgnoreCase(runtimeMode);
         try (Connection connection = DriverManager.getConnection(jdbcUrl,
                 resolveProvisioningUser(), resolveProvisioningPassword());
                 Statement statement = connection.createStatement()) {
             statement.execute("CREATE SCHEMA IF NOT EXISTS " + schema);
+            // D-04: the in-process executor assumes this role with SET LOCAL ROLE,
+            // so it never needs a login/password. Container mode keeps LOGIN for
+            // compatibility with older installations.
             statement.execute("""
                     DO $$
                     BEGIN
                         IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '%s') THEN
-                            CREATE ROLE %s LOGIN;
+                            CREATE ROLE %s %s;
                         END IF;
                     END $$;
-                    """.formatted(role, role));
-            statement.execute("ALTER ROLE " + role + " WITH PASSWORD '" + password + "'");
+                    """.formatted(role, role, inprocess ? "NOLOGIN" : "LOGIN"));
+            if (!inprocess) {
+                statement.execute("ALTER ROLE " + role + " WITH PASSWORD '" + password + "'");
+            }
+            if (inprocess) {
+                // Existing installations may have created the role with LOGIN.
+                statement.execute("ALTER ROLE " + quoteIdent(role) + " NOLOGIN");
+                // The owner/provisioning session must be a member to SET LOCAL ROLE.
+                statement.execute("GRANT " + role + " TO " + quoteIdent(resolveProvisioningUser()));
+            }
             statement.execute("GRANT USAGE, CREATE ON SCHEMA " + schema + " TO " + role);
             // Core migrations seed the tenant schema before the plugin container
             // starts, so the runtime role must also get privileges on existing
@@ -94,6 +110,31 @@ public class TenantDatasourceService {
                     "Cannot provision tenant datasource");
         }
         return new TenantDatasource(schema, role, password, jdbcUrl);
+    }
+
+    /**
+     * D-04 backfill: ensure the provisioning/owner session can SET LOCAL ROLE
+     * for an existing tenant plugin schema. Idempotent; never creates a role
+     * or drops data.
+     */
+    public void grantRoleToOwner(String schema) {
+        if (schema == null || schema.isBlank()) {
+            return;
+        }
+        String role = schema + "_app";
+        try (Connection connection = DriverManager.getConnection(jdbcUrl,
+                resolveProvisioningUser(), resolveProvisioningPassword());
+                Statement statement = connection.createStatement()) {
+            statement.execute("ALTER ROLE " + quoteIdent(role) + " NOLOGIN");
+            statement.execute("GRANT " + quoteIdent(role) + " TO "
+                    + quoteIdent(resolveProvisioningUser()));
+        } catch (SQLException e) {
+            LOG.warnf("Plugin role backfill failed for schema %s: %s", schema, e.getMessage());
+        }
+    }
+
+    private String quoteIdent(String value) {
+        return '"' + value.replace("\"", "\"\"") + '"';
     }
 
     private String resolveProvisioningUser() throws SQLException {

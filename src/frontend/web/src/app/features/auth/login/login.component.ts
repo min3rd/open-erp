@@ -11,6 +11,7 @@ import {
   SharpInputComponent,
   LanguageSwitcherComponent,
   IconComponent,
+  DeploymentService,
   ButtonType,
   apiMessage
 } from '@shared';
@@ -34,6 +35,7 @@ import {
 export class LoginComponent implements OnInit {
   auth = inject(AuthService);
   i18n = inject(I18nService);
+  private deployment = inject(DeploymentService);
   router = inject(Router);
   route = inject(ActivatedRoute);
 
@@ -46,10 +48,20 @@ export class LoginComponent implements OnInit {
   errorMessage = signal<string | null>(null);
   verifiedNotice = signal<boolean>(false);
   sessionExpiredNotice = signal<boolean>(false);
+  setupCompleteNotice = signal<boolean>(false);
+  registrationDisabledNotice = signal<boolean>(false);
+  companyName = signal<string>('Open-ERP');
+  registrationEnabled = signal<boolean>(true);
+  setupRequired = signal<boolean>(false);
 
   private returnUrl = '/dashboard';
 
   ngOnInit() {
+    this.deployment.load().subscribe((context) => {
+      this.companyName.set(context.company_name);
+      this.registrationEnabled.set(context.registration_enabled);
+      this.setupRequired.set(context.single_company && !context.first_run_completed);
+    });
     this.route.queryParams.subscribe(params => {
       const url = params['returnUrl'];
       if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')) {
@@ -57,6 +69,8 @@ export class LoginComponent implements OnInit {
       }
       this.verifiedNotice.set(params['verified'] === '1');
       this.sessionExpiredNotice.set(params['expired'] === 'true' || params['expired'] === '1');
+      this.setupCompleteNotice.set(params['notice'] === 'setup_complete');
+      this.registrationDisabledNotice.set(params['notice'] === 'registration_disabled');
     });
   }
 

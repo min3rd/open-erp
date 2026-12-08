@@ -8,6 +8,7 @@ import com.vn9melody.openerp.plugins.catalog.service.CatalogPluginManifestServic
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
@@ -20,6 +21,7 @@ import jakarta.ws.rs.core.Response;
  * A distinct class root keeps it clear of the {@code /types} routing tree
  * (DES-API-S05-001 section 2.1 note).
  */
+@Blocking
 @Path("/api/v1/catalog/plugin")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)

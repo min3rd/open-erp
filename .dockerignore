@@ -6,3 +6,13 @@
 logs
 docs
 *.log
+
+# Sprint 20 on-prem build outputs are required by the production Dockerfiles.
+!deployments/onprem/backend-bundle/target
+!deployments/onprem/backend-bundle/target/quarkus-app
+!deployments/onprem/backend-bundle/target/quarkus-app/**
+!deployments/onprem/backend-bundle/target/plugin-manifests
+!deployments/onprem/backend-bundle/target/plugin-manifests/**
+!deployments/onprem/backend-bundle/target/onprem-bundle.json
+!src/frontend/web/dist
+!src/frontend/web/dist/**

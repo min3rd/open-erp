@@ -52,6 +52,12 @@ public class PluginTenantBootstrapService {
     @ConfigProperty(name = "openerp.plugin.bootstrap.timeout-seconds", defaultValue = "120")
     int timeoutSeconds;
 
+    @ConfigProperty(name = "openerp.plugin.runtime.mode", defaultValue = "container")
+    String runtimeMode;
+
+    @ConfigProperty(name = "openerp.plugin.runtime.loopback-url", defaultValue = "http://127.0.0.1:8080")
+    String loopbackUrl;
+
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .build();
@@ -102,16 +108,26 @@ public class PluginTenantBootstrapService {
 
     private void call(ProcessPluginRuntimeDeployer.DeploymentRef ref, UUID tenantId,
                       String pluginKey, boolean system) {
-        String baseUrl = "docker".equalsIgnoreCase(ref.runtime())
-                ? "http://" + ref.service() + ":8080"
-                : "http://" + ref.service() + "." + namespace + ".svc.cluster.local:8080";
+        boolean inprocess = "inprocess".equalsIgnoreCase(ref.runtime());
+        String baseUrl;
+        String path;
+        if (inprocess) {
+            // D-01: canonical bootstrap is reached through the in-process gate,
+            // which rewrites to /internal/plugins/{pluginKey}/tenant/bootstrap.
+            baseUrl = loopbackUrl;
+            path = "/api/v1/plugins/runtime/" + pluginKey + "/internal/tenant/bootstrap";
+        } else {
+            baseUrl = "docker".equalsIgnoreCase(ref.runtime())
+                    ? "http://" + ref.service() + ":8080"
+                    : "http://" + ref.service() + "." + namespace + ".svc.cluster.local:8080";
+            // Legacy container path kept for plugin N-1 compatibility (D-01).
+            path = "/internal/tenant/bootstrap";
+        }
         String token = jwtTokenService.generatePluginServiceToken(tenantId, pluginKey,
                 system ? "SYSTEM" : "TENANT", Duration.ofMinutes(10));
-        HttpRequest request = HttpRequest.newBuilder(
-                        URI.create(baseUrl + "/internal/tenant/bootstrap"))
+        HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + path))
                 .timeout(Duration.ofSeconds(timeoutSeconds))
                 .header("Content-Type", "application/json")
-                .header("X-Tenant-Id", tenantId.toString())
                 .header("X-Plugin-Service-Token", token)
                 .POST(HttpRequest.BodyPublishers.ofString("{}"))
                 .build();

@@ -69,6 +69,23 @@ public class TenantGucFilter implements ContainerRequestFilter, ContainerRespons
         if ("OPTIONS".equalsIgnoreCase(requestContext.getMethod())) {
             return;
         }
+        // Sprint 20 / FEAT-68 D-03: PluginInProcessGateFilter is the single
+        // authentication point for in-process plugin requests. It sets the
+        // immutable dispatch property after verifying the token and ledger.
+        // This filter must not demand a second Bearer token or open a request
+        // transaction/GUC; the plugin data executor owns its own connection,
+        // tenant GUC and tenant role. Fail closed when the property exists but
+        // the verified identity is incomplete.
+        Object dispatch = requestContext.getProperty("openerp.plugin.inprocess.dispatch");
+        if (Boolean.TRUE.equals(dispatch)) {
+            String tenantProperty = stringProperty(requestContext, "openerp.plugin.inprocess.tenant-id");
+            if (tenantProperty == null || tenantProperty.isBlank()) {
+                abort(requestContext, 401, ErrorCode.UNAUTHORIZED.name(),
+                    "In-process plugin identity is missing", null);
+                return;
+            }
+            return;
+        }
         String path = TenantRequestPolicy.normalize(requestContext.getUriInfo().getPath());
         if (TenantRequestPolicy.isWhitelisted(path, requestContext.getMethod())) {
             return;
@@ -189,6 +206,11 @@ public class TenantGucFilter implements ContainerRequestFilter, ContainerRespons
             // defense-in-depth downgrade, not a request failure.
             LOG.debugf("Tenant runtime role was not applied: %s", e.getMessage());
         }
+    }
+
+    private String stringProperty(ContainerRequestContext requestContext, String name) {
+        Object value = requestContext.getProperty(name);
+        return value instanceof String text ? text : null;
     }
 
     private void rollbackQuietly() {

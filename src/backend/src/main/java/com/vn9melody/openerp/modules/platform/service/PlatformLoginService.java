@@ -4,6 +4,8 @@ import com.vn9melody.openerp.core.api.ApiException;
 import com.vn9melody.openerp.core.api.ErrorCode;
 import com.vn9melody.openerp.core.enums.PlatformAdminStatus;
 import com.vn9melody.openerp.core.security.SessionManager;
+import com.vn9melody.openerp.modules.deployment.service.DeploymentStateService;
+import com.vn9melody.openerp.modules.deployment.service.SupportSessionService;
 import com.vn9melody.openerp.modules.iam.dto.response.AuthResponse;
 import com.vn9melody.openerp.modules.iam.dto.response.AuthUserInfo;
 import com.vn9melody.openerp.modules.iam.model.User;
@@ -36,6 +38,12 @@ public class PlatformLoginService {
     @Inject
     SessionManager sessionManager;
 
+    @Inject
+    DeploymentStateService deploymentStateService;
+
+    @Inject
+    SupportSessionService supportSessionService;
+
     /**
      * @return the platform auth response when {@code user} is a platform admin,
      *         or {@code null} when the regular tenant login flow must continue.
@@ -44,6 +52,13 @@ public class PlatformLoginService {
         PlatformSuperAdmin admin = superAdminRepository.findByUserId(user.id);
         if (admin == null) {
             return null;
+        }
+        // Sprint 20 / TASK-589: in SINGLE_COMPANY the platform portal is only
+        // reachable inside an audited, time-boxed support session.
+        if (deploymentStateService.isSingleCompany() && !supportSessionService.isActive()) {
+            LOG.warnf("Platform login refused for %s: no active support session", user.email);
+            throw new ApiException(403, ErrorCode.AUTH_PLATFORM_LOGIN_DISABLED,
+                "Platform login is only available during an active support session");
         }
         if (admin.status == PlatformAdminStatus.DISABLED || admin.status == PlatformAdminStatus.REVOKED) {
             LOG.warnf("Platform login refused for %s: admin status %s", user.email, admin.status);

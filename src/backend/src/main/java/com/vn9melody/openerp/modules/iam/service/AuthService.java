@@ -30,6 +30,7 @@ import com.vn9melody.openerp.core.security.*;
 import com.vn9melody.openerp.modules.iam.dto.*;
 import com.vn9melody.openerp.modules.iam.dto.response.*;
 import com.vn9melody.openerp.modules.iam.model.*;
+import com.vn9melody.openerp.modules.deployment.service.DeploymentStateService;
 import com.vn9melody.openerp.modules.eventhub.outbox.OutboxEventType;
 import com.vn9melody.openerp.modules.eventhub.outbox.OutboxService;
 import com.vn9melody.openerp.modules.platform.service.PlatformLoginService;
@@ -105,8 +106,19 @@ public class AuthService {
     @Inject
     AuditTrail auditTrail;
 
+    @Inject
+    DeploymentStateService deploymentStateService;
+
+    @Inject
+    TenantOnboardingService tenantOnboardingService;
+
     @Transactional
     public PersonalRegisterResponse registerPersonal(PersonalRegisterRequest req) {
+        if (deploymentStateService.isSingleCompany()) {
+            throw new ApiException(403, ErrorCode.DEPLOYMENT_PERSONAL_TENANT_DISABLED,
+                "Personal workspaces are disabled in SINGLE_COMPANY mode",
+                Map.of(ResponseKey.MODE.getKey(), "SINGLE_COMPANY"));
+        }
         if (User.findByEmail(req.email) != null) {
             Map<String, Object> params = new HashMap<>();
             params.put(ResponseKey.FIELD.getKey(), "email");
@@ -141,6 +153,11 @@ public class AuthService {
 
     @Transactional
     public VerifyEmailResponse verifyEmail(VerifyEmailRequest req) {
+        if (deploymentStateService.isSingleCompany()) {
+            throw new ApiException(403, ErrorCode.DEPLOYMENT_PERSONAL_TENANT_DISABLED,
+                "Personal workspaces are disabled in SINGLE_COMPANY mode",
+                Map.of(ResponseKey.MODE.getKey(), "SINGLE_COMPANY"));
+        }
         User user = User.findByEmail(req.email);
         if (user == null || user.status != AccountStatus.PENDING_VERIFICATION) {
             throw new ApiException(400, ErrorCode.AUTH_OTP_INVALID_OR_EXPIRED, "Verification code invalid or expired");
@@ -182,91 +199,24 @@ public class AuthService {
 
     @Transactional
     public BusinessRegisterResponse registerBusiness(BusinessRegisterRequest req) {
-        String slug = req.tenant.slug.toLowerCase().trim();
-        if (Tenant.findBySlug(slug) != null) {
-            Map<String, Object> params = new HashMap<>();
-            params.put(ResponseKey.SLUG.getKey(), slug);
-            List<ApiFieldError> errors = List.of(
-                new ApiFieldError("slug", ErrorCode.VALIDATION_SLUG_DUPLICATE, new HashMap<>())
-            );
-            throw new ApiException(409, ErrorCode.AUTH_TENANT_SLUG_DUPLICATE, "Tenant slug is already taken", params, errors);
+        // Sprint 20 / BUG-316 / DES-API-S20-001 §4: public business registration is
+        // closed in SINGLE_COMPANY. First-run is the only tenant-creation path; it
+        // calls TenantOnboardingService directly and is bootstrap-secret gated.
+        if (deploymentStateService.isSingleCompany()) {
+            deploymentStateService.auditDenied(PlatformAction.DEPLOYMENT_REGISTRATION_BLOCKED,
+                Map.of("mode", "SINGLE_COMPANY", "flow", "BUSINESS"));
+            throw new ApiException(403, ErrorCode.DEPLOYMENT_SECOND_TENANT_FORBIDDEN,
+                "A second business tenant cannot be registered in SINGLE_COMPANY mode",
+                Map.of(ResponseKey.MODE.getKey(), "SINGLE_COMPANY"));
         }
 
-        String adminEmail = req.admin.email.toLowerCase().trim();
-        if (User.findByEmail(adminEmail) != null) {
-            Map<String, Object> params = new HashMap<>();
-            params.put(ResponseKey.FIELD.getKey(), "email");
-            List<ApiFieldError> errors = List.of(
-                new ApiFieldError("email", ErrorCode.VALIDATION_EMAIL_DUPLICATE, new HashMap<>())
-            );
-            throw new ApiException(409, ErrorCode.AUTH_EMAIL_ALREADY_EXISTS, "Email is already taken", params, errors);
+        BusinessRegisterResponse created = tenantOnboardingService.createBusinessTenant(req);
+        User admin = User.findById(UUID.fromString(created.userId()));
+        Tenant tenant = Tenant.findById(UUID.fromString(created.tenantId()));
+        if (admin != null && tenant != null) {
+            scheduleBusinessWelcome(admin, tenant);
         }
-
-        Tenant tenant = new Tenant();
-        tenant.slug = slug;
-        tenant.name = req.tenant.name.trim();
-        tenant.type = TenantType.BUSINESS;
-        tenant.taxCode = req.tenant.taxCode;
-        tenant.companySize = req.tenant.companySize;
-        tenant.currency = req.tenant.currency != null ? req.tenant.currency : "VND";
-        tenant.persist();
-        bindTenantForProvisioning(tenant.id);
-
-        // TASK-269 / BUG-53: quota is checked before the first membership is written.
-        accountService.enforceUserQuota(tenant.id);
-
-        User user = new User();
-        user.email = adminEmail;
-        user.status = AccountStatus.ACTIVE;
-        user.emailVerifiedAt = Instant.now();
-        user.persist();
-
-        UserCredential cred = new UserCredential();
-        cred.user = user;
-        cred.userId = user.id;
-        cred.passwordHash = passwordHashService.hashPassword(req.admin.password);
-        cred.persist();
-
-        UserProfile profile = new UserProfile();
-        profile.user = user;
-        profile.userId = user.id;
-        profile.fullName = req.admin.fullName.trim();
-        profile.persist();
-
-        UserTenant ut = new UserTenant();
-        ut.id = new UserTenantId(user.id, tenant.id);
-        ut.user = user;
-        ut.tenant = tenant;
-        ut.role = UserRole.TENANT_ADMIN;
-        ut.isDefault = true;
-        ut.persist();
-
-        // TASK-271: user_roles is the single source of truth for the enforcement engine.
-        systemRoleAssigner.assignSystemRole(tenant.id, user.id, SystemRoleAssigner.TENANT_ADMIN);
-        roleDataPolicyProvisioningService.provisionAdminDefaults(tenant.id);
-
-        // TASK-307 / Gate Q5: apply system-default plugins to the new tenant.
-        // Sprint 07: org-structure is an always-on locked default; its bootstrap
-        // seeder provisions HQ/GENERAL + owner membership after deployment.
-        // The tenant row must be committed first: the install saga runs in its own
-        // transaction and references tenant_plugins.tenant_id.
-        transactionSynchronizationRegistry.registerInterposedSynchronization(new Synchronization() {
-            @Override
-            public void beforeCompletion() {
-                // no-op
-            }
-
-            @Override
-            public void afterCompletion(int status) {
-                if (status == Status.STATUS_COMMITTED) {
-                    pluginProvisioningService.provisionDefaults(tenant.id);
-                }
-            }
-        });
-
-        scheduleBusinessWelcome(user, tenant);
-
-        return new BusinessRegisterResponse(tenant.id.toString(), tenant.slug, user.id.toString(), UserRole.TENANT_ADMIN);
+        return created;
     }
 
     @Transactional
@@ -320,6 +270,11 @@ public class AuthService {
     @Transactional
     public AuthResponse resolveTenantAndIssueToken(User user, String device, String ipAddress) {
         List<UserTenant> userTenants = UserTenant.listByUserId(user.id);
+
+        if (userTenants.isEmpty() && deploymentStateService.isSingleCompany()) {
+            throw new ApiException(403, ErrorCode.DEPLOYMENT_NO_TENANT_MEMBERSHIP,
+                "No tenant membership exists for this account in SINGLE_COMPANY mode");
+        }
 
         if (userTenants.isEmpty()) {
             Tenant personalTenant = new Tenant();
@@ -386,6 +341,11 @@ public class AuthService {
     @Transactional
     public AuthResponse switchTenant(UUID userId, String currentSessionId, UUID tenantId,
                                      String device, String ipAddress) {
+        if (deploymentStateService.isSingleCompany()) {
+            throw new ApiException(403, ErrorCode.DEPLOYMENT_TENANT_SWITCH_DISABLED,
+                "Tenant switching is disabled in SINGLE_COMPANY mode",
+                Map.of(ResponseKey.MODE.getKey(), "SINGLE_COMPANY"));
+        }
         tenantSwitchRateLimiter.check(userId);
         User user = User.findById(userId);
         if (user == null) {

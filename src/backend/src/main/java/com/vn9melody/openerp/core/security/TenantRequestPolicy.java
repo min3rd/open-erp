@@ -17,8 +17,13 @@ public final class TenantRequestPolicy {
         "api/v1/platform",
         "api/v1/public",
         "api/v1/internal",
+        // Sprint 20 / BUG-316: public first-run/status and deployment context.
+        "api/v1/setup",
+        "api/v1/deployment",
         "api/v1/attendance-ingest",
         "api/v1/plugins/runtime",
+        // Sprint 20 / FEAT-68: in-process static plugin UI assets (no tenant data).
+        "plugins-runtime",
         "api/v1/plugins/public-session",
         "api/v1/plugins/entity-registry",
         "api/v1/plugins/ui-slots",

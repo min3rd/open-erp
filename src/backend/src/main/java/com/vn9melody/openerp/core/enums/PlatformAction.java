@@ -80,7 +80,13 @@ public enum PlatformAction {
     CATALOG_ITEM_UPDATE(AuditScope.TENANT),
     CATALOG_ITEM_CLOSE(AuditScope.TENANT),
     CATALOG_EDGE_CREATE(AuditScope.TENANT),
-    CATALOG_EDGE_CLOSE(AuditScope.TENANT);
+    CATALOG_EDGE_CLOSE(AuditScope.TENANT),
+    // Sprint 20 / BUG-316: deployment-mode and support-session audit events.
+    DEPLOYMENT_FIRST_RUN_COMPLETED(AuditScope.PLATFORM),
+    DEPLOYMENT_REGISTRATION_BLOCKED(AuditScope.PLATFORM),
+    DEPLOYMENT_MODE_RECONCILED(AuditScope.PLATFORM),
+    PLATFORM_SUPPORT_SESSION_ENABLED(AuditScope.PLATFORM),
+    PLATFORM_SUPPORT_SESSION_DISABLED(AuditScope.PLATFORM);
 
     private final AuditScope defaultScope;
 

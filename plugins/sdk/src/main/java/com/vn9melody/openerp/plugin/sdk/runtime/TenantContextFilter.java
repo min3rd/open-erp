@@ -1,5 +1,6 @@
 package com.vn9melody.openerp.plugin.sdk.runtime;
 
+import io.quarkus.arc.properties.IfBuildProperty;
 import jakarta.annotation.Priority;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Priorities;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
  */
 @Provider
 @Priority(Priorities.AUTHENTICATION)
+@IfBuildProperty(name = "openerp.plugin.runtime.mode", stringValue = "container", enableIfMissing = true)
 public class TenantContextFilter implements ContainerRequestFilter {
 
     @Inject

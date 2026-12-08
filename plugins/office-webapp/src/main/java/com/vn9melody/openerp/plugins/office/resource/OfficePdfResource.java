@@ -8,6 +8,7 @@ import com.vn9melody.openerp.plugins.office.service.OfficePdfDecryptService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
+import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.HttpHeaders;
@@ -29,6 +30,7 @@ import java.util.Objects;
  * envelope) and forbids caching. Passwords travel only in the multipart body
  * and are never logged.
  */
+@Blocking
 @Path("/api/v1/office/pdf")
 public class OfficePdfResource {
 

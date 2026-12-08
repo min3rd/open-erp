@@ -68,6 +68,7 @@
     "test": "npm run backend:test && npm run cli:test",
     "build": "npm run backend:build && npm run web:build && npm run mobile:build",
     "build:images": "node scripts/run.mjs build-images",
+    "build:plugin-images:onprem": "node scripts/onprem/build-plugin-images.mjs",
     "deploy:staging": "node scripts/run.mjs deploy-docker",
     "deploy:prod": "node scripts/run.mjs deploy-k8s",
     "clean": "node scripts/run.mjs clean",

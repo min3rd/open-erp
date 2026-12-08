@@ -34,6 +34,7 @@ import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
+import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -53,6 +54,7 @@ import org.jboss.resteasy.reactive.multipart.FileUpload;
  * Catalog type administration + per-type grants (DES-API-S05-001 section 2).
  * Tenant scope comes from the authenticated security context, never from the client.
  */
+@Blocking
 @Path("/api/v1/catalog/types")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)

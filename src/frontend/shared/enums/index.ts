@@ -11,5 +11,9 @@ export * from './plugin.enum';
 export * from './sample-record.enum';
 export * from './response-key.enum';
 export * from './error-code.enum';
+export * from './deployment-mode.enum';
+export * from './setup-state.enum';
+export * from './support-session-state.enum';
+export * from './plugin-inprocess-health.enum';
 
 

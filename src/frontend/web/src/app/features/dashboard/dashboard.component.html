@@ -9,6 +9,7 @@
     [settingsPath]="auth.canAccessSettings() ? '/settings/roles' : null"
     [platformPath]="auth.isPlatformAdmin() ? '/platform/tenants' : null"
     [pluginContext]="pluginContext.context()"
+    [showTenantSwitcher]="!deployment.isSingleCompany()"
     (openAccount)="openAccount()"
     (logout)="auth.logout()"
     (pluginNavigate)="pluginContext.navigate($event)"

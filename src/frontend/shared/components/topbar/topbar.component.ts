@@ -34,6 +34,8 @@ export class TopbarComponent {
   settingsPath = input<string | null>(null);
   platformPath = input<string | null>(null);
   pluginContext = input<PluginContext | null>(null);
+  /** Sprint 20: false in SINGLE_COMPANY; children never render a tenant list. */
+  showTenantSwitcher = input<boolean>(true);
 
   openAccount = output<void>();
   logout = output<void>();

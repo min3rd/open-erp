@@ -15,6 +15,7 @@ import {
   TopbarComponent,
   PluginSlotComponent,
   ColorVariant,
+  DeploymentService,
 } from '@shared';
 
 @Component({
@@ -37,13 +38,14 @@ export class DashboardComponent implements OnInit {
   auth = inject(AuthService);
   i18n = inject(I18nService);
   pluginContext = inject(PluginContextService);
+  deployment = inject(DeploymentService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
   readonly badgeVariantSuccess = ColorVariant.SUCCESS;
 
   ngOnInit(): void {
-    // Notification contributions are rendered by the plugin slot in the topbar.
+    this.deployment.load().subscribe();
   }
 
   readonly deniedNotice = computed(() => {

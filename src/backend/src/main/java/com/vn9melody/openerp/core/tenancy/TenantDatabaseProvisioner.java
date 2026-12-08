@@ -8,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -43,11 +44,11 @@ public class TenantDatabaseProvisioner {
         defaultValue = "jdbc:postgresql://localhost:5432/postgres")
     String adminUrl;
 
-    @ConfigProperty(name = "openerp.datasource.dedicated.admin-username", defaultValue = "")
-    String adminUsername;
+    @ConfigProperty(name = "openerp.datasource.dedicated.admin-username")
+    Optional<String> adminUsername;
 
-    @ConfigProperty(name = "openerp.datasource.dedicated.admin-password", defaultValue = "")
-    String adminPassword;
+    @ConfigProperty(name = "openerp.datasource.dedicated.admin-password")
+    Optional<String> adminPassword;
 
     @ConfigProperty(name = "openerp.datasource.dedicated.provisioning-connect-timeout-seconds",
         defaultValue = "5")
@@ -138,16 +139,18 @@ public class TenantDatabaseProvisioner {
     }
 
     private String resolveAdminUsername() {
-        if (adminUsername != null && !adminUsername.isBlank()) {
-            return adminUsername;
+        String username = adminUsername.orElse("");
+        if (!username.isBlank()) {
+            return username;
         }
         throw new IllegalStateException(
             "openerp.datasource.dedicated.admin-username is required to provision a dedicated database");
     }
 
     private String resolveAdminPassword() {
-        if (adminPassword != null && !adminPassword.isBlank()) {
-            return adminPassword;
+        String password = adminPassword.orElse("");
+        if (!password.isBlank()) {
+            return password;
         }
         throw new IllegalStateException(
             "openerp.datasource.dedicated.admin-password is required to provision a dedicated database");

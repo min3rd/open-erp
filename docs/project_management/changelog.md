@@ -6,6 +6,88 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 20 — QA retest 1.1: 8/9 bug cũ Done, 3 High mới, Sprint chưa đóng (2026-12-08)
+
+- **QA canonical `TR-S20-001` 1.1** (giữ 1.0 FAIL): **FAIL**, sign-off withheld; AC **0 Pass/4 Fail/6 Blocked/2 Not Run**.
+- **Đã đóng**: `BUG-311/312/313/314/315/317/318/319` → **Done (QA)**; 0 Critical mở.
+- **Còn mở**: `BUG-316` High In Review; `BUG-320` High (installer admin password policy → first-run fail); `BUG-321` High (4/9 plugin `NOT_INSTALLED`, install 500); `BUG-322` Medium; `BUG-323` Low.
+- **PM `REV-S20-001` 1.1**: DoD **NOT MET**; Sprint **chưa đóng**; item sync `In Progress/Blocked — QA Fail 1.1`.
+- **Còn Blocked/Not Run**: VM Linux 8 vCPU/16 GiB, air-gap, HTTPS/domain, upgrade N-1→N/rollback, clean-VM restore, browser Desktop/Mobile, SaaS 9-plugin/2-tenant E2E, 25-session RAM.
+- **Gate**: QA FAIL 1.1; DoD NOT MET; customer acceptance Pending; closure Not closed. `check-docs` exit 0; không commit/push.
+
+### Sprint 20 — D2 sửa Critical/High + first-run/docs, QA retest pending (2026-12-08)
+
+- **D2**: bỏ private key/default secret khỏi bundle + `check-distribution.mjs`; entrypoint đọc `*_FILE`; base image `eclipse-temurin:21-jre-jammy`; read datasource `postgres`; migrations `V10.3.0…V10.3.3` + setup/first-run/context/support API + UI `/setup`, `/forbidden`, guards; doctor/migration version; restore DB tách; deployment/operator/user guide + developer guide.
+- **Trạng thái item**: `BUG-311…319`, `TASK-584…595`, `FEAT-65…70` chuyển `In Review — D2`; chưa có QA xác nhận, không đánh Done.
+- **Gate**: QA canonical vẫn `TR-S20-001` 1.0 **FAIL**; QA retest Q2 chưa xuất 1.1 trong lượt; PM DoD **NOT MET**; Sprint **chưa đóng**. `check-docs` exit 0; không commit/push.
+
+### Sprint 21 — Scope Approved Q1–Q12, giao Architect (2026-12-08)
+
+- **CONF-S21-001 1.0**: người dùng chốt Q1–Q12 qua `AskUserQuestion` 2026-12-08. Q1 đọc bảng Core read-only cùng tenant qua role/view/RLS; Q2 Schema-per-(Tenant,Plugin); Q3 credential per (tenant,plugin); Q4 Core + secret manager; Q5 Core sở hữu schema/migration, plugin cung cấp migration/checksum; Q6 SQL/ORM tự do, cấm DDL; Q7 bỏ gRPC/Internal Write Proxy, giữ Kafka; Q8 event/outbox; Q9 primary/replica; Q10 audit+quota+timeout; Q11 từng plugin dual-mode; Q12 SaaS multi-tenant + in-process.
+- **Gate**: Scope Approved Q1–Q12; Q13–Q14 Pending (backup/health, bằng chứng nghiệm thu) chặn bước 07/08. PM giữ nguyên AGENTS #24 và `agent_architect.md` 2.7; Architect soạn ADR sửa/thay thế, người dùng duyệt sau.
+- **Architect**: giao `HANDOFF-S21-002` 1.2; output SOL, ADR-001 (Core/Plugin + Core-table matrix), ADR-002 (datasource/credential/runtime), ADR-003 (migration/rollout/rule amendment), DES ARCH/DB/API/UI. Chưa có item/code.
+- **Index**: READ 0.3, CONF 1.0, docs/README, task board, work log, changelog, developer reading guide. Không commit/push.
+
+### Sprint 21 — BA bàn giao 02–04, CONF vẫn Pending (2026-12-08)
+
+- **BA**: `RAW-S21-001` 0.2; `ANL-S21-001` 0.1 (5 phương án DB A–E, rủi ro tenant isolation từng phương án, 9 plugin/cross-plugin read, threat model 12 mục, 16 AC nháp, 12 risk); `BENCH-S21-001` 0.1 (6 nguồn thật, URL + ngày truy cập); `CONF-S21-001` 0.1 (AC-S21-01…16 đề xuất, Q1–Q14 có trade-off, gate Pending, không tự ký).
+- **Phát hiện**: GUC `app.tenant_id` không đủ chống plugin có SQL tự do; phải dùng role/schema/database isolation hoặc policy theo `current_user`; đa số schema plugin chưa bật RLS.
+- **PM**: giữ Scope approval Pending; chưa mở SOL/ADR/DES, chưa tạo item/code; `HANDOFF-S21-002` sẵn sàng nhưng chưa giao Architect do cần phê duyệt khách hàng.
+- **Index**: READ 0.2, docs/README, task board, work log, changelog, developer reading guide; `check-docs` exit 0. Không commit/push.
+
+### Sprint 21 — Tiếp nhận yêu cầu plugin tự kết nối CSDL trực tiếp (2026-12-08)
+
+- **Yêu cầu người dùng**: chuyển plugin sang tự nhận connection info và kết nối/xử lý trực tiếp PostgreSQL; bỏ giao thức trung gian/giao tiếp liên plugin để lấy dữ liệu.
+- **Phân loại**: architecture refactor cấp nền tảng; mở `sprint_21_plugin_direct_db` với đầy đủ 00–09, không trộn Sprint 19/20.
+- **Xung đột rule**: AGENTS.md điều cấm #24 và `agent_architect.md` mục 2.7; cần ADR thay thế/sửa đổi và người dùng duyệt trước khi cập nhật rule.
+- **Đã tạo**: `READ-S21-001` 0.1, `RAW-S21-001` 0.1 (Q1–Q14), `HANDOFF-S21-001` (work order BA); reserve `FEAT-71…74`, `TASK-596…615`, `REFACTOR-7…9`, `BUG-326…340`.
+- **Gate**: Scope approval/Design/QA/PM DoD/customer acceptance/closure Pending; chưa có CONF/SOL/DES/item/code. Không commit/push.
+
+### Sprint 20 — QA FAIL 1.0, PM DoD NOT MET, Sprint không đóng (2026-12-08)
+
+- **Developer D1 (partial)**: production backend bundle Core + 9 plugin in-process + `fast-jar`; build guard plugin JAR; gate/ledger/role/seeder; installer dry-run; compose/profile; proxy template; offline bundle 5 image 361 MB; backup/verify/tamper; doctor; targeted backend isolation 4/4 trên PostgreSQL/Redis thật.
+- **Security defects**: `BUG-311` Critical (private JWT key dev trong bundle/app jar) và `BUG-312` High (DB/Redis default credential trong artifact). PM đã xóa key khỏi source bundle, `target/` và image local; bug vẫn Open chờ guard + secret mount.
+- **QA canonical**: `TP-S20-001` 1.0 + duy nhất `TR-S20-001` 1.0 — **FAIL**, sign-off withheld: **0/12 AC Pass** (7 Fail/3 Blocked/2 Not Run); 2 Critical, 6 High, 1 Medium mở (`BUG-311…319`).
+- **PM**: `REV-S20-001` 1.0 **DoD NOT MET**; Sprint 20 **không đóng**; item sync `In Progress/Blocked — QA Fail 1.0`; `FEAT-70` giữ High (không hạ Medium).
+- **Chưa làm**: first-run/single-company UI (`TASK-588/589`), restore/upgrade N-1→N thực tế, deployment/operator/user guide (`TASK-595`), VM Linux 8 vCPU/16 GiB, air-gap, HTTPS/browser, SaaS 9-plugin/2-tenant E2E.
+- **Gate**: Scope Approved 1.1; Design ready conditional; QA FAIL; PM DoD NOT MET; customer acceptance Pending; closure Not closed. `check-docs` exit 0; không commit/push.
+
+### Sprint 20 — Design ready có điều kiện, tạo FEAT-65…70 + TASK-584…595 (2026-12-07)
+
+- **Định tuyến**: GOAL dual-deployment được xác nhận thuộc Sprint 20; Sprint 12 (Office WebApp, đã đóng) chỉ thêm pointer, không đổi nội dung.
+- **Architect**: `ADR-S20-002` + `DES-ARCH-S20-002` **1.1** hợp nhất D-01…D-07 (bootstrap canonical/alias, cô lập config JAR + build guard, gate single-auth/early-return, tenant role `SET LOCAL ROLE` + backfill, catalog seeder/checksum, RAM đo sau, fanout token Optional fail-closed); §10 cập nhật theo evidence spike; Self-reviewed.
+- **PM**: chốt **Design ready có điều kiện**; B-02/AC-S20-03 `Not Run` (QA đo 8 vCPU/16 GiB); B-06 reviewer độc lập Pending; không phải QA Pass.
+- **Item**: tạo 6 `FEAT-65…70` + 12 `TASK-584…595` (G1–G6); giao `sdlc-developer` theo thứ tự FEAT-68 → 65 → 66 → 67 → 69 → 70.
+- **Index**: sửa `TASK-576` In Review, `TASK-577…583` In Review; `docs/README.md` Sprint 20 scope 1.1/design reconciled; AC trong reading guide trỏ `CONF-S20-001` §5.
+- **Gate**: Scope Approved 1.1; Design ready conditional; QA/PM DoD/customer acceptance/closure Pending. `check-docs` exit 0; không commit/push.
+
+### Sprint 20 — B-01…B-05 resolved, cấp TASK-576…583 (2026-12-07)
+
+- **B-01**: cho phép spike S1–S7; tạo `TASK-576` (spike build-time composition + RAM + SaaS regression), giao `sdlc-developer`; Design ready chờ Pass + reviewer.
+- **B-02**: đo RAM trên 8 vCPU/16 GiB, giữ ngưỡng idle ≤4 GiB / peak ≤10 GiB.
+- **B-03**: mở scope Dockerfile/pipeline 6 plugin (`TASK-577…583`); AC-S20-12 phủ đủ 9 plugin.
+- **B-04**: chấp nhận bundle/version; plugin ngoài bundle phát hành bundle mới; ghi vào `CONF-S20-001` 1.1 và `DES-ARCH-S20-002`.
+- **B-05**: `TASK-560` giữ Sprint 19.
+- **Gate**: Scope Approved 1.0; Design ready Pending; QA Pending; chưa có `FEAT-65…70`, chưa code. Không commit/push.
+
+### Sprint 20 — Architect bàn giao SOL/ADR/DES, Design ready Pending (2026-12-07)
+
+- **Architect**: `SOL-S20-001`, `ADR-S20-001..003`, `DES-ARCH-S20-001/002`, `DES-DB-S20-001`, `DES-API-S20-001`, `DES-UI-S20-001` 1.0 Draft/Proposed, Self-reviewed; không tuyên bố Design ready.
+- **Topology**: 4 container bắt buộc + proxy tùy chọn; PostgreSQL 2 GiB, Redis 384 MiB, backend 5,5 GiB, web 192 MiB, proxy 128 MiB; không container plugin/dịch vụ nặng.
+- **Q3**: build-time composition plugin in-process, không dynamic classloader; `PluginDataTransport` in-process/gRPC; Entity Registry/RLS/SAAS path giữ nguyên.
+- **Gate**: Scope Approved 1.0; **Design ready Pending** vì B-01 spike S1–S7, B-02 RAM; B-03 SaaS plugin Dockerfile, B-04 plugin ngoài bundle cần quyết. Chưa tạo item, chưa code. `check-docs` exit 0; không commit/push.
+
+### Sprint 20 — Scope approved, mở bước 05 (2026-12-07)
+
+- **Scope approval Approved 1.0** theo quyết định người dùng phiên chính ngày 2026-12-07: Q1 8 vCPU/16 GB/160 GB; Q3 plugin **in-process cùng Core** cho `SINGLE_COMPANY` (SaaS giữ plugin-container); Q6 offline ngay; Q10 ≤100 user/≤25 đồng thời; các câu còn lại dùng đề xuất mặc định.
+- **Thay đổi AC**: topology `SINGLE_COMPANY` 4–5 container (PostgreSQL + Redis + backend Core nạp plugin in-process + web/proxy), không container plugin; AC-S20-01/02/03/05/06/11/12 cập nhật; ràng buộc kiến trúc mục 4.2 (Core/Plugin, Entity Registry, tenant isolation, classloading).
+- **Mở bước 05**: giao `sdlc-architect` tạo `SOL-S20-001`, `ADR-S20-001..003`, `DES-ARCH/DB/API/UI`. Design/QA vẫn Pending; chưa tạo item file, chưa code. Không commit/push.
+
+### Sprint 20 — Kickoff One-click On-Premise cho công ty nhỏ (2026-12-07)
+
+- **Mở Sprint-Pack 20** `docs/sprints/sprint_20_one_click_onpremise/`: reading guide READ-S20-001, RAW-S20-001 nguyên văn, khung bước 02–09; reserve `FEAT-65…70`, `TASK-576…595`, `BUG-311…325`, `REFACTOR-4…6`.
+- **BA bàn giao 01–04**: `RAW-S20-001` 0.2, `ANL-S20-001` 0.1 (P1–P8, 11 US, 16 BR, 18 edge case, 14 AC nháp, 15 risk), `BENCH-S20-001` 0.1 (6 hệ thống, 16 bài học), `CONF-S20-001` (12 AC, Q1–Q14). Phát hiện: prod compose thiếu DB/Redis/Kafka; K8s production 7 GiB limit; plugin runtime cần socket/builder/registry; chưa có `SINGLE_COMPANY`; chưa có migration guard/backup tổng hợp.
+
 ### Sprint 19 — TR 1.7: đóng 5 AC Partial, 32/32 AC Pass, 0 bug mở (2026-12-07)
 
 - **AC-S19-12**: gateway proto compat **2/2** (legacy v1 + unknown fields → gateway hiện tại; v2 client → legacy v1 in-process) + gRPC **5/5**, module **7/7** sau test-isolation fix; giới hạn legacy binary mô phỏng.
