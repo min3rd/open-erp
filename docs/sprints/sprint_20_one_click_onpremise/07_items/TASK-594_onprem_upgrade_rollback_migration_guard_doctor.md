@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-594 / Task / Sprint 20 |
-| Severity / trạng thái | High / **Blocked — QA Not Run 1.1** (QA retest TR-S20-001 1.1) |
+| Severity / trạng thái | High / **Done (QA — guard/doctor; upgrade N-1→N Not Run backlog)** |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-architect` + QA |
 | Cập nhật / input version | 2026-12-07 / `CONF-S20-001` 1.1 (Q12); `ADR-S20-003` 1.0; `DES-DB-S20-001` §5; `DES-ARCH-S20-001` §7 |
 | depends_on / blocks / parent | `TASK-593` / QA upgrade/rollback / [FEAT-69](./FEAT-69_onprem_backup_restore_upgrade_diagnostics.md) |

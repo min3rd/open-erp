@@ -46,18 +46,20 @@ public class PluginMigrationExecutorTest {
     private String pluginKey;
 
     @BeforeEach
-    @Transactional
     void setUp() {
         String suffix = Long.toHexString(System.nanoTime());
         pluginKey = "mig-test-" + suffix;
         schema = "tenant_mig_" + suffix;
-        em.createNativeQuery("CREATE SCHEMA " + schema).executeUpdate();
+        // The executor now opens its own owner connection (BUG-321), so the
+        // schema must be committed before the test body runs.
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() ->
+            em.createNativeQuery("CREATE SCHEMA " + schema).executeUpdate());
     }
 
     @AfterEach
-    @Transactional
     void tearDown() {
-        em.createNativeQuery("DROP SCHEMA IF EXISTS " + schema + " CASCADE").executeUpdate();
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() ->
+            em.createNativeQuery("DROP SCHEMA IF EXISTS " + schema + " CASCADE").executeUpdate());
     }
 
     @Test

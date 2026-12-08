@@ -115,6 +115,9 @@ public class AuthService {
     @Transactional
     public PersonalRegisterResponse registerPersonal(PersonalRegisterRequest req) {
         if (deploymentStateService.isSingleCompany()) {
+            // BUG-323: a denial must be audited even before first-run exists.
+            deploymentStateService.auditDenied(PlatformAction.DEPLOYMENT_REGISTRATION_BLOCKED,
+                Map.of("mode", "SINGLE_COMPANY", "flow", "PERSONAL"));
             throw new ApiException(403, ErrorCode.DEPLOYMENT_PERSONAL_TENANT_DISABLED,
                 "Personal workspaces are disabled in SINGLE_COMPANY mode",
                 Map.of(ResponseKey.MODE.getKey(), "SINGLE_COMPANY"));

@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-576 / Task (spike) / Sprint 20 |
-| Severity / trạng thái | Critical / **In Review** |
+| Severity / trạng thái | Critical / **Done (PM — spike accepted at Design ready; ADR-S20-002 1.1)** |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-architect` + PM |
 | Cập nhật / input version | 2026-12-07 / `CONF-S20-001` 1.1; `SOL-S20-001` 1.0; `ADR-S20-001..003` 1.0; `DES-ARCH-S20-001/002` 1.0; baseline `8281238e` |
 | depends_on / blocks / parent | `CONF-S20-001` 1.1 / Design ready, `FEAT-65…70` / Không có (spike) |

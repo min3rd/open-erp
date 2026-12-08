@@ -6,6 +6,15 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 20 — D3 + QA 1.2: một lệnh cài local PASS, DoD MET local, Ready for Owner Acceptance (2026-12-08)
+
+- **Chỉ thị người dùng 2026-12-08**: hoàn thiện Sprint 20 với kết quả **một lệnh cài chạy trên Windows 10 + Docker Desktop, mở port web local**; không test VM Linux/HTTPS/air-gap/môi trường ngoài; reverse proxy/TLS chỉ hướng dẫn trong docs. Ghi tại `CONF-S20-001` **1.2 §4.3** (LAS-01…LAS-08), không phải QA tự Pass.
+- **D3**: installer một lệnh local (preflight disk/port/clock/DNS + `--local`, password policy, image check/build/load, compose up, health-gate, first-run, auto-install optional plugin, summary/đổi mật khẩu); sửa gốc `PluginMigrationExecutor` (connection owner, RESET ROLE, transaction riêng) + grant schema; seed catalog bundle trước first-run; audit SYSTEM trước first-run; docs reverse proxy/TLS/domain + operator runbook + user guide.
+- **QA canonical `TR-S20-001` 1.2**: **PASS — local acceptance scope**; LAS-01…LAS-08 Pass; **0 Critical/High/Medium/Low mở**; `BUG-316/320/321/322/323` **Done (QA)**. Một lệnh cài `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"` exit 0/**454 s**, rerun **16 s**, web 8080 200, 4/4 container healthy, 1 BUSINESS + 1 TENANT_ADMIN, login 200, 9/9 plugin ACTIVE, backup/restore/doctor/compose smoke Pass, 7/7 backend test PostgreSQL/Redis thật, `check-docs` exit 0.
+- **PM `REV-S20-001` 1.2**: **DoD MET local**, **Ready for Owner Acceptance**; customer acceptance Pending, Sprint **chưa đóng**. VM Linux/HTTPS thật/air-gap/upgrade/rollback/clean-VM restore/SaaS container/browser/ảnh/full suite là backlog production hardening (REV §3), không tuyên bố production Pass.
+- **Item**: `FEAT-65…70`, `TASK-576…595` `Done (QA — 1.2)`; `BUG-311…323` `Done (QA)`; reading guide 1.8, task board/changelog/work log đồng bộ.
+- **Gate**: QA PASS local; PM DoD MET local; customer acceptance Pending; closure **Ready for Owner Acceptance**; không commit/push trong bước QA (PM commit sau gate).
+
 ### Sprint 20 — QA retest 1.1: 8/9 bug cũ Done, 3 High mới, Sprint chưa đóng (2026-12-08)
 
 - **QA canonical `TR-S20-001` 1.1** (giữ 1.0 FAIL): **FAIL**, sign-off withheld; AC **0 Pass/4 Fail/6 Blocked/2 Not Run**.

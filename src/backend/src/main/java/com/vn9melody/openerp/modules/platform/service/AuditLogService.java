@@ -170,7 +170,9 @@ public class AuditLogService implements AuditRecorder {
             LOG.warnf("No actor available for audit event %s; entry skipped", event.action());
             return;
         }
-        AuditLogEntry entry = AuditLogEntry.of(scope, event.tenantId(), ActorType.USER, actorUserId,
+        ActorType actorType = AuditRecorder.SYSTEM_ACTOR_ID.equals(actorUserId)
+                ? ActorType.SYSTEM : ActorType.USER;
+        AuditLogEntry entry = AuditLogEntry.of(scope, event.tenantId(), actorType, actorUserId,
             event.action(), event.result());
         entry.resource(event.resourceType(), event.resourceId());
         entry.client(event.ipAddress(), null);
@@ -215,7 +217,14 @@ public class AuditLogService implements AuditRecorder {
         if (!admins.isEmpty() && admins.get(0) != null) {
             return UUID.fromString(admins.get(0).toString());
         }
-        return null;
+        // BUG-323: fall back to the seeded platform system actor so lifecycle
+        // events in the pre-first-run window are still recorded. The FK is
+        // restrictive, so only return it when the V10.3.4 row exists.
+        List<?> systemActor = entityManager.createNativeQuery(
+                "SELECT id FROM users WHERE id = :id")
+            .setParameter("id", AuditRecorder.SYSTEM_ACTOR_ID)
+            .getResultList();
+        return systemActor.isEmpty() ? null : AuditRecorder.SYSTEM_ACTOR_ID;
     }
 
     private JsonNode normalizeDetails(AuditLogEntry entry) {

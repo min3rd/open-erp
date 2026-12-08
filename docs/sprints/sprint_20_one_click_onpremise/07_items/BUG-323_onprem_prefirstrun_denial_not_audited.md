@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint theo dõi / sprint nguồn | BUG-323 / Sprint 20 / Sprint 20 |
-| Severity / trạng thái | **Low** — audit `DEPLOYMENT_REGISTRATION_BLOCKED\|DENIED` chỉ được ghi khi đã có tenant admin; trước first-run bị bỏ qua (`DEPLOYMENT_AUDIT_SKIPPED`), trái phần "có audit" của AC-S20-05 trong cửa sổ cài đặt / **Open** |
+| Severity / trạng thái | **Low** — audit `DEPLOYMENT_REGISTRATION_BLOCKED\|DENIED` chỉ được ghi khi đã có tenant admin; trước first-run bị bỏ qua (`DEPLOYMENT_AUDIT_SKIPPED`), trái phần "có audit" của AC-S20-05 trong cửa sổ cài đặt / **Done (QA) — retest D3 Pass** |
 | Reporter / owner-agent / reviewer | QA (`TR-S20-001` 1.1) / `sdlc-developer` / QA |
 | Cập nhật / baseline / môi trường | 2026-12-08 / `develop` `8281238e` + working tree Sprint 20 (D2) / PostgreSQL 16.16 `qa2-postgres`; image `openerp-backend-onprem:qa2` |
 | Input / dependency / write scope | `AC-S20-05`; `DeploymentStateService.audit/auditDenied/firstTenantAdmin`, `AuthService.registerBusiness` |
@@ -41,3 +41,25 @@ Trong retest, hai request đăng ký business/personal bị 403 trước first-r
 ## 6. Bàn giao
 
 Files: `src/backend/src/main/java/com/vn9melody/openerp/modules/deployment/service/DeploymentStateService.java` (+ audit recorder nếu cần). Không commit; QA retest trước Done.
+
+## 7. D3 fix — 2026-12-08
+
+| Hạng mục | Kết quả |
+| :--- | :--- |
+| Nguyên nhân gốc | `DeploymentStateService.audit` lấy actor từ `firstTenantAdmin()`; trước first-run `user_tenants` rỗng → `DEPLOYMENT_AUDIT_SKIPPED`, không ghi audit. `platform_audit_logs.actor_user_id` là `NOT NULL REFERENCES users(id)` nên không thể ghi actor rỗng. |
+| Seed actor hệ thống | Migration mới `V10.3.4__system_audit_actor.sql` seed user cố định `00000000-0000-0000-0000-0000000000a1` (`system@openerp.local`, ACTIVE, không credential/tenant membership → không đăng nhập được, không xuất hiện trong danh sách tenant). Hằng số `AuditRecorder.SYSTEM_ACTOR_ID`. |
+| Audit fallback | `DeploymentStateService.audit` dùng tenant admin nếu có, ngược lại dùng `SYSTEM_ACTOR_ID`; `AuditLogService.resolveFallbackActor` trả system actor khi tồn tại; entry được ghi `actor_type=SYSTEM`. |
+| Personal denial | Bổ sung `auditDenied(... flow=PERSONAL)` trong `AuthService.registerPersonal` (trước đây chỉ business được audit). |
+| Test DB sạch trước first-run | DB `openerp_prefirst_d3`, backend không có input bootstrap → `GET /setup/status` 200 `NOT_INSTALLED`; `POST register/business` 403 `DEPLOYMENT_SECOND_TENANT_FORBIDDEN`; `POST register/personal` 403 `DEPLOYMENT_PERSONAL_TENANT_DISABLED`; SQL có **2** dòng `DEPLOYMENT_REGISTRATION_BLOCKED|DENIED`, `actor_type=SYSTEM`, `actor_email=system@openerp.local`, details `flow=BUSINESS|PERSONAL`. |
+| Sau first-run | 2 denial tương ứng được audit với actor `admin@example.com`; 0 tenant BUSINESS thứ hai, 0 user `pre*`. |
+| Evidence | `logs/s20d3/prefirst-setup-status.json`, `prefirst-register-*.json`, `prefirst-audit.txt`, `sql-evidence.txt` (gitignored). |
+| Trạng thái | Giữ **Open** cho QA retest; Developer không đánh Done. |
+
+## 8. QA retest D3 — 2026-12-08 (TR-S20-001 1.2)
+
+| Lần / baseline / môi trường / lệnh-bước | Actual / expected | Kết quả | Evidence / QA / ngày |
+| :--- | :--- | :--- | :--- |
+| Retest độc lập D3 / DB sạch `openerp_prefirst_qa3` trên `openerp-onprem-postgres` / backend one-off `qa3-prefirst-backend` cùng image, không input bootstrap company/admin (`FIRST_RUN_DEFERRED`) / `GET /setup/status` `NOT_INSTALLED` | `POST /auth/register/business` → **403** `DEPLOYMENT_SECOND_TENANT_FORBIDDEN`; `POST /auth/register/personal` → **403** `DEPLOYMENT_PERSONAL_TENANT_DISABLED`; SQL `platform_audit_logs` có **2** dòng `DEPLOYMENT_REGISTRATION_BLOCKED\|DENIED`, `actor_type=SYSTEM`, `actor_email=system@openerp.local`, details `flow=BUSINESS\|PERSONAL` / mọi denial trước first-run đều được audit | **Pass — Done (QA)** | `logs/s20qa3/prefirst-setup-status.json`, `prefirst-register-business.json`, `prefirst-register-personal.json`, `prefirst-audit.txt`, `prefirst-tenants.txt`; QA 2026-12-08 |
+| Sau first-run (đối chứng) | 2 denial tương ứng được audit với actor `admin@example.com`; không tạo tenant BUSINESS thứ hai / audit tiếp tục đúng | **Pass** | `logs/s20qa3/sql-audit-after-firstrun.txt`, `sql-counts-after-firstrun.txt`; QA 2026-12-08 |
+
+**Kết luận QA:** kiểm chứng đúng cửa sổ trước first-run (DB chỉ có tenant SYSTEM) và sau first-run; actor SYSTEM tồn tại, không đăng nhập được, không xuất hiện trong danh sách tenant. Trạng thái **Done (QA)**.

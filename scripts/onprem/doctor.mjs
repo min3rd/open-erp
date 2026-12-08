@@ -21,6 +21,8 @@ const bundleDir = resolve(value('bundle', 'dist/onprem-bundle'));
 const outFile = resolve(value('out', `logs/sprint20-onprem/doctor-${Date.now()}.json`));
 const composeFile = resolve(value('compose-file', 'deployments/onprem/docker-compose.onprem.yml'));
 const dbContainer = value('db-container', 'openerp-onprem-postgres');
+const backendContainer = value('backend-container', 'openerp-onprem-backend');
+const envFile = value('env-file', '');
 
 function run(cmd) {
   const result = spawnSync(cmd[0], cmd.slice(1), { encoding: 'utf8' });
@@ -40,7 +42,10 @@ const report = {
   generated_at: new Date().toISOString(),
   bundle_version: bundle?.bundle_version || null,
   image_count: bundle?.image_count || null,
-  health: run(['curl', '-fsS', 'http://127.0.0.1:8080/q/health/ready']),
+  // In the default compose the host 8080 port is the web container, whose SPA
+  // fallback answers /q/** with HTML. Probe the backend container directly.
+  health: run(['docker', 'exec', backendContainer, 'curl', '-fsS',
+    'http://127.0.0.1:8080/q/health/ready']),
   containers: run(['docker', 'ps', '--format', '{{.Names}}\t{{.Status}}\t{{.Image}}']),
   resources: run(['docker', 'stats', '--no-stream', '--format', '{{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}']),
   disk: run(['df', '-h', '.']),
@@ -53,7 +58,8 @@ const report = {
     process.env.OPENERP_DB_USER || 'openerp', '-d', process.env.OPENERP_DB_NAME || 'openerp',
     '-t', '-A', '-c',
     'select version from flyway_schema_history where success = true order by installed_rank desc limit 1;']),
-  last_errors: run(['docker', 'compose', '-f', composeFile, 'logs', '--tail=200', 'backend']),
+  last_errors: run(['docker', 'compose', ...(envFile ? ['--env-file', resolve(envFile)] : []),
+    '-f', composeFile, 'logs', '--tail=200', 'backend']),
 };
 const text = redact(JSON.stringify(report, null, 2));
 if (Buffer.byteLength(text) > 10 * 1024 * 1024) {

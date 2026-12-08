@@ -2,7 +2,7 @@
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / sprint / severity / trạng thái | FEAT-68 / Sprint 20 / Critical / **In Progress — QA Fail 1.1** (QA retest TR-S20-001 1.1) |
+| ID / sprint / severity / trạng thái | FEAT-68 / Sprint 20 / Critical / **Done (QA — local acceptance 1.2)** |
 | Owner / reviewer / cập nhật | `sdlc-developer` / `sdlc-architect` + QA / 2026-12-07 |
 | Input / dependency | `CONF-S20-001` 1.1 (Q3, B-03, B-04); `ADR-S20-002` 1.0/1.1 §2.12; `DES-ARCH-S20-002` 1.0/1.1; `TASK-576` In Review; `TASK-577…583` In Review / Design ready |
 
@@ -21,9 +21,9 @@ Là công ty nhỏ on-premise, tôi muốn **toàn bộ plugin cần dùng nằm
 
 | ID/link file | Owner | depends_on | Write scope | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
-| [TASK-590](./TASK-590_onprem_backend_bundle_nine_plugins_web_bundle.md) | `sdlc-developer` | `ADR-S20-002` 1.1, `DES-ARCH-S20-002` 1.1 | `deployments/onprem/**`, `plugins/*/pom.xml`, `src/backend/pom.xml`, `src/frontend/web/**` (build) | **In Review** |
-| [TASK-591](./TASK-591_inprocess_runtime_lifecycle_transport_gate_roles.md) | `sdlc-developer` | `TASK-590`; D-01, D-03, D-04, D-05, D-07 | `src/backend/**` (Core runtime), `plugins/*/src/main/java/**` (bootstrap path), `deployments/onprem/**` | **In Review** |
-| [TASK-592](./TASK-592_plugin_bundle_build_guards_version_pin.md) | `sdlc-developer` | `TASK-590`; D-02, D-05 | `scripts/onprem/**`, `plugins/*/pom.xml`, `plugins/*/src/main/resources/**`, `deployments/onprem/**` | **In Review** |
+| [TASK-590](./TASK-590_onprem_backend_bundle_nine_plugins_web_bundle.md) | `sdlc-developer` | `ADR-S20-002` 1.1, `DES-ARCH-S20-002` 1.1 | `deployments/onprem/**`, `plugins/*/pom.xml`, `src/backend/pom.xml`, `src/frontend/web/**` (build) | **Done (QA — 1.2)** |
+| [TASK-591](./TASK-591_inprocess_runtime_lifecycle_transport_gate_roles.md) | `sdlc-developer` | `TASK-590`; D-01, D-03, D-04, D-05, D-07 | `src/backend/**` (Core runtime), `plugins/*/src/main/java/**` (bootstrap path), `deployments/onprem/**` | **Done (QA — 1.2)** |
+| [TASK-592](./TASK-592_plugin_bundle_build_guards_version_pin.md) | `sdlc-developer` | `TASK-590`; D-02, D-05 | `scripts/onprem/**`, `plugins/*/pom.xml`, `plugins/*/src/main/resources/**`, `deployments/onprem/**` | **Done (QA — 1.2)** |
 
 ## 4. Bàn giao
 
@@ -32,3 +32,9 @@ Production `pom.xml`/Dockerfile cho backend bundle (9 plugin), web bundle, `onpr
 ## QA
 
 - `TR-S20-001` **1.1** (2026-12-08): **FAIL** — QA sign-off withheld. BUG-321. Chi tiết tại `08_testing/02_TR-S20-001_sprint_20_qa.md`.
+
+## PM Gate — 2026-12-08 (D3)
+
+- QA canonical `TR-S20-001` 1.2 **PASS — local acceptance scope** theo `CONF-S20-001` 1.2 §4.3; LAS-01…LAS-08 Pass; **0 Critical/High/Medium/Low mở**.
+- Task con đã chuyển `Done (QA — 1.2)`; phần VM Linux/HTTPS thật/air-gap/upgrade/rollback/browser/SaaS ghi `Not Run` và chuyển backlog production hardening tại `REV-S20-001` 1.2 §3.
+- Sprint **Ready for Owner Acceptance**, **chưa đóng**; customer acceptance Pending.

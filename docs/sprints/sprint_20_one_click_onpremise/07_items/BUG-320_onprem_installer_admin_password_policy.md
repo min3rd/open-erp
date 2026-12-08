@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / sprint theo dõi / sprint nguồn | BUG-320 / Sprint 20 / Sprint 20 |
-| Severity / trạng thái | **High** — on-premise cài một lệnh có thể kết thúc với chỉ tenant `SYSTEM`, 0 user, `first_run_completed_at = NULL`; không đăng nhập được, phải chạy setup API/wizard thủ công / **Open** |
+| Severity / trạng thái | **High** — on-premise cài một lệnh có thể kết thúc với chỉ tenant `SYSTEM`, 0 user, `first_run_completed_at = NULL`; không đăng nhập được, phải chạy setup API/wizard thủ công / **Done (QA) — retest D3 Pass** |
 | Reporter / owner-agent / reviewer | QA (`TR-S20-001` 1.1) / `sdlc-developer` / QA |
 | Cập nhật / baseline / môi trường | 2026-12-08 / `develop` `8281238e` + working tree Sprint 20 (D2) / Windows 10, Docker 29.6.2; PostgreSQL 16.16 sạch `qa2-postgres`; Redis 7.2; image `openerp-backend-onprem:qa2` (base `eclipse-temurin:21-jre-jammy`) |
 | Input / dependency / write scope | `AC-S20-04`, `AC-S20-05`; `scripts/onprem/install.mjs`, `src/backend/.../deployment/service/FirstRunService.java`, `FirstRunBootstrap.java` |
@@ -45,3 +45,26 @@ Bằng chứng đối chứng: gọi trực tiếp `POST /api/v1/setup/first-run
 ## 6. Bàn giao
 
 Files: `scripts/onprem/install.mjs`, `src/backend/src/main/java/com/vn9melody/openerp/modules/deployment/service/FirstRunBootstrap.java` (kiểm policy trước khi gọi), `FirstRunService.java` (nếu cần). Không commit; QA retest trước Done.
+
+## 7. D3 fix — 2026-12-08
+
+| Hạng mục | Kết quả |
+| :--- | :--- |
+| Nguyên nhân gốc | `ensureSecret('bootstrap/admin-password', 32, 'base64url')` sinh 43 ký tự từ `[A-Za-z0-9_-]`; xác suất không có `-`/`_` (không có ký tự đặc biệt) ≈ 25%, nên auto first-run fail policy không xác định. |
+| Sinh mật khẩu | Thêm `scripts/onprem/lib/admin-password.mjs`: sinh 24 ký tự bằng `crypto.randomInt`, bảo đảm đủ hoa/thường/số/đặc biệt, bộ ký tự an toàn shell/URL (`!@#%*-_=+?`), Fisher-Yates crypto, tự validate sau khi sinh. |
+| Validate trước khi dùng | `install.mjs` kiểm file admin-password hiện có bằng cùng policy; không đạt → log `ADMIN_PASSWORD_POLICY_INVALID` (exit `15`) kèm hướng dẫn xoá/rotate có chủ đích, **không** tự đổi mật khẩu đang dùng. |
+| Bootstrap | `FirstRunService.isPasswordPolicyCompliant` là nguồn policy dùng chung; `FirstRunBootstrap` kiểm trước khi gọi first-run và log mã rõ `FIRST_RUN_BOOTSTRAP_PASSWORD_POLICY_INVALID`; lỗi khác log kèm `code=`. Rerun không đổi mật khẩu admin đã tồn tại. |
+| Test vòng lặp | `node scripts/onprem/selftest-admin-password.mjs 200` → `OK iterations=200`; test cũng chứng minh chuỗi base64url không có ký tự đặc biệt bị từ chối. |
+| E2E | `--fresh` trên Windows 10 + Docker Desktop: exit 0, `GET /setup/status` `TENANT_READY/READY`, login admin 200, đúng 1 BUSINESS + 1 TENANT_ADMIN; rerun exit 0, login vẫn 200, SHA-256 toàn bộ secret không đổi (`SECRETS_UNCHANGED=YES`). |
+| Evidence | `logs/s20d3/install-local.log`, `install-rerun.log`, `login.json`, `secrets-before.txt`/`secrets-after.txt`, `sql-evidence.txt` (gitignored). |
+| Trạng thái | Giữ **Open** cho QA retest; Developer không đánh Done. |
+
+## 8. QA retest D3 — 2026-12-08 (TR-S20-001 1.2)
+
+| Lần / baseline / môi trường / lệnh-bước | Actual / expected | Kết quả | Evidence / QA / ngày |
+| :--- | :--- | :--- | :--- |
+| Retest độc lập D3 / `8281238e` + working tree D3 / Windows 10 + Docker 29.6.2 + Compose 5.3.1 / image `openerp-backend-onprem:1.0.0` build lại từ `jar_sha256` mới / DB sạch `openerp` trên `openerp-onprem-postgres` | `node scripts/onprem/install.mjs --local --email=admin@example.com --company="Open ERP"` exit **0** sau 454 s; backend log `FIRST_RUN_COMPLETED_BY_BOOTSTRAP`; SQL 1 `BUSINESS` ACTIVE + 1 `TENANT_ADMIN` `admin@example.com`; login 200 `AUTH_LOGIN_SUCCESS` / auto first-run 100% không phụ thuộc ký tự đặc biệt | **Pass — Done (QA)** | `logs/s20qa3/install-local.log`, `login.json`, `sql-tenants.txt`, `sql-users.txt`, `sql-settings.txt`; QA 2026-12-08 |
+| Sinh mật khẩu lặp / `selftest-admin-password.mjs` | 200 lần và 2000 lần đều `OK`; chuỗi base64url không có ký tự đặc biệt bị từ chối / 100% đạt policy | **Pass** | `logs/s20qa3/selftest-admin-password.log`; QA 2026-12-08 |
+| Rerun installer không `--fresh` | Exit 0 sau 16 s; `SECRETS_UNCHANGED=YES`; login vẫn 200; 1 BUSINESS/1 TENANT_ADMIN, không tạo trùng, mật khẩu admin không đổi / idempotent | **Pass** | `logs/s20qa3/install-rerun.log`, `secrets-before.txt`, `secrets-after.txt`, `login-rerun.json`, `sql-counts-after-rerun.txt`; QA 2026-12-08 |
+
+**Kết luận QA:** lỗi High đã được sửa và kiểm chứng end-to-end trên một lệnh cài local; không còn hành vi flaky theo byte ngẫu nhiên. Trạng thái **Done (QA)**.

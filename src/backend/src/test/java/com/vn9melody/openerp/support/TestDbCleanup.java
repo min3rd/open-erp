@@ -60,7 +60,10 @@ public final class TestDbCleanup {
         entityManager.createNativeQuery("DELETE FROM user_profiles").executeUpdate();
         entityManager.createNativeQuery("DELETE FROM user_credentials").executeUpdate();
         entityManager.createNativeQuery("DELETE FROM user_tenants").executeUpdate();
-        entityManager.createNativeQuery("DELETE FROM users").executeUpdate();
+        // BUG-323: keep the seeded platform audit actor (V10.3.4); it has no
+        // credentials/tenant membership and Flyway does not re-run per suite.
+        entityManager.createNativeQuery(
+                "DELETE FROM users WHERE id <> '00000000-0000-0000-0000-0000000000a1'").executeUpdate();
         entityManager.createNativeQuery("DELETE FROM tenants").executeUpdate();
     }
 

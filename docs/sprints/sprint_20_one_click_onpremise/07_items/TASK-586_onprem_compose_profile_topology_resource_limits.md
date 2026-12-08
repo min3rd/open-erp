@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-586 / Task / Sprint 20 |
-| Severity / trạng thái | High / **In Progress — QA Fail 1.1** (QA retest TR-S20-001 1.1) |
+| Severity / trạng thái | High / **Done (QA — local install 1.2)** |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-architect` + QA |
 | Cập nhật / input version | 2026-12-07 / `CONF-S20-001` 1.1 (Q1, Q10); `DES-ARCH-S20-001` §3.1–3.3 |
 | depends_on / blocks / parent | `DES-ARCH-S20-001`; `FEAT-68` / `TASK-585`, `TASK-587` / [FEAT-66](./FEAT-66_onprem_topology_proxy_tls_resource_limits.md) |

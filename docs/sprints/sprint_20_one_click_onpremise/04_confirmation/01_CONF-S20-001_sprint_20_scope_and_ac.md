@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | CONF-S20-001 / Confirmation / Sprint 20 (`sprint_20_one_click_onpremise`) |
-| Trạng thái / phiên bản / cập nhật | **Approved — Scope approval** / 1.1 / 2026-12-07 |
+| Trạng thái / phiên bản / cập nhật | **Approved — Scope approval; điều chỉnh phạm vi nghiệm thu local (D3)** / **1.2** / 2026-12-08 |
 | Owner / reviewer | `sdlc-ba` / Người dùng phiên chính (quyết định scope); PM đối soát nguồn |
-| Đầu vào | [RAW-S20-001](../01_raw_notes/01_RAW-S20-001_onpremise_one_click_requirements.md) 0.2; [ANL-S20-001](../02_analysis/01_ANL-S20-001_onpremise_one_click_analysis.md) 0.1; [BENCH-S20-001](../03_benchmarks/01_BENCH-S20-001_onpremise_one_click_benchmarks.md) 0.1; baseline `develop` commit `8281238e` |
-| Đọc trước / đọc tiếp | [00_READING_GUIDE.md](../00_READING_GUIDE.md) · [ANL-S20-001](../02_analysis/01_ANL-S20-001_onpremise_one_click_analysis.md) / `SOL-S20-001`, `ADR-S20-001..003`, `DES` (chưa tạo; chỉ sau khi CONF được duyệt) |
+| Đầu vào | [RAW-S20-001](../01_raw_notes/01_RAW-S20-001_onpremise_one_click_requirements.md) 0.2; [ANL-S20-001](../02_analysis/01_ANL-S20-001_onpremise_one_click_analysis.md) 0.1; [BENCH-S20-001](../03_benchmarks/01_BENCH-S20-001_onpremise_one_click_benchmarks.md) 0.1; baseline `develop` commit `8281238e`; chỉ thị người dùng phiên chính 2026-12-08 (D3) |
+| Đọc trước / đọc tiếp | [00_READING_GUIDE.md](../00_READING_GUIDE.md) · [ANL-S20-001](../02_analysis/01_ANL-S20-001_onpremise_one_click_analysis.md) / `SOL-S20-001`, `ADR-S20-001..003`, `DES` |
 
-> **Trạng thái hiệu lực:** `Scope approval` đã **Approved 1.0** theo quyết định của người dùng phiên chính ngày 2026-12-07 (nguồn: tin nhắn điều phối ghi lại câu trả lời Q1, Q3, Q6, Q10 và chấp nhận đề xuất cho các câu còn lại). Bản **1.1** ghi quyết định B-01…B-05 cùng ngày: cho phép spike S1–S7, đo RAM, bổ sung Dockerfile cho 6 plugin, chấp nhận bundle/version, giữ `TASK-560` tại Sprint 19. BA không tự ký thay; PM ghi nguồn/ngày/phiên bản. **Bước 05/06 đã mở**; bước 07 code chỉ mở sau khi spike Pass + Design ready.
+> **Trạng thái hiệu lực:** `Scope approval` đã **Approved 1.0** theo quyết định của người dùng phiên chính ngày 2026-12-07 (nguồn: tin nhắn điều phối ghi lại câu trả lời Q1, Q3, Q6, Q10 và chấp nhận đề xuất cho các câu còn lại). Bản **1.1** ghi quyết định B-01…B-05 cùng ngày: cho phép spike S1–S7, đo RAM, bổ sung Dockerfile cho 6 plugin, chấp nhận bundle/version, giữ `TASK-560` tại Sprint 19. Bản **1.2** ghi điều chỉnh phạm vi bằng chứng nghiệm thu theo chỉ thị trực tiếp của người dùng phiên chính ngày 2026-12-08: kết quả bắt buộc là **một lệnh cài chạy được trên máy Windows 10 + Docker Desktop hiện tại và mở được port web local**; **không** yêu cầu test VM Linux, HTTPS/domain thật, air-gap hay môi trường ngoài. BA không tự ký thay; PM ghi nguồn/ngày/phiên bản.
 
 ## 1. Mục tiêu Sprint 20
 
@@ -107,6 +107,32 @@ Quyết định Q3 **không miễn trừ** các guardrail kiến trúc của d�
 7. **Đóng gói:** bundle plugin có version pin, kiểm tra toàn vẹn và đường nâng cấp; không registry/image builder trên máy khách.
 8. Nếu một ràng buộc không thể chứng minh trong sprint, Architect phải trả **blocker** cho PM kèm phương án, không tự hạ guardrail hoặc giả lập thiết kế.
 
+### 4.3. Điều chỉnh phạm vi bằng chứng nghiệm thu — chỉ thị người dùng 2026-12-08 (D3)
+
+**Nguồn:** người dùng phiên chính, tin nhắn trực tiếp ngày 2026-12-08 (nguyên văn: *"hoàn thiện sprint 20 đi. kết quả 1-click install là ra được port chạy local là được, không cần test vm/https hay ngoài gì cả. cái đó hướng dẫn cài reverse proxy qua docs là được"*; bổ sung: *"tạo thành nhánh riêng rồi commit nhé"*). Đây là **điều chỉnh phạm vi bằng chứng**, không phải QA tự Pass và không thay thế nghiệm thu của khách hàng.
+
+**Kết quả bắt buộc để đóng Sprint 20 trong đợt D3:**
+
+| Mã | Điều kiện nghiệm thu local (bắt buộc) | Bằng chứng |
+| :--- | :--- | :--- |
+| LAS-01 | Từ trạng thái sạch (không container/volume on-prem cũ; giữ nguyên infra dev), **một lệnh cài duy nhất** được tài liệu hóa chạy được trên Windows 10 + Docker Desktop hiện tại, dựng đủ stack và mở web tại `http://localhost:8080`. Không sửa file cấu hình thủ công. | Log cài đặt, `docker ps`, HTTP 200 web |
+| LAS-02 | 4 container mặc định healthy: PostgreSQL, Redis, backend bundle, web. Backend `/q/health/ready` 200; Redis `PONG`; PostgreSQL `pg_isready`; web 200. | `docker ps`, health JSON, web HTML |
+| LAS-03 | First-run tự động tạo đúng **1 tenant `BUSINESS` ACTIVE + 1 user `TENANT_ADMIN`**, email admin đúng; đăng nhập admin 200; chạy lại installer idempotent, không tạo trùng/không đổi mật khẩu hiện có. | SQL đếm tenant/user, login JSON, log rerun |
+| LAS-04 | `SINGLE_COMPANY` chặn đăng ký tenant thứ hai: business lần hai **403** + audit, personal 403; `GET /api/v1/setup/status` và `GET /api/v1/deployment/context` 200 đúng mode. | HTTP JSON + SQL `platform_audit_logs` |
+| LAS-05 | 9/9 plugin trong bundle hiện diện; cả 4 plugin tùy chọn (attendance, document-template, in-app-notification, office-webapp) cài/bật được lên **ACTIVE**, schema có bảng, không 500. | Inventory 9 item, install JSON, SQL `pg_tables`/ledger |
+| LAS-06 | Preflight có disk/port/clock/DNS với chế độ local Windows hợp lý (không chặn nhầm local; Linux production vẫn giữ kiểm tra chặt); audit denial trước first-run có ghi. | Log preflight dương/âm, SQL audit |
+| LAS-07 | Backup/restore/doctor smoke chạy được trong môi trường local; compose config mặc định và `docker compose --profile tls config` hợp lệ. | Log `.enc`, verify/restore, doctor JSON, compose config |
+| LAS-08 | Tài liệu reverse proxy/TLS/domain (nginx, Let's Encrypt/self-signed, DNS/firewall) rõ ràng trong `docs/07_deployment_guides/` + operator runbook, ghi chú **chưa test HTTPS thật** theo quyết định người dùng; `check-docs` Pass. | File docs, `check-docs` output |
+
+**Không bắt buộc trong đợt D3 (ghi `Not Run` có lý do, không đánh Pass):**
+
+- AC-S20-01 phần VM Linux sạch/online ≤15 phút; AC-S20-03 đo RAM/25 phiên trên 8 vCPU/16 GiB.
+- AC-S20-08 test HTTPS/domain/certificate/renew thật và browser redirect; chỉ cần `--profile tls config` hợp lệ + docs.
+- AC-S20-10 upgrade N-1→N/rollback/RTO; AC-S20-11 cài air-gapped trên máy không Internet; AC-S20-12 SaaS 2-tenant/9-plugin-container regression và browser Mobile 390x844 nếu môi trường không có browser automation.
+- Các phần này giữ trạng thái `Not Run`/`Blocked` và là **backlog production hardening** sau Sprint 20; không được dùng để tuyên bố Pass.
+
+**Ràng buộc giữ nguyên:** không dùng H2/in-memory; PostgreSQL/Redis thật trong container; không hạ bảo mật (secret sinh tự động, không default password, không PEM trong artifact, secret 0600 trên Linux); không phá compose dev; `SINGLE_COMPANY` vẫn giữ `tenant_id`/RLS và đường `SAAS` plugin-container không bị sửa. Đường Linux production vẫn phải strict preflight và giữ khả năng chạy; chế độ local chỉ là bổ sung có kiểm soát.
+
 ## 5. Câu hỏi cần người có quyền trả lời
 
 Cột "Trả lời" **để trống** cho đến khi người dùng/chủ dự án trả lời. BA không điền thay, không suy diễn approval.
@@ -146,7 +172,7 @@ Nguồn: người dùng phiên chính 2026-12-07, ghi qua điều phối. B-03 l
 
 | Gate | Trạng thái | Người quyết định | Nguồn/phiên bản/ngày |
 | :--- | :--- | :--- | :--- |
-| Scope approval | **Approved 1.0** | Người dùng phiên chính | Quyết định Q1/Q3/Q6/Q10 và chấp nhận đề xuất Q2/Q4/Q5/Q7/Q8/Q9/Q11/Q12/Q13/Q14, ghi qua điều phối ngày 2026-12-07; `CONF-S20-001` 1.0; BA không tự ký |
+| Scope approval | **Approved 1.1; điều chỉnh nghiệm thu local 1.2** | Người dùng phiên chính | Quyết định Q1/Q3/Q6/Q10 và chấp nhận đề xuất Q2/Q4/Q5/Q7/Q8/Q9/Q11/Q12/Q13/Q14, ghi qua điều phối ngày 2026-12-07; điều chỉnh phạm vi bằng chứng local 2026-12-08 (`CONF-S20-001` 1.2 §4.3); BA không tự ký |
 | Design ready | Pending | Architect + reviewer kỹ thuật | SOL/ADR/DES 1.0 Draft/Proposed; **chờ `TASK-576` spike S1–S7 Pass + reviewer kỹ thuật** |
 | QA sign-off | Pending | QA | Chưa có; chưa có TP/TR |
 | PM đánh giá DoD | Pending | PM | Chưa có |
@@ -205,3 +231,4 @@ Nguồn: người dùng phiên chính 2026-12-07, ghi qua điều phối. B-03 l
 | 0.1 | 2026-12-07 | Khởi tạo scope/AC Sprint 20; 12 AC; Q1–Q14; gate Pending; chưa mở 05/06/07 | `sdlc-ba`, từ work order PM ngày 2026-12-07; chưa có xác nhận của người có quyền |
 | 1.0 | 2026-12-07 | **Scope approval Approved.** Q1 = 8 vCPU/16 GB/160 GB; Q3 = plugin in-process cùng Core cho `SINGLE_COMPANY`, `SAAS` giữ plugin-container; Q6 = offline ngay; Q10 = ≤100 user/≤25 đồng thời; các câu còn lại dùng đề xuất mặc định. Cập nhật AC-S20-01/02/03/05/06/12, topology 4–5 container, ràng buộc kiến trúc mục 4.2, mở bước 05 | Người dùng phiên chính 2026-12-07 (nguồn: điều phối ghi lại); PM ghi nhận; BA không tự ký |
 | 1.1 | 2026-12-07 | **B-01…B-05 resolved:** B-01 cho phép spike S1–S7 (`TASK-576`); B-02 đo RAM giữ ngưỡng 4/10 GiB; B-03 mở scope 6 Dockerfile/pipeline (`TASK-577…583`) và AC-S20-12 phủ 9 plugin; B-04 chấp nhận bundle/version; B-05 giữ `TASK-560` tại Sprint 19. Design ready vẫn Pending tới khi spike Pass + reviewer | Người dùng phiên chính 2026-12-07 qua điều phối; PM ghi nhận |
+| 1.2 | 2026-12-08 | **Điều chỉnh phạm vi bằng chứng nghiệm thu (D3):** kết quả bắt buộc là một lệnh cài chạy được trên Windows 10 + Docker Desktop hiện tại, mở port web local `http://localhost:8080`, first-run 1 BUSINESS + 1 TENANT_ADMIN, login admin, chặn tenant thứ hai 403 + audit, 9/9 plugin cài được ACTIVE, preflight local + audit denial, backup/restore/doctor smoke; **không** test VM Linux/HTTPS/air-gap/môi trường ngoài — reverse proxy/TLS chỉ hướng dẫn trong docs và `--profile tls config` hợp lệ. Thêm §4.3 LAS-01…LAS-08; các AC VM/HTTPS/air-gap/SaaS giữ `Not Run` và chuyển backlog production hardening | Người dùng phiên chính 2026-12-08 (tin nhắn trực tiếp); PM ghi nhận; BA không tự ký |
