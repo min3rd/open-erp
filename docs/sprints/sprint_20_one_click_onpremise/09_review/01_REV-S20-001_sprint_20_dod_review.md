@@ -2,8 +2,8 @@
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / scope / trạng thái / phiên bản | REV-S20-001 / Sprint 20 / **CLOSED — LOCAL ACCEPTANCE SCOPE (D4); BUG-324 FIXED; CUSTOMER ACCEPTED** / **1.5** |
-| Cập nhật / owner / reviewer | 2026-12-08 / `sdlc-pm` / QA retest D4 `TR-S20-001` 1.3; người dùng phiên chính báo lỗi và yêu cầu sửa/PR |
+| ID / scope / trạng thái / phiên bản | REV-S20-001 / Sprint 20 / **CLOSED — LOCAL ACCEPTANCE SCOPE (D4); PR #170 MERGED (ac04433e); CUSTOMER ACCEPTED** / **1.6** |
+| Cập nhật / owner / reviewer | 2026-12-09 / `sdlc-pm` / PR #170 merged by `min3rd`; QA retest D4 `TR-S20-001` 1.3 |
 | Input / đọc trước / đọc tiếp | `CONF-S20-001` 1.2 §4.3; `TP-S20-001` 1.2; `TR-S20-001` 1.2; `ADR/DES` 1.1; items `FEAT-65…70`, `TASK-576…595`, `BUG-311…323` / [TR-S20-001](../08_testing/02_TR-S20-001_sprint_20_qa.md) / backlog production hardening tại mục 3 |
 
 ## 1. Mục tiêu và kết quả
@@ -19,6 +19,8 @@ Kết quả sau D3 + QA retest 1.2: **đạt phạm vi nghiệm thu local** theo
 **REOPENED — 2026-12-08 (hậu kiểm sau nghiệm thu):** người dùng test giao diện sau cài local và báo **"vào các plugin đều báo lỗi plugin không khả dụng"**. PM/QA xác minh: asset plugin runtime trả **414 Request-URI Too Large** vì `plugin_token` JWT dài 4.307 ký tự làm URI 4.381 ký tự, vượt mặc định 4.096 của Vert.x `max-initial-line-length`; `application.properties` chưa set giới hạn này. Backend inventory/health/API vẫn 200 nên QA 1.2 đã Pass oan phần UI (chỉ test API, chưa browser navigation). Mở **BUG-324 (High)**; Sprint 20 **REOPENED**, PR #170 giữ mở, chỉ đóng lại khi BUG-324 `Done (QA)` và 0 Critical/High.
 
 **D4 FIXED — 2026-12-08:** Developer thêm `quarkus.http.limits.max-initial-line-length=16384` (Core + bundle), nginx `client_header_buffer_size 16k`/`large_client_header_buffers 4 16k`, `log_format` dùng `$uri` + bỏ Referer, `proxy_max_temp_file_size 0`; rebuild backend/web image, redeploy local. QA retest độc lập `TR-S20-001` **1.3**: cài sạch lại bằng một lệnh exit 0/**73 s**, rerun **5 s**, 4/4 container healthy, 1 BUSINESS + 1 TENANT_ADMIN, login 200, 9/9 plugin ACTIVE; **browser Chromium thật mở 9/9 plugin**, asset `main.js` **200** (không còn 414), 9/9 màn hình render, **0 `PLUGIN_HOST_UNAVAILABLE`, 0 console.error**, mobile 390×844 overflow 0; log web/backend **0 `plugin_token=`/`eyJ`**; backend 7/7 test PostgreSQL/Redis thật; 11 ảnh nhúng TR §7.3. **BUG-324 Done (QA)**; **0 Critical/High/Medium/Low mở**. Sprint 20 **CLOSED lại — local acceptance scope (D4)**; PR #170 cập nhật, không merge/không đóng.
+
+**MERGED — 2026-12-09:** người dùng xác nhận đã merge và yêu cầu đóng Sprint tại đây. GitHub xác minh **PR #170** `state=closed`, `merged=true`, `merged_at=2026-12-09T00:19:59Z`, `merged_by=min3rd`, merge commit **`ac04433ee482bff325b9cabc386cbd485f5bbae9`**; head `0a5924fd`. `origin/develop` chứa `001dc489` (D3), `b2a2e8cb` (closure docs), `ac04433e` (D4); remote branch `feature/sprint-20-one-click-onprem` đã xoá. **Sprint 20 CLOSED hoàn toàn — local acceptance scope (D4)**; không còn việc mở, không merge thêm. Các mục production `Not Run` vẫn là backlog hardening độc lập, không mở lại Sprint.
 
 ## 2. DoD có bằng chứng
 
@@ -65,7 +67,9 @@ Không mục Critical/High nào bị `Deferred`. Backlog trên là phần **ngo�
 | QA sign-off | **PASS — local acceptance scope (D3)** | `sdlc-qa`, 2026-12-08; `TR-S20-001` 1.2; LAS 8/8 Pass; 0 Critical/High |
 | PM DoD | **MET — local acceptance scope (D3)** | PM, 2026-12-08; `TR-S20-001` 1.2; 0 Critical/High/Medium/Low mở |
 | Customer acceptance | **Approved — local acceptance scope (D3); giữ lịch sử** | Người dùng phiên chính, 2026-12-08 (nguyên văn qua điều phối: "ok commit và push rồi tạo pull request trên github đi nhé"), sau khi xem `TR-S20-001` 1.2 và `REV-S20-001` 1.2; PM ghi nhận, không tự ký |
-| Sprint closure | **CLOSED — local acceptance scope (D4)** | PM, 2026-12-08, sau QA `TR-S20-001` 1.3 Pass; `BUG-324` Done (QA); 0 Critical/High; PR #170 cập nhật, không merge/không đóng |
+| Sprint closure | **CLOSED — local acceptance scope (D4)** | PM, 2026-12-08; QA `TR-S20-001` 1.3 Pass; `BUG-324` Done; 0 Critical/High |
+| PR #170 | **MERGED** — merge commit `ac04433e`, merged by `min3rd`, 2026-12-09T00:19:59Z | GitHub PR #170; `origin/develop`; remote feature branch deleted |
+| Việc mở còn lại | **Không** — Sprint 20 đóng hoàn toàn; production hardening là backlog riêng | PM, 2026-12-09 |
 
 > **Nguồn điều chỉnh:** người dùng phiên chính yêu cầu ngày 2026-12-08 hoàn thiện Sprint 20 với kết quả "1-click install ra port chạy local", không test VM/HTTPS/ngoài; hướng dẫn reverse proxy qua docs. Đây là điều chỉnh **phạm vi bằng chứng**, không phải QA tự Pass và không thay thế nghiệm thu khách hàng.
 
@@ -75,7 +79,7 @@ Không mục Critical/High nào bị `Deferred`. Backlog trên là phần **ngo�
 
 **Vấn đề/giới hạn đã ghi rõ:** (1) web image dùng lại D3 do `npm ci` treo >15 phút, frontend không đổi; (2) ca âm `DISK_LOW`/`CLOCK_SKEW` chưa mô phỏng được; (3) lần test backend đầu bị port 8081/9001 do tiến trình Maven khác, đã rerun với PG/Redis và port riêng — giữ log, không tính lỗi sản phẩm; (4) các mục VM/HTTPS/air-gap/upgrade/SaaS/browser/ảnh vẫn `Not Run` theo phạm vi local.
 
-**Hành động tiếp theo:** D4 đã hoàn tất — Developer sửa `BUG-324` (config + nginx + log redaction + rebuild/redeploy); QA `TR-S20-001` 1.3 Pass browser 9/9 plugin, asset 200, 0 console.error, 11 ảnh nhúng; PM commit/push và cập nhật PR #170 (không merge/không đóng). Các mục production `Not Run` (VM Linux, HTTPS thật, air-gap, upgrade/rollback, clean-VM restore, SaaS container, full backend suite, UI touch target/F5 sâu) vẫn là backlog hardening; không mở lại Sprint.
+**Hành động tiếp theo:** **không còn việc mở cho Sprint 20.** PR #170 đã merge (`ac04433e`), `origin/develop` chứa toàn bộ D3/D4 + closure docs, remote feature branch đã xoá, Sprint 20 **CLOSED hoàn toàn — local acceptance scope (D4)**. Các mục production `Not Run` (VM Linux, HTTPS thật, air-gap, upgrade/rollback, clean-VM restore, SaaS container, full backend suite, UI touch target/F5 sâu) là backlog hardening độc lập; không mở lại Sprint, không merge thêm.
 
 ## 6. Lịch sử
 
@@ -87,3 +91,4 @@ Không mục Critical/High nào bị `Deferred`. Backlog trên là phần **ngo�
 | 1.3 | 2026-12-08 | **Đóng Sprint 20 — local acceptance scope.** Customer acceptance **Approved** theo xác nhận người dùng phiên chính 2026-12-08 (nguyên văn qua điều phối: "ok commit và push rồi tạo pull request trên github đi nhé"); Sprint closure **CLOSED**; DoD MET local; các mục production `Not Run` giữ nguyên là backlog hardening, không phải Critical/High, không mở lại Sprint. Commit docs đóng sprint + push nhánh + PR theo yêu cầu | PM |
 | 1.4 | 2026-12-08 | **REOPENED — High `BUG-324`.** Người dùng test UI sau cài local báo mọi plugin `PLUGIN_HOST_UNAVAILABLE`; PM/QA tái hiện asset runtime **414** do `plugin_token` JWT 4.307 ký tự > `max-initial-line-length` 4.096. QA 1.2 Pass oan phần UI vì chỉ test API; Sprint 20 **REOPENED**, PR #170 giữ mở; giao Developer D4 + QA retest `TR-S20-001` 1.3 (browser 9/9 plugin, 0 console.error). Chỉ đóng lại khi BUG-324 Done + 0 Critical/High | PM, từ báo cáo người dùng + tái hiện thực tế |
 | 1.5 | 2026-12-08 | **CLOSED lại — local acceptance scope (D4); `BUG-324` Done (QA).** Developer thêm `max-initial-line-length=16384`, nginx buffer 16k, log redaction `$uri`, rebuild/redeploy. QA `TR-S20-001` 1.3: cài sạch 73 s, rerun 5 s, 4/4 healthy, first-run/login 1/1, 9/9 plugin ACTIVE; browser 9/9 plugin render, asset 200, 0 `PLUGIN_HOST_UNAVAILABLE`/console.error, mobile overflow 0; log 0 token; backend 7/7 PG/Redis thật; 11 ảnh nhúng. 0 Critical/High/Medium/Low; PR #170 cập nhật, không merge | QA `TR-S20-001` 1.3; Developer D4; PM gate |
+| 1.6 | 2026-12-09 | **PR #170 MERGED — Sprint 20 CLOSED hoàn toàn.** Người dùng xác nhận đã merge và yêu cầu đóng Sprint tại đây; GitHub xác minh `merged=true`, `merged_by=min3rd`, `merged_at=2026-12-09T00:19:59Z`, merge commit `ac04433e`; head `0a5924fd`; `origin/develop` chứa `001dc489`/`b2a2e8cb`/`ac04433e`; remote feature branch đã xoá. Không còn việc mở; production hardening là backlog riêng | PM; nguồn người dùng qua điều phối + GitHub API |

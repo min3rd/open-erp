@@ -6,6 +6,15 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 20 — PR #170 merged, Sprint CLOSED hoàn toàn (local acceptance scope D4) (2026-12-09)
+
+- **PR #170 MERGED** bởi `min3rd` lúc `2026-12-09T00:19:59Z`; merge commit **`ac04433ee482bff325b9cabc386cbd485f5bbae9`**; head `0a5924fd`; base `develop`.
+- `origin/develop` chứa `001dc489` (D3), `b2a2e8cb` (closure docs), `ac04433e` (D4); remote branch `feature/sprint-20-one-click-onprem` đã xoá.
+- **`REV-S20-001` 1.6**: Sprint 20 **CLOSED hoàn toàn — local acceptance scope (D4)**; Customer acceptance Approved; **không còn việc mở**. Reading guide 2.2, changelog/task board/work log/docs README đồng bộ.
+- **Bằng chứng giữ nguyên**: `TR-S20-001` 1.3 PASS, browser 9/9 plugin render/asset 200/0 console.error, 11 ảnh nhúng, backend 7/7 PostgreSQL/Redis thật, `BUG-324` Done (QA), 0 Critical/High/Medium/Low.
+- **Backlog hardening độc lập** (không mở lại Sprint): VM Linux 8 vCPU/16 GiB/25 phiên, HTTPS/domain thật, air-gap, upgrade/rollback N-1→N, clean-VM restore, SaaS 2-tenant/9-plugin container, full backend suite, UI touch target/F5 sâu.
+- **Gate**: Sprint closure hoàn tất; docs-only closure commit trên `develop`; không merge thêm, không đóng stack local.
+
 ### Sprint 20 — D4: sửa BUG-324 plugin runtime 414, browser 9/9 plugin, Sprint CLOSED lại (local scope) (2026-12-08)
 
 - **Báo lỗi sau nghiệm thu**: người dùng mở plugin sau cài local thấy `PLUGIN_HOST_UNAVAILABLE` cho mọi plugin. PM/QA tái hiện: asset runtime `main.js?plugin_token=<JWT>` trả **414 Request-URI Too Large**; `plugin_token` JWT **4.303–4.323** ký tự, URI **4.374–4.409** > mặc định Vert.x `max-initial-line-length` **4.096**; config chưa set giới hạn. QA 1.2 Pass oan phần UI vì chỉ test API. Mở `BUG-324` High; Sprint 20 **REOPENED** (`REV-S20-001` 1.4).

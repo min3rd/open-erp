@@ -2,6 +2,15 @@
 
 Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng công đoạn của các Agent theo thời gian thực. Phụ trách: **PM Agent**.
 
+## 2026-12-09 — Sprint 20: PR #170 merged, chốt hồ sơ CLOSED hoàn toàn
+
+- **Nguồn**: người dùng xác nhận "đã merge rồi, đóng sprint ở đây" qua điều phối; PM xác minh GitHub API: PR #170 `state=closed`, `merged=true`, `merged_by=min3rd`, `merged_at=2026-12-09T00:19:59Z`, merge commit **`ac04433e`**, head `0a5924fd`; remote branch feature đã xoá.
+- **Git**: `origin/develop` tại `ac04433e` gồm `001dc489` (D3), `b2a2e8cb` (closure docs), `ac04433e` (D4). Local `develop` fast-forward lên `ac04433e`; commit docs closure trên `develop`; push `origin develop` (không force).
+- **Hồ sơ**: `REV-S20-001` **1.6** — Sprint 20 **CLOSED hoàn toàn — local acceptance scope (D4)**; Customer acceptance Approved; không còn việc mở. Reading guide **2.2**, changelog/task board/work log/docs README đồng bộ; `check-docs` Sprint 20 exit 0.
+- **Bằng chứng giữ nguyên**: `TR-S20-001` 1.3 PASS, browser 9/9 plugin, asset 200, 0 console.error, 11 ảnh; `BUG-324` Done (QA); 0 Critical/High/Medium/Low; backend 7/7 PostgreSQL/Redis thật.
+- **Backlog độc lập**: VM Linux/HTTPS thật/air-gap/upgrade/rollback/clean-VM restore/SaaS container/full suite/UI touch target — không mở lại Sprint.
+- **Không làm thêm code, không merge thêm, không đóng stack local.**
+
 ## 2026-12-08 — Sprint 20: D4 sửa BUG-324 plugin runtime 414, QA 1.3 PASS browser 9/9, Sprint CLOSED lại
 
 - **Báo lỗi**: người dùng test UI sau cài local báo mọi plugin `PLUGIN_HOST_UNAVAILABLE`. PM/QA tái hiện asset `main.js?plugin_token=<JWT>` trả **414**; JWT **4.303–4.323** ký tự, URI **4.374–4.409** > Vert.x `max-initial-line-length` **4.096**; QA 1.2 chỉ test API nên bỏ sót browser. Mở **`BUG-324` (High)**; `REV-S20-001` 1.4 **REOPENED**; PR #170 giữ mở.
