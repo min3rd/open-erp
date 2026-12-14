@@ -100,7 +100,127 @@ public enum PluginResponseKey {
     // Runtime session
     TOKEN("token"),
     EXPIRES_IN_SECONDS("expires_in_seconds"),
-    CREDENTIAL_ID("credential_id");
+    CREDENTIAL_ID("credential_id"),
+
+    // Tenant labels (kept in sync with the Json constants below)
+    TENANT_SLUG("tenant_slug"),
+    TENANT_NAME("tenant_name"),
+
+    // Plugin direct DB contract (Sprint 21 / DES-API-S21-001 section 14.1)
+    PURPOSE("purpose"),
+    MODE("mode"),
+    DATA_ACCESS_MODE("data_access_mode"),
+    CREDENTIAL_STATUS("credential_status"),
+    SETTINGS_STATUS("settings_status"),
+    SCHEMA("schema"),
+    ROLE("role"),
+    GENERATION("generation"),
+    HEALTH("health"),
+    ISSUED_AT("issued_at"),
+    EXPIRES_AT("expires_at"),
+    REVOKED_AT("revoked_at"),
+    REVOKE_REASON("revoke_reason"),
+    LAST_CHECKED_AT("last_checked_at"),
+    LAST_ERROR_CODE("last_error_code"),
+    ERROR_CODE("error_code"),
+    RETRYABLE("retryable"),
+    PREVIOUS_MODE("previous_mode"),
+    PREVIOUS_CREDENTIAL_ID("previous_credential_id"),
+    UPDATED_BY("updated_by"),
+    GRACE_UNTIL("grace_until"),
+    CREDENTIAL("credential"),
+    CREDENTIALS("credentials"),
+    PRIMARY("primary"),
+    REPLICA("replica"),
+    PORT("port"),
+    DATABASE("database"),
+    SSLMODE("sslmode"),
+    PASSWORD("password"),
+    OPTIONS("options"),
+    SESSION("session"),
+    SEARCH_PATH("search_path"),
+    STATEMENT_TIMEOUT_MS("statement_timeout_ms"),
+    IDLE_IN_TRANSACTION_TIMEOUT_MS("idle_in_transaction_timeout_ms"),
+    LOCK_TIMEOUT_MS("lock_timeout_ms"),
+    APPLICATION_NAME("application_name"),
+    LIMITS("limits"),
+    MAX_POOL_SIZE("max_pool_size"),
+    MAX_ROWS("max_rows"),
+    READ_AFTER_WRITE_WINDOW_MS("read_after_write_window_ms"),
+    TOTAL_ITEMS("total_items"),
+    TOTAL_PAGES("total_pages"),
+    SUPPORTED("supported"),
+    RECEIVED("received"),
+    PROVIDER("provider"),
+    CHECK("check"),
+    MAX_AGE_HOURS("max_age_hours"),
+    SETTINGS_DEADLINE("settings_deadline"),
+    BACKUP("backup"),
+    BACKUP_ID("backup_id"),
+    BACKUP_RUN_ID("backup_run_id"),
+    BACKUP_STATUS("backup_status"),
+    BACKUP_TAKEN_AT("backup_taken_at"),
+    TAKEN_AT("taken_at"),
+    BACKUP_AGE_HOURS("backup_age_hours"),
+    ARTIFACT_SHA256("artifact_sha256"),
+    MANIFEST_SHA256("manifest_sha256"),
+    ARTIFACT_SIZE_BYTES("artifact_size_bytes"),
+    FORMAT("format"),
+    COMPRESSION("compression"),
+    ENCRYPTION("encryption"),
+    KEY_ID("key_id"),
+    PUBLIC_KEY("public_key"),
+    LOCATION_URI("location_uri"),
+    STORAGE("storage"),
+    UPLOAD_CREDENTIAL("upload_credential"),
+    RETENTION_UNTIL("retention_until"),
+    SCHEMA_FINGERPRINT("schema_fingerprint"),
+    SCHEMA_FINGERPRINT_BEFORE("schema_fingerprint_before"),
+    SCHEMA_FINGERPRINT_AFTER("schema_fingerprint_after"),
+    TABLE_COUNT("table_count"),
+    DEADLINE_AT("deadline_at"),
+    VERIFICATION("verification"),
+    VERIFICATION_METHOD("verification_method"),
+    VERIFIED_AT("verified_at"),
+    TOOL("tool"),
+    TOOL_VERSION("tool_version"),
+    PG_VERSION("pg_version"),
+    RESTORE_RUN_ID("restore_run_id"),
+    RESTORE_MODE("restore_mode"),
+    RESTORE_STRATEGY("restore_strategy"),
+    TARGET_PREPROVISIONED("target_preprovisioned"),
+    RESTORE_STATUS("restore_status"),
+    RESTORED_AT("restored_at"),
+    RESTORE_TEST_STATUS("restore_test_status"),
+    TARGET_DATABASE("target_database"),
+    TARGET_SCHEMA("target_schema"),
+    DECRYPTION_KEY("decryption_key"),
+    CREDENTIAL_REISSUED("credential_reissued"),
+    PLUGIN_STATUS("plugin_status"),
+    REQUESTED_AT("requested_at"),
+    FINISHED_AT("finished_at"),
+    DB_REACHABLE("db_reachable"),
+    POOL_ACTIVE("pool_active"),
+    POOL_MAX("pool_max"),
+    LAST_QUERY_AT("last_query_at"),
+    REPORTED_AT("reported_at"),
+    STALE_AFTER("stale_after"),
+    STALE("stale"),
+    CHECKED_AT("checked_at"),
+    LAST_BACKUP_ID("last_backup_id"),
+    LAST_BACKUP_AT("last_backup_at"),
+    LAST_BACKUP_STATUS("last_backup_status"),
+    LAST_RESTORE_DRILL_AT("last_restore_drill_at"),
+    RESTORE_DRILL_STATUS("restore_drill_status"),
+    OPERATION("operation"),
+    TOKEN_HASH("token_hash"),
+    STORAGE_ETAG("storage_etag"),
+    STORAGE_VERSION_ID("storage_version_id"),
+    TTL_SECONDS("ttl_seconds"),
+    ISSUED_BY("issued_by"),
+    TRACE_ID("trace_id"),
+    ATTESTATION_ID("attestation_id"),
+    CONNECTION("connection");
 
     public interface Json {
         String PLUGIN_KEY = "plugin_key";
@@ -188,6 +308,120 @@ public enum PluginResponseKey {
         String TENANT_SLUG = "tenant_slug";
         String TENANT_NAME = "tenant_name";
         String LAST_ERROR_CODE = "last_error_code";
+        // Plugin direct DB contract (Sprint 21 / DES-API-S21-001 section 14.1)
+        String PURPOSE = "purpose";
+        String MODE = "mode";
+        String DATA_ACCESS_MODE = "data_access_mode";
+        String CREDENTIAL_STATUS = "credential_status";
+        String SETTINGS_STATUS = "settings_status";
+        String SCHEMA = "schema";
+        String ROLE = "role";
+        String GENERATION = "generation";
+        String HEALTH = "health";
+        String ISSUED_AT = "issued_at";
+        String EXPIRES_AT = "expires_at";
+        String REVOKED_AT = "revoked_at";
+        String REVOKE_REASON = "revoke_reason";
+        String LAST_CHECKED_AT = "last_checked_at";
+        String ERROR_CODE = "error_code";
+        String RETRYABLE = "retryable";
+        String PREVIOUS_MODE = "previous_mode";
+        String PREVIOUS_CREDENTIAL_ID = "previous_credential_id";
+        String UPDATED_BY = "updated_by";
+        String GRACE_UNTIL = "grace_until";
+        String CREDENTIAL = "credential";
+        String CREDENTIALS = "credentials";
+        String PRIMARY = "primary";
+        String REPLICA = "replica";
+        String PORT = "port";
+        String DATABASE = "database";
+        String SSLMODE = "sslmode";
+        String PASSWORD = "password";
+        String OPTIONS = "options";
+        String SESSION = "session";
+        String SEARCH_PATH = "search_path";
+        String STATEMENT_TIMEOUT_MS = "statement_timeout_ms";
+        String IDLE_IN_TRANSACTION_TIMEOUT_MS = "idle_in_transaction_timeout_ms";
+        String LOCK_TIMEOUT_MS = "lock_timeout_ms";
+        String APPLICATION_NAME = "application_name";
+        String LIMITS = "limits";
+        String MAX_POOL_SIZE = "max_pool_size";
+        String MAX_ROWS = "max_rows";
+        String READ_AFTER_WRITE_WINDOW_MS = "read_after_write_window_ms";
+        String TOTAL_ITEMS = "total_items";
+        String TOTAL_PAGES = "total_pages";
+        String SUPPORTED = "supported";
+        String RECEIVED = "received";
+        String PROVIDER = "provider";
+        String CHECK = "check";
+        String MAX_AGE_HOURS = "max_age_hours";
+        String SETTINGS_DEADLINE = "settings_deadline";
+        String BACKUP = "backup";
+        String BACKUP_ID = "backup_id";
+        String BACKUP_RUN_ID = "backup_run_id";
+        String BACKUP_STATUS = "backup_status";
+        String BACKUP_TAKEN_AT = "backup_taken_at";
+        String TAKEN_AT = "taken_at";
+        String BACKUP_AGE_HOURS = "backup_age_hours";
+        String ARTIFACT_SHA256 = "artifact_sha256";
+        String MANIFEST_SHA256 = "manifest_sha256";
+        String ARTIFACT_SIZE_BYTES = "artifact_size_bytes";
+        String FORMAT = "format";
+        String COMPRESSION = "compression";
+        String ENCRYPTION = "encryption";
+        String KEY_ID = "key_id";
+        String PUBLIC_KEY = "public_key";
+        String LOCATION_URI = "location_uri";
+        String STORAGE = "storage";
+        String UPLOAD_CREDENTIAL = "upload_credential";
+        String RETENTION_UNTIL = "retention_until";
+        String SCHEMA_FINGERPRINT = "schema_fingerprint";
+        String SCHEMA_FINGERPRINT_BEFORE = "schema_fingerprint_before";
+        String SCHEMA_FINGERPRINT_AFTER = "schema_fingerprint_after";
+        String TABLE_COUNT = "table_count";
+        String DEADLINE_AT = "deadline_at";
+        String VERIFICATION = "verification";
+        String VERIFICATION_METHOD = "verification_method";
+        String VERIFIED_AT = "verified_at";
+        String TOOL = "tool";
+        String TOOL_VERSION = "tool_version";
+        String PG_VERSION = "pg_version";
+        String RESTORE_RUN_ID = "restore_run_id";
+        String RESTORE_MODE = "restore_mode";
+        String RESTORE_STRATEGY = "restore_strategy";
+        String TARGET_PREPROVISIONED = "target_preprovisioned";
+        String RESTORE_STATUS = "restore_status";
+        String RESTORED_AT = "restored_at";
+        String RESTORE_TEST_STATUS = "restore_test_status";
+        String TARGET_DATABASE = "target_database";
+        String TARGET_SCHEMA = "target_schema";
+        String DECRYPTION_KEY = "decryption_key";
+        String CREDENTIAL_REISSUED = "credential_reissued";
+        String PLUGIN_STATUS = "plugin_status";
+        String REQUESTED_AT = "requested_at";
+        String FINISHED_AT = "finished_at";
+        String DB_REACHABLE = "db_reachable";
+        String POOL_ACTIVE = "pool_active";
+        String POOL_MAX = "pool_max";
+        String LAST_QUERY_AT = "last_query_at";
+        String REPORTED_AT = "reported_at";
+        String STALE_AFTER = "stale_after";
+        String STALE = "stale";
+        String CHECKED_AT = "checked_at";
+        String LAST_BACKUP_ID = "last_backup_id";
+        String LAST_BACKUP_AT = "last_backup_at";
+        String LAST_BACKUP_STATUS = "last_backup_status";
+        String LAST_RESTORE_DRILL_AT = "last_restore_drill_at";
+        String RESTORE_DRILL_STATUS = "restore_drill_status";
+        String OPERATION = "operation";
+        String TOKEN_HASH = "token_hash";
+        String STORAGE_ETAG = "storage_etag";
+        String STORAGE_VERSION_ID = "storage_version_id";
+        String TTL_SECONDS = "ttl_seconds";
+        String ISSUED_BY = "issued_by";
+        String TRACE_ID = "trace_id";
+        String ATTESTATION_ID = "attestation_id";
+        String CONNECTION = "connection";
     }
 
     private final String key;

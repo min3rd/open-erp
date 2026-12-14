@@ -27,7 +27,7 @@ public class AttendanceReportService {
         if (from == null) from = LocalDate.now().withDayOfMonth(1);
         if (to == null) to = from.withDayOfMonth(from.lengthOfMonth());
 
-        List<Map<String, Object>> recordsResult = PluginDataPager.listAll(client,
+        List<Map<String, Object>> recordsResult = PluginDataPager.listAll(client, tenantContext,
                 "attendance.record.list_range",
                 Map.of("from", from.toString(), "to", to.toString()), 1000);
 
@@ -128,11 +128,11 @@ public class AttendanceReportService {
         if (from == null) from = LocalDate.now().withDayOfMonth(1);
         if (to == null) to = from.withDayOfMonth(from.lengthOfMonth());
 
-        List<Map<String, Object>> recordsResult = PluginDataPager.listAll(client,
+        List<Map<String, Object>> recordsResult = PluginDataPager.listAll(client, tenantContext,
                 "attendance.record.list_range",
                 Map.of("from", from.toString(), "to", to.toString()), 1000);
 
-        List<Map<String, Object>> empResult = PluginDataPager.listAll(client,
+        List<Map<String, Object>> empResult = PluginDataPager.listAll(client, tenantContext,
                 "attendance.employee_ref.list_all", Map.of(), 500);
         Map<UUID, Map<String, Object>> emps = new LinkedHashMap<>();
         for (Map<String, Object> row : empResult) {
@@ -196,11 +196,11 @@ public class AttendanceReportService {
         if (from == null) from = LocalDate.now().withDayOfMonth(1);
         if (to == null) to = from.withDayOfMonth(from.lengthOfMonth());
 
-        List<Map<String, Object>> recordsResult = PluginDataPager.listAll(client,
+        List<Map<String, Object>> recordsResult = PluginDataPager.listAll(client, tenantContext,
                 "attendance.record.list_range",
                 Map.of("from", from.toString(), "to", to.toString()), 1000);
 
-        List<Map<String, Object>> empResult = PluginDataPager.listAll(client,
+        List<Map<String, Object>> empResult = PluginDataPager.listAll(client, tenantContext,
                 "attendance.employee_ref.list_all", Map.of(), 500);
         Map<UUID, Map<String, Object>> emps = new LinkedHashMap<>();
         for (Map<String, Object> row : empResult) {
@@ -243,11 +243,11 @@ public class AttendanceReportService {
         if (from == null) from = LocalDate.now().withDayOfMonth(1);
         if (to == null) to = from.withDayOfMonth(from.lengthOfMonth());
 
-        List<Map<String, Object>> recordsResult = PluginDataPager.listAll(client,
+        List<Map<String, Object>> recordsResult = PluginDataPager.listAll(client, tenantContext,
                 "attendance.record.list_range",
                 Map.of("from", from.toString(), "to", to.toString()), 1000);
 
-        List<Map<String, Object>> empResult = PluginDataPager.listAll(client,
+        List<Map<String, Object>> empResult = PluginDataPager.listAll(client, tenantContext,
                 "attendance.employee_ref.list_all", Map.of(), 500);
         Map<UUID, Map<String, Object>> emps = new LinkedHashMap<>();
         for (Map<String, Object> row : empResult) {

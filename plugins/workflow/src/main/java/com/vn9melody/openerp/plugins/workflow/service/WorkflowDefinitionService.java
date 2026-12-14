@@ -2,6 +2,8 @@ package com.vn9melody.openerp.plugins.workflow.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.workflow.api.WorkflowErrorCode;
 import com.vn9melody.openerp.plugins.workflow.dto.WorkflowDefinitionDto;
 import com.vn9melody.openerp.plugins.workflow.engine.WorkflowNodeTypes;
@@ -19,8 +21,11 @@ public class WorkflowDefinitionService {
     @Inject
     PluginDataClient client;
 
+    @Inject
+    TenantContext context;
+
     public List<WorkflowDefinitionDto> list() {
-        return client.query("definition.list", Map.of()).rows().stream()
+        return query("definition.list", Map.of()).rows().stream()
                 .map(WorkflowDefinition::from)
                 .map(WorkflowDefinitionDto::from)
                 .toList();
@@ -37,16 +42,16 @@ public class WorkflowDefinitionService {
         }
         validateDocument(document);
         int nextVersion = 1;
-        var existing = client.query("definition.latest",
+        var existing = query("definition.latest",
                 Map.of("key", key.trim().toLowerCase(), "status", "DRAFT")).rows();
         if (!existing.isEmpty()) {
             WorkflowDefinition draft = WorkflowDefinition.from(existing.get(0));
             nextVersion = draft.version() == null ? 1 : draft.version();
-            client.write("definition.publish", Map.of(
+            write("definition.publish", Map.of(
                     "id", draft.id(), "status", "ARCHIVED",
                     "published_at", OffsetDateTime.now()));
         }
-        var result = client.write("definition.insert", Map.of(
+        var result = write("definition.insert", Map.of(
                 "key", key.trim().toLowerCase(),
                 "version", nextVersion,
                 "status", "DRAFT",
@@ -57,7 +62,7 @@ public class WorkflowDefinitionService {
     public WorkflowDefinitionDto publish(UUID id) {
         WorkflowDefinition definition = load(id);
         validateDocument(definition.document());
-        client.write("definition.publish", Map.of(
+        write("definition.publish", Map.of(
                 "id", definition.id(),
                 "status", "PUBLISHED",
                 "published_at", OffsetDateTime.now()));
@@ -155,11 +160,19 @@ public class WorkflowDefinitionService {
     }
 
     private WorkflowDefinition load(UUID id) {
-        var rows = client.query("definition.get", Map.of("id", id)).rows();
+        var rows = query("definition.get", Map.of("id", id)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, WorkflowErrorCode.WORKFLOW_DEFINITION_NOT_FOUND,
                     "Workflow definition was not found");
         }
         return WorkflowDefinition.from(rows.get(0));
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, WorkflowSqlBuilder.build(queryId, params, context.tenantId()), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, WorkflowSqlBuilder.build(queryId, params, context.tenantId()), params);
     }
 }

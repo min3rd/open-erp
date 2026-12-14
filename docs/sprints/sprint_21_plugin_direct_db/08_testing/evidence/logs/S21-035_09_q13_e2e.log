@@ -1,0 +1,45 @@
+=== QA S21-035 Q13 E2E 2026-12-14T11:41:30+07:00 ===
+==============================================================
+Sprint 21 / TASK-629 - Q13 Backup/Restore/Health E2E Harness
+==============================================================
+--- Step 1: Provision disposable production + drill DBs
+--- Step 2: Start Core container (openerp-s21-q13-core on port 18180, gRPC 19190)
+  [PASS] Core container live + Flyway migrations applied
+--- Step 3: Seed tenant, plugin, MINIO policy, schema + contract view api_employee_identity_v
+  [PASS] Production + Drill schemas & contract view api_employee_identity_v provisioned
+--- Step 4: Health Push E2E (UP -> stale UNKNOWN)
+  [PASS] PUT /health returned 200 PLUGIN_DB_HEALTH_RECORDED
+  [PASS] Platform /db-health aggregates fresh plugin report as UP (stale=false)
+  [PASS] Platform /db-health marks expired report UNKNOWN (stale=true)
+  [PASS] Phase-1 connections fails closed 503 PLUGIN_DB_LOG_SETTINGS_PENDING (DBA gate)
+  [PASS] Core created pending pdb_* role (pdb_aaaaaaaa_2fdc0177_g00000001)
+  [PASS] Phase-2 connections activated pdb_* runtime credential (pdb_aaaaaaaa_2fdc0177_g00000001)
+--- Step 5: Backup -> D-19 TOC filter -> MinIO upload -> Core M-07 Verify
+  [PASS] Phase-1 backup-runs fails closed 503 PLUGIN_DB_BACKUP_ROLE_UNAVAILABLE (DBA gate)
+  [PASS] Core created pending pbk_* role (pbk_aaaaaaaa_2fdc0177_3d6bd07a)
+  [PASS] Phase-2 backup-runs returned 200 PLUGIN_DB_BACKUP_RUN_STARTED
+  [PASS] Core issued MinIO/S3 location URI (minio://openerp-plugin-backups/aaaaaaaa-1111-4111-8111-000000000021/employee/3d6bd07a-0dc6-4f77-8ed4-33a3cdf86743/)
+  [PASS] pg_restore --list succeeded on real PG 16.16 dump
+  [PASS] D-19 filtered TOC contains 0 api_*_v contract view entries
+  [PASS] Uploaded backup.dump (2703 bytes) + manifest.json to real MinIO
+  [PASS] Core M-07 verifier verified MinIO artifact + manifest and marked backup VERIFIED
+--- Step 6: Restore Drill E2E (MinIO -> pre-provisioned drill DB)
+  [PASS] Phase-1 DRILL restore-runs fails closed 503 (DBA gate)
+  [PASS] Phase-2 DRILL restore-runs returned 200 DRILL_EMPTY_SCHEMA
+  [PASS] Downloaded MinIO artifact SHA-256 matches proof
+  [PASS] DRILL restore complete -> Core VERIFIED (credential_reissued=false)
+  [PASS] DRILL DB verified: rows=2, owner=tenant_aaaaaaaa_employee_owner, DROP ROLE prs_aaaaaaaa_2fdc0177_6b918d91 confirmed (remaining=0)
+--- Step 7: Production Restore E2E (contract view drop/reprovision + data rollback)
+  [PASS] Phase-1 PRODUCTION restore-runs fails closed 503 (DBA gate)
+  [PASS] Phase-2 PRODUCTION restore-runs returned 200 RESTORE_IN_PLACE
+  [PASS] Core dropped api_employee_identity_v before production pg_restore --clean
+  [PASS] PRODUCTION restore complete -> Core VERIFIED (post-restore repair + contract view reprovision)
+  [PASS] PRODUCTION DB data rolled back cleanly (rows=2, corrupted=0, owner=tenant_aaaaaaaa_employee_owner)
+  [PASS] Contract view api_employee_identity_v reprovisioned (owner=openerp_meta, consumer_select=t)
+  [PASS] DROP ROLE prs_aaaaaaaa_2fdc0177_f0b9195e confirmed (remaining=0)
+==============================================================
+Q13_E2E_RESULT=PASS
+==============================================================
+--- Cleanup temporary container, MinIO objects, disposable DBs
+Q13_CLEANUP_DONE (RESULT=PASS)
+PS_EXIT=0

@@ -1,0 +1,1108 @@
+=== D-21 W7 / command 1: plugins install ===
+Mon Dec 14 10:20:22 SEAST 2026
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Open-ERP Catalog Plugin                                            [jar]
+[INFO] Open-ERP Employee Plugin                                           [jar]
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp.plugins:plugin-catalog >------------
+[INFO] Building Open-ERP Catalog Plugin 1.0.0                             [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-catalog ---
+[INFO] Copying 31 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-catalog ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-catalog ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\catalog\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-catalog ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\catalog\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-catalog ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-catalog ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-catalog ---
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-catalog ---
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-catalog ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 34361ms
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-catalog ---
+[INFO] Installing D:\Projects\open-erp\plugins\catalog\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-catalog\1.0.0\plugin-catalog-1.0.0.pom
+[INFO] Installing D:\Projects\open-erp\plugins\catalog\target\plugin-catalog-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-catalog\1.0.0\plugin-catalog-1.0.0.jar
+[INFO] Installing D:\Projects\open-erp\plugins\catalog\target\plugin-catalog-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-catalog\1.0.0\plugin-catalog-1.0.0-lib.jar
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-employee >------------
+[INFO] Building Open-ERP Employee Plugin 1.0.0                            [2/2]
+[INFO]   from D:\Projects\open-erp\plugins\employee\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-employee ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-employee ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-employee ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\employee\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-employee ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\employee\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-employee ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-employee ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-employee ---
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-employee ---
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-employee ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 23267ms
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-employee ---
+[INFO] Installing D:\Projects\open-erp\plugins\employee\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-employee\1.0.0\plugin-employee-1.0.0.pom
+[INFO] Installing D:\Projects\open-erp\plugins\employee\target\plugin-employee-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-employee\1.0.0\plugin-employee-1.0.0.jar
+[INFO] Installing D:\Projects\open-erp\plugins\employee\target\plugin-employee-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-employee\1.0.0\plugin-employee-1.0.0-lib.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Open-ERP Catalog Plugin 1.0.0:
+[INFO] 
+[INFO] Open-ERP Catalog Plugin ............................ SUCCESS [ 56.442 s]
+[INFO] Open-ERP Employee Plugin ........................... SUCCESS [ 34.163 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:34 min
+[INFO] Finished at: 2026-12-14T10:21:58+07:00
+[INFO] ------------------------------------------------------------------------
+EXIT=0
+
+=== D-21 W7 / command 2: backend install ===
+Mon Dec 14 10:22:05 SEAST 2026
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.vn9melody.openerp:openerp-backend >----------------
+[INFO] Building Open-ERP Core Backend 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend ---
+[INFO] Copying 68 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend ---
+[INFO] [io.quarkus.grpc.deployment.GrpcCodeGen] Successfully finished generating and post-processing sources from proto files
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 520 source files with javac [debug parameters release 21] to target\classes
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: D:\Projects\open-erp\src\backend\src\main\java\com\vn9melody\openerp\core\registry\ApplicationIndexProducer.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: Recompile with -Xlint:deprecation for details.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (core-lib-index) @ openerp-backend ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\src\backend\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend ---
+[INFO] Copying 11 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 142 source files with javac [debug parameters release 21] to target\test-classes
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteInProcessMissingHandlerTest.java:[38,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteSaasDispatchTest.java:[48,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[29,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[32,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ openerp-backend ---
+[INFO] Building jar: D:\Projects\open-erp\src\backend\target\openerp-backend-1.0.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ openerp-backend ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 54093ms
+[INFO] 
+[INFO] --- jar:3.4.2:jar (core-lib-jar) @ openerp-backend ---
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ openerp-backend ---
+[INFO] Installing D:\Projects\open-erp\src\backend\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\openerp-backend\1.0.0-SNAPSHOT\openerp-backend-1.0.0-SNAPSHOT.pom
+[INFO] Installing D:\Projects\open-erp\src\backend\target\openerp-backend-1.0.0-SNAPSHOT.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\openerp-backend\1.0.0-SNAPSHOT\openerp-backend-1.0.0-SNAPSHOT.jar
+[INFO] Installing D:\Projects\open-erp\src\backend\target\openerp-backend-1.0.0-SNAPSHOT-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\openerp-backend\1.0.0-SNAPSHOT\openerp-backend-1.0.0-SNAPSHOT-lib.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:05 min
+[INFO] Finished at: 2026-12-14T10:24:17+07:00
+[INFO] ------------------------------------------------------------------------
+EXIT=0
+
+=== D-21 W7 / command 3: on-prem bundle package ===
+Mon Dec 14 10:24:22 SEAST 2026
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------< com.vn9melody.openerp.onprem:openerp-backend-onprem >---------
+[INFO] Building Open-ERP On-Premise Backend Bundle 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- antrun:3.1.0:run (assemble-onprem-assets) @ openerp-backend-onprem ---
+[INFO] Executing tasks
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend-onprem ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend-onprem ---
+[WARNING] [io.quarkus.deployment.configuration] Configuration property 'quarkus.package.type' has been deprecated and replaced by: [quarkus.package.jar.enabled, quarkus.package.jar.type, quarkus.native.enabled, quarkus.native.sources-only]
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend-onprem ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend-onprem ---
+[WARNING] [io.quarkus.deployment.configuration] Configuration property 'quarkus.package.type' has been deprecated and replaced by: [quarkus.package.jar.enabled, quarkus.package.jar.type, quarkus.native.enabled, quarkus.native.sources-only]
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend-onprem ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\deployments\onprem\backend-bundle\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend-onprem ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend-onprem ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ openerp-backend-onprem ---
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ openerp-backend-onprem ---
+[WARNING] [io.quarkus.deployment.configuration] Configuration property 'quarkus.package.type' has been deprecated and replaced by: [quarkus.package.jar.enabled, quarkus.package.jar.type, quarkus.native.enabled, quarkus.native.sources-only]
+[WARNING] [io.quarkus.arc.deployment.SplitPackageProcessor] Detected a split package usage which is considered a bad practice and should be avoided. Following packages were detected in multiple archives: 
+- "com.vn9melody.openerp.plugin.data.v1" found in [com.vn9melody.openerp.plugins:plugin-sdk:1.0.0, com.vn9melody.openerp:openerp-backend:lib:1.0.0-SNAPSHOT]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  42.959 s
+[INFO] Finished at: 2026-12-14T10:25:08+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal io.quarkus.platform:quarkus-maven-plugin:3.15.1:build (default) on project openerp-backend-onprem: Failed to build quarkus application: io.quarkus.builder.BuildException: Build failure: Build failed due to errors
+[ERROR] 	[error]: Build step io.quarkus.resteasy.reactive.server.deployment.ResteasyReactiveProcessor#setupEndpoints threw an exception: java.lang.RuntimeException: java.lang.RuntimeException: Failed to process method 'com.vn9melody.openerp.modules.plugin.resource.PlatformPluginCredentialResource#create'
+[ERROR] 	at org.jboss.resteasy.reactive.common.processor.EndpointIndexer.createEndpoints(EndpointIndexer.java:333)
+[ERROR] 	at io.quarkus.resteasy.reactive.server.deployment.ResteasyReactiveProcessor.setupEndpoints(ResteasyReactiveProcessor.java:658)
+[ERROR] 	at java.base/java.lang.invoke.MethodHandle.invokeWithArguments(MethodHandle.java:733)
+[ERROR] 	at io.quarkus.deployment.ExtensionLoader$3.execute(ExtensionLoader.java:856)
+[ERROR] 	at io.quarkus.builder.BuildContext.run(BuildContext.java:256)
+[ERROR] 	at org.jboss.threads.ContextHandler$1.runWith(ContextHandler.java:18)
+[ERROR] 	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+[ERROR] 	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+[ERROR] 	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+[ERROR] 	at java.base/java.lang.Thread.run(Thread.java:1583)
+[ERROR] 	at org.jboss.threads.JBossThread.run(JBossThread.java:483)
+[ERROR] Caused by: java.lang.RuntimeException: Failed to process method 'com.vn9melody.openerp.modules.plugin.resource.PlatformPluginCredentialResource#create'
+[ERROR] 	at org.jboss.resteasy.reactive.common.processor.EndpointIndexer.createResourceMethod(EndpointIndexer.java:781)
+[ERROR] 	at org.jboss.resteasy.reactive.common.processor.EndpointIndexer.createEndpoints(EndpointIndexer.java:422)
+[ERROR] 	at org.jboss.resteasy.reactive.common.processor.EndpointIndexer.createEndpoints(EndpointIndexer.java:300)
+[ERROR] 	... 10 more
+[ERROR] Caused by: java.io.UncheckedIOException: com.vn9melody.openerp.modules.plugin.runtime.PluginInProcessGateFilter class reading failed
+[ERROR] 	at io.quarkus.resteasy.reactive.server.deployment.FilterClassIntrospector.usesGetResourceMethod(FilterClassIntrospector.java:36)
+[ERROR] 	at io.quarkus.resteasy.reactive.server.deployment.ResteasyReactiveProcessor$5.inspect(ResteasyReactiveProcessor.java:779)
+[ERROR] 	at io.quarkus.resteasy.reactive.server.deployment.ResteasyReactiveProcessor$5.visitPreMatchRequestFilter(ResteasyReactiveProcessor.java:747)
+[ERROR] 	at org.jboss.resteasy.reactive.common.model.ResourceInterceptors.visitFilters(ResourceInterceptors.java:76)
+[ERROR] 	at io.quarkus.resteasy.reactive.server.deployment.ResteasyReactiveProcessor.filtersAccessResourceMethod(ResteasyReactiveProcessor.java:791)
+[ERROR] 	at io.quarkus.resteasy.reactive.server.deployment.ResteasyReactiveProcessor$3.accept(ResteasyReactiveProcessor.java:567)
+[ERROR] 	at io.quarkus.resteasy.reactive.server.deployment.ResteasyReactiveProcessor$3.accept(ResteasyReactiveProcessor.java:512)
+[ERROR] 	at org.jboss.resteasy.reactive.common.processor.EndpointIndexer.createResourceMethod(EndpointIndexer.java:773)
+[ERROR] 	... 12 more
+[ERROR] Caused by: java.io.IOException: Class not found
+[ERROR] 	at org.objectweb.asm.ClassReader.readStream(ClassReader.java:316)
+[ERROR] 	at org.objectweb.asm.ClassReader.<init>(ClassReader.java:288)
+[ERROR] 	at io.quarkus.resteasy.reactive.server.deployment.FilterClassIntrospector.usesGetResourceMethod(FilterClassIntrospector.java:31)
+[ERROR] 	... 19 more
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
+EXIT=1
+
+=== D-21 W7 / command 3 retry: on-prem bundle package ===
+Mon Dec 14 10:28:05 SEAST 2026
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------< com.vn9melody.openerp.onprem:openerp-backend-onprem >---------
+[INFO] Building Open-ERP On-Premise Backend Bundle 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- antrun:3.1.0:run (assemble-onprem-assets) @ openerp-backend-onprem ---
+[INFO] Executing tasks
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend-onprem ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend-onprem ---
+[WARNING] [io.quarkus.deployment.configuration] Configuration property 'quarkus.package.type' has been deprecated and replaced by: [quarkus.package.jar.enabled, quarkus.package.jar.type, quarkus.native.enabled, quarkus.native.sources-only]
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend-onprem ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend-onprem ---
+[WARNING] [io.quarkus.deployment.configuration] Configuration property 'quarkus.package.type' has been deprecated and replaced by: [quarkus.package.jar.enabled, quarkus.package.jar.type, quarkus.native.enabled, quarkus.native.sources-only]
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend-onprem ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\deployments\onprem\backend-bundle\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend-onprem ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend-onprem ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ openerp-backend-onprem ---
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ openerp-backend-onprem ---
+[WARNING] [io.quarkus.deployment.configuration] Configuration property 'quarkus.package.type' has been deprecated and replaced by: [quarkus.package.jar.enabled, quarkus.package.jar.type, quarkus.native.enabled, quarkus.native.sources-only]
+[WARNING] [io.quarkus.arc.deployment.SplitPackageProcessor] Detected a split package usage which is considered a bad practice and should be avoided. Following packages were detected in multiple archives: 
+- "com.vn9melody.openerp.plugin.data.v1" found in [com.vn9melody.openerp.plugins:plugin-sdk:1.0.0, com.vn9melody.openerp:openerp-backend:lib:1.0.0-SNAPSHOT]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:06 min
+[INFO] Finished at: 2026-12-14T10:30:23+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal io.quarkus.platform:quarkus-maven-plugin:3.15.1:build (default) on project openerp-backend-onprem: Failed to build quarkus application: io.quarkus.builder.BuildException: Build failure: Build failed due to errors
+[ERROR] 	[error]: Build step io.quarkus.deployment.pkg.steps.JarResultBuildStep#buildRunnerJar threw an exception: java.lang.reflect.UndeclaredThrowableException
+[ERROR] 	at io.quarkus.deployment.ExtensionLoader$3.execute(ExtensionLoader.java:862)
+[ERROR] 	at io.quarkus.builder.BuildContext.run(BuildContext.java:256)
+[ERROR] 	at org.jboss.threads.ContextHandler$1.runWith(ContextHandler.java:18)
+[ERROR] 	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+[ERROR] 	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+[ERROR] 	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+[ERROR] 	at java.base/java.lang.Thread.run(Thread.java:1583)
+[ERROR] 	at org.jboss.threads.JBossThread.run(JBossThread.java:483)
+[ERROR] Caused by: java.nio.file.NoSuchFileException: D:\Projects\open-erp\deployments\onprem\backend-bundle\target\quarkus-app\lib\main\com.fasterxml.jackson.module.jackson-module-parameter-names-2.17.2.jar
+[ERROR] 	at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85)
+[ERROR] 	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+[ERROR] 	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+[ERROR] 	at java.base/sun.nio.fs.WindowsFileAttributeViews$Basic.readAttributes(WindowsFileAttributeViews.java:53)
+[ERROR] 	at java.base/sun.nio.fs.WindowsFileAttributeViews$Basic.readAttributes(WindowsFileAttributeViews.java:38)
+[ERROR] 	at java.base/sun.nio.fs.WindowsFileSystemProvider.readAttributes(WindowsFileSystemProvider.java:197)
+[ERROR] 	at java.base/java.nio.file.Files.readAttributes(Files.java:1854)
+[ERROR] 	at java.base/java.util.zip.ZipFile$Source.get(ZipFile.java:1445)
+[ERROR] 	at java.base/java.util.zip.ZipFile$CleanableResource.<init>(ZipFile.java:724)
+[ERROR] 	at java.base/java.util.zip.ZipFile.<init>(ZipFile.java:251)
+[ERROR] 	at java.base/java.util.zip.ZipFile.<init>(ZipFile.java:180)
+[ERROR] 	at java.base/java.util.jar.JarFile.<init>(JarFile.java:345)
+[ERROR] 	at java.base/java.util.jar.JarFile.<init>(JarFile.java:316)
+[ERROR] 	at java.base/java.util.jar.JarFile.<init>(JarFile.java:282)
+[ERROR] 	at io.quarkus.bootstrap.runner.SerializedApplication.writeJar(SerializedApplication.java:183)
+[ERROR] 	at io.quarkus.bootstrap.runner.SerializedApplication.write(SerializedApplication.java:75)
+[ERROR] 	at io.quarkus.deployment.pkg.steps.JarResultBuildStep.buildThinJar(JarResultBuildStep.java:773)
+[ERROR] 	at io.quarkus.deployment.pkg.steps.JarResultBuildStep.buildRunnerJar(JarResultBuildStep.java:228)
+[ERROR] 	at java.base/java.lang.invoke.MethodHandle.invokeWithArguments(MethodHandle.java:733)
+[ERROR] 	at io.quarkus.deployment.ExtensionLoader$3.execute(ExtensionLoader.java:856)
+[ERROR] 	... 7 more
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
+EXIT=1
+
+=== D-21 W7 / command 3 retry2 (clean): on-prem bundle package ===
+Mon Dec 14 10:30:34 SEAST 2026
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------< com.vn9melody.openerp.onprem:openerp-backend-onprem >---------
+[INFO] Building Open-ERP On-Premise Backend Bundle 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ openerp-backend-onprem ---
+[INFO] Deleting D:\Projects\open-erp\deployments\onprem\backend-bundle\target
+[INFO] 
+[INFO] --- antrun:3.1.0:run (assemble-onprem-assets) @ openerp-backend-onprem ---
+[INFO] Executing tasks
+[INFO]      [copy] Copying 27 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\plugin-ui\catalog
+[INFO]      [copy] Copying 7 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\plugin-migrations\catalog
+[INFO]      [copy] Copying 1 file to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\openerp\plugin-manifests
+[INFO]      [copy] Copying 27 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\plugin-ui\org-structure
+[INFO]      [copy] Copying 1 file to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\plugin-migrations\org-structure
+[INFO]      [copy] Copying 1 file to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\openerp\plugin-manifests
+[INFO]      [copy] Copying 27 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\plugin-ui\employee
+[INFO]      [copy] Copying 8 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\plugin-migrations\employee
+[INFO]      [copy] Copying 1 file to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\openerp\plugin-manifests
+[INFO]      [copy] Copying 27 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\plugin-ui\form
+[INFO]      [copy] Copying 3 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\plugin-migrations\form
+[INFO]      [copy] Copying 1 file to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\openerp\plugin-manifests
+[INFO]      [copy] Copying 27 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\plugin-ui\workflow
+[INFO]      [copy] Copying 1 file to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\plugin-migrations\workflow
+[INFO]      [copy] Copying 1 file to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\openerp\plugin-manifests
+[INFO]      [copy] Copying 27 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\plugin-ui\attendance
+[INFO]      [copy] Copying 6 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\plugin-migrations\attendance
+[INFO]      [copy] Copying 1 file to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\openerp\plugin-manifests
+[INFO]      [copy] Copying 14 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\plugin-ui\document-template
+[INFO]      [copy] Copying 2 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\plugin-migrations\document-template
+[INFO]      [copy] Copying 1 file to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\openerp\plugin-manifests
+[INFO]      [copy] Copying 27 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\plugin-ui\in-app-notification
+[INFO]      [copy] Copying 3 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\plugin-migrations\in-app-notification
+[INFO]      [copy] Copying 1 file to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\openerp\plugin-manifests
+[INFO]      [copy] Copying 31 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\plugin-ui\office-webapp
+[INFO]      [copy] Copying 4 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\plugin-migrations\office-webapp
+[INFO]      [copy] Copying 1 file to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\openerp\plugin-manifests
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend-onprem ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend-onprem ---
+[WARNING] [io.quarkus.deployment.configuration] Configuration property 'quarkus.package.type' has been deprecated and replaced by: [quarkus.package.jar.enabled, quarkus.package.jar.type, quarkus.native.enabled, quarkus.native.sources-only]
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend-onprem ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend-onprem ---
+[WARNING] [io.quarkus.deployment.configuration] Configuration property 'quarkus.package.type' has been deprecated and replaced by: [quarkus.package.jar.enabled, quarkus.package.jar.type, quarkus.native.enabled, quarkus.native.sources-only]
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend-onprem ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\deployments\onprem\backend-bundle\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend-onprem ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend-onprem ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ openerp-backend-onprem ---
+[INFO] Building jar: D:\Projects\open-erp\deployments\onprem\backend-bundle\target\openerp-backend-onprem-1.0.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ openerp-backend-onprem ---
+[WARNING] [io.quarkus.deployment.configuration] Configuration property 'quarkus.package.type' has been deprecated and replaced by: [quarkus.package.jar.enabled, quarkus.package.jar.type, quarkus.native.enabled, quarkus.native.sources-only]
+[WARNING] [io.quarkus.arc.deployment.SplitPackageProcessor] Detected a split package usage which is considered a bad practice and should be avoided. Following packages were detected in multiple archives: 
+- "com.vn9melody.openerp.plugin.data.v1" found in [com.vn9melody.openerp.plugins:plugin-sdk:1.0.0, com.vn9melody.openerp:openerp-backend:lib:1.0.0-SNAPSHOT]
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 53498ms
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:28 min
+[INFO] Finished at: 2026-12-14T10:32:18+07:00
+[INFO] ------------------------------------------------------------------------
+EXIT=0
+
+=== D-21 W7 / command 4a: plugins employee,catalog tests ===
+Mon Dec 14 10:32:32 SEAST 2026
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Open-ERP Catalog Plugin                                            [jar]
+[INFO] Open-ERP Employee Plugin                                           [jar]
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp.plugins:plugin-catalog >------------
+[INFO] Building Open-ERP Catalog Plugin 1.0.0                             [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-catalog ---
+[INFO] Copying 31 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-catalog ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-catalog ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\catalog\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-catalog ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\catalog\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-catalog ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-catalog ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.catalog.CatalogCrossPluginManifestTest
+2026-12-14T03:32:55.021874600Z ForkJoinPool.commonPool-worker-1 ERROR Log4j2 could not find a logging implementation. Please add log4j-core to the classpath. Using SimpleLogger to log to the console...
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.245 s -- in com.vn9melody.openerp.plugins.catalog.CatalogCrossPluginManifestTest
+[INFO] Running com.vn9melody.openerp.plugins.catalog.gateway.CatalogDualModePostgresIntegrationTest
+2026-12-14 10:33:05,655 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a3333333-catalog-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 10:33:05,690 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Starting...
+2026-12-14 10:33:05,757 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Start completed.
+2026-12-14 10:33:06,012 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-b4444444-catalog-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 10:33:06,013 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b4444444-catalog-primary - Starting...
+2026-12-14 10:33:06,041 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b4444444-catalog-primary - Start completed.
+2026-12-14 10:33:06,623 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b4444444-catalog-primary - Shutdown initiated...
+2026-12-14 10:33:06,630 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b4444444-catalog-primary - Shutdown completed.
+2026-12-14 10:33:06,631 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Shutdown initiated...
+2026-12-14 10:33:06,635 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Shutdown completed.
+2026-12-14 10:33:06,835 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a3333333-catalog-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 10:33:06,836 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Starting...
+2026-12-14 10:33:06,875 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Start completed.
+2026-12-14 10:33:08,857 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Shutdown initiated...
+2026-12-14 10:33:08,878 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Shutdown completed.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.01 s -- in com.vn9melody.openerp.plugins.catalog.gateway.CatalogDualModePostgresIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugins.catalog.resource.CatalogInternalEntityWriteResourceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.vn9melody.openerp.plugins.catalog.resource.CatalogInternalEntityWriteResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.catalog.resource.CatalogLegacyEntityWriteResourceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.vn9melody.openerp.plugins.catalog.resource.CatalogLegacyEntityWriteResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.catalog.service.CrossPluginEntityWriteServiceTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.29 s -- in com.vn9melody.openerp.plugins.catalog.service.CrossPluginEntityWriteServiceTest
+Dec 14, 2026 10:33:21 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-employee >------------
+[INFO] Building Open-ERP Employee Plugin 1.0.0                            [2/2]
+[INFO]   from D:\Projects\open-erp\plugins\employee\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-employee ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-employee ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-employee ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\employee\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-employee ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\employee\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-employee ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-employee ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.employee.HealthTest
+Dec 14, 2026 10:34:05 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: plugin-employee 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 19.820s. Listening on: http://localhost:8081
+Dec 14, 2026 10:34:05 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Profile test activated. 
+Dec 14, 2026 10:34:05 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+Dec 14, 2026 10:34:08 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 37.30 s -- in com.vn9melody.openerp.plugins.employee.HealthTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.EmployeeCrossPluginManifestTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.724 s -- in com.vn9melody.openerp.plugins.employee.EmployeeCrossPluginManifestTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.resource.EmployeeInternalEntityWriteResourceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in com.vn9melody.openerp.plugins.employee.resource.EmployeeInternalEntityWriteResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.ApprovalChainTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.vn9melody.openerp.plugins.employee.service.ApprovalChainTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteServiceTest
+Dec 14, 2026 10:34:18 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+WARN: Cross-plugin write apply failed plugin=employee event_id=b38004ea-d16f-428c-8b74-93026fa096a6 code=DB_ERROR
+Dec 14, 2026 10:34:19 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+INFO: Cross-plugin write applied plugin=employee event_id=7d0de77e-87d9-3ca7-a9db-32a0e416d2c5 tenant=ccc4e4c6-5da2-4838-be7d-4d29dbdcd896 entity=Employee
+Dec 14, 2026 10:34:19 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+INFO: Cross-plugin write applied plugin=employee event_id=e32e810c-f5c6-404e-83b2-560205733f96 tenant=ccc4e4c6-5da2-4838-be7d-4d29dbdcd896 entity=Employee
+Dec 14, 2026 10:34:19 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+INFO: Cross-plugin write applied plugin=employee event_id=facfc9a7-5859-41c3-916b-b296d6a40212 tenant=ccc4e4c6-5da2-4838-be7d-4d29dbdcd896 entity=Employee
+Dec 14, 2026 10:34:19 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+INFO: Cross-plugin write applied plugin=employee event_id=a8bbc185-a9ad-4964-8e5d-c9a846886913 tenant=ccc4e4c6-5da2-4838-be7d-4d29dbdcd896 entity=Employee
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.23 s -- in com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.EmployeeDualModePostgresIntegrationTest
+2026-12-14 10:34:43,799 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a9999999-employee-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 10:34:43,824 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Starting...
+2026-12-14 10:34:43,868 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Start completed.
+Dec 14, 2026 10:34:43 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a9999999-1111-4111-8111-7f68dd8f7f68 plugin=employee generation=1
+2026-12-14 10:34:45,233 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Shutdown initiated...
+2026-12-14 10:34:45,236 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Shutdown completed.
+2026-12-14 10:34:45,508 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a9999999-employee-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 10:34:45,509 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Starting...
+2026-12-14 10:34:45,538 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Start completed.
+Dec 14, 2026 10:34:45 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a9999999-1111-4111-8111-7f68dd8f7f68 plugin=employee generation=1
+2026-12-14 10:34:45,613 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-b9999999-employee-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 10:34:45,613 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b9999999-employee-primary - Starting...
+2026-12-14 10:34:45,645 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b9999999-employee-primary - Start completed.
+Dec 14, 2026 10:34:45 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=b9999999-2222-4222-8222-7f68dd8f7f68 plugin=employee generation=1
+Dec 14, 2026 10:34:45 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+INFO: Cross-plugin write applied plugin=employee event_id=f4985622-b877-3527-b412-522c213c30fb tenant=a9999999-1111-4111-8111-7f68dd8f7f68 entity=Employee
+Dec 14, 2026 10:34:46 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+WARN: Cross-plugin write apply failed plugin=employee event_id=141cd6f4-301b-4cd8-8279-89db9737d85d code=PLUGIN_DB_CONSTRAINT_VIOLATION
+2026-12-14 10:34:46,106 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Shutdown initiated...
+2026-12-14 10:34:46,108 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Shutdown completed.
+2026-12-14 10:34:46,108 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b9999999-employee-primary - Shutdown initiated...
+2026-12-14 10:34:46,110 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b9999999-employee-primary - Shutdown completed.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.94 s -- in com.vn9melody.openerp.plugins.employee.service.EmployeeDualModePostgresIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.EmployeeGovernanceClientTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.vn9melody.openerp.plugins.employee.service.EmployeeGovernanceClientTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.EmployeeValidationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.vn9melody.openerp.plugins.employee.service.EmployeeValidationTest
+Dec 14, 2026 10:34:47 AM io.quarkus.bootstrap.runner.Timing printStopTime
+INFO: plugin-employee stopped in 0.037s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 48, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Open-ERP Catalog Plugin 1.0.0:
+[INFO] 
+[INFO] Open-ERP Catalog Plugin ............................ SUCCESS [ 41.728 s]
+[INFO] Open-ERP Employee Plugin ........................... SUCCESS [01:26 min]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:12 min
+[INFO] Finished at: 2026-12-14T10:34:48+07:00
+[INFO] ------------------------------------------------------------------------
+EXIT=0
+
+=== D-21 W7 / command 4b: core targeted tests ===
+Mon Dec 14 10:34:54 SEAST 2026
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.vn9melody.openerp:openerp-backend >----------------
+[INFO] Building Open-ERP Core Backend 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend ---
+[INFO] Copying 68 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend ---
+[INFO] [io.quarkus.grpc.deployment.GrpcCodeGen] Successfully finished generating and post-processing sources from proto files
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 520 source files with javac [debug parameters release 21] to target\classes
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: D:\Projects\open-erp\src\backend\src\main\java\com\vn9melody\openerp\core\registry\ApplicationIndexProducer.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: Recompile with -Xlint:deprecation for details.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (core-lib-index) @ openerp-backend ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\src\backend\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend ---
+[INFO] Copying 11 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 142 source files with javac [debug parameters release 21] to target\test-classes
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteInProcessMissingHandlerTest.java:[38,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteSaasDispatchTest.java:[48,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[29,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[32,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[WARNING] The system property net.bytebuddy.experimental is configured twice! The property appears in <argLine/> and any of <systemPropertyVariables/>, <systemProperties/> or user property.
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetiredSwitchTest
+2026-12-14 10:36:29,580 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:36:29,697 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:36:31,240 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:36:31,727 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:36:31,901 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:36:32,029 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:36:32,064 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:37:24,011 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-179) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:38:08,388 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:38:08,559 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:38:08,563 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:38:08,661 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:38:09,012 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:38:09,588 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:38:09,597 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:38:09,600 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:38:10,868 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:38:12,614 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:38:13,205 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:38:13,694 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+[ERROR] Tests run: 3, Failures: 0, Errors: 1, Skipped: 2, Time elapsed: 101.2 s <<< FAILURE! -- in com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetiredSwitchTest
+[ERROR] com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetiredSwitchTest.proxyRetired -- Time elapsed: 0.061 s <<< ERROR!
+java.lang.RuntimeException: java.lang.RuntimeException: Failed to start quarkus
+	at io.quarkus.test.junit.QuarkusTestExtension.throwBootFailureException(QuarkusTestExtension.java:634)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestClassConstructor(QuarkusTestExtension.java:718)
+	at java.base/java.util.Optional.orElseGet(Optional.java:364)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.RuntimeException: Failed to start quarkus
+	at io.quarkus.runner.ApplicationImpl.doStart(Unknown Source)
+	at io.quarkus.runtime.Application.start(Application.java:101)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.runner.bootstrap.StartupActionImpl.run(StartupActionImpl.java:305)
+	at io.quarkus.test.junit.QuarkusTestExtension.doJavaStart(QuarkusTestExtension.java:248)
+	at io.quarkus.test.junit.QuarkusTestExtension.ensureStarted(QuarkusTestExtension.java:601)
+	at io.quarkus.test.junit.QuarkusTestExtension.beforeAll(QuarkusTestExtension.java:651)
+	... 1 more
+Caused by: java.lang.RuntimeException: Unable to start HTTP server
+	at io.quarkus.vertx.http.runtime.VertxHttpRecorder.doServerStart(VertxHttpRecorder.java:947)
+	at io.quarkus.vertx.http.runtime.VertxHttpRecorder.startServer(VertxHttpRecorder.java:355)
+	at io.quarkus.deployment.steps.VertxHttpProcessor$openSocket1753087980.deploy_0(Unknown Source)
+	at io.quarkus.deployment.steps.VertxHttpProcessor$openSocket1753087980.deploy(Unknown Source)
+	... 8 more
+Caused by: java.util.concurrent.ExecutionException: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 8081: Address already in use: bind
+	at java.base/java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:396)
+	at java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2073)
+	at io.quarkus.vertx.http.runtime.VertxHttpRecorder.doServerStart(VertxHttpRecorder.java:864)
+	... 11 more
+Caused by: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 8081: Address already in use: bind
+	at io.quarkus.vertx.http.runtime.VertxHttpRecorder$11.handle(VertxHttpRecorder.java:831)
+	at io.quarkus.vertx.http.runtime.VertxHttpRecorder$11.handle(VertxHttpRecorder.java:812)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81)
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278)
+	at io.vertx.core.impl.future.Mapping.onFailure(Mapping.java:45)
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81)
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278)
+	at io.vertx.core.impl.future.PromiseImpl.onFailure(PromiseImpl.java:54)
+	at io.vertx.core.impl.future.PromiseImpl.handle(PromiseImpl.java:43)
+	at io.vertx.core.impl.future.PromiseImpl.handle(PromiseImpl.java:23)
+	at io.vertx.core.impl.DeploymentManager.lambda$reportResult$2(DeploymentManager.java:129)
+	at io.vertx.core.impl.ContextInternal.dispatch(ContextInternal.java:270)
+	at io.vertx.core.impl.ContextInternal.dispatch(ContextInternal.java:252)
+	at io.vertx.core.impl.ContextInternal.lambda$runOnContext$0(ContextInternal.java:50)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetirementTest
+2026-12-14 10:38:28,837 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-29) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:39:05,681 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:39:05,914 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:39:05,917 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:39:06,105 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:39:06,610 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:39:06,678 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:39:06,913 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:39:06,924 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:39:07,889 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:39:07,890 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:39:08,040 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:39:08,371 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+[WARNING] Tests run: 3, Failures: 0, Errors: 0, Skipped: 3, Time elapsed: 54.09 s -- in com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetirementTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.runtime.OnpremInProcessRegressionTest
+2026-12-14 10:39:20,768 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-102) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:39:50,016 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:39:50,273 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:39:50,276 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:39:50,373 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:39:50,422 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:39:51,583 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:39:51,921 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:39:54,947 INFO  [com.vn9.ope.mod.plu.run.PluginRoleBackfillJob] (main) PLUGIN_ROLE_BACKFILL tenants=0
+2026-12-14 10:39:56,314 INFO  [com.vn9.ope.mod.plu.run.OnpremPluginCatalogSeeder] (main) PLUGIN_CATALOG_SEED_OK bundle=test plugins=1 core=1.0.0
+2026-12-14 10:39:56,693 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:39:56,901 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:39:56,915 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:39:57,008 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+[WARNING] Tests run: 3, Failures: 0, Errors: 0, Skipped: 3, Time elapsed: 48.60 s -- in com.vn9melody.openerp.modules.plugin.runtime.OnpremInProcessRegressionTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.runtime.PluginInProcessDispatchOnlyHttpTest
+2026-12-14 10:39:57,258 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:40:16,751 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-42) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:40:39,836 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:40:40,007 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:40:40,012 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:40:41,490 INFO  [com.vn9.ope.mod.plu.run.PluginRoleBackfillJob] (main) PLUGIN_ROLE_BACKFILL tenants=0
+2026-12-14 10:40:41,683 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:40:41,693 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:40:41,696 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:40:41,705 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:40:41,733 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:40:42,013 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:40:42,247 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:40:42,281 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:40:42,404 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:40:42,813 INFO  [com.vn9.ope.mod.plu.run.OnpremPluginCatalogSeeder] (main) PLUGIN_CATALOG_SEED_OK bundle=test plugins=1 core=1.0.0
+[WARNING] Tests run: 3, Failures: 0, Errors: 0, Skipped: 3, Time elapsed: 45.83 s -- in com.vn9melody.openerp.modules.plugin.runtime.PluginInProcessDispatchOnlyHttpTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.service.PluginRuntimeGatewayLegacyEntityWriteTest
+WARNING: A Java agent has been loaded dynamically (C:\Users\Minh\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.15\byte-buddy-agent-1.14.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.799 s -- in com.vn9melody.openerp.modules.plugin.service.PluginRuntimeGatewayLegacyEntityWriteTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   PluginDataProtocolRetiredSwitchTest.proxyRetired » Runtime java.lang.RuntimeException: Failed to start quarkus
+[INFO] 
+[ERROR] Tests run: 15, Failures: 0, Errors: 1, Skipped: 11
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  05:49 min
+[INFO] Finished at: 2026-12-14T10:40:47+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.0:test (default-test) on project openerp-backend: 
+[ERROR] 
+[ERROR] Please refer to D:\Projects\open-erp\src\backend\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+EXIT=1
+
+=== D-21 W7 / command 4b retry: core targeted tests on dedicated ports ===
+Mon Dec 14 10:41:35 SEAST 2026
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.vn9melody.openerp:openerp-backend >----------------
+[INFO] Building Open-ERP Core Backend 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend ---
+[INFO] Copying 68 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend ---
+[INFO] [io.quarkus.grpc.deployment.GrpcCodeGen] Successfully finished generating and post-processing sources from proto files
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 520 source files with javac [debug parameters release 21] to target\classes
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: D:\Projects\open-erp\src\backend\src\main\java\com\vn9melody\openerp\core\registry\ApplicationIndexProducer.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: Recompile with -Xlint:deprecation for details.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (core-lib-index) @ openerp-backend ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\src\backend\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend ---
+[INFO] Copying 11 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 142 source files with javac [debug parameters release 21] to target\test-classes
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteInProcessMissingHandlerTest.java:[38,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteSaasDispatchTest.java:[48,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[29,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[32,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[WARNING] The system property net.bytebuddy.experimental is configured twice! The property appears in <argLine/> and any of <systemPropertyVariables/>, <systemProperties/> or user property.
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetiredSwitchTest
+2026-12-14 10:43:50,301 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:43:50,406 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:43:50,834 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:43:50,879 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:43:50,897 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:43:50,927 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:43:50,938 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:44:13,378 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-27) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:44:34,907 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:44:35,194 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:44:35,200 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:44:35,568 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:44:35,822 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:44:36,615 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:44:36,681 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:44:37,158 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:44:37,343 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:44:37,347 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:44:37,349 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:44:37,352 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+WARNING: A Java agent has been loaded dynamically (C:\Users\Minh\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.15\byte-buddy-agent-1.14.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-14 10:44:45,566 WARN  [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (main) PLUGIN_DATA_PROTOCOL_RETIRED tenant=e51085c7-41d8-48d1-9c48-4684564cd01f plugin=form
+2026-12-14 10:44:45,617 WARN  [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (main) PLUGIN_DATA_PROTOCOL_RETIRED tenant=488d8493-4ca0-49ef-b024-a21229e20075 plugin=form
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 54.45 s -- in com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetiredSwitchTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetirementTest
+2026-12-14 10:44:58,538 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-177) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:45:16,821 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:45:16,972 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:45:16,975 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:45:18,118 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:45:18,846 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:45:19,546 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:45:19,555 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:45:19,609 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:45:19,775 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:45:20,090 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:45:20,107 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:45:20,108 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:45:21,347 WARN  [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (main) PLUGIN_DATA_PROTOCOL_RETIRED tenant=0cfa6a25-73e4-47b7-a972-e470376341c3 plugin=retire-ac540008
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 39.47 s -- in com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetirementTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.runtime.OnpremInProcessRegressionTest
+2026-12-14 10:45:36,913 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-59) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:45:52,334 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:45:52,453 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:45:52,458 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:45:52,503 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:45:52,813 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:45:52,815 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:45:52,919 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:45:53,293 INFO  [com.vn9.ope.mod.plu.run.PluginRoleBackfillJob] (main) PLUGIN_ROLE_BACKFILL tenants=0
+2026-12-14 10:45:53,294 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:45:53,394 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:45:53,452 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:45:53,683 INFO  [com.vn9.ope.mod.plu.run.OnpremPluginCatalogSeeder] (main) PLUGIN_CATALOG_SEED_OK bundle=test plugins=1 core=1.0.0
+2026-12-14 10:45:53,703 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:45:53,708 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 31.59 s -- in com.vn9melody.openerp.modules.plugin.runtime.OnpremInProcessRegressionTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.runtime.PluginInProcessDispatchOnlyHttpTest
+2026-12-14 10:46:06,989 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-52) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:46:30,890 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:46:30,990 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:46:30,992 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:46:31,297 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:46:31,300 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:46:31,305 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:46:31,690 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:46:31,692 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:46:31,905 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:46:31,945 INFO  [com.vn9.ope.mod.plu.run.OnpremPluginCatalogSeeder] (main) PLUGIN_CATALOG_SEED_OK bundle=test plugins=1 core=1.0.0
+2026-12-14 10:46:32,153 INFO  [com.vn9.ope.mod.plu.run.PluginRoleBackfillJob] (main) PLUGIN_ROLE_BACKFILL tenants=0
+2026-12-14 10:46:32,154 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:46:32,156 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:46:32,243 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 37.78 s -- in com.vn9melody.openerp.modules.plugin.runtime.PluginInProcessDispatchOnlyHttpTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.service.PluginRuntimeGatewayLegacyEntityWriteTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.319 s -- in com.vn9melody.openerp.modules.plugin.service.PluginRuntimeGatewayLegacyEntityWriteTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  04:53 min
+[INFO] Finished at: 2026-12-14T10:46:37+07:00
+[INFO] ------------------------------------------------------------------------
+EXIT=0
+
+=== D-21 W7 / command 3 exact rerun: bundle package (no clean) ===
+Mon Dec 14 10:56:22 SEAST 2026
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------< com.vn9melody.openerp.onprem:openerp-backend-onprem >---------
+[INFO] Building Open-ERP On-Premise Backend Bundle 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- antrun:3.1.0:run (assemble-onprem-assets) @ openerp-backend-onprem ---
+[INFO] Executing tasks
+[INFO]      [copy] Copying 2 files to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\plugin-migrations\document-template
+[INFO]      [copy] Copying 1 file to D:\Projects\open-erp\deployments\onprem\backend-bundle\target\classes\META-INF\openerp\plugin-manifests
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend-onprem ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend-onprem ---
+[WARNING] [io.quarkus.deployment.configuration] Configuration property 'quarkus.package.type' has been deprecated and replaced by: [quarkus.package.jar.enabled, quarkus.package.jar.type, quarkus.native.enabled, quarkus.native.sources-only]
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend-onprem ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend-onprem ---
+[WARNING] [io.quarkus.deployment.configuration] Configuration property 'quarkus.package.type' has been deprecated and replaced by: [quarkus.package.jar.enabled, quarkus.package.jar.type, quarkus.native.enabled, quarkus.native.sources-only]
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend-onprem ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\deployments\onprem\backend-bundle\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend-onprem ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend-onprem ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ openerp-backend-onprem ---
+[INFO] Building jar: D:\Projects\open-erp\deployments\onprem\backend-bundle\target\openerp-backend-onprem-1.0.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ openerp-backend-onprem ---
+[WARNING] [io.quarkus.deployment.configuration] Configuration property 'quarkus.package.type' has been deprecated and replaced by: [quarkus.package.jar.enabled, quarkus.package.jar.type, quarkus.native.enabled, quarkus.native.sources-only]
+[WARNING] [io.quarkus.arc.deployment.SplitPackageProcessor] Detected a split package usage which is considered a bad practice and should be avoided. Following packages were detected in multiple archives: 
+- "com.vn9melody.openerp.plugin.data.v1" found in [com.vn9melody.openerp.plugins:plugin-sdk:1.0.0, com.vn9melody.openerp:openerp-backend:lib:1.0.0-SNAPSHOT]
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 45053ms
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:17 min
+[INFO] Finished at: 2026-12-14T10:57:44+07:00
+[INFO] ------------------------------------------------------------------------
+EXIT=0

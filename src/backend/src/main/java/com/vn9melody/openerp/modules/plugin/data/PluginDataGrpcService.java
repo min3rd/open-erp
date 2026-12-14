@@ -13,6 +13,7 @@ import com.vn9melody.openerp.plugin.data.v1.PingResponse;
 import com.vn9melody.openerp.plugin.data.v1.PluginDataServiceGrpc;
 import com.vn9melody.openerp.plugin.data.v1.Row;
 import com.vn9melody.openerp.modules.plugin.gateway.PluginDataGatewayClient;
+import com.vn9melody.openerp.modules.plugin.gateway.PluginDataProtocolRetirement;
 import io.grpc.Metadata;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
@@ -47,6 +48,9 @@ public class PluginDataGrpcService extends PluginDataServiceGrpc.PluginDataServi
     @Inject
     PluginDataGatewayClient gatewayClient;
 
+    @Inject
+    PluginDataProtocolRetirement protocolRetirement;
+
     /** Opt-in only: when false, a gateway failure is returned as UNAVAILABLE (no Core data path). */
     @ConfigProperty(name = "openerp.plugin.data.gateway-fallback-enabled", defaultValue = "false")
     boolean gatewayFallbackEnabled;
@@ -63,6 +67,8 @@ public class PluginDataGrpcService extends PluginDataServiceGrpc.PluginDataServi
     @Override
     public void execute(ExecuteRequest request, StreamObserver<ExecuteResponse> responseObserver) {
         try {
+            PluginServiceIdentity identity = identity();
+            requireActiveProtocol(identity);
             if (gatewayClient.enabled()) {
                 try {
                     ExecuteResponse proxied = gatewayClient.execute(request, metadata());
@@ -77,7 +83,6 @@ public class PluginDataGrpcService extends PluginDataServiceGrpc.PluginDataServi
                             gatewayError.getMessage());
                 }
             }
-            PluginServiceIdentity identity = identity();
             PluginDataExecutor.Result result = executor.execute(identity, request.getQueryId(),
                     request.getRequestId(), request.getParamsMap(), request.getIdempotencyKey());
             responseObserver.onNext(response(request.getRequestId(), result));
@@ -91,6 +96,8 @@ public class PluginDataGrpcService extends PluginDataServiceGrpc.PluginDataServi
     public void executeBatch(ExecuteBatchRequest request,
                              StreamObserver<ExecuteBatchResponse> responseObserver) {
         try {
+            PluginServiceIdentity identity = identity();
+            requireActiveProtocol(identity);
             if (gatewayClient.enabled()) {
                 try {
                     ExecuteBatchResponse proxied = gatewayClient.executeBatch(request, metadata());
@@ -105,7 +112,6 @@ public class PluginDataGrpcService extends PluginDataServiceGrpc.PluginDataServi
                             gatewayError.getMessage());
                 }
             }
-            PluginServiceIdentity identity = identity();
             List<PluginDataExecutor.BatchStatement> statements = request.getStatementsList().stream()
                     .map(statement -> new PluginDataExecutor.BatchStatement(statement.getQueryId(),
                             statement.getRequestId(), statement.getParamsMap()))
@@ -124,6 +130,20 @@ public class PluginDataGrpcService extends PluginDataServiceGrpc.PluginDataServi
             responseObserver.onCompleted();
         } catch (RuntimeException e) {
             fail(e, responseObserver);
+        }
+    }
+
+    /**
+     * TASK-609: a plugin that already runs DIRECT (or a global retirement
+     * switch) must not use the legacy gRPC data plane. The trailer code is
+     * stable so the SDK can surface PLUGIN_DATA_PROTOCOL_RETIRED.
+     */
+    private void requireActiveProtocol(PluginServiceIdentity identity) {
+        if (protocolRetirement.protocolRetiredFor(identity)) {
+            LOG.warnf("PLUGIN_DATA_PROTOCOL_RETIRED tenant=%s plugin=%s",
+                    identity.tenantId(), identity.pluginKey());
+            throw new PluginDataException(PluginDataException.Code.PLUGIN_NOT_ACTIVE,
+                    PluginDataProtocolRetirement.DATA_PROTOCOL_RETIRED);
         }
     }
 

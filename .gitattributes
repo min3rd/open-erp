@@ -1,4 +1,5 @@
 # Keep SQL migration and shell scripts byte-stable on Windows checkouts.
 plugins/catalog/migrations/*.sql -text
+plugins/*/migrations/*.sql -text
 docker/certs/generate.sh text eol=lf
 *.sh text eol=lf

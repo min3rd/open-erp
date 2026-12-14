@@ -14,11 +14,13 @@ public record FormResponse(
         UUID submittedByUserId,
         String entityWriteStatus,
         String entityWriteError,
+        UUID entityWriteEventId,
         OffsetDateTime submittedAt) {
 
     private static final List<String> SELECT_FIELDS = List.of(
             "id", "form_id", "form_version", "answers", "responder_email",
-            "submitted_by_user_id", "entity_write_status", "entity_write_error", "submitted_at");
+            "submitted_by_user_id", "entity_write_status", "entity_write_error",
+            "entity_write_event_id", "submitted_at");
 
     public static List<String> selectFields() {
         return SELECT_FIELDS;
@@ -34,7 +36,14 @@ public record FormResponse(
                 uuid(row.get("submitted_by_user_id")),
                 str(row.get("entity_write_status")),
                 str(row.get("entity_write_error")),
+                uuid(row.get("entity_write_event_id")),
                 time(row.get("submitted_at")));
+    }
+
+    /** Copy used by the status read-repair path; never mutates the source row. */
+    public FormResponse withEntityWrite(String status, String error, UUID eventId) {
+        return new FormResponse(id, formId, formVersion, answers, responderEmail,
+                submittedByUserId, status, error, eventId, submittedAt);
     }
 
     private static UUID uuid(Object value) {

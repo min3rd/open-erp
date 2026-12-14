@@ -1,0 +1,195 @@
+===== 00. Version and reset =====
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+NOTICE:  database "s21_arch08_audit" does not exist, skipping
+DROP DATABASE
+DROP ROLE
+DROP ROLE
+NOTICE:  role "s21a08_app" does not exist, skipping
+NOTICE:  role "s21a08_migrator" does not exist, skipping
+NOTICE:  role "s21a08_verifier" does not exist, skipping
+DROP ROLE
+NOTICE:  role "s21a08_meta" does not exist, skipping
+DROP ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE DATABASE
+db_created=YES
+
+===== 01. Pre-0.8 DDL (varchar(40) + old CHECK) and grants/RLS =====
+CREATE SCHEMA
+CREATE FUNCTION
+SET
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+RESET
+GRANT
+GRANT
+GRANT
+REVOKE
+GRANT
+ action_type_len 
+-----------------
+              40
+(1 row)
+
+
+===== 02. S-26 idempotent migration (run twice on pre-0.8 table) =====
+-- migration run 1
+BEGIN
+SET
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+COMMIT
+-- migration run 1 rc=0
+-- migration run 2
+BEGIN
+SET
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+COMMIT
+-- migration run 2 rc=0
+ action_type_len 
+-----------------
+              64
+(1 row)
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               check_def                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ CHECK (((action)::text = ANY ((ARRAY['ISSUE'::character varying, 'ROTATE'::character varying, 'REVOKE'::character varying, 'DENY'::character varying, 'EXPIRE'::character varying, 'LEAK_DETECTED'::character varying, 'POLICY_VIOLATION'::character varying, 'MODE_CHANGE'::character varying, 'VIEW_GRANT'::character varying, 'VIEW_REVOKE'::character varying, 'BACKUP_STARTED'::character varying, 'BACKUP_COMPLETED'::character varying, 'BACKUP_VERIFIED'::character varying, 'BACKUP_FAILED'::character varying, 'BACKUP_EXPIRED'::character varying, 'BACKUP_PROOF_CHECK'::character varying, 'BACKUP_PROOF_DENIED'::character varying, 'BACKUP_PROOF_ATTESTED'::character varying, 'BACKUP_PROOF_TOKEN_REJECTED'::character varying, 'BACKUP_ROLE_ISSUED'::character varying, 'BACKUP_ROLE_REVOKED'::character varying, 'RESTORE_STARTED'::character varying, 'RESTORE_SUCCEEDED'::character varying, 'RESTORE_FAILED'::character varying, 'RESTORE_DRILL_SUCCEEDED'::character varying, 'RESTORE_DRILL_FAILED'::character varying, 'RESTORE_ROLE_ISSUED'::character varying, 'RESTORE_ROLE_REVOKED'::character varying, 'RESTORE_CONTRACT_VIEW_DROP'::character varying, 'RESTORE_CONTRACT_VIEW_REPROVISION'::character varying, 'RESTORE_CONTRACT_VIEW_REPROVISION_SKIPPED'::character varying, 'HEALTH_REPORT'::character varying, 'HEALTH_STALE'::character varying, 'CONTROL_ROLE_USED'::character varying, 'MIGRATION_ROLE_USED'::character varying, 'META_ROLE_USED'::character varying, 'VERIFIER_ROLE_USED'::character varying, 'LOG_SETTINGS_APPLIED'::character varying, 'LOG_SETTINGS_PENDING'::character varying, 'PROVISIONER_NOT_READY'::character varying, 'PLATFORM_ACCESS'::character varying])::text[])))
+(1 row)
+
+
+===== 03. Insert the three S-26 actions as app (rc=0) =====
+              set_config              
+--------------------------------------
+ a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1
+(1 row)
+
+SET
+ id |                  action                   | action_len 
+----+-------------------------------------------+------------
+  1 | RESTORE_CONTRACT_VIEW_DROP                |         26
+  2 | RESTORE_CONTRACT_VIEW_REPROVISION         |         33
+  3 | RESTORE_CONTRACT_VIEW_REPROVISION_SKIPPED |         41
+(3 rows)
+
+INSERT 0 3
+app_insert_three_rc=0
+
+===== 04. app/migrator/verifier still insert after migration =====
+              set_config              
+--------------------------------------
+ a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1
+(1 row)
+
+SET
+ id | action 
+----+--------
+  4 | ISSUE
+(1 row)
+
+INSERT 0 1
+app_insert_issue_rc=0
+SET
+ id |       action        
+----+---------------------
+  5 | MIGRATION_ROLE_USED
+(1 row)
+
+INSERT 0 1
+migrator_insert_rc=0
+SET
+ id |       action       
+----+--------------------
+  6 | VERIFIER_ROLE_USED
+(1 row)
+
+INSERT 0 1
+verifier_insert_rc=0
+
+===== 05. Negative: unknown action rejected by CHECK; append-only preserved =====
+invalid_action_rc=1
+SET
+ERROR:  new row for relation "plugin_db_audit" violates check constraint "plugin_db_audit_action_check"
+s21a08_app_update_rc=1 delete_rc=1 select_rc=0
+SET
+ERROR:  permission denied for table plugin_db_audit
+s21a08_migrator_update_rc=1 delete_rc=1 select_rc=0
+SET
+SET
+s21a08_verifier_update_rc=1 delete_rc=1 select_rc=0
+ERROR:  permission denied for table plugin_db_audit
+ERROR:  permission denied for table plugin_db_audit
+
+===== 06. Privilege matrix and stored rows =====
+        r        | ins | upd | del | seq_usage 
+-----------------+-----+-----+-----+-----------
+ s21a08_app      | t   | f   | f   | t
+ s21a08_migrator | t   | f   | f   | t
+ s21a08_verifier | t   | f   | f   | t
+(3 rows)
+
+ id |                  action                   | action_len 
+----+-------------------------------------------+------------
+  1 | RESTORE_CONTRACT_VIEW_DROP                |         26
+  2 | RESTORE_CONTRACT_VIEW_REPROVISION         |         33
+  3 | RESTORE_CONTRACT_VIEW_REPROVISION_SKIPPED |         41
+  4 | ISSUE                                     |          5
+  5 | MIGRATION_ROLE_USED                       |         19
+  6 | VERIFIER_ROLE_USED                        |         18
+(6 rows)
+
+ rows_total | rows_len41 
+------------+------------
+          6 |          1
+(1 row)
+
+
+===== 07. Fresh 0.8 DDL + migration idempotence on already-migrated shape =====
+SET
+CREATE TABLE
+RESET
+-- fresh migration run 1
+NOTICE:  constraint "plugin_db_audit_action_check" of relation "plugin_db_audit_fresh" does not exist, skipping
+BEGIN
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+COMMIT
+-- fresh migration run 1 rc=0
+-- fresh migration run 2
+BEGIN
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+COMMIT
+-- fresh migration run 2 rc=0
+ id |                  action                   | action_len 
+----+-------------------------------------------+------------
+  1 | RESTORE_CONTRACT_VIEW_REPROVISION_SKIPPED |         41
+(1 row)
+
+INSERT 0 1
+fresh_insert_len41_rc=0
+
+===== 08. Cleanup =====
+DROP DATABASE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+leftover_db=0
+leftover_role=0
+dev_db=1
+test_db=1

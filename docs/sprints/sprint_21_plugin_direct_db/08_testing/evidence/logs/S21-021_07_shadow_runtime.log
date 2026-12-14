@@ -1,0 +1,101 @@
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-09 08:01:45,332 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:postgresql://127.0.0.1:5432/openerp_s21v11 (PostgreSQL 16.16)
+2026-12-09 08:01:45,730 INFO  [org.fly.cor.int.com.DbValidate] (main) Successfully validated 64 migrations (execution time 00:00.312s)
+2026-12-09 08:01:45,780 INFO  [org.fly.cor.int.com.DbMigrate] (main) Current version of schema "public": 11.0.4
+2026-12-09 08:01:45,788 INFO  [org.fly.cor.int.com.DbMigrate] (main) Schema "public" is up to date. No migration necessary.
+2026-12-09 08:01:47,164 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 08:01:47,287 INFO  [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-0) Started gRPC server on 0.0.0.0:19090 [TLS enabled: false]
+2026-12-09 08:01:47,312 INFO  [io.qua.sch.run.SimpleScheduler] (main) No scheduled business methods found - Simple scheduler will not be started
+2026-12-09 08:01:48,727 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-09 08:01:48,910 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_00000000_catalog
+2026-12-09 08:01:48,916 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 08:01:49,460 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_815326cf_catalog
+2026-12-09 08:01:49,482 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_815326cf_catalog
+2026-12-09 08:01:50,171 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.10 applied 0 migration(s) to tenant_c35157ea_catalog
+2026-12-09 08:01:50,197 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_c35157ea_catalog
+2026-12-09 08:01:50,771 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_c35157ea_form
+2026-12-09 08:01:50,789 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_c35157ea_form
+2026-12-09 08:01:51,361 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: org-structure@1.1.3 applied 0 migration(s) to tenant_c35157ea_org_structure
+2026-12-09 08:01:51,391 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=org-structure schema=tenant_c35157ea_org_structure
+2026-12-09 08:01:51,971 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_c35157ea_workflow
+2026-12-09 08:01:51,999 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_c35157ea_workflow
+2026-12-09 08:01:52,716 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 0 migration(s) to tenant_c35157ea_employee
+2026-12-09 08:01:52,742 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_c35157ea_employee
+2026-12-09 08:01:53,294 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to tenant_815326cf_attendance
+2026-12-09 08:01:53,350 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=attendance schema=tenant_815326cf_attendance
+2026-12-09 08:01:54,205 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_815326cf_form
+2026-12-09 08:01:54,240 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_815326cf_form
+2026-12-09 08:01:54,994 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_815326cf_workflow
+2026-12-09 08:01:55,024 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_815326cf_workflow
+2026-12-09 08:01:55,872 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: document-template@1.0.0 applied 0 migration(s) to tenant_815326cf_document_template
+2026-12-09 08:01:55,911 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=document-template schema=tenant_815326cf_document_template
+2026-12-09 08:01:56,794 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: in-app-notification@1.0.10 applied 0 migration(s) to tenant_815326cf_in_app_notification
+2026-12-09 08:01:56,823 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=in-app-notification schema=tenant_815326cf_in_app_notification
+2026-12-09 08:01:57,661 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: office-webapp@1.0.0 applied 0 migration(s) to tenant_815326cf_office_webapp
+2026-12-09 08:01:57,688 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=office-webapp schema=tenant_815326cf_office_webapp
+2026-12-09 08:01:58,528 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: org-structure@1.1.3 applied 0 migration(s) to tenant_815326cf_org_structure
+2026-12-09 08:01:58,562 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=org-structure schema=tenant_815326cf_org_structure
+2026-12-09 08:02:00,191 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 0 migration(s) to tenant_815326cf_employee
+2026-12-09 08:02:00,236 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_815326cf_employee
+2026-12-09 08:02:00,274 ERROR [com.vn9.ope.mod.dep.ser.DeploymentStateService] (main) DEPLOYMENT_MODE_CONFIG_MISMATCH db=SAAS configured=SINGLE_COMPANY; keeping installed mode
+2026-12-09 08:02:00,382 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job registered (interval=10s)
+2026-12-09 08:02:00,494 DEBUG [com.vn9.ope.plu.sdk.dat.PluginDataAccessRouter] (main) Plugin data access tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=core mode=SHADOW_READ
+2026-12-09 08:02:00,539 INFO  [io.ope.api.GlobalOpenTelemetry] (main) AutoConfiguredOpenTelemetrySdk found on classpath but automatic configuration is disabled. To enable, run your JVM with -Dotel.java.global-autoconfigure.enabled=true
+2026-12-09 08:02:02,662 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (executor-thread-1) plugin-data gRPC failure: PLUGIN_DATA_PLUGIN_NOT_INSTALLED
+2026-12-09 08:02:02,696 WARN  [com.vn9.ope.plu.sdk.dat.PluginDataGatewayTransport] (main) Plugin data gateway call failed query=catalog.types.system status=FAILED_PRECONDITION code=PLUGIN_DATA_PLUGIN_NOT_INSTALLED
+2026-12-09 08:02:02,697 ERROR [com.vn9.ope.plu.cat.ser.CatalogAdminUnitSeeder] (main) Catalog admin-unit seed failed (continuing startup): Plugin data gateway request failed
+2026-12-09 08:02:02,877 WARN  [com.vn9.ope.mod.plu.dat.TenantDatasourceService] (main) Plugin role backfill failed for schema public: ERROR: role "public_app" does not exist
+2026-12-09 08:02:04,353 INFO  [com.vn9.ope.mod.plu.run.PluginRoleBackfillJob] (main) PLUGIN_ROLE_BACKFILL tenants=16
+2026-12-09 08:02:05,115 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 08:02:05,376 DEBUG [com.vn9.ope.plu.sdk.dat.PluginDataAccessRouter] (main) Plugin data access tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=core mode=SHADOW_READ
+2026-12-09 08:02:05,391 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (executor-thread-1) plugin-data gRPC failure: PLUGIN_DATA_PLUGIN_NOT_INSTALLED
+2026-12-09 08:02:05,394 WARN  [com.vn9.ope.plu.sdk.dat.PluginDataGatewayTransport] (main) Plugin data gateway call failed query=catalog.types.visible status=FAILED_PRECONDITION code=PLUGIN_DATA_PLUGIN_NOT_INSTALLED
+2026-12-09 08:02:05,394 ERROR [com.vn9.ope.plu.cat.ser.CatalogTenantSeeder] (main) Catalog tenant seed failed (continuing startup): Plugin data gateway request failed
+2026-12-09 08:02:06,353 DEBUG [com.vn9.ope.cor.reg.ApplicationIndexProducer] (main) Entity Registry: Jandex index built from file:/C:%5CUsers%5CMinh%5CAppData%5CLocal%5CTemp%5Cs21-v11-runtime%5Cdeployments%5Conprem%5Cbackend-bundle%5Ctarget%5Cquarkus-app%5Clib%5Cmain%5Ccom.vn9melody.openerp.openerp-backend-1.0.0-SNAPSHOT-lib.jar (820 classes)
+2026-12-09 08:02:06,377 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core.CoreSampleRecord -> core_sample_records (postgres)
+2026-12-09 08:02:06,383 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.PasswordResetToken -> password_reset_tokens (postgres)
+2026-12-09 08:02:06,387 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Permission -> permissions (postgres)
+2026-12-09 08:02:06,391 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Role -> roles (postgres)
+2026-12-09 08:02:06,396 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RoleDataPolicy -> role_data_policies (postgres)
+2026-12-09 08:02:06,400 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RolePermission -> role_permissions (postgres)
+2026-12-09 08:02:06,403 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Tenant -> tenants (postgres)
+2026-12-09 08:02:06,407 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.User -> users (postgres)
+2026-12-09 08:02:06,410 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserCredential -> user_credentials (postgres)
+2026-12-09 08:02:06,413 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserProfile -> user_profiles (postgres)
+2026-12-09 08:02:06,418 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserRole -> user_roles (postgres)
+2026-12-09 08:02:06,424 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTenant -> user_tenants (postgres)
+2026-12-09 08:02:06,427 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTwoFactor -> user_two_factor (postgres)
+2026-12-09 08:02:06,431 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformAuditLog -> platform_audit_logs (postgres)
+2026-12-09 08:02:06,434 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformImpersonationLog -> platform_impersonation_logs (postgres)
+2026-12-09 08:02:06,437 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformSuperAdmin -> platform_super_admins (postgres)
+2026-12-09 08:02:06,440 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCatalog -> plugin_catalog (postgres)
+2026-12-09 08:02:06,443 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCredential -> plugin_credentials (postgres)
+2026-12-09 08:02:06,446 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginUiSlot -> plugin_ui_slots (postgres)
+2026-12-09 08:02:06,449 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginVersion -> plugin_versions (postgres)
+2026-12-09 08:02:06,451 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.TenantPlugin -> tenant_plugins (postgres)
+2026-12-09 08:02:07,339 INFO  [com.vn9.ope.mod.plu.run.OnpremPluginCatalogSeeder] (main) PLUGIN_CATALOG_SEED_OK bundle=1.0.0-s21drill plugins=9 core=1.0.0
+2026-12-09 08:02:07,341 INFO  [com.vn9.ope.mod.pla.ser.AuditMaintenanceJob] (main) Audit partition/retention timers registered
+2026-12-09 08:02:07,430 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-09 08:02:07,497 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job registered (interval=60s)
+2026-12-09 08:02:07,506 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-09 08:02:07,510 INFO  [com.vn9.ope.mod.eve.ser.PluginEventRelayJob] (main) Plugin event hub relay timer registered
+2026-12-09 08:02:07,512 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 08:02:07,516 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 08:02:07,522 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 08:02:07,605 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 08:02:07,675 INFO  [io.quarkus] (main) openerp-backend-onprem 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.15.1) started in 33.434s. Listening on: http://127.0.0.1:18088
+2026-12-09 08:02:07,676 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-09 08:02:07,676 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, flyway, grpc-server, hibernate-orm, hibernate-orm-panache, hibernate-validator, jdbc-postgresql, kafka-client, mailer, micrometer, narayana-jta, opentelemetry, qute, redis-client, rest, rest-jackson, scheduler, security, smallrye-context-propagation, smallrye-health, smallrye-jwt, smallrye-openapi, swagger-ui, vertx]
+2026-12-09 08:02:16,506 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-3) INPROCESS_GATE plugin=employee tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 target=api/v1/employee/employees
+2026-12-09 08:02:17,084 DEBUG [com.vn9.ope.plu.sdk.dat.PluginDataAccessRouter] (executor-thread-1) Plugin data access tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=core mode=SHADOW_READ
+2026-12-09 08:02:17,210 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (executor-thread-3) Plugin data descriptors: loaded 65 queries for employee@1.2.2
+2026-12-09 08:02:17,260 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataExecutor] (executor-thread-3) plugin-data READ employee tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 query=employee.list rows=1 total=1 durationMs=11 requestId=5093a38b-671a-4090-90fe-da762f711f3e trace_id=00000000000000000000000000000000
+2026-12-09 08:02:17,294 WARN  [com.vn9.ope.plu.sdk.dat.ShadowPluginDataAccess] (executor-thread-1) Plugin DB shadow read fell back to gateway query=employee.list tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=core code=PLUGIN_DATA_PROTOCOL_RETIRED
+2026-12-09 08:02:27,392 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-4) INPROCESS_GATE plugin=catalog tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 target=api/v1/catalog/types
+2026-12-09 08:02:27,416 DEBUG [com.vn9.ope.plu.sdk.dat.PluginDataAccessRouter] (executor-thread-1) Plugin data access tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=core mode=SHADOW_READ
+2026-12-09 08:02:27,447 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (executor-thread-3) Plugin data descriptors: loaded 81 queries for catalog@1.0.0
+2026-12-09 08:02:27,475 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataExecutor] (executor-thread-3) plugin-data READ catalog tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 query=catalog.types.visible rows=12 total=12 durationMs=20 requestId=5318badf-948d-4c5e-a5e0-c2b267074c54 trace_id=00000000000000000000000000000000
+2026-12-09 08:02:27,493 WARN  [com.vn9.ope.plu.sdk.dat.ShadowPluginDataAccess] (executor-thread-1) Plugin DB shadow read fell back to gateway query=catalog.types.visible tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=core code=PLUGIN_DATA_PROTOCOL_RETIRED

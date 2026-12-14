@@ -1,0 +1,60 @@
+=== QA 1.6 upgrade retest (BUG-329) 2026-12-14 ===
+Baseline     : bd8b9f4b6989b26ebf32659e6e67138d3133d8bd + working tree W9 (HANDOFF-S21-039)
+Source       : openerp_s21v11r2 -> clone openerp_qa_s21_16_upgrade (0 connection)
+Environment  : PostgreSQL 16.16 real (docker openerp-postgres-primary); no H2/mock; no git commit
+
+NOTE: this log was re-assembled from the actual command outputs at 13:07 to label pre/post
+      state correctly. The PRE-state block is the output captured at 12:42:23 BEFORE the boot.
+      The POST-state block is the output captured after the successful boot.
+
+--- PRE-state (captured 2026-12-14T12:42:23+07:00, before boot) ---
+--- legacy history on clone ---
+1.0.0|sha256:bb0b917489a69c57d6bda7664dc694e3bd7493c9f9163b85c5e0009d5fd6f3e2
+1.0.1|sha256:28ef372dac8d552306a71c6cd39440d01e1499f2571d83f178987eb49de1dbda
+--- policies on clone (total|op_plugin_tenant|legacy_guc) ---
+16|0|16
+--- template rows (tenant|total|active) ---
+815326cf-1a59-4c18-bb70-605399d6c6d8|6|3
+
+--- Boot attempt #1 (12:44:58) ---
+Exited 1 before Quarkus start: QA env lacked OPENERP_SECURITY_AES_KEY /
+OPENERP_PLUGIN_DB_BACKUP_ROOT / OPENERP_PLUGIN_DB_RESTORE_DRILL_DATABASE.
+Operational QA environment issue, not a product defect; values were supplied for attempt #2.
+
+--- Boot attempt #2 (12:51, successful) ---
+Command:
+  QUARKUS_PROFILE=dev QUARKUS_FLYWAY_OUT_OF_ORDER=true
+  QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://127.0.0.1:5432/openerp_qa_s21_16_upgrade
+  QUARKUS_DATASOURCE_READ_JDBC_URL=.../openerp_qa_s21_16_upgrade
+  QUARKUS_HTTP_PORT=18091 QUARKUS_GRPC_SERVER_PORT=19091 QUARKUS_REDIS_DATABASE=5
+  OPENERP_PLUGIN_RUNTIME_MODE=inprocess
+  OPENERP_PLUGIN_BUNDLE_MANIFEST=.../08_testing/evidence/S21-040_onprem-bundle.json
+  OPENERP_SECURITY_AES_KEY=... OPENERP_PLUGIN_DB_BACKUP_ROOT=... OPENERP_PLUGIN_DB_RESTORE_DRILL_DATABASE=...
+  java -jar src/backend/target/quarkus-app/quarkus-run.jar
+
+Key lines:
+2026-12-14 12:51:28,704 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:postgresql://127.0.0.1:5432/openerp_qa_s21_16_upgrade (PostgreSQL 16.16)
+2026-12-14 12:51:29,280 INFO  [org.fly.cor.int.com.DbMigrate] (main) Successfully applied 1 migration to schema "public", now at version v11.0.5 (execution time 00:00.069s)
+2026-12-14 12:51:31,918 INFO  [com.vn9.ope.mod.plu.run.OnpremPluginCatalogSeeder] (main) PLUGIN_CATALOG_SEED_OK bundle=1.0.0 plugins=9 core=1.0.0
+2026-12-14 12:51:36,883 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: document-template@1.0.0 applied 1 migration(s) to tenant_815326cf_document_template
+2026-12-14 12:51:36,900 INFO  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema ready: document-template@1.0.0 tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 schema=tenant_815326cf_document_template (1 migration(s))
+2026-12-14 12:51:39,694 INFO  [io.quarkus] (main) openerp-backend 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.15.1) started in 17.059s. Listening on: http://0.0.0.0:18091
+PLUGIN_MIGRATION_CHECKSUM_MISMATCH count = 0
+PluginSchemaBootstrap skipped document-template count = 0
+
+--- POST-state (after successful boot) ---
+--- history after upgrade ---
+1.0.0|sha256:bb0b917489a69c57d6bda7664dc694e3bd7493c9f9163b85c5e0009d5fd6f3e2
+1.0.1|sha256:28ef372dac8d552306a71c6cd39440d01e1499f2571d83f178987eb49de1dbda
+1.0.2|sha256:34eaa4925d8fc1be366690b5d3f12d764f1a5b10458f072cf70b60e3fd3dc764
+--- policies after upgrade (total|op_plugin_tenant|legacy_guc) ---
+16|16|0
+--- plugin_versions manifest refreshed for document-template 1.0.0 ---
+["1.0.0", "1.0.1", "1.0.2"]
+1.0.1 checksum = "sha256:28ef372dac8d552306a71c6cd39440d01e1499f2571d83f178987eb49de1dbda"
+1.0.2 checksum = "sha256:34eaa4925d8fc1be366690b5d3f12d764f1a5b10458f072cf70b60e3fd3dc764"
+--- Flyway V11.0.5 on clone ---
+11.0.5|true
+
+--- Cleanup ---
+clone database openerp_qa_s21_16_upgrade dropped after evidence capture.

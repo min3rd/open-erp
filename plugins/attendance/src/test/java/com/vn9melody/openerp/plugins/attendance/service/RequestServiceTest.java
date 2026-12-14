@@ -39,6 +39,9 @@ class RequestServiceTest {
         final List<Map<String, Object>> leaveTypes = new ArrayList<>();
 
         @Override
+        public PluginQueryResult query(String queryId, Map<String, ?> params) { return query(queryId, params, false, null); }
+
+        @Override
         public PluginQueryResult query(String queryId, Map<String, ?> params, boolean primary, String idempotencyKey) {
             if ("attendance.request_type.list".equals(queryId)) return new PluginQueryResult(types, types.size(), 0);
             if ("attendance.request_type.get_by_id".equals(queryId)) {

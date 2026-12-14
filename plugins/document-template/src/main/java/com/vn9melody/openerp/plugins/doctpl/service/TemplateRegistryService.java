@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentTemplateErrorCode;
 import com.vn9melody.openerp.plugins.doctpl.dto.DocumentTemplateDtos;
@@ -65,7 +66,7 @@ public class TemplateRegistryService {
     public PagedData<DocumentTemplateDtos.TemplateSummaryDto> list(String module, String entityType,
             String scopeLevel, UUID branchId, String lang, String status, String search,
             int page, int size) {
-        List<Map<String, Object>> rows = client.query("doctpl.template.list",
+        List<Map<String, Object>> rows = query("doctpl.template.list",
                 Map.of("size", 500)).rows();
         String term = search == null ? "" : search.trim().toLowerCase(Locale.ROOT);
         List<Map<String, Object>> filtered = rows.stream()
@@ -91,7 +92,7 @@ public class TemplateRegistryService {
 
     public DocumentTemplateDtos.TemplateDetailDto detail(UUID templateId, UUID versionId) {
         Map<String, Object> template = loadTemplate(templateId);
-        List<Map<String, Object>> versions = client.query("doctpl.version.list",
+        List<Map<String, Object>> versions = query("doctpl.version.list",
                 Map.of("template_id", templateId, "size", 200)).rows();
         List<DocumentTemplateDtos.TemplateVersionDto> dtos = versions.stream().map(this::versionDto).toList();
         List<DocumentTemplateDtos.TemplateVersionDto> overrides = List.of();
@@ -99,7 +100,7 @@ public class TemplateRegistryService {
         if (parentId != null) {
             try {
                 Map<String, Object> parent = loadTemplate(UUID.fromString(parentId));
-                overrides = client.query("doctpl.version.list",
+                overrides = query("doctpl.version.list",
                         Map.of("template_id", parent.get("id"), "size", 200)).rows().stream()
                         .map(this::versionDto).toList();
             } catch (ApiException ignored) {
@@ -112,7 +113,7 @@ public class TemplateRegistryService {
 
     public DocumentTemplateDtos.ResolvedTemplateDto resolve(String entityType, String templateCode,
             UUID branchId, String lang) {
-        List<Map<String, Object>> rows = client.query("doctpl.template.list", Map.of("size", 500)).rows();
+        List<Map<String, Object>> rows = query("doctpl.template.list", Map.of("size", 500)).rows();
         List<Map<String, Object>> candidates = rows.stream()
                 .filter(row -> "ACTIVE".equalsIgnoreCase(Rows.str(row, "status")))
                 .filter(row -> entityType == null || entityType.isBlank() || entityType.equals(Rows.str(row, "entity_type")))
@@ -142,7 +143,7 @@ public class TemplateRegistryService {
     }
 
     public Map<String, Object> loadTemplate(UUID templateId) {
-        var rows = client.query("doctpl.template.get", Map.of("id", templateId)).rows();
+        var rows = query("doctpl.template.get", Map.of("id", templateId)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, DocumentTemplateErrorCode.TEMPLATE_NOT_FOUND, "Template was not found");
         }
@@ -150,7 +151,7 @@ public class TemplateRegistryService {
     }
 
     public Map<String, Object> loadVersion(UUID versionId) {
-        var rows = client.query("doctpl.version.get", Map.of("id", versionId)).rows();
+        var rows = query("doctpl.version.get", Map.of("id", versionId)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, DocumentTemplateErrorCode.VERSION_NOT_FOUND, "Template version was not found");
         }
@@ -159,7 +160,7 @@ public class TemplateRegistryService {
 
     public Map<String, Object> activeVersion(Map<String, Object> template, boolean requirePublished) {
         String versionId = Rows.str(template, "active_version_id");
-        List<Map<String, Object>> versions = client.query("doctpl.version.list",
+        List<Map<String, Object>> versions = query("doctpl.version.list",
                 Map.of("template_id", template.get("id"), "size", 200)).rows();
         Map<String, Object> version = null;
         if (versionId != null) {
@@ -217,7 +218,7 @@ public class TemplateRegistryService {
         params.put("status", "ACTIVE");
         params.put("created_by", context.userId());
         params.put("updated_at", OffsetDateTime.now());
-        var created = client.write("doctpl.template.insert", params).first();
+        var created = write("doctpl.template.insert", params).first();
         UUID templateId = UUID.fromString(String.valueOf(created.get("id")));
         Map<String, Object> version = insertVersion(templateId, 1, defaultLayout(paper, request.name()),
                 defaultPaperConfig(paper), defaultWatermarkPolicy(), null, "Khởi tạo mẫu");
@@ -239,7 +240,7 @@ public class TemplateRegistryService {
                 : Rows.str(template, "paper_preset"));
         params.put("form_id", request.formId());
         params.put("updated_at", OffsetDateTime.now());
-        client.write("doctpl.template.update", params);
+        write("doctpl.template.update", params);
         return detail(templateId, null);
     }
 
@@ -277,7 +278,7 @@ public class TemplateRegistryService {
         params.put("status", "ACTIVE");
         params.put("created_by", context.userId());
         params.put("updated_at", OffsetDateTime.now());
-        var created = client.write("doctpl.template.insert", params).first();
+        var created = write("doctpl.template.insert", params).first();
         UUID targetId = UUID.fromString(String.valueOf(created.get("id")));
         Map<String, Object> sourceVersion = activeVersion(source, false);
         Map<String, Object> cloned = insertVersion(targetId, 1,
@@ -299,7 +300,7 @@ public class TemplateRegistryService {
             copy.put("status", "VALIDATED");
             copy.put("created_by", context.userId());
             copy.put("updated_at", OffsetDateTime.now());
-            client.write("doctpl.datasource.insert", copy);
+            write("doctpl.datasource.insert", copy);
         }
         updateActiveVersion(targetId, targetVersionId);
         return detail(targetId, null);
@@ -309,7 +310,7 @@ public class TemplateRegistryService {
             DocumentTemplateDtos.CreateVersionRequest request) {
         Map<String, Object> template = loadTemplate(templateId);
         requireSystemMutable(template);
-        List<Map<String, Object>> versions = client.query("doctpl.version.list",
+        List<Map<String, Object>> versions = query("doctpl.version.list",
                 Map.of("template_id", templateId, "size", 200)).rows();
         int next = versions.stream().mapToInt(row -> Rows.integer(row, "version_number", 0)).max().orElse(0) + 1;
         Map<String, Object> base = null;
@@ -331,7 +332,7 @@ public class TemplateRegistryService {
         UUID versionId = UUID.fromString(String.valueOf(version.get("id")));
         if (base != null) {
             String baseId = Rows.str(base, "id");
-            List<Map<String, Object>> sources = client.query("doctpl.datasource.list",
+            List<Map<String, Object>> sources = query("doctpl.datasource.list",
                     Map.of("template_version_id", UUID.fromString(baseId), "size", 200)).rows();
             for (Map<String, Object> row : sources) {
                 Map<String, Object> copy = new LinkedHashMap<>(row);
@@ -343,7 +344,7 @@ public class TemplateRegistryService {
                 copy.put("status", "VALIDATED");
                 copy.put("created_by", context.userId());
                 copy.put("updated_at", OffsetDateTime.now());
-                client.write("doctpl.datasource.insert", copy);
+                write("doctpl.datasource.insert", copy);
             }
         }
         return versionDto(loadVersion(versionId));
@@ -363,7 +364,7 @@ public class TemplateRegistryService {
         if (request.validationErrors() != null) params.put("validation_errors", request.validationErrors().toString());
         if (request.changeNote() != null) params.put("change_note", request.changeNote());
         params.put("updated_at", OffsetDateTime.now());
-        client.write("doctpl.version.update", params);
+        write("doctpl.version.update", params);
         return versionDto(loadVersion(versionId));
     }
 
@@ -403,7 +404,7 @@ public class TemplateRegistryService {
         params.put("merge_fields_used", Json.write(usedTags(text)));
         params.put("change_note", changeNote);
         params.put("updated_at", OffsetDateTime.now());
-        client.write("doctpl.version.update", params);
+        write("doctpl.version.update", params);
         recordDiff(template, version, "Office template uploaded: " + blob.sha256());
         return new DocumentTemplateDtos.TemplateUploadResultDto(true, blob.sha256(), diagnostics,
                 null, null, format);
@@ -472,7 +473,7 @@ public class TemplateRegistryService {
         params.put("merge_fields_used", Json.write(used));
         params.put("validation_errors", Json.write(plan.diagnostics()));
         params.put("updated_at", OffsetDateTime.now());
-        client.write("doctpl.version.update", params);
+        write("doctpl.version.update", params);
         return new DocumentTemplateDtos.TemplateValidationDto(valid, unresolved, List.of(),
                 plan.diagnostics(), OffsetDateTime.now(), plan.planHash());
     }
@@ -484,7 +485,7 @@ public class TemplateRegistryService {
         params.put("id", versionId);
         params.put("version_status", TemplateVersionStatus.PENDING_APPROVAL.name());
         params.put("updated_at", OffsetDateTime.now());
-        client.write("doctpl.version.update", params);
+        write("doctpl.version.update", params);
         UUID logId = insertApprovalLog("TEMPLATE_VERSION", versionId, "SUBMIT",
                 context.userId(), null, comment);
         return new DocumentTemplateDtos.ApprovalActionDto(
@@ -512,7 +513,7 @@ public class TemplateRegistryService {
         params.put("published_at", approve ? OffsetDateTime.now() : null);
         params.put("is_locked_immutable", approve);
         params.put("updated_at", OffsetDateTime.now());
-        client.write("doctpl.version.update", params);
+        write("doctpl.version.update", params);
         if (approve) {
             updateActiveVersion(Rows.uuid(version, "template_id"), versionId);
         }
@@ -538,7 +539,7 @@ public class TemplateRegistryService {
         params.put("version_status", "ARCHIVED");
         params.put("change_note", reason);
         params.put("updated_at", OffsetDateTime.now());
-        client.write("doctpl.version.update", params);
+        write("doctpl.version.update", params);
         insertApprovalLog("TEMPLATE_VERSION", versionId, "ARCHIVE", context.userId(), null, reason);
         return versionDto(loadVersion(versionId));
     }
@@ -557,7 +558,7 @@ public class TemplateRegistryService {
         params.put("active_version_id", Rows.uuid(template, "active_version_id"));
         params.put("status", "ARCHIVED");
         params.put("updated_at", OffsetDateTime.now());
-        client.write("doctpl.template.update", params);
+        write("doctpl.template.update", params);
         return detail(templateId, null);
     }
 
@@ -650,7 +651,7 @@ public class TemplateRegistryService {
         params.put("is_system_readonly", false);
         params.put("created_by", context.userId());
         params.put("updated_at", OffsetDateTime.now());
-        return client.write("doctpl.version.insert", params).first();
+        return write("doctpl.version.insert", params).first();
     }
 
     private void updateActiveVersion(UUID templateId, UUID versionId) {
@@ -665,7 +666,7 @@ public class TemplateRegistryService {
         params.put("paper_preset", Rows.str(template, "paper_preset"));
         params.put("active_version_id", versionId);
         params.put("updated_at", OffsetDateTime.now());
-        client.write("doctpl.template.update", params);
+        write("doctpl.template.update", params);
     }
 
     private UUID insertApprovalLog(String targetType, UUID targetId, String action, UUID maker,
@@ -678,7 +679,7 @@ public class TemplateRegistryService {
         params.put("maker_user_id", maker == null ? UUID.fromString("00000000-0000-0000-0000-000000000000") : maker);
         params.put("checker_user_id", checker);
         params.put("comment", comment);
-        return Rows.uuid(client.write("doctpl.approval.insert", params).first(), "id");
+        return Rows.uuid(write("doctpl.approval.insert", params).first(), "id");
     }
 
     private void recordDiff(Map<String, Object> template, Map<String, Object> version, String note) {
@@ -693,14 +694,14 @@ public class TemplateRegistryService {
             params.put("before_blob_sha256", null);
             params.put("after_blob_sha256", Rows.str(version, "source_sha256"));
             params.put("actor_id", context.userId());
-            client.write("doctpl.diff.insert", params);
+            write("doctpl.diff.insert", params);
         } catch (Exception e) {
             LOG.debugf("Cannot record template diff: %s", e.getMessage());
         }
     }
 
     private void requireUnique(String code, TemplateScopeLevel scope, UUID branchId, String lang) {
-        List<Map<String, Object>> rows = client.query("doctpl.template.list", Map.of("size", 500)).rows();
+        List<Map<String, Object>> rows = query("doctpl.template.list", Map.of("size", 500)).rows();
         boolean exists = rows.stream().anyMatch(row ->
                 "ACTIVE".equalsIgnoreCase(Rows.str(row, "status"))
                         && code.equals(Rows.str(row, "template_code"))
@@ -741,7 +742,7 @@ public class TemplateRegistryService {
 
     private boolean tenantPolicyRelaxed() {
         try {
-            var rows = client.query("doctpl.policy.list", Map.of("size", 1)).rows();
+            var rows = query("doctpl.policy.list", Map.of("size", 1)).rows();
             return !rows.isEmpty()
                     && "RELAXED_SINGLE_APPROVER".equalsIgnoreCase(Rows.str(rows.get(0), "sod_mode"));
         } catch (Exception e) {
@@ -963,7 +964,7 @@ public class TemplateRegistryService {
 
     private List<MergedContextSource> loadSourceRows(UUID versionId, UUID templateId) {
         List<MergedContextSource> result = new ArrayList<>();
-        for (Map<String, Object> row : client.query("doctpl.datasource.list",
+        for (Map<String, Object> row : query("doctpl.datasource.list",
                 Map.of("template_version_id", versionId, "size", 200)).rows()) {
             result.add(new MergedContextSource(row));
         }
@@ -976,5 +977,13 @@ public class TemplateRegistryService {
         return List.of("TEMPLATE_MANAGE", "VISUAL_STUDIO", "DATA_SOURCE_DESIGNER", "LIVE_PREVIEW",
                 "PDF_EXPORT", "DOCX_EXPORT", "XLSX_EXPORT", "EMAIL_MERGE", "PRINT_COUNTER",
                 "QR_VERIFY", "AUDIT_LINEAGE");
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
     }
 }

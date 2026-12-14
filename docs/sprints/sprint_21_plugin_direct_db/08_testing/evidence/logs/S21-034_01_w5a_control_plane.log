@@ -1,0 +1,46 @@
+# S21-034 W5-A control plane (phase 1)
+started_at=2026-12-14T03:26:39.502Z
+health_live=true wait_ms=79
+tenant_login http=200 code=AUTH_LOGIN_SUCCESS token=present session_id=present
+platform_admin_row=integration@example.com role=SUPER_ADMIN must_change_password=false
+platform_login http=200 code=AUTH_LOGIN_SUCCESS token=present role=SUPER_ADMIN
+platform_plugin_list http=200 code=PLATFORM_PLUGIN_LIST_SUCCESS items=13
+
+## Credential issue (internal API, plugin service token)
+
+plugin	http	code
+catalog	200	PLUGIN_DB_CONNECTION_ISSUED
+org-structure	200	PLUGIN_DB_CONNECTION_ISSUED
+employee	200	PLUGIN_DB_CONNECTION_ISSUED
+form	200	PLUGIN_DB_CONNECTION_ISSUED
+workflow	200	PLUGIN_DB_CONNECTION_ISSUED
+attendance	200	PLUGIN_DB_CONNECTION_ISSUED
+document-template	200	PLUGIN_DB_CONNECTION_ISSUED
+in-app-notification	200	PLUGIN_DB_CONNECTION_ISSUED
+office-webapp	200	PLUGIN_DB_CONNECTION_ISSUED
+
+bindings_dba_applied=9/9 wait_ms=210
+
+## Credential activation retry after DBA settings APPLIED
+plugin	http	code
+catalog	200	PLUGIN_DB_CONNECTION_ISSUED
+org-structure	200	PLUGIN_DB_CONNECTION_ISSUED
+employee	200	PLUGIN_DB_CONNECTION_ISSUED
+form	200	PLUGIN_DB_CONNECTION_ISSUED
+workflow	200	PLUGIN_DB_CONNECTION_ISSUED
+attendance	200	PLUGIN_DB_CONNECTION_ISSUED
+document-template	200	PLUGIN_DB_CONNECTION_ISSUED
+in-app-notification	200	PLUGIN_DB_CONNECTION_ISSUED
+office-webapp	200	PLUGIN_DB_CONNECTION_ISSUED
+
+bindings_active_applied=9/9
+plugin|binding_status|settings_status|credential_status
+attendance|ACTIVE|APPLIED|ACTIVE
+catalog|ACTIVE|APPLIED|ACTIVE
+document-template|ACTIVE|APPLIED|ACTIVE
+employee|ACTIVE|APPLIED|ACTIVE
+form|ACTIVE|APPLIED|ACTIVE
+in-app-notification|ACTIVE|APPLIED|ACTIVE
+office-webapp|ACTIVE|APPLIED|ACTIVE
+org-structure|ACTIVE|APPLIED|ACTIVE
+workflow|ACTIVE|APPLIED|ACTIVE

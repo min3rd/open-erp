@@ -1,7 +1,10 @@
 package com.vn9melody.openerp.modules.plugin.resource;
 
+import com.vn9melody.openerp.core.api.ApiException;
 import com.vn9melody.openerp.core.context.SecurityContextService;
 import com.vn9melody.openerp.core.context.UserSecurityContext;
+import com.vn9melody.openerp.modules.plugin.api.PluginErrorCode;
+import com.vn9melody.openerp.modules.plugin.runtime.PluginInternalCommandPaths;
 import com.vn9melody.openerp.modules.plugin.service.PluginRuntimeGatewayService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.DELETE;
@@ -75,6 +78,14 @@ public class PluginRuntimeGatewayResource {
     }
 
     private Response forward(String pluginKey, String method, String path, String contentType, byte[] body) {
+        // HANDOFF-S21-026 M-10: dispatch-only command paths (and unsafe
+        // traversal/double-slash shapes) are rejected before any auth, token
+        // lookup, asset shortcut or ledger access. Only the Core dispatcher may
+        // reach the target applier, through forwardInternalCommand.
+        if (PluginInternalCommandPaths.isForbidden(pluginKey, path)) {
+            throw new ApiException(403, PluginErrorCode.PLUGIN_RUNTIME_PATH_FORBIDDEN,
+                    "The internal command path is dispatch-only");
+        }
         String pluginToken = uriInfo.getQueryParameters().getFirst("plugin_token");
         if (pluginToken == null || pluginToken.isBlank()) {
             pluginToken = httpHeaders.getHeaderString("X-Plugin-Token");

@@ -2,6 +2,8 @@
 
 > Phạm vi: hạ tầng và cấu hình cần thiết để vận hành Plugin Manager ở Local, Docker và Kubernetes.
 > Liên quan: [DES-03-DB](../sprints/sprint_03_plugin_manager/06_designs/database/PLUGIN_MANAGER_DATABASE_SCHEMA.md), [DES-03-API](../sprints/sprint_03_plugin_manager/06_designs/api/PLUGIN_MANAGER_API_SPEC.md).
+>
+> **Sprint 21 (In Review):** plugin direct DB dùng hạ tầng/role/runbook riêng. Guide này giữ mô hình zero-DB/Gateway cho Sprint 03–20 và dual-mode; khi triển khai direct DB, đọc [plugin_db_direct_access_deployment_guide.md](plugin_db_direct_access_deployment_guide.md) trước. UI Sprint 21 là N/A có lý do (không có màn hình connection/backup/restore).
 
 > **Sprint 06:** plugin UI dùng Web Component/Module Federation, không còn iframe. Entry `/plugins-runtime/<key>/main.js` được proxy qua `/api/v1/plugins/runtime/<key>/...`; Core mount custom element theo `ui_manifest.screens/contributions`. Khi nâng version catalog phải build image mới (dev: `open-erp/catalog:1.0.9`) và cập nhật `plugin_versions.distribution.image_ref` trước khi upgrade tenant.
 
@@ -118,9 +120,9 @@ docker ps --filter label=app=open-erp-plugin
 | `PLUGIN_ARTIFACT_NOT_OWNED` | Artifact thuộc tenant khác | Upload lại bundle ở tenant hiện tại |
 | `PLUGIN_REGISTRY_AUTH_FAILED` | Credential sai/hết hạn | Cập nhật credential và bấm "Kiểm tra kết nối" |
 
-## 9. Plugin Data Gateway: Zero-DB & mTLS
+## 9. Plugin Data Gateway: Zero-DB & mTLS (legacy/dual-mode)
 
-Plugin không còn datasource/Flyway/EntityManager. Core sở hữu schema và thực thi mọi truy vấn qua gRPC `:9090`.
+Plugin zero-DB không có datasource/Flyway/EntityManager. Core sở hữu schema và thực thi mọi truy vấn qua gRPC `:9090`. Sprint 21 chuyển dần plugin sang direct DB; Gateway/gRPC/Proxy được giữ trong giai đoạn dual-mode và sẽ retire theo ADR-S21-003 khi không còn consumer. Với tenant/plugin bật `DIRECT`, data plane đi thẳng tới PostgreSQL theo [plugin_db_direct_access_deployment_guide.md](plugin_db_direct_access_deployment_guide.md), không qua gateway.
 
 **Core (backend)**
 
@@ -141,3 +143,30 @@ openerp.plugin.migrations.dir=/deploy/plugin-migrations
 
 - Env do core inject: `PLUGIN_DATA_GATEWAY_URL=https://...`, `PLUGIN_DATA_TLS_CA/CERT/KEY`, `PLUGIN_SCOPE`; **không** inject `TENANT_ID`/`PLUGIN_SERVICE_TOKEN` cố định. Service token được gateway mint theo từng request và gửi qua header `X-Plugin-Service-Token`; system scope dùng token `SYSTEM` + cert `system-client`.
 - Schema do core tạo + migrate lúc khởi động/install từ `plugins/catalog/migrations` hoặc artifact bundle; plugin chỉ khai báo `migrations` (file + SHA-256) trong `plugin.json`.
+
+## 10. Sprint 21 — Plugin DB Direct Access (In Review)
+
+Tóm tắt hạ tầng cần bổ sung khi bật direct DB; chi tiết lệnh/kiểm chứng nằm trong [plugin_db_direct_access_deployment_guide.md](plugin_db_direct_access_deployment_guide.md).
+
+| Hạng mục | Yêu cầu |
+| :--- | :--- |
+| Thứ tự bootstrap | PostgreSQL 16 → role nền → PgBouncer → MinIO → Vault → replica/DEDICATED → Prometheus/alert; chi tiết tại [deployment guide mục 1.1](plugin_db_direct_access_deployment_guide.md) |
+| Role bootstrap | DBA chạy `docker/postgres/init/04-create-plugin-db-roles.sql` (hoặc nội dung tương đương) trước migration Core: `openerp_meta`, `openerp_migrator`, `openerp_control`, `openerp_provisioner` (login duy nhất), `openerp_verifier`; membership PG16 `INHERIT FALSE, SET TRUE` |
+| GUC SUSET | DBA/superuser set `log_statement='all'` (pdb/pbk/prs), `log_parameter_max_length=0`, `log_min_duration_statement=-1`; `openerp_provisioner` dùng `log_statement='ddl'`, `search_path=pg_catalog`. Core/`openerp_control` không set SUSET |
+| Database ACL | `REVOKE CREATE, CONNECT ON DATABASE ... FROM PUBLIC`; grant `CONNECT` tường minh cho mọi login role cần DB (`openerp_app`, job, platform, provisioner, `pdb_*`/`pbk_*`/`prs_*`) |
+| PgBouncer | `pool_mode=session` + `auth_query` (`op_pgbouncer_lookup`) cổng **6432**; `docker/pgbouncer/pgbouncer.ini` + `06-pgbouncer-auth.sql`; Core `openerp.plugin.db.pgbouncer.enabled/host/port`. Transaction pooling **không hỗ trợ** |
+| Direct endpoint | Descriptor trỏ PostgreSQL trực tiếp (hoặc PgBouncer session); TLS production `verify-full` nếu có CA |
+| Replica/DEDICATED | `postgres-replica` cổng **5433**; Core `openerp.plugin.db.replica.port/sslmode/connect-timeout-ms`; `CONTROLLED` routing + read-after-write; DEDICATED dùng DB/replica riêng, không dùng replica shared |
+| Secret store | `openerp.plugin.db.secret.provider=VAULT` (KV v2, cổng **8200**, mount `secret`) hoặc `ENCRYPTED_DATABASE`; thiếu cấu hình/token → fail-closed |
+| Backup storage | MinIO/S3 bucket **`openerp-plugin-backups`** (versioning/immutable) hoặc `FILESYSTEM`; credential create-only scoped prefix |
+| Core config | `openerp.plugin.db.direct-enabled` (kill switch), `control-url`, credential TTL/rotation/grace, pool/timeout, backup/health/proof keys tại [DES-ARCH-S21-001 mục 13.3](../sprints/sprint_21_plugin_direct_db/06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) |
+| SDK config | `plugin.data.mode`, `plugin.data.direct-enabled`, `plugin.db.control-url`; không username/password/token tĩnh |
+| Mig/outbox | `openerp.cross-plugin-write.ack-timeout-seconds=1800` (M-12 B) > retry/DLQ; startup fail-closed |
+| Backup/restore | Plugin chạy `pg_dump`/`pg_restore` bằng `pbk_*`/`prs_*`; D-19 TOC filter `api_*_v`; drill không `--clean`; production `--clean --if-exists --single-transaction --exit-on-error --role=<schema>_owner --schema`; Core cấp storage/key/proof, verify HEAD/checksum/key, drop/reprovision contract view |
+| Proof gate | `op_assert_backup_proof` trước `DROP/ALTER SCHEMA`, uninstall, destructive migration; attestation nội bộ TTL 300 giây; không endpoint cho plugin |
+| Health | Plugin push `PUT /api/v1/internal/plugin-db/{pluginKey}/health`; Core aggregate/staleness/alert; Core readiness độc lập plugin DB |
+| Metric/alert | Micrometer Prometheus `/q/metrics`; alert DBA job/backup/health/proof/restore/auth |
+| S-30 legacy | Endpoint target `POST /api/v1/internal/entity-write` chỉ cho drill rollback `PROXY` tới P4; `openerp.plugin.data.entity-write-proxy-retired=true` → `410 ENTITY_WRITE_PROXY_RETIRED` |
+| UI | **N/A** — Sprint 21 không tạo màn hình; thao tác qua API/CLI, không có ảnh nghiệm thu UI |
+
+Kiểm tra tối thiểu trước khi coi hạ tầng sẵn sàng: bootstrap idempotent; `pg_roles`/`pg_auth_members` đúng; `REVOKE PUBLIC` + `CONNECT` tường minh; DBA settings job `APPLIED`; backup `VERIFIED`; restore drill pre-provisioned exit 0; proof gate chặn thiếu token; rotate/revoke hoạt động. Chưa có TR-S21-001 thì không tuyên bố QA Pass.

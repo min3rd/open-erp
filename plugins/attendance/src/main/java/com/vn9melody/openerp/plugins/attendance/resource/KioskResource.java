@@ -5,13 +5,16 @@ import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.api.ListData;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
 import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.attendance.api.AttendanceErrorCode;
 import com.vn9melody.openerp.plugins.attendance.dto.AttendanceDtos.*;
 import com.vn9melody.openerp.plugins.attendance.model.LogEventType;
 import com.vn9melody.openerp.plugins.attendance.model.LogSource;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceLogService;
+import com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder;
 import com.vn9melody.openerp.plugins.attendance.service.KioskSecurityService;
 import com.vn9melody.openerp.plugins.attendance.service.OrgDirectoryService;
+import com.vn9melody.openerp.plugins.attendance.service.PluginDataPager;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -40,6 +43,9 @@ public class KioskResource {
 
     @Inject
     PluginDataClient client;
+
+    @Inject
+    TenantContext tenantContext;
 
     @Inject
     OrgDirectoryService orgDirectory;
@@ -75,48 +81,47 @@ public class KioskResource {
         List<KioskEmployeeDto> employees = new ArrayList<>();
         Map<UUID, OrgDirectoryService.EmployeeOrg> org = orgDirectory.employeeOrg();
         try {
-            PluginQueryResult res = client.query("attendance.employee_ref.list_all", Map.of());
-            if (res != null && res.rows() != null) {
-                for (Map<String, Object> row : res.rows()) {
-                    UUID employeeId = row.get("employee_id") != null
-                            ? UUID.fromString(row.get("employee_id").toString()) : null;
-                    OrgDirectoryService.EmployeeOrg employeeOrg = employeeId != null ? org.get(employeeId) : null;
-                    String employeeBranch = employeeOrg != null && employeeOrg.branchId() != null
-                            ? employeeOrg.branchId().toString()
-                            : (row.get("primary_branch_id") != null ? row.get("primary_branch_id").toString() : null);
-                    if (!branchId.equals(employeeBranch)) {
-                        continue;
-                    }
-                    String code = (String) row.get("employee_code");
-                    String name = (String) row.get("full_name");
-                    if (!searchTerm.isEmpty()) {
-                        String haystack = (code != null ? code : "") + " " + (name != null ? name : "");
-                        if (!haystack.toLowerCase().contains(searchTerm)) {
-                            continue;
-                        }
-                    }
-                    String dept = employeeOrg != null && employeeOrg.departmentName() != null
-                            ? employeeOrg.departmentName() : "Doanh nghiệp";
-                    if (!deptTerm.isEmpty() && !"all".equals(deptTerm)
-                            && !dept.toLowerCase().contains(deptTerm)) {
-                        continue;
-                    }
-                    String initials = getInitials(name);
-                    employees.add(new KioskEmployeeDto(
-                            row.get("employee_id") != null ? row.get("employee_id").toString() : UUID.randomUUID().toString(),
-                            code != null ? code : "EMP-000",
-                            name != null ? name : "Nhân viên",
-                            dept,
-                            initials,
-                            row.get("photo_url") != null ? row.get("photo_url").toString() : null,
-                            row.get("work_email") != null ? row.get("work_email").toString() : null,
-                            row.get("phone") != null ? row.get("phone").toString() : null,
-                            row.get("job_title") != null ? row.get("job_title").toString() : null,
-                            false,
-                            null,
-                            null
-                    ));
+            List<Map<String, Object>> rows = PluginDataPager.listAll(client, tenantContext,
+                    "attendance.employee_ref.list_all", Map.of(), 500);
+            for (Map<String, Object> row : rows) {
+                UUID employeeId = row.get("employee_id") != null
+                        ? UUID.fromString(row.get("employee_id").toString()) : null;
+                OrgDirectoryService.EmployeeOrg employeeOrg = employeeId != null ? org.get(employeeId) : null;
+                String employeeBranch = employeeOrg != null && employeeOrg.branchId() != null
+                        ? employeeOrg.branchId().toString()
+                        : (row.get("primary_branch_id") != null ? row.get("primary_branch_id").toString() : null);
+                if (!branchId.equals(employeeBranch)) {
+                    continue;
                 }
+                String code = (String) row.get("employee_code");
+                String name = (String) row.get("full_name");
+                if (!searchTerm.isEmpty()) {
+                    String haystack = (code != null ? code : "") + " " + (name != null ? name : "");
+                    if (!haystack.toLowerCase().contains(searchTerm)) {
+                        continue;
+                    }
+                }
+                String dept = employeeOrg != null && employeeOrg.departmentName() != null
+                        ? employeeOrg.departmentName() : "Doanh nghiệp";
+                if (!deptTerm.isEmpty() && !"all".equals(deptTerm)
+                        && !dept.toLowerCase().contains(deptTerm)) {
+                    continue;
+                }
+                String initials = getInitials(name);
+                employees.add(new KioskEmployeeDto(
+                        row.get("employee_id") != null ? row.get("employee_id").toString() : UUID.randomUUID().toString(),
+                        code != null ? code : "EMP-000",
+                        name != null ? name : "Nhân viên",
+                        dept,
+                        initials,
+                        row.get("photo_url") != null ? row.get("photo_url").toString() : null,
+                        row.get("work_email") != null ? row.get("work_email").toString() : null,
+                        row.get("phone") != null ? row.get("phone").toString() : null,
+                        row.get("job_title") != null ? row.get("job_title").toString() : null,
+                        false,
+                        null,
+                        null
+                ));
             }
         } catch (Exception ignored) {}
 
@@ -244,7 +249,10 @@ public class KioskResource {
 
     private Map<String, Object> getDeviceByCode(String deviceCode) {
         try {
-            PluginQueryResult res = client.query("attendance.device.get_by_code", Map.of("device_code", deviceCode.trim()));
+            Map<String, Object> params = Map.of("device_code", deviceCode.trim());
+            PluginQueryResult res = client.query("attendance.device.get_by_code",
+                    AttendanceSqlBuilder.buildOrNull("attendance.device.get_by_code", params, tenantContext),
+                    params);
             return res.first();
         } catch (Exception ignored) {
             return null;
@@ -263,7 +271,10 @@ public class KioskResource {
 
     private Map<String, Object> getEmployeeRef(String employeeCode) {
         try {
-            PluginQueryResult res = client.query("attendance.employee_ref.get_by_code", Map.of("employee_code", employeeCode.trim()));
+            Map<String, Object> params = Map.of("employee_code", employeeCode.trim());
+            PluginQueryResult res = client.query("attendance.employee_ref.get_by_code",
+                    AttendanceSqlBuilder.buildOrNull("attendance.employee_ref.get_by_code", params, tenantContext),
+                    params);
             return res.first();
         } catch (Exception ignored) {
             return null;

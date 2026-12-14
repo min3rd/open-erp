@@ -12,6 +12,7 @@ import com.vn9melody.openerp.plugins.attendance.api.AttendanceErrorCode;
 import com.vn9melody.openerp.plugins.attendance.dto.AttendanceDtos.*;
 import com.vn9melody.openerp.plugins.attendance.model.DeviceType;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceAuditService;
+import com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder;
 import com.vn9melody.openerp.plugins.attendance.service.KioskSecurityService;
 import com.vn9melody.openerp.plugins.attendance.service.OrgDirectoryService;
 import com.vn9melody.openerp.plugins.attendance.service.PluginDataPager;
@@ -63,7 +64,7 @@ public class ShiftAdminResource {
         params.put("page", page > 0 ? page - 1 : 0);
         params.put("size", size);
 
-        PluginQueryResult result = client.query("attendance.shift.list", params);
+        PluginQueryResult result = query("attendance.shift.list", params);
         List<ShiftDto> items = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
             items.add(mapShiftRow(row));
@@ -97,14 +98,14 @@ public class ShiftAdminResource {
         LocalDate to = month.atEndOfMonth();
 
         Map<UUID, Set<UUID>> employeesByShift = new LinkedHashMap<>();
-        for (Map<String, Object> shift : PluginDataPager.listAll(client, "attendance.shift.list",
+        for (Map<String, Object> shift : PluginDataPager.listAll(client, tenantContext, "attendance.shift.list",
                 Map.of(), 100)) {
             if (shift.get("id") != null) {
                 employeesByShift.put(UUID.fromString(shift.get("id").toString()), new LinkedHashSet<>());
             }
         }
         for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
-            for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.assignment.list_by_date",
+            for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.assignment.list_by_date",
                     Map.of("work_date", date.toString()), 500)) {
                 if (row.get("shift_definition_id") == null || row.get("employee_id") == null) {
                     continue;
@@ -173,7 +174,7 @@ public class ShiftAdminResource {
         params.put("working_minutes", dto.workingMinutes() > 0 ? dto.workingMinutes() : 480);
         params.put("is_active", dto.isActive());
 
-        PluginQueryResult result = client.write("attendance.shift.insert", params);
+        PluginQueryResult result = write("attendance.shift.insert", params);
         UUID id = !result.rows().isEmpty() && result.rows().get(0).get("id") != null
                 ? UUID.fromString(result.rows().get(0).get("id").toString()) : UUID.randomUUID();
 
@@ -218,7 +219,7 @@ public class ShiftAdminResource {
                     "Range must not exceed 10 days per call", Map.of());
         }
 
-        List<Map<String, Object>> shifts = PluginDataPager.listAll(client, "attendance.shift.list",
+        List<Map<String, Object>> shifts = PluginDataPager.listAll(client, tenantContext, "attendance.shift.list",
                 Map.of("is_active", true), 100);
         boolean shiftExists = shifts.stream()
                 .anyMatch(row -> req.shiftDefinitionId().toString().equals(String.valueOf(row.get("id"))));
@@ -227,7 +228,7 @@ public class ShiftAdminResource {
                     "Shift definition not found", Map.of("id", req.shiftDefinitionId().toString()));
         }
 
-        List<Map<String, Object>> employees = PluginDataPager.listAll(client,
+        List<Map<String, Object>> employees = PluginDataPager.listAll(client, tenantContext,
                 "attendance.employee_ref.list_all", Map.of(), 500);
         UUID currentUserId = tenantContext.userId();
         Set<UUID> requestedEmployeeIds = req.employeeIds() != null
@@ -241,7 +242,7 @@ public class ShiftAdminResource {
                 continue;
             }
             Set<String> assignedEmployeeIds = new HashSet<>();
-            for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.assignment.list_by_date",
+            for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.assignment.list_by_date",
                     Map.of("work_date", date.toString()), 500)) {
                 if (row.get("employee_id") != null) {
                     assignedEmployeeIds.add(row.get("employee_id").toString());
@@ -270,7 +271,7 @@ public class ShiftAdminResource {
                 params.put("source", "HR");
                 params.put("reason", "Bulk assign " + date.getYear() + "-" + date.getMonthValue());
                 params.put("created_by", currentUserId);
-                client.write("attendance.assignment.insert", params);
+                write("attendance.assignment.insert", params);
                 assigned++;
             }
         }
@@ -306,7 +307,7 @@ public class ShiftAdminResource {
         params.put("page", page > 0 ? page - 1 : 0);
         params.put("size", size);
 
-        PluginQueryResult result = client.query("attendance.device.list", params);
+        PluginQueryResult result = query("attendance.device.list", params);
         List<DeviceResponse> items = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
             items.add(mapDeviceRow(row));
@@ -346,7 +347,7 @@ public class ShiftAdminResource {
         params.put("is_active", true);
         params.put("public_token", deviceToken);
 
-        PluginQueryResult result = client.write("attendance.device.insert", params);
+        PluginQueryResult result = write("attendance.device.insert", params);
         UUID id = !result.rows().isEmpty() && result.rows().get(0).get("id") != null
                 ? UUID.fromString(result.rows().get(0).get("id").toString()) : UUID.randomUUID();
 
@@ -373,8 +374,9 @@ public class ShiftAdminResource {
     @Path("/devices/{id}/rotate")
     @RequirePermission("attendance:settings:manage")
     public ApiResponse<DeviceResponse> rotateDeviceToken(@PathParam("id") UUID id) {
-        PluginQueryResult result = client.query("attendance.device.list", Map.of("page", 0, "size", 100));
-        Map<String, Object> row = result.rows().stream()
+        List<Map<String, Object>> devices = PluginDataPager.listAll(client, tenantContext,
+                "attendance.device.list", Map.of(), 100);
+        Map<String, Object> row = devices.stream()
                 .filter(item -> item.get("id") != null && id.toString().equals(item.get("id").toString()))
                 .findFirst().orElse(null);
         if (row == null) {
@@ -387,7 +389,7 @@ public class ShiftAdminResource {
         params.put("ingest_secret_hash", securityService.hashPin(deviceToken));
         params.put("public_token", deviceToken);
         params.put("secret_rotated_at", Instant.now());
-        client.write("attendance.device.set_public_token", params);
+        write("attendance.device.set_public_token", params);
 
         UUID branchId = row.get("branch_id") != null ? UUID.fromString(row.get("branch_id").toString()) : null;
         DeviceResponse resp = new DeviceResponse(
@@ -415,7 +417,7 @@ public class ShiftAdminResource {
     @Path("/settings")
     @RequirePermission("attendance:settings:manage")
     public ApiResponse<SettingsDto> getSettings() {
-        PluginQueryResult result = client.query("attendance.settings.get", Map.of());
+        PluginQueryResult result = query("attendance.settings.get", Map.of());
         Map<String, Object> row = result.first();
 
         SettingsDto dto = new SettingsDto(
@@ -469,6 +471,14 @@ public class ShiftAdminResource {
                 id, name, type, branchId, code, active, isLocked, lockedUntil, secretRotated,
                 Instant.now(), Instant.now(), null, publicToken
         );
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
     }
 }
 

@@ -6,6 +6,38 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 21 — QA TR 1.6 PASS, PM DoD 2.0 PASS, Sprint 21 DONE/CLOSED (technical) (2026-12-14)
+
+- **QA `TR-S21-001` 1.6 PASS sign-off:** 16 AC Pass / 0 Fail / 0 Blocked / 1 N/A (`AC-S21-16` N/A theo DES-UI); 7/7 flow Pass; T21-01…15 Pass; BUG-326/327/328/329 **Resolved**; 0 Critical/High.
+- **Test:** retest 1.6 **57 test PASS** (document-template 16, Core targeted 41) + `T21_3CONTAINER_E2E_RESULT=PASS`; giữ bằng chứng 1.5 **427 test PASS** (SDK 58, 9 plugin 282, Core 84, observability 3); `Q13_E2E_RESULT=PASS`; browser 11 ảnh desktop/mobile 0 console.error; secret/PII scan 0.
+- **Hotfix cuối:** **D-20** legacy endpoint plugin-scoped; **D-21** inbox system columns `id`/`created_at` + Core `forwardLegacyEntityWrite` (T21-11/T21-08 PASS); **BUG-328** `V1.0.2` RLS `op_plugin_tenant()`; **BUG-329** revert `V1.0.1` checksum `28ef…`, Core `V11.0.5` grant column-level `SELECT (id)` trên `public.tenants`, upgrade/fresh install PASS.
+- **PM DoD `REV-S21-002` 2.0 PASS:** Sprint 21 **DONE/CLOSED (technical)**; residual OBS-01…09/D-16 (cold-start, UI nền, plugin.key static, PgBouncer transaction pooling, container-mode manifest refresh) → backlog Sprint 22; commit/push/PR theo chỉ thị người dùng.
+
+### Sprint 21 — Chốt Design ready = READY cho 100% phạm vi (`CONF 1.3`, `REV 1.6 PASS`, 44 items) (2026-12-12)
+
+- **Scope & Design (`CONF 1.3`, `SOL 1.0`, `ADR-001 0.9`, `ADR-003 1.2`, `DES 0.12/0.12/1.4`):** chốt A1 `M-12` Phương án B (`ack-timeout` 1800s > ~1055s + ops replay), A2 `TASK-627` 10 contract views + PII allowlists (`api_employee_profile_v`, `api_form_response_v`), A3 100% phạm vi (`S-30` legacy target `T21-08`, `S-33` TTL max 60s, `S-35` gate ordering, `OBS-05/06`, `PgBouncer` `session`+`auth_query`, `MinIO`, `Vault`, `postgres-replica`, Prometheus, plugin health/backup/restore client, E2E 3 container `T21-11`).
+- **Independent Design Review (`REV-S21-001` 1.6):** **PASS** (0 Critical/High/Medium; 4 Low `S-36`..`S-39` khóa vào `TASK-627/628`).
+- **PM Gate (`00_READING_GUIDE.md` 1.19):** **Design ready = READY**; mở rộng **44 item** (`TASK-596..630`, `TASK-624` active To Do) chuẩn bị Chặng 07–08.
+
+### Sprint 21 — QA TR 1.4 FAIL/Blocked, BUG-327 Resolved, DIRECT vẫn Blocked (2026-12-09)
+
+- **QA retest 1.4:** 161 lượt PASS (79 Core + 2 Kafka + 39 employee + 18 catalog + 23 form), M-10/M-11 Pass, BUG-327 Resolved; 9 AC Pass/7 Blocked/1 N/A; QA không sign-off.
+- **Còn Blocked:** T21-08/T21-11/T21-15, DIRECT 9/9 (TASK-625/626/627), M-12 late-success chờ người dùng.
+- **PM DoD `REV-S21-002` 1.6 NOT PASS**; Sprint 21 chưa đóng; không commit/push.
+
+### Sprint 21 — Local V11 8/9, TASK-622/621/623 In Review, BUG-327/TASK-625 (2026-12-09)
+
+- **Local V11 từ source:** DB 11.0.4, 9/9 credential/binding APPLIED; mode API 8/9 + rollback GATEWAY, audit 26; catalog 404 (`BUG-327` High); DIRECT read 0/9 (`TASK-625` High, thiếu `PluginQueryRegistry`).
+- **TASK-622:** 52 core + 2 Kafka test PASS; **TASK-621:** 23 form test PASS; **TASK-623:** 29 employee + 9 catalog PASS; package PASS; E2E QA còn Pending.
+- **Reviewer:** `REV-S21-001` 1.5 FAIL — M-12 High pending user, M-14 TASK refs, S-33/S-34/S-35; Design ready NOT READY.
+- **PM:** mở `HANDOFF-S21-026` (dispatch security + catalog route) và `HANDOFF-S21-027` (TASK-625 direction); DoD 1.5 NOT PASS; không commit/push.
+
+### Sprint 21 — Reviewer 1.4 FAIL addendum TASK-621; mở Architect remediation (2026-12-09)
+
+- **`REV-S21-001` 1.4 FAIL**: M-10 target applier exposure, M-11 producer/field authorization, M-12 late-success High; M-13 duplicate settlement/M-14 residual docs Medium; S-27…S-32. **Design ready NOT READY**.
+- **PM**: mở `HANDOFF-S21-023` giao Architect sửa M-10…M-14 + rà S-27…S-32; M-12 là **residual mới cần người dùng quyết định**, không tự chấp nhận.
+- **Gate**: `REV-S21-002` **1.4 NOT PASS**; Sprint 21 chưa đóng; không commit/push.
+
 ### Sprint 20 — PR #170 merged, Sprint CLOSED hoàn toàn (local acceptance scope D4) (2026-12-09)
 
 - **PR #170 MERGED** bởi `min3rd` lúc `2026-12-09T00:19:59Z`; merge commit **`ac04433ee482bff325b9cabc386cbd485f5bbae9`**; head `0a5924fd`; base `develop`.
@@ -46,6 +78,48 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 - **D2**: bỏ private key/default secret khỏi bundle + `check-distribution.mjs`; entrypoint đọc `*_FILE`; base image `eclipse-temurin:21-jre-jammy`; read datasource `postgres`; migrations `V10.3.0…V10.3.3` + setup/first-run/context/support API + UI `/setup`, `/forbidden`, guards; doctor/migration version; restore DB tách; deployment/operator/user guide + developer guide.
 - **Trạng thái item**: `BUG-311…319`, `TASK-584…595`, `FEAT-65…70` chuyển `In Review — D2`; chưa có QA xác nhận, không đánh Done.
 - **Gate**: QA canonical vẫn `TR-S20-001` 1.0 **FAIL**; QA retest Q2 chưa xuất 1.1 trong lượt; PM DoD **NOT MET**; Sprint **chưa đóng**. `check-docs` exit 0; không commit/push.
+
+### Sprint 21 — Reviewer 1.1 FAIL M-06/M-07; Architect 0.5 required (2026-12-08)
+
+- **REV-S21-001 1.1 FAIL**: M-01…M-05 Fixed; **M-06** restore drill command fail (`pg_restore --clean --if-exists` permission denied; workaround pre-create schema + `--schema`); **M-07** proof gate không xác minh artifact/checksum/key.
+- **Should-fix S-11…S-22**: PgBouncer Blocked, API runtime Not Run, version/index drift, retention CHECK, audit point, log PII, platform audit, pg_dump tooling.
+- **Gate**: Design ready NOT READY; Q14 chưa có TR; QA/PM DoD/customer acceptance/closure Pending; chưa có item/code.
+- **HANDOFF-S21-002 1.8** giao Architect 0.5; `check-docs` exit 0; không commit/push.
+
+### Sprint 21 — Architect 0.4 delivered; reviewer re-check 0.4 (2026-12-08)
+
+- **SOL/ADR/DES 0.4**: đóng M-01…M-05 (log_statement hợp lệ, DBA settings job/SUSET fail-closed, search_path unquoted, sequence grant audit, `openerp_provisioner`); rà S-01…S-10 + Q13/Q14 proof gate/role backup/restore/health.
+- **PM**: `READ-S21-001` 0.8 §10.6; `HANDOFF-S21-002` 1.7; reviewer độc lập re-check 0.4 đang chạy; **Design ready NOT READY**, chưa có PASS.
+- **Gate**: QA/PM DoD/customer acceptance/closure Pending; chưa có item/code. `check-docs` exit 0; không commit/push.
+
+### Sprint 21 — Reviewer độc lập FAIL 5 Must-fix; Architect 0.4 remediation (2026-12-08)
+
+- **REV-S21-001 1.0 FAIL**: PASS provisioning contract view §7.5, `NOBYPASSRLS`, `openerp_control`/`SET LOCAL ROLE`, cô lập tenant/plugin/GUC spoof, DDL denial, rotation ổn định. FAIL 5 Must-fix: M-01 `log_statement='ddl,mod'` invalid; M-02 control không set GUC SUSET; M-03 `search_path` quote; M-04 thiếu sequence grant audit; M-05 `openerp_migrator` NOLOGIN connection. PgBouncer/API/Q13-Q14 0.3 Not Run.
+- **HANDOFF-S21-002 1.6**: Architect 0.4 sửa M-01…M-05 + rà S-01/S-02/S-03/S-08/Q13-Q14; reviewer re-check 0.4.
+- **Gate**: **Design ready NOT READY**; QA/PM DoD/customer acceptance/closure Pending; chưa có item/code.
+- **Index**: READ 0.7, docs/README, task board, work log, changelog, developer reading guide; `check-docs` exit 0. Không commit/push.
+
+### Sprint 21 — Q13–Q14 approved; Architect 0.3 + reviewer độc lập (2026-12-08)
+
+- **CONF-S21-001 1.1 Approved Q1–Q14**: Q13 plugin tự backup/restore/health + Core backup proof gate/audit + residual risk accepted; Q14 E2E + chứng minh bảo mật runtime + một TR canonical. AC-S21-17 bổ sung; AC-S21-06/07/11/14/15/16 cập nhật.
+- **HANDOFF-S21-002 1.5**: yêu cầu Architect cập nhật SOL/ADR/DES lên 0.3 cho Q13/Q14, giữ baseline 0.2.
+- **Reviewer độc lập**: `sdlc-qa` nhận kiểm runtime PostgreSQL thật (contract view §7.5, `NOBYPASSRLS`, `openerp_control`, `SET LOCAL ROLE`, PgBouncer, cross-tenant/plugin, DDL denial, credential leak) và ghi `REV-S21-001`.
+- **Gate**: Scope Approved Q1–Q14; Design ready Pending Architect 0.3 + reviewer PASS + PM gate; chưa có item/code.
+- **Index**: READ 0.6, CONF 1.1, HANDOFF 1.5, docs/README, task board, work log, changelog, developer reading guide; `check-docs` exit 0. Không commit/push.
+
+### Sprint 21 — Architect 0.2; PM đối soát ĐẠT 0 Must-fix, Design ready Pending reviewer (2026-12-08)
+
+- **Architect 0.2**: `SOL/ADR/DES` 0.2 Draft/Proposed; xử lý đủ 8 mục PM review 0.1 — platform/meta `NOBYPASSRLS` + policy tên; `openerp_control` (`CREATEROLE`, `pg_signal_backend`, `SET LOCAL ROLE` ngắn + audit); SQL provisioning contract view; grant contract role ổn định `<consumer_schema>_app`; log `ddl,mod` + residual PII; partial unique policy.
+- **PM đối soát 0.2**: **0 Must-fix, 0 Should-fix mở**; D06 accepted condition. Điều kiện: PostgreSQL 16, DBA tạo `openerp_control`, audit membership `openerp_app`, PgBouncer session/direct endpoint.
+- **Gate**: Scope Approved Q1–Q12; **Design ready Pending reviewer kỹ thuật độc lập + Q13/Q14**; chưa có item/code.
+- **Index**: READ 0.5, HANDOFF-S21-002 1.4, docs/README, task board, work log, changelog, developer reading guide; `check-docs` exit 0. Không commit/push.
+
+### Sprint 21 — Architect bàn giao Draft 0.1; PM review 4 Must-fix, Design ready NOT READY (2026-12-08)
+
+- **Architect**: `SOL-S21-001`, `ADR-S21-001…003`, `DES-ARCH/DB/API/UI-S21-001` 0.1 — **Draft/Proposed**, Self-reviewed; `ADR-S21-003` đề xuất text sửa AGENTS #24 + `agent_architect.md` 2.7 (chưa áp dụng); `DES-UI` N/A có lý do.
+- **PM đối soát**: 4 Must-fix — platform `BYPASSRLS` trái baseline Sprint 19; thiếu role `CREATEROLE`/`pg_signal_backend`; contract view owner/grant thiếu; grant contract view theo generation `pdb_*` gãy sau rotation. 4 Should-fix: `openerp_meta BYPASSRLS`, `READ_ONLY` không enforce, log SQL literal/PII, unique policy global nullable.
+- **Gate**: Scope Approved Q1–Q12; **Design ready NOT READY** — cần Architect revision + reviewer; Q13–Q14 Pending chặn 07/08. Chưa có item/code.
+- **Index**: READ 0.4, HANDOFF-S21-002 1.3, docs/README, task board, work log, changelog, developer reading guide; `check-docs` exit 0. Không commit/push.
 
 ### Sprint 21 — Scope Approved Q1–Q12, giao Architect (2026-12-08)
 
@@ -385,3 +459,11 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 - **UG-02**: Hướng dẫn sử dụng Sprint 02 (Super Admin, RBAC & phân quyền dữ liệu) kèm **27 ảnh chụp thật** tại `docs/06_user_guides/sprint_02_superadmin_rbac_user_guide.md` + `assets/sprint_02_superadmin_rbac/`.
 - **REV-02**: Biên bản nghiệm thu & đóng Sprint 02 với demo checklist, bài học kinh nghiệm và danh sách tồn đọng chuyển Sprint 03 (`docs/sprints/sprint_02_superadmin_rbac/09_review/sprint_review.md`).
 - **Deployment config Sprint 02**: tài liệu hóa `OPENERP_ADMIN_BOOTSTRAP_SECRET`, `openerp.platform.bootstrap-emails`, `openerp.platform.plugin-catalog`, TTL impersonation, các job nền (partition/retention/lifecycle/impersonation-timeout), CLI `admin-cli` (bootstrap/list-admins/grant-admin/revoke-admin) và lưu ý timezone UTC trong bộ tài liệu `docs/07_deployment_guides/`.
+
+- **Sprint 21 (Plugin Direct DB Access)**: Design ready READY sau `REV-S21-001` 1.3 PASS (0 Critical/High; M-08/M-09/S-23/S-24 closed, regression 72/72); Architect 0.6/0.7/0.8; tạo 32 item (`FEAT-71…74`, `TASK-596…620`, `REFACTOR-7…9`). Triển khai nền: DB control plane/provisioner (601/620), contract DTO/error code (596), migration executor/provisioner chain (605–607), credential/secret/DBA settings (597/598/619), Core-read/contract views/security (602–604), SDK direct pool/dual-mode (599/600/REFACTOR-7), developer/deployment guides (613/614); S-26 audit action fix. `TASK-608/616/617` (backup/restore/health/proof) đã bàn giao In Review, test PG16.16 13/13; runbook bổ sung lọc TOC view (D-19). Còn `TASK-609–612` rollout/bỏ gRPC, `TASK-615` rule chờ duyệt, `TASK-618` QA/TR canonical. PM DoD **chưa đạt** do High mở và chưa có TR.
+
+- **Sprint 21 — TASK-615 rule amendment:** người dùng duyệt nguyên văn rule #24/§2.7 ngày 2026-12-08; PM cập nhật `AGENTS.md` và `.agents/rules/agent_architect.md`; ADR-S21-003 chuyển 0.9 Accepted/Approved; `TASK-615` Done; `check-docs` exit 0.
+
+- **Sprint 21 — QA `TR-S21-001` 1.2 FAIL/Blocked; PM DoD NOT PASS:** QA chạy 227 lượt test PASS (202 unique; 154 backend/SDK/CLI lần đầu + 57 R3 + 16 migration), 3 bộ SQL assertion PASS, 7 flow E2E (5 Pass/2 Blocked), browser desktop/mobile 0 page error, một TR canonical với 13 ảnh nhúng; **9 AC Pass/7 Blocked/1 N/A**. Phát hiện **BUG-326 High** (cross-plugin write tin fanout token + header tự khai, giả tenant/plugin nguồn). R3 bàn giao TASK-609/612 In Review (57 test PASS, 9 plugin package). PM tạo TASK-621 cho form outbox/target consumer; `REV-S21-002` 1.1 **NOT PASS** — Sprint 21 chưa đóng, cần fix BUG-326, mở runtime 9 plugin/TASK-611, QA retest cùng TR canonical.
+
+- **Sprint 21 — BUG-326 Resolved; QA TR 1.3; PM DoD 1.2 vẫn NOT PASS:** Developer hotfix service JWT/mTLS cho `/api/v1/internal/cross-plugin-writes`, bỏ fanout/header identity, 403 + audit DENY; 32/32 test PASS trên PostgreSQL/Redis/Kafka thật. Architect chốt ADR-S21-003 1.1, DES-API 1.2 (fanout luôn 403, 401 mã hiện hữu, audit wire key; §3.2 status API/§3.3 target applier/§3.4 event envelope TASK-621) và DES-ARCH 0.9/DES-DB 0.9. QA retest độc lập 30/30 core + 2/2 Kafka/OutboxDisabled PASS, cập nhật **một** TR-S21-001 1.3 (259 lượt test/202 unique; 9 AC Pass/7 Blocked/1 N/A; 13 ảnh), **BUG-326 Resolved — 0 Critical/High bug**, nhưng QA vẫn FAIL/Blocked vì 7 AC Blocked. `TASK-611`: mode API 5/5 + regression 29/29 PASS, runtime 9 plugin Blocked — environment prerequisite; `TASK-621`: Core command plane design, residual strict atomicity cần người dùng quyết định; PM tách `TASK-622` Core companion, `TASK-623` target applier, `TASK-624` UI PENDING backlog. PM `REV-S21-002` 1.3 **NOT PASS**: TASK-611/621 và runtime TASK-609/612 High-scope chưa Done, DES-API 1.2 chưa Design ready; Sprint 21 chưa đóng.

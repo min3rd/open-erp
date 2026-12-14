@@ -1,0 +1,758 @@
+=== QA S21-035 retest 1.5 plugin modules 2026-12-14T11:10:55+07:00 ===
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Open-ERP Catalog Plugin                                            [jar]
+[INFO] Open-ERP In-app Notification Plugin                                [jar]
+[INFO] Open-ERP Organization Plugin                                       [jar]
+[INFO] Open-ERP Employee Plugin                                           [jar]
+[INFO] Open-ERP Form Builder Plugin                                       [jar]
+[INFO] Open-ERP Workflow Engine Plugin                                    [jar]
+[INFO] Open-ERP Attendance Plugin                                         [jar]
+[INFO] Open-ERP Office WebApp Plugin                                      [jar]
+[INFO] Open-ERP Document Template Plugin                                  [jar]
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp.plugins:plugin-catalog >------------
+[INFO] Building Open-ERP Catalog Plugin 1.0.0                             [1/9]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-catalog ---
+[INFO] Copying 31 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-catalog ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-catalog ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\catalog\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-catalog ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\catalog\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-catalog ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-catalog ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.catalog.CatalogCrossPluginManifestTest
+2026-12-14T04:11:49.604227300Z ForkJoinPool.commonPool-worker-1 ERROR Log4j2 could not find a logging implementation. Please add log4j-core to the classpath. Using SimpleLogger to log to the console...
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.580 s -- in com.vn9melody.openerp.plugins.catalog.CatalogCrossPluginManifestTest
+[INFO] Running com.vn9melody.openerp.plugins.catalog.gateway.CatalogDualModePostgresIntegrationTest
+2026-12-14 11:12:01,537 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a3333333-catalog-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:12:01,589 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Starting...
+2026-12-14 11:12:01,676 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Start completed.
+2026-12-14 11:12:01,865 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-b4444444-catalog-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:12:01,868 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b4444444-catalog-primary - Starting...
+2026-12-14 11:12:01,906 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b4444444-catalog-primary - Start completed.
+2026-12-14 11:12:02,388 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Shutdown initiated...
+2026-12-14 11:12:02,392 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Shutdown completed.
+2026-12-14 11:12:02,393 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b4444444-catalog-primary - Shutdown initiated...
+2026-12-14 11:12:02,395 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b4444444-catalog-primary - Shutdown completed.
+2026-12-14 11:12:02,559 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a3333333-catalog-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:12:02,561 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Starting...
+2026-12-14 11:12:02,600 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Start completed.
+2026-12-14 11:12:04,049 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Shutdown initiated...
+2026-12-14 11:12:04,060 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a3333333-catalog-primary - Shutdown completed.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.12 s -- in com.vn9melody.openerp.plugins.catalog.gateway.CatalogDualModePostgresIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugins.catalog.resource.CatalogInternalEntityWriteResourceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.vn9melody.openerp.plugins.catalog.resource.CatalogInternalEntityWriteResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.catalog.resource.CatalogLegacyEntityWriteResourceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.vn9melody.openerp.plugins.catalog.resource.CatalogLegacyEntityWriteResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.catalog.service.CrossPluginEntityWriteServiceTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.963 s -- in com.vn9melody.openerp.plugins.catalog.service.CrossPluginEntityWriteServiceTest
+Dec 14, 2026 11:12:13 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ------< com.vn9melody.openerp.plugins:plugin-in-app-notification >------
+[INFO] Building Open-ERP In-app Notification Plugin 1.0.0                 [2/9]
+[INFO]   from D:\Projects\open-erp\plugins\in-app-notification\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-in-app-notification ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-in-app-notification ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-in-app-notification ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-in-app-notification ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\in-app-notification\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-in-app-notification ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-in-app-notification ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\in-app-notification\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-in-app-notification ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-in-app-notification ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.inappnotification.HealthTest
+Dec 14, 2026 11:13:01 AM io.quarkus.runtime.configuration.ConfigDiagnostic unknown
+WARN: Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+Dec 14, 2026 11:13:05 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: plugin-in-app-notification 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 15.833s. Listening on: http://localhost:8081
+Dec 14, 2026 11:13:05 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Profile test activated. 
+Dec 14, 2026 11:13:05 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+Dec 14, 2026 11:13:09 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 40.62 s -- in com.vn9melody.openerp.plugins.inappnotification.HealthTest
+[INFO] Running com.vn9melody.openerp.plugins.inappnotification.service.NotificationDualModePostgresIntegrationTest
+2026-12-14 11:13:17,838 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a1111111-in-app-notification-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:13:17,868 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a1111111-in-app-notification-primary - Starting...
+2026-12-14 11:13:17,998 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a1111111-in-app-notification-primary - Start completed.
+Dec 14, 2026 11:13:18 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1111111-1111-4111-8111-15e3781415e3 plugin=in-app-notification generation=1
+2026-12-14 11:13:18,393 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-b2222222-in-app-notification-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:13:18,394 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b2222222-in-app-notification-primary - Starting...
+2026-12-14 11:13:18,443 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b2222222-in-app-notification-primary - Start completed.
+Dec 14, 2026 11:13:18 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=b2222222-2222-4222-8222-15e3781415e3 plugin=in-app-notification generation=1
+2026-12-14 11:13:18,568 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b2222222-in-app-notification-primary - Shutdown initiated...
+2026-12-14 11:13:18,579 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b2222222-in-app-notification-primary - Shutdown completed.
+2026-12-14 11:13:18,579 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a1111111-in-app-notification-primary - Shutdown initiated...
+2026-12-14 11:13:18,590 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a1111111-in-app-notification-primary - Shutdown completed.
+2026-12-14 11:13:18,704 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a1111111-in-app-notification-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:13:18,706 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a1111111-in-app-notification-primary - Starting...
+2026-12-14 11:13:18,759 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a1111111-in-app-notification-primary - Start completed.
+Dec 14, 2026 11:13:18 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1111111-1111-4111-8111-15e3781415e3 plugin=in-app-notification generation=1
+2026-12-14 11:13:19,754 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a1111111-in-app-notification-primary - Shutdown initiated...
+2026-12-14 11:13:19,760 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a1111111-in-app-notification-primary - Shutdown completed.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 39.43 s -- in com.vn9melody.openerp.plugins.inappnotification.service.NotificationDualModePostgresIntegrationTest
+Dec 14, 2026 11:13:50 AM io.quarkus.bootstrap.runner.Timing printStopTime
+INFO: plugin-in-app-notification stopped in 0.069s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ---------< com.vn9melody.openerp.plugins:plugin-organization >----------
+[INFO] Building Open-ERP Organization Plugin 1.0.0                        [3/9]
+[INFO]   from D:\Projects\open-erp\plugins\organization\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-organization ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-organization ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-organization ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-organization ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\organization\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-organization ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-organization ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\organization\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-organization ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-organization ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.organization.HealthTest
+Dec 14, 2026 11:14:40 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: plugin-organization 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 14.730s. Listening on: http://localhost:8081
+Dec 14, 2026 11:14:40 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Profile test activated. 
+Dec 14, 2026 11:14:40 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+Dec 14, 2026 11:14:43 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 40.27 s -- in com.vn9melody.openerp.plugins.organization.HealthTest
+[INFO] Running com.vn9melody.openerp.plugins.organization.service.OrganizationDualModePostgresIntegrationTest
+2026-12-14 11:14:58,199 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a2222222-org-structure-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:14:58,261 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a2222222-org-structure-primary - Starting...
+2026-12-14 11:14:58,497 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a2222222-org-structure-primary - Start completed.
+Dec 14, 2026 11:14:58 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a2222222-1111-4111-8111-03294ed70329 plugin=org-structure generation=1
+2026-12-14 11:15:02,331 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a2222222-org-structure-primary - Shutdown initiated...
+2026-12-14 11:15:02,356 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a2222222-org-structure-primary - Shutdown completed.
+2026-12-14 11:15:02,700 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a2222222-org-structure-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:15:02,703 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a2222222-org-structure-primary - Starting...
+2026-12-14 11:15:02,765 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a2222222-org-structure-primary - Start completed.
+Dec 14, 2026 11:15:02 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a2222222-1111-4111-8111-03294ed70329 plugin=org-structure generation=1
+2026-12-14 11:15:02,967 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-b3333333-org-structure-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:15:02,969 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b3333333-org-structure-primary - Starting...
+2026-12-14 11:15:03,040 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b3333333-org-structure-primary - Start completed.
+Dec 14, 2026 11:15:03 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=b3333333-2222-4222-8222-03294ed70329 plugin=org-structure generation=1
+2026-12-14 11:15:03,204 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b3333333-org-structure-primary - Shutdown initiated...
+2026-12-14 11:15:03,229 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b3333333-org-structure-primary - Shutdown completed.
+2026-12-14 11:15:03,229 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a2222222-org-structure-primary - Shutdown initiated...
+2026-12-14 11:15:03,250 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a2222222-org-structure-primary - Shutdown completed.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.05 s -- in com.vn9melody.openerp.plugins.organization.service.OrganizationDualModePostgresIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugins.organization.service.OrganizationValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.vn9melody.openerp.plugins.organization.service.OrganizationValidationTest
+Dec 14, 2026 11:15:05 AM io.quarkus.bootstrap.runner.Timing printStopTime
+INFO: plugin-organization stopped in 0.230s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-employee >------------
+[INFO] Building Open-ERP Employee Plugin 1.0.0                            [4/9]
+[INFO]   from D:\Projects\open-erp\plugins\employee\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-employee ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-employee ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-employee ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\employee\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-employee ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\employee\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-employee ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-employee ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.employee.HealthTest
+Dec 14, 2026 11:16:14 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: plugin-employee 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 22.831s. Listening on: http://localhost:8081
+Dec 14, 2026 11:16:14 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Profile test activated. 
+Dec 14, 2026 11:16:14 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+Dec 14, 2026 11:16:18 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 55.30 s -- in com.vn9melody.openerp.plugins.employee.HealthTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.EmployeeCrossPluginManifestTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.998 s -- in com.vn9melody.openerp.plugins.employee.EmployeeCrossPluginManifestTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.resource.EmployeeInternalEntityWriteResourceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.088 s -- in com.vn9melody.openerp.plugins.employee.resource.EmployeeInternalEntityWriteResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.ApprovalChainTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in com.vn9melody.openerp.plugins.employee.service.ApprovalChainTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteServiceTest
+Dec 14, 2026 11:16:34 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+WARN: Cross-plugin write apply failed plugin=employee event_id=7303b6a2-0a7c-4ba7-98f1-adc4806d5a91 code=DB_ERROR
+Dec 14, 2026 11:16:36 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+INFO: Cross-plugin write applied plugin=employee event_id=7e4ab119-effe-3433-b8f2-31d32ae6d60e tenant=36fe22b2-6004-46e6-b744-6823aa84ecdc entity=Employee
+Dec 14, 2026 11:16:36 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+INFO: Cross-plugin write applied plugin=employee event_id=7d8cdea1-f1eb-4ef2-b78f-1ab7d87d9cac tenant=36fe22b2-6004-46e6-b744-6823aa84ecdc entity=Employee
+Dec 14, 2026 11:16:37 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+INFO: Cross-plugin write applied plugin=employee event_id=464539d7-2d97-4c0c-ada8-89b88b8f83a0 tenant=36fe22b2-6004-46e6-b744-6823aa84ecdc entity=Employee
+Dec 14, 2026 11:16:37 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+INFO: Cross-plugin write applied plugin=employee event_id=06ff14df-effb-4d47-86b2-4df378b82906 tenant=36fe22b2-6004-46e6-b744-6823aa84ecdc entity=Employee
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.92 s -- in com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.EmployeeDualModePostgresIntegrationTest
+2026-12-14 11:17:09,160 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a9999999-employee-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:17:09,199 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Starting...
+2026-12-14 11:17:09,312 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Start completed.
+Dec 14, 2026 11:17:09 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a9999999-1111-4111-8111-a333966ea333 plugin=employee generation=1
+2026-12-14 11:17:12,925 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Shutdown initiated...
+2026-12-14 11:17:12,944 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Shutdown completed.
+2026-12-14 11:17:13,776 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a9999999-employee-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:17:13,778 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Starting...
+2026-12-14 11:17:13,836 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Start completed.
+Dec 14, 2026 11:17:13 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a9999999-1111-4111-8111-a333966ea333 plugin=employee generation=1
+2026-12-14 11:17:14,056 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-b9999999-employee-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:17:14,057 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b9999999-employee-primary - Starting...
+2026-12-14 11:17:14,117 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b9999999-employee-primary - Start completed.
+Dec 14, 2026 11:17:14 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=b9999999-2222-4222-8222-a333966ea333 plugin=employee generation=1
+Dec 14, 2026 11:17:14 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+INFO: Cross-plugin write applied plugin=employee event_id=04120d55-5194-380c-9824-8d19f6611d5a tenant=a9999999-1111-4111-8111-a333966ea333 entity=Employee
+Dec 14, 2026 11:17:14 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService executeApply
+WARN: Cross-plugin write apply failed plugin=employee event_id=66fc883a-4233-4c6f-aa19-e48421b8639e code=PLUGIN_DB_CONSTRAINT_VIOLATION
+2026-12-14 11:17:15,107 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Shutdown initiated...
+2026-12-14 11:17:15,137 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9999999-employee-primary - Shutdown completed.
+2026-12-14 11:17:15,139 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b9999999-employee-primary - Shutdown initiated...
+2026-12-14 11:17:15,144 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b9999999-employee-primary - Shutdown completed.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 43.91 s -- in com.vn9melody.openerp.plugins.employee.service.EmployeeDualModePostgresIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.EmployeeGovernanceClientTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.vn9melody.openerp.plugins.employee.service.EmployeeGovernanceClientTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.EmployeeValidationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in com.vn9melody.openerp.plugins.employee.service.EmployeeValidationTest
+Dec 14, 2026 11:17:22 AM io.quarkus.bootstrap.runner.Timing printStopTime
+INFO: plugin-employee stopped in 0.085s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 48, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -------------< com.vn9melody.openerp.plugins:plugin-form >--------------
+[INFO] Building Open-ERP Form Builder Plugin 1.0.0                        [5/9]
+[INFO]   from D:\Projects\open-erp\plugins\form\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-form ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-form ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-form ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-form ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\form\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-form ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-form ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\form\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-form ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-form ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.form.FormCrossPluginManifestTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.132 s -- in com.vn9melody.openerp.plugins.form.FormCrossPluginManifestTest
+[INFO] Running com.vn9melody.openerp.plugins.form.engine.FormDocumentValidatorTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.185 s -- in com.vn9melody.openerp.plugins.form.engine.FormDocumentValidatorTest
+[INFO] Running com.vn9melody.openerp.plugins.form.service.FormDualModePostgresIntegrationTest
+Dec 14, 2026 11:18:02 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+2026-12-14 11:18:03,350 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a7777777-form-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:18:03,429 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a7777777-form-primary - Starting...
+2026-12-14 11:18:03,538 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a7777777-form-primary - Start completed.
+Dec 14, 2026 11:18:03 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a7777777-1111-4111-8111-6dfa6c396dfa plugin=form generation=1
+2026-12-14 11:18:06,834 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a7777777-form-primary - Shutdown initiated...
+2026-12-14 11:18:06,842 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a7777777-form-primary - Shutdown completed.
+2026-12-14 11:18:07,434 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a7777777-form-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:18:07,438 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a7777777-form-primary - Starting...
+2026-12-14 11:18:07,514 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a7777777-form-primary - Start completed.
+Dec 14, 2026 11:18:07 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a7777777-1111-4111-8111-6dfa6c396dfa plugin=form generation=1
+2026-12-14 11:18:07,971 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-b8888888-form-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:18:07,972 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b8888888-form-primary - Starting...
+2026-12-14 11:18:08,034 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b8888888-form-primary - Start completed.
+Dec 14, 2026 11:18:08 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=b8888888-2222-4222-8222-6dfa6c396dfa plugin=form generation=1
+2026-12-14 11:18:08,169 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a7777777-form-primary - Shutdown initiated...
+2026-12-14 11:18:08,173 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a7777777-form-primary - Shutdown completed.
+2026-12-14 11:18:08,174 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b8888888-form-primary - Shutdown initiated...
+2026-12-14 11:18:08,186 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b8888888-form-primary - Shutdown completed.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.87 s -- in com.vn9melody.openerp.plugins.form.service.FormDualModePostgresIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugins.form.service.FormResponseOutboxTest
+Dec 14, 2026 11:18:14 AM com.vn9melody.openerp.plugins.form.service.FormEntityWriteClient status
+WARN: Cross-plugin status read failed status=503 transport=false
+Dec 14, 2026 11:18:14 AM com.vn9melody.openerp.plugins.form.service.FormEntityWriteClient interpretEnqueue
+WARN: Cross-plugin enqueue rejected target=employee.Employee status=422 code=CROSS_PLUGIN_WRITE_TARGET_APPLY_FAILED
+Dec 14, 2026 11:18:14 AM com.vn9melody.openerp.plugins.form.service.FormEntityWriteClient interpretEnqueue
+WARN: Cross-plugin enqueue transient failure target=employee.Employee status=503 transport=false
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.378 s -- in com.vn9melody.openerp.plugins.form.service.FormResponseOutboxTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-workflow >------------
+[INFO] Building Open-ERP Workflow Engine Plugin 1.0.0                     [6/9]
+[INFO]   from D:\Projects\open-erp\plugins\workflow\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-workflow ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-workflow ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-workflow ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-workflow ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\workflow\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-workflow ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-workflow ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\workflow\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-workflow ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-workflow ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.workflow.engine.ExpressionEvaluatorTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.076 s -- in com.vn9melody.openerp.plugins.workflow.engine.ExpressionEvaluatorTest
+[INFO] Running com.vn9melody.openerp.plugins.workflow.service.WorkflowDualModePostgresIntegrationTest
+Dec 14, 2026 11:18:42 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+2026-12-14 11:18:42,853 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a5555555-workflow-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:18:42,895 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a5555555-workflow-primary - Starting...
+2026-12-14 11:18:43,027 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a5555555-workflow-primary - Start completed.
+Dec 14, 2026 11:18:43 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a5555555-1111-4111-8111-c5e9e6a7c5e9 plugin=workflow generation=1
+2026-12-14 11:18:47,965 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a5555555-workflow-primary - Shutdown initiated...
+2026-12-14 11:18:47,971 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a5555555-workflow-primary - Shutdown completed.
+2026-12-14 11:18:48,453 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a5555555-workflow-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:18:48,454 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a5555555-workflow-primary - Starting...
+2026-12-14 11:18:48,492 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a5555555-workflow-primary - Start completed.
+Dec 14, 2026 11:18:48 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a5555555-1111-4111-8111-c5e9e6a7c5e9 plugin=workflow generation=1
+2026-12-14 11:18:48,684 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-b6666666-workflow-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:18:48,686 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b6666666-workflow-primary - Starting...
+2026-12-14 11:18:48,728 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b6666666-workflow-primary - Start completed.
+Dec 14, 2026 11:18:48 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=b6666666-2222-4222-8222-c5e9e6a7c5e9 plugin=workflow generation=1
+2026-12-14 11:18:48,996 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b6666666-workflow-primary - Shutdown initiated...
+2026-12-14 11:18:48,999 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b6666666-workflow-primary - Shutdown completed.
+2026-12-14 11:18:49,001 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a5555555-workflow-primary - Shutdown initiated...
+2026-12-14 11:18:49,013 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a5555555-workflow-primary - Shutdown completed.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.58 s -- in com.vn9melody.openerp.plugins.workflow.service.WorkflowDualModePostgresIntegrationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ----------< com.vn9melody.openerp.plugins:plugin-attendance >-----------
+[INFO] Building Open-ERP Attendance Plugin 1.0.0                          [7/9]
+[INFO]   from D:\Projects\open-erp\plugins\attendance\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-attendance ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-attendance ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-attendance ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-attendance ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\attendance\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-attendance ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-attendance ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\attendance\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-attendance ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-attendance ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.attendance.engine.AttendanceCalculatorTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.141 s -- in com.vn9melody.openerp.plugins.attendance.engine.AttendanceCalculatorTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.engine.CsvLogParserTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.078 s -- in com.vn9melody.openerp.plugins.attendance.engine.CsvLogParserTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.engine.GeofenceCalculatorTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in com.vn9melody.openerp.plugins.attendance.engine.GeofenceCalculatorTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.engine.ShiftResolverTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.100 s -- in com.vn9melody.openerp.plugins.attendance.engine.ShiftResolverTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.resource.AttendanceAdminResourceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.121 s -- in com.vn9melody.openerp.plugins.attendance.resource.AttendanceAdminResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.resource.AttendanceResourceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in com.vn9melody.openerp.plugins.attendance.resource.AttendanceResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.resource.KioskResourceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.098 s -- in com.vn9melody.openerp.plugins.attendance.resource.KioskResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.resource.LeaveAdminResourceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.vn9melody.openerp.plugins.attendance.resource.LeaveAdminResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.resource.RequestResourceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in com.vn9melody.openerp.plugins.attendance.resource.RequestResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.resource.ShiftAdminResourceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.vn9melody.openerp.plugins.attendance.resource.ShiftAdminResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.resource.TimesheetAdminResourceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.048 s -- in com.vn9melody.openerp.plugins.attendance.resource.TimesheetAdminResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.service.AttendanceCalculationServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.607 s -- in com.vn9melody.openerp.plugins.attendance.service.AttendanceCalculationServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.service.AttendanceDualModePostgresIntegrationTest
+2026-12-14 11:20:52,354 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a8111111-attendance-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:20:52,392 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a8111111-attendance-primary - Starting...
+2026-12-14 11:20:52,495 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a8111111-attendance-primary - Start completed.
+Dec 14, 2026 11:20:52 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a8111111-1111-4111-8111-123c4779123c plugin=attendance generation=1
+2026-12-14 11:20:52,804 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-b8222222-attendance-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:20:52,804 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b8222222-attendance-primary - Starting...
+2026-12-14 11:20:52,858 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b8222222-attendance-primary - Start completed.
+Dec 14, 2026 11:20:52 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=b8222222-2222-4222-8222-123c4779123c plugin=attendance generation=1
+2026-12-14 11:20:53,001 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a8111111-attendance-primary - Shutdown initiated...
+2026-12-14 11:20:53,011 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a8111111-attendance-primary - Shutdown completed.
+2026-12-14 11:20:53,012 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b8222222-attendance-primary - Shutdown initiated...
+2026-12-14 11:20:53,022 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b8222222-attendance-primary - Shutdown completed.
+2026-12-14 11:20:54,756 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a8111111-attendance-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:20:54,757 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a8111111-attendance-primary - Starting...
+2026-12-14 11:20:54,799 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a8111111-attendance-primary - Start completed.
+Dec 14, 2026 11:20:54 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a8111111-1111-4111-8111-123c4779123c plugin=attendance generation=1
+2026-12-14 11:21:01,043 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a8111111-attendance-primary - Shutdown initiated...
+2026-12-14 11:21:01,368 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a8111111-attendance-primary - Shutdown completed.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 184.6 s -- in com.vn9melody.openerp.plugins.attendance.service.AttendanceDualModePostgresIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.service.AttendanceLogServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.079 s -- in com.vn9melody.openerp.plugins.attendance.service.AttendanceLogServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.service.AttendanceReportServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.vn9melody.openerp.plugins.attendance.service.AttendanceReportServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.service.ExportTemplateServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.vn9melody.openerp.plugins.attendance.service.ExportTemplateServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.service.KioskSecurityServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in com.vn9melody.openerp.plugins.attendance.service.KioskSecurityServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.service.LeaveLedgerServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in com.vn9melody.openerp.plugins.attendance.service.LeaveLedgerServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.service.RequestMappingExecutorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.vn9melody.openerp.plugins.attendance.service.RequestMappingExecutorTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.service.RequestServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.085 s -- in com.vn9melody.openerp.plugins.attendance.service.RequestServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.service.RequestTypeServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.vn9melody.openerp.plugins.attendance.service.RequestTypeServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.attendance.service.TimesheetServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in com.vn9melody.openerp.plugins.attendance.service.TimesheetServiceTest
+Dec 14, 2026 11:22:15 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 120, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ---------< com.vn9melody.openerp.plugins:plugin-office-webapp >---------
+[INFO] Building Open-ERP Office WebApp Plugin 1.0.0                       [8/9]
+[INFO]   from D:\Projects\open-erp\plugins\office-webapp\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-office-webapp ---
+[INFO] Copying 33 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-office-webapp ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-office-webapp ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-office-webapp ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\office-webapp\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-office-webapp ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-office-webapp ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\office-webapp\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-office-webapp ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-office-webapp ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.office.resource.OfficePdfDecryptResourceTest
+Dec 14, 2026 11:23:05 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: plugin-office-webapp 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 20.747s. Listening on: http://localhost:8081
+Dec 14, 2026 11:23:05 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Profile test activated. 
+Dec 14, 2026 11:23:05 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+Dec 14, 2026 11:23:10 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 52.20 s -- in com.vn9melody.openerp.plugins.office.resource.OfficePdfDecryptResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.office.resource.OfficeDocumentResourceGatewayTest
+Dec 14, 2026 11:23:18 AM io.quarkus.bootstrap.runner.Timing printStopTime
+INFO: plugin-office-webapp stopped in 0.127s
+Dec 14, 2026 11:23:47 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: plugin-office-webapp 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 13.882s. Listening on: http://localhost:8081
+Dec 14, 2026 11:23:47 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Profile test activated. 
+Dec 14, 2026 11:23:47 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+CREATE 200 {"success":true,"code":"OFFICE_DOCUMENT_CREATED","message":"Office document created.","params":{},"data":{"id":"4934cd7d-66c5-4279-b155-0a2a730084a4","title":"E2E report","original_filename":"e2e.docx","file_extension":"docx","doc_type":"WORD","mime_type":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","size_bytes":0,"checksum_sha256":"","current_version":1,"status":"ACTIVE","created_by":"8e4443c1-a373-41ab-ae27-228b49a75e28","updated_by":"8e4443c1-a373-41ab-ae27-228b49a75e28","created_at":"2026-12-14T04:23:55.219210Z","updated_at":"2026-12-14T04:23:55.219210Z","deleted_at":null}}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 42.21 s -- in com.vn9melody.openerp.plugins.office.resource.OfficeDocumentResourceGatewayTest
+[INFO] Running com.vn9melody.openerp.plugins.office.resource.OfficePdfDecryptResourceOversizeTest
+Dec 14, 2026 11:24:00 AM io.quarkus.bootstrap.runner.Timing printStopTime
+INFO: plugin-office-webapp stopped in 0.108s
+Dec 14, 2026 11:24:23 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: plugin-office-webapp 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 11.125s. Listening on: http://localhost:8081
+Dec 14, 2026 11:24:23 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Profile test activated. 
+Dec 14, 2026 11:24:23 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.26 s -- in com.vn9melody.openerp.plugins.office.resource.OfficePdfDecryptResourceOversizeTest
+[INFO] Running com.vn9melody.openerp.plugins.office.dto.OfficeDocumentDtoTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.vn9melody.openerp.plugins.office.dto.OfficeDocumentDtoTest
+[INFO] Running com.vn9melody.openerp.plugins.office.manifest.PluginManifestContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.461 s -- in com.vn9melody.openerp.plugins.office.manifest.PluginManifestContractTest
+[INFO] Running com.vn9melody.openerp.plugins.office.service.OfficeAccessPolicyTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.vn9melody.openerp.plugins.office.service.OfficeAccessPolicyTest
+[INFO] Running com.vn9melody.openerp.plugins.office.service.OfficeBlobStoreMinioTest
+MINIO_IT_OK key=a6a12799-21c6-45f5-9be3-e2b67c0b2e5e/office/0f2c2386-eb08-4890-a419-8792dae35997/v1_f1e65328_report.docx bytes=15 checksum=70c1d4eaf2eaabeb44a144b97f1845e7fb1efb2d5bf56e772e457f2409df6d36
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.621 s -- in com.vn9melody.openerp.plugins.office.service.OfficeBlobStoreMinioTest
+[INFO] Running com.vn9melody.openerp.plugins.office.service.OfficeBlobStoreTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.180 s -- in com.vn9melody.openerp.plugins.office.service.OfficeBlobStoreTest
+[INFO] Running com.vn9melody.openerp.plugins.office.service.OfficeDocumentServicePostgresTest
+POSTGRES_IT_OK document=ca06164d-bae7-41e9-82aa-f4d3c46f454b version=2 bytes=184 checksum=ca5fb551feaf4502d3f9e5d5ab69a404bb8fd5dba1148e07b0dc08757b5b7dfc versions=1
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.882 s -- in com.vn9melody.openerp.plugins.office.service.OfficeDocumentServicePostgresTest
+[INFO] Running com.vn9melody.openerp.plugins.office.service.OfficeDocumentValidationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.080 s -- in com.vn9melody.openerp.plugins.office.service.OfficeDocumentValidationTest
+[INFO] Running com.vn9melody.openerp.plugins.office.service.OfficeDualModePostgresIntegrationTest
+2026-12-14 11:24:44,292 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a9111111-office-webapp-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:24:44,313 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9111111-office-webapp-primary - Starting...
+2026-12-14 11:24:44,395 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9111111-office-webapp-primary - Start completed.
+Dec 14, 2026 11:24:44 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a9111111-1111-4111-8111-658e9c91658e plugin=office-webapp generation=1
+2026-12-14 11:24:46,177 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9111111-office-webapp-primary - Shutdown initiated...
+2026-12-14 11:24:46,183 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9111111-office-webapp-primary - Shutdown completed.
+2026-12-14 11:24:46,397 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-a9111111-office-webapp-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:24:46,397 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9111111-office-webapp-primary - Starting...
+2026-12-14 11:24:46,438 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9111111-office-webapp-primary - Start completed.
+Dec 14, 2026 11:24:46 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a9111111-1111-4111-8111-658e9c91658e plugin=office-webapp generation=1
+2026-12-14 11:24:46,560 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-b9222222-office-webapp-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:24:46,561 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b9222222-office-webapp-primary - Starting...
+2026-12-14 11:24:46,611 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b9222222-office-webapp-primary - Start completed.
+Dec 14, 2026 11:24:46 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=b9222222-2222-4222-8222-658e9c91658e plugin=office-webapp generation=1
+2026-12-14 11:24:46,715 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9111111-office-webapp-primary - Shutdown initiated...
+2026-12-14 11:24:46,734 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-a9111111-office-webapp-primary - Shutdown completed.
+2026-12-14 11:24:46,735 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b9222222-office-webapp-primary - Shutdown initiated...
+2026-12-14 11:24:46,740 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-b9222222-office-webapp-primary - Shutdown completed.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.73 s -- in com.vn9melody.openerp.plugins.office.service.OfficeDualModePostgresIntegrationTest
+Dec 14, 2026 11:24:56 AM io.quarkus.bootstrap.runner.Timing printStopTime
+INFO: plugin-office-webapp stopped in 0.092s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -------< com.vn9melody.openerp.plugins:plugin-document-template >-------
+[INFO] Building Open-ERP Document Template Plugin 1.0.0                   [9/9]
+[INFO]   from D:\Projects\open-erp\plugins\document-template\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-document-template ---
+[INFO] Copying 16 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-document-template ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-document-template ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-document-template ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\document-template\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-document-template ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-document-template ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\document-template\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-document-template ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-document-template ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.doctpl.service.DocumentTemplateDualModePostgresIntegrationTest
+2026-12-14T04:25:15.461880200Z ForkJoinPool.commonPool-worker-1 ERROR Log4j2 could not find a logging implementation. Please add log4j-core to the classpath. Using SimpleLogger to log to the console...
+2026-12-14 11:26:28,641 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-d7111111-document-template-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:26:28,687 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d7111111-document-template-primary - Starting...
+2026-12-14 11:26:28,785 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d7111111-document-template-primary - Start completed.
+2026-12-14 11:26:28,964 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-d7222222-document-template-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:26:28,965 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d7222222-document-template-primary - Starting...
+2026-12-14 11:26:29,010 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d7222222-document-template-primary - Start completed.
+2026-12-14 11:26:29,228 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d7111111-document-template-primary - Shutdown initiated...
+2026-12-14 11:26:29,243 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d7111111-document-template-primary - Shutdown completed.
+2026-12-14 11:26:29,244 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d7222222-document-template-primary - Shutdown initiated...
+2026-12-14 11:26:29,256 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d7222222-document-template-primary - Shutdown completed.
+2026-12-14 11:26:30,045 WARN  [com.zax.hik.HikariConfig] (main) plugin-db-d7111111-document-template-primary - keepaliveTime is greater than or equal to maxLifetime, disabling it.
+2026-12-14 11:26:30,045 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d7111111-document-template-primary - Starting...
+2026-12-14 11:26:30,094 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d7111111-document-template-primary - Start completed.
+2026-12-14 11:26:37,472 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d7111111-document-template-primary - Shutdown initiated...
+2026-12-14 11:26:37,506 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d7111111-document-template-primary - Shutdown completed.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 85.21 s -- in com.vn9melody.openerp.plugins.doctpl.service.DocumentTemplateDualModePostgresIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugins.doctpl.service.DocumentTemplateTenantRlsRoleBindingPostgresTest
+[S21-038] manifest checksum OK: V1.0.2__tenant_rls_role_binding.sql sha256:34eaa4925d8fc1be366690b5d3f12d764f1a5b10458f072cf70b60e3fd3dc764
+[S21-038] manifest rollback checksum OK: V1.0.2__tenant_rls_role_binding.down.sql sha256:aee03700d3f2c94829338c1ec2d7ff42f8618664822e2bcfc584100fd618ab4a
+[S21-038] 16 policies bound to public.op_plugin_tenant(); RLS enabled on 16 tables
+[S21-038] role=pdb_doctpl_a_51bf3077 tenant=a9111111-1111-4111-8111-51bf307751bf templates=3 guc=<unset>
+[S21-038] role=pdb_doctpl_b_51bf3077 tenant=b9222222-2222-4222-8222-51bf307751bf templates=1 guc=<unset>
+[S21-038] role=pdb_doctpl_p_51bf3077 status=PENDING op_plugin_tenant=<null> templates=0
+[S21-038] role=pdb_doctpl_u_51bf3077 status=MISSING op_plugin_tenant=<null> templates=0 tables=16
+[S21-038] WITH CHECK blocked SYSTEM template, cross-tenant tenant_id, is_system_readonly version/data source; normal TENANT insert accepted
+[S21-038] rollback restored 16 legacy app.tenant_id policies; tenant A rows=4 preserved; no-GUC read=0, GUC read=4
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.77 s -- in com.vn9melody.openerp.plugins.doctpl.service.DocumentTemplateTenantRlsRoleBindingPostgresTest
+[INFO] Running com.vn9melody.openerp.plugins.doctpl.service.FormatterServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.059 s -- in com.vn9melody.openerp.plugins.doctpl.service.FormatterServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.doctpl.service.TemplateExpressionsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.063 s -- in com.vn9melody.openerp.plugins.doctpl.service.TemplateExpressionsTest
+Dec 14, 2026 11:27:10 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Open-ERP Catalog Plugin 1.0.0:
+[INFO] 
+[INFO] Open-ERP Catalog Plugin ............................ SUCCESS [01:03 min]
+[INFO] Open-ERP In-app Notification Plugin ................ SUCCESS [01:37 min]
+[INFO] Open-ERP Organization Plugin ....................... SUCCESS [01:16 min]
+[INFO] Open-ERP Employee Plugin ........................... SUCCESS [02:16 min]
+[INFO] Open-ERP Form Builder Plugin ....................... SUCCESS [ 52.218 s]
+[INFO] Open-ERP Workflow Engine Plugin .................... SUCCESS [ 38.787 s]
+[INFO] Open-ERP Attendance Plugin ......................... SUCCESS [03:20 min]
+[INFO] Open-ERP Office WebApp Plugin ...................... SUCCESS [02:42 min]
+[INFO] Open-ERP Document Template Plugin .................. SUCCESS [02:12 min]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  16:08 min
+[INFO] Finished at: 2026-12-14T11:27:10+07:00
+[INFO] ------------------------------------------------------------------------
+MVN_EXIT=0

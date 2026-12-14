@@ -30,6 +30,9 @@ class LeaveLedgerServiceTest {
         final List<Map<String, Object>> balances = new ArrayList<>();
 
         @Override
+        public PluginQueryResult query(String queryId, Map<String, ?> params) { return query(queryId, params, false, null); }
+
+        @Override
         public PluginQueryResult query(String queryId, Map<String, ?> params, boolean primary, String idempotencyKey) {
             if ("attendance.leave_type.list".equals(queryId)) {
                 return new PluginQueryResult(leaveTypes, leaveTypes.size(), 0);

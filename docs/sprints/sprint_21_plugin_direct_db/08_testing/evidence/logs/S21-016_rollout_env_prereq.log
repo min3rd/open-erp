@@ -1,0 +1,57 @@
+# S21-016 rollout environment prerequisite check
+# Baseline: develop 86198b68 + working tree Sprint 21; date: 2026-12-09T00:35:13+07:00
+
+## 1. Running containers (PostgreSQL/Redis/Kafka/plugin runtime)
+openerp-onprem-web | Up About an hour (healthy) | openerp-web-onprem:1.0.0
+openerp-onprem-backend | Up About an hour (healthy) | openerp-backend-onprem:1.0.0
+openerp-onprem-postgres | Up About an hour (healthy) | postgres:16-alpine
+openerp-onprem-redis | Up About an hour (healthy) | redis:7.2-alpine
+openerp-kafka | Up 3 hours | confluentinc/cp-kafka:7.6.0
+openerp-postgres-primary | Up 8 hours (healthy) | postgres:16-alpine
+openerp-redis | Up 8 hours (healthy) | redis:7.2-alpine
+
+## 2. On-prem backend image vs current source
+image_created=2026-12-08T15:46:13.062762069Z
+container_started=2026-12-08T16:24:16.867060915Z status=running
+Mode endpoint probe from inside the running backend (expected 404 = V11 endpoint not deployed):
+HTTP 404
+
+## 3. On-prem PostgreSQL (openerp db) schema level and control-plane tables
+10.3.4|t
+10.3.3|t
+10.3.2|t
+|
+ERROR:  column "data_access_mode" does not exist
+LINE 1: select data_access_mode from tenant_plugins limit 1
+               ^
+
+## 4. Dev PostgreSQL control-plane state (openerp_dev)
+11.0.2|t
+11.0.1|t
+11.0.0|t
+0
+0
+0
+
+## 5. Plugin runtime inventory inside the on-prem backend image
+attendance.json
+catalog.json
+document-template.json
+employee.json
+form.json
+in-app-notification.json
+office-webapp.json
+org-structure.json
+workflow.json
+
+## 6. Dependencies requested by the work order
+Kafka localhost:9092: OPEN
+Redis localhost:6379: OPEN
+PostgreSQL localhost:5432: OPEN
+
+## Conclusion
+BLOCKED — environment prerequisite: the running on-prem backend/database is V10.3.4 and has no
+V11 control-plane tables; the mode endpoint returns HTTP 404 on that runtime. The dev database has
+V11.0.2 but no backend serving it and zero ACTIVE/APPLIED bindings or credentials. There is no
+running plugin runtime wired to the V11 control plane, so the 9-plugin GATEWAY -> SHADOW_READ ->
+DIRECT rollout and shadow read comparison cannot be executed. No AC-S21-13 runtime PASS is claimed.

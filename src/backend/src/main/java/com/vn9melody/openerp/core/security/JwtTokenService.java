@@ -20,6 +20,16 @@ public class JwtTokenService {
     public static final String TYPE_PLUGIN_RUNTIME = "PLUGIN_RUNTIME";
     public static final String TYPE_PLUGIN_SERVICE = "PLUGIN_SERVICE";
 
+    /** Audience of the data-plane token minted for plugin data access. */
+    public static final String AUD_PLUGIN_DATA = "plugin-data";
+    /** Audience of the dispatch-only token minted by the Core dispatcher. */
+    public static final String AUD_PLUGIN_DISPATCH = "plugin-dispatch";
+    public static final String DISPATCH_SCOPE_CROSS_PLUGIN_WRITE = "CROSS_PLUGIN_WRITE";
+    public static final String DISPATCH_SUBJECT = "core:cross-plugin-dispatcher";
+    /** Hard bounds from DES-ARCH 0.12 §13.3 / §16.4.1 / DES-API 1.4 §3.3 (S-33). */
+    public static final long DISPATCH_TOKEN_MIN_TTL_SECONDS = 30L;
+    public static final long DISPATCH_TOKEN_MAX_TTL_SECONDS = 60L;
+
     @Inject
     JWTParser jwtParser;
 
@@ -119,6 +129,56 @@ public class JwtTokenService {
                 .sign();
     }
 
+    /**
+     * Validates the configured dispatch token TTL in seconds (S-33: min 30 / max 60,
+     * fail-closed — never clamped silently).
+     */
+    public static long validateDispatchTokenTtlSeconds(long ttlSeconds) {
+        if (ttlSeconds < DISPATCH_TOKEN_MIN_TTL_SECONDS
+                || ttlSeconds > DISPATCH_TOKEN_MAX_TTL_SECONDS) {
+            throw new IllegalStateException("openerp.cross-plugin-write.dispatch-token-ttl-seconds"
+                    + " must be between " + DISPATCH_TOKEN_MIN_TTL_SECONDS + " and "
+                    + DISPATCH_TOKEN_MAX_TTL_SECONDS + " seconds (was " + ttlSeconds + ")");
+        }
+        return ttlSeconds;
+    }
+
+    /**
+     * Dispatch-only identity minted by the Core cross-plugin dispatcher for one
+     * event (HANDOFF-S21-026 M-10 / CONF 1.3 S-33). It is deliberately different
+     * from the data-plane token: {@code aud=plugin-dispatch}, a dispatch scope,
+     * a fixed Core subject and the request event id. The TTL is strictly
+     * bounded between 30 and 60 seconds (fail-closed).
+     */
+    public String generatePluginDispatchToken(UUID tenantId, String targetPlugin, UUID eventId,
+                                              Duration ttl) {
+        if (tenantId == null || targetPlugin == null || targetPlugin.isBlank() || eventId == null) {
+            throw new IllegalArgumentException("tenant, target plugin and event id are required");
+        }
+        Duration effective = ttl == null ? Duration.ofSeconds(DISPATCH_TOKEN_MIN_TTL_SECONDS) : ttl;
+        if (effective.isNegative()
+                || effective.getSeconds() < DISPATCH_TOKEN_MIN_TTL_SECONDS
+                || effective.getSeconds() > DISPATCH_TOKEN_MAX_TTL_SECONDS
+                || (effective.getSeconds() == DISPATCH_TOKEN_MAX_TTL_SECONDS
+                        && effective.getNano() > 0)) {
+            throw new IllegalArgumentException("Plugin dispatch token TTL must be between "
+                    + DISPATCH_TOKEN_MIN_TTL_SECONDS + " and "
+                    + DISPATCH_TOKEN_MAX_TTL_SECONDS + " seconds");
+        }
+        return Jwt.issuer(issuer)
+                .subject(DISPATCH_SUBJECT)
+                .claim("jti", UUID.randomUUID().toString())
+                .claim("type", TYPE_PLUGIN_SERVICE)
+                .claim("tenant_id", tenantId.toString())
+                .claim("plugin_key", targetPlugin)
+                .claim("scope", "TENANT")
+                .claim("aud", AUD_PLUGIN_DISPATCH)
+                .claim("dispatch_scope", DISPATCH_SCOPE_CROSS_PLUGIN_WRITE)
+                .claim("event_id", eventId.toString())
+                .expiresIn(effective)
+                .sign();
+    }
+
     public JsonWebToken parseToken(String token) throws ParseException {
         return jwtParser.parse(token);
     }
@@ -136,7 +196,7 @@ public class JwtTokenService {
                 .claim("tenant_id", tenantId != null ? tenantId.toString() : null)
                 .claim("plugin_key", pluginKey)
                 .claim("scope", scope != null ? scope : "TENANT")
-                .claim("aud", "plugin-data")
+                .claim("aud", AUD_PLUGIN_DATA)
                 .expiresIn(ttl != null ? ttl : Duration.ofHours(24))
                 .sign();
     }

@@ -315,5 +315,16 @@
   "PLUGIN_FORM_CURRENCY_CODE": "Currency Code",
   "PLUGIN_FORM_CURRENCY_SYMBOL": "Currency Symbol",
   "PLUGIN_FORM_UNDO": "Undo",
-  "PLUGIN_FORM_REDO": "Redo"
+  "PLUGIN_FORM_REDO": "Redo",
+  "PLUGIN_FORM_RESPONSE_ENTITY_EVENT": "Entity write event",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING": "Pending",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK": "Synced",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED": "Failed",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED": "Skipped",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN": "Unknown",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT": "Entity write is queued and processing asynchronously. Refresh to check the latest status.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "Target entity record was written successfully.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "Target entity write failed. Inspect the error code in response details.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "No entity mapping applied for this response.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "Entity write status is not recognized."
 }

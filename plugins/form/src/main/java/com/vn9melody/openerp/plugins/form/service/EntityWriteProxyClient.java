@@ -31,14 +31,6 @@ public class EntityWriteProxyClient {
     String coreInternalUrl;
 
     @Inject
-    @ConfigProperty(name = "plugin.data.service-token", defaultValue = "")
-    java.util.Optional<String> serviceToken;
-
-    @Inject
-    @ConfigProperty(name = "plugin.fanout.token", defaultValue = "")
-    java.util.Optional<String> fanoutToken;
-
-    @Inject
     com.vn9melody.openerp.plugin.sdk.runtime.TenantContext tenantContext;
 
     private final HttpClient httpClient = HttpClient.newBuilder()
@@ -49,8 +41,11 @@ public class EntityWriteProxyClient {
 
     public WriteResult write(String targetPlugin, String entityName,
             Map<String, Object> record, String idempotencyKey) {
-        if ((serviceToken == null || serviceToken.isEmpty())
-                && (fanoutToken == null || fanoutToken.isEmpty())) {
+        // BUG-326 / DES-ARCH-S21-001 0.9 section 16.3: the proxy rollback path
+        // also uses the request-scoped PLUGIN_SERVICE JWT. Static/fanout tokens
+        // and self-declared identity headers are no longer accepted by Core.
+        String serviceToken = tenantContext.serviceToken();
+        if (serviceToken == null || serviceToken.isBlank()) {
             return new WriteResult(false, null, "NO_SERVICE_TOKEN");
         }
         try {
@@ -58,10 +53,7 @@ public class EntityWriteProxyClient {
                             + "/api/v1/internal/entity-write/" + targetPlugin))
                     .timeout(Duration.ofSeconds(10))
                     .header("Content-Type", "application/json")
-                    .header("X-Plugin-Service-Token", serviceToken.orElse(""))
-                    .header("X-Plugin-Fanout-Token", fanoutToken.orElse(""))
-                    .header("X-Tenant-Id", tenantContext.tenantId() == null
-                            ? "" : tenantContext.tenantId().toString())
+                    .header("X-Plugin-Service-Token", serviceToken)
                     .POST(HttpRequest.BodyPublishers.ofByteArray(objectMapper.writeValueAsBytes(Map.of(
                             "entity_name", entityName,
                             "record", record,

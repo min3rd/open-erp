@@ -315,5 +315,16 @@
   "PLUGIN_FORM_CURRENCY_CODE": "Währungscode",
   "PLUGIN_FORM_CURRENCY_SYMBOL": "Währungssymbol",
   "PLUGIN_FORM_UNDO": "Undo",
-  "PLUGIN_FORM_REDO": "Redo"
+  "PLUGIN_FORM_REDO": "Redo",
+  "PLUGIN_FORM_RESPONSE_ENTITY_EVENT": "Entitätsschreib-Ereignis",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING": "Ausstehend",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK": "Synchronisiert",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED": "Fehlgeschlagen",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED": "Übersprungen",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN": "Unbekannt",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT": "Der Entitätseintrag ist in der Warteschlange und wird asynchron verarbeitet. Aktualisieren Sie, um den neuesten Status zu prüfen.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "Der Ziel-Entitätsdatensatz wurde erfolgreich geschrieben.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "Das Schreiben der Ziel-Entität ist fehlgeschlagen. Prüfen Sie den Fehlercode in den Antwortdetails.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "Für diese Antwort wurde keine Entitätszuordnung angewendet.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "Status des Entitätseintrags nicht erkannt."
 }

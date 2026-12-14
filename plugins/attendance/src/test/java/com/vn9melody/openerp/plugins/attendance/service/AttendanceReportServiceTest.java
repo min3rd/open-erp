@@ -24,6 +24,9 @@ class AttendanceReportServiceTest {
         final List<Map<String, Object>> employees = new ArrayList<>();
 
         @Override
+        public PluginQueryResult query(String queryId, Map<String, ?> params) { return query(queryId, params, false, null); }
+
+        @Override
         public PluginQueryResult query(String queryId, Map<String, ?> params, boolean primary, String idempotencyKey) {
             if ("attendance.record.list_range".equals(queryId)) {
                 return new PluginQueryResult(records, records.size(), 0);

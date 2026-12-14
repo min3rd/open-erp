@@ -2,8 +2,10 @@ package com.vn9melody.openerp.plugins.form.service;
 
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
 import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.time.Instant;
 import org.jboss.logging.Logger;
 
 import java.util.*;
@@ -21,6 +23,9 @@ public class FormCatalogService {
 
     @Inject
     PluginDataClient client;
+
+    @Inject
+    TenantContext context;
 
     /**
      * Get all visible catalog types for the active tenant via gRPC PluginDataClient.
@@ -67,13 +72,15 @@ public class FormCatalogService {
             return List.of();
         }
         try {
-            PluginQueryResult typeResult = client.query("catalog.types.by.code", Map.of("code", typeCode));
+            Map<String, Object> typeParams = Map.of("code", typeCode);
+            PluginQueryResult typeResult = query("catalog.types.by.code", typeParams);
             if (!typeResult.isEmpty()) {
                 Object typeId = typeResult.first().get("id");
                 if (typeId != null) {
                     Map<String, Object> base = Map.of(
                             "type_id", typeId,
-                            "status", "ACTIVE"
+                            "status", "ACTIVE",
+                            "as_of", Instant.now()
                     );
                     List<Map<String, Object>> items = pageThrough("catalog.items.by.type", base);
                     if (!items.isEmpty()) {
@@ -110,13 +117,13 @@ public class FormCatalogService {
      * Page through a query descriptor until all rows are retrieved (guaranteeing no missing data).
      */
     private List<Map<String, Object>> pageThrough(String queryId, Map<String, ?> base) {
-        int page = 1;
+        int page = 0;
         List<Map<String, Object>> all = new ArrayList<>();
         while (true) {
             Map<String, Object> params = new LinkedHashMap<>(base);
             params.put("page", page);
             params.put("size", PAGE_SIZE);
-            PluginQueryResult result = client.query(queryId, params);
+            PluginQueryResult result = query(queryId, params);
             List<Map<String, Object>> rows = result.rows();
             if (rows.isEmpty()) {
                 break;
@@ -128,6 +135,10 @@ public class FormCatalogService {
             page++;
         }
         return all;
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, FormSqlBuilder.build(queryId, params, context.tenantId()), params);
     }
 
     private List<Map<String, Object>> defaultOptionsForType(String typeCode) {

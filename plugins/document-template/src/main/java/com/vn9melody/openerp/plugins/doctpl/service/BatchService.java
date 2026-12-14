@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentTemplateErrorCode;
 import com.vn9melody.openerp.plugins.doctpl.dto.DocumentTemplateDtos;
@@ -76,7 +77,7 @@ public class BatchService {
         params.put("result_size_bytes", null);
         params.put("expires_at", OffsetDateTime.now().plusDays(1));
         params.put("requested_by", context.userId());
-        var row = client.write("doctpl.batch.insert", params).first();
+        var row = write("doctpl.batch.insert", params).first();
         UUID jobId = Rows.uuid(row, "id");
         if (request.recordIds().size() <= 20) {
             process(jobId, request);
@@ -89,7 +90,7 @@ public class BatchService {
 
     public PagedData<DocumentTemplateDtos.BatchJobDto> list(String status, String jobType, int page, int size) {
         processQueued();
-        List<Map<String, Object>> rows = client.query("doctpl.batch.list", Map.of("size", 500)).rows();
+        List<Map<String, Object>> rows = query("doctpl.batch.list", Map.of("size", 500)).rows();
         List<Map<String, Object>> filtered = rows.stream()
                 .filter(row -> status == null || status.isBlank() || status.equalsIgnoreCase(Rows.str(row, "status")))
                 .filter(row -> jobType == null || jobType.isBlank() || jobType.equalsIgnoreCase(Rows.str(row, "job_type")))
@@ -132,7 +133,7 @@ public class BatchService {
         params.put("id", jobId);
         params.put("status", BatchJobStatus.QUEUED.name());
         params.put("error_items", "[]");
-        client.write("doctpl.batch.update", params);
+        write("doctpl.batch.update", params);
         process(jobId, request.toRequest());
         return get(jobId);
     }
@@ -148,7 +149,7 @@ public class BatchService {
 
     private void processQueued() {
         try {
-            List<Map<String, Object>> rows = client.query("doctpl.batch.list", Map.of("size", 500)).rows();
+            List<Map<String, Object>> rows = query("doctpl.batch.list", Map.of("size", 500)).rows();
             for (Map<String, Object> row : rows) {
                 if (BatchJobStatus.QUEUED.name().equalsIgnoreCase(Rows.str(row, "status"))) {
                     processIfQueued(Rows.uuid(row, "id"));
@@ -191,7 +192,7 @@ public class BatchService {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("id", jobId);
         params.put("status", BatchJobStatus.PROCESSING.name());
-        client.write("doctpl.batch.update", params);
+        write("doctpl.batch.update", params);
         BatchJobType jobType = request.jobType() == null ? BatchJobType.MERGED_PDF : request.jobType();
         DocumentOutputFormat format = request.outputFormat() == null
                 ? DocumentOutputFormat.PDF : request.outputFormat();
@@ -245,12 +246,12 @@ public class BatchService {
         done.put("result_size_bytes", blob.size());
         done.put("expires_at", OffsetDateTime.now().plusDays(1));
         done.put("completed_at", OffsetDateTime.now());
-        client.write("doctpl.batch.update", done);
+        write("doctpl.batch.update", done);
         try {
             Map<String, Object> ledger = new LinkedHashMap<>();
             ledger.put("batch_job_id", jobId);
             ledger.put("event_type", "BATCH_GENERATED");
-            client.write("doctpl.ledger.insert", ledger);
+            write("doctpl.ledger.insert", ledger);
         } catch (Exception ignored) {
             // ledger is best effort
         }
@@ -273,11 +274,19 @@ public class BatchService {
     }
 
     private Map<String, Object> load(UUID jobId) {
-        var rows = client.query("doctpl.batch.get", Map.of("id", jobId)).rows();
+        var rows = query("doctpl.batch.get", Map.of("id", jobId)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, DocumentTemplateErrorCode.BATCH_NOT_FOUND, "Batch job was not found");
         }
         return rows.get(0);
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
     }
 
     private DocumentTemplateDtos.BatchJobDto dto(Map<String, Object> row) {

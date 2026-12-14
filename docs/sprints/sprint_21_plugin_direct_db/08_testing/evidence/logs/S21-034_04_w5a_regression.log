@@ -1,0 +1,855 @@
+=== S21-034 W5-A regression 2026-12-14T10:36:19+07:00 ===
+Source: isolated copy of src/backend (working tree), target excluded
+DB: openerp_s21w5a_test (disposable, created for this run)
+Redis: index 6; HTTP test port 18099; Kafka localhost:9092
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.vn9melody.openerp:openerp-backend >----------------
+[INFO] Building Open-ERP Core Backend 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend ---
+[INFO] Copying 68 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend ---
+[INFO] [io.quarkus.grpc.deployment.GrpcCodeGen] Successfully finished generating and post-processing sources from proto files
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 520 source files with javac [debug parameters release 21] to target\classes
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-w5a/backend-copy/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: C:\Users\Minh\AppData\Local\Temp\s21-w5a\backend-copy\src\main\java\com\vn9melody\openerp\core\registry\ApplicationIndexProducer.java uses or overrides a deprecated API.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-w5a/backend-copy/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-w5a/backend-copy/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-w5a/backend-copy/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (core-lib-index) @ openerp-backend ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-w5a\backend-copy\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend ---
+[INFO] Copying 11 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 142 source files with javac [debug parameters release 21] to target\test-classes
+[WARNING] /C:/Users/Minh/AppData/Local/Temp/s21-w5a/backend-copy/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteInProcessMissingHandlerTest.java:[38,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /C:/Users/Minh/AppData/Local/Temp/s21-w5a/backend-copy/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteSaasDispatchTest.java:[48,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /C:/Users/Minh/AppData/Local/Temp/s21-w5a/backend-copy/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[29,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /C:/Users/Minh/AppData/Local/Temp/s21-w5a/backend-copy/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[32,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-w5a/backend-copy/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-w5a/backend-copy/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[WARNING] The system property net.bytebuddy.experimental is configured twice! The property appears in <argLine/> and any of <systemPropertyVariables/>, <systemProperties/> or user property.
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteConsumerTest
+2026-12-14 10:38:53,432 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:38:53,528 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:38:54,410 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:38:54,597 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:38:54,680 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:38:54,949 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:38:55,060 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:38:55,276 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:38:55,518 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:38:55,551 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 10:39:48,518 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-177) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:41:00,183 WARN  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: extension "btree_gist" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-12-14 10:41:00,186 WARN  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: extension "pg_trgm" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-12-14 10:41:24,013 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:41:24,244 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:41:24,250 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:41:24,338 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:41:24,820 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:41:25,685 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:41:26,651 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:41:26,810 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:41:26,898 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-14 10:41:26,900 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:41:27,066 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 1 tenant(s)
+2026-12-14 10:41:27,156 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:41:27,157 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:41:28,415 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped catalog/00000000-0000-0000-0000-000000000001: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 10:41:28,415 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 10:41:29,436 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+2026-12-14 10:41:30,169 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write retry scheduled event_id=15975082-925c-4265-9a49-67e1dda77d9c target=s21write attempts=1 code=TARGET_TEMPORARY
+2026-12-14 10:41:30,249 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write retry scheduled event_id=c7515cb2-e950-476d-96bb-c10a0e4ac9e1 target=s21write attempts=1 code=TARGET_TEMPORARY
+WARNING: A Java agent has been loaded dynamically (C:\Users\Minh\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.15\byte-buddy-agent-1.14.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-14 10:41:32,298 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write moved to DLQ event_id=842f491a-b7c2-4cab-aa09-0960ab363bd2 target=s21write code=TARGET_TEMPORARY dlq_published=true
+2026-12-14 10:41:32,683 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write retry scheduled event_id=f296855c-c040-44f4-aa63-e4cb511f6f9d target=s21write attempts=1 code=TARGET_TEMPORARY
+2026-12-14 10:41:33,246 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write retry scheduled event_id=4e87ba52-cc39-4414-b3ce-0af15926386b target=s21write attempts=1 code=TARGET_TEMPORARY
+2026-12-14 10:41:33,384 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write retry scheduled event_id=4e87ba52-cc39-4414-b3ce-0af15926386b target=s21write attempts=2 code=TARGET_TEMPORARY
+2026-12-14 10:41:33,534 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write moved to DLQ event_id=4e87ba52-cc39-4414-b3ce-0af15926386b target=s21write code=TARGET_TEMPORARY dlq_published=true
+2026-12-14 10:41:33,906 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write moved to DLQ event_id=58e9aae4-8a5f-4efb-8521-b8a6798829b6 target=s21write code=CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE dlq_published=true
+2026-12-14 10:41:34,368 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write moved to DLQ event_id=6243f6b0-8c5c-4498-8644-6e8769f15486 target=s21write code=CROSS_PLUGIN_WRITE_TENANT_MISMATCH dlq_published=true
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 164.5 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteConsumerTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteInternalResourceTest
+2026-12-14 10:42:00,251 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-13) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:42:19,073 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:42:19,164 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:42:19,166 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:42:19,978 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped catalog/00000000-0000-0000-0000-000000000001: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 10:42:19,978 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 10:42:19,980 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:42:20,046 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:42:20,061 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:42:20,162 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:42:20,163 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:42:20,244 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 10:42:20,464 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:42:20,660 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:42:20,662 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-14 10:42:20,663 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:42:23,702 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (executor-thread-1) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 46.17 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteInternalResourceTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteOutboxTest
+2026-12-14 10:42:37,339 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-39) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:43:00,454 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:43:00,557 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:43:00,559 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:43:00,598 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-14 10:43:00,628 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:43:00,632 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:43:00,871 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 10:43:01,031 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:43:01,362 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:43:01,365 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:43:01,438 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:43:01,439 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:43:01,903 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped catalog/00000000-0000-0000-0000-000000000001: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 10:43:01,903 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 10:43:02,052 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:43:02,891 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 37.10 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteOutboxTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginDataGatewayTest
+2026-12-14 10:43:14,929 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-11) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:43:30,246 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:43:30,393 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:43:30,397 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:43:30,531 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:43:30,533 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:43:31,028 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 10:43:31,090 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:43:31,399 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:43:32,425 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped catalog/00000000-0000-0000-0000-000000000001: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 10:43:32,425 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 10:43:32,435 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:43:32,787 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:43:33,131 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:43:33,137 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:43:33,145 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:43:33,944 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-77bdcfdf@1.0.0
+2026-12-14 10:43:34,717 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-0768942e@1.0.0
+2026-12-14 10:43:35,562 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-80a92354@1.0.0
+2026-12-14 10:43:36,748 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-997389e8@1.0.0
+2026-12-14 10:43:37,474 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-1ef0fb31@1.0.0
+2026-12-14 10:43:38,372 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-2adf9714@1.0.0
+2026-12-14 10:43:39,180 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-24e41df7@1.0.0
+2026-12-14 10:43:39,864 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-5b3e7129@1.0.0
+2026-12-14 10:43:40,794 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-d5ea9474@1.0.0
+2026-12-14 10:43:41,387 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-3f1bb786@1.0.0
+2026-12-14 10:43:41,864 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-2ff6cc22@1.0.0
+2026-12-14 10:43:42,453 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-7ea7647a@1.0.0
+2026-12-14 10:43:43,137 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-214e1eda@1.0.0
+2026-12-14 10:43:43,805 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-8a2c258a@1.0.0
+2026-12-14 10:43:44,506 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-3d98438c@1.0.0
+2026-12-14 10:43:44,928 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-90be84bb@1.0.0
+2026-12-14 10:43:45,530 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 14 queries for data-gw-835bd47e@1.0.0
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 40.83 s -- in com.vn9melody.openerp.modules.plugin.data.PluginDataGatewayTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetiredSwitchTest
+2026-12-14 10:43:55,201 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-58) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:44:16,698 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:44:16,891 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:44:16,895 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:44:17,946 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:44:19,529 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped catalog/00000000-0000-0000-0000-000000000001: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 10:44:19,530 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 10:44:19,970 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:44:19,977 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:44:19,980 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:44:19,981 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:44:20,121 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 10:44:20,256 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:44:20,376 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:44:20,378 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:44:20,383 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:44:25,377 WARN  [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (main) PLUGIN_DATA_PROTOCOL_RETIRED tenant=e72bfd03-48c2-41b7-aeff-45d4b8989893 plugin=form
+2026-12-14 10:44:25,396 WARN  [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (main) PLUGIN_DATA_PROTOCOL_RETIRED tenant=bf984b8c-c7da-4e3c-a672-6206dd4cd3ec plugin=form
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 39.76 s -- in com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetiredSwitchTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetirementTest
+2026-12-14 10:44:36,777 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-150) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:44:58,327 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:44:58,539 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:44:58,542 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:44:58,608 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:44:58,994 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:44:58,997 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:44:59,227 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 10:44:59,371 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:44:59,373 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:44:59,388 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:44:59,564 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:44:59,753 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:44:59,759 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:45:01,140 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped catalog/00000000-0000-0000-0000-000000000001: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 10:45:01,141 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 10:45:02,313 WARN  [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (main) PLUGIN_DATA_PROTOCOL_RETIRED tenant=0074f8bc-c2c7-4416-947c-4d3e3e9c70d9 plugin=retire-c24443fd
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 41.41 s -- in com.vn9melody.openerp.modules.plugin.data.PluginDataProtocolRetirementTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.db.mode.PluginDbDataAccessModeApiTest
+2026-12-14 10:45:18,254 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-69) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:45:36,106 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:45:36,237 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:45:36,240 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:45:37,574 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped catalog/00000000-0000-0000-0000-000000000001: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 10:45:37,574 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 10:45:37,577 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:45:37,639 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:45:37,787 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:45:38,029 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:45:38,037 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:45:38,044 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:45:38,046 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:45:38,055 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:45:38,077 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:45:38,542 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 52.33 s -- in com.vn9melody.openerp.modules.plugin.db.mode.PluginDbDataAccessModeApiTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.runtime.OnpremInProcessRegressionTest
+2026-12-14 10:46:13,051 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-41) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 10:46:32,423 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:46:32,549 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 10:46:32,554 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 10:46:32,622 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:46:32,624 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 10:46:33,373 INFO  [com.vn9.ope.mod.plu.run.PluginRoleBackfillJob] (main) PLUGIN_ROLE_BACKFILL tenants=0
+2026-12-14 10:46:33,375 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:46:33,557 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:46:33,762 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:46:33,839 INFO  [com.vn9.ope.mod.plu.run.OnpremPluginCatalogSeeder] (main) PLUGIN_CATALOG_SEED_OK bundle=test plugins=1 core=1.0.0
+2026-12-14 10:46:33,854 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 10:46:33,866 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:46:33,957 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:46:33,961 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 38.90 s -- in com.vn9melody.openerp.modules.plugin.runtime.OnpremInProcessRegressionTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 65, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  10:14 min
+[INFO] Finished at: 2026-12-14T10:46:39+07:00
+[INFO] ------------------------------------------------------------------------
+REGRESSION_EXIT=0
+
+--- plugin package after regression (step 7b) ---
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: windows
+[INFO] os.detected.arch: x86_64
+[INFO] os.detected.bitness: 64
+[INFO] os.detected.version: 10.0
+[INFO] os.detected.version.major: 10
+[INFO] os.detected.version.minor: 0
+[INFO] os.detected.classifier: windows-x86_64
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Open-ERP Plugin Modules                                            [pom]
+[INFO] Open-ERP Plugin SDK                                                [jar]
+[INFO] Open-ERP Catalog Plugin                                            [jar]
+[INFO] Open-ERP In-app Notification Plugin                                [jar]
+[INFO] Open-ERP Organization Plugin                                       [jar]
+[INFO] Open-ERP Employee Plugin                                           [jar]
+[INFO] Open-ERP Form Builder Plugin                                       [jar]
+[INFO] Open-ERP Workflow Engine Plugin                                    [jar]
+[INFO] Open-ERP Attendance Plugin                                         [jar]
+[INFO] Open-ERP Office WebApp Plugin                                      [jar]
+[INFO] Open-ERP Document Template Plugin                                  [jar]
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp.plugins:plugins-parent >------------
+[INFO] Building Open-ERP Plugin Modules 1.0.0                            [1/11]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugins-parent ---
+[INFO] Jandex execution skipped for POM packaging
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugins-parent ---
+[WARNING] JAR will be empty - no content was marked for inclusion!
+[INFO] 
+[INFO] --------------< com.vn9melody.openerp.plugins:plugin-sdk >--------------
+[INFO] Building Open-ERP Plugin SDK 1.0.0                                [2/11]
+[INFO]   from sdk\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile (default) @ plugin-sdk ---
+[INFO] Compiling 1 proto file(s) to D:\Projects\open-erp\plugins\sdk\target\generated-sources\protobuf\java
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile-custom (default) @ plugin-sdk ---
+[INFO] Compiling 1 proto file(s) to D:\Projects\open-erp\plugins\sdk\target\generated-sources\protobuf\grpc-java
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-sdk ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\proto to target\classes
+[INFO] Copying 1 resource from src\main\proto to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-sdk ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 104 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-sdk ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\sdk\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (make-index) @ plugin-sdk ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\sdk\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-sdk ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\sdk\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 11 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/sdk/src/test/java/com/vn9melody/openerp/plugin/sdk/data/PluginDataFacadeTest.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/sdk/src/test/java/com/vn9melody/openerp/plugin/sdk/data/PluginDataFacadeTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ plugin-sdk ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-sdk ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\sdk\target\plugin-sdk-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-sdk ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\sdk\target\plugin-sdk-1.0.0-lib.jar
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp.plugins:plugin-catalog >------------
+[INFO] Building Open-ERP Catalog Plugin 1.0.0                            [3/11]
+[INFO]   from catalog\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-catalog ---
+[INFO] Copying 31 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-catalog ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 51 source files with javac [debug release 21] to target\classes
+[INFO] /D:/Projects/open-erp/plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogGateway.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogGateway.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-catalog ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\catalog\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-catalog ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\catalog\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-catalog ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 5 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogDualModePostgresIntegrationTest.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogDualModePostgresIntegrationTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-catalog ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-catalog ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\catalog\target\plugin-catalog-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-catalog ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\catalog\target\plugin-catalog-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-catalog ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 36518ms
+[INFO] 
+[INFO] ------< com.vn9melody.openerp.plugins:plugin-in-app-notification >------
+[INFO] Building Open-ERP In-app Notification Plugin 1.0.0                [4/11]
+[INFO]   from in-app-notification\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-in-app-notification ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-in-app-notification ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-in-app-notification ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 12 source files with javac [debug release 21] to target\classes
+[INFO] /D:/Projects/open-erp/plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/service/NotificationService.java: D:\Projects\open-erp\plugins\in-app-notification\src\main\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationService.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/service/NotificationService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-in-app-notification ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\in-app-notification\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-in-app-notification ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-in-app-notification ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\in-app-notification\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-in-app-notification ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/in-app-notification/src/test/java/com/vn9melody/openerp/plugins/inappnotification/service/NotificationDualModePostgresIntegrationTest.java: D:\Projects\open-erp\plugins\in-app-notification\src\test\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationDualModePostgresIntegrationTest.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/in-app-notification/src/test/java/com/vn9melody/openerp/plugins/inappnotification/service/NotificationDualModePostgresIntegrationTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-in-app-notification ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-in-app-notification ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\in-app-notification\target\plugin-in-app-notification-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-in-app-notification ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\in-app-notification\target\plugin-in-app-notification-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-in-app-notification ---
+[WARNING] [io.quarkus.config] Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 37679ms
+[INFO] 
+[INFO] ---------< com.vn9melody.openerp.plugins:plugin-organization >----------
+[INFO] Building Open-ERP Organization Plugin 1.0.0                       [5/11]
+[INFO]   from organization\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-organization ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-organization ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-organization ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 11 source files with javac [debug release 21] to target\classes
+[INFO] /D:/Projects/open-erp/plugins/organization/src/main/java/com/vn9melody/openerp/plugins/organization/service/OrganizationService.java: D:\Projects\open-erp\plugins\organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/organization/src/main/java/com/vn9melody/openerp/plugins/organization/service/OrganizationService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-organization ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\organization\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-organization ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-organization ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\organization\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-organization ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/organization/src/test/java/com/vn9melody/openerp/plugins/organization/service/OrganizationDualModePostgresIntegrationTest.java: D:\Projects\open-erp\plugins\organization\src\test\java\com\vn9melody\openerp\plugins\organization\service\OrganizationDualModePostgresIntegrationTest.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/organization/src/test/java/com/vn9melody/openerp/plugins/organization/service/OrganizationDualModePostgresIntegrationTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-organization ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-organization ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\organization\target\plugin-organization-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-organization ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\organization\target\plugin-organization-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-organization ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 16934ms
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-employee >------------
+[INFO] Building Open-ERP Employee Plugin 1.0.0                           [6/11]
+[INFO]   from employee\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-employee ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-employee ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 35 source files with javac [debug release 21] to target\classes
+[INFO] /D:/Projects/open-erp/plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/EmployeeService.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/EmployeeService.java: Recompile with -Xlint:deprecation for details.
+[INFO] /D:/Projects/open-erp/plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/WorkflowApprovalClient.java: D:\Projects\open-erp\plugins\employee\src\main\java\com\vn9melody\openerp\plugins\employee\service\WorkflowApprovalClient.java uses unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/WorkflowApprovalClient.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-employee ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\employee\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-employee ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\employee\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-employee ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/employee/src/test/java/com/vn9melody/openerp/plugins/employee/service/CrossPluginEntityWriteServiceTest.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/employee/src/test/java/com/vn9melody/openerp/plugins/employee/service/CrossPluginEntityWriteServiceTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-employee ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-employee ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\employee\target\plugin-employee-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-employee ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\employee\target\plugin-employee-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-employee ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 17156ms
+[INFO] 
+[INFO] -------------< com.vn9melody.openerp.plugins:plugin-form >--------------
+[INFO] Building Open-ERP Form Builder Plugin 1.0.0                       [7/11]
+[INFO]   from form\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-form ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-form ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-form ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 22 source files with javac [debug release 21] to target\classes
+[WARNING] /D:/Projects/open-erp/plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/resource/FormPublicResource.java:[124,14] org.jboss.resteasy.reactive.MultipartForm in org.jboss.resteasy.reactive has been deprecated and marked for removal
+[INFO] /D:/Projects/open-erp/plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/resource/FormPublicResource.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/resource/FormPublicResource.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-form ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\form\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-form ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-form ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\form\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-form ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/form/src/test/java/com/vn9melody/openerp/plugins/form/service/FormDualModePostgresIntegrationTest.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/form/src/test/java/com/vn9melody/openerp/plugins/form/service/FormDualModePostgresIntegrationTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-form ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-form ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\form\target\plugin-form-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-form ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\form\target\plugin-form-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-form ---
+[WARNING] [io.quarkus.config] Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 17116ms
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-workflow >------------
+[INFO] Building Open-ERP Workflow Engine Plugin 1.0.0                    [8/11]
+[INFO]   from workflow\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-workflow ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-workflow ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-workflow ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 17 source files with javac [debug release 21] to target\classes
+[INFO] /D:/Projects/open-erp/plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/resource/WorkflowInternalResource.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/resource/WorkflowInternalResource.java: Recompile with -Xlint:deprecation for details.
+[INFO] /D:/Projects/open-erp/plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/service/WorkflowEngineService.java: D:\Projects\open-erp\plugins\workflow\src\main\java\com\vn9melody\openerp\plugins\workflow\service\WorkflowEngineService.java uses unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/service/WorkflowEngineService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-workflow ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\workflow\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-workflow ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-workflow ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\workflow\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-workflow ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/workflow/src/test/java/com/vn9melody/openerp/plugins/workflow/service/WorkflowDualModePostgresIntegrationTest.java: D:\Projects\open-erp\plugins\workflow\src\test\java\com\vn9melody\openerp\plugins\workflow\service\WorkflowDualModePostgresIntegrationTest.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/workflow/src/test/java/com/vn9melody/openerp/plugins/workflow/service/WorkflowDualModePostgresIntegrationTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-workflow ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-workflow ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\workflow\target\plugin-workflow-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-workflow ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\workflow\target\plugin-workflow-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-workflow ---
+[WARNING] [io.quarkus.config] Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 17908ms
+[INFO] 
+[INFO] ----------< com.vn9melody.openerp.plugins:plugin-attendance >-----------
+[INFO] Building Open-ERP Attendance Plugin 1.0.0                         [9/11]
+[INFO]   from attendance\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-attendance ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-attendance ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-attendance ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 56 source files with javac [debug release 21] to target\classes
+[INFO] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-attendance ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\attendance\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-attendance ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-attendance ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\attendance\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-attendance ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 22 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResourceTest.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResourceTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-attendance ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-attendance ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\attendance\target\plugin-attendance-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-attendance ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\attendance\target\plugin-attendance-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-attendance ---
+[WARNING] [io.quarkus.config] Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 20386ms
+[INFO] 
+[INFO] ---------< com.vn9melody.openerp.plugins:plugin-office-webapp >---------
+[INFO] Building Open-ERP Office WebApp Plugin 1.0.0                     [10/11]
+[INFO]   from office-webapp\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-office-webapp ---
+[INFO] Copying 33 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-office-webapp ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-office-webapp ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 15 source files with javac [debug release 21] to target\classes
+[INFO] /D:/Projects/open-erp/plugins/office-webapp/src/main/java/com/vn9melody/openerp/plugins/office/service/OfficeDocumentService.java: D:\Projects\open-erp\plugins\office-webapp\src\main\java\com\vn9melody\openerp\plugins\office\service\OfficeDocumentService.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/office-webapp/src/main/java/com/vn9melody/openerp/plugins/office/service/OfficeDocumentService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-office-webapp ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\office-webapp\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-office-webapp ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-office-webapp ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\office-webapp\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-office-webapp ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/office-webapp/src/test/java/com/vn9melody/openerp/plugins/office/service/OfficeDocumentServicePostgresTest.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/office-webapp/src/test/java/com/vn9melody/openerp/plugins/office/service/OfficeDocumentServicePostgresTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-office-webapp ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-office-webapp ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\office-webapp\target\plugin-office-webapp-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-office-webapp ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\office-webapp\target\plugin-office-webapp-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-office-webapp ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 14971ms
+[INFO] 
+[INFO] -------< com.vn9melody.openerp.plugins:plugin-document-template >-------
+[INFO] Building Open-ERP Document Template Plugin 1.0.0                 [11/11]
+[INFO]   from document-template\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-document-template ---
+[INFO] Copying 16 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-document-template ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-document-template ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 45 source files with javac [debug release 21] to target\classes
+[INFO] /D:/Projects/open-erp/plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/FormatterService.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/FormatterService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-document-template ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\document-template\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-document-template ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-document-template ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\document-template\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-document-template ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/document-template/src/test/java/com/vn9melody/openerp/plugins/doctpl/service/DocumentTemplateDualModePostgresIntegrationTest.java: D:\Projects\open-erp\plugins\document-template\src\test\java\com\vn9melody\openerp\plugins\doctpl\service\DocumentTemplateDualModePostgresIntegrationTest.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/document-template/src/test/java/com/vn9melody/openerp/plugins/doctpl/service/DocumentTemplateDualModePostgresIntegrationTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-document-template ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-document-template ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\document-template\target\plugin-document-template-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-document-template ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\document-template\target\plugin-document-template-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-document-template ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 26832ms
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Open-ERP Plugin Modules 1.0.0:
+[INFO] 
+[INFO] Open-ERP Plugin Modules ............................ SUCCESS [  0.958 s]
+[INFO] Open-ERP Plugin SDK ................................ SUCCESS [ 33.202 s]
+[INFO] Open-ERP Catalog Plugin ............................ SUCCESS [01:03 min]
+[INFO] Open-ERP In-app Notification Plugin ................ SUCCESS [ 54.535 s]
+[INFO] Open-ERP Organization Plugin ....................... SUCCESS [ 26.158 s]
+[INFO] Open-ERP Employee Plugin ........................... SUCCESS [ 30.513 s]
+[INFO] Open-ERP Form Builder Plugin ....................... SUCCESS [ 27.195 s]
+[INFO] Open-ERP Workflow Engine Plugin .................... SUCCESS [ 27.786 s]
+[INFO] Open-ERP Attendance Plugin ......................... SUCCESS [ 34.010 s]
+[INFO] Open-ERP Office WebApp Plugin ...................... SUCCESS [ 22.998 s]
+[INFO] Open-ERP Document Template Plugin .................. SUCCESS [ 38.964 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  06:03 min
+[INFO] Finished at: 2026-12-14T10:56:47+07:00
+[INFO] ------------------------------------------------------------------------
+PLUGINS_PACKAGE_EXIT=0

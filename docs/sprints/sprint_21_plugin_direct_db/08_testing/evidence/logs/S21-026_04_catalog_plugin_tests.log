@@ -1,0 +1,58 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp.plugins:plugin-catalog >------------
+[INFO] Building Open-ERP Catalog Plugin 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-catalog ---
+[INFO] Copying 31 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-catalog ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 49 source files with javac [debug release 21] to target\classes
+[INFO] /D:/Projects/open-erp/plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogGateway.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogGateway.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-catalog ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\catalog\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-catalog ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\catalog\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-catalog ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/service/CrossPluginEntityWriteServiceTest.java: D:\Projects\open-erp\plugins\catalog\src\test\java\com\vn9melody\openerp\plugins\catalog\service\CrossPluginEntityWriteServiceTest.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/service/CrossPluginEntityWriteServiceTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-catalog ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.catalog.CatalogCrossPluginManifestTest
+2026-12-09T01:56:24.899031800Z ForkJoinPool.commonPool-worker-1 ERROR Log4j2 could not find a logging implementation. Please add log4j-core to the classpath. Using SimpleLogger to log to the console...
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.702 s -- in com.vn9melody.openerp.plugins.catalog.CatalogCrossPluginManifestTest
+[INFO] Running com.vn9melody.openerp.plugins.catalog.resource.CatalogInternalEntityWriteResourceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.vn9melody.openerp.plugins.catalog.resource.CatalogInternalEntityWriteResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.catalog.service.CrossPluginEntityWriteServiceTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.408 s -- in com.vn9melody.openerp.plugins.catalog.service.CrossPluginEntityWriteServiceTest
+Dec 09, 2026 8:56:32 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  50.123 s
+[INFO] Finished at: 2026-12-09T08:56:33+07:00
+[INFO] ------------------------------------------------------------------------

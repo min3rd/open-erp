@@ -1,0 +1,65 @@
+==============================================================
+Sprint 21 / TASK-629 - 3-Container Real HTTP E2E (T21-11/08)
+==============================================================
+--- Step 1: Provision disposable DB openerp_s21_t21
+--- Step 2: Start 3 real containers (Core + form + employee)
+  [PASS] Core (openerp-s21-core, proxyRetired=false) live (http://127.0.0.1:18280/q/health/live)
+  [PASS] Form (openerp-s21-form) live (http://127.0.0.1:18291/q/health/live)
+  [PASS] Employee (openerp-s21-employee, proxyRetired=false) live (http://127.0.0.1:18292/q/health/live)
+--- Step 3: Seed tenant, real plugin.json manifests, entity_registry & plugin schemas
+  [PASS] Real plugin manifests + form/employee migrations applied
+--- Step 4: M-10 negative exposure check on Core public runtime gateway
+  [PASS] M-10: Public gateway blocks internal-entity-write with 403 PLUGIN_RUNTIME_PATH_FORBIDDEN
+--- Step 5: M-11 producer/field allowlist negative check
+  [PASS] M-11: Field outside allowlist rejected with 403 CROSS_PLUGIN_WRITE_FIELD_FORBIDDEN
+--- Step 6: T21-11 Real 3-Container OUTBOX -> Kafka -> Dispatch -> Employee DB
+  [PASS] Created form definition via Core Runtime Gateway -> openerp-s21-form HTTP
+  [PASS] Published form t21-11-onboarding-bc02bc
+  [PASS] Submitted form response via Core -> openerp-s21-form (OUTBOX mode)
+  [DIAG] T21-11 status=PENDING body={"success":true,"code":"FORM_RESPONSE_DETAIL_SUCCESS","message":"Response retrieved.","params":{},"data":{"id":"247dc019-289f-442e-b9d0-dfbcc541c466","form_id":"2cadb986-ccec-4d0b-a3b1-eef524858f69","form_version":1,"answers":{"emp_code":"EMP-T21-11","emp_name":"Real Three Container Employee"},"responder_email":"candidate@openerp.local","submitted_by_user_id":null,"entity_write_status":"PENDING","entity_write_error":null,"entity_write_event_id":"7f54c224-b792-4195-94a2-b711ea955dcc","submitted_at":"2026-12-14T02:52:00.438129Z"}}
+  [DIAG] retry=cross-plugin-write-employee|7f54c224-b792-4195-94a2-b711ea955dcc|RETRY|4|CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE: CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE
+  [DIAG] outbox=form.entity.write.requested|PUBLISHED|1|
+  [DIAG-CORE] 2026-12-14 02:49:48,387 WARN  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: extension "btree_gist" already exists, skipping (SQL State: 42710 - Error Code: 0)
+  [DIAG-CORE] 2026-12-14 02:49:48,389 WARN  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: extension "pg_trgm" already exists, skipping (SQL State: 42710 - Error Code: 0)
+  [DIAG-CORE] 2026-12-14 02:50:03,901 INFO  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: policy "pol_plugin_data_idempotency_tenant" for relation "public.plugin_data_idempotency" does not exist, skipping
+  [DIAG-CORE] 2026-12-14 02:50:03,901 INFO  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: policy "pol_plugin_data_idempotency_tenant_read" for relation "public.plugin_data_idempotency" does not exist, skipping
+  [DIAG-CORE] 2026-12-14 02:50:03,902 INFO  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: policy "pol_plugin_data_idempotency_tenant_write" for relation "public.plugin_data_idempotency" does not exist, skipping
+  [DIAG-CORE] 2026-12-14 02:50:50,064 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "public" to version "11.0.3 - event consumer retry"
+  [DIAG-CORE] 2026-12-14 02:50:50,337 INFO  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: policy "pol_event_consumer_retry_app" for relation "public.event_consumer_retry" does not exist, skipping
+  [DIAG-CORE] 2026-12-14 02:50:50,337 INFO  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: policy "pol_event_consumer_retry_relay" for relation "public.event_consumer_retry" does not exist, skipping
+  [DIAG-CORE] 2026-12-14 02:50:54,244 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+  [DIAG-CORE] 2026-12-14 02:50:57,008 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job registered (interval=60s)
+  [DIAG-CORE] 2026-12-14 02:50:59,095 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped catalog/00000000-0000-0000-0000-000000000001: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+  [DIAG-CORE] 2026-12-14 02:50:59,096 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+  [DIAG-CORE] 2026-12-14 02:50:59,146 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer registered (topic=openerp.events group=openerp-s21-t21-bc02bc)
+  [DIAG-CORE] 2026-12-14 02:51:03,046 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job registered (interval=10s)
+  [DIAG-CORE] 2026-12-14 02:51:51,250 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_RUNTIME_PATH_FORBIDDEN, status=403, message=The internal command path is dispatch-only
+  [DIAG-CORE] 2026-12-14 02:51:51,822 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=CROSS_PLUGIN_WRITE_FIELD_FORBIDDEN, status=403, message=The record contains a field outside the cross-plugin write allowlist
+  [DIAG-CORE] 2026-12-14 02:52:17,274 ERROR [com.vn9.ope.mod.plu.dat.PluginDataExecutor] (executor-thread-3) plugin-data execution failed plugin=employee tenant=bbbbbbbb-2222-4222-8222-000000000021 query=employee.cross_plugin_inbox.get: ERROR: column t.id does not exist
+  [DIAG-CORE] 2026-12-14 02:52:17,276 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (executor-thread-3) plugin-data gRPC failure: PLUGIN_DATA_EXECUTION_FAILED
+  [DIAG-CORE] 2026-12-14 02:52:18,578 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write retry scheduled event_id=7f54c224-b792-4195-94a2-b711ea955dcc target=employee attempts=1 code=CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE
+  [DIAG-CORE] 2026-12-14 02:52:18,622 DEBUG [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (cross-plugin-write-kafka-consumer) Cross-plugin write Kafka consumed event_id=7f54c224-b792-4195-94a2-b711ea955dcc type=form.entity.write.requested result=RETRY_SCHEDULED
+  [DIAG-CORE] 2026-12-14 02:52:33,171 ERROR [com.vn9.ope.mod.plu.dat.PluginDataExecutor] (executor-thread-2) plugin-data execution failed plugin=employee tenant=bbbbbbbb-2222-4222-8222-000000000021 query=employee.cross_plugin_inbox.get: ERROR: column t.id does not exist
+  [DIAG-CORE] 2026-12-14 02:52:33,172 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (executor-thread-2) plugin-data gRPC failure: PLUGIN_DATA_EXECUTION_FAILED
+  [DIAG-CORE] 2026-12-14 02:52:33,197 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (executor-thread-3) Cross-plugin write retry scheduled event_id=7f54c224-b792-4195-94a2-b711ea955dcc target=employee attempts=2 code=CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE
+  [DIAG-CORE] 2026-12-14 02:52:53,498 ERROR [com.vn9.ope.mod.plu.dat.PluginDataExecutor] (executor-thread-2) plugin-data execution failed plugin=employee tenant=bbbbbbbb-2222-4222-8222-000000000021 query=employee.cross_plugin_inbox.get: ERROR: column t.id does not exist
+  [DIAG-CORE] 2026-12-14 02:52:53,499 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (executor-thread-2) plugin-data gRPC failure: PLUGIN_DATA_EXECUTION_FAILED
+  [DIAG-CORE] 2026-12-14 02:52:53,510 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (executor-thread-3) Cross-plugin write retry scheduled event_id=7f54c224-b792-4195-94a2-b711ea955dcc target=employee attempts=3 code=CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE
+  [DIAG-CORE] 2026-12-14 02:53:23,111 ERROR [com.vn9.ope.mod.plu.dat.PluginDataExecutor] (executor-thread-1) plugin-data execution failed plugin=employee tenant=bbbbbbbb-2222-4222-8222-000000000021 query=employee.cross_plugin_inbox.get: ERROR: column t.id does not exist
+  [DIAG-CORE] 2026-12-14 02:53:23,112 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (executor-thread-1) plugin-data gRPC failure: PLUGIN_DATA_EXECUTION_FAILED
+  [DIAG-CORE] 2026-12-14 02:53:23,132 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (executor-thread-3) Cross-plugin write retry scheduled event_id=7f54c224-b792-4195-94a2-b711ea955dcc target=employee attempts=4 code=CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE
+  [DIAG-EMP] 2026-12-14 02:52:17,504 WARN  [com.vn9.ope.plu.sdk.dat.PluginDataGatewayTransport] (executor-thread-1) Plugin data gateway call failed query=employee.cross_plugin_inbox.get status=INTERNAL code=PLUGIN_DATA_EXECUTION_FAILED
+  [DIAG-EMP] 2026-12-14 02:52:33,174 WARN  [com.vn9.ope.plu.sdk.dat.PluginDataGatewayTransport] (executor-thread-1) Plugin data gateway call failed query=employee.cross_plugin_inbox.get status=INTERNAL code=PLUGIN_DATA_EXECUTION_FAILED
+  [DIAG-EMP] 2026-12-14 02:52:53,501 WARN  [com.vn9.ope.plu.sdk.dat.PluginDataGatewayTransport] (executor-thread-1) Plugin data gateway call failed query=employee.cross_plugin_inbox.get status=INTERNAL code=PLUGIN_DATA_EXECUTION_FAILED
+  [DIAG-EMP] 2026-12-14 02:53:23,115 WARN  [com.vn9.ope.plu.sdk.dat.PluginDataGatewayTransport] (executor-thread-1) Plugin data gateway call failed query=employee.cross_plugin_inbox.get status=INTERNAL code=PLUGIN_DATA_EXECUTION_FAILED
+--- Cleanup 3 temporary containers + disposable DB openerp_s21_t21
+T21_3CONTAINER_CLEANUP_DONE (RESULT=FAIL)
+ASSERTION FAILED: T21-11: Real Kafka -> aud=plugin-dispatch -> openerp-s21-employee settled & read-repaired to 
+entity_write_status=OK
+At D:\Projects\open-erp\scripts\qa\s21\run_t21_3container_e2e.ps1:169 char:9
++         throw "ASSERTION FAILED: $Message"
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (ASSERTION FAILE...write_status=OK:String) [], RuntimeException
+    + FullyQualifiedErrorId : ASSERTION FAILED: T21-11: Real Kafka -> aud=plugin-dispatch -> openerp-s21-employee sett 
+   led & read-repaired to entity_write_status=OK
+ 

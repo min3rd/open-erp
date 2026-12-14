@@ -1,0 +1,55 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.vn9melody.openerp:openerp-backend >----------------
+[INFO] Building Open-ERP Core Backend 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend ---
+[INFO] Copying 67 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend ---
+[INFO] [io.quarkus.grpc.deployment.GrpcCodeGen] Successfully finished generating and post-processing sources from proto files
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 511 source files with javac [debug parameters release 21] to target\classes
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\src\backend\src\main\java\com\vn9melody\openerp\core\registry\ApplicationIndexProducer.java uses or overrides a deprecated API.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (core-lib-index) @ openerp-backend ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\src\backend\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ openerp-backend ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\src\backend\target\openerp-backend-1.0.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ openerp-backend ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 35065ms
+[INFO] 
+[INFO] --- jar:3.4.2:jar (core-lib-jar) @ openerp-backend ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\src\backend\target\openerp-backend-1.0.0-SNAPSHOT-lib.jar
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ openerp-backend ---
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\src\backend\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\openerp-backend\1.0.0-SNAPSHOT\openerp-backend-1.0.0-SNAPSHOT.pom
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\src\backend\target\openerp-backend-1.0.0-SNAPSHOT.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\openerp-backend\1.0.0-SNAPSHOT\openerp-backend-1.0.0-SNAPSHOT.jar
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\src\backend\target\openerp-backend-1.0.0-SNAPSHOT-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\openerp-backend\1.0.0-SNAPSHOT\openerp-backend-1.0.0-SNAPSHOT-lib.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:54 min
+[INFO] Finished at: 2026-12-09T07:41:34+07:00
+[INFO] ------------------------------------------------------------------------
+EXIT=0

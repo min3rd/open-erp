@@ -1,0 +1,65 @@
+# S21-021 control-plane and DB verification
+# date: 2026-12-09T08:02:56+07:00
+# DB: openerp_s21v11 (isolated clone; port 5432)
+
+## Flyway history (top 6)
+11.0.4|cross plugin write settlement|true
+11.0.3|event consumer retry|true
+11.0.2|plugin core read contract views|true
+11.0.1|plugin data access mode|true
+11.0.0|plugin direct db control plane|true
+10.3.3|deployment grants|true
+
+## V11.0.3 consumer retry table
+event_consumer_retry
+
+## Installed manifest database.access and cross_plugin_reads vs ACTIVE grants (tenant 815326cf)
+attendance|ACTIVE|1.0.0|access=DIRECT|reads=2|active_grants=2
+catalog|ACTIVE|1.0.0|access=DIRECT|reads=2|active_grants=2
+document-template|ACTIVE|1.0.0|access=DIRECT|reads=4|active_grants=4
+employee|ACTIVE|1.2.2|access=DIRECT|reads=3|active_grants=3
+form|ACTIVE|1.0.8|access=DIRECT|reads=4|active_grants=4
+in-app-notification|ACTIVE|1.0.10|access=DIRECT|reads=0|active_grants=0
+office-webapp|ACTIVE|1.0.0|access=DIRECT|reads=0|active_grants=0
+org-structure|ACTIVE|1.1.3|access=DIRECT|reads=0|active_grants=0
+workflow|ACTIVE|1.0.13|access=DIRECT|reads=0|active_grants=0
+
+## Credential/binding state
+attendance|binding=ACTIVE|settings=APPLIED|credential=ACTIVE|not_expired=true
+catalog|binding=ACTIVE|settings=APPLIED|credential=ACTIVE|not_expired=true
+document-template|binding=ACTIVE|settings=APPLIED|credential=ACTIVE|not_expired=true
+employee|binding=ACTIVE|settings=APPLIED|credential=ACTIVE|not_expired=true
+form|binding=ACTIVE|settings=APPLIED|credential=ACTIVE|not_expired=true
+in-app-notification|binding=ACTIVE|settings=APPLIED|credential=ACTIVE|not_expired=true
+office-webapp|binding=ACTIVE|settings=APPLIED|credential=ACTIVE|not_expired=true
+org-structure|binding=ACTIVE|settings=APPLIED|credential=ACTIVE|not_expired=true
+workflow|binding=ACTIVE|settings=APPLIED|credential=ACTIVE|not_expired=true
+
+## Final ledger data_access_mode (all must be GATEWAY after rollback)
+attendance|GATEWAY
+catalog|GATEWAY
+document-template|GATEWAY
+employee|GATEWAY
+form|GATEWAY
+in-app-notification|GATEWAY
+office-webapp|GATEWAY
+org-structure|GATEWAY
+workflow|GATEWAY
+
+## Audit action counts
+CONTROL_ROLE_USED|9
+ISSUE|9
+LOG_SETTINGS_APPLIED|9
+LOG_SETTINGS_PENDING|9
+MIGRATION_ROLE_USED|202
+MODE_CHANGE|26
+
+## MODE_CHANGE per plugin
+attendance|3
+document-template|3
+employee|5
+form|3
+in-app-notification|3
+office-webapp|3
+org-structure|3
+workflow|3

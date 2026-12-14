@@ -1,9 +1,100 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
+  "database": {
+    "access": "DIRECT",
+    "schema": "TENANT_PLUGIN",
+    "runtime_role": "TENANT_PLUGIN",
+    "contract_version": "1.0",
+    "max_pool_size": 5,
+    "statement_timeout_ms": 3000,
+    "max_rows": 1000,
+    "read_replica": "CONTROLLED"
+  },
+  "cross_plugin_reads": [
+    {
+      "producer": "catalog",
+      "contract": "catalog_type",
+      "view": "api_catalog_type_v",
+      "columns": [
+        "id",
+        "tenant_id",
+        "code",
+        "name_key",
+        "description_key",
+        "hierarchy_mode",
+        "allowed_relations",
+        "allowed_parent_types",
+        "max_depth",
+        "min_parents",
+        "allow_free_text",
+        "versioned",
+        "effective_dated",
+        "attributes_schema",
+        "status",
+        "created_at",
+        "updated_at",
+        "system_type_id"
+      ],
+      "version": "1.0",
+      "purpose": "form_dynamic_catalog",
+      "data_classification": "INTERNAL"
+    },
+    {
+      "producer": "catalog",
+      "contract": "catalog_item",
+      "view": "api_catalog_item_v",
+      "columns": [
+        "id",
+        "tenant_id",
+        "type_id",
+        "version_group_id",
+        "version",
+        "code",
+        "name",
+        "name_en",
+        "description",
+        "attributes",
+        "sort_order",
+        "status",
+        "valid_from",
+        "valid_to",
+        "supersedes_item_id",
+        "system_item_id",
+        "created_at",
+        "updated_at"
+      ],
+      "version": "1.0",
+      "purpose": "form_dynamic_catalog",
+      "data_classification": "INTERNAL"
+    }
+  ],
+  "cross_plugin_writes": [
+    {
+      "producer": "form",
+      "entity": "CatalogItem",
+      "fields": [
+        "type_id",
+        "version_group_id",
+        "version",
+        "code",
+        "name",
+        "name_en",
+        "description",
+        "attributes",
+        "sort_order",
+        "status",
+        "valid_from",
+        "valid_to",
+        "supersedes_item_id"
+      ],
+      "version": "1.0",
+      "purpose": "form_catalog_item_create"
+    }
+  ],
   "id": "catalog",
   "name": "Danh mục & quản trị danh mục",
   "description": "Plugin độc lập: hạ tầng danh mục dùng chung (quan hệ đa cha, phiên bản + hiệu lực, tra cứu cho form động, import/export, system catalog fan-out).",
-  "version": "1.0.10",
+  "version": "1.0.12",
   "author": "Open-ERP Core Team",
   "core_version_compatibility": ">=1.0.0 <2.0.0",
   "packaging": "image",
@@ -258,6 +349,46 @@
           "type": "many_to_one",
           "local_field": "child_type_id",
           "target_field": "id"
+        }
+      ]
+    },
+    {
+      "name": "CrossPluginWriteInbox",
+      "table": "plg_catalog_cross_plugin_inbox",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "required": true,
+          "max_length": 160
+        },
+        {
+          "name": "target_entity",
+          "type": "string",
+          "required": true,
+          "max_length": 120
+        },
+        {
+          "name": "aggregate_id",
+          "type": "string",
+          "required": false,
+          "max_length": 120
+        },
+        {
+          "name": "applied_at",
+          "type": "datetime",
+          "required": false
         }
       ]
     }
@@ -4144,6 +4275,153 @@
       "returning": [
         "id"
       ]
+    },
+    {
+      "id": "catalog.cross_plugin_inbox.get",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "CrossPluginWriteInbox",
+      "tenant_scope": "TENANT",
+      "select": [
+        "event_id",
+        "tenant_id",
+        "idempotency_key",
+        "target_entity",
+        "aggregate_id",
+        "applied_at"
+      ],
+      "filters": [
+        {
+          "field": "event_id",
+          "op": "EQ",
+          "param": "event_id",
+          "required": true
+        }
+      ],
+      "maxRows": 1
+    },
+    {
+      "id": "catalog.cross_plugin_inbox.by_key",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "CrossPluginWriteInbox",
+      "tenant_scope": "TENANT",
+      "select": [
+        "event_id",
+        "tenant_id",
+        "idempotency_key",
+        "target_entity",
+        "aggregate_id",
+        "applied_at"
+      ],
+      "filters": [
+        {
+          "field": "idempotency_key",
+          "op": "EQ",
+          "param": "idempotency_key",
+          "required": true
+        }
+      ],
+      "maxRows": 1
+    },
+    {
+      "id": "catalog.cross_plugin_inbox.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "CrossPluginWriteInbox",
+      "tenant_scope": "TENANT",
+      "values": {
+        "event_id": {
+          "param": "event_id"
+        },
+        "idempotency_key": {
+          "param": "idempotency_key"
+        },
+        "target_entity": {
+          "param": "target_entity"
+        },
+        "aggregate_id": {
+          "param": "aggregate_id",
+          "optional": true,
+          "allow_null": true
+        }
+      },
+      "returning": [
+        "event_id",
+        "aggregate_id"
+      ]
+    },
+    {
+      "id": "catalog.cross_plugin_write.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "CatalogItem",
+      "tenant_scope": "TENANT",
+      "values": {
+        "id": {
+          "param": "aggregate_id"
+        },
+        "type_id": {
+          "param": "type_id"
+        },
+        "version_group_id": {
+          "param": "version_group_id"
+        },
+        "version": {
+          "param": "version"
+        },
+        "code": {
+          "param": "code"
+        },
+        "name": {
+          "param": "name"
+        },
+        "name_en": {
+          "param": "name_en",
+          "optional": true,
+          "allow_null": true
+        },
+        "description": {
+          "param": "description",
+          "optional": true,
+          "allow_null": true
+        },
+        "attributes": {
+          "param": "attributes",
+          "type": "jsonb",
+          "optional": true,
+          "allow_null": true
+        },
+        "sort_order": {
+          "param": "sort_order",
+          "optional": true
+        },
+        "status": {
+          "param": "status",
+          "optional": true
+        },
+        "valid_from": {
+          "param": "valid_from",
+          "optional": true
+        },
+        "valid_to": {
+          "param": "valid_to",
+          "optional": true,
+          "allow_null": true
+        },
+        "supersedes_item_id": {
+          "param": "supersedes_item_id",
+          "optional": true,
+          "allow_null": true
+        }
+      },
+      "returning": [
+        "id",
+        "type_id",
+        "code",
+        "name",
+        "status"
+      ]
     }
   ],
   "migrations": [
@@ -4164,6 +4442,26 @@
       "file": "V1.1.0__type_clone_sync.sql",
       "checksum": "sha256:a77812a6c058ce68986a1807925a5bf99f143767948ece6f0f77ee6f5a864133",
       "description": "catalog type clone/sync"
+    },
+    {
+      "version": "1.1.1",
+      "file": "V1.1.1__catalog_cross_plugin_write_inbox.sql",
+      "checksum": "sha256:e13c19596b904b7a70365a7ce1affbedb7ac1b77afbf77f9769015f113b9ea9d",
+      "rollback_file": "V1.1.1__catalog_cross_plugin_write_inbox.down.sql",
+      "rollback_checksum": "sha256:bf29cedcf234e1f28a7d2ca612b23ac1268052fdf2e005d2cb693349ca82da8f",
+      "destructive": false,
+      "requires_backup": false,
+      "description": "cross-plugin write idempotency inbox (TASK-623)"
+    },
+    {
+      "version": "1.1.2",
+      "file": "V1.1.2__catalog_inbox_system_columns.sql",
+      "checksum": "sha256:906f89d01a8c203aa8218d3812da7f11d74bd36bb29472f60f4f2b99818cb1ce",
+      "rollback_file": "V1.1.2__catalog_inbox_system_columns.down.sql",
+      "rollback_checksum": "sha256:f43ea9584c2cc3573fba8aaceba5c8063e024137a25ba51398a227a30f45c2f4",
+      "destructive": false,
+      "requires_backup": false,
+      "description": "cross-plugin write inbox manifest system columns id/created_at (TASK-623 / D-21)"
     }
   ]
 }

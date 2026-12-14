@@ -10,7 +10,13 @@ public enum OutboxEventType {
     EMAIL_BUSINESS_WELCOME("email.welcome"),
     EMAIL_PASSWORD_RESET("email.password-reset"),
     PLUGIN_DATA_CHANGED("plugin.data.changed"),
-    CACHE_INVALIDATE("cache.invalidate");
+    CACHE_INVALIDATE("cache.invalidate"),
+    /** Asynchronous cross-plugin write request (ADR-S21-003 §2.2.3). */
+    FORM_ENTITY_WRITE_REQUESTED("form.entity.write.requested"),
+    /** Target plugin applied a cross-plugin write request. */
+    FORM_ENTITY_WRITE_APPLIED("form.entity.write.applied"),
+    /** Target plugin rejected a cross-plugin write request. */
+    FORM_ENTITY_WRITE_FAILED("form.entity.write.failed");
 
     private final String wireName;
 

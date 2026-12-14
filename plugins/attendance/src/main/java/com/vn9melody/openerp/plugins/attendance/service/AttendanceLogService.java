@@ -99,7 +99,7 @@ public class AttendanceLogService {
         params.put("device_id", meta.get("device_id") != null ? meta.get("device_id") : null);
         params.put("meta", serializeJson(meta));
 
-        PluginQueryResult result = client.write("attendance.log.insert", params);
+        PluginQueryResult result = write("attendance.log.insert", params);
         if (!result.rows().isEmpty()) {
             Object idVal = result.rows().get(0).get("id");
             if (idVal != null) {
@@ -151,7 +151,7 @@ public class AttendanceLogService {
         params.put("device_id", meta.get("device_id") != null ? meta.get("device_id") : null);
         params.put("meta", serializeJson(meta));
 
-        PluginQueryResult result = client.write("attendance.log.insert", params);
+        PluginQueryResult result = write("attendance.log.insert", params);
         if (!result.rows().isEmpty()) {
             Object idVal = result.rows().get(0).get("id");
             if (idVal != null) {
@@ -197,7 +197,7 @@ public class AttendanceLogService {
         params.put("device_id", null);
         params.put("meta", serializeJson(meta));
 
-        PluginQueryResult result = client.write("attendance.log.insert", params);
+        PluginQueryResult result = write("attendance.log.insert", params);
         if (!result.rows().isEmpty()) {
             Object idVal = result.rows().get(0).get("id");
             if (idVal != null) {
@@ -241,7 +241,7 @@ public class AttendanceLogService {
         params.put("deleted_reason", reason.trim());
         params.put("deleted_at", Instant.now().toString());
 
-        client.write("attendance.log.soft_delete", params);
+        write("attendance.log.soft_delete", params);
     }
 
     /**
@@ -280,7 +280,7 @@ public class AttendanceLogService {
                 params.put("device_id", null);
                 params.put("meta", serializeJson(meta));
 
-                client.write("attendance.log.insert", params);
+                write("attendance.log.insert", params);
                 inserted++;
             } catch (Exception ex) {
                 // Machine unique constraint violation or DB conflict
@@ -325,7 +325,7 @@ public class AttendanceLogService {
                 params.put("device_id", deviceId);
                 params.put("meta", serializeJson(meta));
 
-                client.write("attendance.log.insert", params);
+                write("attendance.log.insert", params);
                 inserted++;
             } catch (Exception ex) {
                 skipped++;
@@ -344,7 +344,7 @@ public class AttendanceLogService {
         if (from != null) params.put("from", from.toString());
         if (to != null) params.put("to", to.toString());
 
-        PluginQueryResult result = client.query("attendance.log.list_by_employee", params);
+        PluginQueryResult result = query("attendance.log.list_by_employee", params);
         List<LogDto> list = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
             list.add(mapLogRow(row));
@@ -375,7 +375,7 @@ public class AttendanceLogService {
             return null;
         }
         try {
-            PluginQueryResult res = client.query("attendance.employee_ref.get_by_code",
+            PluginQueryResult res = query("attendance.employee_ref.get_by_code",
                     Map.of("employee_code", employeeCode.trim()));
             if (!res.rows().isEmpty()) {
                 Object val = res.rows().get(0).get("employee_id");
@@ -421,6 +421,14 @@ public class AttendanceLogService {
                 deletedAt,
                 occurredAt
         );
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
     }
 
     private String serializeJson(Map<String, Object> map) {

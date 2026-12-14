@@ -98,6 +98,16 @@ public class PluginInProcessGateFilter implements ContainerRequestFilter {
             return;
         }
 
+        // HANDOFF-S21-026 M-10/S-35: the dispatch-only command path is rejected
+        // before the public-asset shortcut and before authentication, so a
+        // user/runtime token can never reach the target applier through the
+        // in-process gate. Traversal/double-slash shapes fail closed too.
+        if (PluginInternalCommandPaths.isForbidden(pluginKey, rest)) {
+            abort(requestContext, 403, PluginErrorCode.PLUGIN_RUNTIME_PATH_FORBIDDEN,
+                    "The internal command path is dispatch-only");
+            return;
+        }
+
         boolean asset = !rest.isBlank() && !rest.startsWith("api/") && !rest.startsWith("internal/");
         // Static UI assets are public code, not tenant data. API/internal paths
         // always require an authenticated identity (D-03).
@@ -192,6 +202,14 @@ public class PluginInProcessGateFilter implements ContainerRequestFilter {
             if (!JwtTokenService.TYPE_PLUGIN_SERVICE.equals(jwt.getClaim("type"))) {
                 throw new ApiException(401, "UNAUTHORIZED", "Invalid plugin service token");
             }
+            // HANDOFF-S21-026 S-35: a dispatch token is valid only on the
+            // dispatch-only path, which this gate rejects above. Rejecting the
+            // audience here prevents replaying it against other internal paths.
+            if (claimContains(jwt.getClaim("aud"), JwtTokenService.AUD_PLUGIN_DISPATCH)
+                    || jwt.getClaim("dispatch_scope") != null) {
+                throw new ApiException(401, "UNAUTHORIZED",
+                        "Dispatch tokens are not accepted by the in-process gate");
+            }
             String tokenKey = jwt.getClaim("plugin_key");
             String tenant = jwt.getClaim("tenant_id");
             if (tokenKey == null || !tokenKey.equals(pluginKey) || tenant == null) {
@@ -271,6 +289,26 @@ public class PluginInProcessGateFilter implements ContainerRequestFilter {
     private static String uuidCsv(Set<UUID> values) {
         return values == null ? "" : values.stream().map(UUID::toString).sorted()
                 .collect(Collectors.joining(","));
+    }
+
+    private static boolean claimContains(Object claim, String expected) {
+        if (claim == null) {
+            return false;
+        }
+        if (claim instanceof jakarta.json.JsonString json) {
+            return expected.equals(json.getString());
+        }
+        if (claim instanceof Collection<?> values) {
+            return values.stream().anyMatch(value -> expected.equals(
+                    value instanceof jakarta.json.JsonString json ? json.getString()
+                            : String.valueOf(value)));
+        }
+        if (claim instanceof String text) {
+            return java.util.Arrays.stream(text.split(","))
+                    .map(String::trim)
+                    .anyMatch(expected::equals);
+        }
+        return expected.equals(String.valueOf(claim));
     }
 
     private static Set<String> stringSet(Object claim) {

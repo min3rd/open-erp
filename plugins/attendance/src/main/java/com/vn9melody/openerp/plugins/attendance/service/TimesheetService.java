@@ -48,7 +48,7 @@ public class TimesheetService {
         params.put("page", page > 0 ? page - 1 : 0);
         params.put("size", size > 0 ? size : 20);
 
-        PluginQueryResult result = client.query("attendance.timesheet.list", params);
+        PluginQueryResult result = query("attendance.timesheet.list", params);
         List<TimesheetDto> items = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
             items.add(mapTimesheetRow(row));
@@ -63,7 +63,7 @@ public class TimesheetService {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("page", page > 0 ? page - 1 : 0);
         params.put("size", size > 0 ? Math.min(size, 50) : 20);
-        PluginQueryResult result = client.query("attendance.timesheet.list", params);
+        PluginQueryResult result = query("attendance.timesheet.list", params);
         List<MyTimesheetDto> items = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
             TimesheetStep step = TimesheetStep.valueOf(row.get("step").toString());
@@ -99,7 +99,7 @@ public class TimesheetService {
     }
 
     public TimesheetDto getTimesheet(UUID id) {
-        PluginQueryResult result = client.query("attendance.timesheet.get_by_id", Map.of("id", id));
+        PluginQueryResult result = query("attendance.timesheet.get_by_id", Map.of("id", id));
         if (result.rows().isEmpty()) {
             throw new ApiException(404, AttendanceErrorCode.ATTENDANCE_TIMESHEET_NOT_FOUND,
                     "Timesheet not found", Map.of("id", id.toString()));
@@ -129,7 +129,7 @@ public class TimesheetService {
         checkParams.put("scope_type", scopeType.name());
         checkParams.put("period_year", req.periodYear());
         checkParams.put("period_month", req.periodMonth());
-        PluginQueryResult existing = client.query("attendance.timesheet.get_by_period", checkParams);
+        PluginQueryResult existing = query("attendance.timesheet.get_by_period", checkParams);
         if (!existing.rows().isEmpty()) {
             throw new ApiException(409, AttendanceErrorCode.ATTENDANCE_TIMESHEET_DUPLICATED,
                     "Timesheet already exists for this period and scope",
@@ -145,7 +145,7 @@ public class TimesheetService {
         insertParams.put("step", TimesheetStep.S1_LOGS.name());
         insertParams.put("created_by", createdBy);
 
-        PluginQueryResult result = client.write("attendance.timesheet.insert", insertParams);
+        PluginQueryResult result = write("attendance.timesheet.insert", insertParams);
         UUID id = UUID.fromString(result.rows().get(0).get("id").toString());
         auditService.record("TIMESHEET_CREATE", "AttendanceTimesheet", id,
                 Map.of("period", req.periodYear() + "-" + req.periodMonth(), "scope_type", scopeType.name()));
@@ -191,7 +191,7 @@ public class TimesheetService {
         updateParams.put("snapshot", serializeJson(snapshot));
         updateParams.put("updated_at", Instant.now().toString());
 
-        client.write("attendance.timesheet.update_step", updateParams);
+        write("attendance.timesheet.update_step", updateParams);
         auditService.record("TIMESHEET_STEP", "AttendanceTimesheet", timesheetId,
                 Map.of("from", current.step().name(), "to", targetStep.name()));
         return getTimesheet(timesheetId);
@@ -209,7 +209,7 @@ public class TimesheetService {
         }
 
         // Fetch existing record
-        PluginQueryResult recResult = client.query("attendance.record.get_by_id", Map.of("id", recordId));
+        PluginQueryResult recResult = query("attendance.record.get_by_id", Map.of("id", recordId));
         if (recResult.rows().isEmpty()) {
             throw new ApiException(404, AttendanceErrorCode.ATTENDANCE_RECORD_NOT_FOUND,
                     "Attendance record not found", Map.of("id", recordId.toString()));
@@ -224,13 +224,13 @@ public class TimesheetService {
         updateParams.put("override_by", currentUserId);
         updateParams.put("updated_at", Instant.now().toString());
 
-        client.write("attendance.record.update_by_timesheet", updateParams);
+        write("attendance.record.update_by_timesheet", updateParams);
 
         // Mark overrides in snapshot
         if (ts.snapshot() != null) {
             Map<String, Object> snap = new LinkedHashMap<>(ts.snapshot());
             snap.put("has_manual_adjustments", true);
-            client.write("attendance.timesheet.update_step", Map.of(
+            write("attendance.timesheet.update_step", Map.of(
                     "id", timesheetId,
                     "step", ts.step().name(),
                     "snapshot", serializeJson(snap),
@@ -257,7 +257,7 @@ public class TimesheetService {
                 insertParams.put("timesheet_id", timesheetId);
                 insertParams.put("employee_id", empId);
                 insertParams.put("status", TimesheetConfirmationStatus.PENDING.name());
-                client.write("attendance.confirmation.insert", insertParams);
+                write("attendance.confirmation.insert", insertParams);
                 sentCount++;
             } catch (Exception ignored) {
                 // Ignore if duplicate confirmation already exists
@@ -272,7 +272,7 @@ public class TimesheetService {
         if (status != null && !status.isBlank()) {
             params.put("status", status);
         }
-        PluginQueryResult result = client.query("attendance.confirmation.list", params);
+        PluginQueryResult result = query("attendance.confirmation.list", params);
         List<TimesheetConfirmationDto> list = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
             list.add(mapConfirmationRow(row));
@@ -281,7 +281,7 @@ public class TimesheetService {
     }
 
     public TimesheetConfirmationDto actOnConfirmation(UUID confirmationId, UUID currentUserId, TimesheetConfirmationActionRequest req) {
-        PluginQueryResult result = client.query("attendance.confirmation.get_by_id", Map.of("id", confirmationId));
+        PluginQueryResult result = query("attendance.confirmation.get_by_id", Map.of("id", confirmationId));
         if (result.rows().isEmpty()) {
             throw new ApiException(404, AttendanceErrorCode.ATTENDANCE_CONFIRMATION_NOT_FOUND,
                     "Confirmation record not found", Map.of("id", confirmationId.toString()));
@@ -313,9 +313,9 @@ public class TimesheetService {
         updateParams.put("acted_at", Instant.now().toString());
         updateParams.put("acted_by", currentUserId);
 
-        client.write("attendance.confirmation.update", updateParams);
+        write("attendance.confirmation.update", updateParams);
 
-        PluginQueryResult updated = client.query("attendance.confirmation.get_by_id", Map.of("id", confirmationId));
+        PluginQueryResult updated = query("attendance.confirmation.get_by_id", Map.of("id", confirmationId));
         return mapConfirmationRow(updated.rows().get(0));
     }
 
@@ -333,7 +333,7 @@ public class TimesheetService {
         lockParams.put("locked_by", currentUserId);
         lockParams.put("updated_at", now.toString());
 
-        client.write("attendance.timesheet.lock", lockParams);
+        write("attendance.timesheet.lock", lockParams);
 
         // Lock associated attendance records in the period
         lockPeriodRecords(ts);
@@ -368,7 +368,7 @@ public class TimesheetService {
         unlockParams.put("unlock_reason", reason.trim());
         unlockParams.put("updated_at", now.toString());
 
-        client.write("attendance.timesheet.unlock", unlockParams);
+        write("attendance.timesheet.unlock", unlockParams);
         auditService.record("TIMESHEET_UNLOCK", "AttendanceTimesheet", timesheetId,
                 Map.of("period", ts.periodYear() + "-" + ts.periodMonth(), "reason", reason.trim()));
         return getTimesheet(timesheetId);
@@ -405,7 +405,7 @@ public class TimesheetService {
         // Also check if any record in the period has is_override = true
         LocalDate from = LocalDate.of(ts.periodYear(), ts.periodMonth(), 1);
         LocalDate to = from.withDayOfMonth(from.lengthOfMonth());
-        List<Map<String, Object>> recs = PluginDataPager.listAll(client, "attendance.record.list_range",
+        List<Map<String, Object>> recs = PluginDataPager.listAll(client, tenantContext, "attendance.record.list_range",
                 Map.of("from", from.toString(), "to", to.toString()), 1000);
         for (Map<String, Object> r : recs) {
             if (Boolean.TRUE.equals(r.get("is_override"))) {
@@ -419,9 +419,9 @@ public class TimesheetService {
         LocalDate from = LocalDate.of(ts.periodYear(), ts.periodMonth(), 1);
         LocalDate to = from.withDayOfMonth(from.lengthOfMonth());
 
-        List<Map<String, Object>> recordsResult = PluginDataPager.listAll(client, "attendance.record.list_range",
+        List<Map<String, Object>> recordsResult = PluginDataPager.listAll(client, tenantContext, "attendance.record.list_range",
                 Map.of("from", from.toString(), "to", to.toString()), 1000);
-        List<Map<String, Object>> empResult = PluginDataPager.listAll(client, "attendance.employee_ref.list_all",
+        List<Map<String, Object>> empResult = PluginDataPager.listAll(client, tenantContext, "attendance.employee_ref.list_all",
                 Map.of(), 500);
 
         Map<UUID, Map<String, Object>> employeeMap = new LinkedHashMap<>();
@@ -506,11 +506,11 @@ public class TimesheetService {
     private void lockPeriodRecords(TimesheetDto ts) {
         LocalDate from = LocalDate.of(ts.periodYear(), ts.periodMonth(), 1);
         LocalDate to = from.withDayOfMonth(from.lengthOfMonth());
-        List<Map<String, Object>> recs = PluginDataPager.listAll(client, "attendance.record.list_range",
+        List<Map<String, Object>> recs = PluginDataPager.listAll(client, tenantContext, "attendance.record.list_range",
                 Map.of("from", from.toString(), "to", to.toString()), 1000);
         for (Map<String, Object> r : recs) {
             UUID recId = UUID.fromString(r.get("id").toString());
-            client.write("attendance.record.lock_by_id", Map.of(
+            write("attendance.record.lock_by_id", Map.of(
                     "id", recId,
                     "timesheet_id", ts.id(),
                     "updated_at", Instant.now().toString()
@@ -533,8 +533,16 @@ public class TimesheetService {
         outboxParams.put("payload", serializeJson(payload));
         outboxParams.put("status", "PENDING");
         try {
-            client.write("attendance.outbox.insert", outboxParams);
+            write("attendance.outbox.insert", outboxParams);
         } catch (Exception ignored) {}
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
     }
 
     private List<UUID> extractEmployeeIdsFromScope(TimesheetDto ts) {
@@ -550,7 +558,7 @@ public class TimesheetService {
             if (!ids.isEmpty()) return ids;
         }
 
-        List<Map<String, Object>> empResult = PluginDataPager.listAll(client, "attendance.employee_ref.list_all",
+        List<Map<String, Object>> empResult = PluginDataPager.listAll(client, tenantContext, "attendance.employee_ref.list_all",
                 Map.of(), 500);
         List<UUID> ids = new ArrayList<>();
         for (Map<String, Object> r : empResult) {

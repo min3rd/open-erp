@@ -1,0 +1,123 @@
+
+=== 00 version ===
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+
+=== 01 cleanup previous disposable objects ===
+NOTICE:  database "s21_arch07_seq" does not exist, skipping
+DROP DATABASE
+NOTICE:  role "s21a07_app" does not exist, skipping
+DROP ROLE
+NOTICE:  role "s21a07_verifier" does not exist, skipping
+DROP ROLE
+NOTICE:  role "s21a07_migrator" does not exist, skipping
+DROP ROLE
+NOTICE:  role "s21a07_meta" does not exist, skipping
+DROP ROLE
+NOTICE:  role "s21a07_prs" does not exist, skipping
+DROP ROLE
+
+=== 02 create disposable database and roles ===
+CREATE DATABASE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+GRANT ROLE
+
+=== 03 schema/table/RLS per DES-DB (baseline: sequence grant only app+migrator) ===
+CREATE SCHEMA
+SET
+CREATE TABLE
+RESET
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+
+=== 04 S-23 reproduction: verifier INSERT without sequence grant ===
+BEGIN
+SET
+ERROR:  permission denied for sequence plugin_db_audit_id_seq
+RC[S23_before_grant]=3
+
+=== 05 S-23 fix phase A: sequence grant only, verifier RLS policy still absent ===
+GRANT
+BEGIN
+SET
+ERROR:  new row violates row-level security policy for table "plugin_db_audit"
+RC[S23_grant_no_rls_policy]=3
+
+=== 06 S-23 fix phase B: add verifier audit RLS policy (INSERT/SELECT only) ===
+CREATE POLICY
+CREATE POLICY
+
+=== 07 S-23 actual: verifier INSERT ... RETURNING id succeeds ===
+BEGIN
+SET
+2
+INSERT 0 1
+COMMIT
+RC[S23_after_grant]=0
+
+=== 08 S-23 negative: verifier UPDATE/DELETE denied, SELECT allowed ===
+BEGIN
+SET
+ERROR:  permission denied for table plugin_db_audit
+RC[S23_update_denied]=3
+BEGIN
+SET
+ERROR:  permission denied for table plugin_db_audit
+RC[S23_delete_denied]=3
+BEGIN
+SET
+1
+ROLLBACK
+RC[S23_select_allowed]=0
+
+=== 09 S-23 regression: app and migrator audit inserts unaffected ===
+3
+INSERT 0 1
+RC[S23_app_insert]=0
+BEGIN
+SET
+4
+INSERT 0 1
+COMMIT
+RC[S23_migrator_insert]=0
+
+=== 10 S-23 post-state: grants, sequence, audit rows ===
+verifier_seq_privileges=true,true
+verifier_table=true,false,false
+audit_rows=3, last_value=4
+actions=VERIFIER_ROLE_USED,ISSUE,MIGRATION_ROLE_USED
+
+=== 11 S-24: catalog-first, missing DB must raise 3D000 (not f) ===
+NOTICE:  S24_MISSING_DB_SQLSTATE=3D000 MESSAGE=database "s21_arch07_missing_db" does not exist
+DO
+NOTICE:  S24_CATALOG_FIRST=0 -> PLUGIN_DB_RESTORE_DRILL_UNAVAILABLE (no has_database_privilege call)
+RC[S24_missing_db]=0
+s24_db_exists=1
+s24_db_owner=openerp
+s24_prs_create=false
+RC[S24_existing_db_privilege]=0
+
+=== 12 cleanup disposable DB/roles ===
+DROP DATABASE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+
+=== 13 post-cleanup check (openerp_dev/openerp_test untouched) ===
+dev_db=1
+test_db=1
+disposable_db=0
+disposable_roles=0

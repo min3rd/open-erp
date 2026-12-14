@@ -1,0 +1,9 @@
+=== URL/STATE ===
+http://localhost:8080/settings/plugins/all/-/20/1/employee/detail
+=== MOBILE 390x844 ===
+"{\"w\":390,\"h\":844,\"sw\":390,\"overflow\":true,\"path\":\"/settings/plugins/all/-/20/1/employee/detail\"}"
+"[{\"id\":\"(no-id)\",\"h\":28,\"w\":28,\"text\":\"Thu gọn menu\"},{\"id\":\"(no-id)\",\"h\":26,\"w\":223,\"text\":\"Tìm plugin theo tên hoặc\"}]"
+=== PAGE ERRORS ===
+=== CONSOLE COUNT/ERRORS ===
+11
+0

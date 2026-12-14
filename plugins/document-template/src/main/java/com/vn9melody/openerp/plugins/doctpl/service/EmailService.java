@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentTemplateErrorCode;
 import com.vn9melody.openerp.plugins.doctpl.dto.DocumentTemplateDtos;
@@ -84,7 +85,7 @@ public class EmailService {
         List<String> bcc = normalize(request.bcc());
         String idempotency = request.idempotencyKey() == null || request.idempotencyKey().isBlank()
                 ? UUID.randomUUID().toString() : request.idempotencyKey();
-        var existing = client.query("doctpl.email.list", Map.of("size", 500)).rows().stream()
+        var existing = query("doctpl.email.list", Map.of("size", 500)).rows().stream()
                 .filter(row -> idempotency.equals(Rows.str(row, "idempotency_key")))
                 .findFirst();
         if (existing.isPresent()) {
@@ -115,7 +116,7 @@ public class EmailService {
         params.put("retry_count", 0);
         params.put("idempotency_key", idempotency);
         params.put("sent_by", context.userId());
-        var created = client.write("doctpl.email.insert", params).first();
+        var created = write("doctpl.email.insert", params).first();
         UUID emailLogId = Rows.uuid(created, "id");
         deliver(emailLogId, to, cc, bcc, request.subject(), request.bodyHtml());
         return get(emailLogId);
@@ -152,7 +153,7 @@ public class EmailService {
         params.put("retry_count", Rows.integer(original, "retry_count", 0) + 1);
         params.put("idempotency_key", "resend:" + emailLogId + ":" + UUID.randomUUID());
         params.put("sent_by", context.userId());
-        var created = client.write("doctpl.email.insert", params).first();
+        var created = write("doctpl.email.insert", params).first();
         UUID newId = Rows.uuid(created, "id");
         deliver(newId, to, cc, List.of(), subject, body);
         return get(newId);
@@ -160,7 +161,7 @@ public class EmailService {
 
     public PagedData<DocumentTemplateDtos.EmailLogDto> list(String status, String triggerMode,
             int page, int size) {
-        List<Map<String, Object>> rows = client.query("doctpl.email.list", Map.of("size", 500)).rows();
+        List<Map<String, Object>> rows = query("doctpl.email.list", Map.of("size", 500)).rows();
         List<Map<String, Object>> filtered = rows.stream()
                 .filter(row -> status == null || status.isBlank() || status.equalsIgnoreCase(Rows.str(row, "status")))
                 .filter(row -> triggerMode == null || triggerMode.isBlank()
@@ -179,7 +180,7 @@ public class EmailService {
     }
 
     private Map<String, Object> load(UUID emailLogId) {
-        var rows = client.query("doctpl.email.get", Map.of("id", emailLogId)).rows();
+        var rows = query("doctpl.email.get", Map.of("id", emailLogId)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, DocumentTemplateErrorCode.NOT_FOUND, "Email log was not found");
         }
@@ -212,7 +213,7 @@ public class EmailService {
         params.put("sent_at", OffsetDateTime.now());
         params.put("error_code", errorCode);
         params.put("error_detail", errorDetail);
-        client.write("doctpl.email.update", params);
+        write("doctpl.email.update", params);
     }
 
     private void insertLedger(UUID emailLogId, String eventType) {
@@ -220,10 +221,18 @@ public class EmailService {
             Map<String, Object> params = new LinkedHashMap<>();
             params.put("email_log_id", emailLogId);
             params.put("event_type", eventType);
-            client.write("doctpl.ledger.insert", params);
+            write("doctpl.ledger.insert", params);
         } catch (Exception ignored) {
             // The email log remains the source of truth.
         }
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
     }
 
     private List<String> normalize(List<String> addresses) {

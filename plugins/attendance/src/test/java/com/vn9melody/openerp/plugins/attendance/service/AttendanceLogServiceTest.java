@@ -32,6 +32,9 @@ class AttendanceLogServiceTest {
         final Map<String, List<Map<String, Object>>> queryResponses = new HashMap<>();
 
         @Override
+        public PluginQueryResult query(String queryId, Map<String, ?> params) { return query(queryId, params, false, null); }
+
+        @Override
         public PluginQueryResult query(String queryId, Map<String, ?> params, boolean primary, String idempotencyKey) {
             List<Map<String, Object>> rows = queryResponses.getOrDefault(queryId, List.of());
             return new PluginQueryResult(rows, rows.size(), 0);

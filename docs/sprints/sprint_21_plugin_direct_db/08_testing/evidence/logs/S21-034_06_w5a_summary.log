@@ -1,0 +1,170 @@
+# S21-034 — W5-A Full Local V11 rollout (9/9), regression & retirement switch
+
+Date: 2026-12-14 (Asia/Ho_Chi_Minh)
+Host: Windows 10 Pro, JDK 21.0.12.1 (Temurin), Maven 3.9.12, Docker Desktop
+Source: working tree `feat/sprint-21-plugin-direct-db` (not committed)
+Isolation: DB `openerp_s21v11r2` cloned from `openerp_dev` with pg_dump custom + pg_restore `--no-owner --no-privileges`
+Core runtime: isolated copy `C:/Users/Minh/AppData/Local/Temp/s21-w5a/core-app`, HTTP 18188, gRPC 19190
+Plugin runtimes: one Quarkus JVM per plugin, ports 18201..18209, real PostgreSQL 16.16
+Redis: DB index 5 (runtime), index 6 (regression). Kafka container left untouched. No infra restart, no commit/push.
+
+## 1. Build
+
+| Step | Command | Exit | Result |
+| :--- | :--- | ---: | :--- |
+| SDK (first attempt) | `mvn -f plugins/pom.xml -B -ntp -pl sdk -DskipTests install` | 1 | FAIL — protoc dependency dir missing while another `plugins/sdk` test was finishing |
+| SDK (retry) | same | **0** | PASS |
+| Core | `mvn -f src/backend/pom.xml -B -ntp -DskipTests install` | **0** | PASS |
+| 9 plugins | `mvn -f plugins/pom.xml -B -ntp -DskipTests install` | **0** | PASS |
+| On-prem bundle | `mvn -f deployments/onprem/backend-bundle/pom.xml -B -ntp -DskipTests -Dquarkus.package.type=fast-jar package` | **1** | **BLOCKED — duplicate JAX-RS route** |
+
+Bundle blocker: `com.vn9melody.openerp.plugins.employee.resource.EmployeeLegacyEntityWriteResource` and
+`com.vn9melody.openerp.plugins.catalog.resource.CatalogLegacyEntityWriteResource` both declare
+`POST /api/v1/internal/entity-write`; Quarkus `ResteasyReactiveProcessor` rejects the duplicate endpoint when both
+plugins are composed in one JVM. A drill-only `quarkus.arc.exclude-types` attempt also failed (RESTEasy indexes
+`@Path` classes regardless of CDI exclusion). Not fixed in source; needs an Architect decision.
+Evidence: `S21-034_00_w5a_build.log`; boot walls also in `S21-034_01a_boot_walls.log`.
+
+## 2. Database
+
+- Restored clone at Flyway 11.0.2; startup applied `10.3.4` (out-of-order, system audit actor), `11.0.3`, `11.0.4`.
+  `QUARKUS_FLYWAY_OUT_OF_ORDER=true` was used for the isolated clone only (the working tree adds 10.3.4 below 11.0.2).
+- Drill fixture: published the current 2.1 manifest for each installed version and 12 ACTIVE cross-plugin grants
+  (form→catalog 2, attendance→employee/org-structure 4, document-template→employee/form/workflow/org-structure 6).
+  Fixture-only: `OnpremPluginCatalogSeeder` does not refresh same-version manifests (known gap).
+- Stale `pdb_815326cf_*` roles left by the earlier S21-021 drill were dropped (9) before issuing new credentials.
+
+## 3. Control plane (tenant 815326cf-1a59-4c18-bb70-605399d6c6d8)
+
+| Check | Result |
+| :--- | :--- |
+| Auth | tenant login 200 `AUTH_LOGIN_SUCCESS`; platform login 200 `AUTH_LOGIN_SUCCESS` role `SUPER_ADMIN` |
+| Credential issue (internal API, plugin service token) | First call per plugin returns 503 `PLUGIN_DB_LOG_SETTINGS_PENDING` by design; after the DBA job sets `APPLIED`, the retry returns **9/9 `PLUGIN_DB_CONNECTION_ISSUED`** and activates generation 1 |
+| Binding | **9/9** `ACTIVE` / `APPLIED` |
+| Credential | **9/9** `ACTIVE`, generation 1 |
+| Audit | `ISSUE=9`, `LOG_SETTINGS_PENDING=9`, `MODE_CHANGE=27`, `MIGRATION_ROLE_USED=32`, `CONTROL_ROLE_USED=9`, `DENY=9` (the DENY rows are from the pre-fix failed attempt, not the final flow) |
+
+Evidence: `S21-034_01_w5a_control_plane.log`.
+
+## 4. Mode rollout 9/9
+
+`POST /api/v1/platform/plugins/{plugin}/tenants/{tenant}/data-access-mode` in the order
+`GATEWAY → SHADOW_READ → DIRECT → GATEWAY`, all **36/36 HTTP 200 `PLUGIN_DB_MODE_UPDATED`**:
+
+| Plugin | GATEWAY | SHADOW_READ | DIRECT | GATEWAY rollback |
+| :--- | :--- | :--- | :--- | :--- |
+| catalog | 200 | 200 | 200 | 200 |
+| org-structure | 200 | 200 | 200 | 200 |
+| employee | 200 | 200 | 200 | 200 |
+| form | 200 | 200 | 200 | 200 |
+| workflow | 200 | 200 | 200 | 200 |
+| attendance | 200 | 200 | 200 | 200 |
+| document-template | 200 | 200 | 200 | 200 |
+| in-app-notification | 200 | 200 | 200 | 200 |
+| office-webapp | 200 | 200 | 200 | 200 |
+
+Final ledger: **9/9 `GATEWAY`** (`ledger_not_gateway=0`); `MODE_CHANGE=27`.
+Evidence: `S21-034_02_w5a_mode_rollout_9.log`.
+
+## 5. DIRECT runtime proof
+
+Each plugin ran as a real Quarkus JVM with `plugin.data.mode=DIRECT`, `plugin.data.direct-enabled=true`,
+control plane `http://127.0.0.1:18188`, tenant headers from the Core tenant token and a plugin service token.
+Every plugin created a real direct pool (`Plugin DB pool created ... generation=1`), no gateway fallback.
+
+| Plugin | Endpoint | HTTP | Code | Items | DB rows |
+| :--- | :--- | ---: | :--- | ---: | ---: |
+| employee | `/api/v1/employee/employees?size=5` | 200 | `EMPLOYEE_LIST_SUCCESS` | 1 | 1 |
+| catalog | `/api/v1/catalog/lookup/types` | 200 | `CATALOG_LOOKUP_TYPES_SUCCESS` | 12 | 12 |
+| org-structure | `/api/v1/org/branches` | 200 | `ORGANIZATION_BRANCH_LIST_SUCCESS` | 0 | 0 |
+| form | `/api/v1/form/forms` | 200 | `FORM_LIST_SUCCESS` | 0 | 0 |
+| workflow | `/api/v1/workflow/definitions` | 200 | `WORKFLOW_DEFINITION_LIST_SUCCESS` | 0 | 0 |
+| attendance | `/api/v1/attendance/admin/records?size=5` | 200 | `ATTENDANCE_RECORD_LIST_SUCCESS` | 0 | 0 (today) |
+| document-template | `/api/v1/doctpl/templates?size=5` | 200 | `DOCTPL_TEMPLATE_LIST_SUCCESS` | **0** | **6 (3 ACTIVE)** |
+| in-app-notification | `/api/v1/in-app-notification/notifications` | 200 | `IN_APP_NOTIFICATION_LIST_SUCCESS` | 0 | 0 |
+| office-webapp | `/api/v1/office/documents?size=5` | 200 | `OFFICE_DOCUMENTS_FETCH_SUCCESS` | 4 | 4 |
+
+- `grep PLUGIN_DATA_PROTOCOL_RETIRED|fell back to gateway` = **0**; 9 distinct `Plugin DB pool created` lines.
+- **Finding (document-template):** `tenant_815326cf_document_template.plg_doctpl_templates` still has RLS
+  `tenant_id = current_setting('app.tenant_id', true)::uuid`; the direct session does not set `app.tenant_id`
+  (by design, §17.6), so PostgreSQL filters all 6 rows even though the SQL executes. This is a data-parity gap,
+  not a fallback. Other tables with data (catalog, office, employee) have no RLS and match.
+- **D-16:** `plugin.key` is JVM-static, so one runtime can only prove one plugin key. 9/9 was proven with nine
+  real plugin runtimes (SaaS container shape), not with one in-process bundle. The in-process bundle could not be
+  built because of the duplicate route in §1.
+- **SHADOW_READ runtime comparison:** not run for all 9 in this drill because the bundle could not be composed and
+  the static mode is one key per JVM. Per-plugin shadow parity is covered by the W4-A dual-mode integration tests
+  (159/159); the document-template RLS finding above would produce a shadow mismatch if that query were compared.
+Evidence: `S21-034_03_w5a_direct_runtime.log`.
+
+## 6. Retirement switch
+
+| Scenario | Result |
+| :--- | :--- |
+| `entity-write-proxy-retired=true` → `POST /api/v1/internal/entity-write/employee` | **410 `ENTITY_WRITE_PROXY_RETIRED`** with the 4-part error envelope |
+| `protocol-retired=true` → employee GATEWAY read through Core gRPC | **`FAILED_PRECONDITION` `PLUGIN_DATA_PROTOCOL_RETIRED`**; HTTP 500 with the same code |
+| Rollback `entity-write-proxy-retired=false` | route active again: 400 `ENTITY_TARGET_NOT_TENANT_SCOPED` (not 410) |
+| Rollback `protocol-retired=false` | employee GATEWAY read **200 `EMPLOYEE_LIST_SUCCESS`** |
+
+Evidence: `S21-034_05_w5a_retirement_switch.log`. Defaults remain `false`.
+
+## 7. Regression
+
+Command: `mvn -f <isolated src/backend copy>/pom.xml -B -ntp -Dtest=... test` with
+DB `openerp_s21w5a_test` (disposable), Redis index 6, HTTP test port 18099, Kafka `localhost:9092`.
+
+| Test class | Tests | Result |
+| :--- | ---: | :--- |
+| `PluginDbDataAccessModeApiTest` | 6 | PASS |
+| `PluginDataGatewayTest` | 18 | PASS |
+| `PluginDataProtocolRetirementTest` | 3 | PASS |
+| `PluginDataProtocolRetiredSwitchTest` | 3 | PASS |
+| `OnpremInProcessRegressionTest` | 3 | PASS |
+| `CrossPluginWriteOutboxTest` | 7 | PASS |
+| `CrossPluginWriteConsumerTest` | 9 | PASS |
+| `CrossPluginWriteInternalResourceTest` | 16 | PASS |
+| **Total** | **65** | **65/65 PASS, 0 failures/errors/skips, exit 0** |
+
+Post-test plugin package: `mvn -f plugins/pom.xml -B -ntp -DskipTests package` → **BUILD SUCCESS, exit 0**
+(9/9 plugin `quarkus-app`, 6:03 min), appended to the same regression log.
+Regression was run in an isolated copy of `src/backend` (target excluded) because two other Maven test runs were
+active on the shared `src/backend/target` at the same time; the source is the same working tree, no H2/mock.
+Evidence: `S21-034_04_w5a_regression.log`.
+
+## 8. W4-B reconciliation (existing harness logs)
+
+| Target | Evidence | Status |
+| :--- | :--- | :--- |
+| Q13 backup/restore/health (`T21-11` area / TASK-629) | `S21-033_11_w4b_q13_backup_restore_health.log` | **PASS** (health push/stale, backup MinIO + verifier, drill + production restore) |
+| T21-11 3-container Core→Kafka→target | `S21-033_12_w4b_t21_3container_e2e.log` | **FAIL** — employee listener `employee.cross_plugin_inbox.get` fails with `ERROR: column t.id does not exist`; retries 1..4 end `CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE`, form response stays `PENDING` |
+| T21-08 legacy target rollback | not exercised in the 3-container log | **MISSING** |
+| T21-15 / M-12 Phương án B | no container/runtime evidence; only ack-timeout tests | **MISSING** (policy/config exists) |
+| W4-A dual-mode per-plugin | `S21-033_00_w4a_dual_mode_tests.log` | **PASS 159/159** (attendance 120, office 29, document-template 10) |
+
+## 9. Walls / findings
+
+1. **In-process bundle blocked (High, product):** duplicate `POST /api/v1/internal/entity-write` in employee and catalog.
+   Needs Architect/PM: move the legacy route to a plugin-scoped path, or exclude one resource from the bundle,
+   or declare it only in container mode.
+2. **document-template DIRECT parity (High):** legacy RLS `app.tenant_id` filters all rows for the direct role.
+   Needs a schema/migration fix (use `op_plugin_tenant()` or set the GUC in the direct session per design revision).
+3. **T21-11 inbox query defect (High) from W4-B:** `employee.cross_plugin_inbox.get` selects `t.id` against a table
+   without that column; blocks settlement/read-repair.
+4. **D-16 static `plugin.key`:** per-plugin DIRECT requires one JVM per plugin; the single bundle cannot fan out modes.
+5. **Manifest refresh gap (Medium):** same-version bundle manifests are not refreshed by the on-prem seeder; drill
+   used a fixture.
+6. **Flyway out-of-order (environment):** the dev clone is at 11.0.2 while the working tree adds 10.3.4; the isolated
+   clone ran with out-of-order enabled.
+7. **Stale credential roles (environment):** 9 `pdb_815326cf_*` roles from the S21-021 drill were dropped.
+
+## 10. Conclusion
+
+- Mode API: **9/9 full sequence PASS**, final ledger 9/9 GATEWAY, audit `MODE_CHANGE=27`.
+- Credentials/bindings: **9/9 ACTIVE/APPLIED**, generation 1.
+- DIRECT runtime read: **9/9 plugins** created a real direct pool, **0 fallback/retired**; document-template returns
+  0 rows vs 6 due to legacy RLS (data-parity finding).
+- Retirement switch: HTTP 410, gRPC `PLUGIN_DATA_PROTOCOL_RETIRED`, rollback both directions **PASS**.
+- Regression: **65/65 PASS** on real PostgreSQL/Redis.
+- In-process 9-plugin bundle: **NOT RUN — build blocked by a product duplicate route**; not an environment PASS.
+- No `Done`/QA Pass is claimed. `AC-S21-13` remains not fully closed; T21-08/T21-11/T21-15 remain blocked/missing.
+  Items stay **In Review** for QA/Architect follow-up.

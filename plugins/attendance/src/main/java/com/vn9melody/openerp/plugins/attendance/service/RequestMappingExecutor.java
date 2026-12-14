@@ -2,6 +2,7 @@ package com.vn9melody.openerp.plugins.attendance.service;
 
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
 import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vn9melody.openerp.plugins.attendance.dto.LeaveDtos.LeaveTypeDto;
 import com.vn9melody.openerp.plugins.attendance.dto.RequestDtos.RequestDto;
@@ -20,6 +21,9 @@ public class RequestMappingExecutor {
 
     @Inject
     PluginDataClient client;
+
+    @Inject
+    TenantContext tenantContext;
 
     @Inject
     LeaveLedgerService leaveLedgerService;
@@ -88,7 +92,7 @@ public class RequestMappingExecutor {
             recParams.put("status", days == 0.5 ? AttendanceStatus.HALF_DAY.name() : AttendanceStatus.ON_LEAVE.name());
             recParams.put("is_override", true);
             recParams.put("override_reason", "Đơn nghỉ phép được duyệt: " + req.code());
-            client.write("attendance.record.upsert", recParams);
+            write("attendance.record.upsert", recParams);
             curr = curr.plusDays(1);
         }
     }
@@ -106,7 +110,7 @@ public class RequestMappingExecutor {
         params.put("end_at", endAt.toString());
         params.put("status", "ACTIVE");
 
-        client.write("attendance.ot_window.insert", params);
+        write("attendance.ot_window.insert", params);
     }
 
     private void mapAttendanceFixRequest(RequestDto req, UUID empId, Map<String, Object> resp, Map<String, Object> window) {
@@ -123,7 +127,7 @@ public class RequestMappingExecutor {
         logParams.put("source", LogSource.MANUAL.name());
         logParams.put("meta", serializeJson(Map.of("reason", "Giải trình công được duyệt: " + req.code())));
 
-        client.write("attendance.log.insert", logParams);
+        write("attendance.log.insert", logParams);
     }
 
     private void mapLateEarlyRequest(RequestDto req, UUID empId, Map<String, Object> resp, Map<String, Object> window) {
@@ -137,7 +141,7 @@ public class RequestMappingExecutor {
         recParams.put("is_override", true);
         recParams.put("override_reason", "Đơn xin đi muộn/về sớm được duyệt: " + req.code());
 
-        client.write("attendance.record.upsert", recParams);
+        write("attendance.record.upsert", recParams);
     }
 
     private void mapBusinessTripRequest(RequestDto req, UUID empId, Map<String, Object> resp, Map<String, Object> window) {
@@ -154,7 +158,7 @@ public class RequestMappingExecutor {
             recParams.put("status", AttendanceStatus.BUSINESS_TRIP.name());
             recParams.put("is_override", true);
             recParams.put("override_reason", "Đi công tác theo đơn được duyệt: " + req.code());
-            client.write("attendance.record.upsert", recParams);
+            write("attendance.record.upsert", recParams);
             curr = curr.plusDays(1);
         }
     }
@@ -170,7 +174,11 @@ public class RequestMappingExecutor {
         assignParams.put("source", "SHIFT_SWAP");
         assignParams.put("reason", "Đổi ca theo đơn: " + req.code());
 
-        client.write("attendance.assignment.insert", assignParams);
+        write("attendance.assignment.insert", assignParams);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
     }
 
     private String serializeJson(Object value) {

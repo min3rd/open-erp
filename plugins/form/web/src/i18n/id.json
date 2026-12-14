@@ -315,5 +315,16 @@
   "PLUGIN_FORM_CURRENCY_CODE": "Kode Mata Uang",
   "PLUGIN_FORM_CURRENCY_SYMBOL": "Simbol Mata Uang",
   "PLUGIN_FORM_UNDO": "Undo",
-  "PLUGIN_FORM_REDO": "Redo"
+  "PLUGIN_FORM_REDO": "Redo",
+  "PLUGIN_FORM_RESPONSE_ENTITY_EVENT": "Event penulisan entitas",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING": "Menunggu",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK": "Tersinkron",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED": "Gagal",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED": "Dilewati",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN": "Tidak diketahui",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT": "Penulisan entitas sedang dalam antrean dan diproses secara asinkron. Muat ulang untuk memeriksa status terbaru.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "Data entitas tujuan berhasil ditulis.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "Penulisan entitas tujuan gagal. Periksa kode kesalahan pada detail respons.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "Tidak ada pemetaan entitas yang diterapkan untuk respons ini.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "Status penulisan entitas tidak dikenali."
 }

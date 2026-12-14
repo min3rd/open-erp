@@ -1,0 +1,90 @@
+===== S21-036 — Sprint 21 Wave 5 hotfix D-20 (legacy entity-write plugin-scoped) =====
+Date: 2026-12-14 (Asia/Bangkok)
+Host: Windows 10 Pro, Git Bash, JDK 21.0.12.1 (Temurin), Maven 3.9.12
+Item: TASK-623 (In Review)
+Scope: employee + catalog legacy S-30 target path, Core proxy forward path, M-10 gate matcher,
+       QA harness URL, deployment/developer guides. No CONF/DES/TR/READ/REVIEW edits.
+No secrets, tokens or PII recorded.
+
+Root cause
+- EmployeeLegacyEntityWriteResource and CatalogLegacyEntityWriteResource both declared
+  @Path("/api/v1/internal/entity-write"). Container-per-plugin runs separate JVMs, but the
+  SINGLE_COMPANY on-prem in-process bundle loads all 9 plugins into one JVM, so Quarkus refused
+  the duplicate endpoint and the bundle build failed (blocking AC-S21-13 / TASK-612 / TASK-623).
+
+Changes under test (D-20)
+- employee: POST /api/v1/employee/internal/entity-write
+- catalog:  POST /api/v1/catalog/internal/entity-write
+- Core InternalEntityWriteProxyResource forwards to /api/v1/{pluginId}/internal/entity-write;
+  public Core API /api/v1/internal/entity-write/{pluginId} unchanged.
+- PluginInternalCommandPaths blocks both old /api/v1/internal/entity-write and new
+  /api/v1/{pluginId}/internal/entity-write shapes (403 PLUGIN_RUNTIME_PATH_FORBIDDEN).
+- 410 ENTITY_WRITE_PROXY_RETIRED, inbox idempotency, service-token validation and M-11 unchanged.
+- QA script T21-08(c2) target URL updated to /api/v1/employee/internal/entity-write; the Core
+  proxy URL /api/v1/internal/entity-write/employee is unchanged.
+
+Concurrent workstream note (not authored by this work order)
+- While this package was running, a parallel Wave 5 workstream added D-21 in the same tree:
+  InternalEntityWriteProxyResource now calls
+  PluginRuntimeGatewayService.forwardLegacyEntityWrite(tenantId, pluginId, body), a Core-owned
+  dispatch that bypasses the public path gate and targets /api/v1/{pluginId}/internal/entity-write.
+  That change is deliberate (public forward() correctly rejects the dispatch-only path shape) and
+  was left intact. Final build/test results below were re-run after it landed.
+- D-21 also added src/backend/src/test/.../PluginRuntimeGatewayLegacyEntityWriteTest.java (owned by
+  that workstream); this log does not claim its result.
+
+Environment / race notes
+- No openerp-s21-* containers or T21 harness were started by this work order.
+- A parallel W5-A harness Core (DB openerp_s21v11r2) held src/backend/target; two first Core
+  package attempts failed with a Windows file lock / partially written quarkus-app. The final
+  Core install and bundle package below ran on a complete, clean output tree. These were
+  environment races, not code errors.
+- A concurrent backend test JVM bound gRPC port 9001 during one test class; Quarkus logged a
+  bind warning but the class and the whole run still passed 20/20. No product assertion failed.
+
+Commands and results (final tree)
+1) mvn -f plugins/pom.xml -B -ntp -pl employee,catalog -DskipTests package
+   EXIT=0  BUILD SUCCESS (catalog 01:21, employee 43.7s; total 02:13)
+
+2) mvn -f src/backend/pom.xml -B -ntp -DskipTests install
+   EXIT=0  BUILD SUCCESS
+   install includes package and refreshes the local-repo lib jar used by the on-prem bundle.
+   Verified the installed openerp-backend-1.0.0-SNAPSHOT-lib.jar contains
+   PluginInProcessGateFilter and the D-20/D-21 classes before the final bundle build.
+
+3) mvn -f deployments/onprem/backend-bundle/pom.xml -B -ntp -DskipTests \
+     -Dquarkus.package.type=fast-jar clean package
+   EXIT=0  BUILD SUCCESS
+   Main criterion met: the duplicate POST /api/v1/internal/entity-write endpoint error is gone.
+   Artifact: deployments/onprem/backend-bundle/target/quarkus-app/quarkus-run.jar
+
+4a) mvn -f plugins/pom.xml -B -ntp -pl employee,catalog test  (real PostgreSQL 16, real Redis)
+    EXIT=0  BUILD SUCCESS
+    catalog:  Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+    employee: Tests run: 48, Failures: 0, Errors: 0, Skipped: 0
+    Total:    76, 0 fail / 0 error / 0 skip
+
+4b) mvn -f src/backend/pom.xml -B -ntp \
+      -Dtest=PluginDataProtocolRetiredSwitchTest,PluginDataProtocolRetirementTest,OnpremInProcessRegressionTest,PluginInternalCommandPathsTest,PluginRuntimeDispatchOnlyHttpTest,PluginInProcessDispatchOnlyHttpTest test
+    (real PostgreSQL + Redis, default test ports)
+    EXIT=0  BUILD SUCCESS
+    PluginDataProtocolRetiredSwitchTest        Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+    PluginDataProtocolRetirementTest           Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+    OnpremInProcessRegressionTest              Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+    PluginInProcessDispatchOnlyHttpTest        Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+    PluginInternalCommandPathsTest             Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+    PluginRuntimeDispatchOnlyHttpTest          Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+    Total: 20, 0 fail / 0 error / 0 skip
+
+Not run / residual
+- InternalEntityWriteProxyResourceTest does not exist in src/backend/src/test, so it could not be
+  executed; the proxy route is covered indirectly by the retirement tests (410 path, no forward),
+  the D-21 PluginRuntimeGatewayLegacyEntityWriteTest (parallel workstream) and the bundle build.
+- T21 3-container harness was not re-run (PM will schedule the rerun); QA Pass not claimed.
+- In-process cross-plugin proxy forwarding still depends on PluginRuntimeGatewayService.baseUrl,
+  which supports docker/kubernetes runtimes; SINGLE_COMPANY in-process gRPC emits
+  "Runtime 'inprocess' cannot be proxied". This is pre-existing and outside D-20 scope; flagged
+  for the T21 rerun / Architect if the in-process E2E exercises the proxy route.
+
+Result: BUILD/TEST PASS for the D-20 hotfix scope on the final working tree.
+Item remains In Review (no Done/QA Pass).

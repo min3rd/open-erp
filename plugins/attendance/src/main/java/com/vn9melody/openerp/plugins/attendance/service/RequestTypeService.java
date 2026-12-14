@@ -39,7 +39,7 @@ public class RequestTypeService {
     public void ensureSeedTypes() {
         // Ensure 6 system types exist
         for (String code : SYSTEM_CODES) {
-            PluginQueryResult res = client.query("attendance.request_type.get_by_code", Map.of("code", code));
+            PluginQueryResult res = query("attendance.request_type.get_by_code", Map.of("code", code));
             if (res.rows().isEmpty()) {
                 seedSystemType(code);
             }
@@ -52,7 +52,7 @@ public class RequestTypeService {
         if (activeOnly) {
             params.put("is_active", true);
         }
-        PluginQueryResult result = client.query("attendance.request_type.list", params);
+        PluginQueryResult result = query("attendance.request_type.list", params);
         List<RequestTypeDto> list = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
             list.add(mapRequestTypeRow(row));
@@ -61,7 +61,7 @@ public class RequestTypeService {
     }
 
     public RequestTypeDto getRequestType(UUID id) {
-        PluginQueryResult result = client.query("attendance.request_type.get_by_id", Map.of("id", id));
+        PluginQueryResult result = query("attendance.request_type.get_by_id", Map.of("id", id));
         if (result.rows().isEmpty()) {
             throw new ApiException(404, AttendanceErrorCode.ATTENDANCE_REQUEST_NOT_FOUND,
                     "Request type not found", Map.of("id", id.toString()));
@@ -71,7 +71,7 @@ public class RequestTypeService {
 
     public RequestTypeDto getRequestTypeByCode(String code) {
         ensureSeedTypes();
-        PluginQueryResult result = client.query("attendance.request_type.get_by_code", Map.of("code", code.trim().toUpperCase()));
+        PluginQueryResult result = query("attendance.request_type.get_by_code", Map.of("code", code.trim().toUpperCase()));
         if (result.rows().isEmpty()) {
             throw new ApiException(404, AttendanceErrorCode.ATTENDANCE_REQUEST_NOT_FOUND,
                     "Request type not found for code: " + code, Map.of("code", code));
@@ -104,7 +104,7 @@ public class RequestTypeService {
         params.put("window_days", req.windowDays() != null ? req.windowDays() : 30);
         params.put("sort_order", req.sortOrder() != null ? req.sortOrder() : 100);
 
-        PluginQueryResult res = client.write("attendance.request_type.insert", params);
+        PluginQueryResult res = write("attendance.request_type.insert", params);
         UUID id = UUID.fromString(res.rows().get(0).get("id").toString());
         return getRequestType(id);
     }
@@ -122,7 +122,7 @@ public class RequestTypeService {
         if (req.sortOrder() != null) params.put("sort_order", req.sortOrder());
         params.put("updated_at", Instant.now().toString());
 
-        client.write("attendance.request_type.update", params);
+        write("attendance.request_type.update", params);
         return getRequestType(id);
     }
 
@@ -132,7 +132,7 @@ public class RequestTypeService {
             throw new ApiException(400, AttendanceErrorCode.ATTENDANCE_REQUEST_TYPE_IMMUTABLE,
                     "System request types cannot be deleted", Map.of("code", existing.code()));
         }
-        client.write("attendance.request_type.delete", Map.of("id", id));
+        write("attendance.request_type.delete", Map.of("id", id));
     }
 
     private void seedSystemType(String code) {
@@ -174,8 +174,16 @@ public class RequestTypeService {
         params.put("sort_order", sortOrder);
 
         try {
-            client.write("attendance.request_type.insert", params);
+            write("attendance.request_type.insert", params);
         } catch (Exception ignored) {}
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
     }
 
     private RequestTypeDto mapRequestTypeRow(Map<String, Object> row) {

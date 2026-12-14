@@ -1,5 +1,37 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
+  "database": {
+    "access": "DIRECT",
+    "schema": "TENANT_PLUGIN",
+    "runtime_role": "TENANT_PLUGIN",
+    "contract_version": "1.0",
+    "max_pool_size": 5,
+    "statement_timeout_ms": 3000,
+    "max_rows": 1000,
+    "read_replica": "CONTROLLED"
+  },
+  "cross_plugin_reads": [
+    {
+      "producer": "workflow",
+      "contract": "workflow_instance",
+      "view": "api_workflow_instance_v",
+      "columns": [
+        "id",
+        "definition_id",
+        "definition_version",
+        "status",
+        "outcome",
+        "trigger_type",
+        "source_ref",
+        "initiated_by",
+        "created_at",
+        "completed_at"
+      ],
+      "version": "1.0",
+      "purpose": "document_template_workflow_instance",
+      "data_classification": "INTERNAL"
+    }
+  ],
   "id": "workflow",
   "name": "Workflow Engine",
   "description": "Tạo và xử lý công việc theo luồng: định nghĩa versioned, điều kiện rẽ nhánh, bước song song, phê duyệt nhiều chế độ, task inbox, SLA, audit, webhook.",

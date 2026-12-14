@@ -1,0 +1,27 @@
+=== QA S21-035 T21 3-container E2E 2026-12-14T11:46:38+07:00 ===
+==============================================================
+Sprint 21 / TASK-629 - 3-Container Real HTTP E2E (T21-11/08)
+==============================================================
+--- Step 1: Provision disposable DB openerp_s21_t21
+--- Step 2: Start 3 real containers (Core + form + employee)
+  [PASS] Core (openerp-s21-core, proxyRetired=false) live (http://127.0.0.1:18280/q/health/live)
+  [PASS] Form (openerp-s21-form) live (http://127.0.0.1:18291/q/health/live)
+  [PASS] Employee (openerp-s21-employee, proxyRetired=false) live (http://127.0.0.1:18292/q/health/live)
+--- Step 3: Seed tenant, real plugin.json manifests, entity_registry & plugin schemas
+  [PASS] Real plugin manifests + form/employee migrations applied
+--- Step 4: M-10 negative exposure check on Core public runtime gateway
+  [PASS] M-10: Public gateway blocks internal-entity-write with 403 PLUGIN_RUNTIME_PATH_FORBIDDEN
+--- Step 5: M-11 producer/field allowlist negative check
+  [PASS] M-11: Field outside allowlist rejected with 403 CROSS_PLUGIN_WRITE_FIELD_FORBIDDEN
+--- Step 6: T21-11 Real 3-Container OUTBOX -> Kafka -> Dispatch -> Employee DB
+--- Cleanup 3 temporary containers + disposable DB openerp_s21_t21
+T21_3CONTAINER_CLEANUP_DONE (RESULT=FAIL)
+ASSERTION FAILED: Created form definition via Core Runtime Gateway -> openerp-s21-form HTTP
+At D:\Projects\open-erp\scripts\qa\s21\run_t21_3container_e2e.ps1:172 char:9
++         throw "ASSERTION FAILED: $Message"
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (ASSERTION FAILE...p-s21-form HTTP:String) [], RuntimeException
+    + FullyQualifiedErrorId : ASSERTION FAILED: Created form definition via Core Runtime Gateway -> openerp-s21-form H 
+   TTP
+ 
+PS_EXIT=1

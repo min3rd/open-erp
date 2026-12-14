@@ -1,6 +1,11 @@
 import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { readManifest, writeManifest } from '../lib/manifest.js';
+import {
+  normalizedMigrationChecksumFile,
+  readManifest,
+  validateMigrationFilePath,
+  writeManifest,
+} from '../lib/manifest.js';
 import { projectFiles } from '../lib/templates.js';
 import { writeFile } from '../lib/fsx.js';
 
@@ -46,7 +51,23 @@ export async function upgradeCommand(flags) {
       cpSync(source, target);
     }
   }
-  manifest.schema_version = '2.0';
+  manifest.schema_version = '2.1';
+  if (!manifest.database) {
+    manifest.database = {
+      access: 'GATEWAY',
+      schema: 'TENANT_PLUGIN',
+      runtime_role: 'TENANT_PLUGIN',
+      contract_version: '1.0',
+      max_pool_size: 5,
+      statement_timeout_ms: 3000,
+      max_rows: 1000,
+      read_replica: 'CONTROLLED',
+    };
+  }
+  if (!Array.isArray(manifest.cross_plugin_reads)) {
+    manifest.cross_plugin_reads = [];
+  }
+  upgradeMigrationMetadata(dir, manifest);
   manifest.template_version = TEMPLATE_VERSION;
   writeManifest(dir, manifest);
   const missing = findings.filter((entry) => entry.status === 'MISSING').map((entry) => entry.file);
@@ -73,8 +94,10 @@ export async function upgradeCommand(flags) {
 
 function inspect(dir, manifest) {
   const findings = [];
-  if (manifest.schema_version !== '2.0') {
-    findings.push({ file: 'plugin.json', status: 'OUTDATED', message: 'schema_version must be 2.0' });
+  if (!['2.0', '2.1'].includes(manifest.schema_version)) {
+    findings.push({ file: 'plugin.json', status: 'OUTDATED', message: 'schema_version must be 2.1 (or legacy 2.0)' });
+  } else if (manifest.schema_version !== '2.1') {
+    findings.push({ file: 'plugin.json', status: 'OUTDATED', message: 'schema_version 2.0 -> 2.1 (database/cross_plugin_reads)' });
   }
   if (!manifest.template_version) {
     findings.push({ file: 'plugin.json', status: 'OUTDATED', message: 'template_version is missing' });
@@ -99,7 +122,102 @@ function inspect(dir, manifest) {
       }
     }
   }
+  for (const migration of manifest.migrations || []) {
+    if (!migration || typeof migration !== 'object') {
+      continue;
+    }
+    const label = migration.version || migration.file || '(migration)';
+    if (typeof migration.destructive !== 'boolean' || typeof migration.requires_backup !== 'boolean') {
+      findings.push({
+        file: 'plugin.json',
+        status: 'OUTDATED',
+        message: `migration ${label}: missing destructive/requires_backup boolean metadata`,
+      });
+    } else if (migration.destructive === true && migration.requires_backup !== true) {
+      findings.push({
+        file: 'plugin.json',
+        status: 'OUTDATED',
+        message: `migration ${label}: destructive=true requires requires_backup=true`,
+      });
+    }
+    if (migration.file && !validateMigrationFilePath(migration.file, 'file', label)) {
+      const upPath = join(dir, 'migrations', migration.file);
+      if (existsSync(upPath)) {
+        const expected = normalizedMigrationChecksumFile(upPath);
+        if (migration.checksum !== expected) {
+          findings.push({
+            file: `migrations/${migration.file}`,
+            status: 'OUTDATED',
+            message: 'checksum does not match normalized SHA-256 (UTF-8, BOM stripped, LF)',
+          });
+        }
+      }
+      if (!migration.rollback_file) {
+        const sibling = siblingDownFile(migration.file);
+        if (sibling && existsSync(join(dir, 'migrations', sibling))) {
+          findings.push({
+            file: `migrations/${sibling}`,
+            status: 'OUTDATED',
+            message: `rollback_file not linked in plugin.json for ${label}`,
+          });
+        }
+      }
+    }
+    if (migration.rollback_file && !validateMigrationFilePath(migration.rollback_file, 'rollback_file', label)) {
+      const downPath = join(dir, 'migrations', migration.rollback_file);
+      if (existsSync(downPath)) {
+        const expectedDown = normalizedMigrationChecksumFile(downPath);
+        if (migration.rollback_checksum !== expectedDown) {
+          findings.push({
+            file: `migrations/${migration.rollback_file}`,
+            status: 'OUTDATED',
+            message: 'rollback_checksum does not match normalized SHA-256',
+          });
+        }
+      }
+    }
+  }
   return findings;
+}
+
+function upgradeMigrationMetadata(dir, manifest) {
+  if (!Array.isArray(manifest.migrations)) {
+    return;
+  }
+  for (const migration of manifest.migrations) {
+    if (!migration || typeof migration !== 'object') {
+      continue;
+    }
+    const label = migration.version || migration.file || '(migration)';
+    if (migration.file && !validateMigrationFilePath(migration.file, 'file', label)) {
+      const upPath = join(dir, 'migrations', migration.file);
+      if (existsSync(upPath)) {
+        migration.checksum = normalizedMigrationChecksumFile(upPath);
+      }
+      if (!migration.rollback_file) {
+        const sibling = siblingDownFile(migration.file);
+        if (sibling && existsSync(join(dir, 'migrations', sibling))) {
+          migration.rollback_file = sibling;
+        }
+      }
+    }
+    if (migration.rollback_file && !validateMigrationFilePath(migration.rollback_file, 'rollback_file', label)) {
+      const downPath = join(dir, 'migrations', migration.rollback_file);
+      if (existsSync(downPath)) {
+        migration.rollback_checksum = normalizedMigrationChecksumFile(downPath);
+      }
+    }
+    const destructive = migration.destructive === true;
+    migration.destructive = destructive;
+    migration.requires_backup = destructive ? true : migration.requires_backup === true;
+  }
+}
+
+function siblingDownFile(fileName) {
+  if (typeof fileName !== 'string' || !fileName.endsWith('.sql') || fileName.endsWith('.down.sql')) {
+    return null;
+  }
+  return `${fileName.slice(0, -4)}.down.sql`;
 }
 
 function timestamp() {

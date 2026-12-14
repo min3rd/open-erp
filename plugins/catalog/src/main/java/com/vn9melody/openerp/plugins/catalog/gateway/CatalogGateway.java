@@ -3,8 +3,13 @@ package com.vn9melody.openerp.plugins.catalog.gateway;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vn9melody.openerp.plugin.sdk.data.PluginDataAccessMode;
+import com.vn9melody.openerp.plugin.sdk.data.PluginDataAccessRouter;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginDbClient;
 import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugin.sdk.data.PluginSqlQuery;
+import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogHierarchyMode;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogRelationType;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogStatus;
@@ -15,6 +20,8 @@ import com.vn9melody.openerp.plugins.catalog.model.CatalogType;
 import com.vn9melody.openerp.plugins.catalog.model.CatalogTypeGrant;
 import com.vn9melody.openerp.plugins.catalog.model.CatalogTypeRelation;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.ContextNotActiveException;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -48,10 +55,23 @@ public class CatalogGateway {
     PluginDataClient client;
 
     @Inject
+    Instance<PluginDataAccessRouter> router;
+
+    @Inject
+    Instance<PluginDbClient> dbClient;
+
+    @Inject
+    TenantContext tenantContext;
+
+    @Inject
     CatalogCache cache;
 
     @Inject
     ObjectMapper objectMapper;
+
+    /** Direct test hooks when instantiated outside CDI. */
+    PluginDataAccessRouter directRouterOverride;
+    PluginDbClient directDbClientOverride;
 
     // ------------------------------------------------------------------
     // Types
@@ -81,20 +101,20 @@ public class CatalogGateway {
                 .orElse(null);
     }
 
-    /** Current system items of one type, paged to stay under the gRPC message limit. */
+    /** Current system items of one type, paged to stay under direct max_rows and gRPC limits. */
     public List<CatalogItem> systemItemsByType(UUID tenantId, UUID typeId, Instant asOf) {
         return pageThrough("catalog.items.system.by.type",
-                Map.of("type_id", typeId, "as_of", asOf), 2000, this::toItem);
+                Map.of("type_id", typeId, "as_of", asOf), 500, this::toItem);
     }
 
     /** Lightweight index of current system items ({@code id,type_id,code}). */
     public List<CatalogItem> systemItemIndex() {
-        return pageThrough("catalog.items.system.index", Map.of(), 2000, this::toItem);
+        return pageThrough("catalog.items.system.index", Map.of(), 500, this::toItem);
     }
 
     /** Lightweight index of current system edges (no timestamps). */
     public List<CatalogItemEdge> systemEdgeIndex() {
-        return pageThrough("catalog.edges.system.index", Map.of(), 2000, this::toEdge);
+        return pageThrough("catalog.edges.system.index", Map.of(), 500, this::toEdge);
     }
 
     private <T> List<T> pageThrough(String queryId, Map<String, ?> base, int size,
@@ -217,7 +237,7 @@ public class CatalogGateway {
     /** Moves tenant item overrides from the system type to its tenant clone. */
     public void moveItemsToType(UUID tenantId, UUID fromTypeId, UUID toTypeId) {
         Map<String, Object> params = Map.of("from_type_id", fromTypeId, "to_type_id", toTypeId);
-        client.write("catalog.clone.item.move.type", params);
+        write("catalog.clone.item.move.type", params);
     }
 
     /**
@@ -242,7 +262,7 @@ public class CatalogGateway {
         for (UUID childId : childIds) {
             statements.add(relationInsert(system, typeId, childId, relationType, order++, now));
         }
-        client.executeBatch(statements);
+        executeBatchInternal(statements);
         cache.invalidate(tenantId);
     }
 
@@ -334,7 +354,7 @@ public class CatalogGateway {
         }
         List<CatalogItem> saved = new ArrayList<>();
         for (int start = 0; start < statements.size(); start += 500) {
-            List<PluginQueryResult> results = client.executeBatch(
+            List<PluginQueryResult> results = executeBatchInternal(
                     statements.subList(start, Math.min(statements.size(), start + 500)));
             for (PluginQueryResult result : results) {
                 saved.add(toItem(result.first()));
@@ -356,7 +376,7 @@ public class CatalogGateway {
                 system ? "catalog.item.close.system" : "catalog.item.close", close));
         statements.add(new PluginDataClient.BatchStatement(
                 system ? "catalog.item.insert.system" : "catalog.item.insert", itemParams(next)));
-        List<PluginQueryResult> results = client.executeBatch(statements);
+        List<PluginQueryResult> results = executeBatchInternal(statements);
         return toItem(results.get(1).first());
     }
 
@@ -397,15 +417,13 @@ public class CatalogGateway {
         Map<String, Object> params = new java.util.LinkedHashMap<>();
         params.put("type_id", typeId);
         params.put("as_of", asOf);
-        params.put("page", 0);
-        params.put("size", 20000);
         putIfPresent(params, "q", q);
         putIfPresent(params, "status", status);
         if (parentId != null) {
             params.put("parent_id", parentId);
         }
         putIfPresent(params, "relation_type", relationType);
-        return query("catalog.items.export", params).rows().stream().map(this::toItem).toList();
+        return pageThrough("catalog.items.export", params, 500, this::toItem);
     }
 
     public List<CatalogItemEdge> exportEdgesByChildren(UUID tenantId, Collection<UUID> childIds, Instant asOf) {
@@ -413,13 +431,11 @@ public class CatalogGateway {
             return List.of();
         }
         List<UUID> sorted = childIds.stream().distinct().sorted().toList();
-        return query("catalog.edges.by.children.export", Map.of(
+        return pageThrough("catalog.edges.by.children.export", Map.of(
                         "child_item_ids", sorted,
                         "status", CatalogStatus.ACTIVE.name(),
-                        "as_of", asOf,
-                        "page", 0,
-                        "size", 20000))
-                .rows().stream().map(this::toEdge).toList();
+                        "as_of", asOf),
+                500, this::toEdge);
     }
 
     public List<CatalogItem> exportItemsByIds(UUID tenantId, Collection<UUID> ids) {
@@ -427,11 +443,7 @@ public class CatalogGateway {
             return List.of();
         }
         List<UUID> sorted = ids.stream().distinct().sorted().toList();
-        return query("catalog.items.by.ids.export", Map.of(
-                        "ids", sorted,
-                        "page", 0,
-                        "size", 20000))
-                .rows().stream().map(this::toItem).toList();
+        return pageThrough("catalog.items.by.ids.export", Map.of("ids", sorted), 500, this::toItem);
     }
 
     public Page<CatalogItem> adminPage(UUID tenantId, UUID typeId, Instant asOf, String q, String status,
@@ -552,7 +564,8 @@ public class CatalogGateway {
     }
 
     public PluginQueryResult write(String queryId, Map<String, ?> params) {
-        return client.write(queryId, params);
+        PluginSqlQuery sql = CatalogSqlBuilder.build(queryId, params, currentTenantId());
+        return client.write(queryId, sql, params);
     }
 
     public CatalogItemEdge insertEdge(UUID tenantId, Map<String, ?> params, boolean system) {
@@ -648,7 +661,7 @@ public class CatalogGateway {
     }
 
     public void deleteGrantsByType(UUID tenantId, UUID typeId) {
-        client.write("catalog.grant.delete.by.type", Map.of("type_id", typeId));
+        write("catalog.grant.delete.by.type", Map.of("type_id", typeId));
     }
 
     public List<CatalogTypeGrant> replaceGrants(UUID tenantId, UUID typeId,
@@ -659,14 +672,14 @@ public class CatalogGateway {
         for (Map<String, Object> grant : grants) {
             statements.add(new PluginDataClient.BatchStatement("catalog.grant.insert", grant));
         }
-        List<PluginQueryResult> results = client.executeBatch(statements);
+        List<PluginQueryResult> results = executeBatchInternal(statements);
         return results.subList(1, results.size()).stream()
                 .map(result -> toGrant(result.first()))
                 .toList();
     }
 
     public List<PluginQueryResult> batch(List<PluginDataClient.BatchStatement> statements) {
-        return client.executeBatch(statements);
+        return executeBatchInternal(statements);
     }
 
     // ------------------------------------------------------------------
@@ -674,7 +687,72 @@ public class CatalogGateway {
     // ------------------------------------------------------------------
 
     private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, params);
+        PluginSqlQuery sql = CatalogSqlBuilder.build(queryId, params, currentTenantId());
+        return client.query(queryId, sql, params);
+    }
+
+    private List<PluginQueryResult> executeBatchInternal(List<PluginDataClient.BatchStatement> statements) {
+        if (statements == null || statements.isEmpty()) {
+            return List.of();
+        }
+        if (isDirectMode()) {
+            PluginDbClient directDb = resolveDbClient();
+            UUID tenantId = currentTenantId();
+            return directDb.transaction(session -> {
+                List<PluginQueryResult> results = new ArrayList<>(statements.size());
+                for (PluginDataClient.BatchStatement statement : statements) {
+                    PluginSqlQuery sql = CatalogSqlBuilder.build(statement.queryId(), statement.params(), tenantId);
+                    Object[] args = sql.args().toArray();
+                    if (sql.write()) {
+                        if (sql.returnsRows()) {
+                            List<Map<String, Object>> rows = session.writeReturningMaps(sql.sql(), args);
+                            results.add(new PluginQueryResult(rows, 0, rows.size()));
+                        } else {
+                            int affected = session.update(sql.sql(), args);
+                            results.add(new PluginQueryResult(List.of(), 0, affected));
+                        }
+                    } else if (sql.hasCountSql()) {
+                        var page = session.queryMapsPage(sql.sql(), sql.countSql(),
+                                sql.args(), sql.countArgs());
+                        results.add(new PluginQueryResult(page.rows(), page.totalRows(), 0));
+                    } else {
+                        List<Map<String, Object>> rows = session.queryMaps(sql.sql(), args);
+                        results.add(new PluginQueryResult(rows, 0, 0));
+                    }
+                }
+                return results;
+            });
+        }
+        return client.executeBatch(statements);
+    }
+
+    private boolean isDirectMode() {
+        PluginDataAccessRouter active = directRouterOverride;
+        if (active == null && router != null && !router.isUnsatisfied()) {
+            active = router.get();
+        }
+        return active != null && active.mode() == PluginDataAccessMode.DIRECT;
+    }
+
+    private PluginDbClient resolveDbClient() {
+        if (directDbClientOverride != null) {
+            return directDbClientOverride;
+        }
+        if (dbClient != null && !dbClient.isUnsatisfied()) {
+            return dbClient.get();
+        }
+        throw new IllegalStateException("PluginDbClient is required in DIRECT mode");
+    }
+
+    private UUID currentTenantId() {
+        if (tenantContext == null) {
+            return null;
+        }
+        try {
+            return tenantContext.tenantId();
+        } catch (ContextNotActiveException ignored) {
+            return null;
+        }
     }
 
     private <T> Page<T> pageResult(PluginQueryResult result, java.util.function.Function<Map<String, Object>, T> mapper) {

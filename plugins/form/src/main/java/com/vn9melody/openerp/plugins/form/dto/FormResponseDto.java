@@ -17,6 +17,7 @@ public record FormResponseDto(
         UUID submittedByUserId,
         String entityWriteStatus,
         String entityWriteError,
+        UUID entityWriteEventId,
         String submittedAt) {
 
     public static FormResponseDto from(FormResponse response) {
@@ -29,6 +30,7 @@ public record FormResponseDto(
                 response.submittedByUserId(),
                 response.entityWriteStatus(),
                 response.entityWriteError(),
+                response.entityWriteEventId(),
                 response.submittedAt() == null ? null : response.submittedAt().toString());
     }
 }

@@ -27,6 +27,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -111,17 +112,37 @@ public class OutboxPublisher {
         }
     }
 
+    /** Event fields needed to publish a record; decoupled from the JPA row for DLQ replays. */
+    public record Envelope(UUID id, UUID tenantId, String eventType, String idempotencyKey,
+                           String payload, String traceId) {
+        public static Envelope of(EventOutbox event) {
+            return new Envelope(event.id, event.tenantId, event.eventType,
+                    event.idempotencyKey, event.payload, event.traceId);
+        }
+    }
+
     public Outcome publish(EventOutbox event) {
-        return send(topic, event, null);
+        return send(topic, Envelope.of(event), null);
     }
 
     public Outcome publishDlq(EventOutbox event, String reason) {
-        return send(dlqTopic, event, reason);
+        return send(dlqTopic, Envelope.of(event), reason);
     }
 
-    private Outcome send(String targetTopic, EventOutbox event, String dlqReason) {
+    /**
+     * Replays a consumer-rejected event to the DLQ. Used when the consumer only
+     * has the Kafka record (no local JPA row), for example an event produced by
+     * another plugin.
+     */
+    public Outcome publishDlq(UUID eventId, UUID tenantId, String eventType, String idempotencyKey,
+                              String payload, String traceId, String reason) {
+        return send(dlqTopic, new Envelope(eventId, tenantId, eventType, idempotencyKey,
+                payload, traceId), reason);
+    }
+
+    private Outcome send(String targetTopic, Envelope event, String dlqReason) {
         if ("noop".equalsIgnoreCase(transport)) {
-            LOG.debugf("Outbox noop transport accepted event id=%s type=%s", event.id, event.eventType);
+            LOG.debugf("Outbox noop transport accepted event id=%s type=%s", event.id(), event.eventType());
             return Outcome.ok();
         }
         if (!"kafka".equalsIgnoreCase(transport)) {
@@ -131,17 +152,17 @@ public class OutboxPublisher {
         String traceparent = null;
         try (Scope ignored = span.makeCurrent()) {
             ProducerRecord<String, String> record = new ProducerRecord<>(targetTopic,
-                    event.tenantId != null ? event.tenantId.toString() : event.id.toString(),
-                    event.payload);
-            record.headers().add("event_id", event.id.toString().getBytes(StandardCharsets.UTF_8));
-            record.headers().add("event_type", safe(event.eventType).getBytes(StandardCharsets.UTF_8));
+                    event.tenantId() != null ? event.tenantId().toString() : event.id().toString(),
+                    event.payload());
+            record.headers().add("event_id", event.id().toString().getBytes(StandardCharsets.UTF_8));
+            record.headers().add("event_type", safe(event.eventType()).getBytes(StandardCharsets.UTF_8));
             record.headers().add("idempotency_key",
-                    safe(event.idempotencyKey).getBytes(StandardCharsets.UTF_8));
-            if (event.tenantId != null) {
-                record.headers().add("tenant_id", event.tenantId.toString().getBytes(StandardCharsets.UTF_8));
+                    safe(event.idempotencyKey()).getBytes(StandardCharsets.UTF_8));
+            if (event.tenantId() != null) {
+                record.headers().add("tenant_id", event.tenantId().toString().getBytes(StandardCharsets.UTF_8));
             }
-            if (event.traceId != null && !event.traceId.isBlank()) {
-                record.headers().add("trace_id", event.traceId.getBytes(StandardCharsets.UTF_8));
+            if (event.traceId() != null && !event.traceId().isBlank()) {
+                record.headers().add("trace_id", event.traceId().getBytes(StandardCharsets.UTF_8));
             }
             if (dlqReason != null) {
                 record.headers().add("dlq_reason", dlqReason.getBytes(StandardCharsets.UTF_8));
@@ -155,14 +176,14 @@ public class OutboxPublisher {
             traceparent = traceparent(span);
             producer().send(record).get(sendTimeoutMs, TimeUnit.MILLISECONDS);
             LOG.debugf("Outbox event published topic=%s id=%s type=%s trace_id=%s",
-                    targetTopic, event.id, event.eventType, event.traceId);
+                    targetTopic, event.id(), event.eventType(), event.traceId());
             return Outcome.ok(traceparent);
         } catch (Exception e) {
             span.recordException(e);
             span.setStatus(StatusCode.ERROR, "Kafka publish failed");
             String error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
             failureCounter(dlqReason != null).increment();
-            LOG.warnf("Outbox publish failed topic=%s id=%s: %s", targetTopic, event.id, error);
+            LOG.warnf("Outbox publish failed topic=%s id=%s: %s", targetTopic, event.id(), error);
             return Outcome.failed(error);
         } finally {
             span.end();
@@ -176,21 +197,21 @@ public class OutboxPublisher {
      * same trace. Only the trace id is persisted, so a synthetic parent span id
      * is used -- trace correlation is what matters for the async hop.
      */
-    private Span kafkaSpan(String targetTopic, EventOutbox event) {
+    private Span kafkaSpan(String targetTopic, Envelope event) {
         var builder = tracer().spanBuilder("kafka publish " + targetTopic)
                 .setSpanKind(SpanKind.PRODUCER)
                 .setAttribute("messaging.system", "kafka")
                 .setAttribute("messaging.destination.name", targetTopic)
                 .setAttribute("messaging.operation", "publish")
-                .setAttribute("messaging.message.id", event.id.toString());
-        Context parent = remoteParent(event.traceId);
+                .setAttribute("messaging.message.id", event.id().toString());
+        Context parent = remoteParent(event.traceId());
         if (parent != null) {
             builder.setParent(parent);
         }
-        if (event.tenantId != null) {
-            builder.setAttribute("tenant_id", event.tenantId.toString());
+        if (event.tenantId() != null) {
+            builder.setAttribute("tenant_id", event.tenantId().toString());
         }
-        applyPayloadAttributes(builder, event.payload);
+        applyPayloadAttributes(builder, event.payload());
         return builder.startSpan();
     }
 

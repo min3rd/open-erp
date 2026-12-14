@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { readManifest, writeManifest, validateManifest } from '../lib/manifest.js';
 import { writeFile } from '../lib/fsx.js';
 import { packageName } from '../lib/templates.js';
-import { sha256Text } from '../lib/checksum.js';
+import { normalizedMigrationChecksum } from '../lib/checksum.js';
 import { generateCrud } from '../lib/generator/crud.js';
 
 export async function generateCommand(flags) {
@@ -39,15 +39,19 @@ function generateEntity(flags) {
   const fields = parseFields(flags.fields || 'code:string,name:string');
   const entityPath = join(dir, `src/main/java/${pkgPath}/${name}.java`);
   const migrationDir = join(dir, 'migrations');
-  const version = nextMigrationVersion(migrationDir);
+  const version = nextMigrationVersion(migrationDir, manifest);
   const migrationName = `V${version}__create_${snake(name)}.sql`;
+  const rollbackName = `V${version}__create_${snake(name)}.down.sql`;
   const migrationFile = `migrations/${migrationName}`;
+  const rollbackFile = `migrations/${rollbackName}`;
   if (existsSync(entityPath) && !flags.force) {
     throw new Error(`${entityPath} already exists (use --force)`);
   }
   const migration = migrationSource(table, fields);
+  const rollback = `DROP INDEX IF EXISTS idx_${table}_created;\nDROP TABLE IF EXISTS ${table};\n-- Plugin ${manifest.id}: rollback ${name} schema.\n`;
   writeFile(entityPath, entitySource(pkg, name, fields));
   writeFile(join(dir, migrationFile), migration);
+  writeFile(join(dir, rollbackFile), rollback);
   const permissionPrefix = `${manifest.id}:${snake(name).replaceAll('_', '-')}`;
   const permissionCode = `${permissionPrefix}:read`;
   manifest.entities = manifest.entities || [];
@@ -90,7 +94,11 @@ function generateEntity(flags) {
   manifest.migrations.push({
     version,
     file: migrationName,
-    checksum: `sha256:${sha256Text(migration)}`,
+    checksum: normalizedMigrationChecksum(migration),
+    rollback_file: rollbackName,
+    rollback_checksum: normalizedMigrationChecksum(rollback),
+    destructive: false,
+    requires_backup: false,
     description: `${name} schema`,
   });
   assertValid(manifest);
@@ -142,15 +150,22 @@ function generateField(flags) {
   }
 
   const migrationDir = join(dir, 'migrations');
-  const version = nextMigrationVersion(migrationDir);
+  const version = nextMigrationVersion(migrationDir, manifest);
   const migrationName = `V${version}__add_${snake(entityName)}_${name}.sql`;
+  const rollbackName = `V${version}__add_${snake(entityName)}_${name}.down.sql`;
   const migration = `ALTER TABLE ${entity.table}
     ADD COLUMN IF NOT EXISTS ${name} ${fieldSqlType(field)};
 
 -- Plugin ${manifest.id}: add ${entityName}.${name} (no tenant_id).
 `;
+  const rollback = `ALTER TABLE ${entity.table}
+    DROP COLUMN IF EXISTS ${name};
+
+-- Plugin ${manifest.id}: rollback ${entityName}.${name}.
+`;
   writeFile(join(dir, 'migrations', migrationName), migration);
-  updateMigration(manifest, version, migrationName, migration);
+  writeFile(join(dir, 'migrations', rollbackName), rollback);
+  updateMigration(manifest, version, migrationName, migration, rollbackName, rollback);
   appendJavaField(dir, entityName, `    public ${javaType(type)} ${name};`);
 
   assertValid(manifest);
@@ -196,15 +211,21 @@ function generateRelation(flags) {
   manifest.relations.push(relation);
 
   const migrationDir = join(dir, 'migrations');
-  const version = nextMigrationVersion(migrationDir);
+  const version = nextMigrationVersion(migrationDir, manifest);
   const migrationName = `V${version}__add_${snake(entityName)}_${name}.sql`;
+  const rollbackName = `V${version}__add_${snake(entityName)}_${name}.down.sql`;
   const column = `${name}_id`;
   let migration = `ALTER TABLE ${entity.table}
     ADD COLUMN IF NOT EXISTS ${column} UUID;\n`;
+  let rollback = '';
   if (storage === 'SOFT_REF') {
     migration += `ALTER TABLE ${entity.table}
     ADD COLUMN IF NOT EXISTS ${name}_text VARCHAR(255);
 CREATE INDEX IF NOT EXISTS idx_${entity.table}_${name} ON ${entity.table} (${column});
+`;
+    rollback += `DROP INDEX IF EXISTS idx_${entity.table}_${name};
+ALTER TABLE ${entity.table}
+    DROP COLUMN IF EXISTS ${name}_text;
 `;
   } else {
     const targetEntity = target.substring('self.'.length);
@@ -216,11 +237,19 @@ CREATE INDEX IF NOT EXISTS idx_${entity.table}_${name} ON ${entity.table} (${col
       migration += `ALTER TABLE ${entity.table}
     ADD CONSTRAINT fk_${snake(entityName)}_${name} FOREIGN KEY (${column}) REFERENCES ${targetTable}(id)
     ON DELETE ${onDelete};\n`;
+      rollback += `ALTER TABLE ${entity.table}
+    DROP CONSTRAINT IF EXISTS fk_${snake(entityName)}_${name};\n`;
     }
   }
   migration += `\n-- Plugin ${manifest.id}: add relation ${entityName}.${name}.\n`;
+  rollback += `ALTER TABLE ${entity.table}
+    DROP COLUMN IF EXISTS ${column};
+
+-- Plugin ${manifest.id}: rollback relation ${entityName}.${name}.
+`;
   writeFile(join(dir, 'migrations', migrationName), migration);
-  updateMigration(manifest, version, migrationName, migration);
+  writeFile(join(dir, 'migrations', rollbackName), rollback);
+  updateMigration(manifest, version, migrationName, migration, rollbackName, rollback);
   appendJavaField(dir, entityName, `    public java.util.UUID ${name}Id;`);
   if (storage === 'SOFT_REF') {
     appendJavaField(dir, entityName, `    public String ${name}Text;`);
@@ -248,12 +277,20 @@ function fieldSqlType(field) {
   }
 }
 
-function updateMigration(manifest, version, file, content) {
+function updateMigration(manifest, version, file, content, rollbackFile = null, rollbackContent = null) {
   manifest.migrations = (manifest.migrations || []).filter((item) => item.file !== file);
   manifest.migrations.push({
     version,
     file,
-    checksum: `sha256:${sha256Text(content)}`,
+    checksum: normalizedMigrationChecksum(content),
+    ...(rollbackFile
+      ? {
+          rollback_file: rollbackFile,
+          rollback_checksum: normalizedMigrationChecksum(rollbackContent),
+        }
+      : {}),
+    destructive: false,
+    requires_backup: false,
     description: file,
   });
 }
@@ -408,15 +445,20 @@ function writeI18n(dir, key, value) {
   }
 }
 
-function nextMigrationVersion(migrationDir) {
-  if (!existsSync(migrationDir)) {
-    return '1.0.0';
-  }
+function nextMigrationVersion(migrationDir, manifest = null) {
   let maxPatch = -1;
-  for (const file of readdirSync(migrationDir)) {
-    const match = /^V(\d+)\.(\d+)\.(\d+)__/.exec(file);
+  if (existsSync(migrationDir)) {
+    for (const file of readdirSync(migrationDir)) {
+      const match = /^V1\.0\.(\d+)__/.exec(file);
+      if (match) {
+        maxPatch = Math.max(maxPatch, Number(match[1]));
+      }
+    }
+  }
+  for (const item of manifest?.migrations || []) {
+    const match = /^1\.0\.(\d+)$/.exec(String(item.version || ''));
     if (match) {
-      maxPatch = Math.max(maxPatch, Number(match[3]));
+      maxPatch = Math.max(maxPatch, Number(match[1]));
     }
   }
   return `1.0.${maxPatch + 1}`;

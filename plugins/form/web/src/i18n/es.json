@@ -315,5 +315,16 @@
   "PLUGIN_FORM_CURRENCY_CODE": "Código de moneda",
   "PLUGIN_FORM_CURRENCY_SYMBOL": "Símbolo de moneda",
   "PLUGIN_FORM_UNDO": "Undo",
-  "PLUGIN_FORM_REDO": "Redo"
+  "PLUGIN_FORM_REDO": "Redo",
+  "PLUGIN_FORM_RESPONSE_ENTITY_EVENT": "Evento de escritura de entidad",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING": "Pendiente",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK": "Sincronizado",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED": "Fallido",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED": "Omitido",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN": "Desconocido",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT": "La escritura de entidad está en cola y se procesa de forma asíncrona. Actualice para comprobar el último estado.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "El registro de entidad de destino se escribió correctamente.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "Error al escribir la entidad de destino. Revise el código de error en los detalles de la respuesta.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "No se aplicó ningún mapeo de entidad para esta respuesta.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "Estado de escritura de entidad no reconocido."
 }

@@ -1,0 +1,18 @@
+=== QA 1.6 fresh install + least-privilege grant proof 2026-12-14T12:59:22+07:00 ===
+Source: DocumentTemplateUpgradeImmutableMigrationPgTest (real PostgreSQL 16, real provisioner->migrator->owner chain)
+--- fresh install / upgrade / grant assertions from Core targeted log ---
+[S21-039] upgrade PASS history=1.0.0,1.0.1(28ef...),1.0.2 boundRows=2 unboundRows=0 policies=16 op_plugin_tenant
+[S21-039] provisioner login chain PASS schema=tenant_8e5a3213_document_template owner=tenant_8e5a3213_document_template_owner templates=2
+[S21-039] fresh install PASS schema=tenant_6767e3f1_document_template owner=tenant_6767e3f1_document_template_owner guc=<unset>
+[S21-039] fresh install seeded templates=2 versions=2 policies=16 op_plugin_tenant
+[S21-039] grants PASS owner/provisioner: only SELECT(id) on public.tenants
+[S21-039] V1.0.1 checksum=sha256:28ef372dac8d552306a71c6cd39440d01e1499f2571d83f178987eb49de1dbda V1.0.2 checksum=sha256:34eaa4925d8fc1be366690b5d3f12d764f1a5b10458f072cf70b60e3fd3dc764
+
+--- independent information_schema.role_column_grants on public.tenants (openerp_test) ---
+openerp_migrator|public.tenants|id|SELECT|NO
+openerp_provisioner|public.tenants|id|SELECT|YES
+tenant_815326cf_document_template_owner|public.tenants|id|SELECT|NO
+--- table-level grants on public.tenants for those roles (expect 0 rows) ---
+0
+--- other columns/table grants for provisioner on public.tenants (expect only id) ---
+id
