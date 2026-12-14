@@ -1,0 +1,51 @@
+=== QA 1.5 web dev server 2026-12-14T11:26:46+07:00 ===
+
+> web@0.0.0 start
+> ng serve web --port 4200
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names                                     |  Raw size
+chunk-3GTOBXJO.js   | -                                         | 710.19 kB | 
+styles.css          | styles                                    |  88.14 kB | 
+main.js             | main                                      |  31.56 kB | 
+chunk-7N53Y5EB.js   | -                                         |  11.18 kB | 
+chunk-5HIYGB6X.js   | -                                         |   4.82 kB | 
+chunk-OUZI57CH.js   | -                                         |   3.78 kB | 
+chunk-VUJOFXKG.js   | -                                         | 987 bytes | 
+chunk-7QF7PRZE.js   | -                                         | 215 bytes | 
+
+                    | Initial total                             | 850.87 kB
+
+Lazy chunk files    | Names                                     |  Raw size
+chunk-TPNBNQXN.js   | platform-plugin-list-component            | 142.71 kB | 
+chunk-Z73X7T7F.js   | plugin-marketplace-component              | 139.36 kB | 
+chunk-VX2RFYES.js   | role-matrix-component                     | 121.22 kB | 
+chunk-HC6T4Y5G.js   | tenant-list-component                     | 116.53 kB | 
+chunk-UCM52NCE.js   | sample-record-list-component              |  67.36 kB | 
+chunk-76GKG5CI.js   | platform-admin-list-component             |  60.71 kB | 
+chunk-WD5OZJRF.js   | platform-user-list-component              |  58.40 kB | 
+chunk-QNCWSU3J.js   | audit-log-list-component                  |  55.66 kB | 
+chunk-YOMXJM2H.js   | setup-component                           |  51.02 kB | 
+chunk-W4TPJABW.js   | account-security-tab-component            |  42.15 kB | 
+chunk-LZTJG2JP.js   | register-business-component               |  39.41 kB | 
+chunk-CWUXJ5FJ.js   | plugin-credentials-component              |  32.42 kB | 
+chunk-TAPGSW7J.js   | dashboard-component                       |  31.59 kB | 
+chunk-H46FCP53.js   | platform-tenant-private-plugins-component |  28.27 kB | 
+chunk-XWX7MW5L.js   | login-component                           |  27.44 kB | 
+...and 24 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [96.142 seconds] - 2026-12-14T04:30:35.617Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+[2m11:30:39 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m Re-optimizing dependencies because lockfile has changed
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m4200[22m/[39m
+[2m11:30:41 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m11:32:36 AM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[plugin-host] contribution failed to render {"plugin":"in-app-notification","contribution":"notification-bell","code":"PLUGIN_HOST_RENDER_ERROR"}
+[2m11:32:53 AM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[plugin-host] contribution failed to render {"plugin":"in-app-notification","contribution":"notification-bell","code":"PLUGIN_HOST_RENDER_ERROR"}
+[2m11:34:11 AM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[plugin-host] contribution failed to render {"plugin":"in-app-notification","contribution":"notification-bell","code":"PLUGIN_HOST_RENDER_ERROR"}
+[2m11:35:32 AM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[plugin-host] contribution failed to render {"plugin":"employee","contribution":"employee-menu-item","code":"PLUGIN_HOST_RENDER_ERROR"}
+[2m11:35:32 AM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[plugin-host] contribution failed to render {"plugin":"workflow","contribution":"workflow-my-tasks-item","code":"PLUGIN_HOST_RENDER_ERROR"}
+[2m11:37:06 AM[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[plugin-host] contribution failed to render {"plugin":"in-app-notification","contribution":"notification-bell","code":"PLUGIN_HOST_RENDER_ERROR"}
+WEB_EXIT=1

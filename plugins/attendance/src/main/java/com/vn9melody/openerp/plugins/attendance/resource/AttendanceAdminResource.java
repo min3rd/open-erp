@@ -17,6 +17,7 @@ import com.vn9melody.openerp.plugins.attendance.service.AttendanceAuditService;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceCalculationService;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceLogService;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceRecordMapper;
+import com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder;
 import com.vn9melody.openerp.plugins.attendance.service.OrgDirectoryService;
 import com.vn9melody.openerp.plugins.attendance.service.PluginDataPager;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -60,7 +61,7 @@ public class AttendanceAdminResource {
     public ApiResponse<ListData<EmployeeRefDto>> listEmployees() {
         Map<UUID, OrgDirectoryService.EmployeeOrg> org = orgDirectory.employeeOrg();
         List<EmployeeRefDto> items = new ArrayList<>();
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.employee_ref.list_all",
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.employee_ref.list_all",
                 Map.of(), 500)) {
             UUID employeeId = row.get("employee_id") != null
                     ? UUID.fromString(row.get("employee_id").toString()) : null;
@@ -105,7 +106,8 @@ public class AttendanceAdminResource {
         params.put("page", page > 0 ? page - 1 : 0);
         params.put("size", size);
 
-        PluginQueryResult result = client.query("attendance.log.list", params);
+        PluginQueryResult result = client.query("attendance.log.list",
+                AttendanceSqlBuilder.buildOrNull("attendance.log.list", params, tenantContext), params);
         Map<UUID, Map<String, Object>> employees = employeeDirectory();
         List<LogDto> items = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
@@ -204,7 +206,8 @@ public class AttendanceAdminResource {
         params.put("size", size);
 
         String queryId = Boolean.TRUE.equals(needsReview) ? "attendance.record.list_review" : "attendance.record.list_by_date";
-        PluginQueryResult result = client.query(queryId, params);
+        PluginQueryResult result = client.query(queryId,
+                AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
 
         Map<UUID, Map<String, Object>> employees = employeeDirectory();
         List<AttendanceRecordDto> items = new ArrayList<>();
@@ -236,7 +239,7 @@ public class AttendanceAdminResource {
                 ? LocalDate.parse(toStr) : from.withDayOfMonth(from.lengthOfMonth());
         Map<UUID, Map<String, Object>> employees = employeeDirectory();
         List<AttendanceRecordDto> items = new ArrayList<>();
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.record.list_range",
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.record.list_range",
                 Map.of("employee_id", employeeId.toString(), "from", from.toString(), "to", to.toString()),
                 1000)) {
             items.add(AttendanceRecordMapper.map(row, employees));
@@ -275,7 +278,8 @@ public class AttendanceAdminResource {
         params.put("override_by", overrideBy);
         params.put("needs_review", false);
 
-        client.write("attendance.record.upsert", params);
+        client.write("attendance.record.upsert",
+                AttendanceSqlBuilder.buildOrNull("attendance.record.upsert", params, tenantContext), params);
 
         auditService.record("RECORD_OVERRIDE", "AttendanceRecord", id,
                 Map.of("reason", request.reason().trim()));
@@ -320,7 +324,7 @@ public class AttendanceAdminResource {
 
     private Map<UUID, Map<String, Object>> employeeDirectory() {
         Map<UUID, Map<String, Object>> employees = new LinkedHashMap<>();
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.employee_ref.list_all",
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.employee_ref.list_all",
                 Map.of(), 500)) {
             if (row.get("employee_id") != null) {
                 employees.put(UUID.fromString(row.get("employee_id").toString()), row);

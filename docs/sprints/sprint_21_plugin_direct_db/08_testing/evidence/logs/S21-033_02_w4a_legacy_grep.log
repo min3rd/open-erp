@@ -1,0 +1,155 @@
+S21-033 / W4-A - LEGACY_NAMED_QUERY_CALL_SITES audit (9/9 plugins)
+Generated: 2026-12-14T02:02:37Z
+Branch: feat/sprint-21-plugin-direct-db
+HEAD: bd8b9f4b6989b26ebf32659e6e67138d3133d8bd
+Scope: plugins/{catalog,organization,in-app-notification,employee,workflow,form,attendance,document-template,office-webapp}/src/main/java
+Definition (HANDOFF-S21-033 1.1.3): legacy = read/query/write call whose SQL argument is a Map (no PluginSqlQuery);
+  new dual-mode facade calls query(queryId, PluginSqlQuery, gatewayParams[, primary]) / write(queryId, PluginSqlQuery, gatewayParams) are valid.
+Excluded: plugins/sdk (retained legacy overloads are the GATEWAY/P4 rollback path, not plugin call-sites).
+
+=== Raw grep: candidate legacy second-arg Map forms (.query/.read/.write) ===
+plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/CatalogSyncService.java:154:                gateway.write("catalog.sync.item.update", params);
+plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/CatalogSyncService.java:213:                gateway.write("catalog.sync.edge.update", params);
+plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/CatalogTenantSeeder.java:164:                gateway.write("catalog.grant.insert", params);
+plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/SystemCatalogSyncService.java:142:                existing = gateway.toType(gateway.write("catalog.type.insert.mirror", params).first());
+plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/SystemCatalogSyncService.java:146:                gateway.write("catalog.type.update.mirror", params);
+(no output above = no quoted-id call with literal Map second argument)
+
+=== Raw grep: legacy .read("queryId") on plugin data access ===
+(no output above = no legacy read(queryId))
+
+=== Classified audit of every read/query/write call on PluginDataClient/PluginDataAccess receivers ===
+Dual-mode facade call sites (SQL argument present): 102
+  attendance           29
+  catalog              3
+  document-template    13
+  employee             3
+  form                 8
+  in-app-notification  10
+  office-webapp        2
+  organization         25
+  workflow             9
+
+Internal CatalogGateway wrapper call sites (gateway.write("id", params)): 5
+  catalog\src\main\java\com\vn9melody\openerp\plugins\catalog\service\CatalogSyncService.java:154 gateway.write("catalog.sync.item.update") -> CatalogGateway.write(String,Map) builds CatalogSqlBuilder and calls client.write(queryId, sql, params) [CatalogGateway.java:566-568]
+    source: gateway.write("catalog.sync.item.update", params);
+  catalog\src\main\java\com\vn9melody\openerp\plugins\catalog\service\CatalogSyncService.java:213 gateway.write("catalog.sync.edge.update") -> CatalogGateway.write(String,Map) builds CatalogSqlBuilder and calls client.write(queryId, sql, params) [CatalogGateway.java:566-568]
+    source: gateway.write("catalog.sync.edge.update", params);
+  catalog\src\main\java\com\vn9melody\openerp\plugins\catalog\service\CatalogTenantSeeder.java:164 gateway.write("catalog.grant.insert") -> CatalogGateway.write(String,Map) builds CatalogSqlBuilder and calls client.write(queryId, sql, params) [CatalogGateway.java:566-568]
+    source: gateway.write("catalog.grant.insert", params);
+  catalog\src\main\java\com\vn9melody\openerp\plugins\catalog\service\SystemCatalogSyncService.java:142 gateway.write("catalog.type.insert.mirror") -> CatalogGateway.write(String,Map) builds CatalogSqlBuilder and calls client.write(queryId, sql, params) [CatalogGateway.java:566-568]
+    source: existing = gateway.toType(gateway.write("catalog.type.insert.mirror", params).first());
+  catalog\src\main\java\com\vn9melody\openerp\plugins\catalog\service\SystemCatalogSyncService.java:146 gateway.write("catalog.type.update.mirror") -> CatalogGateway.write(String,Map) builds CatalogSqlBuilder and calls client.write(queryId, sql, params) [CatalogGateway.java:566-568]
+    source: gateway.write("catalog.type.update.mirror", params);
+
+Legacy named-query call sites (quoted/Map second arg, no PluginSqlQuery): 0
+
+LEGACY_NAMED_QUERY_CALL_SITES=0
+
+=== Dual-mode call-site inventory (file:line, receiver, method) ===
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\resource\AttendanceAdminResource.java:109 client.query("attendance.log.list")
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\resource\AttendanceAdminResource.java:209 client.query(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\resource\AttendanceAdminResource.java:281 client.write("attendance.record.upsert")
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\resource\AttendanceResource.java:182 client.write("attendance.employee_ref.set_kiosk_pin")
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\resource\AttendanceResource.java:288 client.query("attendance.employee_ref.get_by_id")
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\resource\AttendanceResource.java:319 client.query("attendance.employee_ref.get_by_user_id")
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\resource\KioskResource.java:253 client.query("attendance.device.get_by_code")
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\resource\KioskResource.java:275 client.query("attendance.employee_ref.get_by_code")
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\resource\ShiftAdminResource.java:477 client.query(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\resource\ShiftAdminResource.java:481 client.write(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\AttendanceAuditService.java:45 client.write("attendance.audit.insert")
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\AttendanceAuditService.java:73 client.query("attendance.audit.list")
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\AttendanceCalculationService.java:360 client.query(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\AttendanceCalculationService.java:364 client.write(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\AttendanceEmployeeResolver.java:31 client.query("attendance.employee_ref.get_by_user_id")
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\AttendanceLogService.java:427 client.query(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\AttendanceLogService.java:431 client.write(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\ExportTemplateService.java:107 client.query(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\ExportTemplateService.java:111 client.write(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\LeaveLedgerService.java:352 client.query(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\LeaveLedgerService.java:356 client.write(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\PluginDataPager.java:31 client.query(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\RequestMappingExecutor.java:181 client.write(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\RequestService.java:317 client.query(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\RequestService.java:321 client.write(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\RequestTypeService.java:182 client.query(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\RequestTypeService.java:186 client.write(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\TimesheetService.java:541 client.query(queryId)
+  attendance\src\main\java\com\vn9melody\openerp\plugins\attendance\service\TimesheetService.java:545 client.write(queryId)
+  catalog\src\main\java\com\vn9melody\openerp\plugins\catalog\gateway\CatalogGateway.java:568 client.write(queryId)
+  catalog\src\main\java\com\vn9melody\openerp\plugins\catalog\gateway\CatalogGateway.java:691 client.query(queryId)
+  catalog\src\main\java\com\vn9melody\openerp\plugins\catalog\service\CrossPluginEntityWriteService.java:391 client.query(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\AuditService.java:84 client.query(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\BatchService.java:285 client.query(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\BatchService.java:289 client.write(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\DataSourceService.java:321 client.write(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\EmailService.java:231 client.query(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\EmailService.java:235 client.write(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\MergeContextService.java:721 client.query(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\OutputService.java:531 client.query(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\OutputService.java:535 client.write(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\SettingsService.java:301 client.query(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\SettingsService.java:305 client.write(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\TemplateRegistryService.java:983 client.query(queryId)
+  document-template\src\main\java\com\vn9melody\openerp\plugins\doctpl\service\TemplateRegistryService.java:987 client.write(queryId)
+  employee\src\main\java\com\vn9melody\openerp\plugins\employee\service\CrossPluginEntityWriteService.java:392 client.query(queryId)
+  employee\src\main\java\com\vn9melody\openerp\plugins\employee\service\EmployeeService.java:2462 client.query(queryId)
+  employee\src\main\java\com\vn9melody\openerp\plugins\employee\service\EmployeeService.java:2466 client.write(queryId)
+  form\src\main\java\com\vn9melody\openerp\plugins\form\resource\FormPublicResource.java:160 client.query("form.get_by_slug")
+  form\src\main\java\com\vn9melody\openerp\plugins\form\service\FormCatalogService.java:141 client.query(queryId)
+  form\src\main\java\com\vn9melody\openerp\plugins\form\service\FormDefinitionService.java:137 client.query(queryId)
+  form\src\main\java\com\vn9melody\openerp\plugins\form\service\FormDefinitionService.java:141 client.write(queryId)
+  form\src\main\java\com\vn9melody\openerp\plugins\form\service\FormFileService.java:104 client.query(queryId)
+  form\src\main\java\com\vn9melody\openerp\plugins\form\service\FormFileService.java:108 client.write(queryId)
+  form\src\main\java\com\vn9melody\openerp\plugins\form\service\FormResponseService.java:522 client.query(queryId)
+  form\src\main\java\com\vn9melody\openerp\plugins\form\service\FormResponseService.java:526 client.write(queryId)
+  in-app-notification\src\main\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationService.java:138 client.query("notification.list")
+  in-app-notification\src\main\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationService.java:167 client.write("notification.create")
+  in-app-notification\src\main\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationService.java:178 client.write("notification.read")
+  in-app-notification\src\main\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationService.java:196 client.write("notification.read.all")
+  in-app-notification\src\main\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationService.java:221 client.write("preference.update")
+  in-app-notification\src\main\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationService.java:232 client.write("preference.insert")
+  in-app-notification\src\main\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationService.java:278 client.write("settings.insert")
+  in-app-notification\src\main\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationService.java:279 client.write("settings.update")
+  in-app-notification\src\main\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationService.java:290 client.query("settings.get")
+  in-app-notification\src\main\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationService.java:304 client.query("preference.get")
+  office-webapp\src\main\java\com\vn9melody\openerp\plugins\office\service\OfficeDocumentService.java:458 client.query(queryId)
+  office-webapp\src\main\java\com\vn9melody\openerp\plugins\office\service\OfficeDocumentService.java:462 client.write(queryId)
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:290 client.query("membership.list_all")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:310 client.query("branch_access.list_all")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:336 client.write("branch.insert")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:364 client.write("branch.update")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:411 client.write("department.insert")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:450 client.write("department.update")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:470 client.query("membership.list_by_department")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:515 client.write("membership.insert")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:553 client.write("membership.update")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:561 client.write("membership.delete")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:590 client.write("branch_access.insert")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:614 client.write("branch_access.update")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:621 client.write("branch_access.delete")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:650 client.write("branch.insert")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:701 client.write("membership.insert")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:722 client.write("department.insert")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:735 client.query("branch.get")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:753 client.query("department.get")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:768 client.query("membership.get")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:783 client.query("branch.list")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:793 client.query("department.list")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:804 client.query("membership.list")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:811 client.query("membership.list")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:821 client.query("branch_access.list")
+  organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java:907 client.write("outbox.insert")
+  workflow\src\main\java\com\vn9melody\openerp\plugins\workflow\resource\WorkflowInternalResource.java:221 client.query(queryId)
+  workflow\src\main\java\com\vn9melody\openerp\plugins\workflow\resource\WorkflowInternalResource.java:225 client.write(queryId)
+  workflow\src\main\java\com\vn9melody\openerp\plugins\workflow\resource\WorkflowResource.java:201 client.query(queryId)
+  workflow\src\main\java\com\vn9melody\openerp\plugins\workflow\resource\WorkflowResource.java:205 client.write(queryId)
+  workflow\src\main\java\com\vn9melody\openerp\plugins\workflow\service\WorkflowDefinitionService.java:172 client.query(queryId)
+  workflow\src\main\java\com\vn9melody\openerp\plugins\workflow\service\WorkflowDefinitionService.java:176 client.write(queryId)
+  workflow\src\main\java\com\vn9melody\openerp\plugins\workflow\service\WorkflowEngineService.java:522 client.query(queryId)
+  workflow\src\main\java\com\vn9melody\openerp\plugins\workflow\service\WorkflowEngineService.java:526 client.write(queryId)
+  workflow\src\main\java\com\vn9melody\openerp\plugins\workflow\service\WorkflowTriggerService.java:32 client.query("trigger.list")
+
+PY_EXIT_CODE=0
+RESULT=PASS LEGACY_NAMED_QUERY_CALL_SITES=0
+COMMAND_EXIT_CODE=0

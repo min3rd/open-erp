@@ -1,0 +1,181 @@
+
+===== 0. Environment and reset disposable objects =====
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+pg_dump (PostgreSQL) 16.16
+pg_restore (PostgreSQL) 16.16
+NOTICE:  database "s21_arch06_src" does not exist, skipping
+NOTICE:  database "s21_arch06_drill" does not exist, skipping
+NOTICE:  database "s21_arch06_prod" does not exist, skipping
+NOTICE:  database "s21_arch06_prodneg" does not exist, skipping
+reset_done=YES
+
+===== 1. Bootstrap source DB/schema/table/data/fingerprint =====
+source_rows=4
+source_fingerprint_before=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd
+source_objects:
+S:plg_employee_profiles_seq=s21a06_a_emp_owner
+i:idx_emp_full_name=s21a06_a_emp_owner
+i:plg_employee_profiles_pkey=s21a06_a_emp_owner
+r:plg_employee_profiles=s21a06_a_emp_owner
+source_views:
+api_employee_identity_v=s21a06_meta
+
+===== 2. Backup role + pbk_* and dump artifact (SELECT-only) =====
+dump_rc=0
+-rw-r--r--    1 postgres postgres      3707 Dec  8 10:31 /tmp/s21a06_employee.dump
+00276a893cc2d9df16fc8618d660488a5dee7c98a6430a41fa268dff120dffa4  /tmp/s21a06_employee.dump
+toc_api_view_count=0
+7; 2615 162203 SCHEMA - tenant_a1a1a1a_employee s21a06_a_emp_owner
+217; 1259 162205 TABLE tenant_a1a1a1a_employee plg_employee_profiles s21a06_a_emp_owner
+218; 1259 162211 SEQUENCE tenant_a1a1a1a_employee plg_employee_profiles_seq s21a06_a_emp_owner
+3456; 0 162205 TABLE DATA tenant_a1a1a1a_employee plg_employee_profiles s21a06_a_emp_owner
+3464; 0 0 SEQUENCE SET tenant_a1a1a1a_employee plg_employee_profiles_seq s21a06_a_emp_owner
+3309; 1259 162212 INDEX tenant_a1a1a1a_employee idx_emp_full_name s21a06_a_emp_owner
+
+===== 3. Drill DB pre-provision; PUBLIC revoke; prs_* cannot CREATE DATABASE/SCHEMA =====
+drill_db_owner=s21a06_drill_owner
+prod_db_owner=s21a06_drill_owner
+drill_schema_owner=s21a06_a_emp_owner
+drill_schema_empty=0
+-- preflight: no CONNECT before grant -> login must fail
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  permission denied for database "s21_arch06_drill"
+DETAIL:  User does not have CONNECT privilege.
+prs_login_without_connect_rc=2 (non-zero expected)
+prs_membership=s21a06_prs_a_emp_r1->s21a06_a_emp_owner inherit=false set=true
+prs_has_database_create=f
+prs_has_database_connect=t
+prs_pg_has_role_set=t
+prs_has_schema_create_without_inherit=f
+missing_schema_rows=0
+ERROR:  permission denied for database s21_arch06_drill
+ERROR:  permission denied to create database
+prs_create_schema_rc=1 (non-zero expected)
+prs_create_database_rc=1 (non-zero expected)
+public_acl_drill={=T/s21a06_drill_owner,s21a06_drill_owner=CTc/s21a06_drill_owner,s21a06_prs_a_emp_r1=c/s21a06_drill_owner}
+
+===== 4. Negative preflight cases: missing DB and legacy owner =====
+missing_db_case=absent
+missing_db_no_privilege_error=checked_in_script (has_database_privilege not called when absent)
+legacy_owner_rows=1
+legacy_owner_objects=r:plg_legacy_table=s21a06_legacy
+
+===== 5. Drill restore WITH --role (remediated command) =====
+source_fingerprint_before_drill=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd
+drill_restore_rc=0 (0 expected)
+drill_rows=4
+drill_schema_owner=s21a06_a_emp_owner
+drill_objects:
+S:plg_employee_profiles_seq=s21a06_a_emp_owner
+i:idx_emp_full_name=s21a06_a_emp_owner
+i:plg_employee_profiles_pkey=s21a06_a_emp_owner
+r:plg_employee_profiles=s21a06_a_emp_owner
+drill_objects_not_owner=0
+source_fingerprint_after_drill=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd
+fingerprint_unchanged_after_drill=YES
+
+===== 6. Negative contrast: old command without --role leaves objects owned by prs_* =====
+NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to table tenant_a1a1a1a_employee.plg_employee_profiles
+drop cascades to sequence tenant_a1a1a1a_employee.plg_employee_profiles_seq
+old_no_role_restore_rc=0 (0 expected)
+old_no_role_table_owner=s21a06_prs_old
+ERROR:  role "s21a06_prs_old" cannot be dropped because some objects depend on it
+DETAIL:  privileges for database s21_arch06_drill
+2 objects in database s21_arch06_drill
+old_no_role_drop_prs_rc=1 (non-zero expected; exposes ownership gap)
+
+===== 7. Production negative: dependent contract view blocks --clean =====
+pg_restore: error: could not execute query: ERROR:  cannot drop table tenant_a1a1a1a_employee.plg_employee_profiles because other objects depend on it
+DETAIL:  view tenant_a1a1a1a_employee.api_employee_identity_v depends on table tenant_a1a1a1a_employee.plg_employee_profiles
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+Command was: DROP TABLE IF EXISTS tenant_a1a1a1a_employee.plg_employee_profiles;
+pg_restore: error: could not execute query: ERROR:  relation "plg_employee_profiles" already exists
+Command was: CREATE TABLE tenant_a1a1a1a_employee.plg_employee_profiles (
+    tenant_id uuid NOT NULL,
+    id uuid NOT NULL,
+    employee_code character varying(40) NOT NULL,
+    full_name character varying(200) NOT NULL,
+    user_id uuid,
+    status character varying(20) NOT NULL,
+    employee_type character varying(30) NOT NULL,
+    exit_date date,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+pg_restore: warning: errors ignored on restore: 2
+prod_restore_with_view_rc=1 (non-zero expected without Core drop/reprovision)
+prodneg_rows_after_fail=5
+
+===== 8. Production positive: Core drops contract view, restore WITH --role, reprovision =====
+prod_schema_oid_before=162262
+prod_prestate_rows=1
+prod_prestate_table_owner=s21a06_a_emp_owner
+prod_prestate_view_owner=s21a06_meta
+contract_view_dropped=0
+prod_restore_with_view_dropped_rc=0 (0 expected)
+prod_schema_oid_after=162262
+prod_schema_not_dropped=YES
+prod_rows_after=4
+prod_schema_owner_after=s21a06_a_emp_owner
+prod_objects:
+S:plg_employee_profiles_seq=s21a06_a_emp_owner
+i:idx_emp_full_name=s21a06_a_emp_owner
+i:plg_employee_profiles_pkey=s21a06_a_emp_owner
+r:plg_employee_profiles=s21a06_a_emp_owner
+prod_objects_not_owner=0
+prod_fingerprint_after=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd
+source_fingerprint_after_prod=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd
+meta_select_before_regrant=f
+SET
+ERROR:  permission denied for table plg_employee_profiles
+meta_query_before_regrant_rc=1 (non-zero expected: --no-privileges lost meta SELECT)
+app_select_before_regrant=f
+post_restore_regrant_rc=0
+contract_view_reprovision_rc=0
+contract_view_owner_after=s21a06_meta
+meta_view_rows=4
+app_table_rows=4
+app_view_rows=4
+app_can_select_after_regrant=t
+app_can_insert_after_regrant=t
+app_can_update_after_regrant=t
+app_can_delete_after_regrant=t
+prod_objects_after_reprovision:
+S:plg_employee_profiles_seq=s21a06_a_emp_owner
+i:idx_emp_full_name=s21a06_a_emp_owner
+i:plg_employee_profiles_pkey=s21a06_a_emp_owner
+r:plg_employee_profiles=s21a06_a_emp_owner
+prod_views_after_reprovision:
+api_employee_identity_v=s21a06_meta
+
+===== 9. Cleanup: drill DB drop; DROP ROLE prs_* after run =====
+drill_db_exists_after_drop=0
+DROP ROLE
+drop_prs_after_run_rc=0 (0 expected with --role)
+prs_role_exists_after_drop=0
+
+===== 10. Cleanup disposable DBs/roles (leave no openerp_dev/test changes) =====
+cleanup_done=YES
+
+===== 11. Summary =====
+M06_DUMP_RC=0
+M06_DRILL_RC=0
+M06_DRILL_ROWS=4
+M06_DRILL_OBJECTS_NOT_OWNER=0
+M06_OLD_NO_ROLE_RC=0
+M06_OLD_NO_ROLE_TABLE_OWNER=s21a06_prs_old
+M06_OLD_NO_ROLE_DROP_PRS_RC=1
+M06_PRODNEG_VIEW_RC=1
+M06_PROD_RC=0
+M06_PROD_ROWS=4
+M06_PROD_OBJECTS_NOT_OWNER=0
+M06_META_QUERY_BEFORE_REGRANT_RC=1
+M06_REGRANT_RC=0
+M06_REPROVISION_RC=0
+M06_META_VIEW_ROWS=4
+M06_APP_TABLE_ROWS=4
+M06_APP_VIEW_ROWS=4
+M06_DROP_PRS_RC=0
+M06_FP_BEFORE=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd
+M06_FP_FINAL=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd

@@ -1,0 +1,64 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------< com.vn9melody.openerp.plugins:plugin-form >--------------
+[INFO] Building Open-ERP Form Builder Plugin 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-form ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-form ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-form ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 21 source files with javac [debug release 21] to target\classes
+[WARNING] /D:/Projects/open-erp/plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/resource/FormPublicResource.java:[123,14] org.jboss.resteasy.reactive.MultipartForm in org.jboss.resteasy.reactive has been deprecated and marked for removal
+[INFO] /D:/Projects/open-erp/plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/resource/FormPublicResource.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/resource/FormPublicResource.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-form ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\form\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-form ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-form ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\form\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-form ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/form/src/test/java/com/vn9melody/openerp/plugins/form/service/FormResponseOutboxTest.java: D:\Projects\open-erp\plugins\form\src\test\java\com\vn9melody\openerp\plugins\form\service\FormResponseOutboxTest.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/form/src/test/java/com/vn9melody/openerp/plugins/form/service/FormResponseOutboxTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-form ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.form.FormCrossPluginManifestTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.853 s -- in com.vn9melody.openerp.plugins.form.FormCrossPluginManifestTest
+[INFO] Running com.vn9melody.openerp.plugins.form.engine.FormDocumentValidatorTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.095 s -- in com.vn9melody.openerp.plugins.form.engine.FormDocumentValidatorTest
+[INFO] Running com.vn9melody.openerp.plugins.form.service.FormResponseOutboxTest
+Dec 09, 2026 8:18:36 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+Dec 09, 2026 8:18:37 AM com.vn9melody.openerp.plugins.form.service.FormEntityWriteClient status
+WARN: Cross-plugin status read failed status=503 transport=false
+Dec 09, 2026 8:18:37 AM com.vn9melody.openerp.plugins.form.service.FormEntityWriteClient interpretEnqueue
+WARN: Cross-plugin enqueue rejected target=employee.Employee status=422 code=CROSS_PLUGIN_WRITE_TARGET_APPLY_FAILED
+Dec 09, 2026 8:18:37 AM com.vn9melody.openerp.plugins.form.service.FormEntityWriteClient interpretEnqueue
+WARN: Cross-plugin enqueue transient failure target=employee.Employee status=503 transport=false
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.675 s -- in com.vn9melody.openerp.plugins.form.service.FormResponseOutboxTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  20.964 s
+[INFO] Finished at: 2026-12-09T08:18:38+07:00
+[INFO] ------------------------------------------------------------------------

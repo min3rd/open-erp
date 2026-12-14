@@ -93,7 +93,7 @@ public class RequestService {
         insertParams.put("affected_window", serializeJson(window));
         insertParams.put("mapping_status", MappingStatus.PENDING.name());
 
-        PluginQueryResult res = client.write("attendance.request.insert", insertParams);
+        PluginQueryResult res = write("attendance.request.insert", insertParams);
         UUID id = UUID.fromString(res.rows().get(0).get("id").toString());
 
         // Publish outbox event
@@ -139,7 +139,7 @@ public class RequestService {
         updateParams.put("mapping_error", mappingError);
         updateParams.put("updated_at", Instant.now().toString());
 
-        client.write("attendance.request.update_status", updateParams);
+        write("attendance.request.update_status", updateParams);
 
         auditService.record(newStatus == RequestStatus.APPROVED ? "REQUEST_APPROVE" : "REQUEST_REJECT",
                 "AttendanceRequest", requestId,
@@ -174,7 +174,7 @@ public class RequestService {
         updateParams.put("mapping_error", mappingError);
         updateParams.put("updated_at", Instant.now().toString());
 
-        client.write("attendance.request.update_status", updateParams);
+        write("attendance.request.update_status", updateParams);
 
         auditService.record(approved ? "WORKFLOW_APPROVE" : "WORKFLOW_REJECT",
                 "AttendanceRequest", requestId,
@@ -183,7 +183,7 @@ public class RequestService {
     }
 
     public RequestDto getRequest(UUID id) {
-        PluginQueryResult result = client.query("attendance.request.get_by_id", Map.of("id", id));
+        PluginQueryResult result = query("attendance.request.get_by_id", Map.of("id", id));
         if (result.rows().isEmpty()) {
             throw new ApiException(404, AttendanceErrorCode.ATTENDANCE_REQUEST_NOT_FOUND,
                     "Request not found", Map.of("id", id.toString()));
@@ -193,7 +193,7 @@ public class RequestService {
 
     private Map<UUID, String> employeeNames() {
         Map<UUID, String> names = new LinkedHashMap<>();
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.employee_ref.list_all",
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.employee_ref.list_all",
                 Map.of(), 500)) {
             if (row.get("employee_id") != null) {
                 names.put(UUID.fromString(row.get("employee_id").toString()),
@@ -210,7 +210,7 @@ public class RequestService {
         params.put("page", page > 0 ? page - 1 : 0);
         params.put("size", size > 0 ? size : 20);
 
-        PluginQueryResult result = client.query("attendance.request.list", params);
+        PluginQueryResult result = query("attendance.request.list", params);
         Map<UUID, String> names = employeeNames();
         List<RequestDto> items = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
@@ -226,7 +226,7 @@ public class RequestService {
         params.put("page", page > 0 ? page - 1 : 0);
         params.put("size", size > 0 ? size : 20);
 
-        PluginQueryResult result = client.query("attendance.request.list", params);
+        PluginQueryResult result = query("attendance.request.list", params);
         Map<UUID, String> names = employeeNames();
         List<RequestDto> items = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
@@ -258,7 +258,7 @@ public class RequestService {
     private void checkPeriodNotLocked(LocalDate targetDate) {
         int year = targetDate.getYear();
         int month = targetDate.getMonthValue();
-        PluginQueryResult tsResult = client.query("attendance.timesheet.get_by_period", Map.of(
+        PluginQueryResult tsResult = query("attendance.timesheet.get_by_period", Map.of(
                 "scope_type", "TENANT",
                 "period_year", year,
                 "period_month", month
@@ -309,8 +309,16 @@ public class RequestService {
         params.put("payload", serializeJson(payload));
         params.put("status", "PENDING");
         try {
-            client.write("attendance.outbox.insert", params);
+            write("attendance.outbox.insert", params);
         } catch (Exception ignored) {}
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
     }
 
     private RequestDto mapRequestRow(Map<String, Object> row, Map<UUID, String> employeeNames) {

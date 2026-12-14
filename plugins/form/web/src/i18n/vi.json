@@ -315,5 +315,16 @@
   "PLUGIN_FORM_CURRENCY_CODE": "Mã tiền tệ",
   "PLUGIN_FORM_CURRENCY_SYMBOL": "Ký hiệu tiền tệ",
   "PLUGIN_FORM_UNDO": "Hoàn tác",
-  "PLUGIN_FORM_REDO": "Làm lại"
+  "PLUGIN_FORM_REDO": "Làm lại",
+  "PLUGIN_FORM_RESPONSE_ENTITY_EVENT": "Sự kiện ghi entity",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING": "Đang xử lý",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK": "Đã ghi",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED": "Lỗi ghi",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED": "Bỏ qua",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN": "Không xác định",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT": "Yêu cầu ghi thực thể đang được xử lý bất đồng bộ. Nhấn Làm mới để cập nhật trạng thái mới nhất.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "Bản ghi thực thể đích đã được ghi thành công.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "Ghi thực thể đích thất bại. Xem mã lỗi trong chi tiết câu trả lời.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "Không có ánh xạ thực thể nào áp dụng cho câu trả lời này.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "Trạng thái ghi thực thể chưa được nhận diện."
 }

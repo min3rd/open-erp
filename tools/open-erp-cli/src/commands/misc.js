@@ -22,7 +22,7 @@ export async function linkCommand(flags) {
 export async function inspectCommand(flags) {
   const dir = flags.dir || process.cwd();
   const manifest = readManifest(dir);
-  const errors = validateManifest(manifest);
+  const errors = validateManifest(manifest, { projectDir: dir });
   console.log(`Plugin: ${manifest.id} (${manifest.name}) v${manifest.version}`);
   console.log(`Compatibility: ${manifest.core_version_compatibility}`);
   console.log(`Packaging: ${manifest.distribution?.type || 'unknown'}`);

@@ -1,5 +1,16 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
+  "database": {
+    "access": "DIRECT",
+    "schema": "TENANT_PLUGIN",
+    "runtime_role": "TENANT_PLUGIN",
+    "contract_version": "1.0",
+    "max_pool_size": 5,
+    "statement_timeout_ms": 3000,
+    "max_rows": 1000,
+    "read_replica": "CONTROLLED"
+  },
+  "cross_plugin_reads": [],
   "id": "in-app-notification",
   "name": "In-app Notification",
   "description": "Thông báo trong ứng dụng: header bell, tab cấu hình và danh sách thông báo.",

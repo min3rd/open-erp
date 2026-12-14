@@ -1,0 +1,40 @@
+=== QA 1.6 T21 3-container E2E 2026-12-14T12:59:37+07:00 ===
+Command: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/qa/s21/run_t21_3container_e2e.ps1
+==============================================================
+Sprint 21 / TASK-629 - 3-Container Real HTTP E2E (T21-11/08)
+==============================================================
+--- Step 1: Provision disposable DB openerp_s21_t21
+--- Step 2: Start 3 real containers (Core + form + employee)
+  [PASS] Core (openerp-s21-core, proxyRetired=false) live (http://127.0.0.1:18280/q/health/live)
+  [PASS] Form (openerp-s21-form) live (http://127.0.0.1:18291/q/health/live)
+  [PASS] Employee (openerp-s21-employee, proxyRetired=false) live (http://127.0.0.1:18292/q/health/live)
+--- Step 3: Seed tenant, real plugin.json manifests, entity_registry & plugin schemas
+  [PASS] Real plugin manifests + form/employee migrations applied
+--- Step 4: M-10 negative exposure check on Core public runtime gateway
+  [PASS] M-10: Public gateway blocks internal-entity-write with 403 PLUGIN_RUNTIME_PATH_FORBIDDEN
+--- Step 5: M-11 producer/field allowlist negative check
+  [PASS] M-11: Field outside allowlist rejected with 403 CROSS_PLUGIN_WRITE_FIELD_FORBIDDEN
+--- Step 6: T21-11 Real 3-Container OUTBOX -> Kafka -> Dispatch -> Employee DB
+  [PASS] Created form definition via Core Runtime Gateway -> openerp-s21-form HTTP
+  [PASS] Published form t21-11-onboarding-3c99e3
+  [PASS] Submitted form response via Core -> openerp-s21-form (OUTBOX mode)
+  [PASS] T21-11: Real Kafka -> aud=plugin-dispatch -> openerp-s21-employee settled & read-repaired to entity_write_status=OK
+  [PASS] T21-11 DB proof: employee_rows=1, inbox_rows=1, applied_settlement_events=1
+  [PASS] T21-11 Idempotent replay: still exactly 1 employee row (0 duplicates)
+--- Step 7: T21-08 (S-30) PROXY rollback + bidirectional PROXY <-> OUTBOX idempotency
+  [PASS] T21-08(a): Core PROXY forwarded to openerp-s21-employee /api/v1/employee/internal/entity-write -> 200 ENTITY_WRITE_PROXY_SUCCESS
+  [PASS] T21-08(a): Real employee row EMP-T21-08 written via PROXY rollback
+  [PASS] T21-08(b1): OUTBOX -> PROXY replay idempotent (still 1 EMP-T21-11 row)
+  [PASS] T21-08(b2): Enqueued PROXY key via OUTBOX to verify reverse dedupe
+  [PASS] T21-08(b2): PROXY -> OUTBOX replay idempotent via shared inbox (still 1 EMP-T21-08 row)
+--- Step 8: T21-08(c) Flip entity-write-proxy-retired=true -> 410 ENTITY_WRITE_PROXY_RETIRED
+  [PASS] Core (openerp-s21-core, proxyRetired=true) live (http://127.0.0.1:18280/q/health/live)
+  [PASS] Employee (openerp-s21-employee, proxyRetired=true) live (http://127.0.0.1:18292/q/health/live)
+  [PASS] T21-08(c1): Core /api/v1/internal/entity-write/employee returns 410 ENTITY_WRITE_PROXY_RETIRED
+  [PASS] T21-08(c2): Employee /api/v1/employee/internal/entity-write returns 410 ENTITY_WRITE_PROXY_RETIRED
+==============================================================
+T21_3CONTAINER_E2E_RESULT=PASS
+==============================================================
+--- Cleanup 3 temporary containers + disposable DB openerp_s21_t21
+T21_3CONTAINER_CLEANUP_DONE (RESULT=PASS)
+PS_EXIT=0

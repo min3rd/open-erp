@@ -315,5 +315,16 @@
   "PLUGIN_FORM_CURRENCY_CODE": "รหัสสกุลเงิน",
   "PLUGIN_FORM_CURRENCY_SYMBOL": "สัญลักษณ์สกุลเงิน",
   "PLUGIN_FORM_UNDO": "Undo",
-  "PLUGIN_FORM_REDO": "Redo"
+  "PLUGIN_FORM_REDO": "Redo",
+  "PLUGIN_FORM_RESPONSE_ENTITY_EVENT": "เหตุการณ์บันทึกเอนทิตี",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING": "รอดำเนินการ",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK": "ซิงก์แล้ว",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED": "ล้มเหลว",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED": "ข้าม",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN": "ไม่ทราบ",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT": "คำขอบันทึกเอนทิตีอยู่ในคิวและกำลังประมวลผลแบบอะซิงโครนัส กดรีเฟรชเพื่อตรวจสอบสถานะล่าสุด",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "บันทึกข้อมูลเอนทิตีปลายทางสำเร็จแล้ว",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "บันทึกข้อมูลเอนทิตีปลายทางล้มเหลว ตรวจสอบรหัสข้อผิดพลาดในรายละเอียดคำตอบ",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "ไม่มีการแมปเอนทิตีสำหรับคำตอบนี้",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "ไม่รู้จักสถานะการบันทึกเอนทิตี"
 }

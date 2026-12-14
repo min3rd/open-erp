@@ -1,0 +1,147 @@
+# S21-021 — Local V11 runtime build and 9-plugin mode rollout (evidence summary)
+
+Baseline: develop 86198b68 + Sprint 21 working tree (moving during the drill)
+Date: 2026-12-09 (Asia/Ho_Chi_Minh)
+Isolation: temp source copy C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime
+DB: openerp_s21v11 (clone of openerp_dev at Flyway 11.0.2, restored 2026-12-09T07:35+07)
+HTTP: 127.0.0.1:18088, gRPC: 127.0.0.1:19090 (isolated from TASK-622 target/DB)
+Source state: repository working tree was edited by TASK-622 during the drill; the exact
+temp-copy artifacts used are pinned by SHA-256 in S21-021_00_source_checksums.txt.
+No source file in the repository was modified by this drill. No commit/push.
+
+## 1. Build result (from the temp copy)
+
+- Core V11: `mvn -B -ntp -f src/backend/pom.xml install -DskipTests -Dmaven.test.skip=true`
+  -> BUILD SUCCESS, 1:54 min, exit 0 (log: S21-021_01_build_core.log)
+  - First attempt at 07:36 failed on an in-progress untracked TASK-622 file
+    (CrossPluginWriteConsumerService.java); the file was re-synced after the developer
+    updated it at 07:37. The failed attempt is not the current source state.
+- Nine plugin libs: `mvn -B -ntp -f plugins/pom.xml install -DskipTests -Dmaven.test.skip=true`
+  -> BUILD SUCCESS, exit 0 (log: S21-021_02_build_plugins.log)
+- On-prem in-process bundle:
+  `mvn -B -ntp -f deployments/onprem/backend-bundle/pom.xml clean package -DskipTests
+   -Dmaven.test.skip=true -Dquarkus.package.type=fast-jar`
+  -> BUILD SUCCESS, 2:02 min, exit 0 (log: S21-021_03_build_bundle.log)
+- Bundle manifest: 9 plugins IN_PROCESS, generated from the current source manifests
+  (bundle_version=1.0.0-s21drill; catalog manifest version 1.0.11 at drill time).
+
+## 2. Database / Flyway level
+
+- Isolated DB created and restored from openerp_dev V11.0.2 (20 tenant_plugins, 11 plugin_versions).
+- Runtime startup applied Flyway V11.0.3 (event_consumer_retry) and V11.0.4
+  (cross_plugin_write_settlement, present in the working tree at drill time).
+- Final level: 11.0.4, success=true for V11.0.0..V11.0.4 (log: S21-021_05_control_plane_db_checks.log).
+- V11.0.0 prerequisite roles were already present on openerp-postgres-primary with the required
+  attributes and provisioner GUCs; no DBA role bootstrap was needed.
+
+## 3. Control-plane state (tenant 815326cf-1a59-4c18-bb70-605399d6c6d8)
+
+- Tenant/plugin ledger: all nine plugins ACTIVE.
+- Installed manifests: database.access=DIRECT for all nine; cross_plugin_reads count equals the
+  number of ACTIVE core_meta.plugin_cross_plugin_grant rows for each consumer (2/2, 3/3, 4/4, 0/0).
+  Fixture note: the current 2.1 manifests were published into plugin_versions for the installed
+  versions because OnpremPluginCatalogSeeder skips an already-present version; this is a temp-DB
+  drill fixture only. It exposes a real gap: same-version bundle manifests are not refreshed.
+- openerp_control was granted ADMIN membership on the nine tenant_<id>_<plugin>_app roles and the
+  tenant reader role (required by PluginDbCredentialService.assertPreflight).
+- Credentials: 9/9 ISSUE succeeded through the real internal API; 9/9 bindings ACTIVE/APPLIED;
+  9/9 credentials ACTIVE and not expired. The DBA settings job applied the pending roles
+  (9 LOG_SETTINGS_PENDING -> 9 LOG_SETTINGS_APPLIED).
+- Plugin schema bootstrap at startup applied the bundle migrations to the tenant schemas
+  (MIGRATION_ROLE_USED=202 across the drill boots).
+
+## 4. Mode API rollout (POST .../tenants/{tenantId}/data-access-mode)
+
+8 of 9 plugins passed the full sequence GATEWAY -> SHADOW_READ -> DIRECT -> GATEWAY:
+
+| Plugin | Pre-credential SHADOW | Credential issue | SHADOW_READ | DIRECT | GATEWAY rollback |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| attendance | 409 CREDENTIAL_BINDING_APPLIED | 503 pending -> 200 issued | 200 | 200 | 200 |
+| employee | 409 CREDENTIAL_BINDING_APPLIED | 503 -> 200 | 200 | 200 | 200 |
+| form | 409 CREDENTIAL_BINDING_APPLIED | 503 -> 200 | 200 | 200 | 200 |
+| workflow | 409 CREDENTIAL_BINDING_APPLIED | 503 -> 200 | 200 | 200 | 200 |
+| document-template | 409 CREDENTIAL_BINDING_APPLIED | 503 -> 200 | 200 | 200 | 200 |
+| in-app-notification | 409 CREDENTIAL_BINDING_APPLIED | 503 -> 200 | 200 | 200 | 200 |
+| office-webapp | 409 CREDENTIAL_BINDING_APPLIED | 503 -> 200 | 200 | 200 | 200 |
+| org-structure | 409 CREDENTIAL_BINDING_APPLIED | 503 -> 200 | 200 | 200 | 200 |
+| catalog | 404 NOT_FOUND | 503 -> 200 | 404 NOT_FOUND | 404 NOT_FOUND | 404 NOT_FOUND |
+
+- Final ledger: all nine plugins GATEWAY. MODE_CHANGE audits: 3 per plugin except employee=5
+  (extra SHADOW_READ + rollback for the shadow-read drill) and catalog=0.
+- Log: S21-021_06_mode_rollout.log; DB proof: S21-021_05_control_plane_db_checks.log.
+
+### Catalog wall (specific, reproducible)
+
+`POST /api/v1/platform/plugins/catalog/tenants/{tenantId}/data-access-mode` returns the JAX-RS
+404 envelope `NOT_FOUND` before reaching the mode service. Root cause: the literal-path root
+resource `PlatformCatalogFanoutResource` (`@Path("/api/v1/platform/plugins/catalog")`) wins
+JAX-RS root-resource matching for every `/api/v1/platform/plugins/catalog/**` path, shadowing the
+parameterized `PluginDbPlatformCredentialResource` (`/api/v1/platform/plugins/{pluginKey}/...`).
+The same shadowing breaks the pre-existing platform catalog detail endpoints (`GET
+/api/v1/platform/plugins/catalog`, `/installations`) in this runtime. The mode service itself is
+healthy: the credential for catalog was issued ACTIVE/APPLIED (200) through the internal API, and
+the other eight plugins use the same class successfully. A URL-encoded key (`%63atalog`) still
+404s because JAX-RS decodes before matching. Fix requires a source change outside this write
+scope (move the fanout routes to a non-conflicting path, or declare them as methods on the shared
+platform resource class). TASK-611's test uses a synthetic plugin key, so it does not cover it.
+
+## 5. In-process runtime and shadow read comparison
+
+- Inventory `GET /api/v1/plugins/inprocess/inventory`: 9/9 plugins ACTIVE/UP/inprocess
+  (S21-021_08_runtime_inventory.json).
+- GATEWAY baseline: employee list read HTTP 200 with gateway data.
+- SHADOW_READ execution (SDK `plugin.data.mode=SHADOW_READ`, `openerp.plugin.db.direct-enabled=true`):
+  - employee list: HTTP 200 (gateway result returned), log
+    `Plugin DB shadow read fell back to gateway query=employee.list ... code=PLUGIN_DATA_PROTOCOL_RETIRED`.
+  - catalog types: HTTP 200 (gateway result returned), log
+    `... query=catalog.types.visible ... code=PLUGIN_DATA_PROTOCOL_RETIRED`.
+  - No mismatch was counted; the direct branch never executed a SQL query.
+- Wall: the nine plugins still call legacy named query descriptors through `PluginDataClient`;
+  `DirectPluginDataAccess` resolves named queries only via an optional `PluginQueryRegistry`, and
+  no implementation exists in the bundle. DIRECT mode therefore fails closed / shadow falls back.
+  The SDK facade + SQL/ORM client exist, but migrating all plugin call sites is outside S21-021.
+- Additional in-process limitation (consistent with accepted D-16): `plugin.data.mode` and
+  `plugin.key` are static JVM-wide settings, not per-tenant/plugin ledger values. The shadow drill
+  ran with the bundle default `plugin.key=core`; per-plugin direct credential issuance through the
+  SDK was therefore not exercised. The mode API ledger itself is per tenant/plugin.
+
+## 6. Configuration walls resolved in the drill (not V11 code defects)
+
+1. The bundle's prod-oriented properties leave four required values empty in dev:
+   `openerp.security.aes-key`, `openerp.plugin.credentials.master-key`,
+   `openerp.plugin.db.backup.root`, `openerp.plugin.db.restore.drill.database`.
+   Startup fails closed. The drill supplied the repository dev AES/plugin keys and temp
+   backup/drill paths (S21-021_04a_runtime_boot_config_wall.log).
+2. The bundle intentionally packages no JWT key pair. The drill set
+   `MP_JWT_VERIFY_PUBLICKEY_LOCATION` to the repository dev public key absolute path.
+   SmallRye strips `file:` literally, so `file:///C:/...` fails on Windows; a plain
+   `C:/...` path works. Auth was then verified (platform token 200, tenant token 200).
+3. The gRPC gateway URL defaults to 127.0.0.1:9090; the isolated drill uses 19090, set via
+   `PLUGIN_DATA_GATEWAY_URL`.
+
+## 7. Conclusion
+
+- Build, Flyway 11.0.4 upgrade, control-plane credential/binding provisioning and the
+  GATEWAY -> SHADOW_READ -> DIRECT -> GATEWAY mode API sequence are proven at runtime for
+  8/9 plugins, with clean rollback to GATEWAY.
+- NOT complete: catalog mode rollout is Blocked by the route-shadowing bug above; and DIRECT
+  reads for all nine plugins are not functionally usable because named query descriptors are
+  retired in DIRECT and no PluginQueryRegistry/SQL migration exists.
+- No AC-S21-13 runtime PASS and no QA/DoD claim is made by this log. PM/Architect/Developer must
+  decide the catalog route fix and the DIRECT call-site migration before a full runtime rollout
+  and shadow comparison can be signed off.
+
+## 8. Evidence files
+
+- S21-021_00_source_checksums.txt
+- S21-021_01_build_core.log
+- S21-021_02_build_plugins.log
+- S21-021_03_build_bundle.log
+- S21-021_04a_runtime_boot_config_wall.log
+- S21-021_04b_runtime_boot_ok.log
+- S21-021_04c_runtime_boot_auth_ok.log
+- S21-021_05_control_plane_db_checks.log
+- S21-021_06_mode_rollout.log
+- S21-021_07_shadow_runtime.log
+- S21-021_08_runtime_inventory.json
+- S21-021_09_summary.log (this file)

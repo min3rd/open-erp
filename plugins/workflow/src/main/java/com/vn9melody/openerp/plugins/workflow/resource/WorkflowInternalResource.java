@@ -3,17 +3,20 @@ package com.vn9melody.openerp.plugins.workflow.resource;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.workflow.api.WorkflowErrorCode;
 import com.vn9melody.openerp.plugins.workflow.model.WorkflowDefinition;
 import com.vn9melody.openerp.plugins.workflow.model.WorkflowInstance;
 import com.vn9melody.openerp.plugins.workflow.model.WorkflowTask;
 import com.vn9melody.openerp.plugins.workflow.service.WorkflowEngineService;
+import com.vn9melody.openerp.plugins.workflow.service.WorkflowSqlBuilder;
 import com.vn9melody.openerp.plugins.workflow.service.WorkflowTriggerService;
+import io.smallrye.common.annotation.Blocking;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
-import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -45,6 +48,9 @@ public class WorkflowInternalResource {
 
     @Inject
     PluginDataClient client;
+
+    @Inject
+    TenantContext context;
 
     // ---- Event Hub delivery (ADR-S08-002 §2.1) -----------------------
 
@@ -109,15 +115,15 @@ public class WorkflowInternalResource {
     @GET
     @Path("/instances/{id}")
     public ApiResponse<Map<String, Object>> progress(@PathParam("id") UUID id) {
-        var instanceRows = client.query("instance.get", Map.of("id", id)).rows();
+        var instanceRows = query("instance.get", Map.of("id", id)).rows();
         if (instanceRows.isEmpty()) {
             throw new ApiException(404, "INSTANCE_NOT_FOUND", "Instance was not found");
         }
-        List<WorkflowTask> tasks = client.query("task.list_by_instance",
+        List<WorkflowTask> tasks = query("task.list_by_instance",
                 Map.of("instance_id", id)).rows().stream()
                 .map(WorkflowTask::from)
                 .toList();
-        List<Map<String, Object>> events = client.query("event.list_by_instance",
+        List<Map<String, Object>> events = query("event.list_by_instance",
                 Map.of("instance_id", id)).rows();
         return ApiResponse.success("WORKFLOW_INSTANCE_PROGRESS",
                 "Instance progress retrieved.",
@@ -172,7 +178,7 @@ public class WorkflowInternalResource {
 
     @SuppressWarnings("unchecked")
     private void ensureEmployeeProfileChangeDefinition() {
-        var existing = client.query("definition.latest", Map.of(
+        var existing = query("definition.latest", Map.of(
                 "key", EMPLOYEE_PROFILE_CHANGE_KEY, "status", "PUBLISHED")).rows();
         if (!existing.isEmpty()) {
             return;
@@ -200,14 +206,22 @@ public class WorkflowInternalResource {
         } catch (Exception e) {
             throw new IllegalStateException("Cannot serialize seed document", e);
         }
-        var result = client.write("definition.insert", Map.of(
+        var result = write("definition.insert", Map.of(
                 "key", EMPLOYEE_PROFILE_CHANGE_KEY,
                 "version", 1,
                 "status", "PUBLISHED",
                 "document", documentJson));
-        client.write("definition.publish", Map.of(
+        write("definition.publish", Map.of(
                 "id", result.first().get("id"),
                 "status", "PUBLISHED",
                 "published_at", OffsetDateTime.now()));
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, WorkflowSqlBuilder.build(queryId, params, context.tenantId()), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, WorkflowSqlBuilder.build(queryId, params, context.tenantId()), params);
     }
 }

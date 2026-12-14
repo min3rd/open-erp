@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentTemplateErrorCode;
 import com.vn9melody.openerp.plugins.doctpl.dto.DocumentTemplateDtos;
@@ -166,7 +167,7 @@ public class OutputService {
         params.put("execution_plan_hash", plan.planHash());
         params.put("provenance_manifest", provenance.toString());
         params.put("created_by", context.userId());
-        client.write("doctpl.output.insert", params);
+        write("doctpl.output.insert", params);
         insertLedger(snapshotId, "PRINT".equals(actionMode)
                 ? (copyNumber == 0 ? "PRINT_ORIGINAL" : "PRINT_COPY") : "PREVIEW_EXPORT", copyNumber);
         BlobStore.SignedDownload signed = blobStore.signedUrl(snapshotId, blob.storageKey(), false);
@@ -199,7 +200,7 @@ public class OutputService {
 
     public PagedData<DocumentTemplateDtos.OutputSnapshotDto> list(String entityType, UUID recordId,
             String format, String actionMode, int page, int size) {
-        List<Map<String, Object>> rows = client.query("doctpl.output.list", Map.of("size", 500)).rows();
+        List<Map<String, Object>> rows = query("doctpl.output.list", Map.of("size", 500)).rows();
         List<Map<String, Object>> filtered = rows.stream()
                 .filter(row -> entityType == null || entityType.isBlank()
                         || entityType.equals(Rows.str(row, "source_entity_type")))
@@ -221,7 +222,7 @@ public class OutputService {
     }
 
     public Map<String, Object> loadSnapshot(UUID snapshotId) {
-        var rows = client.query("doctpl.output.get", Map.of("id", snapshotId)).rows();
+        var rows = query("doctpl.output.get", Map.of("id", snapshotId)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, DocumentTemplateErrorCode.SNAPSHOT_NOT_FOUND, "Output snapshot was not found");
         }
@@ -261,7 +262,7 @@ public class OutputService {
         params.put("reason", reason == null || reason.isBlank() ? "Revoked by operator" : reason);
         params.put("revoked_by", context.userId());
         params.put("revoked_at", OffsetDateTime.now());
-        var row = client.write("doctpl.revocation.insert", params).first();
+        var row = write("doctpl.revocation.insert", params).first();
         return new DocumentTemplateDtos.OutputRevocationDto(Rows.uuid(row, "id"), snapshotId,
                 reason, Rows.time(row, "revoked_at"));
     }
@@ -279,7 +280,7 @@ public class OutputService {
         params.put("status", "PENDING");
         params.put("requested_by", context.userId());
         params.put("workflow_instance_id", null);
-        var row = client.write("doctpl.reprint.insert", params).first();
+        var row = write("doctpl.reprint.insert", params).first();
         insertApprovalLog("REPRINT_OVERRIDE", Rows.uuid(row, "id"), "SUBMIT",
                 context.userId(), null, request.reason());
         return new DocumentTemplateDtos.ReprintOverrideDto(Rows.uuid(row, "id"), request.entityType(),
@@ -288,7 +289,7 @@ public class OutputService {
     }
 
     public PagedData<DocumentTemplateDtos.ReprintOverrideDto> reprintOverrides(int page, int size) {
-        List<Map<String, Object>> rows = client.query("doctpl.reprint.list", Map.of("size", 500)).rows();
+        List<Map<String, Object>> rows = query("doctpl.reprint.list", Map.of("size", 500)).rows();
         int safePage = Math.max(0, page);
         int safeSize = Math.max(1, Math.min(size, 100));
         int from = Math.min(rows.size(), safePage * safeSize);
@@ -303,7 +304,7 @@ public class OutputService {
     }
 
     public DocumentTemplateDtos.ApprovalActionDto decideReprint(UUID overrideId, String decision, String comment) {
-        var rows = client.query("doctpl.reprint.get", Map.of("id", overrideId)).rows();
+        var rows = query("doctpl.reprint.get", Map.of("id", overrideId)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, DocumentTemplateErrorCode.NOT_FOUND, "Reprint override was not found");
         }
@@ -314,7 +315,7 @@ public class OutputService {
         params.put("status", approve ? "APPROVED" : "REJECTED");
         params.put("approved_by", context.userId());
         params.put("decided_at", OffsetDateTime.now());
-        client.write("doctpl.reprint.update", params);
+        write("doctpl.reprint.update", params);
         insertApprovalLog("REPRINT_OVERRIDE", overrideId, approve ? "APPROVE" : "REJECT",
                 Rows.uuid(row, "requested_by"), context.userId(), comment);
         return new DocumentTemplateDtos.ApprovalActionDto(
@@ -419,7 +420,7 @@ public class OutputService {
     }
 
     private int nextCopyNumber(String entityType, UUID recordId, String templateCode) {
-        var rows = client.query("doctpl.printcounter.get", Map.of(
+        var rows = query("doctpl.printcounter.get", Map.of(
                 "entity_type", entityType, "record_id", recordId, "template_code", templateCode)).rows();
         if (rows.isEmpty()) {
             Map<String, Object> params = new LinkedHashMap<>();
@@ -429,7 +430,7 @@ public class OutputService {
             params.put("print_count", 1);
             params.put("last_printed_by", context.userId());
             params.put("last_printed_at", OffsetDateTime.now());
-            client.write("doctpl.printcounter.insert", params);
+            write("doctpl.printcounter.insert", params);
             return 0;
         }
         Map<String, Object> row = rows.get(0);
@@ -439,7 +440,7 @@ public class OutputService {
         params.put("print_count", current + 1);
         params.put("last_printed_by", context.userId());
         params.put("last_printed_at", OffsetDateTime.now());
-        client.write("doctpl.printcounter.update", params);
+        write("doctpl.printcounter.update", params);
         return current;
     }
 
@@ -494,7 +495,7 @@ public class OutputService {
             params.put("copy_number", copyNumber);
             params.put("actor_id", context.userId());
             params.put("metadata", "{}");
-            client.write("doctpl.ledger.insert", params);
+            write("doctpl.ledger.insert", params);
         } catch (Exception e) {
             LOG.debugf("Cannot append distribution ledger: %s", e.getMessage());
         }
@@ -511,7 +512,7 @@ public class OutputService {
                     ? UUID.fromString("00000000-0000-0000-0000-000000000000") : maker);
             params.put("checker_user_id", checker);
             params.put("comment", comment);
-            client.write("doctpl.approval.insert", params);
+            write("doctpl.approval.insert", params);
         } catch (Exception e) {
             LOG.debugf("Cannot append approval log: %s", e.getMessage());
         }
@@ -519,11 +520,19 @@ public class OutputService {
 
     private boolean isRevoked(UUID snapshotId) {
         try {
-            return client.query("doctpl.revocation.list", Map.of("size", 500)).rows().stream()
+            return query("doctpl.revocation.list", Map.of("size", 500)).rows().stream()
                     .anyMatch(row -> snapshotId.toString().equals(Rows.str(row, "snapshot_id")));
         } catch (Exception e) {
             return false;
         }
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
     }
 
     private void ensureNotRevoked(UUID snapshotId) {

@@ -191,7 +191,9 @@ public class PluginLifecycleService {
             TenantDatasourceService.TenantDatasource datasource =
                     datasourceService.ensureDatasource(tenantId, pluginKey);
             log(operationId, tenantId, pluginKey, PluginOperationType.INSTALL, "PROVISION_DATASOURCE", "OK", steps, null);
-            migrationExecutor.migrate(pluginKey, version.version, version.manifest, version.distribution,
+            migrationExecutor.migrate(tenantId, pluginKey, version.version, version.manifest,
+                    version.distribution, datasource.schema());
+            entityRegistrar.verify(pluginKey, version.entities, version.manifest.path("migrations"),
                     datasource.schema());
             log(operationId, tenantId, pluginKey, PluginOperationType.INSTALL, "MIGRATE", "OK", steps, null);
 
@@ -495,7 +497,9 @@ public class PluginLifecycleService {
 
             TenantDatasourceService.TenantDatasource datasource =
                     datasourceService.ensureDatasource(tenantId, pluginKey);
-            migrationExecutor.migrate(pluginKey, target.version, target.manifest, target.distribution,
+            migrationExecutor.migrate(tenantId, pluginKey, target.version, target.manifest,
+                    target.distribution, datasource.schema());
+            entityRegistrar.verify(pluginKey, target.entities, target.manifest.path("migrations"),
                     datasource.schema());
             log(operationId, tenantId, pluginKey, PluginOperationType.UPGRADE, "MIGRATE", "OK", steps, null);
             if (breaking || Boolean.TRUE.equals(snapshotRequested)) {
@@ -660,6 +664,8 @@ public class PluginLifecycleService {
             }
             TenantDatasourceService.TenantDatasource datasource =
                     datasourceService.ensureDatasource(tenantId, pluginKey);
+            entityRegistrar.verify(pluginKey, target.entities, target.manifest.path("migrations"),
+                    datasource.schema());
             ProcessPluginRuntimeDeployer.DeploymentRef ref = deployer.deploy(
                     new ProcessPluginRuntimeDeployer.DeployRequest(tenantId, pluginKey, target.version,
                     resolveImageRef(pluginKey, target), datasource.schema(),

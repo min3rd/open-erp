@@ -10,7 +10,9 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import org.jboss.logging.Logger;
 
 /**
@@ -65,6 +67,7 @@ public class PluginDescriptorRegistry {
     }
 
     private void validate(PluginManifest manifest) {
+        validateCrossPluginAllowlist(manifest);
         for (PluginQueryDescriptor query : manifest.queries().values()) {
             PluginManifest.Entity entity = manifest.entities().get(query.entity());
             if (entity == null) {
@@ -190,6 +193,41 @@ public class PluginDescriptorRegistry {
                             + " is not available in this version");
                 }
                 join.select().forEach(field -> field(target, query, field));
+            }
+        }
+    }
+
+    /**
+     * Manifest 2.1 allowlist: a relation that targets another plugin is only
+     * legal when {@code cross_plugin_reads} declares a contract with that
+     * producer. Core-readable relations are governed by their own
+     * {@code core_read} matrix. Legacy 2.0 manifests keep the old gateway
+     * behaviour and are not checked here.
+     */
+    static void validateCrossPluginAllowlist(PluginManifest manifest) {
+        if (!PluginManifest.SCHEMA_VERSION_CURRENT.equals(manifest.schemaVersion())) {
+            return;
+        }
+        Set<String> declaredProducers = manifest.crossPluginReads().stream()
+                .filter(read -> !read.export(manifest.pluginKey()))
+                .map(PluginManifest.CrossPluginRead::producer)
+                .collect(Collectors.toSet());
+        for (PluginManifest.Entity entity : manifest.entities().values()) {
+            for (PluginManifest.Relation relation : entity.relations().values()) {
+                String targetPlugin = relation.targetPlugin();
+                if (targetPlugin == null || targetPlugin.isBlank()
+                        || targetPlugin.equals(manifest.pluginKey())
+                        || "core".equals(targetPlugin)) {
+                    continue;
+                }
+                if (!declaredProducers.contains(targetPlugin)) {
+                    LOG.errorf("Plugin %s relation %s targets %s without cross_plugin_reads",
+                            manifest.pluginKey(), relation.name(), targetPlugin);
+                    throw new PluginDataException(PluginDataException.Code.INVALID_QUERY,
+                            PluginManifest.CROSS_PLUGIN_CONTRACT_MISSING + ": relation "
+                                    + relation.name() + " reads plugin " + targetPlugin
+                                    + " but no contract is declared");
+                }
             }
         }
     }

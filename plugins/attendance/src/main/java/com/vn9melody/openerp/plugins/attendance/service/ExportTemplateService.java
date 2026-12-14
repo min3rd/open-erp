@@ -43,7 +43,7 @@ public class ExportTemplateService {
     ObjectMapper objectMapper;
 
     public List<ExportTemplateDto> listTemplates() {
-        PluginQueryResult result = client.query("attendance.export_template.list", Map.of());
+        PluginQueryResult result = query("attendance.export_template.list", Map.of());
         List<ExportTemplateDto> items = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
             items.add(mapTemplateRow(row));
@@ -52,7 +52,7 @@ public class ExportTemplateService {
     }
 
     public ExportTemplateDto getTemplate(UUID id) {
-        PluginQueryResult result = client.query("attendance.export_template.get_by_id", Map.of("id", id));
+        PluginQueryResult result = query("attendance.export_template.get_by_id", Map.of("id", id));
         if (result.rows().isEmpty()) {
             throw new ApiException(404, AttendanceErrorCode.ATTENDANCE_EXPORT_TEMPLATE_NOT_FOUND,
                     "Export template not found", Map.of("id", id.toString()));
@@ -72,7 +72,7 @@ public class ExportTemplateService {
         params.put("columns", serializeJson(req.columns()));
         params.put("is_default", Boolean.TRUE.equals(req.isDefault()));
 
-        PluginQueryResult result = client.write("attendance.export_template.insert", params);
+        PluginQueryResult result = write("attendance.export_template.insert", params);
         UUID id = UUID.fromString(result.rows().get(0).get("id").toString());
         return getTemplate(id);
     }
@@ -94,13 +94,21 @@ public class ExportTemplateService {
         }
         params.put("updated_at", Instant.now().toString());
 
-        client.write("attendance.export_template.update", params);
+        write("attendance.export_template.update", params);
         return getTemplate(id);
     }
 
     public void deleteTemplate(UUID id) {
         getTemplate(id); // Ensure exists
-        client.write("attendance.export_template.delete", Map.of("id", id));
+        write("attendance.export_template.delete", Map.of("id", id));
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
     }
 
     public void validateColumns(List<ExportTemplateColumn> cols) {

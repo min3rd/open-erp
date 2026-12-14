@@ -26,6 +26,9 @@ class ExportTemplateServiceTest {
         final List<Map<String, Object>> templates = new ArrayList<>();
 
         @Override
+        public PluginQueryResult query(String queryId, Map<String, ?> params) { return query(queryId, params, false, null); }
+
+        @Override
         public PluginQueryResult query(String queryId, Map<String, ?> params, boolean primary, String idempotencyKey) {
             if ("attendance.export_template.list".equals(queryId)) {
                 return new PluginQueryResult(templates, templates.size(), 0);

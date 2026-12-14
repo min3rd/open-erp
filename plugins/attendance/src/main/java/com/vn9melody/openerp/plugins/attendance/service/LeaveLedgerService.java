@@ -32,7 +32,7 @@ public class LeaveLedgerService {
         if (Boolean.TRUE.equals(isActiveOnly)) {
             params.put("is_active", true);
         }
-        PluginQueryResult result = client.query("attendance.leave_type.list", params);
+        PluginQueryResult result = query("attendance.leave_type.list", params);
         List<LeaveTypeDto> list = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
             list.add(mapLeaveTypeRow(row));
@@ -41,7 +41,7 @@ public class LeaveLedgerService {
     }
 
     public LeaveTypeDto getLeaveType(UUID id) {
-        PluginQueryResult result = client.query("attendance.leave_type.get_by_id", Map.of("id", id));
+        PluginQueryResult result = query("attendance.leave_type.get_by_id", Map.of("id", id));
         if (result.rows().isEmpty()) {
             throw new ApiException(404, AttendanceErrorCode.ATTENDANCE_LEAVE_TYPE_NOT_FOUND,
                     "Leave type not found", Map.of("id", id.toString()));
@@ -50,7 +50,7 @@ public class LeaveLedgerService {
     }
 
     public LeaveTypeDto getLeaveTypeByCode(String code) {
-        PluginQueryResult result = client.query("attendance.leave_type.get_by_code", Map.of("code", code));
+        PluginQueryResult result = query("attendance.leave_type.get_by_code", Map.of("code", code));
         if (result.rows().isEmpty()) {
             throw new ApiException(404, AttendanceErrorCode.ATTENDANCE_LEAVE_TYPE_NOT_FOUND,
                     "Leave type not found for code: " + code, Map.of("code", code));
@@ -76,7 +76,7 @@ public class LeaveLedgerService {
         params.put("default_annual_grant", req.defaultAnnualGrant());
         params.put("is_active", req.isActive() != null ? req.isActive() : true);
 
-        PluginQueryResult res = client.write("attendance.leave_type.insert", params);
+        PluginQueryResult res = write("attendance.leave_type.insert", params);
         UUID id = UUID.fromString(res.rows().get(0).get("id").toString());
         return getLeaveType(id);
     }
@@ -97,13 +97,13 @@ public class LeaveLedgerService {
         if (req.isActive() != null) params.put("is_active", req.isActive());
         params.put("updated_at", Instant.now().toString());
 
-        client.write("attendance.leave_type.update", params);
+        write("attendance.leave_type.update", params);
         return getLeaveType(id);
     }
 
     public void deleteLeaveType(UUID id) {
         getLeaveType(id);
-        client.write("attendance.leave_type.delete", Map.of("id", id));
+        write("attendance.leave_type.delete", Map.of("id", id));
     }
 
     // --- LEAVE LEDGER & BALANCES ---
@@ -132,7 +132,7 @@ public class LeaveLedgerService {
             params.put("note", req.note());
             params.put("created_by", createdBy);
 
-            client.write("attendance.leave_ledger.insert", params);
+            write("attendance.leave_ledger.insert", params);
             deriveBalance(empId, req.leaveTypeId()); // Sync snapshot
             count++;
         }
@@ -160,7 +160,7 @@ public class LeaveLedgerService {
         params.put("note", req.note().trim());
         params.put("created_by", createdBy);
 
-        client.write("attendance.leave_ledger.insert", params);
+        write("attendance.leave_ledger.insert", params);
         return deriveBalance(req.employeeId(), req.leaveTypeId());
     }
 
@@ -174,7 +174,7 @@ public class LeaveLedgerService {
         params.put("source", LeaveLedgerSource.REQUEST.name());
         params.put("note", "Khấu trừ theo đơn nghỉ phép");
 
-        client.write("attendance.leave_ledger.insert", params);
+        write("attendance.leave_ledger.insert", params);
         deriveBalance(employeeId, leaveTypeId);
     }
 
@@ -188,14 +188,14 @@ public class LeaveLedgerService {
         params.put("source", LeaveLedgerSource.REQUEST.name());
         params.put("note", "Hoàn trả phép do hủy đơn");
 
-        client.write("attendance.leave_ledger.insert", params);
+        write("attendance.leave_ledger.insert", params);
         deriveBalance(employeeId, leaveTypeId);
     }
 
     public LeaveBalanceDto deriveBalance(UUID employeeId, UUID leaveTypeId) {
         LeaveTypeDto lt = getLeaveType(leaveTypeId);
 
-        PluginQueryResult entries = client.query("attendance.leave_ledger.list", Map.of(
+        PluginQueryResult entries = query("attendance.leave_ledger.list", Map.of(
                 "employee_id", employeeId,
                 "leave_type_id", leaveTypeId
         ));
@@ -241,7 +241,7 @@ public class LeaveLedgerService {
         snapParams.put("recomputed_at", Instant.now().toString());
 
         try {
-            client.write("attendance.leave_balance.upsert", snapParams);
+            write("attendance.leave_balance.upsert", snapParams);
         } catch (Exception ignored) {}
 
         return new LeaveBalanceDto(
@@ -266,7 +266,7 @@ public class LeaveLedgerService {
         params.put("page", page > 0 ? page - 1 : 0);
         params.put("size", size > 0 ? size : 50);
 
-        PluginQueryResult result = client.query("attendance.leave_balance.list", params);
+        PluginQueryResult result = query("attendance.leave_balance.list", params);
         Map<UUID, String> names = loadEmployeeNames();
         List<LeaveBalanceDto> list = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
@@ -290,7 +290,7 @@ public class LeaveLedgerService {
         params.put("page", page > 0 ? page - 1 : 0);
         params.put("size", size > 0 ? size : 50);
 
-        PluginQueryResult result = client.query("attendance.leave_ledger.list", params);
+        PluginQueryResult result = query("attendance.leave_ledger.list", params);
         Map<UUID, String> names = loadEmployeeNames();
         List<LeaveLedgerEntryDto> list = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
@@ -307,7 +307,7 @@ public class LeaveLedgerService {
     public int runDailyExpiryJob() {
         // Find grants where valid_until < today
         LocalDate today = LocalDate.now();
-        PluginQueryResult entries = client.query("attendance.leave_ledger.list", Map.of(
+        PluginQueryResult entries = query("attendance.leave_ledger.list", Map.of(
                 "entry_type", LeaveLedgerEntryType.GRANT.name()
         ));
 
@@ -327,7 +327,7 @@ public class LeaveLedgerService {
                     expParams.put("days", -bal.remaining());
                     expParams.put("source", LeaveLedgerSource.JOB.name());
                     expParams.put("note", "Hết hạn ngày phép theo quy định");
-                    client.write("attendance.leave_ledger.insert", expParams);
+                    write("attendance.leave_ledger.insert", expParams);
                     deriveBalance(empId, ltId);
                     expiredCount++;
                 }
@@ -338,7 +338,7 @@ public class LeaveLedgerService {
 
     private Map<UUID, String> loadEmployeeNames() {
         Map<UUID, String> names = new LinkedHashMap<>();
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.employee_ref.list_all",
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.employee_ref.list_all",
                 Map.of(), 500)) {
             if (row.get("employee_id") != null) {
                 names.put(UUID.fromString(row.get("employee_id").toString()),
@@ -346,6 +346,14 @@ public class LeaveLedgerService {
             }
         }
         return names;
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
     }
 
     /** Gateway may surface NUMERIC as String or Number; accept both. */

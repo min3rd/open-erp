@@ -4,6 +4,7 @@ import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.api.ListData;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.workflow.api.WorkflowErrorCode;
@@ -12,17 +13,17 @@ import com.vn9melody.openerp.plugins.workflow.model.WorkflowInstance;
 import com.vn9melody.openerp.plugins.workflow.model.WorkflowTask;
 import com.vn9melody.openerp.plugins.workflow.service.WorkflowDefinitionService;
 import com.vn9melody.openerp.plugins.workflow.service.WorkflowEngineService;
+import com.vn9melody.openerp.plugins.workflow.service.WorkflowSqlBuilder;
+import io.smallrye.common.annotation.Blocking;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
-import io.smallrye.common.annotation.Blocking;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -94,7 +95,7 @@ public class WorkflowResource {
         return ApiResponse.successList(
                 "WORKFLOW_INSTANCE_LIST_SUCCESS",
                 "Instances retrieved.",
-                client.query("instance.list", Map.of()).rows().stream()
+                query("instance.list", Map.of()).rows().stream()
                         .map(WorkflowInstance::from)
                         .toList());
     }
@@ -103,15 +104,15 @@ public class WorkflowResource {
     @Path("/instances/{id}")
     @RequirePermission("workflow:instance:read")
     public ApiResponse<Map<String, Object>> progress(@PathParam("id") UUID id) {
-        List<Map<String, Object>> rows = client.query("instance.get", Map.of("id", id)).rows();
+        List<Map<String, Object>> rows = query("instance.get", Map.of("id", id)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, "INSTANCE_NOT_FOUND", "Instance was not found");
         }
-        List<WorkflowTask> tasks = client.query("task.list_by_instance",
+        List<WorkflowTask> tasks = query("task.list_by_instance",
                 Map.of("instance_id", id)).rows().stream()
                 .map(WorkflowTask::from)
                 .toList();
-        List<Map<String, Object>> events = client.query("event.list_by_instance",
+        List<Map<String, Object>> events = query("event.list_by_instance",
                 Map.of("instance_id", id)).rows();
         return ApiResponse.success("WORKFLOW_INSTANCE_PROGRESS",
                 "Instance progress retrieved.",
@@ -133,7 +134,7 @@ public class WorkflowResource {
         if (userId == null) {
             throw new ApiException(401, "UNAUTHORIZED", "Authenticated user is required");
         }
-        List<WorkflowTask> tasks = client.query("task.inbox",
+        List<WorkflowTask> tasks = query("task.inbox",
                 Map.of("statuses", List.of("PENDING", "IN_PROGRESS"))).rows().stream()
                 .map(WorkflowTask::from)
                 .toList();
@@ -175,7 +176,7 @@ public class WorkflowResource {
             throw new ApiException(400, "WORKFLOW_TRIGGER_INVALID",
                     "definition_id and event_type are required");
         }
-        var result = client.write("trigger.insert", Map.of(
+        var result = write("trigger.insert", Map.of(
                 "definition_id", UUID.fromString(request.definitionId()),
                 "source_plugin", request.sourcePlugin() == null || request.sourcePlugin().isBlank()
                         ? "*" : request.sourcePlugin(),
@@ -193,6 +194,14 @@ public class WorkflowResource {
     public ApiResponse<ListData<Map<String, Object>>> triggers() {
         return ApiResponse.successList("WORKFLOW_TRIGGER_LIST_SUCCESS",
                 "Triggers retrieved.",
-                client.query("trigger.list", Map.of("enabled", true)).rows());
+                query("trigger.list", Map.of("enabled", true)).rows());
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, WorkflowSqlBuilder.build(queryId, params, context.tenantId()), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, WorkflowSqlBuilder.build(queryId, params, context.tenantId()), params);
     }
 }

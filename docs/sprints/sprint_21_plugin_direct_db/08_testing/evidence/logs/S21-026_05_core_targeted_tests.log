@@ -1,0 +1,593 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.vn9melody.openerp:openerp-backend >----------------
+[INFO] Building Open-ERP Core Backend 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend ---
+[INFO] Copying 67 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend ---
+[INFO] [io.quarkus.grpc.deployment.GrpcCodeGen] Successfully finished generating and post-processing sources from proto files
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 513 source files with javac [debug parameters release 21] to target\classes
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: D:\Projects\open-erp\src\backend\src\main\java\com\vn9melody\openerp\core\registry\ApplicationIndexProducer.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: Recompile with -Xlint:deprecation for details.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (core-lib-index) @ openerp-backend ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\src\backend\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend ---
+[INFO] Copying 11 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 131 source files with javac [debug parameters release 21] to target\test-classes
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteInProcessMissingHandlerTest.java:[38,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteSaasDispatchTest.java:[48,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[29,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[32,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[WARNING] The system property net.bytebuddy.experimental is configured twice! The property appears in <argLine/> and any of <systemPropertyVariables/>, <systemProperties/> or user property.
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAckTimeoutTest
+2026-12-09 09:07:55,339 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:55,405 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:55,895 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:55,944 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,013 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,065 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,107 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,132 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,157 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,194 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,229 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,251 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,268 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,303 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,317 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,329 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,334 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,366 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:07:56,367 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 09:08:16,242 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-8) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:08:54,845 WARN  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: extension "btree_gist" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-12-09 09:08:54,861 WARN  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: extension "pg_trgm" already exists, skipping (SQL State: 42710 - Error Code: 0)
+2026-12-09 09:09:09,765 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:09:09,857 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-09 09:09:09,858 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-09 09:09:10,163 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 1 tenant(s)
+2026-12-09 09:09:10,170 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-09 09:09:10,292 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 09:09:10,461 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 09:09:10,719 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 09:09:12,516 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 3 migration(s) to tenant_00000000_catalog
+2026-12-09 09:09:12,559 INFO  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema ready: catalog@1.0.0 tenant=00000000-0000-0000-0000-000000000001 schema=tenant_00000000_catalog (3 migration(s))
+2026-12-09 09:09:12,560 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 09:09:12,732 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 09:09:12,735 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-09 09:09:12,754 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 09:09:12,763 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 09:09:13,611 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+2026-12-09 09:09:14,162 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutService] (main) Cross-plugin write ack timeout settled event_id=dba6eb87-e51e-47f9-bc0b-622335970ea5 target=s21write
+WARNING: A Java agent has been loaded dynamically (C:\Users\Minh\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.15\byte-buddy-agent-1.14.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-09 09:09:15,684 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutService] (main) Cross-plugin write ack timeout settled event_id=25bee9c2-da80-4e89-9839-9eccd12549a1 target=s21write
+2026-12-09 09:09:15,889 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutService] (main) Cross-plugin write ack timeout settled event_id=88bbcf40-ce99-4b89-b5f5-d9452f10a906 target=s21write
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 79.33 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAckTimeoutTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteConsumerTest
+2026-12-09 09:09:24,271 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-40) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:09:36,073 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:09:36,237 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 09:09:36,251 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 09:09:36,335 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 09:09:37,137 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-09 09:09:37,221 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 09:09:37,221 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-09 09:09:37,227 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 09:09:37,232 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 09:09:37,372 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-09 09:09:37,455 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 09:09:37,519 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-09 09:09:37,913 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+2026-12-09 09:09:38,073 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write retry scheduled event_id=cd0c3fea-95e4-49e8-a4c1-8df961d05c40 target=s21write attempts=1 code=TARGET_TEMPORARY
+2026-12-09 09:09:38,145 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write retry scheduled event_id=9e56c50f-bda9-445f-ba70-e370cebb0e77 target=s21write attempts=1 code=TARGET_TEMPORARY
+2026-12-09 09:09:38,394 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write moved to DLQ event_id=ddbc3655-e549-439e-b57f-853e1ac36b11 target=s21write code=TARGET_TEMPORARY dlq_published=true
+2026-12-09 09:09:38,528 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write retry scheduled event_id=3cf056e3-9df9-4924-870a-ab4f187125fa target=s21write attempts=1 code=TARGET_TEMPORARY
+2026-12-09 09:09:38,762 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write retry scheduled event_id=9b4a86ba-c446-4d1b-ad8c-d1e2d3ef4aa1 target=s21write attempts=1 code=TARGET_TEMPORARY
+2026-12-09 09:09:38,935 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write retry scheduled event_id=9b4a86ba-c446-4d1b-ad8c-d1e2d3ef4aa1 target=s21write attempts=2 code=TARGET_TEMPORARY
+2026-12-09 09:09:39,009 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write moved to DLQ event_id=9b4a86ba-c446-4d1b-ad8c-d1e2d3ef4aa1 target=s21write code=TARGET_TEMPORARY dlq_published=true
+2026-12-09 09:09:39,288 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write moved to DLQ event_id=5d39cdf2-daf8-4106-a9b7-863e602484ee target=s21write code=CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE dlq_published=true
+2026-12-09 09:09:39,775 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write moved to DLQ event_id=a52ccbfb-0ccd-471a-87b2-bf02493d6c3c target=s21write code=CROSS_PLUGIN_WRITE_TENANT_MISMATCH dlq_published=true
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.87 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteConsumerTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteInProcessMissingHandlerTest
+2026-12-09 09:09:49,148 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-42) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:09:58,517 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:09:58,728 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 09:09:58,925 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 09:09:59,054 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 09:09:59,055 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 09:09:59,056 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-09 09:09:59,148 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 09:09:59,149 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 09:09:59,149 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-09 09:09:59,982 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-09 09:10:00,021 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 09:10:00,026 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-09 09:10:00,638 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+2026-12-09 09:10:01,037 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write moved to DLQ event_id=56fa228e-335f-4c96-9a31-485a47b62e35 target=s21write code=CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE dlq_published=true
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.23 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteInProcessMissingHandlerTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteInternalResourceTest
+2026-12-09 09:10:07,389 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-34) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:10:17,113 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:10:17,421 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 09:10:17,422 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-09 09:10:17,424 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-09 09:10:17,498 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 09:10:17,498 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 09:10:17,536 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-09 09:10:18,227 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-09 09:10:18,260 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 09:10:18,339 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 09:10:18,404 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 09:10:18,410 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 09:10:20,695 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (executor-thread-1) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.93 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteInternalResourceTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteKafkaTest
+2026-12-09 09:10:29,529 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-50) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:10:39,160 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:10:39,414 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 09:10:40,871 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-09 09:10:40,976 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 09:10:41,121 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 09:10:41,286 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-09 09:10:41,297 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-09 09:10:41,303 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer registered (topic=openerp.events group=s21-cross-plugin-kafka-929baa67-f4e4-4fe4-8640-c4bd0ef43532)
+2026-12-09 09:10:41,307 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 09:10:41,307 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 09:10:41,386 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 09:10:41,519 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-09 09:10:42,412 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21kafka504bb58c@1.0.0
+2026-12-09 09:10:42,670 INFO  [com.vn9.ope.mod.eve.out.OutboxPublisher] (cross-plugin-write-kafka-consumer) Outbox Kafka producer bootstrap=localhost:9092
+2026-12-09 09:10:42,797 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=a2d1b710-19a8-4c5a-867d-7298a53467b1 target=s21kafka1f684eeb code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 09:10:43,562 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=a2d1b710-19a8-4c5a-867d-7298a53467b1 target=s21kafka1f684eeb code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 09:10:43,731 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=9a61020a-c976-4e04-958d-f473177cba8c target=s21kafkabb6755ff code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 09:10:44,779 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=9a61020a-c976-4e04-958d-f473177cba8c target=s21kafkabb6755ff code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 09:10:44,962 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=d68190e8-a853-4f7d-8675-6d97e464ee2a target=s21kafka1ad26a14 code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 09:10:45,768 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=d68190e8-a853-4f7d-8675-6d97e464ee2a target=s21kafka1ad26a14 code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 09:10:46,040 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=c111e6a6-9dd8-448e-8240-17366f6d340b target=s21kafkacc616676 code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 09:10:51,359 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21kafkae876bdfa@1.0.0
+2026-12-09 09:10:51,615 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=6a17ecf1-d8f7-4aac-8206-ebf4740b2591 target=s21kafkae876bdfa code=TARGET_PERMANENT_REJECTION dlq_published=true
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.73 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteKafkaTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteOutboxDisabledTest
+2026-12-09 09:10:59,817 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-7) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:11:10,762 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:11:11,072 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 09:11:11,834 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-09 09:11:11,943 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 09:11:11,946 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 09:11:11,947 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-09 09:11:11,952 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 09:11:12,005 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-09 09:11:12,138 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 09:11:12,152 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 09:11:12,219 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-09 09:11:12,289 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.85 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteOutboxDisabledTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteOutboxTest
+2026-12-09 09:11:18,212 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-52) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:11:28,692 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:11:28,920 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-09 09:11:29,025 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-09 09:11:29,092 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 09:11:29,167 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 09:11:29,688 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-09 09:11:29,715 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 09:11:29,873 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 09:11:29,873 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 09:11:29,888 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 09:11:29,890 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-09 09:11:29,890 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 09:11:30,323 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.26 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteOutboxTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteSaasDispatchTest
+2026-12-09 09:11:37,119 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-30) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:11:48,143 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:11:48,253 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-09 09:11:48,408 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 09:11:48,633 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 09:11:49,559 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-09 09:11:49,621 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 09:11:49,698 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 09:11:49,752 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-09 09:11:49,758 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 09:11:49,760 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 09:11:49,761 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 09:11:49,828 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-09 09:11:50,342 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+2026-12-09 09:11:50,643 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write moved to DLQ event_id=6eeda5a6-ef8b-41b3-8162-1d0ec9ef144e target=s21write code=CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE dlq_published=true
+2026-12-09 09:11:50,897 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write retry scheduled event_id=5fe5ce00-1cf6-422a-a400-0fb7f14402cc target=s21write attempts=1 code=CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.37 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteSaasDispatchTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteSettlementTest
+2026-12-09 09:11:57,028 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-44) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:12:07,194 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:12:07,532 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 09:12:07,605 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 09:12:07,612 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 09:12:07,616 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 09:12:07,706 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-09 09:12:07,711 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-09 09:12:07,714 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 09:12:08,353 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-09 09:12:08,401 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 09:12:08,451 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-09 09:12:08,474 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 09:12:08,814 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.48 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteSettlementTest
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest
+2026-12-09 09:12:15,334 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-11) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:12:24,838 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:12:24,921 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-09 09:12:25,538 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-09 09:12:25,616 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 09:12:25,622 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 09:12:25,709 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 09:12:25,714 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 09:12:25,715 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-09 09:12:25,823 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-09 09:12:25,843 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 09:12:25,846 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 09:12:25,849 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 09:12:26,217 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+[ERROR] Tests run: 6, Failures: 0, Errors: 4, Skipped: 0, Time elapsed: 18.28 s <<< FAILURE! -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest
+[ERROR] com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.tenantAndProducerIsolation -- Time elapsed: 0.335 s <<< ERROR!
+com.vn9melody.openerp.core.api.ApiException: The record contains a field outside the cross-plugin write allowlist
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAuthorizationService.deny(CrossPluginWriteAuthorizationService.java:123)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAuthorizationService.authorize(CrossPluginWriteAuthorizationService.java:87)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAuthorizationService_ClientProxy.authorize(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService.request(CrossPluginWriteService.java:132)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_Subclass.request$$superforward(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_Subclass$$function$$5.apply(Unknown Source)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.proceed(AroundInvokeInvocationContext.java:73)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.proceed(AroundInvokeInvocationContext.java:62)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.invokeInCallerTx(TransactionalInterceptorBase.java:335)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.doIntercept(TransactionalInterceptorRequired.java:40)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.intercept(TransactionalInterceptorBase.java:61)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.intercept(TransactionalInterceptorRequired.java:32)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired_Bean.intercept(Unknown Source)
+	at io.quarkus.arc.impl.InterceptorInvocation.invoke(InterceptorInvocation.java:42)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.perform(AroundInvokeInvocationContext.java:30)
+	at io.quarkus.arc.impl.InvocationContexts.performAroundInvoke(InvocationContexts.java:27)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_Subclass.request(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_ClientProxy.request(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.lambda$createRequest$1(CrossPluginWriteStatusApiTest.java:241)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.callInOurTx(QuarkusTransactionImpl.java:136)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.callRequireNew(QuarkusTransactionImpl.java:106)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.call(QuarkusTransactionImpl.java:29)
+	at io.quarkus.narayana.jta.TransactionRunnerImpl.call(TransactionRunnerImpl.java:34)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.createRequest(CrossPluginWriteStatusApiTest.java:240)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.tenantAndProducerIsolation(CrossPluginWriteStatusApiTest.java:151)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.test.junit.QuarkusTestExtension.runExtensionMethod(QuarkusTestExtension.java:973)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestMethod(QuarkusTestExtension.java:823)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.duplicateKeysAreDeduplicated -- Time elapsed: 0.104 s <<< ERROR!
+com.vn9melody.openerp.core.api.ApiException: The record contains a field outside the cross-plugin write allowlist
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAuthorizationService.deny(CrossPluginWriteAuthorizationService.java:123)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAuthorizationService.authorize(CrossPluginWriteAuthorizationService.java:87)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAuthorizationService_ClientProxy.authorize(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService.request(CrossPluginWriteService.java:132)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_Subclass.request$$superforward(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_Subclass$$function$$5.apply(Unknown Source)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.proceed(AroundInvokeInvocationContext.java:73)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.proceed(AroundInvokeInvocationContext.java:62)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.invokeInCallerTx(TransactionalInterceptorBase.java:335)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.doIntercept(TransactionalInterceptorRequired.java:40)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.intercept(TransactionalInterceptorBase.java:61)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.intercept(TransactionalInterceptorRequired.java:32)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired_Bean.intercept(Unknown Source)
+	at io.quarkus.arc.impl.InterceptorInvocation.invoke(InterceptorInvocation.java:42)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.perform(AroundInvokeInvocationContext.java:30)
+	at io.quarkus.arc.impl.InvocationContexts.performAroundInvoke(InvocationContexts.java:27)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_Subclass.request(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_ClientProxy.request(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.lambda$createRequest$1(CrossPluginWriteStatusApiTest.java:241)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.callInOurTx(QuarkusTransactionImpl.java:136)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.callRequireNew(QuarkusTransactionImpl.java:106)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.call(QuarkusTransactionImpl.java:29)
+	at io.quarkus.narayana.jta.TransactionRunnerImpl.call(TransactionRunnerImpl.java:34)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.createRequest(CrossPluginWriteStatusApiTest.java:240)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.duplicateKeysAreDeduplicated(CrossPluginWriteStatusApiTest.java:116)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.test.junit.QuarkusTestExtension.runExtensionMethod(QuarkusTestExtension.java:973)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestMethod(QuarkusTestExtension.java:823)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.outboxDlqIsReportedAsFailed -- Time elapsed: 0.044 s <<< ERROR!
+com.vn9melody.openerp.core.api.ApiException: The record contains a field outside the cross-plugin write allowlist
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAuthorizationService.deny(CrossPluginWriteAuthorizationService.java:123)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAuthorizationService.authorize(CrossPluginWriteAuthorizationService.java:87)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAuthorizationService_ClientProxy.authorize(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService.request(CrossPluginWriteService.java:132)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_Subclass.request$$superforward(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_Subclass$$function$$5.apply(Unknown Source)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.proceed(AroundInvokeInvocationContext.java:73)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.proceed(AroundInvokeInvocationContext.java:62)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.invokeInCallerTx(TransactionalInterceptorBase.java:335)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.doIntercept(TransactionalInterceptorRequired.java:40)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.intercept(TransactionalInterceptorBase.java:61)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.intercept(TransactionalInterceptorRequired.java:32)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired_Bean.intercept(Unknown Source)
+	at io.quarkus.arc.impl.InterceptorInvocation.invoke(InterceptorInvocation.java:42)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.perform(AroundInvokeInvocationContext.java:30)
+	at io.quarkus.arc.impl.InvocationContexts.performAroundInvoke(InvocationContexts.java:27)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_Subclass.request(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_ClientProxy.request(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.lambda$createRequest$1(CrossPluginWriteStatusApiTest.java:241)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.callInOurTx(QuarkusTransactionImpl.java:136)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.callRequireNew(QuarkusTransactionImpl.java:106)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.call(QuarkusTransactionImpl.java:29)
+	at io.quarkus.narayana.jta.TransactionRunnerImpl.call(TransactionRunnerImpl.java:34)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.createRequest(CrossPluginWriteStatusApiTest.java:240)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.outboxDlqIsReportedAsFailed(CrossPluginWriteStatusApiTest.java:130)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.test.junit.QuarkusTestExtension.runExtensionMethod(QuarkusTestExtension.java:973)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestMethod(QuarkusTestExtension.java:823)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.fourStatusesInRequestOrder -- Time elapsed: 0.043 s <<< ERROR!
+com.vn9melody.openerp.core.api.ApiException: The record contains a field outside the cross-plugin write allowlist
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAuthorizationService.deny(CrossPluginWriteAuthorizationService.java:123)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAuthorizationService.authorize(CrossPluginWriteAuthorizationService.java:87)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteAuthorizationService_ClientProxy.authorize(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService.request(CrossPluginWriteService.java:132)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_Subclass.request$$superforward(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_Subclass$$function$$5.apply(Unknown Source)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.proceed(AroundInvokeInvocationContext.java:73)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.proceed(AroundInvokeInvocationContext.java:62)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.invokeInCallerTx(TransactionalInterceptorBase.java:335)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.doIntercept(TransactionalInterceptorRequired.java:40)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.intercept(TransactionalInterceptorBase.java:61)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.intercept(TransactionalInterceptorRequired.java:32)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired_Bean.intercept(Unknown Source)
+	at io.quarkus.arc.impl.InterceptorInvocation.invoke(InterceptorInvocation.java:42)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.perform(AroundInvokeInvocationContext.java:30)
+	at io.quarkus.arc.impl.InvocationContexts.performAroundInvoke(InvocationContexts.java:27)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_Subclass.request(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteService_ClientProxy.request(Unknown Source)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.lambda$createRequest$1(CrossPluginWriteStatusApiTest.java:241)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.callInOurTx(QuarkusTransactionImpl.java:136)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.callRequireNew(QuarkusTransactionImpl.java:106)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.call(QuarkusTransactionImpl.java:29)
+	at io.quarkus.narayana.jta.TransactionRunnerImpl.call(TransactionRunnerImpl.java:34)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.createRequest(CrossPluginWriteStatusApiTest.java:240)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteStatusApiTest.fourStatusesInRequestOrder(CrossPluginWriteStatusApiTest.java:71)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.test.junit.QuarkusTestExtension.runExtensionMethod(QuarkusTestExtension.java:973)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestMethod(QuarkusTestExtension.java:823)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginManifestParsingTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.149 s -- in com.vn9melody.openerp.modules.plugin.data.PluginManifestParsingTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.data.PluginManifestSchema21Test
+2026-12-09 09:12:28,166 ERROR [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin attendance relation employee targets employee without cross_plugin_reads
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.103 s -- in com.vn9melody.openerp.modules.plugin.data.PluginManifestSchema21Test
+[INFO] Running com.vn9melody.openerp.modules.plugin.resource.PlatformCatalogRouteTest
+2026-12-09 09:12:34,178 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-54) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:12:44,158 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:12:45,095 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-09 09:12:45,198 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 09:12:45,200 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 09:12:45,290 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 09:12:45,294 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 09:12:45,295 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 09:12:45,329 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-09 09:12:45,427 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-09 09:12:45,466 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 09:12:45,822 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-09 09:12:45,830 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 21.87 s <<< FAILURE! -- in com.vn9melody.openerp.modules.plugin.resource.PlatformCatalogRouteTest
+[ERROR] com.vn9melody.openerp.modules.plugin.resource.PlatformCatalogRouteTest.catalogFanoutEndpointKeepsUrl -- Time elapsed: 0.234 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: catalog/fanout must not be shadowed ==> expected: not equal but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertNotEquals.failEqual(AssertNotEquals.java:277)
+	at org.junit.jupiter.api.AssertNotEquals.assertNotEquals(AssertNotEquals.java:94)
+	at org.junit.jupiter.api.Assertions.assertNotEquals(Assertions.java:2023)
+	at com.vn9melody.openerp.modules.plugin.resource.PlatformCatalogRouteTest.catalogFanoutEndpointKeepsUrl(PlatformCatalogRouteTest.java:124)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.test.junit.QuarkusTestExtension.runExtensionMethod(QuarkusTestExtension.java:973)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestMethod(QuarkusTestExtension.java:823)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running com.vn9melody.openerp.modules.plugin.runtime.PluginDispatchTokenTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.vn9melody.openerp.modules.plugin.runtime.PluginDispatchTokenTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.runtime.PluginInProcessDispatchOnlyHttpTest
+2026-12-09 09:12:56,531 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-38) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:13:07,257 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:13:07,495 ERROR [io.ver.red.cli.imp.RedisConnectionManager] (vert.x-eventloop-thread-0) Unhandled Error: io.netty.channel.StacklessClosedChannelException
+	at io.netty.channel.AbstractChannel$AbstractUnsafe.write(Object, ChannelPromise)(Unknown Source)
+
+2026-12-09 09:13:07,495 ERROR [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber failed to start: io.netty.channel.StacklessClosedChannelException
+	at io.netty.channel.AbstractChannel$AbstractUnsafe.write(Object, ChannelPromise)(Unknown Source)
+
+2026-12-09 09:13:07,495 ERROR [io.qua.ver.cor.run.VertxCoreRecorder] (vert.x-eventloop-thread-0) Uncaught exception received by Vert.x: java.lang.AssertionError
+	at io.vertx.redis.client.impl.RedisStandaloneConnection.end(RedisStandaloneConnection.java:442)
+	at io.vertx.core.net.impl.ConnectionBase.checkCloseHandler(ConnectionBase.java:390)
+	at io.vertx.core.impl.future.FutureImpl$4.onSuccess(FutureImpl.java:176)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitSuccess$0(FutureBase.java:60)
+	at io.vertx.core.impl.ContextImpl.execute(ContextImpl.java:298)
+	at io.vertx.core.impl.ContextImpl.execute(ContextImpl.java:288)
+	at io.vertx.core.impl.future.FutureBase.emitSuccess(FutureBase.java:57)
+	at io.vertx.core.impl.future.FutureImpl.tryComplete(FutureImpl.java:259)
+	at io.vertx.core.Promise.complete(Promise.java:66)
+	at io.vertx.core.impl.future.PromiseImpl.operationComplete(PromiseImpl.java:65)
+	at io.netty.util.concurrent.DefaultPromise.notifyListener0(DefaultPromise.java:590)
+	at io.netty.util.concurrent.DefaultPromise.notifyListenersNow(DefaultPromise.java:557)
+	at io.netty.util.concurrent.DefaultPromise.notifyListeners(DefaultPromise.java:492)
+	at io.netty.util.concurrent.DefaultPromise.setValue0(DefaultPromise.java:636)
+	at io.netty.util.concurrent.DefaultPromise.setSuccess0(DefaultPromise.java:625)
+	at io.netty.util.concurrent.DefaultPromise.setSuccess(DefaultPromise.java:97)
+	at io.netty.channel.DefaultChannelPromise.setSuccess(DefaultChannelPromise.java:78)
+	at io.netty.channel.DefaultChannelPromise.setSuccess(DefaultChannelPromise.java:73)
+	at io.vertx.core.net.impl.ConnectionBase.handleClosed(ConnectionBase.java:381)
+	at io.vertx.core.net.impl.NetSocketImpl.handleClosed(NetSocketImpl.java:383)
+	at io.vertx.core.net.impl.VertxHandler.channelInactive(VertxHandler.java:143)
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelInactive(AbstractChannelHandlerContext.java:303)
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelInactive(AbstractChannelHandlerContext.java:281)
+	at io.netty.channel.AbstractChannelHandlerContext.fireChannelInactive(AbstractChannelHandlerContext.java:274)
+	at io.netty.channel.DefaultChannelPipeline$HeadContext.channelInactive(DefaultChannelPipeline.java:1402)
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelInactive(AbstractChannelHandlerContext.java:301)
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelInactive(AbstractChannelHandlerContext.java:281)
+	at io.netty.channel.DefaultChannelPipeline.fireChannelInactive(DefaultChannelPipeline.java:900)
+	at io.netty.channel.AbstractChannel$AbstractUnsafe$7.run(AbstractChannel.java:811)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:566)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+[ERROR] Tests run: 2, Failures: 0, Errors: 1, Skipped: 1, Time elapsed: 17.34 s <<< FAILURE! -- in com.vn9melody.openerp.modules.plugin.runtime.PluginInProcessDispatchOnlyHttpTest
+[ERROR] com.vn9melody.openerp.modules.plugin.runtime.PluginInProcessDispatchOnlyHttpTest.commandPathForbiddenBeforeAuth -- Time elapsed: 0 s <<< ERROR!
+java.lang.RuntimeException: java.lang.RuntimeException: Failed to start quarkus
+	at io.quarkus.test.junit.QuarkusTestExtension.throwBootFailureException(QuarkusTestExtension.java:634)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestClassConstructor(QuarkusTestExtension.java:718)
+	at java.base/java.util.Optional.orElseGet(Optional.java:364)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.RuntimeException: Failed to start quarkus
+	at io.quarkus.runner.ApplicationImpl.doStart(Unknown Source)
+	at io.quarkus.runtime.Application.start(Application.java:101)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.runner.bootstrap.StartupActionImpl.run(StartupActionImpl.java:305)
+	at io.quarkus.test.junit.QuarkusTestExtension.doJavaStart(QuarkusTestExtension.java:248)
+	at io.quarkus.test.junit.QuarkusTestExtension.ensureStarted(QuarkusTestExtension.java:601)
+	at io.quarkus.test.junit.QuarkusTestExtension.beforeAll(QuarkusTestExtension.java:651)
+	... 1 more
+Caused by: java.lang.IllegalStateException: PLUGIN_CATALOG_SEED_FAILED: onprem-bundle.json not found
+	at com.vn9melody.openerp.modules.plugin.runtime.OnpremPluginCatalogSeeder.lambda$onStart$0(OnpremPluginCatalogSeeder.java:67)
+	at java.base/java.util.Optional.orElseThrow(Optional.java:403)
+	at com.vn9melody.openerp.modules.plugin.runtime.OnpremPluginCatalogSeeder.onStart(OnpremPluginCatalogSeeder.java:67)
+	at com.vn9melody.openerp.modules.plugin.runtime.OnpremPluginCatalogSeeder_Observer_onStart_xXf5sYDhyXWgeEW-4ODI1F2eHsY.notify(Unknown Source)
+	at io.quarkus.arc.impl.EventImpl$Notifier.notifyObservers(EventImpl.java:351)
+	at io.quarkus.arc.impl.EventImpl$Notifier.notify(EventImpl.java:333)
+	at io.quarkus.arc.impl.EventImpl.fire(EventImpl.java:80)
+	at io.quarkus.arc.runtime.ArcRecorder.fireLifecycleEvent(ArcRecorder.java:156)
+	at io.quarkus.arc.runtime.ArcRecorder.handleLifecycleEvents(ArcRecorder.java:107)
+	at io.quarkus.deployment.steps.LifecycleEventsBuildStep$startupEvent1144526294.deploy_0(Unknown Source)
+	at io.quarkus.deployment.steps.LifecycleEventsBuildStep$startupEvent1144526294.deploy(Unknown Source)
+	... 8 more
+
+[INFO] Running com.vn9melody.openerp.modules.plugin.runtime.PluginInternalCommandPathsTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.vn9melody.openerp.modules.plugin.runtime.PluginInternalCommandPathsTest
+[INFO] Running com.vn9melody.openerp.modules.plugin.runtime.PluginRuntimeDispatchOnlyHttpTest
+2026-12-09 09:13:11,403 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-69) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 09:13:20,929 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 09:13:21,107 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 09:13:21,597 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 09:13:21,665 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 09:13:21,667 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 09:13:21,673 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+[ERROR] Tests run: 2, Failures: 0, Errors: 1, Skipped: 1, Time elapsed: 14.19 s <<< FAILURE! -- in com.vn9melody.openerp.modules.plugin.runtime.PluginRuntimeDispatchOnlyHttpTest
+[ERROR] com.vn9melody.openerp.modules.plugin.runtime.PluginRuntimeDispatchOnlyHttpTest.encodedCommandPathForbidden -- Time elapsed: 0 s <<< ERROR!
+java.lang.RuntimeException: java.lang.RuntimeException: Failed to start quarkus
+	at io.quarkus.test.junit.QuarkusTestExtension.throwBootFailureException(QuarkusTestExtension.java:634)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestClassConstructor(QuarkusTestExtension.java:718)
+	at java.base/java.util.Optional.orElseGet(Optional.java:364)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.RuntimeException: Failed to start quarkus
+	at io.quarkus.runner.ApplicationImpl.doStart(Unknown Source)
+	at io.quarkus.runtime.Application.start(Application.java:101)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.runner.bootstrap.StartupActionImpl.run(StartupActionImpl.java:305)
+	at io.quarkus.test.junit.QuarkusTestExtension.doJavaStart(QuarkusTestExtension.java:248)
+	at io.quarkus.test.junit.QuarkusTestExtension.ensureStarted(QuarkusTestExtension.java:601)
+	at io.quarkus.test.junit.QuarkusTestExtension.beforeAll(QuarkusTestExtension.java:651)
+	... 1 more
+Caused by: java.lang.IllegalStateException: PLUGIN_CATALOG_SEED_FAILED: onprem-bundle.json not found
+	at com.vn9melody.openerp.modules.plugin.runtime.OnpremPluginCatalogSeeder.lambda$onStart$0(OnpremPluginCatalogSeeder.java:67)
+	at java.base/java.util.Optional.orElseThrow(Optional.java:403)
+	at com.vn9melody.openerp.modules.plugin.runtime.OnpremPluginCatalogSeeder.onStart(OnpremPluginCatalogSeeder.java:67)
+	at com.vn9melody.openerp.modules.plugin.runtime.OnpremPluginCatalogSeeder_Observer_onStart_xXf5sYDhyXWgeEW-4ODI1F2eHsY.notify(Unknown Source)
+	at io.quarkus.arc.impl.EventImpl$Notifier.notifyObservers(EventImpl.java:351)
+	at io.quarkus.arc.impl.EventImpl$Notifier.notify(EventImpl.java:333)
+	at io.quarkus.arc.impl.EventImpl.fire(EventImpl.java:80)
+	at io.quarkus.arc.runtime.ArcRecorder.fireLifecycleEvent(ArcRecorder.java:156)
+	at io.quarkus.arc.runtime.ArcRecorder.handleLifecycleEvents(ArcRecorder.java:107)
+	at io.quarkus.deployment.steps.LifecycleEventsBuildStep$startupEvent1144526294.deploy_0(Unknown Source)
+	at io.quarkus.deployment.steps.LifecycleEventsBuildStep$startupEvent1144526294.deploy(Unknown Source)
+	... 8 more
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   PlatformCatalogRouteTest.catalogFanoutEndpointKeepsUrl:124 catalog/fanout must not be shadowed ==> expected: not equal but was: <404>
+[ERROR] Errors: 
+[ERROR]   CrossPluginWriteStatusApiTest.duplicateKeysAreDeduplicated:116->createRequest:240->lambda$createRequest$1:241 » Api The record contains a field outside the cross-plugin write allowlist
+[ERROR]   CrossPluginWriteStatusApiTest.fourStatusesInRequestOrder:71->createRequest:240->lambda$createRequest$1:241 » Api The record contains a field outside the cross-plugin write allowlist
+[ERROR]   CrossPluginWriteStatusApiTest.outboxDlqIsReportedAsFailed:130->createRequest:240->lambda$createRequest$1:241 » Api The record contains a field outside the cross-plugin write allowlist
+[ERROR]   CrossPluginWriteStatusApiTest.tenantAndProducerIsolation:151->createRequest:240->lambda$createRequest$1:241 » Api The record contains a field outside the cross-plugin write allowlist
+[ERROR]   PluginInProcessDispatchOnlyHttpTest.commandPathForbiddenBeforeAuth » Runtime java.lang.RuntimeException: Failed to start quarkus
+[ERROR]   PluginRuntimeDispatchOnlyHttpTest.encodedCommandPathForbidden » Runtime java.lang.RuntimeException: Failed to start quarkus
+[INFO] 
+[ERROR] Tests run: 81, Failures: 1, Errors: 6, Skipped: 2
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  06:58 min
+[INFO] Finished at: 2026-12-09T09:13:22+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.0:test (default-test) on project openerp-backend: There are test failures.
+[ERROR] 
+[ERROR] Please refer to D:\Projects\open-erp\src\backend\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+MVN_EXIT=1

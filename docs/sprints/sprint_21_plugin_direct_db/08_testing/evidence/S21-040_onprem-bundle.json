@@ -1,0 +1,138 @@
+{
+  "bundle_version": "1.0.0",
+  "app_version": "1.0.0",
+  "core_version": "1.0.0",
+  "flyway_max_version": "10.3.4",
+  "created_at": "2026-12-14T05:44:36.984Z",
+  "distribution": "IN_PROCESS",
+  "plugins": [
+    {
+      "key": "catalog",
+      "module": "catalog",
+      "version": "1.0.12",
+      "core_version_compatibility": ">=1.0.0 <2.0.0",
+      "distribution": {
+        "type": "IN_PROCESS"
+      },
+      "default": true,
+      "locked": true,
+      "manifest_path": "D:\\Projects\\open-erp\\plugins\\catalog\\plugin.json",
+      "manifest_sha256": "44b17a94dfc2df12964a17e1b1601686fe360c3acaf67a458d38461563a7d5b3",
+      "migrations_sha256": "732beeec66ca15cc76f7342fe6e5587675c9dfd179c630ad808ca31a90e1d401"
+    },
+    {
+      "key": "org-structure",
+      "module": "organization",
+      "version": "1.1.3",
+      "core_version_compatibility": ">=1.0.0 <2.0.0",
+      "distribution": {
+        "type": "IN_PROCESS"
+      },
+      "default": true,
+      "locked": true,
+      "manifest_path": "D:\\Projects\\open-erp\\plugins\\organization\\plugin.json",
+      "manifest_sha256": "40ea2dc6cddcebfe8feef902073a72fc18393d7372bc49db38ed0162326941f9",
+      "migrations_sha256": "2fcc6a07402d9e40e6a89479a63f44e27be19b13991a74c89b7727d340c8f051"
+    },
+    {
+      "key": "employee",
+      "module": "employee",
+      "version": "1.2.4",
+      "core_version_compatibility": ">=1.0.0 <2.0.0",
+      "distribution": {
+        "type": "IN_PROCESS"
+      },
+      "default": true,
+      "locked": true,
+      "manifest_path": "D:\\Projects\\open-erp\\plugins\\employee\\plugin.json",
+      "manifest_sha256": "5c03178f45f67f7044742b6736618dc3ee1f1b74ab4cfe79faee908c3a0f0d49",
+      "migrations_sha256": "aab5356d15f9d70c364f870864e19f3917c9e0285dc78942c49f720b1b80c778"
+    },
+    {
+      "key": "form",
+      "module": "form",
+      "version": "1.0.9",
+      "core_version_compatibility": ">=1.0.0 <2.0.0",
+      "distribution": {
+        "type": "IN_PROCESS"
+      },
+      "default": true,
+      "locked": true,
+      "manifest_path": "D:\\Projects\\open-erp\\plugins\\form\\plugin.json",
+      "manifest_sha256": "62ae39afa148ee1dda51ed73df7b6a356bfc80662aabef94dcd2a0ca04f76cbb",
+      "migrations_sha256": "e51c0992898bf2acc92f5af689d58d049136d62af6fc6f3f1274565f63ac46ec"
+    },
+    {
+      "key": "workflow",
+      "module": "workflow",
+      "version": "1.0.13",
+      "core_version_compatibility": ">=1.0.0 <2.0.0",
+      "distribution": {
+        "type": "IN_PROCESS"
+      },
+      "default": true,
+      "locked": true,
+      "manifest_path": "D:\\Projects\\open-erp\\plugins\\workflow\\plugin.json",
+      "manifest_sha256": "7b85e4a62ad1d8e4389055af7d6ef00b24f1689b3c97631f04cd5f1b80942032",
+      "migrations_sha256": "dae7e312d3a9ff4c98e01228490251354dd1c229e25c9b716b7222041f1d19e6"
+    },
+    {
+      "key": "attendance",
+      "module": "attendance",
+      "version": "1.0.2",
+      "core_version_compatibility": ">=1.0.0 <2.0.0",
+      "distribution": {
+        "type": "IN_PROCESS"
+      },
+      "default": true,
+      "locked": false,
+      "manifest_path": "D:\\Projects\\open-erp\\plugins\\attendance\\plugin.json",
+      "manifest_sha256": "8395872bc7bbf5c8517270ef05bedb46710084756976ee996524caf380bcae44",
+      "migrations_sha256": "9818959ece1ea5babde35dee0f7085cc0c0c2668edf74c9b4a3ba40242d3f67f"
+    },
+    {
+      "key": "document-template",
+      "module": "document-template",
+      "version": "1.0.0",
+      "core_version_compatibility": ">=1.0.0 <2.0.0",
+      "distribution": {
+        "type": "IN_PROCESS"
+      },
+      "default": true,
+      "locked": false,
+      "manifest_path": "D:\\Projects\\open-erp\\plugins\\document-template\\plugin.json",
+      "manifest_sha256": "a0fd3656342a6820fed4aad6c9f295be38ffe0cdfb9511f188a6e3fb97519224",
+      "migrations_sha256": "027c57e4f75954d753fbaff1331d8d740dac17808742302f4d94b68ee7ddd549"
+    },
+    {
+      "key": "in-app-notification",
+      "module": "in-app-notification",
+      "version": "1.0.10",
+      "core_version_compatibility": ">=1.0.0 <2.0.0",
+      "distribution": {
+        "type": "IN_PROCESS"
+      },
+      "default": true,
+      "locked": false,
+      "manifest_path": "D:\\Projects\\open-erp\\plugins\\in-app-notification\\plugin.json",
+      "manifest_sha256": "cf36bc998f1d3d69b33c042dd26d20d633d7d15ff401a8c3cd9ef2ee8c3ca695",
+      "migrations_sha256": "0b2b1318099ded4f6bed4b8217d66c608adff5bf69e73f2b30479669b07efe94"
+    },
+    {
+      "key": "office-webapp",
+      "module": "office-webapp",
+      "version": "1.0.0",
+      "core_version_compatibility": ">=1.0.0 <2.0.0",
+      "distribution": {
+        "type": "IN_PROCESS"
+      },
+      "default": true,
+      "locked": false,
+      "manifest_path": "D:\\Projects\\open-erp\\plugins\\office-webapp\\plugin.json",
+      "manifest_sha256": "24a7d39efad59a03476b21f6dbdd37f0f136a738be71a31a486290416d626fac",
+      "migrations_sha256": "96b68b960037c8e578fb8d7f27c1e3446a951edcc5840f0e273840252d220a42"
+    }
+  ],
+  "images": [],
+  "qa_note": "S21-040 QA retest: current working-tree plugin manifests generated for onprem upgrade boot (same algorithm as scripts/onprem/build-backend-bundle.mjs)"
+}

@@ -1,4 +1,4 @@
-import { sha256Text } from './checksum.js';
+import { normalizedMigrationChecksum } from './checksum.js';
 
 export function pluginManifest(options, migration) {
   const id = options.id;
@@ -6,7 +6,18 @@ export function pluginManifest(options, migration) {
   const headerKey = `PLUGIN_${id.toUpperCase().replaceAll('-', '_')}_HEADER`;
   const entry = `/plugins-runtime/${id}/main.js`;
   return {
-    schema_version: '2.0',
+    schema_version: '2.1',
+    database: {
+      access: 'GATEWAY',
+      schema: 'TENANT_PLUGIN',
+      runtime_role: 'TENANT_PLUGIN',
+      contract_version: '1.0',
+      max_pool_size: 5,
+      statement_timeout_ms: 3000,
+      max_rows: 1000,
+      read_replica: 'CONTROLLED',
+    },
+    cross_plugin_reads: [],
     id,
     name: options.name,
     description: options.description || options.name,
@@ -58,7 +69,15 @@ export function pluginManifest(options, migration) {
       ? [{
           version: '1.0.0',
           file: migration.file,
-          checksum: `sha256:${migration.sha256}`,
+          checksum: migration.checksum || `sha256:${migration.sha256}`,
+          ...(migration.rollbackFile
+            ? {
+                rollback_file: migration.rollbackFile,
+                rollback_checksum: migration.rollbackChecksum,
+              }
+            : {}),
+          destructive: Boolean(migration.destructive),
+          requires_backup: Boolean(migration.requiresBackup),
           description: `${options.name} initial schema`,
         }]
       : [],
@@ -111,12 +130,19 @@ export function packageName(id) {
 export function projectFiles(options) {
   const pkg = packageName(options.id);
   const pkgPath = pkg.replaceAll('.', '/');
-  const migrationName = 'V1.0.0__initial_schema.sql';
+  const migrationName = 'V1.0.0__init.sql';
+  const migrationDownName = 'V1.0.0__init.down.sql';
   const migrationFile = `migrations/${migrationName}`;
+  const migrationDownFile = `migrations/${migrationDownName}`;
   const migration = migrationUp(options);
+  const rollback = migrationDown(options);
   const manifest = pluginManifest(options, {
     file: migrationName,
-    sha256: sha256Text(migration),
+    checksum: normalizedMigrationChecksum(migration),
+    rollbackFile: migrationDownName,
+    rollbackChecksum: normalizedMigrationChecksum(rollback),
+    destructive: false,
+    requiresBackup: false,
   });
   const files = {};
   files['plugin.json'] = `${JSON.stringify(manifest, null, 2)}\n`;
@@ -130,6 +156,7 @@ export function projectFiles(options) {
   files[`src/main/java/${pkgPath}/SampleItemService.java`] = service(pkg);
   files[`src/main/java/${pkgPath}/SampleItemResource.java`] = resource(options, pkg);
   files[migrationFile] = migration;
+  files[migrationDownFile] = rollback;
   files[`src/test/java/${pkgPath}/SampleItemResourceTest.java`] = resourceTest(pkg);
   files['deploy/Dockerfile'] = dockerfile();
   files['deploy/k8s.yaml'] = k8s(options);
@@ -159,17 +186,18 @@ npx @open-erp/cli dev
 
 ## Structure
 
-- \`plugin.json\`: manifest 2.0 (entities, fields, relations, queries, migrations, UI manifest).
+- \`plugin.json\`: manifest 2.1 (database demand, cross_plugin_reads, entities, fields, relations, queries, migrations, UI manifest).
 - \`src/main/java\`: Quarkus plugin backend; DB access through \`PluginDataClient\` (zero DB).
-- \`migrations/\`: SQL executed by core, checksum in manifest.
+- \`migrations/\`: SQL executed by core (\`V1.0.0__init.sql\` + \`V1.0.0__init.down.sql\`), normalized SHA-256 checksums and rollback/destructive metadata in manifest.
 - \`web/\`: Angular 22 Web Component screen + contribution entry.
 - \`deploy/\`: Dockerfile + Kubernetes manifests.
 
 ## Database
 
-The platform owns the tenant schema. Declare DDL in \`migrations/\` and keep the
-SHA-256 in \`plugin.json.migrations[]\`. Do not add datasource/Flyway/Panache or
-\`tenant_id\` columns.
+The platform owns the tenant schema. Declare DDL in \`migrations/\` (with matching
+\`.down.sql\` rollback scripts) and keep the normalized SHA-256 checksums
+(UTF-8, BOM stripped, CRLF/CR normalized to LF) in \`plugin.json.migrations[]\`.
+Do not add datasource/Flyway/Panache or \`tenant_id\` columns.
 `;
 }
 
@@ -264,6 +292,10 @@ function applicationProperties(options) {
 quarkus.smallrye-health.root-path=/q/health
 plugin.key=${options.id}
 plugin.scope=\${PLUGIN_SCOPE:tenant}
+plugin.data.mode=\${PLUGIN_DATA_MODE:GATEWAY}
+plugin.data.direct-enabled=\${PLUGIN_DATA_DIRECT_ENABLED:false}
+plugin.db.control-url=\${PLUGIN_DB_CONTROL_URL:}
+plugin.db.contract-version=\${PLUGIN_DB_CONTRACT_VERSION:1.0}
 plugin.data.gateway-url=\${PLUGIN_DATA_GATEWAY_URL:}
 plugin.data.service-token=\${PLUGIN_SERVICE_TOKEN:}
 plugin.data.tls-ca=\${PLUGIN_DATA_TLS_CA:}
@@ -397,6 +429,14 @@ function migrationUp(options) {
 
 CREATE INDEX IF NOT EXISTS idx_${table}_created ON ${table} (created_at DESC);
 -- Plugin ${options.id}: this migration runs inside the tenant schema only.
+`;
+}
+
+function migrationDown(options) {
+  const table = `plg_${options.id.replaceAll('-', '_')}_sample_items`;
+  return `DROP INDEX IF EXISTS idx_${table}_created;
+DROP TABLE IF EXISTS ${table};
+-- Plugin ${options.id}: rollback initial schema inside the tenant schema only.
 `;
 }
 

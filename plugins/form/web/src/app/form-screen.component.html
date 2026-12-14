@@ -1911,6 +1911,7 @@
           >
             <ng-template let-response>
               <tr
+                [id]="'form-responses-row-' + responseIdSlug(response['id'])"
                 class="cursor-pointer hover:bg-surface-muted/60"
                 [class.bg-surface-muted]="selectedResponse()?.['id'] === response['id']"
                 (click)="selectResponse(response)"
@@ -1919,15 +1920,30 @@
                 <td class="px-2 py-1.5">{{ response['responder_email'] || '—' }}</td>
                 <td class="px-2 py-1.5 font-mono">v{{ response['form_version'] }}</td>
                 <td class="px-2 py-1.5">
-                  <app-badge [badgeId]="'form-screen-badge-10'" [variant]="entityVariant($any(response['entity_write_status']))" [shape]="'sharp'">
-                    {{ response['entity_write_status'] }}
+                  <app-badge
+                    [badgeId]="'form-responses-entity-write-status-' + responseIdSlug(response['id'])"
+                    [variant]="entityVariant(response['entity_write_status'])"
+                    [shape]="'sharp'"
+                    [attr.title]="entityWriteStatusHintKey(response['entity_write_status']) | translate"
+                  >
+                    <span class="inline-flex items-center gap-1">
+                      @if (isEntityWritePending(response['entity_write_status'])) {
+                        <app-icon
+                          [hostId]="'form-responses-entity-write-status-icon-' + responseIdSlug(response['id'])"
+                          name="clock"
+                          [size]="'xs'"
+                          [decorative]="true"
+                        />
+                      }
+                      <span>{{ entityWriteStatusKey(response['entity_write_status']) | translate }}</span>
+                    </span>
                   </app-badge>
                 </td>
               </tr>
             </ng-template>
           </app-table>
 
-          <section class="min-h-0 border border-default bg-surface">
+          <section id="form-responses-detail-panel" class="min-h-0 border border-default bg-surface">
             @if (selectedResponse(); as response) {
               <div class="flex items-center justify-between border-b border-default bg-surface-muted px-2 py-1.5">
                 <h2 class="text-[10px] font-semibold uppercase tracking-wider">{{ 'PLUGIN_FORM_RESPONSE_DETAIL' | translate }}</h2>
@@ -1949,15 +1965,61 @@
                   </div>
                   <div>
                     <dt class="text-[10px] uppercase tracking-wider text-muted">{{ 'PLUGIN_FORM_RESPONSE_ENTITY' | translate }}</dt>
-                    <dd class="flex items-center gap-1">
-                      <app-badge [badgeId]="'form-screen-badge-11'" [variant]="entityVariant($any(response['entity_write_status']))" [shape]="'sharp'">
-                        {{ response['entity_write_status'] }}
+                    <dd class="flex flex-wrap items-center gap-1">
+                      <app-badge
+                        [badgeId]="'form-responses-entity-write-status-detail-' + responseIdSlug(response['id'])"
+                        [variant]="entityVariant(response['entity_write_status'])"
+                        [shape]="'sharp'"
+                        [attr.title]="entityWriteStatusHintKey(response['entity_write_status']) | translate"
+                      >
+                        <span class="inline-flex items-center gap-1">
+                          @if (isEntityWritePending(response['entity_write_status'])) {
+                            <app-icon
+                              [hostId]="'form-responses-entity-write-status-detail-icon-' + responseIdSlug(response['id'])"
+                              name="clock"
+                              [size]="'xs'"
+                              [decorative]="true"
+                            />
+                          }
+                          <span>{{ entityWriteStatusKey(response['entity_write_status']) | translate }}</span>
+                        </span>
                       </app-badge>
+                      @if (isEntityWritePending(response['entity_write_status'])) {
+                        <span
+                          [id]="'form-responses-entity-write-pending-hint-' + responseIdSlug(response['id'])"
+                          class="inline-flex items-center text-muted"
+                          [title]="'PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT' | translate"
+                          [attr.aria-label]="'PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT' | translate"
+                        >
+                          <app-icon
+                            [hostId]="'form-responses-entity-write-pending-info-icon-' + responseIdSlug(response['id'])"
+                            name="info"
+                            [size]="'xs'"
+                            [decorative]="true"
+                          />
+                        </span>
+                      }
                       @if (response['entity_write_error']) {
-                        <span class="truncate font-mono text-[10px] text-red-600">{{ response['entity_write_error'] }}</span>
+                        <span
+                          [id]="'form-responses-entity-write-error-' + responseIdSlug(response['id'])"
+                          class="truncate font-mono text-[10px] text-red-600 dark:text-red-400"
+                          [title]="numText(response['entity_write_error'])"
+                        >{{ response['entity_write_error'] }}</span>
                       }
                     </dd>
                   </div>
+                  @if (response['entity_write_event_id']) {
+                    <div class="col-span-2">
+                      <dt class="text-[10px] uppercase tracking-wider text-muted">{{ 'PLUGIN_FORM_RESPONSE_ENTITY_EVENT' | translate }}</dt>
+                      <dd
+                        [id]="'form-responses-entity-write-event-id-' + responseIdSlug(response['id'])"
+                        class="truncate font-mono text-[10px] text-ink"
+                        [title]="numText(response['entity_write_event_id'])"
+                      >
+                        {{ response['entity_write_event_id'] }}
+                      </dd>
+                    </div>
+                  }
                 </dl>
                 <div class="border-t border-default pt-2">
                   <h3 class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted">{{ 'PLUGIN_FORM_RESPONSE_ANSWERS' | translate }}</h3>

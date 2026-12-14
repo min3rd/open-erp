@@ -1,0 +1,126 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Open-ERP Attendance Plugin                                         [jar]
+[INFO] Open-ERP Office WebApp Plugin                                      [jar]
+[INFO] Open-ERP Document Template Plugin                                  [jar]
+[INFO] 
+[INFO] ----------< com.vn9melody.openerp.plugins:plugin-attendance >-----------
+[INFO] Building Open-ERP Attendance Plugin 1.0.0                          [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-attendance ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-attendance ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-attendance ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-attendance ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\attendance\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-attendance ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-attendance ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\attendance\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-attendance ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-attendance ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-attendance ---
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-attendance ---
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-attendance ---
+[WARNING] [io.quarkus.config] Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 36437ms
+[INFO] 
+[INFO] ---------< com.vn9melody.openerp.plugins:plugin-office-webapp >---------
+[INFO] Building Open-ERP Office WebApp Plugin 1.0.0                       [2/3]
+[INFO]   from D:\Projects\open-erp\plugins\office-webapp\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-office-webapp ---
+[INFO] Copying 33 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-office-webapp ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-office-webapp ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-office-webapp ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\office-webapp\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-office-webapp ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-office-webapp ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\office-webapp\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-office-webapp ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-office-webapp ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-office-webapp ---
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-office-webapp ---
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-office-webapp ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 35695ms
+[INFO] 
+[INFO] -------< com.vn9melody.openerp.plugins:plugin-document-template >-------
+[INFO] Building Open-ERP Document Template Plugin 1.0.0                   [3/3]
+[INFO]   from D:\Projects\open-erp\plugins\document-template\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-document-template ---
+[INFO] Copying 16 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-document-template ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-document-template ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-document-template ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\document-template\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-document-template ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-document-template ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\document-template\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-document-template ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-document-template ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-document-template ---
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-document-template ---
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-document-template ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 39938ms
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Open-ERP Attendance Plugin 1.0.0:
+[INFO] 
+[INFO] Open-ERP Attendance Plugin ......................... SUCCESS [01:02 min]
+[INFO] Open-ERP Office WebApp Plugin ...................... SUCCESS [ 41.737 s]
+[INFO] Open-ERP Document Template Plugin .................. SUCCESS [01:00 min]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:51 min
+[INFO] Finished at: 2026-12-14T09:06:08+07:00
+[INFO] ------------------------------------------------------------------------
+
+=== S21-033_01 execution summary (appended by developer) ===
+Command: mvn -f plugins/pom.xml -B -ntp -pl attendance,document-template,office-webapp -DskipTests package
+EXIT_CODE=0

@@ -315,5 +315,16 @@
   "PLUGIN_FORM_CURRENCY_CODE": "Код валюты",
   "PLUGIN_FORM_CURRENCY_SYMBOL": "Символ валюты",
   "PLUGIN_FORM_UNDO": "Undo",
-  "PLUGIN_FORM_REDO": "Redo"
+  "PLUGIN_FORM_REDO": "Redo",
+  "PLUGIN_FORM_RESPONSE_ENTITY_EVENT": "Событие записи сущности",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING": "В обработке",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK": "Записано",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED": "Ошибка",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED": "Пропущено",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN": "Неизвестно",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT": "Запись сущности поставлена в очередь и выполняется асинхронно. Обновите список, чтобы проверить актуальный статус.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "Запись целевой сущности выполнена успешно.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "Не удалось записать целевую сущность. Проверьте код ошибки в деталях ответа.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "Для этого ответа сопоставление сущности не применялось.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "Статус записи сущности не распознан."
 }

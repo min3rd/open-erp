@@ -1,0 +1,125 @@
+S21-039 — W9 BUG-329 migration immutability + upgrade path — evidence log
+==========================================================================
+Date        : 2026-12-14
+Agent       : sdlc-developer (W9, HANDOFF-S21-039)
+Baseline    : branch feat/sprint-21-plugin-direct-db @ bd8b9f4b + working tree
+Environment : PostgreSQL 16.16 real (docker openerp-postgres-primary, user openerp),
+              Redis real, JDK 21, Maven 3.9.12, Windows 10 / Git Bash
+Scope       : plugins/document-template migration V1.0.1 revert + manifest checksum,
+              Core V11.0.5 least-privilege tenant lookup grant,
+              TenantDatasourceService grant on provision/repair, real PG tests
+NOTE        : no H2, no mocked repository/DB; no git commit / push performed.
+
+--------------------------------------------------------------------------
+1. Migration immutability (V1.0.1 restored to HEAD)
+--------------------------------------------------------------------------
+$ sha256sum plugins/document-template/migrations/V1.0.1__system_seeded_templates.sql
+28ef372dac8d552306a71c6cd39440d01e1499f2571d83f178987eb49de1dbda  plugins/document-template/migrations/V1.0.1__system_seeded_templates.sql
+
+$ git show HEAD:plugins/document-template/migrations/V1.0.1__system_seeded_templates.sql | sha256sum
+28ef372dac8d552306a71c6cd39440d01e1499f2571d83f178987eb49de1dbda  -
+
+$ git diff --quiet HEAD -- plugins/document-template/migrations/V1.0.1__system_seeded_templates.sql
+exit=0   (file is byte identical to HEAD bd8b9f4b; previous a704417b... drift removed)
+
+plugin.json migrations checksums (worktree):
+  1.0.0 = sha256:bb0b917489a69c57d6bda7664dc694e3bd7493c9f9163b85c5e0009d5fd6f3e2  (untouched)
+  1.0.1 = sha256:28ef372dac8d552306a71c6cd39440d01e1499f2571d83f178987eb49de1dbda  (restored)
+  1.0.2 = sha256:34eaa4925d8fc1be366690b5d3f12d764f1a5b10458f072cf70b60e3fd3dc764  (untouched,
+          rollback sha256:aee03700d3f2c94829338c1ec2d7ff42f8618664822e2bcfc584100fd618ab4a)
+
+--------------------------------------------------------------------------
+2. Core migration V11.0.5 (least-privilege tenant lookup)
+--------------------------------------------------------------------------
+File: src/backend/src/main/resources/db/migration/V11.0.5__plugin_migrator_tenant_lookup.sql
+Flyway (openerp_test) after Quarkus test boot:
+  version | description                    | success
+  11.0.5  | plugin migrator tenant lookup  | t
+  11.0.4  | cross plugin write settlement  | t
+
+Column grants on public.tenants (information_schema.role_column_grants):
+  grantee             | column | privilege | is_grantable
+  openerp_migrator    | id     | SELECT    | NO
+  openerp_provisioner | id     | SELECT    | YES
+
+Table-level grants on public.tenants (information_schema.role_table_grants):
+  0 rows for openerp_migrator / openerp_provisioner / every tenant_<id8>_<plugin>_owner
+  -> no SELECT *, no other column, no other table, no BYPASSRLS change.
+
+Idempotency smoke test on the populated dev database (executed then ROLLBACK):
+  BEGIN; \i V11.0.5__plugin_migrator_tenant_lookup.sql; ...
+  DO / COMMENT
+  openerp_provisioner | id | SELECT | YES
+  existing tenant_%_owner roles granted the column = 73
+  ROLLBACK  (no lasting change on openerp_dev)
+
+TenantDatasourceService.provisionSchema -> grantTenantLookup(owner):
+  GRANT SELECT (id) ON TABLE public.tenants TO "<schema>_owner"
+  runs as the DBA provisioning identity before SET LOCAL ROLE <schema>_owner,
+  idempotent, covers both create and ensureSchemaOwnership repair.
+
+--------------------------------------------------------------------------
+3. Real PostgreSQL tests
+--------------------------------------------------------------------------
+3.1 Core upgrade + fresh install (new test, real executor)
+$ mvn -f src/backend/pom.xml -B -ntp -Dtest=DocumentTemplateUpgradeImmutableMigrationPgTest test
+exit=0  Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
+
+  [S21-039] upgrade PASS history=1.0.0,1.0.1(28ef...),1.0.2 boundRows=2 unboundRows=0 policies=16 op_plugin_tenant
+  [S21-039] provisioner login chain PASS schema=tenant_d94e5d38_document_template owner=tenant_d94e5d38_document_template_owner templates=2
+  [S21-039] fresh install PASS schema=tenant_0a060d6b_document_template owner=tenant_0a060d6b_document_template_owner guc=<unset>
+  [S21-039] fresh install seeded templates=2 versions=2 policies=16 op_plugin_tenant
+  [S21-039] grants PASS owner/provisioner: only SELECT(id) on public.tenants
+  [S21-039] V1.0.1 checksum=sha256:28ef372dac8d552306a71c6cd39440d01e1499f2571d83f178987eb49de1dbda V1.0.2 checksum=sha256:34eaa4925d8fc1be366690b5d3f12d764f1a5b10458f072cf70b60e3fd3dc764
+
+  Proven cases:
+  a) Fresh install: new tenant + schema via ensureDatasource; transaction executed as
+     SET LOCAL ROLE openerp_migrator -> SET LOCAL ROLE <schema>_owner, no tenant GUC
+     (asserted current_setting('app.current_tenant_id', true) = NULL and current_user
+     has rolsuper=false). V1.0.0 -> reverted V1.0.1 -> V1.0.2 applied; 2 seed templates,
+     2 versions; 16 policies use public.op_plugin_tenant() and none uses current_setting.
+  b) Non-superuser openerp_provisioner login (temp password, reset to NULL afterwards)
+     ran the same chain and seeded 2 templates for the second tenant.
+  c) Upgrade: legacy manifest (1.0.0 + 1.0.1) applied first through PluginMigrationExecutor
+     -> history rows 1.0.0 and 1.0.1 = sha256:28ef...; no 1.0.2.
+     Then current manifest -> exactly 1 migration applied (V1.0.2), no
+     PLUGIN_MIGRATION_CHECKSUM_MISMATCH; 16 policies switched to op_plugin_tenant().
+  d) DIRECT read after upgrade: login role with core_meta.plugin_db_role_binding
+     status=ACTIVE and no app.tenant_id GUC reads 2 templates (single tenant_id);
+     unbound login reads 0 rows (fail-closed).
+
+3.2 Core provisioning regression
+$ mvn -f src/backend/pom.xml -B -ntp -Dtest=PluginMigrationLifecycleTest,PluginProvisionerChainPgTest test
+exit=0  Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
+  PluginMigrationLifecycleTest 5/5 (rollback, destructive proof gate, audit, lock, preflight)
+  PluginProvisionerChainPgTest 1/1 (non-superuser provisioner -> migrator -> owner chain)
+
+3.3 document-template module
+$ mvn -f plugins/pom.xml -B -ntp -pl document-template test
+exit=0  Tests run: 16, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
+  DocumentTemplateDualModePostgresIntegrationTest             2/2
+  DocumentTemplateTenantRlsRoleBindingPostgresTest            6/6
+    (now creates a minimal public.tenants row so the reverted V1.0.1 resolves
+     the tenant by schema prefix; app.current_tenant_id no longer set)
+  FormatterServiceTest 4/4, TemplateExpressionsTest 4/4
+
+3.4 Core build/install
+$ mvn -f src/backend/pom.xml -B -ntp -DskipTests install
+exit=0  BUILD SUCCESS (quarkus-app rebuilt in src/backend/target/quarkus-app)
+
+--------------------------------------------------------------------------
+4. Notes / residual
+--------------------------------------------------------------------------
+- Pre-existing external process already listens on 9001 (PIDs 12828/16888); Quarkus test
+  boots logged "Port(s) already bound: 9001" but tests/assertions passed. Not caused by W9.
+- QA clone openerp_qa_s21_15_upgrade no longer exists on this host; the upgrade scenario was
+  reproduced against a disposable schema in the real openerp_test database with the exact
+  legacy history checksum (28ef...) and the same executor code path.
+- Manifest refresh confirmed in code: OnpremPluginCatalogSeeder.seed() calls
+  applyManifest(existing, manifest, ...) even when the (catalog, plugin version) row already
+  exists (src/backend/.../runtime/OnpremPluginCatalogSeeder.java, "bundle is the source of
+  truth on-prem"), so the bundle's migrations[] including 1.0.2 replaces the stale row
+  without a plugin version bump. No plugin version bump applied.
+- Not run: full DIRECT runtime HTTP retest (GET /api/v1/doctpl/templates) on the 9-plugin
+  drill; QA retest of TR-S21-001 owns that end-to-end step.
+- No API/contract/CONF/DES/TR changes. No git commit/push.

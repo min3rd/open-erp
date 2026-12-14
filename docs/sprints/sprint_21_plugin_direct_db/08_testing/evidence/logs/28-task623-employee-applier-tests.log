@@ -1,0 +1,73 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-employee >------------
+[INFO] Building Open-ERP Employee Plugin 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-employee ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-employee ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-employee ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\employee\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-employee ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\employee\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-employee ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-employee ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.employee.HealthTest
+Dec 09, 2026 8:09:11 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: plugin-employee 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 7.913s. Listening on: http://localhost:8081
+Dec 09, 2026 8:09:11 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Profile test activated. 
+Dec 09, 2026 8:09:11 AM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+Dec 09, 2026 8:09:13 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.41 s -- in com.vn9melody.openerp.plugins.employee.HealthTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.EmployeeCrossPluginManifestTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.502 s -- in com.vn9melody.openerp.plugins.employee.EmployeeCrossPluginManifestTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.resource.EmployeeInternalEntityWriteResourceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.vn9melody.openerp.plugins.employee.resource.EmployeeInternalEntityWriteResourceTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.ApprovalChainTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s -- in com.vn9melody.openerp.plugins.employee.service.ApprovalChainTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteServiceTest
+Dec 09, 2026 8:09:26 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService apply
+WARN: Cross-plugin write apply failed plugin=employee event_id=2922c545-ec92-465e-824d-2cb5da6a2153 code=DB_ERROR
+Dec 09, 2026 8:09:26 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService apply
+INFO: Cross-plugin write applied plugin=employee event_id=9da0a3c2-6c2a-4687-9f38-7ffe4e97a3b6 tenant=4e053aa6-fd2a-4435-b7d5-a0b7cd9569ae entity=Employee
+Dec 09, 2026 8:09:26 AM com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteService apply
+INFO: Cross-plugin write applied plugin=employee event_id=c52c60e2-a9cb-4ce4-b7c6-06bb09ef9c2e tenant=4e053aa6-fd2a-4435-b7d5-a0b7cd9569ae entity=Employee
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.57 s -- in com.vn9melody.openerp.plugins.employee.service.CrossPluginEntityWriteServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.EmployeeGovernanceClientTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.vn9melody.openerp.plugins.employee.service.EmployeeGovernanceClientTest
+[INFO] Running com.vn9melody.openerp.plugins.employee.service.EmployeeValidationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.vn9melody.openerp.plugins.employee.service.EmployeeValidationTest
+Dec 09, 2026 8:09:27 AM io.quarkus.bootstrap.runner.Timing printStopTime
+INFO: plugin-employee stopped in 0.048s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  56.981 s
+[INFO] Finished at: 2026-12-09T08:09:27+07:00
+[INFO] ------------------------------------------------------------------------

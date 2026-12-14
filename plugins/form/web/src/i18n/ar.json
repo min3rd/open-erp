@@ -315,5 +315,16 @@
   "PLUGIN_FORM_CURRENCY_CODE": "رمز العملة",
   "PLUGIN_FORM_CURRENCY_SYMBOL": "رمز العملة",
   "PLUGIN_FORM_UNDO": "Undo",
-  "PLUGIN_FORM_REDO": "Redo"
+  "PLUGIN_FORM_REDO": "Redo",
+  "PLUGIN_FORM_RESPONSE_ENTITY_EVENT": "حدث كتابة الكيان",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING": "قيد المعالجة",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK": "تمت المزامنة",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED": "فشل",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED": "تم التخطي",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN": "غير معروف",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT": "تمت جدولة كتابة الكيان وتجري معالجتها بشكل غير متزامن. حدّث للتحقق من أحدث حالة.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "تمت كتابة سجل الكيان المستهدف بنجاح.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "فشلت كتابة الكيان المستهدف. راجع رمز الخطأ في تفاصيل الاستجابة.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "لم يتم تطبيق أي ربط كيان على هذه الاستجابة.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "حالة كتابة الكيان غير معروفة."
 }

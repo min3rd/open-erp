@@ -81,7 +81,11 @@ Toàn bộ bước 00–09 đóng gói trong thư mục Sprint (cấm xé lẻ r
 > 21. Service backend trả `Map<String, Object>` tự do thay vì Response DTO định kiểu mạnh.
 > 22. Trả API sai 4 khuôn mẫu chuẩn trong [.agents/rules/api_standards.md](.agents/rules/api_standards.md) (`content`/`total_elements` thay `items`/`total_items`, nhét tiếng Việt vào `errors`).
 > 23. Dùng native `fetch()` trong Angular thay `HttpClient`/`ApiService` của `@shared`.
-> 24. Frontend/Backend Plugin gọi thẳng REST API Plugin khác (phải qua `PluginDataServiceGrpc`, Kafka hoặc Core Internal Proxy).
+> 24. Frontend/Backend Plugin gọi thẳng REST API của Plugin khác để lấy/ghi dữ liệu, hoặc truy cập bảng CSDL ngoài phạm vi được cấp. Plugin chỉ được:
+> (a) đọc/ghi dữ liệu của chính mình trong schema `tenant_<id8>_<plugin>` bằng credential ngắn hạn do Core cấp;
+> (b) đọc read-only qua view hợp đồng do Core quản cho bảng Core/cross-plugin đã đăng ký và được duyệt;
+> (c) giao tiếp bất đồng bộ qua Kafka/outbox.
+> Cấm ghi chéo bảng plugin khác, cấm đọc bảng platform-admin/toàn cục/tenant khác, cấm `PluginDataServiceGrpc` và Core Internal Write Proxy sau khi Sprint 21 hoàn tất.
 > 25. Fix cứng `size = 100` hoặc chỉ đọc trang 1 khi nạp dữ liệu liên plugin (phải dùng `pageThrough` duyệt hết).
 > 26. Gán `bg-surface`/`bg-*` hoặc `border-t` vào `<div drawer-footer>` gây 2 lớp nền/viền lồng nhau.
 > 27. Tự ý chạy `git commit` khi chưa có chỉ thị rõ ràng từ người dùng.

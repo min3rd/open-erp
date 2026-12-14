@@ -75,7 +75,7 @@ public class OrgDirectoryService {
         Map<UUID, UUID[]> assignmentByEmployee = new LinkedHashMap<>();
         Map<UUID, Boolean> primarySeen = new LinkedHashMap<>();
         try {
-            for (Map<String, Object> row : PluginDataPager.listAll(client,
+            for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext,
                     "employee.assignment.list", Map.of(), 1000)) {
                 UUID employeeId = uuid(row.get("employee_id"));
                 if (employeeId == null) {
@@ -105,7 +105,8 @@ public class OrgDirectoryService {
     private Map<UUID, String> names(String queryId) {
         Map<UUID, String> names = new LinkedHashMap<>();
         try {
-            for (Map<String, Object> row : PluginDataPager.listAll(client, queryId, Map.of(), 1000)) {
+            for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext,
+                    queryId, Map.of(), 1000)) {
                 UUID id = uuid(row.get("id"));
                 if (id != null) {
                     names.put(id, row.get("name") != null ? row.get("name").toString() : id.toString());

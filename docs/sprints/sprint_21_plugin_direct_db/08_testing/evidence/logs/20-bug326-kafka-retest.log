@@ -1,0 +1,126 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.vn9melody.openerp:openerp-backend >----------------
+[INFO] Building Open-ERP Core Backend 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend ---
+[INFO] Copying 66 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend ---
+[INFO] [io.quarkus.grpc.deployment.GrpcCodeGen] Successfully finished generating and post-processing sources from proto files
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 501 source files with javac [debug parameters release 21] to target\classes
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: D:\Projects\open-erp\src\backend\src\main\java\com\vn9melody\openerp\core\registry\ApplicationIndexProducer.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: Recompile with -Xlint:deprecation for details.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (core-lib-index) @ openerp-backend ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\src\backend\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend ---
+[INFO] Copying 11 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 120 source files with javac [debug parameters release 21] to target\test-classes
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[29,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[32,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[WARNING] The system property net.bytebuddy.experimental is configured twice! The property appears in <argLine/> and any of <systemPropertyVariables/>, <systemProperties/> or user property.
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteKafkaTest
+2026-12-09 00:09:57,338 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 00:09:57,397 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 00:09:57,799 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 00:09:57,805 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-09 00:10:16,677 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-39) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 00:10:43,964 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 00:10:44,273 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 00:10:44,279 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-09 00:10:44,594 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer registered (topic=openerp.events group=s21-cross-plugin-kafka-6a377dda-5873-442c-872b-c2f8373a6bc0)
+2026-12-09 00:10:44,741 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 00:10:44,742 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 00:10:45,518 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 00:10:46,188 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 00:10:46,373 INFO  [com.vn9.ope.mod.eve.out.OutboxPublisher] (cross-plugin-write-kafka-consumer) Outbox Kafka producer bootstrap=localhost:9092
+2026-12-09 00:10:46,375 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 2 tenant(s)
+2026-12-09 00:10:46,544 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=ceda9187-6fe8-4428-87ce-55b23f38e7a9 target=s21kafka30c00ec5 code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 00:10:47,025 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=ceda9187-6fe8-4428-87ce-55b23f38e7a9 target=s21kafka30c00ec5 code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 00:10:47,102 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=2d9dffe0-2015-44de-8ad5-16e52b53b2f8 target=s21kafkaf59a487d code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 00:10:47,356 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=283df311-3bfc-40c2-b139-1d74ba61122c target=s21kafkab097f1ac code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 00:10:47,707 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=283df311-3bfc-40c2-b139-1d74ba61122c target=s21kafkab097f1ac code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 00:10:47,847 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=a4616357-91f7-42f1-946d-be7e1f68d8e5 target=s21kafka222b8bbc code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 00:10:48,203 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=a4616357-91f7-42f1-946d-be7e1f68d8e5 target=s21kafka222b8bbc code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+2026-12-09 00:10:48,339 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=c1ba273a-cacc-4599-b5a7-710ed43ac049 target=s21kafka19250fd7 code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true
+WARNING: A Java agent has been loaded dynamically (C:\Users\Minh\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.15\byte-buddy-agent-1.14.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 50.54 s <<< FAILURE! -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteKafkaTest
+[ERROR] com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteKafkaTest.kafkaProduceConsumeAckAndDuplicateSuppression -- Time elapsed: 1.938 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: The request event must be published to Kafka ==> expected: <1> but was: <3>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteKafkaTest.kafkaProduceConsumeAckAndDuplicateSuppression(CrossPluginWriteKafkaTest.java:97)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.test.junit.QuarkusTestExtension.runExtensionMethod(QuarkusTestExtension.java:973)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestMethod(QuarkusTestExtension.java:823)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteOutboxDisabledTest
+2026-12-09 00:10:49,140 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (cross-plugin-write-kafka-consumer) Cross-plugin write moved to DLQ event_id=c1ba273a-cacc-4599-b5a7-710ed43ac049 target=s21kafka19250fd7 code=CROSS_PLUGIN_WRITE_TARGET_NOT_FOUND dlq_published=true [Error Occurred After Shutdown]
+2026-12-09 00:10:49,210 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (cross-plugin-write-kafka-consumer) Cross-plugin write Kafka record failed partition=0 offset=20: null [Error Occurred After Shutdown]
+2026-12-09 00:11:06,163 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-35) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-09 00:11:21,854 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 00:11:22,799 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-09 00:11:22,809 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 00:11:22,917 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 00:11:23,178 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-09 00:11:23,352 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 00:11:23,967 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 00:11:23,981 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 00:11:24,247 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 2 tenant(s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 36.90 s -- in com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteOutboxDisabledTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   CrossPluginWriteKafkaTest.kafkaProduceConsumeAckAndDuplicateSuppression:97 The request event must be published to Kafka ==> expected: <1> but was: <3>
+[INFO] 
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  03:03 min
+[INFO] Finished at: 2026-12-09T00:11:28+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.0:test (default-test) on project openerp-backend: There are test failures.
+[ERROR] 
+[ERROR] Please refer to D:\Projects\open-erp\src\backend\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -41,6 +41,9 @@ class TimesheetServiceTest {
         final List<Map<String, ?>> writeCalls = new ArrayList<>();
 
         @Override
+        public PluginQueryResult query(String queryId, Map<String, ?> params) { return query(queryId, params, false, null); }
+
+        @Override
         public PluginQueryResult query(String queryId, Map<String, ?> params, boolean primary, String idempotencyKey) {
             List<Map<String, Object>> rows = tables.getOrDefault(queryId, List.of());
             if ("attendance.timesheet.get_by_id".equals(queryId)) {

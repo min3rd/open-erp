@@ -1,0 +1,9 @@
+=== QA 1.6 check-docs after final TR/log update 2026-12-14T13:07:29+07:00 ===
+{
+  "markdownFiles": 51,
+  "checkedLinks": 1885,
+  "checkedItems": 666,
+  "checkedDocumentIds": 22,
+  "errors": []
+}
+CHECK_DOCS_EXIT=0

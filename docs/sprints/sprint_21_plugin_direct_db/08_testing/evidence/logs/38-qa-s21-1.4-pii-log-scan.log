@@ -1,0 +1,41 @@
+== QA 1.4 PII/secret pattern counts in QA logs (31-37) ==
+pattern=national_id count=0
+pattern=passport count=0
+pattern=bank_account count=0
+pattern=password= count=0
+pattern=access_token count=0
+pattern=Bearer  count=0
+pattern=answers count=0
+pattern=012345678901 count=0
+== event_outbox / event_consumer_retry grants (QA DB) ==
+openerp_app|event_consumer_retry|DELETE
+openerp_app|event_consumer_retry|INSERT
+openerp_app|event_consumer_retry|SELECT
+openerp_app|event_consumer_retry|UPDATE
+openerp_app|event_outbox|DELETE
+openerp_app|event_outbox|INSERT
+openerp_app|event_outbox|SELECT
+openerp_app|event_outbox|UPDATE
+openerp_outbox_relay|event_consumer_retry|DELETE
+openerp_outbox_relay|event_consumer_retry|INSERT
+openerp_outbox_relay|event_consumer_retry|SELECT
+openerp_outbox_relay|event_consumer_retry|UPDATE
+openerp_outbox_relay|event_outbox|SELECT
+openerp_outbox_relay|event_outbox|UPDATE
+openerp|event_consumer_retry|DELETE
+openerp|event_consumer_retry|INSERT
+openerp|event_consumer_retry|REFERENCES
+openerp|event_consumer_retry|SELECT
+openerp|event_consumer_retry|TRIGGER
+openerp|event_consumer_retry|TRUNCATE
+openerp|event_consumer_retry|UPDATE
+openerp|event_outbox|DELETE
+openerp|event_outbox|INSERT
+openerp|event_outbox|REFERENCES
+openerp|event_outbox|SELECT
+openerp|event_outbox|TRIGGER
+openerp|event_outbox|TRUNCATE
+openerp|event_outbox|UPDATE
+== plugin_operation_logs count / PII value count ==
+audit_rows=3
+pii_value_rows=0

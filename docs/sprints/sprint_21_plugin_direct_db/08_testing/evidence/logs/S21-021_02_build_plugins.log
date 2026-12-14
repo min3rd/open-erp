@@ -1,0 +1,513 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: windows
+[INFO] os.detected.arch: x86_64
+[INFO] os.detected.bitness: 64
+[INFO] os.detected.version: 10.0
+[INFO] os.detected.version.major: 10
+[INFO] os.detected.version.minor: 0
+[INFO] os.detected.classifier: windows-x86_64
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Open-ERP Plugin Modules                                            [pom]
+[INFO] Open-ERP Plugin SDK                                                [jar]
+[INFO] Open-ERP Catalog Plugin                                            [jar]
+[INFO] Open-ERP In-app Notification Plugin                                [jar]
+[INFO] Open-ERP Organization Plugin                                       [jar]
+[INFO] Open-ERP Employee Plugin                                           [jar]
+[INFO] Open-ERP Form Builder Plugin                                       [jar]
+[INFO] Open-ERP Workflow Engine Plugin                                    [jar]
+[INFO] Open-ERP Attendance Plugin                                         [jar]
+[INFO] Open-ERP Office WebApp Plugin                                      [jar]
+[INFO] Open-ERP Document Template Plugin                                  [jar]
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp.plugins:plugins-parent >------------
+[INFO] Building Open-ERP Plugin Modules 1.0.0                            [1/11]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugins-parent ---
+[INFO] Jandex execution skipped for POM packaging
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugins-parent ---
+[WARNING] JAR will be empty - no content was marked for inclusion!
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\target\plugins-parent-1.0.0-lib.jar
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugins-parent ---
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugins-parent\1.0.0\plugins-parent-1.0.0.pom
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\target\plugins-parent-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugins-parent\1.0.0\plugins-parent-1.0.0-lib.jar
+[INFO] 
+[INFO] --------------< com.vn9melody.openerp.plugins:plugin-sdk >--------------
+[INFO] Building Open-ERP Plugin SDK 1.0.0                                [2/11]
+[INFO]   from sdk\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile (default) @ plugin-sdk ---
+[INFO] Compiling 1 proto file(s) to C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\sdk\target\generated-sources\protobuf\java
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile-custom (default) @ plugin-sdk ---
+[INFO] Compiling 1 proto file(s) to C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\sdk\target\generated-sources\protobuf\grpc-java
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-sdk ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\proto to target\classes
+[INFO] Copying 1 resource from src\main\proto to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-sdk ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 72 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-sdk ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\sdk\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (make-index) @ plugin-sdk ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\sdk\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-sdk ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-sdk ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ plugin-sdk ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-sdk ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\sdk\target\plugin-sdk-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-sdk ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\sdk\target\plugin-sdk-1.0.0-lib.jar
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-sdk ---
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\sdk\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-sdk\1.0.0\plugin-sdk-1.0.0.pom
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\sdk\target\plugin-sdk-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-sdk\1.0.0\plugin-sdk-1.0.0.jar
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\sdk\target\plugin-sdk-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-sdk\1.0.0\plugin-sdk-1.0.0-lib.jar
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp.plugins:plugin-catalog >------------
+[INFO] Building Open-ERP Catalog Plugin 1.0.0                            [3/11]
+[INFO]   from catalog\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-catalog ---
+[INFO] Copying 31 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-catalog ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 47 source files with javac [debug release 21] to target\classes
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogGateway.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogGateway.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-catalog ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\catalog\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-catalog ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-catalog ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-catalog ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-catalog ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\catalog\target\plugin-catalog-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-catalog ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\catalog\target\plugin-catalog-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-catalog ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 25639ms
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-catalog ---
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\catalog\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-catalog\1.0.0\plugin-catalog-1.0.0.pom
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\catalog\target\plugin-catalog-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-catalog\1.0.0\plugin-catalog-1.0.0.jar
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\catalog\target\plugin-catalog-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-catalog\1.0.0\plugin-catalog-1.0.0-lib.jar
+[INFO] 
+[INFO] ------< com.vn9melody.openerp.plugins:plugin-in-app-notification >------
+[INFO] Building Open-ERP In-app Notification Plugin 1.0.0                [4/11]
+[INFO]   from in-app-notification\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-in-app-notification ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-in-app-notification ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-in-app-notification ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 12 source files with javac [debug release 21] to target\classes
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/service/NotificationService.java: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\in-app-notification\src\main\java\com\vn9melody\openerp\plugins\inappnotification\service\NotificationService.java uses or overrides a deprecated API.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/service/NotificationService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-in-app-notification ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\in-app-notification\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-in-app-notification ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-in-app-notification ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-in-app-notification ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-in-app-notification ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-in-app-notification ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\in-app-notification\target\plugin-in-app-notification-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-in-app-notification ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\in-app-notification\target\plugin-in-app-notification-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-in-app-notification ---
+[WARNING] [io.quarkus.config] Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 21160ms
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-in-app-notification ---
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\in-app-notification\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-in-app-notification\1.0.0\plugin-in-app-notification-1.0.0.pom
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\in-app-notification\target\plugin-in-app-notification-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-in-app-notification\1.0.0\plugin-in-app-notification-1.0.0.jar
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\in-app-notification\target\plugin-in-app-notification-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-in-app-notification\1.0.0\plugin-in-app-notification-1.0.0-lib.jar
+[INFO] 
+[INFO] ---------< com.vn9melody.openerp.plugins:plugin-organization >----------
+[INFO] Building Open-ERP Organization Plugin 1.0.0                       [5/11]
+[INFO]   from organization\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-organization ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-organization ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-organization ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 11 source files with javac [debug release 21] to target\classes
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/organization/src/main/java/com/vn9melody/openerp/plugins/organization/service/OrganizationService.java: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\organization\src\main\java\com\vn9melody\openerp\plugins\organization\service\OrganizationService.java uses or overrides a deprecated API.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/organization/src/main/java/com/vn9melody/openerp/plugins/organization/service/OrganizationService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-organization ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\organization\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-organization ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-organization ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-organization ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-organization ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-organization ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\organization\target\plugin-organization-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-organization ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\organization\target\plugin-organization-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-organization ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 14997ms
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-organization ---
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\organization\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-organization\1.0.0\plugin-organization-1.0.0.pom
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\organization\target\plugin-organization-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-organization\1.0.0\plugin-organization-1.0.0.jar
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\organization\target\plugin-organization-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-organization\1.0.0\plugin-organization-1.0.0-lib.jar
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-employee >------------
+[INFO] Building Open-ERP Employee Plugin 1.0.0                           [6/11]
+[INFO]   from employee\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-employee ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-employee ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 33 source files with javac [debug release 21] to target\classes
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/EmployeeService.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/EmployeeService.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/WorkflowApprovalClient.java: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\employee\src\main\java\com\vn9melody\openerp\plugins\employee\service\WorkflowApprovalClient.java uses unchecked or unsafe operations.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/WorkflowApprovalClient.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-employee ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\employee\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-employee ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-employee ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-employee ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-employee ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\employee\target\plugin-employee-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-employee ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\employee\target\plugin-employee-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-employee ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 27799ms
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-employee ---
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\employee\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-employee\1.0.0\plugin-employee-1.0.0.pom
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\employee\target\plugin-employee-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-employee\1.0.0\plugin-employee-1.0.0.jar
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\employee\target\plugin-employee-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-employee\1.0.0\plugin-employee-1.0.0-lib.jar
+[INFO] 
+[INFO] -------------< com.vn9melody.openerp.plugins:plugin-form >--------------
+[INFO] Building Open-ERP Form Builder Plugin 1.0.0                       [7/11]
+[INFO]   from form\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-form ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-form ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-form ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 21 source files with javac [debug release 21] to target\classes
+[WARNING] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/resource/FormPublicResource.java:[123,14] org.jboss.resteasy.reactive.MultipartForm in org.jboss.resteasy.reactive has been deprecated and marked for removal
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/resource/FormPublicResource.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/resource/FormPublicResource.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-form ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\form\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-form ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-form ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-form ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-form ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-form ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\form\target\plugin-form-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-form ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\form\target\plugin-form-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-form ---
+[WARNING] [io.quarkus.config] Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 30856ms
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-form ---
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\form\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-form\1.0.0\plugin-form-1.0.0.pom
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\form\target\plugin-form-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-form\1.0.0\plugin-form-1.0.0.jar
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\form\target\plugin-form-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-form\1.0.0\plugin-form-1.0.0-lib.jar
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-workflow >------------
+[INFO] Building Open-ERP Workflow Engine Plugin 1.0.0                    [8/11]
+[INFO]   from workflow\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-workflow ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-workflow ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-workflow ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 16 source files with javac [debug release 21] to target\classes
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/resource/WorkflowInternalResource.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/resource/WorkflowInternalResource.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/service/WorkflowEngineService.java: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\workflow\src\main\java\com\vn9melody\openerp\plugins\workflow\service\WorkflowEngineService.java uses unchecked or unsafe operations.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/service/WorkflowEngineService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-workflow ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\workflow\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-workflow ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-workflow ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-workflow ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-workflow ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-workflow ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\workflow\target\plugin-workflow-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-workflow ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\workflow\target\plugin-workflow-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-workflow ---
+[WARNING] [io.quarkus.config] Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 28358ms
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-workflow ---
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\workflow\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-workflow\1.0.0\plugin-workflow-1.0.0.pom
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\workflow\target\plugin-workflow-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-workflow\1.0.0\plugin-workflow-1.0.0.jar
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\workflow\target\plugin-workflow-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-workflow\1.0.0\plugin-workflow-1.0.0-lib.jar
+[INFO] 
+[INFO] ----------< com.vn9melody.openerp.plugins:plugin-attendance >-----------
+[INFO] Building Open-ERP Attendance Plugin 1.0.0                         [9/11]
+[INFO]   from attendance\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-attendance ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-attendance ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-attendance ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 55 source files with javac [debug release 21] to target\classes
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-attendance ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\attendance\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-attendance ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-attendance ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-attendance ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-attendance ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-attendance ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\attendance\target\plugin-attendance-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-attendance ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\attendance\target\plugin-attendance-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-attendance ---
+[WARNING] [io.quarkus.config] Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 16246ms
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-attendance ---
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\attendance\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-attendance\1.0.0\plugin-attendance-1.0.0.pom
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\attendance\target\plugin-attendance-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-attendance\1.0.0\plugin-attendance-1.0.0.jar
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\attendance\target\plugin-attendance-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-attendance\1.0.0\plugin-attendance-1.0.0-lib.jar
+[INFO] 
+[INFO] ---------< com.vn9melody.openerp.plugins:plugin-office-webapp >---------
+[INFO] Building Open-ERP Office WebApp Plugin 1.0.0                     [10/11]
+[INFO]   from office-webapp\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-office-webapp ---
+[INFO] Copying 33 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-office-webapp ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-office-webapp ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 14 source files with javac [debug release 21] to target\classes
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/office-webapp/src/main/java/com/vn9melody/openerp/plugins/office/service/OfficeDocumentService.java: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\office-webapp\src\main\java\com\vn9melody\openerp\plugins\office\service\OfficeDocumentService.java uses or overrides a deprecated API.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/office-webapp/src/main/java/com/vn9melody/openerp/plugins/office/service/OfficeDocumentService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-office-webapp ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\office-webapp\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-office-webapp ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-office-webapp ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-office-webapp ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-office-webapp ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-office-webapp ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\office-webapp\target\plugin-office-webapp-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-office-webapp ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\office-webapp\target\plugin-office-webapp-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-office-webapp ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 15272ms
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-office-webapp ---
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\office-webapp\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-office-webapp\1.0.0\plugin-office-webapp-1.0.0.pom
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\office-webapp\target\plugin-office-webapp-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-office-webapp\1.0.0\plugin-office-webapp-1.0.0.jar
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\office-webapp\target\plugin-office-webapp-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-office-webapp\1.0.0\plugin-office-webapp-1.0.0-lib.jar
+[INFO] 
+[INFO] -------< com.vn9melody.openerp.plugins:plugin-document-template >-------
+[INFO] Building Open-ERP Document Template Plugin 1.0.0                 [11/11]
+[INFO]   from document-template\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-document-template ---
+[INFO] Copying 16 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-document-template ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-document-template ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 44 source files with javac [debug release 21] to target\classes
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/FormatterService.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/FormatterService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-document-template ---
+[INFO] Saving Jandex index: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\document-template\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-document-template ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-document-template ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-document-template ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-document-template ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-document-template ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\document-template\target\plugin-document-template-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-document-template ---
+[INFO] Building jar: C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\document-template\target\plugin-document-template-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-document-template ---
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 33532ms
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-document-template ---
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\document-template\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-document-template\1.0.0\plugin-document-template-1.0.0.pom
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\document-template\target\plugin-document-template-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-document-template\1.0.0\plugin-document-template-1.0.0.jar
+[INFO] Installing C:\Users\Minh\AppData\Local\Temp\s21-v11-runtime\plugins\document-template\target\plugin-document-template-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-document-template\1.0.0\plugin-document-template-1.0.0-lib.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Open-ERP Plugin Modules 1.0.0:
+[INFO] 
+[INFO] Open-ERP Plugin Modules ............................ SUCCESS [  1.153 s]
+[INFO] Open-ERP Plugin SDK ................................ SUCCESS [ 13.350 s]
+[INFO] Open-ERP Catalog Plugin ............................ SUCCESS [ 56.834 s]
+[INFO] Open-ERP In-app Notification Plugin ................ SUCCESS [ 30.442 s]
+[INFO] Open-ERP Organization Plugin ....................... SUCCESS [ 23.944 s]
+[INFO] Open-ERP Employee Plugin ........................... SUCCESS [ 44.507 s]
+[INFO] Open-ERP Form Builder Plugin ....................... SUCCESS [ 46.479 s]
+[INFO] Open-ERP Workflow Engine Plugin .................... SUCCESS [ 39.651 s]
+[INFO] Open-ERP Attendance Plugin ......................... SUCCESS [ 37.595 s]
+[INFO] Open-ERP Office WebApp Plugin ...................... SUCCESS [ 21.176 s]
+[INFO] Open-ERP Document Template Plugin .................. SUCCESS [ 43.138 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  06:01 min
+[INFO] Finished at: 2026-12-09T07:47:43+07:00
+[INFO] ------------------------------------------------------------------------
+EXIT=0

@@ -1,0 +1,92 @@
+# =============================================================================
+# Open-ERP Sprint 21 — Plugin Direct DB & Cross-Plugin Write Alert Rules
+# Source design: DES-ARCH-S21-001 0.12 §11.1 (AC-S21-09 / AC-S21-11 / AC-S21-14)
+# =============================================================================
+groups:
+  - name: openerp-plugin-db-alerts
+    interval: 30s
+    rules:
+      - alert: PluginDbPoolNearExhaustion
+        expr: |
+          (plugin_db_pool_active / clamp_min(plugin_db_pool_max, 1)) >= 0.85
+          or histogram_quantile(0.95, sum(rate(plugin_db_pool_wait_seconds_bucket[5m])) by (le, tenant, plugin)) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+          component: plugin-db
+          sprint: sprint-21
+        annotations:
+          summary: "Plugin DB connection pool near exhaustion ({{ $labels.plugin }})"
+          description: "Plugin {{ $labels.plugin }} (tenant {{ $labels.tenant }}) pool utilization >= 85% for 2m or p95 pool wait > 0.5s."
+
+      - alert: PluginDbAuthFailureSpike
+        expr: |
+          sum by (plugin, code) (increase(plugin_db_auth_failures_total[5m])) > 5
+        for: 0m
+        labels:
+          severity: critical
+          component: plugin-db
+          sprint: sprint-21
+        annotations:
+          summary: "Plugin DB authentication failure spike ({{ $labels.plugin }})"
+          description: "More than 5 plugin DB authentication failures in 5m for plugin {{ $labels.plugin }} (code={{ $labels.code }})."
+
+      - alert: PluginDbHealthStale
+        expr: |
+          sum by (plugin) (increase(plugin_db_health_stale_total[5m])) > 0
+        for: 1m
+        labels:
+          severity: warning
+          component: plugin-db
+          sprint: sprint-21
+        annotations:
+          summary: "Plugin DB health report is stale ({{ $labels.plugin }})"
+          description: "Plugin {{ $labels.plugin }} has stale or missing DB health reports; effective health marked UNKNOWN."
+
+      - alert: PluginDbBackupProofStale
+        expr: |
+          plugin_db_backup_age_hours > 24
+        for: 5m
+        labels:
+          severity: high
+          component: plugin-db-backup
+          sprint: sprint-21
+        annotations:
+          summary: "Plugin DB backup proof is stale ({{ $labels.plugin }})"
+          description: "Latest verified backup for plugin {{ $labels.plugin }} (tenant {{ $labels.tenant }}) exceeds 24h proof_max_age_hours threshold."
+
+      - alert: PluginDbBackupProofDenied
+        expr: |
+          sum by (plugin, code) (increase(plugin_db_backup_proof_denied_total[5m])) > 0
+        for: 0m
+        labels:
+          severity: high
+          component: plugin-db-backup
+          sprint: sprint-21
+        annotations:
+          summary: "Plugin DB destructive operation blocked by backup proof gate ({{ $labels.plugin }})"
+          description: "Backup proof gate denied destructive DDL/uninstall for plugin {{ $labels.plugin }} (code={{ $labels.code }})."
+
+      - alert: PluginDbCredentialLeakDetected
+        expr: |
+          sum by (plugin) (increase(plugin_db_credential_leak_detected_total[5m])) > 0
+        for: 0m
+        labels:
+          severity: critical
+          component: plugin-db-security
+          sprint: sprint-21
+        annotations:
+          summary: "Plugin DB credential leak detected ({{ $labels.plugin }})"
+          description: "CREDENTIAL_LEAK_DETECTED triggered for plugin {{ $labels.plugin }} (audit/log sink match). Revoke and rotate immediately."
+
+      - alert: CrossPluginWriteAckTimeout
+        expr: |
+          sum by (target_plugin) (increase(openerp_cross_plugin_write_ack_timeout_total[5m])) > 0
+        for: 0m
+        labels:
+          severity: high
+          component: cross-plugin-write
+          sprint: sprint-21
+        annotations:
+          summary: "Cross-plugin write ACK timeout ({{ $labels.target_plugin }})"
+          description: "One or more cross-plugin write requests targeting {{ $labels.target_plugin }} exceeded ack-timeout-seconds without settlement. Inspect target inbox before ops replay (DES-ARCH §16.11)."

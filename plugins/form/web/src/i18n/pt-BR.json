@@ -315,5 +315,16 @@
   "PLUGIN_FORM_CURRENCY_CODE": "Código da moeda",
   "PLUGIN_FORM_CURRENCY_SYMBOL": "Símbolo da moeda",
   "PLUGIN_FORM_UNDO": "Undo",
-  "PLUGIN_FORM_REDO": "Redo"
+  "PLUGIN_FORM_REDO": "Redo",
+  "PLUGIN_FORM_RESPONSE_ENTITY_EVENT": "Evento de gravação da entidade",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING": "Pendente",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK": "Sincronizado",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED": "Falhou",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED": "Ignorado",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN": "Desconhecido",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT": "A gravação da entidade está na fila e sendo processada de forma assíncrona. Atualize para verificar o status mais recente.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "O registro da entidade de destino foi gravado com sucesso.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "Falha ao gravar a entidade de destino. Verifique o código de erro nos detalhes da resposta.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "Nenhum mapeamento de entidade foi aplicado a esta resposta.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "Status de gravação da entidade não reconhecido."
 }

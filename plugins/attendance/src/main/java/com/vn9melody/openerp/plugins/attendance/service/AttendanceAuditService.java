@@ -42,7 +42,8 @@ public class AttendanceAuditService {
         params.put("entity_id", entityId);
         params.put("detail", serializeJson(detail));
         try {
-            client.write("attendance.audit.insert", params);
+            client.write("attendance.audit.insert",
+                    AttendanceSqlBuilder.buildOrNull("attendance.audit.insert", params, tenantContext), params);
         } catch (RuntimeException ignored) {
             // Audit must never break the business action it records.
         }
@@ -69,7 +70,8 @@ public class AttendanceAuditService {
         params.put("page", safePage);
         params.put("size", safeSize);
 
-        PluginQueryResult result = client.query("attendance.audit.list", params);
+        PluginQueryResult result = client.query("attendance.audit.list",
+                AttendanceSqlBuilder.buildOrNull("attendance.audit.list", params, tenantContext), params);
         List<AuditLogDto> items = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
             items.add(mapRow(row));

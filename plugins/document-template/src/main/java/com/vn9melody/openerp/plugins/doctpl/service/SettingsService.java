@@ -2,6 +2,7 @@ package com.vn9melody.openerp.plugins.doctpl.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentTemplateErrorCode;
 import com.vn9melody.openerp.plugins.doctpl.dto.DocumentTemplateDtos;
@@ -47,7 +48,7 @@ public class SettingsService {
     // ---------------------------------------------------------- mail channels
 
     public List<DocumentTemplateDtos.MailChannelDto> mailChannels() {
-        return client.query("doctpl.channel.list", Map.of("size", 200)).rows().stream()
+        return query("doctpl.channel.list", Map.of("size", 200)).rows().stream()
                 .map(this::channelDto).toList();
     }
 
@@ -100,17 +101,17 @@ public class SettingsService {
         params.put("updated_at", OffsetDateTime.now());
         UUID channelId = id;
         if (channelId == null) {
-            var row = client.write("doctpl.channel.insert", params).first();
+            var row = write("doctpl.channel.insert", params).first();
             channelId = Rows.uuid(row, "id");
         } else {
             params.put("id", channelId);
-            client.write("doctpl.channel.update", params);
+            write("doctpl.channel.update", params);
         }
         return channelDto(loadChannel(channelId));
     }
 
     private Map<String, Object> loadChannel(UUID id) {
-        var rows = client.query("doctpl.channel.get", Map.of("id", id)).rows();
+        var rows = query("doctpl.channel.get", Map.of("id", id)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, DocumentTemplateErrorCode.CHANNEL_NOT_FOUND, "Mail channel was not found");
         }
@@ -134,7 +135,7 @@ public class SettingsService {
     // ------------------------------------------------------------- SoD policy
 
     public DocumentTemplateDtos.TenantPolicyDto policy() {
-        var rows = client.query("doctpl.policy.list", Map.of("size", 1)).rows();
+        var rows = query("doctpl.policy.list", Map.of("size", 1)).rows();
         if (rows.isEmpty()) {
             return new DocumentTemplateDtos.TenantPolicyDto(TenantSodMode.ENFORCED,
                     activeApproverCount, activeApproverCount < 2, null, false, null);
@@ -160,7 +161,7 @@ public class SettingsService {
                         "A reason of at least 10 characters is required");
             }
         }
-        var rows = client.query("doctpl.policy.list", Map.of("size", 1)).rows();
+        var rows = query("doctpl.policy.list", Map.of("size", 1)).rows();
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("sod_mode", request.sodMode().name());
         params.put("sod_relaxed_reason", request.reason());
@@ -169,10 +170,10 @@ public class SettingsService {
         params.put("updated_by", context.userId());
         params.put("updated_at", OffsetDateTime.now());
         if (rows.isEmpty()) {
-            client.write("doctpl.policy.insert", params);
+            write("doctpl.policy.insert", params);
         } else {
             params.put("id", Rows.uuid(rows.get(0), "id"));
-            client.write("doctpl.policy.update", params);
+            write("doctpl.policy.update", params);
         }
         try {
             Map<String, Object> log = new LinkedHashMap<>();
@@ -183,7 +184,7 @@ public class SettingsService {
             log.put("action", request.sodMode() == TenantSodMode.RELAXED_SINGLE_APPROVER ? "SOD_RELAXED" : "SOD_ENFORCED");
             log.put("maker_user_id", context.userId());
             log.put("comment", request.reason());
-            client.write("doctpl.approval.insert", log);
+            write("doctpl.approval.insert", log);
         } catch (Exception ignored) {
             // policy update is authoritative
         }
@@ -193,7 +194,7 @@ public class SettingsService {
     // ------------------------------------------------------------ brand assets
 
     public List<DocumentTemplateDtos.BrandAssetDto> brandAssets() {
-        return client.query("doctpl.brand.list", Map.of("size", 200)).rows().stream()
+        return query("doctpl.brand.list", Map.of("size", 200)).rows().stream()
                 .map(this::assetDto).toList();
     }
 
@@ -219,7 +220,7 @@ public class SettingsService {
         params.put("mime_type", contentType == null ? "image/png" : contentType);
         params.put("status", "ACTIVE");
         params.put("created_by", context.userId());
-        var row = client.write("doctpl.brand.insert", params).first();
+        var row = write("doctpl.brand.insert", params).first();
         UUID assetId = Rows.uuid(row, "id");
         return brandAssets().stream().filter(asset -> asset.id().equals(assetId))
                 .findFirst().orElse(new DocumentTemplateDtos.BrandAssetDto(assetId,
@@ -245,7 +246,7 @@ public class SettingsService {
     // --------------------------------------------------------- runtime params
 
     public List<DocumentTemplateDtos.RuntimeParamBindingDto> paramBindings() {
-        return client.query("doctpl.param.list", Map.of("size", 200)).rows().stream()
+        return query("doctpl.param.list", Map.of("size", 200)).rows().stream()
                 .map(this::paramDto).toList();
     }
 
@@ -284,9 +285,9 @@ public class SettingsService {
         if (existing.isPresent()) {
             id = existing.get().id();
             params.put("id", id);
-            client.write("doctpl.param.update", params);
+            write("doctpl.param.update", params);
         } else {
-            var row = client.write("doctpl.param.insert", params).first();
+            var row = write("doctpl.param.insert", params).first();
             id = Rows.uuid(row, "id");
         }
         UUID finalId = id;
@@ -294,6 +295,14 @@ public class SettingsService {
                 .orElse(new DocumentTemplateDtos.RuntimeParamBindingDto(id, request.templateCode(),
                         request.entityType(), scope, request.branchId(), request.formId(),
                         request.pinnedFormVersion(), request.systemLockedFields(), true, OffsetDateTime.now()));
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
     }
 
     private DocumentTemplateDtos.RuntimeParamBindingDto paramDto(Map<String, Object> row) {

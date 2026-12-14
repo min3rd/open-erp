@@ -36,6 +36,16 @@ public class OutboxService {
      */
     public UUID enqueue(UUID tenantId, OutboxEventType type, String aggregateType, String aggregateId,
                         Object payload, String idempotencyKey) {
+        return enqueue(null, tenantId, type, aggregateType, aggregateId, payload, idempotencyKey);
+    }
+
+    /**
+     * Enqueues one event with a caller-chosen row id. Cross-plugin write events
+     * use their contract {@code event_id} so the Kafka header, payload and
+     * idempotency checkpoint all agree.
+     */
+    public UUID enqueue(UUID eventId, UUID tenantId, OutboxEventType type, String aggregateType,
+                        String aggregateId, Object payload, String idempotencyKey) {
         if (type == null) {
             throw new IllegalArgumentException("Outbox event type is required");
         }
@@ -48,6 +58,9 @@ public class OutboxService {
             return null;
         }
         EventOutbox event = new EventOutbox();
+        if (eventId != null) {
+            event.id = eventId;
+        }
         event.tenantId = tenantId;
         event.eventType = type.wireName();
         event.aggregateType = aggregateType;

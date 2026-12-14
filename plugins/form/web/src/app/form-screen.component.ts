@@ -33,6 +33,7 @@ import {
   FormContainerType,
   FormDefinition,
   FormEntityMapping,
+  FormEntityWriteStatus,
   FormItem,
   FormItemType,
   FormLayoutConfig,
@@ -859,9 +860,18 @@ export class FormScreenComponent implements OnInit {
     if (!term) {
       return this.responses();
     }
-    return this.responses().filter((response) =>
-      Object.values(response).some((value) => String(value ?? '').toLowerCase().includes(term)),
-    );
+    return this.responses().filter((response) => {
+      const rawMatch = Object.values(response).some((value) =>
+        String(value ?? '').toLowerCase().includes(term),
+      );
+      if (rawMatch) {
+        return true;
+      }
+      const localizedStatus = this.i18n
+        .t(this.entityWriteStatusKey(response['entity_write_status']))
+        .toLowerCase();
+      return localizedStatus.includes(term);
+    });
   });
 
   readonly questionCount = computed(
@@ -2300,9 +2310,14 @@ export class FormScreenComponent implements OnInit {
     this.api.responses(form.id).subscribe({
       next: (result) => {
         this.responsesLoading.set(false);
-        this.responses.set((result.data?.items ?? []) as unknown as Record<string, unknown>[]);
-        if (!this.selectedResponse()) {
-          const first = this.responses()[0];
+        const items = (result.data?.items ?? []) as unknown as Record<string, unknown>[];
+        this.responses.set(items);
+        const currentSelectedId = this.selectedResponse()?.['id'];
+        if (currentSelectedId) {
+          const refreshed = items.find((item) => item['id'] === currentSelectedId);
+          this.selectedResponse.set(refreshed ?? items[0] ?? null);
+        } else {
+          const first = items[0];
           if (first) {
             this.selectedResponse.set(first);
           }
@@ -2576,15 +2591,53 @@ export class FormScreenComponent implements OnInit {
     }
   }
 
-  entityVariant(status: string | undefined): ColorVariant {
-    switch (status) {
+  normalizeEntityWriteStatus(status: unknown): FormEntityWriteStatus {
+    const normalized = String(status ?? '').trim().toUpperCase();
+    switch (normalized) {
+      case 'PENDING':
+      case 'OK':
+      case 'FAILED':
+      case 'SKIPPED':
+        return normalized;
+      default:
+        return 'UNKNOWN';
+    }
+  }
+
+  entityVariant(status: unknown): ColorVariant {
+    switch (this.normalizeEntityWriteStatus(status)) {
       case 'OK':
         return ColorVariant.SUCCESS;
+      case 'PENDING':
+        return ColorVariant.WARNING;
       case 'FAILED':
         return ColorVariant.DANGER;
+      case 'SKIPPED':
+      case 'UNKNOWN':
       default:
         return ColorVariant.DEFAULT;
     }
+  }
+
+  entityWriteStatusKey(status: unknown): string {
+    return `PLUGIN_FORM_ENTITY_WRITE_STATUS_${this.normalizeEntityWriteStatus(status)}`;
+  }
+
+  entityWriteStatusHintKey(status: unknown): string {
+    return `PLUGIN_FORM_ENTITY_WRITE_STATUS_${this.normalizeEntityWriteStatus(status)}_HINT`;
+  }
+
+  isEntityWritePending(status: unknown): boolean {
+    return this.normalizeEntityWriteStatus(status) === 'PENDING';
+  }
+
+  responseIdSlug(value: unknown): string {
+    const slug = String(value ?? '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return slug || 'unknown';
   }
 
   formatDate(value: unknown): string {

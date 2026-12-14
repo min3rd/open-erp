@@ -1,0 +1,330 @@
+===== W5-A Core boot 2026-12-14T10:32:06+07:00 protocol_retired=true proxy_retired=true =====
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 10:32:12,732 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:postgresql://127.0.0.1:5432/openerp_s21v11r2 (PostgreSQL 16.16)
+2026-12-14 10:32:13,118 INFO  [org.fly.cor.int.com.DbValidate] (main) Successfully validated 65 migrations (execution time 00:00.299s)
+2026-12-14 10:32:13,168 INFO  [org.fly.cor.int.com.DbMigrate] (main) Current version of schema "public": 11.0.4
+2026-12-14 10:32:13,169 WARN  [org.fly.cor.int.com.DbMigrate] (main) outOfOrder mode is active. Migration of schema "public" may not be reproducible.
+2026-12-14 10:32:13,185 INFO  [org.fly.cor.int.com.DbMigrate] (main) Schema "public" is up to date. No migration necessary.
+2026-12-14 10:32:14,333 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:32:14,471 INFO  [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-0) Started gRPC server on 0.0.0.0:19190 [TLS enabled: false]
+2026-12-14 10:32:14,731 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:32:14,732 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job registered (interval=60s)
+2026-12-14 10:32:15,335 DEBUG [com.vn9.ope.cor.reg.ApplicationIndexProducer] (main) Entity Registry: Jandex index built from file:/C:%5CUsers%5CMinh%5CAppData%5CLocal%5CTemp%5Cs21-w5a%5Ccore-app%5Capp%5Copenerp-backend-1.0.0-SNAPSHOT.jar (846 classes)
+2026-12-14 10:32:15,538 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core.CoreSampleRecord -> core_sample_records (postgres)
+2026-12-14 10:32:15,539 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.PasswordResetToken -> password_reset_tokens (postgres)
+2026-12-14 10:32:15,545 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Permission -> permissions (postgres)
+2026-12-14 10:32:15,547 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Role -> roles (postgres)
+2026-12-14 10:32:15,550 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RoleDataPolicy -> role_data_policies (postgres)
+2026-12-14 10:32:15,553 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RolePermission -> role_permissions (postgres)
+2026-12-14 10:32:15,557 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Tenant -> tenants (postgres)
+2026-12-14 10:32:15,560 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.User -> users (postgres)
+2026-12-14 10:32:15,562 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserCredential -> user_credentials (postgres)
+2026-12-14 10:32:15,563 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserProfile -> user_profiles (postgres)
+2026-12-14 10:32:15,567 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserRole -> user_roles (postgres)
+2026-12-14 10:32:15,569 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTenant -> user_tenants (postgres)
+2026-12-14 10:32:15,572 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTwoFactor -> user_two_factor (postgres)
+2026-12-14 10:32:15,573 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformAuditLog -> platform_audit_logs (postgres)
+2026-12-14 10:32:15,577 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformImpersonationLog -> platform_impersonation_logs (postgres)
+2026-12-14 10:32:15,580 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformSuperAdmin -> platform_super_admins (postgres)
+2026-12-14 10:32:15,580 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCatalog -> plugin_catalog (postgres)
+2026-12-14 10:32:15,583 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCredential -> plugin_credentials (postgres)
+2026-12-14 10:32:15,587 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginUiSlot -> plugin_ui_slots (postgres)
+2026-12-14 10:32:15,590 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginVersion -> plugin_versions (postgres)
+2026-12-14 10:32:15,592 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.TenantPlugin -> tenant_plugins (postgres)
+2026-12-14 10:32:15,849 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:32:15,893 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 10:32:16,926 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 00000000-0000-0000-0000-000000000001/catalog schema=tenant_00000000_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:17,087 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 00000000-0000-0000-0000-000000000001/catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:17,133 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 00000000-0000-0000-0000-000000000001/catalog schema=tenant_00000000_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:17,134 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-14 10:32:17,195 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_00000000_catalog
+2026-12-14 10:32:17,198 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 10:32:17,501 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/catalog schema=tenant_c35157ea_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:17,712 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:17,784 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/catalog schema=tenant_c35157ea_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:17,784 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.10 applied 0 migration(s) to tenant_c35157ea_catalog
+2026-12-14 10:32:17,810 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_c35157ea_catalog
+2026-12-14 10:32:18,081 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/form schema=tenant_c35157ea_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:18,244 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:18,298 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/form schema=tenant_c35157ea_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:18,299 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_c35157ea_form
+2026-12-14 10:32:18,328 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_c35157ea_form
+2026-12-14 10:32:18,520 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped org-structure/c35157ea-f508-48af-a431-de6b89fc5253: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 10:32:18,794 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/workflow schema=tenant_c35157ea_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:18,942 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:18,979 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/workflow schema=tenant_c35157ea_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:18,980 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_c35157ea_workflow
+2026-12-14 10:32:18,995 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_c35157ea_workflow
+2026-12-14 10:32:19,176 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/employee schema=tenant_c35157ea_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:19,290 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:19,324 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/employee schema=tenant_c35157ea_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:19,326 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 0 migration(s) to tenant_c35157ea_employee
+2026-12-14 10:32:19,346 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_c35157ea_employee
+2026-12-14 10:32:19,509 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/catalog schema=tenant_815326cf_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:19,709 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:19,745 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/catalog schema=tenant_815326cf_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:19,745 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_815326cf_catalog
+2026-12-14 10:32:19,760 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_815326cf_catalog
+2026-12-14 10:32:19,908 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped org-structure/815326cf-1a59-4c18-bb70-605399d6c6d8: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 10:32:20,107 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee schema=tenant_815326cf_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:20,215 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:20,249 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee schema=tenant_815326cf_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:20,250 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 0 migration(s) to tenant_815326cf_employee
+2026-12-14 10:32:20,268 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_815326cf_employee
+2026-12-14 10:32:20,427 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/form schema=tenant_815326cf_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:20,530 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:20,572 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/form schema=tenant_815326cf_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:20,572 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_815326cf_form
+2026-12-14 10:32:20,596 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_815326cf_form
+2026-12-14 10:32:20,836 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow schema=tenant_815326cf_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:20,954 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:20,994 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow schema=tenant_815326cf_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:20,994 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_815326cf_workflow
+2026-12-14 10:32:21,014 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_815326cf_workflow
+2026-12-14 10:32:21,189 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/attendance schema=tenant_815326cf_attendance: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:21,289 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/attendance: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:21,323 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/attendance schema=tenant_815326cf_attendance: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:21,325 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to tenant_815326cf_attendance
+2026-12-14 10:32:21,347 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=attendance schema=tenant_815326cf_attendance
+2026-12-14 10:32:21,509 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template schema=tenant_815326cf_document_template: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:21,587 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:21,613 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template schema=tenant_815326cf_document_template: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:21,613 ERROR [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migration failed plugin=document-template version=1.0.0 schema=tenant_815326cf_document_template code=PLUGIN_MIGRATION_CHECKSUM_MISMATCH: Migration was already applied with another checksum: 1.0.1
+2026-12-14 10:32:21,613 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped document-template/815326cf-1a59-4c18-bb70-605399d6c6d8: Migration was already applied with another checksum: 1.0.1
+2026-12-14 10:32:21,786 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification schema=tenant_815326cf_in_app_notification: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:21,891 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:21,920 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification schema=tenant_815326cf_in_app_notification: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:21,920 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: in-app-notification@1.0.10 applied 0 migration(s) to tenant_815326cf_in_app_notification
+2026-12-14 10:32:21,920 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=in-app-notification schema=tenant_815326cf_in_app_notification
+2026-12-14 10:32:22,052 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/office-webapp schema=tenant_815326cf_office_webapp: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:22,134 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/office-webapp: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:22,161 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/office-webapp schema=tenant_815326cf_office_webapp: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:32:22,161 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: office-webapp@1.0.0 applied 0 migration(s) to tenant_815326cf_office_webapp
+2026-12-14 10:32:22,173 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=office-webapp schema=tenant_815326cf_office_webapp
+2026-12-14 10:32:22,184 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job registered (interval=10s)
+2026-12-14 10:32:22,189 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:32:22,189 INFO  [com.vn9.ope.mod.pla.ser.AuditMaintenanceJob] (main) Audit partition/retention timers registered
+2026-12-14 10:32:22,189 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:32:22,189 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:32:22,296 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:32:22,322 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (main) Plugin DB settings job registered (interval=10s)
+2026-12-14 10:32:22,331 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:32:22,366 INFO  [io.quarkus] (main) openerp-backend 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.15.1) started in 16.161s. Listening on: http://0.0.0.0:18188
+2026-12-14 10:32:22,366 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 10:32:22,366 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, flyway, grpc-server, hibernate-orm, hibernate-orm-panache, hibernate-validator, jdbc-postgresql, kafka-client, mailer, micrometer, narayana-jta, opentelemetry, qute, redis-client, rest, rest-jackson, security, smallrye-context-propagation, smallrye-health, smallrye-jwt, smallrye-openapi, swagger-ui, vertx]
+2026-12-14 10:32:22,964 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=ENTITY_WRITE_PROXY_RETIRED, status=410, message=Entity write proxy is retired; use the form.entity.write.requested event
+2026-12-14 10:32:42,673 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (executor-thread-1) plugin-data gRPC failure: PLUGIN_DATA_SERVICE_TOKEN_WRONG_AUDIENCE
+2026-12-14 10:32:54,364 WARN  [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (executor-thread-1) PLUGIN_DATA_PROTOCOL_RETIRED tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=employee
+2026-12-14 10:32:54,367 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (executor-thread-1) plugin-data gRPC failure: PLUGIN_DATA_PROTOCOL_RETIRED
+2026-12-14 10:32:32,432 INFO  [io.quarkus] (main) Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+2026-12-14 10:32:42,701 WARN  [com.vn9.ope.plu.sdk.dat.PluginDataGatewayTransport] (executor-thread-1) Plugin data gateway call failed query=employee.list status=PERMISSION_DENIED code=PLUGIN_DATA_SERVICE_TOKEN_WRONG_AUDIENCE
+2026-12-14 10:32:54,372 WARN  [com.vn9.ope.plu.sdk.dat.PluginDataGatewayTransport] (executor-thread-1) Plugin data gateway call failed query=employee.list status=FAILED_PRECONDITION code=PLUGIN_DATA_PROTOCOL_RETIRED
+===== W5-A Core boot 2026-12-14T10:33:03+07:00 protocol_retired=false proxy_retired=false =====
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 10:33:10,920 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:postgresql://127.0.0.1:5432/openerp_s21v11r2 (PostgreSQL 16.16)
+2026-12-14 10:33:11,268 INFO  [org.fly.cor.int.com.DbValidate] (main) Successfully validated 65 migrations (execution time 00:00.239s)
+2026-12-14 10:33:11,320 INFO  [org.fly.cor.int.com.DbMigrate] (main) Current version of schema "public": 11.0.4
+2026-12-14 10:33:11,321 WARN  [org.fly.cor.int.com.DbMigrate] (main) outOfOrder mode is active. Migration of schema "public" may not be reproducible.
+2026-12-14 10:33:11,328 INFO  [org.fly.cor.int.com.DbMigrate] (main) Schema "public" is up to date. No migration necessary.
+2026-12-14 10:33:12,697 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 10:33:12,820 INFO  [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-0) Started gRPC server on 0.0.0.0:19190 [TLS enabled: false]
+2026-12-14 10:33:13,054 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 10:33:13,056 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job registered (interval=60s)
+2026-12-14 10:33:13,680 DEBUG [com.vn9.ope.cor.reg.ApplicationIndexProducer] (main) Entity Registry: Jandex index built from file:/C:%5CUsers%5CMinh%5CAppData%5CLocal%5CTemp%5Cs21-w5a%5Ccore-app%5Capp%5Copenerp-backend-1.0.0-SNAPSHOT.jar (846 classes)
+2026-12-14 10:33:13,897 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core.CoreSampleRecord -> core_sample_records (postgres)
+2026-12-14 10:33:13,902 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.PasswordResetToken -> password_reset_tokens (postgres)
+2026-12-14 10:33:13,905 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Permission -> permissions (postgres)
+2026-12-14 10:33:13,908 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Role -> roles (postgres)
+2026-12-14 10:33:13,912 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RoleDataPolicy -> role_data_policies (postgres)
+2026-12-14 10:33:13,915 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RolePermission -> role_permissions (postgres)
+2026-12-14 10:33:13,918 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Tenant -> tenants (postgres)
+2026-12-14 10:33:13,921 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.User -> users (postgres)
+2026-12-14 10:33:13,923 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserCredential -> user_credentials (postgres)
+2026-12-14 10:33:13,926 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserProfile -> user_profiles (postgres)
+2026-12-14 10:33:13,930 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserRole -> user_roles (postgres)
+2026-12-14 10:33:13,932 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTenant -> user_tenants (postgres)
+2026-12-14 10:33:13,935 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTwoFactor -> user_two_factor (postgres)
+2026-12-14 10:33:13,938 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformAuditLog -> platform_audit_logs (postgres)
+2026-12-14 10:33:13,939 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformImpersonationLog -> platform_impersonation_logs (postgres)
+2026-12-14 10:33:13,943 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformSuperAdmin -> platform_super_admins (postgres)
+2026-12-14 10:33:13,944 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCatalog -> plugin_catalog (postgres)
+2026-12-14 10:33:13,948 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCredential -> plugin_credentials (postgres)
+2026-12-14 10:33:13,950 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginUiSlot -> plugin_ui_slots (postgres)
+2026-12-14 10:33:13,953 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginVersion -> plugin_versions (postgres)
+2026-12-14 10:33:13,956 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.TenantPlugin -> tenant_plugins (postgres)
+2026-12-14 10:33:14,205 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 10:33:14,262 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 10:33:15,552 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 00000000-0000-0000-0000-000000000001/catalog schema=tenant_00000000_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:15,892 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 00000000-0000-0000-0000-000000000001/catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:15,991 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 00000000-0000-0000-0000-000000000001/catalog schema=tenant_00000000_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:15,992 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-14 10:33:16,122 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_00000000_catalog
+2026-12-14 10:33:16,125 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 10:33:16,603 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/catalog schema=tenant_c35157ea_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:16,785 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:16,852 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/catalog schema=tenant_c35157ea_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:16,852 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.10 applied 0 migration(s) to tenant_c35157ea_catalog
+2026-12-14 10:33:16,881 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_c35157ea_catalog
+2026-12-14 10:33:17,172 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/form schema=tenant_c35157ea_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:17,327 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:17,378 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/form schema=tenant_c35157ea_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:17,378 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_c35157ea_form
+2026-12-14 10:33:17,405 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_c35157ea_form
+2026-12-14 10:33:17,601 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped org-structure/c35157ea-f508-48af-a431-de6b89fc5253: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 10:33:17,976 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/workflow schema=tenant_c35157ea_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:18,187 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:18,246 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/workflow schema=tenant_c35157ea_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:18,246 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_c35157ea_workflow
+2026-12-14 10:33:18,280 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_c35157ea_workflow
+2026-12-14 10:33:18,747 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/employee schema=tenant_c35157ea_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:19,012 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:19,109 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/employee schema=tenant_c35157ea_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:19,109 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 0 migration(s) to tenant_c35157ea_employee
+2026-12-14 10:33:19,151 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_c35157ea_employee
+2026-12-14 10:33:19,611 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/catalog schema=tenant_815326cf_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:19,866 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:19,940 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/catalog schema=tenant_815326cf_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:19,940 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_815326cf_catalog
+2026-12-14 10:33:19,972 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_815326cf_catalog
+2026-12-14 10:33:20,266 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped org-structure/815326cf-1a59-4c18-bb70-605399d6c6d8: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 10:33:20,891 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee schema=tenant_815326cf_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:21,217 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:21,288 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee schema=tenant_815326cf_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:21,289 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 0 migration(s) to tenant_815326cf_employee
+2026-12-14 10:33:21,317 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_815326cf_employee
+2026-12-14 10:33:21,646 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/form schema=tenant_815326cf_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:21,917 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:21,980 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/form schema=tenant_815326cf_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:21,981 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_815326cf_form
+2026-12-14 10:33:22,008 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_815326cf_form
+2026-12-14 10:33:22,324 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow schema=tenant_815326cf_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:22,566 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:22,626 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow schema=tenant_815326cf_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:22,626 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_815326cf_workflow
+2026-12-14 10:33:22,656 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_815326cf_workflow
+2026-12-14 10:33:22,990 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/attendance schema=tenant_815326cf_attendance: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:23,229 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/attendance: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:23,315 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/attendance schema=tenant_815326cf_attendance: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:23,315 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to tenant_815326cf_attendance
+2026-12-14 10:33:23,363 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=attendance schema=tenant_815326cf_attendance
+2026-12-14 10:33:23,718 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template schema=tenant_815326cf_document_template: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:23,911 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:23,997 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template schema=tenant_815326cf_document_template: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:23,998 ERROR [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migration failed plugin=document-template version=1.0.0 schema=tenant_815326cf_document_template code=PLUGIN_MIGRATION_CHECKSUM_MISMATCH: Migration was already applied with another checksum: 1.0.1
+2026-12-14 10:33:23,998 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped document-template/815326cf-1a59-4c18-bb70-605399d6c6d8: Migration was already applied with another checksum: 1.0.1
+2026-12-14 10:33:26,591 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification schema=tenant_815326cf_in_app_notification: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:26,856 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:26,942 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification schema=tenant_815326cf_in_app_notification: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:26,942 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: in-app-notification@1.0.10 applied 0 migration(s) to tenant_815326cf_in_app_notification
+2026-12-14 10:33:26,973 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=in-app-notification schema=tenant_815326cf_in_app_notification
+2026-12-14 10:33:27,308 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/office-webapp schema=tenant_815326cf_office_webapp: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:27,629 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/office-webapp: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:28,088 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/office-webapp schema=tenant_815326cf_office_webapp: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 10:33:28,089 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: office-webapp@1.0.0 applied 0 migration(s) to tenant_815326cf_office_webapp
+2026-12-14 10:33:28,206 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=office-webapp schema=tenant_815326cf_office_webapp
+2026-12-14 10:33:28,234 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job registered (interval=10s)
+2026-12-14 10:33:28,241 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 10:33:28,251 INFO  [com.vn9.ope.mod.pla.ser.AuditMaintenanceJob] (main) Audit partition/retention timers registered
+2026-12-14 10:33:28,253 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 10:33:28,257 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 10:33:28,661 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 10:33:28,745 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (main) Plugin DB settings job registered (interval=10s)
+2026-12-14 10:33:28,831 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 10:33:28,838 INFO  [io.quarkus] (main) openerp-backend 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.15.1) started in 24.926s. Listening on: http://0.0.0.0:18188
+2026-12-14 10:33:28,839 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 10:33:28,839 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, flyway, grpc-server, hibernate-orm, hibernate-orm-panache, hibernate-validator, jdbc-postgresql, kafka-client, mailer, micrometer, narayana-jta, opentelemetry, qute, redis-client, rest, rest-jackson, security, smallrye-context-propagation, smallrye-health, smallrye-jwt, smallrye-openapi, swagger-ui, vertx]
+2026-12-14 10:33:31,574 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=ENTITY_TARGET_NOT_TENANT_SCOPED, status=400, message=Cross-plugin writes are only allowed for TENANT-scoped entities
+2026-12-14 10:33:55,075 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (executor-thread-2) Plugin data descriptors: loaded 65 queries for employee@1.2.2
+2026-12-14 10:33:55,121 INFO  [io.ope.api.GlobalOpenTelemetry] (executor-thread-2) AutoConfiguredOpenTelemetrySdk found on classpath but automatic configuration is disabled. To enable, run your JVM with -Dotel.java.global-autoconfigure.enabled=true
+2026-12-14 10:33:55,157 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataExecutor] (executor-thread-2) plugin-data READ employee tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 query=employee.list rows=1 total=1 durationMs=20 requestId=5407914f-5c92-4dce-b0b1-52050b1fdfc2 trace_id=00000000000000000000000000000000
+
+## Retirement switch results (appended by developer)
+proxy_retired=true  -> POST /api/v1/internal/entity-write/employee = 410 ENTITY_WRITE_PROXY_RETIRED (4-part error envelope)
+protocol_retired=true -> employee GATEWAY read -> gRPC status=FAILED_PRECONDITION code=PLUGIN_DATA_PROTOCOL_RETIRED; HTTP 500 PLUGIN_DATA_PROTOCOL_RETIRED
+rollback proxy_retired=false  -> same POST = 400 ENTITY_TARGET_NOT_TENANT_SCOPED (route active again, not 410)
+rollback protocol_retired=false -> employee GATEWAY read = 200 EMPLOYEE_LIST_SUCCESS
+Default remains false; flags only enabled for the drill window.

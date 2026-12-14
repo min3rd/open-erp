@@ -1,0 +1,114 @@
+===== W5-A plugin boot 2026-12-14T10:27:44+07:00 plugin=employee mode=DIRECT port=18203 =====
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 10:27:47,070 INFO  [io.quarkus] (main) plugin-employee 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 1.738s. Listening on: http://0.0.0.0:18203
+2026-12-14 10:27:47,077 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 10:27:47,077 INFO  [io.quarkus] (main) Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+2026-12-14 10:28:01,741 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-employee-primary - Starting...
+2026-12-14 10:28:02,256 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-employee-primary - Start completed.
+2026-12-14 10:28:02,366 INFO  [com.vn9.ope.plu.sdk.dat.PluginDbConnectionManager] (executor-thread-1) Plugin DB pool created tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=employee generation=1
+
+## DIRECT runtime proof (phase 3) started_at=2026-12-14T03:30:07.401Z
+plugin	http	code	items	elapsed_ms
+===== W5-A plugin boot 2026-12-14T10:30:07+07:00 plugin=catalog mode=DIRECT port=18201 =====
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 10:30:14,708 INFO  [com.vn9.ope.plu.cat.ser.CatalogAdminUnitSeeder] (main) Catalog admin-unit seed skipped: shared runtime container is bootstrapped per tenant
+2026-12-14 10:30:14,721 WARN  [com.vn9.ope.plu.cat.ser.CatalogTenantSeeder] (main) Catalog tenant seeder skipped: TENANT_ID is not set
+2026-12-14 10:30:14,985 INFO  [io.quarkus] (main) plugin-catalog 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 5.361s. Listening on: http://0.0.0.0:18201
+2026-12-14 10:30:14,986 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 10:30:14,986 INFO  [io.quarkus] (main) Installed features: [cdi, redis-client, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+2026-12-14 10:30:20,159 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-catalog-primary - Starting...
+2026-12-14 10:30:20,608 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-catalog-primary - Start completed.
+2026-12-14 10:30:20,760 INFO  [com.vn9.ope.plu.sdk.dat.PluginDbConnectionManager] (executor-thread-1) Plugin DB pool created tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=catalog generation=1
+catalog	200	CATALOG_LOOKUP_TYPES_SUCCESS	12	14935
+===== W5-A plugin boot 2026-12-14T10:30:22+07:00 plugin=org-structure mode=DIRECT port=18202 =====
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 10:30:26,711 INFO  [io.quarkus] (main) plugin-organization 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 3.787s. Listening on: http://0.0.0.0:18202
+2026-12-14 10:30:26,719 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 10:30:26,719 INFO  [io.quarkus] (main) Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+2026-12-14 10:30:30,110 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-org-structure-primary - Starting...
+2026-12-14 10:30:30,510 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-org-structure-primary - Start completed.
+2026-12-14 10:30:31,531 INFO  [com.vn9.ope.plu.sdk.dat.PluginDbConnectionManager] (executor-thread-1) Plugin DB pool created tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=org-structure generation=1
+org-structure	200	ORGANIZATION_BRANCH_LIST_SUCCESS	0	12043
+===== W5-A plugin boot 2026-12-14T10:30:36+07:00 plugin=form mode=DIRECT port=18204 =====
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 10:30:40,713 WARN  [io.qua.config] (main) Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+2026-12-14 10:30:47,004 INFO  [io.quarkus] (main) plugin-form 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 8.450s. Listening on: http://0.0.0.0:18204
+2026-12-14 10:30:47,005 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 10:30:47,005 INFO  [io.quarkus] (main) Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+2026-12-14 10:30:50,058 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-form-primary - Starting...
+2026-12-14 10:30:50,447 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-form-primary - Start completed.
+2026-12-14 10:30:50,748 INFO  [com.vn9.ope.plu.sdk.dat.PluginDbConnectionManager] (executor-thread-1) Plugin DB pool created tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=form generation=1
+form	200	FORM_LIST_SUCCESS	0	17758
+===== W5-A plugin boot 2026-12-14T10:30:52+07:00 plugin=workflow mode=DIRECT port=18205 =====
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 10:30:53,568 WARN  [io.qua.config] (main) Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+2026-12-14 10:30:55,862 INFO  [io.qua.sch.run.SimpleScheduler] (main) No scheduled business methods found - Simple scheduler will not be started
+2026-12-14 10:30:56,188 INFO  [io.quarkus] (main) plugin-workflow 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 3.507s. Listening on: http://0.0.0.0:18205
+2026-12-14 10:30:56,189 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 10:30:56,189 INFO  [io.quarkus] (main) Installed features: [cdi, rest, rest-jackson, scheduler, smallrye-context-propagation, smallrye-health, vertx]
+2026-12-14 10:30:58,400 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-workflow-primary - Starting...
+2026-12-14 10:30:58,805 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-workflow-primary - Start completed.
+2026-12-14 10:30:58,961 INFO  [com.vn9.ope.plu.sdk.dat.PluginDbConnectionManager] (executor-thread-1) Plugin DB pool created tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=workflow generation=1
+workflow	200	WORKFLOW_DEFINITION_LIST_SUCCESS	0	8059
+===== W5-A plugin boot 2026-12-14T10:31:00+07:00 plugin=attendance mode=DIRECT port=18206 =====
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 10:31:04,179 WARN  [io.qua.config] (main) Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+2026-12-14 10:31:09,034 INFO  [io.quarkus] (main) plugin-attendance 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 7.620s. Listening on: http://0.0.0.0:18206
+2026-12-14 10:31:09,035 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 10:31:09,035 INFO  [io.quarkus] (main) Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+2026-12-14 10:31:11,658 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-attendance-primary - Starting...
+2026-12-14 10:31:12,409 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-attendance-primary - Start completed.
+2026-12-14 10:31:12,508 INFO  [com.vn9.ope.plu.sdk.dat.PluginDbConnectionManager] (executor-thread-1) Plugin DB pool created tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=attendance generation=1
+attendance	200	ATTENDANCE_RECORD_LIST_SUCCESS	0	13491
+===== W5-A plugin boot 2026-12-14T10:31:13+07:00 plugin=document-template mode=DIRECT port=18207 =====
+2026-12-14 10:31:23,679 INFO  [io.quarkus] (main) plugin-document-template 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 9.092s. Listening on: http://0.0.0.0:18207
+2026-12-14 10:31:23,688 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 10:31:23,688 INFO  [io.quarkus] (main) Installed features: [cdi, mailer, qute, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+2026-12-14 10:31:26,333 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-document-template-primary - Starting...
+2026-12-14 10:31:27,022 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-document-template-primary - Start completed.
+2026-12-14 10:31:27,181 INFO  [com.vn9.ope.plu.sdk.dat.PluginDbConnectionManager] (executor-thread-1) Plugin DB pool created tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=document-template generation=1
+document-template	200	DOCTPL_TEMPLATE_LIST_SUCCESS	0	14726
+===== W5-A plugin boot 2026-12-14T10:31:28+07:00 plugin=in-app-notification mode=DIRECT port=18208 =====
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 10:31:30,229 WARN  [io.qua.config] (main) Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+2026-12-14 10:31:32,772 INFO  [io.quarkus] (main) plugin-in-app-notification 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 3.374s. Listening on: http://0.0.0.0:18208
+2026-12-14 10:31:32,773 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 10:31:32,773 INFO  [io.quarkus] (main) Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+2026-12-14 10:31:37,710 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-in-app-notification-primary - Starting...
+2026-12-14 10:31:38,206 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-in-app-notification-primary - Start completed.
+2026-12-14 10:31:38,631 INFO  [com.vn9.ope.plu.sdk.dat.PluginDbConnectionManager] (executor-thread-1) Plugin DB pool created tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=in-app-notification generation=1
+in-app-notification	200	IN_APP_NOTIFICATION_LIST_SUCCESS	0	11395
+===== W5-A plugin boot 2026-12-14T10:31:40+07:00 plugin=office-webapp mode=DIRECT port=18209 =====
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 10:31:44,367 INFO  [io.quarkus] (main) plugin-office-webapp 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 3.146s. Listening on: http://0.0.0.0:18209
+2026-12-14 10:31:44,376 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 10:31:44,376 INFO  [io.quarkus] (main) Installed features: [cdi, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+2026-12-14 10:31:45,982 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-office-webapp-primary - Starting...
+2026-12-14 10:31:46,241 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-office-webapp-primary - Start completed.
+2026-12-14 10:31:46,333 INFO  [com.vn9.ope.plu.sdk.dat.PluginDbConnectionManager] (executor-thread-1) Plugin DB pool created tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=office-webapp generation=1
+office-webapp	200	OFFICE_DOCUMENTS_FETCH_SUCCESS	4	7511
+## DIRECT runtime proof finished_at=2026-12-14T03:31:47.395Z

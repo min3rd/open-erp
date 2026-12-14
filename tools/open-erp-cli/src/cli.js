@@ -6,7 +6,9 @@ import { validateCommand } from './commands/validate.js';
 import { packageCommand } from './commands/package.js';
 import { devCommand, inspectCommand, linkCommand } from './commands/misc.js';
 import { publishCommand } from './commands/publish.js';
+import { rolloutCommand } from './commands/rollout.js';
 import { upgradeCommand } from './commands/upgrade.js';
+import { checksumCommand } from './commands/checksum.js';
 
 const PACKAGE = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
@@ -25,7 +27,9 @@ Commands:
   generate menu          Register a standalone screen (menu + route)
   generate ui-contribution  Register an embedded UI slot contribution
   validate               Validate offline + --core-url registry/slot lookups
-  upgrade                Check or apply template 2.0 metadata upgrades
+  checksum               Compute or update normalized migration SHA-256 checksums
+  upgrade                Check or apply template metadata upgrades (schema 2.1)
+  rollout                Preflight GATEWAY/SHADOW_READ/DIRECT rollout (SOL §8)
   package                Build backend/web artifacts + SHA-256 checksums
   publish                Upload bundle/image to the registry and print a registration payload
   link                   Add the plugin repo as a git submodule
@@ -37,6 +41,9 @@ Examples:
   npx @open-erp/cli generate entity --name Invoice --fields "code:string:required+unique,total:decimal"
   npx @open-erp/cli generate ui-contribution --slot core.dashboard.widgets --render-mode web-component
   npx @open-erp/cli package --with-web
+  npx @open-erp/cli checksum migrations/V1.0.0__init.sql
+  npx @open-erp/cli checksum --update
+  npx @open-erp/cli rollout --dir plugins/catalog --mode SHADOW_READ --evidence evidence.json
   npx @open-erp/cli publish --source bundle --registry http://localhost:8088 --credential OPENERP_TOKEN
   npx @open-erp/cli dev --core-url http://localhost:8088
 `;
@@ -71,8 +78,12 @@ export async function run(argv) {
       return generateCommand(flags);
     case 'validate':
       return validateCommand(flags);
+    case 'checksum':
+      return checksumCommand(flags);
     case 'upgrade':
       return upgradeCommand(flags);
+    case 'rollout':
+      return rolloutCommand(flags);
     case 'package':
       return packageCommand(flags);
     case 'publish':

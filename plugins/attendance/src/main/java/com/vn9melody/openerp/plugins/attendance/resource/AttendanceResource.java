@@ -13,6 +13,7 @@ import com.vn9melody.openerp.plugins.attendance.dto.AttendanceDtos.*;
 import com.vn9melody.openerp.plugins.attendance.model.LogSource;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceLogService;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceRecordMapper;
+import com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder;
 import com.vn9melody.openerp.plugins.attendance.service.KioskSecurityService;
 import com.vn9melody.openerp.plugins.attendance.service.PluginDataPager;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -83,7 +84,7 @@ public class AttendanceResource {
                 ? lastLog : null;
 
         Map<UUID, Map<String, Object>> shifts = new LinkedHashMap<>();
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.shift.list",
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.shift.list",
                 Map.of("is_active", true), 100)) {
             if (row.get("id") != null) {
                 shifts.put(UUID.fromString(row.get("id").toString()), row);
@@ -93,7 +94,7 @@ public class AttendanceResource {
         LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
         LocalDate sunday = monday.plusDays(6);
         Map<String, Map<String, Object>> recordsByDate = new LinkedHashMap<>();
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.record.list_range",
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.record.list_range",
                 Map.of("employee_id", employeeId.toString(), "from", monday.toString(), "to", sunday.toString()),
                 1000)) {
             if (row.get("work_date") != null) {
@@ -154,7 +155,7 @@ public class AttendanceResource {
     }
 
     private UUID assignedShift(UUID employeeId, LocalDate date) {
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.assignment.list_by_date",
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.assignment.list_by_date",
                 Map.of("work_date", date.toString()), 500)) {
             if (row.get("employee_id") != null && employeeId.toString().equals(row.get("employee_id").toString())
                     && row.get("shift_definition_id") != null) {
@@ -178,7 +179,9 @@ public class AttendanceResource {
         params.put("employee_id", employeeId);
         params.put("kiosk_pin_hash", kioskSecurityService.hashPin(pin));
         params.put("kiosk_pin_updated_at", java.time.Instant.now());
-        client.write("attendance.employee_ref.set_kiosk_pin", params);
+        client.write("attendance.employee_ref.set_kiosk_pin",
+                AttendanceSqlBuilder.buildOrNull("attendance.employee_ref.set_kiosk_pin", params, tenantContext),
+                params);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("employee_id", employeeId);
         result.put("updated_at", java.time.Instant.now().toString());
@@ -226,7 +229,7 @@ public class AttendanceResource {
                 ? LocalDate.parse(toStr) : from.withDayOfMonth(from.lengthOfMonth());
 
         Map<UUID, String> shiftNames = new LinkedHashMap<>();
-        for (Map<String, Object> shift : PluginDataPager.listAll(client, "attendance.shift.list",
+        for (Map<String, Object> shift : PluginDataPager.listAll(client, tenantContext, "attendance.shift.list",
                 Map.of("is_active", true), 100)) {
             if (shift.get("id") != null) {
                 shiftNames.put(UUID.fromString(shift.get("id").toString()),
@@ -236,7 +239,7 @@ public class AttendanceResource {
 
         List<ShiftAssignmentDto> assignments = new ArrayList<>();
         for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
-            for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.assignment.list_by_date",
+            for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.assignment.list_by_date",
                     Map.of("work_date", date.toString()), 500)) {
                 if (row.get("employee_id") == null
                         || !employeeId.toString().equals(row.get("employee_id").toString())) {
@@ -281,8 +284,10 @@ public class AttendanceResource {
 
         Map<UUID, Map<String, Object>> employees = new LinkedHashMap<>();
         try {
+            Map<String, Object> refParams = Map.of("employee_id", employeeId.toString());
             PluginQueryResult ref = client.query("attendance.employee_ref.get_by_id",
-                    Map.of("employee_id", employeeId.toString()));
+                    AttendanceSqlBuilder.buildOrNull("attendance.employee_ref.get_by_id", refParams, tenantContext),
+                    refParams);
             if (!ref.rows().isEmpty()) {
                 employees.put(employeeId, ref.rows().get(0));
             }
@@ -291,7 +296,7 @@ public class AttendanceResource {
         }
 
         List<AttendanceRecordDto> records = new ArrayList<>();
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.record.list_range",
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.record.list_range",
                 Map.of("employee_id", employeeId.toString(), "from", from.toString(), "to", to.toString()),
                 1000)) {
             records.add(AttendanceRecordMapper.map(row, employees));
@@ -310,8 +315,10 @@ public class AttendanceResource {
         }
 
         try {
+            Map<String, Object> userParams = Map.of("user_id", userId.toString());
             PluginQueryResult res = client.query("attendance.employee_ref.get_by_user_id",
-                    Map.of("user_id", userId.toString()));
+                    AttendanceSqlBuilder.buildOrNull("attendance.employee_ref.get_by_user_id", userParams, tenantContext),
+                    userParams);
             if (!res.rows().isEmpty()) {
                 Object val = res.rows().get(0).get("employee_id");
                 if (val != null) {

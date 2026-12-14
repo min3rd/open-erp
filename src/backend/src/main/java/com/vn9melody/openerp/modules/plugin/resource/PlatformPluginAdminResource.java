@@ -1,5 +1,6 @@
 package com.vn9melody.openerp.modules.plugin.resource;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.vn9melody.openerp.core.api.ApiException;
 import com.vn9melody.openerp.core.api.ApiResponse;
 import com.vn9melody.openerp.core.enums.PlatformAdminRole;
@@ -13,6 +14,7 @@ import com.vn9melody.openerp.modules.plugin.service.PluginAdminService;
 import com.vn9melody.openerp.modules.plugin.service.PluginArtifactUploadService;
 import com.vn9melody.openerp.modules.plugin.service.PluginBulkApplyService;
 import com.vn9melody.openerp.modules.plugin.service.PluginBundleImageService;
+import com.vn9melody.openerp.modules.plugin.service.PluginFanoutService;
 import com.vn9melody.openerp.modules.plugin.service.PluginLifecycleService;
 import io.vertx.core.http.HttpServerRequest;
 import jakarta.inject.Inject;
@@ -61,6 +63,9 @@ public class PlatformPluginAdminResource extends BasePlatformResource {
 
     @Inject
     PluginLifecycleService lifecycleService;
+
+    @Inject
+    PluginFanoutService fanoutService;
 
     @Context
     ContainerRequestContext requestContext;
@@ -322,6 +327,32 @@ public class PlatformPluginAdminResource extends BasePlatformResource {
                 actor.userId);
         return Response.ok(ApiResponse.success(PluginErrorCode.PLUGIN_ROLLBACK_SUCCESS,
                 "Rollback processed on behalf of tenant.", status)).build();
+    }
+
+    /**
+     * BUG-327: the catalog fan-out used to be a separate root resource with
+     * the literal class path {@code /api/v1/platform/plugins/catalog}. JAX-RS
+     * picks the longest class-level path and never falls back (BUG-115), so
+     * that literal shadowed every {@code /api/v1/platform/plugins/{pluginKey}}
+     * route for {@code pluginKey=catalog} (mode API, credentials, detail,
+     * installations). The endpoints now live here as literal subpaths of the
+     * resource that owns {@code /api/v1/platform/plugins}; URLs are unchanged.
+     */
+    @POST
+    @Path("/catalog/fanout")
+    public Response fanoutCatalog() {
+        return Response.ok(ApiResponse.success(PluginErrorCode.PLUGIN_CATALOG_FANOUT_SUCCESS,
+                "Catalog system data fan-out completed.", fanoutService.fanoutCatalog())).build();
+    }
+
+    @POST
+    @Path("/catalog/tenants/{tenantId}/sync")
+    public Response syncTenantCatalog(@PathParam("tenantId") UUID tenantId, JsonNode body) {
+        String code = body == null ? "" : body.path("code").asText("");
+        JsonNode conflicts = body == null ? null : body.path("conflicts");
+        return Response.ok(ApiResponse.success(PluginErrorCode.PLUGIN_CATALOG_FANOUT_SUCCESS,
+                "Tenant catalog sync completed.",
+                fanoutService.syncTenantCatalog(tenantId, code, conflicts))).build();
     }
 
     private FormValue firstPart(MultipartFormDataInput input) {

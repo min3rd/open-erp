@@ -1,0 +1,66 @@
+# S21-021 mode API rollout — 2026-12-09T07:56:08+07:00
+# base=http://127.0.0.1:18088 tenant=815326cf-1a59-4c18-bb70-605399d6c6d8
+== plugin=catalog
+  mode=SHADOW_READ http=404 code=NOT_FOUND check= current_mode=
+  issue http=503 code=PLUGIN_DB_LOG_SETTINGS_PENDING check= role=
+  issue http=200 code=PLUGIN_DB_CONNECTION_ISSUED check= role=
+  mode=SHADOW_READ http=404 code=NOT_FOUND check= current_mode=
+  mode=DIRECT http=404 code=NOT_FOUND check= current_mode=
+  mode=GATEWAY http=404 code=NOT_FOUND check= current_mode=
+== plugin=attendance
+  mode=SHADOW_READ http=409 code=PLUGIN_DB_PREFLIGHT_FAILED check=CREDENTIAL_BINDING_APPLIED current_mode=
+  issue http=503 code=PLUGIN_DB_LOG_SETTINGS_PENDING check= role=
+  issue http=200 code=PLUGIN_DB_CONNECTION_ISSUED check= role=
+  mode=SHADOW_READ http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=SHADOW_READ
+  mode=DIRECT http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=DIRECT
+  mode=GATEWAY http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=GATEWAY
+== plugin=employee
+  mode=SHADOW_READ http=409 code=PLUGIN_DB_PREFLIGHT_FAILED check=CREDENTIAL_BINDING_APPLIED current_mode=
+  issue http=503 code=PLUGIN_DB_LOG_SETTINGS_PENDING check= role=
+  issue http=200 code=PLUGIN_DB_CONNECTION_ISSUED check= role=
+  mode=SHADOW_READ http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=SHADOW_READ
+  mode=DIRECT http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=DIRECT
+  mode=GATEWAY http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=GATEWAY
+== plugin=form
+  mode=SHADOW_READ http=409 code=PLUGIN_DB_PREFLIGHT_FAILED check=CREDENTIAL_BINDING_APPLIED current_mode=
+  issue http=503 code=PLUGIN_DB_LOG_SETTINGS_PENDING check= role=
+  issue http=200 code=PLUGIN_DB_CONNECTION_ISSUED check= role=
+  mode=SHADOW_READ http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=SHADOW_READ
+  mode=DIRECT http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=DIRECT
+  mode=GATEWAY http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=GATEWAY
+== plugin=workflow
+  mode=SHADOW_READ http=409 code=PLUGIN_DB_PREFLIGHT_FAILED check=CREDENTIAL_BINDING_APPLIED current_mode=
+  issue http=503 code=PLUGIN_DB_LOG_SETTINGS_PENDING check= role=
+  issue http=200 code=PLUGIN_DB_CONNECTION_ISSUED check= role=
+  mode=SHADOW_READ http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=SHADOW_READ
+  mode=DIRECT http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=DIRECT
+  mode=GATEWAY http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=GATEWAY
+== plugin=document-template
+  mode=SHADOW_READ http=409 code=PLUGIN_DB_PREFLIGHT_FAILED check=CREDENTIAL_BINDING_APPLIED current_mode=
+  issue http=503 code=PLUGIN_DB_LOG_SETTINGS_PENDING check= role=
+  issue http=200 code=PLUGIN_DB_CONNECTION_ISSUED check= role=
+  mode=SHADOW_READ http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=SHADOW_READ
+  mode=DIRECT http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=DIRECT
+  mode=GATEWAY http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=GATEWAY
+== plugin=in-app-notification
+  mode=SHADOW_READ http=409 code=PLUGIN_DB_PREFLIGHT_FAILED check=CREDENTIAL_BINDING_APPLIED current_mode=
+  issue http=503 code=PLUGIN_DB_LOG_SETTINGS_PENDING check= role=
+  issue http=200 code=PLUGIN_DB_CONNECTION_ISSUED check= role=
+  mode=SHADOW_READ http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=SHADOW_READ
+  mode=DIRECT http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=DIRECT
+  mode=GATEWAY http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=GATEWAY
+== plugin=office-webapp
+  mode=SHADOW_READ http=409 code=PLUGIN_DB_PREFLIGHT_FAILED check=CREDENTIAL_BINDING_APPLIED current_mode=
+  issue http=503 code=PLUGIN_DB_LOG_SETTINGS_PENDING check= role=
+  issue http=200 code=PLUGIN_DB_CONNECTION_ISSUED check= role=
+  mode=SHADOW_READ http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=SHADOW_READ
+  mode=DIRECT http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=DIRECT
+  mode=GATEWAY http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=GATEWAY
+== plugin=org-structure
+  mode=SHADOW_READ http=409 code=PLUGIN_DB_PREFLIGHT_FAILED check=CREDENTIAL_BINDING_APPLIED current_mode=
+  issue http=503 code=PLUGIN_DB_LOG_SETTINGS_PENDING check= role=
+  issue http=200 code=PLUGIN_DB_CONNECTION_ISSUED check= role=
+  mode=SHADOW_READ http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=SHADOW_READ
+  mode=DIRECT http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=DIRECT
+  mode=GATEWAY http=200 code=PLUGIN_DB_MODE_UPDATED check= current_mode=GATEWAY
+# rollout complete 2026-12-09T07:59:31+07:00

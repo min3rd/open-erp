@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentTemplateErrorCode;
 import com.vn9melody.openerp.plugins.doctpl.dto.DocumentTemplateDtos;
 import com.vn9melody.openerp.plugins.doctpl.enums.MergeCardinality;
@@ -38,9 +40,14 @@ public class MergeContextService {
 
     private static final Logger LOG = Logger.getLogger(MergeContextService.class);
     private static final String MANIFEST_VERSION = "2026-12-05.1";
+    private static final int CROSS_PLUGIN_PAGE_SIZE = 200;
+    private static final int MAX_PAGES = 250;
 
     @Inject
     PluginDataClient client;
+
+    @Inject
+    TenantContext context;
 
     @Inject
     FormatterService formatters;
@@ -159,7 +166,7 @@ public class MergeContextService {
     // ------------------------------------------------------------ validation
 
     public List<LoadedSource> loadSources(UUID templateVersionId) {
-        var rows = client.query("doctpl.datasource.list",
+        var rows = query("doctpl.datasource.list",
                 Map.of("template_version_id", templateVersionId, "size", 500)).rows();
         List<LoadedSource> result = new ArrayList<>();
         for (Map<String, Object> row : rows) {
@@ -394,16 +401,18 @@ public class MergeContextService {
         }
         Map<String, Object> params = new LinkedHashMap<>();
         try {
+            boolean pagedCrossPlugin = false;
             switch (queryId) {
                 case "employee.get", "form.response.get", "form.file.get" -> {
                     if (recordId != null) params.put("id", recordId);
                 }
                 case "employee.assignment.list" -> {
                     if (recordId != null) params.put("employee_id", recordId);
-                    params.put("size", 500);
+                    pagedCrossPlugin = true;
                 }
-                case "org-structure.branch.list" -> params.put("size", 500);
-                case "doctpl.param.list" -> params.put("size", 500);
+                case "org-structure.branch.list", "instance.list", "workflow.instance.list", "doctpl.param.list" -> {
+                    pagedCrossPlugin = true;
+                }
                 default -> {
                     // unknown named query -> no fetch
                 }
@@ -411,8 +420,9 @@ public class MergeContextService {
             if ("employee.get".equals(queryId) && recordId == null) {
                 return List.of();
             }
-            var result = client.query(queryId, params);
-            List<Map<String, Object>> rows = new ArrayList<>(result.rows());
+            List<Map<String, Object>> rows = pagedCrossPlugin
+                    ? pageThrough(queryId, params)
+                    : new ArrayList<>(query(queryId, params).rows());
             if ("org-structure.branch.list".equals(queryId) && branchId != null) {
                 rows.removeIf(item -> !branchId.toString().equals(Rows.str(item, "id")));
             }
@@ -683,6 +693,32 @@ public class MergeContextService {
         } catch (Exception e) {
             return MergeSensitivityLevel.INTERNAL;
         }
+    }
+
+    private List<Map<String, Object>> pageThrough(String queryId, Map<String, Object> baseParams) {
+        List<Map<String, Object>> all = new ArrayList<>();
+        for (int page = 0; page < MAX_PAGES; page++) {
+            Map<String, Object> pageParams = new LinkedHashMap<>(baseParams);
+            pageParams.put("page", page);
+            pageParams.put("size", CROSS_PLUGIN_PAGE_SIZE);
+            PluginQueryResult res = query(queryId, pageParams);
+            List<Map<String, Object>> rows = res.rows();
+            if (rows.isEmpty()) {
+                break;
+            }
+            all.addAll(rows);
+            if (rows.size() < CROSS_PLUGIN_PAGE_SIZE) {
+                break;
+            }
+            if (res.totalRows() > 0 && all.size() >= res.totalRows()) {
+                break;
+            }
+        }
+        return all;
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
     }
 
     public static double number(JsonNode value) {

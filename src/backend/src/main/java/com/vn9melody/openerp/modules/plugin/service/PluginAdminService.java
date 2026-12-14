@@ -17,6 +17,8 @@ import com.vn9melody.openerp.modules.plugin.api.PluginResponseKey;
 import com.vn9melody.openerp.modules.plugin.api.PluginSupport;
 import com.vn9melody.openerp.modules.plugin.artifact.OciRegistryClient;
 import com.vn9melody.openerp.modules.plugin.artifact.PluginArtifactVerifier;
+import com.vn9melody.openerp.modules.plugin.data.PluginDataException;
+import com.vn9melody.openerp.modules.plugin.data.PluginManifest;
 import com.vn9melody.openerp.modules.plugin.dto.PluginRequests;
 import com.vn9melody.openerp.modules.plugin.dto.PluginResponses;
 import com.vn9melody.openerp.modules.plugin.model.PluginCatalog;
@@ -37,6 +39,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -249,7 +252,7 @@ public class PluginAdminService {
             validateDependencies(dependencies);
         }
         JsonNode uiManifest = manifest.path("ui_manifest");
-        validateManifest2(pluginKey, manifest);
+        validateManifest2(pluginKey, version, manifest);
         validateUiContributions(pluginKey, uiManifest);
 
         artifactVerifier.verifyRegistry(request.source, request.imageRef, request.registryUrl);
@@ -592,13 +595,21 @@ public class PluginAdminService {
         }
     }
 
-    private void validateManifest2(String pluginKey, JsonNode manifest) {
+    /**
+     * Install/upgrade manifest validation. Manifest 2.0 keeps the legacy
+     * checks; manifest 2.1 additionally runs the shared 2.1 parser so the
+     * {@code database} block and every {@code cross_plugin_reads} contract
+     * (producer/contract/view/columns/version) fail closed before a version is
+     * persisted. Unknown schema versions stay untouched for compatibility.
+     */
+    static void validateManifest2(String pluginKey, String version, JsonNode manifest) {
         String schemaVersion = manifest.path("schema_version").asText("");
-        if (!"2.0".equals(schemaVersion)) {
+        if (!PluginManifest.SCHEMA_VERSION_LEGACY.equals(schemaVersion)
+                && !PluginManifest.SCHEMA_VERSION_CURRENT.equals(schemaVersion)) {
             return;
         }
         Set<String> fieldTypes = Set.of("string", "text", "int", "long", "decimal", "bool",
-                "date", "datetime", "enum", "json", "uuid");
+                "date", "datetime", "enum", "json", "uuid", "integer", "time", "number");
         for (JsonNode entity : manifest.path("entities")) {
             String entityName = entity.path("name").asText("");
             if (entityName.isBlank() || entity.path("table").asText("").isBlank()) {
@@ -645,6 +656,60 @@ public class PluginAdminService {
                         "Plugin slot must be namespaced: " + code);
             }
         }
+        if (PluginManifest.SCHEMA_VERSION_CURRENT.equals(schemaVersion)) {
+            validateManifest21(pluginKey, version, manifest);
+        }
+    }
+
+    private static void validateManifest21(String pluginKey, String version, JsonNode manifest) {
+        PluginManifest parsed;
+        try {
+            parsed = PluginManifest.parse(pluginKey, version, manifest);
+        } catch (PluginDataException error) {
+            throw manifestFailure(error);
+        }
+        validateCrossPluginRelations(parsed);
+    }
+
+    /**
+     * Mirrors the runtime descriptor allowlist (PluginDescriptorRegistry) at
+     * install/upgrade time: a relation that targets another plugin is only
+     * accepted when the manifest declares a non-export contract for that
+     * producer. There is no implicit grant to a producer table.
+     */
+    private static void validateCrossPluginRelations(PluginManifest manifest) {
+        Set<String> declaredProducers = manifest.crossPluginReads().stream()
+                .filter(read -> !read.export(manifest.pluginKey()))
+                .map(PluginManifest.CrossPluginRead::producer)
+                .collect(Collectors.toSet());
+        for (PluginManifest.Entity entity : manifest.entities().values()) {
+            for (PluginManifest.Relation relation : entity.relations().values()) {
+                String targetPlugin = relation.targetPlugin();
+                if (targetPlugin == null || targetPlugin.isBlank()
+                        || targetPlugin.equals(manifest.pluginKey()) || "core".equals(targetPlugin)) {
+                    continue;
+                }
+                if (!declaredProducers.contains(targetPlugin)) {
+                    throw new ApiException(400, PluginManifest.CROSS_PLUGIN_CONTRACT_MISSING,
+                            "Relation " + relation.name() + " reads plugin " + targetPlugin
+                                    + " but no cross_plugin_reads contract is declared");
+                }
+            }
+        }
+    }
+
+    private static ApiException manifestFailure(PluginDataException error) {
+        String detail = error.getMessage() != null ? error.getMessage() : "";
+        if (detail.startsWith(PluginManifest.CROSS_PLUGIN_CONTRACT_MISSING)) {
+            return new ApiException(400, PluginManifest.CROSS_PLUGIN_CONTRACT_MISSING, detail);
+        }
+        if (detail.startsWith(PluginManifest.CROSS_PLUGIN_WRITE_CONTRACT_MISSING)) {
+            return new ApiException(400, PluginManifest.CROSS_PLUGIN_WRITE_CONTRACT_MISSING, detail);
+        }
+        if (detail.startsWith(PluginErrorCode.PLUGIN_DB_CONTRACT_UNSUPPORTED)) {
+            return new ApiException(400, PluginErrorCode.PLUGIN_DB_CONTRACT_UNSUPPORTED, detail);
+        }
+        return new ApiException(400, PluginErrorCode.PLUGIN_MANIFEST_SCHEMA_INVALID, detail);
     }
 
     private void validateUiContributions(String pluginKey, JsonNode uiManifest) {

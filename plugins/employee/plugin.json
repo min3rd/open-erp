@@ -1,9 +1,141 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
+  "database": {
+    "access": "DIRECT",
+    "schema": "TENANT_PLUGIN",
+    "runtime_role": "TENANT_PLUGIN",
+    "contract_version": "1.0",
+    "max_pool_size": 5,
+    "statement_timeout_ms": 3000,
+    "max_rows": 1000,
+    "read_replica": "CONTROLLED"
+  },
+  "cross_plugin_reads": [
+    {
+      "producer": "employee",
+      "contract": "employee_identity",
+      "view": "api_employee_identity_v",
+      "columns": [
+        "employee_id",
+        "employee_code",
+        "full_name",
+        "user_id",
+        "status",
+        "employee_type",
+        "exit_date",
+        "updated_at"
+      ],
+      "version": "1.0",
+      "purpose": "attendance_identity",
+      "data_classification": "INTERNAL"
+    },
+    {
+      "producer": "employee",
+      "contract": "employee_assignment",
+      "view": "api_employee_assignment_v",
+      "columns": [
+        "id",
+        "employee_id",
+        "branch_id",
+        "department_id",
+        "job_title",
+        "manager_employee_id",
+        "is_primary",
+        "valid_from",
+        "valid_to",
+        "status",
+        "updated_at"
+      ],
+      "version": "1.0",
+      "purpose": "attendance_and_documents",
+      "data_classification": "INTERNAL"
+    },
+    {
+      "producer": "employee",
+      "contract": "employee_profile",
+      "view": "api_employee_profile_v",
+      "columns": [
+        "id",
+        "employee_code",
+        "user_id",
+        "status",
+        "employee_type",
+        "full_name",
+        "date_of_birth",
+        "gender",
+        "nationality",
+        "marital_status",
+        "national_id",
+        "national_id_issue_date",
+        "national_id_issue_place",
+        "tax_code",
+        "social_insurance_no",
+        "health_insurance_no",
+        "personal_email",
+        "work_email",
+        "phone",
+        "current_address",
+        "permanent_address",
+        "emergency_contact_name",
+        "emergency_contact_relationship",
+        "emergency_contact_phone",
+        "education_level",
+        "school",
+        "major",
+        "graduation_year",
+        "exit_date",
+        "exit_reason",
+        "created_at",
+        "updated_at"
+      ],
+      "version": "1.0",
+      "purpose": "document_template_profile",
+      "data_classification": "PII"
+    }
+  ],
+  "cross_plugin_writes": [
+    {
+      "producer": "form",
+      "entity": "Employee",
+      "fields": [
+        "employee_code",
+        "full_name",
+        "user_id",
+        "status",
+        "employee_type",
+        "photo_url",
+        "date_of_birth",
+        "gender",
+        "nationality",
+        "marital_status",
+        "national_id",
+        "tax_code",
+        "social_insurance_no",
+        "health_insurance_no",
+        "personal_email",
+        "work_email",
+        "phone",
+        "current_address",
+        "permanent_address",
+        "emergency_contact_name",
+        "emergency_contact_relationship",
+        "emergency_contact_phone",
+        "education_level",
+        "school",
+        "major",
+        "graduation_year",
+        "notes",
+        "exit_date",
+        "exit_reason"
+      ],
+      "version": "1.0",
+      "purpose": "form_employee_onboarding"
+    }
+  ],
   "id": "employee",
   "name": "Employee",
   "description": "Hồ sơ nhân sự, tự phục vụ, đề xuất duyệt qua workflow engine dùng chung.",
-  "version": "1.2.2",
+  "version": "1.2.4",
   "template_version": "2.0.0",
   "author": "Open-ERP Plugin Team",
   "core_version_compatibility": ">=1.0.0 <2.0.0",
@@ -1433,6 +1565,46 @@
             "SENT",
             "FAILED"
           ]
+        }
+      ]
+    },
+    {
+      "name": "CrossPluginWriteInbox",
+      "table": "plg_employee_cross_plugin_inbox",
+      "storage_scope": "TENANT",
+      "fields": [
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "required": true,
+          "max_length": 160
+        },
+        {
+          "name": "target_entity",
+          "type": "string",
+          "required": true,
+          "max_length": 120
+        },
+        {
+          "name": "aggregate_id",
+          "type": "string",
+          "required": false,
+          "max_length": 120
+        },
+        {
+          "name": "applied_at",
+          "type": "datetime",
+          "required": false
         }
       ]
     }
@@ -4258,6 +4430,238 @@
         "valid_to"
       ],
       "maxRows": 5000
+    },
+    {
+      "id": "employee.cross_plugin_inbox.get",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "CrossPluginWriteInbox",
+      "tenant_scope": "TENANT",
+      "select": [
+        "event_id",
+        "tenant_id",
+        "idempotency_key",
+        "target_entity",
+        "aggregate_id",
+        "applied_at"
+      ],
+      "filters": [
+        {
+          "field": "event_id",
+          "op": "EQ",
+          "param": "event_id",
+          "required": true
+        }
+      ],
+      "maxRows": 1
+    },
+    {
+      "id": "employee.cross_plugin_inbox.by_key",
+      "mode": "READ",
+      "operation": "LIST",
+      "entity": "CrossPluginWriteInbox",
+      "tenant_scope": "TENANT",
+      "select": [
+        "event_id",
+        "tenant_id",
+        "idempotency_key",
+        "target_entity",
+        "aggregate_id",
+        "applied_at"
+      ],
+      "filters": [
+        {
+          "field": "idempotency_key",
+          "op": "EQ",
+          "param": "idempotency_key",
+          "required": true
+        }
+      ],
+      "maxRows": 1
+    },
+    {
+      "id": "employee.cross_plugin_inbox.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "CrossPluginWriteInbox",
+      "tenant_scope": "TENANT",
+      "values": {
+        "event_id": {
+          "param": "event_id"
+        },
+        "idempotency_key": {
+          "param": "idempotency_key"
+        },
+        "target_entity": {
+          "param": "target_entity"
+        },
+        "aggregate_id": {
+          "param": "aggregate_id",
+          "optional": true,
+          "allow_null": true
+        }
+      },
+      "returning": [
+        "event_id",
+        "aggregate_id"
+      ]
+    },
+    {
+      "id": "employee.cross_plugin_write.insert",
+      "mode": "WRITE",
+      "operation": "INSERT",
+      "entity": "Employee",
+      "tenant_scope": "TENANT",
+      "values": {
+        "id": {
+          "param": "aggregate_id"
+        },
+        "employee_code": {
+          "param": "employee_code"
+        },
+        "full_name": {
+          "param": "full_name"
+        },
+        "user_id": {
+          "param": "user_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "status": {
+          "param": "status",
+          "optional": true
+        },
+        "employee_type": {
+          "param": "employee_type",
+          "optional": true
+        },
+        "photo_url": {
+          "param": "photo_url",
+          "optional": true,
+          "allow_null": true
+        },
+        "date_of_birth": {
+          "param": "date_of_birth",
+          "optional": true,
+          "allow_null": true
+        },
+        "gender": {
+          "param": "gender",
+          "optional": true,
+          "allow_null": true
+        },
+        "nationality": {
+          "param": "nationality",
+          "optional": true,
+          "allow_null": true
+        },
+        "marital_status": {
+          "param": "marital_status",
+          "optional": true,
+          "allow_null": true
+        },
+        "national_id": {
+          "param": "national_id",
+          "optional": true,
+          "allow_null": true
+        },
+        "tax_code": {
+          "param": "tax_code",
+          "optional": true,
+          "allow_null": true
+        },
+        "social_insurance_no": {
+          "param": "social_insurance_no",
+          "optional": true,
+          "allow_null": true
+        },
+        "health_insurance_no": {
+          "param": "health_insurance_no",
+          "optional": true,
+          "allow_null": true
+        },
+        "personal_email": {
+          "param": "personal_email",
+          "optional": true,
+          "allow_null": true
+        },
+        "work_email": {
+          "param": "work_email",
+          "optional": true,
+          "allow_null": true
+        },
+        "phone": {
+          "param": "phone",
+          "optional": true,
+          "allow_null": true
+        },
+        "current_address": {
+          "param": "current_address",
+          "optional": true,
+          "allow_null": true
+        },
+        "permanent_address": {
+          "param": "permanent_address",
+          "optional": true,
+          "allow_null": true
+        },
+        "emergency_contact_name": {
+          "param": "emergency_contact_name",
+          "optional": true,
+          "allow_null": true
+        },
+        "emergency_contact_relationship": {
+          "param": "emergency_contact_relationship",
+          "optional": true,
+          "allow_null": true
+        },
+        "emergency_contact_phone": {
+          "param": "emergency_contact_phone",
+          "optional": true,
+          "allow_null": true
+        },
+        "education_level": {
+          "param": "education_level",
+          "optional": true,
+          "allow_null": true
+        },
+        "school": {
+          "param": "school",
+          "optional": true,
+          "allow_null": true
+        },
+        "major": {
+          "param": "major",
+          "optional": true,
+          "allow_null": true
+        },
+        "graduation_year": {
+          "param": "graduation_year",
+          "optional": true,
+          "allow_null": true
+        },
+        "notes": {
+          "param": "notes",
+          "optional": true,
+          "allow_null": true
+        },
+        "exit_date": {
+          "param": "exit_date",
+          "optional": true,
+          "allow_null": true
+        },
+        "exit_reason": {
+          "param": "exit_reason",
+          "optional": true,
+          "allow_null": true
+        }
+      },
+      "returning": [
+        "id",
+        "employee_code",
+        "full_name",
+        "status"
+      ]
     }
   ],
   "migrations": [
@@ -4284,6 +4688,26 @@
       "file": "V1.2.0__employee_workflow_runtime.sql",
       "checksum": "sha256:b9adf9da7c620215b95b679001a9331aa45ef98d9df3497f38700f78f43c63e0",
       "description": "workflow engine runtime migration (ADR-S08-004 option C)"
+    },
+    {
+      "version": "1.2.1",
+      "file": "V1.2.1__employee_cross_plugin_write_inbox.sql",
+      "checksum": "sha256:4261c58a658b8bb23ac8ab7e9eff620782aa70dcc2e9d29c47616fcbe5b1f15e",
+      "rollback_file": "V1.2.1__employee_cross_plugin_write_inbox.down.sql",
+      "rollback_checksum": "sha256:e914c784241d055839ea1bb9964fe5306244186499a77907419431859d825519",
+      "destructive": false,
+      "requires_backup": false,
+      "description": "cross-plugin write idempotency inbox (TASK-623)"
+    },
+    {
+      "version": "1.2.2",
+      "file": "V1.2.2__employee_inbox_system_columns.sql",
+      "checksum": "sha256:4a9c5d57b33c28e7384e023b9869357a118227759fdb2111700d121f1442e398",
+      "rollback_file": "V1.2.2__employee_inbox_system_columns.down.sql",
+      "rollback_checksum": "sha256:8f2fd149a95a81c9d31ff9ce619f085f14a08e9af5afcf7908a73cd22fb3ffa4",
+      "destructive": false,
+      "requires_backup": false,
+      "description": "cross-plugin write inbox manifest system columns id/created_at (TASK-623 / D-21)"
     }
   ],
   "kafka_events": {

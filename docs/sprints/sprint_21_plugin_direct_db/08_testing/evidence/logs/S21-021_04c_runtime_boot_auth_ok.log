@@ -1,0 +1,229 @@
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-09 07:55:37,783 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:postgresql://127.0.0.1:5432/openerp_s21v11 (PostgreSQL 16.16)
+2026-12-09 07:55:38,260 INFO  [org.fly.cor.int.com.DbValidate] (main) Successfully validated 64 migrations (execution time 00:00.388s)
+2026-12-09 07:55:38,319 INFO  [org.fly.cor.int.com.DbMigrate] (main) Current version of schema "public": 11.0.4
+2026-12-09 07:55:38,326 INFO  [org.fly.cor.int.com.DbMigrate] (main) Schema "public" is up to date. No migration necessary.
+2026-12-09 07:55:39,927 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-09 07:55:40,114 INFO  [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-0) Started gRPC server on 0.0.0.0:19090 [TLS enabled: false]
+2026-12-09 07:55:40,150 INFO  [io.qua.sch.run.SimpleScheduler] (main) No scheduled business methods found - Simple scheduler will not be started
+2026-12-09 07:55:41,456 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-09 07:55:41,609 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_00000000_catalog
+2026-12-09 07:55:41,614 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-09 07:55:42,030 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_815326cf_catalog
+2026-12-09 07:55:42,046 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_815326cf_catalog
+2026-12-09 07:55:42,452 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_815326cf_form
+2026-12-09 07:55:42,469 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_815326cf_form
+2026-12-09 07:55:42,804 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: org-structure@1.1.3 applied 0 migration(s) to tenant_815326cf_org_structure
+2026-12-09 07:55:42,822 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=org-structure schema=tenant_815326cf_org_structure
+2026-12-09 07:55:43,426 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_815326cf_workflow
+2026-12-09 07:55:43,447 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_815326cf_workflow
+2026-12-09 07:55:44,004 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 0 migration(s) to tenant_815326cf_employee
+2026-12-09 07:55:44,026 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_815326cf_employee
+2026-12-09 07:55:44,838 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to tenant_815326cf_attendance
+2026-12-09 07:55:44,866 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=attendance schema=tenant_815326cf_attendance
+2026-12-09 07:55:45,817 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: in-app-notification@1.0.10 applied 0 migration(s) to tenant_815326cf_in_app_notification
+2026-12-09 07:55:45,847 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=in-app-notification schema=tenant_815326cf_in_app_notification
+2026-12-09 07:55:46,335 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: office-webapp@1.0.0 applied 0 migration(s) to tenant_815326cf_office_webapp
+2026-12-09 07:55:46,358 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=office-webapp schema=tenant_815326cf_office_webapp
+2026-12-09 07:55:46,865 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: document-template@1.0.0 applied 0 migration(s) to tenant_815326cf_document_template
+2026-12-09 07:55:46,891 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=document-template schema=tenant_815326cf_document_template
+2026-12-09 07:55:47,347 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.10 applied 0 migration(s) to tenant_c35157ea_catalog
+2026-12-09 07:55:47,377 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_c35157ea_catalog
+2026-12-09 07:55:47,805 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_c35157ea_form
+2026-12-09 07:55:47,845 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_c35157ea_form
+2026-12-09 07:55:48,365 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: org-structure@1.1.3 applied 0 migration(s) to tenant_c35157ea_org_structure
+2026-12-09 07:55:48,393 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=org-structure schema=tenant_c35157ea_org_structure
+2026-12-09 07:55:49,030 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_c35157ea_workflow
+2026-12-09 07:55:49,085 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_c35157ea_workflow
+2026-12-09 07:55:49,660 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 0 migration(s) to tenant_c35157ea_employee
+2026-12-09 07:55:49,691 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_c35157ea_employee
+2026-12-09 07:55:49,723 ERROR [com.vn9.ope.mod.dep.ser.DeploymentStateService] (main) DEPLOYMENT_MODE_CONFIG_MISMATCH db=SAAS configured=SINGLE_COMPANY; keeping installed mode
+2026-12-09 07:55:49,816 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job registered (interval=10s)
+2026-12-09 07:55:49,883 DEBUG [com.vn9.ope.plu.sdk.dat.PluginDataAccessRouter] (main) Plugin data access tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=core mode=GATEWAY
+2026-12-09 07:55:49,919 INFO  [io.ope.api.GlobalOpenTelemetry] (main) AutoConfiguredOpenTelemetrySdk found on classpath but automatic configuration is disabled. To enable, run your JVM with -Dotel.java.global-autoconfigure.enabled=true
+2026-12-09 07:55:51,140 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (executor-thread-2) plugin-data gRPC failure: PLUGIN_DATA_PLUGIN_NOT_INSTALLED
+2026-12-09 07:55:51,179 WARN  [com.vn9.ope.plu.sdk.dat.PluginDataGatewayTransport] (main) Plugin data gateway call failed query=catalog.types.system status=FAILED_PRECONDITION code=PLUGIN_DATA_PLUGIN_NOT_INSTALLED
+2026-12-09 07:55:51,179 ERROR [com.vn9.ope.plu.cat.ser.CatalogAdminUnitSeeder] (main) Catalog admin-unit seed failed (continuing startup): Plugin data gateway request failed
+2026-12-09 07:55:51,561 WARN  [com.vn9.ope.mod.plu.dat.TenantDatasourceService] (main) Plugin role backfill failed for schema public: ERROR: role "public_app" does not exist
+2026-12-09 07:55:52,630 INFO  [com.vn9.ope.mod.plu.run.PluginRoleBackfillJob] (main) PLUGIN_ROLE_BACKFILL tenants=16
+2026-12-09 07:55:52,936 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-09 07:55:53,236 DEBUG [com.vn9.ope.plu.sdk.dat.PluginDataAccessRouter] (main) Plugin data access tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=core mode=GATEWAY
+2026-12-09 07:55:53,236 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataGrpcService] (executor-thread-2) plugin-data gRPC failure: PLUGIN_DATA_PLUGIN_NOT_INSTALLED
+2026-12-09 07:55:53,253 WARN  [com.vn9.ope.plu.sdk.dat.PluginDataGatewayTransport] (main) Plugin data gateway call failed query=catalog.types.visible status=FAILED_PRECONDITION code=PLUGIN_DATA_PLUGIN_NOT_INSTALLED
+2026-12-09 07:55:53,254 ERROR [com.vn9.ope.plu.cat.ser.CatalogTenantSeeder] (main) Catalog tenant seed failed (continuing startup): Plugin data gateway request failed
+2026-12-09 07:55:53,855 DEBUG [com.vn9.ope.cor.reg.ApplicationIndexProducer] (main) Entity Registry: Jandex index built from file:/C:%5CUsers%5CMinh%5CAppData%5CLocal%5CTemp%5Cs21-v11-runtime%5Cdeployments%5Conprem%5Cbackend-bundle%5Ctarget%5Cquarkus-app%5Clib%5Cmain%5Ccom.vn9melody.openerp.openerp-backend-1.0.0-SNAPSHOT-lib.jar (820 classes)
+2026-12-09 07:55:53,873 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core.CoreSampleRecord -> core_sample_records (postgres)
+2026-12-09 07:55:53,873 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.PasswordResetToken -> password_reset_tokens (postgres)
+2026-12-09 07:55:53,873 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Permission -> permissions (postgres)
+2026-12-09 07:55:53,873 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Role -> roles (postgres)
+2026-12-09 07:55:53,892 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RoleDataPolicy -> role_data_policies (postgres)
+2026-12-09 07:55:53,894 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RolePermission -> role_permissions (postgres)
+2026-12-09 07:55:53,894 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Tenant -> tenants (postgres)
+2026-12-09 07:55:53,900 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.User -> users (postgres)
+2026-12-09 07:55:53,900 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserCredential -> user_credentials (postgres)
+2026-12-09 07:55:53,900 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserProfile -> user_profiles (postgres)
+2026-12-09 07:55:53,900 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserRole -> user_roles (postgres)
+2026-12-09 07:55:53,900 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTenant -> user_tenants (postgres)
+2026-12-09 07:55:53,900 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTwoFactor -> user_two_factor (postgres)
+2026-12-09 07:55:53,916 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformAuditLog -> platform_audit_logs (postgres)
+2026-12-09 07:55:53,917 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformImpersonationLog -> platform_impersonation_logs (postgres)
+2026-12-09 07:55:53,917 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformSuperAdmin -> platform_super_admins (postgres)
+2026-12-09 07:55:53,917 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCatalog -> plugin_catalog (postgres)
+2026-12-09 07:55:53,917 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCredential -> plugin_credentials (postgres)
+2026-12-09 07:55:53,930 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginUiSlot -> plugin_ui_slots (postgres)
+2026-12-09 07:55:53,932 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginVersion -> plugin_versions (postgres)
+2026-12-09 07:55:53,932 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.TenantPlugin -> tenant_plugins (postgres)
+2026-12-09 07:55:55,082 INFO  [com.vn9.ope.mod.plu.run.OnpremPluginCatalogSeeder] (main) PLUGIN_CATALOG_SEED_OK bundle=1.0.0-s21drill plugins=9 core=1.0.0
+2026-12-09 07:55:55,087 INFO  [com.vn9.ope.mod.pla.ser.AuditMaintenanceJob] (main) Audit partition/retention timers registered
+2026-12-09 07:55:55,214 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-09 07:55:55,266 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job registered (interval=60s)
+2026-12-09 07:55:55,281 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-09 07:55:55,282 INFO  [com.vn9.ope.mod.eve.ser.PluginEventRelayJob] (main) Plugin event hub relay timer registered
+2026-12-09 07:55:55,289 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-09 07:55:55,300 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-09 07:55:55,314 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-09 07:55:55,532 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-09 07:55:55,615 INFO  [io.quarkus] (main) openerp-backend-onprem 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.15.1) started in 27.701s. Listening on: http://127.0.0.1:18088
+2026-12-09 07:55:55,617 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-09 07:55:55,617 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, flyway, grpc-server, hibernate-orm, hibernate-orm-panache, hibernate-validator, jdbc-postgresql, kafka-client, mailer, micrometer, narayana-jta, opentelemetry, qute, redis-client, rest, rest-jackson, scheduler, security, smallrye-context-propagation, smallrye-health, smallrye-jwt, smallrye-openapi, swagger-ui, vertx]
+2026-12-09 07:56:08,698 DEBUG [com.vn9.ope.cor.api.WebApplicationExceptionMapper] (vert.x-eventloop-thread-7) WebApplicationException handled: status=404, code=NOT_FOUND
+2026-12-09 07:56:09,293 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:09,301 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:09,301 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:09,301 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:09,301 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:09,301 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:09,301 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:09,301 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:09,416 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_LOG_SETTINGS_PENDING, status=503, message=Plugin database role is waiting for DBA logging settings
+2026-12-09 07:56:15,784 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (executor-thread-1) Plugin DB settings pass: applied=1 dropped=0 failed=0
+2026-12-09 07:56:25,272 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:26,257 DEBUG [com.vn9.ope.cor.api.WebApplicationExceptionMapper] (vert.x-eventloop-thread-4) WebApplicationException handled: status=404, code=NOT_FOUND
+2026-12-09 07:56:27,060 DEBUG [com.vn9.ope.cor.api.WebApplicationExceptionMapper] (vert.x-eventloop-thread-5) WebApplicationException handled: status=404, code=NOT_FOUND
+2026-12-09 07:56:27,628 DEBUG [com.vn9.ope.cor.api.WebApplicationExceptionMapper] (vert.x-eventloop-thread-6) WebApplicationException handled: status=404, code=NOT_FOUND
+2026-12-09 07:56:28,772 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_PREFLIGHT_FAILED, status=409, message=Plugin data access preflight failed
+2026-12-09 07:56:30,008 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:30,011 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:30,012 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:30,017 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:30,018 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:30,018 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:30,018 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:30,018 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:30,194 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_LOG_SETTINGS_PENDING, status=503, message=Plugin database role is waiting for DBA logging settings
+2026-12-09 07:56:35,741 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (executor-thread-1) Plugin DB settings pass: applied=1 dropped=0 failed=0
+2026-12-09 07:56:39,876 DEBUG [com.vn9.ope.cor.api.WebApplicationExceptionMapper] (vert.x-eventloop-thread-3) WebApplicationException handled: status=404, code=NOT_FOUND
+2026-12-09 07:56:46,177 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:50,110 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_PREFLIGHT_FAILED, status=409, message=Plugin data access preflight failed
+2026-12-09 07:56:50,598 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:50,608 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:50,610 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:50,611 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:50,613 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:50,613 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:50,613 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:50,613 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:56:50,900 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_LOG_SETTINGS_PENDING, status=503, message=Plugin database role is waiting for DBA logging settings
+2026-12-09 07:56:54,025 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-1) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-09 07:56:54,025 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-09 07:56:54,025 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-09 07:56:55,927 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (executor-thread-1) Plugin DB settings pass: applied=1 dropped=0 failed=0
+2026-12-09 07:57:06,566 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:13,613 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_PREFLIGHT_FAILED, status=409, message=Plugin data access preflight failed
+2026-12-09 07:57:15,415 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:15,418 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:15,420 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:15,423 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:15,426 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:15,428 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:15,428 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:15,431 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:15,598 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_LOG_SETTINGS_PENDING, status=503, message=Plugin database role is waiting for DBA logging settings
+2026-12-09 07:57:16,063 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (executor-thread-4) Plugin DB settings pass: applied=1 dropped=0 failed=0
+2026-12-09 07:57:32,778 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-4) Executing plugin DB role control statement
+2026-12-09 07:57:35,248 DEBUG [com.vn9.ope.cor.api.WebApplicationExceptionMapper] (vert.x-eventloop-thread-3) WebApplicationException handled: status=404, code=NOT_FOUND
+2026-12-09 07:57:36,759 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_PREFLIGHT_FAILED, status=409, message=Plugin data access preflight failed
+2026-12-09 07:57:37,335 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:37,351 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:37,354 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:37,354 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:37,354 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:37,354 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:37,360 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:37,361 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:37,508 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_LOG_SETTINGS_PENDING, status=503, message=Plugin database role is waiting for DBA logging settings
+2026-12-09 07:57:45,697 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (executor-thread-1) Plugin DB settings pass: applied=1 dropped=0 failed=0
+2026-12-09 07:57:53,208 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-4) Executing plugin DB role control statement
+2026-12-09 07:57:53,981 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-1) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-09 07:57:53,981 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-09 07:57:53,984 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-09 07:57:55,729 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_PREFLIGHT_FAILED, status=409, message=Plugin data access preflight failed
+2026-12-09 07:57:56,229 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:56,230 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:56,232 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:56,233 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:56,234 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:56,235 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:56,236 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:56,236 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:57:56,453 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_LOG_SETTINGS_PENDING, status=503, message=Plugin database role is waiting for DBA logging settings
+2026-12-09 07:58:05,708 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (executor-thread-1) Plugin DB settings pass: applied=1 dropped=0 failed=0
+2026-12-09 07:58:12,119 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:16,101 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_PREFLIGHT_FAILED, status=409, message=Plugin data access preflight failed
+2026-12-09 07:58:16,792 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:16,795 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:16,797 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:16,799 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:16,801 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:16,802 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:16,803 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:16,805 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:16,892 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_LOG_SETTINGS_PENDING, status=503, message=Plugin database role is waiting for DBA logging settings
+2026-12-09 07:58:25,833 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (executor-thread-1) Plugin DB settings pass: applied=1 dropped=0 failed=0
+2026-12-09 07:58:33,271 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:36,517 DEBUG [com.vn9.ope.cor.api.WebApplicationExceptionMapper] (vert.x-eventloop-thread-1) WebApplicationException handled: status=404, code=NOT_FOUND
+2026-12-09 07:58:37,115 DEBUG [com.vn9.ope.cor.api.WebApplicationExceptionMapper] (vert.x-eventloop-thread-4) WebApplicationException handled: status=404, code=NOT_FOUND
+2026-12-09 07:58:38,858 DEBUG [com.vn9.ope.cor.api.WebApplicationExceptionMapper] (vert.x-eventloop-thread-6) WebApplicationException handled: status=404, code=NOT_FOUND
+2026-12-09 07:58:45,022 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_PREFLIGHT_FAILED, status=409, message=Plugin data access preflight failed
+2026-12-09 07:58:47,073 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:47,076 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:47,080 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:47,082 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:47,084 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:47,086 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:47,088 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:47,090 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:58:47,399 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_LOG_SETTINGS_PENDING, status=503, message=Plugin database role is waiting for DBA logging settings
+2026-12-09 07:58:52,961 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-09 07:58:53,723 DEBUG [com.vn9.ope.cor.api.WebApplicationExceptionMapper] (vert.x-eventloop-thread-1) WebApplicationException handled: status=404, code=NOT_FOUND
+2026-12-09 07:58:54,060 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-1) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-09 07:58:54,060 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-09 07:58:55,866 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (executor-thread-1) Plugin DB settings pass: applied=1 dropped=0 failed=0
+2026-12-09 07:59:04,743 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:59:09,307 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_PREFLIGHT_FAILED, status=409, message=Plugin data access preflight failed
+2026-12-09 07:59:10,175 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:59:10,177 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:59:10,180 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:59:10,181 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:59:10,184 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:59:10,185 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:59:10,187 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:59:10,188 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:59:10,478 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) ApiException handled: code=PLUGIN_DB_LOG_SETTINGS_PENDING, status=503, message=Plugin database role is waiting for DBA logging settings
+2026-12-09 07:59:15,700 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (executor-thread-1) Plugin DB settings pass: applied=1 dropped=0 failed=0
+2026-12-09 07:59:26,493 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-1) Executing plugin DB role control statement
+2026-12-09 07:59:43,815 DEBUG [com.vn9.ope.cor.api.WebApplicationExceptionMapper] (vert.x-eventloop-thread-6) WebApplicationException handled: status=404, code=NOT_FOUND
+2026-12-09 07:59:53,113 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-09 07:59:54,178 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-1) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-09 07:59:54,178 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-09 08:00:18,464 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-2) INPROCESS_GATE plugin=employee tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 target=api/v1/employee/employees
+2026-12-09 08:00:52,982 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-09 08:00:54,059 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-1) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-09 08:00:54,059 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-09 08:01:02,870 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-3) INPROCESS_GATE plugin=employee tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 target=api/v1/employee/employees
+2026-12-09 08:01:02,901 DEBUG [com.vn9.ope.plu.sdk.dat.PluginDataAccessRouter] (executor-thread-1) Plugin data access tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 plugin=core mode=GATEWAY
+2026-12-09 08:01:03,089 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (executor-thread-5) Plugin data descriptors: loaded 65 queries for employee@1.2.2
+2026-12-09 08:01:03,170 DEBUG [com.vn9.ope.mod.plu.dat.PluginDataExecutor] (executor-thread-5) plugin-data READ employee tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 query=employee.list rows=1 total=1 durationMs=4 requestId=7f2c4732-5157-4311-9ee2-e4db1617bf97 trace_id=00000000000000000000000000000000

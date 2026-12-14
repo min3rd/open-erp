@@ -12,6 +12,7 @@ import com.vn9melody.openerp.plugins.form.service.FormCatalogService;
 import com.vn9melody.openerp.plugins.form.service.CaptchaVerifier;
 import com.vn9melody.openerp.plugins.form.service.FormFileService;
 import com.vn9melody.openerp.plugins.form.service.FormResponseService;
+import com.vn9melody.openerp.plugins.form.service.FormSqlBuilder;
 import io.vertx.ext.web.RoutingContext;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -155,7 +156,9 @@ public class FormPublicResource {
     }
 
     private FormDefinition loadBySlug(String slug) {
-        var rows = client.query("form.get_by_slug", Map.of("slug", slug)).rows();
+        Map<String, Object> params = Map.of("slug", slug);
+        var rows = client.query("form.get_by_slug",
+                FormSqlBuilder.build("form.get_by_slug", params, context.tenantId()), params).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, FormErrorCode.FORM_NOT_FOUND, "Form was not found");
         }

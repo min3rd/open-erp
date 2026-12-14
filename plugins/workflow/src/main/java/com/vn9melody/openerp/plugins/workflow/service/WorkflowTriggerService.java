@@ -1,6 +1,7 @@
 package com.vn9melody.openerp.plugins.workflow.service;
 
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.workflow.model.WorkflowDefinition;
 import com.vn9melody.openerp.plugins.workflow.resource.WorkflowInternalResource;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -20,12 +21,18 @@ public class WorkflowTriggerService {
     PluginDataClient client;
 
     @Inject
+    TenantContext context;
+
+    @Inject
     WorkflowEngineService engineService;
 
     public int handle(String deliveryId, String eventType, String sourcePlugin,
             String entity, String aggregateId, Map<String, Object> payload) {
-        List<Map<String, Object>> triggers = client.query("trigger.list",
-                Map.of("enabled", true)).rows();
+        Map<String, Object> params = Map.of("enabled", true);
+        List<Map<String, Object>> triggers = client.query(
+                "trigger.list",
+                WorkflowSqlBuilder.build("trigger.list", params, context.tenantId()),
+                params).rows();
         int opened = 0;
         for (Map<String, Object> row : triggers) {
             String triggerSource = String.valueOf(row.get("source_plugin"));

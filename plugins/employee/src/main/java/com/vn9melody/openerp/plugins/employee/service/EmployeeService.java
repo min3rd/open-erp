@@ -197,7 +197,7 @@ public class EmployeeService {
         params.put("page", safePage);
         params.put("size", safeSize);
 
-        PluginQueryResult result = client.query("employee.list", params);
+        PluginQueryResult result = query("employee.list", params);
         List<EmployeeResponse> items = result.rows().stream()
             .map(EmployeeProfile::from)
             .map(profile -> EmployeeResponse.from(profile, false))
@@ -403,7 +403,7 @@ public class EmployeeService {
                 "exit_date cannot be before the existing exit date",
                 Map.of("field", "exit_date"));
         }
-        boolean hasSubordinates = client.query("assignment.list_by_manager",
+        boolean hasSubordinates = query("assignment.list_by_manager",
                 Map.of("manager_employee_id", employeeId)).rows().stream()
             .map(EmployeeAssignment::from)
             .anyMatch(item -> "ACTIVE".equals(item.status) && !employeeId.equals(item.employeeId));
@@ -441,7 +441,7 @@ public class EmployeeService {
         params.put("version", existing.version == null ? 1L : existing.version + 1);
         Map<String, Object> row = writeOne("employee.update", params);
         try {
-            client.write("employee.mark_scope_sync", Map.of(
+            write("employee.mark_scope_sync", Map.of(
                 "id", employeeId,
                 "scope_sync_status", "NOT_APPLICABLE",
                 "updated_at", Instant.now()));
@@ -461,7 +461,7 @@ public class EmployeeService {
         params.put("version", existing.version == null ? 1L : existing.version + 1);
         Map<String, Object> row = writeOne("employee.link_user", params);
         try {
-            client.write("employee.mark_scope_sync", Map.of(
+            write("employee.mark_scope_sync", Map.of(
                 "id", employeeId,
                 "scope_sync_status", userId == null ? "NOT_APPLICABLE" : "PENDING",
                 "updated_at", Instant.now()));
@@ -476,7 +476,7 @@ public class EmployeeService {
 
     public List<ContractResponse> listContracts(UUID employeeId) {
         requireEmployee(employeeId);
-        return client.query("contract.list", Map.of("employee_id", employeeId)).rows().stream()
+        return query("contract.list", Map.of("employee_id", employeeId)).rows().stream()
             .map(EmployeeContract::from).map(ContractResponse::from).toList();
     }
 
@@ -517,7 +517,7 @@ public class EmployeeService {
 
     public List<ReportingResponse> listReporting(UUID employeeId) {
         requireEmployee(employeeId);
-        return client.query("reporting.list", Map.of("employee_id", employeeId)).rows().stream()
+        return query("reporting.list", Map.of("employee_id", employeeId)).rows().stream()
             .map(ReportingRelationship::from).map(ReportingResponse::from).toList();
     }
 
@@ -529,7 +529,7 @@ public class EmployeeService {
             throw new ApiException(400, EmployeeErrorCode.EMPLOYEE_ASSIGNMENT_SELF_MANAGER,
                 "An employee cannot manage themselves", Map.of("employee_id", employeeId.toString()));
         }
-        if (firstRow(client.query("employee.get", Map.of("id", managerId))) == null) {
+        if (firstRow(query("employee.get", Map.of("id", managerId))) == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_ASSIGNMENT_MANAGER_NOT_FOUND,
                 "Manager employee not found", Map.of("manager_employee_id", managerId.toString()));
         }
@@ -550,7 +550,7 @@ public class EmployeeService {
     }
 
     public void deleteReporting(UUID id) {
-        client.write("reporting.delete", Map.of("id", id));
+        write("reporting.delete", Map.of("id", id));
     }
 
     // --------------------------------------------------------------- assignments
@@ -579,7 +579,7 @@ public class EmployeeService {
                 throw new ApiException(400, EmployeeErrorCode.EMPLOYEE_ASSIGNMENT_SELF_MANAGER,
                     "An employee cannot manage themselves", Map.of("employee_id", employeeId.toString()));
             }
-            if (firstRow(client.query("employee.get", Map.of("id", request.managerEmployeeId()))) == null) {
+            if (firstRow(query("employee.get", Map.of("id", request.managerEmployeeId()))) == null) {
                 throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_ASSIGNMENT_MANAGER_NOT_FOUND,
                     "Manager employee not found",
                     Map.of("manager_employee_id", request.managerEmployeeId().toString()));
@@ -623,7 +623,7 @@ public class EmployeeService {
 
         if (employee.userId != null) {
             try {
-                client.write("employee.mark_scope_sync", Map.of(
+                write("employee.mark_scope_sync", Map.of(
                     "id", employeeId,
                     "scope_sync_status", "PENDING",
                     "updated_at", Instant.now()));
@@ -686,7 +686,7 @@ public class EmployeeService {
         params.put("page", safePage);
         params.put("size", safeSize);
 
-        PluginQueryResult result = client.query("change_request.list", params);
+        PluginQueryResult result = query("change_request.list", params);
         List<ChangeRequestResponse> items = result.rows().stream()
             .map(EmployeeChangeRequest::from)
             .map(request -> ChangeRequestResponse.from(request, Map.of(), List.of()))
@@ -858,7 +858,7 @@ public class EmployeeService {
         if (managerEmployeeId == null) {
             return java.util.Optional.empty();
         }
-        var rows = client.query("employee.get", Map.of("id", managerEmployeeId)).rows();
+        var rows = query("employee.get", Map.of("id", managerEmployeeId)).rows();
         if (rows.isEmpty()) {
             return java.util.Optional.empty();
         }
@@ -1265,7 +1265,7 @@ public class EmployeeService {
 
     public void deleteApprovalConfig(UUID id) {
         UUID required = requireId(id, "approval_config_id");
-        PluginQueryResult result = client.write("approval_config.delete", Map.of("id", required));
+        PluginQueryResult result = write("approval_config.delete", Map.of("id", required));
         if (result.rows().isEmpty()) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_APPROVAL_CONFIG_NOT_FOUND,
                 "Approval config row not found", Map.of("approval_config_id", required.toString()));
@@ -1361,7 +1361,7 @@ public class EmployeeService {
         params.put("page", safePage);
         params.put("size", safeSize);
 
-        PluginQueryResult result = client.query("onboarding.list", params);
+        PluginQueryResult result = query("onboarding.list", params);
         List<OnboardingInviteResponse> items = result.rows().stream()
             .map(EmployeeOnboardingInvite::from)
             .map(item -> OnboardingInviteResponse.from(item, null, null))
@@ -1376,7 +1376,7 @@ public class EmployeeService {
                 "Only a pending onboarding invite can be revoked",
                 Map.of("onboarding_invite_id", id.toString()));
         }
-        PluginQueryResult result = client.write("onboarding.update_status", Map.of(
+        PluginQueryResult result = write("onboarding.update_status", Map.of(
             "id", id,
             "status", "REVOKED",
             "expected_status", "PENDING"));
@@ -1396,7 +1396,7 @@ public class EmployeeService {
             throw new ApiException(401, EmployeeErrorCode.EMPLOYEE_ONBOARDING_TENANT_REQUIRED,
                 "Tenant context is required for onboarding submission", Map.of());
         }
-        Map<String, Object> row = firstRow(client.query("onboarding.get_by_token",
+        Map<String, Object> row = firstRow(query("onboarding.get_by_token",
             Map.of("token_hash", sha256Hex(rawToken))));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_ONBOARDING_TOKEN_INVALID,
@@ -1405,7 +1405,7 @@ public class EmployeeService {
         EmployeeOnboardingInvite invite = EmployeeOnboardingInvite.from(row);
         Instant now = Instant.now();
         if (invite.expiresAt != null && !now.isBefore(invite.expiresAt)) {
-            client.write("onboarding.update_status", Map.of(
+            write("onboarding.update_status", Map.of(
                 "id", invite.id,
                 "status", "EXPIRED",
                 "expected_status", "PENDING"));
@@ -1425,7 +1425,7 @@ public class EmployeeService {
         params.put("submitted_at", now);
         params.put("payload", writeJson(fields));
         params.put("expected_status", "PENDING");
-        PluginQueryResult result = client.write("onboarding.update_status", params);
+        PluginQueryResult result = write("onboarding.update_status", params);
         if (result.rows().isEmpty()) {
             throw new ApiException(409, EmployeeErrorCode.EMPLOYEE_ONBOARDING_TOKEN_USED,
                 "Onboarding token has already been used",
@@ -1509,7 +1509,7 @@ public class EmployeeService {
         putText(params, "status", EmployeeValidation.campaignStatusFilter(status));
         params.put("page", safePage);
         params.put("size", safeSize);
-        PluginQueryResult result = client.query("campaign.list", params);
+        PluginQueryResult result = query("campaign.list", params);
         List<CampaignResponse> items = result.rows().stream()
             .map(EmployeeCampaign::from)
             .map(item -> CampaignResponse.from(item, readJson(item.filterJson)))
@@ -1535,7 +1535,7 @@ public class EmployeeService {
         }
         params.put("page", safePage);
         params.put("size", safeSize);
-        PluginQueryResult result = client.query("campaign_recipient.list", params);
+        PluginQueryResult result = query("campaign_recipient.list", params);
         List<CampaignRecipientResponse> items = result.rows().stream()
             .map(CampaignRecipient::from)
             .map(CampaignRecipientResponse::from)
@@ -1553,14 +1553,14 @@ public class EmployeeService {
         params.put("id", campaignId);
         params.put("status", "CLOSED");
         params.put("expected_status", campaign.status);
-        PluginQueryResult closedResult = client.write("campaign.update_status", params);
+        PluginQueryResult closedResult = write("campaign.update_status", params);
         if (closedResult.rows().isEmpty()) {
             throw new ApiException(409, EmployeeErrorCode.EMPLOYEE_CAMPAIGN_INVALID_STATE,
                 "Campaign state changed; close aborted",
                 Map.of("campaign_id", campaignId.toString()));
         }
 
-        client.write("campaign_recipient.skip_pending", Map.of(
+        write("campaign_recipient.skip_pending", Map.of(
             "campaign_id", campaignId,
             "from_status", "PENDING",
             "status", "SKIPPED"));
@@ -1623,7 +1623,7 @@ public class EmployeeService {
         putIfPresent(params, "employee_id", employeeId);
         params.put("page", safePage);
         params.put("size", safeSize);
-        PluginQueryResult result = client.query("privacy.list", params);
+        PluginQueryResult result = query("privacy.list", params);
         List<PrivacyRequestResponse> items = result.rows().stream()
             .map(EmployeePrivacyRequest::from)
             .map(item -> PrivacyRequestResponse.from(item, readJson(item.payloadJson)))
@@ -1724,7 +1724,7 @@ public class EmployeeService {
         }
         params.put("page", 0);
         params.put("size", 200);
-        return client.query("consent.list", params).rows().stream()
+        return query("consent.list", params).rows().stream()
             .map(EmployeeConsent::from)
             .map(ConsentResponse::from)
             .toList();
@@ -1737,7 +1737,7 @@ public class EmployeeService {
         String status = EmployeeValidation.consentStatus(request.status());
         Instant now = Instant.now();
 
-        Map<String, Object> existingRow = firstRow(client.query("consent.get_by_key",
+        Map<String, Object> existingRow = firstRow(query("consent.get_by_key",
             Map.of("employee_id", target, "purpose", purpose)));
         String source = request.employeeId() == null ? "SELF" : "HR";
         Instant grantedAt = "GRANTED".equals(status) ? now : null;
@@ -1779,7 +1779,7 @@ public class EmployeeService {
         params.put("page", safePage);
         params.put("size", safeSize);
 
-        PluginQueryResult result = client.query("directory.list", params);
+        PluginQueryResult result = query("directory.list", params);
         List<DirectoryResponse> items = result.rows().stream()
             .map(EmployeeProfile::from)
             .map(DirectoryResponse::from)
@@ -1798,7 +1798,7 @@ public class EmployeeService {
             }
         }
         LocalDate today = LocalDate.now();
-        List<ReportingRelationship> edges = client.query("reporting.list_all", Map.of())
+        List<ReportingRelationship> edges = query("reporting.list_all", Map.of())
             .rows().stream()
             .map(ReportingRelationship::from)
             .filter(edge -> edge.validTo == null || !edge.validTo.isBefore(today))
@@ -2150,7 +2150,7 @@ public class EmployeeService {
 
     private EmployeeProfile requireSelfProfile() {
         UUID userId = requireUser();
-        Map<String, Object> row = firstRow(client.query("employee.get_by_user",
+        Map<String, Object> row = firstRow(query("employee.get_by_user",
             Map.of("user_id", userId)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_PROFILE_NOT_FOUND,
@@ -2168,7 +2168,7 @@ public class EmployeeService {
     }
 
     private List<EmployeeApprovalConfig> approvalConfigRows() {
-        return client.query("approval_config.list", Map.of("page", 0, "size", 200)).rows().stream()
+        return query("approval_config.list", Map.of("page", 0, "size", 200)).rows().stream()
             .map(EmployeeApprovalConfig::from)
             .toList();
     }
@@ -2187,7 +2187,7 @@ public class EmployeeService {
 
     private EmployeeOnboardingInvite requireOnboardingInvite(UUID id) {
         UUID required = requireId(id, "onboarding_invite_id");
-        Map<String, Object> row = firstRow(client.query("onboarding.get",
+        Map<String, Object> row = firstRow(query("onboarding.get",
             Map.of("id", required)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_ONBOARDING_INVITE_NOT_FOUND,
@@ -2225,7 +2225,7 @@ public class EmployeeService {
 
     private EmployeeCampaign requireCampaign(UUID id) {
         UUID required = requireId(id, "campaign_id");
-        Map<String, Object> row = firstRow(client.query("campaign.get", Map.of("id", required)));
+        Map<String, Object> row = firstRow(query("campaign.get", Map.of("id", required)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_CAMPAIGN_NOT_FOUND,
                 "Campaign not found", Map.of("campaign_id", required.toString()));
@@ -2277,7 +2277,7 @@ public class EmployeeService {
             }
             params.put("page", page);
             params.put("size", 100);
-            PluginQueryResult result = client.query("employee.list", params);
+            PluginQueryResult result = query("employee.list", params);
             for (Map<String, Object> row : result.rows()) {
                 recipients.add(EmployeeProfile.from(row).id);
                 if (recipients.size() >= MAX_CAMPAIGN_RECIPIENTS) {
@@ -2307,7 +2307,7 @@ public class EmployeeService {
 
     private EmployeePrivacyRequest requirePrivacyRequest(UUID id) {
         UUID required = requireId(id, "privacy_request_id");
-        Map<String, Object> row = firstRow(client.query("privacy.get", Map.of("id", required)));
+        Map<String, Object> row = firstRow(query("privacy.get", Map.of("id", required)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_PRIVACY_REQUEST_NOT_FOUND,
                 "Privacy request not found", Map.of("privacy_request_id", required.toString()));
@@ -2334,7 +2334,7 @@ public class EmployeeService {
 
     private EmployeeDocument requireDocument(UUID id) {
         UUID required = requireId(id, "document_id");
-        Map<String, Object> row = firstRow(client.query("document.get", Map.of("id", required)));
+        Map<String, Object> row = firstRow(query("document.get", Map.of("id", required)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_DOCUMENT_NOT_FOUND,
                 "Document not found", Map.of("document_id", required.toString()));
@@ -2384,7 +2384,7 @@ public class EmployeeService {
 
     private EmployeeProfile requireEmployee(UUID id) {
         UUID required = requireId(id, "employee_id");
-        Map<String, Object> row = firstRow(client.query("employee.get", Map.of("id", required)));
+        Map<String, Object> row = firstRow(query("employee.get", Map.of("id", required)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_NOT_FOUND,
                 "Employee not found", Map.of("employee_id", required.toString()));
@@ -2394,7 +2394,7 @@ public class EmployeeService {
 
     private EmployeeChangeRequest requireChangeRequest(UUID id) {
         UUID required = requireId(id, "change_request_id");
-        Map<String, Object> row = firstRow(client.query("change_request.get", Map.of("id", required)));
+        Map<String, Object> row = firstRow(query("change_request.get", Map.of("id", required)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_CHANGE_REQUEST_NOT_FOUND,
                 "Change request not found", Map.of("change_request_id", required.toString()));
@@ -2403,7 +2403,7 @@ public class EmployeeService {
     }
 
     private void ensureCodeAvailable(String code) {
-        Map<String, Object> row = firstRow(client.query("employee.get_by_code", Map.of("employee_code", code)));
+        Map<String, Object> row = firstRow(query("employee.get_by_code", Map.of("employee_code", code)));
         if (row != null) {
             throw new ApiException(409, EmployeeErrorCode.EMPLOYEE_CODE_EXISTS,
                 "Employee code already exists", Map.of("employee_code", code));
@@ -2411,7 +2411,7 @@ public class EmployeeService {
     }
 
     private void ensureUserAvailable(UUID userId, UUID excludeEmployeeId) {
-        Map<String, Object> row = firstRow(client.query("employee.get_by_user", Map.of("user_id", userId)));
+        Map<String, Object> row = firstRow(query("employee.get_by_user", Map.of("user_id", userId)));
         if (row == null) {
             return;
         }
@@ -2423,21 +2423,21 @@ public class EmployeeService {
     }
 
     private List<Map<String, Object>> assignmentRows(UUID employeeId) {
-        return client.query("assignment.list", Map.of(
+        return query("assignment.list", Map.of(
             "employee_id", employeeId,
             "page", 0,
             "size", 200)).rows();
     }
 
     private List<Map<String, Object>> changeRequestRows(UUID employeeId) {
-        return client.query("change_request.list", Map.of(
+        return query("change_request.list", Map.of(
             "employee_id", employeeId,
             "page", 0,
             "size", 100)).rows();
     }
 
     private List<ChangeRequestStep> stepRows(UUID requestId) {
-        return client.query("change_request_step.list", Map.of(
+        return query("change_request_step.list", Map.of(
             "request_id", requestId,
             "page", 0,
             "size", 200)).rows().stream()
@@ -2446,20 +2446,28 @@ public class EmployeeService {
     }
 
     private List<FieldConfig> fieldConfigRows() {
-        return client.query("field_config.list", Map.of("page", 0, "size", 200)).rows().stream()
+        return query("field_config.list", Map.of("page", 0, "size", 200)).rows().stream()
             .map(FieldConfig::from)
             .toList();
     }
 
     private List<Map<String, Object>> documentRows(UUID employeeId) {
-        return client.query("document.list", Map.of(
+        return query("document.list", Map.of(
             "employee_id", employeeId,
             "page", 0,
             "size", 200)).rows();
     }
 
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, EmployeeSqlBuilder.build(queryId, params, requireTenant()), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, EmployeeSqlBuilder.build(queryId, params, requireTenant()), params);
+    }
+
     private Map<String, Object> writeOne(String queryId, Map<String, Object> params) {
-        PluginQueryResult result = client.write(queryId, params);
+        PluginQueryResult result = write(queryId, params);
         Map<String, Object> row = firstRow(result);
         if (row == null) {
             throw new ApiException(500, EmployeeErrorCode.EMPLOYEE_WRITE_FAILED,
@@ -2477,7 +2485,7 @@ public class EmployeeService {
             params.put("status", "PENDING");
             params.put("retry_count", 0);
             params.put("next_retry_at", null);
-            client.write("outbox.insert", params);
+            write("outbox.insert", params);
         } catch (JsonProcessingException e) {
             LOG.warnf("Cannot serialize %s outbox payload for %s: %s", eventType, aggregateId, e.getMessage());
         } catch (RuntimeException e) {

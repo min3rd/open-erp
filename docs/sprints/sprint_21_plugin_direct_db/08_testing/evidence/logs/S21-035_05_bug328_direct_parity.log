@@ -1,0 +1,233 @@
+=== QA 1.5 Core boot for DIRECT/GATEWAY HTTP parity 2026-12-14T11:20:49+07:00 DB=openerp_qa_s21_15_v11b ===
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 11:21:05,180 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:postgresql://127.0.0.1:5432/openerp_qa_s21_15_v11b (PostgreSQL 16.16)
+2026-12-14 11:21:05,786 INFO  [org.fly.cor.int.com.DbValidate] (main) Successfully validated 65 migrations (execution time 00:00.448s)
+2026-12-14 11:21:05,859 INFO  [org.fly.cor.int.com.DbMigrate] (main) Current version of schema "public": 11.0.4
+2026-12-14 11:21:05,861 WARN  [org.fly.cor.int.com.DbMigrate] (main) outOfOrder mode is active. Migration of schema "public" may not be reproducible.
+2026-12-14 11:21:05,874 INFO  [org.fly.cor.int.com.DbMigrate] (main) Schema "public" is up to date. No migration necessary.
+2026-12-14 11:21:08,442 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 11:21:08,712 INFO  [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-0) Started gRPC server on 0.0.0.0:19190 [TLS enabled: false]
+2026-12-14 11:21:09,055 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 11:21:09,066 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 11:21:09,728 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 11:21:11,544 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 00000000-0000-0000-0000-000000000001/catalog schema=tenant_00000000_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:12,052 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 00000000-0000-0000-0000-000000000001/catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:12,197 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 00000000-0000-0000-0000-000000000001/catalog schema=tenant_00000000_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:12,199 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-14 11:21:12,459 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_00000000_catalog
+2026-12-14 11:21:12,475 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 11:21:13,127 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/catalog schema=tenant_c35157ea_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:13,447 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:13,557 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/catalog schema=tenant_c35157ea_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:13,558 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.10 applied 0 migration(s) to tenant_c35157ea_catalog
+2026-12-14 11:21:13,620 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_c35157ea_catalog
+2026-12-14 11:21:14,067 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/form schema=tenant_c35157ea_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:14,441 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:14,548 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/form schema=tenant_c35157ea_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:14,549 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_c35157ea_form
+2026-12-14 11:21:14,599 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_c35157ea_form
+2026-12-14 11:21:15,048 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped org-structure/c35157ea-f508-48af-a431-de6b89fc5253: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 11:21:15,721 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/workflow schema=tenant_c35157ea_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:16,081 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:16,169 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/workflow schema=tenant_c35157ea_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:16,170 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_c35157ea_workflow
+2026-12-14 11:21:16,219 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_c35157ea_workflow
+2026-12-14 11:21:16,725 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/employee schema=tenant_c35157ea_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:17,079 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:17,161 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/employee schema=tenant_c35157ea_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:17,161 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 0 migration(s) to tenant_c35157ea_employee
+2026-12-14 11:21:17,209 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_c35157ea_employee
+2026-12-14 11:21:17,786 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/catalog schema=tenant_815326cf_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:18,109 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:18,177 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/catalog schema=tenant_815326cf_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:18,178 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_815326cf_catalog
+2026-12-14 11:21:18,232 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_815326cf_catalog
+2026-12-14 11:21:18,646 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped org-structure/815326cf-1a59-4c18-bb70-605399d6c6d8: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 11:21:19,298 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee schema=tenant_815326cf_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:19,656 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:19,771 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee schema=tenant_815326cf_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:19,772 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 0 migration(s) to tenant_815326cf_employee
+2026-12-14 11:21:19,824 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_815326cf_employee
+2026-12-14 11:21:20,401 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/form schema=tenant_815326cf_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:20,804 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:20,919 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/form schema=tenant_815326cf_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:20,920 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_815326cf_form
+2026-12-14 11:21:20,984 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_815326cf_form
+2026-12-14 11:21:21,618 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow schema=tenant_815326cf_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:22,171 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:22,342 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow schema=tenant_815326cf_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:22,345 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_815326cf_workflow
+2026-12-14 11:21:22,424 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_815326cf_workflow
+2026-12-14 11:21:23,023 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/attendance schema=tenant_815326cf_attendance: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:23,315 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/attendance: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:23,441 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/attendance schema=tenant_815326cf_attendance: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:23,442 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to tenant_815326cf_attendance
+2026-12-14 11:21:23,533 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=attendance schema=tenant_815326cf_attendance
+2026-12-14 11:21:24,167 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template schema=tenant_815326cf_document_template: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:24,503 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:24,664 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template schema=tenant_815326cf_document_template: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:24,665 ERROR [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migration failed plugin=document-template version=1.0.0 schema=tenant_815326cf_document_template code=PLUGIN_MIGRATION_CHECKSUM_MISMATCH: Migration was already applied with another checksum: 1.0.1
+2026-12-14 11:21:24,665 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped document-template/815326cf-1a59-4c18-bb70-605399d6c6d8: Migration was already applied with another checksum: 1.0.1
+2026-12-14 11:21:25,352 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification schema=tenant_815326cf_in_app_notification: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:25,678 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:25,776 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification schema=tenant_815326cf_in_app_notification: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:25,777 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: in-app-notification@1.0.10 applied 0 migration(s) to tenant_815326cf_in_app_notification
+2026-12-14 11:21:25,833 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=in-app-notification schema=tenant_815326cf_in_app_notification
+2026-12-14 11:21:26,417 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/office-webapp schema=tenant_815326cf_office_webapp: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:26,746 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/office-webapp: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:26,821 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/office-webapp schema=tenant_815326cf_office_webapp: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 11:21:26,822 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: office-webapp@1.0.0 applied 0 migration(s) to tenant_815326cf_office_webapp
+2026-12-14 11:21:26,857 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=office-webapp schema=tenant_815326cf_office_webapp
+2026-12-14 11:21:26,930 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (main) Plugin DB settings job registered (interval=10s)
+2026-12-14 11:21:26,934 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job registered (interval=60s)
+2026-12-14 11:21:27,539 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job registered (interval=10s)
+2026-12-14 11:21:27,542 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 11:21:27,546 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 11:21:27,548 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 11:21:28,959 DEBUG [com.vn9.ope.cor.reg.ApplicationIndexProducer] (main) Entity Registry: Jandex index built from file:/D:%5CProjects%5Copen-erp%5Csrc%5Cbackend%5Ctarget%5Cquarkus-app%5Capp%5Copenerp-backend-1.0.0-SNAPSHOT.jar (846 classes)
+2026-12-14 11:21:28,986 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core.CoreSampleRecord -> core_sample_records (postgres)
+2026-12-14 11:21:28,993 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.PasswordResetToken -> password_reset_tokens (postgres)
+2026-12-14 11:21:28,998 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Permission -> permissions (postgres)
+2026-12-14 11:21:29,002 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Role -> roles (postgres)
+2026-12-14 11:21:29,009 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RoleDataPolicy -> role_data_policies (postgres)
+2026-12-14 11:21:29,014 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RolePermission -> role_permissions (postgres)
+2026-12-14 11:21:29,021 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Tenant -> tenants (postgres)
+2026-12-14 11:21:29,027 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.User -> users (postgres)
+2026-12-14 11:21:29,031 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserCredential -> user_credentials (postgres)
+2026-12-14 11:21:29,036 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserProfile -> user_profiles (postgres)
+2026-12-14 11:21:29,040 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserRole -> user_roles (postgres)
+2026-12-14 11:21:29,044 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTenant -> user_tenants (postgres)
+2026-12-14 11:21:29,049 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTwoFactor -> user_two_factor (postgres)
+2026-12-14 11:21:29,056 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformAuditLog -> platform_audit_logs (postgres)
+2026-12-14 11:21:29,060 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformImpersonationLog -> platform_impersonation_logs (postgres)
+2026-12-14 11:21:29,066 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformSuperAdmin -> platform_super_admins (postgres)
+2026-12-14 11:21:29,071 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCatalog -> plugin_catalog (postgres)
+2026-12-14 11:21:29,075 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCredential -> plugin_credentials (postgres)
+2026-12-14 11:21:29,080 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginUiSlot -> plugin_ui_slots (postgres)
+2026-12-14 11:21:29,084 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginVersion -> plugin_versions (postgres)
+2026-12-14 11:21:29,089 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.TenantPlugin -> tenant_plugins (postgres)
+2026-12-14 11:21:29,252 INFO  [com.vn9.ope.mod.pla.ser.AuditMaintenanceJob] (main) Audit partition/retention timers registered
+2026-12-14 11:21:29,480 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 11:21:29,639 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 11:21:29,748 INFO  [io.quarkus] (main) openerp-backend 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.15.1) started in 39.731s. Listening on: http://0.0.0.0:18188
+2026-12-14 11:21:29,749 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 11:21:29,751 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, flyway, grpc-server, hibernate-orm, hibernate-orm-panache, hibernate-validator, jdbc-postgresql, kafka-client, mailer, micrometer, narayana-jta, opentelemetry, qute, redis-client, rest, rest-jackson, security, smallrye-context-propagation, smallrye-health, smallrye-jwt, smallrye-openapi, swagger-ui, vertx]
+2026-12-14 11:22:09,032 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-3) Executing plugin DB role control statement
+2026-12-14 11:22:09,036 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-3) Executing plugin DB role control statement
+2026-12-14 11:22:09,038 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-3) Executing plugin DB role control statement
+2026-12-14 11:22:09,042 DEBUG [com.vn9.ope.mod.2026-12-14 11:22:09,054 WARN  [com.vn9.ope.plu.sdk.dat.HttpPluginDbCredentialProvider] (executor-thread-1) Plugin DB control-plane request failed plugin=document-template
+2026-12-14 11:23:00,966 INFO  [com.zax.hik.HikariDataSource] (executor-thread-1) plugin-db-815326cf-document-template-primary - Starting...
+inDbCredentialService] (executor-thread-3) Executing plugin DB role control statement
+2026-12-14 11:22:09,051 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-3) Executing plugin DB role control statement
+2026-12-14 11:22:09,054 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-3) Executing plugin DB role control statement
+2026-12-14 11:22:09,392 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-3) ApiException handled: code=PLUGIN_DB_LOG_SETTINGS_PENDING, status=503, message=Plugin database role is waiting for DBA logging settings
+2026-12-14 11:22:17,314 WARN  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsGate] (executor-thread-3) Plugin DB settings audit failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template action=LOG_SETTINGS_APPLIED state=42501
+2026-12-14 11:22:17,317 INFO  [com.vn9.ope.mod.plu.db.set.PluginDbSettingsJob] (executor-thread-3) Plugin DB settings pass: applied=1 dropped=0 failed=0
+2026-12-14 11:22:29,808 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:22:30,301 INFO  [io.ope.api.GlobalOpenTelemetry] (executor-thread-3) AutoConfiguredOpenTelemetrySdk found on classpath but automatic configuration is disabled. To enable, run your JVM with -Dotel.java.global-autoconfigure.enabled=true
+2026-12-14 11:22:31,640 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:22:31,640 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:22:59,555 DEBUG [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialService] (executor-thread-3) Executing plugin DB role control statement
+2026-12-14 11:23:29,682 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:23:30,889 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:23:30,890 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:24:13,771 DEBUG [com.vn9.ope.cor.api.WebApplicationExceptionMapper] (vert.x-eventloop-thread-2) WebApplicationException handled: status=404, code=NOT_FOUND
+2026-12-14 11:24:29,650 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:24:30,706 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:24:30,706 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:25:29,652 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:25:30,715 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:25:30,715 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:26:29,747 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:26:30,799 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:26:30,799 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:27:29,673 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:27:30,744 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:27:30,745 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:28:29,667 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:28:30,837 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:28:30,838 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:29:29,666 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:29:30,764 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:29:30,765 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:30:29,673 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:30:30,761 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:30:30,761 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:31:29,660 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:31:30,775 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:31:30,776 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:32:29,679 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:32:30,936 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:32:30,942 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:33:29,702 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:33:31,179 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:33:31,183 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:34:29,652 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:34:30,720 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:34:30,720 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:35:29,650 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:35:30,793 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:35:30,793 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:36:29,663 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:36:30,765 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:36:30,766 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:37:29,692 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:37:30,799 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:37:30,799 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:38:01,565 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=4df42f38-8e9c-4c3c-99c5-2c842bef2407 namespace=plugin:data-gw-19f3d0b4 key=test.things.insert removed=0
+2026-12-14 11:38:06,994 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=394d348a-2b5e-4a91-9617-0e0f486180f2 namespace=plugin:data-gw-5d7bacc1 key=test.things.insert.optional removed=0
+2026-12-14 11:38:06,997 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=394d348a-2b5e-4a91-9617-0e0f486180f2 namespace=plugin:data-gw-5d7bacc1 key=test.things.insert.optional removed=0
+2026-12-14 11:38:12,181 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=fb2242fd-e054-4319-ba4d-d9bd3fd81433 namespace=plugin:data-gw-f889235e key=test.things.update.mirror removed=0
+2026-12-14 11:38:12,185 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=fb2242fd-e054-4319-ba4d-d9bd3fd81433 namespace=plugin:data-gw-f889235e key=test.things.update.mirror removed=0
+2026-12-14 11:38:12,189 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=fb2242fd-e054-4319-ba4d-d9bd3fd81433 namespace=plugin:data-gw-f889235e key=test.things.insert.mirror removed=0
+2026-12-14 11:38:14,557 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=006771d4-f0ff-43db-8c65-5e74635383f9 namespace=plugin:data-gw-59c78f63 key=test.things.delete removed=0
+2026-12-14 11:38:14,561 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=006771d4-f0ff-43db-8c65-5e74635383f9 namespace=plugin:data-gw-59c78f63 key=test.things.update removed=0
+2026-12-14 11:38:14,567 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=006771d4-f0ff-43db-8c65-5e74635383f9 namespace=plugin:data-gw-59c78f63 key=test.things.update removed=0
+2026-12-14 11:38:15,529 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=6adc06c0-6d8e-407e-be90-fbff78bc54bc namespace=plugin:data-gw-9323d326 key=test.things.insert removed=0
+2026-12-14 11:38:29,651 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:38:30,700 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:38:30,742 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+CORE_EXIT=1
+PLUGIN_EXIT=1

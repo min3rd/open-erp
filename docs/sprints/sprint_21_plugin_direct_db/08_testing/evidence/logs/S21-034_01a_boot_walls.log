@@ -1,0 +1,1066 @@
+===== W5-A Core boot 2026-12-14T09:52:19+07:00 protocol_retired=false proxy_retired=false =====
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 09:52:30,960 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:postgresql://127.0.0.1:5432/openerp_s21v11r2 (PostgreSQL 16.16)
+2026-12-14 09:52:31,551 ERROR [io.qua.run.Application] (main) Failed to start application: java.lang.RuntimeException: Failed to start quarkus
+	at io.quarkus.runner.ApplicationImpl.doStart(Unknown Source)
+	at io.quarkus.runtime.Application.start(Application.java:101)
+	at io.quarkus.runtime.ApplicationLifecycleManager.run(ApplicationLifecycleManager.java:119)
+	at io.quarkus.runtime.Quarkus.run(Quarkus.java:71)
+	at io.quarkus.runtime.Quarkus.run(Quarkus.java:44)
+	at io.quarkus.runner.GeneratedMain.main(Unknown Source)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.bootstrap.runner.QuarkusEntryPoint.doRun(QuarkusEntryPoint.java:62)
+	at io.quarkus.bootstrap.runner.QuarkusEntryPoint.main(QuarkusEntryPoint.java:33)
+Caused by: org.flywaydb.core.api.exception.FlywayValidateException: Validate failed: Migrations have failed validation
+Detected resolved migration not applied to database: 10.3.4.
+To ignore this migration, set -ignoreMigrationPatterns='*:ignored'. To allow executing this migration, set -outOfOrder=true.
+Need more flexibility with validation rules? Learn more: https://rd.gt/3AbJUZE
+	at org.flywaydb.core.Flyway.lambda$migrate$0(Flyway.java:177)
+	at org.flywaydb.core.FlywayExecutor.execute(FlywayExecutor.java:211)
+	at org.flywaydb.core.Flyway.migrate(Flyway.java:164)
+	at io.quarkus.flyway.runtime.FlywayRecorder.doStartActions(FlywayRecorder.java:136)
+	at io.quarkus.deployment.steps.FlywayProcessor$startActions2099152139.deploy_0(Unknown Source)
+	at io.quarkus.deployment.steps.FlywayProcessor$startActions2099152139.deploy(Unknown Source)
+	... 10 more
+
+
+# W5-A note: clone is at Flyway 11.0.2 from openerp_dev; the working tree adds V10.3.4 (out-of-order) and V11.0.3/V11.0.4. Boot uses QUARKUS_FLYWAY_OUT_OF_ORDER=true for the isolated clone only.
+===== W5-A Core boot 2026-12-14T09:56:05+07:00 protocol_retired=false proxy_retired=false =====
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 09:56:20,540 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:postgresql://127.0.0.1:5432/openerp_s21v11r2 (PostgreSQL 16.16)
+2026-12-14 09:56:21,203 INFO  [org.fly.cor.int.com.DbValidate] (main) Successfully validated 65 migrations (execution time 00:00.536s)
+2026-12-14 09:56:21,273 INFO  [org.fly.cor.int.com.DbMigrate] (main) Current version of schema "public": 11.0.2
+2026-12-14 09:56:21,273 WARN  [org.fly.cor.int.com.DbMigrate] (main) outOfOrder mode is active. Migration of schema "public" may not be reproducible.
+2026-12-14 09:56:21,325 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "public" to version "10.3.4 - system audit actor" [out of order]
+2026-12-14 09:56:21,552 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "public" to version "11.0.3 - event consumer retry"
+2026-12-14 09:56:22,269 INFO  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: policy "pol_event_consumer_retry_app" for relation "public.event_consumer_retry" does not exist, skipping
+2026-12-14 09:56:22,269 INFO  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: policy "pol_event_consumer_retry_relay" for relation "public.event_consumer_retry" does not exist, skipping
+2026-12-14 09:56:22,352 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "public" to version "11.0.4 - cross plugin write settlement"
+2026-12-14 09:56:22,578 INFO  [org.fly.cor.int.com.DbMigrate] (main) Successfully applied 3 migrations to schema "public", now at version v11.0.4 (execution time 00:00.855s)
+2026-12-14 09:56:26,004 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 09:56:26,228 INFO  [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-0) Started gRPC server on 0.0.0.0:19190 [TLS enabled: false]
+2026-12-14 09:56:27,212 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job registered (interval=60s)
+2026-12-14 09:56:27,424 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 09:56:28,338 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 09:56:30,522 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 00000000-0000-0000-0000-000000000001/catalog schema=tenant_00000000_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:31,416 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 00000000-0000-0000-0000-000000000001/catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:31,534 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 00000000-0000-0000-0000-000000000001/catalog schema=tenant_00000000_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:31,535 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 1 migration(s) to tenant_00000000_catalog
+2026-12-14 09:56:31,642 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_00000000_catalog
+2026-12-14 09:56:31,647 INFO  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema ready: catalog@1.0.0 tenant=00000000-0000-0000-0000-000000000001 schema=tenant_00000000_catalog (1 migration(s))
+2026-12-14 09:56:31,648 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 09:56:32,090 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/catalog schema=tenant_815326cf_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:32,711 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:32,799 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/catalog schema=tenant_815326cf_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:32,800 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 1 migration(s) to tenant_815326cf_catalog
+2026-12-14 09:56:32,867 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_815326cf_catalog
+2026-12-14 09:56:32,869 INFO  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema ready: catalog@1.0.0 tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 schema=tenant_815326cf_catalog (1 migration(s))
+2026-12-14 09:56:33,674 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/form schema=tenant_815326cf_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:34,479 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:34,684 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/form schema=tenant_815326cf_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:34,685 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 1 migration(s) to tenant_815326cf_form
+2026-12-14 09:56:34,737 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_815326cf_form
+2026-12-14 09:56:34,740 INFO  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema ready: form@1.0.8 tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 schema=tenant_815326cf_form (1 migration(s))
+2026-12-14 09:56:35,223 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped org-structure/815326cf-1a59-4c18-bb70-605399d6c6d8: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 09:56:35,881 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow schema=tenant_815326cf_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:36,210 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:36,340 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow schema=tenant_815326cf_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:36,341 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_815326cf_workflow
+2026-12-14 09:56:36,389 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_815326cf_workflow
+2026-12-14 09:56:37,066 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee schema=tenant_815326cf_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:37,640 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:37,707 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee schema=tenant_815326cf_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:37,708 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 1 migration(s) to tenant_815326cf_employee
+2026-12-14 09:56:37,753 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_815326cf_employee
+2026-12-14 09:56:37,756 INFO  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema ready: employee@1.2.2 tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 schema=tenant_815326cf_employee (1 migration(s))
+2026-12-14 09:56:38,208 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/attendance schema=tenant_815326cf_attendance: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:38,827 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/attendance: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:38,880 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/attendance schema=tenant_815326cf_attendance: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:38,881 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 4 migration(s) to tenant_815326cf_attendance
+2026-12-14 09:56:38,908 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=attendance schema=tenant_815326cf_attendance
+2026-12-14 09:56:38,910 INFO  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema ready: attendance@1.0.0 tenant=815326cf-1a59-4c18-bb70-605399d6c6d8 schema=tenant_815326cf_attendance (4 migration(s))
+2026-12-14 09:56:39,160 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification schema=tenant_815326cf_in_app_notification: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:39,414 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:39,598 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification schema=tenant_815326cf_in_app_notification: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:39,599 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: in-app-notification@1.0.10 applied 0 migration(s) to tenant_815326cf_in_app_notification
+2026-12-14 09:56:39,654 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=in-app-notification schema=tenant_815326cf_in_app_notification
+2026-12-14 09:56:40,113 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/office-webapp schema=tenant_815326cf_office_webapp: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:40,281 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/office-webapp: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:40,362 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/office-webapp schema=tenant_815326cf_office_webapp: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:40,363 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: office-webapp@1.0.0 applied 0 migration(s) to tenant_815326cf_office_webapp
+2026-12-14 09:56:40,400 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=office-webapp schema=tenant_815326cf_office_webapp
+2026-12-14 09:56:41,079 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template schema=tenant_815326cf_document_template: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:41,279 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:41,353 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for 815326cf-1a59-4c18-bb70-605399d6c6d8/document-template schema=tenant_815326cf_document_template: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:41,355 ERROR [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migration failed plugin=document-template version=1.0.0 schema=tenant_815326cf_document_template code=PLUGIN_MIGRATION_CHECKSUM_MISMATCH: Migration was already applied with another checksum: 1.0.1
+2026-12-14 09:56:41,355 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped document-template/815326cf-1a59-4c18-bb70-605399d6c6d8: Migration was already applied with another checksum: 1.0.1
+2026-12-14 09:56:41,840 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/catalog schema=tenant_c35157ea_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:42,122 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:42,219 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/catalog schema=tenant_c35157ea_catalog: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:42,219 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.10 applied 0 migration(s) to tenant_c35157ea_catalog
+2026-12-14 09:56:42,267 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_c35157ea_catalog
+2026-12-14 09:56:42,767 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/form schema=tenant_c35157ea_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:43,123 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:43,217 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/form schema=tenant_c35157ea_form: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:43,217 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 1 migration(s) to tenant_c35157ea_form
+2026-12-14 09:56:43,248 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_c35157ea_form
+2026-12-14 09:56:43,250 INFO  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema ready: form@1.0.8 tenant=c35157ea-f508-48af-a431-de6b89fc5253 schema=tenant_c35157ea_form (1 migration(s))
+2026-12-14 09:56:43,464 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped org-structure/c35157ea-f508-48af-a431-de6b89fc5253: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 09:56:43,776 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/workflow schema=tenant_c35157ea_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:43,979 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:44,059 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/workflow schema=tenant_c35157ea_workflow: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:44,060 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_c35157ea_workflow
+2026-12-14 09:56:44,093 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_c35157ea_workflow
+2026-12-14 09:56:44,419 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/employee schema=tenant_c35157ea_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:44,867 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Migration run record failed for c35157ea-f508-48af-a431-de6b89fc5253/employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:44,914 WARN  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Audit MIGRATION_ROLE_USED failed for c35157ea-f508-48af-a431-de6b89fc5253/employee schema=tenant_c35157ea_employee: ERROR: permission denied for schema core_meta
+  Position: 13
+2026-12-14 09:56:44,914 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 1 migration(s) to tenant_c35157ea_employee
+2026-12-14 09:56:44,965 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_c35157ea_employee
+2026-12-14 09:56:44,967 INFO  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema ready: employee@1.2.2 tenant=c35157ea-f508-48af-a431-de6b89fc5253 schema=tenant_c35157ea_employee (1 migration(s))
+2026-12-14 09:56:44,978 INFO  [com.vn9.ope.mod.pla.ser.AuditMaintenanceJob] (main) Audit partition/retention timers registered
+2026-12-14 09:56:44,981 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 09:56:45,080 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 09:56:45,341 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 09:56:45,344 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 09:56:46,442 DEBUG [com.vn9.ope.cor.reg.ApplicationIndexProducer] (main) Entity Registry: Jandex index built from file:/D:%5CProjects%5Copen-erp%5Csrc%5Cbackend%5Ctarget%5Cquarkus-app%5Capp%5Copenerp-backend-1.0.0-SNAPSHOT.jar (846 classes)
+2026-12-14 09:56:46,450 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core.CoreSampleRecord -> core_sample_records (postgres)
+2026-12-14 09:56:46,454 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.PasswordResetToken -> password_reset_tokens (postgres)
+2026-12-14 09:56:46,457 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Permission -> permissions (postgres)
+2026-12-14 09:56:46,460 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Role -> roles (postgres)
+2026-12-14 09:56:46,464 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RoleDataPolicy -> role_data_policies (postgres)
+2026-12-14 09:56:46,467 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RolePermission -> role_permissions (postgres)
+2026-12-14 09:56:46,470 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Tenant -> tenants (postgres)
+2026-12-14 09:56:46,473 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.User -> users (postgres)
+2026-12-14 09:56:46,475 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserCredential -> user_credentials (postgres)
+2026-12-14 09:56:46,479 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserProfile -> user_profiles (postgres)
+2026-12-14 09:56:46,481 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserRole -> user_roles (postgres)
+2026-12-14 09:56:46,484 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTenant -> user_tenants (postgres)
+2026-12-14 09:56:46,487 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTwoFactor -> user_two_factor (postgres)
+2026-12-14 09:56:46,490 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformAuditLog -> platform_audit_logs (postgres)
+2026-12-14 09:56:46,493 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformImpersonationLog -> platform_impersonation_logs (postgres)
+2026-12-14 09:56:46,497 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformSuperAdmin -> platform_super_admins (postgres)
+2026-12-14 09:56:46,500 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCatalog -> plugin_catalog (postgres)
+2026-12-14 09:56:46,503 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCredential -> plugin_credentials (postgres)
+2026-12-14 09:56:46,506 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginUiSlot -> plugin_ui_slots (postgres)
+2026-12-14 09:56:46,509 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginVersion -> plugin_versions (postgres)
+2026-12-14 09:56:46,512 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.TenantPlugin -> tenant_plugins (postgres)
+2026-12-14 09:56:46,743 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job registered (interval=10s)
+2026-12-14 09:56:46,745 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 09:56:47,016 INFO  [io.quarkus] (main) openerp-backend 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.15.1) started in 41.031s. Listening on: http://0.0.0.0:18188
+2026-12-14 09:56:47,017 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 09:56:47,018 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, flyway, grpc-server, hibernate-orm, hibernate-orm-panache, hibernate-validator, jdbc-postgresql, kafka-client, mailer, micrometer, narayana-jta, opentelemetry, qute, redis-client, rest, rest-jackson, security, smallrye-context-propagation, smallrye-health, smallrye-jwt, smallrye-openapi, swagger-ui, vertx]
+2026-12-14 09:56:47,074 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 09:56:52,182 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 09:56:52,534 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 09:56:52,866 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 09:56:53,173 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 09:56:53,422 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 09:56:53,699 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 09:56:53,977 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 09:56:54,217 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 09:56:54,669 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-1) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 09:57:28,446 INFO  [io.ope.api.GlobalOpenTelemetry] (executor-thread-1) AutoConfiguredOpenTelemetrySdk found on classpath but automatic configuration is disabled. To enable, run your JVM with -Dotel.java.global-autoconfigure.enabled=true
+2026-12-14 09:57:29,597 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-1) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 09:57:29,597 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 09:57:29,601 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 09:58:29,390 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-1) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 09:58:29,390 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 09:58:29,394 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 09:59:29,402 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-1) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 09:59:29,402 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 09:59:29,407 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-1) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 10:00:26,972 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-2) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 10:00:27,200 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-2) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 10:00:27,436 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-2) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 10:00:27,640 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-2) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 10:00:27,862 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-2) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 10:00:28,045 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-2) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 10:00:28,243 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-2) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 10:00:28,473 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-4) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1495)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 10:00:28,726 ERROR [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-4) Unhandled exception caught by GlobalExceptionMapper: jakarta.enterprise.inject.spi.DeploymentException: SRJWT02002: Failed to read the public key content from 'mp.jwt.verify.publickey.location'
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:708)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getContextInfo(JWTAuthContextInfoProvider.java:893)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.doCreate(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_Bean.create(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.createInstanceHandle(AbstractSharedContext.java:119)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:38)
+	at io.quarkus.arc.impl.AbstractSharedContext$1.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.c223(Unknown Source)
+	at io.quarkus.arc.generator.Default_jakarta_enterprise_context_ApplicationScoped_ContextInstances.computeIfAbsent(Unknown Source)
+	at io.quarkus.arc.impl.AbstractSharedContext.get(AbstractSharedContext.java:35)
+	at io.quarkus.arc.impl.ClientProxies.getApplicationScopedDelegate(ClientProxies.java:21)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.arc$delegate(Unknown Source)
+	at io.smallrye.jwt.auth.principal.JWTAuthContextInfoProvider_ProducerMethod_getContextInfo_IdERZ3rgTvGnz5ERAK80guTDswo_ClientProxy.getDecryptionKeyLocation(Unknown Source)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.getProtectionLevel(DefaultJWTTokenParser.java:285)
+	at io.smallrye.jwt.auth.principal.DefaultJWTTokenParser.parse(DefaultJWTTokenParser.java:54)
+	at io.smallrye.jwt.auth.principal.DefaultJWTCallerPrincipalFactory.parse(DefaultJWTCallerPrincipalFactory.java:31)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser.parse(DefaultJWTParser.java:97)
+	at io.smallrye.jwt.auth.principal.DefaultJWTParser_ClientProxy.parse(Unknown Source)
+	at com.vn9melody.openerp.core.security.JwtTokenService.parseToken(JwtTokenService.java:183)
+	at com.vn9melody.openerp.core.security.JwtTokenService_ClientProxy.parseToken(Unknown Source)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbResourceSupport.requireServiceIdentity(PluginDbConnectionResource.java:311)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource.issue(PluginDbConnectionResource.java:82)
+	at com.vn9melody.openerp.modules.plugin.db.resource.PluginDbConnectionResource$quarkusrestinvoker$issue_2233c338c9cf001021a8db774d3ae396f8325482.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.MalformedURLException: unknown protocol: c
+	at java.base/java.net.URL.<init>(URL.java:779)
+	at java.base/java.net.URL.<init>(URL.java:654)
+	at java.base/java.net.URL.<init>(URL.java:590)
+	at io.smallrye.jwt.util.ResourceUtils$UrlStreamResolver.resolve(ResourceUtils.java:122)
+	at io.smallrye.jwt.util.ResourceUtils.getResourceStream(ResourceUtils.java:82)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:45)
+	at io.smallrye.jwt.util.ResourceUtils.readResource(ResourceUtils.java:40)
+	at io.smallrye.jwt.config.JWTAuthContextInfoProvider.getOptionalContextInfo(JWTAuthContextInfoProvider.java:703)
+	... 34 more
+
+2026-12-14 10:00:29,384 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-2) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 10:00:29,385 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-2) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 10:00:29,388 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-2) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 10:01:29,370 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-2) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 10:01:29,370 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-2) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 10:01:29,373 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-2) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 10:02:29,580 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-2) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 10:02:29,580 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-2) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 10:02:29,591 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-2) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 10:03:30,349 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-2) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 10:03:30,349 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-2) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 10:03:30,354 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-2) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied

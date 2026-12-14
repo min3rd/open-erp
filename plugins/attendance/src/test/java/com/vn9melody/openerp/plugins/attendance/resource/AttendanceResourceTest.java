@@ -66,6 +66,9 @@ class AttendanceResourceTest {
 
     static class StubDataClient extends PluginDataClient {
         @Override
+        public PluginQueryResult query(String queryId, Map<String, ?> params) { return query(queryId, params, false, null); }
+
+        @Override
         public PluginQueryResult query(String queryId, Map<String, ?> params, boolean primary, String idempotencyKey) {
             return new PluginQueryResult(List.of(), 0, 0);
         }

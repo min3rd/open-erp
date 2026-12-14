@@ -315,5 +315,16 @@
   "PLUGIN_FORM_CURRENCY_CODE": "通貨コード",
   "PLUGIN_FORM_CURRENCY_SYMBOL": "通貨記号",
   "PLUGIN_FORM_UNDO": "Undo",
-  "PLUGIN_FORM_REDO": "Redo"
+  "PLUGIN_FORM_REDO": "Redo",
+  "PLUGIN_FORM_RESPONSE_ENTITY_EVENT": "エンティティ書き込みイベント",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING": "処理待ち",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK": "同期済み",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED": "失敗",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED": "スキップ",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN": "不明",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT": "エンティティ書き込みはキューに登録され、非同期で処理中です。最新の状態を確認するには更新してください。",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "対象エンティティのレコードが正常に書き込まれました。",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "対象エンティティの書き込みに失敗しました。回答詳細のエラーコードを確認してください。",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "この回答にはエンティティマッピングが適用されていません。",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "エンティティ書き込みステータスが認識されません。"
 }

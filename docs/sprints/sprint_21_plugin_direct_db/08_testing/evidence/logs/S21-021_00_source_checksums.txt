@@ -1,0 +1,22 @@
+# S21-021 source snapshot checksums — 2026-12-09T07:50:02+07:00
+# repo HEAD: 86198b68da7e709cc3ff4e999d365e0403bba03c
+# temp copy: /c/Users/Minh/AppData/Local/Temp/s21-v11-runtime
+021aedfc6c1289a2ef8233b719dbbed3aac3d545dfec16483bd0b0a85e74878a */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/src/backend/target/openerp-backend-1.0.0-SNAPSHOT-lib.jar
+bc21f7ded02d64a9b433130ed8cbdfdf42adb877c29dd0113aaeb5145fc465e7 */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/catalog/plugin.json
+80e7973b321ef2a4fed5108cae098923cd0f9759352c39f834dbded26cadbf04 */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/catalog/target/plugin-catalog-1.0.0-lib.jar
+350f661b5b421d5e64997c95563d877fd3b393757197b0b4e62d72ec75a9eba0 */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/organization/plugin.json
+ae4550e1fc8812049c4d49a79183ccecbc043755de7605a7e17af8d2120adc6f */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/organization/target/plugin-organization-1.0.0-lib.jar
+2668eefb52d99496599c88d14c66b8396a5cc725e2ce0b05a58397e4b7d2562c */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/employee/plugin.json
+f3cdaf3f1635b9aead1f6fafc67bf0795bbf8e200db0ed978d48e0b7f077cf5b */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/employee/target/plugin-employee-1.0.0-lib.jar
+36651495baa0ec12d8f6be9271715b9a1b4e74ce6a6a1e2e3196159496acaf66 */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/form/plugin.json
+2c5c7ab6aa9fed111bbb2cbecf9c65d01dd7093b91a66ac5a86d593575f112c3 */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/form/target/plugin-form-1.0.0-lib.jar
+e26b86226e753270574ca973cdbb458f0877993e7118d9ef1af3f7ba5eff4a74 */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/workflow/plugin.json
+2296c198d7a037659f0353ac75bd610af8bdbf077a649291353d72f2d8c0e6ee */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/workflow/target/plugin-workflow-1.0.0-lib.jar
+5a883594570c90d769c00cf7efb75a8dfda22d9427f5faa09ec8daaed3df08b2 */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/attendance/plugin.json
+b6c86596e224bedb8357af22ef6209c9b926e1f5f3d046d353cce38f1dfdab52 */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/attendance/target/plugin-attendance-1.0.0-lib.jar
+6b4d1271128fb84e5449dfe39efa37813b466d55c0d35cb301cb7e8d5bd0b4c2 */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/document-template/plugin.json
+622086ba70e92853540653ceff12fc629b64cf8cfd28352d81b954a4cf244b4e */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/document-template/target/plugin-document-template-1.0.0-lib.jar
+cf36bc998f1d3d69b33c042dd26d20d633d7d15ff401a8c3cd9ef2ee8c3ca695 */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/in-app-notification/plugin.json
+fe3325e5ad88961744df9f463e5ab9cdf0c76899678c6ccba3bae966f9fd1a76 */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/in-app-notification/target/plugin-in-app-notification-1.0.0-lib.jar
+24a7d39efad59a03476b21f6dbdd37f0f136a738be71a31a486290416d626fac */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/office-webapp/plugin.json
+0255f13d5538da42b2c1ae22140d7556b337c2accea8039bcba23cbb211df89d */c/Users/Minh/AppData/Local/Temp/s21-v11-runtime/plugins/office-webapp/target/plugin-office-webapp-1.0.0-lib.jar

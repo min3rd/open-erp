@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.doctpl.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentTemplateErrorCode;
 import com.vn9melody.openerp.plugins.doctpl.dto.DocumentTemplateDtos;
@@ -124,7 +125,7 @@ public class DataSourceService {
         params.put("row_version", 0);
         params.put("created_by", context.userId());
         params.put("updated_at", OffsetDateTime.now());
-        var row = client.write("doctpl.datasource.insert", params).first();
+        var row = write("doctpl.datasource.insert", params).first();
         return descriptor(find(versionId, request.sourceKey()));
     }
 
@@ -189,7 +190,7 @@ public class DataSourceService {
                 ? request.provenancePolicy() : Rows.json(existing, "provenance_policy")));
         params.put("row_version", currentRowVersion + 1);
         params.put("updated_at", OffsetDateTime.now());
-        client.write("doctpl.datasource.update", params);
+        write("doctpl.datasource.update", params);
         return descriptor(find(versionId, sourceKey));
     }
 
@@ -209,7 +210,7 @@ public class DataSourceService {
                     "Data source fields are still used by the template",
                     Map.of("fields", inUse));
         }
-        client.write("doctpl.datasource.delete", Map.of("id", Rows.uuid(existing, "id")));
+        write("doctpl.datasource.delete", Map.of("id", Rows.uuid(existing, "id")));
     }
 
     public DocumentTemplateDtos.DataSourceExecutionPlanDto validate(UUID versionId) {
@@ -226,7 +227,7 @@ public class DataSourceService {
                     : MergeDataSourceStatus.VALIDATED.name());
             params.put("validation_errors", Json.write(errors));
             params.put("updated_at", OffsetDateTime.now());
-            client.write("doctpl.datasource.update", params);
+            write("doctpl.datasource.update", params);
         }
         return plan;
     }
@@ -314,6 +315,10 @@ public class DataSourceService {
                 MergeMissingPolicy.valueOf(Rows.str(row, "on_missing")),
                 MergeDataSourceStatus.valueOf(Rows.str(row, "status")), errors, policy,
                 Rows.integer(row, "row_version", 0), Rows.time(row, "updated_at"));
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
     }
 
     private MergeCardinality parseCardinality(String value) {

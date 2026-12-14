@@ -1,1 +1,1 @@
-"openerp" "openerp_dev_password"
+"pgbouncer_auth" "openerp_pgbouncer_auth_password"

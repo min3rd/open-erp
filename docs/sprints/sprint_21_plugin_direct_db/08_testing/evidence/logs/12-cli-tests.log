@@ -1,0 +1,35 @@
+
+> @open-erp/cli@0.1.1 test
+> node --test test/*.test.mjs
+
+runnable backend jar not found (target/*-runner.jar) — packaging manifest only
+  FAIL entity SampleItem: invalid field type nope
+  FAIL invalid slot syntax: bad slot
+  FAIL migration V1.0.0__initial_schema.sql: checksum mismatch
+plugin.json INVALID (3 local error(s), 0 remote failure(s))
+✔ create scaffolds a valid plugin project (804.7158ms)
+✔ generate entity and ui-contribution update the manifest (516.4375ms)
+✔ generate crud emits Angular screen + Java CRUD and manifest queries (532.6546ms)
+✔ generate field and relation update manifest and migrations (835.7205ms)
+✔ inspect and package run without a built backend (506.634ms)
+✔ create --with-web scaffolds a buildable Angular workspace (BUG-113) (275.9951ms)
+✔ package --skip-build emits an ImageBuilder bundle.zip with app.jar first (BUG-112) (390.6403ms)
+✔ validate rejects bad field, slot and migration checksum offline (348.7704ms)
+✔ validate --core-url checks entity and slot registries (660.8284ms)
+✔ upgrade --check/--apply updates template metadata without overwriting files (403.5647ms)
+  FAIL PLUGIN_CROSS_PLUGIN_CONTRACT_MISSING: cross_plugin_reads[0].version is required and must be 1.0
+plugin.json INVALID (1 local error(s), 0 remote failure(s))
+✔ publish uploads a bundle and prints a registration payload (342.3662ms)
+✔ validate rejects a cross-plugin contract without version (266.7188ms)
+✔ all repository plugin manifests validate as schema 2.1 (90.1928ms)
+✔ rollout dry-run prints the SOL section 8 checklist and blocks DIRECT without evidence (381.1568ms)
+✔ rollout --apply calls the mode API only after the checklist passes (357.8663ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6955.4801
+CLI_EXIT=0

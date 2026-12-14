@@ -197,13 +197,18 @@ export interface EntityRegistryEntry {
   schemaDefinition?: { fields?: string[] } | null;
 }
 
+export type FormEntityWriteStatus = 'PENDING' | 'OK' | 'FAILED' | 'SKIPPED' | 'UNKNOWN';
+
 export interface FormResponse {
   id: string;
   form_id: string;
   form_version: number;
   answers: Record<string, unknown>;
-  responder_email?: string;
-  entity_write_status: 'SKIPPED' | 'OK' | 'FAILED';
+  responder_email?: string | null;
+  submitted_by_user_id?: string | null;
+  entity_write_status: FormEntityWriteStatus;
+  entity_write_error?: string | null;
+  entity_write_event_id?: string | null;
   submitted_at: string;
 }
 

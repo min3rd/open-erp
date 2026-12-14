@@ -30,13 +30,13 @@ Solution Architect chịu trách nhiệm dẫn dắt Giai đoạn 2 (Chặng K�
    - Non-Paginated List: `data: { items: [...] }`
    - Error Response: `{ success: false, code, message, params, errors: [{ field, code, params }], timestamp }` (cấm hardcode text tiếng Việt).
    Nghiêm cấm sáng tác bất kỳ format phản hồi riêng biệt nào.
-7. **Ràng Buộc Ranh Giới & Giao Tiếp Liên Plugin (Inter-Plugin Boundary Invariant)**:
-   - Các Plugin độc lập tuyệt đối không được truy cập trực tiếp bảng CSDL hoặc gọi chéo REST API client-side lẫn server-side của nhau.
-   - Frontend của Plugin chỉ giao tiếp với Backend của chính Plugin đó.
-   - Giao tiếp liên Plugin (Cross-Plugin) chỉ được phép diễn ra ở tầng Backend thông qua 3 kênh chuẩn hóa:
-     1. **gRPC Data Service (`PluginDataServiceGrpc`)**: Đồng bộ, độ trễ thấp, typed contract qua protobuf kết nối tới Core Data Gateway. Core kiểm tra Tenant Ledger (plugin mục tiêu phải `ACTIVE`), phân giải schema đích `tenant_<id8>_<target>`, và **chỉ cho phép thao tác READ** (chặn toàn bộ mutation WRITE chéo).
-     2. **Core Internal Write Proxy (`/api/v1/internal/entity-write/...`)**: Được Core trung chuyển và kiểm soát phân quyền Tenant/Plugin Service Token cho các thao tác ghi dữ liệu có kiểm soát.
-     3. **Message Broker (Apache Kafka / Plugin Event Fanout / Event Hub)**: Bất đồng bộ, Event-driven, đảm bảo tính phân tán và chịu tải cao.
+7. **Ràng Buộc Ranh Giới & Truy Cập Dữ Liệu Liên Plugin**:
+   - Plugin chỉ truy cập dữ liệu qua schema `tenant_<id8>_<plugin>` của chính mình, bằng credential ngắn hạn do Core cấp; role runtime không DDL, không owner, không `SUPERUSER`/`BYPASSRLS`.
+   - Đọc bảng Core chỉ qua view read-only `core_read.*` do Core quản, theo ma trận đã duyệt tại ADR-S21-001; cấm bảng platform-admin/toàn cục/tenant khác.
+   - Đọc chéo plugin chỉ qua view hợp đồng read-only do Core quản, khai báo `cross_plugin_reads` và được duyệt; không mặc định grant bảng plugin khác.
+   - Ghi chéo plugin chỉ qua Kafka/outbox; cấm ghi trực tiếp bảng plugin khác, cấm `PluginDataServiceGrpc`/Core Internal Write Proxy sau retirement.
+   - Frontend Plugin chỉ giao tiếp Backend của chính Plugin; mọi truy cập dữ liệu phải có tenant context đã xác thực, fail-closed, audit.
+   - Kiểm soát giao thức/credential/migration theo ADR-S21-001/002/003; ngoại lệ chỉ có hiệu lực sau khi người dùng duyệt và PM cập nhật rule.
 8. **Quy Chuẩn Nạp Dữ Liệu Trọn Vẹn (Anti-Data Truncation & PageThrough Invariant)**:
    - Khi thiết kế tích hợp dữ liệu dùng chung (danh mục, option nguồn, dữ liệu tham chiếu đa thực thể), Solution Architect **nghiêm cấm cấu hình hoặc chấp nhận giới hạn cứng** (như `size = 100` tĩnh hoặc chỉ nạp 1 trang).
    - Thiết kế tích hợp bắt buộc phải có cơ chế duyệt tuần tự `pageThrough` cho đến khi thu thập đủ 100% bản ghi hoặc bắt buộc hợp đồng API phân trang động minh bạch.

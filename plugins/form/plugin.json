@@ -1,9 +1,117 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
+  "database": {
+    "access": "DIRECT",
+    "schema": "TENANT_PLUGIN",
+    "runtime_role": "TENANT_PLUGIN",
+    "contract_version": "1.0",
+    "max_pool_size": 5,
+    "statement_timeout_ms": 3000,
+    "max_rows": 1000,
+    "read_replica": "CONTROLLED"
+  },
+  "cross_plugin_reads": [
+    {
+      "producer": "form",
+      "contract": "form_response",
+      "view": "api_form_response_v",
+      "columns": [
+        "id",
+        "form_id",
+        "form_version",
+        "status",
+        "responder_email",
+        "submitted_by_user_id",
+        "submitted_at",
+        "answers",
+        "entity_write_status",
+        "entity_write_error",
+        "entity_write_event_id"
+      ],
+      "version": "1.0",
+      "purpose": "document_template_form_data",
+      "data_classification": "PII"
+    },
+    {
+      "producer": "form",
+      "contract": "form_file",
+      "view": "api_form_file_v",
+      "columns": [
+        "id",
+        "form_id",
+        "response_id",
+        "storage_key",
+        "original_name",
+        "content_type",
+        "size_bytes",
+        "scan_status",
+        "created_at"
+      ],
+      "version": "1.0",
+      "purpose": "document_template_form_file",
+      "data_classification": "PII"
+    },
+    {
+      "producer": "catalog",
+      "contract": "catalog_type",
+      "view": "api_catalog_type_v",
+      "columns": [
+        "id",
+        "tenant_id",
+        "code",
+        "name_key",
+        "description_key",
+        "hierarchy_mode",
+        "allowed_relations",
+        "allowed_parent_types",
+        "max_depth",
+        "min_parents",
+        "allow_free_text",
+        "versioned",
+        "effective_dated",
+        "attributes_schema",
+        "status",
+        "created_at",
+        "updated_at",
+        "system_type_id"
+      ],
+      "version": "1.0",
+      "purpose": "form_dynamic_catalog",
+      "data_classification": "INTERNAL"
+    },
+    {
+      "producer": "catalog",
+      "contract": "catalog_item",
+      "view": "api_catalog_item_v",
+      "columns": [
+        "id",
+        "tenant_id",
+        "type_id",
+        "version_group_id",
+        "version",
+        "code",
+        "name",
+        "name_en",
+        "description",
+        "attributes",
+        "sort_order",
+        "status",
+        "valid_from",
+        "valid_to",
+        "supersedes_item_id",
+        "system_item_id",
+        "created_at",
+        "updated_at"
+      ],
+      "version": "1.0",
+      "purpose": "form_dynamic_catalog",
+      "data_classification": "INTERNAL"
+    }
+  ],
   "id": "form",
   "name": "Form Builder",
   "description": "Thiết kế biểu mẫu kiểu Google Forms: sections, nhiều loại câu hỏi, skip logic, link public, thu và quản lý response, map vào entity.",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "template_version": "2.0.0",
   "author": "Open-ERP Plugin Team",
   "core_version_compatibility": ">=1.0.0 <2.0.0",
@@ -242,6 +350,7 @@
           "type": "enum",
           "enum_values": [
             "SKIPPED",
+            "PENDING",
             "OK",
             "FAILED"
           ],
@@ -250,6 +359,11 @@
         {
           "name": "entity_write_error",
           "type": "text",
+          "required": false
+        },
+        {
+          "name": "entity_write_event_id",
+          "type": "uuid",
           "required": false
         },
         {
@@ -289,6 +403,7 @@
           "rule": "enum",
           "value": [
             "SKIPPED",
+            "PENDING",
             "OK",
             "FAILED"
           ]
@@ -727,6 +842,11 @@
           "optional": true,
           "allow_null": true
         },
+        "entity_write_event_id": {
+          "param": "entity_write_event_id",
+          "optional": true,
+          "allow_null": true
+        },
         "ip_hash": {
           "param": "ip_hash",
           "optional": true,
@@ -741,6 +861,8 @@
         "form_id",
         "form_version",
         "entity_write_status",
+        "entity_write_error",
+        "entity_write_event_id",
         "submitted_at"
       ]
     },
@@ -758,6 +880,8 @@
         "responder_email",
         "submitted_by_user_id",
         "entity_write_status",
+        "entity_write_error",
+        "entity_write_event_id",
         "submitted_at"
       ],
       "filters": [
@@ -791,6 +915,7 @@
         "submitted_by_user_id",
         "entity_write_status",
         "entity_write_error",
+        "entity_write_event_id",
         "submitted_at"
       ],
       "filters": [
@@ -816,6 +941,8 @@
         "answers",
         "responder_email",
         "entity_write_status",
+        "entity_write_error",
+        "entity_write_event_id",
         "submitted_at"
       ],
       "filters": [
@@ -846,6 +973,49 @@
         }
       ],
       "maxRows": 1000
+    },
+    {
+      "id": "form.response.entity_write_update",
+      "mode": "WRITE",
+      "operation": "UPDATE",
+      "entity": "FormResponse",
+      "tenant_scope": "TENANT",
+      "values": {
+        "entity_write_status": {
+          "param": "entity_write_status"
+        },
+        "entity_write_error": {
+          "param": "entity_write_error",
+          "optional": true,
+          "allow_null": true
+        },
+        "entity_write_event_id": {
+          "param": "entity_write_event_id",
+          "optional": true,
+          "allow_null": true
+        }
+      },
+      "filters": [
+        {
+          "field": "id",
+          "op": "EQ",
+          "param": "response_id",
+          "required": true
+        },
+        {
+          "field": "entity_write_status",
+          "op": "EQ",
+          "param": "expected_status",
+          "required": true
+        }
+      ],
+      "returning": [
+        "id",
+        "entity_write_status",
+        "entity_write_error",
+        "entity_write_event_id",
+        "submitted_at"
+      ]
     },
     {
       "id": "form.file.insert",
@@ -925,6 +1095,16 @@
       "file": "V1.0.0__form_schema.sql",
       "checksum": "sha256:660959d230db627c76bdd5a6783fc189cc943b817fccfb8951f6c14ff3d469fe",
       "description": "form builder schema"
+    },
+    {
+      "version": "1.1.0",
+      "file": "V1.1.0__form_entity_write_async.sql",
+      "checksum": "sha256:94e52c59fe10a2594f73253f879cae25d56560386c29aab0ce2dab8e3c847360",
+      "rollback_file": "V1.1.0__form_entity_write_async.down.sql",
+      "rollback_checksum": "sha256:84d689352eb5395f61cc90f85642971743c6b1c5c550d8bc29e41d9ce64177f9",
+      "destructive": false,
+      "requires_backup": false,
+      "description": "form response async entity write status (TASK-621)"
     }
   ],
   "kafka_events": {

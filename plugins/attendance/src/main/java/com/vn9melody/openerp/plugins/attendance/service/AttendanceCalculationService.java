@@ -154,7 +154,7 @@ public class AttendanceCalculationService {
         Map<String, ShiftDef> library = new LinkedHashMap<>();
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("is_active", true);
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.shift.list", params, 100)) {
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.shift.list", params, 100)) {
             String code = asString(row.get("code"));
             if (code == null) {
                 continue;
@@ -184,7 +184,7 @@ public class AttendanceCalculationService {
 
     private String loadDefaultShiftCode(Map<UUID, String> codeById) {
         try {
-            Map<String, Object> row = client.query("attendance.settings.get", Map.of()).first();
+            Map<String, Object> row = query("attendance.settings.get", Map.of()).first();
             UUID id = asUuid(row.get("default_shift_definition_id"));
             return id != null ? codeById.get(id) : null;
         } catch (RuntimeException e) {
@@ -197,7 +197,7 @@ public class AttendanceCalculationService {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("from", from.toString());
         params.put("to", to.toString());
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.record.list_range", params, 1000)) {
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.record.list_range", params, 1000)) {
             String employeeId = asString(row.get("employee_id"));
             String workDate = asString(row.get("work_date"));
             if (employeeId != null && workDate != null) {
@@ -212,7 +212,7 @@ public class AttendanceCalculationService {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("from", date.toString());
         params.put("to", date.toString());
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.log.list", params, 200)) {
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.log.list", params, 200)) {
             UUID employeeId = asUuid(row.get("employee_id"));
             Instant occurredAt = asInstant(row.get("occurred_at"));
             if (employeeId == null || occurredAt == null) {
@@ -231,7 +231,7 @@ public class AttendanceCalculationService {
         Map<UUID, String> byEmployee = new LinkedHashMap<>();
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("work_date", date.toString());
-        for (Map<String, Object> row : PluginDataPager.listAll(client, "attendance.assignment.list_by_date", params, 500)) {
+        for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext, "attendance.assignment.list_by_date", params, 500)) {
             UUID employeeId = asUuid(row.get("employee_id"));
             UUID shiftId = asUuid(row.get("shift_definition_id"));
             if (employeeId == null) {
@@ -332,9 +332,9 @@ public class AttendanceCalculationService {
         Object existingId = existingRecord != null ? existingRecord.get("id") : null;
         if (existingId != null) {
             params.put("id", existingId);
-            client.write("attendance.record.recalc_update", params);
+            write("attendance.record.recalc_update", params);
         } else {
-            client.write("attendance.record.upsert", params);
+            write("attendance.record.upsert", params);
         }
     }
 
@@ -352,8 +352,16 @@ public class AttendanceCalculationService {
         params.put("status", "PENDING");
 
         try {
-            client.write("attendance.outbox.insert", params);
+            write("attendance.outbox.insert", params);
         } catch (Exception ignored) {}
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
     }
 
     private AttendanceStatus parseStatus(Object val) {

@@ -2,6 +2,8 @@ package com.vn9melody.openerp.plugins.form.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.form.model.FormDefinition;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -45,6 +47,9 @@ public class FormFileService {
     @Inject
     PluginDataClient client;
 
+    @Inject
+    TenantContext context;
+
     public record StoredFile(UUID fileId, String storageKey) {}
 
     public StoredFile store(UUID formId, String originalName, String contentType, byte[] bytes) {
@@ -70,13 +75,14 @@ public class FormFileService {
                     "Cannot store the uploaded file");
         }
         String scanStatus = scan(bytes);
-        var result = client.write("form.file.insert", Map.of(
-                "form_id", formId,
-                "storage_key", storageKey,
-                "original_name", originalName == null ? "file" : originalName,
-                "content_type", contentType,
-                "size_bytes", bytes.length,
-                "scan_status", scanStatus));
+        Map<String, Object> insertParams = new java.util.HashMap<>();
+        insertParams.put("form_id", formId);
+        insertParams.put("storage_key", storageKey);
+        insertParams.put("original_name", originalName == null ? "file" : originalName);
+        insertParams.put("content_type", contentType);
+        insertParams.put("size_bytes", bytes.length);
+        insertParams.put("scan_status", scanStatus);
+        var result = write("form.file.insert", insertParams);
         Map<String, Object> row = result.first();
         if ("INFECTED".equals(row.get("scan_status"))) {
             cleanup(storageKey);
@@ -87,11 +93,19 @@ public class FormFileService {
     }
 
     public Map<String, Object> loadFile(UUID fileId) {
-        var rows = client.query("form.file.get", Map.of("id", fileId)).rows();
+        var rows = query("form.file.get", Map.of("id", fileId)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, "FORM_FILE_NOT_FOUND", "File was not found");
         }
         return rows.get(0);
+    }
+
+    private PluginQueryResult query(String queryId, Map<String, ?> params) {
+        return client.query(queryId, FormSqlBuilder.build(queryId, params, context.tenantId()), params);
+    }
+
+    private PluginQueryResult write(String queryId, Map<String, ?> params) {
+        return client.write(queryId, FormSqlBuilder.build(queryId, params, context.tenantId()), params);
     }
 
     public byte[] readStored(String storageKey) {

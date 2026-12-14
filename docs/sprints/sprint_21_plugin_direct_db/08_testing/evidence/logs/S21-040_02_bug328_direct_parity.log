@@ -1,0 +1,32 @@
+=== QA 1.6 BUG-328 DIRECT parity on upgraded tenant 2026-12-14T12:53:58+07:00 ===
+DB: openerp_qa_s21_16_upgrade (clone of legacy tenant, now history 1.0.0/1.0.1=28ef/1.0.2=34ea; 16/16 policy op_plugin_tenant)
+Bound role: pdb_815326cf_f820cca3_g00000001 (LOGIN, INHERIT, NOBYPASSRLS, member of tenant_815326cf_document_template_app)
+NOTE: the inherited W5-A binding had valid_until=2026-12-14T03:42Z (expired, so op_plugin_tenant()=NULL);
+      on this disposable clone QA refreshed valid_until to now()+2h to exercise the RLS policy (TTL itself verified by NULL before refresh).
+Binding after refresh: pdb_815326cf_f820cca3_g00000001|815326cf-1a59-4c18-bb70-605399d6c6d8|ACTIVE|APPLIED|2026-12-14 07:53:45.529941+00
+op_plugin_tenant() as bound role: pdb_815326cf_f820cca3_g00000001 -> 815326cf-1a59-4c18-bb70-605399d6c6d8
+
+--- bound role, no tenant GUC: template rows (total|active) ---
+6|3
+--- bound role, no tenant GUC: template_versions rows ---
+8
+--- bound role, GUC spoof app.tenant_id/app.current_tenant_id -> still own rows ---
+SET
+SET
+6|3
+--- bound role sees only tenant 815326cf (distinct tenant_id) ---
+815326cf-1a59-4c18-bb70-605399d6c6d8
+
+--- create disposable unbound login role (member of same app role, no binding) ---
+NOTICE:  role "qa_s21_040_unbound" does not exist, skipping
+DROP ROLE
+CREATE ROLE
+GRANT ROLE
+--- unbound role, no GUC: template rows (fail-closed) ---
+0
+--- unbound role, GUC spoof: template rows (still fail-closed) ---
+SET
+SET
+0
+--- cleanup unbound role ---
+DROP ROLE

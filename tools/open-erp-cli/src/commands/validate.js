@@ -1,27 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { readManifest, validateManifest } from '../lib/manifest.js';
-import { sha256Text } from '../lib/checksum.js';
 
 export async function validateCommand(flags) {
   const dir = flags.dir || process.cwd();
   const manifest = readManifest(dir);
-  const errors = [...validateManifest(manifest)];
-
-  for (const migration of manifest.migrations || []) {
-    if (!migration.file || migration.file.includes('/') || migration.file.includes('\\')) {
-      continue;
-    }
-    const path = join(dir, 'migrations', migration.file);
-    if (!existsSync(path)) {
-      errors.push(`migration file missing: migrations/${migration.file}`);
-      continue;
-    }
-    const checksum = `sha256:${sha256Text(readFileSync(path))}`;
-    if (checksum !== migration.checksum) {
-      errors.push(`migration ${migration.file}: checksum mismatch`);
-    }
-  }
+  const errors = [...validateManifest(manifest, { projectDir: dir })];
 
   const remote = flags.coreUrl ? await validateRemote(flags.coreUrl, flags.token || process.env.OPENERP_TOKEN, manifest) : [];
   const failed = errors.length > 0 || remote.some((item) => item.status === 'FAIL');

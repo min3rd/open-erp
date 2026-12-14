@@ -1,0 +1,488 @@
+==============================================================
+Sprint 21 Package E — views/security/audit DB checks
+repo=/d/Projects/open-erp
+container=openerp-postgres-primary db=openerp_test_s21e
+postgres=16.16
+==============================================================
+--- apply 04-create-plugin-db-roles.sql -> postgres
+DO
+ALTER ROLE
+DO
+psql:<stdin>:74: NOTICE:  role "openerp_control" has already been granted membership in role "pg_signal_backend" by role "openerp"
+GRANT ROLE
+psql:<stdin>:83: NOTICE:  role "openerp_app" has already been granted membership in role "openerp_control" by role "openerp"
+psql:<stdin>:83: NOTICE:  role "openerp_app" has already been granted membership in role "openerp_verifier" by role "openerp"
+DO
+psql:<stdin>:85: NOTICE:  role "openerp_provisioner" has already been granted membership in role "openerp_migrator" by role "openerp"
+GRANT ROLE
+psql:<stdin>:88: NOTICE:  role "openerp_migrator" has already been granted membership in role "openerp_meta" by role "openerp"
+GRANT ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+DO
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+NOTICE:  database "openerp_test_s21e" does not exist, skipping
+DROP DATABASE
+CREATE DATABASE
+REVOKE
+GRANT
+--- apply 00_fixture_baseline.sql -> openerp_test_s21e
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+--- apply V10.0.0__core_rls_tenant_isolation.sql -> openerp_test_s21e
+CREATE FUNCTION
+COMMENT
+DO
+psql:<stdin>:67: NOTICE:  role "openerp" has already been granted membership in role "openerp_app" by role "openerp"
+DO
+DO
+DO
+psql:<stdin>:183: NOTICE:  policy "pol_core_department_closure_tenant" for relation "public.core_department_closure" does not exist, skipping
+psql:<stdin>:183: NOTICE:  policy "pol_core_department_closure_tenant_read" for relation "public.core_department_closure" does not exist, skipping
+psql:<stdin>:183: NOTICE:  policy "pol_core_department_closure_tenant_write" for relation "public.core_department_closure" does not exist, skipping
+psql:<stdin>:183: NOTICE:  policy "pol_core_user_manager_edge_tenant" for relation "public.core_user_manager_edge" does not exist, skipping
+psql:<stdin>:183: NOTICE:  policy "pol_core_user_manager_edge_tenant_read" for relation "public.core_user_manager_edge" does not exist, skipping
+psql:<stdin>:183: NOTICE:  policy "pol_core_user_manager_edge_tenant_write" for relation "public.core_user_manager_edge" does not exist, skipping
+psql:<stdin>:183: NOTICE:  policy "pol_core_user_scope_tenant" for relation "public.core_user_scope" does not exist, skipping
+psql:<stdin>:183: NOTICE:  policy "pol_core_user_scope_tenant_read" for relation "public.core_user_scope" does not exist, skipping
+psql:<stdin>:183: NOTICE:  policy "pol_core_user_scope_tenant_write" for relation "public.core_user_scope" does not exist, skipping
+psql:<stdin>:183: NOTICE:  policy "pol_tenant_plugins_tenant" for relation "public.tenant_plugins" does not exist, skipping
+psql:<stdin>:183: NOTICE:  policy "pol_tenant_plugins_tenant_read" for relation "public.tenant_plugins" does not exist, skipping
+psql:<stdin>:183: NOTICE:  policy "pol_tenant_plugins_tenant_write" for relation "public.tenant_plugins" does not exist, skipping
+DO
+DO
+--- apply V11.0.0__plugin_direct_db_control_plane.sql -> openerp_test_s21e
+DO
+CREATE SCHEMA
+CREATE SCHEMA
+REVOKE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER SCHEMA
+ALTER SCHEMA
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER SEQUENCE
+GRANT
+GRANT
+ALTER FUNCTION
+REVOKE
+ALTER FUNCTION
+ALTER FUNCTION
+ALTER FUNCTION
+ALTER FUNCTION
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+DO
+REVOKE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+psql:<stdin>:1044: NOTICE:  policy "pol_plugin_db_credential_meta" for relation "core_meta.plugin_db_credential" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1047: NOTICE:  policy "pol_plugin_db_secret_meta" for relation "core_meta.plugin_db_secret" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+psql:<stdin>:1050: NOTICE:  policy "pol_plugin_db_role_binding_meta" for relation "core_meta.plugin_db_role_binding" does not exist, skipping
+CREATE POLICY
+psql:<stdin>:1053: NOTICE:  policy "pol_plugin_db_policy_meta" for relation "core_meta.plugin_db_policy" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1056: NOTICE:  policy "pol_plugin_db_audit_meta" for relation "core_meta.plugin_db_audit" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+psql:<stdin>:1059: NOTICE:  policy "pol_plugin_migration_run_meta" for relation "core_meta.plugin_migration_run" does not exist, skipping
+CREATE POLICY
+psql:<stdin>:1062: NOTICE:  policy "pol_plugin_cross_plugin_grant_meta" for relation "core_meta.plugin_cross_plugin_grant" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1065: NOTICE:  policy "pol_plugin_db_backup_meta" for relation "core_meta.plugin_db_backup" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1068: NOTICE:  policy "pol_plugin_db_restore_run_meta" for relation "core_meta.plugin_db_restore_run" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1071: NOTICE:  policy "pol_plugin_db_health_meta" for relation "core_meta.plugin_db_health" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+psql:<stdin>:1074: NOTICE:  policy "pol_plugin_db_backup_key_meta" for relation "core_meta.plugin_db_backup_key" does not exist, skipping
+CREATE POLICY
+DROP POLICY
+psql:<stdin>:1077: NOTICE:  policy "pol_plugin_db_backup_attestation_meta" for relation "core_meta.plugin_db_backup_attestation" does not exist, skipping
+CREATE POLICY
+DROP POLICY
+psql:<stdin>:1082: NOTICE:  policy "pol_plugin_db_credential_app" for relation "core_meta.plugin_db_credential" does not exist, skipping
+CREATE POLICY
+psql:<stdin>:1087: NOTICE:  policy "pol_plugin_db_secret_app" for relation "core_meta.plugin_db_secret" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1092: NOTICE:  policy "pol_plugin_db_role_binding_app" for relation "core_meta.plugin_db_role_binding" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1098: NOTICE:  policy "pol_plugin_db_policy_app_read" for relation "core_meta.plugin_db_policy" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+psql:<stdin>:1102: NOTICE:  policy "pol_plugin_db_policy_app_write" for relation "core_meta.plugin_db_policy" does not exist, skipping
+CREATE POLICY
+DROP POLICY
+psql:<stdin>:1107: NOTICE:  policy "pol_plugin_db_audit_app" for relation "core_meta.plugin_db_audit" does not exist, skipping
+CREATE POLICY
+psql:<stdin>:1112: NOTICE:  policy "pol_plugin_migration_run_app" for relation "core_meta.plugin_migration_run" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1117: NOTICE:  policy "pol_plugin_cross_plugin_grant_app" for relation "core_meta.plugin_cross_plugin_grant" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1122: NOTICE:  policy "pol_plugin_db_backup_app" for relation "core_meta.plugin_db_backup" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1127: NOTICE:  policy "pol_plugin_db_restore_run_app" for relation "core_meta.plugin_db_restore_run" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1132: NOTICE:  policy "pol_plugin_db_health_app" for relation "core_meta.plugin_db_health" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1137: NOTICE:  policy "pol_plugin_db_backup_key_app" for relation "core_meta.plugin_db_backup_key" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+psql:<stdin>:1142: NOTICE:  policy "pol_plugin_db_backup_attestation_app" for relation "core_meta.plugin_db_backup_attestation" does not exist, skipping
+CREATE POLICY
+DROP POLICY
+psql:<stdin>:1148: NOTICE:  policy "pol_plugin_db_audit_migrator_insert" for relation "core_meta.plugin_db_audit" does not exist, skipping
+CREATE POLICY
+psql:<stdin>:1151: NOTICE:  policy "pol_plugin_db_audit_migrator_select" for relation "core_meta.plugin_db_audit" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+psql:<stdin>:1154: NOTICE:  policy "pol_plugin_migration_run_migrator" for relation "core_meta.plugin_migration_run" does not exist, skipping
+CREATE POLICY
+psql:<stdin>:1157: NOTICE:  policy "pol_plugin_cross_plugin_grant_migrator" for relation "core_meta.plugin_cross_plugin_grant" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1160: NOTICE:  policy "pol_plugin_db_backup_migrator" for relation "core_meta.plugin_db_backup" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1163: NOTICE:  policy "pol_plugin_db_restore_run_migrator" for relation "core_meta.plugin_db_restore_run" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1168: NOTICE:  policy "pol_plugin_db_audit_verifier_insert" for relation "core_meta.plugin_db_audit" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1171: NOTICE:  policy "pol_plugin_db_audit_verifier_select" for relation "core_meta.plugin_db_audit" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1174: NOTICE:  policy "pol_plugin_db_backup_verifier" for relation "core_meta.plugin_db_backup" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1177: NOTICE:  policy "pol_plugin_db_policy_verifier" for relation "core_meta.plugin_db_policy" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:<stdin>:1180: NOTICE:  policy "pol_plugin_db_backup_key_verifier" for relation "core_meta.plugin_db_backup_key" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+psql:<stdin>:1183: NOTICE:  policy "pol_plugin_db_backup_attestation_verifier" for relation "core_meta.plugin_db_backup_attestation" does not exist, skipping
+CREATE POLICY
+psql:<stdin>:1220: NOTICE:  policy "pol_plugin_db_credential_platform" for relation "core_meta.plugin_db_credential" does not exist, skipping
+psql:<stdin>:1220: NOTICE:  policy "pol_plugin_db_role_binding_platform" for relation "core_meta.plugin_db_role_binding" does not exist, skipping
+psql:<stdin>:1220: NOTICE:  policy "pol_plugin_db_policy_platform" for relation "core_meta.plugin_db_policy" does not exist, skipping
+psql:<stdin>:1220: NOTICE:  policy "pol_plugin_db_audit_platform" for relation "core_meta.plugin_db_audit" does not exist, skipping
+psql:<stdin>:1220: NOTICE:  policy "pol_plugin_migration_run_platform" for relation "core_meta.plugin_migration_run" does not exist, skipping
+psql:<stdin>:1220: NOTICE:  policy "pol_plugin_cross_plugin_grant_platform" for relation "core_meta.plugin_cross_plugin_grant" does not exist, skipping
+psql:<stdin>:1220: NOTICE:  policy "pol_plugin_db_backup_platform" for relation "core_meta.plugin_db_backup" does not exist, skipping
+psql:<stdin>:1220: NOTICE:  policy "pol_plugin_db_restore_run_platform" for relation "core_meta.plugin_db_restore_run" does not exist, skipping
+psql:<stdin>:1220: NOTICE:  policy "pol_plugin_db_health_platform" for relation "core_meta.plugin_db_health" does not exist, skipping
+DO
+CREATE VIEW
+ALTER VIEW
+REVOKE
+CREATE VIEW
+ALTER VIEW
+REVOKE
+CREATE VIEW
+ALTER VIEW
+REVOKE
+GRANT
+GRANT
+GRANT
+psql:<stdin>:1299: NOTICE:  policy "pol_core_user_scope_meta_read" for relation "public.core_user_scope" does not exist, skipping
+psql:<stdin>:1299: NOTICE:  policy "pol_core_user_manager_edge_meta_read" for relation "public.core_user_manager_edge" does not exist, skipping
+psql:<stdin>:1299: NOTICE:  policy "pol_core_department_closure_meta_read" for relation "public.core_department_closure" does not exist, skipping
+DO
+REVOKE
+DO
+--- apply V11.0.1__plugin_data_access_mode.sql -> openerp_test_s21e
+DO
+DO
+CREATE INDEX
+COMMENT
+--- apply V11.0.2__plugin_core_read_contract_views.sql -> openerp_test_s21e
+DO
+CREATE VIEW
+ALTER VIEW
+REVOKE
+CREATE VIEW
+ALTER VIEW
+REVOKE
+CREATE VIEW
+ALTER VIEW
+REVOKE
+GRANT
+GRANT
+GRANT
+DO
+DO
+REVOKE
+DO
+DO
+ALTER TABLE
+DO
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+--- apply (single transaction, Flyway-style) V11.0.2__plugin_core_read_contract_views.sql -> openerp_test_s21e
+DO
+CREATE VIEW
+ALTER VIEW
+REVOKE
+CREATE VIEW
+ALTER VIEW
+REVOKE
+CREATE VIEW
+ALTER VIEW
+REVOKE
+GRANT
+GRANT
+GRANT
+DO
+DO
+REVOKE
+DO
+DO
+ALTER TABLE
+DO
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+--- apply verify_views_security.sql -> openerp_test_s21e
+DO
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+GRANT
+GRANT
+GRANT
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+DO
+INSERT 0 2
+INSERT 0 2
+SET
+DO
+RESET
+UPDATE 1
+SET
+DO
+RESET
+UPDATE 1
+BEGIN
+SET
+CREATE TABLE
+INSERT 0 2
+COMMIT
+BEGIN
+SET
+GRANT
+GRANT
+GRANT
+COMMIT
+BEGIN
+SET
+CREATE VIEW
+REVOKE
+COMMIT
+BEGIN
+SET
+REVOKE
+COMMIT
+BEGIN
+SET
+GRANT
+COMMIT
+BEGIN
+SET
+GRANT
+COMMIT
+INSERT 0 1
+DO
+SET
+DO
+RESET
+DO
+DO
+GRANT ROLE
+GRANT ROLE
+INSERT 0 1
+SET
+DO
+RESET
+BEGIN
+SET
+REVOKE
+COMMIT
+DO
+UPDATE 1
+DO
+BEGIN
+SET
+INSERT 0 3
+COMMIT
+DO
+BEGIN
+SET
+              set_config              
+--------------------------------------
+ aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+(1 row)
+
+INSERT 0 1
+COMMIT
+DO
+DO
+DO
+DO
+DO
+             result             
+--------------------------------
+ S21E_VIEWS_SECURITY_AUDIT=PASS
+(1 row)
+
+--- role/session denial checks
+CREATE ROLE
+GRANT
+DO
+EXPECTED_DENIED_OK: plugin DDL in producer schema (rc=1)
+LINE 1: ...ET SESSION AUTHORIZATION s21e_pdb_a; CREATE TABLE tenant_aaa...
+                                                             ^
+EXPECTED_DENIED_OK: plugin SET ROLE other tenant reader (rc=1)
+SET
+ERROR:  permission denied to set role "tenant_bbbbbbbb_reader"
+EXPECTED_DENIED_OK: plugin SET SESSION AUTHORIZATION (rc=1)
+ERROR:  permission denied to set session authorization "openerp"
+EXPECTED_DENIED_OK: plugin audit UPDATE (rc=1)
+                                                     ^
+SET
+S21E99_PACKAGE_E_DB_CHECKS=PASS
+--- cleanup: drop disposable database and s21e_* roles
+S21E_CLEANUP_DONE
+PACKAGE_E_RESULT=PASS

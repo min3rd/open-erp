@@ -6,6 +6,7 @@ import com.vn9melody.openerp.core.api.ApiException;
 import com.vn9melody.openerp.core.api.ApiResponse;
 import com.vn9melody.openerp.core.registry.EntityRegistryService;
 import com.vn9melody.openerp.core.security.JwtTokenService;
+import com.vn9melody.openerp.modules.plugin.gateway.PluginDataProtocolRetirement;
 import com.vn9melody.openerp.modules.plugin.service.PluginRuntimeGatewayService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -16,7 +17,6 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
@@ -25,6 +25,13 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
  * entity owned by another plugin through Core. Core validates the target is
  * registered in the Entity Registry with TENANT storage, then forwards with a
  * short-lived service identity; the owning plugin validates its own schema.
+ *
+ * <p>D-20 (Sprint 21, Wave 5): the public Core API stays
+ * {@code /api/v1/internal/entity-write/{pluginId}}, but the forwarded target
+ * path is plugin-scoped ({@code /api/v1/{pluginId}/internal/entity-write}). The
+ * fixed {@code /api/v1/internal/entity-write} target registered the same JAX-RS
+ * path in both {@code employee} and {@code catalog}, which broke the single-JVM
+ * on-premise bundle build.</p>
  */
 @Path("/api/v1/internal/entity-write")
 @Produces(MediaType.APPLICATION_JSON)
@@ -44,6 +51,9 @@ public class InternalEntityWriteProxyResource {
     PluginRuntimeGatewayService gatewayService;
 
     @Inject
+    PluginDataProtocolRetirement protocolRetirement;
+
+    @Inject
     ObjectMapper objectMapper;
 
     public record EntityWriteRequest(
@@ -57,7 +67,12 @@ public class InternalEntityWriteProxyResource {
             @HeaderParam("X-Plugin-Fanout-Token") String fanoutToken,
             @HeaderParam("X-Tenant-Id") String tenantHeader,
             @PathParam("pluginId") String pluginId, EntityWriteRequest request) {
-        UUID tenantId = authenticate(token, fanoutToken, tenantHeader);
+        ProxyIdentity identity = authenticate(token, fanoutToken, tenantHeader);
+        if (protocolRetirement.entityWriteProxyRetiredFor(identity.tenantId(), identity.pluginKey())) {
+            throw new ApiException(410, PluginDataProtocolRetirement.ENTITY_WRITE_PROXY_RETIRED,
+                    "Entity write proxy is retired; use the form.entity.write.requested event");
+        }
+        UUID tenantId = identity.tenantId();
         if (request == null || request.entityName() == null || request.entityName().isBlank()) {
             throw new ApiException(400, "ENTITY_NAME_REQUIRED", "entity_name is required");
         }
@@ -81,10 +96,12 @@ public class InternalEntityWriteProxyResource {
                     "entity_name", request.entityName(),
                     "record", request.record(),
                     "idempotency_key", request.idempotencyKey()));
-            PluginRuntimeGatewayService.GatewayResponse response = gatewayService.forward(
-                    tenantId, null, Set.of(), Set.of(), Set.of(),
-                    pluginId, null, "POST", "/api/v1/internal/entity-write", null,
-                    "application/json", body);
+            // D-21: the legacy proxy is a Core-owned dispatch. The public
+            // forward() entry point rejects the dispatch-only
+            // /internal/entity-write path, so use the dedicated internal
+            // dispatch that targets /api/v1/{pluginId}/internal/entity-write.
+            PluginRuntimeGatewayService.GatewayResponse response =
+                    gatewayService.forwardLegacyEntityWrite(tenantId, pluginId, body);
             if (response.status() < 200 || response.status() >= 300) {
                 throw new ApiException(502, "ENTITY_WRITE_TARGET_FAILED",
                         "Target plugin rejected the write (HTTP " + response.status() + ")");
@@ -101,7 +118,7 @@ public class InternalEntityWriteProxyResource {
         }
     }
 
-    private UUID authenticate(String token, String fanoutToken, String tenantHeader) {
+    private ProxyIdentity authenticate(String token, String fanoutToken, String tenantHeader) {
         if (fanoutToken != null && !fanoutToken.isBlank()) {
             if (!callAuth.fanoutTokenValid(fanoutToken)) {
                 throw new ApiException(401, "UNAUTHORIZED", "Invalid fanout token");
@@ -110,7 +127,12 @@ public class InternalEntityWriteProxyResource {
                 throw new ApiException(400, "TENANT_HEADER_REQUIRED",
                         "X-Tenant-Id is required with the fanout token");
             }
-            return UUID.fromString(tenantHeader);
+            try {
+                return new ProxyIdentity(UUID.fromString(tenantHeader), null);
+            } catch (IllegalArgumentException e) {
+                throw new ApiException(400, "TENANT_HEADER_INVALID",
+                        "X-Tenant-Id must be a UUID");
+            }
         }
         if (token == null || token.isBlank()) {
             throw new ApiException(401, "UNAUTHORIZED", "Service token is required");
@@ -124,11 +146,14 @@ public class InternalEntityWriteProxyResource {
             if (tenantId == null) {
                 throw new ApiException(401, "UNAUTHORIZED", "Service token tenant is missing");
             }
-            return UUID.fromString(tenantId.toString());
+            String pluginKey = jwt.getClaim("plugin_key");
+            return new ProxyIdentity(UUID.fromString(tenantId.toString()), pluginKey);
         } catch (ApiException e) {
             throw e;
         } catch (Exception e) {
             throw new ApiException(401, "UNAUTHORIZED", "Invalid service token");
         }
     }
+
+    private record ProxyIdentity(UUID tenantId, String pluginKey) {}
 }

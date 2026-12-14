@@ -1,0 +1,258 @@
+=== QA 1.5 dev backend boot retry 2026-12-14T11:24:54+07:00 ===
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 11:25:10,505 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:postgresql://localhost:5432/openerp_dev (PostgreSQL 16.16)
+2026-12-14 11:25:11,575 ERROR [io.qua.run.Application] (main) Failed to start application: java.lang.RuntimeException: Failed to start quarkus
+	at io.quarkus.runner.ApplicationImpl.doStart(Unknown Source)
+	at io.quarkus.runtime.Application.start(Application.java:101)
+	at io.quarkus.runtime.ApplicationLifecycleManager.run(ApplicationLifecycleManager.java:119)
+	at io.quarkus.runtime.Quarkus.run(Quarkus.java:71)
+	at io.quarkus.runtime.Quarkus.run(Quarkus.java:44)
+	at io.quarkus.runner.GeneratedMain.main(Unknown Source)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.bootstrap.runner.QuarkusEntryPoint.doRun(QuarkusEntryPoint.java:62)
+	at io.quarkus.bootstrap.runner.QuarkusEntryPoint.main(QuarkusEntryPoint.java:33)
+Caused by: org.flywaydb.core.api.exception.FlywayValidateException: Validate failed: Migrations have failed validation
+Detected resolved migration not applied to database: 10.3.4.
+To ignore this migration, set -ignoreMigrationPatterns='*:ignored'. To allow executing this migration, set -outOfOrder=true.
+Need more flexibility with validation rules? Learn more: https://rd.gt/3AbJUZE
+	at org.flywaydb.core.Flyway.lambda$migrate$0(Flyway.java:177)
+	at org.flywaydb.core.FlywayExecutor.execute(FlywayExecutor.java:211)
+	at org.flywaydb.core.Flyway.migrate(Flyway.java:164)
+	at io.quarkus.flyway.runtime.FlywayRecorder.doStartActions(FlywayRecorder.java:136)
+	at io.quarkus.deployment.steps.FlywayProcessor$startActions2099152139.deploy_0(Unknown Source)
+	at io.quarkus.deployment.steps.FlywayProcessor$startActions2099152139.deploy(Unknown Source)
+	... 10 more
+
+BACKEND_EXIT=1
+=== QA 1.5 dev backend boot retry2 2026-12-14T11:26:42+07:00 out-of-order ===
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-14 11:27:04,310 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:postgresql://localhost:5432/openerp_dev (PostgreSQL 16.16)
+2026-12-14 11:27:05,225 INFO  [org.fly.cor.int.com.DbValidate] (main) Successfully validated 65 migrations (execution time 00:00.722s)
+2026-12-14 11:27:05,323 INFO  [org.fly.cor.int.com.DbMigrate] (main) Current version of schema "public": 11.0.2
+2026-12-14 11:27:05,324 WARN  [org.fly.cor.int.com.DbMigrate] (main) outOfOrder mode is active. Migration of schema "public" may not be reproducible.
+2026-12-14 11:27:05,444 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "public" to version "10.3.4 - system audit actor" [out of order]
+2026-12-14 11:27:05,894 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "public" to version "11.0.3 - event consumer retry"
+2026-12-14 11:27:07,487 INFO  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: policy "pol_event_consumer_retry_app" for relation "public.event_consumer_retry" does not exist, skipping
+2026-12-14 11:27:07,488 INFO  [org.fly.cor.int.sql.DefaultSqlScriptExecutor] (main) DB: policy "pol_event_consumer_retry_relay" for relation "public.event_consumer_retry" does not exist, skipping
+2026-12-14 11:27:07,754 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "public" to version "11.0.4 - cross plugin write settlement"
+2026-12-14 11:27:08,604 INFO  [org.fly.cor.int.com.DbMigrate] (main) Successfully applied 3 migrations to schema "public", now at version v11.0.4 (execution time 00:02.303s)
+2026-12-14 11:27:12,530 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 11:27:12,809 INFO  [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-0) Started gRPC server on 0.0.0.0:9090 [TLS enabled: false]
+2026-12-14 11:27:13,265 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 11:27:13,279 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job registered (interval=60s)
+2026-12-14 11:27:13,297 INFO  [com.vn9.ope.mod.eve.ser.PluginEventRelayJob] (main) Plugin event hub relay timer registered
+2026-12-14 11:27:14,582 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 11:27:18,124 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-14 11:27:18,542 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_00000000_catalog
+2026-12-14 11:27:18,553 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 11:27:19,977 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_815326cf_catalog
+2026-12-14 11:27:20,066 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_815326cf_catalog
+2026-12-14 11:27:21,160 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_815326cf_form
+2026-12-14 11:27:21,238 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_815326cf_form
+2026-12-14 11:27:21,720 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped org-structure/815326cf-1a59-4c18-bb70-605399d6c6d8: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 11:27:23,101 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_815326cf_workflow
+2026-12-14 11:27:23,156 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_815326cf_workflow
+2026-12-14 11:27:24,255 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 0 migration(s) to tenant_815326cf_employee
+2026-12-14 11:27:24,324 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_815326cf_employee
+2026-12-14 11:27:25,755 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: attendance@1.0.0 applied 0 migration(s) to tenant_815326cf_attendance
+2026-12-14 11:27:25,858 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=attendance schema=tenant_815326cf_attendance
+2026-12-14 11:27:27,220 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: in-app-notification@1.0.10 applied 0 migration(s) to tenant_815326cf_in_app_notification
+2026-12-14 11:27:27,286 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=in-app-notification schema=tenant_815326cf_in_app_notification
+2026-12-14 11:27:28,575 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: office-webapp@1.0.0 applied 0 migration(s) to tenant_815326cf_office_webapp
+2026-12-14 11:27:28,664 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=office-webapp schema=tenant_815326cf_office_webapp
+2026-12-14 11:27:29,894 ERROR [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migration failed plugin=document-template version=1.0.0 schema=tenant_815326cf_document_template code=PLUGIN_MIGRATION_CHECKSUM_MISMATCH: Migration checksum does not match the manifest: 1.0.0
+2026-12-14 11:27:29,895 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped document-template/815326cf-1a59-4c18-bb70-605399d6c6d8: Migration checksum does not match the manifest: 1.0.0
+2026-12-14 11:27:30,721 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.10 applied 0 migration(s) to tenant_c35157ea_catalog
+2026-12-14 11:27:30,777 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_c35157ea_catalog
+2026-12-14 11:27:31,772 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_c35157ea_form
+2026-12-14 11:27:31,828 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_c35157ea_form
+2026-12-14 11:27:32,235 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped org-structure/c35157ea-f508-48af-a431-de6b89fc5253: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-14 11:27:33,159 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: workflow@1.0.13 applied 0 migration(s) to tenant_c35157ea_workflow
+2026-12-14 11:27:33,214 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=workflow schema=tenant_c35157ea_workflow
+2026-12-14 11:27:34,198 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: employee@1.2.2 applied 0 migration(s) to tenant_c35157ea_employee
+2026-12-14 11:27:34,276 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=employee schema=tenant_c35157ea_employee
+2026-12-14 11:27:34,301 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job registered (interval=60s)
+2026-12-14 11:27:34,568 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job registered (interval=10s)
+2026-12-14 11:27:34,572 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 11:27:34,574 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 11:27:34,588 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 11:27:36,963 DEBUG [com.vn9.ope.cor.reg.ApplicationIndexProducer] (main) Entity Registry: Jandex index built from file:/D:%5CProjects%5Copen-erp%5Csrc%5Cbackend%5Ctarget%5Cquarkus-app%5Capp%5Copenerp-backend-1.0.0-SNAPSHOT.jar (846 classes)
+2026-12-14 11:27:37,036 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core.CoreSampleRecord -> core_sample_records (postgres)
+2026-12-14 11:27:37,043 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.PasswordResetToken -> password_reset_tokens (postgres)
+2026-12-14 11:27:37,050 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Permission -> permissions (postgres)
+2026-12-14 11:27:37,055 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Role -> roles (postgres)
+2026-12-14 11:27:37,059 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RoleDataPolicy -> role_data_policies (postgres)
+2026-12-14 11:27:37,065 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RolePermission -> role_permissions (postgres)
+2026-12-14 11:27:37,069 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Tenant -> tenants (postgres)
+2026-12-14 11:27:37,076 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.User -> users (postgres)
+2026-12-14 11:27:37,082 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserCredential -> user_credentials (postgres)
+2026-12-14 11:27:37,086 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserProfile -> user_profiles (postgres)
+2026-12-14 11:27:37,092 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserRole -> user_roles (postgres)
+2026-12-14 11:27:37,103 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTenant -> user_tenants (postgres)
+2026-12-14 11:27:37,112 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTwoFactor -> user_two_factor (postgres)
+2026-12-14 11:27:37,116 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformAuditLog -> platform_audit_logs (postgres)
+2026-12-14 11:27:37,121 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformImpersonationLog -> platform_impersonation_logs (postgres)
+2026-12-14 11:27:37,126 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformSuperAdmin -> platform_super_admins (postgres)
+2026-12-14 11:27:37,130 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCatalog -> plugin_catalog (postgres)
+2026-12-14 11:27:37,136 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCredential -> plugin_credentials (postgres)
+2026-12-14 11:27:37,141 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginUiSlot -> plugin_ui_slots (postgres)
+2026-12-14 11:27:37,146 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginVersion -> plugin_versions (postgres)
+2026-12-14 11:27:37,152 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.TenantPlugin -> tenant_plugins (postgres)
+2026-12-14 11:27:37,217 INFO  [com.vn9.ope.mod.pla.ser.AuditMaintenanceJob] (main) Audit partition/retention timers registered
+2026-12-14 11:27:37,717 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 11:27:37,784 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 11:27:37,887 INFO  [io.quarkus] (main) openerp-backend 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.15.1) started in 54.874s. Listening on: http://0.0.0.0:8088
+2026-12-14 11:27:37,890 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-14 11:27:37,890 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, flyway, grpc-server, hibernate-orm, hibernate-orm-panache, hibernate-validator, jdbc-postgresql, kafka-client, mailer, micrometer, narayana-jta, opentelemetry, qute, redis-client, rest, rest-jackson, security, smallrye-context-propagation, smallrye-health, smallrye-jwt, smallrye-openapi, swagger-ui, vertx]
+2026-12-14 11:28:38,641 INFO  [io.ope.api.GlobalOpenTelemetry] (executor-thread-3) AutoConfiguredOpenTelemetrySdk found on classpath but automatic configuration is disabled. To enable, run your JVM with -Dotel.java.global-autoconfigure.enabled=true
+2026-12-14 11:28:39,927 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:28:39,928 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:28:39,936 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:29:39,211 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:29:39,212 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:29:39,219 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:30:38,897 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:30:38,898 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:30:38,911 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:31:39,465 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-3) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:31:39,467 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:31:39,479 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-3) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:32:35,928 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-5) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification: null
+2026-12-14 11:32:35,930 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-5) ApiException handled: code=PLUGIN_RUNTIME_UNAVAILABLE, status=503, message=Plugin runtime is unavailable
+2026-12-14 11:32:36,126 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-5) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification: null
+2026-12-14 11:32:36,126 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-5) ApiException handled: code=PLUGIN_RUNTIME_UNAVAILABLE, status=503, message=Plugin runtime is unavailable
+2026-12-14 11:32:39,132 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-5) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:32:39,133 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-5) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:32:39,143 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-5) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:32:52,838 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-5) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification: null
+2026-12-14 11:32:52,842 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-5) ApiException handled: code=PLUGIN_RUNTIME_UNAVAILABLE, status=503, message=Plugin runtime is unavailable
+2026-12-14 11:32:53,064 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-5) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification: null
+2026-12-14 11:32:53,065 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-5) ApiException handled: code=PLUGIN_RUNTIME_UNAVAILABLE, status=503, message=Plugin runtime is unavailable
+2026-12-14 11:33:39,028 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-5) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:33:39,029 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-5) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:33:39,036 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-5) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:34:11,262 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-10) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification: null
+2026-12-14 11:34:11,263 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-10) ApiException handled: code=PLUGIN_RUNTIME_UNAVAILABLE, status=503, message=Plugin runtime is unavailable
+2026-12-14 11:34:11,413 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-10) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification: null
+2026-12-14 11:34:11,414 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-10) ApiException handled: code=PLUGIN_RUNTIME_UNAVAILABLE, status=503, message=Plugin runtime is unavailable
+2026-12-14 11:34:38,942 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-10) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:34:38,943 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-10) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:34:38,947 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-10) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:35:31,951 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-11) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee: null
+2026-12-14 11:35:31,953 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-11) ApiException handled: code=PLUGIN_RUNTIME_UNAVAILABLE, status=503, message=Plugin runtime is unavailable
+2026-12-14 11:35:31,990 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-10) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:35:31,990 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-10) ApiException handled: code=PLUGIN_RUNTIME_UNAVAILABLE, status=503, message=Plugin runtime is unavailable
+2026-12-14 11:35:32,224 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-10) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/employee: null
+2026-12-14 11:35:32,224 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-10) ApiException handled: code=PLUGIN_RUNTIME_UNAVAILABLE, status=503, message=Plugin runtime is unavailable
+2026-12-14 11:35:32,277 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-10) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:35:32,277 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-10) ApiException handled: code=PLUGIN_RUNTIME_UNAVAILABLE, status=503, message=Plugin runtime is unavailable
+2026-12-14 11:35:37,804 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-10) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:35:37,804 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-10) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:35:37,809 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-10) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:36:38,858 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-10) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:36:38,890 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-10) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:36:38,896 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-10) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:37:06,448 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification: null
+2026-12-14 11:37:06,448 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-14) ApiException handled: code=PLUGIN_RUNTIME_UNAVAILABLE, status=503, message=Plugin runtime is unavailable
+2026-12-14 11:37:06,564 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/in-app-notification: null
+2026-12-14 11:37:06,565 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-14) ApiException handled: code=PLUGIN_RUNTIME_UNAVAILABLE, status=503, message=Plugin runtime is unavailable
+2026-12-14 11:37:38,879 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:37:38,879 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:37:38,883 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:38:01,563 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=4df42f38-8e9c-4c3c-99c5-2c842bef2407 namespace=plugin:data-gw-19f3d0b4 key=test.things.insert removed=0
+2026-12-14 11:38:06,993 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=394d348a-2b5e-4a91-9617-0e0f486180f2 namespace=plugin:data-gw-5d7bacc1 key=test.things.insert.optional removed=0
+2026-12-14 11:38:06,998 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=394d348a-2b5e-4a91-9617-0e0f486180f2 namespace=plugin:data-gw-5d7bacc1 key=test.things.insert.optional removed=0
+2026-12-14 11:38:12,181 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=fb2242fd-e054-4319-ba4d-d9bd3fd81433 namespace=plugin:data-gw-f889235e key=test.things.update.mirror removed=0
+2026-12-14 11:38:12,185 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=fb2242fd-e054-4319-ba4d-d9bd3fd81433 namespace=plugin:data-gw-f889235e key=test.things.update.mirror removed=0
+2026-12-14 11:38:12,188 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=fb2242fd-e054-4319-ba4d-d9bd3fd81433 namespace=plugin:data-gw-f889235e key=test.things.insert.mirror removed=0
+2026-12-14 11:38:14,556 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=006771d4-f0ff-43db-8c65-5e74635383f9 namespace=plugin:data-gw-59c78f63 key=test.things.delete removed=0
+2026-12-14 11:38:14,561 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=006771d4-f0ff-43db-8c65-5e74635383f9 namespace=plugin:data-gw-59c78f63 key=test.things.update removed=0
+2026-12-14 11:38:14,566 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=006771d4-f0ff-43db-8c65-5e74635383f9 namespace=plugin:data-gw-59c78f63 key=test.things.update removed=0
+2026-12-14 11:38:15,528 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=6adc06c0-6d8e-407e-be90-fbff78bc54bc namespace=plugin:data-gw-9323d326 key=test.things.insert removed=0
+2026-12-14 11:38:38,978 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:38:38,979 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:38:38,982 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:39:38,848 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:39:38,849 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:39:38,852 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:40:38,866 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:40:38,867 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:40:38,877 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:41:38,849 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:41:38,850 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:41:38,858 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:42:38,961 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:42:38,964 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:42:38,973 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:43:38,922 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:43:38,924 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:43:38,931 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:44:38,854 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:44:38,855 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:44:38,858 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:45:39,239 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:45:39,240 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:45:39,244 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:46:38,908 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:46:38,909 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:46:38,912 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:47:39,275 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:47:39,276 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:47:39,282 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:48:38,837 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:48:38,838 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:48:38,840 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:49:38,859 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:49:38,860 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:49:38,865 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:50:38,966 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:50:38,967 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:50:38,971 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:51:38,932 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:51:38,933 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:51:38,937 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:52:38,930 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:52:38,931 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:52:38,935 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:53:38,863 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:53:38,864 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:53:38,870 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:54:38,849 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:54:38,850 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:54:38,854 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:55:38,839 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:55:38,839 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:55:38,843 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:56:38,907 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:56:38,907 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:56:38,911 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:57:38,874 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:57:38,874 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:57:38,878 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:58:38,854 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:58:38,854 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:58:38,861 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 11:59:38,876 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 11:59:38,876 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 11:59:38,880 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 12:00:38,836 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 12:00:38,836 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 12:00:38,839 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 12:01:38,837 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 12:01:38,838 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 12:01:38,841 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 12:02:38,853 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 12:02:38,854 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 12:02:38,858 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 12:03:38,817 WARN  [com.vn9.ope.mod.plu.ser.PluginRuntimeGatewayService] (executor-thread-14) Plugin runtime unreachable for 815326cf-1a59-4c18-bb70-605399d6c6d8/workflow: null
+2026-12-14 12:03:38,817 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant 815326cf-1a59-4c18-bb70-605399d6c6d8: Plugin runtime is unavailable
+2026-12-14 12:03:38,819 WARN  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (executor-thread-14) Workflow SLA scan failed for tenant c35157ea-f508-48af-a431-de6b89fc5253: Runtime 'inprocess' cannot be proxied
+2026-12-14 12:04:03,357 DEBUG [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation tenant=bbbbbbbb-2222-4222-8222-000000000021 namespace=plugin:form key=form.insert removed=0
+BACKEND_EXIT=1

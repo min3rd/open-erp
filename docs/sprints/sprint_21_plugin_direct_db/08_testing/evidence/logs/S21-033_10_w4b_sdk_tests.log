@@ -1,0 +1,158 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: windows
+[INFO] os.detected.arch: x86_64
+[INFO] os.detected.bitness: 64
+[INFO] os.detected.version: 10.0
+[INFO] os.detected.version.major: 10
+[INFO] os.detected.version.minor: 0
+[INFO] os.detected.classifier: windows-x86_64
+[INFO] 
+[INFO] --------------< com.vn9melody.openerp.plugins:plugin-sdk >--------------
+[INFO] Building Open-ERP Plugin SDK 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile (default) @ plugin-sdk ---
+[INFO] Compiling 1 proto file(s) to D:\Projects\open-erp\plugins\sdk\target\generated-sources\protobuf\java
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile-custom (default) @ plugin-sdk ---
+[INFO] Compiling 1 proto file(s) to D:\Projects\open-erp\plugins\sdk\target\generated-sources\protobuf\grpc-java
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-sdk ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\proto to target\classes
+[INFO] Copying 1 resource from src\main\proto to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-sdk ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 104 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-sdk ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\sdk\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (make-index) @ plugin-sdk ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\sdk\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-sdk ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\sdk\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 11 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/sdk/src/test/java/com/vn9melody/openerp/plugin/sdk/data/PluginDataFacadeTest.java: Some input files use or override a deprecated API.
+[INFO] /D:/Projects/open-erp/plugins/sdk/src/test/java/com/vn9melody/openerp/plugin/sdk/data/PluginDataFacadeTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ plugin-sdk ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugin.sdk.cache.CacheInvalidationEventJsonTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.458 s -- in com.vn9melody.openerp.plugin.sdk.cache.CacheInvalidationEventJsonTest
+[INFO] Running com.vn9melody.openerp.plugin.sdk.cache.TenantScopedCacheTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.187 s -- in com.vn9melody.openerp.plugin.sdk.cache.TenantScopedCacheTest
+[INFO] Running com.vn9melody.openerp.plugin.sdk.data.HttpPluginDbCredentialProviderTest
+Dec 14, 2026 9:27:42 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.198 s -- in com.vn9melody.openerp.plugin.sdk.data.HttpPluginDbCredentialProviderTest
+[INFO] Running com.vn9melody.openerp.plugin.sdk.data.PluginDataFacadeTest
+Dec 14, 2026 9:27:44 AM com.vn9melody.openerp.plugin.sdk.data.ShadowPluginDataAccess shadowRead
+WARN: Plugin DB shadow read mismatch query=catalog.types.visible tenant=- plugin=catalog gateway_rows=1 direct_rows=1 gateway_hash=c171064f75e91eb001bd668b4d765a60816fafa70b77da7b31cf5af6d3a97b88 direct_hash=ff8b2a59fca729796d3e7bc88b1ed0e283d3330875593e32445c68742d894c8d
+Dec 14, 2026 9:27:44 AM com.vn9melody.openerp.plugin.sdk.data.ShadowPluginDataAccess query
+WARN: Plugin DB shadow read mismatch query=catalog.types.visible tenant=- plugin=catalog gateway_rows=1 direct_rows=1 gateway_total=1 direct_total=99 gateway_hash=c171064f75e91eb001bd668b4d765a60816fafa70b77da7b31cf5af6d3a97b88 direct_hash=c171064f75e91eb001bd668b4d765a60816fafa70b77da7b31cf5af6d3a97b88
+Dec 14, 2026 9:27:44 AM com.vn9melody.openerp.plugin.sdk.data.ShadowPluginDataAccess shadowRead
+WARN: Plugin DB shadow read fell back to gateway query=catalog.types.visible tenant=- plugin=catalog code=PLUGIN_DATA_PROTOCOL_RETIRED
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in com.vn9melody.openerp.plugin.sdk.data.PluginDataFacadeTest
+[INFO] Running com.vn9melody.openerp.plugin.sdk.data.PluginDataTokenSelectorTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.084 s -- in com.vn9melody.openerp.plugin.sdk.data.PluginDataTokenSelectorTest
+[INFO] Running com.vn9melody.openerp.plugin.sdk.data.PluginDbBackupRestoreMinioIntegrationTest
+Dec 14, 2026 9:27:52 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbBackupClient executeBackup
+INFO: Plugin DB backup artifact uploaded plugin=brtest backup_id=d9b5e610-c9a8-4c51-a5be-c9082b61935d size_bytes=2444 tables=1 excluded_views=1
+Dec 14, 2026 9:27:55 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbBackupClient executeBackup
+INFO: Plugin DB backup artifact uploaded plugin=brtest backup_id=84ea1337-1201-40d3-b6d6-2506e5f8ed00 size_bytes=2069 tables=1 excluded_views=0
+Dec 14, 2026 9:27:59 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbRestoreClient executeRestore
+INFO: Plugin DB restore succeeded plugin=brtest restore_run_id=0e67e5fd-1653-45e7-aba8-02954718c5af mode=DRILL tables=1 excluded_views=0
+Dec 14, 2026 9:28:03 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbRestoreClient executeRestore
+INFO: Plugin DB restore succeeded plugin=brtest restore_run_id=814a3245-fdb1-4449-ab2e-c35540978355 mode=RESTORE tables=1 excluded_views=0
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 46.87 s -- in com.vn9melody.openerp.plugin.sdk.data.PluginDbBackupRestoreMinioIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugin.sdk.data.PluginDbContractSerializationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.260 s -- in com.vn9melody.openerp.plugin.sdk.data.PluginDbContractSerializationTest
+[INFO] Running com.vn9melody.openerp.plugin.sdk.data.PluginDbDirectIntegrationTest
+Dec 14, 2026 9:28:39 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+Dec 14, 2026 9:28:41 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+Dec 14, 2026 9:28:44 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+Dec 14, 2026 9:28:46 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+Dec 14, 2026 9:28:46 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager evict
+INFO: Plugin DB pool evicted tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test
+Dec 14, 2026 9:28:49 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+Dec 14, 2026 9:28:50 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+Dec 14, 2026 9:28:52 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+Dec 14, 2026 9:28:53 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+Dec 14, 2026 9:28:55 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+Dec 14, 2026 9:28:57 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+Dec 14, 2026 9:29:01 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+Dec 14, 2026 9:29:03 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+Dec 14, 2026 9:29:04 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager openReadConnection
+WARN: Plugin DB replica unavailable, falling back to primary tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test
+Dec 14, 2026 9:29:12 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-40629c8c4062 plugin=sdk_test generation=1
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 79.97 s -- in com.vn9melody.openerp.plugin.sdk.data.PluginDbDirectIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugin.sdk.data.PluginDbHealthReporterIntegrationTest
+Dec 14, 2026 9:30:05 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-5016905c5016 plugin=sdk_test generation=1
+Dec 14, 2026 9:30:10 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-5016905c5016 plugin=sdk_test generation=1
+Dec 14, 2026 9:30:10 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbHealthReporter startScheduler
+INFO: Plugin DB health reporter started plugin=sdk_test interval_s=1
+Dec 14, 2026 9:30:11 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbHealthReporter reportActivePoolsSafely
+WARN: Scheduled plugin DB health push failed tenant=a1a1a1a1-1111-4111-8111-5016905c5016 plugin=sdk_test code=PLUGIN_DB_CONNECTION_UNAVAILABLE
+Dec 14, 2026 9:30:12 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-5016905c5016 plugin=sdk_test generation=1
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.65 s -- in com.vn9melody.openerp.plugin.sdk.data.PluginDbHealthReporterIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugin.sdk.data.PluginDualModePostgresIntegrationTest
+Dec 14, 2026 9:30:38 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-4831e3734831 plugin=sdk_test generation=1
+Dec 14, 2026 9:30:46 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-4831e3734831 plugin=sdk_test generation=1
+Dec 14, 2026 9:30:46 AM com.vn9melody.openerp.plugin.sdk.data.ShadowPluginDataAccess query
+WARN: Plugin DB shadow read mismatch query=sdk.items.list tenant=a1a1a1a1-1111-4111-8111-4831e3734831 plugin=sdk_test gateway_rows=2 direct_rows=2 gateway_total=4 direct_total=0 gateway_hash=2608f6255a57104151e7de0d13574653db005b34ceb2b497116e4bdd230d74fa direct_hash=2608f6255a57104151e7de0d13574653db005b34ceb2b497116e4bdd230d74fa
+Dec 14, 2026 9:30:46 AM com.vn9melody.openerp.plugin.sdk.data.ShadowPluginDataAccess query
+WARN: Plugin DB shadow read fell back to gateway query=sdk.items.get tenant=a1a1a1a1-1111-4111-8111-4831e3734831 plugin=sdk_test code=PLUGIN_DB_QUERY_FAILED
+Dec 14, 2026 9:30:54 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-4831e3734831 plugin=sdk_test generation=1
+Dec 14, 2026 9:31:02 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-4831e3734831 plugin=sdk_test generation=1
+Dec 14, 2026 9:31:04 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-4831e3734831 plugin=sdk_test generation=1
+Dec 14, 2026 9:31:07 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-4831e3734831 plugin=sdk_test generation=1
+Dec 14, 2026 9:31:11 AM com.vn9melody.openerp.plugin.sdk.data.PluginDbConnectionManager resolve
+INFO: Plugin DB pool created tenant=a1a1a1a1-1111-4111-8111-4831e3734831 plugin=sdk_test generation=1
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 90.33 s -- in com.vn9melody.openerp.plugin.sdk.data.PluginDualModePostgresIntegrationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 58, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  06:04 min
+[INFO] Finished at: 2026-12-14T09:31:52+07:00
+[INFO] ------------------------------------------------------------------------

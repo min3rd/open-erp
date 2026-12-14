@@ -315,5 +315,16 @@
   "PLUGIN_FORM_CURRENCY_CODE": "Code de devise",
   "PLUGIN_FORM_CURRENCY_SYMBOL": "Symbole de devise",
   "PLUGIN_FORM_UNDO": "Undo",
-  "PLUGIN_FORM_REDO": "Redo"
+  "PLUGIN_FORM_REDO": "Redo",
+  "PLUGIN_FORM_RESPONSE_ENTITY_EVENT": "Événement d'écriture d'entité",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING": "En attente",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK": "Synchronisé",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED": "Échec",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED": "Ignoré",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN": "Inconnu",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_PENDING_HINT": "L'écriture d'entité est en file d'attente et traitée de manière asynchrone. Actualisez pour vérifier le dernier statut.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_OK_HINT": "L'enregistrement de l'entité cible a été écrit avec succès.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_FAILED_HINT": "L'écriture de l'entité cible a échoué. Vérifiez le code d'erreur dans les détails de la réponse.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_SKIPPED_HINT": "Aucun mappage d'entité appliqué pour cette réponse.",
+  "PLUGIN_FORM_ENTITY_WRITE_STATUS_UNKNOWN_HINT": "Statut d'écriture d'entité non reconnu."
 }
