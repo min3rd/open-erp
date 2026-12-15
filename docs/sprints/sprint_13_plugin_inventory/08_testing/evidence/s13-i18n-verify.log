@@ -1,0 +1,14 @@
+=== desktop 1440x1000 ===
+NAV status=200 finalUrl=http://localhost:4200/settings/apps/inventory/apps/inventory/stock
+ROOT #inventory-root visible=true
+OVERFLOW_PX=0
+RAW_KEY_COUNT=0
+TEXT NGÔN NGỮ: Tiếng Việt English 简体中文 日本語 한국어 Español Français Deutsch Português (BR) Русский العربية ไทย Bahasa Indonesia INVENTORY MANAGEMENT Warehouses Stock keeping units Stock balances Goods receipt 
+CONSOLE_ERRORS count=0
+=== mobile 390x844 ===
+NAV status=200 finalUrl=http://localhost:4200/settings/apps/inventory/apps/inventory/stock
+ROOT #inventory-root visible=true
+OVERFLOW_PX=0
+RAW_KEY_COUNT=0
+TEXT Tiếng Việt English 简体中文 日本語 한국어 Español Français Deutsch Português (BR) Русский العربية ไทย Bahasa Indonesia INVENTORY MANAGEMENT Warehouses Stock keeping units Stock balances Goods receipt Goods issu
+CONSOLE_ERRORS count=0

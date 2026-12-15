@@ -1,0 +1,158 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-inventory >-----------
+[INFO] Building Open-ERP Inventory Plugin 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-inventory ---
+[INFO] Copying 17 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-inventory ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-inventory ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-inventory ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\inventory\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-inventory ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-inventory ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-inventory ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-inventory ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+2026-12-15T11:04:55.091895700Z main ERROR Log4j2 could not find a logging implementation. Please add log4j-core to the classpath. Using SimpleLogger to log to the console...
+[INFO] Running com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest
+ERROR SqlExceptionHelper Plugin schema routing requires an active JTA transaction
+Dec 15, 2026 6:05:12 PM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+ERROR SqlExceptionHelper ERROR: new row for relation "stock_ledger_entries" violates check constraint "chk_ledger_qty_nonzero"
+  Detail: Failing row contains (1, a1000000-0000-4000-8000-000000000001, 2026-12-15 18:05:31.344959+07, 2026-12-15 18:05:31.344959+07, a0000000-0000-4000-8000-000000000101, null, f83d35d2-9c68-48fa-acf2-955e10d2e226, null, null, 0.000000, 10.000000, null, null, RESERVATION_RELEASE, OTHER_OUT, 6d628666-a360-4b1c-8723-1416a0819b74, null, null, null, null, null, d59f1df177f3142271a4e180c2c8a1d7d9168c6a992ff7c10fb25a298001bad5, reservation-release:6d628666-a360-4b1c-8723-1416a0819b74:2, 00000000-0000-4000-8000-000000000011).
+ERROR GenericExceptionMapper Unhandled plugin exception
+ org.hibernate.exception.ConstraintViolationException: could not execute statement [ERROR: new row for relation "stock_ledger_entries" violates check constraint "chk_ledger_qty_nonzero"
+  Detail: Failing row contains (1, a1000000-0000-4000-8000-000000000001, 2026-12-15 18:05:31.344959+07, 2026-12-15 18:05:31.344959+07, a0000000-0000-4000-8000-000000000101, null, f83d35d2-9c68-48fa-acf2-955e10d2e226, null, null, 0.000000, 10.000000, null, null, RESERVATION_RELEASE, OTHER_OUT, 6d628666-a360-4b1c-8723-1416a0819b74, null, null, null, null, null, d59f1df177f3142271a4e180c2c8a1d7d9168c6a992ff7c10fb25a298001bad5, reservation-release:6d628666-a360-4b1c-8723-1416a0819b74:2, 00000000-0000-4000-8000-000000000011).] [insert into stock_ledger_entries (bin_id,created_by,idempotency_key,lineage_hash,lot_id,movement_type,posted_at,posting_at,qty_after,qty_delta,reference_code,reference_id,reference_type,reversal_of_id,serial_id,sku_id,tenant_id,unit_cost,value_delta,voucher_id,voucher_line_id,voucher_type,warehouse_id) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) returning id]
+	at org.hibernate.exception.internal.SQLStateConversionDelegate.convert(SQLStateConversionDelegate.java:97)
+	at org.hibernate.exception.internal.StandardSQLExceptionConverter.convert(StandardSQLExceptionConverter.java:58)
+	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:108)
+	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.execute(ResultSetReturnImpl.java:145)
+	at org.hibernate.id.insert.InsertReturningDelegate.executeAndExtractReturning(InsertReturningDelegate.java:96)
+	at org.hibernate.id.insert.AbstractReturningDelegate.performMutation(AbstractReturningDelegate.java:58)
+	at org.hibernate.engine.jdbc.mutation.internal.MutationExecutorSingleNonBatched.performNonBatchedOperations(MutationExecutorSingleNonBatched.java:47)
+	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:55)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.doStaticInserts(InsertCoordinatorStandard.java:194)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.coordinateInsert(InsertCoordinatorStandard.java:132)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.insert(InsertCoordinatorStandard.java:95)
+	at org.hibernate.action.internal.EntityIdentityInsertAction.execute(EntityIdentityInsertAction.java:85)
+	at org.hibernate.engine.spi.ActionQueue.execute(ActionQueue.java:682)
+	at org.hibernate.engine.spi.ActionQueue.addResolvedEntityInsertAction(ActionQueue.java:293)
+	at org.hibernate.engine.spi.ActionQueue.addInsertAction(ActionQueue.java:274)
+	at org.hibernate.engine.spi.ActionQueue.addAction(ActionQueue.java:324)
+	at org.hibernate.event.internal.AbstractSaveEventListener.addInsertAction(AbstractSaveEventListener.java:393)
+	at org.hibernate.event.internal.AbstractSaveEventListener.performSaveOrReplicate(AbstractSaveEventListener.java:307)
+	at org.hibernate.event.internal.AbstractSaveEventListener.performSave(AbstractSaveEventListener.java:223)
+	at org.hibernate.event.internal.AbstractSaveEventListener.saveWithGeneratedId(AbstractSaveEventListener.java:136)
+	at org.hibernate.event.internal.DefaultPersistEventListener.entityIsTransient(DefaultPersistEventListener.java:177)
+	at org.hibernate.event.internal.DefaultPersistEventListener.persist(DefaultPersistEventListener.java:95)
+	at org.hibernate.event.internal.DefaultPersistEventListener.onPersist(DefaultPersistEventListener.java:79)
+	at org.hibernate.event.internal.DefaultPersistEventListener.onPersist(DefaultPersistEventListener.java:55)
+	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:127)
+	at org.hibernate.internal.SessionImpl.firePersist(SessionImpl.java:761)
+	at org.hibernate.internal.SessionImpl.persist(SessionImpl.java:745)
+	at io.quarkus.hibernate.orm.runtime.session.TransactionScopedSession.persist(TransactionScopedSession.java:146)
+	at org.hibernate.engine.spi.SessionLazyDelegator.persist(SessionLazyDelegator.java:282)
+	at org.hibernate.Session_MLGnhVeku0ZOE6-lfX4EtFHsdpU_Synthetic_ClientProxy.persist(Unknown Source)
+	at io.quarkus.hibernate.orm.panache.common.runtime.AbstractJpaOperations.persist(AbstractJpaOperations.java:105)
+	at io.quarkus.hibernate.orm.panache.common.runtime.AbstractJpaOperations.persist(AbstractJpaOperations.java:100)
+	at io.quarkus.hibernate.orm.panache.PanacheRepositoryBase.persist(PanacheRepositoryBase.java:66)
+	at com.vn9melody.openerp.plugins.inventory.repository.StockLedgerEntryRepository_ClientProxy.persist(Unknown Source)
+	at com.vn9melody.openerp.plugins.inventory.service.InventoryPostingService.adjustReserved(InventoryPostingService.java:289)
+	at com.vn9melody.openerp.plugins.inventory.service.InventoryPostingService_ClientProxy.adjustReserved(Unknown Source)
+	at com.vn9melody.openerp.plugins.inventory.service.ReservationService.lambda$release$3(ReservationService.java:150)
+	at com.vn9melody.openerp.plugins.spi.TenantContextBridge.withTenant(TenantContextBridge.java:44)
+	at com.vn9melody.openerp.plugins.inventory.service.InventoryTx.lambda$run$0(InventoryTx.java:21)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.callInOurTx(QuarkusTransactionImpl.java:136)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.callRequireNew(QuarkusTransactionImpl.java:106)
+	at io.quarkus.narayana.jta.QuarkusTransactionImpl.call(QuarkusTransactionImpl.java:29)
+	at io.quarkus.narayana.jta.TransactionRunnerImpl.call(TransactionRunnerImpl.java:34)
+	at com.vn9melody.openerp.plugins.inventory.service.InventoryTx.run(InventoryTx.java:21)
+	at com.vn9melody.openerp.plugins.inventory.service.InventoryTx_ClientProxy.run(Unknown Source)
+	at com.vn9melody.openerp.plugins.inventory.service.ReservationService.release(ReservationService.java:136)
+	at com.vn9melody.openerp.plugins.inventory.service.ReservationService_ClientProxy.release(Unknown Source)
+	at com.vn9melody.openerp.plugins.inventory.resource.InventoryReservationResource.release(InventoryReservationResource.java:68)
+	at com.vn9melody.openerp.plugins.inventory.resource.InventoryReservationResource$quarkusrestinvoker$release_3728077e76c325b43f1877f2e34378440a01d600.invoke(Unknown Source)
+	at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)
+	at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)
+	at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)
+	at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:635)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.doRunWith(EnhancedQueueExecutor.java:2516)
+	at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2495)
+	at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1521)
+	at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:11)
+	at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:11)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.postgresql.util.PSQLException: ERROR: new row for relation "stock_ledger_entries" violates check constraint "chk_ledger_qty_nonzero"
+  Detail: Failing row contains (1, a1000000-0000-4000-8000-000000000001, 2026-12-15 18:05:31.344959+07, 2026-12-15 18:05:31.344959+07, a0000000-0000-4000-8000-000000000101, null, f83d35d2-9c68-48fa-acf2-955e10d2e226, null, null, 0.000000, 10.000000, null, null, RESERVATION_RELEASE, OTHER_OUT, 6d628666-a360-4b1c-8723-1416a0819b74, null, null, null, null, null, d59f1df177f3142271a4e180c2c8a1d7d9168c6a992ff7c10fb25a298001bad5, reservation-release:6d628666-a360-4b1c-8723-1416a0819b74:2, 00000000-0000-4000-8000-000000000011).
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2733)
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2420)
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:372)
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:517)
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:434)
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:194)
+	at org.postgresql.jdbc.PgPreparedStatement.execute(PgPreparedStatement.java:180)
+	at io.agroal.pool.wrapper.PreparedStatementWrapper.execute(PreparedStatementWrapper.java:301)
+	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.execute(ResultSetReturnImpl.java:129)
+	... 56 more
+[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 47.46 s <<< FAILURE! -- in com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest
+[ERROR] com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest.g5_ac07ReleaseAndCancelReturnAvailableStock -- Time elapsed: 3.486 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: release must return 200 (AC-07); actual=500 body={"success":false,"code":"INTERNAL_ERROR","message":"Unexpected catalog plugin error","params":{},"errors":[],"timestamp":"2026-12-15T11:05:31.377994300Z"} ==> expected: <200> but was: <500>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest.g5_ac07ReleaseAndCancelReturnAvailableStock(InventoryG2G8AssertionsTest.java:358)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.test.junit.QuarkusTestExtension.runExtensionMethod(QuarkusTestExtension.java:973)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestMethod(QuarkusTestExtension.java:823)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running com.vn9melody.openerp.plugins.inventory.InventoryRealDbIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 36.46 s -- in com.vn9melody.openerp.plugins.inventory.InventoryRealDbIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugins.inventory.InventoryContractTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.344 s -- in com.vn9melody.openerp.plugins.inventory.InventoryContractTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   InventoryG2G8AssertionsTest.g5_ac07ReleaseAndCancelReturnAvailableStock:358 release must return 200 (AC-07); actual=500 body={"success":false,"code":"INTERNAL_ERROR","message":"Unexpected catalog plugin error","params":{},"errors":[],"timestamp":"2026-12-15T11:05:31.377994300Z"} ==> expected: <200> but was: <500>
+[INFO] 
+[ERROR] Tests run: 21, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:40 min
+[INFO] Finished at: 2026-12-15T18:06:20+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project plugin-inventory: There are test failures.
+[ERROR] 
+[ERROR] Please refer to D:\Projects\open-erp\plugins\inventory\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

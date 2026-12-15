@@ -51,6 +51,21 @@ Migration không được xóa dữ liệu tenant; mọi thay đổi cấu trúc
 
 ---
 
+## 4a. Môi trường QA riêng & runtime in-process (Sprint 13)
+
+Để chạy QA Dual-Mode mà không đụng CSDL dùng chung `openerp_dev`:
+
+```bash
+# Tạo CSDL QA riêng và nạp role runtime (xem docker/postgres/init/)
+docker exec openerp-postgres-primary psql -U openerp -d postgres -c "CREATE DATABASE openerp_qa_s13;"
+# docker-compose.s13-qa.override.yml chỉ đổi QUARKUS_DATASOURCE_JDBC_URL và mount migration inventory
+node scripts/qa/inventory-register-qa.mjs            # đăng ký plugin thật qua API + verify
+node plugins/inventory/deploy/build-inprocess-backend.mjs --run   # backend compose có inventory lib JAR
+npm --prefix src/frontend/web run start             # web :4200
+```
+
+Script `build-inprocess-backend.mjs` chỉ làm việc trong `.tmp/`, **không** sửa source/pom/migration của repo. Mọi credential mặc định đều là credential dev đã có trong `docker-compose.yml`; khi deploy thật phải inject qua biến môi trường/secret manager.
+
 ## 4. Kiểm tra sau triển khai
 
 ```bash

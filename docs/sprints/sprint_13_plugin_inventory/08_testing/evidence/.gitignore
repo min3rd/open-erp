@@ -1,0 +1,3 @@
+# TR-S13-001 v2.0: giữ lại log bằng chứng thật sao chép từ .tmp/**
+# Root .gitignore ignores *.log; re-include only this evidence folder.
+!*.log

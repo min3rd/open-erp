@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "httpStatus": 200,
+    "probe": {
+      "title": "Open-ERP",
+      "url": "http://localhost:4200/login?returnUrl=%2Fapps%2Finventory",
+      "hasInventoryRoot": false,
+      "bodyText": "ERP\nOPEN-ERP\nĐĂNG NHẬP HỆ THỐNG\n\nNhập thông tin xác thực để truy cập vào không gian làm việc\n\nNGÔN NGỮ:\nTiếng Việt\nEnglish\n简体中文\n日本語\n한국어\nEspañol\nFrançais\nDeutsch\nPortuguês (BR)\nРусский\nالعربية\nไทย\nBahasa Indonesia\nERP\nĐĂNG NHẬP HỆ THỐNG\n\nNhập thông tin xác thực để truy cập vào không gian làm việc\n\nOpen-ERP\n\nĐịa chỉ Email *\nMật khẩu *\nQuên mật khẩu?\nĐăng nhập\n\nChưa có tài khoản?\n\nCá nhân / Freelance",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "consoleErrors": []
+  },
+  {
+    "mode": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "httpStatus": 200,
+    "probe": {
+      "title": "Open-ERP",
+      "url": "http://localhost:4200/login?returnUrl=%2Fapps%2Finventory",
+      "hasInventoryRoot": false,
+      "bodyText": "Tiếng Việt\nEnglish\n简体中文\n日本語\n한국어\nEspañol\nFrançais\nDeutsch\nPortuguês (BR)\nРусский\nالعربية\nไทย\nBahasa Indonesia\nERP\nĐĂNG NHẬP HỆ THỐNG\n\nNhập thông tin xác thực để truy cập vào không gian làm việc\n\nOpen-ERP\n\nĐịa chỉ Email *\nMật khẩu *\nQuên mật khẩu?\nĐăng nhập\n\nChưa có tài khoản?\n\nCá nhân / Freelancer\nDoanh nghiệp / Tổ chức",
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  }
+]

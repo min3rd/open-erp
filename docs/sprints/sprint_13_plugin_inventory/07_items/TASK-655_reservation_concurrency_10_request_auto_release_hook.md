@@ -14,7 +14,7 @@
 
 ## Đã Làm
 - `ReservationService.create`: Redis lock `SET NX PX` theo `(tenant, warehouse, sku)` (fail-closed `INV_LOCK_UNAVAILABLE`), `FOR UPDATE` balance, idempotency_key unique, SERIAL bị chặn giữ, thiếu tồn → 422 `ERR_INSUFFICIENT_AVAILABLE_STOCK`.
-- `release/cancel`: trả `Available`, ghi ledger `RESERVATION_RELEASE` 0-qty, phát outbox. `releaseExpired(tenantId)` cho job nền (AC-07); consume khi xuất POSTED.
+- `release/cancel`: trả `Available` (**KHÔNG** ghi dòng ledger 0-qty — xem [ADR-S13-004](../05_solutions/05_ADR-S13-004_reservation_release_ledger.md) v0.1, PM chốt 2026-12-15 để giải quyết mâu thuẫn `chk_ledger_qty_nonzero` với DES-API §8; vẫn ghi audit RELEASE + outbox, `on_hand` giữ nguyên), phát outbox. `releaseExpired(tenantId)` cho job nền (AC-07); consume khi xuất POSTED. Enum `RESERVATION_RELEASE` giữ trong contract Java/TS nhưng không persist vào ledger.
 - Test concurrency: 10 request đồng thời trên `Available=1` → đúng 1×201, 9×422, tồn không âm (đã chạy thật).
 
 ## File Đã Đổi / Tạo

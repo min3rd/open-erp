@@ -93,25 +93,62 @@ public class ReportService {
     public AvailableStockDto available(UUID tenantId, UUID warehouseId, UUID skuId, UUID lotId) {
         return tx.run(tenantId, () -> {
             guard.requireWarehouseScope(tenantId, warehouseId);
-            StockBalance b = balances.find(
-                    "tenantId = ?1 and warehouseId = ?2 and skuId = ?3 and ((?4 is null and lotId is null) or lotId = ?4)",
-                    tenantId, warehouseId, skuId, lotId).firstResult();
-            return new AvailableStockDto(warehouseId, skuId, lotId,
-                nz(b == null ? null : b.onHandQty), nz(b == null ? null : b.reservedQty),
-                nz(b == null ? null : b.availableQty), nz(b == null ? null : b.inTransitQty),
-                nz(b == null ? null : b.incomingQty));
+            if (lotId != null) {
+                StockBalance b = balances.find(
+                        "tenantId = ?1 and warehouseId = ?2 and skuId = ?3 and lotId = ?4",
+                        tenantId, warehouseId, skuId, lotId).firstResult();
+                return new AvailableStockDto(warehouseId, skuId, lotId,
+                    nz(b == null ? null : b.onHandQty), nz(b == null ? null : b.reservedQty),
+                    nz(b == null ? null : b.availableQty), nz(b == null ? null : b.inTransitQty),
+                    nz(b == null ? null : b.incomingQty));
+            }
+            // No lot filter = SKU-level view (DES-API §4.1): sum every lot/bin balance.
+            // Reading only the lot_id=NULL row hides QC/FEFO lots after BUG-345 binds the
+            // quarantine lot to the received line.
+            List<StockBalance> rows = balances.find(
+                    "tenantId = ?1 and warehouseId = ?2 and skuId = ?3",
+                    tenantId, warehouseId, skuId).list();
+            return new AvailableStockDto(warehouseId, skuId, null,
+                sumBalances(rows, b -> b.onHandQty), sumBalances(rows, b -> b.reservedQty),
+                sumBalances(rows, b -> b.availableQty), sumBalances(rows, b -> b.inTransitQty),
+                sumBalances(rows, b -> b.incomingQty));
         });
+    }
+
+    private static BigDecimal sumBalances(List<StockBalance> rows,
+                                          java.util.function.Function<StockBalance, BigDecimal> field) {
+        return rows.stream().map(field).map(ReportService::nz).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public List<StockCardEntryDto> stockCard(UUID tenantId, UUID skuId, UUID warehouseId, UUID lotId,
                                              Instant from, Instant to, int page, int size) {
         return tx.run(tenantId, () -> {
             boolean cost = guard.canViewCost();
-            return ledger.find(
-                    "tenantId = ?1 and skuId = ?2 and (?3 is null or warehouseId = ?3) "
-                    + "and (?4 is null or lotId = ?4) and (?5 is null or postingAt >= ?5) "
-                    + "and (?6 is null or postingAt <= ?6)",
-                    tenantId, skuId, warehouseId, lotId, from, to)
+            // Build the optional predicates explicitly: binding a null Instant through
+            // "(?n is null or postingAt >= ?n)" makes PostgreSQL unable to infer the
+            // parameter type (could not determine data type of parameter $7).
+            StringBuilder hql = new StringBuilder("tenantId = :tenantId and skuId = :skuId");
+            Map<String, Object> params = new LinkedHashMap<>();
+            params.put("tenantId", tenantId);
+            params.put("skuId", skuId);
+            if (warehouseId != null) {
+                hql.append(" and warehouseId = :warehouseId");
+                params.put("warehouseId", warehouseId);
+            }
+            if (lotId != null) {
+                hql.append(" and lotId = :lotId");
+                params.put("lotId", lotId);
+            }
+            if (from != null) {
+                hql.append(" and postingAt >= :fromAt");
+                params.put("fromAt", from);
+            }
+            if (to != null) {
+                hql.append(" and postingAt <= :toAt");
+                params.put("toAt", to);
+            }
+            hql.append(" order by postingAt, id");
+            return ledger.find(hql.toString(), params)
                 .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
                 .map(e -> new StockCardEntryDto(e.id, e.postingAt, e.movementType == null ? null : e.movementType.name(),
                     e.referenceCode, e.qtyDelta, e.qtyAfter, cost ? e.unitCost : null))

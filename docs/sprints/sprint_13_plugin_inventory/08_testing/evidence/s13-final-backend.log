@@ -1,0 +1,164 @@
+__  ____  __  _____   ___  __ ____  ______ 
+ --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
+ -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
+--\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
+2026-12-15 19:01:19,667 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:postgresql://localhost:5432/openerp_qa_s13 (PostgreSQL 16.16)
+2026-12-15 19:01:19,806 INFO  [org.fly.cor.int.com.DbValidate] (main) Successfully validated 66 migrations (execution time 00:00.104s)
+2026-12-15 19:01:19,821 INFO  [org.fly.cor.int.com.DbMigrate] (main) Current version of schema "public": 11.0.5
+2026-12-15 19:01:19,838 INFO  [org.fly.cor.int.com.DbMigrate] (main) Schema "public" is up to date. No migration necessary.
+2026-12-15 19:01:19,918 WARN  [org.hib.eng.jdb.spi.SqlExceptionHelper] (JPA Startup Thread: pu-inventory) SQL Error: 0, SQLState: null
+2026-12-15 19:01:19,919 ERROR [org.hib.eng.jdb.spi.SqlExceptionHelper] (JPA Startup Thread: pu-inventory) Plugin schema routing requires an active JTA transaction
+2026-12-15 19:01:19,919 WARN  [org.hib.eng.jdb.env.int.JdbcEnvironmentInitiator] (JPA Startup Thread: pu-inventory) HHH000342: Could not obtain connection to query metadata: org.hibernate.exception.GenericJDBCException: unable to obtain isolated JDBC connection [Plugin schema routing requires an active JTA transaction] [n/a]
+	at org.hibernate.exception.internal.StandardSQLExceptionConverter.convert(StandardSQLExceptionConverter.java:63)
+	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:108)
+	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:94)
+	at org.hibernate.resource.transaction.backend.jta.internal.JtaIsolationDelegate.doTheWork(JtaIsolationDelegate.java:202)
+	at org.hibernate.resource.transaction.backend.jta.internal.JtaIsolationDelegate.lambda$delegateWork$3(JtaIsolationDelegate.java:91)
+	at org.hibernate.resource.transaction.backend.jta.internal.JtaIsolationDelegate.doInSuspendedTransaction(JtaIsolationDelegate.java:123)
+	at org.hibernate.resource.transaction.backend.jta.internal.JtaIsolationDelegate.delegateWork(JtaIsolationDelegate.java:88)
+	at org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator.getJdbcEnvironmentUsingJdbcMetadata(JdbcEnvironmentInitiator.java:321)
+	at org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator.initiateService(JdbcEnvironmentInitiator.java:130)
+	at org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator.initiateService(JdbcEnvironmentInitiator.java:82)
+	at org.hibernate.boot.registry.internal.StandardServiceRegistryImpl.initiateService(StandardServiceRegistryImpl.java:130)
+	at org.hibernate.service.internal.AbstractServiceRegistryImpl.createService(AbstractServiceRegistryImpl.java:263)
+	at org.hibernate.service.internal.AbstractServiceRegistryImpl.initializeService(AbstractServiceRegistryImpl.java:238)
+	at org.hibernate.service.internal.AbstractServiceRegistryImpl.getService(AbstractServiceRegistryImpl.java:215)
+	at org.hibernate.service.ServiceRegistry.requireService(ServiceRegistry.java:68)
+	at org.hibernate.engine.jdbc.internal.JdbcServicesImpl.configure(JdbcServicesImpl.java:52)
+	at org.hibernate.boot.registry.internal.StandardServiceRegistryImpl.configureService(StandardServiceRegistryImpl.java:136)
+	at org.hibernate.service.internal.AbstractServiceRegistryImpl.initializeService(AbstractServiceRegistryImpl.java:247)
+	at org.hibernate.service.internal.AbstractServiceRegistryImpl.getService(AbstractServiceRegistryImpl.java:215)
+	at org.hibernate.service.ServiceRegistry.requireService(ServiceRegistry.java:68)
+	at org.hibernate.boot.internal.SessionFactoryOptionsBuilder.<init>(SessionFactoryOptionsBuilder.java:290)
+	at io.quarkus.hibernate.orm.runtime.recording.PrevalidatedQuarkusMetadata.buildSessionFactoryOptionsBuilder(PrevalidatedQuarkusMetadata.java:72)
+	at io.quarkus.hibernate.orm.runtime.boot.FastBootEntityManagerFactoryBuilder.build(FastBootEntityManagerFactoryBuilder.java:84)
+	at io.quarkus.hibernate.orm.runtime.FastBootHibernatePersistenceProvider.createEntityManagerFactory(FastBootHibernatePersistenceProvider.java:73)
+	at jakarta.persistence.Persistence.createEntityManagerFactory(Persistence.java:80)
+	at jakarta.persistence.Persistence.createEntityManagerFactory(Persistence.java:55)
+	at io.quarkus.hibernate.orm.runtime.JPAConfig$LazyPersistenceUnit.get(JPAConfig.java:154)
+	at io.quarkus.hibernate.orm.runtime.JPAConfig$1.run(JPAConfig.java:61)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.sql.SQLException: Plugin schema routing requires an active JTA transaction
+	at com.vn9melody.openerp.plugins.spi.TenantSchemaConnectionProvider.getConnection(TenantSchemaConnectionProvider.java:62)
+	at org.hibernate.engine.jdbc.connections.spi.AbstractMultiTenantConnectionProvider.getAnyConnection(AbstractMultiTenantConnectionProvider.java:29)
+	at org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator$MultiTenantConnectionProviderJdbcConnectionAccess.obtainConnection(JdbcEnvironmentInitiator.java:495)
+	at org.hibernate.resource.transaction.backend.jta.internal.JtaIsolationDelegate.doTheWork(JtaIsolationDelegate.java:180)
+	... 25 more
+
+2026-12-15 19:01:20,478 WARN  [io.qua.hib.orm.run.ser.QuarkusRuntimeInitDialectFactory] (JPA Startup Thread: pu-inventory) Persistence unit pu-inventory: Could not retrieve the database version to check it is at least 12.0.0
+2026-12-15 19:01:20,574 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-15 19:01:20,647 INFO  [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-0) Started gRPC server on 0.0.0.0:9090 [TLS enabled: false]
+2026-12-15 19:01:20,672 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job registered (interval=60s)
+2026-12-15 19:01:20,673 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job registered (interval=10s)
+2026-12-15 19:01:20,674 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job registered (interval=60s)
+2026-12-15 19:01:20,676 INFO  [com.vn9.ope.mod.eve.ser.PluginEventRelayJob] (main) Plugin event hub relay timer registered
+2026-12-15 19:01:21,103 INFO  [com.vn9.ope.mod.plu.run.OnpremPluginCatalogSeeder] (main) PLUGIN_CATALOG_SEED_OK bundle=qa-s13-1 plugins=1 core=1.0.0
+2026-12-15 19:01:21,469 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-15 19:01:21,576 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_00000000_catalog
+2026-12-15 19:01:21,576 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-15 19:01:22,087 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_42b58388_catalog
+2026-12-15 19:01:22,102 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=catalog schema=tenant_42b58388_catalog
+2026-12-15 19:01:22,535 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_42b58388_form
+2026-12-15 19:01:22,551 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_42b58388_form
+2026-12-15 19:01:22,942 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: inventory@1.0.0 applied 0 migration(s) to tenant_42b58388_inventory
+2026-12-15 19:01:22,968 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=inventory schema=tenant_42b58388_inventory
+2026-12-15 19:01:23,028 WARN  [com.vn9.ope.mod.plu.dat.TenantDatasourceService] (main) Plugin role backfill failed for schema public: ERROR: role "public_app" does not exist
+2026-12-15 19:01:23,141 INFO  [com.vn9.ope.mod.plu.run.PluginRoleBackfillJob] (main) PLUGIN_ROLE_BACKFILL tenants=5
+2026-12-15 19:01:23,141 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-15 19:01:23,209 INFO  [com.vn9.ope.mod.dep.ser.FirstRunBootstrap] (main) FIRST_RUN_DEFERRED: bootstrap company/admin inputs are not configured
+2026-12-15 19:01:23,209 INFO  [com.vn9.ope.mod.pla.ser.AuditMaintenanceJob] (main) Audit partition/retention timers registered
+2026-12-15 19:01:23,298 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-15 19:01:23,298 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-15 19:01:23,397 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-15 19:01:23,453 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-15 19:01:23,453 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-15 19:01:23,500 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 2 tenant(s)
+2026-12-15 19:01:23,941 DEBUG [com.vn9.ope.cor.reg.ApplicationIndexProducer] (main) Entity Registry: Jandex index built from file:/D:%5CProjects%5Copen-erp%5C.tmp%5Cs13-onprem-minimal%5Ctarget%5Cquarkus-app%5Clib%5Cmain%5Ccom.vn9melody.openerp.openerp-backend-1.0.0-SNAPSHOT-lib.jar (846 classes)
+2026-12-15 19:01:23,941 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core.CoreSampleRecord -> core_sample_records (postgres)
+2026-12-15 19:01:23,941 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.PasswordResetToken -> password_reset_tokens (postgres)
+2026-12-15 19:01:23,957 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Permission -> permissions (postgres)
+2026-12-15 19:01:23,957 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Role -> roles (postgres)
+2026-12-15 19:01:23,957 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RoleDataPolicy -> role_data_policies (postgres)
+2026-12-15 19:01:23,957 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.RolePermission -> role_permissions (postgres)
+2026-12-15 19:01:23,957 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.Tenant -> tenants (postgres)
+2026-12-15 19:01:23,967 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.User -> users (postgres)
+2026-12-15 19:01:23,967 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserCredential -> user_credentials (postgres)
+2026-12-15 19:01:23,967 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserProfile -> user_profiles (postgres)
+2026-12-15 19:01:23,967 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserRole -> user_roles (postgres)
+2026-12-15 19:01:23,967 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTenant -> user_tenants (postgres)
+2026-12-15 19:01:23,967 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-iam.UserTwoFactor -> user_two_factor (postgres)
+2026-12-15 19:01:23,967 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformAuditLog -> platform_audit_logs (postgres)
+2026-12-15 19:01:23,967 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformImpersonationLog -> platform_impersonation_logs (postgres)
+2026-12-15 19:01:23,981 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-platform.PlatformSuperAdmin -> platform_super_admins (postgres)
+2026-12-15 19:01:23,982 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCatalog -> plugin_catalog (postgres)
+2026-12-15 19:01:23,982 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginCredential -> plugin_credentials (postgres)
+2026-12-15 19:01:23,982 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginUiSlot -> plugin_ui_slots (postgres)
+2026-12-15 19:01:23,982 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.PluginVersion -> plugin_versions (postgres)
+2026-12-15 19:01:23,982 DEBUG [com.vn9.ope.cor.reg.EntityRegistryService] (main) Entity Registry: registered core-plugin.TenantPlugin -> tenant_plugins (postgres)
+2026-12-15 19:01:24,046 INFO  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Backfilling default plugins for tenant 42b58388-17a7-4258-8f57-e36d98477c09
+2026-12-15 19:01:24,275 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin catalog provisioning failed for tenant 42b58388-17a7-4258-8f57-e36d98477c09: Plugin is already installed
+2026-12-15 19:01:24,296 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin employee provisioning failed for tenant 42b58388-17a7-4258-8f57-e36d98477c09: No installable version available
+2026-12-15 19:01:24,362 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin form provisioning failed for tenant 42b58388-17a7-4258-8f57-e36d98477c09: Plugin is already installed
+2026-12-15 19:01:24,583 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin org-structure provisioning failed for tenant 42b58388-17a7-4258-8f57-e36d98477c09: PLUGIN_DATA_MIGRATION_BUNDLE_MISSING
+2026-12-15 19:01:24,652 WARN  [com.vn9.ope.mod.plu.ser.PluginProvisioningService] (main) Default plugin workflow provisioning failed for tenant 42b58388-17a7-4258-8f57-e36d98477c09: Missing active dependencies: [org-structure]
+2026-12-15 19:01:24,759 INFO  [io.quarkus] (main) openerp-backend-onprem 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.15.1) started in 8.671s. Listening on: http://0.0.0.0:8088
+2026-12-15 19:01:24,759 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-15 19:01:24,759 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, flyway, grpc-server, hibernate-orm, hibernate-orm-panache, hibernate-validator, jdbc-postgresql, kafka-client, mailer, micrometer, narayana-jta, opentelemetry, qute, redis-client, rest, rest-jackson, security, smallrye-context-propagation, smallrye-health, smallrye-jwt, smallrye-openapi, swagger-ui, vertx]
+2026-12-15 19:02:44,656 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-4) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/warehouses
+2026-12-15 19:02:44,970 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-5) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/skus
+2026-12-15 19:02:45,081 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-0) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:03:06,282 DEBUG [com.vn9.ope.cor.api.GlobalExceptionMapper] (executor-thread-4) ApiException handled: code=DEPLOYMENT_TENANT_SWITCH_DISABLED, status=403, message=Tenant switching is disabled in SINGLE_COMPANY mode
+2026-12-15 19:03:46,533 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-6) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/warehouses
+2026-12-15 19:03:46,845 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-3) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/skus
+2026-12-15 19:03:47,017 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-4) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:03:56,144 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-5) INPROCESS_ASSET plugin=inventory path=main.js
+2026-12-15 19:03:56,266 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-5) INPROCESS_ASSET plugin=inventory path=styles.css
+2026-12-15 19:03:56,287 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-1) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:03:56,313 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-2) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:03:56,414 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-3) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:03:56,453 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-4) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:03:57,669 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-6) INPROCESS_ASSET plugin=inventory path=main.js
+2026-12-15 19:03:57,778 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-6) INPROCESS_ASSET plugin=inventory path=styles.css
+2026-12-15 19:03:57,798 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-2) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:03:57,820 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-7) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:03:57,906 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-4) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:03:57,936 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-5) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:11,065 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-6) INPROCESS_ASSET plugin=inventory path=main.js
+2026-12-15 19:04:11,183 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-6) INPROCESS_ASSET plugin=inventory path=styles.css
+2026-12-15 19:04:11,204 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-7) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:11,227 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-6) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:11,315 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-5) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:11,342 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-0) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:13,778 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-6) INPROCESS_ASSET plugin=inventory path=main.js
+2026-12-15 19:04:13,892 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-6) INPROCESS_ASSET plugin=inventory path=styles.css
+2026-12-15 19:04:13,926 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-6) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:13,945 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-3) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:14,022 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-0) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:14,046 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-1) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:36,074 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-2) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/warehouses
+2026-12-15 19:04:36,163 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-7) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/skus
+2026-12-15 19:04:36,226 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-2) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:36,865 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-5) INPROCESS_ASSET plugin=inventory path=main.js
+2026-12-15 19:04:36,978 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-5) INPROCESS_ASSET plugin=inventory path=styles.css
+2026-12-15 19:04:36,998 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-5) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:37,017 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-0) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:37,105 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-7) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:37,118 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-6) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:38,376 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-5) INPROCESS_ASSET plugin=inventory path=main.js
+2026-12-15 19:04:38,501 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-5) INPROCESS_ASSET plugin=inventory path=styles.css
+2026-12-15 19:04:38,523 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-0) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:38,541 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-1) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:38,635 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-6) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:38,660 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-3) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:49,980 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-6) INPROCESS_ASSET plugin=inventory path=main.js
+2026-12-15 19:04:50,109 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-6) INPROCESS_ASSET plugin=inventory path=styles.css
+2026-12-15 19:04:50,137 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-1) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:50,161 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-2) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:50,257 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-3) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:50,275 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-4) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:51,425 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-5) INPROCESS_ASSET plugin=inventory path=main.js
+2026-12-15 19:04:51,553 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-5) INPROCESS_ASSET plugin=inventory path=styles.css
+2026-12-15 19:04:51,575 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-2) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:51,597 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-7) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:51,688 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-4) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances
+2026-12-15 19:04:51,718 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessGateFilter] (vert.x-eventloop-thread-5) INPROCESS_GATE plugin=inventory tenant=42b58388-17a7-4258-8f57-e36d98477c09 target=api/v1/inventory/stock-balances

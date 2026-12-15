@@ -11,8 +11,14 @@ import { InventoryListScreenComponent } from './app/screens/inventory-list-scree
 import { MemoryPlatformLocation } from './app/core/memory-platform-location';
 import { PLUGIN_PERMISSION_CHECKER } from '@shared';
 import { pluginPermissionChecker } from './app/core/plugin-permission-checker';
+import { InventoryI18nService, seedInventoryDictionaries } from './app/core/inventory-i18n.service';
 import viDictionary from './i18n/vi.json';
 import enDictionary from './i18n/en.json';
+
+seedInventoryDictionaries(
+  viDictionary as Record<string, string>,
+  enDictionary as Record<string, string>,
+);
 
 const SCREEN_ROUTES = [
   'warehouses',
@@ -47,12 +53,21 @@ async function bootstrap(): Promise<void> {
       { provide: PlatformLocation, useClass: MemoryPlatformLocation },
       { provide: API_BASE_URL, useValue: '' },
       { provide: PLUGIN_PERMISSION_CHECKER, useValue: pluginPermissionChecker },
+      { provide: I18nService, useClass: InventoryI18nService },
     ],
   });
 
   // The plugin owns its dictionaries (DES-UI §6). Registering them into the
   // plugin-local I18nService keeps vi/en complete without touching Core assets.
+  // The shared I18nService kicks off an async HTTP load of the HOST document's
+  // i18n/<lang>.json in its constructor (Core dictionary). When the plugin is
+  // mounted as a Web Component by the Web host, that response arrives AFTER
+  // setDictionary() and silently replaces the plugin dictionary with the Core
+  // one, which has no inventory.* keys -> raw keys on screen (AC-19). Awaiting
+  // the initial host load first makes the plugin dictionary the final source
+  // of truth; keys are lowercase and match vi.json/en.json verbatim.
   const i18n = app.injector.get(I18nService);
+  await i18n.loadDictionaries();
   i18n.setDictionary(LangCode.VI, viDictionary as Record<string, string>);
   i18n.setDictionary(LangCode.EN, enDictionary as Record<string, string>);
 

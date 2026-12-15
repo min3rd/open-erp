@@ -1,6 +1,7 @@
 package com.vn9melody.openerp.plugins.inventory.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryAuditEvent;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryCostStatus;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryMovementType;
@@ -70,6 +71,7 @@ public class InventoryPostingService {
     @PersistenceUnit("pu-inventory")
     LotRepository lots;
     @Inject InventoryOutboxPublisher outbox;
+    @Inject InventoryAuditTrail auditTrail;
 
     public record PostInput(
         UUID warehouseId, UUID binId, UUID skuId, UUID lotId, UUID serialId,
@@ -254,7 +256,13 @@ public class InventoryPostingService {
         balance.updatedAt = Instant.now();
     }
 
-    /** Reserved-only adjustment (0-qty ledger line on release) with the same lock. */
+    /**
+     * Reserved-only adjustment for reservation release/cancel with the same balance lock.
+     * No ledger line is appended: {@code chk_ledger_qty_nonzero} forbids qty_delta = 0 and
+     * a release must not change on_hand. The balance update, tier-2 audit diff and the
+     * caller's transactional outbox (keyed by idempotencyKey) carry the evidence;
+     * ADR-S13-004 D4.2 forbids a lineage row for a pure release/cancel.
+     */
     public void adjustReserved(UUID tenantId, UUID actorId, UUID warehouseId, UUID binId, UUID skuId,
                                UUID lotId, BigDecimal delta, UUID voucherId, InventoryVoucherType voucherType,
                                String idempotencyKey) {
@@ -262,7 +270,9 @@ public class InventoryPostingService {
             return;
         }
         StockBalance balance = lockBalance(tenantId, warehouseId, binId, skuId, lotId);
-        BigDecimal reserved = nz(balance.reservedQty).add(delta);
+        BigDecimal reservedBefore = nz(balance.reservedQty);
+        BigDecimal availableBefore = nz(balance.onHandQty).subtract(reservedBefore);
+        BigDecimal reserved = reservedBefore.add(delta);
         if (reserved.signum() < 0) {
             throw InventorySupport.unprocessable(InventoryErrorCode.ERR_INSUFFICIENT_AVAILABLE_STOCK,
                 Map.of(InventoryResponseKey.SKU_ID.getKey(), skuId.toString()));
@@ -270,23 +280,18 @@ public class InventoryPostingService {
         balance.reservedQty = reserved;
         balance.availableQty = nz(balance.onHandQty).subtract(reserved);
         balance.updatedAt = Instant.now();
-        StockLedgerEntry entry = new StockLedgerEntry();
-        entry.tenantId = tenantId;
-        entry.postingAt = Instant.now();
-        entry.postedAt = Instant.now();
-        entry.warehouseId = warehouseId;
-        entry.binId = binId;
-        entry.skuId = skuId;
-        entry.lotId = lotId;
-        entry.qtyDelta = BigDecimal.ZERO;
-        entry.qtyAfter = nz(balance.onHandQty);
-        entry.movementType = InventoryMovementType.RESERVATION_RELEASE;
-        entry.voucherType = voucherType;
-        entry.voucherId = voucherId;
-        entry.lineageHash = InventorySupport.hash("RESERVATION", voucherId, delta);
-        entry.idempotencyKey = idempotencyKey;
-        entry.createdBy = actorId;
-        ledger.persist(entry);
+
+        // Audit diff (tier 2) replaces the former zero-qty ledger line as release evidence.
+        auditTrail.record(tenantId, actorId, "RESERVATION", voucherId, InventoryAuditEvent.RELEASE,
+            Map.of("reserved_qty", reservedBefore.toPlainString(),
+                "available_qty", availableBefore.toPlainString()),
+            Map.of("reserved_qty", reserved.toPlainString(),
+                "available_qty", balance.availableQty.toPlainString(),
+                "delta", delta.toPlainString(),
+                "idempotency_key", String.valueOf(idempotencyKey)),
+            "reservation-release");
+        // No inventory_lineage row here: ADR-S13-004 D4.2 — a pure release has no
+        // voucher/ledger target; the outbox event is the cross-plugin evidence.
     }
 
     /** In-transit lives on the destination warehouse balance row (DES-DB §2.2). */

@@ -5,13 +5,18 @@
 @source './';
 
 /* Embedded/read-only host and mobile fallback: keep interactive controls at
-   touch size (>= 40px) and never overflow horizontally at 390x844. */
+   touch size (>= 40x40px, BUG-346) and never overflow horizontally at 390x844.
+   The shell root also carries `.inventory-embed` so the shared SectionNav bar
+   links and the language switcher inherit the same touch floor. Tailwind's
+   `h-4 w-4`/`min-h-8` utilities are overridden by these compound selectors. */
 .inventory-embed button,
 .inventory-embed [role='button'],
 .inventory-embed a,
+.inventory-embed summary,
 .inventory-embed select,
 .inventory-embed input {
   min-height: 2.5rem;
+  min-width: 2.5rem;
 }
 
 .inventory-table-scroll {

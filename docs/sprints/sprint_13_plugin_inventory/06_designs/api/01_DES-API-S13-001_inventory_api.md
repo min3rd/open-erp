@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | DES-API-S13-001 / Thiết kế API (Bước 06) / Sprint 13 |
-| Trạng thái / phiên bản / cập nhật | Design Ready — In Review (`Self-reviewed`; chờ PM/khách hàng) / 0.1 / 2026-12-15 |
+| Trạng thái / phiên bản / cập nhật | Design Ready — In Review (`Self-reviewed`; chờ PM/khách hàng) / 0.2 / 2026-12-15 |
 | Owner / reviewer | Solution Architect (`sdlc-architect`) / Self-reviewed (gate độc lập `Pending`) |
 | Đầu vào | [SOL-S13-001](../../05_solutions/01_SOL-S13-001_inventory_solution.md) 0.1 · [ADR-S13-002](../../05_solutions/03_ADR-S13-002_ledger_and_concurrency.md) 0.1 · [ADR-S13-003](../../05_solutions/04_ADR-S13-003_cross_plugin_and_printing.md) 0.1 · [DES-DB-S13-001](../db/01_DES-DB-S13-001_inventory_schema.md) 0.1 · [api_standards.md](../../../../../.agents/rules/api_standards.md) · [CONF-S13-001](../../04_confirmation/01_CONF-S13-001_sprint_13_scope_and_ac.md) 1.0 (`AC-17`) |
 | Đọc trước / đọc tiếp | DES-DB-S13-001 / [DES-UI-S13-001](../ui/01_DES-UI-S13-001_inventory_ui.md) |
@@ -370,7 +370,7 @@ public record CreateReservationRequest(UUID warehouseId, List<CreateReservationL
 | `POST /receipts/.../receive` | `+base_qty` (QC Pass hoặc thẳng) | `on_hand+`, `incoming-` | `inventory.voucher.posted`, `inventory.low_stock` (nếu) | POST | source→voucher→ledger |
 | `POST /issues/.../post` | `-base_qty` + AVCO | `on_hand-`, `reserved-` | `inventory.voucher.posted` | POST | reservation→voucher→ledger |
 | `POST /reservations` | — | `reserved+`, `available-` | `inventory.reservation.created` | RESERVE | reference→reservation |
-| `POST /reservations/{id}/release` | `RESERVATION_RELEASE` (0 qty) | `reserved-`, `available+` | `inventory.reservation.released` | RELEASE | — |
+| `POST /reservations/{id}/release` | — (reserved-only; **không** INSERT ledger, giữ nguyên `on_hand`; [ADR-S13-004](../../05_solutions/05_ADR-S13-004_reservation_release_ledger.md) v0.1) | `reserved-`, `available+` | `inventory.reservation.released` | RELEASE (+ `inventory_audit_logs` before/after) | — |
 | `POST /transfers/{id}/dispatch` | `-source` + ghi `in_transit` target | source `on_hand-`, target `in_transit+` | `inventory.transfer.in_transit` | STATUS_CHANGE | voucher→ledger |
 | `POST /transfers/{id}/receive` | `+target` (hoặc discrepancy) | target `in_transit-`, `on_hand+` | `inventory.voucher.posted`, `inventory.transit_stale` clear | POST | voucher→ledger |
 | `POST /stocktakes/{id}/approve` | `STOCKTAKE_GAIN/LOSS` | `on_hand ± variance` | `inventory.voucher.posted` | POST | session→voucher→ledger |
@@ -387,3 +387,12 @@ Mọi gọi mutate có `idempotency_key` (khi có); retry duplicate trả kết 
 - Mã lỗi bắt buộc có mặt: `ERR_INSUFFICIENT_AVAILABLE_STOCK`, `ERR_PERIOD_CLOSED`, `SOD_VIOLATION`, `ERR_NEGATIVE_STOCK_BLOCKED` (đều ở §6).
 - `tenant source` = JWT ở mọi endpoint (không có `tenantId` param) → `AC-01`.
 - `Self-reviewed`. Gate reviewer/khách hàng `Pending`. Contract thiết kế, chưa có implementation/QA chạy thật.
+
+---
+
+## 10. Lịch Sử Phiên Bản
+
+| Phiên bản | Ngày | Thay đổi |
+| :--- | :--- | :--- |
+| 0.1 | 2026-12-15 | Khởi tạo contract DES-API-S13-001; Self-reviewed, gate Pending. |
+| 0.2 | 2026-12-15 | Sửa đúng 1 dòng Side Effect Matrix §8 (`POST /reservations/{id}/release`): bỏ dòng ledger `RESERVATION_RELEASE (0 qty)`, ghi `—` (reserved-only), theo [ADR-S13-004](../../05_solutions/05_ADR-S13-004_reservation_release_ledger.md) v0.1. Cập nhật metadata version; không đổi scope/AC `CONF-S13-001` 1.0, không đổi DDL/migration; gate vẫn Pending. |

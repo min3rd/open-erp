@@ -1,0 +1,59 @@
+=== desktop 1440x1000 ===
+NAV status=200 finalUrl=http://localhost:4200/settings/apps/inventory/apps/inventory/stock
+ROOT visible=true
+LANG stored=vi
+OVERFLOW_PX=0
+RAW_I18N_KEYS=["inventory.section.title"]
+LABELS Quản lý kho=false | INVENTORY MANAGEMENT=true | Warehouses=true | Theo SKU=false | By SKU=true | Stock balances=true | Lich su & truy vet=false | Audit and lineage=true
+INVENTORY_IDS=["inventory-language-switcher","inventory-navbar","inventory-root","inventory-root-mount","inventory-screen","inventory-shell","inventory-stock","inventory-stock-btn-audit","inventory-stock-btn-refresh","inventory-stock-btn-reset-columns","inventory-stock-columns-btn","inventory-stock-filter-below_min","inventory-stock-filter-near_expiry","inventory-stock-filter-q","inventory-stock-filter-warehouse_id","inventory-stock-footer","inventory-stock-list-table","inventory-stock-list-table-col-actions","inventory-stock-list-table-col-available_qty","inventory-stock-list-table-col-in_transit_qty","inventory-stock-list-table-col-incoming_qty","inventory-stock-list-table-col-on_hand_qty","inventory-stock-list-table-col-reserved_qty","inventory-stock-list-table-col-sku_code","inventory-stock-list-table-col-sku_name","inventory-stock-list-table-col-warehouse_code","inventory-stock-list-table-empty","inventory-stock-list-table-wrapper","inventory-stock-pagination","inventory-stock-pagination-label","inventory-stock-pagination-next","inventory-stock-pagination-prev","inventory-stock-pagination-size","inventory-stock-screen","inventory-stock-scroll","inventory-stock-sticky-info","inventory-stock-tab-by-lot","inventory-stock-tab-by-serial","inventory-stock-tab-by-sku","inventory-stock-tabs","inventory-stock-title","inventory-stock-toolbar","inventory-stock-total","inventory-topbar"]
+TOUCH total=37 under40=24
+  SMALL button 147.7x26 "core-user-menu-btn"
+  SMALL button 28x28 "Thu gọn menu"
+  SMALL a 243x32 "Quản Lý Vai Trò & Phân Quyền"
+  SMALL a 237x32 "Bản Ghi Mẫu (Data Permission)"
+  SMALL a 237x32 "Cấu hình hệ thống"
+  SMALL a 237x32 "Quản lý plugin"
+  SMALL a 237x32 "Credential Registry của Tenant"
+  SMALL a 243x32 "Biểu mẫu động"
+  SMALL a 243x32 "inventory.section.title"
+  SMALL select 118x23 "inventory-language-switcher"
+  SMALL a 106.4x32 "Warehouses"
+  SMALL a 145.2x32 "Stock keeping units"
+  SMALL a 121.8x32 "Stock balances"
+  SMALL a 116x32 "Goods receipt"
+  SMALL a 105.9x32 "Goods issue"
+  SMALL a 114.3x32 "Stock transfer"
+  SMALL a 93x32 "Stocktake"
+  SMALL a 124.5x32 "View stock card"
+  SMALL a 142.3x32 "Stock in-out report"
+  SMALL a 116.4x32 "Period closing"
+  SMALL input 16x40 "inventory-stock-filter-below_min"
+  SMALL input 16x40 "inventory-stock-filter-near_expiry"
+  SMALL button 30x40 "inventory-stock-btn-reset-columns"
+  SMALL button 30x40 "inventory-stock-btn-refresh"
+CONSOLE_ERRORS=0
+=== mobile 390x844 ===
+NAV status=200 finalUrl=http://localhost:4200/settings/apps/inventory/apps/inventory/stock
+ROOT visible=true
+LANG stored=vi
+OVERFLOW_PX=0
+RAW_I18N_KEYS=["inventory.section.title"]
+LABELS Quản lý kho=false | INVENTORY MANAGEMENT=true | Warehouses=true | Theo SKU=false | By SKU=true | Stock balances=true | Lich su & truy vet=false | Audit and lineage=true
+INVENTORY_IDS=["inventory-language-switcher","inventory-navbar","inventory-root","inventory-root-mount","inventory-screen","inventory-shell","inventory-stock","inventory-stock-btn-audit","inventory-stock-btn-refresh","inventory-stock-btn-reset-columns","inventory-stock-columns-btn","inventory-stock-filter-below_min","inventory-stock-filter-near_expiry","inventory-stock-filter-q","inventory-stock-filter-warehouse_id","inventory-stock-footer","inventory-stock-list-table","inventory-stock-list-table-col-actions","inventory-stock-list-table-col-available_qty","inventory-stock-list-table-col-in_transit_qty","inventory-stock-list-table-col-incoming_qty","inventory-stock-list-table-col-on_hand_qty","inventory-stock-list-table-col-reserved_qty","inventory-stock-list-table-col-sku_code","inventory-stock-list-table-col-sku_name","inventory-stock-list-table-col-warehouse_code","inventory-stock-list-table-empty","inventory-stock-list-table-wrapper","inventory-stock-pagination","inventory-stock-pagination-label","inventory-stock-pagination-next","inventory-stock-pagination-prev","inventory-stock-pagination-size","inventory-stock-screen","inventory-stock-scroll","inventory-stock-sticky-info","inventory-stock-tab-by-lot","inventory-stock-tab-by-serial","inventory-stock-tab-by-sku","inventory-stock-tabs","inventory-stock-title","inventory-stock-toolbar","inventory-stock-total","inventory-topbar"]
+TOUCH total=37 under40=15
+  SMALL button 28x28 "Thu gọn menu"
+  SMALL a 106.4x32 "Warehouses"
+  SMALL a 145.2x32 "Stock keeping units"
+  SMALL a 121.8x32 "Stock balances"
+  SMALL a 116x32 "Goods receipt"
+  SMALL a 105.9x32 "Goods issue"
+  SMALL a 114.3x32 "Stock transfer"
+  SMALL a 93x32 "Stocktake"
+  SMALL a 124.5x32 "View stock card"
+  SMALL a 142.3x32 "Stock in-out report"
+  SMALL a 116.4x32 "Period closing"
+  SMALL input 16x40 "inventory-stock-filter-below_min"
+  SMALL input 16x40 "inventory-stock-filter-near_expiry"
+  SMALL button 30x40 "inventory-stock-btn-reset-columns"
+  SMALL button 30x40 "inventory-stock-btn-refresh"
+CONSOLE_ERRORS=0
