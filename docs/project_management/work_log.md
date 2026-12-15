@@ -2,6 +2,16 @@
 
 Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng công đoạn của các Agent theo thời gian thực. Phụ trách: **PM Agent**.
 
+## 2026-12-15 — CHỐT CLOSURE Sprint 19 (Platform Hardening) — CLOSED
+
+- **Nguồn đóng:** yêu cầu trực tiếp của người dùng phiên chính ngày 2026-12-15 *"hoàn thành sprint 19 đi nhé và tạo PR đóng sprint đi"* (chuyển tiếp qua điều phối); PM ghi nhận là nghiệm thu/đóng Sprint cho scope `CONF-S19-001` đã triển khai (owner-directed acceptance cho phần customer acceptance + closure còn treo), **không tự ký thay khách hàng** — cùng pattern đã dùng khi đóng Sprint 21 cùng ngày.
+- **Kiểm gate DoD lại (không đổi verdict QA, chỉ đối soát):** `TR-S19-001` **1.7 PASS sign-off** (một TR canonical duy nhất trong `08_testing/`; 32/32 AC Pass; 0 Critical/High/Medium/Low mở; `BUG-301`–`BUG-310` Resolved; ảnh nghiệm thu nhúng trong TR); PM `REV-S19-001` 1.5 ĐẠT kỹ thuật → nâng **1.6 CLOSED** (§6 closure; lịch sử 1.4/1.5 giữ nguyên).
+- **Đối soát item:** 36 FEAT/TASK/REFACTOR + 10 BUG item có file riêng tại `07_items/`, trạng thái `Done (QA)`/`Resolved` — không phát hiện item treo cần cập nhật; `TASK-560` là backlog carry-over có owner (`sdlc-developer`) và đích sprint hardening tương lai (đã ghi tại `REV-S20-001`), không phải lỗi sản phẩm mở.
+- **Xác minh code trong develop:** code Sprint 19 đã commit tại `8281238e` "feat(platform-hardening): implement Sprint 19 G1-G8" — PM xác minh là ancestor của `origin/develop` và HEAD closure; **closure này là docs-only**, không đổi code/test.
+- **Tài liệu 3 bộ:** Deployment Guide cập nhật từ 1.5 (failover/OTel build-time/RLS `V10.2.1`); User Guide **N/A có lý do** (platform hardening không có tính năng người dùng mới; catalog/PDF dùng guide Sprint 05/12); Developer Guide qua Reading Guide + item pack Sprint 19.
+- **Cập nhật closure:** `REV-S19-001` **1.6 CLOSED**; `READ-S19-001` **1.8** (header, §3, §5 gate, §9, §10 history); `docs/README.md`, Developer Reading Guide, task board, work log, changelog; `check-docs` chạy sau cập nhật.
+- **Git/PR theo chỉ thị người dùng:** branch `docs/sprint-19-closure` từ HEAD `87fb8bf1` (stacked trên `feat/sprint-21-plugin-direct-db` của PR #172 chưa merge, tránh conflict file docs chung); commit docs + push; tạo PR stacked (base `feat/sprint-21-plugin-direct-db`, tự retarget sang `develop` sau khi #172 merge); **không merge PR**.
+
 ## 2026-12-15 — CHỐT CLOSURE Sprint 21 (scope mở lại) — CLOSED
 
 - **Nguồn đóng:** yêu cầu trực tiếp của người dùng phiên chính ngày 2026-12-15 *"đóng sprint 21 đi nhé"* (chuyển tiếp qua điều phối); PM ghi nhận là nghiệm thu/đóng Sprint cho scope `CONF-S21-001` 1.4, không tự ký thay khách hàng.
