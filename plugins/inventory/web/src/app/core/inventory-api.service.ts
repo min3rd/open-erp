@@ -1,0 +1,354 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import {
+  ApiResponse,
+  ApiService,
+  ListData,
+  PagedData,
+  ResponseKey,
+  buildQuery,
+} from '@shared';
+import {
+  InventoryAuditEvent,
+  InventoryLotQcStatus,
+  InventoryTrackingMode,
+  InventoryVoucherStatus,
+  InventoryVoucherType,
+} from './inventory.enum';
+
+/** Runtime gateway prefix from DES-API-S13-001 §1. */
+const API = '/api/v1/plugins/runtime/inventory/api/v1/inventory';
+
+export interface WarehouseDto {
+  id: string;
+  code: string;
+  name: string;
+  warehouse_type: string;
+  bin_mode: string;
+  branch_id?: string | null;
+  branch_name?: string | null;
+  status: string;
+  bins_count?: number;
+}
+
+export interface BinDto {
+  id: string;
+  code: string;
+  name: string;
+  zone_id?: string | null;
+  rack_id?: string | null;
+  frozen: boolean;
+}
+
+export interface SkuDto {
+  id: string;
+  sku_code: string;
+  name: string;
+  base_uom_id?: string | null;
+  base_uom?: string | null;
+  tracking_mode: InventoryTrackingMode;
+  category_id?: string | null;
+  category_name?: string | null;
+  status: string;
+  min_stock?: number | null;
+  safety_stock?: number | null;
+}
+
+export interface StockBalanceDto {
+  id?: string;
+  warehouse_id: string;
+  warehouse_code?: string | null;
+  sku_id: string;
+  sku_code?: string | null;
+  sku_name?: string | null;
+  lot_id?: string | null;
+  lot_no?: string | null;
+  bin_id?: string | null;
+  serial_no?: string | null;
+  on_hand_qty: number;
+  reserved_qty: number;
+  available_qty: number;
+  in_transit_qty: number;
+  incoming_qty: number;
+  unit_cost?: number | null;
+  stock_value?: number | null;
+}
+
+export interface VoucherLineDto {
+  id: string;
+  sku_id: string;
+  sku_code?: string | null;
+  expected_qty?: number | null;
+  actual_qty?: number | null;
+  qty?: number | null;
+  lot_no?: string | null;
+  expiry_date?: string | null;
+  bin_id?: string | null;
+  status?: string | null;
+}
+
+export interface VoucherDto {
+  id: string;
+  voucher_no: string;
+  voucher_type: InventoryVoucherType;
+  status: InventoryVoucherStatus;
+  warehouse_id?: string | null;
+  warehouse_code?: string | null;
+  reference_code?: string | null;
+  posting_at?: string | null;
+  lines?: VoucherLineDto[];
+}
+
+export interface ReservationDto {
+  id: string;
+  reservation_no: string;
+  status: string;
+  sku_id?: string | null;
+  sku_code?: string | null;
+  qty_requested: number;
+  qty_released: number;
+  qty_consumed: number;
+  warehouse_id?: string | null;
+  hold_expires_at?: string | null;
+}
+
+export interface PickingSuggestionDto {
+  sku_id: string;
+  lot_id?: string | null;
+  expiry_date?: string | null;
+  bin_id?: string | null;
+  suggested_qty: number;
+}
+
+export interface TransferDto extends VoucherDto {
+  from_warehouse_id?: string | null;
+  to_warehouse_id?: string | null;
+  direction?: string | null;
+  in_transit_qty?: number | null;
+}
+
+export interface StocktakeDto {
+  id: string;
+  session_no: string;
+  status: string;
+  warehouse_id?: string | null;
+  warehouse_name?: string | null;
+  blind_count: boolean;
+  snapshot_at?: string | null;
+  system_qty?: number | null;
+  variance?: number | null;
+}
+
+export interface StocktakeLineDto {
+  id: string;
+  sku_id: string;
+  sku_code?: string | null;
+  counted_qty?: number | null;
+  system_qty?: number | null;
+  variance?: number | null;
+}
+
+export interface StockCardLineDto {
+  id: string;
+  posting_at?: string | null;
+  movement_type: string;
+  voucher_no?: string | null;
+  qty_delta: number;
+  balance_before: number;
+  balance_after: number;
+}
+
+export interface ReportLineDto {
+  id?: string;
+  sku_id?: string;
+  sku_code?: string | null;
+  opening_qty?: number;
+  received_qty?: number;
+  issued_qty?: number;
+  closing_qty?: number;
+  bucket?: string | null;
+}
+
+export interface PeriodDto {
+  id: string;
+  period_month: string;
+  closed_until: string;
+  status: string;
+}
+
+export interface AuditEventDto {
+  event_id: string;
+  action: InventoryAuditEvent;
+  actor?: string | null;
+  created_at?: string | null;
+  field?: string | null;
+  before_value?: string | null;
+  after_value?: string | null;
+  lineage?: string | null;
+}
+
+export interface ApiQuery {
+  q?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
+  direction?: string;
+  [key: string]: string | number | boolean | null | undefined;
+}
+
+/** Typed gateway to the inventory plugin's own backend. No cross-plugin REST. */
+@Injectable({ providedIn: 'root' })
+export class InventoryApiService {
+  private api = inject(ApiService);
+
+  listWarehouses(query: ApiQuery = {}): Observable<ApiResponse<PagedData<WarehouseDto>>> {
+    return this.api.get<PagedData<WarehouseDto>>(`${API}/warehouses${buildQuery(this.normalize(query))}`);
+  }
+
+  createWarehouse(body: unknown): Observable<ApiResponse<WarehouseDto>> {
+    return this.api.post<WarehouseDto>(`${API}/warehouses`, body);
+  }
+
+  createSku(body: unknown): Observable<ApiResponse<SkuDto>> {
+    return this.api.post<SkuDto>(`${API}/skus`, body);
+  }
+
+  listBins(warehouseId: string, query: ApiQuery = {}): Observable<ApiResponse<PagedData<BinDto>>> {
+    return this.api.get<PagedData<BinDto>>(
+      `${API}/warehouses/${encodeURIComponent(warehouseId)}/bins${buildQuery(this.normalize(query))}`,
+    );
+  }
+
+  listSkus(query: ApiQuery = {}): Observable<ApiResponse<PagedData<SkuDto>>> {
+    return this.api.get<PagedData<SkuDto>>(`${API}/skus${buildQuery(this.normalize(query))}`);
+  }
+
+  listStockBalances(query: ApiQuery = {}): Observable<ApiResponse<PagedData<StockBalanceDto>>> {
+    return this.api.get<PagedData<StockBalanceDto>>(`${API}/stock-balances${buildQuery(this.normalize(query))}`);
+  }
+
+  listReceipts(query: ApiQuery = {}): Observable<ApiResponse<PagedData<VoucherDto>>> {
+    return this.api.get<PagedData<VoucherDto>>(`${API}/receipts${buildQuery(this.normalize(query))}`);
+  }
+
+  getReceipt(id: string): Observable<ApiResponse<VoucherDto>> {
+    return this.api.get<VoucherDto>(`${API}/receipts/${encodeURIComponent(id)}`);
+  }
+
+  receive(id: string, body: unknown): Observable<ApiResponse<VoucherDto>> {
+    return this.api.post<VoucherDto>(`${API}/receipts/${encodeURIComponent(id)}/receive`, body);
+  }
+
+  listIssues(query: ApiQuery = {}): Observable<ApiResponse<PagedData<VoucherDto>>> {
+    return this.api.get<PagedData<VoucherDto>>(`${API}/issues${buildQuery(this.normalize(query))}`);
+  }
+
+  getIssue(id: string): Observable<ApiResponse<VoucherDto>> {
+    return this.api.get<VoucherDto>(`${API}/issues/${encodeURIComponent(id)}`);
+  }
+
+  pickingSuggestions(id: string, strategy: string): Observable<ApiResponse<ListData<PickingSuggestionDto>>> {
+    return this.api.get<ListData<PickingSuggestionDto>>(
+      `${API}/issues/${encodeURIComponent(id)}/picking-suggestions${buildQuery({ strategy })}`,
+    );
+  }
+
+  pick(id: string, body: unknown): Observable<ApiResponse<VoucherDto>> {
+    return this.api.post<VoucherDto>(`${API}/issues/${encodeURIComponent(id)}/pick`, body);
+  }
+
+  listReservations(query: ApiQuery = {}): Observable<ApiResponse<PagedData<ReservationDto>>> {
+    return this.api.get<PagedData<ReservationDto>>(`${API}/reservations${buildQuery(this.normalize(query))}`);
+  }
+
+  releaseReservation(id: string, body: unknown): Observable<ApiResponse<ReservationDto>> {
+    return this.api.post<ReservationDto>(`${API}/reservations/${encodeURIComponent(id)}/release`, body);
+  }
+
+  listTransfers(query: ApiQuery = {}): Observable<ApiResponse<PagedData<TransferDto>>> {
+    return this.api.get<PagedData<TransferDto>>(`${API}/transfers${buildQuery(this.normalize(query))}`);
+  }
+
+  dispatchTransfer(id: string, body: unknown): Observable<ApiResponse<TransferDto>> {
+    return this.api.post<TransferDto>(`${API}/transfers/${encodeURIComponent(id)}/dispatch`, body);
+  }
+
+  receiveTransfer(id: string, body: unknown): Observable<ApiResponse<TransferDto>> {
+    return this.api.post<TransferDto>(`${API}/transfers/${encodeURIComponent(id)}/receive`, body);
+  }
+
+  listStocktakes(query: ApiQuery = {}): Observable<ApiResponse<PagedData<StocktakeDto>>> {
+    return this.api.get<PagedData<StocktakeDto>>(`${API}/stocktakes${buildQuery(this.normalize(query))}`);
+  }
+
+  stocktakeLines(id: string, query: ApiQuery = {}): Observable<ApiResponse<PagedData<StocktakeLineDto>>> {
+    return this.api.get<PagedData<StocktakeLineDto>>(
+      `${API}/stocktakes/${encodeURIComponent(id)}/lines${buildQuery(this.normalize(query))}`,
+    );
+  }
+
+  startStocktake(id: string): Observable<ApiResponse<StocktakeDto>> {
+    return this.api.post<StocktakeDto>(`${API}/stocktakes/${encodeURIComponent(id)}/start`, {});
+  }
+
+  saveCounts(id: string, body: unknown): Observable<ApiResponse<StocktakeDto>> {
+    return this.api.post<StocktakeDto>(`${API}/stocktakes/${encodeURIComponent(id)}/counts`, body);
+  }
+
+  reviewStocktake(id: string): Observable<ApiResponse<StocktakeDto>> {
+    return this.api.post<StocktakeDto>(`${API}/stocktakes/${encodeURIComponent(id)}/review`, {});
+  }
+
+  approveStocktake(id: string): Observable<ApiResponse<StocktakeDto>> {
+    return this.api.post<StocktakeDto>(`${API}/stocktakes/${encodeURIComponent(id)}/approve`, {});
+  }
+
+  stockCard(query: ApiQuery = {}): Observable<ApiResponse<PagedData<StockCardLineDto>>> {
+    return this.api.get<PagedData<StockCardLineDto>>(`${API}/stock-card${buildQuery(this.normalize(query))}`);
+  }
+
+  xntReport(query: ApiQuery = {}): Observable<ApiResponse<PagedData<ReportLineDto>>> {
+    return this.api.get<PagedData<ReportLineDto>>(`${API}/reports/xnt${buildQuery(this.normalize(query))}`);
+  }
+
+  agingReport(query: ApiQuery = {}): Observable<ApiResponse<PagedData<ReportLineDto>>> {
+    return this.api.get<PagedData<ReportLineDto>>(`${API}/reports/aging${buildQuery(this.normalize(query))}`);
+  }
+
+  listPeriods(query: ApiQuery = {}): Observable<ApiResponse<PagedData<PeriodDto>>> {
+    return this.api.get<PagedData<PeriodDto>>(`${API}/period-locks${buildQuery(this.normalize(query))}`);
+  }
+
+  closePeriod(body: unknown): Observable<ApiResponse<PeriodDto>> {
+    return this.api.post<PeriodDto>(`${API}/period-locks`, body);
+  }
+
+  unlockPeriod(id: string, body: unknown): Observable<ApiResponse<PeriodDto>> {
+    return this.api.post<PeriodDto>(`${API}/period-locks/${encodeURIComponent(id)}/unlock`, body);
+  }
+
+  audit(query: ApiQuery = {}): Observable<ApiResponse<PagedData<AuditEventDto>>> {
+    return this.api.get<PagedData<AuditEventDto>>(`${API}/audit${buildQuery(this.normalize(query))}`);
+  }
+
+  /** Normalizes numeric page/size and drops empty values without losing typed keys. */
+  private normalize(query: ApiQuery): ApiQuery {
+    const out: ApiQuery = { ...query };
+    if (out.page !== undefined && out.page !== null) out.page = Number(out.page);
+    if (out.size !== undefined && out.size !== null) out.size = Number(out.size);
+    for (const key of Object.keys(out)) {
+      const value = out[key];
+      if (value === '' || value === undefined || value === null) delete out[key];
+    }
+    return out;
+  }
+}
+
+/** Re-exported enum helpers so screens use domain tokens, not free strings. */
+export const InventoryDomain = {
+  QC_STATUS: InventoryLotQcStatus,
+  TRACKING: InventoryTrackingMode,
+  VOUCHER_TYPE: InventoryVoucherType,
+  VOUCHER_STATUS: InventoryVoucherStatus,
+  RESPONSE_KEY: ResponseKey,
+};

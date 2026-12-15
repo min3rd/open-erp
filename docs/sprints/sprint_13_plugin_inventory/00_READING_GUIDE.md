@@ -32,11 +32,11 @@ Xây dựng **Plugin Quản Lý Kho Hàng (`plugins/inventory`)** hoàn toàn đ
 | `03` | `BENCH-S13-001` | [01_BENCH-S13-001_inventory_warehouse_benchmarks.md](./03_benchmarks/01_BENCH-S13-001_inventory_warehouse_benchmarks.md) | Đối sánh 10 hệ thống Quản lý Kho/ERP Quốc tế & Việt Nam (Odoo, ERPNext, SAP/NetSuite, Zoho, InvenTree, MISA, KiotViet, Sapo, 1Office, Haravan) + 12 bài học kiến trúc | `0.3` | Approved (Baseline) |
 | `02` | `ANL-S13-001` | [01_ANL-S13-001_inventory_workflows.md](./02_analysis/01_ANL-S13-001_inventory_workflows.md) | Đặc tả chi tiết 9 luồng nghiệp vụ thuần Kho (`DOA/SoD`, Lưu vết 4 tầng, Form Builder & Kết xuất qua `document-template`), State Machine, `Stock Ledger` 5 chỉ số, `27 User Stories`, `BR-W01..W19`, 10 Edge Cases & chuẩn UI | `0.6` | Approved (Baseline) |
 | `04` | `CONF-S13-001` | [01_CONF-S13-001_sprint_13_scope_and_ac.md](./04_confirmation/01_CONF-S13-001_sprint_13_scope_and_ac.md) | Bộ 13 câu hỏi chốt nghiệp vụ Kho (`Q1`–`Q13`) & 23 Acceptance Criteria (`AC-01`..`AC-23`) | `1.0` | APPROVED 1.0 (2026-11-15) |
-| `05` | `SOL-S13-*` | `05_solutions/` *(Mở khóa — Ready for Architect)* | Kiến trúc giải pháp tổng thể sau khi `CONF-S13-001` đạt `APPROVED 1.0` | — | Open (Ready for `SOL`) |
-| `06` | `DES-S13-*` | `06_designs/` *(Chưa tạo)* | Chỉ khởi tạo sau `SOL-S13-*` | — | Locked (Pending `SOL`) |
-| `07` | `FEAT/TASK-*` | `07_items/` *(Chưa tạo)* | Chỉ tách item lập trình sau `DES-S13-*` | — | Locked (Pending `DES`) |
-| `08` | `QA-S13-*` | `08_testing/` *(Chưa tạo)* | Dual-Mode Browser Testing (Desktop & Mobile) + API Integration Test | — | Locked |
-| `09` | `REV-S13-*` | `09_review/` *(Chưa tạo)* | Nghiệm thu Sprint DoD Gate | — | Locked |
+| `05` | `SOL-S13-001`, `ADR-S13-001..003` | [05_solutions/01_SOL-S13-001_inventory_solution.md](./05_solutions/01_SOL-S13-001_inventory_solution.md) + 3 ADR | Phương án, trade-off, 3 quyết định kiến trúc (tenant/plugin, ledger/concurrency, cross-plugin/printing) | `0.1` | Design Ready — `Self-reviewed`, gate reviewer độc lập `Pending` (2026-12-15) |
+| `06` | `DES-ARCH/DB/API/UI-S13-001`, `TRACE-S13-001` | [06_designs/architecture/01_DES-ARCH-S13-001_inventory_architecture.md](./06_designs/architecture/01_DES-ARCH-S13-001_inventory_architecture.md) · [db](./06_designs/db/01_DES-DB-S13-001_inventory_schema.md) · [api](./06_designs/api/01_DES-API-S13-001_inventory_api.md) · [ui](./06_designs/ui/01_DES-UI-S13-001_inventory_ui.md) · [trace](./06_designs/01_TRACE-S13-001_ac_traceability.md) | Contract DB (DDL), API (endpoint/DTO/enum/error), UI (route/stable ID/i18n), ma trận 23 AC → P0/P1/P2 | `0.1` | Design Ready — `Self-reviewed`, gate reviewer độc lập `Pending` (2026-12-15) |
+| `07` | `FEAT-75`, `TASK-652..661`, `BUG-341` | [07_items/00_HANDOFF-S13-BE.md](./07_items/00_HANDOFF-S13-BE.md) · item riêng từng cái | Code backend `plugins/inventory` (P0) + UI `plugins/inventory/web` (partial) | — | In Review / Testing — 11 test backend PASS; UI build PASS; không item nào Done (2026-12-15) |
+| `08` | `TP-S13-001`, **`TR-S13-001`** | [08_testing/01_TP-S13-001_inventory_test_plan.md](./08_testing/01_TP-S13-001_inventory_test_plan.md) · [08_testing/01_TR-S13-001_inventory_acceptance.md](./08_testing/01_TR-S13-001_inventory_acceptance.md) | **Một TR canonical duy nhất**: backend PG/Redis thật PASS; Dual-Mode Browser Blocked | `1.1` | Partial / Not Ready for Closure — 7 Pass / 0 Fail / 1 Blocked / 7 Not Run (2026-12-15) |
+| `09` | `REV-S13-001` | [09_review/01_REV-S13-001_inventory_closure.md](./09_review/01_REV-S13-001_inventory_closure.md) | DoD gate PM; 0 Critical/High mở nhưng thiếu browser evidence | `0.1` | **Not Ready for Closure** — QA sign-off / customer acceptance Pending |
 
 ---
 
@@ -67,3 +67,33 @@ Xây dựng **Plugin Quản Lý Kho Hàng (`plugins/inventory`)** hoàn toàn đ
 | `BENCH-S13-001` | Phân tích 10 đối thủ WMS/IMS Quốc tế & VN + 12 bài học kiến trúc | Approved (1.0) | Đã chốt ngày 2026-11-15 |
 | `ANL-S13-001` | Hoàn thiện 9 luồng nghiệp vụ thuần Kho (`DOA/SoD`, Lưu vết 4 tầng, Form Builder `plugins/form` & In/Email qua `plugins/document-template`) & `BR-W01..W19` | Approved (1.0) | Đã chốt ngày 2026-11-15 |
 | `CONF-S13-001` | Khách hàng review và chốt `Q1`–`Q13` & ký duyệt `AC-01`..`AC-23` | APPROVED 1.0 | Đã ký chốt 13/13 câu hỏi bởi Chủ dự án (2026-11-15) — Mở Bước 05 (`SOL`) |
+
+---
+
+## 5. Danh Mục ID Đã Reserve (PM giữ quyền cấp)
+
+> Reservation là cấp số toàn repo, **không reset theo sprint**, không tái sử dụng. Reservation không phải trạng thái item; trạng thái nằm tại file item riêng trong `07_items/`.
+
+| Nhóm ID | Khoảng đã reserve cho Sprint 13 | Mục đích | Trạng thái |
+| :--- | :--- | :--- | :--- |
+| `FEAT-75` | 1 | Feature tổng `plugins/inventory` (FEAT dẫn link task con, không tự Done) | Reserved |
+| `TASK-652` … `TASK-663` | 12 | Task triển khai backend/UI/item chi tiết Sprint 13 | Reserved |
+| `BUG-341` … `BUG-345` | 5 | Bug phát sinh khi QA (cấp riêng khi có lỗi xác nhận) | Reserved |
+| `REFACTOR-11` | 1 | Refactor nhỏ nếu phát sinh trong phạm vi đã duyệt | Reserved |
+| `TR-S13-001` | 1 | **Một TR canonical duy nhất** của Sprint 13, cập nhật version qua mỗi lần chạy | Reserved |
+
+Các ID lịch sử (`FEAT-01`…`FEAT-74`, `TASK-01`…`TASK-651`, `BUG-001`…`BUG-340`, `REFACTOR-01`…`REFACTOR-10`) giữ nguyên, không đụng vào. Khi hủy reservation, ghi `Cancelled` tại bảng này, không cấp lại số cũ.
+
+## 6. Quyết Định PM Về Mức Triển Khai (2026-12-15)
+
+Theo [TRACE-S13-001 §2](./06_designs/01_TRACE-S13-001_ac_traceability.md), PM **xác nhận phân rã P0/P1/P2** dưới đây là sequencing triển khai nội bộ; **không đổi scope/AC** đã `APPROVED 1.0` của `CONF-S13-001`. Đây là quyết định PM, không phải xác nhận khách hàng cho thay đổi cam kết.
+
+| Hạng mục | Đích backlog | Owner | Điều kiện nối lại | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- |
+| `AC-16` (notification end-to-end) | Sprint kế / backlog | PM + QA | Có fixture `in-app-notification` + kịch bản QA | Backlog |
+| `AC-17` (workflow callback), `AC-21` (workflow DOA + Drawer 3 tab) | Sprint kế | PM | Workflow callback + slot drawer sẵn; PM xác nhận | Backlog |
+| `AC-22` (dynamic form 3 tầng) | Sprint kế | PM | `api_form_response_v` ổn định | Backlog |
+| `AC-23` (in/email qua document-template) | Sau S16 GA | PM | Slot `op-doctpl-output-drawer` GA + checklist S16 | Backlog |
+| P2 (FIFO theo lô, mobile offline hardening, aging nâng cao) | Backlog | PM | PM mở sprint mới | Backlog |
+
+Mọi AC P1/P2 ở danh sách trên **không** được đánh `Done` hay QA `Pass` trong Sprint 13; nếu phần nào được code để chừa hook thì item vẫn ghi rõ phạm vi đã làm và phần còn thiếu.

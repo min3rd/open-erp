@@ -1,0 +1,240 @@
+package com.vn9melody.openerp.plugins.inventory.resource;
+
+import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
+import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateBinRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateRackRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateSkuRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateWarehouseRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.FreezeRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.LotQcHoldRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.StatusRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.SkuUomRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.UpdateSkuRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.UpdateWarehouseRequest;
+import com.vn9melody.openerp.plugins.inventory.service.InventoryPermissionGuard;
+import com.vn9melody.openerp.plugins.inventory.service.MasterDataService;
+import io.smallrye.common.annotation.Blocking;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import java.util.UUID;
+
+/** DES-API §2.1 — warehouse topology, SKU/UoM, lot and serial endpoints (S/P/L). */
+@Blocking
+@Path("/api/v1/inventory")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class InventoryMasterDataResource {
+
+    @Inject InventoryPermissionGuard guard;
+    @Inject MasterDataService service;
+
+    @GET
+    @Path("/warehouses")
+    @RequirePermission("inventory:warehouse:read")
+    public Response warehouses(@QueryParam("branch_id") UUID branchId, @QueryParam("q") String q,
+        @QueryParam("status") String status, @QueryParam("page") @DefaultValue("0") int page,
+        @QueryParam("size") @DefaultValue("20") int size) {
+        Boolean active = status == null || status.isBlank() ? null : "ACTIVE".equalsIgnoreCase(status);
+        var items = service.listWarehouses(guard.tenantId(), q, active, branchId, page, size);
+        return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_WAREHOUSE_LIST_SUCCESS,
+            "Warehouses retrieved successfully.", items, page, size,
+            service.countWarehouses(guard.tenantId(), q, active, branchId))).build();
+    }
+
+    @GET
+    @Path("/warehouses/{id}")
+    @RequirePermission("inventory:warehouse:read")
+    public Response warehouse(@PathParam("id") UUID id) {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_WAREHOUSE_GET_SUCCESS,
+            "Warehouse retrieved successfully.", service.getWarehouse(guard.tenantId(), id))).build();
+    }
+
+    @POST
+    @Path("/warehouses")
+    @RequirePermission("inventory:warehouse:manage")
+    public Response createWarehouse(CreateWarehouseRequest req) {
+        return Response.status(Response.Status.CREATED).entity(ApiResponse.success(
+            InventoryErrorCode.INV_WAREHOUSE_CREATED, "Warehouse created successfully.",
+            service.createWarehouse(guard.tenantId(), guard.actorId(), req))).build();
+    }
+
+    @PUT
+    @Path("/warehouses/{id}")
+    @RequirePermission("inventory:warehouse:manage")
+    public Response updateWarehouse(@PathParam("id") UUID id, UpdateWarehouseRequest req) {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_WAREHOUSE_UPDATED,
+            "Warehouse updated successfully.", service.updateWarehouse(guard.tenantId(), id, req))).build();
+    }
+
+    @PATCH
+    @Path("/warehouses/{id}/status")
+    @RequirePermission("inventory:warehouse:manage")
+    public Response warehouseStatus(@PathParam("id") UUID id, StatusRequest req) {
+        boolean active = req.status() == null || !"INACTIVE".equalsIgnoreCase(req.status());
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_WAREHOUSE_STATUS_UPDATED,
+            "Warehouse status updated successfully.", service.setWarehouseStatus(guard.tenantId(), id, active)))
+            .build();
+    }
+
+    @GET
+    @Path("/warehouses/{id}/bins")
+    @RequirePermission("inventory:warehouse:read")
+    public Response bins(@PathParam("id") UUID id, @QueryParam("zone_id") UUID zoneId,
+        @QueryParam("rack_id") UUID rackId, @QueryParam("is_frozen") Boolean frozen,
+        @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        var items = service.listBins(guard.tenantId(), id, zoneId, rackId, frozen, page, size);
+        return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_BIN_LIST_SUCCESS,
+            "Bins retrieved successfully.", items, page, size, 0)).build();
+    }
+
+    @GET
+    @Path("/warehouses/{id}/zones")
+    @RequirePermission("inventory:warehouse:read")
+    public Response zones(@PathParam("id") UUID id) {
+        return Response.ok(ApiResponse.successList(InventoryErrorCode.INV_WAREHOUSE_GET_SUCCESS,
+            "Zones retrieved successfully.", service.listZones(guard.tenantId(), id))).build();
+    }
+
+    @POST
+    @Path("/warehouses/{id}/zones")
+    @RequirePermission("inventory:warehouse:manage")
+    public Response createZone(@PathParam("id") UUID id,
+        @QueryParam("code") String code, @QueryParam("name") String name,
+        @QueryParam("sort_order") Integer sortOrder) {
+        return Response.status(Response.Status.CREATED).entity(ApiResponse.success(
+            InventoryErrorCode.INV_ZONE_CREATED, "Zone created successfully.",
+            service.createZone(guard.tenantId(), code, name, sortOrder, id))).build();
+    }
+
+    @POST
+    @Path("/zones/{id}/racks")
+    @RequirePermission("inventory:warehouse:manage")
+    public Response createRack(@PathParam("id") UUID id, CreateRackRequest req) {
+        return Response.status(Response.Status.CREATED).entity(ApiResponse.success(
+            InventoryErrorCode.INV_RACK_CREATED, "Rack created successfully.",
+            service.createRack(guard.tenantId(), id, req))).build();
+    }
+
+    @POST
+    @Path("/warehouses/{id}/bins")
+    @RequirePermission("inventory:warehouse:manage")
+    public Response createBin(@PathParam("id") UUID id, CreateBinRequest req) {
+        return Response.status(Response.Status.CREATED).entity(ApiResponse.success(
+            InventoryErrorCode.INV_BIN_CREATED, "Bin created successfully.",
+            service.createBin(guard.tenantId(), id, req))).build();
+    }
+
+    @PATCH
+    @Path("/bins/{id}/freeze")
+    @RequirePermission("inventory:warehouse:manage")
+    public Response freezeBin(@PathParam("id") UUID id, FreezeRequest req) {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_BIN_FREEZE_UPDATED,
+            "Bin freeze status updated successfully.",
+            service.freezeBin(guard.tenantId(), id, Boolean.TRUE.equals(req.frozen()), req.reason()))).build();
+    }
+
+    @GET
+    @Path("/skus")
+    @RequirePermission("inventory:sku:read")
+    public Response skus(@QueryParam("category_id") UUID categoryId,
+        @QueryParam("tracking_mode") String trackingMode, @QueryParam("q") String q,
+        @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        var items = service.listSkus(guard.tenantId(), categoryId, trackingMode, q, page, size);
+        return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_SKU_LIST_SUCCESS,
+            "SKUs retrieved successfully.", items, page, size,
+            service.countSkus(guard.tenantId(), categoryId, trackingMode, q))).build();
+    }
+
+    @GET
+    @Path("/skus/{id}")
+    @RequirePermission("inventory:sku:read")
+    public Response sku(@PathParam("id") UUID id) {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_SKU_GET_SUCCESS,
+            "SKU retrieved successfully.", service.getSku(guard.tenantId(), id))).build();
+    }
+
+    @POST
+    @Path("/skus")
+    @RequirePermission("inventory:sku:manage")
+    public Response createSku(CreateSkuRequest req) {
+        return Response.status(Response.Status.CREATED).entity(ApiResponse.success(
+            InventoryErrorCode.INV_SKU_CREATED, "SKU created successfully.",
+            service.createSku(guard.tenantId(), guard.actorId(), req))).build();
+    }
+
+    @PUT
+    @Path("/skus/{id}")
+    @RequirePermission("inventory:sku:manage")
+    public Response updateSku(@PathParam("id") UUID id, UpdateSkuRequest req) {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_SKU_UPDATED,
+            "SKU updated successfully.", service.updateSku(guard.tenantId(), id, req))).build();
+    }
+
+    @PATCH
+    @Path("/skus/{id}/status")
+    @RequirePermission("inventory:sku:manage")
+    public Response skuStatus(@PathParam("id") UUID id, StatusRequest req) {
+        boolean active = req.status() == null || !"INACTIVE".equalsIgnoreCase(req.status());
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_SKU_STATUS_UPDATED,
+            "SKU status updated successfully.", service.setSkuStatus(guard.tenantId(), id, active))).build();
+    }
+
+    @GET
+    @Path("/skus/{id}/uoms")
+    @RequirePermission("inventory:sku:read")
+    public Response uoms(@PathParam("id") UUID id) {
+        return Response.ok(ApiResponse.successList(InventoryErrorCode.INV_SKU_UOM_LIST_SUCCESS,
+            "SKU UoMs retrieved successfully.", service.listUoms(guard.tenantId(), id))).build();
+    }
+
+    @POST
+    @Path("/skus/{id}/uoms")
+    @RequirePermission("inventory:sku:manage")
+    public Response createUom(@PathParam("id") UUID id, SkuUomRequest req) {
+        return Response.status(Response.Status.CREATED).entity(ApiResponse.success(
+            InventoryErrorCode.INV_SKU_UOM_CREATED, "SKU UoM created successfully.",
+            service.createUom(guard.tenantId(), id, req))).build();
+    }
+
+    @GET
+    @Path("/lots")
+    @RequirePermission("inventory:sku:read")
+    public Response lots(@QueryParam("sku_id") UUID skuId, @QueryParam("qc_status") String qcStatus,
+        @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_LOT_LIST_SUCCESS,
+            "Lots retrieved successfully.", service.listLots(guard.tenantId(), skuId, qcStatus, page, size),
+            page, size, 0)).build();
+    }
+
+    @POST
+    @Path("/lots/{id}/qc-hold")
+    @RequirePermission("inventory:sku:manage")
+    public Response qcHold(@PathParam("id") UUID id, LotQcHoldRequest req) {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_LOT_QC_HOLD_UPDATED,
+            "Lot QC hold updated successfully.", service.qcHoldLot(guard.tenantId(), id, req))).build();
+    }
+
+    @GET
+    @Path("/serials")
+    @RequirePermission("inventory:sku:read")
+    public Response serials(@QueryParam("sku_id") UUID skuId, @QueryParam("status") String status,
+        @QueryParam("serial_no") String serialNo,
+        @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_SERIAL_LIST_SUCCESS,
+            "Serials retrieved successfully.",
+            service.listSerials(guard.tenantId(), skuId, status, serialNo, page, size), page, size, 0)).build();
+    }
+}

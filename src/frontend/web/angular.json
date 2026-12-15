@@ -163,6 +163,56 @@
         }
       }
     },
+    "inventory-plugin": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "../../../plugins/inventory/web/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "../../../plugins/inventory/web/src/plugin-main.ts",
+            "index": {
+              "input": "../../../plugins/inventory/web/src/plugin-index.html",
+              "output": "index.html"
+            },
+            "tsConfig": "../../../plugins/inventory/web/tsconfig.json",
+            "styles": [
+              "../../../plugins/inventory/web/src/styles.css"
+            ],
+            "outputPath": {
+              "base": "../../../plugins/inventory/src/main/resources/META-INF/resources",
+              "browser": ""
+            }
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "900kB",
+                  "maximumError": "1.5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "none"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "outputHashing": "none"
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
     "notification-plugin": {
       "projectType": "application",
       "root": "",

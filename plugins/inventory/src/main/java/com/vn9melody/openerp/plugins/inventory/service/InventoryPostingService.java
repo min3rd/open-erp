@@ -1,0 +1,368 @@
+package com.vn9melody.openerp.plugins.inventory.service;
+
+import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryCostStatus;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryMovementType;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryResponseKey;
+import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherType;
+import com.vn9melody.openerp.plugins.inventory.entity.AvcoCostHistory;
+import com.vn9melody.openerp.plugins.inventory.entity.InventoryLineage;
+import com.vn9melody.openerp.plugins.inventory.entity.InventoryVoucher;
+import com.vn9melody.openerp.plugins.inventory.entity.Lot;
+import com.vn9melody.openerp.plugins.inventory.entity.PeriodLock;
+import com.vn9melody.openerp.plugins.inventory.entity.Sku;
+import com.vn9melody.openerp.plugins.inventory.entity.StockBalance;
+import com.vn9melody.openerp.plugins.inventory.entity.StockLedgerEntry;
+import com.vn9melody.openerp.plugins.inventory.entity.Warehouse;
+import com.vn9melody.openerp.plugins.inventory.repository.AvcoCostHistoryRepository;
+import com.vn9melody.openerp.plugins.inventory.repository.InventoryLineageRepository;
+import com.vn9melody.openerp.plugins.inventory.repository.LotRepository;
+import com.vn9melody.openerp.plugins.inventory.repository.PeriodLockRepository;
+import com.vn9melody.openerp.plugins.inventory.repository.SkuRepository;
+import com.vn9melody.openerp.plugins.inventory.repository.StockBalanceRepository;
+import com.vn9melody.openerp.plugins.inventory.repository.StockLedgerEntryRepository;
+import com.vn9melody.openerp.plugins.inventory.repository.WarehouseRepository;
+import io.quarkus.hibernate.orm.PersistenceUnit;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * The ONLY writer of stock_balances / stock_ledger_entries (ADR-S13-002 D2.1).
+ * All mutations run inside the caller's JTA transaction and take a pessimistic
+ * lock on the balance row in a fixed order — no resource updates balances.
+ */
+@ApplicationScoped
+public class InventoryPostingService {
+
+    @Inject @PersistenceUnit("pu-inventory") EntityManager em;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    StockBalanceRepository balances;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    StockLedgerEntryRepository ledger;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    AvcoCostHistoryRepository avcoHistory;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    InventoryLineageRepository lineage;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    PeriodLockRepository periodLocks;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    WarehouseRepository warehouses;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    SkuRepository skus;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    LotRepository lots;
+    @Inject InventoryOutboxPublisher outbox;
+
+    public record PostInput(
+        UUID warehouseId, UUID binId, UUID skuId, UUID lotId, UUID serialId,
+        BigDecimal qtyDelta, BigDecimal unitCost, InventoryMovementType movementType,
+        InventoryVoucherType voucherType, UUID voucherId, UUID voucherLineId,
+        Instant postingAt, String referenceType, String referenceCode, UUID referenceId,
+        UUID reversalOfId, String idempotencyKey) {}
+
+    /** Locked balance lookup; fixed key order (tenant, warehouse, sku, lot, bin). */
+    public StockBalance lockBalance(UUID tenantId, UUID warehouseId, UUID binId, UUID skuId, UUID lotId) {
+        List<StockBalance> found = em.createQuery(
+                "select b from StockBalance b where b.tenantId = :t and b.warehouseId = :w "
+                + "and b.skuId = :s and ((:bin is null and b.binId is null) or b.binId = :bin) "
+                + "and ((:lot is null and b.lotId is null) or b.lotId = :lot)", StockBalance.class)
+            .setParameter("t", tenantId)
+            .setParameter("w", warehouseId)
+            .setParameter("s", skuId)
+            .setParameter("bin", binId)
+            .setParameter("lot", lotId)
+            .getResultList();
+        StockBalance balance;
+        if (found.isEmpty()) {
+            balance = new StockBalance();
+            balance.id = UUID.randomUUID();
+            balance.tenantId = tenantId;
+            balance.warehouseId = warehouseId;
+            balance.binId = binId;
+            balance.skuId = skuId;
+            balance.lotId = lotId;
+            balance.onHandQty = BigDecimal.ZERO;
+            balance.reservedQty = BigDecimal.ZERO;
+            balance.availableQty = BigDecimal.ZERO;
+            balance.inTransitQty = BigDecimal.ZERO;
+            balance.incomingQty = BigDecimal.ZERO;
+            balance.updatedAt = Instant.now();
+            balances.persist(balance);
+            balances.flush();
+        } else {
+            balance = found.get(0);
+        }
+        em.lock(balance, LockModeType.PESSIMISTIC_WRITE);
+        return balance;
+    }
+
+    /** Append a ledger line, update the 5 indicators and AVCO atomically. */
+    public StockLedgerEntry post(UUID tenantId, UUID actorId, PostInput in) {
+        if (in.idempotencyKey() != null) {
+            Long seen = ledger.count("tenantId = ?1 and idempotencyKey = ?2", tenantId, in.idempotencyKey());
+            if (seen != null && seen > 0) {
+                StockLedgerEntry existing = ledger.find("tenantId = ?1 and idempotencyKey = ?2",
+                    tenantId, in.idempotencyKey()).firstResult();
+                return existing;
+            }
+        }
+        requireOpenPeriod(tenantId, in.postingAt());
+
+        Warehouse wh = warehouses.findById(in.warehouseId());
+        if (wh == null || !tenantId.equals(wh.tenantId)) {
+            throw InventorySupport.notFound(InventoryErrorCode.INV_WAREHOUSE_NOT_FOUND,
+                Map.of(InventoryResponseKey.WAREHOUSE_ID.getKey(), String.valueOf(in.warehouseId())));
+        }
+        StockBalance balance = lockBalance(tenantId, in.warehouseId(), in.binId(), in.skuId(), in.lotId());
+        BigDecimal before = nz(balance.onHandQty);
+        BigDecimal after = before.add(in.qtyDelta());
+        boolean virtualTransit = wh.warehouseType != null
+            && wh.warehouseType.name().equals("VIRTUAL_TRANSIT");
+        if (after.signum() < 0 && !virtualTransit && !Boolean.TRUE.equals(wh.allowNegativeStock)) {
+            throw new ApiException(422, InventoryErrorCode.ERR_NEGATIVE_STOCK_BLOCKED,
+                "Negative stock is blocked for this warehouse", Map.of(
+                    InventoryResponseKey.SKU_ID.getKey(), in.skuId().toString(),
+                    InventoryResponseKey.WAREHOUSE_ID.getKey(), in.warehouseId().toString(),
+                    "on_hand", before.toPlainString(),
+                    "requested", in.qtyDelta().toPlainString()));
+        }
+        if (after.signum() < 0 && in.serialId() != null) {
+            throw new ApiException(422, InventoryErrorCode.ERR_SERIAL_NOT_IN_STOCK,
+                "Serial stock may never go negative", Map.of(
+                    InventoryResponseKey.SERIAL_NO.getKey(), String.valueOf(in.serialId()),
+                    InventoryResponseKey.WAREHOUSE_ID.getKey(), in.warehouseId().toString()));
+        }
+
+        BigDecimal costBefore = balance.avcoCost;
+        BigDecimal avcoAfter = costBefore;
+        BigDecimal valueDelta = BigDecimal.ZERO;
+        if (in.qtyDelta().signum() > 0 && in.unitCost() != null) {
+            BigDecimal costIn = in.unitCost().setScale(6, RoundingMode.HALF_UP);
+            avcoAfter = before.multiply(nz(costBefore)).add(in.qtyDelta().multiply(costIn))
+                .divide(before.add(in.qtyDelta()), 6, RoundingMode.HALF_UP);
+            valueDelta = in.qtyDelta().multiply(costIn);
+        } else if (costBefore != null) {
+            valueDelta = in.qtyDelta().multiply(costBefore).setScale(6, RoundingMode.HALF_UP);
+        }
+        if (in.qtyDelta().signum() < 0 && !Boolean.TRUE.equals(wh.allowNegativeStock)
+            && !virtualTransit && nz(balance.availableQty).compareTo(in.qtyDelta().negate()) < 0) {
+            // STRICT_BLOCK also rejects consuming quantities held by other reservations.
+            throw InventorySupport.unprocessable(InventoryErrorCode.ERR_INSUFFICIENT_AVAILABLE_STOCK,
+                Map.of(InventoryResponseKey.SKU_ID.getKey(), in.skuId().toString(),
+                    InventoryResponseKey.WAREHOUSE_ID.getKey(), in.warehouseId().toString(),
+                    "available", nz(balance.availableQty).toPlainString(),
+                    "requested", in.qtyDelta().negate().toPlainString()));
+        }
+
+        StockLedgerEntry previous = ledger.find("tenantId = ?1 and skuId = ?2 order by id desc", tenantId, in.skuId())
+            .firstResult();
+        String hashSeed = previous == null ? "GENESIS" : previous.lineageHash;
+        StockLedgerEntry entry = new StockLedgerEntry();
+        entry.tenantId = tenantId;
+        entry.postingAt = in.postingAt();
+        entry.postedAt = Instant.now();
+        entry.warehouseId = in.warehouseId();
+        entry.binId = in.binId();
+        entry.skuId = in.skuId();
+        entry.lotId = in.lotId();
+        entry.serialId = in.serialId();
+        entry.qtyDelta = in.qtyDelta();
+        entry.qtyAfter = after;
+        entry.unitCost = in.unitCost();
+        entry.valueDelta = valueDelta;
+        entry.movementType = in.movementType();
+        entry.voucherType = in.voucherType();
+        entry.voucherId = in.voucherId();
+        entry.voucherLineId = in.voucherLineId();
+        entry.referenceType = in.referenceType();
+        entry.referenceCode = in.referenceCode();
+        entry.referenceId = in.referenceId();
+        entry.reversalOfId = in.reversalOfId();
+        entry.lineageHash = InventorySupport.hash(hashSeed, in.voucherId(), in.qtyDelta(), after);
+        entry.idempotencyKey = in.idempotencyKey();
+        entry.createdBy = actorId;
+        ledger.persist(entry);
+
+        balance.onHandQty = after;
+        balance.reservedQty = nz(balance.reservedQty).max(BigDecimal.ZERO);
+        balance.availableQty = after.subtract(balance.reservedQty);
+        balance.avcoCost = avcoAfter;
+        balance.stockValue = avcoAfter == null ? null : after.multiply(avcoAfter).setScale(6, RoundingMode.HALF_UP);
+        balance.updatedAt = Instant.now();
+
+        AvcoCostHistory history = new AvcoCostHistory();
+        history.tenantId = tenantId;
+        history.skuId = in.skuId();
+        history.ledgerId = entry.id;
+        history.voucherId = in.voucherId();
+        history.movementAt = in.postingAt();
+        history.qtyBefore = before;
+        history.costBefore = costBefore;
+        history.qtyDelta = in.qtyDelta();
+        history.costIn = in.unitCost();
+        history.avcoAfter = avcoAfter == null ? BigDecimal.ZERO : avcoAfter;
+        history.valueAfter = balance.stockValue == null ? BigDecimal.ZERO : balance.stockValue;
+        history.createdAt = Instant.now();
+        avcoHistory.persist(history);
+
+        InventoryLineage link = new InventoryLineage();
+        link.tenantId = tenantId;
+        link.fromType = "VOUCHER";
+        link.fromId = in.voucherId();
+        link.toType = "LEDGER";
+        link.toId = in.voucherId();
+        link.ledgerId = entry.id;
+        link.voucherType = in.voucherType().name();
+        link.createdAt = Instant.now();
+        lineage.persist(link);
+
+        emitEvents(tenantId, balance, in);
+        return entry;
+    }
+
+    /** Reserved-only adjustment without a ledger line (reservation create). */
+    public void adjustReservedOnly(UUID tenantId, UUID warehouseId, UUID skuId, UUID lotId, BigDecimal delta) {
+        if (delta.signum() == 0) {
+            return;
+        }
+        StockBalance balance = lockBalance(tenantId, warehouseId, null, skuId, lotId);
+        BigDecimal reserved = nz(balance.reservedQty).add(delta);
+        if (reserved.signum() < 0) {
+            throw InventorySupport.unprocessable(InventoryErrorCode.ERR_INSUFFICIENT_AVAILABLE_STOCK,
+                Map.of(InventoryResponseKey.SKU_ID.getKey(), skuId.toString()));
+        }
+        balance.reservedQty = reserved;
+        balance.availableQty = nz(balance.onHandQty).subtract(reserved);
+        balance.updatedAt = Instant.now();
+    }
+
+    /** Reserved-only adjustment (0-qty ledger line on release) with the same lock. */
+    public void adjustReserved(UUID tenantId, UUID actorId, UUID warehouseId, UUID binId, UUID skuId,
+                               UUID lotId, BigDecimal delta, UUID voucherId, InventoryVoucherType voucherType,
+                               String idempotencyKey) {
+        if (delta.signum() == 0) {
+            return;
+        }
+        StockBalance balance = lockBalance(tenantId, warehouseId, binId, skuId, lotId);
+        BigDecimal reserved = nz(balance.reservedQty).add(delta);
+        if (reserved.signum() < 0) {
+            throw InventorySupport.unprocessable(InventoryErrorCode.ERR_INSUFFICIENT_AVAILABLE_STOCK,
+                Map.of(InventoryResponseKey.SKU_ID.getKey(), skuId.toString()));
+        }
+        balance.reservedQty = reserved;
+        balance.availableQty = nz(balance.onHandQty).subtract(reserved);
+        balance.updatedAt = Instant.now();
+        StockLedgerEntry entry = new StockLedgerEntry();
+        entry.tenantId = tenantId;
+        entry.postingAt = Instant.now();
+        entry.postedAt = Instant.now();
+        entry.warehouseId = warehouseId;
+        entry.binId = binId;
+        entry.skuId = skuId;
+        entry.lotId = lotId;
+        entry.qtyDelta = BigDecimal.ZERO;
+        entry.qtyAfter = nz(balance.onHandQty);
+        entry.movementType = InventoryMovementType.RESERVATION_RELEASE;
+        entry.voucherType = voucherType;
+        entry.voucherId = voucherId;
+        entry.lineageHash = InventorySupport.hash("RESERVATION", voucherId, delta);
+        entry.idempotencyKey = idempotencyKey;
+        entry.createdBy = actorId;
+        ledger.persist(entry);
+    }
+
+    /** In-transit lives on the destination warehouse balance row (DES-DB §2.2). */
+    public void adjustInTransit(UUID tenantId, UUID destinationWarehouseId, UUID skuId, UUID lotId,
+                                BigDecimal delta) {
+        if (delta.signum() == 0) {
+            return;
+        }
+        StockBalance balance = lockBalance(tenantId, destinationWarehouseId, null, skuId, lotId);
+        BigDecimal transit = nz(balance.inTransitQty).add(delta);
+        if (transit.signum() < 0) {
+            throw InventorySupport.conflict(InventoryErrorCode.INV_TRANSIT_NOT_ZERO,
+                Map.of(InventoryResponseKey.WAREHOUSE_ID.getKey(), destinationWarehouseId.toString(),
+                    InventoryResponseKey.IN_TRANSIT_QTY.getKey(), nz(balance.inTransitQty).toPlainString()));
+        }
+        balance.inTransitQty = transit;
+        balance.updatedAt = Instant.now();
+    }
+
+    /** Incoming quantity grows when a purchase voucher is opened but not yet posted. */
+    public void adjustIncoming(UUID tenantId, UUID warehouseId, UUID skuId, UUID lotId, BigDecimal delta) {
+        if (delta.signum() == 0) {
+            return;
+        }
+        StockBalance balance = lockBalance(tenantId, warehouseId, null, skuId, lotId);
+        balance.incomingQty = nz(balance.incomingQty).add(delta).max(BigDecimal.ZERO);
+        balance.updatedAt = Instant.now();
+    }
+
+    public void checkPeriod(UUID tenantId, Instant postingAt) {
+        requireOpenPeriod(tenantId, postingAt);
+    }
+
+    public StockLedgerEntry latestLedger(UUID tenantId, UUID voucherId) {
+        return ledger.find("tenantId = ?1 and voucherId = ?2 order by id desc", tenantId, voucherId)
+            .firstResult();
+    }
+
+    public List<StockLedgerEntry> ledgerForVoucher(UUID tenantId, UUID voucherId) {
+        return ledger.find("tenantId = ?1 and voucherId = ?2", tenantId, voucherId).list();
+    }
+
+    private void requireOpenPeriod(UUID tenantId, Instant postingAt) {
+        if (postingAt == null) {
+            return;
+        }
+        List<PeriodLock> locks = periodLocks.find(
+                "tenantId = ?1 and unlockedAt is null and closedUntil >= ?2", tenantId, postingAt).list();
+        if (!locks.isEmpty()) {
+            throw InventorySupport.periodClosed(locks.get(0).closedUntil, postingAt);
+        }
+    }
+
+    private void emitEvents(UUID tenantId, StockBalance balance, PostInput in) {
+        if (in.voucherId() != null) {
+            outbox.publish(tenantId, InventoryOutboxPublisher.VOUCHER_POSTED, "VOUCHER", in.voucherId(),
+                "voucher-posted:" + in.voucherId(),
+                InventoryOutboxPublisher.payload(tenantId, in.warehouseId(), in.skuId()));
+        }
+        Sku sku = skus.findById(in.skuId());
+        if (sku != null && sku.minQty != null && nz(balance.availableQty).compareTo(sku.minQty) <= 0) {
+            outbox.publish(tenantId, InventoryOutboxPublisher.LOW_STOCK, "STOCK_BALANCE", balance.id,
+                "low-stock:" + balance.id + ":" + in.voucherId(),
+                InventoryOutboxPublisher.payload(tenantId, in.warehouseId(), in.skuId()));
+        }
+        if (in.lotId() != null) {
+            Lot lot = lots.findById(in.lotId());
+            if (lot != null && lot.expiryDate != null) {
+                outbox.publish(tenantId, InventoryOutboxPublisher.LOT_NEAR_EXPIRY, "LOT", lot.id,
+                    "near-expiry:" + lot.id + ":" + in.voucherId(),
+                    InventoryOutboxPublisher.payload(tenantId, in.warehouseId(), in.skuId()));
+            }
+        }
+    }
+
+    private static BigDecimal nz(BigDecimal value) {
+        return value == null ? BigDecimal.ZERO : value;
+    }
+}

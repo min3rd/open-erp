@@ -16,6 +16,8 @@
         <module>persistence-spi</module>
         <module>sdk</module>
         <module>catalog</module>
+        <!-- Sprint 13 / D-13-DEV-BE: inventory plugin (direct DB, pu-inventory). -->
+        <module>inventory</module>
         <module>in-app-notification</module>
         <module>organization</module>
         <module>employee</module>
