@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-614 / Task / Sprint 21 (`sprint_21_plugin_direct_db`) |
-| Severity / trạng thái | **High** / **In Review — đã bổ sung `CONF 1.3` (`M-12` Phương án B ops replay runbook, `PgBouncer` session + `auth_query` 6432, `MinIO` bucket, `Vault` KV v2 8200, replica 5433/DEDICATED, `Prometheus`, `S-30`); runbook 1.1** |
+| Severity / trạng thái | **High** / **Done (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED 2026-12-15)** — deployment guide/runbook đồng bộ CONF 1.4; check-docs 0; AC-S21-15 Pass |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-pm` + QA/reviewer độc lập; DBA/ops xác nhận trước production |
 | Cập nhật / input version | 2026-12-14 / [CONF-S21-001](../04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) **1.3**; [SOL-S21-001](../05_solutions/01_SOL-S21-001_plugin_direct_db_solution.md) 1.0; [ADR-S21-001](../05_solutions/02_ADR-S21-001_plugin_db_access_model.md) 0.9; [ADR-S21-002](../05_solutions/03_ADR-S21-002_credential_migration_ownership.md) 0.8; [ADR-S21-003](../05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md) 1.2; [DES-ARCH](../06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) 0.12; [DES-DB](../06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md) 0.12; [DES-API](../06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md) 1.4; [DES-UI](../06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md) 0.8 (N/A); [REV-S21-001](../09_review/01_REV-S21-001_independent_design_review.md) 1.6 |
 | depends_on / blocks / parent | TASK-601, TASK-608, TASK-616, TASK-620, TASK-628, TASK-629, TASK-630 / TASK-618 / FEAT-74 |

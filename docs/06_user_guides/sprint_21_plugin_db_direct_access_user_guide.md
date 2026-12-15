@@ -3,9 +3,9 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / phạm vi | USER-PLUGINDB-001 / User guide / Sprint 21 — plugin direct DB |
-| Trạng thái / phiên bản / cập nhật | **N/A có lý do** / 0.1 / 2026-12-14 |
+| Trạng thái / phiên bản / cập nhật | **N/A có lý do — giữ qua closure Sprint 21 2026-12-15** / 0.2 / 2026-12-15 |
 | Owner / reviewer | `sdlc-developer` / `sdlc-pm` + QA |
-| Đầu vào | [DES-UI-S21-001](../sprints/sprint_21_plugin_direct_db/06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md) **0.9.1**; [CONF-S21-001](../sprints/sprint_21_plugin_direct_db/04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) **1.4** (AC-S21-16/17, AC-S21-18/19/20) |
+| Đầu vào | [DES-UI-S21-001](../sprints/sprint_21_plugin_direct_db/06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md) **0.9.1**; [CONF-S21-001](../sprints/sprint_21_plugin_direct_db/04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) **1.4** (AC-S21-16/17, AC-S21-18/19/20); [TR-S21-001](../sprints/sprint_21_plugin_direct_db/08_testing/02_TR-S21-001_plugin_direct_db_qa.md) **3.0**; [REV-S21-002](../sprints/sprint_21_plugin_direct_db/09_review/02_REV-S21-002_pm_dod_gate.md) **5.0 CLOSED** |
 
 > [!IMPORTANT]
 > **Không có nội dung hướng dẫn người dùng cho Sprint 21 — N/A có lý do.** Rework 2026-12-14 là công việc backend/hạ tầng: Entity/Repository định kiểu trong `pu-<plugin>`, cross-plugin data qua gRPC/Kafka (ZERO REST), ghi primary/đọc replica fail-closed, stateless/pool và phép thử scale-out. Không phát sinh màn hình, route, drawer, cột, component, i18n key hay `id` mới nào để hướng dẫn hoặc chụp ảnh nghiệm thu.

@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-632 / Task / Sprint 21 (mở lại 2026-12-14) |
-| Trạng thái / phiên bản / severity | **To Do 0.1 / High** |
+| Trạng thái / phiên bản / severity | **Done 1.0 / High (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED)** — tenant/schema resolver + Entity Registry; HANDOFF-S21-046/069; live PU PoC PASS; AC-S21-19 Pass |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` + `sdlc-pm` |
 | Đầu vào | `CONF-S21-001` 1.4 (AC-S21-19); `ADR-S21-004` 1.2 §3.1/§3.2-E1; `ADR-S21-001` 0.11 §2.1.1; `DES-DB` 0.14 §17.1.1; `DES-ARCH` 0.15 §19.2 |
 | depends_on / blocks | `REFACTOR-10`, Design ready PASS / blocks `TASK-634…636` (PoC schema resolver), QA AC-S21-19 |

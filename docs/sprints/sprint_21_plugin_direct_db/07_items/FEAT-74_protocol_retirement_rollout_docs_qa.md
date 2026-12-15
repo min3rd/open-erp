@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | FEAT-74 / Feature / Sprint 21 (`sprint_21_plugin_direct_db`) |
-| Severity / trạng thái | **High** / **In Progress** |
+| Severity / trạng thái | **High** / **Done (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED 2026-12-15)** — các task con High/Medium đã Done/Resolved theo TR 3.0 + REV-S21-002 5.0; bảng task con bên dưới giữ trạng thái lịch sử 2026-12-08, trạng thái hiện hành lấy từ file item con; không Critical/High mở |
 | Owner/agent / reviewer | `sdlc-pm` / `sdlc-pm` + QA/reviewer độc lập |
 | Cập nhật / input version | 2026-12-08 / [CONF-S21-001](../04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) 1.1; [SOL-S21-001](../05_solutions/01_SOL-S21-001_plugin_direct_db_solution.md) 0.6; [ADR-S21-001](../05_solutions/02_ADR-S21-001_plugin_db_access_model.md) 0.6; [ADR-S21-002](../05_solutions/03_ADR-S21-002_credential_migration_ownership.md) 0.7; [ADR-S21-003](../05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md) 0.6; [DES-ARCH](../06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) 0.6; [DES-DB](../06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md) 0.7; [DES-API](../06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md) 0.6; [DES-UI](../06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md) 0.6 (N/A) |
 | depends_on / blocks / parent | FEAT-71/72/73 hoàn tất phần nền; TASK-615 chỉ sau người dùng duyệt ADR-S21-003 / Sprint DoD, customer acceptance / Sprint 21 |

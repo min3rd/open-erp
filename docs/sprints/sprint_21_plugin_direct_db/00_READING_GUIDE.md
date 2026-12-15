@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | READ-S21-001 / Reading guide / Sprint 21 — `sprint_21_plugin_direct_db` |
-| Trạng thái / phiên bản / cập nhật | **DONE/CLOSED (technical) 2026-12-15 — scope mở lại đạt DoD**: QA `TR-S21-001` **3.0 PASS sign-off** (19 AC Pass/0 Fail/0 Blocked/1 N-A; 0 Critical/High); PM DoD `REV-S21-002` **4.0 PASS**. Option (b) 9/9 plugin typed query (`createNativeQuery`=0, grep 0/0/0/0/0), live PU PoC V-S21-98/99, 241 test PASS; B1–B6 đóng; ADR-S21-004 1.6. Câu trả lời "auto scale nổi không?" = **KHÔNG, chưa chứng minh được trên host đơn 8-vCPU** (4 vòng đo thật + blocker/owner; AC-S21-20 đạt ở mức trả lời kèm evidence, KHÔNG phải đã scale). Không commit/push/PR; PR #171 giữ nguyên; khách hàng nghiệm thu Pending / 1.27 / 2026-12-15 |
+| Trạng thái / phiên bản / cập nhật | **CLOSED — Sprint 21 (scope mở lại) đóng kỹ thuật + nghiệm thu người dùng ghi nhận 2026-12-15**: QA `TR-S21-001` **3.0 PASS sign-off** (19 AC Pass/0 Fail/0 Blocked/1 N-A; 0 Critical/High); PM DoD `REV-S21-002` **5.0 CLOSED**. Nguồn đóng: yêu cầu trực tiếp của người dùng phiên chính 2026-12-15 ("đóng sprint 21 đi nhé", chuyển tiếp qua điều phối); PM ghi nhận, không tự ký thay khách hàng. Baseline HEAD `20dbe9d6`; 68 item file đối soát Done/Resolved/Deferred, 0 High mở; option (b) 9/9 plugin typed query (`createNativeQuery`=0, grep 0/0/0/0/0), live PU PoC V-S21-98/100, 241 test PASS; B1–B6 đóng; ADR-S21-004 1.6. Câu trả lời "auto scale nổi không?" = **KHÔNG, chưa chứng minh được trên host đơn 8-vCPU** (4 vòng đo thật + blocker/owner; AC-S21-20 đạt ở mức trả lời kèm evidence, KHÔNG phải đã scale). Không commit/push/PR; PR #171 giữ nguyên / 1.28 / 2026-12-15 |
 | Trạng thái trước khi mở lại (lịch sử) | DONE/CLOSED (technical) — QA `TR-S21-001` 1.6 PASS sign-off; PM DoD `REV-S21-002` 2.0 PASS; 16 AC Pass/0 Fail/0 Blocked/1 N/A; BUG-326/327/328/329 Resolved; 0 Critical/High; 9/9 plugin DIRECT runtime, T21 3-container PASS, Q13 PASS, browser 0 console.error; 57 test retest + 427 test 1.5 PASS; residual OBS-01…09/D-16. **Các verdict này không còn đại diện cho scope mới.** |
 | Owner / reviewer | `sdlc-pm` / Chưa review độc lập |
 | Đầu vào | Yêu cầu trực tiếp của người dùng phiên chính ngày 2026-12-08 (nguyên văn tại [RAW-S21-001](./01_raw_notes/01_RAW-S21-001_plugin_direct_db_access_requirements.md)); baseline `develop` commit `8281238e`, working tree còn thay đổi Sprint 20 chưa commit |
@@ -130,19 +130,19 @@ Khách hàng đọc 01–04 và 08–09. Developer đọc CONF, SOL/ADR, DES, it
 | 03.02 | BENCH-S21-002 | [02_BENCH-S21-002_entity_repository_scale_benchmarks.md](./03_benchmarks/02_BENCH-S21-002_entity_repository_scale_benchmarks.md) | Desk research Entity/Repository, multi-tenancy, primary/replica, Kafka scale | BA | 0.1 |
 | 04.01 | CONF-S21-001 | [01_CONF-S21-001_sprint_21_scope_and_ac.md](./04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) | **1.4** — đảo Q6/Q7, AC-S21-08/10/13 viết lại, AC-S21-18/19/20 mới | BA + người dùng | **Reopened 1.4** — nguồn = chỉ thị 2026-12-14 |
 | 05.09 | HANDOFF-S21-041 | [10_HANDOFF-S21-041_architect_rework.md](./05_solutions/10_HANDOFF-S21-041_architect_rework.md) | Work order Architect mở lại | PM | Dispatched 1.0 |
-| 05.10 | ADR-S21-004 | [10_ADR-S21-004_rework_entity_repository_and_protocol.md](./05_solutions/10_ADR-S21-004_rework_entity_repository_and_protocol.md) | ADR trung tâm: supersede ADR-003 §2.2/§2.4, 24+12 REST→gRPC/Kafka, proto canonical, Entity/Repository + schema resolver, primary/replica, scale, text rule mới | Architect | **1.1 Proposed — đã sửa 8 findings, chờ re-check** |
-| 05.11 | DELIVERY-S21-004 | [11_DELIVERY-S21-004_architect_rework.md](./05_solutions/11_DELIVERY-S21-004_architect_rework.md) | Delivery note Architect | Architect | 1.0 |
-| 06.01 | DES-ARCH-S21-001 | [01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md](./06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) | **0.13** — gRPC/Kafka data plane, stateless, scale-out | Architect | Proposed 0.13 |
-| 06.02 | DES-DB-S21-001 | [01_DES-DB-S21-001_plugin_connection_schema_rls.md](./06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md) | **0.13** — Entity/Repository, primary/replica fail-closed | Architect | Proposed 0.13 |
-| 06.03 | DES-API-S21-001 | [01_DES-API-S21-001_plugin_connection_contract.md](./06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md) | **1.5** — gRPC proto, xóa REST endpoints, allowlist control | Architect | Proposed 1.5 |
-| 06.04 | DES-UI-S21-001 | [01_DES-UI-S21-001_plugin_db_admin_ui.md](./06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md) | **0.9** — N/A có lý do | Architect | 0.9 |
-| 07.00 | RESERVATION-S21-reopen | [00_RESERVATION-S21-reopen-ids.md](./07_items/00_RESERVATION-S21-reopen-ids.md) | Dải ID mới `TASK-631+`/`REFACTOR-10+`/`BUG-330+` | PM | Active 0.1 — 10 item đã tạo |
-| 07.A | REFACTOR-10 / TASK-631…639 | `07_items/REFACTOR-10_*.md`, `TASK-631…639_*.md` | 10 item mở lại: SDK/proto, Core REST→gRPC/Kafka, schema resolver, primary/replica, 3 tranche entity, scale-out, docs, grep evidence | Developer | **To Do** — chờ Design ready PASS |
+| 05.10 | ADR-S21-004 | [10_ADR-S21-004_rework_entity_repository_and_protocol.md](./05_solutions/10_ADR-S21-004_rework_entity_repository_and_protocol.md) | ADR trung tâm: supersede ADR-003 §2.2/§2.4, 24+12 REST→gRPC/Kafka, proto canonical, Entity/Repository + schema resolver, primary/replica, scale, text rule mới; 1.5 đảo option (a)→(b), 1.6 contract restoration + B4 token-only | Architect | **1.6** — Draft/Proposed (Self-reviewed); design-level đã qua REV-S21-003 1.5 PASS |
+| 05.11 | DELIVERY-S21-004 | [11_DELIVERY-S21-004_architect_rework.md](./05_solutions/11_DELIVERY-S21-004_architect_rework.md) | Delivery note Architect | Architect | 1.6 |
+| 06.01 | DES-ARCH-S21-001 | [01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md](./06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) | **0.17** — gRPC/Kafka data plane, stateless, scale-out, typed query (b) | Architect | Proposed 0.17 |
+| 06.02 | DES-DB-S21-001 | [01_DES-DB-S21-001_plugin_connection_schema_rls.md](./06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md) | **0.16** — Entity/Repository, primary/replica fail-closed | Architect | Proposed 0.16 |
+| 06.03 | DES-API-S21-001 | [01_DES-API-S21-001_plugin_connection_contract.md](./06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md) | **1.8** — gRPC proto, xóa REST endpoints, allowlist control, 4 field verify restored + token metadata | Architect | Proposed 1.8 |
+| 06.04 | DES-UI-S21-001 | [01_DES-UI-S21-001_plugin_db_admin_ui.md](./06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md) | **0.9.1** — N/A có lý do (không UI Sprint 21) | Architect | 0.9.1 |
+| 07.00 | RESERVATION-S21-reopen | [00_RESERVATION-S21-reopen-ids.md](./07_items/00_RESERVATION-S21-reopen-ids.md) | Dải ID mới `TASK-631+`/`REFACTOR-10+`/`BUG-330+`; 0.2 cập nhật trạng thái đóng Sprint + 6 file bổ sung | PM | Active 0.2 — 22 item file mới (REFACTOR-10, TASK-631…651), tất cả Done |
+| 07.A | REFACTOR-10 / TASK-631…651 | `07_items/REFACTOR-10_*.md`, `TASK-631…651_*.md` | Item mở lại: SDK/proto, Core REST→gRPC/Kafka, schema resolver, primary/replica, 3 tranche entity typed, scale-out/blocker/guides/grep | Developer | **Done** theo TR 3.0 + REV-S21-002 5.0; `TASK-642/647/648/649/650/651` file tạo bổ sung khi đối soát closure (nguồn reservation + handoff/TR) |
 | 08.01 | TP-S21-001 | [01_TP-S21-001_plugin_direct_db_qa_plan.md](./08_testing/01_TP-S21-001_plugin_direct_db_qa_plan.md) | **1.1** — 17 TC mới AC-S21-18/19/20 | QA | Used 1.1 |
 | 08.02 | TR-S21-001 | [02_TR-S21-001_plugin_direct_db_qa.md](./08_testing/02_TR-S21-001_plugin_direct_db_qa.md) — **một TR canonical duy nhất** | **3.0** — QA sign-off PASS, 19 AC Pass/0 Fail/0 Blocked/1 N-A, 0 Critical/High; REST=0/string=0; AC-20 KHÔNG (answer-requirement) | QA | **PASS 3.0** |
-| 09.02 | REV-S21-002 | [02_REV-S21-002_pm_dod_gate.md](./09_review/02_REV-S21-002_pm_dod_gate.md) | **4.0** — PM DoD scope mở lại, PASS (technical), DONE/CLOSED | PM | **PASS 4.0** |
+| 09.02 | REV-S21-002 | [02_REV-S21-002_pm_dod_gate.md](./09_review/02_REV-S21-002_pm_dod_gate.md) | **5.0** — PM DoD scope mở lại PASS + nghiệm thu người dùng ghi nhận; **Sprint 21 CLOSED 2026-12-15** | PM | **CLOSED 5.0** |
 | 09.06 | EVID-REOPEN-001 | [00_code_inventory_2026_12_14.md](./09_review/evidence_reopen/00_code_inventory_2026_12_14.md) | Inventory baseline (24 REST, 87 SQL factory, 0 plugin entity, chưa load test) | PM / Explore | Recorded 0.1 |
-| 09.07 | REV-S21-003 | [05_REV-S21-003_independent_design_recheck.md](./09_review/05_REV-S21-003_independent_design_recheck.md) | Reviewer độc lập — 1.0 FAIL → 1.1 FAIL → 1.2 PASS → 1.3 PASS → **1.4 PASS (executor decision (a), 3/3; AC-S21-19 vẫn Blocked tới live PU PoC)** | Reviewer `sdlc-qa` | **PASS 1.4 — Design ready cuối; check-docs 0** |
+| 09.07 | REV-S21-003 | [05_REV-S21-003_independent_design_recheck.md](./09_review/05_REV-S21-003_independent_design_recheck.md) | Reviewer độc lập — 1.0 FAIL → 1.1 FAIL → 1.2 PASS → 1.3 PASS → 1.4 PASS → **1.5 PASS (option b full typed query, 0 finding; AC-S21-19 chờ live PU PoC tại thời điểm review)** | Reviewer `sdlc-qa` | **PASS 1.5 — Design ready cuối** |
 | 05.14 | HANDOFF-S21-054 | [14_HANDOFF-S21-054_architect_entity_feasibility.md](./05_solutions/14_HANDOFF-S21-054_architect_entity_feasibility.md) | Architect giải quyết gap Entity/Repository tranche C BLOCKED | PM → Architect | Dispatched 1.0 |
 | 05.13 | HANDOFF-S21-043 | [13_HANDOFF-S21-043_architect_f01_narrow.md](./05_solutions/13_HANDOFF-S21-043_architect_f01_narrow.md) | Work order Architect sửa hẹp F-01 (REST data còn sót) | PM | Dispatched 1.0 |
 | 05.12 | HANDOFF-S21-042 | [12_HANDOFF-S21-042_architect_review_remediation.md](./05_solutions/12_HANDOFF-S21-042_architect_review_remediation.md) | Work order Architect sửa 8 findings REV 1.0 | PM | Dispatched 1.0 |
@@ -209,35 +209,34 @@ Khách hàng đọc 01–04 và 08–09. Developer đọc CONF, SOL/ADR, DES, it
 
 > Các verdict dưới đây theo **scope mới** (chỉ thị 2026-12-14). Verdict PASS/READY của scope cũ (`CONF 1.3`, `REV-S21-001 1.6`, `TR 1.6`, `REV-S21-002 2.0`) chỉ là lịch sử, xem §13 bản 1.24.
 
-| Gate | Trạng thái (scope mở lại) | Người quyết định | Nguồn/phiên bản/ngày |
+| Gate | Trạng thái (scope mở lại — hiện hành) | Người quyết định | Nguồn/phiên bản/ngày |
 | :--- | :--- | :--- | :--- |
-| Scope approval (phần đảo ngược) | **Nguồn quyết định = chỉ thị trực tiếp của người dùng 2026-12-14** (đã ghi trong `CONF-S21-001` 1.4 / `RAW-S21-002`); Q6/Q7 + rule amendment + S-30 bị supersede; Q1–Q5/Q8–Q14/A1/A2/phần còn A3 giữ nguyên. **Không tự ký thay khách hàng**; các câu hỏi O-R21-01…05 chỉ là chi tiết triển khai, Architect có thể chốt có bảo lưu, không chặn thiết kế. | Người dùng (chỉ thị có sẵn; không cần xác nhận lại điều đã chỉ thị rõ) | Chỉ thị 2026-12-14; `CONF-S21-001` 1.4; `RAW-S21-002`; O-R21-01…05 |
-| Design ready | **READY (2026-12-14)** — `REV-S21-003` **1.5 PASS** (option (b) full typed query; 0 Critical/High/Medium review finding; 1.0/1.1 FAIL, 1.2–1.5 PASS giữ lịch sử). `ADR-S21-004` **1.5** (đảo option a→b, 11 exemption→0, V-S21-98/99/100). Rule #24/§2.7/§35 áp verbatim có nguồn/ngày/baseline. | PM sau reviewer độc lập `sdlc-qa` | `REV-S21-003` 1.5 PASS; `ADR-S21-004` 1.5; `CONF-S21-001` 1.4 |
+| Scope approval (phần đảo ngược) | **Nguồn quyết định = chỉ thị trực tiếp của người dùng 2026-12-14** (đã ghi trong `CONF-S21-001` 1.4 / `RAW-S21-002`) + yêu cầu đóng Sprint 2026-12-15; Q6/Q7 + rule amendment + S-30 bị supersede; Q1–Q5/Q8–Q14/A1/A2/phần còn A3 giữ nguyên. **Không tự ký thay khách hàng**; `CONF 1.4` giữ trạng thái ghi nguồn (không tự chuyển Approved). | Người dùng (chỉ thị 2026-12-14; yêu cầu đóng 2026-12-15) | Chỉ thị 2026-12-14; yêu cầu người dùng 2026-12-15 "đóng sprint 21 đi nhé"; `CONF-S21-001` 1.4; `RAW-S21-002` |
+| Design ready | **READY** — `REV-S21-003` **1.5 PASS** (option (b) full typed query; 0 Critical/High/Medium review finding; 1.0/1.1 FAIL, 1.2–1.5 PASS giữ lịch sử). `ADR-S21-004` **1.6** (đảo option a→b, 11 exemption→0, contract restoration, B4 token-only). Rule #24/§2.7/§35 áp verbatim có nguồn/ngày/baseline. | PM sau reviewer độc lập `sdlc-qa` | `REV-S21-003` 1.5 PASS; `ADR-S21-004` 1.6; `CONF-S21-001` 1.4 |
 | QA sign-off | **PASS — sign-off** (`TR-S21-001` **3.0**): 19 AC Pass / 0 Fail / 0 Blocked / 1 N-A; 0 Critical/High; B1–B6 đóng; AC-S21-20 = KHÔNG kèm evidence+blocker/owner (đạt answer-requirement) | QA | `TR-S21-001` 3.0; `HANDOFF-S21-080`; logs `S21-080_*` |
-| PM DoD | **PASS (technical) — DONE/CLOSED 2026-12-15** (`REV-S21-002` **4.0**); khách hàng nghiệm thu Pending | PM | `REV-S21-002` 4.0; `TR-S21-001` 3.0; work_log 2026-12-15 |
-| Câu trả lời "auto scale nổi không?" | **KHÔNG, chưa chứng minh được** — interleave 2×2 PASS nhưng load N=1→2→4 (3.77/1.98/3.48 rps, health probe/client-bound), consumer 53→90 events/s; thiếu business-path load + cross-tenant-on-N-replica + idempotency-event; O-R21-05 chờ | PM/QA | `TASK-642` handoff `HANDOFF-S21-067`; `TR-S21-001` 2.1 AC-S21-20; `ADR-S21-004` §8 |
-| QA sign-off | **Pending re-test** — `TR-S21-001` 1.6 PASS chỉ cho scope cũ; AC-S21-18/19/20 chưa có bằng chứng | QA | `TP-S21-001` bản cập nhật; một `TR-S21-001` canonical (tăng version) |
-| PM đánh giá DoD | **NOT PASS** — Sprint mở lại, chưa đủ điều kiện đóng; `REV-S21-002` 2.0 chỉ là lịch sử | PM | `REV-S21-002` sẽ tăng version sau QA |
-| Customer acceptance | **Pending** | Người dùng/khách hàng | Chưa có nghiệm thu scope mới |
-| Closure | **Reopened (không còn Closed)** | PM sau nghiệm thu scope mới | Supersede closure 1.24 theo chỉ thị 2026-12-14 |
+| PM DoD | **PASS + CLOSED 2026-12-15** (`REV-S21-002` **5.0**); 68 item file đối soát Done/Resolved/Deferred, 0 High mở; 6 file TASK-642/647-651 tạo bổ sung từ reservation + handoff/TR | PM | `REV-S21-002` 5.0; `TR-S21-001` 3.0; work_log 2026-12-15 |
+| Câu trả lời "auto scale nổi không?" | **KHÔNG, chưa chứng minh được** — 4 vòng đo thật N=1→2→4: 36.99/28.48/20.10 rps (error 14–21% do `lag_sample_missing` fail-closed), 0 leak/0 REST, Kafka 120/120 id 0 dup; read-routing thật `replica_ok_route_read=152`; blocker+owner: SRE tách host, Architect giữ fail-closed, PM/khách hàng chốt O-R21-05. AC-S21-20 đạt ở mức trả lời kèm evidence, **KHÔNG phải đã scale** | PM/QA | `TASK-642/648/650/651`; `TR-S21-001` 3.0 AC-S21-20; `ADR-S21-004` §8 |
+| Customer acceptance | **Approved/ghi nhận cho đóng Sprint — nguồn yêu cầu người dùng 2026-12-15** ("đóng sprint 21 đi nhé", chuyển tiếp qua điều phối); PM ghi nhận, không tự ký thay | Người dùng/khách hàng | Yêu cầu người dùng phiên chính 2026-12-15; `REV-S21-002` 5.0 §8.1 |
+| Closure | **CLOSED 2026-12-15** — technical DoD + nghiệm thu người dùng ghi nhận; baseline `20dbe9d6`; giới hạn đã nêu: scale chưa chứng minh (KHÔNG), B4 token-only không mTLS, O-R21-05/residual có owner | PM | `REV-S21-002` 5.0; `TR-S21-001` 3.0; work_log 2026-12-15 |
+
+> Lịch sử verdict: scope cũ `CONF 1.3`, `TR 1.6 PASS`, `REV 2.0 PASS`, closure 1.24 và scope mở lại `TR 2.1 FAIL/Blocked`, `REV 3.0 NOT PASS` được giữ trong lịch sử version (§13) và các file gốc; không dùng thay verdict hiện hành.
 
 **Q13–Q14 đã chốt:** Q13 plugin tự backup/restore/health, Core giữ backup proof gate/audit, residual risk đã được chấp nhận; Q14 E2E + chứng minh bảo mật runtime + một TR canonical. Xem CONF 1.1 §4.5–§4.6; Q14 là chuẩn bước 08, chưa phải bằng chứng hiện tại.
 
 ## 8. Confirmation Checklist
 
-> **Cập nhật mở lại 2026-12-14:** các dòng trạng thái "Approved/Used/PASS/Done" trong bảng dưới là **của scope cũ 1.3**, giữ làm lịch sử. Trạng thái hiện hành của scope mở lại nằm ở **§0** và **§7**; mọi artifact (CONF 1.4, ADR/DES mới, item ID mới, TR tăng version, REV tăng version) phải được đối soát lại theo AC-S21-08/10/13/18/19/20 trước khi dùng làm bằng chứng.
+> **Cập nhật mở lại 2026-12-14 / đóng Sprint 2026-12-15:** bảng dưới là checklist hiện hành của scope mở lại theo `CONF-S21-001` 1.4. Trạng thái scope cũ 1.3 (44 item, `CONF 1.3`, `TR 1.4 FAIL/Blocked`) được giữ làm lịch sử tại §13 và các file artifact gốc.
 
 | Hạng mục | Mô tả kiểm tra | Trạng thái | Ghi chú |
 | :--- | :--- | :--- | :--- |
-| `RAW-S21-001` | Giữ nguyên văn yêu cầu, tách diễn giải/ràng buộc khỏi lời người dùng, nêu xung đột rule #24 | Completed — Draft 0.2 | BA chuẩn hóa, giữ nguyên mục 1; PM đối soát |
-| `ANL-S21-001` | Problem statement, persona, luồng dữ liệu, scope, rule, AC nháp, risk, open questions | Completed — Draft 0.1 | 5 phương án DB, threat model, 16 AC nháp (CONF final 17), R-S21-01…12 |
-| `BENCH-S21-001` | Có nguồn thật cho mô hình plugin DB access; không bịa nguồn | Completed — Draft 0.1 | 6 nguồn/pattern, URL + ngày truy cập 2026-12-08; nguồn không dùng ghi rõ |
-| `CONF-S21-001` | Scope/AC và Q1–Q14 được người dùng trả lời, có nguồn/ngày/phiên bản | **Approved 1.3 — Q1–Q14 + A1 M-12 Phương án B + A2 TASK-627 PII `api_*_v` allowlist + A3 100% phạm vi gồm S-30 & infra** | 17 AC cập nhật; nguồn `AskUserQuestion` 2026-12-08/09/12 |
-| `SOL/ADR` | Chốt mô hình DB, Core-table access, credential, migration, protocol disposition, rule amendment, threat model, Q13/Q14 | **SOL 1.0 / ADR-001 0.9 / ADR-002 0.8 / ADR-003 1.2 — `REV-S21-001` 1.6 PASS** | M-12 B, TASK-625 B, TASK-627 10 contract views/PII, S-30, OBS-05/06; rule #24/§2.7 đã duyệt 2026-12-08 |
-| `DES` | Đủ contract DB/API/runtime để code; migration/rollback; backup/health Q13; tenant/security | **DES-ARCH 0.12 / DES-DB 0.12 / DES-API 1.4 / DES-UI 0.8 — Design ready READY (`REV-S21-001` 1.6 PASS)** | Đóng M-12 B, M-14, S-30, S-33..S-35, TASK-625/627 và hạ tầng 100%; 4 Low `S-36`..`S-39` đưa vào item |
-| `REV-S21-001` | Independent design/runtime review PASS/FAIL + evidence | **1.6 PASS (0 Critical/High/Medium; 4 Low `S-36`..`S-39`)** | Reviewer `sdlc-qa`; không thay QA sign-off (`TR-S21-001`) hoặc PM DoD |
-| Item files | Mỗi FEAT/TASK/REFACTOR/BUG có file riêng, dependency, severity, write scope | **Completed — 44 file** (4 FEAT, 35 TASK `596..630`, 3 REFACTOR, 2 BUG Resolved) | Mở rộng `TASK-628..630` cho 100% hạ tầng/runtime; `TASK-624` active To Do; `S-36`..`S-39` gắn vào `TASK-627/628` |
-| QA | Một TR canonical `TR-S21-001`, test cross-tenant/security/E2E, ảnh/log nhúng | **FAIL/Blocked — TR 1.4** | 420 lượt test lũy kế, 161 retest 1.4; BUG-326/327 Resolved; M-10/M-11 Pass; local V11 8/9; 7 AC Blocked (T21-08/11/15, DIRECT 9/9); QA không sign-off |
+| `RAW-S21-002` / `ANL-S21-002` / `BENCH-S21-002` | Chỉ thị người dùng 2026-12-14 (đảo Q6/Q7) được ghi nguyên văn, phân tích C1–C5/AC impact/threat delta/scale acceptance, desk benchmark | **Completed** | Nguyên văn + decode D1–D5; không thay đổi ý người dùng |
+| `CONF-S21-001` 1.4 | Scope/AC phần đảo ngược có nguồn người dùng; AC-S21-08/10/13 viết lại, AC-S21-18/19/20 mới; không hạ AC cũ | **Nguồn = chỉ thị người dùng 2026-12-14**; yêu cầu đóng Sprint 2026-12-15 ghi nhận tại `REV-S21-002` 5.0 §8 | `CONF` không tự chuyển Approved; PM không ký thay khách hàng |
+| `ADR-S21-004` 1.6 / `REV-S21-003` 1.5 | Chốt Entity/Repository typed (option b), zero-REST gRPC/Kafka, primary/replica fail-closed, scale-out; reviewer độc lập PASS | **PASS design-level — 0 Critical/High/Medium finding** (1.0/1.1 FAIL giữ lịch sử) | `ADR-S21-004` 1.6 (Draft/Proposed); `REV-S21-003` 1.5 PASS; rule #24/§2.7/§35 áp có nguồn/ngày/baseline |
+| `DES` | Đủ contract DB/API/runtime/UI để code | **DES-ARCH 0.17 / DES-DB 0.16 / DES-API 1.8 / DES-UI 0.9.1** | DES-UI N/A có lý do; B3 restoration + B4 token metadata ghi trong ADR 1.6/DES-API 1.8 |
+| Item files | Mỗi FEAT/TASK/REFACTOR/BUG có file riêng, dependency, severity, trạng thái hiện hành | **Completed — 68 file** (4 FEAT, 56 TASK `596…651`, 4 REFACTOR `7…10`, 4 BUG `326…329` Resolved); 0 Critical/High mở; `TASK-624` Low Deferred (owner/backlog Sprint 22) | 6 file `TASK-642/647/648/649/650/651` tạo bổ sung khi đối soát closure từ reservation + handoff/TR; không đổi ID lịch sử |
+| `TP-S21-001` / `TR-S21-001` | Test plan + **một** TR canonical, test theo luồng, ảnh/log nhúng | **TR-S21-001 3.0 PASS — QA sign-off** (19 AC Pass / 0 Fail / 0 Blocked / 1 N-A AC-S21-16); 0 Critical/High | `HANDOFF-S21-080`; evidence `S21-080_*`; 24 ảnh lịch sử 1.5/1.6 nhúng trong TR; reopen backend-only không UI mới |
+| Guides 3 bộ | User guide (kèm ảnh nếu UI), deployment guide, developer guide đồng bộ + rule | **User guide N/A có lý do** (DES-UI 0.9.1, không UI mới); deployment guide/runbook + developer guide + `create_new_plugin_guide` đồng bộ scope mở lại; `check-docs` 0 error | `TASK-613/614/638`; guide `sprint_21_plugin_db_direct_access_user_guide.md` ghi lý do N/A; 24 ảnh lịch sử trong TR |
+| `REV-S21-002` | PM DoD + closure + nghiệm thu khách hàng tách riêng | **CLOSED 5.0 — 2026-12-15**; nghiệm thu người dùng ghi nhận từ yêu cầu đóng Sprint; giới hạn scale/mTLS/O-R21-05 nêu rõ | `REV-S21-002` 5.0; `TR-S21-001` 3.0; work_log 2026-12-15 |
 
 ## 9. Danh mục ID và reservation
 
@@ -250,7 +249,10 @@ Khách hàng đọc 01–04 và 08–09. Developer đọc CONF, SOL/ADR, DES, it
 | HANDOFF-S21-001 | `01_raw_notes/02_HANDOFF-S21-001_sdlc_ba_work_order.md` | PM | Used |
 | ANL-S21-001 | `02_analysis/01_ANL-S21-001_plugin_direct_db_analysis.md` | BA | Used 0.1 |
 | BENCH-S21-001 | `03_benchmarks/01_BENCH-S21-001_plugin_direct_db_benchmarks.md` | BA | Used 0.1 |
-| CONF-S21-001 | `04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md` | BA + người dùng | Used 1.3 — Approved Q1–Q14 + A1 (M-12 B) + A2 (PII `api_*_v`) + A3 (100% gồm S-30 & infra) |
+| CONF-S21-001 | `04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md` | BA + người dùng | Used **1.4** — Reopened theo chỉ thị người dùng 2026-12-14 (đảo Q6/Q7; Q1–Q5/Q8–Q14/A1/A2/phần còn A3 giữ nguyên); không tự ký Approved |
+| RAW-S21-002 / ANL-S21-002 / BENCH-S21-002 | `01_raw_notes/03_…`, `02_analysis/02_…`, `03_benchmarks/02_…` | PM/BA | Used 0.1 — nguồn và phân tích scope mở lại |
+| ADR-S21-004 | `05_solutions/10_ADR-S21-004_rework_entity_repository_and_protocol.md` | Architect | Used **1.6** — Draft/Proposed; design-level qua `REV-S21-003` 1.5 PASS |
+| REV-S21-003 | `09_review/05_REV-S21-003_independent_design_recheck.md` | Reviewer `sdlc-qa` | Used **1.5** — PASS re-check option (b) full typed query (0 finding) |
 | HANDOFF-S21-002 | `05_solutions/00_HANDOFF-S21-002_sdlc_architect_work_order.md` | PM | Used 1.9 — Architect 0.6 delivered; S-23→005 |
 | HANDOFF-S21-003 | `09_review/00_HANDOFF-S21-003_independent_reviewer_0_5.md` | PM | Used 1.0 — completed; REV 1.2 FAIL |
 | HANDOFF-S21-004 | `05_solutions/05_HANDOFF-S21-004_architect_0_6_remediation.md` | PM | Used 1.2 — 0.6 delivered M-08/M-09 + S-24 |
@@ -259,11 +261,12 @@ Khách hàng đọc 01–04 và 08–09. Developer đọc CONF, SOL/ADR, DES, it
 | HANDOFF-S21-009 | `05_solutions/07_HANDOFF-S21-009_architect_0_8_s25_s26.md` | PM | Used 1.0 — Architect 0.8 đang chạy S-26/S-25 |
 | SOL-S21-001 | `05_solutions/01_SOL-S21-001_plugin_direct_db_solution.md` | Architect | Used **1.0** — Design ready (`REV 1.6` PASS); A1 M-12 B, A2 TASK-627, A3 100% + infra |
 | ADR-S21-001…003 | `05_solutions/02…04_ADR-S21-*` | Architect | Used ADR-001 **0.9** / ADR-002 **0.8** / ADR-003 **1.2** — Design ready (`REV 1.6` PASS) |
-| DES-ARCH/DB/API/UI-S21-001 | `06_designs/**` | Architect | Used DES-ARCH **0.12** / DES-DB **0.12** / DES-API **1.4** / DES-UI **0.8** — **Design ready READY** |
-| TP-S21-001 | [01_TP-S21-001_plugin_direct_db_qa_plan.md](./08_testing/01_TP-S21-001_plugin_direct_db_qa_plan.md) | QA | Used 1.0 — 7 flow/23 TC |
-| TR-S21-001 | [02_TR-S21-001_plugin_direct_db_qa.md](./08_testing/02_TR-S21-001_plugin_direct_db_qa.md) | QA | Used **1.6** — PASS sign-off; canonical duy nhất |
-| REV-S21-001 | [01_REV-S21-001_independent_design_review.md](./09_review/01_REV-S21-001_independent_design_review.md) | Reviewer `sdlc-qa` | Used **1.6** — **PASS** thiết kế 100% (0 Critical/High/Medium; 4 Low `S-36`..`S-39`) |
-| REV-S21-002 | [02_REV-S21-002_pm_dod_gate.md](./09_review/02_REV-S21-002_pm_dod_gate.md) | PM | Used **2.0** — **PASS**; Sprint 21 **DONE/CLOSED (technical)** 2026-12-14; 0 Critical/High |
+| DES-ARCH/DB/API/UI-S21-001 | `06_designs/**` | Architect | Used DES-ARCH **0.17** / DES-DB **0.16** / DES-API **1.8** / DES-UI **0.9.1** — Design ready READY (reviewer `REV-S21-003` 1.5 PASS) |
+| TP-S21-001 | [01_TP-S21-001_plugin_direct_db_qa_plan.md](./08_testing/01_TP-S21-001_plugin_direct_db_qa_plan.md) | QA | Used **1.1** — 17 TC mới AC-S21-18/19/20 |
+| TR-S21-001 | [02_TR-S21-001_plugin_direct_db_qa.md](./08_testing/02_TR-S21-001_plugin_direct_db_qa.md) | QA | Used **3.0** — PASS sign-off; canonical duy nhất; 19 AC Pass / 0 Fail / 1 N/A |
+| HANDOFF-S21-080 | [00_HANDOFF-S21-080_qa_signoff.md](./08_testing/00_HANDOFF-S21-080_qa_signoff.md) | QA → PM | Used 1.0 — output chốt TR 3.0 |
+| REV-S21-001 | [01_REV-S21-001_independent_design_review.md](./09_review/01_REV-S21-001_independent_design_review.md) | Reviewer `sdlc-qa` | Used **1.6** — PASS thiết kế scope cũ (lịch sử; scope mở lại dùng `REV-S21-003` 1.5) |
+| REV-S21-002 | [02_REV-S21-002_pm_dod_gate.md](./09_review/02_REV-S21-002_pm_dod_gate.md) | PM | Used **5.0** — **CLOSED** 2026-12-15; PM DoD PASS + nghiệm thu người dùng ghi nhận; 0 Critical/High |
 | HANDOFF-S21-023 | `07_items/00_HANDOFF-S21-023_architect_rev14_remediation.md` | PM | Used 1.0 — delivered DES 0.10/0.10/1.3 |
 | HANDOFF-S21-025 | `09_review/03_HANDOFF-S21-025_reviewer_des_0_10.md` | PM | Used 1.0 — delivered REV 1.5 FAIL |
 | HANDOFF-S21-026 | `07_items/00_HANDOFF-S21-026_cross_plugin_security_and_route_remediation.md` | PM | Used 1.0 — In Progress (M-10/M-11/M-13/S-33…S-35 + BUG-327) |
@@ -286,7 +289,7 @@ Mức cao nhất đã dùng trước Sprint 21: `FEAT-70`, `TASK-595`, `BUG-325`
 | `FEAT-71`…`FEAT-74` | (1) Plugin DB access runtime/connection contract; (2) Tenant/credential/RLS isolation; (3) Schema/migration ownership; (4) Protocol retirement/compat + rule/docs | **Created 4 file** — 2026-12-08 |
 | `TASK-596`…`TASK-630` | Task con theo từng FEAT, SDK/plugin migration, security hardening, Q13 proof gate/health, Q14 evidence, docs, DBA settings/provisioner bootstrap, form outbox/target consumer follow-up, DIRECT read/write/contract view PII migration, và hạ tầng/runtime 100% (`PgBouncer`/`MinIO`/`Vault`/`Replica`, plugin backup/health client & 3-container E2E, Prometheus/`PLATFORM_ACCESS`/schedulers) | **Created 35 file** — 2026-12-08/09/12 (mở rộng 628–630 cho phạm vi A3 100%) |
 | `REFACTOR-7`…`REFACTOR-9` | Refactor plugin data client/manifest/migration tooling | **Created 3 file** — 2026-12-08 |
-| `BUG-326`…`BUG-329` | Bug Sprint 21 | **Created 4 file** — BUG-326/327 Resolved; BUG-328/329 High (2026-12-14: document-template DIRECT RLS; V1.0.1 checksum upgrade block) đang Fixed — In Review |
+| `BUG-326`…`BUG-329` | Bug Sprint 21 | **Created 4 file** — BUG-326/327/328/329 đều **Resolved** (QA TR 1.6/3.0); 0 Critical/High mở |
 | `BUG-326`…`BUG-340` | Bug phát sinh trong Sprint 21 | **BUG-326 Resolved** (High, QA retest 32/32 PASS 2026-12-09); **BUG-327 Resolved** (High, QA retest 1.4 PASS); cấp tăng dần, không tái sử dụng |
 
 ### 9.3. Reservation mở lại 2026-12-14 (scope mới — chỉ thị người dùng)
@@ -295,10 +298,10 @@ Mức cao nhất đã dùng trước Sprint 21: `FEAT-70`, `TASK-595`, `BUG-325`
 
 | Dải | Mục đích (scope mở lại) | Trạng thái |
 | :--- | :--- | :--- |
-| `TASK-631`…`TASK-6xx` | Xóa REST cross-plugin + thay bằng gRPC/Kafka; chuyển data access sang Entity/Repository; primary/replica routing + read-after-write; scale-out proof; docs/guides | Reserved 2026-12-14 — chưa cấp |
-| `REFACTOR-10`…`REFACTOR-1x` | Refactor SDK data facade (bỏ `PluginSqlQuery`/string descriptor → typed repository), manifest schema bỏ khai báo table/field string | Reserved 2026-12-14 — chưa cấp |
-| `BUG-330`… | Bug phát sinh khi mở lại (nếu có) | Reserved 2026-12-14 — chưa cấp |
-| `ADR-S21-004` | ADR mới supersede ADR-003 phần protocol/rule + đảo Q6/Q7; entity/repository & primary/replica | Reserved 2026-12-14 — chưa tạo |
+| `TASK-631`…`TASK-651` | Xóa REST cross-plugin + thay bằng gRPC/Kafka; chuyển data access sang Entity/Repository; primary/replica routing + read-after-write; scale-out proof; docs/guides; blocker Medium; scale rounds 2–4 | **21 file Created + Done** (TR-S21-001 3.0 / REV-S21-002 5.0); 6 file `TASK-642/647/648/649/650/651` tạo bổ sung khi đối soát closure từ reservation + handoff/TR (ghi rõ trong file + reservation 0.2) |
+| `REFACTOR-10` | Refactor SDK data facade (bỏ `PluginSqlQuery`/string descriptor → typed repository), proto canonical | **Created + Done** (TR 3.0 / REV 5.0) |
+| `BUG-330`… | Bug phát sinh khi mở lại (nếu có) | Reserved 2026-12-14 — **không phát sinh bug mới** (TR 3.0: 0 Critical/High; BUG-326…329 Resolved) |
+| `ADR-S21-004` | ADR mới supersede ADR-003 phần protocol/rule + đảo Q6/Q7; entity/repository & primary/replica | **Created 1.6** — Draft/Proposed; design-level `REV-S21-003` 1.5 PASS |
 
 Không tái sử dụng ID của Sprint 19/20 hoặc của scope cũ đã supersede. Không tạo TR thứ hai; `TR-S21-001` là canonical duy nhất (tăng version khi retest).
 
@@ -549,13 +552,15 @@ Owner: `sdlc-developer`; item `TASK-623`; logs `S21-037_00/01/02`. Không thay Q
 
 ## 12. Việc tiếp theo
 
-1. Người dùng đã chốt **Q1–Q14**; `CONF-S21-001` 1.1 **Scope Approved**; Q13 residual risk accepted.
-2. Architect đã bàn giao **0.5** sửa M-06/M-07 + rà S-11…S-22; PM đã lập [HANDOFF-S21-003](./09_review/00_HANDOFF-S21-003_independent_reviewer_0_5.md) giao reviewer độc lập re-check.
-3. Reviewer `sdlc-qa` đang hoàn tất `REV-S21-001` 1.2 trên PostgreSQL 16.16; evidence M-06 production restore **FAIL** (object owner `prs_*`, `--clean` fail với contract view).
-4. PM giao Architect **0.6** theo [HANDOFF-S21-004](./05_solutions/05_HANDOFF-S21-004_architect_0_6_remediation.md) sửa `--role=<schema>_owner`, preflight owner/`CREATE`/`CONNECT`, drop/reprovision contract view; sau đó reviewer re-check 0.6.
-5. Chỉ khi reviewer re-check **PASS** + PM gate mới tuyên bố **Design ready**; trước đó **không** cấp item/code.
-6. Sau Design ready mới cấp item `FEAT-71…74`/`TASK-596…620` và `REFACTOR-7…9`; hiện **chưa tạo item/code**.
-7. QA lập `TP-S21-001` và một `TR-S21-001` canonical theo Q14; chỉ đóng Sprint khi 0 `Critical`/`High`, có TR/evidence đầy đủ và nghiệm thu khách hàng.
+**Sprint 21 đã CLOSED ngày 2026-12-15** (QA `TR-S21-001` 3.0 PASS sign-off; PM `REV-S21-002` 5.0; nghiệm thu người dùng ghi nhận từ yêu cầu "đóng sprint 21 đi nhé"). Không còn việc mở trong scope Sprint 21.
+
+| Hạng mục | Trạng thái / owner / đích |
+| :--- | :--- |
+| Câu trả lời "auto scale nổi không?" | **KHÔNG** trên host đơn 8-vCPU; blocker+owner: SRE tách host/JVM/client/replica, Architect giữ fail-closed lag, PM/khách hàng chốt ngưỡng O-R21-05; theo dõi ở backlog hạ tầng |
+| B4 gRPC transport | Service-token `x-service-token` fail-closed 2 chiều trên plaintext; **KHÔNG mTLS** — backlog hạ tầng owner PM/SRE; production phải set 3 env cùng secret |
+| Residual vận hành/ghi nhận | OBS-01…OBS-13/D-16 trong `TR-S21-001` 3.0 §6.2/§8.0b; owner Developer/Frontend/Architect/SRE; đích backlog Sprint 22 |
+| `TASK-624` (Low) | Deferred — model/UI PENDING đã build PASS nhưng chưa Dual-Mode Browser QA (Sprint 21 không UI, AC-S21-16 N/A); owner `sdlc-developer`/Frontend; đích backlog Sprint 22 |
+| Lịch sử/ID | Giữ nguyên toàn bộ ID/filename/tên lịch sử; không tạo TR thứ hai; `TR-S21-001` vẫn là canonical duy nhất |
 
 ## 13. Lịch sử
 
@@ -596,3 +601,6 @@ Owner: `sdlc-developer`; item `TASK-623`; logs `S21-037_00/01/02`. Không thay Q
 | 1.23 | 2026-12-14 | **Wave 4–5 + hotfix:** `W4-A` 159/159 PASS; `W4-B` SDK 58/58 + Q13 PASS nhưng T21-11 FAIL; `W5-A` mode 9/9 (36/36) + DIRECT runtime 9/9 pool + regression 65/65 + retirement switch, phát hiện bundle trùng route (D-20) và document-template RLS 0 row (BUG-328); `W5-B` guides In Review; **D-20** plugin-scoped legacy path + bundle BUILD SUCCESS (`S21-036`); **D-21** inbox system columns + Core `forwardLegacyEntityWrite`, plugin 76/76 + Core targeted 15/15 + **T21 3-container PASS** (`S21-037`); **BUG-328** migration `V1.0.2` + test 16/16 (`S21-038`); QA retest **TR-S21-001 1.5 FAIL/Blocked**: 14 AC Pass/1 Fail (AC-S21-06)/1 Blocked (AC-S21-13)/1 N/A, 427 test PASS, Q13+T21 PASS, browser 11 ảnh 0 console.error — **BUG-329 High** (V1.0.1 checksum drift chặn upgrade); PM mở HANDOFF-S21-039 (W9) revert V1.0.1 + quyền tối thiểu + test upgrade/fresh; chưa đóng Sprint | `TR-S21-001` 1.5; `BUG-329`/`BUG-328`; `HANDOFF-S21-033/034/035/038/039`; `S21-034/036/037/038`; `check-docs` 0 error |
 | 1.24 | 2026-12-14 | **QA TR-S21-001 1.6 PASS sign-off; PM DoD REV-S21-002 2.0 PASS — Sprint 21 DONE/CLOSED (technical):** W9 fix BUG-329 (V1.0.1 `28ef…`, Core `V11.0.5` grant `SELECT(id)`, upgrade/fresh PASS); QA retest 16 AC Pass/0 Fail/0 Blocked/1 N/A, 57 test + 427 test 1.5 + T21/Q13 PASS, browser 11 ảnh 0 console.error, BUG-328/329 Resolved; 0 Critical/High; residual OBS-01…09/D-16 backlog Sprint 22; commit/push/PR theo chỉ thị người dùng | `TR-S21-001` 1.6; `REV-S21-002` 2.0; `BUG-328/329`; `S21-039_00`, `S21-040_*`; `check-docs` 0 error |
 | 1.25 | 2026-12-14 | **REOPEN FULL REWORK theo chỉ thị mới của người dùng (hủy Sprint 22):** đảo Q6 (Entity/Repository, bỏ string table/column) & Q7 (cross-plugin data gRPC/Kafka, xóa hết REST), supersede rule #24/§2.7, yêu cầu bằng chứng auto-scale. Thêm §0; reserve `TASK-631+`/`REFACTOR-10+`/`BUG-330+`/`ADR-S21-004`; gate cũ chỉ giữ làm lịch sử. Không commit/push/PR | Chỉ thị trực tiếp người dùng phiên chính 2026-12-14 (nguyên văn tại §0); PM ghi nhận, không tự ký thay khách hàng |
+| 1.26 | 2026-12-15 | **QA `TR-S21-001` 3.0 PASS sign-off** (19 AC Pass/0 Fail/0 Blocked/1 N/A; AC-S21-19 PASS typed 9/9 + live PU PoC; AC-S21-20 KHÔNG-answer; 0 Critical/High); `ADR-S21-004` 1.6; `REV-S21-003` 1.5 PASS; cập nhật bảng artifact scope mở lại, `TR` 3.0, `TP` 1.1 | `TR-S21-001` 3.0; `HANDOFF-S21-080`; `REV-S21-003` 1.5; evidence `S21-080_*` |
+| 1.27 | 2026-12-15 | **PM DoD `REV-S21-002` 4.0 PASS (technical)** — `DONE/CLOSED (technical)`, 0 Critical/High, B1–B6 đóng, REST=0/string=0; cập nhật §7/§8 gate scope mở lại; khách hàng nghiệm thu Pending | `REV-S21-002` 4.0; `TR-S21-001` 3.0; work_log 2026-12-15 |
+| 1.28 | 2026-12-15 | **FINAL CLOSURE — Sprint 21 CLOSED 2026-12-15**: ghi nhận nghiệm thu người dùng từ yêu cầu trực tiếp phiên chính 2026-12-15 ("đóng sprint 21 đi nhé"); `REV-S21-002` 5.0; đối soát 68 item file (Done/Resolved/Deferred, 0 High mở; 6 file TASK-642/647/648/649/650/651 tạo bổ sung từ reservation + handoff/TR); cập nhật §7/§8/§9/§12, task board, work log, changelog, docs README, Developer Reading Guide; `check-docs` 0 error; không commit/push/PR/tag/release | Yêu cầu người dùng 2026-12-15; `TR-S21-001` 3.0; `REV-S21-002` 5.0; `check-docs` |

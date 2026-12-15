@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-633 / Task / Sprint 21 (mở lại 2026-12-14) |
-| Trạng thái / phiên bản / severity | **To Do 0.1 / High** |
+| Trạng thái / phiên bản / severity | **Done 1.0 / High (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED)** — ghi primary/đọc replica, RYW, fail-closed lag/lỗi; HANDOFF-S21-047/075; replica 4/4 PASS; AC-S21-10 Pass |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` + `sdlc-pm` |
 | Đầu vào | `CONF-S21-001` 1.4 (AC-S21-10); `ADR-S21-004` 1.2 §7.1.1; `ADR-S21-002` 1.0 §2.8.1; `DES-DB` 0.14 §17.2; `DES-API` 1.7 §20.4 |
 | depends_on / blocks | Design ready PASS / blocks QA AC-S21-10 |

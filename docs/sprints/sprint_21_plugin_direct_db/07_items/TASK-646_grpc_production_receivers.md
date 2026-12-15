@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-646 / Task / Sprint 21 (mở lại 2026-12-14) |
-| Trạng thái / phiên bản / severity | **To Do 0.1 / High (B1+B2 — chặn DoD)** |
+| Trạng thái / phiên bản / severity | **Done 1.0 / High (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED)** — production gRPC receivers document-template verify + in-app-notification onboarding; HANDOFF-S21-066; B1/B2 Closed (6/6 test); AC-S21-13 Pass |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` + `sdlc-pm` |
 | Đầu vào | `TR-S21-001` 2.0 §6.0 blocker B1/B2; `HANDOFF-S21-064` blocker #1/#2; `cross_plugin_v1.proto` (canonical, service/rpc đã có), `TASK-643` (POM Panache config đã thêm), AGENTS.md #24 |
 | depends_on / blocks | `TASK-643/640/645` / blocks DoD (0 Critical/High), runtime end-to-end |

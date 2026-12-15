@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | BUG-329 / Bug / Sprint 21 (`sprint_21_plugin_direct_db`) — **ID do QA đề xuất, PM cấp/chốt** (tiếp theo sau BUG-328) |
-| Severity / trạng thái | **High** / **Resolved (QA TR-S21-001 1.6 PASS 2026-12-14)** — W9 (HANDOFF-S21-039) 2026-12-14: V1.0.1 revert đúng checksum `28ef…`, Core V11.0.5 grant cột `id`, test PostgreSQL thật fresh install + upgrade PASS; chờ QA retest `TR-S21-001` |
+| Severity / trạng thái | **High** / **Resolved (QA TR-S21-001 1.6 PASS 2026-12-14; giữ qua TR 3.0 / REV 5.0 CLOSED)** — V1.0.1 checksum 28ef… đúng, Core V11.0.5 grant cột id; fresh install + upgrade PASS |
 | Owner / phát hiện | `sdlc-developer` (W8 document-template migration) + PM / `sdlc-qa` retest HANDOFF-S21-035 |
 | Môi trường / baseline | Nhánh `feat/sprint-21-plugin-direct-db`, commit `bd8b9f4b` + working tree chưa commit; PostgreSQL 16.16 thật (`openerp-postgres-primary`); Core build `src/backend/target/quarkus-app`; DB clone disposable `openerp_qa_s21_15_upgrade` (clone từ `openerp_s21v11r2`, kế thừa `tenant_815326cf_document_template.plugin_schema_history`) |
 | Liên quan | BUG-328, AC-S21-06, AC-S21-13, TASK-611/625; `plugins/document-template/migrations/V1.0.1__system_seeded_templates.sql`; `plugins/document-template/plugin.json`; `PluginMigrationExecutor`/`PluginSchemaBootstrap` |

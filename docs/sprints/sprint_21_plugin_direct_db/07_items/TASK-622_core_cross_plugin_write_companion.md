@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-622 / Task / Sprint 21 (`sprint_21_plugin_direct_db`) |
-| Severity / trạng thái | **High** / **Done (QA TR-S21-001 1.6 PASS 2026-12-14; PM DoD REV-S21-002 2.0)** — Hoàn tất phần bổ sung `CONF-S21-001` 1.3 (M-12 Phương án B + startup budget check + `CrossPluginWriteOpsReplayService` + `PlatformCrossPluginWriteReplayResource`, S-33 fail-closed TTL 30..60s, S-34/S-35 giữ nguyên & kiểm chứng, OBS-05 `CrossPluginWritePayloadKey`, OBS-07 isolated Kafka topics); Core + Runtime + Manifest suite **85/85 PASS** (trong tổng lượt chạy W2-A 128/128 PASS) trên PostgreSQL 16/Redis/Kafka thật; còn E2E 3-container (`TASK-629`) & QA retest `TR-S21-001` |
+| Severity / trạng thái | **High** / **Done (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED 2026-12-15)** — Core cross-plugin write companion; AC-S21-13 Pass (A1 M-12 B) |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-pm` + QA/reviewer độc lập |
 | Cập nhật / input version | 2026-12-12 / TASK-622 **0.8**; [CONF-S21-001](../04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) **1.3**; [HANDOFF-S21-031](00_HANDOFF-S21-031_stage07_wave2.md) **1.0** (W2-A); [TASK-621](TASK-621_form_plugin_outbox_producer_target_consumer.md) 0.7; [DES-ARCH](../06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) 0.12 §11/§13.3/§16; [DES-API](../06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md) 1.4 §3.1–3.4; [DES-DB](../06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md) 0.12 §10.6; [REV-S21-001](../09_review/01_REV-S21-001_independent_design_review.md) **1.6** |
 | depends_on / blocks / parent | TASK-610, TASK-621 / TASK-621 producer, TASK-623, AC-S21-13 / FEAT-74 |

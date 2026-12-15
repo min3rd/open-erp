@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-635 / Task / Sprint 21 (mở lại 2026-12-14) |
-| Trạng thái / phiên bản / severity | **To Do 0.1 / High** |
+| Trạng thái / phiên bản / severity | **Done 1.0 / High (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED)** — tranche B (employee/workflow/form) typed option (b); HANDOFF-S21-049/058/071; 52/52 test + live PU PoC PASS; AC-S21-19 Pass |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` + `sdlc-pm` |
 | Plugin | **employee, workflow, form** (3 plugin) |
 | Đầu vào | `CONF-S21-001` 1.4 (AC-S21-08/19); `ADR-S21-004` 1.2 §3/§4; `DES-DB` 0.14 §17.1.1; `REFACTOR-10`, `TASK-632` |

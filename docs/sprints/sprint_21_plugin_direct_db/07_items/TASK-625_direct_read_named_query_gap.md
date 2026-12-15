@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-625 / Task / Sprint 21 (`sprint_21_plugin_direct_db`) |
-| Severity / trạng thái | **High** / **Done (QA TR-S21-001 1.6 PASS 2026-12-14; PM DoD REV-S21-002 2.0)** — **Part 1 (SDK Facade — W1-A) PASS 46/46**, **Part 2 (Tranche T1: `catalog`, `organization`, `in-app-notification` — W2-B) PASS 36/36**, **Part 3 (Tranche T2: `employee`, `workflow`, `form` — W3-B) PASS 81/81** & **Part 4 (Tranche T3: `attendance`, `document-template`, `office-webapp` — W4-A) PASS 159/159 trên PostgreSQL 16 thật**; **9/9 plugin DIRECT read migration hoàn tất, `LEGACY_NAMED_QUERY_CALL_SITES=0`**, chờ QA trên `TR-S21-001` |
+| Severity / trạng thái | **High** / **Done (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED 2026-12-15)** — đọc DIRECT named-query → Entity/Repository typed cho 9/9 plugin (giai đoạn 1–4); AC-S21-08/19 Pass; grep string-based 0 |
 | Owner/agent / reviewer | `sdlc-architect` (quyết định hướng) → `sdlc-developer` / `sdlc-qa` |
 | Cập nhật / input version | 2026-12-14 (T3/W4-A) / CONF **1.3**; SOL 1.0; DES-ARCH **0.12** §17; DES-DB **0.12** §7.4/§7.7; DES-API 1.4; TASK-599/600; HANDOFF-S21-021; HANDOFF-S21-027; HANDOFF-S21-028; HANDOFF-S21-030; HANDOFF-S21-031; HANDOFF-S21-032; HANDOFF-S21-033 |
 | depends_on / blocks / parent | TASK-599, TASK-600, TASK-603 / TASK-611, TASK-612, AC-S21-13 / FEAT-71 |

@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-644 / Task / Sprint 21 (mở lại 2026-12-14) |
-| Trạng thái / phiên bản / severity | **To Do 0.1 / High** |
+| Trạng thái / phiên bản / severity | **Done 1.0 / High (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED)** — wire DispatchTransport → gRPC Dispatch; HANDOFF-S21-062/066; AC-S21-13 Pass |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` + `sdlc-pm` |
 | Đầu vào | `TASK-641` handoff blocker #2; PM integration test log `/tmp/pm_saas_dispatch_test.log` (FAIL `businessRejectionIsTerminal:128`); `cross_plugin_v1.proto` (canonical), `TASK-640` gRPC stubs, `ADR-S21-004` 1.4 §4.2, AGENTS.md #24 |
 | depends_on / blocks | `TASK-640`, `TASK-641` / blocks backend test PASS, QA, DoD |

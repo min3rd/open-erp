@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-640 / Task / Sprint 21 (mở lại 2026-12-14) |
-| Trạng thái / phiên bản / severity | **To Do 0.1 / High** |
+| Trạng thái / phiên bản / severity | **Done 1.0 / High (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED)** — xoá proto trùng + consumer dùng cross_plugin_v1.proto; HANDOFF-S21-060; AC-S21-18/19 Pass |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` + `sdlc-pm` |
 | Đầu vào | `REFACTOR-10` handoff 1.0 (2 proto trùng ngoài write scope SDK); `TASK-631` handoff gap #1 (backend `pom.xml` chưa có dependency `plugin-sdk` → adapter là stub transport-agnostic); `ADR-S21-004` 1.2 §4.4; `DES-API` 1.7 §20.1; `REV-S21-003` 1.2 (F-02 proto 1 file canonical) |
 | depends_on / blocks | `REFACTOR-10` (proto canonical), `TASK-631` (consumer backend) / blocks QA AC-S21-18/19, `TASK-639` |

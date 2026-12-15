@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-643 / Task / Sprint 21 (mở lại 2026-12-14) |
-| Trạng thái / phiên bản / severity | **To Do 0.1 / High** |
+| Trạng thái / phiên bản / severity | **Done 1.0 / High (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED)** — artifact plugin-persistence-spi + 9 POM Panache/PU config + PoC compile; HANDOFF-S21-069; AC-S21-19 Pass |
 | Owner / reviewer | `sdlc-developer` / `sdlc-architect` + `sdlc-qa` + `sdlc-pm` |
 | Đầu vào | `ADR-S21-004` **1.3** §14.1.3/§14.1.4 (`plugin-persistence-spi`, POM deps, 6 bước), `REV-S21-003` 1.3 PASS, `DES-DB` 0.15 §17.1.2, `DES-ARCH` 0.16 §19.2.1, `TASK-632` handoff (resolver classes), `HANDOFF-S21-069` |
 | depends_on / blocks | `TASK-632` (resolver), Design ready 1.3 / blocks re-issue `TASK-634/635/636` |

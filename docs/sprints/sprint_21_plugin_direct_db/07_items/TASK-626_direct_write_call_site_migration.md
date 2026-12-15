@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-626 / Task / Sprint 21 (`sprint_21_plugin_direct_db`) |
-| Severity / trạng thái | **High** / **Done (QA TR-S21-001 1.6 PASS 2026-12-14; PM DoD REV-S21-002 2.0)** — **Tranche T1 (`catalog`, `organization`, `in-app-notification` — W2-B) PASS 36/36**, **Tranche T2 (`employee`, `workflow`, `form` — W3-B) PASS 81/81** & **Tranche T3 (`attendance`, `document-template`, `office-webapp` — W4-A) PASS 159/159 trên PostgreSQL 16 thật**; **9/9 plugin write migration hoàn tất, `LEGACY_NAMED_QUERY_CALL_SITES=0`**, chờ QA trên `TR-S21-001` |
+| Severity / trạng thái | **High** / **Done (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED 2026-12-15)** — ghi DIRECT call-site migration 9/9 plugin; AC-S21-08/19 Pass; grep string-based 0 |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-qa`; phụ thuộc TASK-625 SDK facade |
 | Cập nhật / input version | 2026-12-14 (T3/W4-A) / CONF 1.3; SOL 1.0 §8.4; DES-ARCH 0.12 §17; TASK-625 0.7; HANDOFF-S21-027; HANDOFF-S21-028; HANDOFF-S21-031; HANDOFF-S21-032; HANDOFF-S21-033 |
 | depends_on / blocks / parent | TASK-625, TASK-599/600 / TASK-611 DIRECT production, AC-S21-13 / FEAT-71 |
