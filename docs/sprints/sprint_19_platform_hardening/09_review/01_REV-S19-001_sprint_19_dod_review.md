@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | REV-S19-001 / Sprint review & DoD / Sprint 19 (`sprint_19_platform_hardening`) |
-| Trạng thái | **PASS — PM DoD ĐẠT kỹ thuật; customer acceptance Pending (1.5, 2026-12-07)** |
-| Người quyết định | PM Agent (DoD gate); QA/QC `TR-S19-001` 1.7 PASS; Chủ dự án (customer acceptance — Pending) |
-| Baseline | `develop` commit `e6be3e9d` + working tree Sprint 19 chưa commit; full suite `openerp_test` reset **323/0/0/0** (1.7, 15m39s); gateway module **7/7**; build **11/11**; probe upgrade `openerp_test_upgradefix`; OTel Docker local (không kind); không commit/push |
+| Trạng thái | **CLOSED — PM DoD ĐẠT + nghiệm thu người dùng ghi nhận; Sprint 19 CLOSED (1.6, 2026-12-15)** |
+| Người quyết định | PM Agent (DoD gate); QA/QC `TR-S19-001` 1.7 PASS; Chủ dự án (nghiệm thu ghi nhận từ yêu cầu trực tiếp phiên chính 2026-12-15 — PM ghi nhận, không tự ký thay) |
+| Baseline | `develop` commit `e6be3e9d` + working tree Sprint 19 chưa commit (tại 1.5); code Sprint 19 đã commit tại `8281238e` "feat(platform-hardening): implement Sprint 19 G1-G8" — đã xác minh là ancestor của cả `origin/develop` và HEAD closure 2026-12-15. Closure baseline HEAD `87fb8bf1`. Full suite `openerp_test` reset **323/0/0/0** (1.7, 15m39s); gateway module **7/7**; build **11/11**; probe upgrade `openerp_test_upgradefix`; OTel Docker local (không kind) |
 | Bằng chứng | [TR-S19-001 1.7](../08_testing/02_TR-S19-001_platform_hardening_qa.md) — một TR canonical, 18 ảnh mới Hình 33–50 nhúng; `s19-tr17-qa-full-suite-20261207-1402.log`; `s19-tr17-qa-gateway-suite-rerun-20261207-1402.log`; `s19-tr17-qa-gateway-suite-20261207-134831.log` (lịch sử 7/1); `s19-tr17-qa-ac19-lightdom-20261207-1410.log`; `s19-tr17-qa-ac21-route-change-20261207-1420.log`; `s19-tr17-qa-ac28-office-test-20261207-1412.log`; `s19-tr17-qa-ac28-pdf-e2e-20261207-1415.log`; `s19-ac24-verification-summary-20261207-130829.log`; `s19-tr17-qa-strict-id-20261207-1425.log`; `s19-tr17-qa-dom-web-rerun-20261207-1432.log`; `s19-tr17-qa-dom-mobile-20261207-1402.log`; `trace-spans-web-core.json`/`.log`; `s19-tr15-otel-kafka-tenant-20261207-044053.json`/`.log`; `s19-tr13-g3-gateway-failover-manual-20261207-070744.log`; [TP-S19-001](../08_testing/01_TP-S19-001_platform_hardening_test_plan.md) |
 | Gate scope | `CONF-S19-001` **Owner-directed implementation**, không phải chữ ký khách hàng |
 | Gate design | `SOL/ADR/DES` + `IMP-S19-001` 1.0 **Implementation Baseline (Self-reviewed)**; reviewer độc lập Pending |
@@ -50,7 +50,7 @@ Sprint 19 đã triển khai và kiểm chứng 8 nhóm G1–G8 trong working tre
 | Frontend build + dual-mode browser | **ĐẠT** — 11/11 build; harness 12/12; login 6/6; catalog 2/2; route-change 2/2; PDF 8/8; DOM 8+3 màn 0 trùng |
 | K8s/OCI smoke + failover | **ĐẠT (kind single-node)** — 2 replica, kill pod thật, FAILOVER_PASS; OCI local PASS |
 | Tài liệu User/Deployment/Developer | **ĐẠT một phần** — deployment guide cập nhật failover/OTel build-time/RLS V10.2.1; platform hardening không có tính năng người dùng mới nên user guide N/A; catalog/PDF dùng guide Sprint 05/12 |
-| Customer acceptance | **PENDING** — không có chữ ký; PM không ký thay |
+| Customer acceptance | **GHI NHẬN cho đóng Sprint (1.6, 2026-12-15)** — nguồn: yêu cầu trực tiếp của Chủ dự án phiên chính ngày 2026-12-15 (*"hoàn thành sprint 19 đi nhé và tạo PR đóng sprint đi"*, chuyển tiếp qua điều phối); PM ghi nhận là owner-directed acceptance cho phần còn treo, **không tự ký thay khách hàng** |
 
 ## 3. Bug/backlog sau close-out
 
@@ -67,17 +67,31 @@ Sprint 19 đã triển khai và kiểm chứng 8 nhóm G1–G8 trong working tre
 
 ## 4. Điều kiện chuyển sang nghiệm thu khách hàng
 
-1. Chủ dự án đọc TR 1.7 + REV 1.5 và chấp thuận backlog còn lại: `TASK-560` dashboard/staging restore.
-2. Chốt kế hoạch Sprint 20 cho `TASK-560` và các hạng mục hardening ngoài phạm vi.
-3. Không cần chữ ký giả; nếu chưa có, Sprint vẫn ở trạng thái **technical close-out, customer acceptance Pending**.
+1. ~~Chủ dự án đọc TR 1.7 + REV 1.5 và chấp thuận backlog còn lại: `TASK-560` dashboard/staging restore.~~ **Đã đáp ứng 2026-12-15** — Chủ dự án ra yêu cầu trực tiếp trong phiên chính: *"hoàn thành sprint 19 đi nhé và tạo PR đóng sprint đi"*; PM ghi nhận là owner-directed acceptance cho scope `CONF-S19-001` đã triển khai, không tự ký thay khách hàng.
+2. ~~Chốt kế hoạch Sprint 20 cho `TASK-560` và các hạng mục hardening ngoài phạm vi.~~ **Đã đáp ứng** — Sprint 20 đã đóng; `TASK-560` (dashboard/staging restore production) được `REV-S20-001` ghi nhận là carry-over ngoài phạm vi local D3, giữ nguyên ID/file tại Sprint 19, owner `sdlc-developer`/sprint hardening tương lai — backlog có owner và đích rõ, không phải lỗi sản phẩm mở.
+3. Không cần chữ ký giả; nghiệm thu được ghi nhận trung thực theo nguồn yêu cầu trực tiếp nêu trên (cùng pattern đã dùng khi đóng Sprint 21 ngày 2026-12-15).
 
 ## 5. Kết luận
 
-Sprint 19 **đạt DoD kỹ thuật** với **0 Critical/High/Medium/Low mở**, **32/32 AC Pass** và đầy đủ evidence; G1–G8 đã đóng, gồm G3 proto compatibility, G5 route/data rollback, G6 route-change/Node/CI, G7 PDF progress/cancel, stable ID (BUG-306) và G8 OTel full-chain Web→Core→plugin→gRPC gateway→PostgreSQL/Redis + Kafka tenant. `TASK-560` dashboard/staging restore là backlog Sprint 20, không phải lỗi sản phẩm. **Chưa phải nghiệm thu khách hàng**. Không commit/push trong phiên này. Các giới hạn kỹ thuật được ghi trung thực trong TR 1.7: AC-S19-12 legacy binary mô phỏng in-process, AC-S19-24 CI template chưa chạy GitHub Actions thật và npm audit còn advisory upstream, AC-S19-28 progress decrypt phản ánh upload bytes (server compute không stream), browser không có OTel SDK, Kafka producer parent synthetic, consumer in-process, OTel bật lúc build, catalog container alias.
+Sprint 19 **đạt DoD kỹ thuật** với **0 Critical/High/Medium/Low mở**, **32/32 AC Pass** và đầy đủ evidence; G1–G8 đã đóng, gồm G3 proto compatibility, G5 route/data rollback, G6 route-change/Node/CI, G7 PDF progress/cancel, stable ID (BUG-306) và G8 OTel full-chain Web→Core→plugin→gRPC gateway→PostgreSQL/Redis + Kafka tenant. `TASK-560` dashboard/staging restore là backlog Sprint 20 (carry-over đã ghi tại `REV-S20-001`, owner/đích rõ), không phải lỗi sản phẩm. Kết luận 1.5 ghi *"Chưa phải nghiệm thu khách hàng; không commit/push trong phiên này"* — tại 1.6 (2026-12-15), nghiệm thu người dùng đã được ghi nhận từ yêu cầu trực tiếp của Chủ dự án (xem §6) và code Sprint 19 đã commit tại `8281238e`, có mặt trong `origin/develop`. Các giới hạn kỹ thuật được ghi trung thực trong TR 1.7: AC-S19-12 legacy binary mô phỏng in-process, AC-S19-24 CI template chưa chạy GitHub Actions thật và npm audit còn advisory upstream, AC-S19-28 progress decrypt phản ánh upload bytes (server compute không stream), browser không có OTel SDK, Kafka producer parent synthetic, consumer in-process, OTel bật lúc build, catalog container alias.
 
-## 6. Lịch sử phiên bản
+## 6. Closure — Sprint 19 CLOSED (1.6, 2026-12-15)
+
+- **Nguồn đóng:** yêu cầu trực tiếp của Chủ dự án (người dùng phiên chính) ngày 2026-12-15: *"hoàn thành sprint 19 đi nhé và tạo PR đóng sprint đi"*, chuyển tiếp qua điều phối. PM ghi nhận đây là owner-directed acceptance cho phần còn treo (customer acceptance + closure); **PM không tự ký thay khách hàng** — cùng pattern đã dùng khi đóng Sprint 21 cùng ngày 2026-12-15.
+- **Đối soát trước khi đóng (PM, 2026-12-15):**
+  - Một TR canonical duy nhất `TR-S19-001` 1.7 **PASS sign-off**, 32/32 AC Pass, ảnh nghiệm thu nhúng trong report (Hình 33–50 cho 1.7); không có TR thứ hai trong `08_testing/`.
+  - 0 item `Critical`/`High` mở; `BUG-301`…`BUG-310` đều **Resolved (QA retest)**; 36 FEAT/TASK/REFACTOR + BUG item có file riêng tại `07_items/`, trạng thái `Done (QA)`/`Resolved`.
+  - `TASK-560` (Medium) là backlog carry-over có owner (`sdlc-developer`) và đích (sprint hardening tương lai, đã ghi tại `REV-S20-001` §backlog) — lý do: dashboard/restore staging production ngoài phạm vi local D3 của Sprint 20.
+  - Code Sprint 19 đã commit tại `8281238e` ("feat(platform-hardening): implement Sprint 19 G1-G8"), xác minh là ancestor của `origin/develop` và HEAD closure — closure này là **docs-only**, không đổi code.
+  - Bộ tài liệu: Deployment Guide cập nhật failover/OTel build-time/RLS `V10.2.1`; User Guide **N/A có lý do** (platform hardening không có tính năng người dùng mới; catalog/PDF dùng guide Sprint 05/12); Developer Guide dùng [Developer Reading Guide](../../../08_developer_guides/00_READING_GUIDE.md) + item pack Sprint 19.
+- **Kết quả gate:** Customer acceptance **GHI NHẬN** (nguồn yêu cầu trực tiếp 2026-12-15, không phải chữ ký độc lập); Closure **CLOSED 2026-12-15**; baseline closure HEAD `87fb8bf1`, branch `docs/sprint-19-closure`, PR stacked lên `feat/sprint-21-plugin-direct-db` (PR #172 chưa merge tại thời điểm tạo; sau khi #172 merge, base tự retarget sang `develop`).
+- **Giới hạn giữ nguyên từ 1.5/trễ hơn trong TR 1.7:** legacy binary mô phỏng in-process (AC-S19-12); CI template chưa chạy GitHub Actions thật + npm audit advisory upstream (AC-S19-24); progress decrypt phản ánh upload bytes, browser chưa có OTel SDK, Kafka producer parent synthetic, OTel bật lúc build (TR 1.7); `TASK-560` backlog có owner.
+- PM chỉ thực hiện verification/đối soát trong closure này (Self-reviewed đúng thực tế); không có reviewer/QA độc lập mới.
+
+## 7. Lịch sử phiên bản
 
 | Version | Ngày | Người | Kết quả |
 | :--- | :--- | :--- | :--- |
 | 1.4 | 2026-12-07 | PM | **PASS kỹ thuật** — TR 1.6; full suite 323/0/0/0; G1–G8 PASS trừ các AC Partial 1.6; customer acceptance Pending |
 | 1.5 | 2026-12-07 | PM | **PASS kỹ thuật** — TR 1.7; 32/32 AC Pass; full suite 323/0/0/0 (15m39s); gateway 7/7; build 11/11; strict ID 1.398/0; DOM 8+3 0 trùng; 0 bug mở; customer acceptance Pending |
+| 1.6 | 2026-12-15 | PM | **CLOSED** — đối soát lại toàn pack (1 TR canonical 1.7 PASS; 0 Critical/High/Medium/Low mở; TASK-560 backlog có owner/đích); xác minh code Sprint 19 đã commit `8281238e` trong `origin/develop`; ghi nhận nghiệm thu người dùng từ yêu cầu trực tiếp phiên chính 2026-12-15 (*"hoàn thành sprint 19 đi nhé và tạo PR đóng sprint đi"*), không tự ký thay khách hàng; closure docs-only, baseline HEAD `87fb8bf1` branch `docs/sprint-19-closure` |

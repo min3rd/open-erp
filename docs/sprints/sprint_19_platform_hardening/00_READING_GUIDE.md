@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | READ-S19-001 / Reading guide / Sprint 19 |
-| Trạng thái / phiên bản / cập nhật | Close-out kỹ thuật — Owner-directed / 1.7 / 2026-12-07 (QA TR 1.7 PASS, 32/32 AC Pass, 0 Critical/High/Medium/Low mở; PM DoD `REV-S19-001` 1.5 ĐẠT kỹ thuật; 5 AC Partial 1.6 đã đóng: proto 2 phiên bản, Light DOM route/data rollback, `op:route-change` v2/v1, Node/npm ci/CI, PDF progress/cancel; BUG-306/310 Resolved; OTel full-chain web `c8a40e…` + Kafka tenant `6b1d9e…` tái sử dụng; customer acceptance Pending) |
+| Trạng thái / phiên bản / cập nhật | **CLOSED 2026-12-15** — Sprint 19 đóng kỹ thuật + nghiệm thu người dùng ghi nhận / 1.8 / 2026-12-15 (QA `TR-S19-001` 1.7 PASS, 32/32 AC Pass, 0 Critical/High/Medium/Low mở; PM DoD `REV-S19-001` **1.6 CLOSED**; nguồn đóng: yêu cầu trực tiếp của người dùng phiên chính 2026-12-15 *"hoàn thành sprint 19 đi nhé và tạo PR đóng sprint đi"* — PM ghi nhận, không tự ký thay khách hàng; code Sprint 19 đã commit `8281238e`, có mặt trong `origin/develop`; `TASK-560` backlog có owner/đích tại `REV-S20-001`) |
 | Owner / reviewer | `sdlc-pm` / Chưa review độc lập |
 | Đầu vào | Goal trực tiếp của Chủ dự án ngày 2026-12-06; baseline `develop` commit `e6be3e9d`, working tree Sprint 19 chưa commit |
 | Đọc trước / đọc tiếp | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [documentation_standards.md](../../../.agents/rules/documentation_standards.md) / [RAW-S19-001](./01_raw_notes/01_RAW-S19-001_platform_hardening_requirements.md) |
@@ -54,7 +54,7 @@ Khách hàng đọc 01–04 và 08–09. Developer đọc CONF, SOL/ADR, DES, it
 | 07 | FEAT/TASK/REFACTOR | [07_items/](./07_items/) | Backlog toàn chương trình; 36 item có file riêng + `BUG-310` | Developer | Done (QA) — `TASK-575` Done, `REFACTOR-3` Done, `BUG-306`/`BUG-310` Resolved |
 | 08.01 | TP-S19-001 | [01_TP-S19-001](./08_testing/01_TP-S19-001_platform_hardening_test_plan.md) | Test plan Tranche 1; 8 flow F-01…F-08 | QA | Used 1.0 |
 | 08.02 | TR-S19-001 | [02_TR-S19-001](./08_testing/02_TR-S19-001_platform_hardening_qa.md) (một TR canonical duy nhất) | Baseline, luồng E2E, ảnh nhúng | QA | Used 1.7 — PASS; 32/32 AC; 0 mọi mức mở |
-| 09.01 | REV-S19-001 | [01_REV-S19-001](./09_review/01_REV-S19-001_sprint_19_dod_review.md) | DoD, backlog, closure | PM | Used 1.5 — ĐẠT kỹ thuật; customer acceptance Pending |
+| 09.01 | REV-S19-001 | [01_REV-S19-001](./09_review/01_REV-S19-001_sprint_19_dod_review.md) | DoD, backlog, closure | PM | Used 1.6 — **CLOSED 2026-12-15**; nghiệm thu người dùng ghi nhận (nguồn yêu cầu trực tiếp 2026-12-15) |
 
 ## 4. Phân đợt triển khai (Tranche)
 
@@ -71,9 +71,9 @@ Khách hàng đọc 01–04 và 08–09. Developer đọc CONF, SOL/ADR, DES, it
 | Scope approval | **Owner-directed implementation** | Chủ dự án (goal 2026-12-06) + Stop hook | `CONF-S19-001` 1.0; không phải chữ ký khách hàng |
 | Design ready | **Implementation Baseline (Self-reviewed)** | Architect self-review + PM | SOL/ADR/DES 1.0 đã freeze; reviewer độc lập vẫn Pending |
 | QA sign-off | **PASS** | QA | TR-S19-001 1.7: **32/32 AC Pass**; full suite **323/0/0/0**, BUILD SUCCESS (15m39s); gateway 7/7; build 11/11; OCI 4/4; strict ID 1.398/0; DOM 8+3 màn 0 trùng; OTel web `c8a40e…` 72 span/10 check + Kafka `6b1d9e…` 14/14; 0 mọi mức mở |
-| PM đánh giá DoD | **ĐẠT kỹ thuật** | PM | `REV-S19-001` 1.5: 0 Critical/High/Medium/Low; TR 1.7; 32/32 AC; G1–G8 PASS; TASK-560 backlog Sprint 20; customer acceptance Pending |
-| Customer acceptance | Pending | Chủ dự án | Chưa có chữ ký |
-| Closure | Pending | PM sau nghiệm thu | Chưa có |
+| PM đánh giá DoD | **ĐẠT + CLOSED** | PM | `REV-S19-001` **1.6 CLOSED 2026-12-15** (1.5 ĐẠT kỹ thuật 2026-12-07): 0 Critical/High/Medium/Low; TR 1.7; 32/32 AC; G1–G8 PASS; TASK-560 backlog có owner/đích |
+| Customer acceptance | **GHI NHẬN cho đóng Sprint** | Chủ dự án | Yêu cầu trực tiếp phiên chính 2026-12-15 (*"hoàn thành sprint 19 đi nhé và tạo PR đóng sprint đi"*, chuyển tiếp qua điều phối); PM ghi nhận, không tự ký thay khách hàng; `REV-S19-001` 1.6 §4/§6 |
+| Closure | **CLOSED 2026-12-15** | PM | `REV-S19-001` 1.6 §6; baseline HEAD `87fb8bf1`, branch `docs/sprint-19-closure`, PR stacked; code đã trong `origin/develop` (`8281238e`) |
 
 ## 6. Confirmation Checklist
 
@@ -181,10 +181,9 @@ Không tái sử dụng ID đã dùng toàn repo: trước Sprint 19, mức cao 
 
 ## 9. Việc tiếp theo
 
-1. Chủ dự án trả lời `Q1`–`Q14`, xác nhận scope/AC và ký `CONF-S19-001` (hiện `0.9 Draft — Pending`).
-2. Reviewer kỹ thuật review `SOL/ADR/DES` Tranche 1; Architect chốt các điểm mở (role `openerp_platform`, cơ chế GUC transaction, màn hình Mobile đại diện, số migration `V10.x`).
-3. PM cập nhật gate/read guide; Developer chỉ nhận item khi Scope approval và Design ready đạt, sau đó code theo item `TASK-554`…`TASK-558`, `TASK-568`, `REFACTOR-1`, `REFACTOR-2`.
-4. QA lập `TP-S19-001` và cập nhật một `TR-S19-001` canonical; PM chỉ đánh giá DoD khi có bằng chứng.
+**Sprint 19 đã CLOSED ngày 2026-12-15** (QA `TR-S19-001` 1.7 PASS; PM `REV-S19-001` 1.6; nghiệm thu người dùng ghi nhận từ yêu cầu trực tiếp *"hoàn thành sprint 19 đi nhé và tạo PR đóng sprint đi"*). Không còn việc mở trong scope Sprint 19. Việc còn lại duy nhất:
+
+1. `TASK-560` dashboard/staging restore production — backlog carry-over có owner (`sdlc-developer`) và đích sprint hardening tương lai, đã ghi tại `REV-S20-001`; không phải lỗi sản phẩm mở, không chặn closure.
 
 ## 10. Lịch sử
 
@@ -200,3 +199,4 @@ Không tái sử dụng ID đã dùng toàn repo: trước Sprint 19, mức cao 
 | 1.5 | 2026-12-07 | TR 1.4: full suite **323/0/0/0** (OCI 4/4, không skip); G2 5 job tenant context 14/14; OTel fallback **7 span** `c1b2…` plugin→gateway→PostgreSQL/Redis + QA rerun `e1b2…`; Kafka producer/Web-Core full causal Partial; QA PASS có ngoại lệ; PM `REV-S19-001` 1.3 ĐẠT kỹ thuật có ngoại lệ | QA `TR-S19-001` 1.4; PM đối soát; customer acceptance Pending |
 | 1.6 | 2026-12-07 | TR 1.5/1.6: BUG-306 codemod 1.220→0, strict 1.398/0, build 11/11, DOM 8+3 màn 0 trùng; OTel web `c8a40e…` 72 span/10 check + QA rerun `12c8d4…` 98 span + Kafka tenant `6b1d9e…` 14/14; full suite 1.5 đỏ 323/1 do test-config → `BUG-310` fix một dòng, targeted 8/8, full suite 1.6 **323/0/0/0**; QA PASS, PM `REV-S19-001` 1.4 ĐẠT kỹ thuật, 0 mọi mức mở; customer acceptance Pending | QA `TR-S19-001` 1.6; PM `REV-S19-001` 1.4; `TASK-560` backlog Sprint 20 |
 | 1.7 | 2026-12-07 | Đóng 5 AC Partial: AC-S19-12 gateway compat **2/2 + 5/5**, module **7/7** (test-isolation fix); AC-S19-19 rollback route/data **12/12**; AC-S19-21 route-change v2/v1 app thật **2/2**; AC-S19-24 Node/npm ci/CI **Pass**; AC-S19-28 PDF **679/0 + 8/8**, 10 ảnh; full suite **323/0/0/0** (15m39s), build **11/11**, strict ID **1.398/0**, DOM **8+3** 0 trùng; **32/32 AC Pass**, 0 bug mở; QA `TR-S19-001` 1.7 PASS, PM `REV-S19-001` 1.5 ĐẠT kỹ thuật; customer acceptance Pending | QA `TR-S19-001` 1.7; PM `REV-S19-001` 1.5; `TASK-560` backlog Sprint 20 |
+| 1.8 | 2026-12-15 | **FINAL CLOSURE — Sprint 19 CLOSED 2026-12-15**: đối soát lại toàn pack (1 TR canonical 1.7 PASS; 0 Critical/High/Medium/Low mở; BUG-301…310 Resolved; TASK-560 backlog có owner/đích tại `REV-S20-001`); xác minh code Sprint 19 đã commit `8281238e` trong `origin/develop` — closure docs-only; ghi nhận nghiệm thu người dùng từ yêu cầu trực tiếp phiên chính 2026-12-15 (*"hoàn thành sprint 19 đi nhé và tạo PR đóng sprint đi"*), PM không tự ký thay khách hàng; `REV-S19-001` 1.6 §6 closure; cập nhật §3/§5/§9, docs README, Developer Reading Guide, task board, work log, changelog; commit/push/PR theo chỉ thị người dùng (branch `docs/sprint-19-closure`, PR stacked lên `feat/sprint-21-plugin-direct-db`) | Yêu cầu người dùng 2026-12-15; `TR-S19-001` 1.7; `REV-S19-001` 1.6; `check-docs` |

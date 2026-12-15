@@ -6,6 +6,13 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 19 CLOSED — Platform Hardening nghiệm thu & đóng Sprint (2026-12-15)
+
+- **Nguồn đóng:** yêu cầu trực tiếp của người dùng phiên chính 2026-12-15 *"hoàn thành sprint 19 đi nhé và tạo PR đóng sprint đi"* (chuyển tiếp qua điều phối); PM ghi nhận nghiệm thu và đóng Sprint cho phạm vi `CONF-S19-001` đã triển khai, không tự ký thay khách hàng (owner-directed acceptance cho customer acceptance + closure còn treo).
+- **Gate cuối:** QA `TR-S19-001` **1.7 PASS sign-off** (một TR canonical duy nhất; 32/32 AC Pass; 0 Critical/High/Medium/Low mở; `BUG-301`–`BUG-310` Resolved; ảnh nhúng trong TR) + PM `REV-S19-001` **1.6 CLOSED** (§6 closure; 1.5 ĐẠT kỹ thuật giữ lịch sử).
+- **Đối soát:** 36 FEAT/TASK/REFACTOR + 10 BUG item file `Done (QA)`/`Resolved`, không item treo; `TASK-560` backlog carry-over có owner/đích (ghi tại `REV-S20-001`); xác minh code Sprint 19 đã commit `8281238e` trong `origin/develop` — **closure docs-only**; Deployment Guide cập nhật từ 1.5, User Guide N/A có lý do (không tính năng người dùng mới), Developer Guide qua Reading Guide + item pack.
+- **Git/PR:** branch `docs/sprint-19-closure` (HEAD `87fb8bf1`, stacked trên `feat/sprint-21-plugin-direct-db` của PR #172 chưa merge); commit/push/PR theo chỉ thị người dùng; không merge. `check-docs` chạy sau cập nhật.
+
 ### Sprint 21 CLOSED — scope mở lại nghiệm thu & đóng Sprint (2026-12-15)
 
 - **Nguồn đóng:** yêu cầu trực tiếp của người dùng phiên chính 2026-12-15 *"đóng sprint 21 đi nhé"* (chuyển tiếp qua điều phối); PM ghi nhận nghiệm thu và đóng Sprint cho phạm vi `CONF-S21-001` 1.4, không tự ký thay khách hàng.
