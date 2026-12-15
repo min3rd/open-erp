@@ -1,8 +1,10 @@
 package com.vn9melody.openerp.plugins.form.service;
 
+import com.vn9melody.openerp.plugins.form.repository.FormOperation;
+import com.vn9melody.openerp.plugins.form.repository.FormRepository;
+import com.vn9melody.openerp.plugins.form.repository.TypedPage;
+
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.form.api.FormErrorCode;
 import com.vn9melody.openerp.plugins.form.dto.FormDefinitionDto;
@@ -23,13 +25,13 @@ public class FormDefinitionService {
     private final FormDocumentValidator validator = new FormDocumentValidator();
 
     @Inject
-    PluginDataClient client;
+    FormRepository repository;
 
     @Inject
     TenantContext context;
 
     public List<FormDefinitionDto> list() {
-        return query("form.list", Map.of()).rows().stream()
+        return query(FormOperation.FORM_LIST, Map.of()).rows().stream()
                 .map(FormDefinition::from)
                 .map(FormDefinitionDto::from)
                 .toList();
@@ -53,7 +55,7 @@ public class FormDefinitionService {
         params.put("latest_version", 1);
         params.put("created_by", context.userId());
         params.put("updated_at", OffsetDateTime.now());
-        var result = write("form.insert", params);
+        var result = write(FormOperation.FORM_INSERT, params);
         return FormDefinitionDto.from(FormDefinition.from(result.first()));
     }
 
@@ -73,7 +75,7 @@ public class FormDefinitionService {
             versionParams.put("version", nextVersion);
             versionParams.put("document", writeJson(request.document()));
             versionParams.put("entity_mapping", writeJson(request.entityMapping()));
-            write("form.version.insert", versionParams);
+            write(FormOperation.FORM_VERSION_INSERT, versionParams);
         }
         Map<String, Object> updateParams = new java.util.HashMap<>();
         updateParams.put("id", existing.id());
@@ -83,7 +85,7 @@ public class FormDefinitionService {
         updateParams.put("entity_mapping", writeJson(request.entityMapping()));
         updateParams.put("latest_version", nextVersion);
         updateParams.put("updated_at", OffsetDateTime.now());
-        write("form.update", updateParams);
+        write(FormOperation.FORM_UPDATE, updateParams);
         return get(id);
     }
 
@@ -111,13 +113,13 @@ public class FormDefinitionService {
         params.put("response_limit", responseLimit);
         params.put("accept_responses", true);
         params.put("updated_at", OffsetDateTime.now());
-        write("form.publish", params);
+        write(FormOperation.FORM_PUBLISH, params);
         return get(id);
     }
 
     public FormDefinitionDto close(UUID id) {
         FormDefinition existing = load(id);
-        write("form.publish", Map.of(
+        write(FormOperation.FORM_PUBLISH, Map.of(
                 "id", existing.id(),
                 "publish_status", "CLOSED",
                 "accept_responses", false,
@@ -126,19 +128,19 @@ public class FormDefinitionService {
     }
 
     private FormDefinition load(UUID id) {
-        var rows = query("form.get", Map.of("id", id)).rows();
+        var rows = query(FormOperation.FORM_GET, Map.of("id", id)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, FormErrorCode.FORM_NOT_FOUND, "Form was not found");
         }
         return FormDefinition.from(rows.get(0));
     }
 
-    private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, FormSqlBuilder.build(queryId, params, context.tenantId()), params);
+    private TypedPage<Map<String, Object>> query(FormOperation operation, Map<String, ?> params) {
+        return repository.query(operation, params, context.tenantId());
     }
 
-    private PluginQueryResult write(String queryId, Map<String, ?> params) {
-        return client.write(queryId, FormSqlBuilder.build(queryId, params, context.tenantId()), params);
+    private TypedPage<Map<String, Object>> write(FormOperation operation, Map<String, ?> params) {
+        return new TypedPage<>(repository.write(operation, params, context.tenantId()), 0, 0);
     }
 
     /** jsonb descriptor params expect a pre-serialized JSON string. */

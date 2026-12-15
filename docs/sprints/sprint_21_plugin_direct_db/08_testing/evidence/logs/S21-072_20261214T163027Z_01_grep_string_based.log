@@ -1,0 +1,48 @@
+=== S21-072 scan 1: string-based data access (expected 0 in data-access layer) ===
+scope: plugins/{attendance,document-template,office-webapp}/src/main/**/*.java
+patterns: createNativeQuery | SqlBuilder | "table" | "columns" | "operation"
+
+COMMAND: for pat in createNativeQuery SqlBuilder '"table"' '"columns"' '"operation"';
+         do grep -rF "$pat" plugins/<3>/src/main --include='*.java' | wc -l; done
+
+PATTERN                ATTENDANCE        DOCTEMPLATE       OFFICE
+createNativeQuery               0                  0            0
+SqlBuilder                      0                  0            0
+"table"                         0                  0            0
+"columns"                      11                  8            0
+"operation"                     0                  0            0
+
+CLASSIFICATION of remaining "columns" hits (NON data-access):
+  plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/dto/TimesheetDtos.java:66:            @JsonProperty("columns") List<ExportTemplateColumn> columns,
+  plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/dto/TimesheetDtos.java:72:            @JsonProperty("columns") List<ExportTemplateColumn> columns,
+  plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/dto/TimesheetDtos.java:79:            @JsonProperty("columns") List<ExportTemplateColumn> columns,
+  plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/entity/AttendanceExportTemplatesEntity.java:22:    fields = {"id", "tenantId", "name", "columns", "isDefault", "createdBy", "createdAt", "updatedAt"},
+  plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/entity/AttendanceExportTemplatesEntity.java:23:    publicFields = {"id", "tenantId", "name", "columns", "isDefault", "createdBy"}
+  plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/entity/AttendanceExportTemplatesEntity.java:34:    @Column(name = "columns")
+  plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceTypedQueries.java:462:                            new FieldSpec("columns", "columns", ValueKind.JSONB, false, false),
+  plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceTypedQueries.java:469:                            new FieldSpec("columns", "columns", ValueKind.JSONB, true, false),
+  plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:72:        params.put("columns", serializeJson(req.columns()));
+  plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:90:            params.put("columns", serializeJson(req.columns()));
+  plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:135:        List<ExportTemplateColumn> columns = parseColumns(row.get("columns"));
+  plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/render/DocumentRenderService.java:156:                JsonNode columns = element.path("columns");
+  plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/render/DocumentRenderService.java:188:                JsonNode columns = element.path("columns");
+  plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/render/DocumentRenderService.java:289:        JsonNode columns = element.path("columns");
+  plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/render/DocumentRenderService.java:318:        JsonNode columns = element.path("columns");
+  plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/render/DocumentRenderService.java:346:                            JsonNode columns = element.path("columns");
+  plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/render/PdfLayoutEngine.java:376:        JsonNode columns = element.path("columns");
+  plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/render/PdfLayoutEngine.java:394:        JsonNode columns = element.path("columns");
+  plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/TemplateRegistryService.java:906:        sign.set("columns", columns);
+
+  attendance: 3 @JsonProperty("columns") JSON DTO keys, 3 @RegisterEntity/@Column field mappings,
+              2 FieldSpec business-field-name references (entity field 'columns'),
+              3 ExportTemplateService params JSON key -- all non-SQL-identifier.
+  doctpl:     8 JSON document keys ("columns" in layout render / sign payload) -- non-SQL-identifier.
+  QA script scripts/qa/s21/s21_grep_evidence.sh scan-2 applies "columns" to plugin.json only and
+  exempts the attendance saved-view JSON field; these Java hits are JSON/business-field names,
+  never table/column identifiers in a data-access statement.
+
+RAW SQL CATALOG REMNANTS (expected 0 files):
+  count=0
+
+RESULT: createNativeQuery=0, SqlBuilder=0, "table"=0, "operation"=0 in all 3 plugin main;
+        "columns" hits are JSON/business-field names, not SQL identifiers (classified above).

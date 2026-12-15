@@ -1,0 +1,21 @@
+=== S21-063 evidence summary ===
+run_id        : S21-063_20261214T180229Z
+utc_timestamp : 20261214T180229Z
+git_head      : 931df4fdbd8f46582dd3b85e5920e3b513b9a410 (feat/sprint-21-plugin-direct-db); working tree read as-is
+logs:
+  D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-078_final_greptmp/S21-063_20261214T180229Z_00_baseline.log
+  D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-078_final_greptmp/S21-063_20261214T180229Z_00_summary.log
+  D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-078_final_greptmp/S21-063_20261214T180229Z_01_rest_data_callsites.log
+  D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-078_final_greptmp/S21-063_20261214T180229Z_02_string_based_data_access.log
+  D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-078_final_greptmp/S21-063_20261214T180229Z_03_entity_repository_inventory.log
+
+LOGGED COUNTS (read from scan logs):
+D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-078_final_greptmp/S21-063_20261214T180229Z_01_rest_data_callsites.log:DATA_CALLSITE_COUNT=0
+D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-078_final_greptmp/S21-063_20261214T180229Z_01_rest_data_callsites.log:REVIEW_UNCLASSIFIED_COUNT=0
+D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-078_final_greptmp/S21-063_20261214T180229Z_01_rest_data_callsites.log:DENY_PATTERN_CONTROL_COUNT=16
+D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-078_final_greptmp/S21-063_20261214T180229Z_02_string_based_data_access.log:STRING_BASED_HIT_COUNT=0
+D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-078_final_greptmp/S21-063_20261214T180229Z_02_string_based_data_access.log:EXEMPT_HIT_COUNT=0
+D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-078_final_greptmp/S21-063_20261214T180229Z_02_string_based_data_access.log:ALLOWLIST_PAYLOAD_FIELD_COUNT=1
+TOTAL                            85                 59               83             0
+
+END OF EVIDENCE — no secrets logged; no TR/design/rule files modified.

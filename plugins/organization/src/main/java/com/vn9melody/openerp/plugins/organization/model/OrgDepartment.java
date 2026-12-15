@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Department row; parent is a local department. */
+
 public class OrgDepartment {
 
     public UUID id;

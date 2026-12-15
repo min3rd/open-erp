@@ -1,0 +1,53 @@
+# TASK-637 scale-out harness
+start_utc=2026-12-14T15:08:55+00:00
+[2026-12-14T15:08:55+00:00] PASS    harness.config
+  command: TASK-637
+  detail: targets=(1, 2, 4) (PROPOSED pending O-R21-05) test_db=openerp_test_s21rscale requests=40
+[2026-12-14T15:08:55+00:00] PASS    preflight.containers
+  command: docker ps --format '{{.Names}}'
+  detail: open-erp-backend-scale-1
+  detail: openerp-postgres-replica
+  detail: openerp-minio
+  detail: openerp-kafka
+  detail: openerp-postgres-primary
+  detail: openerp-redis
+[2026-12-14T15:08:56+00:00] PASS    preflight.test_db_check
+  command: psql pg_database
+  detail: 1
+[2026-12-14T15:09:31+00:00] REVIEW  source.static_tenant_threadlocal
+  command: grep -R 'static\s+(final\s+)?ThreadLocal<[^>]*UUID' src/backend/src/main/java plugins --include=*.java
+  detail: src\backend\src\main\java\com\vn9melody\openerp\core\tenancy\TenantJpaContext.java:43; plugins\persistence-spi\src\main\java\com\vn9melody\openerp\plugins\spi\TenantContextBridge.java:23
+[2026-12-14T15:09:39+00:00] PASS    source.static_credential_map
+  command: grep -R 'static\s+[^\n]*(Map|HashMap|ConcurrentHashMap)<[^>]*(Secret|Password|Credential)' src/backend/src/main/java plugins --include=*.java
+  detail: 0 hits
+[2026-12-14T15:09:49+00:00] PASS    source.rest_data_path
+  command: grep -R '/api/v1/internal/(entity-write|cross-plugin-writes)' src/backend/src/main/java plugins --include=*.java
+  detail: 0 hits
+[2026-12-14T15:09:55+00:00] PASS    kafka.topic.1
+  command: docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --create --topic openerp.events --partitions 4 --replication-factor 1 --if-not-exists
+  detail: WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+[2026-12-14T15:09:57+00:00] PASS    kafka.alter.1
+  command: docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --alter --topic openerp.events --partitions 4
+  detail: idempotent no-op
+[2026-12-14T15:10:00+00:00] PASS    kafka.partitions.1
+  command: kafka-topics --describe
+  detail: partitions=4 target=1
+[2026-12-14T15:10:02+00:00] PASS    compose.up.1
+  command: docker compose --profile scale --profile kafka up -d --scale backend-scale=1 backend-scale
+  detail: Container open-erp-backend-scale-1 Running 
+  detail:  Container openerp-kafka Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-redis Healthy
+[2026-12-14T15:10:02+00:00] PASS    ports.discover
+  command: docker ps --filter name=backend-scale --format '{{.Ports}}'
+  detail: published=[18082] expected_at_least=1
+[2026-12-14T15:15:06+00:00] NOT RUN readiness
+  command: curl /q/health on every port
+  detail: timed out after 300s; ports=[18082]; no load measured
+[2026-12-14T15:15:09+00:00] PASS    kafka.topic.2
+  command: docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --create --topic openerp.events --partitions 4 --replication-factor 1 --if-not-exists
+  detail: WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.

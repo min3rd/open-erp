@@ -1,0 +1,97 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.vn9melody.openerp:openerp-backend >----------------
+[INFO] Building Open-ERP Core Backend 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ openerp-backend ---
+[INFO] Copying 69 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ openerp-backend ---
+[INFO] [io.quarkus.grpc.deployment.GrpcCodeGen] Successfully finished generating and post-processing sources from proto files
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 528 source files with javac [debug parameters release 21] to target\classes
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: D:\Projects\open-erp\src\backend\src\main\java\com\vn9melody\openerp\core\registry\ApplicationIndexProducer.java uses or overrides a deprecated API.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/registry/ApplicationIndexProducer.java: Recompile with -Xlint:deprecation for details.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (core-lib-index) @ openerp-backend ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\src\backend\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ openerp-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ openerp-backend ---
+[INFO] Copying 11 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ openerp-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 145 source files with javac [debug parameters release 21] to target\test-classes
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteInProcessMissingHandlerTest.java:[38,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteSaasDispatchTest.java:[48,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[29,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[WARNING] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginProvisioningServiceTest.java:[32,6] io.quarkus.test.junit.mockito.InjectMock in io.quarkus.test.junit.mockito has been deprecated and marked for removal
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/src/backend/src/test/java/com/vn9melody/openerp/modules/platform/AuditChainTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ openerp-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[WARNING] The system property net.bytebuddy.experimental is configured twice! The property appears in <argLine/> and any of <systemPropertyVariables/>, <systemProperties/> or user property.
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.core.tenancy.TenantSchemaResolverIsolationTest
+2026-12-14 18:45:07,362 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 18:45:07,411 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 18:45:07,707 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 18:45:18,719 WARN  [io.qua.arc.dep.SplitPackageProcessor] (build-48) Detected a split package usage which is considered a bad practice and should be avoided. Following packages were detected in multiple archives: 
+- "com.vn9melody.openerp.core.registry" found in [com.vn9melody.openerp.plugins:plugin-persistence-spi:1.0.0, com.vn9melody.openerp:openerp-backend:1.0.0-SNAPSHOT]
+2026-12-14 18:45:19,341 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-10) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 18:45:35,187 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 18:45:35,322 ERROR [io.qua.grp.run.GrpcServerRecorder] (vert.x-eventloop-thread-1) Unable to start the gRPC server
+2026-12-14 18:45:35,325 ERROR [io.qua.grp.run.GrpcServerRecorder] (main) Unable to start the gRPC server: io.quarkus.runtime.QuarkusBindException: Port(s) already bound: 9001
+	at io.quarkus.grpc.runtime.GrpcServerRecorder.getEffectiveThrowable(GrpcServerRecorder.java:399)
+	at io.quarkus.grpc.runtime.GrpcServerRecorder$GrpcServerVerticle.lambda$start$0(GrpcServerRecorder.java:640)
+	at io.vertx.grpc.VertxServer.lambda$start$2(VertxServer.java:187)
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188)
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-12-14 18:45:35,376 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 18:45:35,379 INFO  [com.vn9.ope.cor.dat.ReplicaLagProbe] (main) Replica lag probe disabled; router will fail closed when no fresh sample exists
+2026-12-14 18:45:36,126 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 18:45:36,127 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 18:45:36,128 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 18:45:36,225 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 18:45:36,304 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 18:45:36,313 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 18:45:36,317 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 18:45:36,378 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 1 tenant(s)
+2026-12-14 18:45:36,601 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+WARNING: A Java agent has been loaded dynamically (C:\Users\Minh\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.15\byte-buddy-agent-1.14.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.97 s -- in com.vn9melody.openerp.core.tenancy.TenantSchemaResolverIsolationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:30 min
+[INFO] Finished at: 2026-12-14T18:45:40+07:00
+[INFO] ------------------------------------------------------------------------

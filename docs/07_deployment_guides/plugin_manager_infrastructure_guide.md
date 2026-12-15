@@ -3,7 +3,7 @@
 > Phạm vi: hạ tầng và cấu hình cần thiết để vận hành Plugin Manager ở Local, Docker và Kubernetes.
 > Liên quan: [DES-03-DB](../sprints/sprint_03_plugin_manager/06_designs/database/PLUGIN_MANAGER_DATABASE_SCHEMA.md), [DES-03-API](../sprints/sprint_03_plugin_manager/06_designs/api/PLUGIN_MANAGER_API_SPEC.md).
 >
-> **Sprint 21 (In Review):** plugin direct DB dùng hạ tầng/role/runbook riêng. Guide này giữ mô hình zero-DB/Gateway cho Sprint 03–20 và dual-mode; khi triển khai direct DB, đọc [plugin_db_direct_access_deployment_guide.md](plugin_db_direct_access_deployment_guide.md) trước. UI Sprint 21 là N/A có lý do (không có màn hình connection/backup/restore).
+> **Sprint 21 (In Review, rework 2026-12-14):** plugin direct DB dùng hạ tầng/role/runbook riêng. Guide này giữ mô hình zero-DB/Gateway cho Sprint 03–20; khi triển khai direct DB, đọc [plugin_db_direct_access_deployment_guide.md](plugin_db_direct_access_deployment_guide.md) trước. Rework: data access là `@Entity`/`PanacheRepositoryBase`/`@RegisterEntity` trong `pu-<plugin>` (artifact `plugin-persistence-spi`), cross-plugin data **chỉ gRPC canonical `cross_plugin_v1.proto` hoặc Kafka/outbox — ZERO REST** (HTTP chỉ allowlist control-plane A1–A9), ghi primary/đọc replica fail-closed, rollback về `GATEWAY` gRPC qua `openerp.plugin.db.direct-enabled=false` (không REST proxy/S-30). Scale-out **chưa proven**. UI Sprint 21 N/A có lý do.
 
 > **Sprint 06:** plugin UI dùng Web Component/Module Federation, không còn iframe. Entry `/plugins-runtime/<key>/main.js` được proxy qua `/api/v1/plugins/runtime/<key>/...`; Core mount custom element theo `ui_manifest.screens/contributions`. Khi nâng version catalog phải build image mới (dev: `open-erp/catalog:1.0.9`) và cập nhật `plugin_versions.distribution.image_ref` trước khi upgrade tenant.
 
@@ -122,7 +122,7 @@ docker ps --filter label=app=open-erp-plugin
 
 ## 9. Plugin Data Gateway: Zero-DB & mTLS (legacy/dual-mode)
 
-Plugin zero-DB không có datasource/Flyway/EntityManager. Core sở hữu schema và thực thi mọi truy vấn qua gRPC `:9090`. Sprint 21 chuyển dần plugin sang direct DB; Gateway/gRPC/Proxy được giữ trong giai đoạn dual-mode và sẽ retire theo ADR-S21-003 khi không còn consumer. Với tenant/plugin bật `DIRECT`, data plane đi thẳng tới PostgreSQL theo [plugin_db_direct_access_deployment_guide.md](plugin_db_direct_access_deployment_guide.md), không qua gateway.
+Plugin zero-DB không có datasource/Flyway/EntityManager. Core sở hữu schema và thực thi mọi truy vấn qua gRPC `:9090`. Sau rework 2026-12-14, **gRPC typed là data plane hợp lệ duy nhất cho cross-plugin đồng bộ** (một file `cross_plugin_v1.proto`, package `openerp.crossplugin.v1`, mTLS, tenant từ token); REST data proxy/S-30 bị xóa, không được dựng lại để rollback. Với tenant/plugin bật `DIRECT`, data access đi qua Entity/Repository trong `pu-<plugin>` tới PostgreSQL theo [plugin_db_direct_access_deployment_guide.md](plugin_db_direct_access_deployment_guide.md); `GATEWAY` dùng `PluginDataGatewayClient` gRPC. Kafka/outbox `openerp.events` phục vụ ghi/đồng bộ bất đồng bộ. mTLS cổng 9090 giữ nguyên cấu hình bên dưới.
 
 **Core (backend)**
 
@@ -159,14 +159,18 @@ Tóm tắt hạ tầng cần bổ sung khi bật direct DB; chi tiết lệnh/ki
 | Replica/DEDICATED | `postgres-replica` cổng **5433**; Core `openerp.plugin.db.replica.port/sslmode/connect-timeout-ms`; `CONTROLLED` routing + read-after-write; DEDICATED dùng DB/replica riêng, không dùng replica shared |
 | Secret store | `openerp.plugin.db.secret.provider=VAULT` (KV v2, cổng **8200**, mount `secret`) hoặc `ENCRYPTED_DATABASE`; thiếu cấu hình/token → fail-closed |
 | Backup storage | MinIO/S3 bucket **`openerp-plugin-backups`** (versioning/immutable) hoặc `FILESYSTEM`; credential create-only scoped prefix |
-| Core config | `openerp.plugin.db.direct-enabled` (kill switch), `control-url`, credential TTL/rotation/grace, pool/timeout, backup/health/proof keys tại [DES-ARCH-S21-001 mục 13.3](../sprints/sprint_21_plugin_direct_db/06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) |
-| SDK config | `plugin.data.mode`, `plugin.data.direct-enabled`, `plugin.db.control-url`; không username/password/token tĩnh |
-| Mig/outbox | `openerp.cross-plugin-write.ack-timeout-seconds=1800` (M-12 B) > retry/DLQ; startup fail-closed |
+| Core config | `openerp.plugin.db.direct-enabled` (kill switch → `GATEWAY` gRPC), `openerp.crossplugin.grpc-data-plane-enabled` (false → `CROSS_PLUGIN_GRPC_UNAVAILABLE`, không bật REST), `openerp.plugin.schema.registry-cache-seconds`, read/replica: `openerp.datasource.read.enabled`, `...read-your-writes-ttl-seconds=2`, `...replica-lag-threshold-seconds=5`, `...replica.probe.enabled`, `...replica-lag-probe-interval-ms=1000`, `...replica-lag-ttl-seconds=2` — **đều có thật** trong `src/backend/src/main/resources/application.properties`, ngưỡng là đề xuất chờ O-R21-05 |
+| SDK config | `plugin.data.mode`, `plugin.data.direct-enabled`, `plugin.db.control-url`; PU `quarkus.hibernate-orm."pu-<plugin>".datasource/multitenant=DATABASE/packages` trong `plugins/*/src/main/resources/application.properties`; không username/password/token tĩnh |
+| Entity/Repository | artifact `com.vn9melody.openerp.plugins:plugin-persistence-spi` (module `plugins/persistence-spi/`); `@Entity`/`@Table`/`@Column` + `PanacheRepositoryBase` + `@RegisterEntity`; `TenantSchemaResolver` theo `(tenant, plugin)` set `SET LOCAL search_path = tenant_<id8>_<plugin>` do Core trong JTA; manifest **2.2**: 0 `queries`/`table`/`columns` descriptor |
+| Cross-plugin data | **ZERO REST**: gRPC canonical `plugins/sdk/src/main/proto/cross_plugin_v1.proto` (typed, mTLS, tenant từ token) hoặc Kafka/outbox `openerp.events` + idempotency; HTTP chỉ allowlist A1–A9 control-plane; grep REST data call-site (`@Path` + path-string) = 0 |
+| Fail-closed read | Ghi primary; đọc replica có điều kiện + read-after-write L1/L2; 6 mã `PLUGIN_DB_READ_*`/`PLUGIN_DB_ROUTE_FAILED` (Java ↔ TS enum `PluginDbReadFailureCode`, i18n `plugin.db.read.*`); audit `DB_READ_ROUTE_DECISION`; không trả stale |
+| Mig/outbox | `openerp.cross-plugin-write.ack-timeout-seconds=1800` (M-12 B) > retry/DLQ ~1055s; startup fail-closed; không tự `FAILED -> OK`, không `LATE_APPLIED` |
 | Backup/restore | Plugin chạy `pg_dump`/`pg_restore` bằng `pbk_*`/`prs_*`; D-19 TOC filter `api_*_v`; drill không `--clean`; production `--clean --if-exists --single-transaction --exit-on-error --role=<schema>_owner --schema`; Core cấp storage/key/proof, verify HEAD/checksum/key, drop/reprovision contract view |
 | Proof gate | `op_assert_backup_proof` trước `DROP/ALTER SCHEMA`, uninstall, destructive migration; attestation nội bộ TTL 300 giây; không endpoint cho plugin |
 | Health | Plugin push `PUT /api/v1/internal/plugin-db/{pluginKey}/health`; Core aggregate/staleness/alert; Core readiness độc lập plugin DB |
 | Metric/alert | Micrometer Prometheus `/q/metrics`; alert DBA job/backup/health/proof/restore/auth |
-| S-30 legacy | Endpoint target `POST /api/v1/internal/entity-write` chỉ cho drill rollback `PROXY` tới P4; `openerp.plugin.data.entity-write-proxy-retired=true` → `410 ENTITY_WRITE_PROXY_RETIRED` |
-| UI | **N/A** — Sprint 21 không tạo màn hình; thao tác qua API/CLI, không có ảnh nghiệm thu UI |
+| Rollback | `T21-08` → `GATEWAY` **gRPC** qua `openerp.plugin.db.direct-enabled=false`; **không REST proxy/S-30** (`/api/v1/internal/entity-write` đã xóa) |
+| Scale-out | **Chưa proven** — interleave 2 tenant PASS, load 1→N Not Run; blocker: `TenantJpaContext` static ThreadLocal + 2 cache plugin-local + 6 registry/cache; owner/điều kiện tại [ADR-S21-004 §8.2.1](../sprints/sprint_21_plugin_direct_db/05_solutions/10_ADR-S21-004_rework_entity_repository_and_protocol.md) |
+| UI | **N/A** — Sprint 21 không tạo màn hình; bằng chứng grep/build/log/load test nhúng TR, không có ảnh nghiệm thu UI (DES-UI 0.9.1) |
 
 Kiểm tra tối thiểu trước khi coi hạ tầng sẵn sàng: bootstrap idempotent; `pg_roles`/`pg_auth_members` đúng; `REVOKE PUBLIC` + `CONNECT` tường minh; DBA settings job `APPLIED`; backup `VERIFIED`; restore drill pre-provisioned exit 0; proof gate chặn thiếu token; rotate/revoke hoạt động. Chưa có TR-S21-001 thì không tuyên bố QA Pass.

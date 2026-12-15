@@ -10,6 +10,7 @@ import java.util.UUID;
  * Editing creates a new row with the same version_group_id and version + 1,
  * closing the previous row with valid_to; deletion only closes valid_to (D5/D7).
  */
+
 public class CatalogItem {
 
     public UUID id;

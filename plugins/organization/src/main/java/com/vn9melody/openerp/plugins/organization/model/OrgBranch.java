@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Branch row; DB access is owned by the Core data gateway. */
+
 public class OrgBranch {
 
     public UUID id;

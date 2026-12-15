@@ -1,7 +1,7 @@
 package com.vn9melody.openerp.plugins.attendance.service;
 
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
 import com.vn9melody.openerp.plugins.attendance.dto.LeaveDtos.LeaveTypeDto;
 import com.vn9melody.openerp.plugins.attendance.dto.RequestDtos.RequestDto;
 import com.vn9melody.openerp.plugins.attendance.model.ApprovalMode;

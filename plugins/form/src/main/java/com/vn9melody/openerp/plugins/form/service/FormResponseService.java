@@ -1,8 +1,10 @@
 package com.vn9melody.openerp.plugins.form.service;
 
+import com.vn9melody.openerp.plugins.form.repository.FormOperation;
+import com.vn9melody.openerp.plugins.form.repository.FormRepository;
+import com.vn9melody.openerp.plugins.form.repository.TypedPage;
+
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.event.PluginEventPublisher;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.form.api.FormEntityWriteMode;
@@ -43,22 +45,13 @@ public class FormResponseService {
     private static final int STATUS_API_MAX_KEYS = 200;
 
     @Inject
-    PluginDataClient client;
+    FormRepository repository;
 
     @Inject
     TenantContext context;
 
-    /**
-     * Lazily resolved only in PROXY mode: OUTBOX has no dependency on the
-     * retired synchronous proxy. The plain field is a test seam.
-     */
     @Inject
-    jakarta.enterprise.inject.Instance<EntityWriteProxyClient> entityWriteProxyClients;
-
-    EntityWriteProxyClient entityWriteProxyClient;
-
-    @Inject
-    FormEntityWriteClient entityWriteClient;
+    FormCrossPluginWriteClient entityWriteClient;
 
     @Inject
     PluginEventPublisher eventPublisher;
@@ -80,7 +73,7 @@ public class FormResponseService {
         // Idempotency wins over the accepting-window checks: a duplicate submit
         // returns the stored response and retries a PENDING enqueue instead of
         // creating a second response after the form closes.
-        var existing = query("form.response.by_key",
+        var existing = query(FormOperation.FORM_RESPONSE_BY_KEY,
                 Map.of("idempotency_key", idempotencyKey)).rows();
         if (!existing.isEmpty()) {
             FormResponse stored = refreshPending(List.of(FormResponse.from(existing.get(0)))).get(0);
@@ -131,11 +124,11 @@ public class FormResponseService {
         params.put("entity_write_error", entityWriteError);
         params.put("ip_hash", ipHash);
         params.put("idempotency_key", idempotencyKey);
-        var result = write("form.response.insert", params);
+        var result = write(FormOperation.FORM_RESPONSE_INSERT, params);
         FormResponse response = FormResponse.from(result.first());
 
         if (enqueueAfterInsert) {
-            FormEntityWriteClient.EnqueueResult enqueue = entityWriteClient.enqueue(
+            FormCrossPluginWriteClient.EnqueueResult enqueue = entityWriteClient.enqueue(
                     plan.targetPlugin(), plan.targetEntity(), plan.record(),
                     "form:" + response.id());
             response = applyEnqueueResult(response, enqueue);
@@ -155,7 +148,7 @@ public class FormResponseService {
     }
 
     public FormResponseDto get(UUID responseId) {
-        var rows = query("form.response.get", Map.of("id", responseId)).rows();
+        var rows = query(FormOperation.FORM_RESPONSE_GET, Map.of("id", responseId)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, FormErrorCode.FORM_NOT_FOUND,
                     "Response was not found");
@@ -165,7 +158,7 @@ public class FormResponseService {
     }
 
     public List<FormResponseDto> list(UUID formId) {
-        List<FormResponse> responses = query("form.response.list",
+        List<FormResponse> responses = query(FormOperation.FORM_RESPONSE_LIST,
                 Map.of("form_id", formId)).rows().stream()
                 .map(FormResponse::from)
                 .toList();
@@ -176,7 +169,7 @@ public class FormResponseService {
 
     /** Summary per question ref across versions (AC-F10, DES-ARCH §6.5). */
     public Map<String, Object> summary(UUID formId) {
-        List<Map<String, Object>> rows = query("form.response.list",
+        List<Map<String, Object>> rows = query(FormOperation.FORM_RESPONSE_LIST,
                 Map.of("form_id", formId)).rows();
         Map<String, Integer> choiceCounts = new LinkedHashMap<>();
         Map<String, Double> numericSum = new LinkedHashMap<>();
@@ -209,7 +202,7 @@ public class FormResponseService {
 
     /** CSV export with columns = union of refs (stable across versions, AC-F11). */
     public String exportCsv(UUID formId) {
-        List<Map<String, Object>> rows = query("form.response.list",
+        List<Map<String, Object>> rows = query(FormOperation.FORM_RESPONSE_LIST,
                 Map.of("form_id", formId)).rows();
         java.util.LinkedHashSet<String> refs = new java.util.LinkedHashSet<>();
         List<FormResponse> responses = rows.stream().map(FormResponse::from).toList();
@@ -276,7 +269,7 @@ public class FormResponseService {
                     "This form closed at " + form.closeAt());
         }
         if (form.responseLimit() != null && form.responseLimit() > 0) {
-            PluginQueryResult countResult = query("form.response.count",
+            TypedPage<Map<String, Object>> countResult = query(FormOperation.FORM_RESPONSE_COUNT,
                     Map.of("form_id", form.id()));
             long count = Math.max(countResult.rows().size(), countResult.totalRows());
             if (count >= form.responseLimit()) {
@@ -358,11 +351,9 @@ public class FormResponseService {
         return MappingPlan.ready(targetPlugin, targetEntity, record);
     }
 
-    /** PROXY rollback path: synchronous Core proxy before the local insert. */
+    /** PROXY rollback path: synchronous typed gRPC command before the local insert. */
     private Map.Entry<String, String> proxyWrite(MappingPlan plan, String idempotencyKey) {
-        EntityWriteProxyClient proxy = entityWriteProxyClient != null
-                ? entityWriteProxyClient : entityWriteProxyClients.get();
-        var result = proxy.write(plan.targetPlugin(), plan.targetEntity(),
+        var result = entityWriteClient.write(plan.targetPlugin(), plan.targetEntity(),
                 plan.record(), "form:" + idempotencyKey + ":" + plan.targetEntity());
         return result.ok()
                 ? new java.util.AbstractMap.SimpleImmutableEntry<>("OK", null)
@@ -376,14 +367,14 @@ public class FormResponseService {
         if (!plan.usable()) {
             return stored;
         }
-        FormEntityWriteClient.EnqueueResult enqueue = entityWriteClient.enqueue(
+        FormCrossPluginWriteClient.EnqueueResult enqueue = entityWriteClient.enqueue(
                 plan.targetPlugin(), plan.targetEntity(), plan.record(),
                 "form:" + stored.id());
         return applyEnqueueResult(stored, enqueue);
     }
 
     private FormResponse applyEnqueueResult(FormResponse response,
-                                            FormEntityWriteClient.EnqueueResult enqueue) {
+                                            FormCrossPluginWriteClient.EnqueueResult enqueue) {
         if (enqueue.accepted()) {
             UUID eventId = parseUuid(enqueue.eventId());
             return persistEntityWrite(response, "PENDING", null, eventId);
@@ -407,7 +398,7 @@ public class FormResponseService {
             params.put("entity_write_status", status);
             params.put("entity_write_error", error);
             params.put("entity_write_event_id", eventId);
-            write("form.response.entity_write_update", params);
+            write(FormOperation.FORM_RESPONSE_ENTITY_WRITE_UPDATE, params);
             return response.withEntityWrite(status, error, eventId);
         } catch (RuntimeException e) {
             // The Core status remains the source of truth; the next read performs
@@ -439,12 +430,12 @@ public class FormResponseService {
             List<String> keys = slice.stream()
                     .map(row -> "form:" + row.id())
                     .toList();
-            FormEntityWriteClient.StatusResult status = entityWriteClient.status(keys);
+            FormCrossPluginWriteClient.StatusResult status = entityWriteClient.status(keys);
             if (!status.available()) {
                 continue;
             }
             for (FormResponse row : slice) {
-                FormEntityWriteClient.StatusItem item = status.items().get("form:" + row.id());
+                FormCrossPluginWriteClient.StatusItem item = status.items().get("form:" + row.id());
                 FormResponse next = applyStatus(row, item);
                 if (next != row) {
                     updated.put(row.id(), next);
@@ -459,7 +450,7 @@ public class FormResponseService {
                 .toList();
     }
 
-    private FormResponse applyStatus(FormResponse row, FormEntityWriteClient.StatusItem item) {
+    private FormResponse applyStatus(FormResponse row, FormCrossPluginWriteClient.StatusItem item) {
         if (item == null || item.status() == null) {
             return row;
         }
@@ -511,19 +502,19 @@ public class FormResponseService {
     }
 
     private FormDefinition loadBySlug(String slug) {
-        var rows = query("form.get_by_slug", Map.of("slug", slug)).rows();
+        var rows = query(FormOperation.FORM_GET_BY_SLUG, Map.of("slug", slug)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, FormErrorCode.FORM_NOT_FOUND, "Form was not found");
         }
         return FormDefinition.from(rows.get(0));
     }
 
-    private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, FormSqlBuilder.build(queryId, params, context.tenantId()), params);
+    private TypedPage<Map<String, Object>> query(FormOperation operation, Map<String, ?> params) {
+        return repository.query(operation, params, context.tenantId());
     }
 
-    private PluginQueryResult write(String queryId, Map<String, ?> params) {
-        return client.write(queryId, FormSqlBuilder.build(queryId, params, context.tenantId()), params);
+    private TypedPage<Map<String, Object>> write(FormOperation operation, Map<String, ?> params) {
+        return new TypedPage<>(repository.write(operation, params, context.tenantId()), 0, 0);
     }
 
     private record MappingPlan(boolean hasMapping, String targetPlugin, String targetEntity,

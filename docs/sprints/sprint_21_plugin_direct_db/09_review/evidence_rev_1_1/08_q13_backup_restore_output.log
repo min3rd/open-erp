@@ -1,0 +1,104 @@
+=== Q13-17: pbk_* pg_dump (SELECT-only) ===
+pg_dump: error: could not open output file "C:/Users/Minh/AppData/Local/Temp/s21r2_employee.dump": No such file or directory
+pg_dump_exit=1
+ls: C:/Users/Minh/AppData/Local/Temp/s21r2_employee.dump: No such file or directory
+--- pg_restore --list (object list, no data) ---
+pg_restore: error: could not open input file "C:/Users/Minh/AppData/Local/Temp/s21r2_employee.dump": No such file or directory
+=== Q13-18: expired backup role login (VALID UNTIL past; make LOGIN first) ===
+ALTER ROLE
+1
+expired_login_exit=0
+=== Q13-19: prs_* connection limit / membership ===
+s21r2_prs_a_emp_r1|1|t|f|f|f|f
+s21r2_a_employee_owner|s21r2_prs_a_emp_r1|t|t
+=== Q13-17b: pg_dump succeeded (retry with MSYS_NO_PATHCONV) ===
+pg_dump_exit=0
+-rw-r--r--    1 root     root          2773 Dec  8 07:52 /tmp/s21r2_employee.dump
+--- pg_restore --list ---
+;
+; Archive created at 2026-12-08 07:52:29 UTC
+;     dbname: s21_review_r2
+;     TOC Entries: 8
+;     Compression: zstd
+;     Dump Version: 1.15-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 16.16
+;     Dumped by pg_dump version: 16.16
+;
+;
+; Selected TOC Entries:
+;
+11; 2615 153545 SCHEMA - tenant_a1a1a1a_employee s21r2_a_employee_owner
+239; 1259 153550 TABLE tenant_a1a1a1a_employee plg_employee_profiles s21r2_a_employee_owner
+3525; 0 153550 TABLE DATA tenant_a1a1a1a_employee plg_employee_profiles s21r2_a_employee_owner
+3377; 2606 153555 CONSTRAINT tenant_a1a1a1a_employee plg_employee_profiles plg_employee_profiles_pkey s21r2_a_employee_owner
+=== Q13-18b: VALID UNTIL via scram (local socket trust bypasses; production uses scram/mTLS) ===
+--- expired role via scram (expected auth failure) ---
+psql: error: connection to server at "openerp-postgres-primary" (172.18.0.3), port 5432 failed: FATAL:  password authentication failed for user "s21r2_pbk_fresh_expired"
+expired_scram_exit=2
+--- active role via scram ---
+s21r2_pbk_a_emp_r1|all
+active_scram_exit=0
+=== Q13-20: create drill database/schema (DBA pre-provision) ===
+CREATE DATABASE
+=== Q13-21: production fingerprint before restore drill ===
+1aea0300d36858358be8c74d95b042d3e8dfeed0b0a5e8caea04e85ac8a8f986
+=== Q13-22: pg_restore as prs_* into drill database ===
+pg_restore: error: could not execute query: ERROR:  permission denied for database s21_review_r2_drill
+Command was: CREATE SCHEMA tenant_a1a1a1a_employee;
+
+
+pg_restore: error: could not execute query: ERROR:  schema "tenant_a1a1a1a_employee" does not exist
+LINE 1: CREATE TABLE tenant_a1a1a1a_employee.plg_employee_profiles (
+                     ^
+Command was: CREATE TABLE tenant_a1a1a1a_employee.plg_employee_profiles (
+    tenant_id uuid NOT NULL,
+    id uuid NOT NULL,
+    employee_code character varying(40) NOT NULL,
+    full_name character varying(200) NOT NULL,
+    user_id uuid,
+    status character varying(20) NOT NULL,
+    employee_type character varying(30) NOT NULL,
+    exit_date date,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+pg_restore: error: could not execute query: ERROR:  schema "tenant_a1a1a1a_employee" does not exist
+Command was: COPY tenant_a1a1a1a_employee.plg_employee_profiles (tenant_id, id, employee_code, full_name, user_id, status, employee_type, exit_date, updated_at) FROM stdin;
+pg_restore: error: could not execute query: ERROR:  schema "tenant_a1a1a1a_employee" does not exist
+Command was: ALTER TABLE ONLY tenant_a1a1a1a_employee.plg_employee_profiles
+    ADD CONSTRAINT plg_employee_profiles_pkey PRIMARY KEY (tenant_id, id);
+
+
+pg_restore: warning: errors ignored on restore: 4
+pg_restore_exit=1
+=== Q13-23: drill content + production fingerprint after ===
+ERROR:  relation "tenant_a1a1a1a_employee.plg_employee_profiles" does not exist
+LINE 1: SELECT session_user, (SELECT count(*) FROM tenant_a1a1a1a_em...
+                                                   ^
+1aea0300d36858358be8c74d95b042d3e8dfeed0b0a5e8caea04e85ac8a8f986
+=== Q13-24: drop drill database ===
+DROP DATABASE
+=== Q13-25: drill retry with pre-created schema and pg_restore (no --clean, --schema filter) ===
+CREATE DATABASE
+CREATE SCHEMA
+GRANT
+pg_restore_schema_filter_exit=0
+t|4
+=== Q13-26: drill retry with TOC excluding SCHEMA entry ===
+DROP DATABASE
+CREATE DATABASE
+CREATE SCHEMA
+GRANT
+pg_restore: error: input file is too short (read 0, expected 5)
+pg_restore_toc_filter_exit=1
+ERROR:  relation "tenant_a1a1a1a_employee.plg_employee_profiles" does not exist
+LINE 1: ...S NOT NULL AS table_exists, (SELECT count(*) FROM tenant_a1a...
+                                                             ^
+=== Q13-27: production fingerprint after all drill attempts (expected unchanged) ===
+1aea0300d36858358be8c74d95b042d3e8dfeed0b0a5e8caea04e85ac8a8f986
+=== Q13-28: drop drill database ===
+DROP DATABASE

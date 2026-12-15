@@ -1,0 +1,209 @@
+{
+  "generated_at": "2026-12-14T15:19:00+00:00",
+  "thresholds_status": "PROPOSED_PENDING_O-R21-05",
+  "records": [
+    {
+      "at": "2026-12-14T15:15:30+00:00",
+      "step": "harness.config",
+      "status": "PASS",
+      "command": "TASK-637",
+      "detail": "targets=(1, 2, 4) (PROPOSED pending O-R21-05) test_db=openerp_test_s21rscale requests=40"
+    },
+    {
+      "at": "2026-12-14T15:15:30+00:00",
+      "step": "preflight.containers",
+      "status": "PASS",
+      "command": "docker ps --format '{{.Names}}'",
+      "detail": "open-erp-backend-scale-1\nopenerp-postgres-replica\nopenerp-minio\nopenerp-kafka\nopenerp-postgres-primary\nopenerp-redis"
+    },
+    {
+      "at": "2026-12-14T15:15:30+00:00",
+      "step": "preflight.test_db_check",
+      "status": "PASS",
+      "command": "psql pg_database",
+      "detail": "1"
+    },
+    {
+      "at": "2026-12-14T15:16:01+00:00",
+      "step": "source.static_tenant_threadlocal",
+      "status": "REVIEW",
+      "command": "grep -R 'static\\s+(final\\s+)?ThreadLocal<[^>]*UUID' src/backend/src/main/java plugins --include=*.java",
+      "detail": "src\\backend\\src\\main\\java\\com\\vn9melody\\openerp\\core\\tenancy\\TenantJpaContext.java:43; plugins\\persistence-spi\\src\\main\\java\\com\\vn9melody\\openerp\\plugins\\spi\\TenantContextBridge.java:23"
+    },
+    {
+      "at": "2026-12-14T15:16:08+00:00",
+      "step": "source.static_credential_map",
+      "status": "PASS",
+      "command": "grep -R 'static\\s+[^\\n]*(Map|HashMap|ConcurrentHashMap)<[^>]*(Secret|Password|Credential)' src/backend/src/main/java plugins --include=*.java",
+      "detail": "0 hits"
+    },
+    {
+      "at": "2026-12-14T15:16:17+00:00",
+      "step": "source.rest_data_path",
+      "status": "PASS",
+      "command": "grep -R '/api/v1/internal/(entity-write|cross-plugin-writes)' src/backend/src/main/java plugins --include=*.java",
+      "detail": "0 hits"
+    },
+    {
+      "at": "2026-12-14T15:16:21+00:00",
+      "step": "kafka.topic.1",
+      "status": "PASS",
+      "command": "docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --create --topic openerp.events --partitions 4 --replication-factor 1 --if-not-exists",
+      "detail": "WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both."
+    },
+    {
+      "at": "2026-12-14T15:16:24+00:00",
+      "step": "kafka.alter.1",
+      "status": "PASS",
+      "command": "docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --alter --topic openerp.events --partitions 4",
+      "detail": "idempotent no-op"
+    },
+    {
+      "at": "2026-12-14T15:16:29+00:00",
+      "step": "kafka.partitions.1",
+      "status": "PASS",
+      "command": "kafka-topics --describe",
+      "detail": "partitions=4 target=1"
+    },
+    {
+      "at": "2026-12-14T15:16:31+00:00",
+      "step": "compose.up.1",
+      "status": "PASS",
+      "command": "docker compose --profile scale --profile kafka up -d --scale backend-scale=1 backend-scale",
+      "detail": "Container openerp-kafka Running \n Container openerp-postgres-primary Running \n Container openerp-redis Running \n Container open-erp-backend-scale-1 Running \n Container openerp-redis Waiting \n Container openerp-postgres-primary Waiting \n Container openerp-redis Healthy \n Container openerp-postgres-primary Healthy"
+    },
+    {
+      "at": "2026-12-14T15:16:32+00:00",
+      "step": "ports.discover",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale --format '{{.Ports}}'",
+      "detail": "published=[18082] expected_at_least=1"
+    },
+    {
+      "at": "2026-12-14T15:16:32+00:00",
+      "step": "readiness",
+      "status": "PASS",
+      "command": "curl /q/health on every port",
+      "detail": "ports=[18082] all 200"
+    },
+    {
+      "at": "2026-12-14T15:16:48+00:00",
+      "step": "load.1",
+      "status": "PASS",
+      "command": "round-robin over http://localhost:{18082}/q/health",
+      "detail": "{\"replicas\": 1, \"requests\": 40, \"success\": 40, \"errors\": 0, \"error_rate\": 0.0, \"throughput_rps\": 3.77, \"p95_ms\": 74.0, \"p99_ms\": 75.0, \"median_ms\": 51.5, \"note\": \"PROPOSED thresholds pending O-R21-05; health endpoint is a liveness proxy, not a business-path benchmark\", \"ports_round_robin\": [18082]}"
+    },
+    {
+      "at": "2026-12-14T15:16:50+00:00",
+      "step": "kafka.topic.2",
+      "status": "PASS",
+      "command": "docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --create --topic openerp.events --partitions 4 --replication-factor 1 --if-not-exists",
+      "detail": "WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both."
+    },
+    {
+      "at": "2026-12-14T15:16:52+00:00",
+      "step": "kafka.alter.2",
+      "status": "PASS",
+      "command": "docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --alter --topic openerp.events --partitions 4",
+      "detail": "idempotent no-op"
+    },
+    {
+      "at": "2026-12-14T15:16:54+00:00",
+      "step": "kafka.partitions.2",
+      "status": "PASS",
+      "command": "kafka-topics --describe",
+      "detail": "partitions=4 target=2"
+    },
+    {
+      "at": "2026-12-14T15:16:58+00:00",
+      "step": "compose.up.2",
+      "status": "PASS",
+      "command": "docker compose --profile scale --profile kafka up -d --scale backend-scale=2 backend-scale",
+      "detail": "Container openerp-kafka Running \n Container openerp-postgres-primary Running \n Container open-erp-backend-scale-1 Running \n Container openerp-redis Running \n Container open-erp-backend-scale-2 Creating \n Container open-erp-backend-scale-2 Created \n Container openerp-postgres-primary Waiting \n Container openerp-redis Waiting \n Container openerp-redis Healthy \n Container openerp-postgres-primary Healthy \n Container open-erp-backend-scale-2 Starting \n Container open-erp-backend-scale-2 Started"
+    },
+    {
+      "at": "2026-12-14T15:16:58+00:00",
+      "step": "ports.discover",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale --format '{{.Ports}}'",
+      "detail": "published=[18082, 18083] expected_at_least=2"
+    },
+    {
+      "at": "2026-12-14T15:17:29+00:00",
+      "step": "readiness",
+      "status": "PASS",
+      "command": "curl /q/health on every port",
+      "detail": "ports=[18082, 18083] all 200"
+    },
+    {
+      "at": "2026-12-14T15:17:54+00:00",
+      "step": "load.2",
+      "status": "PASS",
+      "command": "round-robin over http://localhost:{18082,18083}/q/health",
+      "detail": "{\"replicas\": 2, \"requests\": 40, \"success\": 40, \"errors\": 0, \"error_rate\": 0.0, \"throughput_rps\": 1.98, \"p95_ms\": 180.0, \"p99_ms\": 358.0, \"median_ms\": 105.0, \"note\": \"PROPOSED thresholds pending O-R21-05; health endpoint is a liveness proxy, not a business-path benchmark\", \"ports_round_robin\": [18082, 18083]}"
+    },
+    {
+      "at": "2026-12-14T15:17:59+00:00",
+      "step": "kafka.topic.4",
+      "status": "PASS",
+      "command": "docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --create --topic openerp.events --partitions 4 --replication-factor 1 --if-not-exists",
+      "detail": "WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both."
+    },
+    {
+      "at": "2026-12-14T15:18:02+00:00",
+      "step": "kafka.alter.4",
+      "status": "PASS",
+      "command": "docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --alter --topic openerp.events --partitions 4",
+      "detail": "idempotent no-op"
+    },
+    {
+      "at": "2026-12-14T15:18:04+00:00",
+      "step": "kafka.partitions.4",
+      "status": "PASS",
+      "command": "kafka-topics --describe",
+      "detail": "partitions=4 target=4"
+    },
+    {
+      "at": "2026-12-14T15:18:10+00:00",
+      "step": "compose.up.4",
+      "status": "PASS",
+      "command": "docker compose --profile scale --profile kafka up -d --scale backend-scale=4 backend-scale",
+      "detail": "Container open-erp-backend-scale-1 Running \n Container open-erp-backend-scale-2 Running \n Container openerp-redis Running \n Container openerp-kafka Running \n Container openerp-postgres-primary Running \n Container open-erp-backend-scale-4 Creating \n Container open-erp-backend-scale-3 Creating \n Container open-erp-backend-scale-4 Created \n Container open-erp-backend-scale-3 Created \n Container openerp-redis Waiting \n Container openerp-postgres-primary Waiting \n Container openerp-postgres-primary Healthy \n Container openerp-redis Healthy \n Container open-erp-backend-scale-4 Starting \n Container open-erp-backend-scale-4 Started \n Container open-erp-backend-scale-3 Starting \n Container open-erp-backend-scale-3 Started"
+    },
+    {
+      "at": "2026-12-14T15:18:10+00:00",
+      "step": "ports.discover",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale --format '{{.Ports}}'",
+      "detail": "published=[18082, 18083, 18084, 18085] expected_at_least=4"
+    },
+    {
+      "at": "2026-12-14T15:18:42+00:00",
+      "step": "readiness",
+      "status": "PASS",
+      "command": "curl /q/health on every port",
+      "detail": "ports=[18082, 18083, 18084, 18085] all 200"
+    },
+    {
+      "at": "2026-12-14T15:18:58+00:00",
+      "step": "load.4",
+      "status": "PASS",
+      "command": "round-robin over http://localhost:{18082,18083,18084,18085}/q/health",
+      "detail": "{\"replicas\": 4, \"requests\": 40, \"success\": 40, \"errors\": 0, \"error_rate\": 0.0, \"throughput_rps\": 3.48, \"p95_ms\": 87.0, \"p99_ms\": 122.0, \"median_ms\": 53.0, \"note\": \"PROPOSED thresholds pending O-R21-05; health endpoint is a liveness proxy, not a business-path benchmark\", \"ports_round_robin\": [18082, 18083, 18084, 18085]}"
+    },
+    {
+      "at": "2026-12-14T15:19:00+00:00",
+      "step": "kafka.consumer_group",
+      "status": "NOT RUN",
+      "command": "docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core",
+      "detail": "consumer group absent or broker unreachable; no lag/throughput measured"
+    },
+    {
+      "at": "2026-12-14T15:19:00+00:00",
+      "step": "verdict",
+      "status": "REVIEW",
+      "command": "AC-S21-20",
+      "detail": "harness produced measurements above; verdict (CO/KHONG) is QA/PM decision in TR-S21-001; thresholds remain PROPOSED pending O-R21-05"
+    }
+  ]
+}

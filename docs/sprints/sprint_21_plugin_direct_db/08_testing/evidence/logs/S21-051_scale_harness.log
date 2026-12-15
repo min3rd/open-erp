@@ -1,0 +1,65 @@
+# TASK-637 scale-out harness
+start_utc=2026-12-14T10:42:34+00:00
+[2026-12-14T10:42:34+00:00] PASS    harness.config
+  command: TASK-637
+  detail: targets=(1, 2, 4) (PROPOSED pending O-R21-05) test_db=openerp_test_s21rscale requests=40
+[2026-12-14T10:42:34+00:00] PASS    preflight.containers
+  command: docker ps --format '{{.Names}}'
+  detail: openerp-minio
+  detail: openerp-kafka
+  detail: openerp-postgres-primary
+  detail: openerp-redis
+[2026-12-14T10:42:35+00:00] PASS    preflight.test_db_check
+  command: psql pg_database
+  detail: 1
+[2026-12-14T10:42:39+00:00] REVIEW  source.static_tenant_threadlocal
+  command: grep -R 'static\s+(final\s+)?ThreadLocal<[^>]*UUID' src/backend/src/main/java plugins --include=*.java
+  detail: src\backend\src\main\java\com\vn9melody\openerp\core\tenancy\TenantJpaContext.java:43
+[2026-12-14T10:42:46+00:00] PASS    source.static_credential_map
+  command: grep -R 'static\s+[^\n]*(Map|HashMap|ConcurrentHashMap)<[^>]*(Secret|Password|Credential)' src/backend/src/main/java plugins --include=*.java
+  detail: 0 hits
+[2026-12-14T10:42:51+00:00] PASS    source.rest_data_path
+  command: grep -R '/api/v1/internal/(entity-write|cross-plugin-writes)' src/backend/src/main/java plugins --include=*.java
+  detail: 0 hits
+[2026-12-14T10:42:53+00:00] PASS    kafka.topic.1
+  command: docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --create --topic openerp.events --partitions 4 --replication-factor 1 --if-not-exists
+  detail: WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+[2026-12-14T10:42:55+00:00] PASS    kafka.alter.1
+  command: docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --alter --topic openerp.events --partitions 4
+  detail: idempotent no-op
+[2026-12-14T10:42:58+00:00] PASS    kafka.partitions.1
+  command: kafka-topics --describe
+  detail: partitions=4 target=1
+[2026-12-14T10:42:58+00:00] NOT RUN compose.up.1
+  command: docker compose up -d --scale backend-scale=1
+  detail: --no-compose requested
+[2026-12-14T10:43:01+00:00] PASS    kafka.topic.2
+  command: docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --create --topic openerp.events --partitions 4 --replication-factor 1 --if-not-exists
+  detail: WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+[2026-12-14T10:43:06+00:00] PASS    kafka.alter.2
+  command: docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --alter --topic openerp.events --partitions 4
+  detail: idempotent no-op
+[2026-12-14T10:43:11+00:00] PASS    kafka.partitions.2
+  command: kafka-topics --describe
+  detail: partitions=4 target=2
+[2026-12-14T10:43:11+00:00] NOT RUN compose.up.2
+  command: docker compose up -d --scale backend-scale=2
+  detail: --no-compose requested
+[2026-12-14T10:43:16+00:00] PASS    kafka.topic.4
+  command: docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --create --topic openerp.events --partitions 4 --replication-factor 1 --if-not-exists
+  detail: WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+[2026-12-14T10:43:20+00:00] PASS    kafka.alter.4
+  command: docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --alter --topic openerp.events --partitions 4
+  detail: idempotent no-op
+[2026-12-14T10:43:25+00:00] PASS    kafka.partitions.4
+  command: kafka-topics --describe
+  detail: partitions=4 target=4
+[2026-12-14T10:43:25+00:00] NOT RUN compose.up.4
+  command: docker compose up -d --scale backend-scale=4
+  detail: --no-compose requested
+[2026-12-14T10:43:31+00:00] NOT RUN kafka.consumer_group
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: consumer group absent or broker unreachable; no lag/throughput measured
+[2026-12-14T10:43:31+00:00] REVIEW  verdict
+  command: AC-S21-20
+  detail: harness produced measurements above; verdict (CO/KHONG) is QA/PM decision in TR-S21-001; thresholds remain PROPOSED pending O-R21-05

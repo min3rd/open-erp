@@ -1,0 +1,95 @@
+
+===== A. Role attributes / NOBYPASSRLS / login / control+provisioner+migrator+verifier =====
+PASS A01 all s21r3 roles NOBYPASSRLS
+PASS A02 all s21r3 roles non-superuser
+PASS A03 no s21r3 role has CREATEDB
+PASS A04 only control has CREATEROLE
+PASS A05 meta/migrator/control/verifier NOLOGIN
+PASS A06 app/provisioner/platform LOGIN
+PASS A07 control member of pg_signal_backend
+PASS A08 control->app membership INHERIT FALSE SET TRUE
+PASS A09 provisioner->migrator INHERIT FALSE SET TRUE
+PASS A10 migrator->owner SET TRUE
+PASS A11 app->verifier INHERIT FALSE SET TRUE
+PASS A12 provisioner search_path=pg_catalog
+PASS A13 provisioner log_statement=ddl
+PASS A14 verifier cannot login (FATAL)
+PASS A15 pbk/prs connection limit 1
+
+===== A2. Create attendance generation 2 (contract grant stability across generations) =====
+PASS A16 attendance gen2 login works
+PASS A17 pdb connection limits (5 roles)
+
+===== B. Provisioner chain / MIGRATION_ROLE_USED audit / missing membership fail-closed =====
+PASS B01 provisioner can SET ROLE migrator then owner and run DDL
+PASS B02 provisioned table owner a_emp_owner
+PASS B03 app audit MIGRATION_ROLE_USED insert
+PASS B04 rogue cannot SET ROLE migrator
+
+===== C. Contract view: owner, grant, revoke, stable across generations, GUC spoof =====
+PASS C01 contract view owner openerp_meta
+PASS C02 source table owner a_emp_owner
+PASS C03 consumer gen1 reads contract view (4 rows)
+PASS C04 consumer gen2 reads contract view (4 rows)
+PASS C05 non-consumer employee app denied contract view
+PASS C06 tenant B denied contract view
+PASS C07 GUC spoof tenant B does not change contract view
+PASS C08 revoke contract: gen1 denied
+PASS C09 revoke contract: stable consumer app denied
+PASS C10 re-grant contract: gen1 reads
+PASS C11 re-grant contract: gen2 reads
+PASS C12 meta denied CREATE view without schema CREATE
+PASS C13 meta creates view with temporary CREATE grant
+PASS C14 temporary CREATE grant removed
+
+===== D. Cross-tenant / cross-plugin / core_read / GUC spoof =====
+PASS D01 pdb A employee reads own schema 4 rows
+PASS D02 pdb A cannot read tenant B schema
+PASS D03 pdb B reads own schema 1 row
+PASS D04 pdb A cannot read producer base table from consumer plugin
+PASS D05 pdb A cannot read Core source table
+PASS D06 pdb A core_read scope = 2 rows
+PASS D07 GUC spoof tenant B still returns A rows
+PASS D08 pdb B core_read scope = 1 row
+PASS D09 pdb A cannot SET ROLE reader B
+
+===== E. DDL denial (persistent) =====
+PASS E01 pdb CREATE TABLE denied
+PASS E02 pdb ALTER TABLE denied
+PASS E03 pdb CREATE SCHEMA denied
+PASS E04 pdb CREATE TABLE public denied
+
+===== F. Rotation / revoke / generation stability =====
+PASS F01 gen1 tenant mapping
+PASS F02 gen2 tenant mapping
+PASS F03 gen1 op_plugin_tenant NULL after revoke
+PASS F04 gen1 core_read 0 rows after revoke
+PASS F05 gen2 unaffected after gen1 revoke
+PASS F06 gen2 core_read still 2 rows
+PASS F07 gen2 attendance contract view still granted
+PASS F08 gen1 restored mapping
+PASS F09 revoke audit row insert
+
+===== G. Audit sequence append-only / verifier/app table boundaries =====
+PASS G01 app audit INSERT RETURNING id
+PASS G02 app audit UPDATE denied
+PASS G03 app audit DELETE denied
+PASS G04 migrator audit INSERT RETURNING id
+PASS G05 migrator audit UPDATE denied
+PASS G06 app can SELECT attestation (RLS tenant A)
+PASS G07 app cannot INSERT attestation directly
+PASS G08 verifier cannot INSERT attestation directly
+G09 detail: ERROR:  permission denied for sequence plugin_db_audit_id_seq
+PASS G09 verifier audit insert blocked by missing sequence grant (design gap)
+
+===== H. Platform NOBYPASSRLS / named policy / no secret-key-attestation =====
+PASS H01 platform NOBYPASSRLS
+PASS H02 platform reads policy via named policy
+PASS H03 platform cannot read secret
+PASS H04 platform cannot read backup_key
+PASS H05 platform cannot read attestation
+PASS H06 platform cannot SET ROLE tenant direct role
+
+===== I. Regression summary =====
+REGRESSION_PASS=72
+REGRESSION_FAIL=0

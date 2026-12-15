@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Branch-level access (manage/see branch) independent from department membership. */
+
 public class OrgBranchAccess {
 
     public UUID id;

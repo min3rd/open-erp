@@ -1,0 +1,8 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openerp-pgbouncer
+spec:
+  # Proposed scale target N=4 (O-R21-05 pending); session pooling keeps
+  # session_user so tenant views still filter correctly after scale-out.
+  replicas: 4

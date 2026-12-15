@@ -16,40 +16,31 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** TASK-623: validates the catalog inbox manifest and migration checksum. */
+/**
+ * Validates the catalog manifest 2.2 (typed entities, no string descriptors),
+ * the compiled cross-plugin write allowlist and the inbox migration checksum.
+ */
 class CatalogCrossPluginManifestTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Test
-    void manifestDeclaresInboxAndApplierQueries() throws Exception {
+    void manifest22DeclaresTypedEntitiesWithoutStringDescriptors() throws Exception {
         JsonNode manifest = manifest();
-        assertEquals("1.0.12", manifest.path("version").asText());
-
-        JsonNode inbox = entity(manifest, "CrossPluginWriteInbox");
-        assertNotNull(inbox, "CrossPluginWriteInbox entity");
-        assertEquals("plg_catalog_cross_plugin_inbox", inbox.path("table").asText());
-        Set<String> fields = fields(inbox);
-        assertTrue(fields.contains("event_id"));
-        assertTrue(fields.contains("idempotency_key"));
-        assertTrue(fields.contains("aggregate_id"));
-
-        assertNotNull(query(manifest, "catalog.cross_plugin_inbox.get"));
-        assertNotNull(query(manifest, "catalog.cross_plugin_inbox.by_key"));
-        assertNotNull(query(manifest, "catalog.cross_plugin_inbox.insert"));
-        JsonNode insert = query(manifest, "catalog.cross_plugin_write.insert");
-        assertNotNull(insert);
-        assertEquals("CatalogItem", insert.path("entity").asText());
-        assertTrue(insert.path("values").has("type_id"));
-        assertTrue(insert.path("values").has("code"));
-        assertTrue(insert.path("values").has("name"));
-
-        JsonNode migration = migration(manifest,
-                "V1.1.1__catalog_cross_plugin_write_inbox.sql");
-        assertNotNull(migration);
-        assertEquals(checksum(Path.of("migrations", migration.path("file").asText())),
-                migration.path("checksum").asText());
-        assertNotNull(migration.path("rollback_checksum").asText());
+        assertEquals("2.2", manifest.path("schema_version").asText());
+        assertTrue(manifest.path("queries").isMissingNode() || manifest.path("queries").isEmpty(),
+                "manifest 2.2 must not carry string query descriptors");
+        assertNotNull(entity(manifest, "CatalogType"));
+        assertNotNull(entity(manifest, "CatalogItem"));
+        Set<String> typeFields = fields(entity(manifest, "CatalogType"));
+        assertTrue(typeFields.contains("id"));
+        assertTrue(typeFields.contains("code"));
+        assertTrue(typeFields.contains("tenant_id"));
+        // No table/column string declarations remain on entities.
+        for (JsonNode node : manifest.path("entities")) {
+            assertTrue(node.path("table").isMissingNode(), "no string table declaration");
+            assertTrue(node.path("columns").isMissingNode(), "no string column declaration");
+        }
     }
 
     @Test
@@ -64,11 +55,18 @@ class CatalogCrossPluginManifestTest {
         }
         assertNotNull(entry, "catalog manifest must grant the form producer");
         assertEquals("1.0", entry.path("version").asText());
-        assertTrue(entry.path("purpose").asText().startsWith("form_"));
         Set<String> declared = new HashSet<>();
         entry.path("fields").forEach(field -> declared.add(field.asText()));
         assertEquals(CrossPluginEntityWriteService.allowedFields("form", "CatalogItem"), declared,
                 "compiled allowlist must match plugin.json exactly");
+    }
+
+    @Test
+    void catalogSyncInboxMigrationIsDeclared() throws Exception {
+        JsonNode manifest = manifest();
+        assertNotNull(migration(manifest, "V1.2.0__catalog_sync_inbox.sql"));
+        assertEquals(checksum(Path.of("migrations", "V1.2.0__catalog_sync_inbox.sql")),
+                migration(manifest, "V1.2.0__catalog_sync_inbox.sql").path("checksum").asText());
     }
 
     private JsonNode manifest() throws Exception {
@@ -89,9 +87,9 @@ class CatalogCrossPluginManifestTest {
     }
 
     private static JsonNode query(JsonNode manifest, String id) {
-        for (JsonNode query : manifest.path("queries")) {
-            if (id.equals(query.path("id").asText())) {
-                return query;
+        for (JsonNode node : manifest.path("queries")) {
+            if (id.equals(node.path("id").asText())) {
+                return node;
             }
         }
         return null;

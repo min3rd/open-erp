@@ -4753,5 +4753,7 @@
   "PLUGIN_ROUTE_PAYLOAD_UNSUPPORTED": "Plugin navigation payload version is not supported",
   "PLUGIN_ROUTE_PATH_FORBIDDEN": "Plugin navigation path is not allowed",
   "PLUGIN_ROUTE_PLUGIN_MISMATCH": "Plugin navigation does not belong to the mounted plugin",
-  "PLUGIN_RUNTIME_VERSION_MISMATCH": "Plugin framework version is incompatible with the host"
+  "PLUGIN_RUNTIME_VERSION_MISMATCH": "Plugin framework version is incompatible with the host",
+  "onboarding.invite.title": "Employee profile completion invite",
+  "onboarding.invite.body": "You are invited to complete your employee profile. Open this link: {link}"
 }

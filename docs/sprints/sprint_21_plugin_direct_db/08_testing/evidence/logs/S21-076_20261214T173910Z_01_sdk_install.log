@@ -1,0 +1,90 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: windows
+[INFO] os.detected.arch: x86_64
+[INFO] os.detected.bitness: 64
+[INFO] os.detected.version: 10.0
+[INFO] os.detected.version.major: 10
+[INFO] os.detected.version.minor: 0
+[INFO] os.detected.classifier: windows-x86_64
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Open-ERP Plugin Modules                                            [pom]
+[INFO] Open-ERP Plugin SDK                                                [jar]
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp.plugins:plugins-parent >------------
+[INFO] Building Open-ERP Plugin Modules 1.0.0                             [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugins-parent ---
+[INFO] Jandex execution skipped for POM packaging
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugins-parent ---
+[WARNING] JAR will be empty - no content was marked for inclusion!
+[INFO] Building jar: D:\Projects\open-erp\plugins\target\plugins-parent-1.0.0-lib.jar
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugins-parent ---
+[INFO] Installing D:\Projects\open-erp\plugins\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugins-parent\1.0.0\plugins-parent-1.0.0.pom
+[INFO] Installing D:\Projects\open-erp\plugins\target\plugins-parent-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugins-parent\1.0.0\plugins-parent-1.0.0-lib.jar
+[INFO] 
+[INFO] --------------< com.vn9melody.openerp.plugins:plugin-sdk >--------------
+[INFO] Building Open-ERP Plugin SDK 1.0.0                                 [2/2]
+[INFO]   from sdk\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile (default) @ plugin-sdk ---
+[INFO] Compiling 1 proto file(s) to D:\Projects\open-erp\plugins\sdk\target\generated-sources\protobuf\java
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile-custom (default) @ plugin-sdk ---
+[INFO] Compiling 1 proto file(s) to D:\Projects\open-erp\plugins\sdk\target\generated-sources\protobuf\grpc-java
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-sdk ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\proto to target\classes
+[INFO] Copying 1 resource from src\main\proto to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-sdk ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 197 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-sdk ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\sdk\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (make-index) @ plugin-sdk ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\sdk\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-sdk ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\sdk\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 13 source files with javac [debug release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ plugin-sdk ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-sdk ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\sdk\target\plugin-sdk-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-sdk ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\sdk\target\plugin-sdk-1.0.0-lib.jar
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-sdk ---
+[INFO] Installing D:\Projects\open-erp\plugins\sdk\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-sdk\1.0.0\plugin-sdk-1.0.0.pom
+[INFO] Installing D:\Projects\open-erp\plugins\sdk\target\plugin-sdk-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-sdk\1.0.0\plugin-sdk-1.0.0.jar
+[INFO] Installing D:\Projects\open-erp\plugins\sdk\target\plugin-sdk-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-sdk\1.0.0\plugin-sdk-1.0.0-lib.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Open-ERP Plugin Modules 1.0.0:
+[INFO] 
+[INFO] Open-ERP Plugin Modules ............................ SUCCESS [  1.529 s]
+[INFO] Open-ERP Plugin SDK ................................ SUCCESS [ 34.366 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  39.001 s
+[INFO] Finished at: 2026-12-15T00:40:02+07:00
+[INFO] ------------------------------------------------------------------------

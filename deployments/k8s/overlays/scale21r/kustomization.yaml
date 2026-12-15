@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# TASK-637 / AC-S21-20 scale-out proof. N=2/4 và idle/pool bounds là ĐỀ XUẤT,
+# chờ xác nhận O-R21-05; KHÔNG phải ngưỡng đã duyệt hay số liệu đã đo.
+namespace: openerp-scale21r
+
+resources:
+  - ../../base
+
+namePrefix: scale21r-
+
+patches:
+  - path: backend-replicas.yaml
+  - path: pgbouncer-replicas.yaml

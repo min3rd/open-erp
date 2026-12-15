@@ -2,8 +2,8 @@ package com.vn9melody.openerp.plugins.attendance.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.attendance.engine.AttendanceCalculator;
 import com.vn9melody.openerp.plugins.attendance.engine.ShiftResolver;
@@ -357,11 +357,11 @@ public class AttendanceCalculationService {
     }
 
     private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+        return client.query(queryId, AttendanceTypedQueries.build(queryId, params, tenantContext), params);
     }
 
     private PluginQueryResult write(String queryId, Map<String, ?> params) {
-        return client.write(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+        return client.write(queryId, AttendanceTypedQueries.build(queryId, params, tenantContext), params);
     }
 
     private AttendanceStatus parseStatus(Object val) {

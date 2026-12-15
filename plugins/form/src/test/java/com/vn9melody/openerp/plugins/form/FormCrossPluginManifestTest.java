@@ -10,6 +10,7 @@ import java.util.HexFormat;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -28,11 +29,14 @@ class FormCrossPluginManifestTest {
         assertTrue(fields(response).contains("entity_write_event_id"));
         assertTrue(response.path("validators").toString().contains("\"PENDING\""));
 
-        JsonNode update = query(manifest, "form.response.entity_write_update");
-        assertNotNull(update, "entity write update query");
-        assertEquals("UPDATE", update.path("operation").asText());
-        assertTrue(update.path("values").has("entity_write_event_id"));
-        assertEquals("entity_write_status", update.path("filters").get(1).path("field").asText());
+        assertFalse(manifest.has("queries"), "query descriptors must be removed");
+        for (JsonNode entity : manifest.path("entities")) {
+            assertFalse(entity.has("table"), "entity table string must be removed");
+            assertFalse(entity.has("columns"), "column strings must be removed");
+        }
+        assertTrue(com.vn9melody.openerp.plugins.form.entity.FormResponseEntity.ALLOWED_FIELDS
+                .contains("entity_write_event_id"));
+        assertNotNull(com.vn9melody.openerp.plugins.form.repository.FormOperation.FORM_RESPONSE_ENTITY_WRITE_UPDATE);
 
         JsonNode migration = migration(manifest, "V1.1.0__form_entity_write_async.sql");
         assertNotNull(migration, "V1.1.0 migration");

@@ -2,7 +2,7 @@ package com.vn9melody.openerp.plugins.inappnotification.dto;
 
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
-import com.vn9melody.openerp.plugins.inappnotification.model.NotificationSettings;
+import com.vn9melody.openerp.plugins.inappnotification.entity.NotificationSettings;
 import java.time.Instant;
 import java.util.UUID;
 

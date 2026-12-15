@@ -1,0 +1,52 @@
+# REV-S21-001 1.2 cleanup 2026-12-08T10:19:42Z
+== databases before ==
+s21_review_db
+s21_review_r2
+s21_review_r3
+s21a05_drill
+s21a05_noclean
+s21a05_prod
+s21a05_verify
+s21r3_prod
+== drop disposable databases ==
+DROP DATABASE
+DROP DATABASE
+NOTICE:  database "s21r3_drill" does not exist, skipping
+DROP DATABASE
+== drop s21r3_* roles (retry until gone) ==
+-- pass 1: 27 roles
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+== verify ==
+s21r3_db_count=6
+s21r3_role_count=0
+dev_test_dbs=openerp_dev,openerp_test
+== container temp cleanup ==
+no_s21r3_temp
+ours_r3_db_count=0
+note: remaining s21_review_db/s21_review_r2/s21a05_* belong to prior reviews and Architect 0.6; this review did not create/drop them

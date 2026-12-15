@@ -1,8 +1,8 @@
 package com.vn9melody.openerp.plugins.office.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.office.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.office.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.office.api.OfficeErrorCode;
 import com.vn9melody.openerp.plugins.office.dto.CreateOfficeDocumentRequest;

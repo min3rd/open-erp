@@ -1,0 +1,22 @@
+STAMP=20261214T170422Z
+Before test 2026-12-14T17:07:46Z
+docker ps:
+openerp-postgres-replica Up 3 hours (healthy) 0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp
+openerp-postgres-primary Up 8 hours (healthy) 0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+openerp-redis Up 8 hours (healthy) 0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+replica pg_is_in_recovery:
+t|openerp|t
+primary pg_stat_replication:
+walreceiver|streaming|00:00:00.111889|0
+dedicated DB on both:
+openerp_test_s21med
+openerp_test_s21med
+During-test observation 2026-12-14T17:09:11Z
+walreceiver|streaming|00:00:00.284275|552
+f
+Mid-injection 2026-12-14T17:09:34Z
+t
+00:00:14.741472|1098232
+After test 2026-12-14T17:09:53Z
+t|f
+walreceiver|streaming|00:00:00.035762|0

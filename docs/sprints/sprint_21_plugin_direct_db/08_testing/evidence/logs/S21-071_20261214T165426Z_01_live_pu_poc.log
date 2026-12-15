@@ -1,0 +1,38 @@
+=== S21-071 live PU PoC (V-S21-98/99) — tranche B typed entity/repository ===
+utc_timestamp : 20261214T165426Z
+database      : openerp_test_s21pb (PostgreSQL 16.16, Redis 7.2, Kafka 7.6 running)
+jdk/maven     : openjdk version "21.0.12.1" 2026-08-18 LTS / Apache Maven 3.9.12 (848fbb4bf2d427b72bdb2471c22fced7ebd9a7a1)
+command       : cd plugins && OPENERP_PG_ADMIN_DB=openerp_test_s21pb OPENERP_TEST_PG_URL=jdbc:postgresql://localhost:5432/openerp_test_s21pb mvn -pl employee,workflow,form -Dquarkus.http.test-port=0 clean verify
+tenant binding: TenantContextBridge.withTenant(<authenticated tenant>) -> pu-<plugin> -> TenantSchemaConnectionProvider SET LOCAL search_path in JTA, reset in finally
+
+=== EMPLOYEE (pu-employee) ===
+S21-071 employee live PU: db=openerp_test_s21pb tenantA=8f47c336-1111-4111-8111-8f47c3368f47 schemaA=tenant_8f47c336_employee tenantB=af47c336-2222-4222-8222-8f47c3368f47 schemaB=tenant_af47c336_employee
+S21-071 employee 2-tenant interleave PASS tenantA=8f47c336-1111-4111-8111-8f47c3368f47 tenantB=af47c336-2222-4222-8222-8f47c3368f47 idA=880e5854-3514-433f-8acf-460c3152d925 idB=eb15cb86-c82e-4425-9289-3624df977a68 crossTenantRows=0
+S21-071 employee cross-tenant + DDL denial PASS loginB=pgb_8f47c336
+S21-071 employee live PU JPQL pageThrough PASS tenant=8f47c336-1111-4111-8111-8f47c3368f47 searchPath=SET LOCAL search_path = "tenant_8f47c336_employee", pg_catalog
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.40 s -- in com.vn9melody.openerp.plugins.employee.repository.EmployeeTypedRepositoryPostgresTest
+[ERROR] Tests run: 4, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 58.45 s <<< FAILURE! -- in com.vn9melody.openerp.plugins.form.repository.FormTypedRepositoryPostgresTest
+
+=== FORM (pu-form) ===
+S21-071 form live PU: db=openerp_test_s21pb tenantA=413b7c69-1111-4111-8111-413b7c69413b schemaA=tenant_413b7c69_form tenantB=a13b7c69-2222-4222-8222-413b7c69413b schemaB=tenant_a13b7c69_form
+S21-071 form idempotency/replay PASS key=form:idem-767ae3db-0ecb-488c-a60b-6102ddff563a replayRejected=true failedNotResurrected=true
+S21-071 form cross-tenant + DDL denial PASS loginB=fb_413b7c69
+S21-071 form live PU JPQL pageThrough PASS tenant=413b7c69-1111-4111-8111-413b7c69413b searchPath=SET LOCAL search_path = "tenant_413b7c69_form", pg_catalog
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 52.00 s -- in com.vn9melody.openerp.plugins.form.repository.FormTypedRepositoryPostgresTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+=== WORKFLOW (pu-workflow) ===
+S21-071 workflow live PU: db=openerp_test_s21pb tenantA=84174205-1111-4111-8111-841742058417 schemaA=tenant_84174205_workflow tenantB=a4174205-2222-4222-8222-841742058417 schemaB=tenant_a4174205_workflow
+S21-071 workflow 2-tenant interleave PASS tenantA=84174205-1111-4111-8111-841742058417 tenantB=a4174205-2222-4222-8222-841742058417 idA=649d1369-7d63-4292-bf9a-9cb8200e2b1e idB=b137751e-f51e-4e94-923a-9068ed5cecd6 crossTenantRows=0
+S21-071 workflow cross-tenant + DDL denial PASS loginB=pgb_84174205
+S21-071 workflow live PU JPQL pageThrough PASS tenant=84174205-1111-4111-8111-841742058417 searchPath=SET LOCAL search_path = "tenant_84174205_workflow", pg_catalog
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 46.90 s -- in com.vn9melody.openerp.plugins.workflow.repository.WorkflowTypedRepositoryPostgresTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+=== INTERLEAVE SUMMARY (2 tenants x 2 plugins) ===
+employee  : tenantA/tenantB separate schemas; written idA != idB; explicit cross-tenant GET with tenantA id under tenantB context returned 0 rows
+workflow  : tenantA/tenantB separate schemas; written idA != idB; explicit cross-tenant GET with tenantA id under tenantB context returned 0 rows
+search_path evidence: SET LOCAL search_path = "tenant_<id8>_<plugin>", pg_catalog (Core-owned provider)
+DDL denial: tenant-B login with search_path forced to tenant-A schema -> permission denied / no rows

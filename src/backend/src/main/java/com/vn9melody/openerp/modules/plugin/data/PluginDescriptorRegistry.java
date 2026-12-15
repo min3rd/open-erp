@@ -8,11 +8,12 @@ import com.vn9melody.openerp.modules.plugin.repository.PluginVersionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 /**
@@ -31,22 +32,48 @@ public class PluginDescriptorRegistry {
     @Inject
     PluginVersionRepository versionRepository;
 
-    private final Map<String, PluginManifest> cache = new ConcurrentHashMap<>();
+    /**
+     * Immutable, copy-on-write snapshot keyed by {@code (plugin_key, descriptor_version)}.
+     * A manifest contains plugin metadata only — never a tenant id, credential or
+     * connection — so a descriptor refresh on one replica cannot leak state into
+     * a request on another (ADR-S21-004 §8.2.1, V-S21-89).
+     */
+    private volatile Map<String, PluginManifest> snapshot = Map.of();
+
+    /** Bounded snapshot size; O-R21-05 may tune it. */
+    @ConfigProperty(name = "openerp.plugin.descriptor.cache-max", defaultValue = "512")
+    int cacheMax;
 
     @Transactional
     public PluginManifest manifest(String pluginKey, String version) {
         String key = pluginKey + "@" + version;
-        PluginManifest cached = cache.get(key);
+        PluginManifest cached = snapshot.get(key);
         if (cached != null) {
             return cached;
         }
         PluginManifest loaded = load(pluginKey, version);
-        cache.put(key, loaded);
+        putSnapshot(key, loaded);
         return loaded;
     }
 
     public void evict(String pluginKey) {
-        cache.keySet().removeIf(key -> key.startsWith(pluginKey + "@"));
+        if (pluginKey == null) {
+            return;
+        }
+        Map<String, PluginManifest> next = new HashMap<>(snapshot);
+        next.keySet().removeIf(key -> key.startsWith(pluginKey + "@"));
+        snapshot = Map.copyOf(next);
+    }
+
+    private synchronized void putSnapshot(String key, PluginManifest manifest) {
+        Map<String, PluginManifest> next = new HashMap<>(snapshot);
+        next.put(key, manifest);
+        int limit = Math.max(1, cacheMax);
+        while (next.size() > limit) {
+            String oldest = next.keySet().iterator().next();
+            next.remove(oldest);
+        }
+        snapshot = Map.copyOf(next);
     }
 
     private PluginManifest load(String pluginKey, String version) {

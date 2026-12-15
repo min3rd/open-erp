@@ -1,0 +1,123 @@
+[2026-12-14T18:12:52+00:00] PASS    harness.config
+  command: TASK-651 / S21-078 round 4 (re-run after read routing)
+  detail: replicas=[1, 2, 4] events/step=120 duplicates/step=20 group=openerp-cross-plugin-write-core checkpoint_group=cross-plugin-write-ack; max_poll_records=500 (openerp.crossplugin-write.kafka.max-poll-records); event_namespace=s21-078-r4; write.url=pgbouncer:6432 session pooling; JAVA_OPTS=-Xms64m -Xmx256m
+[2026-12-14T18:13:19+00:00] PASS    compose.up.1
+  command: docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.consumer-scale.yml -f scripts/scale/docker-compose.scale21r.yml up -d --force-recreate --scale backend-scale=1 backend-scale pgbouncer
+  detail: Container openerp-postgres-primary Running 
+  detail:  Container openerp-kafka Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container open-erp-backend-scale-1 Recreate 
+  detail:  Container openerp-pgbouncer Recreate 
+  detail:  Container openerp-pgbouncer Recreated 
+  detail:  Container open-erp-backend-scale-1 Recreated 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-pgbouncer Starting 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container open-erp-backend-scale-1 Starting 
+  detail:  Container openerp-pgbouncer Started 
+  detail:  Container open-erp-backend-scale-1 Started
+[2026-12-14T18:13:49+00:00] PASS    readiness
+  command: GET /q/health on all replicas
+  detail: ports=[18080] all 200
+[2026-12-14T18:13:52+00:00] PASS    group.members
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: members=2 expected>=1
+[2026-12-14T18:13:59+00:00] PASS    produce.1
+  command: kafka-console-producer --property parse.headers=true
+  detail: 120 unique + 20 re-delivered = 140 real ack events in 3.92s; 
+[2026-12-14T18:14:15+00:00] PASS    consumer.scale.1
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: {"replicas": 1, "members": 2, "lag_before": 0, "peak_lag": 140, "drained_to": 0, "drain_s": 20.38, "throughput_events_per_s": 6.87, "unique_events": 120, "redeliveries": 20, "inbox_rows_for_ids": 120, "inbox_distinct_ids": 120, "idempotent": true}
+[2026-12-14T18:14:15+00:00] PASS    idempotency.1
+  command: psql event_consumer_checkpoint group=cross-plugin-write-ack
+  detail: 20 re-delivered event_ids produced; inbox holds exactly 120 rows / 120 distinct ids (expected 120/120); duplicate delivery suppressed by checkpoint
+[2026-12-14T18:14:46+00:00] PASS    compose.up.2
+  command: docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.consumer-scale.yml -f scripts/scale/docker-compose.scale21r.yml up -d --force-recreate --scale backend-scale=2 backend-scale pgbouncer
+  detail: Container openerp-postgres-primary Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container openerp-kafka Running 
+  detail:  Container open-erp-backend-scale-2 Creating 
+  detail:  Container openerp-pgbouncer Recreate 
+  detail:  Container open-erp-backend-scale-1 Recreate 
+  detail:  Container open-erp-backend-scale-2 Created 
+  detail:  Container openerp-pgbouncer Recreated 
+  detail:  Container open-erp-backend-scale-1 Recreated 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-pgbouncer Starting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container open-erp-backend-scale-1 Starting 
+  detail:  Container openerp-pgbouncer Started 
+  detail:  Container open-erp-backend-scale-1 Started 
+  detail:  Container open-erp-backend-scale-2 Starting 
+  detail:  Container open-erp-backend-scale-2 Started
+[2026-12-14T18:15:32+00:00] PASS    readiness
+  command: GET /q/health on all replicas
+  detail: ports=[18081, 18082] all 200
+[2026-12-14T18:15:39+00:00] PASS    group.members
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: members=3 expected>=2
+[2026-12-14T18:15:48+00:00] PASS    produce.2
+  command: kafka-console-producer --property parse.headers=true
+  detail: 120 unique + 20 re-delivered = 140 real ack events in 4.99s; 
+[2026-12-14T18:15:53+00:00] PASS    consumer.scale.2
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: {"replicas": 2, "members": 3, "lag_before": 0, "peak_lag": 140, "drained_to": 0, "drain_s": 9.59, "throughput_events_per_s": 14.6, "unique_events": 120, "redeliveries": 20, "inbox_rows_for_ids": 120, "inbox_distinct_ids": 120, "idempotent": true}
+[2026-12-14T18:15:53+00:00] PASS    idempotency.2
+  command: psql event_consumer_checkpoint group=cross-plugin-write-ack
+  detail: 20 re-delivered event_ids produced; inbox holds exactly 120 rows / 120 distinct ids (expected 120/120); duplicate delivery suppressed by checkpoint
+[2026-12-14T18:16:19+00:00] PASS    compose.up.4
+  command: docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.consumer-scale.yml -f scripts/scale/docker-compose.scale21r.yml up -d --force-recreate --scale backend-scale=4 backend-scale pgbouncer
+  detail: Container openerp-postgres-primary Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container openerp-kafka Running 
+  detail:  Container open-erp-backend-scale-4 Creating 
+  detail:  Container open-erp-backend-scale-3 Creating 
+  detail:  Container openerp-pgbouncer Recreate 
+  detail:  Container open-erp-backend-scale-2 Recreate 
+  detail:  Container open-erp-backend-scale-1 Recreate 
+  detail:  Container open-erp-backend-scale-3 Created 
+  detail:  Container open-erp-backend-scale-4 Created 
+  detail:  Container openerp-pgbouncer Recreated 
+  detail:  Container open-erp-backend-scale-2 Recreated 
+  detail:  Container open-erp-backend-scale-1 Recreated 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-pgbouncer Starting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container open-erp-backend-scale-2 Starting 
+  detail:  Container openerp-pgbouncer Started 
+  detail:  Container open-erp-backend-scale-2 Started 
+  detail:  Container open-erp-backe
+[2026-12-14T18:17:01+00:00] PASS    readiness
+  command: GET /q/health on all replicas
+  detail: ports=[18083, 18084, 18085, 18086] all 200
+[2026-12-14T18:17:03+00:00] PASS    group.members
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: members=5 expected>=4
+[2026-12-14T18:17:09+00:00] PASS    produce.4
+  command: kafka-console-producer --property parse.headers=true
+  detail: 120 unique + 20 re-delivered = 140 real ack events in 3.45s; 
+[2026-12-14T18:17:17+00:00] PASS    consumer.scale.4
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: {"replicas": 4, "members": 5, "lag_before": 0, "peak_lag": 140, "drained_to": 0, "drain_s": 10.83, "throughput_events_per_s": 12.93, "unique_events": 120, "redeliveries": 20, "inbox_rows_for_ids": 120, "inbox_distinct_ids": 120, "idempotent": true}
+[2026-12-14T18:17:17+00:00] PASS    idempotency.4
+  command: psql event_consumer_checkpoint group=cross-plugin-write-ack
+  detail: 20 re-delivered event_ids produced; inbox holds exactly 120 rows / 120 distinct ids (expected 120/120); duplicate delivery suppressed by checkpoint
+[2026-12-14T18:17:17+00:00] REVIEW  verdict
+  command: AC-S21-20 ง8.3.3
+  detail: real-event consumer scale + inbox idempotency measured above; CO/KHONG and O-R21-05 threshold are QA/PM decisions
+ inbox holds exactly 120 rows / 120 distinct ids (expected 120/120); duplicate delivery suppressed by checkpoint
+[2026-12-14T18:17:17+00:00] REVIEW  verdict
+  command: AC-S21-20 ยง8.3.3
+  detail: real-event consumer scale + inbox idempotency measured above; CO/KHONG and O-R21-05 threshold are QA/PM decisions

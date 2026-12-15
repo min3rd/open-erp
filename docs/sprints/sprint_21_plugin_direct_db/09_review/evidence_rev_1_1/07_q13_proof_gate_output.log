@@ -1,0 +1,213 @@
+=== Q13-01: schema fingerprint (before/after column change) ===
+4ecec64900d2244f1a314411fc02b2a790497a2179027a1bc0d2becc787c07d8
+ALTER TABLE
+797ae66499a0793da14ad61ac9c9fcb6b97c32b90df7289c028bb6be79aca99f|t
+=== Q13-02: valid proof -> returns backup id ===
+--- proof tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=attendance schema=tenant_a1a1a1a_attendance op=MIGRATION_DESTRUCTIVE ---
+BEGIN
+SET
+        op_assert_backup_proof        
+--------------------------------------
+ b1000000-0000-4000-8000-000000000001
+(1 row)
+
+COMMIT
+exit=0
+=== Q13-03: missing proof -> PLUGIN_DB_BACKUP_PROOF_REQUIRED ===
+--- proof tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=employee schema=tenant_a1a1a1a_employee op=MIGRATION_DESTRUCTIVE ---
+BEGIN
+SET
+ERROR:  PLUGIN_DB_BACKUP_PROOF_REQUIRED
+DETAIL:  operation=MIGRATION_DESTRUCTIVE tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=employee schema=tenant_a1a1a1a_employee
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text) line 28 at RAISE
+ROLLBACK
+exit=0
+BEGIN
+SET
+INSERT 0 1
+COMMIT
+=== Q13-04: stale proof (> 24h) -> PLUGIN_DB_BACKUP_PROOF_STALE ===
+--- proof tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=attendance_stale schema=tenant_a1a1a1a_attendance op=DROP_SCHEMA ---
+BEGIN
+SET
+ERROR:  PLUGIN_DB_BACKUP_PROOF_STALE
+DETAIL:  backup_id=b1000000-0000-4000-8000-000000000002
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text) line 34 at RAISE
+ROLLBACK
+exit=0
+BEGIN
+SET
+INSERT 0 1
+COMMIT
+=== Q13-05: fingerprint mismatch -> PLUGIN_DB_BACKUP_PROOF_MISMATCH ===
+--- proof tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=attendance_mismatch schema=tenant_a1a1a1a_attendance op=ALTER_SCHEMA ---
+BEGIN
+SET
+ERROR:  PLUGIN_DB_BACKUP_PROOF_MISMATCH
+DETAIL:  backup_id=b1000000-0000-4000-8000-000000000003
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text) line 53 at RAISE
+ROLLBACK
+exit=0
+BEGIN
+SET
+INSERT 0 1
+COMMIT
+=== Q13-06: unverifiable checksum/verified metadata -> PLUGIN_DB_BACKUP_PROOF_UNVERIFIABLE ===
+--- proof tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=attendance_unverifiable schema=tenant_a1a1a1a_attendance op=UNINSTALL ---
+BEGIN
+SET
+ERROR:  PLUGIN_DB_BACKUP_PROOF_UNVERIFIABLE
+DETAIL:  backup_id=b1000000-0000-4000-8000-000000000004
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text) line 48 at RAISE
+ROLLBACK
+exit=0
+BEGIN
+SET
+INSERT 0 1
+COMMIT
+=== Q13-07: retention expired -> PLUGIN_DB_BACKUP_PROOF_EXPIRED ===
+--- proof tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=attendance_expired schema=tenant_a1a1a1a_attendance op=UNINSTALL ---
+BEGIN
+SET
+ERROR:  PLUGIN_DB_BACKUP_PROOF_EXPIRED
+DETAIL:  backup_id=b1000000-0000-4000-8000-000000000005
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text) line 42 at RAISE
+ROLLBACK
+exit=0
+BEGIN
+SET
+INSERT 0 1
+COMMIT
+=== Q13-08: future taken_at -> PLUGIN_DB_BACKUP_PROOF_UNVERIFIABLE ===
+--- proof tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=attendance_future schema=tenant_a1a1a1a_attendance op=DROP_SCHEMA ---
+BEGIN
+SET
+ERROR:  PLUGIN_DB_BACKUP_PROOF_UNVERIFIABLE
+DETAIL:  backup_id=b1000000-0000-4000-8000-000000000006 future_taken_at
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text) line 38 at RAISE
+ROLLBACK
+exit=0
+BEGIN
+SET
+INSERT 0 1
+COMMIT
+=== Q13-09: wrong tenant (tenant B + tenant A schema) -> REQUIRED ===
+--- proof tenant=b2b2b2b2-2222-4222-8222-b2b2b2b2b2b2 plugin=attendance schema=tenant_a1a1a1a_attendance op=DROP_SCHEMA ---
+BEGIN
+SET
+ERROR:  PLUGIN_DB_BACKUP_PROOF_REQUIRED
+DETAIL:  operation=DROP_SCHEMA tenant=b2b2b2b2-2222-4222-8222-b2b2b2b2b2b2 plugin=attendance schema=tenant_a1a1a1a_attendance
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text) line 28 at RAISE
+ROLLBACK
+exit=0
+=== Q13-10: wrong schema -> REQUIRED ===
+--- proof tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=attendance schema=tenant_a1a1a1a_employee op=DROP_SCHEMA ---
+BEGIN
+SET
+ERROR:  PLUGIN_DB_BACKUP_PROOF_REQUIRED
+DETAIL:  operation=DROP_SCHEMA tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=attendance schema=tenant_a1a1a1a_employee
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text) line 28 at RAISE
+ROLLBACK
+exit=0
+=== Q13-11: policy proof_max_age_hours override (workflow policy=1h, backup 2h) -> STALE ===
+--- proof tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=workflow schema=tenant_a1a1a1a_attendance op=MIGRATION_DESTRUCTIVE ---
+BEGIN
+SET
+ERROR:  PLUGIN_DB_BACKUP_PROOF_STALE
+DETAIL:  backup_id=b1000000-0000-4000-8000-000000000008
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text) line 34 at RAISE
+ROLLBACK
+exit=0
+=== Q13-12: gate trusts metadata; fake checksum/artifact/key still returns id (limitation) ===
+--- proof tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=attendance_checksum_fake schema=tenant_a1a1a1a_attendance op=DROP_SCHEMA ---
+BEGIN
+SET
+        op_assert_backup_proof        
+--------------------------------------
+ b1000000-0000-4000-8000-000000000007
+(1 row)
+
+COMMIT
+exit=0
+=== Q13-13: plugin role cannot execute fingerprint/gate functions ===
+ERROR:  permission denied for schema core_meta
+LINE 1: SELECT core_meta.op_schema_fingerprint('tenant_a1a1a1a_emplo...
+               ^
+ERROR:  permission denied for schema core_meta
+LINE 1: SELECT core_meta.op_assert_backup_proof('a1a1a1a1-1111-4111-...
+               ^
+=== Q13-14: denial audit rows present (separate transaction) ===
+attendance_expired|PLUGIN_DB_BACKUP_PROOF_EXPIRED|1
+attendance_future|PLUGIN_DB_BACKUP_PROOF_UNVERIFIABLE|1
+attendance_mismatch|PLUGIN_DB_BACKUP_PROOF_MISMATCH|1
+attendance_stale|PLUGIN_DB_BACKUP_PROOF_STALE|1
+attendance_unverifiable|PLUGIN_DB_BACKUP_PROOF_UNVERIFIABLE|1
+employee|PLUGIN_DB_BACKUP_PROOF_REQUIRED|1
+=== Q13-15: gate blocks DROP SCHEMA when proof missing (schema remains) ===
+BEGIN
+SET
+ERROR:  PLUGIN_DB_BACKUP_PROOF_REQUIRED
+DETAIL:  operation=DROP_SCHEMA tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=attendance_dropme schema=tenant_a1a1a1a_dropme
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text) line 28 at RAISE
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+exit=0
+t
+=== Q13-16: gate allows DROP SCHEMA with valid proof ===
+INSERT 0 1
+BEGIN
+SET
+               proof_id               
+--------------------------------------
+ b1000000-0000-4000-8000-000000000009
+(1 row)
+
+SET
+NOTICE:  drop cascades to table tenant_a1a1a1a_dropme.plg_dropme
+DROP SCHEMA
+RESET
+COMMIT
+exit=0
+t
+=== Q13-17: fingerprint excludes plugin_schema_history ===
+503a6f56e0162cefc30cdf4efb4b722d7b56fadb51bc2b898c55c3639bb4dfe9
+CREATE TABLE
+503a6f56e0162cefc30cdf4efb4b722d7b56fadb51bc2b898c55c3639bb4dfe9|t
+DROP TABLE
+=== Q13-18: valid proof still passes after history table add/drop ===
+BEGIN
+SET
+        op_assert_backup_proof        
+--------------------------------------
+ b1000000-0000-4000-8000-000000000001
+(1 row)
+
+COMMIT
+=== Q13-19: actual ALTER SCHEMA/uninstall blocked when proof missing ===
+CREATE SCHEMA
+CREATE TABLE
+BEGIN
+SET
+ROLLBACK
+alter_block_exit=0
+t|t
+BEGIN
+SET
+ROLLBACK
+uninstall_block_exit=0
+t
+--- cleanup alt schema ---
+DROP SCHEMA
+=== Q13-20: fake key/location metadata still passes proof gate ===
+INSERT 0 1
+BEGIN
+SET
+ proof_id_with_fake_key_and_location  
+--------------------------------------
+ b1000000-0000-4000-8000-000000000010
+(1 row)
+
+COMMIT
+fake_key_gate_exit=0

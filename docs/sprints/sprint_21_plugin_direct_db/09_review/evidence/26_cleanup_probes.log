@@ -1,0 +1,3 @@
+NOTICE:  role "s21r_guc_probe" does not exist, skipping
+DROP OWNED
+DROP ROLE

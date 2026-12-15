@@ -1,0 +1,46 @@
+          session_user          |          current_user          |                tenant                
+--------------------------------+--------------------------------+--------------------------------------
+ pdb_b2b2b2b_e1e2e3e4_g00000001 | pdb_b2b2b2b_e1e2e3e4_g00000001 | b2b2b2b2-2222-4222-8222-b2b2b2b2b2b2
+(1 row)
+
+ core_read_rows 
+----------------
+              1
+(1 row)
+
+ tenant_a_rows 
+---------------
+             0
+(1 row)
+
+ own_schema_rows 
+-----------------
+               1
+(1 row)
+
+BEGIN
+              spoof_guc               
+--------------------------------------
+ a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1
+(1 row)
+
+ spoofed_core_read_rows 
+------------------------
+                      1
+(1 row)
+
+ spoofed_tenant_a_rows 
+-----------------------
+                     0
+(1 row)
+
+COMMIT
+ERROR:  permission denied for schema tenant_a1a1a1a_employee
+LINE 1: SELECT count(*) FROM tenant_a1a1a1a_employee.plg_employee_pr...
+                             ^
+ERROR:  permission denied for schema tenant_a1a1a1a_employee
+LINE 1: SELECT count(*) FROM tenant_a1a1a1a_employee.api_employee_id...
+                             ^
+ERROR:  permission denied for schema tenant_a1a1a1a_attendance
+LINE 1: SELECT count(*) FROM tenant_a1a1a1a_attendance.plg_attendanc...
+                             ^

@@ -1,0 +1,66 @@
+== 1. CrossPluginWritePayloadKey ==
+EVENT_VERSION("event_version"),
+TRACE_ID("trace_id"),
+ERROR_CODE("error_code"),
+FIELDS("fields");
+== 2. PluginInProcessGateFilter (S-35) ==
+105: if (PluginInternalCommandPaths.isForbidden(pluginKey, rest)) {
+111: boolean asset = !rest.isBlank() && !rest.startsWith("api/") && !rest.startsWith("internal/");
+208: if (claimContains(jwt.getClaim("aud"), JwtTokenService.AUD_PLUGIN_DISPATCH)
+209: || jwt.getClaim("dispatch_scope") != null) {
+== 3. JwtTokenService & Gateway TTL (S-33) ==
+30: public static final long DISPATCH_TOKEN_MAX_TTL_SECONDS = 60L;
+144: || effective.getSeconds() > DISPATCH_TOKEN_MAX_TTL_SECONDS) {
+146: + DISPATCH_TOKEN_MAX_TTL_SECONDS + " seconds");
+67: @ConfigProperty(name = "openerp.cross-plugin-write.dispatch-token-ttl-seconds",
+227: JwtTokenService.DISPATCH_TOKEN_MAX_TTL_SECONDS);
+228: if (dispatchTokenTtlSeconds > JwtTokenService.DISPATCH_TOKEN_MAX_TTL_SECONDS) {
+== 4. VaultSecretStore & SecretStoreRouter ==
+SecretCipher.java:17: * {@code openerp.plugin.db.secret.encryption-key}, falling back to the existing
+SecretCipher.java:30: @ConfigProperty(name = "openerp.plugin.db.secret.encryption-key")
+SecretCipher.java:36: @ConfigProperty(name = "openerp.plugin.db.secret.key-version", defaultValue = "1")
+SecretFingerprint.java:24: @ConfigProperty(name = "openerp.plugin.db.secret.fingerprint-key")
+SecretFingerprint.java:27: @ConfigProperty(name = "openerp.plugin.db.secret.encryption-key")
+SecretStore.java:16: * {@code openerp.plugin.db.secret.provider=VAULT}. Callers never log or persist
+SecretStoreRouter.java:15: * {@code openerp.plugin.db.secret.provider} (default
+SecretStoreRouter.java:29: @ConfigProperty(name = "openerp.plugin.db.secret.provider", defaultValue = "ENCRYPTED_DATABASE")
+VaultSecretStore.java:21: * {@code openerp.plugin.db.secret.provider=VAULT} (ADR-S21-002 section 2.3).
+VaultSecretStore.java:39: @ConfigProperty(name = "openerp.plugin.db.secret.vault.address")
+VaultSecretStore.java:42: @ConfigProperty(name = "openerp.plugin.db.secret.vault.token")
+VaultSecretStore.java:45: @ConfigProperty(name = "openerp.plugin.db.secret.vault.mount", defaultValue = "secret")
+VaultSecretStore.java:48: @ConfigProperty(name = "openerp.plugin.db.secret.vault.namespace")
+VaultSecretStore.java:51: @ConfigProperty(name = "openerp.plugin.db.secret.vault.timeout-ms", defaultValue = "2000")
+== 5. PluginDbStorageProvider & PluginDbControlSupport (S-36) ==
+5: S3,
+6: MINIO,
+7: FILESYSTEM
+100: @ConfigProperty(name = "openerp.plugin.db.backup.root", defaultValue = "")
+109: @ConfigProperty(name = "openerp.plugin.db.restore.drill.database", defaultValue = "")
+112: @ConfigProperty(name = "openerp.plugin.db.restore.drill.cleanup-after-complete",
+== 6. PluginManifest cross_plugin_writes / CONTRACT_PATTERN (S-34/S-38) ==
+45: List<CrossPluginWrite> crossPluginWrites) {
+63: private static final Pattern CONTRACT_PATTERN =
+357: if (!CONTRACT_PATTERN.matcher(contract).matches()) {
+418: private static List<CrossPluginWrite> crossPluginWrites(Map<String, Entity> entities,
+427: List<CrossPluginWrite> writes = new ArrayList<>();
+== 7. PluginDataAccess / PluginDbClient (TASK-625) ==
+14: PluginQueryResult query(String queryId, Map<String, ?> params);
+16: PluginQueryResult query(String queryId, Map<String, ?> params, boolean primary);
+18: PluginQueryResult write(String queryId, Map<String, ?> params);
+20: PluginQueryResult query(String queryId, Map<String, ?> params, boolean primary, String idempotencyKey);
+229: row.put(metadata.getColumnLabel(column), normalize(result.getObject(column)));
+234: private static Object normalize(Object value) throws SQLException {
+235: if (value instanceof java.sql.Timestamp timestamp) {
+236: return timestamp.toInstant();
+239: return date.toLocalDate();
+== 8. Docker / PgBouncer / MinIO / Replica (S-39) ==
+7: container_name: openerp-postgres-primary
+36: container_name: openerp-redis
+59: container_name: openerp-postgres-replica
+90: container_name: openerp-pgbouncer
+132: container_name: openerp-kafka
+166: container_name: openerp-kafka-ui
+189: container_name: openerp-minio
+14: auth_file = /etc/pgbouncer/userlist.txt
+15: pool_mode = transaction
+22: ignore_startup_parameters = extra_float_digits,application_name

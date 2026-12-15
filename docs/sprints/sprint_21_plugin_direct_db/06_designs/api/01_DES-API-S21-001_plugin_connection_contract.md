@@ -3,8 +3,8 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | DES-API-S21-001 / Design (API) / Sprint 21 (`sprint_21_plugin_direct_db`) |
-| Trạng thái / phiên bản / cập nhật | **Proposed / Ready for Independent Review** — 1.4 hoàn thiện 100% contract Sprint 21 sau `CONF-S21-001` 1.3: đồng bộ §2/§8/§9/§12/§16 (`SUPER_ADMIN`/`SUPPORT_ENGINEER`, `404 PLUGIN_NOT_FOUND`, `MODE_CHANGE`/`PLATFORM_ACCESS`, `PluginDbHealthSummary`, 3 platform list success codes), chốt `OBS-05/06` (`CrossPluginWritePayloadKey`), chốt `S-35` gate asset ordering + dispatch aud guard, `S-33` TTL max 60s, `S-30` legacy target `T21-08`, `M-12` Phương án B; chờ `REV-S21-001` 1.6 và PM xét Design ready / 1.4 / 2026-12-12 |
-| Owner / reviewer | `sdlc-architect` / `sdlc-pm` đối soát; reviewer kỹ thuật độc lập **Pending re-check 1.4 (`REV-S21-001` 1.6)**; Design ready **Pending** |
+| Trạng thái / phiên bản / cập nhật | **Draft — Proposed, Pending PM đối soát + reviewer độc lập re-check; KHÔNG Design ready, KHÔNG Approved** — 1.8: reconciliation hẹp B3/B4 — §20.1 ghi rõ 4 field `DocumentVerifyResult` được **khôi phục** (`source_status`/`issued_at_epoch_ms`/`masked_fields`/`warnings` — restoration của public contract S16, KHÔNG object/endpoint mới) + metadata `x-service-token` (B4, **KHÔNG mTLS**, mTLS = backlog hạ tầng có owner); 1.7: đóng riêng F-01 — catalog fanout `/internal/system-catalog/**` → Kafka (X13), phân loại đầy đủ resource/outbound (§4.2.2 ADR), allowlist A1–A9 + miễn trừ hạ tầng; 1.6: proto **code-complete** + 1 file canonical (F-02), A5 enumerate (F-06), deletion list mở rộng, catalog `code` fail-closed (F-04); 1.5 reopen giữ lịch sử / 1.8 / 2026-12-15 |
+| Owner / reviewer | `sdlc-architect` / `sdlc-pm` đối soát; reviewer kỹ thuật độc lập **Pending re-check `REV-S21-003` 1.2** (1.0/1.1 FAIL giữ lịch sử; F-02…F-08 Fixed); Design ready **Pending** |
 | Đầu vào | [ADR-S21-002](../../05_solutions/03_ADR-S21-002_credential_migration_ownership.md) 0.8; [ADR-S21-003](../../05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md) 1.2; [SOL-S21-001](../../05_solutions/01_SOL-S21-001_plugin_direct_db_solution.md) 1.0; [DES-ARCH-S21-001](../architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) 0.12; [DES-DB-S21-001](../db/01_DES-DB-S21-001_plugin_connection_schema_rls.md) 0.12; [CONF-S21-001](../../04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) 1.3; [HANDOFF-S21-028](../../05_solutions/09_HANDOFF-S21-028_architect_100pct_design.md) 1.0; [REV-S21-001](../../09_review/01_REV-S21-001_independent_design_review.md) 1.5; [TR-S21-001](../../08_testing/02_TR-S21-001_plugin_direct_db_qa.md) 1.4; [TASK-621](../../07_items/TASK-621_form_plugin_outbox_producer_target_consumer.md) 0.3; [TASK-622](../../07_items/TASK-622_core_cross_plugin_write_companion.md) 0.2; [TASK-623](../../07_items/TASK-623_target_plugin_entity_write_applier.md) 0.2; [BUG-326](../../07_items/BUG-326_cross_plugin_write_fanout_identity_spoof.md) 0.4; [api_standards.md](../../../../../.agents/rules/api_standards.md) |
 | Đọc trước / đọc tiếp | [DES-ARCH-S21-001](../architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) / [DES-UI-S21-001](../ui/01_DES-UI-S21-001_plugin_db_admin_ui.md) |
 
@@ -20,6 +20,8 @@
 > **Bản 1.3 (2026-12-09, remediation REV-S21-001 1.4):** **M-10** §3.3 chốt target applier là dispatch-only: gateway/in-process gate trả 403 `PLUGIN_RUNTIME_PATH_FORBIDDEN`; chỉ `forwardInternalCommand` + dispatch token `aud=plugin-dispatch`/`dispatch_scope=CROSS_PLUGIN_WRITE`/tenant/target mới pass; target verify chữ ký + claim, không nhận user/fanout token. **M-11** §3.1/§3.3 thêm allowlist `cross_plugin_writes` từ target manifest, 403 producer/field, audit DENY, target re-validate và không silent-skip. **M-13** §3.1/§16 thống nhất duplicate settlement: cùng loại → 200 `_DUPLICATE`, khác loại → 409 `_ALREADY_SETTLED`. **S-29** §3.2 thêm bảng mapping/query xác định, DLQ thắng `ACK_TIMEOUT`.
 >
 > **Bản 1.4 (2026-12-12, HANDOFF-S21-028 & CONF-S21-001 1.3):** hoàn thiện 100% API contract: (1) **M-12 Phương án B (§3.1/§17/§18):** giữ nguyên 4 trạng thái status, không `LATE_APPLIED`, ops replay kiểm inbox; (2) **OBS-05/06 (§3.1):** khóa thứ tự kiểm fanout-trước-JWT & mã 401, chốt bắt buộc bổ sung `DECISION`/`REASON`/`CODE`/`TRACE` (wire `trace`) vào `CrossPluginWritePayloadKey`; (3) **S-35 & S-33 (§3.3):** gate chạy `isForbidden()` trước nhánh `asset=true` + từ chối `aud=plugin-dispatch` ngoài dispatch path; TTL dispatch token `<= 60s` + startup check; (4) **S-30 (§3.3):** đặc tả legacy target `POST /api/v1/internal/entity-write` cho `T21-08` `PROXY` rollback khi `entity-write-proxy-retired=false`; (5) **Contract Code Sync (§2/§8/§9/§12/§16):** đồng bộ guard `SUPER_ADMIN`/`SUPPORT_ENGINEER`, `404 PLUGIN_NOT_FOUND`, audit `MODE_CHANGE`/`PLATFORM_ACCESS`, `GET /database` trả `health` object (`PluginDbHealthSummary`) + `backup` (`PluginDbBackupSummary`), và 3 platform list success codes (`PLUGIN_DB_HEALTH_LIST_SUCCESS`, `PLUGIN_DB_BACKUP_LIST_SUCCESS`, `PLUGIN_DB_RESTORE_RUN_LIST_SUCCESS`). Chờ `REV-S21-001` 1.6 xác nhận.
+
+> **Bản 1.8 (2026-12-15, HANDOFF-S21-079/076):** reconciliation hẹp B3/B4. §20.1 `DocumentVerifyResult` ghi rõ 4 field 6–9 là **khôi phục** public contract verify (S16) — restoration, không object/endpoint/bảng/cột/migration mới; V-S21-100 cập nhật tại ADR-S21-004 1.6. §20.1 bổ sung note: B4 dùng `x-service-token` trên `usePlaintext()`, **KHÔNG mTLS** (mTLS = target-state/backlog hạ tầng có owner). Không đổi 4 khuôn mẫu/`ResponseKey`/enum/i18n; không claim PASS/mTLS; không tự duyệt.
 
 ## 1. Phạm vi và nguyên tắc
 
@@ -1776,7 +1778,175 @@ public record CrossPluginWriteTargetResult(
 16. **`M-12` Phương án B (đã chốt `CONF-S21-001` 1.3 A1):** giữ 4 trạng thái status API hiện hành (`PENDING`/`APPLIED`/`FAILED`/`NOT_FOUND`), không thêm `late`/`LATE_APPLIED`, xử lý ngoại lệ qua ops replay kiểm `plg_<plugin>_cross_plugin_inbox` + audit + alert, chấp nhận narrow residual `R-S21-19` (§3.1, §17, `DES-ARCH` §16.11).
 17. **Manifest `cross_plugin_writes` (M-11):** field allowlist cuối cùng cho từng target/producer do business owner/PM chốt trong `plugin.json` trước rollout; baseline là đúng tập field applier hiện hành, không mở `*`/`tenant_id`. Target applier phải chứng minh build test khớp manifest.
 
-## 20. Lịch sử
+## 20. Reopen amendment 2026-12-14 — gRPC contract, HTTP allowlist, xóa REST data
+
+Nguồn: [ADR-S21-004](../../05_solutions/10_ADR-S21-004_rework_entity_repository_and_protocol.md) 1.0 mục 4–7. Các endpoint control-plane §4–§12 và 4 khuôn mẫu §13 giữ nguyên; mục này thay thế contract cho **data plane**.
+
+### 20.1. Hợp đồng gRPC (thay REST data)
+
+**Quyết định canonical (F-02):** dùng **MỘT** file `plugins/sdk/src/main/proto/cross_plugin_v1.proto`, package `openerp.crossplugin.v1`, phát hành cùng artifact `plugin-sdk` (`com.vn9melody.openerp.plugins:plugin-sdk`) để backend, `src/plugin-gateway` và 9 plugin cùng consume. Ba bản `plugin_data.proto` trùng bị xóa; health/ping gom thành `PluginHealthService.Ping`, **bỏ `Execute(query_id)`/`ExecuteBatch`** (không tái phạm descriptor chuỗi). Đây là nguồn duy nhất để Developer sinh stub typed; bảng dưới là field-level **code-complete** cho mọi service/rpc/message/rpc cần bởi ánh xạ 24 + X1…X12 (ADR-S21-004 §4.2/§4.2.1).
+
+**Metadata bắt buộc (không nằm trong body, không tin client tự khai):** `x-openerp-tenant-id` (uuid), `x-openerp-plugin-key` (string), `x-openerp-trace-id` (string), `x-openerp-idempotency-key` (string) — lấy từ **mTLS + service token đã xác thực** qua `PluginMtlsInterceptor`/`PluginServiceIdentityResolver`; server interceptor từ chối nếu thiếu/lệch claim. Mọi `bytes .../json` dưới đây là DTO typed đã serialize, validate theo schema đăng ký (Entity Registry / event-type registry); **không** phải SQL/table/column string, type lạ → fail-closed. `code` = `UPPER_SNAKE_CASE` enum Java↔TS, không string literal.
+
+> **B4 / bản 1.8 — credential thực tế của hop verify/notification:** câu mTLS ở trên là **target-state** của data plane cross-plugin. Riêng 2 hop `DocumentVerifyService.Verify` / `NotificationCommandService.NotifyOnboarding` trong rework này dùng metadata **`x-service-token`** (shared secret env-driven, so sánh constant-time `MessageDigest.isEqual`, **fail-closed 2 chiều**, không log token) trên channel `usePlaintext()`. **`B4 = service-token, KHÔNG mTLS`** — repo không provision cert/trust-store/keystore/mesh, QA **không** được đọc target-state mTLS thành mTLS đã có; mTLS là backlog hạ tầng có owner (PM/SRE), production phải set 3 env service-token cùng secret (`OPENERP_CROSSPLUGIN_GRPC_SERVICE_TOKEN`, `OPENERP_CROSSPLUGIN_DOCTPL_SERVICE_TOKEN`, `OPENERP_CROSSPLUGIN_NOTIFICATION_SERVICE_TOKEN`), unset/empty → receiver từ chối mọi call. Nếu production bắt buộc mTLS thật → PM mở Blocked item có owner. Không claim mTLS/PASS. Chi tiết [ADR-S21-004 1.6](../../05_solutions/10_ADR-S21-004_rework_entity_repository_and_protocol.md) §14.1.9.2 / [HANDOFF-S21-076](../../07_items/00_HANDOFF-S21-076_dev_b3_b4.md) §1.2.
+
+```proto
+syntax = "proto3";
+package openerp.crossplugin.v1;
+option java_multiple_files = true;
+option java_package = "com.vn9melody.openerp.plugin.sdk.crossplugin.v1";
+
+enum WriteStatus { WRITE_STATUS_UNSPECIFIED = 0; PENDING = 1; APPLIED = 2; FAILED = 3; NOT_FOUND = 4; }
+enum TaskActionKind { TASK_ACTION_UNSPECIFIED = 0; APPROVE = 1; REJECT = 2; DELEGATE = 3; CLAIM = 4; }
+enum NotifyLevel { NOTIFY_LEVEL_UNSPECIFIED = 0; INFO = 1; WARN = 2; }
+
+service PluginHealthService { rpc Ping(PingRequest) returns (PingReply); }
+service CrossPluginCommandService {
+  rpc Enqueue(EntityWriteEnqueue) returns (EnqueueAck);
+  rpc GetStatus(EntityWriteStatusQuery) returns (EntityWriteStatus);
+}
+service CrossPluginOpsService { rpc Replay(ReplayRequest) returns (ReplayAck); }
+service WorkflowCommandService {
+  rpc CreateInstance(WorkflowCreate) returns (WorkflowRef);
+  rpc Act(TaskAction) returns (TaskActionAck);
+}
+service WorkflowQueryService { rpc GetInstance(WorkflowQuery) returns (WorkflowSnapshot); }
+service WorkflowOpsService {
+  rpc ScanSla(ScanSlaRequest) returns (ScanSlaReply);
+  rpc BootstrapTenant(BootstrapTenantRequest) returns (BootstrapTenantReply);
+}
+service EmployeeQueryService { rpc OffboardingCheck(OffboardingQuery) returns (OffboardingResult); }
+service TenantAdminQueryService {
+  rpc List(AdminListQuery) returns (AdminList);
+  rpc ListActiveTenants(TenantListQuery) returns (TenantList);
+}
+service ScopeProjectionService {
+  rpc Upsert(ScopeProjectionUpsert) returns (ScopeProjectionAck);
+  rpc Delete(ScopeProjectionDelete) returns (ScopeProjectionAck);
+  rpc ReplaceClosure(DepartmentClosureReplace) returns (ScopeProjectionAck);
+  rpc Rebuild(ScopeProjectionRebuild) returns (ScopeProjectionAck);
+}
+service DocumentVerifyService { rpc Verify(DocumentVerifyRequest) returns (DocumentVerifyResult); }
+service NotificationCommandService { rpc NotifyOnboarding(OnboardingNotifyRequest) returns (OnboardingNotifyResult); }
+service PluginCrossPluginDataService {
+  rpc GetEmployeeAssignment(AssignmentQuery) returns (AssignmentList);
+  rpc GetFormResponse(FormResponseQuery) returns (FormResponseView);
+}
+
+message PingRequest { string service = 1; }
+message PingReply { bool ok = 1; string code = 2; string version = 3; }
+
+message RecordRef { string record_type = 1; bytes typed_dto = 2; }
+message EntityWriteEnqueue { string target_plugin = 1; string target_entity = 2; RecordRef record = 3; repeated string allowed_fields = 4; }
+message EnqueueAck { bool accepted = 1; string code = 2; string event_id = 3; }
+message EntityWriteStatusQuery { string event_id = 1; }
+message EntityWriteStatus { string event_id = 1; WriteStatus status = 2; string code = 3; string error_code = 4; int64 updated_at_epoch_ms = 5; }
+message ReplayRequest { string event_id = 1; string reason = 2; string actor_id = 3; }
+message ReplayAck { bool replayed = 1; string code = 2; string event_id = 3; }
+
+message WorkflowCreate { string definition_key = 1; bytes typed_context = 2; string source_ref_key = 3; string initiated_by = 4; }
+message WorkflowRef { string instance_id = 1; string code = 2; int64 opened_at_epoch_ms = 3; }
+message TaskAction { string task_id = 1; string actor_user_id = 2; TaskActionKind action = 3; string comment = 4; string target_step_node_id = 5; string target_user_id = 6; }
+message TaskActionAck { string task_id = 1; string code = 2; bool applied = 3; }
+message WorkflowQuery { string instance_id = 1; bool include_events = 2; }
+message WorkflowTaskView { string task_id = 1; string node_id = 2; string status = 3; string assignee_user_id = 4; }
+message WorkflowEventView { string event_id = 1; string event = 2; int64 at_epoch_ms = 3; }
+message WorkflowSnapshot { string instance_id = 1; string definition_key = 2; string state = 3; repeated WorkflowTaskView tasks = 4; repeated WorkflowEventView events = 5; string code = 6; }
+message ScanSlaRequest {}
+message ScanSlaReply { int32 changes = 1; string code = 2; }
+message BootstrapTenantRequest {}
+message BootstrapTenantReply { string definition_key = 1; string code = 2; }
+
+message OffboardingQuery { string user_id = 1; }
+message OffboardingResult { bool last_owner = 1; bool last_admin = 2; bool platform_role = 3; int64 owner_count = 4; int64 admin_count = 5; repeated string platform_roles = 6; string code = 7; }
+message AdminListQuery { bool active_only = 1; }
+message AdminList { repeated string user_ids = 1; string code = 2; }
+message TenantListQuery { string plugin_key = 1; }
+message TenantList { repeated string tenant_ids = 1; string code = 2; }
+
+message ScopeProjectionUpsert { string user_id = 1; string primary_branch_id = 2; string primary_department_id = 3; repeated string member_branch_ids = 4; repeated string managed_branch_ids = 5; repeated string department_ids = 6; int64 version = 7; }
+message ScopeProjectionDelete { string user_id = 1; }
+message ClosureEdge { string ancestor_id = 1; string descendant_id = 2; int32 depth = 3; }
+message DepartmentClosureReplace { repeated ClosureEdge edges = 1; }
+message ScopeProjectionRebuild {}
+message ScopeProjectionAck { string code = 1; bool applied = 2; }
+
+message DocumentVerifyRequest { string token = 1; }
+// B3 / HANDOFF-S21-076 (bản 1.8): field 6–9 KHÔI PHỤC shape response public verify đã có
+// trong QrVerifyResultDto (S16) trước khi hop Core→plugin chuyển REST→gRPC. Restoration,
+// KHÔNG phải object/contract nghiệp vụ mới; fields 1–5 giữ nguyên. Giá trị map từ entity thật:
+// masked_fields = entry "<field>=<value>" (edge dựng lại object), warnings = MÃ cảnh báo
+// (không văn bản bản địa). Xem ADR-S21-004 1.6 §14.1.9.1.
+message DocumentVerifyResult {
+  bool valid = 1;
+  string document_id = 2;
+  string status = 3;
+  string code = 4;
+  int64 verified_at_epoch_ms = 5;
+  string source_status = 6;
+  int64 issued_at_epoch_ms = 7;
+  repeated string masked_fields = 8;
+  repeated string warnings = 9;
+}
+message OnboardingNotifyRequest { string recipient_email = 1; string invite_link = 2; string title = 3; string body = 4; string expires_at = 5; NotifyLevel level = 6; }
+message OnboardingNotifyResult { string code = 1; bool notified = 2; string reason = 3; string user_id = 4; }
+
+message AssignmentQuery { string entity_id = 1; string assignment_kind = 2; }
+message AssignmentView { string user_id = 1; string role = 2; string branch_id = 3; }
+message AssignmentList { repeated AssignmentView items = 1; string code = 2; }
+message FormResponseQuery { string response_id = 1; bool include_files = 2; }
+message FormResponseView { string response_id = 1; string form_key = 2; bytes typed_document = 3; repeated string file_ids = 4; string code = 5; }
+
+// Kafka topics openerp.events / openerp.events.dlq — envelope/event typed, idempotent by event_delivery_id/event_id
+message WorkflowInstanceCompleted { string change_request_id = 1; string business_key = 2; string outcome = 3; string comment = 4; }
+message FormEntityWriteRequested { string event_id = 1; string target_plugin = 2; string target_entity = 3; RecordRef record = 4; repeated string allowed_fields = 5; }
+message PluginBusinessEvent { string event_type = 1; string entity = 2; string aggregate_id = 3; bytes typed_payload = 4; }
+message EventDeliveryEnvelope {
+  string event_delivery_id = 1; string event = 2; string source_plugin = 3;
+  string entity = 4; string aggregate_id = 5;
+  oneof payload {
+    WorkflowInstanceCompleted workflow_instance_completed = 6;
+    FormEntityWriteRequested form_entity_write_requested = 7;
+    PluginBusinessEvent plugin_business_event = 8;
+  }
+}
+message EntityWriteApplied { string event_id = 1; string target_plugin = 2; string code = 3; int64 occurred_at_epoch_ms = 4; }
+message EntityWriteFailed { string event_id = 1; string target_plugin = 2; string code = 3; string reason = 4; int64 occurred_at_epoch_ms = 5; }
+```
+
+**Ánh xạ rpc ↔ call-site (để Developer/QA đối chiếu):** #2/#16 → `Enqueue`; #13 → `GetStatus`; #5 → `Replay`; #3/#4 + Kafka settled → `EntityWriteApplied`/`EntityWriteFailed`; #10 X1/X12 → `CreateInstance`, X2 → `GetInstance`, X3 → `Act`, X4/X5/X6/X11 → `EventDeliveryEnvelope`/`PluginBusinessEvent` qua `openerp.events`; X7 → `ListActiveTenants`; X8 → `Verify`; X9 → `ScopeProjectionService.*`; X10 → `NotifyOnboarding`; A7 → `ScanSla`/`BootstrapTenant`; #11/X11 offboarding → `OffboardingCheck`; #12/#23 → `List`; #17/#24 → `Enqueue`/`CrossPluginCommandService` typed; #20/#21/#22 → Workflow services; assignment/form-response → `PluginCrossPluginDataService.*`. Không có rpc nào nhận `query_id` tự do hay SQL. Không trả secret/PII thừa; log ghi `code`/`event_id`/`trace_id`, không ghi `record`, email, token, checksum thô.
+
+### 20.2. HTTP điều khiển thuần túy — allowlist giữ lại
+
+| Endpoint/resource | Mục đích | Điều kiện |
+| :--- | :--- | :--- |
+| `PluginDbConnectionResource`: issue/revoke/rotate/`data-access-mode` | Cấp/xoay credential, đổi mode | Chỉ descriptor/secret reference một lần; tenant từ JWT; audit; không business payload |
+| `PluginDbBackupResource`: start/complete/fail + list | Backup proof Q13 | Chỉ trạng thái/checksum/artifact key; không nội dung backup |
+| `PluginDbRestoreResource`: start/complete + list | Restore drill Q13 | Chỉ run id/trạng thái; proof gate; không dữ liệu tenant |
+| `PluginDbHealthResource`: push/list | Health aggregate AC-S21-11 | Chỉ status/metric; không PII |
+| **A5** `PluginRuntimeGatewayResource` (`/api/v1/plugins/runtime/{pluginKey}/{path:.*}`, GET/POST/PUT/PATCH/DELETE) | Reverse proxy **browser→UI plugin** (Q12) | **Payload enumerate đầy đủ tại ADR-S21-004 §5.2 bảng A5** (HTML shell `Cache-Control: no-store`, asset tĩnh, `GET /signed-documents/{id}?tenant_id&sig` HMAC, POST/PUT/PATCH/DELETE user→own-plugin UI). Identity = user session/`SecurityContextService` hoặc signed link; **không** service-token data; `PluginInternalCommandPaths.isForbidden` chặn path nội bộ → 403 `PLUGIN_RUNTIME_PATH_FORBIDDEN` **trước auth**. Không phải cross-plugin data. |
+| **A7** `WorkflowInternalResource` `/sla-scan`, `/tenant/bootstrap`; `FormInternalResource` `/tenant/bootstrap` | Scheduler/bootstrap control | Không field nghiệp vụ; ra `changes:int`/`definition_key`/`seeded:false`; service identity nội bộ + audit |
+| **A8** `SupportSessionResource` `/api/v1/internal/support/sessions` | Platform support-session control | `ttl/reason/operator`, bootstrap secret, Caddy chặn public; không data tenant |
+| **A7 (gọi tên đủ)** | 9 resource `*/tenant/bootstrap`: canonical `/internal/plugins/{catalog,employee,form,org-structure,workflow}/tenant/bootstrap` + legacy `/internal/tenant/bootstrap`, `/internal/tenant/{...}/bootstrap`, `/internal/bootstrap`, `WorkflowInternalResource`/`FormInternalResource` `/tenant/bootstrap`, `EmployeeResource:753` | Bootstrap control (seed defaults) | Không field tenant; ra `definition_key`/`seeded:false`/`changes:int`; chi tiết tại ADR-S21-004 §5.2 A7; nếu nhận payload nghiệp vụ → gRPC `WorkflowOpsService.BootstrapTenant` |
+| **A9** | Đường **ngoài cross-plugin** (gọi tên): `AttendanceIngestResource POST /api/v1/attendance-ingest/{deviceCode}`, `PublicDocumentVerifyResource GET /api/v1/public/document-verify/{token}` (edge browser→Core), `EmployeeResource POST /internal/documents/{id}/scan-result` | Device/middleware→Core (device secret + nonce), public edge, user→own-plugin UI (guard `employee:document:manage`; grep source không có outbound cross-plugin caller) | **Không tính AC-S21-18** (scope = cross-plugin data). Field thực tế + điều kiện convert (device→Kafka `AttendancePunchIngested` idempotency=nonce; scan→gRPC `EmployeeDocumentService.RecordScanResult` trong proto canonical) tại ADR-S21-004 §5.2 A9 |
+
+Ngoài allowlist A1–A9 này, mọi HTTP còn lại phải có ADR/CONF mới; `OnboardingNotificationClient` (X10), `PluginEventPublisher` (X11), event receivers (X4–X6) và **catalog fanout X13** (`PluginFanoutService`→`SystemCatalogSyncResource`) chuyển gRPC/Kafka (có business payload). A5 chỉ giữ nếu QA grep chứng minh không forward business data/service-to-service; vi phạm → thu hồi A5, đưa vào deletion list (F-06). **HTTP hạ tầng** (MinIO/Vault/OCI registry/Captcha/S3 backup) là outbound tới dịch vụ hạ tầng, **không** cross-plugin data, miễn trừ có field/lý do tại ADR-S21-004 §5.3 — **không** tính vào AC-S21-18.
+
+### 20.3. REST data endpoints bị xóa (đối chiếu AC-S21-18)
+
+`/api/v1/internal/entity-write/**` · `/api/v1/internal/cross-plugin-writes/**` (request/status/applied/failed) · `/api/v1/platform/cross-plugin-writes/**` · `/api/v1/employee/internal/entity-write` · `/api/v1/catalog/internal/entity-write` · `/api/v1/employee/internal-entity-write` · `/api/v1/catalog/internal-entity-write` · `/api/v1/internal/workflow/**` (data paths) · `/api/v1/internal/employees/{userId}/offboarding-check` · `/api/v1/internal/tenant-admins` · `/api/v1/internal/plugin-events` HTTP publish · `/api/v1/internal/notifications/onboarding-invite` HTTP · **bổ sung F-01 1.1 (X1…X12):** `/api/v1/workflow/internal/instances`, `/instances/{id}`, `/tasks/{id}/actions`, `/events` · `/api/v1/workflow/internal-events` · `/api/v1/employee/internal-events` · `/api/v1/attendance/internal/events` · `/api/v1/internal/tenants` · `/api/v1/doctpl/internal/verify/{token}` (chỉ hop Core→plugin; edge public ở A9) · `/api/v1/internal/scope-projections/**`, `/api/v1/internal/department-closure/**` · **bổ sung F-01 1.2 (X13, catalog fanout):** `/internal/system-catalog/snapshot`, `/internal/system-catalog/sync`, `/internal/system-catalog/tenant-sync` (receiver `SystemCatalogSyncResource`) + mọi call-site `HttpClient`/`gatewayService.baseUrl(path)` trong `PluginFanoutService` + trigger `/api/v1/platform/plugins/catalog/fanout`, `/catalog/tenants/{tenantId}/sync`; xóa header `X-Plugin-Fanout-Token`. Thay thế bằng Kafka/outbox sự kiện `CatalogSnapshotRequested`/`CatalogSnapshotPublished`/`CatalogSnapshotApplied`/`CatalogTenantSyncRequested`/`CatalogTenantSyncApplied` trên `openerp.events`, idempotency inbox `(event_id,tenant_id)`.
+
+Grep **toàn source tree** (`src/backend`, `plugins`, `src/plugin-gateway`, `src/frontend`) phải quét **cả hai**: (1) khai báo `@Path` resource **và** (2) path-string call-site (`HttpClient`/gateway `baseUrl + path`) — kỳ vọng **0 cross-plugin data call-site**. Đối chiếu phân loại đầy đủ tại ADR-S21-004 §4.2.2 (G/K/C/O): data → gRPC canonical/Kafka (đã xóa path); control → allowlist A1–A9; ngoài cross-plugin → A9/§5.3 (có field thực tế). A9 (device/public edge/user-UI) và hạ tầng §5.3 (MinIO/Vault/OCI/Captcha/S3) **không tính** AC-S21-18; nếu QA đưa A9 vào scope thì path tương ứng phải có contract Kafka/gRPC. `check-docs`/build script không được tính miễn trừ. AC-S21-18 chỉ Pass khi grep = 0.
+
+### 20.4. Response patterns, ResponseKey, error codes (giữ nguyên)
+
+- Mọi HTTP control-plane vẫn dùng đúng 4 khuôn mẫu [api_standards.md](../../../../../.agents/rules/api_standards.md) mục 2: Single `{success,code,message,params,data}`, Paginated `{items,page,size,total_items,total_pages}`, List `{items}`, Error `{success:false,code,message,params,errors:[{field,code,params}],timestamp}`; **không** đổi tên field, không hardcode tiếng Việt vào `errors`.
+- `ResponseKey` cho mọi payload key; DTO record định kiểu, cấm `Map<String,Object>` cho business data; enum Java ↔ TypeScript 1-1. Với gRPC, dùng enum sinh từ proto + `code` UPPER_SNAKE_CASE tương đương để frontend tra i18n.
+- Mã lỗi reopen: `CROSS_PLUGIN_DATA_REST_FORBIDDEN` (call-site REST data bị chặn), `PLUGIN_ENTITY_TYPE_MISMATCH`, `PLUGIN_DATA_ACCESS_STRING_FORBIDDEN`, `CROSS_PLUGIN_GRPC_UNAVAILABLE`, `CROSS_PLUGIN_EVENT_DUPLICATE` (200 `_DUPLICATE`)/`_ALREADY_SETTLED` (409) giữ nguyên; `PLUGIN_RUNTIME_PATH_FORBIDDEN` giữ cho path cũ.
+- **Catalog fail-closed canonical (F-04)** — thay các tên `PLUGIN_READ_REPLICA_LAG_FORBIDDEN`/`PLUGIN_READ_REPLICA_UNAVAILABLE`/`PLUGIN_DB_READ_UNAVAILABLE`/`PLUGIN_DB_REPLICA_UNAVAILABLE` (chỉ alias lịch sử): `PLUGIN_DB_READ_REPLICA_LAG`, `PLUGIN_DB_READ_REPLICA_UNAVAILABLE`, `PLUGIN_DB_READ_REPLICA_LAG_UNKNOWN`, `PLUGIN_DB_READ_FALLBACK_PRIMARY` (decision `PRIMARY_FALLBACK`, explicit + audited), `PLUGIN_DB_READ_HARD_ERROR` (decision `HARD_ERROR`), `PLUGIN_DB_ROUTE_FAILED`. Enum Java `PluginDbReadFailureCode` ↔ TypeScript `PluginDbReadFailureCode`; i18n khóa `plugin.db.read.failure.<CODE>` / `plugin.db.read.decision.<CODE>`; không hardcode tiếng Việt vào `errors`. Probe lag (nguồn/frequency/`unknown`→fail-closed/injection) tại DES-DB §17.2 + ADR-S21-004 §7.1.1. Ngưỡng chờ O-R21-05.
+- Không secret/PII trong log/trace/error; audit ghi actor/tenant/plugin/trace/code, không record/email/token/checksum thô; S-07 retention/redaction giữ nguyên.
+
+## 21. Lịch sử
 
 | Phiên bản | Ngày | Thay đổi | Nguồn |
 | :--- | :--- | :--- | :--- |
@@ -1792,3 +1962,7 @@ public record CrossPluginWriteTargetResult(
 | 1.2 | 2026-12-09 | **TASK-621 (HANDOFF-S21-019):** thêm §3.2 status API (non-paginated list, producer poll), §3.3 target applier contract (Core → plugin, idempotent inbox, không plugin→plugin REST), §3.4 event envelope `form.entity.write.*` (`event_version=1.0`, PII/log rules); endpoint list 18/19, auth rows, 4 khuôn mẫu, ResponseKey/DTO/enum `CrossPluginWriteStatus`/`FormEntityWriteStatus`, error catalog, V-API-35…38; additive, không đổi §3.1/contract version 1.0. | `sdlc-architect` theo HANDOFF-S21-019 1.0; ADR-S21-003 1.1; DES-ARCH 0.9; DES-DB 0.9; TASK-621 0.1; Self-reviewed; **chưa Design ready/Approved** |
 | 1.3 | 2026-12-09 | **Remediation REV-S21-001 1.4/HANDOFF-S21-023:** M-10 §3.3 dispatch-only + dispatch token `aud=plugin-dispatch`/`dispatch_scope`/tenant/target/event + target verify chữ ký/claim + network + lỗi `PLUGIN_RUNTIME_PATH_FORBIDDEN`/`_TARGET_DISPATCH_FORBIDDEN`; M-11 §3.1/§3.3 allowlist `cross_plugin_writes`, 403 `_PRODUCER_FORBIDDEN`/`_FIELD_FORBIDDEN`/`_TARGET_*`, audit DENY, target re-validate không silent-skip; M-13 §3.1/§16 duplicate settlement cùng loại 200 `_DUPLICATE`/khác loại 409 `_ALREADY_SETTLED` + unique race; M-14 đầu vào CONF 1.2; S-29 §3.2 bảng mapping/query DLQ/timeout; V-API-39…42; M-12 vẫn blocker chưa duyệt; Design ready NOT READY. | HANDOFF-S21-023 1.0; REV-S21-001 1.4; CONF-S21-001 1.2; ADR-S21-003 1.1; DES-ARCH 0.10; DES-DB 0.10; TASK-621 0.3/TASK-622 0.2/TASK-623 0.2; Self-reviewed; **chưa Design ready/Approved** |
 | 1.4 | 2026-12-12 | **Hoàn thiện 100% API contract (`HANDOFF-S21-028` & `CONF-S21-001` 1.3):** chốt `M-12` Phương án B (§3.1/§17/§18 `V-API-41`); khóa `OBS-05/06` (`CrossPluginWritePayloadKey` thêm `DECISION`/`REASON`/`CODE`/`TRACE`); chốt `S-35` (§3.3 gate `isForbidden` trước nhánh `asset=true` & từ chối `aud=plugin-dispatch` ngoài dispatch path) và `S-33` (`dispatch-token-ttl-seconds` `min 30 / max 60` + fail-closed startup); chốt `S-30` (§3.3 legacy target `POST /api/v1/internal/entity-write` cho `T21-08` khi `entity-write-proxy-retired=false`, `V-API-43`); đồng bộ code cho §2/§8/§9/§12/§16 (`SUPER_ADMIN`/`SUPPORT_ENGINEER` guard, `404 PLUGIN_NOT_FOUND`, audit `MODE_CHANGE`/`PLATFORM_ACCESS`, `GET /database` trả `health` object `PluginDbHealthSummary` + `backup`, 3 platform list success codes `PLUGIN_DB_HEALTH_LIST_SUCCESS`/`_BACKUP_LIST_SUCCESS`/`_RESTORE_RUN_LIST_SUCCESS`, `V-API-44`). Chờ `REV-S21-001` 1.6. | `CONF-S21-001` 1.3 (A1, A3); `HANDOFF-S21-028` 1.0; `REV-S21-001` 1.5; `TR-S21-001` 1.4 (`OBS-05/06`); `SOL` 1.0; `ADR-003` 1.2; `DES-ARCH` 0.12; `DES-DB` 0.12; code `PluginDbDataAccessModeService`, `PluginDbConnectionResource`, `PluginDbHealthResource`, `PluginDbBackupResource`, `PluginDbRestoreResource`, `PluginDbConnectionStatus`, `PluginErrorCode`, `PluginInProcessGateFilter`; Self-reviewed (`Ready for Independent Review`) |
+| 1.5 | 2026-12-14 | **Reopen amendment:** thêm mục 20 — proto gRPC typed cho cross-plugin read/write (gom 3 bản trùng, cấm `Execute(query_id)` làm data plane), HTTP allowlist control-plane, danh sách REST data endpoints bị xóa (24 call-site), giữ 4 response patterns/`ResponseKey`/DTO enum + i18n, bổ sung error codes reopen, cấm secret/PII trong log. Header note đánh dấu 1.4 data-plane lỗi thời. | Chỉ thị người dùng 2026-12-14 ([RAW-S21-002](../../01_raw_notes/03_RAW-S21-002_reopen_directive_2026_12_14.md) mục 1); [CONF-S21-001](../../04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) 1.4; [ADR-S21-004](../../05_solutions/10_ADR-S21-004_rework_entity_repository_and_protocol.md) 1.0; [api_standards.md](../../../../../.agents/rules/api_standards.md); `sdlc-architect` Self-reviewed; **Draft/Proposed, Pending** |
+| 1.6 | 2026-12-14 | **Sửa F-01/F-02/F-04/F-06:** §20.1 proto **code-complete** — một file canonical `cross_plugin_v1.proto` trong `plugin-sdk`, mọi service/rpc/message/field/enum/oneof + ánh xạ rpc↔call-site (bỏ `Execute(query_id)`); metadata từ mTLS/token; §20.2 allowlist A5 enumerate route/payload + A7/A8; §20.3 deletion list +12 path; §20.4 catalog `code` fail-closed canonical (enum Java↔TS, i18n). Giữ 4 response patterns/`ResponseKey`/DTO/redaction. | `REV-S21-003` 1.0 F-01/F-02/F-04/F-06; [HANDOFF-S21-042](../../05_solutions/12_HANDOFF-S21-042_architect_review_remediation.md) 1.0; spot-check source read-only; `sdlc-architect` Self-reviewed; **Draft/Proposed, Pending re-check** |
+| 1.7 | 2026-12-14 | **Đóng riêng F-01 (HANDOFF-S21-043 1.0), giữ FAIL 1.0/1.1 & F-02…F-08:** §20.3 thêm X13 catalog fanout `/internal/system-catalog/{snapshot,sync,tenant-sync}` → Kafka `CatalogSnapshot*`/`CatalogTenantSync*` (`openerp.events`, inbox) + trigger/platform + call-site `HttpClient`; grep quét **cả `@Path` lẫn path-string**, kỳ vọng 0 data call-site; §20.2 thêm A9 (device/public edge/user-UI, field + điều kiện convert) + gọi tên 9 bootstrap + miễn trừ hạ tầng (ADR §5.3). Không 3 proto, không `query_id`, không đổi scope/AC, không đụng F-02…F-08. | `REV-S21-003` 1.1 F-01; [HANDOFF-S21-043](../../05_solutions/13_HANDOFF-S21-043_architect_f01_narrow.md) 1.0; grep source read-only; `sdlc-architect` Self-reviewed; **Draft/Proposed, Pending re-check 1.2** |
+| 1.8 | 2026-12-15 | **Reconciliation hẹp B3/B4 (HANDOFF-S21-079), không đổi scope/AC/contract nền:** §20.1 `DocumentVerifyResult` field 6–9 (`source_status`/`issued_at_epoch_ms`/`masked_fields`/`warnings`) được **khôi phục** — restoration của public `QrVerifyResultDto` (S16) trước khi hop Core→plugin sang gRPC, **KHÔNG object/endpoint/bảng/cột/migration mới**; fields 1–5 giữ nguyên. §20.1 thêm note credential thực tế: B4 = `x-service-token` trên `usePlaintext()`, **KHÔNG mTLS** (mTLS = target-state/backlog hạ tầng có owner, production set 3 env cùng secret); QA không đọc target-state thành mTLS đã có. Không claim mTLS/PASS; V-S21-100 cập nhật tại ADR-S21-004 1.6. | [HANDOFF-S21-079](../../05_solutions/17_HANDOFF-S21-079_architect_contract_reconcile.md) 1.0; [HANDOFF-S21-076](../../07_items/00_HANDOFF-S21-076_dev_b3_b4.md) 0.1; QA `TR-S21-001` 2.1 blocker B3 + coordinator 2026-12-14; `cross_plugin_v1.proto`; [S16 API](../../../sprint_16_plugin_document_template/06_designs/api/01_DES-API-S16-001_document_template_api.md) §QR Verify; `sdlc-architect` Self-reviewed; **Draft/Proposed, Pending PM đối soát + reviewer + QA; không self-approval** |

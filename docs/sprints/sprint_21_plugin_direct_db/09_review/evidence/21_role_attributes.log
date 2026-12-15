@@ -1,0 +1,41 @@
+=== disposable role attributes ===
+pdb_a1a1a1a_a1a1a1a_g00000001|f|f|f|f|t|5
+pdb_a1a1a1a_a1a1a1a_g00000002|f|f|f|f|t|5
+pdb_a1a1a1a_e1e2e3e4_g00000001|f|f|f|f|t|5
+pdb_b2b2b2b_e1e2e3e4_g00000001|f|f|f|f|t|5
+s21r_app|f|f|f|f|t|-1
+s21r_control|f|f|f|t|f|-1
+s21r_meta|f|f|f|f|f|-1
+s21r_migrator|f|f|f|f|f|-1
+s21r_platform|f|f|f|f|t|-1
+s21r_rogue|f|f|f|f|t|-1
+s21r_sp_probe|f|f|f|f|t|-1
+s21r_sp_quoted|f|f|f|f|t|-1
+tenant_a1a1a1a_attendance_app|f|f|f|f|f|-1
+tenant_a1a1a1a_employee_app|f|f|f|f|f|-1
+tenant_a1a1a1a_reader|f|f|f|f|f|-1
+tenant_b2b2b2b_attendance_app|f|f|f|f|f|-1
+tenant_b2b2b2b_employee_app|f|f|f|f|f|-1
+tenant_b2b2b2b_reader|f|f|f|f|f|-1
+=== membership options ===
+s21r_control|s21r_app|f|f|t
+s21r_meta|s21r_migrator|f|f|t
+tenant_a1a1a1a_attendance_app|pdb_a1a1a1a_a1a1a1a_g00000001|f|t|t
+tenant_a1a1a1a_attendance_app|pdb_a1a1a1a_a1a1a1a_g00000002|f|t|t
+tenant_a1a1a1a_attendance_app|s21r_control|t|f|f
+tenant_a1a1a1a_reader|pdb_a1a1a1a_a1a1a1a_g00000001|f|t|t
+tenant_a1a1a1a_reader|pdb_a1a1a1a_a1a1a1a_g00000002|f|t|t
+tenant_a1a1a1a_reader|pdb_a1a1a1a_e1e2e3e4_g00000001|f|t|t
+tenant_a1a1a1a_reader|s21r_control|t|f|f
+tenant_a1a1a1a_reader|s21r_rogue|f|t|t
+=== NOLOGIN probes ===
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "s21r_meta" is not permitted to log in
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "s21r_control" is not permitted to log in
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "s21r_migrator" is not permitted to log in
+=== signal inheritance ===
+f|f
+BEGIN
+SET
+t
+RESET
+COMMIT

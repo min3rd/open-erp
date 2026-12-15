@@ -1,0 +1,50 @@
+BEGIN
+              set_config              
+--------------------------------------
+ a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1
+(1 row)
+
+              tenant_id               | count 
+--------------------------------------+-------
+ a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 |     3
+(1 row)
+
+COMMIT
+BEGIN
+              set_config              
+--------------------------------------
+ b2b2b2b2-2222-4222-8222-b2b2b2b2b2b2
+(1 row)
+
+              tenant_id               | count 
+--------------------------------------+-------
+ b2b2b2b2-2222-4222-8222-b2b2b2b2b2b2 |     1
+(1 row)
+
+COMMIT
+BEGIN
+ no_tenant_bindings 
+--------------------
+                  0
+(1 row)
+
+COMMIT
+BEGIN
+              set_config              
+--------------------------------------
+ a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1
+(1 row)
+
+ERROR:  permission denied for sequence plugin_db_audit_id_seq
+ROLLBACK
+ERROR:  permission denied for table plugin_db_audit
+ERROR:  permission denied for table plugin_db_audit
+BEGIN
+              set_config              
+--------------------------------------
+ a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1
+(1 row)
+
+INSERT 0 1
+ERROR:  new row violates row-level security policy for table "plugin_db_credential"
+ROLLBACK

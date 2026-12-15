@@ -1,0 +1,4 @@
+REVOKE
+SET
+ERROR:  PLUGIN_DB_CONTRACT_PREFLIGHT_FAILED: source column grant missing
+CONTEXT:  PL/pgSQL function inline_code_block line 8 at RAISE

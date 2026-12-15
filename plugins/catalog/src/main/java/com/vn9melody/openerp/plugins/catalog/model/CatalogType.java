@@ -11,6 +11,7 @@ import java.util.UUID;
  * system type owned by the platform; tenant rows may override a system code
  * (D10/D18: tenant wins when options are merged).
  */
+
 public class CatalogType {
 
     public UUID id;

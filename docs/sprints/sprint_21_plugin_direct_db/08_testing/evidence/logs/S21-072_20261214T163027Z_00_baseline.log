@@ -1,0 +1,11 @@
+=== S21-072 evidence baseline ===
+run_id: S21-072_20261214T163027Z
+utc: 20261214T163027Z
+git_head: 931df4fdbd8f46582dd3b85e5920e3b513b9a410
+branch: feat/sprint-21-plugin-direct-db
+repo_root: D:/Projects/open-erp
+baseline: feat/sprint-21-plugin-direct-db @ 931df4fdbd8f46582dd3b85e5920e3b513b9a410, working tree read as-is
+item: TASK-636 re-issue 2 / HANDOFF-S21-070 W2C
+db: openerp_test_s21pc (PostgreSQL 16), Redis localhost:6379
+java: openjdk version "21.0.12.1" 2026-08-18 LTS
+mvn: Apache Maven 3.9.12 (848fbb4bf2d427b72bdb2471c22fced7ebd9a7a1)

@@ -3,15 +3,15 @@ package com.vn9melody.openerp.plugins.attendance.resource;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.api.ListData;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.attendance.api.AttendanceErrorCode;
 import com.vn9melody.openerp.plugins.attendance.dto.AttendanceDtos.*;
 import com.vn9melody.openerp.plugins.attendance.model.LogEventType;
 import com.vn9melody.openerp.plugins.attendance.model.LogSource;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceLogService;
-import com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder;
+import com.vn9melody.openerp.plugins.attendance.service.AttendanceTypedQueries;
 import com.vn9melody.openerp.plugins.attendance.service.KioskSecurityService;
 import com.vn9melody.openerp.plugins.attendance.service.OrgDirectoryService;
 import com.vn9melody.openerp.plugins.attendance.service.PluginDataPager;
@@ -251,7 +251,7 @@ public class KioskResource {
         try {
             Map<String, Object> params = Map.of("device_code", deviceCode.trim());
             PluginQueryResult res = client.query("attendance.device.get_by_code",
-                    AttendanceSqlBuilder.buildOrNull("attendance.device.get_by_code", params, tenantContext),
+                    AttendanceTypedQueries.build("attendance.device.get_by_code", params, tenantContext),
                     params);
             return res.first();
         } catch (Exception ignored) {
@@ -273,7 +273,7 @@ public class KioskResource {
         try {
             Map<String, Object> params = Map.of("employee_code", employeeCode.trim());
             PluginQueryResult res = client.query("attendance.employee_ref.get_by_code",
-                    AttendanceSqlBuilder.buildOrNull("attendance.employee_ref.get_by_code", params, tenantContext),
+                    AttendanceTypedQueries.build("attendance.employee_ref.get_by_code", params, tenantContext),
                     params);
             return res.first();
         } catch (Exception ignored) {

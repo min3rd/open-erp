@@ -1,0 +1,2 @@
+service "backend-scale" depends on undefined service "kafka": invalid compose project
+BUILD_RC=1

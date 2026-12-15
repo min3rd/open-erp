@@ -1,0 +1,201 @@
+
+===== 0. Environment =====
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+pg_dump (PostgreSQL) 16.16
+pg_restore (PostgreSQL) 16.16
+s21_review_r3|openerp
+
+===== 1. Create drill/prod DBs with pre-provisioned drill owner (M-06) =====
+NOTICE:  database "s21r3_drill" does not exist, skipping
+CREATE DATABASE
+CREATE DATABASE
+REVOKE
+REVOKE
+-- drill DB owner (must not be prs_*):
+s21r3_drill|s21r3_drill_owner
+s21r3_prod|s21r3_drill_owner
+-- create backup artifact now (needed by negative/positive restore tests):
+dump_rc=0
+-rw-r--r--    1 postgres postgres      2695 Dec  8 09:56 /tmp/s21r3_employee.dump
+ac90858f10c8c1b0054b6f93b9d452e3b2bcbe3182519850491ed839a12fb2f5  /tmp/s21r3_employee.dump
+
+===== 2. Preflight fail-closed checks (missing DB / schema / CONNECT / owner) =====
+-- 2a. missing database: has_database_privilege should be false and pg_database row absent:
+ERROR:  database "s21r3_missing_db" does not exist
+-- 2b. missing schema in drill DB: pg_namespace row count should be 0;
+0
+-- 2c. no CONNECT: prs_* login must fail before schema/owner check:
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  permission denied for database "s21r3_drill"
+DETAIL:  User does not have CONNECT privilege.
+prs_connect_without_grant_rc=2 (non-zero expected)
+-- 2d. grant CONNECT but wrong schema owner (schema owned by drill_owner):
+tenant_a1a1a1a_employee|s21r3_drill_owner|f
+-- 2e. wrong owner: pg_restore --schema as prs_* into schema owned by s21r3_drill_owner (expect non-zero):
+pg_restore: error: could not execute query: ERROR:  permission denied for schema tenant_a1a1a1a_employee
+LINE 1: CREATE TABLE tenant_a1a1a1a_employee.plg_employee_profiles (
+                     ^
+Command was: CREATE TABLE tenant_a1a1a1a_employee.plg_employee_profiles (
+    tenant_id uuid NOT NULL,
+    id uuid NOT NULL,
+    employee_code character varying(40) NOT NULL,
+    full_name character varying(200) NOT NULL,
+    user_id uuid,
+    status character varying(20) NOT NULL,
+    employee_type character varying(30) NOT NULL,
+    exit_date date,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+pg_restore: error: could not execute query: ERROR:  permission denied for schema tenant_a1a1a1a_employee
+Command was: COPY tenant_a1a1a1a_employee.plg_employee_profiles (tenant_id, id, employee_code, full_name, user_id, status, employee_type, exit_date, updated_at) FROM stdin;
+pg_restore: error: could not execute query: ERROR:  permission denied for schema tenant_a1a1a1a_employee
+Command was: ALTER TABLE ONLY tenant_a1a1a1a_employee.plg_employee_profiles
+    ADD CONSTRAINT plg_employee_profiles_pkey PRIMARY KEY (tenant_id, id);
+
+
+pg_restore: warning: errors ignored on restore: 3
+wrong_owner_restore_rc=1 (non-zero expected)
+-- 2f. fix owner to s21r3_a_emp_owner for positive drill:
+tenant_a1a1a1a_employee|s21r3_a_emp_owner|t
+
+===== 3. prs_* least privilege: no CREATE DATABASE / CREATE SCHEMA =====
+-- 3a. has_database_privilege(prs, drill, CREATE/CONNECT):
+f|t
+-- 3b. prs CREATE SCHEMA must fail:
+ERROR:  permission denied for database s21r3_drill
+prs_create_schema_rc=1 (non-zero expected)
+-- 3c. prs CREATE DATABASE must fail:
+ERROR:  permission denied to create database
+prs_create_database_rc=1 (non-zero expected)
+-- 3d. preflight positive (schema owner + CONNECT + no DB CREATE):
+f|t|t
+
+===== 4. Backup artifact TOC inspection (pbk_* SELECT-only dump) =====
+11; 2615 154089 SCHEMA - tenant_a1a1a1a_employee s21r3_a_emp_owner
+241; 1259 154093 TABLE tenant_a1a1a1a_employee plg_employee_profiles s21r3_a_emp_owner
+3532; 0 154093 TABLE DATA tenant_a1a1a1a_employee plg_employee_profiles s21r3_a_emp_owner
+-- TOC must not contain api_*_v:
+0
+
+===== 5. Drill restore (documented 0.5 command, no --clean) =====
+production_fingerprint_before=1aea0300d36858358be8c74d95b042d3e8dfeed0b0a5e8caea04e85ac8a8f986
+drill_restore_rc=0 (0 expected)
+-- drill row count (4 expected):
+drill_rows=4
+-- drill schema owner after restore (schema pre-created by owner):
+s21r3_a_emp_owner
+-- object owner of restored table (design says <schema>_owner):
+s21r3_prs_a_emp_r1
+production_fingerprint_after_drill=1aea0300d36858358be8c74d95b042d3e8dfeed0b0a5e8caea04e85ac8a8f986
+fingerprint_before_eq_after_drill=YES
+
+===== 6. Negative reproduction: forbidden --clean WITHOUT --schema as prs_* =====
+pg_restore: error: could not execute query: ERROR:  permission denied for database s21r3_drill
+Command was: CREATE SCHEMA tenant_a1a1a1a_employee;
+
+
+pg_restore: error: could not execute query: ERROR:  schema "tenant_a1a1a1a_employee" does not exist
+LINE 1: CREATE TABLE tenant_a1a1a1a_employee.plg_employee_profiles (
+                     ^
+Command was: CREATE TABLE tenant_a1a1a1a_employee.plg_employee_profiles (
+    tenant_id uuid NOT NULL,
+    id uuid NOT NULL,
+    employee_code character varying(40) NOT NULL,
+    full_name character varying(200) NOT NULL,
+    user_id uuid,
+    status character varying(20) NOT NULL,
+    employee_type character varying(30) NOT NULL,
+    exit_date date,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+pg_restore: error: could not execute query: ERROR:  schema "tenant_a1a1a1a_employee" does not exist
+Command was: COPY tenant_a1a1a1a_employee.plg_employee_profiles (tenant_id, id, employee_code, full_name, user_id, status, employee_type, exit_date, updated_at) FROM stdin;
+pg_restore: error: could not execute query: ERROR:  schema "tenant_a1a1a1a_employee" does not exist
+Command was: ALTER TABLE ONLY tenant_a1a1a1a_employee.plg_employee_profiles
+    ADD CONSTRAINT plg_employee_profiles_pkey PRIMARY KEY (tenant_id, id);
+
+
+pg_restore: warning: errors ignored on restore: 4
+old_clean_without_schema_rc=1 (non-zero expected; reproduces M-06)
+-- schema still present after failed old command:
+0
+
+===== 7. Drop drill DB (cleanup after drill) =====
+DROP DATABASE
+drill_db_dropped=YES
+0
+
+===== 8. Production restore: pre-provisioned schema + dependent contract view + --schema --clean --if-exists =====
+-- 8a. seed production test DB: schema owner, stale table+1 row created AS owner, dependent contract view api_employee_identity_v (excluded from dump):
+CREATE SCHEMA
+SET
+CREATE TABLE
+INSERT 0 1
+CREATE VIEW
+RESET
+prod_schema_oid_before=154235 owner_before=s21r3_a_emp_owner rows_before=1
+pg_restore: error: could not execute query: ERROR:  cannot drop table tenant_a1a1a1a_employee.plg_employee_profiles because other objects depend on it
+DETAIL:  view tenant_a1a1a1a_employee.api_employee_identity_v depends on table tenant_a1a1a1a_employee.plg_employee_profiles
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+Command was: DROP TABLE IF EXISTS tenant_a1a1a1a_employee.plg_employee_profiles;
+pg_restore: error: could not execute query: ERROR:  relation "plg_employee_profiles" already exists
+Command was: CREATE TABLE tenant_a1a1a1a_employee.plg_employee_profiles (
+    tenant_id uuid NOT NULL,
+    id uuid NOT NULL,
+    employee_code character varying(40) NOT NULL,
+    full_name character varying(200) NOT NULL,
+    user_id uuid,
+    status character varying(20) NOT NULL,
+    employee_type character varying(30) NOT NULL,
+    exit_date date,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+pg_restore: warning: errors ignored on restore: 2
+prod_restore_with_dependent_view_rc=1
+prod_schema_oid_after=154235
+prod_schema_not_dropped=YES
+prod_rows_after=5
+prod_table_owner_after=s21r3_a_emp_owner
+
+===== 9. Production restore without dependent view (isolate command behavior) =====
+NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to table tenant_a1a1a1a_employee.plg_employee_profiles
+drop cascades to view tenant_a1a1a1a_employee.api_employee_identity_v
+prod_prestate_table_owner_no_view=s21r3_a_emp_owner
+prod_restore_no_view_rc=0 (0 expected if --schema excludes SCHEMA TOC)
+prod_schema_oid_before2=154248 oid_after2=154248
+prod_schema_not_dropped_no_view=YES
+prod_rows_after_no_view=4
+prod_table_owner_after_no_view=s21r3_prs_a_emp_r1
+prod_schema_owner_after_no_view=s21r3_a_emp_owner
+prod_fingerprint_after_no_view=1aea0300d36858358be8c74d95b042d3e8dfeed0b0a5e8caea04e85ac8a8f986
+prod_fingerprint_dump_source=1aea0300d36858358be8c74d95b042d3e8dfeed0b0a5e8caea04e85ac8a8f986
+-- restored objects owned by prs_*; design ends the run with DROP ROLE prs_*:
+ERROR:  role "s21r3_prs_a_emp_r1" cannot be dropped because some objects depend on it
+DETAIL:  privileges for database s21r3_prod
+1 object in database s21r3_prod
+drop_prs_after_production_restore_rc=1 (0 expected by design; non-zero exposes ownership gap)
+-- remove database-level privileges, then retry DROP ROLE (isolate object ownership):
+ERROR:  role "s21r3_prs_a_emp_r1" cannot be dropped because some objects depend on it
+DETAIL:  1 object in database s21r3_prod
+drop_prs_after_revoke_db_privs_rc=1 (0 expected; non-zero = restored objects owned by prs_*)
+
+===== 10. Production fingerprint after all restores (source DB must be unchanged) =====
+source_fingerprint_final=1aea0300d36858358be8c74d95b042d3e8dfeed0b0a5e8caea04e85ac8a8f986
+source_fingerprint_unchanged=YES
+
+===== 11. Summary =====
+M06_DRILL_RC=0
+M06_DRILL_ROWS=4
+M06_PROD_RC=0
+M06_PROD_VIEW_RC=1
+M06_OLD_CMD_RC=1
+M06_DROP_PRS_RC=1
+M06_DROP_PRS_AFTER_REVOKE_RC=1
+M06_FP_BEFORE=1aea0300d36858358be8c74d95b042d3e8dfeed0b0a5e8caea04e85ac8a8f986
+M06_FP_FINAL=1aea0300d36858358be8c74d95b042d3e8dfeed0b0a5e8caea04e85ac8a8f986

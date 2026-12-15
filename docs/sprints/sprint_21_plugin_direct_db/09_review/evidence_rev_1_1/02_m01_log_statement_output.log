@@ -1,0 +1,132 @@
+=== M-01a: invalid value ddl,mod must fail ===
+=== M-01b: DBA/superuser applies valid SUSET values (already applied in setup) ===
+ERROR:  invalid value for parameter "log_statement": "ddl,mod"
+HINT:  Available values: none, ddl, mod, all.
+ log_statement 
+---------------
+ none
+(1 row)
+
+      rolname       |                                                                                                                               rolconfig                                                                                                                               
+--------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ s21r2_pbk_a_emp_r1 | {"search_path=tenant_a1a1a1a_employee, pg_catalog",statement_timeout=0,application_name=openerp-backup:a1a1a1a:employee:r0000001,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+ s21r2_pdb_a_att_g1 | {"search_path=tenant_a1a1a1a_attendance, pg_catalog",statement_timeout=3000ms,lock_timeout=2000ms,idle_in_transaction_session_timeout=10000ms,application_name=openerp:a1a1a1a:attendance,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+ s21r2_pdb_a_emp_g1 | {"search_path=tenant_a1a1a1a_employee, pg_catalog",statement_timeout=3000ms,lock_timeout=2000ms,idle_in_transaction_session_timeout=10000ms,application_name=openerp:a1a1a1a:employee,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+ s21r2_pdb_a_emp_g2 | {"search_path=tenant_a1a1a1a_employee, pg_catalog",statement_timeout=3000ms,lock_timeout=2000ms,idle_in_transaction_session_timeout=10000ms,application_name=openerp:a1a1a1a:employee:g2,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+ s21r2_pdb_b_emp_g1 | {"search_path=tenant_b2b2b2b_employee, pg_catalog",statement_timeout=3000ms,lock_timeout=2000ms,idle_in_transaction_session_timeout=10000ms,application_name=openerp:b2b2b2b:employee,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+ s21r2_provisioner  | {log_statement=ddl,log_parameter_max_length=0,log_min_duration_statement=-1,statement_timeout=0}
+ s21r2_prs_a_emp_r1 | {"search_path=tenant_a1a1a1a_employee, pg_catalog",statement_timeout=0,application_name=openerp-restore:a1a1a1a:employee:r0000001,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+(7 rows)
+
+                                            setconfig                                             
+--------------------------------------------------------------------------------------------------
+ {log_statement=ddl,log_parameter_max_length=0,log_min_duration_statement=-1,statement_timeout=0}
+(1 row)
+
+=== M-01c: PENDING/NOLOGIN role cannot log in ===
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+ALTER ROLE
+INSERT 0 1
+GRANT ROLE
+=== M-01d: overdue settings deadline -> fail-closed (simulated DBA job) ===
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+ALTER ROLE
+INSERT 0 1
+GRANT ROLE
+ERROR:  PLUGIN_DB_LOG_SETTINGS_PENDING: deadline exceeded at 2026-12-08 07:37:57.520727+00
+CONTEXT:  PL/pgSQL function inline_code_block line 12 at RAISE
+=== M-01e: audit LOG_SETTINGS_PENDING and drop overdue role (simulated DBA job) ===
+INSERT 0 1
+BEGIN
+SET
+DROP ROLE
+RESET
+COMMIT
+=== M-01f: DBA applies settings then control LOGIN for pending role ===
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+UPDATE 1
+BEGIN
+SET
+ALTER ROLE
+RESET
+COMMIT
+=== M-01g: final role settings ===
+      rolname       |                                                                                                                               setconfig                                                                                                                               
+--------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ s21r2_pbk_a_emp_r1 | {"search_path=tenant_a1a1a1a_employee, pg_catalog",statement_timeout=0,application_name=openerp-backup:a1a1a1a:employee:r0000001,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+ s21r2_pdb_a_att_g1 | {"search_path=tenant_a1a1a1a_attendance, pg_catalog",statement_timeout=3000ms,lock_timeout=2000ms,idle_in_transaction_session_timeout=10000ms,application_name=openerp:a1a1a1a:attendance,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+ s21r2_pdb_a_emp_g1 | {"search_path=tenant_a1a1a1a_employee, pg_catalog",statement_timeout=3000ms,lock_timeout=2000ms,idle_in_transaction_session_timeout=10000ms,application_name=openerp:a1a1a1a:employee,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+ s21r2_pdb_a_emp_g2 | {"search_path=tenant_a1a1a1a_employee, pg_catalog",statement_timeout=3000ms,lock_timeout=2000ms,idle_in_transaction_session_timeout=10000ms,application_name=openerp:a1a1a1a:employee:g2,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+ s21r2_pdb_b_emp_g1 | {"search_path=tenant_b2b2b2b_employee, pg_catalog",statement_timeout=3000ms,lock_timeout=2000ms,idle_in_transaction_session_timeout=10000ms,application_name=openerp:b2b2b2b:employee,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+ s21r2_pdb_pending  | {"search_path=tenant_a1a1a1a_employee, pg_catalog",log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+ s21r2_provisioner  | {log_statement=ddl,log_parameter_max_length=0,log_min_duration_statement=-1,statement_timeout=0}
+ s21r2_prs_a_emp_r1 | {"search_path=tenant_a1a1a1a_employee, pg_catalog",statement_timeout=0,application_name=openerp-restore:a1a1a1a:employee:r0000001,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+(8 rows)
+
+=== M-01h: role login checks ===
+--- pending role before DBA settings (expected FATAL NOLOGIN) ---
+1
+exit=0
+--- pending role after APPLIED + control LOGIN (expected success) ---
+s21r2_pdb_pending|all|tenant_a1a1a1a_employee, pg_catalog
+exit=0
+--- overdue role after simulated drop (expected FATAL) ---
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "s21r2_pdb_overdue" does not exist
+exit=2
+--- pdb/pbk/prs SHOW log_statement ---
+s21r2_pdb_a_emp_g1: all
+s21r2_pdb_a_att_g1: all
+s21r2_pdb_a_emp_g2: all
+s21r2_pdb_b_emp_g1: all
+s21r2_pbk_a_emp_r1: all
+s21r2_prs_a_emp_r1: all
+s21r2_provisioner: ddl
+--- docs grep for ddl,mod (expected only prohibition/history text, no active SQL) ---
+docs/sprints/sprint_21_plugin_direct_db/05_solutions/00_HANDOFF-S21-002_sdlc_architect_work_order.md:66:| M-01 | `log_statement='ddl,mod'` invalid | Chọn `none|ddl|mod|all` hợp lệ; nếu cần cả DDL+mod dùng `pgaudit` hoặc `all` + redaction/retention; sửa DES-DB §5.3/§14, ADR-002 §2.10. |
+docs/sprints/sprint_21_plugin_direct_db/05_solutions/01_SOL-S21-001_plugin_direct_db_solution.md:402:| M01-01 | `SHOW log_statement` trên `pdb_*`/`pbk_*`/`prs_*`/`openerp_provisioner` | `all`/`all`/`all`/`ddl`; không có `ddl,mod`; pgaudit (nếu có) `read,write,ddl,role` | AC-S21-10/12 |
+docs/sprints/sprint_21_plugin_direct_db/05_solutions/03_ADR-S21-002_credential_migration_ownership.md:251:- **M-01:** `log_statement` chỉ nhận `none|ddl|mod|all`; **không** dùng `'ddl,mod'`. Nếu cần cả DDL và DML, dùng `all` (đã chọn cho direct role) hoặc `pgaudit.log='read,write,ddl,role'` (đúng lớp pgaudit: DML là `write`, không phải `mod`); `pgaudit.log` không phải `log_statement` và chỉ dùng khi có extension.
+docs/sprints/sprint_21_plugin_direct_db/05_solutions/03_ADR-S21-002_credential_migration_ownership.md:418:| V-S21-49 | `log_statement` hợp lệ (M-01) | `SHOW log_statement` trên `pdb_*`/`pbk_*`/`prs_*` = `all`; `openerp_provisioner` = `ddl`; không có giá trị `ddl,mod`; `pgaudit.log` (nếu có) dùng `read,write,ddl,role`. |
+docs/sprints/sprint_21_plugin_direct_db/05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md:264:| V-S21-60 | Log value hợp lệ (M-01) | `SHOW log_statement` = `all`/`ddl` theo role; không `ddl,mod`; audit DDL từ provisioner và DML/SELECT từ pdb. |
+docs/sprints/sprint_21_plugin_direct_db/06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md:585:| V-ARCH-23 | `log_statement` hợp lệ (M-01) | `SHOW log_statement` = `all` (pdb/pbk/prs), `ddl` (provisioner); không `ddl,mod`; `openerp_control`/`migrator`/`meta` là `NOLOGIN` nên audit ở application layer; pgaudit (nếu có) `read,write,ddl,role`. |
+docs/sprints/sprint_21_plugin_direct_db/06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md:1560:SHOW log_statement;               -- all  (KHÔNG phải 'ddl,mod')
+docs/sprints/sprint_21_plugin_direct_db/06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md:1672:| `log_statement` — `pdb_*` | `all` (hợp lệ; **không** `ddl,mod`) | DBA/superuser (bootstrap + settings job) | Audit DDL/DML/SELECT (gồm Core-read); residual literal/PII. |
+docs/sprints/sprint_21_plugin_direct_db/06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md:1684:- **M-01:** `log_statement` chỉ nhận `none|ddl|mod|all`; **không** dùng `'ddl,mod'` ở bất kỳ role nào. `pgaudit.log` là tham số khác; lớp DML của pgaudit là `write`, không phải `mod`.
+docs/sprints/sprint_21_plugin_direct_db/06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md:1731:| 0.4 | 2026-12-08 | Remediation REV-S21-001: M-01 `log_statement='all'`/`ddl` hợp lệ, bỏ `ddl,mod`; M-02 `settings_status`/DBA settings job, control chỉ user-settable; M-03 bỏ quote `search_path` ở `pdb_*`/`pbk_*`/`prs_*` + test unqualified; M-04 grant sequence `plugin_db_audit_id_seq`; M-05 `openerp_provisioner` + §7.5 preflight/bootstrap split (S-01); S-02 residual, S-03 PgBouncer gate, S-05/S-06/S-09/S-10 audit/guidance; §13.1 Q13/Q14 matrix | `sdlc-architect` theo HANDOFF-S21-002 1.6; REV-S21-001 1.0; Self-reviewed; **chưa Design ready/Approved** |
+docs/sprints/sprint_21_plugin_direct_db/00_READING_GUIDE.md:268:| M-01 | `log_statement='ddl,mod'` không hợp lệ (chỉ nhận `none|ddl|mod|all`). | `evidence/02c_dba_log_settings_output.log` | Đổi giá trị hợp lệ; nếu cần DDL+mod dùng `pgaudit`/`all` + redaction/retention; sửa DES-DB §5.3/§14 + ADR-002 §2.10. |
+docs/sprints/sprint_21_plugin_direct_db/00_READING_GUIDE.md:284:| M-01 | Đã bỏ `'ddl,mod'`; dùng `all` cho `pdb_*`/`pbk_*`/`prs_*`, `ddl` cho `openerp_provisioner`; pgaudit dùng `read,write,ddl,role` | ADR-002 §2.10; DES-DB §5.3/§14; DES-ARCH §5.2 |
+=== M-01i: fresh settings-gate sequence (create NOLOGIN -> login fail -> DBA APPLIED -> control LOGIN -> login OK) ===
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+ALTER ROLE
+INSERT 0 1
+--- login as NOLOGIN/PENDING_DBA (expected FATAL: not permitted to log in) ---
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "s21r2_pdb_gate" is not permitted to log in
+exit=2
+--- DBA applies settings + APPLIED ---
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+UPDATE 1
+--- control makes LOGIN ---
+BEGIN
+SET
+ALTER ROLE
+RESET
+COMMIT
+--- login after APPLIED + LOGIN (expected success) ---
+s21r2_pdb_gate|all|tenant_a1a1a1a_employee, pg_catalog
+exit=0
+--- cleanup gate role ---
+BEGIN
+SET
+DROP ROLE
+RESET
+COMMIT

@@ -1,6 +1,7 @@
 package com.vn9melody.openerp.plugins.workflow.resource;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
+import com.vn9melody.openerp.plugins.workflow.service.WorkflowOpsService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
@@ -18,10 +19,10 @@ import java.util.Map;
 public class WorkflowBootstrapCanonicalResource {
 
     @Inject
-    WorkflowInternalResource internalResource;
+    WorkflowOpsService opsService;
 
     @POST
     public ApiResponse<Map<String, Object>> bootstrap() {
-        return internalResource.bootstrapTenant();
+        return ApiResponse.success("WORKFLOW_BOOTSTRAP_SUCCESS", "Tenant bootstrapped.", opsService.bootstrapTenant());
     }
 }

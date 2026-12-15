@@ -1,0 +1,25 @@
+=== S21-071 tranche B typed-query conversion grep evidence ===
+utc_timestamp : 20261214T163132Z
+git_head      : 931df4fdbd8f46582dd3b85e5920e3b513b9a410
+branch        : feat/sprint-21-plugin-direct-db
+targets       : plugins/{employee,workflow,form}/src/main
+patterns      : BoundStatement|EmployeeStatements|createNativeQuery|"table"|"columns"
+
+COMMAND:
+  grep -rEn 'BoundStatement|EmployeeStatements|createNativeQuery|"table"|"columns"' plugins/{employee,workflow,form}/src/main
+
+RESULT (count per plugin; expected 0/0/0):
+  employee   0
+  workflow   0
+  form       0
+
+TYPED QUERY EXECUTION EVIDENCE (main code):
+  EmployeeRepository: getEntityManager().createQuery(JPQL) + persist/merge/remove
+  WorkflowRepository: getEntityManager().createQuery(JPQL) + persist/merge/remove
+  FormRepository:    getEntityManager().createQuery(JPQL) + persist/merge/remove
+  Catalog view reads: read-only @Entity (CatalogTypeViewEntity/CatalogItemViewEntity) via JPQL
+
+REST DATA CALL-SITES (business payload; expected 0):
+  Allowlisted control-plane/edge (ADR §5.2 A7 + §5.3):
+    plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/resource/FormInternalResource.java:18:@Path("/api/v1/form/internal")
+    plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/CaptchaVerifier.java:8:import java.net.http.HttpClient;

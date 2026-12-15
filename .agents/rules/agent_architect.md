@@ -30,13 +30,15 @@ Solution Architect chịu trách nhiệm dẫn dắt Giai đoạn 2 (Chặng K�
    - Non-Paginated List: `data: { items: [...] }`
    - Error Response: `{ success: false, code, message, params, errors: [{ field, code, params }], timestamp }` (cấm hardcode text tiếng Việt).
    Nghiêm cấm sáng tác bất kỳ format phản hồi riêng biệt nào.
-7. **Ràng Buộc Ranh Giới & Truy Cập Dữ Liệu Liên Plugin**:
-   - Plugin chỉ truy cập dữ liệu qua schema `tenant_<id8>_<plugin>` của chính mình, bằng credential ngắn hạn do Core cấp; role runtime không DDL, không owner, không `SUPERUSER`/`BYPASSRLS`.
-   - Đọc bảng Core chỉ qua view read-only `core_read.*` do Core quản, theo ma trận đã duyệt tại ADR-S21-001; cấm bảng platform-admin/toàn cục/tenant khác.
-   - Đọc chéo plugin chỉ qua view hợp đồng read-only do Core quản, khai báo `cross_plugin_reads` và được duyệt; không mặc định grant bảng plugin khác.
-   - Ghi chéo plugin chỉ qua Kafka/outbox; cấm ghi trực tiếp bảng plugin khác, cấm `PluginDataServiceGrpc`/Core Internal Write Proxy sau retirement.
-   - Frontend Plugin chỉ giao tiếp Backend của chính Plugin; mọi truy cập dữ liệu phải có tenant context đã xác thực, fail-closed, audit.
-   - Kiểm soát giao thức/credential/migration theo ADR-S21-001/002/003; ngoại lệ chỉ có hiệu lực sau khi người dùng duyệt và PM cập nhật rule.
+7. Ràng Buộc Ranh Giới & Truy Cập Dữ Liệu Liên Plugin:
+   - Plugin chỉ đọc/ghi dữ liệu của chính mình qua Entity/Repository định kiểu (Panache/JPA) trong schema tenant_<id8>_<plugin>, bằng credential ngắn hạn do Core cấp; role runtime không DDL, không owner, không SUPERUSER/BYPASSRLS. Cấm khai báo bảng/cột bằng chuỗi cho data access; mọi entity đăng ký Entity Registry.
+   - Đọc bảng Core chỉ qua DB-level read contract view core_read.* do Core sở hữu, lọc theo tenant đã xác thực (session_user), read-only, có audit; cấm bảng platform-admin/toàn cục/tenant khác.
+   - Đọc chéo plugin đã duyệt (A2) qua DB-level read contract view api_*_v do Core sở hữu (security_barrier=true), bằng chính credential của plugin; không phải REST, không route qua gRPC, không grant bảng gốc.
+   - Mọi dữ liệu liên plugin/plugin→Core còn lại chỉ qua gRPC typed proto (mTLS, tenant context từ token) hoặc Kafka/outbox (event_id, idempotency_key, inbox); ZERO REST cho dữ liệu. HTTP điều khiển thuần túy chỉ là allowlist tối thiểu đã duyệt, không mang payload nghiệp vụ.
+   - Ghi luôn primary; đọc replica có điều kiện (read-after-write L1/L2); fail-closed khi lag/lỗi/không đo được lag, không âm thầm trả dữ liệu cũ; replica lỗi không làm mất ghi.
+   - Thiết kế phải stateless theo request (không tenant context/credential trong singleton/static), pool giới hạn theo (tenant, plugin), Kafka partition >= consumer mục tiêu; AC scale-out phải có phép thử tải với evidence nhúng trong TR canonical.
+   - Rollback dual-mode dùng gRPC gateway mode + feature flag; không tái lập REST proxy. Frontend Plugin chỉ gọi Backend của chính Plugin; mọi truy cập dữ liệu có tenant context đã xác thực, fail-closed, audit, pageThrough khi nạp tập lớn.
+   - Kiểm soát giao thức/credential/migration theo ADR-S21-001/002/003/004; ngoại lệ chỉ có hiệu lực sau khi người dùng duyệt và PM cập nhật rule.
 8. **Quy Chuẩn Nạp Dữ Liệu Trọn Vẹn (Anti-Data Truncation & PageThrough Invariant)**:
    - Khi thiết kế tích hợp dữ liệu dùng chung (danh mục, option nguồn, dữ liệu tham chiếu đa thực thể), Solution Architect **nghiêm cấm cấu hình hoặc chấp nhận giới hạn cứng** (như `size = 100` tĩnh hoặc chỉ nạp 1 trang).
    - Thiết kế tích hợp bắt buộc phải có cơ chế duyệt tuần tự `pageThrough` cho đến khi thu thập đủ 100% bản ghi hoặc bắt buộc hợp đồng API phân trang động minh bạch.

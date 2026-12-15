@@ -1,0 +1,62 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.backend-scale
+#1 transferring dockerfile:
+#1 transferring dockerfile: 1.34kB done
+#1 DONE 0.8s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:21-jre
+#2 DONE 3.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 2B done
+#3 DONE 0.9s
+
+#4 [1/7] FROM docker.io/library/eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
+#4 resolve docker.io/library/eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
+#4 resolve docker.io/library/eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b 0.8s done
+#4 DONE 1.0s
+
+#5 [2/7] WORKDIR /app
+#5 CACHED
+
+#6 [3/7] RUN groupadd -r openerp && useradd -r -g openerp openerp
+#6 CACHED
+
+#7 [internal] load build context
+#7 transferring context: 39.63MB 3.7s
+#7 transferring context: 90.68MB 8.8s
+#7 transferring context: 120.12MB 12.3s done
+#7 DONE 13.5s
+
+#8 [4/7] COPY --chown=openerp:openerp src/backend/target/quarkus-app/lib/ /app/lib/
+#8 DONE 7.9s
+
+#9 [5/7] COPY --chown=openerp:openerp src/backend/target/quarkus-app/*.jar /app/
+#9 DONE 1.6s
+
+#10 [6/7] COPY --chown=openerp:openerp src/backend/target/quarkus-app/app/ /app/app/
+#10 DONE 1.6s
+
+#11 [7/7] COPY --chown=openerp:openerp src/backend/target/quarkus-app/quarkus/ /app/quarkus/
+#11 DONE 1.7s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 12.4s done
+#12 exporting manifest sha256:c924f9a6f66c153565ebb6c8c2da82c8eecba9247d4f9e8034e35f542c89a819
+#12 exporting manifest sha256:c924f9a6f66c153565ebb6c8c2da82c8eecba9247d4f9e8034e35f542c89a819 0.3s done
+#12 exporting config sha256:fead0dc2cfcb1c60d59144b0cf3db81e0ecfea3074260f67301824ce3fc44f6f
+#12 exporting config sha256:fead0dc2cfcb1c60d59144b0cf3db81e0ecfea3074260f67301824ce3fc44f6f 0.4s done
+#12 exporting attestation manifest sha256:b3e5b164a8ecb71aceb756c37a15efa192eac2fae8f391cd9174b43797ca035d
+#12 exporting attestation manifest sha256:b3e5b164a8ecb71aceb756c37a15efa192eac2fae8f391cd9174b43797ca035d 0.9s done
+#12 exporting manifest list sha256:3df59a3a752bd3053e10957f06725df45fa4db2e1cb5f695cc41e715457bb923
+#12 exporting manifest list sha256:3df59a3a752bd3053e10957f06725df45fa4db2e1cb5f695cc41e715457bb923 0.4s done
+#12 naming to docker.io/open-erp/backend:scale
+#12 naming to docker.io/open-erp/backend:scale 0.1s done
+#12 unpacking to docker.io/open-erp/backend:scale
+#12 unpacking to docker.io/open-erp/backend:scale 2.8s done
+#12 DONE 17.7s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/tmj4kpei0as5u4dkjq71y1bte

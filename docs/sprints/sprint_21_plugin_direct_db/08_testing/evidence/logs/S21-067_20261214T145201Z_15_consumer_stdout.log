@@ -1,0 +1,86 @@
+[2026-12-14T15:21:37+00:00] PASS    stop.1
+  command: docker compose --profile scale --profile kafka -f docker-compose.yml -f scripts/scale/docker-compose.consumer-scale.yml stop backend-scale
+  detail: Container open-erp-backend-scale-2 Stopping 
+  detail:  Container open-erp-backend-scale-1 Stopping 
+  detail:  Container open-erp-backend-scale-1 Stopped 
+  detail:  Container open-erp-backend-scale-2 Stopped
+[2026-12-14T15:21:44+00:00] PASS    group.delete.1
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --delete --group openerp-cross-plugin-write-core
+  detail: Error: Deletion of some consumer groups failed:
+  detail: * Group 'openerp-cross-plugin-write-core' could not be deleted due to: java.util.concurrent.ExecutionException: org.apache.kafka.common.errors.GroupNotEmptyException: The group is not empty.
+[2026-12-14T15:21:56+00:00] PASS    compose.up.1
+  command: docker compose --profile scale --profile kafka -f docker-compose.yml -f scripts/scale/docker-compose.consumer-scale.yml up -d --force-recreate --scale backend-scale=1 backend-scale
+  detail: Container openerp-redis Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container openerp-kafka Running 
+  detail:  Container open-erp-backend-scale-1 Recreate 
+  detail:  Container open-erp-backend-scale-2 Stopping 
+  detail:  Container open-erp-backend-scale-2 Stopped 
+  detail:  Container open-erp-backend-scale-2 Removing 
+  detail:  Container open-erp-backend-scale-2 Removed 
+  detail:  Container open-erp-backend-scale-1 Recreated 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container open-erp-backend-scale-1 Starting 
+  detail:  Container open-erp-backend-scale-1 Started
+[2026-12-14T15:22:34+00:00] PASS    readiness
+  command: curl /q/health
+  detail: ports=[18081] all 200
+[2026-12-14T15:22:37+00:00] PASS    group.present
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: members=2 expected>=1
+[2026-12-14T15:22:42+00:00] PASS    consumer.baseline.1
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: replicas=1 members=2 lag_before=0
+[2026-12-14T15:22:47+00:00] PASS    produce.1
+  command: docker exec openerp-kafka sh -c 'for i in $(seq 1 500); do echo scale-probe-$i; done | kafka-console-producer --bootstrap-server localhost:9092 --topic openerp.events'
+  detail: 500 events, produce_wall_s=5.69, 
+[2026-12-14T15:22:51+00:00] PASS    consumer.scale.1
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: replicas=1 members=2 lag_before=0 peak=354 drained_to=0 in 9.39s; throughput=53.25 events/s; synthetic SKIPPED records (idempotency NOT exercised)
+[2026-12-14T15:23:03+00:00] PASS    stop.2
+  command: docker compose --profile scale --profile kafka -f docker-compose.yml -f scripts/scale/docker-compose.consumer-scale.yml stop backend-scale
+  detail: Container open-erp-backend-scale-1 Stopping 
+  detail:  Container open-erp-backend-scale-1 Stopped
+[2026-12-14T15:23:07+00:00] PASS    group.delete.2
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --delete --group openerp-cross-plugin-write-core
+  detail: Error: Deletion of some consumer groups failed:
+  detail: * Group 'openerp-cross-plugin-write-core' could not be deleted due to: java.util.concurrent.ExecutionException: org.apache.kafka.common.errors.GroupNotEmptyException: The group is not empty.
+[2026-12-14T15:23:14+00:00] PASS    compose.up.2
+  command: docker compose --profile scale --profile kafka -f docker-compose.yml -f scripts/scale/docker-compose.consumer-scale.yml up -d --force-recreate --scale backend-scale=2 backend-scale
+  detail: Container openerp-kafka Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container open-erp-backend-scale-2 Creating 
+  detail:  Container open-erp-backend-scale-1 Recreate 
+  detail:  Container open-erp-backend-scale-2 Created 
+  detail:  Container open-erp-backend-scale-1 Recreated 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container open-erp-backend-scale-1 Starting 
+  detail:  Container open-erp-backend-scale-1 Started 
+  detail:  Container open-erp-backend-scale-2 Starting 
+  detail:  Container open-erp-backend-scale-2 Started
+[2026-12-14T15:23:53+00:00] PASS    readiness
+  command: curl /q/health
+  detail: ports=[18082, 18083] all 200
+[2026-12-14T15:23:56+00:00] PASS    group.present
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: members=3 expected>=2
+[2026-12-14T15:23:58+00:00] PASS    consumer.baseline.2
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: replicas=2 members=3 lag_before=0
+[2026-12-14T15:24:01+00:00] PASS    produce.2
+  command: docker exec openerp-kafka sh -c 'for i in $(seq 1 500); do echo scale-probe-$i; done | kafka-console-producer --bootstrap-server localhost:9092 --topic openerp.events'
+  detail: 500 events, produce_wall_s=3.34, 
+[2026-12-14T15:24:04+00:00] REVIEW  consumer.scale.2
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: replicas=2 members=3 lag_before=0 peak=0 drained_to=0 in 5.53s; throughput=90.42 events/s; synthetic SKIPPED records (idempotency NOT exercised)
+[2026-12-14T15:24:04+00:00] REVIEW  verdict
+  command: AC-S21-20 §8.3.3
+  detail: lag/membership measured; verdict remains QA/PM decision; idempotency-inbox duplicate check Not Run with synthetic records
+CONSUMER_RC=0

@@ -11,6 +11,9 @@
     <name>Open-ERP Plugin Modules</name>
 
     <modules>
+        <!-- Sprint 21 reopen / TASK-643: shared persistence SPI consumed by
+             the Core backend and all 9 plugins (ADR-S21-004 1.3 §14.1.3). -->
+        <module>persistence-spi</module>
         <module>sdk</module>
         <module>catalog</module>
         <module>in-app-notification</module>

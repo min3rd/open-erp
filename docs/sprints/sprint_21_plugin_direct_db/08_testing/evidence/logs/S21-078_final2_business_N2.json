@@ -1,0 +1,29 @@
+{
+  "replicas": 2,
+  "concurrency": 32,
+  "requests": 608,
+  "reads": 486,
+  "writes": 122,
+  "writes_ok": 122,
+  "success": 572,
+  "errors": 36,
+  "error_rate": 0.0592,
+  "throughput_rps": 43.14,
+  "wall_s": 13.259,
+  "p50_ms": 126.68,
+  "p95_ms": 710.61,
+  "p99_ms": 936.66,
+  "max_ms": 1058.48,
+  "cross_tenant_leak_rows": 0,
+  "reconnect_or_parse_errors": 0,
+  "status_counts": {
+    "200": 450,
+    "201": 122,
+    "503": 36
+  },
+  "ports": [
+    18080,
+    18081
+  ],
+  "path": "GET/POST /api/v1/core/sample-records"
+}

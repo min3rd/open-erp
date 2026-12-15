@@ -8,9 +8,11 @@ import com.vn9melody.openerp.core.api.ErrorCode;
 import com.vn9melody.openerp.core.api.PagedData;
 import com.vn9melody.openerp.core.audit.AuditRecorder;
 import com.vn9melody.openerp.core.context.DataScopeEngine;
+import com.vn9melody.openerp.core.context.DataScopePredicate;
 import com.vn9melody.openerp.core.context.DataScopeTarget;
 import com.vn9melody.openerp.core.context.ScopeProjectionService;
 import com.vn9melody.openerp.core.context.UserSecurityContext;
+import com.vn9melody.openerp.core.datasource.ReadQueryExecutor;
 import com.vn9melody.openerp.core.enums.DataOperation;
 import com.vn9melody.openerp.core.enums.ResponseKey;
 import com.vn9melody.openerp.modules.core.dto.CreateSampleRecordRequest;
@@ -22,14 +24,13 @@ import com.vn9melody.openerp.modules.core.repository.CoreSampleRecordRepository;
 import com.vn9melody.openerp.modules.iam.model.UserProfile;
 import com.vn9melody.openerp.modules.iam.model.UserTenant;
 import com.vn9melody.openerp.modules.platform.service.TenantPluginAllowlistService;
-import io.quarkus.hibernate.orm.panache.PanacheQuery;
-import io.quarkus.panache.common.Page;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -40,6 +41,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.StringJoiner;
 import java.util.UUID;
 
 /**
@@ -58,6 +60,12 @@ public class SampleRecordService {
 
     @Inject
     CoreSampleRecordRepository repository;
+
+    @Inject
+    ReadQueryExecutor readQueryExecutor;
+
+    @Inject
+    DataScopePredicate dataScopePredicate;
 
     @Inject
     DataScopeEngine dataScopeEngine;
@@ -112,32 +120,124 @@ public class SampleRecordService {
         int safePage = Math.max(page, 0);
         int safeSize = size > 0 ? Math.min(size, MAX_PAGE_SIZE) : 20;
 
-        StringBuilder query = new StringBuilder("tenantId = :tenantId");
-        Map<String, Object> params = new HashMap<>();
-        params.put("tenantId", context.tenantId());
+        // S21-078 (TASK-651): the high-volume business GET now goes through the
+        // audited read path. ReadQueryExecutor asks ReadWriteRoutingService for a
+        // fail-closed decision per query: REPLICA_OK -> real streaming replica,
+        // PRIMARY_FALLBACK -> fresh primary, HARD_ERROR -> canonical error. The
+        // tenant predicate is always the authenticated context tenant (never a
+        // client value) and the data-scope predicate is compiled by the same
+        // DataScopePredicate that drives the Panache @Filter path, so removing
+        // Hibernate from this query does not widen data visibility.
+        ScopeSql scope = scopeSql(context);
+        if (scope == null) {
+            return PagedData.of(List.of(), safePage, safeSize, 0);
+        }
 
-        if (status != null && !status.isBlank()) {
-            query.append(" and status = :status");
-            params.put("status", status.trim().toUpperCase());
+        StringBuilder where = new StringBuilder(" WHERE ").append(scope.sql());
+        List<Object> countParams = new ArrayList<>(scope.params());
+        String normalizedStatus = status != null && !status.isBlank()
+            ? status.trim().toUpperCase() : null;
+        if (normalizedStatus != null) {
+            where.append(" AND status = ?");
+            countParams.add(normalizedStatus);
         } else {
-            query.append(" and status <> :archived");
-            params.put("archived", STATUS_ARCHIVED);
+            where.append(" AND status <> ?");
+            countParams.add(STATUS_ARCHIVED);
         }
         if (keyword != null && !keyword.isBlank()) {
-            query.append(" and lower(title) like :keyword");
-            params.put("keyword", "%" + keyword.trim().toLowerCase() + "%");
+            where.append(" AND lower(title) LIKE ?");
+            countParams.add("%" + keyword.trim().toLowerCase() + "%");
         }
-        query.append(" order by createdAt desc, id desc");
 
-        dataScopeEngine.applyReadFilter(context, RESOURCE);
-        try {
-            PanacheQuery<CoreSampleRecord> panacheQuery = repository.find(query.toString(), params);
-            long total = panacheQuery.count();
-            List<CoreSampleRecord> records = panacheQuery.page(Page.of(safePage, safeSize)).list();
-            return PagedData.of(toResponses(records), safePage, safeSize, total);
-        } finally {
-            dataScopeEngine.clearFilters();
+        ReadQueryExecutor.RowMapper<CoreSampleRecord> mapper = rs -> {
+            CoreSampleRecord record = new CoreSampleRecord();
+            record.id = rs.getObject("id", UUID.class);
+            record.tenantId = rs.getObject("tenant_id", UUID.class);
+            record.branchId = rs.getObject("branch_id", UUID.class);
+            record.departmentId = rs.getObject("department_id", UUID.class);
+            record.createdBy = rs.getObject("created_by", UUID.class);
+            record.assigneeId = rs.getObject("assignee_id", UUID.class);
+            record.title = rs.getString("title");
+            record.amount = rs.getBigDecimal("amount");
+            record.status = rs.getString("status");
+            Timestamp createdAt = rs.getTimestamp("created_at");
+            record.createdAt = createdAt == null ? null : createdAt.toInstant();
+            Timestamp updatedAt = rs.getTimestamp("updated_at");
+            record.updatedAt = updatedAt == null ? null : updatedAt.toInstant();
+            return record;
+        };
+
+        List<Long> totals = readQueryExecutor.query(
+            "SELECT count(*) FROM core_sample_records" + where,
+            rs -> rs.getLong(1), countParams.toArray());
+        long total = totals.isEmpty() ? 0 : totals.get(0);
+
+        List<Object> rowParams = new ArrayList<>(countParams);
+        rowParams.add((long) safeSize);
+        rowParams.add((long) safePage * safeSize);
+        List<CoreSampleRecord> records = readQueryExecutor.query(
+            "SELECT id, tenant_id, branch_id, department_id, created_by, assignee_id, "
+                + "title, amount, status, created_at, updated_at FROM core_sample_records"
+                + where + " ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
+            mapper, rowParams.toArray());
+
+        return PagedData.of(toResponses(records), safePage, safeSize, total);
+    }
+
+    private record ScopeSql(String sql, List<Object> params) {
+    }
+
+    /** Compiles the resolved data scope to a bound SQL predicate (fail-closed: null = deny). */
+    private ScopeSql scopeSql(UserSecurityContext context) {
+        if (context == null || context.tenantId() == null) {
+            return null;
         }
+        DataScopePredicate.ScopeFilter filter = dataScopePredicate.filterFor(
+            context, dataScopeEngine.resolveScope(context, RESOURCE, DataOperation.READ));
+        List<Object> params = new ArrayList<>();
+        params.add(context.tenantId());
+        return switch (filter.filterName()) {
+            case DataScopePredicate.FILTER_ALL -> new ScopeSql("tenant_id = ?", params);
+            case DataScopePredicate.FILTER_BRANCH -> inScope("branch_id", "branchIds", filter, params);
+            case DataScopePredicate.FILTER_DEPARTMENT -> inScope("department_id", "departmentIds", filter, params);
+            case DataScopePredicate.FILTER_OWN -> {
+                Object ownerId = filter.parameters().get("ownerId");
+                if (!(ownerId instanceof UUID)) {
+                    yield null;
+                }
+                params.add(ownerId);
+                params.add(ownerId);
+                yield new ScopeSql("tenant_id = ? AND (created_by = ? OR assignee_id = ?)", params);
+            }
+            case DataScopePredicate.FILTER_OWNER_IDS -> {
+                if (!(filter.parameters().get("ownerIds") instanceof Collection<?> owners) || owners.isEmpty()) {
+                    yield null;
+                }
+                params.addAll(owners);
+                params.addAll(owners);
+                String marks = placeholders(owners.size());
+                yield new ScopeSql("tenant_id = ? AND (created_by IN (" + marks
+                    + ") OR assignee_id IN (" + marks + "))", params);
+            }
+            default -> null;
+        };
+    }
+
+    private ScopeSql inScope(String column, String parameter, DataScopePredicate.ScopeFilter filter,
+                             List<Object> params) {
+        if (!(filter.parameters().get(parameter) instanceof Collection<?> ids) || ids.isEmpty()) {
+            return null;
+        }
+        params.addAll(ids);
+        return new ScopeSql("tenant_id = ? AND " + column + " IN (" + placeholders(ids.size()) + ")", params);
+    }
+
+    private String placeholders(int count) {
+        StringJoiner joiner = new StringJoiner(", ");
+        for (int i = 0; i < count; i++) {
+            joiner.add("?");
+        }
+        return joiner.toString();
     }
 
     @Transactional

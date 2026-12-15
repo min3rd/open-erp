@@ -1,0 +1,8 @@
+# Custom dockerignore for TASK-642 scale-image build. The root .dockerignore
+# excludes **/target, which would drop the pre-built fast-jar this image needs.
+.git
+**/node_modules
+**/logs
+**/*.log
+**/.angular
+**/dist

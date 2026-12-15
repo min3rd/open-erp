@@ -1,0 +1,11 @@
+# S21-078 CPU snapshot during N=4 business load (UTC 2026-12-14T18:11:51Z)
+host_cpus=8
+open-erp-backend-scale-3 255.20% 423.2MiB / 768MiB
+open-erp-backend-scale-4 215.08% 427.3MiB / 768MiB
+open-erp-backend-scale-2 1.14% 519.9MiB / 768MiB
+open-erp-backend-scale-1 3.16% 522.4MiB / 768MiB
+openerp-pgbouncer 32.08% 3.59MiB / 128MiB
+openerp-postgres-replica 115.42% 316.6MiB / 512MiB
+openerp-kafka 1.72% 534.7MiB / 768MiB
+openerp-postgres-primary 61.21% 452.9MiB / 512MiB
+openerp-redis 8.13% 9.613MiB / 256MiB

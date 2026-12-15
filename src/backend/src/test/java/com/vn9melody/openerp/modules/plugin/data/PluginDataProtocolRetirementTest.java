@@ -1,19 +1,9 @@
 package com.vn9melody.openerp.modules.plugin.data;
 
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.equalTo;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import com.google.protobuf.Value;
-import com.vn9melody.openerp.core.security.JwtTokenService;
-import com.vn9melody.openerp.modules.plugin.gateway.PluginDataProtocolRetirement;
-import com.vn9melody.openerp.plugin.data.v1.ExecuteRequest;
-import com.vn9melody.openerp.plugin.data.v1.ExecuteResponse;
 import com.vn9melody.openerp.support.S2EngineFixtures;
-import io.grpc.Context;
-import io.grpc.Metadata;
-import io.grpc.stub.StreamObserver;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
@@ -30,10 +20,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * TASK-609: while direct mode is enabled, a plugin whose ledger mode is DIRECT
- * is refused on both legacy data routes even while the global retirement
- * switches stay off. Runs on the real PostgreSQL test database (no H2, no
- * mocked DataSource).
+ * TASK-640: with the descriptor gRPC data plane deleted (one canonical
+ * {@code openerp.crossplugin.v1} proto only), the rollback checks stay on the
+ * REST-proxy-removal contract. Runs on the real PostgreSQL test database
+ * (no H2, no mocked DataSource).
  */
 @QuarkusTest
 @TestProfile(PluginDataProtocolRetirementTest.DirectModeProfile.class)
@@ -43,11 +33,7 @@ class PluginDataProtocolRetirementTest {
     EntityManager em;
 
     @Inject
-    JwtTokenService jwtTokenService;
-
-    @Inject
-    @io.quarkus.grpc.GrpcService
-    PluginDataGrpcService grpcService;
+    com.vn9melody.openerp.core.security.JwtTokenService jwtTokenService;
 
     private UUID tenantId;
     private UUID catalogId;
@@ -90,28 +76,8 @@ class PluginDataProtocolRetirementTest {
     }
 
     @Test
-    @DisplayName("DIRECT plugin calling the gRPC data service gets PLUGIN_DATA_PROTOCOL_RETIRED")
-    void grpcRetiresDirectPlugin() {
-        Metadata metadata = serviceMetadata(tenantId, pluginKey);
-        ExecuteRequest request = ExecuteRequest.newBuilder()
-                .setQueryId("legacy.query")
-                .setRequestId("retire-grpc-1")
-                .putParams("id", Value.newBuilder().setStringValue("x").build())
-                .build();
-        Capture<ExecuteResponse> capture = new Capture<>();
-        Context context = Context.current().withValue(PluginDataMetadataInterceptor.METADATA, metadata);
-        context.run(() -> grpcService.execute(request, capture));
-
-        assertNotNull(capture.error);
-        assertEquals(io.grpc.Status.Code.FAILED_PRECONDITION,
-                io.grpc.Status.fromThrowable(capture.error).getCode());
-        assertEquals(PluginDataProtocolRetirement.DATA_PROTOCOL_RETIRED,
-                io.grpc.Status.fromThrowable(capture.error).getDescription());
-    }
-
-    @Test
-    @DisplayName("DIRECT plugin calling the internal write proxy gets HTTP 410 ENTITY_WRITE_PROXY_RETIRED")
-    void proxyRetiresDirectPlugin() {
+    @DisplayName("TASK-631: the internal entity-write proxy route no longer exists for DIRECT plugins")
+    void proxyRouteRemovedForDirectPlugin() {
         String token = jwtTokenService.generatePluginServiceToken(tenantId, pluginKey, "TENANT",
                 Duration.ofMinutes(5));
         given().contentType(ContentType.JSON)
@@ -121,16 +87,13 @@ class PluginDataProtocolRetirementTest {
                         "record", Map.of("code", "X"),
                         "idempotency_key", "retire-proxy-1"))
                 .when().post("/api/v1/internal/entity-write/target-plugin")
-                .then().statusCode(410)
-                .body("success", equalTo(false))
-                .body("code", equalTo(PluginDataProtocolRetirement.ENTITY_WRITE_PROXY_RETIRED))
-                .body("timestamp", org.hamcrest.Matchers.notNullValue());
+                .then().statusCode(404);
     }
 
     @Test
-    @DisplayName("GATEWAY mode keeps the proxy route available (no false retirement)")
-    void gatewayModeIsNotRetired() {
-        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() ->
+    @DisplayName("TASK-631: GATEWAY rollback uses gRPC, not a revived REST proxy route")
+    void gatewayRollbackHasNoRestProxy() {
+        QuarkusTransaction.requiringNew().run(() ->
                 em.createNativeQuery("UPDATE tenant_plugins SET data_access_mode = 'GATEWAY'"
                                 + " WHERE plugin_key = ?1")
                         .setParameter(1, pluginKey).executeUpdate());
@@ -143,35 +106,7 @@ class PluginDataProtocolRetirementTest {
                         "record", Map.of("code", "X"),
                         "idempotency_key", "retire-proxy-2"))
                 .when().post("/api/v1/internal/entity-write/target-plugin")
-                .then().statusCode(404)
-                .body("code", equalTo("PLUGIN_ENTITY_TARGET_NOT_FOUND"));
-    }
-
-    private Metadata serviceMetadata(UUID tenant, String plugin) {
-        String token = jwtTokenService.generatePluginServiceToken(tenant, plugin, "TENANT",
-                Duration.ofMinutes(5));
-        Metadata metadata = new Metadata();
-        metadata.put(PluginServiceIdentityResolver.SERVICE_TOKEN, token);
-        return metadata;
-    }
-
-    private static final class Capture<T> implements StreamObserver<T> {
-        private T value;
-        private Throwable error;
-
-        @Override
-        public void onNext(T item) {
-            this.value = item;
-        }
-
-        @Override
-        public void onError(Throwable throwable) {
-            this.error = throwable;
-        }
-
-        @Override
-        public void onCompleted() {
-        }
+                .then().statusCode(404);
     }
 
     public static class DirectModeProfile implements QuarkusTestProfile {

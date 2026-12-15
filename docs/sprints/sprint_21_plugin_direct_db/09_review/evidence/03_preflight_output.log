@@ -1,0 +1,3 @@
+SET
+ERROR:  PLUGIN_DB_CONTRACT_PREFLIGHT_FAILED: consumer role missing
+CONTEXT:  PL/pgSQL function inline_code_block line 4 at RAISE

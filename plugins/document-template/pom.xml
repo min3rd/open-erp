@@ -18,9 +18,42 @@
     <properties>
         <pdfbox.version>3.0.3</pdfbox.version>
         <zxing.version>3.5.3</zxing.version>
+        <!-- TASK-646: the former typed receiver in ...doctpl.resource is a dead
+             duplicate of the production @GrpcService in ...doctpl.grpc. Exclude
+             it from Arc discovery so Quarkus binds exactly one Verify service. -->
+        <quarkus.arc.exclude-types>com.vn9melody.openerp.plugins.doctpl.resource.InternalVerifyResource</quarkus.arc.exclude-types>
     </properties>
 
     <dependencies>
+        <!-- Sprint 21 reopen / TASK-643: shared persistence SPI + framework
+             Panache/Hibernate/Agroal/JDBC for type-safe @Entity/PanacheRepositoryBase.
+             Versions managed by quarkus-bom 3.15.1 (plugins/pom.xml); no URL/secret. -->
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-persistence-spi</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-hibernate-orm-panache</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-hibernate-orm</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-agroal</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-jdbc-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.enterprise</groupId>
+            <artifactId>jakarta.enterprise.cdi-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>com.vn9melody.openerp.plugins</groupId>
             <artifactId>plugin-sdk</artifactId>
@@ -29,6 +62,14 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-rest-jackson</artifactId>
+        </dependency>
+        <!-- TASK-646 / B1: host the canonical DocumentVerifyService.Verify gRPC
+             receiver in production (no REST data hop, no in-process test server).
+             Typed *ImplBase/stubs come from plugin-sdk; this extension starts the
+             Quarkus gRPC server and binds @GrpcService beans. -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-grpc</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>

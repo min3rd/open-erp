@@ -1,0 +1,19 @@
+=== gen2 reads contract (no new grant) ===
+a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1|2|2
+=== revoke contract from stable consumer ===
+BEGIN
+SET
+REVOKE
+COMMIT
+=== gen1 denied ===
+ERROR:  permission denied for view api_employee_identity_v
+=== gen2 denied ===
+ERROR:  permission denied for view api_employee_identity_v
+=== restore grant ===
+BEGIN
+SET
+GRANT
+COMMIT
+=== gen1/gen2 restored ===
+2
+2

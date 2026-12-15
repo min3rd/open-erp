@@ -1,0 +1,33 @@
+ session_user | current_user 
+--------------+--------------
+ s21r_app     | s21r_app
+(1 row)
+
+ rolcreaterole | rolbypassrls 
+---------------+--------------
+ f             | f
+(1 row)
+
+ERROR:  permission denied to create role
+DETAIL:  Only roles with the CREATEROLE attribute may create roles.
+SET
+ERROR:  permission denied for schema tenant_a1a1a1a_attendance
+LINE 1: SELECT count(*) FROM tenant_a1a1a1a_attendance.plg_attendanc...
+                             ^
+RESET
+SET
+ERROR:  permission denied to set role "tenant_a1a1a1a_attendance_app"
+RESET
+ERROR:  permission denied to set role "s21r_meta"
+RESET
+ERROR:  permission denied to set role "tenant_a1a1a1a_employee_app"
+RESET
+BEGIN
+SET
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+ALTER ROLE
+ALTER ROLE
+RESET
+COMMIT

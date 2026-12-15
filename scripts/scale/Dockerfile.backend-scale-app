@@ -1,0 +1,23 @@
+# TASK-650 / S21-074: runtime-only image for backend-scale.
+#
+# Same contents as Dockerfile.backend-scale, but the build CONTEXT is
+# src/backend/target/quarkus-app itself (not the repo root). The repo-root
+# .dockerignore excludes `**/target`, so the original root-context Dockerfile
+# cannot see the freshly built fast-jar; round 2 used a 2-byte temporary
+# .dockerignore for the same reason. Keeping a dedicated Dockerfile here makes
+# the rebuild reproducible without touching repository-level ignore rules.
+#
+# Build from the REPO ROOT after `mvn -o package -DskipTests -Dquarkus.package.type=fast-jar`:
+#   docker build -f scripts/scale/Dockerfile.backend-scale-app \
+#     -t open-erp/backend:scale src/backend/target/quarkus-app
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN groupadd -r openerp && useradd -r -g openerp openerp
+COPY --chown=openerp:openerp lib/ /app/lib/
+COPY --chown=openerp:openerp *.jar /app/
+COPY --chown=openerp:openerp app/ /app/app/
+COPY --chown=openerp:openerp quarkus/ /app/quarkus/
+USER openerp
+EXPOSE 8080
+ENV JAVA_OPTS="-Dquarkus.http.host=0.0.0.0"
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/quarkus-run.jar"]

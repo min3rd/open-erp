@@ -1,10 +1,11 @@
 package com.vn9melody.openerp.plugins.catalog.service;
 
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogBatchStatement;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogRelationType;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogStatus;
 import com.vn9melody.openerp.plugins.catalog.cache.CatalogCache;
@@ -157,7 +158,7 @@ public class SystemCatalogSyncService {
             }
         }
 
-        List<PluginDataClient.BatchStatement> itemWrites = new ArrayList<>();
+        List<CatalogBatchStatement> itemWrites = new ArrayList<>();
         for (JsonNode node : snapshot.path("items")) {
             String typeCode = textOrNull(node, "type_code");
             String code = textOrNull(node, "code");
@@ -168,10 +169,10 @@ public class SystemCatalogSyncService {
             }
             CatalogItem existing = existingItems.get(itemKey(typeCode, code));
             if (existing == null) {
-                itemWrites.add(new PluginDataClient.BatchStatement("catalog.item.insert.mirror",
+                itemWrites.add(new CatalogBatchStatement("catalog.item.insert.mirror",
                         itemInsertParams(type.id, node, code, now)));
             } else if (itemChanged(existing, node, code)) {
-                itemWrites.add(new PluginDataClient.BatchStatement("catalog.item.update.mirror",
+                itemWrites.add(new CatalogBatchStatement("catalog.item.update.mirror",
                         itemUpdateParams(existing.id, node, code, now)));
             }
             items++;
@@ -190,7 +191,7 @@ public class SystemCatalogSyncService {
             existingEdges.put(edgeKey(edge.parentItemId, edge.childItemId, edge.relationType), edge);
         }
 
-        List<PluginDataClient.BatchStatement> edgeWrites = new ArrayList<>();
+        List<CatalogBatchStatement> edgeWrites = new ArrayList<>();
         for (JsonNode node : snapshot.path("edges")) {
             CatalogItem parent = itemIds.get(itemKey(textOrNull(node, "parent_type_code"),
                     textOrNull(node, "parent_code")));
@@ -206,7 +207,7 @@ public class SystemCatalogSyncService {
             int sortOrder = node.path("sort_order").asInt(0);
             String status = node.path("status").asText(CatalogStatus.ACTIVE.name());
             if (existing == null) {
-                edgeWrites.add(new PluginDataClient.BatchStatement("catalog.edge.insert.mirror",
+                edgeWrites.add(new CatalogBatchStatement("catalog.edge.insert.mirror",
                         edgeParams(parent.id, child.id, relation, sortOrder, status, now)));
             } else if (existing.sortOrder != sortOrder
                     || !status.equals(existing.status == null ? null : existing.status.name())) {
@@ -214,7 +215,7 @@ public class SystemCatalogSyncService {
                 params.put("id", existing.id);
                 params.put("sort_order", sortOrder);
                 params.put("status", status);
-                edgeWrites.add(new PluginDataClient.BatchStatement("catalog.edge.update.mirror", params));
+                edgeWrites.add(new CatalogBatchStatement("catalog.edge.update.mirror", params));
             }
             edges++;
         }
@@ -229,7 +230,7 @@ public class SystemCatalogSyncService {
         return result;
     }
 
-    private void runBatches(List<PluginDataClient.BatchStatement> statements) {
+    private void runBatches(List<CatalogBatchStatement> statements) {
         for (int start = 0; start < statements.size(); start += CHUNK) {
             int end = Math.min(statements.size(), start + CHUNK);
             gateway.batch(statements.subList(start, end));

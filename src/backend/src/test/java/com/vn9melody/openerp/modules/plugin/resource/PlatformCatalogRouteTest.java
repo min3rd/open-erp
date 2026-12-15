@@ -112,16 +112,15 @@ class PlatformCatalogRouteTest {
     }
 
     @Test
-    @DisplayName("catalog fan-out endpoint keeps its URL and reaches the service")
-    void catalogFanoutEndpointKeepsUrl() {
-        // A routing 404 (BUG-327) has no business code. Reaching the service
-        // proves the route; the service itself returns PLUGIN_NOT_INSTALLED
-        // because this fixture does not install catalog on the system tenant.
+    @DisplayName("TASK-631 X13: the catalog fan-out REST trigger is removed; data goes via Kafka")
+    void catalogFanoutRestTriggerRemoved() {
+        // The former POST /catalog/fanout carried catalog business data
+        // service-to-service over REST. It is deleted; catalog snapshot events
+        // are now published on openerp.events by PluginFanoutService.
         given().header("Authorization", "Bearer " + superToken)
                 .contentType(ContentType.JSON).body("{}")
                 .when().post("/api/v1/platform/plugins/catalog/fanout")
-                .then().statusCode(404)
-                .body("code", equalTo(PluginErrorCode.PLUGIN_NOT_INSTALLED));
+                .then().statusCode(404);
     }
 
     private void seedPlugin(String pluginKey, UUID tenant) {

@@ -1,0 +1,10 @@
+=== S21-072 scan 4: V1.0.1 immutability (BUG-329) + RLS parity (BUG-328) ===
+sha256sum plugins/document-template/migrations/V1.0.1__system_seeded_templates.sql:
+  28ef372dac8d552306a71c6cd39440d01e1499f2571d83f178987eb49de1dbda *plugins/document-template/migrations/V1.0.1__system_seeded_templates.sql
+expected (immutable baseline): 28ef372dac8d552306a71c6cd39440d01e1499f2571d83f178987eb49de1dbda
+V1.0.1 edited by this work order: NO (no additive migration added either)
+
+RLS parity: DocumentTemplateDirectAccessParityPostgresTest (PostgreSQL 16, real DB):
+  fixture 6 rows / 3 ACTIVE in tenant schema; bound role sees 6/3;
+  tenant-B role sees 0; unbound role sees 0; no GUC set; op_plugin_tenant() via session_user.
+  Result in docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-072_20261214T163027Z_03_build_and_poc.log (this verify run).

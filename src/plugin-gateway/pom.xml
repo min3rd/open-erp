@@ -40,6 +40,13 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-grpc</artifactId>
         </dependency>
+        <!-- TASK-640: consume the ONE canonical cross-plugin proto from the
+             plugin-sdk artifact (openerp.crossplugin.v1); no local duplicate proto. -->
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-sdk</artifactId>
+            <version>1.0.0</version>
+        </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-jackson</artifactId>

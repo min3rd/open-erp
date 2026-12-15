@@ -1,0 +1,245 @@
+
+===== 0. Environment and reset disposable objects =====
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+pg_dump (PostgreSQL) 16.16
+pg_restore (PostgreSQL) 16.16
+reset_done=YES
+
+===== 1. Bootstrap source DB/schema/table/data/fingerprint/contract view =====
+source_rows=4
+source_fingerprint_before=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd
+source_objects:
+S:plg_employee_profiles_seq=s21r4_a_emp_owner
+i:idx_emp_full_name=s21r4_a_emp_owner
+i:plg_employee_profiles_pkey=s21r4_a_emp_owner
+r:plg_employee_profiles=s21r4_a_emp_owner
+source_views:
+api_employee_identity_v=s21r4_meta
+
+===== 2. Backup role pbk_* and dump artifact (SELECT-only) =====
+dump_rc=0
+-rw-r--r--    1 postgres postgres      3686 Dec  8 10:54 /tmp/s21r4_employee.dump
+e6c364042c416ee13643db1eb0a9717e2899912203438c758870c57f71cf911d  /tmp/s21r4_employee.dump
+toc_api_view_count=0
+6; 2615 162512 SCHEMA - tenant_a1a1a1a_employee s21r4_a_emp_owner
+216; 1259 162513 TABLE tenant_a1a1a1a_employee plg_employee_profiles s21r4_a_emp_owner
+217; 1259 162519 SEQUENCE tenant_a1a1a1a_employee plg_employee_profiles_seq s21r4_a_emp_owner
+3454; 0 162513 TABLE DATA tenant_a1a1a1a_employee plg_employee_profiles s21r4_a_emp_owner
+3462; 0 0 SEQUENCE SET tenant_a1a1a1a_employee plg_employee_profiles_seq s21r4_a_emp_owner
+3307; 1259 162520 INDEX tenant_a1a1a1a_employee idx_emp_full_name s21r4_a_emp_owner
+
+===== 3. Pre-provision drill/prod/prodneg/noclean databases; PUBLIC revoke; schema owner =====
+drill_db_owner=s21r4_drill_owner
+prod_db_owner=s21r4_drill_owner
+drill_schema_owner=s21r4_a_emp_owner
+drill_schema_empty=0
+
+===== 4. Preflight target-level BEFORE creating prs_* (catalog first, S-24) =====
+preflight_drill_db_catalog=1
+preflight_prod_db_catalog=1
+preflight_missing_db_catalog=0
+preflight_missing_db_decision=PLUGIN_DB_RESTORE_DRILL_UNAVAILABLE
+preflight_db_owner_is_not_prs=YES
+preflight_prod_schema_owner_ok=YES
+preflight_prod_objects_not_owner=0
+preflight_prod_contract_view_wrong_owner=0
+
+===== 5. Create prs_* (NOLOGIN -> settings -> LOGIN); CONNECT; least privilege =====
+-- login without CONNECT must fail
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  permission denied for database "s21r4_drill"
+DETAIL:  User does not have CONNECT privilege.
+prs_login_without_connect_rc=2 (non-zero expected)
+prs_membership=s21r4_prs_a_emp_r1->s21r4_a_emp_owner inherit=false set=true
+prs_has_database_create=f
+prs_has_database_connect=t
+prs_pg_has_role_set=t
+prs_has_schema_create_without_inherit=f
+ERROR:  permission denied for database s21r4_drill
+ERROR:  permission denied to create database
+prs_create_schema_rc=1 (non-zero expected)
+prs_create_database_rc=1 (non-zero expected)
+public_acl_drill={=T/s21r4_drill_owner,s21r4_drill_owner=CTc/s21r4_drill_owner,s21r4_prs_a_emp_r1=c/s21r4_drill_owner}
+
+===== 6. Drill restore WITH --role (pre-provisioned, --schema, no --clean) =====
+source_fingerprint_before_drill=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd
+drill_restore_rc=0 (0 expected)
+drill_rows=4
+drill_schema_owner=s21r4_a_emp_owner
+drill_objects:
+S:plg_employee_profiles_seq=s21r4_a_emp_owner
+i:idx_emp_full_name=s21r4_a_emp_owner
+i:plg_employee_profiles_pkey=s21r4_a_emp_owner
+r:plg_employee_profiles=s21r4_a_emp_owner
+drill_objects_not_owner=0
+source_fingerprint_after_drill=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd
+fingerprint_unchanged_after_drill=YES
+
+===== 7. Negative: old command without --role leaves objects owned by prs_*; DROP ROLE fails =====
+NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to table tenant_a1a1a1a_employee.plg_employee_profiles
+drop cascades to sequence tenant_a1a1a1a_employee.plg_employee_profiles_seq
+old_no_role_restore_rc=0 (0 expected)
+old_no_role_table_owner=s21r4_prs_old
+ERROR:  role "s21r4_prs_old" cannot be dropped because some objects depend on it
+DETAIL:  privileges for database s21r4_drill
+2 objects in database s21r4_drill
+old_no_role_drop_prs_rc=1 (non-zero expected; exposes ownership gap)
+
+===== 8. Negative: production restore with dependent contract view blocks --clean =====
+pg_restore: error: could not execute query: ERROR:  cannot drop table tenant_a1a1a1a_employee.plg_employee_profiles because other objects depend on it
+DETAIL:  view tenant_a1a1a1a_employee.api_employee_identity_v depends on table tenant_a1a1a1a_employee.plg_employee_profiles
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+Command was: DROP TABLE IF EXISTS tenant_a1a1a1a_employee.plg_employee_profiles;
+pg_restore: error: could not execute query: ERROR:  relation "plg_employee_profiles" already exists
+Command was: CREATE TABLE tenant_a1a1a1a_employee.plg_employee_profiles (
+    tenant_id uuid NOT NULL,
+    id uuid NOT NULL,
+    employee_code character varying(40) NOT NULL,
+    full_name character varying(200) NOT NULL,
+    user_id uuid,
+    status character varying(20) NOT NULL,
+    employee_type character varying(30) NOT NULL,
+    exit_date date,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+pg_restore: warning: errors ignored on restore: 2
+prod_restore_with_view_rc=1 (non-zero expected without Core drop/reprovision)
+prodneg_rows_after_fail=5
+
+===== 9. Negative: --clean without --schema drops schema / permission denied =====
+pg_restore: error: could not execute query: ERROR:  permission denied for database s21r4_noclean
+Command was: CREATE SCHEMA tenant_a1a1a1a_employee;
+
+
+pg_restore: error: could not execute query: ERROR:  schema "tenant_a1a1a1a_employee" does not exist
+LINE 1: CREATE TABLE tenant_a1a1a1a_employee.plg_employee_profiles (
+                     ^
+Command was: CREATE TABLE tenant_a1a1a1a_employee.plg_employee_profiles (
+    tenant_id uuid NOT NULL,
+    id uuid NOT NULL,
+    employee_code character varying(40) NOT NULL,
+    full_name character varying(200) NOT NULL,
+    user_id uuid,
+    status character varying(20) NOT NULL,
+    employee_type character varying(30) NOT NULL,
+    exit_date date,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+pg_restore: error: could not execute query: ERROR:  schema "tenant_a1a1a1a_employee" does not exist
+Command was: CREATE SEQUENCE tenant_a1a1a1a_employee.plg_employee_profiles_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+pg_restore: error: could not execute query: ERROR:  schema "tenant_a1a1a1a_employee" does not exist
+Command was: COPY tenant_a1a1a1a_employee.plg_employee_profiles (tenant_id, id, employee_code, full_name, user_id, status, employee_type, exit_date, updated_at) FROM stdin;
+pg_restore: error: could not execute query: ERROR:  relation "tenant_a1a1a1a_employee.plg_employee_profiles_seq" does not exist
+LINE 1: SELECT pg_catalog.setval('tenant_a1a1a1a_employee.plg_employ...
+                                 ^
+Command was: SELECT pg_catalog.setval('tenant_a1a1a1a_employee.plg_employee_profiles_seq', 1, false);
+
+
+pg_restore: error: could not execute query: ERROR:  schema "tenant_a1a1a1a_employee" does not exist
+Command was: ALTER TABLE ONLY tenant_a1a1a1a_employee.plg_employee_profiles
+    ADD CONSTRAINT plg_employee_profiles_pkey PRIMARY KEY (tenant_id, id);
+
+
+pg_restore: error: could not execute query: ERROR:  schema "tenant_a1a1a1a_employee" does not exist
+Command was: CREATE INDEX idx_emp_full_name ON tenant_a1a1a1a_employee.plg_employee_profiles USING btree (full_name);
+
+
+pg_restore: warning: errors ignored on restore: 7
+clean_without_schema_rc=1 (non-zero expected)
+noclean_schema_exists_after=0
+
+===== 10. Production positive: Core drops contract view, restore WITH --role, reprovision + re-grant =====
+prod_schema_oid_before=162532
+prod_prestate_rows=1
+prod_prestate_table_owner=s21r4_a_emp_owner
+prod_prestate_view_owner=s21r4_meta
+contract_view_dropped=0
+prod_restore_with_view_dropped_rc=0 (0 expected)
+prod_schema_oid_after=162532
+prod_schema_not_dropped=YES
+prod_rows_after=4
+prod_schema_owner_after=s21r4_a_emp_owner
+prod_objects:
+S:plg_employee_profiles_seq=s21r4_a_emp_owner
+i:idx_emp_full_name=s21r4_a_emp_owner
+i:plg_employee_profiles_pkey=s21r4_a_emp_owner
+r:plg_employee_profiles=s21r4_a_emp_owner
+prod_objects_not_owner=0
+prod_fingerprint_before=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd
+prod_fingerprint_after=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd
+prod_fingerprint_unchanged=YES
+-- post-restore ACL lost by --no-privileges (must trigger _VERIFY_FAILED unless re-granted)
+meta_select_before_regrant=f
+SET
+ERROR:  permission denied for table plg_employee_profiles
+meta_query_before_regrant_rc=1 (non-zero expected)
+app_select_before_regrant=f
+post_restore_verify_without_regrant=FAIL_PLUGIN_DB_RESTORE_VERIFY_FAILED
+post_restore_regrant_rc=0
+contract_view_reprovision_rc=0
+contract_view_owner_after=s21r4_meta
+contract_view_security_barrier_after={security_barrier=true}
+meta_view_rows=4
+app_table_rows=4
+app_view_rows=4
+app_can_select_after_regrant=t
+app_can_insert_after_regrant=t
+app_can_update_after_regrant=t
+app_can_delete_after_regrant=t
+prod_objects_after_reprovision:
+S:plg_employee_profiles_seq=s21r4_a_emp_owner
+i:idx_emp_full_name=s21r4_a_emp_owner
+i:plg_employee_profiles_pkey=s21r4_a_emp_owner
+r:plg_employee_profiles=s21r4_a_emp_owner
+prod_views_after_reprovision:
+api_employee_identity_v=s21r4_meta
+
+===== 11. Cleanup: drill DB drop; REVOKE ALL ON DATABASE + DROP ROLE prs_* rc=0 =====
+drill_db_exists_after_drop=0
+DROP ROLE
+drop_prs_after_run_rc=0 (0 expected)
+prs_role_exists_after_drop=0
+DROP ROLE
+drop_prs_old_after_drill_db_drop_rc=0 (0 expected after drill DB drop)
+
+===== 12. Cleanup disposable DBs/roles (leave openerp_dev/openerp_test untouched) =====
+dev_db=1
+test_db=1
+leftover_s21r4_db=0
+leftover_s21r4_role=0
+
+===== 13. Summary =====
+M06_DUMP_RC=0
+M06_DRILL_RC=0
+M06_DRILL_ROWS=4
+M06_DRILL_OBJECTS_NOT_OWNER=0
+M06_OLD_NO_ROLE_RC=0
+M06_OLD_NO_ROLE_TABLE_OWNER=s21r4_prs_old
+M06_OLD_NO_ROLE_DROP_PRS_RC=1
+M06_PRODNEG_VIEW_RC=1
+M06_NOCLEAN_RC=1
+M06_PROD_RC=0
+M06_PROD_ROWS=4
+M06_PROD_OBJECTS_NOT_OWNER=0
+M06_PROD_SCHEMA_NOT_DROPPED=YES
+M06_META_QUERY_BEFORE_REGRANT_RC=1
+M06_REGRANT_RC=0
+M06_REPROVISION_RC=0
+M06_CONTRACT_VIEW_OWNER=s21r4_meta
+M06_META_VIEW_ROWS=4
+M06_APP_TABLE_ROWS=4
+M06_APP_VIEW_ROWS=4
+M06_DROP_PRS_RC=0
+M06_FP_BEFORE=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd
+M06_FP_FINAL=f8ce051c2d44a3d2c641223f5775797cd1f057d62ab8b72c6103cd5ea44e54dd

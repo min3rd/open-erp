@@ -1,0 +1,75 @@
+=== API-01: Sprint 21 runtime implementation scan ===
+No PluginDbConnectionService/PluginDbCredential/op_assert_backup_proof implementation found in src/backend or plugins (grep for pattern returned no files).
+--- Java source matches ---
+backend_matches_exit=0
+--- plugin source matches ---
+plugin_matches_exit=0
+--- V11 migration files ---
+=== API-02: static contract review (DES-API 0.4) ===
+12:> **Draft (Proposed), chưa phải Design ready.** API dưới đây là **contract nội bộ** cho plugin runtime/ops, không phải API người dùng cuối. Q13/Q14 đã chốt tại CONF 1.1: mục 10–12 bổ sung backup proof/restore/health; Q14 là chuẩn bước 08. Bản 0.4 bổ sung fail-closed `PLUGIN_DB_LOG_SETTINGS_PENDING`/`PLUGIN_DB_PROVISIONER_NOT_READY` và `settings_status` theo **M-02/M-05**; không đổi 4 khuôn mẫu. Không hardcode secret; không trả password/backup content trong log/trace/error. Developer chỉ code sau khi PM chốt Design ready và cấp item.
+21:6. Response chứa secret/connection descriptor/decryption key phải `Cache-Control: no-store`, `Pragma: no-cache`; không log.
+37:- Token sai/thiếu → 401 `PLUGIN_DB_SERVICE_TOKEN_REQUIRED`/`PLUGIN_DB_SERVICE_TOKEN_INVALID`.
+38:- Token đúng nhưng `plugin_key` lệch path → 403 `PLUGIN_DB_PLUGIN_KEY_MISMATCH`.
+39:- Token đúng nhưng tenant không có `tenant_plugins` `ACTIVE` → 403 `PLUGIN_DB_PLUGIN_NOT_ACTIVE`.
+151:Cache-Control: no-store
+152:Pragma: no-cache
+162:- `settings_status` chỉ trả khi `APPLIED` (role đã `LOGIN`); nếu `PENDING_DBA` Core trả lỗi `PLUGIN_DB_LOG_SETTINGS_PENDING` thay vì descriptor (M-02).
+170:| 401 | `PLUGIN_DB_SERVICE_TOKEN_REQUIRED` | `{}` | Không |
+171:| 401 | `PLUGIN_DB_SERVICE_TOKEN_INVALID` | `reason` | Không |
+173:| 403 | `PLUGIN_DB_PLUGIN_KEY_MISMATCH` | `plugin_key` | Không |
+174:| 403 | `PLUGIN_DB_PLUGIN_NOT_ACTIVE` | `plugin_key`, `status` | Không |
+182:| 503 | `PLUGIN_DB_LOG_SETTINGS_PENDING` | `role`, `settings_deadline` | Có, sau DBA settings |
+183:| 503 | `PLUGIN_DB_PROVISIONER_NOT_READY` | `role` | Không (ops fix) |
+192:  "code": "PLUGIN_DB_PLUGIN_NOT_ACTIVE",
+201:      "code": "PLUGIN_DB_PLUGIN_NOT_ACTIVE",
+451:- Response chứa `upload_credential`/`decryption_key` phải `Cache-Control: no-store`, `Pragma: no-cache`; không log/trace; DTO redacted.
+506:- `connection.password` là secret một lần cho `pbk_*`; `Cache-Control: no-store`; không log/trace; hết deadline role hết hiệu lực.
+531:  "code": "PLUGIN_DB_BACKUP_PROOF_RECORDED",
+1068:| `PLUGIN_DB_SERVICE_TOKEN_REQUIRED` | 401 | `{}` | `API.PLUGIN_DB_SERVICE_TOKEN_REQUIRED` |
+1069:| `PLUGIN_DB_SERVICE_TOKEN_INVALID` | 401 | `reason` | `API.PLUGIN_DB_SERVICE_TOKEN_INVALID` |
+1071:| `PLUGIN_DB_TENANT_CONTEXT_REQUIRED` | 401 | `{}` | `API.PLUGIN_DB_TENANT_CONTEXT_REQUIRED` |
+1072:| `PLUGIN_DB_PLUGIN_KEY_MISMATCH` | 403 | `plugin_key` | `API.PLUGIN_DB_PLUGIN_KEY_MISMATCH` |
+1073:| `PLUGIN_DB_PLUGIN_NOT_ACTIVE` | 403 | `plugin_key`, `status` | `API.PLUGIN_DB_PLUGIN_NOT_ACTIVE` |
+1085:| `PLUGIN_DB_LOG_SETTINGS_PENDING` | 503 | `role`, `settings_deadline` | `API.PLUGIN_DB_LOG_SETTINGS_PENDING` |
+1086:| `PLUGIN_DB_PROVISIONER_NOT_READY` | 503 | `role` | `API.PLUGIN_DB_PROVISIONER_NOT_READY` |
+1092:| `PLUGIN_DB_BACKUP_PROOF_RECORDED` | 200 | `{}` | `API.PLUGIN_DB_BACKUP_PROOF_RECORDED` |
+1121:| `PLUGIN_DB_BACKUP_PROOF_REQUIRED` | 409 | `operation`, `schema` | `API.PLUGIN_DB_BACKUP_PROOF_REQUIRED` |
+1122:| `PLUGIN_DB_BACKUP_PROOF_STALE` | 409 | `backup_id`, `max_age_hours` | `API.PLUGIN_DB_BACKUP_PROOF_STALE` |
+1123:| `PLUGIN_DB_BACKUP_PROOF_MISMATCH` | 409 | `backup_id`, `schema` | `API.PLUGIN_DB_BACKUP_PROOF_MISMATCH` |
+1124:| `PLUGIN_DB_BACKUP_PROOF_CHECKSUM_MISMATCH` | 409 | `backup_id` | `API.PLUGIN_DB_BACKUP_PROOF_CHECKSUM_MISMATCH` |
+1125:| `PLUGIN_DB_BACKUP_PROOF_UNVERIFIABLE` | 409 | `backup_id` | `API.PLUGIN_DB_BACKUP_PROOF_UNVERIFIABLE` |
+1126:| `PLUGIN_DB_BACKUP_PROOF_EXPIRED` | 409 | `backup_id`, `retention_until` | `API.PLUGIN_DB_BACKUP_PROOF_EXPIRED` |
+1161:| V-API-15 | Response headers | `Cache-Control: no-store` cho descriptor/secret |
+1162:| V-API-16 | Backup run start | 200; location/key/fingerprint/deadline; `upload_credential` no-store; audit |
+1171:| V-API-25 | Proof gate errors | 409 `PLUGIN_DB_BACKUP_PROOF_*` khi DDL/Schema drop thiếu proof; audit denial |
+1172:| V-API-26 | DBA settings pending (M-02) | Role `PENDING_DBA` → 503 `PLUGIN_DB_LOG_SETTINGS_PENDING`; không trả password/descriptor; `APPLIED` → 200 + `settings_status=APPLIED`; quá deadline audit + drop role. |
+1173:| V-API-27 | Provisioner not ready (M-05) | Migration/provisioning API trả `PLUGIN_DB_PROVISIONER_NOT_READY`; không DDL; audit; ops fix role/membership/settings. |
+1174:| V-API-28 | `settings_status` không chứa secret | Status/issue response chỉ `APPLIED`/`PENDING_DBA`; không log password; `Cache-Control: no-store`. |
+1196:| 0.4 | 2026-12-08 | Remediation REV-S21-001: `settings_status` trong issue/status; lỗi `PLUGIN_DB_LOG_SETTINGS_PENDING` (M-02) và `PLUGIN_DB_PROVISIONER_NOT_READY` (M-05); `SETTINGS_STATUS` ResponseKey; V-API-26…28; giữ 4 khuôn mẫu, không đổi contract version | `sdlc-architect` theo HANDOFF-S21-002 1.6; REV-S21-001 1.0; Self-reviewed; **chưa Design ready/Approved** |
+=== API-03: 4 response templates present ===
+52:| 1 | `POST /api/v1/internal/plugin-db/{pluginKey}/connections` | Cấp credential/descriptor | Single | Service token |
+53:| 2 | `DELETE /api/v1/internal/plugin-db/{pluginKey}/connections/{credentialId}` | Thu hồi sớm | Single | Service token |
+54:| 3 | `GET /api/v1/platform/plugins/{pluginKey}/db-credentials` | Danh sách credential (masked) | Paginated | `core:plugin:read` |
+55:| 4 | `POST /api/v1/platform/plugins/{pluginKey}/tenants/{tenantId}/db-credentials/rotate` | Rotation thủ công | Single | `core:plugin:credential:manage` |
+56:| 5 | `POST /api/v1/platform/plugins/{pluginKey}/tenants/{tenantId}/db-credentials/revoke` | Thu hồi thủ công | Single | `core:plugin:credential:manage` |
+57:| 6 | `POST /api/v1/platform/plugins/{pluginKey}/tenants/{tenantId}/data-access-mode` | Đổi `GATEWAY`/`DIRECT`/`SHADOW_READ` | Single | `core:plugin:manage` |
+58:| 7 | `GET /api/v1/tenant/plugins/{pluginKey}/database` | Trạng thái DB/credential/health + backup gần nhất (không secret) | Single | `core:plugin:read` |
+59:| 8 | `POST /api/v1/internal/plugin-db/{pluginKey}/backup-runs` | Mở backup run; cấp location/key/fingerprint/deadline | Single | Service token |
+60:| 9 | `POST /api/v1/internal/plugin-db/{pluginKey}/backup-runs/{backupRunId}/complete` | Báo proof backup để Core verify | Single | Service token |
+61:| 10 | `POST /api/v1/internal/plugin-db/{pluginKey}/backup-runs/{backupRunId}/fail` | Báo backup fail | Single | Service token |
+62:| 11 | `POST /api/v1/internal/plugin-db/{pluginKey}/restore-runs` | Mở restore/drill run; cấp `prs_*`/key | Single | Service token |
+63:| 12 | `POST /api/v1/internal/plugin-db/{pluginKey}/restore-runs/{restoreRunId}/complete` | Báo kết quả restore/drill | Single | Service token |
+64:| 13 | `PUT /api/v1/internal/plugin-db/{pluginKey}/health` | Plugin push health report | Single | Service token |
+65:| 14 | `GET /api/v1/platform/plugins/{pluginKey}/db-health` | Aggregate health theo tenant | Paginated | `core:plugin:read` |
+66:| 15 | `GET /api/v1/platform/plugins/{pluginKey}/db-backups` | Danh sách backup/proof metadata | Paginated | `core:plugin:read` |
+67:| 16 | `GET /api/v1/platform/plugins/{pluginKey}/db-restore-runs` | Danh sách restore/drill run | Paginated | `core:plugin:read` |
+96:### 4.2. Response 200 — Single
+229:**Response 200 — Single:**
+256:**Response 200 — Paginated:**
+309:**Response 200 — Single:**
+=== API-04: runtime result ===
+Not Run: no Sprint 21 API code/bean/migration in working tree; contract/static review only. No QA sign-off.
+� Paginated:**
+309:**Response 200 — Single:**
+=== API-04: runtime result ===
+Not Run: no Sprint 21 API code/bean/migration in working tree; contract/static review only. No QA sign-off.

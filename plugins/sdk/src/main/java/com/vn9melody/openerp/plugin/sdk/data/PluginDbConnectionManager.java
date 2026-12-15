@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 /**
@@ -49,6 +50,17 @@ public class PluginDbConnectionManager {
     private final ConcurrentHashMap<PoolKey, ManagedPool> pools = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<PoolKey, HealthState> healthStates = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<PoolKey, Object> locks = new ConcurrentHashMap<>();
+
+    /**
+     * Scale-out bounds (ADR-S21-004 §8.2.1 / V-S21-90). Proposed values pending
+     * O-R21-05; a non-positive value disables the bound for plain unit tests that
+     * construct this manager without CDI config.
+     */
+    @ConfigProperty(name = "plugin.data.pool.max-pools", defaultValue = "256")
+    int maxPools;
+
+    @ConfigProperty(name = "plugin.data.pool.idle-close-seconds", defaultValue = "120")
+    long idleCloseSeconds;
 
     @Inject
     public PluginDbConnectionManager(PluginDataSettings settings, PluginDbCredentialProvider credentialProvider) {
@@ -164,6 +176,7 @@ public class PluginDbConnectionManager {
         PoolKey key = new PoolKey(tenantId, pluginKey);
         ManagedPool pool = pools.remove(key);
         healthStates.remove(key);
+        locks.remove(key);
         if (pool != null) {
             pool.close();
             LOG.infof("Plugin DB pool evicted tenant=%s plugin=%s", tenantId, pluginKey);
@@ -190,6 +203,7 @@ public class PluginDbConnectionManager {
     }
 
     public int poolCount() {
+        evictIdlePools(Instant.now());
         return pools.size();
     }
 
@@ -203,10 +217,12 @@ public class PluginDbConnectionManager {
 
     private ManagedPool resolve(UUID tenantId, String pluginKey) {
         requireDirectEnabled();
+        Instant now = Instant.now();
+        evictIdlePools(now);
         PoolKey key = new PoolKey(tenantId, pluginKey);
         ManagedPool current = pools.get(key);
-        Instant now = Instant.now();
         if (current != null && !current.needsRefresh(now, settings.credentialExpirySkewMs())) {
+            current.touch(now);
             return current;
         }
         synchronized (locks.computeIfAbsent(key, ignored -> new Object())) {
@@ -228,10 +244,57 @@ public class PluginDbConnectionManager {
                 created.close();
                 throw e;
             }
+            evictLeastRecentlyUsed();
+            created.touch(Instant.now());
             pools.put(key, created);
             LOG.infof("Plugin DB pool created tenant=%s plugin=%s generation=%s",
                     tenantId, pluginKey, descriptor.generation());
             return created;
+        }
+    }
+
+    /** Closes pools idle beyond the configured window; never touches another tenant. */
+    private void evictIdlePools(Instant now) {
+        if (idleCloseSeconds <= 0 || pools.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<PoolKey, ManagedPool> entry : pools.entrySet()) {
+            ManagedPool pool = entry.getValue();
+            if (now.isAfter(pool.lastUsedAt().plusSeconds(idleCloseSeconds))
+                    && pool.activeConnections() == 0) {
+                pools.remove(entry.getKey());
+                healthStates.remove(entry.getKey());
+                locks.remove(entry.getKey());
+                pool.close();
+                LOG.infof("Plugin DB idle pool closed tenant=%s plugin=%s",
+                        entry.getKey().tenantId(), entry.getKey().pluginKey());
+            }
+        }
+    }
+
+    /** Keeps the number of live pools bounded; evicts the least recently used one. */
+    private void evictLeastRecentlyUsed() {
+        if (maxPools <= 0 || pools.size() < maxPools) {
+            return;
+        }
+        PoolKey oldestKey = null;
+        Instant oldestAt = null;
+        for (Map.Entry<PoolKey, ManagedPool> entry : pools.entrySet()) {
+            Instant used = entry.getValue().lastUsedAt();
+            if (oldestAt == null || used.isBefore(oldestAt)) {
+                oldestKey = entry.getKey();
+                oldestAt = used;
+            }
+        }
+        if (oldestKey != null) {
+            ManagedPool removed = pools.remove(oldestKey);
+            healthStates.remove(oldestKey);
+            locks.remove(oldestKey);
+            if (removed != null) {
+                removed.close();
+                LOG.infof("Plugin DB LRU pool evicted tenant=%s plugin=%s",
+                        oldestKey.tenantId(), oldestKey.pluginKey());
+            }
         }
     }
 
@@ -293,6 +356,7 @@ public class PluginDbConnectionManager {
         private final String pluginKey;
         private final HikariDataSource primary;
         private final AtomicLong primaryUntil = new AtomicLong(0L);
+        private volatile Instant lastUsedAt = Instant.now();
         private volatile HikariDataSource replica;
         private volatile RuntimeException replicaFailure;
 
@@ -307,6 +371,14 @@ public class PluginDbConnectionManager {
 
         private PluginDbConnectionDescriptor descriptor() {
             return descriptor;
+        }
+
+        private void touch(Instant at) {
+            lastUsedAt = at;
+        }
+
+        private Instant lastUsedAt() {
+            return lastUsedAt;
         }
 
         private boolean needsRefresh(Instant now, long skewMs) {

@@ -1,0 +1,7 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openerp-backend
+spec:
+  # Proposed scale target N=4 (O-R21-05 pending). The harness scales 1 -> 2 -> 4.
+  replicas: 4

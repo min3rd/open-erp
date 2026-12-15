@@ -1,0 +1,49 @@
+=== ROLE-01: role attributes ===
+s21r2_app|f|f|f|f|t|-1
+s21r2_control|f|f|f|t|f|-1
+s21r2_meta|f|f|f|f|f|-1
+s21r2_migrator|f|f|f|f|f|-1
+s21r2_pbk_a_emp_r1|f|f|f|f|t|1
+s21r2_pdb_a_emp_g1|f|f|f|f|t|5
+s21r2_platform|f|f|f|f|t|-1
+s21r2_provisioner|f|f|f|f|t|4
+s21r2_prs_a_emp_r1|f|f|f|f|t|1
+=== ROLE-02: memberships ===
+s21r2_control|s21r2_app|f|t|f
+s21r2_a_attendance_owner|s21r2_migrator|f|t|f
+s21r2_a_employee_owner|s21r2_migrator|f|t|f
+s21r2_b_attendance_owner|s21r2_migrator|f|t|f
+s21r2_b_employee_owner|s21r2_migrator|f|t|f
+s21r2_meta|s21r2_migrator|f|t|f
+s21r2_a_employee_backup|s21r2_pbk_a_emp_r1|t|t|f
+s21r2_a_employee_app|s21r2_pdb_a_emp_g1|t|t|f
+s21r2_a_reader|s21r2_pdb_a_emp_g1|t|t|f
+s21r2_migrator|s21r2_provisioner|f|t|f
+s21r2_a_employee_owner|s21r2_prs_a_emp_r1|t|t|f
+=== ROLE-03: control does not inherit plugin DML and cannot SET ROLE stable roles ===
+BEGIN
+SET
+ERROR:  permission denied for schema tenant_a1a1a1a_employee
+LINE 1: ...ET LOCAL ROLE s21r2_control; SELECT count(*) FROM tenant_a1a...
+                                                             ^
+control_dml_exit=1
+BEGIN
+SET
+ERROR:  permission denied to set role "s21r2_a_employee_app"
+control_set_stable_exit=1
+=== ROLE-04: platform reads metadata but not plugin_db_secret ===
+4
+platform_credential_exit=0
+ERROR:  permission denied for table plugin_db_secret
+platform_secret_exit=1
+=== ROLE-05: app cannot CREATEROLE; control has pg_signal_backend ===
+f
+t|t
+=== ROLE-06: control pg_signal_backend terminates a pdb backend ===
+target_pid=88542
+BEGIN
+SET
+t
+COMMIT
+terminate_exit=0
+sleep_job_exit=2

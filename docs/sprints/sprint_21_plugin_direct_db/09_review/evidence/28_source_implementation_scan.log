@@ -1,0 +1,12 @@
+=== REV-S21-001 source scan for Sprint 21 implementation ===
+Command:
+  grep -RIn "PluginDbConnectionService|plugin-db|PluginDbCredential|openerp_meta|openerp_control" \
+    src plugins --include='*.java' --include='*.ts' --include='*.properties'
+
+Result:
+  (no matching lines; exit code 0)
+
+Note:
+  This confirms the reading-guide statement "chưa tạo item/code Sprint 21". The API runtime
+  checks (issue/rotate/revoke descriptor, Cache-Control: no-store, error envelope) are therefore
+  Not Run in this review; they belong to step 07/08 after Design ready.

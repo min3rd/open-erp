@@ -1,0 +1,21 @@
+# TASK-642 / AC-S21-20: override enabling the cross-plugin write Kafka consumer
+# on the backend-scale replicas so the consumer group
+# `openerp-cross-plugin-write-core` can be scaled 1 -> N and its lag measured.
+#
+# Usage (from repo root, AFTER s21r_scale_harness.py has finished):
+#   docker compose --profile scale --profile kafka \
+#     -f docker-compose.yml -f scripts/scale/docker-compose.consumer-scale.yml \
+#     up -d --force-recreate --scale backend-scale=N backend-scale
+#
+# Thresholds (N=2/4, lag 5s) are PROPOSED pending O-R21-05.
+services:
+  backend-scale:
+    environment:
+      OPENERP_CROSS_PLUGIN_WRITE_KAFKA_CONSUMER_ENABLED: "true"
+      # TASK-648: cross-plugin write/ack consumption is gated by both flags.
+      # Without outbox enabled the consumer SKIPs every record and never
+      # touches event_consumer_checkpoint (the idempotency inbox).
+      OPENERP_OUTBOX_ENABLED: "true"
+      OPENERP_OUTBOX_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      OPENERP_CROSS_PLUGIN_WRITE_CONSUMER_GROUP: openerp-cross-plugin-write-core
+      OPENERP_CROSS_PLUGIN_WRITE_KAFKA_CONSUMER_AUTO_OFFSET_RESET: earliest

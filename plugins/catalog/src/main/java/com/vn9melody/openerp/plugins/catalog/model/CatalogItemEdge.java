@@ -10,6 +10,7 @@ import java.util.UUID;
  * Multi-parent and skip-level relations are single rows; removing a relation
  * closes valid_to instead of deleting the row (D2/D7).
  */
+
 public class CatalogItemEdge {
 
     public UUID id;

@@ -1,0 +1,12 @@
+S21-076 REST data call-site / string-based grep evidence
+DATE_UTC=2026-12-14T18:02:11Z
+BASELINE=931df4fdbd8f46582dd3b85e5920e3b513b9a410 (working tree, uncommitted)
+TOOL=scripts/qa/s21/s21_grep_evidence.sh (read-only source scan; output redirected to temp dir outside repo to keep S21-076 evidence naming)
+--- counts ---
+DATA_CALLSITE_COUNT=0
+REVIEW_UNCLASSIFIED_COUNT=0
+LOGICAL_DATA_GROUP_COUNT=0
+STRING_BASED_HIT_COUNT=0
+EXEMPT_HIT_COUNT=0
+ALLOWLIST_PAYLOAD_FIELD_COUNT=1
+--- entity/repo inventory ---

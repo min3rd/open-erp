@@ -1,0 +1,69 @@
+A5_DENY_PATTERN_CONSTANT | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:40 | public static final String DISPATCH_SEGMENT = "internal-entity-write";
+A5_DENY_PATTERN_CONSTANT | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:42 | private static final String LEGACY_ENTITY_WRITE = "entity-write";
+A9_OWN_PLUGIN_UI_ONBOARDING | plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/resource/EmployeeResource.java:425 | @Path("/onboarding-invites")
+A9_OWN_PLUGIN_UI_ONBOARDING | plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/resource/EmployeeResource.java:434 | @Path("/onboarding-invites")
+A9_OWN_PLUGIN_UI_ONBOARDING | plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/resource/EmployeeResource.java:447 | @Path("/onboarding-invites/{id}/revoke")
+A9_OWN_PLUGIN_UI_ONBOARDING | plugins/employee/web/src/app/employee.service.ts:157 | this.url(`/api/v1/employee/onboarding-invites?${params}`));
+A9_OWN_PLUGIN_UI_ONBOARDING | plugins/employee/web/src/app/employee.service.ts:161 | return this.api.post<OnboardingInvite>(this.url('/api/v1/employee/onboarding-invites'),
+A9_OWN_PLUGIN_UI_ONBOARDING | plugins/employee/web/src/app/employee.service.ts:167 | this.url(`/api/v1/employee/onboarding-invites/${id}/revoke`), {});
+A9_OWN_PLUGIN_UI_VERIFY | plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/resource/DocumentTemplateResource.java:449 | @Path("/verify/{token}")
+COMMENT_OR_JAVADOC | plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/CrossPluginEntityWriteService.java:38 | * invoke it (internal/legacy entity-write) are removed with the zero-REST data
+COMMENT_OR_JAVADOC | plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/CrossPluginEntityWriteService.java:41 | * {@code entity-write-proxy-retired} switch and no HTTP applier path here.</p>
+COMMENT_OR_JAVADOC | plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/SystemCatalogSyncService.java:29 | * Exports and applies the system-catalog snapshot used by the core fan-out
+COMMENT_OR_JAVADOC | plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/grpc/EmployeeEventConsumer.java:12 | * {@code POST /api/v1/employee/internal-events}. On
+COMMENT_OR_JAVADOC | plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/EmployeeGovernanceClient.java:18 | * the former Core offboarding-check REST path. Fail-closed: an
+COMMENT_OR_JAVADOC | plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/api/FormEntityWriteMode.java:6 | * (PROXY, rollback only while {@code entity-write-proxy-retired=false}).
+COMMENT_OR_JAVADOC | plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/FormResponseService.java:37 | * {@code entity-write-proxy-retired=true}.</p>
+COMMENT_OR_JAVADOC | plugins/form/src/main/resources/application.properties:25 | #   PROXY            - rollback only while entity-write-proxy-retired=false.
+COMMENT_OR_JAVADOC | plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/grpc/WorkflowEventConsumer.java:14 | * {@code POST /api/v1/workflow/internal/events} and
+COMMENT_OR_JAVADOC | plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/grpc/WorkflowEventConsumer.java:15 | * {@code POST /api/v1/workflow/internal-events} REST receivers are removed.
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteTargetDispatcher.java:18 | * internal entity-write resource. That REST data call-site is removed with the
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/platform/security/PlatformRoleRequiredFilter.java:49 | /** TASK-392: the platform system-catalogue admin lives on the catalog API surface. */
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/gateway/PluginDataProtocolRetirement.java:18 | * <p>The legacy gRPC data service and the Core internal entity-write proxy stay
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/gateway/PluginDataProtocolRetirement.java:26 | *   <li>{@code openerp.plugin.data.entity-write-proxy-retired=true} retires
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/gateway/PluginDataProtocolRetirement.java:74 | /** True when the internal entity-write proxy must answer 410 ENTITY_WRITE_PROXY_RETIRED. */
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:10 | * Sprint 21 / HANDOFF-S21-026 (M-10, S-35): the {@code internal-entity-write}
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:137 | // retired fixed path (/api/v1/internal/entity-write) and the
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:138 | // plugin-scoped target (/api/v1/{pluginId}/internal/entity-write)
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:20 | * {@code internal-entity-write} is blocked, and so is the {@code internal} +
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:21 | * {@code entity-write} pair at any depth. That pair covers both shapes of the
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:22 | * retired S-30 target: the fixed {@code /api/v1/internal/entity-write} and the
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:23 | * plugin-scoped {@code /api/v1/{pluginId}/internal/entity-write}. TASK-641
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:30 | * <p>B6 (HANDOFF-S21-074): the retired S-30 entity-write proxy and the
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:31 | * cross-plugin-writes REST families are no longer routed at all. They are
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:52 | // The 410 family: retired Core entity-write proxy and cross-plugin-writes.
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/service/PluginFanoutService.java:26 | * system-catalog resource endpoints with a shared fanout token. That path carried catalog business data
+COMMENT_OR_JAVADOC | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/service/PluginRuntimeGatewayService.java:225 | // aud=plugin-dispatch token and POSTed to the retired internal entity-write
+COMMENT_OR_JAVADOC | src/backend/src/main/resources/application.properties:33 | # not /api/v1/internal/entity-write. Kafka A1 ack-timeout stays 1800s with no
+CONFIG_FLAG_NOT_CALLSITE | plugins/catalog/src/main/resources/application.properties:23 | openerp.plugin.data.entity-write-proxy-retired=${OPENERP_PLUGIN_DATA_ENTITY_WRITE_PROXY_RETIRED:false}
+CONFIG_FLAG_NOT_CALLSITE | plugins/employee/src/main/resources/application.properties:22 | openerp.plugin.data.entity-write-proxy-retired=${OPENERP_PLUGIN_DATA_ENTITY_WRITE_PROXY_RETIRED:false}
+CONFIG_FLAG_NOT_CALLSITE | plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/FormResponseService.java:59 | @ConfigProperty(name = "form.entity-write.mode", defaultValue = "OUTBOX")
+CONFIG_FLAG_NOT_CALLSITE | plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/FormResponseService.java:62 | @ConfigProperty(name = "form.entity-write.status-refresh.max-keys", defaultValue = "100")
+CONFIG_FLAG_NOT_CALLSITE | plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/FormResponseService.java:65 | @ConfigProperty(name = "form.entity-write.enqueue-timeout-seconds", defaultValue = "300")
+CONFIG_FLAG_NOT_CALLSITE | plugins/form/src/main/resources/application.properties:28 | form.entity-write.mode=${FORM_ENTITY_WRITE_MODE:OUTBOX}
+CONFIG_FLAG_NOT_CALLSITE | plugins/form/src/main/resources/application.properties:29 | form.entity-write.status-refresh.max-keys=${FORM_ENTITY_WRITE_STATUS_MAX_KEYS:100}
+CONFIG_FLAG_NOT_CALLSITE | plugins/form/src/main/resources/application.properties:30 | form.entity-write.enqueue-timeout-seconds=${FORM_ENTITY_WRITE_ENQUEUE_TIMEOUT_SECONDS:300}
+CONFIG_FLAG_NOT_CALLSITE | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/gateway/PluginDataProtocolRetirement.java:52 | @ConfigProperty(name = "openerp.plugin.data.entity-write-proxy-retired", defaultValue = "false")
+CONFIG_FLAG_NOT_CALLSITE | src/backend/src/main/resources/application.properties:26 | openerp.plugin.data.entity-write-proxy-retired=false
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInProcessGateFilter.java:96 | "The internal entity-write proxy has been retired; use gRPC or Kafka for cross-plugin data");
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:54 | Pattern.compile("api/v1/internal/entity-write(?:/.*)?"),
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:55 | Pattern.compile("api/v1/[^/]+/internal/entity-write(?:/.*)?"),
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:56 | Pattern.compile("api/v1/internal/cross-plugin-writes(?:/.*)?"),
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:57 | Pattern.compile("api/v1/platform/cross-plugin-writes(?:/.*)?"));
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:62 | Pattern.compile("api/v1/internal/workflow/instances(?:/.*)?"),
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:63 | Pattern.compile("api/v1/internal/workflow/tasks/[^/]+/actions"),
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:64 | Pattern.compile("api/v1/internal/tenants"),
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:65 | Pattern.compile("api/v1/internal/plugin-events"),
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:66 | Pattern.compile("api/v1/internal/tenant-admins"),
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:67 | Pattern.compile("api/v1/internal/employees/[^/]+/offboarding-check"),
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:68 | Pattern.compile("api/v1/internal/scope-projections/[^/]+/[^/]+"),
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:69 | Pattern.compile("api/v1/internal/department-closure/[^/]+"),
+REVIEW_UNCLASSIFIED | src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java:70 | Pattern.compile("internal/system-catalog/(?:snapshot|sync|tenant-sync)"),
+UI_STABLE_ELEMENT_ID | plugins/form/web/src/app/form-screen.component.html:1924 | [badgeId]="'form-responses-entity-write-status-' + responseIdSlug(response['id'])"
+UI_STABLE_ELEMENT_ID | plugins/form/web/src/app/form-screen.component.html:1932 | [hostId]="'form-responses-entity-write-status-icon-' + responseIdSlug(response['id'])"
+UI_STABLE_ELEMENT_ID | plugins/form/web/src/app/form-screen.component.html:1970 | [badgeId]="'form-responses-entity-write-status-detail-' + responseIdSlug(response['id'])"
+UI_STABLE_ELEMENT_ID | plugins/form/web/src/app/form-screen.component.html:1978 | [hostId]="'form-responses-entity-write-status-detail-icon-' + responseIdSlug(response['id'])"
+UI_STABLE_ELEMENT_ID | plugins/form/web/src/app/form-screen.component.html:1989 | [id]="'form-responses-entity-write-pending-hint-' + responseIdSlug(response['id'])"
+UI_STABLE_ELEMENT_ID | plugins/form/web/src/app/form-screen.component.html:1995 | [hostId]="'form-responses-entity-write-pending-info-icon-' + responseIdSlug(response['id'])"
+UI_STABLE_ELEMENT_ID | plugins/form/web/src/app/form-screen.component.html:2004 | [id]="'form-responses-entity-write-error-' + responseIdSlug(response['id'])"
+UI_STABLE_ELEMENT_ID | plugins/form/web/src/app/form-screen.component.html:2015 | [id]="'form-responses-entity-write-event-id-' + responseIdSlug(response['id'])"

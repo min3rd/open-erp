@@ -1,0 +1,11 @@
+S21-076 check-docs on final handoff
+CMD=node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-076_dev_b3_b4.md
+DATE_UTC=2026-12-14T18:16:13Z
+{
+  "markdownFiles": 1,
+  "checkedLinks": 0,
+  "checkedItems": 682,
+  "checkedDocumentIds": 1,
+  "errors": []
+}
+EXIT=0

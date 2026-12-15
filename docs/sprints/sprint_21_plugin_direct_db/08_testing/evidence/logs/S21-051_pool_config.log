@@ -1,0 +1,44 @@
+=== TASK-637 pool / registry / consumer configuration log ===
+generated_utc=2026-12-14T10:47:00Z
+status=PROPOSED values pending O-R21-05 (no value below is a measured pass threshold)
+
+DedicatedTenantDatasourceFactory (core/tenancy)
+  openerp.datasource.dedicated.pool.min-size           = 0        (default)
+  openerp.datasource.dedicated.pool.max-size           = 4        (default, per pool)
+  openerp.datasource.dedicated.pool.acquisition-timeout-seconds = 5
+  openerp.datasource.dedicated.pool.max-pools          = 256      (PROPOSED, bounded LRU)
+  openerp.datasource.dedicated.pool.idle-close-seconds = 120      (PROPOSED, idle pool close)
+  Agroal initialSize=0 (lazy), reapTimeout=idle-close-seconds
+  cache key=(tenant,plugin,datasource_role,credential_generation); evict on rotation/disable; LRU when full
+
+TenantDatabaseRegistryReader (core/tenancy)
+  openerp.datasource.dedicated.registry-cache-seconds      = 30   (existing)
+  openerp.datasource.dedicated.registry-negative-cache-max = 256  (PROPOSED bound)
+  registry tier/status changes -> invalidate(UUID) / invalidateAll(); status DISABLED remains fail-closed
+
+TenantCacheIndex (modules/eventhub/cache)
+  TTL=60s, L1 max=512, tombstone=2s; Redis key openerp:cache:<plugin>:<tenant>:<namespace>:<key>
+  Redis client registered by TenantCacheRedisBridge at startup (stateless shared client, no tenant state)
+
+CrossPluginWriteHandlerRegistry / PluginDescriptorRegistry
+  immutable copy-on-write snapshots; no mutable request state; descriptor/pool snapshots bounded (512 PROPOSED)
+
+PluginDbConnectionManager (plugins/sdk)
+  plugin.data.pool.max-pools           = 256  (PROPOSED, field injection; 0 disables bound in plain unit tests)
+  plugin.data.pool.idle-close-seconds  = 120  (PROPOSED)
+  Hikari maximumPoolSize = descriptor.limits().maxPoolSize(); minimumIdle=0 (lazy)
+  Hikari idleTimeout >= 10s; maxLifetime bounded by credential expiry; pool key=(tenant,plugin)
+
+Plugin-local caches (attendance)
+  KioskSecurityService: MAX_TRACKED_ENTRIES=4096, LOCKOUT_DURATION=15m, SESSION_TTL=5m
+  OrgDirectoryService: CACHE_TTL_SECONDS=60, MAX_CACHE_ENTRIES=512
+
+Kafka
+  topic openerp.events partitions=4 (PROPOSED target N=4; ALTER executed on local broker)
+  consumer group openerp-cross-plugin-write-core: NOT PRESENT at measurement time -> 1->N scale NOT MEASURED
+  idempotency inbox plg_*_cross_plugin_inbox retained (event_id, idempotency_key)
+
+Compose / K8s scale config
+  docker-compose.yml: backend-scale (profile scale, no container_name, ports 18080-18087)
+  deployments/k8s/overlays/scale21r: backend/pgbouncer replicas=4 (PROPOSED)
+  harness: scripts/scale/s21r_scale_harness.py --scale backend-scale=N for N=1,2,4

@@ -1,0 +1,165 @@
+// Sprint 21 reopen (DES-API-S21-001 1.7 section 20.1): the ONE canonical
+// cross-plugin gRPC contract. Published with the plugin-sdk artifact and
+// consumed by backend, src/plugin-gateway and all nine plugins.
+//
+// Metadata (x-openerp-tenant-id, x-openerp-plugin-key, x-openerp-trace-id,
+// x-openerp-idempotency-key) is supplied by PluginMtlsInterceptor /
+// PluginServiceIdentityResolver from the authenticated mTLS/service token.
+// It is NEVER carried in a request body or a client-declared header, and no
+// operation accepts a free-form descriptor identifier, SQL, table or column string.
+syntax = "proto3";
+package openerp.crossplugin.v1;
+option java_multiple_files = true;
+option java_package = "com.vn9melody.openerp.plugin.sdk.crossplugin.v1";
+
+enum WriteStatus { WRITE_STATUS_UNSPECIFIED = 0; PENDING = 1; APPLIED = 2; FAILED = 3; NOT_FOUND = 4; }
+enum TaskActionKind { TASK_ACTION_UNSPECIFIED = 0; APPROVE = 1; REJECT = 2; DELEGATE = 3; CLAIM = 4; }
+enum NotifyLevel { NOTIFY_LEVEL_UNSPECIFIED = 0; INFO = 1; WARN = 2; }
+// TASK-644: explicit ack status so applied/duplicate/failed/retryable/
+// unavailable are distinguishable by type (enum values are package-scoped,
+// hence the DISPATCH_ACK_ prefix).
+enum DispatchAckStatus {
+  DISPATCH_ACK_STATUS_UNSPECIFIED = 0;
+  DISPATCH_ACK_APPLIED = 1;
+  DISPATCH_ACK_DUPLICATE = 2;
+  DISPATCH_ACK_FAILED = 3;
+  DISPATCH_ACK_RETRYABLE = 4;
+  DISPATCH_ACK_UNAVAILABLE = 5;
+}
+
+service PluginHealthService { rpc Ping(PingRequest) returns (PingReply); }
+service CrossPluginCommandService {
+  rpc Enqueue(EntityWriteEnqueue) returns (EnqueueAck);
+  rpc GetStatus(EntityWriteStatusQuery) returns (EntityWriteStatus);
+  // TASK-644: typed data-plane dispatch (ADR-S21-004 1.4 section 4.2 #17/#24).
+  // tenant_id/idempotency_key/trace_id in DispatchRequest are typed command
+  // claims minted from the already-verified Core request; the receiving side
+  // still authorizes from mTLS/service-token metadata, never from this body.
+  rpc Dispatch(DispatchRequest) returns (DispatchAck);
+}
+service CrossPluginOpsService { rpc Replay(ReplayRequest) returns (ReplayAck); }
+service WorkflowCommandService {
+  rpc CreateInstance(WorkflowCreate) returns (WorkflowRef);
+  rpc Act(TaskAction) returns (TaskActionAck);
+}
+service WorkflowQueryService { rpc GetInstance(WorkflowQuery) returns (WorkflowSnapshot); }
+service WorkflowOpsService {
+  rpc ScanSla(ScanSlaRequest) returns (ScanSlaReply);
+  rpc BootstrapTenant(BootstrapTenantRequest) returns (BootstrapTenantReply);
+}
+service EmployeeQueryService { rpc OffboardingCheck(OffboardingQuery) returns (OffboardingResult); }
+service TenantAdminQueryService {
+  rpc List(AdminListQuery) returns (AdminList);
+  rpc ListActiveTenants(TenantListQuery) returns (TenantList);
+}
+service ScopeProjectionService {
+  rpc Upsert(ScopeProjectionUpsert) returns (ScopeProjectionAck);
+  rpc Delete(ScopeProjectionDelete) returns (ScopeProjectionAck);
+  rpc ReplaceClosure(DepartmentClosureReplace) returns (ScopeProjectionAck);
+  rpc Rebuild(ScopeProjectionRebuild) returns (ScopeProjectionAck);
+}
+service DocumentVerifyService { rpc Verify(DocumentVerifyRequest) returns (DocumentVerifyResult); }
+service NotificationCommandService { rpc NotifyOnboarding(OnboardingNotifyRequest) returns (OnboardingNotifyResult); }
+service PluginCrossPluginDataService {
+  rpc GetEmployeeAssignment(AssignmentQuery) returns (AssignmentList);
+  rpc GetFormResponse(FormResponseQuery) returns (FormResponseView);
+}
+
+message PingRequest { string service = 1; }
+message PingReply { bool ok = 1; string code = 2; string version = 3; }
+
+message RecordRef { string record_type = 1; bytes typed_dto = 2; }
+message EntityWriteEnqueue { string target_plugin = 1; string target_entity = 2; RecordRef record = 3; repeated string allowed_fields = 4; }
+message EnqueueAck { bool accepted = 1; string code = 2; string event_id = 3; }
+message EntityWriteStatusQuery { string event_id = 1; }
+message EntityWriteStatus { string event_id = 1; WriteStatus status = 2; string code = 3; string error_code = 4; int64 updated_at_epoch_ms = 5; }
+
+// TASK-644: typed dispatch command. Identity claims are minted by Core from
+// the verified request; the receiver authorizes from mTLS/service token only.
+message DispatchRequest {
+  string tenant_id = 1;
+  string producer_plugin = 2;
+  string target_plugin = 3;
+  string target_entity = 4;
+  string event_id = 5;
+  string idempotency_key = 6;
+  RecordRef command = 7;
+  string trace_id = 8;
+}
+message DispatchAck {
+  DispatchAckStatus status = 1;
+  string code = 2;
+  string aggregate_id = 3;
+}
+message ReplayRequest { string event_id = 1; string reason = 2; string actor_id = 3; }
+message ReplayAck { bool replayed = 1; string code = 2; string event_id = 3; }
+
+message WorkflowCreate { string definition_key = 1; bytes typed_context = 2; string source_ref_key = 3; string initiated_by = 4; }
+message WorkflowRef { string instance_id = 1; string code = 2; int64 opened_at_epoch_ms = 3; }
+message TaskAction { string task_id = 1; string actor_user_id = 2; TaskActionKind action = 3; string comment = 4; string target_step_node_id = 5; string target_user_id = 6; }
+message TaskActionAck { string task_id = 1; string code = 2; bool applied = 3; }
+message WorkflowQuery { string instance_id = 1; bool include_events = 2; }
+message WorkflowTaskView { string task_id = 1; string node_id = 2; string status = 3; string assignee_user_id = 4; }
+message WorkflowEventView { string event_id = 1; string event = 2; int64 at_epoch_ms = 3; }
+message WorkflowSnapshot { string instance_id = 1; string definition_key = 2; string state = 3; repeated WorkflowTaskView tasks = 4; repeated WorkflowEventView events = 5; string code = 6; }
+message ScanSlaRequest {}
+message ScanSlaReply { int32 changes = 1; string code = 2; }
+message BootstrapTenantRequest {}
+message BootstrapTenantReply { string definition_key = 1; string code = 2; }
+
+message OffboardingQuery { string user_id = 1; }
+message OffboardingResult { bool last_owner = 1; bool last_admin = 2; bool platform_role = 3; int64 owner_count = 4; int64 admin_count = 5; repeated string platform_roles = 6; string code = 7; }
+message AdminListQuery { bool active_only = 1; }
+message AdminList { repeated string user_ids = 1; string code = 2; }
+message TenantListQuery { string plugin_key = 1; }
+message TenantList { repeated string tenant_ids = 1; string code = 2; }
+
+message ScopeProjectionUpsert { string user_id = 1; string primary_branch_id = 2; string primary_department_id = 3; repeated string member_branch_ids = 4; repeated string managed_branch_ids = 5; repeated string department_ids = 6; int64 version = 7; }
+message ScopeProjectionDelete { string user_id = 1; }
+message ClosureEdge { string ancestor_id = 1; string descendant_id = 2; int32 depth = 3; }
+message DepartmentClosureReplace { repeated ClosureEdge edges = 1; }
+message ScopeProjectionRebuild {}
+message ScopeProjectionAck { string code = 1; bool applied = 2; }
+
+message DocumentVerifyRequest { string token = 1; }
+// B3 / HANDOFF-S21-076: restore the four public-verify fields lost when the
+// Core -> document-template hop moved from REST to this canonical contract.
+// All values are typed codes/timestamps/strings; no localized text crosses
+// the plugin boundary. masked_fields carries "<field>=<value>" entries so the
+// Core edge can rebuild the public JSON object without a free-form map in the
+// wire contract; warnings carries warning CODEs only (never Vietnamese text).
+message DocumentVerifyResult {
+  bool valid = 1;
+  string document_id = 2;
+  string status = 3;
+  string code = 4;
+  int64 verified_at_epoch_ms = 5;
+  string source_status = 6;
+  int64 issued_at_epoch_ms = 7;
+  repeated string masked_fields = 8;
+  repeated string warnings = 9;
+}
+message OnboardingNotifyRequest { string recipient_email = 1; string invite_link = 2; string title = 3; string body = 4; string expires_at = 5; NotifyLevel level = 6; }
+message OnboardingNotifyResult { string code = 1; bool notified = 2; string reason = 3; string user_id = 4; }
+
+message AssignmentQuery { string entity_id = 1; string assignment_kind = 2; }
+message AssignmentView { string user_id = 1; string role = 2; string branch_id = 3; }
+message AssignmentList { repeated AssignmentView items = 1; string code = 2; }
+message FormResponseQuery { string response_id = 1; bool include_files = 2; }
+message FormResponseView { string response_id = 1; string form_key = 2; bytes typed_document = 3; repeated string file_ids = 4; string code = 5; }
+
+// Kafka topics openerp.events / openerp.events.dlq — envelope/event typed, idempotent by event_delivery_id/event_id
+message WorkflowInstanceCompleted { string change_request_id = 1; string business_key = 2; string outcome = 3; string comment = 4; }
+message FormEntityWriteRequested { string event_id = 1; string target_plugin = 2; string target_entity = 3; RecordRef record = 4; repeated string allowed_fields = 5; }
+message PluginBusinessEvent { string event_type = 1; string entity = 2; string aggregate_id = 3; bytes typed_payload = 4; }
+message EventDeliveryEnvelope {
+  string event_delivery_id = 1; string event = 2; string source_plugin = 3;
+  string entity = 4; string aggregate_id = 5;
+  oneof payload {
+    WorkflowInstanceCompleted workflow_instance_completed = 6;
+    FormEntityWriteRequested form_entity_write_requested = 7;
+    PluginBusinessEvent plugin_business_event = 8;
+  }
+}
+message EntityWriteApplied { string event_id = 1; string target_plugin = 2; string code = 3; int64 occurred_at_epoch_ms = 4; }
+message EntityWriteFailed { string event_id = 1; string target_plugin = 2; string code = 3; string reason = 4; int64 occurred_at_epoch_ms = 5; }

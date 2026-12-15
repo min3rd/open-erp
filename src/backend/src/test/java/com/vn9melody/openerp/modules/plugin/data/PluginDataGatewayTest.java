@@ -1,24 +1,16 @@
 package com.vn9melody.openerp.modules.plugin.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.Value;
-import com.vn9melody.openerp.core.security.JwtTokenService;
-import com.vn9melody.openerp.plugin.data.v1.ExecuteRequest;
-import com.vn9melody.openerp.plugin.data.v1.ExecuteResponse;
 import com.vn9melody.openerp.support.S2EngineFixtures;
-import io.grpc.Context;
-import io.grpc.Metadata;
-import io.grpc.stub.StreamObserver;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
-import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -43,13 +35,6 @@ public class PluginDataGatewayTest {
 
     @Inject
     PluginDataExecutor executor;
-
-    @Inject
-    @io.quarkus.grpc.GrpcService
-    PluginDataGrpcService grpcService;
-
-    @Inject
-    JwtTokenService jwtTokenService;
 
     private UUID tenantId;
     private UUID otherTenantId;
@@ -464,40 +449,6 @@ public class PluginDataGatewayTest {
         assertEquals(PluginDataException.Code.QUERY_NOT_FOUND, unknown.code());
     }
 
-    @Test
-    void grpcExecuteUsesServiceTokenAndReturnsRows() {
-        String token = jwtTokenService.generatePluginServiceToken(tenantId, pluginKey, "TENANT",
-                Duration.ofMinutes(5));
-        Metadata metadata = new Metadata();
-        metadata.put(PluginServiceIdentityResolver.SERVICE_TOKEN, token);
-        Context context = Context.current()
-                .withValue(PluginDataMetadataInterceptor.METADATA, metadata);
-        ExecuteRequest request = ExecuteRequest.newBuilder()
-                .setQueryId("test.things.page")
-                .setRequestId("grpc-1")
-                .putParams("status", string("ACTIVE"))
-                .build();
-        Capture<ExecuteResponse> capture = new Capture<>();
-        context.run(() -> grpcService.execute(request, capture));
-        assertNull(capture.error);
-        assertNotNull(capture.value);
-        assertEquals(2, capture.value.getRowsCount());
-        assertEquals("PLUGIN_DATA_SUCCESS", capture.value.getCode());
-    }
-
-    @Test
-    void grpcRejectsRequestWithoutToken() {
-        Metadata metadata = new Metadata();
-        Context context = Context.current()
-                .withValue(PluginDataMetadataInterceptor.METADATA, metadata);
-        ExecuteRequest request = ExecuteRequest.newBuilder().setQueryId("test.things.page").build();
-        Capture<ExecuteResponse> capture = new Capture<>();
-        context.run(() -> grpcService.execute(request, capture));
-        assertNotNull(capture.error);
-        assertEquals(io.grpc.Status.Code.PERMISSION_DENIED,
-                io.grpc.Status.fromThrowable(capture.error).getCode());
-    }
-
     private PluginServiceIdentity identity() {
         return new PluginServiceIdentity(pluginKey, tenantId, PluginServiceIdentity.Scope.TENANT);
     }
@@ -508,24 +459,5 @@ public class PluginDataGatewayTest {
 
     private static Map.Entry<String, Value> named(String key, String value) {
         return Map.entry(key, string(value));
-    }
-
-    private static final class Capture<T> implements StreamObserver<T> {
-        private T value;
-        private Throwable error;
-
-        @Override
-        public void onNext(T value) {
-            this.value = value;
-        }
-
-        @Override
-        public void onError(Throwable throwable) {
-            this.error = throwable;
-        }
-
-        @Override
-        public void onCompleted() {
-        }
     }
 }

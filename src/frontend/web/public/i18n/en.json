@@ -1,4 +1,10 @@
 {
+  "plugin.db.read.failure.replica_lag": "Replica lag exceeded the configured threshold; no stale data was served.",
+  "plugin.db.read.failure.replica_unavailable": "The read replica is unavailable; the read failed closed.",
+  "plugin.db.read.failure.replica_lag_unknown": "Replica lag could not be measured; the read failed closed.",
+  "plugin.db.read.decision.fallback_primary": "Read routed to the primary under an audited fallback decision.",
+  "plugin.db.read.decision.hard_error": "Read rejected with a hard error instead of serving stale data.",
+  "plugin.db.read.failure.route_failed": "Neither the replica nor the primary could serve the read route.",
   "ACCOUNT_2FA_ALREADY_ENABLED": "Two-factor authentication is already enabled.",
   "ACCOUNT_2FA_BACKUP_CODES_REGENERATED": "New backup codes generated successfully.",
   "ACCOUNT_2FA_BACKUP_CODES_SAVED": "I have saved the codes - Done",

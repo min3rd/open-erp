@@ -6,6 +6,19 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 21 REWORK COMPLETE — QA TR 3.0 PASS, PM DoD 4.0 PASS, DONE/CLOSED (technical) (2026-12-15)
+
+- **Scope mới (chỉ thị 2026-12-14 đảo Q6/Q7)** hoàn tất option (b): 9/9 plugin dùng `@Entity` + `EntityManager.createQuery`/Panache typed, `createNativeQuery`/SqlBuilder/string table-column = **0**; grep `REST data / string-based / unclassified / exempt / logical-group = 0/0/0/0/0`; live PU PoC V-S21-98/99 (2×2 interleave, JTA search_path, cross-tenant/DDL denial); 241 test typed PASS trên PG thật.
+- Cross-plugin data chỉ gRPC (`cross_plugin_v1.proto` canonical) / Kafka; REST data = 0, retired path 410/404; B1–B6 đóng (B4 service-token, **KHÔNG mTLS**, backlog có owner). ADR-S21-004 1.6 / REV-S21-003 1.5 PASS.
+- QA `TR-S21-001` **3.0 PASS sign-off**: 19 AC Pass/0 Fail/0 Blocked/1 N-A; 0 Critical/High. PM `REV-S21-002` **4.0 PASS — DONE/CLOSED (technical)**.
+- **"auto scale nổi không?" = KHÔNG, chưa chứng minh được trên host đơn 8-vCPU** (4 vòng đo thật: 36.99/28.48/20.10 rps N=1/2/4, 0 leak/0 REST, Kafka 0 dup; blocker+owner: SRE tách host, Architect fail-mode lag, O-R21-05). AC-S21-20 đạt ở mức "trả lời kèm evidence", KHÔNG phải hệ thống đã scale.
+- Không commit/push/PR/merge; PR #171 giữ nguyên; khách hàng nghiệm thu Pending.
+
+### Sprint 21 REOPEN — chỉ thị mới đảo Q6/Q7, sửa toàn bộ (2026-12-14)
+
+- **Nguồn:** người dùng hủy Sprint 22, yêu cầu sửa toàn bộ Sprint 21: cross-plugin data chỉ gRPC/Kafka (xóa hết REST) + trả lời "auto scale nổi không?" kèm bằng chứng; bỏ string table/column → Entity/Repository + primary/replica + read-after-write.
+- **Closure 1.24 bị supersede** bởi scope mới; `READ-S21-001` → 1.25 (§0, reservation `TASK-631+`/`REFACTOR-10+`/`BUG-330+`/`ADR-S21-004`). CONF/TR/REV cũ giữ làm lịch sử, không dùng làm bằng chứng scope mới. Không commit/push/PR.
+
 ### Sprint 21 — QA TR 1.6 PASS, PM DoD 2.0 PASS, Sprint 21 DONE/CLOSED (technical) (2026-12-14)
 
 - **QA `TR-S21-001` 1.6 PASS sign-off:** 16 AC Pass / 0 Fail / 0 Blocked / 1 N/A (`AC-S21-16` N/A theo DES-UI); 7/7 flow Pass; T21-01…15 Pass; BUG-326/327/328/329 **Resolved**; 0 Critical/High.

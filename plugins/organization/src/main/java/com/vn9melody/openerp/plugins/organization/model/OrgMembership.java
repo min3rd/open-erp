@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Access membership: user belongs to a branch/department for RBAC/data scope. */
+
 public class OrgMembership {
 
     public UUID id;

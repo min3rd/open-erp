@@ -4,21 +4,17 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiFieldError;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataAccessMode;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataAccessRouter;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDbClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
-import com.vn9melody.openerp.plugin.sdk.data.PluginSqlQuery;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.catalog.api.CrossPluginWriteCodes;
-import com.vn9melody.openerp.plugins.catalog.dto.CrossPluginEntityWriteDtos.LegacyProxyRequest;
 import com.vn9melody.openerp.plugins.catalog.dto.CrossPluginEntityWriteDtos.Request;
-import com.vn9melody.openerp.plugins.catalog.gateway.CatalogSqlBuilder;
+import com.vn9melody.openerp.plugins.catalog.gateway.CatalogTypedQueries;
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogPanacheExecutor;
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogQuery;
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogResult;
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogBatchStatement;
+import io.quarkus.hibernate.orm.PersistenceUnit;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -30,15 +26,19 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 /**
- * TASK-623 / DES-ARCH-S21-001 0.12 section 16.4 & 16.7 (S-30) and DES-API-S21-001 1.4
- * section 3.3: catalog target applier for Core cross-plugin write commands.
+ * Typed catalog target applier for Core cross-plugin write commands
+ * (DES-API-S21-001 1.7 section 20.1/20.3; TASK-641).
  *
  * <p>The applier validates the service identity and the target entity, dedupes
  * by {@code event_id} / {@code (tenant_id, idempotency_key)} in the plugin-owned
  * inbox, and writes the inbox row plus the catalog item atomically in one
  * transaction (Core data gateway batch in {@code GATEWAY}/{@code SHADOW_READ},
- * or {@link PluginDbClient#transaction} in {@code DIRECT} mode). It never reads
- * or writes another plugin's schema and never calls another plugin over REST.</p>
+ * or {@link CatalogPanacheExecutor#transaction} in {@code DIRECT} mode). It never reads
+ * or writes another plugin's schema. The two REST data resources that used to
+ * invoke it (internal/legacy entity-write) are removed with the zero-REST data
+ * plane: the typed command now reaches this applier through the gRPC/Kafka
+ * target consumer. S-30 legacy REST proxy rollback is retired; there is no
+ * {@code entity-write-proxy-retired} switch and no HTTP applier path here.</p>
  */
 @ApplicationScoped
 public class CrossPluginEntityWriteService {
@@ -46,7 +46,6 @@ public class CrossPluginEntityWriteService {
     private static final Logger LOG = Logger.getLogger(CrossPluginEntityWriteService.class);
 
     private static final String EVENT_VERSION = "1.0";
-    private static final String DEFAULT_LEGACY_PRODUCER = "form";
     private static final String INBOX_GET_QUERY = "catalog.cross_plugin_inbox.get";
     private static final String INBOX_BY_KEY_QUERY = "catalog.cross_plugin_inbox.by_key";
     private static final String INBOX_INSERT_QUERY = "catalog.cross_plugin_inbox.insert";
@@ -87,19 +86,15 @@ public class CrossPluginEntityWriteService {
         return CROSS_PLUGIN_WRITE_ALLOWLIST.getOrDefault(producer + "/" + entity, Set.of());
     }
 
-    private final PluginDataClient client;
     private final TenantContext context;
     private final ObjectMapper objectMapper;
 
     @Inject
-    Instance<PluginDataAccessRouter> router;
+    @PersistenceUnit("pu-catalog")
+    CatalogPanacheExecutor dbClient;
 
-    @Inject
-    Instance<PluginDbClient> dbClient;
-
-    /** Direct test hooks when instantiated outside CDI. */
-    PluginDataAccessRouter directRouterOverride;
-    PluginDbClient directDbClientOverride;
+    /** Direct test hook when instantiated outside CDI. */
+    public CatalogPanacheExecutor directDbClientOverride;
 
     @ConfigProperty(name = "plugin.key", defaultValue = "catalog")
     String pluginKey = "catalog";
@@ -107,25 +102,16 @@ public class CrossPluginEntityWriteService {
     @ConfigProperty(name = "plugin.dispatch.public-key-location")
     java.util.Optional<String> dispatchPublicKeyLocation = java.util.Optional.empty();
 
-    @ConfigProperty(name = "openerp.plugin.data.entity-write-proxy-retired", defaultValue = "false")
-    boolean entityWriteProxyRetired;
-
     volatile String cachedPublicKey;
 
     @Inject
-    public CrossPluginEntityWriteService(PluginDataClient client, TenantContext context,
-                                         ObjectMapper objectMapper) {
-        this.client = client;
+    public CrossPluginEntityWriteService(TenantContext context, ObjectMapper objectMapper) {
         this.context = context;
         this.objectMapper = objectMapper;
     }
 
-    /** Outcome returned to the Core dispatcher or legacy proxy; duplicate is a successful no-op. */
+    /** Outcome returned to the typed target consumer; duplicate is a successful no-op. */
     public record Outcome(String aggregateId, boolean duplicate) {
-    }
-
-    public boolean isEntityWriteProxyRetired() {
-        return entityWriteProxyRetired;
     }
 
     public Outcome apply(Request request) {
@@ -133,30 +119,6 @@ public class CrossPluginEntityWriteService {
         UUID eventId = request.eventId();
         String idempotencyKey = request.idempotencyKey().trim();
         return executeApply(applier, eventId, idempotencyKey, request.record());
-    }
-
-    /**
-     * S-30 legacy rollback handler ({@code POST /api/v1/internal/entity-write},
-     * CONF-S21-001 1.3 A3 / DES-API 1.4 §3.3). Only active when
-     * {@code openerp.plugin.data.entity-write-proxy-retired=false}. Reuses the
-     * M-11 producer/entity/field allowlist and {@code plg_catalog_cross_plugin_inbox}
-     * {@code (tenant_id, idempotency_key)} so switching between {@code PROXY} and
-     * {@code OUTBOX} never creates duplicate rows.
-     */
-    public Outcome applyLegacyProxy(LegacyProxyRequest request) {
-        if (entityWriteProxyRetired) {
-            throw new ApiException(410, CrossPluginWriteCodes.ENTITY_WRITE_PROXY_RETIRED,
-                    "Entity write proxy is retired; use the cross-plugin outbox flow",
-                    Map.of(),
-                    List.of(new ApiFieldError("entity_write_proxy",
-                            CrossPluginWriteCodes.ENTITY_WRITE_PROXY_RETIRED, Map.of())));
-        }
-        Applier applier = authenticateAndValidateLegacy(request);
-        String idempotencyKey = request.idempotencyKey().trim();
-        UUID deterministicEventId = UUID.nameUUIDFromBytes(
-                ("legacy-proxy:" + context.tenantId() + ":" + idempotencyKey)
-                        .getBytes(StandardCharsets.UTF_8));
-        return executeApply(applier, deterministicEventId, idempotencyKey, request.record());
     }
 
     private Outcome executeApply(Applier applier, UUID eventId, String idempotencyKey,
@@ -185,11 +147,11 @@ public class CrossPluginEntityWriteService {
         entity.put("aggregate_id", aggregateId);
         entity.putAll(normalized);
 
-        List<PluginDataClient.BatchStatement> statements = new ArrayList<>();
-        statements.add(new PluginDataClient.BatchStatement(INBOX_INSERT_QUERY, inbox));
-        statements.add(new PluginDataClient.BatchStatement(applier.insertQuery(), entity));
+        List<CatalogBatchStatement> statements = new ArrayList<>();
+        statements.add(new CatalogBatchStatement(INBOX_INSERT_QUERY, inbox));
+        statements.add(new CatalogBatchStatement(applier.insertQuery(), entity));
         try {
-            List<PluginQueryResult> results = executeAtomicBatch(statements);
+            List<CatalogResult> results = executeAtomicBatch(statements);
             if (results.size() < 2 || results.get(1).isEmpty()) {
                 throw applyFailed(null, "CATALOG_WRITE_EMPTY_RESULT", Map.of());
             }
@@ -219,41 +181,27 @@ public class CrossPluginEntityWriteService {
         }
     }
 
-    private List<PluginQueryResult> executeAtomicBatch(List<PluginDataClient.BatchStatement> statements) {
-        if (isDirectMode()) {
-            PluginDbClient directDb = resolveDbClient();
-            UUID tenantId = context.tenantId();
-            return directDb.transaction(session -> {
-                List<PluginQueryResult> results = new ArrayList<>(statements.size());
-                for (PluginDataClient.BatchStatement statement : statements) {
-                    PluginSqlQuery sql = CatalogSqlBuilder.build(
-                            statement.queryId(), statement.params(), tenantId);
-                    List<Map<String, Object>> rows = session.writeReturningMaps(
-                            sql.sql(), sql.args().toArray());
-                    results.add(new PluginQueryResult(rows, 0, rows.size()));
-                }
-                return results;
-            });
-        }
-        return client.executeBatch(statements);
+    private List<CatalogResult> executeAtomicBatch(List<CatalogBatchStatement> statements) {
+        CatalogPanacheExecutor db = resolveDbClient();
+        UUID tenantId = context.tenantId();
+        return db.transaction(session -> {
+            List<CatalogResult> results = new ArrayList<>(statements.size());
+            for (CatalogBatchStatement statement : statements) {
+                results.add(session.execute(
+                        CatalogTypedQueries.build(statement.queryId(), statement.params(), tenantId)));
+            }
+            return results;
+        });
     }
 
-    private boolean isDirectMode() {
-        PluginDataAccessRouter active = directRouterOverride;
-        if (active == null && router != null && !router.isUnsatisfied()) {
-            active = router.get();
-        }
-        return active != null && active.mode() == PluginDataAccessMode.DIRECT;
-    }
-
-    private PluginDbClient resolveDbClient() {
+    private CatalogPanacheExecutor resolveDbClient() {
         if (directDbClientOverride != null) {
             return directDbClientOverride;
         }
-        if (dbClient != null && !dbClient.isUnsatisfied()) {
-            return dbClient.get();
+        if (dbClient != null) {
+            return dbClient;
         }
-        throw new IllegalStateException("PluginDbClient is required in DIRECT mode");
+        throw new IllegalStateException("CatalogPanacheExecutor is required for typed data access");
     }
 
     private Applier authenticateAndValidate(Request request) {
@@ -292,27 +240,6 @@ public class CrossPluginEntityWriteService {
         }
         validateIdempotencyKeyAndRecord(request.idempotencyKey(), request.record());
         return validateAllowlist(request.producer(), request.targetEntity(), request.record());
-    }
-
-    private Applier authenticateAndValidateLegacy(LegacyProxyRequest request) {
-        if (request == null) {
-            throw invalid("request", CrossPluginWriteCodes.VALIDATION_REQUIRED);
-        }
-        UUID tenantId = requireTenant();
-        PluginServiceToken.Claims claims = PluginServiceToken.verifyServiceToken(
-                context.serviceToken(), publicKeyPem());
-        if (!tenantId.equals(claims.tenantId())) {
-            throw forbidden("tenant_id", CrossPluginWriteCodes.TARGET_TENANT_MISMATCH, Map.of());
-        }
-        if (!pluginKey.equals(claims.pluginKey())) {
-            throw forbidden("target_plugin", CrossPluginWriteCodes.TARGET_ENTITY_FORBIDDEN,
-                    Map.of("target_plugin", pluginKey));
-        }
-        PluginServiceToken.requireLegacyProxy(claims, tenantId, pluginKey);
-        validateIdempotencyKeyAndRecord(request.idempotencyKey(), request.record());
-        String producer = request.producer() == null || request.producer().isBlank()
-                ? DEFAULT_LEGACY_PRODUCER : request.producer().trim();
-        return validateAllowlist(producer, request.entityName(), request.record());
     }
 
     private UUID requireTenant() {
@@ -385,10 +312,14 @@ public class CrossPluginEntityWriteService {
         return null;
     }
 
+    private CatalogResult executeQuery(CatalogQuery statement) {
+        return resolveDbClient().execute(statement);
+    }
+
     private Map<String, Object> queryOne(String queryId, Map<String, Object> params) {
         try {
-            PluginSqlQuery sql = CatalogSqlBuilder.build(queryId, params, context.tenantId());
-            PluginQueryResult result = client.query(queryId, sql, params);
+            CatalogQuery statement = CatalogTypedQueries.build(queryId, params, context.tenantId());
+            CatalogResult result = executeQuery(statement);
             return result.rows().isEmpty() ? null : result.rows().get(0);
         } catch (RuntimeException e) {
             if (e instanceof ApiException api && api.getStatusCode() >= 500) {

@@ -62,6 +62,13 @@ public class TenantDatabaseRegistryReader {
     @ConfigProperty(name = "openerp.datasource.dedicated.registry-cache-seconds", defaultValue = "30")
     long cacheSeconds;
 
+    /**
+     * Bounded negative cache (ADR-S21-004 §8.2.1): a missing registry row must
+     * never let an unbounded map grow with arbitrary tenant ids. O-R21-05 pending.
+     */
+    @ConfigProperty(name = "openerp.datasource.dedicated.registry-negative-cache-max", defaultValue = "256")
+    int negativeCacheMax;
+
     private final ConcurrentHashMap<UUID, CachedRoute> cache = new ConcurrentHashMap<>();
     private volatile AgroalDataSource registryDataSource;
 
@@ -83,10 +90,14 @@ public class TenantDatabaseRegistryReader {
             return cached.route;
         }
         TenantDatabaseRoute route = queryOne(tenantId);
-        if (cacheSeconds > 0) {
+        if (cacheSeconds > 0 && (route != null || negativeCount() < negativeCacheMax)) {
             cache.put(tenantId, new CachedRoute(route, now + Duration.ofSeconds(cacheSeconds).toNanos()));
         }
         return route;
+    }
+
+    private long negativeCount() {
+        return cache.values().stream().filter(cached -> cached.route == null).count();
     }
 
     /** Every DEDICATED registry row; used by provisioning and the dedicated DB health check. */

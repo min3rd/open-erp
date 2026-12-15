@@ -1,0 +1,10 @@
+== 9b. Sprint 21 implementation scan (git-tracked files) 2026-12-08T10:17:04Z ==
+-- git grep src/plugins:
+git_grep_matches=0
+-- tracked V11/plugin_db files:
+
+== 10b. Forbidden pg_restore --clean without --schema ==
+forbidden_executable_count=0
+
+== 11b. PgBouncer container/status ==
+no pgbouncer container

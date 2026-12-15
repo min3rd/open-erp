@@ -1,10 +1,8 @@
 package com.vn9melody.openerp.modules.plugin.gateway;
 
-import com.google.protobuf.Value;
-import com.vn9melody.openerp.plugin.data.v1.ExecuteRequest;
-import com.vn9melody.openerp.plugin.data.v1.ExecuteResponse;
-import com.vn9melody.openerp.plugin.data.v1.PluginDataServiceGrpc;
-import com.vn9melody.openerp.plugin.data.v1.Row;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.PingReply;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.PingRequest;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.PluginHealthServiceGrpc;
 import io.grpc.Metadata;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
@@ -18,8 +16,10 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * In-process fake of the Plugin Data Gateway used to verify Core's compatibility
- * proxy (no database plugin data path in Core when the URL is configured).
+ * TASK-640: in-process fake gateway speaking the ONE canonical
+ * {@code openerp.crossplugin.v1} health contract, used to verify that Core's
+ * gateway probe forwards the service identity metadata unchanged. No duplicate
+ * proto and no descriptor data plane.
  */
 public class GatewayStubResource implements QuarkusTestResourceLifecycleManager {
 
@@ -60,16 +60,13 @@ public class GatewayStubResource implements QuarkusTestResourceLifecycleManager 
         }
     }
 
-    private static final class FakeGateway extends PluginDataServiceGrpc.PluginDataServiceImplBase {
+    private static final class FakeGateway extends PluginHealthServiceGrpc.PluginHealthServiceImplBase {
         @Override
-        public void execute(ExecuteRequest request, StreamObserver<ExecuteResponse> observer) {
-            observer.onNext(ExecuteResponse.newBuilder()
-                    .setSuccess(true)
+        public void ping(PingRequest request, StreamObserver<PingReply> observer) {
+            observer.onNext(PingReply.newBuilder()
+                    .setOk(true)
                     .setCode("PLUGIN_DATA_SUCCESS")
-                    .setRequestId(request.getRequestId())
-                    .addRows(Row.newBuilder()
-                            .putValues("name", Value.newBuilder().setStringValue("proxied").build())
-                            .build())
+                    .setVersion("gateway-stub")
                     .build());
             observer.onCompleted();
         }

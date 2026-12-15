@@ -1,13 +1,16 @@
 package com.vn9melody.openerp.plugins.employee.service;
 
+import com.vn9melody.openerp.plugins.employee.repository.EmployeeOperation;
+import com.vn9melody.openerp.plugins.employee.repository.EmployeeRepository;
+import com.vn9melody.openerp.plugins.employee.repository.TypedPage;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ErrorCode;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.employee.repository.TypedPage;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.employee.api.EmployeeErrorCode;
 import com.vn9melody.openerp.plugins.employee.dto.EmployeeDtos.ApprovalConfigRequest;
@@ -123,7 +126,7 @@ public class EmployeeService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     @Inject
-    PluginDataClient client;
+    EmployeeRepository repository;
 
     @Inject
     TenantContext context;
@@ -197,7 +200,7 @@ public class EmployeeService {
         params.put("page", safePage);
         params.put("size", safeSize);
 
-        PluginQueryResult result = query("employee.list", params);
+        TypedPage<Map<String, Object>> result = query(EmployeeOperation.EMPLOYEE_LIST, params);
         List<EmployeeResponse> items = result.rows().stream()
             .map(EmployeeProfile::from)
             .map(profile -> EmployeeResponse.from(profile, false))
@@ -251,7 +254,7 @@ public class EmployeeService {
         putIfPresent(params, "graduation_year", request.graduationYear());
         putText(params, "notes", request.notes());
 
-        Map<String, Object> row = writeOne("employee.insert", params);
+        Map<String, Object> row = writeOne(EmployeeOperation.EMPLOYEE_INSERT, params);
         return EmployeeResponse.from(EmployeeProfile.from(row), canReadSensitive());
     }
 
@@ -308,7 +311,7 @@ public class EmployeeService {
         putIfPresent(params, "graduation_year", request.graduationYear());
         putText(params, "notes", request.notes());
 
-        Map<String, Object> row = writeOne("employee.update", params);
+        Map<String, Object> row = writeOne(EmployeeOperation.EMPLOYEE_UPDATE, params);
         return EmployeeResponse.from(EmployeeProfile.from(row), canReadSensitive());
     }
 
@@ -403,7 +406,7 @@ public class EmployeeService {
                 "exit_date cannot be before the existing exit date",
                 Map.of("field", "exit_date"));
         }
-        boolean hasSubordinates = query("assignment.list_by_manager",
+        boolean hasSubordinates = query(EmployeeOperation.ASSIGNMENT_LIST_BY_MANAGER,
                 Map.of("manager_employee_id", employeeId)).rows().stream()
             .map(EmployeeAssignment::from)
             .anyMatch(item -> "ACTIVE".equals(item.status) && !employeeId.equals(item.employeeId));
@@ -439,9 +442,9 @@ public class EmployeeService {
         params.put("archived_at", Instant.now());
         params.put("updated_at", Instant.now());
         params.put("version", existing.version == null ? 1L : existing.version + 1);
-        Map<String, Object> row = writeOne("employee.update", params);
+        Map<String, Object> row = writeOne(EmployeeOperation.EMPLOYEE_UPDATE, params);
         try {
-            write("employee.mark_scope_sync", Map.of(
+            write(EmployeeOperation.EMPLOYEE_MARK_SCOPE_SYNC, Map.of(
                 "id", employeeId,
                 "scope_sync_status", "NOT_APPLICABLE",
                 "updated_at", Instant.now()));
@@ -459,9 +462,9 @@ public class EmployeeService {
         params.put("user_id", userId);
         params.put("updated_at", Instant.now());
         params.put("version", existing.version == null ? 1L : existing.version + 1);
-        Map<String, Object> row = writeOne("employee.link_user", params);
+        Map<String, Object> row = writeOne(EmployeeOperation.EMPLOYEE_LINK_USER, params);
         try {
-            write("employee.mark_scope_sync", Map.of(
+            write(EmployeeOperation.EMPLOYEE_MARK_SCOPE_SYNC, Map.of(
                 "id", employeeId,
                 "scope_sync_status", userId == null ? "NOT_APPLICABLE" : "PENDING",
                 "updated_at", Instant.now()));
@@ -476,7 +479,7 @@ public class EmployeeService {
 
     public List<ContractResponse> listContracts(UUID employeeId) {
         requireEmployee(employeeId);
-        return query("contract.list", Map.of("employee_id", employeeId)).rows().stream()
+        return query(EmployeeOperation.CONTRACT_LIST, Map.of("employee_id", employeeId)).rows().stream()
             .map(EmployeeContract::from).map(ContractResponse::from).toList();
     }
 
@@ -495,7 +498,7 @@ public class EmployeeService {
         params.put("end_date", request.endDate());
         params.put("status", request.status() == null ? "ACTIVE" : request.status());
         params.put("document_id", request.documentId());
-        return ContractResponse.from(EmployeeContract.from(writeOne("contract.insert", params)));
+        return ContractResponse.from(EmployeeContract.from(writeOne(EmployeeOperation.CONTRACT_INSERT, params)));
     }
 
     public ContractResponse updateContract(UUID contractId, ContractRequest request) {
@@ -512,12 +515,12 @@ public class EmployeeService {
         params.put("end_date", request.endDate());
         params.put("status", request.status() == null ? "ACTIVE" : request.status());
         params.put("document_id", request.documentId());
-        return ContractResponse.from(EmployeeContract.from(writeOne("contract.update", params)));
+        return ContractResponse.from(EmployeeContract.from(writeOne(EmployeeOperation.CONTRACT_UPDATE, params)));
     }
 
     public List<ReportingResponse> listReporting(UUID employeeId) {
         requireEmployee(employeeId);
-        return query("reporting.list", Map.of("employee_id", employeeId)).rows().stream()
+        return query(EmployeeOperation.REPORTING_LIST, Map.of("employee_id", employeeId)).rows().stream()
             .map(ReportingRelationship::from).map(ReportingResponse::from).toList();
     }
 
@@ -529,7 +532,7 @@ public class EmployeeService {
             throw new ApiException(400, EmployeeErrorCode.EMPLOYEE_ASSIGNMENT_SELF_MANAGER,
                 "An employee cannot manage themselves", Map.of("employee_id", employeeId.toString()));
         }
-        if (firstRow(query("employee.get", Map.of("id", managerId))) == null) {
+        if (firstRow(query(EmployeeOperation.EMPLOYEE_GET, Map.of("id", managerId))) == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_ASSIGNMENT_MANAGER_NOT_FOUND,
                 "Manager employee not found", Map.of("manager_employee_id", managerId.toString()));
         }
@@ -546,11 +549,11 @@ public class EmployeeService {
         params.put("relationship_type", type);
         params.put("valid_from", from);
         params.put("valid_to", request.validTo());
-        return ReportingResponse.from(ReportingRelationship.from(writeOne("reporting.insert", params)));
+        return ReportingResponse.from(ReportingRelationship.from(writeOne(EmployeeOperation.REPORTING_INSERT, params)));
     }
 
     public void deleteReporting(UUID id) {
-        write("reporting.delete", Map.of("id", id));
+        write(EmployeeOperation.REPORTING_DELETE, Map.of("id", id));
     }
 
     // --------------------------------------------------------------- assignments
@@ -579,7 +582,7 @@ public class EmployeeService {
                 throw new ApiException(400, EmployeeErrorCode.EMPLOYEE_ASSIGNMENT_SELF_MANAGER,
                     "An employee cannot manage themselves", Map.of("employee_id", employeeId.toString()));
             }
-            if (firstRow(query("employee.get", Map.of("id", request.managerEmployeeId()))) == null) {
+            if (firstRow(query(EmployeeOperation.EMPLOYEE_GET, Map.of("id", request.managerEmployeeId()))) == null) {
                 throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_ASSIGNMENT_MANAGER_NOT_FOUND,
                     "Manager employee not found",
                     Map.of("manager_employee_id", request.managerEmployeeId().toString()));
@@ -618,12 +621,12 @@ public class EmployeeService {
         putIfPresent(params, "valid_to", request.validTo());
         params.put("status", status);
 
-        Map<String, Object> row = writeOne("assignment.insert", params);
+        Map<String, Object> row = writeOne(EmployeeOperation.ASSIGNMENT_INSERT, params);
         EmployeeAssignment created = EmployeeAssignment.from(row);
 
         if (employee.userId != null) {
             try {
-                write("employee.mark_scope_sync", Map.of(
+                write(EmployeeOperation.EMPLOYEE_MARK_SCOPE_SYNC, Map.of(
                     "id", employeeId,
                     "scope_sync_status", "PENDING",
                     "updated_at", Instant.now()));
@@ -670,7 +673,7 @@ public class EmployeeService {
             params.put(entry.getKey(), entry.getValue());
         }
 
-        Map<String, Object> updated = writeOne("employee.update", params);
+        Map<String, Object> updated = writeOne(EmployeeOperation.EMPLOYEE_UPDATE, params);
         return EmployeeResponse.from(EmployeeProfile.from(updated), canReadSensitive());
     }
 
@@ -686,7 +689,7 @@ public class EmployeeService {
         params.put("page", safePage);
         params.put("size", safeSize);
 
-        PluginQueryResult result = query("change_request.list", params);
+        TypedPage<Map<String, Object>> result = query(EmployeeOperation.CHANGE_REQUEST_LIST, params);
         List<ChangeRequestResponse> items = result.rows().stream()
             .map(EmployeeChangeRequest::from)
             .map(request -> ChangeRequestResponse.from(request, Map.of(), List.of()))
@@ -759,7 +762,7 @@ public class EmployeeService {
             stepParams.put("acted_at", now);
             stepParams.put("comment", "WITHDRAWN");
             stepParams.put("updated_at", now);
-            writeOne("change_request_step.update", stepParams);
+            writeOne(EmployeeOperation.CHANGE_REQUEST_STEP_UPDATE, stepParams);
         }
 
         Map<String, Object> params = new HashMap<>();
@@ -770,7 +773,7 @@ public class EmployeeService {
         params.put("rejection_reason", null);
         params.put("version", request.version == null ? 1L : request.version + 1);
         params.put("updated_at", now);
-        writeOne("change_request.update_status", params);
+        writeOne(EmployeeOperation.CHANGE_REQUEST_UPDATE_STATUS, params);
 
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("change_request_id", id);
@@ -799,7 +802,7 @@ public class EmployeeService {
         params.put("changes", writeJson(changes));
         params.put("submitted_at", Instant.now());
         params.put("version", 0L);
-        Map<String, Object> row = writeOne("change_request.insert", params);
+        Map<String, Object> row = writeOne(EmployeeOperation.CHANGE_REQUEST_INSERT, params);
         EmployeeChangeRequest request = EmployeeChangeRequest.from(row);
         UUID requestId = requireId(request.id, "change_request_id");
 
@@ -835,7 +838,7 @@ public class EmployeeService {
                 "employee:change-request:" + request.id,
                 Map.of("employee_id", String.valueOf(request.employeeId),
                         "change_request_id", String.valueOf(request.id)));
-        writeOne("change_request.set_workflow", Map.of(
+        writeOne(EmployeeOperation.CHANGE_REQUEST_SET_WORKFLOW, Map.of(
                 "id", request.id,
                 "workflow_instance_id", instanceId));
     }
@@ -858,7 +861,7 @@ public class EmployeeService {
         if (managerEmployeeId == null) {
             return java.util.Optional.empty();
         }
-        var rows = query("employee.get", Map.of("id", managerEmployeeId)).rows();
+        var rows = query(EmployeeOperation.EMPLOYEE_GET, Map.of("id", managerEmployeeId)).rows();
         if (rows.isEmpty()) {
             return java.util.Optional.empty();
         }
@@ -997,7 +1000,7 @@ public class EmployeeService {
                 stepParams.put("acted_at", "COMPLETED".equals(task.status())
                     ? Instant.now() : null);
                 stepParams.put("comment", lastComment(task));
-                writeOne("change_request_step.insert", stepParams);
+                writeOne(EmployeeOperation.CHANGE_REQUEST_STEP_INSERT, stepParams);
             } else if (!mirrorStatus.equals(mirror.status)) {
                 Map<String, Object> stepParams = new HashMap<>();
                 stepParams.put("id", mirror.id);
@@ -1007,7 +1010,7 @@ public class EmployeeService {
                     ? Instant.now() : null);
                 stepParams.put("comment", lastComment(task));
                 stepParams.put("updated_at", Instant.now());
-                writeOne("change_request_step.update", stepParams);
+                writeOne(EmployeeOperation.CHANGE_REQUEST_STEP_UPDATE, stepParams);
             }
         }
 
@@ -1034,7 +1037,7 @@ public class EmployeeService {
             : null);
         requestParams.put("version", (request.version == null ? 0L : request.version) + 1);
         requestParams.put("updated_at", now);
-        writeOne("change_request.update_status", requestParams);
+        writeOne(EmployeeOperation.CHANGE_REQUEST_UPDATE_STATUS, requestParams);
 
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("change_request_id", requestId);
@@ -1098,7 +1101,7 @@ public class EmployeeService {
                 insert.put("sort_order", sortOrder);
                 insert.put("updated_by", userId);
                 insert.put("updated_at", Instant.now());
-                writeOne("field_config.insert", insert);
+                writeOne(EmployeeOperation.FIELD_CONFIG_INSERT, insert);
             } else {
                 Map<String, Object> update = new HashMap<>();
                 update.put("field_key", key);
@@ -1107,7 +1110,7 @@ public class EmployeeService {
                 update.put("sort_order", sortOrder);
                 update.put("updated_by", userId);
                 update.put("updated_at", Instant.now());
-                writeOne("field_config.update", update);
+                writeOne(EmployeeOperation.FIELD_CONFIG_UPDATE, update);
             }
             FieldConfig effective = new FieldConfig();
             effective.fieldKey = key;
@@ -1227,7 +1230,7 @@ public class EmployeeService {
             park.put("step_no", tempStep++);
             park.put("approver_type", current.approverType);
             park.put("approver_id", current.approverId);
-            byId.put(current.id, EmployeeApprovalConfig.from(writeOne("approval_config.update", park)));
+            byId.put(current.id, EmployeeApprovalConfig.from(writeOne(EmployeeOperation.APPROVAL_CONFIG_UPDATE, park)));
         }
 
         for (int i = 0; i < rows.size(); i++) {
@@ -1242,12 +1245,12 @@ public class EmployeeService {
             params.put("approver_id", row.approverId());
             if (targetId == null) {
                 EmployeeApprovalConfig created = EmployeeApprovalConfig.from(
-                    writeOne("approval_config.insert", params));
+                    writeOne(EmployeeOperation.APPROVAL_CONFIG_INSERT, params));
                 byId.put(created.id, created);
             } else {
                 params.put("id", targetId);
                 EmployeeApprovalConfig updated = EmployeeApprovalConfig.from(
-                    writeOne("approval_config.update", params));
+                    writeOne(EmployeeOperation.APPROVAL_CONFIG_UPDATE, params));
                 byId.put(updated.id, updated);
             }
         }
@@ -1265,7 +1268,7 @@ public class EmployeeService {
 
     public void deleteApprovalConfig(UUID id) {
         UUID required = requireId(id, "approval_config_id");
-        PluginQueryResult result = write("approval_config.delete", Map.of("id", required));
+        TypedPage<Map<String, Object>> result = write(EmployeeOperation.APPROVAL_CONFIG_DELETE, Map.of("id", required));
         if (result.rows().isEmpty()) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_APPROVAL_CONFIG_NOT_FOUND,
                 "Approval config row not found", Map.of("approval_config_id", required.toString()));
@@ -1294,7 +1297,7 @@ public class EmployeeService {
             params.put("sort_order", field.sortOrder());
             params.put("updated_by", userId);
             params.put("updated_at", Instant.now());
-            writeOne("field_config.insert", params);
+            writeOne(EmployeeOperation.FIELD_CONFIG_INSERT, params);
             seeded++;
         }
         seedApprovalDefaults();
@@ -1306,13 +1309,13 @@ public class EmployeeService {
         if (!approvalConfigRows().isEmpty()) {
             return;
         }
-        writeOne("approval_config.insert", Map.of(
+        writeOne(EmployeeOperation.APPROVAL_CONFIG_INSERT, Map.of(
             "scope_type", "TENANT",
             "field_group", "PROFILE",
             "step_no", 1,
             "approver_type", "MANAGER"
         ));
-        writeOne("approval_config.insert", Map.of(
+        writeOne(EmployeeOperation.APPROVAL_CONFIG_INSERT, Map.of(
             "scope_type", "TENANT",
             "field_group", "PROFILE",
             "step_no", 2,
@@ -1341,7 +1344,7 @@ public class EmployeeService {
         params.put("status", "PENDING");
         putIfPresent(params, "created_by", context.userId());
         EmployeeOnboardingInvite invite = EmployeeOnboardingInvite.from(
-            writeOne("onboarding.insert", params));
+            writeOne(EmployeeOperation.ONBOARDING_INSERT, params));
         String link = onboardingLink(token);
         OnboardingNotificationClient.Result notification =
             onboardingNotificationClient.notify(email, link, invite.expiresAt);
@@ -1361,7 +1364,7 @@ public class EmployeeService {
         params.put("page", safePage);
         params.put("size", safeSize);
 
-        PluginQueryResult result = query("onboarding.list", params);
+        TypedPage<Map<String, Object>> result = query(EmployeeOperation.ONBOARDING_LIST, params);
         List<OnboardingInviteResponse> items = result.rows().stream()
             .map(EmployeeOnboardingInvite::from)
             .map(item -> OnboardingInviteResponse.from(item, null, null))
@@ -1376,7 +1379,7 @@ public class EmployeeService {
                 "Only a pending onboarding invite can be revoked",
                 Map.of("onboarding_invite_id", id.toString()));
         }
-        PluginQueryResult result = write("onboarding.update_status", Map.of(
+        TypedPage<Map<String, Object>> result = write(EmployeeOperation.ONBOARDING_UPDATE_STATUS, Map.of(
             "id", id,
             "status", "REVOKED",
             "expected_status", "PENDING"));
@@ -1396,7 +1399,7 @@ public class EmployeeService {
             throw new ApiException(401, EmployeeErrorCode.EMPLOYEE_ONBOARDING_TENANT_REQUIRED,
                 "Tenant context is required for onboarding submission", Map.of());
         }
-        Map<String, Object> row = firstRow(query("onboarding.get_by_token",
+        Map<String, Object> row = firstRow(query(EmployeeOperation.ONBOARDING_GET_BY_TOKEN,
             Map.of("token_hash", sha256Hex(rawToken))));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_ONBOARDING_TOKEN_INVALID,
@@ -1405,7 +1408,7 @@ public class EmployeeService {
         EmployeeOnboardingInvite invite = EmployeeOnboardingInvite.from(row);
         Instant now = Instant.now();
         if (invite.expiresAt != null && !now.isBefore(invite.expiresAt)) {
-            write("onboarding.update_status", Map.of(
+            write(EmployeeOperation.ONBOARDING_UPDATE_STATUS, Map.of(
                 "id", invite.id,
                 "status", "EXPIRED",
                 "expected_status", "PENDING"));
@@ -1425,7 +1428,7 @@ public class EmployeeService {
         params.put("submitted_at", now);
         params.put("payload", writeJson(fields));
         params.put("expected_status", "PENDING");
-        PluginQueryResult result = write("onboarding.update_status", params);
+        TypedPage<Map<String, Object>> result = write(EmployeeOperation.ONBOARDING_UPDATE_STATUS, params);
         if (result.rows().isEmpty()) {
             throw new ApiException(409, EmployeeErrorCode.EMPLOYEE_ONBOARDING_TOKEN_USED,
                 "Onboarding token has already been used",
@@ -1482,14 +1485,14 @@ public class EmployeeService {
         putIfPresent(params, "deadline", request.deadline());
         params.put("status", status);
         putIfPresent(params, "created_by", context.userId());
-        EmployeeCampaign campaign = EmployeeCampaign.from(writeOne("campaign.insert", params));
+        EmployeeCampaign campaign = EmployeeCampaign.from(writeOne(EmployeeOperation.CAMPAIGN_INSERT, params));
 
         for (UUID employeeId : recipients) {
             Map<String, Object> recipient = new HashMap<>();
             recipient.put("campaign_id", campaign.id);
             recipient.put("employee_id", employeeId);
             recipient.put("status", "PENDING");
-            writeOne("campaign_recipient.insert", recipient);
+            writeOne(EmployeeOperation.CAMPAIGN_RECIPIENT_INSERT, recipient);
         }
 
         if ("ACTIVE".equals(status)) {
@@ -1509,7 +1512,7 @@ public class EmployeeService {
         putText(params, "status", EmployeeValidation.campaignStatusFilter(status));
         params.put("page", safePage);
         params.put("size", safeSize);
-        PluginQueryResult result = query("campaign.list", params);
+        TypedPage<Map<String, Object>> result = query(EmployeeOperation.CAMPAIGN_LIST, params);
         List<CampaignResponse> items = result.rows().stream()
             .map(EmployeeCampaign::from)
             .map(item -> CampaignResponse.from(item, readJson(item.filterJson)))
@@ -1535,7 +1538,7 @@ public class EmployeeService {
         }
         params.put("page", safePage);
         params.put("size", safeSize);
-        PluginQueryResult result = query("campaign_recipient.list", params);
+        TypedPage<Map<String, Object>> result = query(EmployeeOperation.CAMPAIGN_RECIPIENT_LIST, params);
         List<CampaignRecipientResponse> items = result.rows().stream()
             .map(CampaignRecipient::from)
             .map(CampaignRecipientResponse::from)
@@ -1553,14 +1556,14 @@ public class EmployeeService {
         params.put("id", campaignId);
         params.put("status", "CLOSED");
         params.put("expected_status", campaign.status);
-        PluginQueryResult closedResult = write("campaign.update_status", params);
+        TypedPage<Map<String, Object>> closedResult = write(EmployeeOperation.CAMPAIGN_UPDATE_STATUS, params);
         if (closedResult.rows().isEmpty()) {
             throw new ApiException(409, EmployeeErrorCode.EMPLOYEE_CAMPAIGN_INVALID_STATE,
                 "Campaign state changed; close aborted",
                 Map.of("campaign_id", campaignId.toString()));
         }
 
-        write("campaign_recipient.skip_pending", Map.of(
+        write(EmployeeOperation.CAMPAIGN_RECIPIENT_SKIP_PENDING, Map.of(
             "campaign_id", campaignId,
             "from_status", "PENDING",
             "status", "SKIPPED"));
@@ -1610,7 +1613,7 @@ public class EmployeeService {
         params.put("payload", writeJson(payload));
         putIfPresent(params, "due_at", request.dueAt());
         EmployeePrivacyRequest created = EmployeePrivacyRequest.from(
-            writeOne("privacy.insert", params));
+            writeOne(EmployeeOperation.PRIVACY_INSERT, params));
         return PrivacyRequestResponse.from(created, readJson(created.payloadJson));
     }
 
@@ -1623,7 +1626,7 @@ public class EmployeeService {
         putIfPresent(params, "employee_id", employeeId);
         params.put("page", safePage);
         params.put("size", safeSize);
-        PluginQueryResult result = query("privacy.list", params);
+        TypedPage<Map<String, Object>> result = query(EmployeeOperation.PRIVACY_LIST, params);
         List<PrivacyRequestResponse> items = result.rows().stream()
             .map(EmployeePrivacyRequest::from)
             .map(item -> PrivacyRequestResponse.from(item, readJson(item.payloadJson)))
@@ -1642,7 +1645,7 @@ public class EmployeeService {
         params.put("status", "COMPLETED");
         params.put("completed_at", Instant.now());
         EmployeePrivacyRequest completed = EmployeePrivacyRequest.from(
-            writeOne("privacy.update_status", params));
+            writeOne(EmployeeOperation.PRIVACY_UPDATE_STATUS, params));
         return PrivacyRequestResponse.from(completed, readJson(completed.payloadJson));
     }
 
@@ -1704,14 +1707,14 @@ public class EmployeeService {
         anonymize.put("notes", null);
         anonymize.put("scope_sync_status", "NOT_APPLICABLE");
         anonymize.put("updated_at", now);
-        writeOne("employee.anonymize", anonymize);
+        writeOne(EmployeeOperation.EMPLOYEE_ANONYMIZE, anonymize);
 
         Map<String, Object> params = new HashMap<>();
         params.put("id", id);
         params.put("status", "COMPLETED");
         params.put("completed_at", now);
         EmployeePrivacyRequest completed = EmployeePrivacyRequest.from(
-            writeOne("privacy.update_status", params));
+            writeOne(EmployeeOperation.PRIVACY_UPDATE_STATUS, params));
         return PrivacyRequestResponse.from(completed, readJson(completed.payloadJson));
     }
 
@@ -1724,7 +1727,7 @@ public class EmployeeService {
         }
         params.put("page", 0);
         params.put("size", 200);
-        return query("consent.list", params).rows().stream()
+        return query(EmployeeOperation.CONSENT_LIST, params).rows().stream()
             .map(EmployeeConsent::from)
             .map(ConsentResponse::from)
             .toList();
@@ -1737,7 +1740,7 @@ public class EmployeeService {
         String status = EmployeeValidation.consentStatus(request.status());
         Instant now = Instant.now();
 
-        Map<String, Object> existingRow = firstRow(query("consent.get_by_key",
+        Map<String, Object> existingRow = firstRow(query(EmployeeOperation.CONSENT_GET_BY_KEY,
             Map.of("employee_id", target, "purpose", purpose)));
         String source = request.employeeId() == null ? "SELF" : "HR";
         Instant grantedAt = "GRANTED".equals(status) ? now : null;
@@ -1757,10 +1760,10 @@ public class EmployeeService {
         params.put("source", source);
         EmployeeConsent consent;
         if (existingRow == null) {
-            consent = EmployeeConsent.from(writeOne("consent.insert", params));
+            consent = EmployeeConsent.from(writeOne(EmployeeOperation.CONSENT_INSERT, params));
         } else {
             params.put("id", Rows.uuid(existingRow.get("id")));
-            consent = EmployeeConsent.from(writeOne("consent.update", params));
+            consent = EmployeeConsent.from(writeOne(EmployeeOperation.CONSENT_UPDATE, params));
         }
         return ConsentResponse.from(consent);
     }
@@ -1779,7 +1782,7 @@ public class EmployeeService {
         params.put("page", safePage);
         params.put("size", safeSize);
 
-        PluginQueryResult result = query("directory.list", params);
+        TypedPage<Map<String, Object>> result = query(EmployeeOperation.DIRECTORY_LIST, params);
         List<DirectoryResponse> items = result.rows().stream()
             .map(EmployeeProfile::from)
             .map(DirectoryResponse::from)
@@ -1798,7 +1801,7 @@ public class EmployeeService {
             }
         }
         LocalDate today = LocalDate.now();
-        List<ReportingRelationship> edges = query("reporting.list_all", Map.of())
+        List<ReportingRelationship> edges = query(EmployeeOperation.REPORTING_LIST_ALL, Map.of())
             .rows().stream()
             .map(ReportingRelationship::from)
             .filter(edge -> edge.validTo == null || !edge.validTo.isBefore(today))
@@ -1890,7 +1893,7 @@ public class EmployeeService {
         putIfPresent(params, "retention_until", request.retentionUntil());
         params.put("status", "ACTIVE");
 
-        Map<String, Object> row = writeOne("document.insert", params);
+        Map<String, Object> row = writeOne(EmployeeOperation.DOCUMENT_INSERT, params);
         EmployeeDocument document = EmployeeDocument.from(row);
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("document_id", document.id);
@@ -1983,7 +1986,7 @@ public class EmployeeService {
             putIfPresent(params, "retention_until", retentionUntil);
             params.put("status", "ACTIVE");
             EmployeeDocument document = EmployeeDocument.from(
-                writeOne("document.insert", params));
+                writeOne(EmployeeOperation.DOCUMENT_INSERT, params));
 
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("document_id", document.id);
@@ -2134,7 +2137,7 @@ public class EmployeeService {
         params.put("id", id);
         params.put("scan_status", status);
         params.put("updated_at", Instant.now());
-        EmployeeDocument document = EmployeeDocument.from(writeOne("document.update_scan", params));
+        EmployeeDocument document = EmployeeDocument.from(writeOne(EmployeeOperation.DOCUMENT_UPDATE_SCAN, params));
         if ("INFECTED".equals(status)) {
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("document_id", id);
@@ -2150,7 +2153,7 @@ public class EmployeeService {
 
     private EmployeeProfile requireSelfProfile() {
         UUID userId = requireUser();
-        Map<String, Object> row = firstRow(query("employee.get_by_user",
+        Map<String, Object> row = firstRow(query(EmployeeOperation.EMPLOYEE_GET_BY_USER,
             Map.of("user_id", userId)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_PROFILE_NOT_FOUND,
@@ -2168,7 +2171,7 @@ public class EmployeeService {
     }
 
     private List<EmployeeApprovalConfig> approvalConfigRows() {
-        return query("approval_config.list", Map.of("page", 0, "size", 200)).rows().stream()
+        return query(EmployeeOperation.APPROVAL_CONFIG_LIST, Map.of("page", 0, "size", 200)).rows().stream()
             .map(EmployeeApprovalConfig::from)
             .toList();
     }
@@ -2187,7 +2190,7 @@ public class EmployeeService {
 
     private EmployeeOnboardingInvite requireOnboardingInvite(UUID id) {
         UUID required = requireId(id, "onboarding_invite_id");
-        Map<String, Object> row = firstRow(query("onboarding.get",
+        Map<String, Object> row = firstRow(query(EmployeeOperation.ONBOARDING_GET,
             Map.of("id", required)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_ONBOARDING_INVITE_NOT_FOUND,
@@ -2225,7 +2228,7 @@ public class EmployeeService {
 
     private EmployeeCampaign requireCampaign(UUID id) {
         UUID required = requireId(id, "campaign_id");
-        Map<String, Object> row = firstRow(query("campaign.get", Map.of("id", required)));
+        Map<String, Object> row = firstRow(query(EmployeeOperation.CAMPAIGN_GET, Map.of("id", required)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_CAMPAIGN_NOT_FOUND,
                 "Campaign not found", Map.of("campaign_id", required.toString()));
@@ -2277,7 +2280,7 @@ public class EmployeeService {
             }
             params.put("page", page);
             params.put("size", 100);
-            PluginQueryResult result = query("employee.list", params);
+            TypedPage<Map<String, Object>> result = query(EmployeeOperation.EMPLOYEE_LIST, params);
             for (Map<String, Object> row : result.rows()) {
                 recipients.add(EmployeeProfile.from(row).id);
                 if (recipients.size() >= MAX_CAMPAIGN_RECIPIENTS) {
@@ -2307,7 +2310,7 @@ public class EmployeeService {
 
     private EmployeePrivacyRequest requirePrivacyRequest(UUID id) {
         UUID required = requireId(id, "privacy_request_id");
-        Map<String, Object> row = firstRow(query("privacy.get", Map.of("id", required)));
+        Map<String, Object> row = firstRow(query(EmployeeOperation.PRIVACY_GET, Map.of("id", required)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_PRIVACY_REQUEST_NOT_FOUND,
                 "Privacy request not found", Map.of("privacy_request_id", required.toString()));
@@ -2334,7 +2337,7 @@ public class EmployeeService {
 
     private EmployeeDocument requireDocument(UUID id) {
         UUID required = requireId(id, "document_id");
-        Map<String, Object> row = firstRow(query("document.get", Map.of("id", required)));
+        Map<String, Object> row = firstRow(query(EmployeeOperation.DOCUMENT_GET, Map.of("id", required)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_DOCUMENT_NOT_FOUND,
                 "Document not found", Map.of("document_id", required.toString()));
@@ -2384,7 +2387,7 @@ public class EmployeeService {
 
     private EmployeeProfile requireEmployee(UUID id) {
         UUID required = requireId(id, "employee_id");
-        Map<String, Object> row = firstRow(query("employee.get", Map.of("id", required)));
+        Map<String, Object> row = firstRow(query(EmployeeOperation.EMPLOYEE_GET, Map.of("id", required)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_NOT_FOUND,
                 "Employee not found", Map.of("employee_id", required.toString()));
@@ -2394,7 +2397,7 @@ public class EmployeeService {
 
     private EmployeeChangeRequest requireChangeRequest(UUID id) {
         UUID required = requireId(id, "change_request_id");
-        Map<String, Object> row = firstRow(query("change_request.get", Map.of("id", required)));
+        Map<String, Object> row = firstRow(query(EmployeeOperation.CHANGE_REQUEST_GET, Map.of("id", required)));
         if (row == null) {
             throw new ApiException(404, EmployeeErrorCode.EMPLOYEE_CHANGE_REQUEST_NOT_FOUND,
                 "Change request not found", Map.of("change_request_id", required.toString()));
@@ -2403,7 +2406,7 @@ public class EmployeeService {
     }
 
     private void ensureCodeAvailable(String code) {
-        Map<String, Object> row = firstRow(query("employee.get_by_code", Map.of("employee_code", code)));
+        Map<String, Object> row = firstRow(query(EmployeeOperation.EMPLOYEE_GET_BY_CODE, Map.of("employee_code", code)));
         if (row != null) {
             throw new ApiException(409, EmployeeErrorCode.EMPLOYEE_CODE_EXISTS,
                 "Employee code already exists", Map.of("employee_code", code));
@@ -2411,7 +2414,7 @@ public class EmployeeService {
     }
 
     private void ensureUserAvailable(UUID userId, UUID excludeEmployeeId) {
-        Map<String, Object> row = firstRow(query("employee.get_by_user", Map.of("user_id", userId)));
+        Map<String, Object> row = firstRow(query(EmployeeOperation.EMPLOYEE_GET_BY_USER, Map.of("user_id", userId)));
         if (row == null) {
             return;
         }
@@ -2423,21 +2426,21 @@ public class EmployeeService {
     }
 
     private List<Map<String, Object>> assignmentRows(UUID employeeId) {
-        return query("assignment.list", Map.of(
+        return query(EmployeeOperation.ASSIGNMENT_LIST, Map.of(
             "employee_id", employeeId,
             "page", 0,
             "size", 200)).rows();
     }
 
     private List<Map<String, Object>> changeRequestRows(UUID employeeId) {
-        return query("change_request.list", Map.of(
+        return query(EmployeeOperation.CHANGE_REQUEST_LIST, Map.of(
             "employee_id", employeeId,
             "page", 0,
             "size", 100)).rows();
     }
 
     private List<ChangeRequestStep> stepRows(UUID requestId) {
-        return query("change_request_step.list", Map.of(
+        return query(EmployeeOperation.CHANGE_REQUEST_STEP_LIST, Map.of(
             "request_id", requestId,
             "page", 0,
             "size", 200)).rows().stream()
@@ -2446,32 +2449,32 @@ public class EmployeeService {
     }
 
     private List<FieldConfig> fieldConfigRows() {
-        return query("field_config.list", Map.of("page", 0, "size", 200)).rows().stream()
+        return query(EmployeeOperation.FIELD_CONFIG_LIST, Map.of("page", 0, "size", 200)).rows().stream()
             .map(FieldConfig::from)
             .toList();
     }
 
     private List<Map<String, Object>> documentRows(UUID employeeId) {
-        return query("document.list", Map.of(
+        return query(EmployeeOperation.DOCUMENT_LIST, Map.of(
             "employee_id", employeeId,
             "page", 0,
             "size", 200)).rows();
     }
 
-    private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, EmployeeSqlBuilder.build(queryId, params, requireTenant()), params);
+    private TypedPage<Map<String, Object>> query(EmployeeOperation operation, Map<String, ?> params) {
+        return repository.query(operation, params, requireTenant());
     }
 
-    private PluginQueryResult write(String queryId, Map<String, ?> params) {
-        return client.write(queryId, EmployeeSqlBuilder.build(queryId, params, requireTenant()), params);
+    private TypedPage<Map<String, Object>> write(EmployeeOperation operation, Map<String, ?> params) {
+        return new TypedPage<>(repository.write(operation, params, requireTenant()), 0, 0);
     }
 
-    private Map<String, Object> writeOne(String queryId, Map<String, Object> params) {
-        PluginQueryResult result = write(queryId, params);
+    private Map<String, Object> writeOne(EmployeeOperation operation, Map<String, Object> params) {
+        TypedPage<Map<String, Object>> result = write(operation, params);
         Map<String, Object> row = firstRow(result);
         if (row == null) {
             throw new ApiException(500, EmployeeErrorCode.EMPLOYEE_WRITE_FAILED,
-                "Employee data write returned no row", Map.of("query_id", queryId));
+                "Employee data write returned no row", Map.of("operation", operation.name()));
         }
         return row;
     }
@@ -2485,7 +2488,7 @@ public class EmployeeService {
             params.put("status", "PENDING");
             params.put("retry_count", 0);
             params.put("next_retry_at", null);
-            write("outbox.insert", params);
+            write(EmployeeOperation.OUTBOX_INSERT, params);
         } catch (JsonProcessingException e) {
             LOG.warnf("Cannot serialize %s outbox payload for %s: %s", eventType, aggregateId, e.getMessage());
         } catch (RuntimeException e) {
@@ -2558,7 +2561,7 @@ public class EmployeeService {
         Map<String, Object> params = new HashMap<>(changes);
         params.put("id", request.employeeId);
         params.put("updated_at", Instant.now());
-        writeOne("employee.update", params);
+        writeOne(EmployeeOperation.EMPLOYEE_UPDATE, params);
     }
 
     private String changeStatusFilter(String value) {
@@ -2619,7 +2622,7 @@ public class EmployeeService {
         }
     }
 
-    private static Map<String, Object> firstRow(PluginQueryResult result) {
+    private static Map<String, Object> firstRow(TypedPage<Map<String, Object>> result) {
         return result.rows().isEmpty() ? null : result.rows().get(0);
     }
 

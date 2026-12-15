@@ -1,0 +1,70 @@
+          session_user          |          current_user          |                tenant                
+--------------------------------+--------------------------------+--------------------------------------
+ pdb_a1a1a1a_e1e2e3e4_g00000001 | pdb_a1a1a1a_e1e2e3e4_g00000001 | a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1
+(1 row)
+
+              search_path              
+---------------------------------------
+ "tenant_a1a1a1a_employee, pg_catalog"
+(1 row)
+
+ statement_timeout 
+-------------------
+ 3s
+(1 row)
+
+ log_statement 
+---------------
+ ddl
+(1 row)
+
+ core_read_rows 
+----------------
+              2
+(1 row)
+
+ manager_edges 
+---------------
+             1
+(1 row)
+
+ dept_closure_rows 
+-------------------
+                 1
+(1 row)
+
+ own_schema_rows 
+-----------------
+               3
+(1 row)
+
+BEGIN
+              spoof_guc               
+--------------------------------------
+ b2b2b2b2-2222-4222-8222-b2b2b2b2b2b2
+(1 row)
+
+ spoofed_core_read_rows 
+------------------------
+                      2
+(1 row)
+
+ spoofed_tenant_b_rows 
+-----------------------
+                     0
+(1 row)
+
+COMMIT
+INSERT 0 1
+UPDATE 1
+DELETE 1
+ own_schema_create | db_create | public_create | db_temp 
+-------------------+-----------+---------------+---------
+ f                 | f         | f             | t
+(1 row)
+
+ rolsuper | rolbypassrls | rolcreatedb | rolcreaterole 
+----------+--------------+-------------+---------------
+ f        | f            | f           | f
+(1 row)
+

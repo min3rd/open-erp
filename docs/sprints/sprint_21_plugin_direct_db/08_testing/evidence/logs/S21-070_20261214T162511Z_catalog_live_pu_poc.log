@@ -1,0 +1,17 @@
+provision schemas=[tenant_a5000005_catalog, tenant_b6000006_catalog, tenant_a5000005_org-structure, tenant_b6000006_org-structure]
+SET_LOCAL pu-catalog tenantA=tenant_a5000005_catalog, pg_catalog
+SET_LOCAL pu-catalog tenantB=tenant_b6000006_catalog, pg_catalog
+interleave plugin=catalog tenant=a5000005-0000-4000-8000-000000000005 search_path=tenant_a5000005_catalog, pg_catalog
+interleave plugin=org-structure tenant=a5000005-0000-4000-8000-000000000005 search_path="tenant_a5000005_org-structure", pg_catalog
+interleave plugin=catalog tenant=b6000006-0000-4000-8000-000000000006 search_path=tenant_b6000006_catalog, pg_catalog
+interleave plugin=org-structure tenant=b6000006-0000-4000-8000-000000000006 search_path="tenant_b6000006_org-structure", pg_catalog
+interleave plugin=catalog tenant=a5000005-0000-4000-8000-000000000005 search_path=tenant_a5000005_catalog, pg_catalog
+interleave plugin=org-structure tenant=a5000005-0000-4000-8000-000000000005 search_path="tenant_a5000005_org-structure", pg_catalog
+interleave plugin=catalog tenant=b6000006-0000-4000-8000-000000000006 search_path=tenant_b6000006_catalog, pg_catalog
+interleave plugin=org-structure tenant=b6000006-0000-4000-8000-000000000006 search_path="tenant_b6000006_org-structure", pg_catalog
+cross_tenant_denial=Plugin schema tenant does not match the authenticated request context
+entity_read_interleave=PASS
+ddl_denial=ERROR: permission denied for schema tenant_a5000005_catalog
+  Position: 14
+search_path_after_commit="$user", public
+tenant_context_after_finally=null

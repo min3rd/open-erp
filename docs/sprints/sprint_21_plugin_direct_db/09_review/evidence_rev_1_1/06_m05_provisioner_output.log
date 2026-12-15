@@ -1,0 +1,92 @@
+=== M-05a: login attempts ===
+--- openerp_migrator login (expected FATAL NOLOGIN) ---
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "s21r2_migrator" is not permitted to log in
+exit=2
+--- openerp_meta/control login (expected FATAL NOLOGIN) ---
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "s21r2_meta" is not permitted to log in
+exit=2
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "s21r2_control" is not permitted to log in
+exit=2
+--- openerp_provisioner login (expected success) ---
+s21r2_provisioner|s21r2_provisioner|ddl
+exit=0
+=== M-05b: membership options (INHERIT FALSE, SET TRUE) ===
+s21r2_a_employee_owner|s21r2_migrator|f|t|f
+s21r2_migrator|s21r2_provisioner|f|t|f
+=== M-05c: positive preflight + SET LOCAL ROLE chain runs DDL (expected success) ===
+BEGIN
+NOTICE:  provisioner preflight OK; log_statement=ddl
+DO
+SET
+SET
+CREATE TABLE
+INSERT 0 1
+ERROR:  permission denied for schema core_meta
+LINE 1: INSERT INTO core_meta.plugin_db_audit (tenant_id, plugin_key...
+                    ^
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+exit=0
+f
+=== M-05d: missing membership/settings -> PLUGIN_DB_PROVISIONER_NOT_READY, no DDL ===
+BEGIN
+ERROR:  PLUGIN_DB_PROVISIONER_NOT_READY: membership missing for s21r2_provisioner_bad
+CONTEXT:  PL/pgSQL function inline_code_block line 12 at RAISE
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+exit=0
+t
+=== M-05e: provisioner cannot SET ROLE control (outside migration chain) ===
+BEGIN
+ERROR:  permission denied to set role "s21r2_control"
+ROLLBACK
+exit=0
+=== M-05f: audit row for MIGRATION_ROLE_USED and PROVISIONER_NOT_READY ===
+4
+INSERT 0 1
+PROVISIONER_NOT_READY|s21r2_provisioner_bad|{"role": "s21r2_provisioner_bad"}
+MIGRATION_ROLE_USED|s21r2_migrator|{"probe": "m04-migrator"}
+=== M-05g: cleanup probe table ===
+BEGIN
+SET
+SET
+ERROR:  table "m05_probe" does not exist
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+exit=0
+=== M-05c2: corrected DDL transaction commit, then audit as migrator ===
+BEGIN
+DO
+SET
+SET
+CREATE TABLE
+INSERT 0 2
+RESET
+COMMIT
+ddl_exit=0
+--- verify DDL persisted ---
+t|2
+--- audit MIGRATION_ROLE_USED as migrator (own transaction) ---
+BEGIN
+SET
+ id |       action        |     actor      
+----+---------------------+----------------
+  5 | MIGRATION_ROLE_USED | s21r2_migrator
+(1 row)
+
+INSERT 0 1
+RESET
+COMMIT
+audit_exit=0
+--- verify audit row ---
+MIGRATION_ROLE_USED|s21r2_migrator|{"ddl": "CREATE TABLE m05_probe", "chain": "provisioner>migrator>owner"}
+MIGRATION_ROLE_USED|s21r2_migrator|{"probe": "m04-migrator"}
+--- cleanup probe table via chain ---
+BEGIN
+SET
+SET
+DROP TABLE
+RESET
+COMMIT
+cleanup_exit=0
+t

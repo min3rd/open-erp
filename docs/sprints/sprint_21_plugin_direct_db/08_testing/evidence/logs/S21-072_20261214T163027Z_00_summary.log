@@ -1,0 +1,21 @@
+=== S21-072 evidence summary ===
+run_id: S21-072_20261214T163027Z
+git_head: 931df4fdbd8f46582dd3b85e5920e3b513b9a410 (feat/sprint-21-plugin-direct-db)
+logs:
+  docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-072_20261214T163027Z_00_baseline.log
+  docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-072_20261214T163027Z_00_summary.log
+  docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-072_20261214T163027Z_01_grep_string_based.log
+  docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-072_20261214T163027Z_02_typed_query_evidence.log
+  docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-072_20261214T163027Z_03_build_and_poc.log
+  docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-072_20261214T163027Z_04_checksum_rls.log
+
+RESULTS (from real verify/run, no fabrication):
+  mvn -pl attendance,document-template,office-webapp clean verify (no -am): BUILD SUCCESS
+  tests: attendance=123, office-webapp=27, document-template=19 (0 fail/error)
+  live PU PoC: 3/3 PASS (2 tenants x pu interleave, cross=0, DDL denied, restored)
+  string SQL catalog files: 0; createNativeQuery=0; SqlBuilder=0; "table"=0; "operation"=0
+  "columns" hits: JSON/DTO/entity field names only (classified non-data-access)
+  V1.0.1 checksum: 28ef372d... unchanged; no new migration
+  document-template DIRECT parity: 6 rows / 3 ACTIVE, tenant-B=0, unbound=0
+
+END OF EVIDENCE — no secrets logged; no TR/design/rule/POM/proto changed; no commit/push.

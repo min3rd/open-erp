@@ -1,0 +1,9 @@
+# TASK-648 business-path scale harness
+start_utc=2026-12-14T16:18:42+00:00
+baseline=931df4fd + working tree
+path=GET/POST /api/v1/core/sample-records (authenticated, tenant-scoped, PG)
+client=ThreadPoolExecutor + persistent http.client keep-alive (no subprocess/request)
+thresholds=PROPOSED_PENDING_O-R21-05
+[2026-12-14T16:25:24+00:00] PASS    rest.data_callsites.recheck
+  command: bash scripts/qa/s21/s21_grep_evidence.sh /tmp/s21r-grep-manual (Git Bash, HEAD 931df4fd working tree)
+  detail: canonical s21_grep_evidence.sh DATA_CALLSITE_COUNT=0, REVIEW_UNCLASSIFIED_COUNT=0, STRING_BASED_HIT_COUNT=0; logs copied to S21-073_20261214T160920Z_*; prior UNKNOWN in this log was a WSL-bash/Windows-path invocation error, not a scan finding

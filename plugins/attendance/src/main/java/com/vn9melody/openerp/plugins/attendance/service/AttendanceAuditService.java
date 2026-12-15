@@ -1,8 +1,8 @@
 package com.vn9melody.openerp.plugins.attendance.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.attendance.dto.AuditDtos.AuditLogDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,7 +43,7 @@ public class AttendanceAuditService {
         params.put("detail", serializeJson(detail));
         try {
             client.write("attendance.audit.insert",
-                    AttendanceSqlBuilder.buildOrNull("attendance.audit.insert", params, tenantContext), params);
+                    AttendanceTypedQueries.build("attendance.audit.insert", params, tenantContext), params);
         } catch (RuntimeException ignored) {
             // Audit must never break the business action it records.
         }
@@ -71,7 +71,7 @@ public class AttendanceAuditService {
         params.put("size", safeSize);
 
         PluginQueryResult result = client.query("attendance.audit.list",
-                AttendanceSqlBuilder.buildOrNull("attendance.audit.list", params, tenantContext), params);
+                AttendanceTypedQueries.build("attendance.audit.list", params, tenantContext), params);
         List<AuditLogDto> items = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
             items.add(mapRow(row));

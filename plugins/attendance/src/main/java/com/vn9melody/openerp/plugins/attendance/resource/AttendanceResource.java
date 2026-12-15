@@ -4,8 +4,8 @@ import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.api.ListData;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.attendance.api.AttendanceErrorCode;
@@ -13,7 +13,7 @@ import com.vn9melody.openerp.plugins.attendance.dto.AttendanceDtos.*;
 import com.vn9melody.openerp.plugins.attendance.model.LogSource;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceLogService;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceRecordMapper;
-import com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder;
+import com.vn9melody.openerp.plugins.attendance.service.AttendanceTypedQueries;
 import com.vn9melody.openerp.plugins.attendance.service.KioskSecurityService;
 import com.vn9melody.openerp.plugins.attendance.service.PluginDataPager;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -180,7 +180,7 @@ public class AttendanceResource {
         params.put("kiosk_pin_hash", kioskSecurityService.hashPin(pin));
         params.put("kiosk_pin_updated_at", java.time.Instant.now());
         client.write("attendance.employee_ref.set_kiosk_pin",
-                AttendanceSqlBuilder.buildOrNull("attendance.employee_ref.set_kiosk_pin", params, tenantContext),
+                AttendanceTypedQueries.build("attendance.employee_ref.set_kiosk_pin", params, tenantContext),
                 params);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("employee_id", employeeId);
@@ -286,7 +286,7 @@ public class AttendanceResource {
         try {
             Map<String, Object> refParams = Map.of("employee_id", employeeId.toString());
             PluginQueryResult ref = client.query("attendance.employee_ref.get_by_id",
-                    AttendanceSqlBuilder.buildOrNull("attendance.employee_ref.get_by_id", refParams, tenantContext),
+                    AttendanceTypedQueries.build("attendance.employee_ref.get_by_id", refParams, tenantContext),
                     refParams);
             if (!ref.rows().isEmpty()) {
                 employees.put(employeeId, ref.rows().get(0));
@@ -317,7 +317,7 @@ public class AttendanceResource {
         try {
             Map<String, Object> userParams = Map.of("user_id", userId.toString());
             PluginQueryResult res = client.query("attendance.employee_ref.get_by_user_id",
-                    AttendanceSqlBuilder.buildOrNull("attendance.employee_ref.get_by_user_id", userParams, tenantContext),
+                    AttendanceTypedQueries.build("attendance.employee_ref.get_by_user_id", userParams, tenantContext),
                     userParams);
             if (!res.rows().isEmpty()) {
                 Object val = res.rows().get(0).get("employee_id");

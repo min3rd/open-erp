@@ -1,0 +1,95 @@
+
+===== 00. Version and cleanup =====
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+NOTICE:  database "s21r4_audit" does not exist, skipping
+cleanup_previous=YES
+
+===== 01. Create disposable DB/roles and audit table (0.6 baseline: no verifier sequence/policy) =====
+CREATE DATABASE
+setup_done=YES
+baseline_verifier_seq=f
+baseline_verifier_policy_count=0
+
+===== 02. S-23 reproduction A: verifier INSERT without sequence grant =====
+ERROR:  permission denied for sequence plugin_db_audit_id_seq
+BEGIN
+SET
+S23_BEFORE_GRANT_RC=3 (non-zero expected)
+
+===== 03. S-23 reproduction B: sequence granted, verifier RLS policy still missing =====
+ERROR:  new row violates row-level security policy for table "plugin_db_audit"
+BEGIN
+SET
+S23_NO_POLICY_RC=3 (non-zero expected; RLS violation)
+
+===== 04. S-23 fix: verifier audit INSERT/SELECT policy =====
+verifier_policy_count=2
+
+===== 05. S-23 actual: verifier INSERT ... RETURNING id succeeds (action VERIFIER_ROLE_USED) =====
+BEGIN
+SET
+2
+INSERT 0 1
+COMMIT
+S23_AFTER_GRANT_RC=0 (0 expected)
+verifier_row_action=VERIFIER_ROLE_USED
+
+===== 06. S-23 negative: verifier UPDATE/DELETE denied, SELECT allowed =====
+BEGIN
+SET
+ERROR:  permission denied for table plugin_db_audit
+S23_UPDATE_RC=3 (non-zero expected)
+BEGIN
+SET
+ERROR:  permission denied for table plugin_db_audit
+S23_DELETE_RC=3 (non-zero expected)
+BEGIN
+SET
+1
+ROLLBACK
+S23_SELECT_RC=0 (0 expected)
+
+===== 07. S-23 regression: app and migrator inserts unaffected =====
+3
+INSERT 0 1
+S23_APP_INSERT_RC=0 (0 expected)
+BEGIN
+SET
+4
+INSERT 0 1
+COMMIT
+S23_MIGRATOR_INSERT_RC=0 (0 expected)
+
+===== 08. S-23 post-state grants/rows =====
+verifier_seq=true,true
+verifier_table=true,false,false
+audit_rows=3, last_value=4
+actions=VERIFIER_ROLE_USED,ISSUE,MIGRATION_ROLE_USED
+
+===== 09. S-24: catalog first before has_database_privilege; missing DB raises 3D000 =====
+s24_missing_db_catalog=0 (0 => PLUGIN_DB_RESTORE_DRILL_UNAVAILABLE)
+NOTICE:  S24_MISSING_DB_SQLSTATE=3D000 MESSAGE=database "s21r4_missing_db" does not exist
+NOTICE:  S24_CATALOG_FIRST=0 -> PLUGIN_DB_RESTORE_DRILL_UNAVAILABLE (no has_database_privilege call)
+DO
+s24_existing_db_catalog=1
+s24_existing_db_owner=openerp
+s24_prs_has_create=f
+s24_role_not_created_on_missing_db_check=0 (NOLOGIN expected)
+
+===== 10. Cleanup =====
+dev_db=1
+test_db=1
+leftover_audit_db=0
+leftover_audit_roles=0
+
+===== 11. Summary =====
+S23_BEFORE_GRANT_RC=3
+S23_NO_POLICY_RC=3
+S23_AFTER_GRANT_RC=0
+S23_UPDATE_RC=3
+S23_DELETE_RC=3
+S23_SELECT_RC=0
+S23_APP_INSERT_RC=0
+S23_MIGRATOR_INSERT_RC=0
+S24_MISSING_DB_CATALOG=0
+S24_MAPPING=PLUGIN_DB_RESTORE_DRILL_UNAVAILABLE

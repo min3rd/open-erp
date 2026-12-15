@@ -1,0 +1,37 @@
+REV-S21-001 re-review 1.1 — baseline, environment and document/version drift
+Recorded: 2026-12-08 (Asia/Ho_Chi_Minh); review started ~14:32, tests finished ~15:05.
+
+Repository baseline
+- Branch: develop
+- Commit: 86198b68da7e709cc3ff4e999d365e0403bba03c
+- Working tree: Sprint 21 docs M/?? (SOL/ADR/DES/review untracked or modified); no Sprint 21 item/code.
+- PostgreSQL: container openerp-postgres-primary, image postgres:16-alpine, PostgreSQL 16.16.
+- Redis: container openerp-redis, redis:7.2-alpine (not used for the DB proof; Q14 Redis not run).
+- Disposable database: s21_review_r2 (owner openerp); role prefix s21r2_*; tenant A a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1; tenant B b2b2b2b2-2222-4222-8222-b2b2b2b2b2b2.
+- No writes to openerp_dev; no Sprint 20 files changed.
+
+Documents read at review start (SHA-256, mtime, version) and at re-check
+| Document | Start SHA-256 / mtime / version | Current SHA-256 / mtime / version | Drift |
+| :--- | :--- | :--- | :--- |
+| 00_READING_GUIDE.md | 55a658ebf80ce233ee32a48835c303f5b0a5ef64b0ed9cb9c82953d6e44f7915 / 2026-12-08 14:05:40 / 0.7 | 83e8c75c3e08d3a262e813b96d516a28fe535dd305bc80da0f067c8cf5ae5bd8 / 2026-12-08 14:42:12 / 0.8 | CHANGED during review; PM updated status/index; no new design contract; §10.6 preliminary PM review read. |
+| 04_confirmation/01_CONF-S21-001… | d17c92d4687fa8992a6c158048bb0a4f78ce6757d5c186ec95513737d7327c82 / 14:27:48 / 1.1 | same / 14:27:48 / 1.1 | No drift. |
+| 05_solutions/00_HANDOFF-S21-002… | 329654f793ea43e6f665d4facefb4bd9fad6312d78412a47567b53fb8a2343f2 / 14:05:09 / 1.6 | 9e0eee24047ecdc4ffa2aefe632916f2f066c11560fa01654e2cb7a81deaaee2 / 14:37:39 / 1.7 | CHANGED during review (PM records Architect 0.4 delivered); no new design requirement; 1.6 remediation remains. |
+| 05_solutions/01_SOL-S21-001… | 4851943103a845e0d8687b59262d1d2ac130a607254b111e3a1186dda2bf9efc / 14:31:37 / 0.4 | same / 14:31:37 / 0.4 | No drift. |
+| 05_solutions/02_ADR-S21-001… | 197f56dc18255259e5601f7940a955bb122fcd2a5d1c2010f29cb62f0a12db7f / 14:12:46 / 0.4 | same / 14:12:46 / 0.4 | No drift. |
+| 05_solutions/03_ADR-S21-002… | 34b3a7968da8977e2f076bb14426002e32a448df70b7aa3bcc53fd6b56040f75 / 14:31:29 / 0.4 | same / 14:31:29 / 0.4 | No drift. |
+| 05_solutions/04_ADR-S21-003… | 35253d0c5ec3c18813ff45e2b5ceddb62cc59d2330384848a92d26176bb160f3 / 14:15:18 / 0.4 | same / 14:15:18 / 0.4 | No drift. |
+| 06_designs/architecture/01_DES-ARCH… | f487ab64bfa3488b63d78a3da8a1c4ba5e70a68254a1a158a4d4eb01afb42d89 / 14:32:34 / 0.4 | same / 14:32:34 / 0.4 | No drift. |
+| 06_designs/db/01_DES-DB-S21-001… | f42d9b37e0f185efbc7903983d5443be752b8b3cf5b0dd833cd3899b6b6a01f6 / 14:31:55 / 0.4 | 2e1b04c1cbab402963d33697621e95b2ff0303e89d8a25276c19f5d89a6f0d50 / 14:34:23 / 0.4 | CHANGED during review with no version/history bump. Current proof-gate SQL and pg_restore text were re-read: tested sections are still the 0.4 content; drift means no PASS based on the earlier hash. |
+| 06_designs/api/01_DES-API-S21-001… | 18fe3464df51a8f0ba846316e9def8cb509ddf45866d33376d62ed3031779566 / 14:31:04 / 0.4 | same / 14:31:04 / 0.4 | No drift. |
+| 06_designs/ui/01_DES-UI-S21-001… | 214c095f9289927368f4a3719c1fa1d00bb916a154c185b0510e4d236836146e / 14:24:08 / 0.4 | same / 14:24:08 / 0.4 | No drift; N/A. |
+| 09_review/01_REV-S21-001… | 026c7ea90501fbac928bc1101a40e88fbd43130938976a72a009067b76d8936b / 14:16:33 / 1.0 | updated to 1.1 by this review after evidence capture | Historical 1.0 body preserved; this file is the only file intentionally updated by reviewer. |
+
+Documentation consistency observations
+- READ-S21-001 0.8 header says Architect 0.4 delivered/reviewer re-check in progress, but the document table still shows HANDOFF 1.6 and DES 0.3 in places; PM should refresh index rows.
+- HANDOFF 1.7 only records delivery; the M-01…M-05 remediation requirements remain those in 1.6.
+- DES-DB changed after the initial read; no version/history entry explains the change. This is recorded as drift, not as a reviewer-approved 0.4a.
+
+Environment limits
+- PgBouncer container existed but was stopped; it was started for the probe. Its config is transaction pooling with auth_file containing only openerp, so pdb_* auth/session test is Blocked (not PASS). Direct PostgreSQL endpoint was tested.
+- Local socket pg_hba is trust; VALID UNTIL was additionally tested over the scram network path with a temporary client container.
+- No Sprint 21 API/code/migration exists in the working tree; API runtime Not Run.

@@ -1,94 +1,151 @@
 package com.vn9melody.openerp.plugin.sdk.event;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.protobuf.ByteString;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.EventDeliveryEnvelope;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.PluginBusinessEvent;
+import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
-import java.util.LinkedHashMap;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 /**
- * Best-effort publisher to the Core Plugin Event Hub (Sprint 08, ADR-S08-002).
- * Publishing MUST NOT break the business action that produced the event: a
- * failed publish is logged and dropped (the relay retries deliveries, not
- * publishes). Plugins declare their publications in plugin.json.
+ * Typed business-event publisher for plugins (Sprint 21 reopen, TASK-641;
+ * ADR-S21-004 1.4 §4.2 X11; DES-API 1.7 §20.3).
+ *
+ * <p>The former implementation POSTed a free-form JSON body to a Core REST
+ * event endpoint with a service/fanout token — a REST data call-site carrying
+ * business payload, now removed. This publisher builds
+ * a typed {@link EventDeliveryEnvelope} (canonical {@code cross_plugin_v1.proto},
+ * {@code plugin_business_event} oneof) and hands it to a {@link PluginEventTransport}
+ * that publishes to Kafka topic {@code openerp.events} through the transactional
+ * outbox. Tenant/source come from the verified request context, never from a
+ * client-declared header, and every envelope carries a deterministic
+ * {@code event_delivery_id} so the Core inbox deduplicates redelivery.</p>
+ *
+ * <p>Publishing stays best-effort: a missing transport or a publish failure is
+ * logged and dropped, never propagated into the business action. Logs carry
+ * only the event type and delivery id — never the payload (which may contain
+ * PII).</p>
  */
 @ApplicationScoped
 public class PluginEventPublisher {
 
     private static final Logger LOG = Logger.getLogger(PluginEventPublisher.class);
 
+    /**
+     * Transport seam implemented by the plugin runtime's outbox/Kafka adapter.
+     * The SDK owns the typed envelope contract; the runtime owns the broker.
+     */
+    public interface PluginEventTransport {
+        /** @return true when a NEW delivery was accepted; false on duplicate/skip. */
+        boolean publish(EventDeliveryEnvelope envelope, UUID tenantId);
+    }
+
     @Inject
     ObjectMapper objectMapper;
 
-    @ConfigProperty(name = "plugin.core.internal-url", defaultValue = "http://backend-dev:8088")
-    String coreInternalUrl;
+    @Inject
+    TenantContext tenantContext;
 
     @Inject
-    @ConfigProperty(name = "plugin.data.service-token", defaultValue = "")
-    java.util.Optional<String> serviceToken;
-
-    @Inject
-    @ConfigProperty(name = "plugin.fanout.token", defaultValue = "")
-    java.util.Optional<String> fanoutToken;
-
-    @Inject
-    com.vn9melody.openerp.plugin.sdk.runtime.TenantContext tenantContext;
+    Instance<PluginEventTransport> transports;
 
     @ConfigProperty(name = "plugin.key", defaultValue = "")
     String pluginKey;
 
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5))
-            .build();
+    /** Test seam; production resolves the single CDI transport bean. */
+    volatile PluginEventTransport transportOverride;
+
+    public PluginEventPublisher() {
+    }
+
+    public PluginEventPublisher(ObjectMapper objectMapper, TenantContext tenantContext,
+                                String pluginKey) {
+        this.objectMapper = objectMapper;
+        this.tenantContext = tenantContext;
+        this.pluginKey = pluginKey;
+    }
+
+    public void setTransportOverride(PluginEventTransport transportOverride) {
+        this.transportOverride = transportOverride;
+    }
 
     /** Returns true when Core accepted a NEW event; false on duplicate/skip/failure. */
     public boolean publish(String eventType, String entity, String aggregateId,
-            Object payload, String idempotencyKey) {
+                           Object payload, String idempotencyKey) {
         if (eventType == null || eventType.isBlank()) {
             return false;
         }
-        if ((serviceToken == null || serviceToken.isEmpty())
-                && (fanoutToken == null || fanoutToken.isEmpty())) {
-            LOG.debugf("Event %s skipped: no service or fanout token configured", eventType);
-            return false;
-        }
+        EventDeliveryEnvelope envelope;
         try {
-            Map<String, Object> body = new LinkedHashMap<>();
-            body.put("event", eventType);
-            body.put("entity", entity);
-            body.put("aggregate_id", aggregateId == null ? "" : aggregateId);
-            body.put("payload", payload == null ? Map.of() : payload);
-            body.put("idempotency_key", idempotencyKey == null || idempotencyKey.isBlank()
-                    ? UUID.randomUUID().toString()
-                    : idempotencyKey);
-            HttpRequest request = HttpRequest.newBuilder(
-                            URI.create(coreInternalUrl + "/api/v1/internal/plugin-events"))
-                    .timeout(Duration.ofSeconds(5))
-                    .header("Content-Type", "application/json")
-                    .header("X-Plugin-Service-Token", serviceToken.orElse(""))
-                    .header("X-Plugin-Fanout-Token", fanoutToken.orElse(""))
-                    .header("X-Plugin-Key", pluginKey == null ? "" : pluginKey)
-                    .header("X-Tenant-Id", tenantContext.tenantId() == null
-                            ? "" : tenantContext.tenantId().toString())
-                    .POST(HttpRequest.BodyPublishers.ofByteArray(objectMapper.writeValueAsBytes(body)))
-                    .build();
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                return true;
-            }
-            LOG.warnf("Event %s publish rejected (HTTP %d)", eventType, response.statusCode());
-            return false;
+            envelope = envelope(eventType, entity, aggregateId, payload, idempotencyKey);
         } catch (Exception e) {
-            LOG.warnf("Event %s publish failed: %s", eventType, e.getMessage());
+            LOG.warnf("Event %s could not be serialized as a typed envelope: %s",
+                    eventType, e.getMessage());
             return false;
         }
+        PluginEventTransport transport = resolveTransport();
+        if (transport == null) {
+            LOG.debugf("Event %s skipped: no Kafka/outbox transport configured", eventType);
+            return false;
+        }
+        UUID tenantId = tenantContext == null ? null : tenantContext.tenantId();
+        try {
+            return transport.publish(envelope, tenantId);
+        } catch (RuntimeException e) {
+            LOG.warnf("Event %s publish failed delivery_id=%s: %s",
+                    eventType, envelope.getEventDeliveryId(), e.getMessage());
+            return false;
+        }
+    }
+
+    /** Builds the typed oneof envelope; deterministic delivery id = idempotency. */
+    public EventDeliveryEnvelope envelope(String eventType, String entity, String aggregateId,
+                                          Object payload, String idempotencyKey) throws Exception {
+        byte[] typedPayload = objectMapper.writeValueAsBytes(payload == null ? Map.of() : payload);
+        UUID deliveryId = deliveryId(eventType, entity, aggregateId, typedPayload, idempotencyKey);
+        PluginBusinessEvent business = PluginBusinessEvent.newBuilder()
+                .setEventType(eventType)
+                .setEntity(entity == null ? "" : entity)
+                .setAggregateId(aggregateId == null ? "" : aggregateId)
+                .setTypedPayload(ByteString.copyFrom(typedPayload))
+                .build();
+        return EventDeliveryEnvelope.newBuilder()
+                .setEventDeliveryId(deliveryId.toString())
+                .setEvent(eventType)
+                .setSourcePlugin(pluginKey == null ? "" : pluginKey)
+                .setEntity(entity == null ? "" : entity)
+                .setAggregateId(aggregateId == null ? "" : aggregateId)
+                .setPluginBusinessEvent(business)
+                .build();
+    }
+
+    private PluginEventTransport resolveTransport() {
+        if (transportOverride != null) {
+            return transportOverride;
+        }
+        return transports == null || transports.isUnsatisfied() ? null : transports.get();
+    }
+
+    private static UUID deliveryId(String eventType, String entity, String aggregateId,
+                                   byte[] typedPayload, String idempotencyKey) {
+        if (idempotencyKey != null && !idempotencyKey.isBlank()) {
+            String key = idempotencyKey.trim();
+            try {
+                return UUID.fromString(key);
+            } catch (IllegalArgumentException ignored) {
+                return UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8));
+            }
+        }
+        String seed = eventType + "|" + (entity == null ? "" : entity) + "|"
+                + (aggregateId == null ? "" : aggregateId) + "|"
+                + UUID.nameUUIDFromBytes(typedPayload).toString();
+        return UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8));
     }
 }

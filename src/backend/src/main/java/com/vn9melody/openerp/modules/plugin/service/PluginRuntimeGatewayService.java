@@ -93,9 +93,6 @@ public class PluginRuntimeGatewayService {
             defaultValue = "00000000-0000-0000-0000-000000000001")
     String systemTenantId;
 
-    private static final java.util.regex.Pattern PLUGIN_KEY_PATTERN =
-            java.util.regex.Pattern.compile("[a-z0-9][a-z0-9-]{0,39}");
-
     /**
      * Package-private so transport tests can substitute a stub without opening
      * a real socket. Production always uses the configured JDK client.
@@ -224,123 +221,15 @@ public class PluginRuntimeGatewayService {
         }
     }
 
-    /**
-     * Dispatch-only command channel (HANDOFF-S21-026 M-10). Called exclusively
-     * by {@code CrossPluginWriteTargetDispatcher}: it never accepts a caller
-     * identity, never forwards user headers, and mints a short-lived
-     * {@code aud=plugin-dispatch} token bound to one tenant/target/event.
-     */
-    public GatewayResponse forwardInternalCommand(UUID tenantId, String targetPlugin, UUID eventId,
-                                                  String contentType, byte[] body) {
-        if (tenantId == null || targetPlugin == null
-                || !PLUGIN_KEY_PATTERN.matcher(targetPlugin).matches() || eventId == null) {
-            throw new ApiException(400, PluginErrorCode.PLUGIN_RUNTIME_TOKEN_INVALID,
-                    "Tenant, target plugin and event id are required for a dispatch command");
-        }
-        TenantPlugin ledger = tenantPluginRepository.findByTenantAndKey(tenantId, targetPlugin)
-                .orElseThrow(() -> new ApiException(403, PluginErrorCode.PLUGIN_DISABLED_FOR_TENANT,
-                        "Plugin is not enabled for this tenant"));
-        if (ledger.status != TenantPluginStatus.ACTIVE) {
-            throw new ApiException(403, PluginErrorCode.PLUGIN_DISABLED_FOR_TENANT,
-                    "Plugin is not active for this tenant");
-        }
-        if (body != null && body.length > MAX_BODY_BYTES) {
-            throw new ApiException(413, PluginErrorCode.PLUGIN_RUNTIME_REQUEST_TOO_LARGE,
-                    "Request body exceeds the gateway limit");
-        }
-        long ttlSeconds = validateDispatchTokenTtl();
-        String target = baseUrl(ledger) + "/api/v1/" + targetPlugin + "/internal-entity-write";
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(target))
-                .timeout(Duration.ofSeconds(timeoutSeconds))
-                .header("X-Tenant-Id", tenantId.toString())
-                .header("X-Plugin-Service-Token", jwtTokenService.generatePluginDispatchToken(
-                        tenantId, targetPlugin, eventId, Duration.ofSeconds(ttlSeconds)))
-                .header("X-Plugin-Key", targetPlugin);
-        if (contentType != null && !contentType.isBlank()) {
-            builder.header("Content-Type", contentType);
-        }
-        builder.method("POST", body == null
-                ? HttpRequest.BodyPublishers.noBody()
-                : HttpRequest.BodyPublishers.ofByteArray(body));
-        // Deliberately no X-User-* / Authorization: the target must see an
-        // empty user context and only the dispatch token.
-        GlobalOpenTelemetry.get().getPropagators().getTextMapPropagator()
-                .inject(Context.current(), builder, HTTP_REQUEST_SETTER);
-        return execute(builder, tenantId, targetPlugin);
-    }
-
-    /**
-     * D-21 (Sprint 21 hotfix): Core-internal dispatch for the legacy
-     * {@code InternalEntityWriteProxyResource} rollback path (S-30 / T21-08).
-     *
-     * <p>The public {@link #forward} entry point rejects the dispatch-only
-     * {@code /internal/entity-write} path shape ({@code PluginInternalCommandPaths}),
-     * which is correct for browser/plugin callers. The legacy proxy is a
-     * Core-owned dispatch, so this method builds the plugin-scoped target
-     * directly and never runs the public path gate. It still verifies the
-     * tenant/plugin, the ACTIVE tenant ledger and the body limit, and it mints a
-     * short-lived {@code aud=plugin-data} service token for the target. It sends
-     * no user identity headers.</p>
-     */
-    public GatewayResponse forwardLegacyEntityWrite(UUID tenantId, String targetPlugin, byte[] body) {
-        if (tenantId == null || targetPlugin == null
-                || !PLUGIN_KEY_PATTERN.matcher(targetPlugin).matches()) {
-            throw new ApiException(400, PluginErrorCode.PLUGIN_RUNTIME_TOKEN_INVALID,
-                    "Tenant and target plugin are required for a legacy entity write");
-        }
-        TenantPlugin ledger = tenantPluginRepository.findByTenantAndKey(tenantId, targetPlugin)
-                .orElseThrow(() -> new ApiException(403, PluginErrorCode.PLUGIN_DISABLED_FOR_TENANT,
-                        "Plugin is not enabled for this tenant"));
-        if (ledger.status != TenantPluginStatus.ACTIVE) {
-            throw new ApiException(403, PluginErrorCode.PLUGIN_DISABLED_FOR_TENANT,
-                    "Plugin is not active for this tenant");
-        }
-        if (body != null && body.length > MAX_BODY_BYTES) {
-            throw new ApiException(413, PluginErrorCode.PLUGIN_RUNTIME_REQUEST_TOO_LARGE,
-                    "Request body exceeds the gateway limit");
-        }
-        String target = baseUrl(ledger) + "/api/v1/" + targetPlugin + "/internal/entity-write";
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(target))
-                .timeout(Duration.ofSeconds(timeoutSeconds))
-                .header("X-Tenant-Id", tenantId.toString())
-                .header("X-Plugin-Service-Token", jwtTokenService.generatePluginServiceToken(
-                        tenantId, targetPlugin, "TENANT", Duration.ofMinutes(5)))
-                .header("X-Plugin-Key", targetPlugin)
-                .header("Content-Type", "application/json");
-        builder.method("POST", body == null
-                ? HttpRequest.BodyPublishers.noBody()
-                : HttpRequest.BodyPublishers.ofByteArray(body));
-        // Deliberately no X-User-* / Authorization and no public path gate: this
-        // is the Core-owned legacy proxy dispatch, not a user request.
-        GlobalOpenTelemetry.get().getPropagators().getTextMapPropagator()
-                .inject(Context.current(), builder, HTTP_REQUEST_SETTER);
-        return execute(builder, tenantId, targetPlugin);
-    }
-
-    private GatewayResponse execute(HttpRequest.Builder builder, UUID tenantId, String pluginKey) {
-        try {
-            HttpResponse<byte[]> response = httpClient.send(builder.build(),
-                    HttpResponse.BodyHandlers.ofByteArray());
-            String responseType = response.headers().firstValue("Content-Type").orElse(null);
-            java.util.Map<String, String> forwardedHeaders = new java.util.LinkedHashMap<>();
-            for (String headerName : java.util.List.of(
-                    "Content-Disposition", "X-Content-Type-Options", "ETag", "X-Document-Version")) {
-                response.headers().firstValue(headerName)
-                        .filter(v -> !v.isBlank())
-                        .ifPresent(v -> forwardedHeaders.put(headerName, v));
-            }
-            return new GatewayResponse(response.statusCode(), responseType, response.body(),
-                    java.util.Collections.unmodifiableMap(forwardedHeaders));
-        } catch (IOException e) {
-            LOG.warnf("Plugin runtime unreachable for %s/%s: %s", tenantId, pluginKey, e.getMessage());
-            throw new ApiException(503, PluginErrorCode.PLUGIN_RUNTIME_UNAVAILABLE,
-                    "Plugin runtime is unavailable");
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new ApiException(503, PluginErrorCode.PLUGIN_RUNTIME_UNAVAILABLE,
-                    "Plugin runtime request interrupted");
-        }
-    }
+    // TASK-641: the dispatch-only HTTP data channel (the old method minted an
+    // aud=plugin-dispatch token and POSTed to the retired internal entity-write
+    // path) is removed with the REST data plane.
+    // Cross-plugin write dispatch now goes through the typed gRPC contract in
+    // CrossPluginWriteTargetDispatcher (tenant/target/event from verified
+    // metadata, never from a self-declared header); GATEWAY rollback uses gRPC,
+    // not REST. The remaining forward() path is the A5 browser-to-UI reverse
+    // proxy only, and PluginInternalCommandPaths.isForbidden still rejects the
+    // retired internal command path before auth as defense in depth.
 
     private PluginTokenPrincipal verifyPluginToken(String token, String pluginKey) {
         try {

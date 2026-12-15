@@ -1,8 +1,10 @@
 package com.vn9melody.openerp.plugins.form.service;
 
+import com.vn9melody.openerp.plugins.form.repository.FormOperation;
+import com.vn9melody.openerp.plugins.form.repository.FormRepository;
+import com.vn9melody.openerp.plugins.form.repository.TypedPage;
+
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.form.model.FormDefinition;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -45,7 +47,7 @@ public class FormFileService {
     int clamavPort;
 
     @Inject
-    PluginDataClient client;
+    FormRepository repository;
 
     @Inject
     TenantContext context;
@@ -82,7 +84,7 @@ public class FormFileService {
         insertParams.put("content_type", contentType);
         insertParams.put("size_bytes", bytes.length);
         insertParams.put("scan_status", scanStatus);
-        var result = write("form.file.insert", insertParams);
+        var result = write(FormOperation.FORM_FILE_INSERT, insertParams);
         Map<String, Object> row = result.first();
         if ("INFECTED".equals(row.get("scan_status"))) {
             cleanup(storageKey);
@@ -93,19 +95,19 @@ public class FormFileService {
     }
 
     public Map<String, Object> loadFile(UUID fileId) {
-        var rows = query("form.file.get", Map.of("id", fileId)).rows();
+        var rows = query(FormOperation.FORM_FILE_GET, Map.of("id", fileId)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, "FORM_FILE_NOT_FOUND", "File was not found");
         }
         return rows.get(0);
     }
 
-    private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, FormSqlBuilder.build(queryId, params, context.tenantId()), params);
+    private TypedPage<Map<String, Object>> query(FormOperation operation, Map<String, ?> params) {
+        return repository.query(operation, params, context.tenantId());
     }
 
-    private PluginQueryResult write(String queryId, Map<String, ?> params) {
-        return client.write(queryId, FormSqlBuilder.build(queryId, params, context.tenantId()), params);
+    private TypedPage<Map<String, Object>> write(FormOperation operation, Map<String, ?> params) {
+        return new TypedPage<>(repository.write(operation, params, context.tenantId()), 0, 0);
     }
 
     public byte[] readStored(String storageKey) {

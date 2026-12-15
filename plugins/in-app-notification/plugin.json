@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.1",
+  "schema_version": "2.2",
   "database": {
     "access": "DIRECT",
     "schema": "TENANT_PLUGIN",
@@ -54,7 +54,6 @@
   "entities": [
     {
       "name": "Notification",
-      "table": "plg_in_app_notification_notifications",
       "storage_scope": "TENANT",
       "fields": [
         {
@@ -124,7 +123,6 @@
     },
     {
       "name": "NotificationPreference",
-      "table": "plg_in_app_notification_preferences",
       "storage_scope": "TENANT",
       "fields": [
         {
@@ -219,358 +217,6 @@
       "on_delete": "RESTRICT"
     }
   ],
-  "queries": [
-    {
-      "id": "notification.list",
-      "mode": "READ",
-      "operation": "LIST",
-      "entity": "Notification",
-      "tenant_scope": "TENANT",
-      "select": [
-        "id",
-        "recipient_id",
-        "recipient_text",
-        "title",
-        "body",
-        "level",
-        "read_at",
-        "created_at"
-      ],
-      "filters": [
-        {
-          "field": "recipient_id",
-          "op": "EQ",
-          "param": "recipient_id",
-          "required": true
-        }
-      ],
-      "sort": [
-        {
-          "field": "created_at",
-          "direction": "DESC"
-        }
-      ],
-      "maxRows": 100
-    },
-    {
-      "id": "notification.create",
-      "mode": "WRITE",
-      "operation": "INSERT",
-      "entity": "Notification",
-      "tenant_scope": "TENANT",
-      "values": {
-        "recipient_id": {
-          "param": "recipient_id"
-        },
-        "recipient_text": {
-          "param": "recipient_text"
-        },
-        "title": {
-          "param": "title"
-        },
-        "body": {
-          "param": "body",
-          "optional": true,
-          "allow_null": true
-        },
-        "level": {
-          "param": "level",
-          "optional": true
-        },
-        "read_at": {
-          "param": "read_at",
-          "optional": true,
-          "allow_null": true
-        }
-      },
-      "returning": [
-        "id",
-        "recipient_id",
-        "title",
-        "level",
-        "read_at",
-        "created_at"
-      ]
-    },
-    {
-      "id": "notification.read",
-      "mode": "WRITE",
-      "operation": "UPDATE",
-      "entity": "Notification",
-      "tenant_scope": "TENANT",
-      "values": {
-        "read_at": {
-          "param": "read_at"
-        }
-      },
-      "filters": [
-        {
-          "field": "id",
-          "op": "EQ",
-          "param": "id",
-          "required": true
-        },
-        {
-          "field": "recipient_id",
-          "op": "EQ",
-          "param": "recipient_id",
-          "required": true
-        }
-      ],
-      "returning": [
-        "id",
-        "read_at"
-      ]
-    },
-    {
-      "id": "notification.read.all",
-      "mode": "WRITE",
-      "operation": "UPDATE",
-      "entity": "Notification",
-      "tenant_scope": "TENANT",
-      "values": {
-        "read_at": {
-          "param": "read_at"
-        }
-      },
-      "filters": [
-        {
-          "field": "recipient_id",
-          "op": "EQ",
-          "param": "recipient_id",
-          "required": true
-        },
-        {
-          "field": "read_at",
-          "op": "IS_NULL"
-        }
-      ],
-      "returning": [
-        "id"
-      ]
-    },
-    {
-      "id": "preference.get",
-      "mode": "READ",
-      "operation": "LIST",
-      "entity": "NotificationPreference",
-      "tenant_scope": "TENANT",
-      "select": [
-        "id",
-        "user_id",
-        "channel_email",
-        "channel_in_app",
-        "level_min",
-        "updated_at"
-      ],
-      "filters": [
-        {
-          "field": "user_id",
-          "op": "EQ",
-          "param": "user_id",
-          "required": true
-        }
-      ],
-      "maxRows": 1
-    },
-    {
-      "id": "preference.insert",
-      "mode": "WRITE",
-      "operation": "INSERT",
-      "entity": "NotificationPreference",
-      "tenant_scope": "TENANT",
-      "values": {
-        "user_id": {
-          "param": "user_id"
-        },
-        "channel_email": {
-          "param": "channel_email"
-        },
-        "channel_in_app": {
-          "param": "channel_in_app"
-        },
-        "level_min": {
-          "param": "level_min"
-        },
-        "updated_at": {
-          "param": "updated_at"
-        }
-      },
-      "returning": [
-        "id",
-        "user_id",
-        "channel_email",
-        "channel_in_app",
-        "level_min",
-        "updated_at"
-      ]
-    },
-    {
-      "id": "preference.update",
-      "mode": "WRITE",
-      "operation": "UPDATE",
-      "entity": "NotificationPreference",
-      "tenant_scope": "TENANT",
-      "values": {
-        "channel_email": {
-          "param": "channel_email"
-        },
-        "channel_in_app": {
-          "param": "channel_in_app"
-        },
-        "level_min": {
-          "param": "level_min"
-        },
-        "updated_at": {
-          "param": "updated_at"
-        }
-      },
-      "filters": [
-        {
-          "field": "user_id",
-          "op": "EQ",
-          "param": "user_id",
-          "required": true
-        }
-      ],
-      "returning": [
-        "id",
-        "user_id",
-        "channel_email",
-        "channel_in_app",
-        "level_min",
-        "updated_at"
-      ]
-    },
-    {
-      "id": "settings.get",
-      "mode": "READ",
-      "operation": "LIST",
-      "entity": "NotificationPreference",
-      "tenant_scope": "TENANT",
-      "select": [
-        "id",
-        "display_name",
-        "support_email",
-        "channel_email",
-        "channel_in_app",
-        "level_min",
-        "updated_at"
-      ],
-      "filters": [
-        {
-          "field": "scope",
-          "op": "EQ",
-          "param": "scope",
-          "required": true
-        }
-      ],
-      "maxRows": 1
-    },
-    {
-      "id": "settings.insert",
-      "mode": "WRITE",
-      "operation": "INSERT",
-      "entity": "NotificationPreference",
-      "tenant_scope": "TENANT",
-      "values": {
-        "scope": {
-          "param": "scope"
-        },
-        "display_name": {
-          "param": "display_name",
-          "optional": true,
-          "allow_null": true
-        },
-        "support_email": {
-          "param": "support_email",
-          "optional": true,
-          "allow_null": true
-        },
-        "channel_email": {
-          "param": "channel_email",
-          "optional": true,
-          "allow_null": true
-        },
-        "channel_in_app": {
-          "param": "channel_in_app",
-          "optional": true,
-          "allow_null": true
-        },
-        "level_min": {
-          "param": "level_min",
-          "optional": true,
-          "allow_null": true
-        },
-        "updated_at": {
-          "param": "updated_at"
-        }
-      },
-      "returning": [
-        "id",
-        "display_name",
-        "support_email",
-        "channel_email",
-        "channel_in_app",
-        "level_min",
-        "updated_at"
-      ]
-    },
-    {
-      "id": "settings.update",
-      "mode": "WRITE",
-      "operation": "UPDATE",
-      "entity": "NotificationPreference",
-      "tenant_scope": "TENANT",
-      "values": {
-        "display_name": {
-          "param": "display_name",
-          "optional": true,
-          "allow_null": true
-        },
-        "support_email": {
-          "param": "support_email",
-          "optional": true,
-          "allow_null": true
-        },
-        "channel_email": {
-          "param": "channel_email",
-          "optional": true,
-          "allow_null": true
-        },
-        "channel_in_app": {
-          "param": "channel_in_app",
-          "optional": true,
-          "allow_null": true
-        },
-        "level_min": {
-          "param": "level_min",
-          "optional": true,
-          "allow_null": true
-        },
-        "updated_at": {
-          "param": "updated_at"
-        }
-      },
-      "filters": [
-        {
-          "field": "scope",
-          "op": "EQ",
-          "param": "scope",
-          "required": true
-        }
-      ],
-      "returning": [
-        "id",
-        "display_name",
-        "support_email",
-        "channel_email",
-        "channel_in_app",
-        "level_min",
-        "updated_at"
-      ]
-    }
-  ],
   "migrations": [
     {
       "version": "1.0.0",
@@ -653,12 +299,6 @@
       {
         "entity": "Notification",
         "route": "/apps/in-app-notification",
-        "columns": [
-          "title",
-          "level",
-          "read_at",
-          "created_at"
-        ],
         "filters": [
           "level",
           "read_at"
@@ -668,7 +308,13 @@
           "body",
           "level"
         ],
-        "layout": "drawer"
+        "layout": "drawer",
+        "fields": [
+          "title",
+          "level",
+          "read_at",
+          "created_at"
+        ]
       }
     ]
   },

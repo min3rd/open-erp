@@ -1,9 +1,10 @@
 package com.vn9melody.openerp.plugins.catalog.service;
 
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogBatchStatement;
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogResult;
+
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ErrorCode;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogRelationType;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogStatus;
 import com.vn9melody.openerp.plugins.catalog.cache.CatalogCache;
@@ -179,13 +180,13 @@ public class CatalogAdminUnitSeeder {
         List<Map.Entry<String, String>> entries = new ArrayList<>(missing.entrySet());
         for (int start = 0; start < entries.size(); start += CHUNK) {
             int end = Math.min(entries.size(), start + CHUNK);
-            List<PluginDataClient.BatchStatement> statements = new ArrayList<>(end - start);
+            List<CatalogBatchStatement> statements = new ArrayList<>(end - start);
             for (int index = start; index < end; index++) {
                 Map.Entry<String, String> entry = entries.get(index);
-                statements.add(new PluginDataClient.BatchStatement("catalog.item.insert.mirror",
+                statements.add(new CatalogBatchStatement("catalog.item.insert.mirror",
                         itemParams(typeId, entry.getKey(), entry.getValue(), now)));
             }
-            for (PluginQueryResult result : gateway.batch(statements)) {
+            for (CatalogResult result : gateway.batch(statements)) {
                 Map<String, Object> row = result.first();
                 UUID id = uuid(row == null ? null : row.get("id"));
                 String code = row == null ? null : text(row.get("code"));
@@ -199,9 +200,9 @@ public class CatalogAdminUnitSeeder {
     private void insertEdges(List<Map<String, Object>> edges) {
         for (int start = 0; start < edges.size(); start += CHUNK) {
             int end = Math.min(edges.size(), start + CHUNK);
-            List<PluginDataClient.BatchStatement> statements = new ArrayList<>(end - start);
+            List<CatalogBatchStatement> statements = new ArrayList<>(end - start);
             for (int index = start; index < end; index++) {
-                statements.add(new PluginDataClient.BatchStatement("catalog.edge.insert.mirror",
+                statements.add(new CatalogBatchStatement("catalog.edge.insert.mirror",
                         edges.get(index)));
             }
             gateway.batch(statements);

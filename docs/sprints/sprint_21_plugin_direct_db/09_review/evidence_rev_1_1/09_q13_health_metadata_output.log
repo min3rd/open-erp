@@ -1,0 +1,72 @@
+=== Q13-29: health upsert A/B (tenant A must not overwrite B) ===
+BEGIN
+SET
+INSERT 0 1
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+COMMIT
+exit=0
+a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1|attendance|UP|trace-a
+b2b2b2b2-2222-4222-8222-b2b2b2b2b2b2|attendance|DEGRADED|trace-b
+=== Q13-30: health tenant spoof (tenant A GUC writing tenant B -> RLS violation) ===
+BEGIN
+SET
+ERROR:  new row violates row-level security policy for table "plugin_db_health"
+ROLLBACK
+exit=0
+=== Q13-31: stale aggregate is UNKNOWN/DEGRADED (pure SQL aggregation; Core service Not Run) ===
+UPDATE 1
+a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1|UP|t|UNKNOWN
+b2b2b2b2-2222-4222-8222-b2b2b2b2b2b2|DEGRADED|f|DEGRADED
+=== Q13-32: audit metadata rows for backup/restore/health/proof (no secret/PII fields) ===
+BEGIN
+SET
+INSERT 0 4
+COMMIT
+exit=0
+BACKUP_PROOF_CHECK|s21r2_migrator|{"result": "ALLOWED", "backup_id": "b1000000-0000-4000-8000-000000000001"}
+HEALTH_REPORT|s21r2_plugin|{"mode": "DIRECT", "status": "UP"}
+RESTORE_DRILL_SUCCEEDED|s21r2_restore|{"mode": "DRILL", "status": "SUCCEEDED", "restore_run_id": "c2000000-0000-4000-8000-000000000001"}
+BACKUP_VERIFIED|s21r2_verifier|{"status": "VERIFIED", "backup_id": "b1000000-0000-4000-8000-000000000001", "fingerprint": "ok"}
+=== Q13-33: backup metadata has no dump/content column; artifact lives outside DB ===
+id|uuid
+tenant_id|uuid
+plugin_key|character varying
+schema_name|character varying
+scope|character varying
+format|character varying
+compression|character varying
+encryption|character varying
+key_id|character varying
+location_uri|character varying
+backup_role_name|character varying
+role_settings_status|character varying
+role_settings_applied_at|timestamp with time zone
+artifact_sha256|character varying
+manifest_sha256|character varying
+artifact_size_bytes|bigint
+schema_fingerprint|character varying
+table_count|integer
+taken_at|timestamp with time zone
+deadline_at|timestamp with time zone
+retention_until|timestamp with time zone
+status|character varying
+verification_method|character varying
+verified_at|timestamp with time zone
+verified_by|character varying
+restore_tested_at|timestamp with time zone
+restore_test_status|character varying
+created_by|character varying
+created_at|timestamp with time zone
+error_code|character varying
+trace_id|character varying
+9|9|37
+-rw-r--r--    1 root     root          2773 Dec  8 07:52 /tmp/s21r2_employee.dump
+artifact is a file outside PostgreSQL data tables
+=== Q13-34: backup/restore/health tables are not writable by plugin role ===
+ERROR:  permission denied for schema core_meta
+LINE 1: INSERT INTO core_meta.plugin_db_backup (id,tenant_id,plugin_...
+                    ^
+exit=1

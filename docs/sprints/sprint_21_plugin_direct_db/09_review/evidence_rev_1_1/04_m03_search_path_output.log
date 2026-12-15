@@ -1,0 +1,70 @@
+=== M-03a: pdb_* (employee) ===
+--- search_path / current_schemas / public absent ---
+tenant_a1a1a1a_employee, pg_catalog|{tenant_a1a1a1a_employee,pg_catalog}|f
+exit=0
+--- unqualified SELECT ---
+3
+exit=0
+--- unqualified INSERT ---
+INSERT 0 1
+exit=0
+--- unqualified SELECT after insert ---
+4
+exit=0
+=== M-03b: pdb_* (attendance) ===
+--- search_path / current_schemas / public absent ---
+tenant_a1a1a1a_attendance, pg_catalog|{tenant_a1a1a1a_attendance,pg_catalog}|f
+exit=0
+--- unqualified SELECT ---
+1
+exit=0
+--- unqualified INSERT ---
+INSERT 0 1
+exit=0
+=== M-03c: pbk_* (backup, SELECT only) ===
+--- search_path / current_schemas / public absent ---
+tenant_a1a1a1a_employee, pg_catalog|{tenant_a1a1a1a_employee,pg_catalog}|f
+exit=0
+--- unqualified SELECT (expected OK) ---
+4
+exit=0
+--- unqualified INSERT (expected permission denied) ---
+ERROR:  permission denied for table plg_employee_profiles
+exit=1
+--- DDL in target schema (expected permission denied) ---
+ERROR:  permission denied for schema tenant_a1a1a1a_employee
+LINE 1: CREATE TABLE plg_pbk_m03 (id int);
+                     ^
+exit=1
+=== M-03d: prs_* (restore, DDL only in target schema) ===
+--- search_path / current_schemas / public absent ---
+tenant_a1a1a1a_employee, pg_catalog|{tenant_a1a1a1a_employee,pg_catalog}|f
+exit=0
+--- unqualified CREATE TABLE in target schema (expected OK) ---
+CREATE TABLE
+exit=0
+--- unqualified DROP TABLE in target schema (expected OK) ---
+DROP TABLE
+exit=0
+--- CREATE TABLE in other schema (expected permission denied) ---
+ERROR:  permission denied for schema tenant_a1a1a1a_attendance
+LINE 1: CREATE TABLE tenant_a1a1a1a_attendance.prs_m03_wrong (id int...
+                     ^
+exit=1
+--- SET ROLE openerp_migrator from prs_* (expected permission denied) ---
+ERROR:  permission denied to set role "s21r2_migrator"
+exit=1
+=== M-03e: quoted search_path contrast (defect reproduction, not the design value) ===
+--- quoted value / current_schemas / unqualified SELECT (expected relation does not exist) ---
+"tenant_a1a1a1a_employee, pg_catalog"|{pg_catalog}
+ERROR:  relation "plg_employee_profiles" does not exist
+LINE 1: ...th'), current_schemas(true); SELECT count(*) FROM plg_employ...
+                                                             ^
+exit=1
+=== M-03f: role default values from pg_db_role_setting ===
+s21r2_pbk_a_emp_r1|{"search_path=tenant_a1a1a1a_employee, pg_catalog",statement_timeout=0,application_name=openerp-backup:a1a1a1a:employee:r0000001,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+s21r2_pdb_a_att_g1|{"search_path=tenant_a1a1a1a_attendance, pg_catalog",statement_timeout=3000ms,lock_timeout=2000ms,idle_in_transaction_session_timeout=10000ms,application_name=openerp:a1a1a1a:attendance,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+s21r2_pdb_a_emp_g1|{"search_path=tenant_a1a1a1a_employee, pg_catalog",statement_timeout=4000ms,lock_timeout=2500ms,idle_in_transaction_session_timeout=10000ms,application_name=openerp:a1a1a1a:employee:control-set,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+s21r2_pdb_a_emp_g2|{"search_path=tenant_a1a1a1a_employee, pg_catalog",statement_timeout=3000ms,lock_timeout=2000ms,idle_in_transaction_session_timeout=10000ms,application_name=openerp:a1a1a1a:employee:g2,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+s21r2_pdb_b_emp_g1|{"search_path=tenant_b2b2b2b_employee, pg_catalog",statement_timeout=3000ms,lock_timeout=2000ms,idle_in_transaction_session_timeout=10000ms,application_name=openerp:b2b2b2b:employee,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}
+s21r2_prs_a_emp_r1|{"search_path=tenant_a1a1a1a_employee, pg_catalog",statement_timeout=0,application_name=openerp-restore:a1a1a1a:employee:r0000001,log_statement=all,log_parameter_max_length=0,log_min_duration_statement=-1}

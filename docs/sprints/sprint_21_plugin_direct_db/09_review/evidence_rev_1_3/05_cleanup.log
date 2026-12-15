@@ -1,0 +1,41 @@
+===== cleanup 2026-12-08T18:02:21+07:00 =====
+DROP DATABASE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+DROP ROLE
+leftover_db=0
+leftover_role=0
+dev_db=1
+test_db=1
+
+===== final cleanup after M-07/regression 2026-12-08T18:07:19+07:00 =====
+DROP DATABASE
+NOTICE:  database "s21_review_r4" does not exist, skipping
+leftover_db=0
+leftover_role=0
+dev_db=1
+test_db=1
