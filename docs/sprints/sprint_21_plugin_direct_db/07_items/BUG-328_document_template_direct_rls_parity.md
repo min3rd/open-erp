@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | BUG-328 / Bug / Sprint 21 (`sprint_21_plugin_direct_db`) |
-| Severity / trạng thái | **High** / **Resolved (QA TR-S21-001 1.6 PASS 2026-12-14)** — W8 (HANDOFF-S21-038) 2026-12-14 đã thêm migration + test PostgreSQL thật, 16/16 test PASS; chưa QA retest/Pass |
+| Severity / trạng thái | **High** / **Resolved (QA TR-S21-001 1.6 PASS 2026-12-14; giữ qua TR 3.0 / REV 5.0 CLOSED)** — migration V1.0.2 + test PostgreSQL thật 16/16 policy op_plugin_tenant(); fresh install + upgrade parity PASS |
 | Owner / phát hiện | `sdlc-developer` / W5-A local V11 rollout 2026-12-14 (`S21-034_03_w5a_direct_runtime.log`) |
 | Môi trường / baseline | `feat/sprint-21-plugin-direct-db` working tree 2026-12-14; DB drill `openerp_s21v11r2`; 9 plugin runtime DIRECT thật (port 18201–18209); Core HTTP 18188 |
 | Liên quan | TASK-611, TASK-625, AC-S21-13, AC-S21-04; DES-ARCH-S21-001 §17.6; DES-DB-S21-001 §4.1; `plugins/document-template/migrations/V1.0.0__document_template_schema.sql` §5 |

@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-627 / Task / Sprint 21 (`sprint_21_plugin_direct_db`) |
-| Severity / trạng thái | **High** / **Done (QA TR-S21-001 1.6 PASS 2026-12-14; PM DoD REV-S21-002 2.0)** (Developer hoàn tất W1-B: 10 contract views + PII allowlists + `S-37`/`S-38` + `V-DB-627-01..06` PASS trên PostgreSQL 16 thật; chờ QA bước 08 nghiệm thu trên `TR-S21-001`) |
+| Severity / trạng thái | **High** / **Done (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED 2026-12-15)** — 10 contract view + PII allowlist A2; AC-S21-04 Pass (36/36 + 16/16) |
 | Owner/agent / reviewer | `sdlc-developer` (đã triển khai) / `sdlc-qa` |
 | Cập nhật / input version | 2026-12-12 / CONF **1.3** (A2); DES-DB **0.12** §7.4/§7.7; DES-ARCH **0.12** §17; SOL **1.0** §8.4; ADR-S21-001 **0.9**; REV-S21-001 **1.6** (`S-37`, `S-38`); HANDOFF-S21-030 **1.0** (W1-B) |
 | depends_on / blocks / parent | TASK-602/603/604, TASK-625 / TASK-625 T2/T3, AC-S21-04 / FEAT-72 |

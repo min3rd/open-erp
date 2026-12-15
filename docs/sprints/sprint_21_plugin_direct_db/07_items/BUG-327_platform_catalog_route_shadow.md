@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | BUG-327 / Bug / Sprint 21 (`sprint_21_plugin_direct_db`) |
-| Severity / trạng thái | **High** / **Resolved** — developer đã tách route + regression test PASS (HANDOFF-S21-026); **QA retest độc lập 2026-12-09 PASS** (`PlatformCatalogRouteTest` 4/4; catalog + employee mode 200; detail/installations 200; fanout giữ URL; sync route giữ URL tĩnh) — xem §6; TASK-611 runtime 9/9 vẫn Blocked bởi TASK-625/626/627, không phải lỗi route |
+| Severity / trạng thái | **High** / **Resolved (QA retest PASS 2026-12-09; giữ 0 Critical/High qua TR-S21-001 3.0 + REV-S21-002 5.0 CLOSED 2026-12-15)** — route catalog tách đúng + regression test PASS (PlatformCatalogRouteTest 4/4); QA xác nhận |
 | Owner / phát hiện | `sdlc-developer` / PM-ops qua HANDOFF-S21-021 (local V11 runtime) |
 | Môi trường / baseline | `develop` `86198b68` + working tree Sprint 21; bundle V11 build từ source; DB riêng `openerp_s21v11` 11.0.4; HTTP 18088 |
 | Liên quan | TASK-611, AC-S21-13; TASK-617 (catalog platform API); `S21-021_06_mode_rollout.log`; `PlatformCatalogFanoutResource`; `PluginDbPlatformCredentialResource` |

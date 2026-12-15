@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-624 / Task / Sprint 21 (`sprint_21_plugin_direct_db`) |
-| Severity / trạng thái | **Low** / **In Review** (W1-C triển khai xong model/UI `PENDING` + 13 locale i18n + Stable Element ID + `npm run form:ui:build` PASS; chờ PM/reviewer review & QA Dual-Mode Browser Testing) |
+| Severity / trạng thái | **Low** / **Deferred (PM closure reconciliation 2026-12-15)** — model/UI PENDING + 13 locale i18n + Stable ID đã build PASS (HANDOFF-S21-030), nhưng Dual-Mode Browser Testing/QA chưa chạy trong Sprint 21 vì AC-S21-16 N/A (DES-UI 0.9.1, không UI mới); lý do không chặn đóng (Low), owner sdlc-developer/Frontend, đích backlog Sprint 22 |
 | Owner/agent / reviewer | `sdlc-developer` / `sdlc-pm` + QA/reviewer độc lập |
 | Cập nhật / input version | 2026-12-12 / [CONF-S21-001](../04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) **1.3**; [HANDOFF-S21-030](00_HANDOFF-S21-030_stage07_wave1.md) **1.0**; [TASK-621](TASK-621_form_plugin_outbox_producer_target_consumer.md) 0.7; [DES-ARCH](../06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) 0.12 §16.10 #7; [DES-API](../06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md) 1.4 §3.2–3.4 |
 | depends_on / blocks / parent | TASK-621, TASK-622 / không chặn runtime direct / FEAT-74 |

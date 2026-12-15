@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | BUG-326 / Bug / Sprint 21 (`sprint_21_plugin_direct_db`) |
-| Severity / trạng thái | **High** / **Resolved — QA retest PASS 2026-12-09** — phương án 1 đã triển khai và được QA kiểm chứng độc lập trên PostgreSQL/Redis/Kafka thật; còn OBS-05/06 (lệch hợp đồng 401/thứ tự fanout) theo dõi riêng |
+| Severity / trạng thái | **High** / **Resolved (QA retest PASS 2026-12-09; giữ 0 Critical/High qua TR-S21-001 3.0 + REV-S21-002 5.0 CLOSED 2026-12-15)** — phương án 1 đã triển khai và được QA kiểm chứng độc lập trên PostgreSQL/Redis/Kafka thật; OBS-05/06 theo dõi riêng có owner |
 | Owner / phát hiện | `sdlc-developer` (TASK-610) + `sdlc-architect` (mô hình auth) / `sdlc-qa`; PM điều phối hotfix |
 | Môi trường / baseline | `develop` `86198b68` + working tree Sprint 21; PostgreSQL 16.16, Redis 7.2, Kafka 7.6.0; backend test profile `openerp_test` |
 | Liên quan | TASK-610, AC-S21-02, AC-S21-03, AC-S21-12, Q8/Q10; `TR-S21-001` 1.3 TC-S21-13/TC-S21-14; HANDOFF-S21-015 1.0; HANDOFF-S21-017 1.0 (alignment — chưa thấy trong working tree, OBS-05); HANDOFF-S21-018 1.0 |

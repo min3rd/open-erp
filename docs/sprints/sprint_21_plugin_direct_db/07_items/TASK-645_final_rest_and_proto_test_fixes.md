@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-645 / Task / Sprint 21 (mở lại 2026-12-14) |
-| Trạng thái / phiên bản / severity | **To Do 0.1 / High** |
+| Trạng thái / phiên bản / severity | **Done 1.0 / High (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED)** — đóng 3 REST data path còn sót + sửa proto contract test; HANDOFF-S21-064; REST data 0; AC-S21-18 Pass |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` + `sdlc-pm` |
 | Đầu vào | TASK-639 grep evidence (`S21-063_*`) — REST data = 4 dòng/3 nhóm; TASK-644 blocker #1 (proto test FAIL); PM verify real; `ADR-S21-004` 1.4 §4.2.2 map X8/X4/X10; `REV-S21-003` 1.4; AGENTS.md #24 |
 | depends_on / blocks | `TASK-640/641/644`, `TASK-639` / blocks AC-S21-18 zero-REST, QA, DoD |

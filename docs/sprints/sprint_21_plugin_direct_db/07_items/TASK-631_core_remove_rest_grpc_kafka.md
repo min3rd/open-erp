@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-631 / Task / Sprint 21 (mở lại 2026-12-14) |
-| Trạng thái / phiên bản / severity | **To Do 0.1 / High** |
+| Trạng thái / phiên bản / severity | **Done 1.0 / High (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED)** — xoá REST data endpoint Core thay gRPC/Kafka; HANDOFF-S21-045/064/066/075; grep REST data 0, retired 410/404 30/30; AC-S21-13/18 Pass |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` + `sdlc-pm` |
 | Đầu vào | `CONF-S21-001` 1.4 (AC-S21-13/18); `ADR-S21-004` 1.2 §4.2/§4.3/§5.2/§5.3; `DES-API` 1.7 §20.2/§20.3; `DES-ARCH` 0.15 §19.1; `REV-S21-003` 1.2; `EVID-REOPEN-001` 0.1 |
 | depends_on / blocks | `REFACTOR-10` (proto), Design ready PASS / blocks `TASK-639`, QA AC-S21-18 |

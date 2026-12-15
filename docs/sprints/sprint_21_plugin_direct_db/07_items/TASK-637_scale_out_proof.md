@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-637 / Task / Sprint 21 (mở lại 2026-12-14) |
-| Trạng thái / phiên bản / severity | **In Review 0.2 / High** |
+| Trạng thái / phiên bản / severity | **Done 1.0 / High (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED)** — scale-out proof: stateless/pool/Kafka/harness; HANDOFF-S21-051; AC-S21-20 đạt answer-requirement **KHÔNG** (chưa chứng minh scale) kèm evidence/blocker/owner; tiếp nối TASK-648/650/651; không Critical/High mở |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` + `sdlc-pm` |
 | Đầu vào | `CONF-S21-001` 1.4 (AC-S21-20); `ADR-S21-004` 1.2 §8/§8.2.1; `DES-ARCH` 0.15 §19.2; `ANL-S21-002` §6; `EVID-REOPEN-001` 0.1 §6 |
 | depends_on / blocks | `TASK-631/632/633`, tranche A/B/C, Design ready PASS / blocks QA AC-S21-20 |

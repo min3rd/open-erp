@@ -3,7 +3,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TASK-639 / Task / Sprint 21 (mở lại 2026-12-14) |
-| Trạng thái / phiên bản / severity | **To Do 0.1 / High** |
+| Trạng thái / phiên bản / severity | **Done 1.0 / High (QA TR-S21-001 3.0 PASS sign-off 2026-12-15; PM DoD REV-S21-002 5.0 CLOSED)** — grep/scan evidence zero-REST + zero string-based; HANDOFF-S21-063b/077; QA re-run S21-080_* 0/0/0/0/0, entity 85/59/83/0; AC-S21-18/19 Pass |
 | Owner / reviewer | `sdlc-developer` / `sdlc-qa` + `sdlc-pm` |
 | Đầu vào | `CONF-S21-001` 1.4 (AC-S21-18/19); `ADR-S21-004` 1.2 V-S21-81/83 + §4.2.2/§4.3/§5.2/§5.3; `TP-S21-001` 1.1 mục 11; `EVID-REOPEN-001` 0.1 |
 | depends_on / blocks | Tất cả code waves (`REFACTOR-10`, `TASK-631…636`) / blocks QA retest, PM DoD |

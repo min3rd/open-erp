@@ -6,6 +6,14 @@ Tất cả các thay đổi quan trọng trong dự án sẽ được ghi nhận
 
 ## [Unreleased]
 
+### Sprint 21 CLOSED — scope mở lại nghiệm thu & đóng Sprint (2026-12-15)
+
+- **Nguồn đóng:** yêu cầu trực tiếp của người dùng phiên chính 2026-12-15 *"đóng sprint 21 đi nhé"* (chuyển tiếp qua điều phối); PM ghi nhận nghiệm thu và đóng Sprint cho phạm vi `CONF-S21-001` 1.4, không tự ký thay khách hàng.
+- **Gate cuối:** QA `TR-S21-001` **3.0 PASS sign-off** (một TR canonical duy nhất; 19 AC Pass / 0 Fail / 0 Blocked / 1 N-A AC-S21-16; 0 Critical/High; BUG-326…329 Resolved; evidence `S21-080_*`) + PM `REV-S21-002` **5.0 CLOSED** (§8 closure). Baseline `20dbe9d6`; `REV-S21-003` 1.5 PASS; `ADR-S21-004` 1.6.
+- **Item reconciliation:** 68 item file (4 FEAT, 56 TASK, 4 REFACTOR, 4 BUG) cập nhật trạng thái Done/Resolved/Deferred theo TR 3.0 + handoff/evidence; 0 Critical/High mở; `TASK-624` Low Deferred backlog Sprint 22 (owner `sdlc-developer`/Frontend); tạo bổ sung 6 file `TASK-642/647/648/649/650/651` từ reservation + handoff/TR (không đổi ID lịch sử).
+- **Docs 3 bộ:** User Guide Sprint 21 **N/A có lý do** (không UI mới, DES-UI 0.9.1; 24 ảnh lịch sử trong TR canonical); Deployment Guide/runbook + Developer Guide + `create_new_plugin_guide` đồng bộ scope mở lại; `README.md`, Developer Reading Guide, task board, work log cập nhật; `check-docs` 0 error.
+- **Giới hạn ghi rõ:** "auto scale nổi không?" = **KHÔNG** trên host đơn 8-vCPU (4 vòng đo thật; blocker+owner; AC-S21-20 đạt answer-requirement, KHÔNG phải đã scale); B4 service-token **KHÔNG mTLS** (backlog PM/SRE); OBS-01…13/D-16 backlog Sprint 22. Không commit/push/PR/tag/release; PR #171 giữ nguyên.
+
 ### Sprint 21 REWORK COMPLETE — QA TR 3.0 PASS, PM DoD 4.0 PASS, DONE/CLOSED (technical) (2026-12-15)
 
 - **Scope mới (chỉ thị 2026-12-14 đảo Q6/Q7)** hoàn tất option (b): 9/9 plugin dùng `@Entity` + `EntityManager.createQuery`/Panache typed, `createNativeQuery`/SqlBuilder/string table-column = **0**; grep `REST data / string-based / unclassified / exempt / logical-group = 0/0/0/0/0`; live PU PoC V-S21-98/99 (2×2 interleave, JTA search_path, cross-tenant/DDL denial); 241 test typed PASS trên PG thật.
