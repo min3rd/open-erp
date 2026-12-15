@@ -1,0 +1,15 @@
+<div id="inventory-shell" class="flex h-full min-h-0 flex-col bg-surface text-ink">
+  <div id="inventory-topbar" class="flex shrink-0 items-center justify-end border-b border-default px-2 py-1">
+    <app-language-switcher selectId="inventory-language-switcher" />
+  </div>
+  <app-section-nav
+    hostId="inventory-navbar"
+    titleKey="inventory.section.title"
+    variant="bar"
+    [items]="navItems"
+  />
+  <div class="min-h-0 flex-1">
+    <router-outlet />
+  </div>
+  <app-context-menu [panelId]="'inventory-context-menu'" />
+</div>

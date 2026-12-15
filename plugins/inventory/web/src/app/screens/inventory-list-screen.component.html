@@ -1,0 +1,419 @@
+<div [id]="hostId()" class="inventory-embed flex h-full min-h-0 flex-col bg-surface text-ink">
+  <app-inventory-data-view
+    [hostId]="'inventory-' + idPrefix()"
+    [tableId]="tableId()"
+    [config]="config()"
+    [columns]="columns()"
+    [rows]="rows()"
+    [loading]="loading()"
+    [page]="page()"
+    [size]="size()"
+    [totalItems]="totalItems()"
+    [totalPages]="totalPages()"
+    [sortField]="sortField()"
+    [sortDirection]="sortDirection()"
+    [filterValues]="filterValues()"
+    [activeView]="activeView()"
+    [columnOrder]="columnOrder()"
+    [hiddenColumns]="hiddenColumns()"
+    [contextMenuResolver]="contextMenuItems"
+    (filterChange)="onFilterChange($event)"
+    (sortChange)="onSortChange($event)"
+    (pageChange)="onPageChange($event)"
+    (sizeChange)="onSizeChange($event)"
+    (orderChange)="onOrderChange($event)"
+    (hiddenChange)="onHiddenChange($event)"
+    (columnsReset)="onColumnsReset()"
+    (actionClick)="onToolbarAction($event)"
+    (rowActionClick)="onRowAction($event)"
+    (viewChange)="onViewChange($event)"
+    (refresh)="refresh()"
+  />
+
+  @if (blindMode()) {
+    <div
+      [id]="'inventory-' + idPrefix() + '-blind-notice'"
+      class="shrink-0 border-b border-default px-2 py-1 text-[11px] text-muted"
+      [title]="'inventory.stocktake.blind.notice' | translate"
+    >
+      <app-icon name="eye-off" size="xs" [labelKey]="'inventory.stocktake.blind.notice'" />
+      {{ 'inventory.stocktake.blind.notice' | translate }}
+    </div>
+  }
+
+  @if (errorText()) {
+    <div
+      id="inventory-toast-error"
+      class="shrink-0 border border-danger bg-danger/10 px-2 py-1 text-xs text-danger"
+      role="alert"
+    >
+      {{ errorText() }}
+    </div>
+  }
+  @if (successText()) {
+    <div
+      id="inventory-toast-success"
+      class="shrink-0 border border-success bg-success/10 px-2 py-1 text-xs text-success"
+      role="status"
+    >
+      {{ successText() }}
+    </div>
+  }
+
+  <!-- Route-addressable drawer: never a Modal. Stacked with Audit & Lineage. -->
+  <app-drawer
+    [isOpen]="detailOpen()"
+    [panelId]="'inventory-' + idPrefix() + '-drawer-panel'"
+    [title]="config().titleKey | translate"
+    width="w-screen max-w-xl"
+    [zIndex]="50"
+    (close)="closeDrawer()"
+  >
+    @if (detailLoading()) {
+      <app-skeleton [skeletonId]="'inventory-' + idPrefix() + '-skeleton'" variant="block" />
+    }
+
+    @switch (drawerKind()) {
+      @case ('receipt') {
+        <form [id]="'inventory-receipt-detail-form'" class="space-y-1.5" (submit)="$event.preventDefault()">
+          @for (line of detailLines(); track line.id) {
+            <div [id]="'inventory-receipt-line-row-' + line.id" class="grid grid-cols-3 items-center gap-2 border border-default p-1.5 text-xs">
+              <span class="font-mono">{{ line.sku_id }}</span>
+              <span class="text-muted">{{ 'inventory.col.expected_qty' | translate }}: {{ qtyText($any(line).expected_qty) }}</span>
+              <label class="flex items-center gap-1" [for]="'inventory-receipt-input-actual-qty-' + line.id">
+                <span class="hidden sm:inline">{{ 'inventory.col.actual_qty' | translate }}</span>
+                <input
+                  type="number"
+                  [id]="'inventory-receipt-input-actual-qty-' + line.id"
+                  class="min-h-10 w-full border border-default bg-surface px-1 py-0.5 text-xs sm:min-h-0"
+                  [ngModel]="actualQtyValue(line.id)"
+                  (ngModelChange)="setActualQty(line.id, $event)"
+                  [attr.aria-label]="'inventory.col.actual_qty' | translate"
+                />
+              </label>
+            </div>
+          }
+          <div class="flex gap-2">
+            <button
+              type="button"
+              id="inventory-receipt-btn-receive"
+              class="inline-flex min-h-10 items-center border border-default bg-accent px-3 py-1 text-xs text-accent-contrast cursor-pointer"
+              (click)="submitReceipt('COMPLETE_SHORT')"
+            >
+              {{ 'inventory.receipt.btn.receive' | translate }}
+            </button>
+            <button
+              type="button"
+              id="inventory-receipt-btn-backorder"
+              class="inline-flex min-h-10 items-center border border-default bg-surface px-3 py-1 text-xs text-ink cursor-pointer"
+              (click)="submitReceipt('BACKORDER')"
+            >
+              {{ 'inventory.receipt.btn.backorder' | translate }}
+            </button>
+          </div>
+        </form>
+      }
+      @case ('issue') {
+        <div class="space-y-1.5">
+          <label class="flex items-center gap-2 text-xs text-muted" for="inventory-issue-filter-strategy">
+            <span>{{ 'inventory.issue.picking.strategy' | translate }}</span>
+            <select
+              id="inventory-issue-filter-strategy"
+              class="min-h-10 border border-default bg-surface px-1 py-0.5 text-xs text-ink sm:min-h-0"
+              [ngModel]="pickingStrategy()"
+              (ngModelChange)="changeStrategy($event)"
+              [attr.aria-label]="'inventory.issue.picking.strategy' | translate"
+            >
+              <option value="FEFO">FEFO</option>
+              <option value="FIFO">FIFO</option>
+              <option value="SERIAL">{{ 'enum.inventory.tracking_mode.SERIAL' | translate }}</option>
+            </select>
+          </label>
+          @for (line of detailLines(); track line.id) {
+            <div [id]="'inventory-issue-picking-row-' + line.id" class="grid grid-cols-3 items-center gap-2 border border-default p-1.5 text-xs">
+              <span class="font-mono">{{ line.sku_id }}</span>
+              <span class="text-muted">{{ 'inventory.col.qty' | translate }}: {{ qtyText($any(line).qty) }}</span>
+              <input
+                type="number"
+                [id]="'inventory-issue-input-picked-qty-' + line.id"
+                class="min-h-10 w-full border border-default bg-surface px-1 py-0.5 text-xs sm:min-h-0"
+                [ngModel]="actualQtyValue(line.id)"
+                (ngModelChange)="setActualQty(line.id, $event)"
+                [attr.aria-label]="'inventory.col.picked_qty' | translate"
+              />
+            </div>
+          }
+          @for (suggestion of suggestions(); track suggestion.lot_id ?? suggestion.sku_id; let i = $index) {
+            <div [id]="'inventory-issue-suggestion-row-' + i" class="border border-default p-1.5 font-mono text-[11px] text-muted">
+              {{ suggestion.sku_id }} / {{ suggestion.lot_id }} / {{ qtyText(suggestion.suggested_qty) }}
+            </div>
+          }
+          <button
+            type="button"
+            id="inventory-issue-btn-pick"
+            class="inline-flex min-h-10 items-center border border-default bg-accent px-3 py-1 text-xs text-accent-contrast cursor-pointer"
+            (click)="submitPick()"
+          >
+            {{ 'inventory.action.pick' | translate }}
+          </button>
+        </div>
+      }
+      @case ('stocktake') {
+        <div class="space-y-1.5">
+          @if (blindMode()) {
+            <div
+              id="inventory-stocktake-drawer-blind-notice"
+              class="border border-default px-1.5 py-1 text-[11px] text-muted"
+              [title]="'inventory.stocktake.blind.notice' | translate"
+            >
+              {{ 'inventory.stocktake.blind.notice' | translate }}
+            </div>
+          }
+          @for (line of detailLines(); track line.id) {
+            <div [id]="'inventory-stocktake-line-row-' + line.id" class="grid grid-cols-3 items-center gap-2 border border-default p-1.5 text-xs">
+              <span class="font-mono">{{ line.sku_id }}</span>
+              <span class="text-muted">
+                @if (!blindMode()) {
+                  {{ 'inventory.col.system_qty' | translate }}: {{ qtyText($any(line).system_qty) }}
+                }
+              </span>
+              <input
+                type="number"
+                [id]="'inventory-stocktake-count-input-' + line.id"
+                class="min-h-10 w-full border border-default bg-surface px-1 py-0.5 text-xs sm:min-h-0"
+                [ngModel]="countedQtyValue(line.id)"
+                (ngModelChange)="setCountedQty(line.id, $event)"
+                [attr.aria-label]="'inventory.col.counted_qty' | translate"
+              />
+            </div>
+          }
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              id="inventory-stocktake-btn-start"
+              class="inline-flex min-h-10 items-center border border-default bg-surface px-3 py-1 text-xs text-ink cursor-pointer"
+              (click)="startStocktake()"
+            >
+              {{ 'inventory.action.start' | translate }}
+            </button>
+            <button
+              type="button"
+              id="inventory-stocktake-btn-review"
+              class="inline-flex min-h-10 items-center border border-default bg-surface px-3 py-1 text-xs text-ink cursor-pointer"
+              (click)="reviewStocktake()"
+            >
+              {{ 'inventory.action.review' | translate }}
+            </button>
+            <button
+              type="button"
+              id="inventory-stocktake-btn-approve"
+              class="inline-flex min-h-10 items-center border border-default bg-accent px-3 py-1 text-xs text-accent-contrast cursor-pointer"
+              (click)="approveStocktake()"
+            >
+              {{ 'inventory.action.approve' | translate }}
+            </button>
+            <button
+              type="button"
+              id="inventory-stocktake-btn-save-count"
+              class="inline-flex min-h-10 items-center border border-default bg-surface px-3 py-1 text-xs text-ink cursor-pointer"
+              (click)="submitCount()"
+            >
+              {{ 'PLUGIN_ACTION_SAVE' | translate }}
+            </button>
+          </div>
+        </div>
+      }
+      @case ('transfer') {
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button
+            type="button"
+            id="inventory-transfer-btn-dispatch"
+            class="inline-flex min-h-10 items-center border border-default bg-accent px-3 py-1 text-xs text-accent-contrast cursor-pointer"
+            (click)="notImplemented()"
+          >
+            {{ 'inventory.action.dispatch' | translate }}
+          </button>
+          <button
+            type="button"
+            id="inventory-transfer-btn-receive"
+            class="inline-flex min-h-10 items-center border border-default bg-surface px-3 py-1 text-xs text-ink cursor-pointer"
+            (click)="notImplemented()"
+          >
+            {{ 'inventory.action.receive' | translate }}
+          </button>
+        </div>
+      }
+      @case ('warehouse') {
+        <div class="space-y-1.5 text-xs">
+          <label class="block" for="inventory-warehouse-drawer-input-code">
+            <span class="text-muted">{{ 'inventory.col.code' | translate }}</span>
+            <input
+              id="inventory-warehouse-drawer-input-code"
+              type="text"
+              class="mt-0.5 min-h-10 w-full border border-default bg-surface px-1 py-0.5 text-xs sm:min-h-0"
+              [ngModel]="formCode()"
+              (ngModelChange)="formCode.set($event)"
+            />
+          </label>
+          <label class="block" for="inventory-warehouse-drawer-input-name">
+            <span class="text-muted">{{ 'inventory.col.name' | translate }}</span>
+            <input
+              id="inventory-warehouse-drawer-input-name"
+              type="text"
+              class="mt-0.5 min-h-10 w-full border border-default bg-surface px-1 py-0.5 text-xs sm:min-h-0"
+              [ngModel]="formName()"
+              (ngModelChange)="formName.set($event)"
+            />
+          </label>
+          <select
+            id="inventory-warehouse-drawer-input-type"
+            class="min-h-10 w-full border border-default bg-surface px-1 py-0.5 text-xs sm:min-h-0"
+            [ngModel]="formType()"
+            (ngModelChange)="formType.set($event)"
+            [attr.aria-label]="'inventory.col.type' | translate"
+          >
+            <option value="PHYSICAL">{{ 'enum.inventory.warehouse_type.PHYSICAL' | translate }}</option>
+            <option value="QUARANTINE">{{ 'enum.inventory.warehouse_type.QUARANTINE' | translate }}</option>
+            <option value="VIRTUAL_TRANSIT">{{ 'enum.inventory.warehouse_type.VIRTUAL_TRANSIT' | translate }}</option>
+            <option value="CONSIGNMENT">{{ 'enum.inventory.warehouse_type.CONSIGNMENT' | translate }}</option>
+          </select>
+        </div>
+      }
+      @case ('sku') {
+        <div class="space-y-1.5 text-xs">
+          <label class="block" for="inventory-sku-drawer-input-code">
+            <span class="text-muted">{{ 'inventory.col.sku_code' | translate }}</span>
+            <input
+              id="inventory-sku-drawer-input-code"
+              type="text"
+              class="mt-0.5 min-h-10 w-full border border-default bg-surface px-1 py-0.5 text-xs sm:min-h-0"
+              [ngModel]="formCode()"
+              (ngModelChange)="formCode.set($event)"
+            />
+          </label>
+          <label class="block" for="inventory-sku-drawer-input-base-uom">
+            <span class="text-muted">{{ 'inventory.col.base_uom' | translate }}</span>
+            <input
+              id="inventory-sku-drawer-input-base-uom"
+              type="text"
+              class="mt-0.5 min-h-10 w-full border border-default bg-surface px-1 py-0.5 text-xs sm:min-h-0"
+              [ngModel]="formName()"
+              (ngModelChange)="formName.set($event)"
+            />
+          </label>
+          <select
+            id="inventory-sku-drawer-input-tracking"
+            class="min-h-10 w-full border border-default bg-surface px-1 py-0.5 text-xs sm:min-h-0"
+            [ngModel]="formType()"
+            (ngModelChange)="formType.set($event)"
+            [attr.aria-label]="'inventory.sku.tracking.mode' | translate"
+          >
+            <option value="NONE">{{ 'enum.inventory.tracking_mode.NONE' | translate }}</option>
+            <option value="LOT_EXPIRY">{{ 'enum.inventory.tracking_mode.LOT_EXPIRY' | translate }}</option>
+            <option value="SERIAL">{{ 'enum.inventory.tracking_mode.SERIAL' | translate }}</option>
+          </select>
+        </div>
+      }
+      @case ('period') {
+        <div class="space-y-1.5 text-xs">
+          <label class="block" for="inventory-period-input-month">
+            <span class="text-muted">{{ 'inventory.col.month' | translate }}</span>
+            <input
+              id="inventory-period-input-month"
+              type="text"
+              class="mt-0.5 min-h-10 w-full border border-default bg-surface px-1 py-0.5 text-xs sm:min-h-0"
+              [ngModel]="formMonth()"
+              (ngModelChange)="formMonth.set($event)"
+            />
+          </label>
+          <label class="block" for="inventory-period-input-closed-until">
+            <span class="text-muted">{{ 'inventory.col.closed_until' | translate }}</span>
+            <input
+              id="inventory-period-input-closed-until"
+              type="date"
+              class="mt-0.5 min-h-10 w-full border border-default bg-surface px-1 py-0.5 text-xs sm:min-h-0"
+              [ngModel]="formClosedUntil()"
+              (ngModelChange)="formClosedUntil.set($event)"
+            />
+          </label>
+        </div>
+      }
+      @default {
+        <div [id]="'inventory-' + idPrefix() + '-detail-form'" class="space-y-1">
+          @for (field of detailFields(); track field.id) {
+            <div class="grid grid-cols-[8rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+              <span class="text-muted">{{ field.title }}</span>
+              <span class="font-mono text-ink">{{ field.value }}</span>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <div drawer-footer class="flex items-center gap-2">
+      @switch (drawerKind()) {
+        @case ('warehouse') {
+          <button
+            type="button"
+            id="inventory-warehouse-drawer-save"
+            class="inline-flex min-h-10 items-center border border-default bg-accent px-3 py-1 text-xs text-accent-contrast cursor-pointer"
+            (click)="createWarehouse()"
+          >
+            {{ 'PLUGIN_ACTION_SAVE' | translate }}
+          </button>
+        }
+        @case ('sku') {
+          <button
+            type="button"
+            id="inventory-sku-drawer-save"
+            class="inline-flex min-h-10 items-center border border-default bg-accent px-3 py-1 text-xs text-accent-contrast cursor-pointer"
+            (click)="createSku()"
+          >
+            {{ 'PLUGIN_ACTION_SAVE' | translate }}
+          </button>
+        }
+        @case ('period') {
+          <button
+            type="button"
+            id="inventory-period-btn-close"
+            class="inline-flex min-h-10 items-center border border-default bg-accent px-3 py-1 text-xs text-accent-contrast cursor-pointer"
+            (click)="closePeriod()"
+          >
+            {{ 'inventory.action.close' | translate }}
+          </button>
+          <button
+            type="button"
+            id="inventory-period-btn-unlock"
+            class="inline-flex min-h-10 items-center border border-default bg-surface px-3 py-1 text-xs text-ink cursor-pointer"
+            (click)="unlockPeriod()"
+          >
+            {{ 'inventory.action.unlock' | translate }}
+          </button>
+        }
+        @default {
+          <!-- Footer stays layout-only: no bg/border/padding per Drawer Footer Invariant. -->
+        }
+      }
+      <button
+        type="button"
+        [id]="'inventory-' + idPrefix() + '-drawer-close'"
+        class="inline-flex min-h-10 items-center border border-default bg-surface px-3 py-1 text-xs text-ink cursor-pointer"
+        (click)="closeDrawer()"
+      >
+        {{ 'COMMON_CLOSE' | translate }}
+      </button>
+    </div>
+  </app-drawer>
+
+  <app-inventory-audit-drawer
+    [panelId]="'inventory-audit-drawer-panel'"
+    [isOpen]="auditOpen()"
+    [auditTab]="auditTab()"
+    [entityType]="idPrefix()"
+    [entityId]="drawerId()"
+    [readOnly]="readOnly()"
+    (close)="closeAudit()"
+    (tabChange)="changeAuditTab($event)"
+    (error)="showErrorText($event)"
+  />
+</div>

@@ -63,3 +63,36 @@ Khởi tạo bởi migration `V1.0.2__entity_registry.sql`:
 
 - Core IAM (plugin `core-iam`): [CORE_IAM_REGISTRY.md](CORE_IAM_REGISTRY.md) — 7 entity.
 - Super Admin, Cơ cấu tổ chức & Phân quyền (plugin `core-platform` / `core-organization` / `core-iam` / `core`): [SUPERADMIN_RBAC_REGISTRY.md](SUPERADMIN_RBAC_REGISTRY.md) — 13 entity (Sprint 02).
+- Inventory (plugin `inventory`, Sprint 13): 25 entity bên dưới — đăng ký qua `@RegisterEntity(pluginId="inventory", schemaPattern="^tenant_[0-9a-f]{8}_inventory$", repositorySignature=...)`, Core `EntityRegistryService` UPSERT theo `(plugin_id, entity_name)`.
+
+### 4.1. Plugin `inventory` — 25 entity (DES-DB-S13-001 §7)
+
+| Entity | Bảng vật lý | Repository (`@PersistenceUnit("pu-inventory")`) |
+| :--- | :--- | :--- |
+| Warehouse | `warehouses` | WarehouseRepository |
+| WarehouseZone | `warehouse_zones` | WarehouseZoneRepository |
+| WarehouseRack | `warehouse_racks` | WarehouseRackRepository |
+| WarehouseBin | `warehouse_bins` | WarehouseBinRepository |
+| Sku | `skus` | SkuRepository |
+| SkuUom | `sku_uoms` | SkuUomRepository |
+| Lot | `lots` | LotRepository |
+| Serial | `serials` | SerialRepository |
+| StockLedgerEntry | `stock_ledger_entries` | StockLedgerEntryRepository |
+| StockBalance | `stock_balances` | StockBalanceRepository |
+| StockReservation | `stock_reservations` | StockReservationRepository |
+| InventoryVoucher | `inventory_vouchers` | InventoryVoucherRepository |
+| InventoryVoucherLine | `inventory_voucher_lines` | InventoryVoucherLineRepository |
+| QcInspection | `qc_inspections` | QcInspectionRepository |
+| TransferDiscrepancy | `transfer_discrepancies` | TransferDiscrepancyRepository |
+| StocktakeSession | `stocktake_sessions` | StocktakeSessionRepository |
+| StocktakeLine | `stocktake_lines` | StocktakeLineRepository |
+| PeriodLock | `period_locks` | PeriodLockRepository |
+| AvcoCostHistory | `avco_cost_history` | AvcoCostHistoryRepository |
+| InventoryAuditLog | `inventory_audit_logs` | InventoryAuditLogRepository |
+| ApprovalHistory | `approval_history` | ApprovalHistoryRepository |
+| InventoryLineage | `inventory_lineage` | InventoryLineageRepository |
+| InventoryOutbox | `inventory_outbox` | InventoryOutboxRepository |
+| InventoryInbox | `inventory_inbox` | InventoryInboxRepository |
+| InventoryFormSnapshot | `inventory_form_snapshots` | InventoryFormSnapshotRepository |
+
+> Mọi field/column được khai báo trên class entity (`@Column`, `@JdbcTypeCode`, `@Enumerated`), không dùng chuỗi descriptor cho data access. Đọc bảng gốc của plugin khác bị cấm; cross-plugin dùng read-view do Core sở hữu hoặc gRPC/Kafka (ZERO REST dữ liệu).

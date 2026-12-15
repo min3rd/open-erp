@@ -1,0 +1,162 @@
+{
+  "schema_version": "2.2",
+  "database": {
+    "access": "DIRECT",
+    "schema": "TENANT_PLUGIN",
+    "runtime_role": "TENANT_PLUGIN",
+    "contract_version": "1.0",
+    "max_pool_size": 5,
+    "statement_timeout_ms": 3000,
+    "max_rows": 1000,
+    "read_replica": "CONTROLLED"
+  },
+  "cross_plugin_reads": [
+    {
+      "producer": "organization", "contract": "org_branch", "view": "api_org_branch_v", "version": "1.0",
+      "purpose": "warehouse_branch_binding", "data_classification": "INTERNAL",
+      "fields": ["id", "tenant_id", "code", "name", "parent_id"]
+    },
+    {
+      "producer": "catalog", "contract": "catalog_item", "view": "api_catalog_item_v", "version": "1.0",
+      "purpose": "sku_catalog_resolution", "data_classification": "INTERNAL",
+      "fields": ["id", "tenant_id", "type_id", "code", "name", "name_en", "attributes", "status"]
+    },
+    {
+      "producer": "catalog", "contract": "catalog_type", "view": "api_catalog_type_v", "version": "1.0",
+      "purpose": "uom_and_reason_resolution", "data_classification": "INTERNAL",
+      "fields": ["id", "tenant_id", "code", "name_key", "hierarchy_mode", "status"]
+    },
+    {
+      "producer": "employee", "contract": "employee_profile", "view": "api_employee_profile_v", "version": "1.0",
+      "purpose": "internal_issue_employee_validation", "data_classification": "INTERNAL",
+      "fields": ["id", "tenant_id", "code", "full_name", "status"]
+    },
+    {
+      "producer": "workflow", "contract": "workflow_instance", "view": "api_workflow_instance_v", "version": "1.0",
+      "purpose": "approval_status_read", "data_classification": "INTERNAL",
+      "fields": ["id", "tenant_id", "definition_key", "business_key", "status"]
+    },
+    {
+      "producer": "form", "contract": "form_response", "view": "api_form_response_v", "version": "1.0",
+      "purpose": "dynamic_form_snapshot", "data_classification": "INTERNAL",
+      "fields": ["id", "tenant_id", "form_key", "form_version", "data"]
+    }
+  ],
+  "cross_plugin_writes": [],
+  "kafka_events": {
+    "publishes": [
+      "inventory.reservation.created", "inventory.reservation.released", "inventory.voucher.posted",
+      "inventory.voucher.reversed", "inventory.transfer.in_transit", "inventory.period.closed",
+      "inventory.low_stock", "inventory.lot_near_expiry", "inventory.transit_stale"
+    ],
+    "subscribes": ["workflow.instance.completed"]
+  },
+  "id": "inventory",
+  "name": "Quản lý kho, xuất nhập & tồn kho",
+  "description": "Plugin độc lập Sprint 13: master kho/SKU/Lot/Serial, sổ cái bất biến, tồn 5 chỉ số, giữ hàng, nhập/xuất/chuyển/kiểm kê, AVCO, khóa kỳ, audit 4 tầng. Không REST mang dữ liệu liên plugin.",
+  "version": "1.0.0",
+  "author": "Open-ERP Core Team",
+  "core_version_compatibility": ">=1.0.0 <2.0.0",
+  "packaging": "image",
+  "migration_policy": "COMPATIBLE",
+  "rollback_strategy": "SNAPSHOT_RESTORE",
+  "template_version": "2.0.0",
+  "dependencies": [],
+  "platforms": {
+    "desktop": {
+      "supported": true,
+      "features": [
+        "warehouse_bin_admin", "sku_uom_admin", "stock_balance_view", "receipt_qc_backorder",
+        "reservation_issue_picking", "transfer_two_step", "stocktake_blind", "stock_card_xnt",
+        "period_lock", "audit_lineage"
+      ]
+    },
+    "mobile": {
+      "supported": true,
+      "features": ["stock_scan_lookup", "receiving_count", "picking_scan", "transfer_receive", "blind_cycle_count"]
+    }
+  },
+  "permissions": [
+    { "code": "inventory:warehouse:read", "name": "Xem kho và vị trí" },
+    { "code": "inventory:warehouse:manage", "name": "Quản lý kho, Zone/Rack/Bin" },
+    { "code": "inventory:sku:read", "name": "Xem hàng hóa, lô, serial" },
+    { "code": "inventory:sku:manage", "name": "Quản lý hàng hóa và UoM" },
+    { "code": "inventory:stock:read", "name": "Xem tồn kho và báo cáo" },
+    { "code": "inventory:stock:write", "name": "Ghi sổ tồn kho" },
+    { "code": "inventory:reservation:manage", "name": "Giữ hàng và giải phóng" },
+    { "code": "inventory:voucher:read", "name": "Xem chứng từ kho" },
+    { "code": "inventory:voucher:manage", "name": "Lập chứng từ kho" },
+    { "code": "inventory:voucher:post", "name": "Ghi sổ chứng từ kho" },
+    { "code": "inventory:voucher:approve", "name": "Duyệt/đảo chứng từ kho" },
+    { "code": "inventory:stocktake:manage", "name": "Kiểm kê và chốt bù trừ" },
+    { "code": "inventory:period:manage", "name": "Khóa/mở kỳ kho" },
+    { "code": "inventory:cost:view", "name": "Xem giá vốn và thành tiền" },
+    { "code": "inventory:audit:read", "name": "Xem lịch sử duyệt và truy vết" },
+    { "code": "inventory:config:manage", "name": "Cấu hình chính sách kho" }
+  ],
+  "entities": [
+    { "name": "Warehouse", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","branch_id","code","name","warehouse_type","bin_mode","is_active"] },
+    { "name": "WarehouseZone", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","warehouse_id","code","sort_order"] },
+    { "name": "WarehouseRack", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","warehouse_id","zone_id","code"] },
+    { "name": "WarehouseBin", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","warehouse_id","zone_id","rack_id","code","is_frozen","is_default"] },
+    { "name": "Sku", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","sku_code","tracking_mode","base_uom_id","min_qty","max_qty","safety_stock"] },
+    { "name": "SkuUom", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","sku_id","uom_id","conversion_factor","is_base"] },
+    { "name": "Lot", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","sku_id","lot_no","expiry_date","qc_status","unit_cost"] },
+    { "name": "Serial", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","sku_id","serial_no","status","current_warehouse_id"] },
+    { "name": "StockLedgerEntry", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","sku_id","qty_delta","posting_at","voucher_id","movement_type"] },
+    { "name": "StockBalance", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","warehouse_id","sku_id","lot_id","on_hand_qty","reserved_qty","available_qty","in_transit_qty","incoming_qty"] },
+    { "name": "StockReservation", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","status","reference_type","reference_id","hold_expires_at"] },
+    { "name": "InventoryVoucher", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","voucher_no","voucher_type","status","posting_at"] },
+    { "name": "InventoryVoucherLine", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","voucher_id","sku_id","base_qty"] },
+    { "name": "QcInspection", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","voucher_id","result","pass_qty","fail_qty"] },
+    { "name": "TransferDiscrepancy", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","voucher_id","discrepancy_qty","resolution_status"] },
+    { "name": "StocktakeSession", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","session_no","blind_count","status"] },
+    { "name": "StocktakeLine", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","session_id","counted_qty","variance_qty"] },
+    { "name": "PeriodLock", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","period_month","closed_until"] },
+    { "name": "AvcoCostHistory", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","sku_id","avco_after","movement_at"] },
+    { "name": "InventoryAuditLog", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","entity_type","before_data","after_data"] },
+    { "name": "ApprovalHistory", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","target_id","decision","actor_id"] },
+    { "name": "InventoryLineage", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","from_id","to_id","ledger_id"] },
+    { "name": "InventoryOutbox", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","event_id","event_type","payload"] },
+    { "name": "InventoryInbox", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","event_id","idempotency_key"] },
+    { "name": "InventoryFormSnapshot", "storage": "postgres", "storage_scope": "TENANT", "public_fields": ["id","tenant_id","form_key","form_version"] }
+  ],
+  "ui_manifest": {
+    "contract_version": "1.0",
+    "screens": [
+      {
+        "route": "/apps/inventory",
+        "title_key": "inventory.section.title",
+        "permission": "inventory:stock:read",
+        "render_mode": "WEB_COMPONENT",
+        "entry": "/plugins-runtime/inventory/main.js",
+        "tag_name": "op-inventory-app",
+        "order": 160,
+        "platforms": ["desktop", "mobile"]
+      },
+      {
+        "route": "/apps/inventory/m",
+        "title_key": "inventory.section.title",
+        "permission": "inventory:stock:read",
+        "render_mode": "WEB_COMPONENT",
+        "entry": "/plugins-runtime/inventory/main.js",
+        "tag_name": "op-inventory-app",
+        "order": 161,
+        "platforms": ["mobile"]
+      }
+    ],
+    "contributions": [],
+    "slots": []
+  },
+  "distribution": { "type": "IMAGE_REGISTRY", "registry_url": "", "repository": "open-erp/inventory", "tag": "1.0.0" },
+  "websockets": [],
+  "migrations": [
+    { "version": "1.0.0", "file": "V1.0.0__inventory_master_schema.sql", "rollback_file": "V1.0.0__inventory_master_schema.down.sql", "checksum": "sha256:d8c0154ab58caa721a009fdeb26dc5bd6bb21d56be1ed65586986c19250af0c3", "destructive": false, "requires_backup": false, "description": "inventory master schema" },
+    { "version": "1.0.1", "file": "V1.0.1__inventory_ledger_balance.sql", "rollback_file": "V1.0.1__inventory_ledger_balance.down.sql", "checksum": "sha256:41e76927771961df991e3484a7407e3a7f2eabbe712ca6130eaa14bc60c1d436", "destructive": false, "requires_backup": false, "description": "ledger, balance, reservation, period, AVCO" },
+    { "version": "1.0.2", "file": "V1.0.2__inventory_vouchers.sql", "rollback_file": "V1.0.2__inventory_vouchers.down.sql", "checksum": "sha256:e4a0df4291e051ee2b95666a46087086b0e4d084374688a3c3cd9681e6b06c48", "destructive": false, "requires_backup": false, "description": "vouchers, QC, discrepancy, stocktake" },
+    { "version": "1.0.3", "file": "V1.0.3__inventory_audit_integration.sql", "rollback_file": "V1.0.3__inventory_audit_integration.down.sql", "checksum": "sha256:79c7e11eb984efa7070a1d1b3f82ed689652b23d5a33bd099497abfbc8994700", "destructive": false, "requires_backup": false, "description": "4-tier audit, outbox/inbox, form snapshot" },
+    { "version": "1.0.4", "file": "V1.0.4__inventory_rls_immutability.sql", "rollback_file": "V1.0.4__inventory_rls_immutability.down.sql", "checksum": "sha256:5bb78fd56c58792628ca79e43174dd594016dc23772e1a9cc5e22e84ff5c3ab9", "destructive": false, "requires_backup": false, "description": "RLS policies and immutability triggers" },
+    { "version": "1.0.5", "file": "V1.0.5__inventory_seed.sql", "rollback_file": "V1.0.5__inventory_seed.down.sql", "checksum": "sha256:025ac4d3d8f3258c5a3c255619d3a82417025305e1a9d752552b72b26c45a4d1", "destructive": false, "requires_backup": false, "description": "seed baseline (no static tenant data)" },
+    { "version": "1.0.6", "file": "V1.0.6__inventory_read_contracts.sql", "rollback_file": "V1.0.6__inventory_read_contracts.down.sql", "checksum": "sha256:b1a83c5f29ec510a0034f8e4d6c2362f4263b9ddaca1d594834bc0a158b819a7", "destructive": false, "requires_backup": false, "description": "read-contract views" }
+  ]
+}

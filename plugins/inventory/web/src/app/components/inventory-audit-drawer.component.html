@@ -1,0 +1,91 @@
+<app-drawer
+  [isOpen]="isOpen()"
+  [panelId]="panelId()"
+  [title]="'inventory.audit.title' | translate"
+  width="w-screen max-w-2xl"
+  [zIndex]="60"
+  (close)="close.emit()"
+>
+  <div [id]="idPrefix() + '-tabs'" class="flex gap-1 border-b border-default pb-1">
+    <button
+      type="button"
+      [id]="idPrefix() + '-tab-approval'"
+      class="min-h-10 border px-2 py-0.5 text-xs cursor-pointer sm:min-h-0"
+      [class.border-accent]="auditTab() === 'approval'"
+      [class.text-accent]="auditTab() === 'approval'"
+      [class.border-default]="auditTab() !== 'approval'"
+      (click)="tabChange.emit('approval')"
+    >
+      {{ 'inventory.audit.tab.approval' | translate }}
+    </button>
+    <button
+      type="button"
+      [id]="idPrefix() + '-tab-diff'"
+      class="min-h-10 border px-2 py-0.5 text-xs cursor-pointer sm:min-h-0"
+      [class.border-accent]="auditTab() === 'diff'"
+      [class.text-accent]="auditTab() === 'diff'"
+      [class.border-default]="auditTab() !== 'diff'"
+      (click)="tabChange.emit('diff')"
+    >
+      {{ 'inventory.audit.tab.diff' | translate }}
+    </button>
+    <button
+      type="button"
+      [id]="idPrefix() + '-tab-lineage'"
+      class="min-h-10 border px-2 py-0.5 text-xs cursor-pointer sm:min-h-0"
+      [class.border-accent]="auditTab() === 'lineage'"
+      [class.text-accent]="auditTab() === 'lineage'"
+      [class.border-default]="auditTab() !== 'lineage'"
+      (click)="tabChange.emit('lineage')"
+    >
+      {{ 'inventory.audit.tab.lineage' | translate }}
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div [id]="idPrefix() + '-skeleton'" class="space-y-1 text-xs text-muted">
+      {{ 'COMMON_LOADING' | translate }}
+    </div>
+  } @else if (!events().length) {
+    <div [id]="idPrefix() + '-empty'" class="py-4 text-center text-xs text-muted">
+      {{ 'COMMON_NO_DATA' | translate }}
+    </div>
+  } @else {
+    <div class="space-y-1.5">
+      @for (event of events(); track event.event_id) {
+        <div
+          [id]="idPrefix() + '-timeline-' + event.event_id"
+          class="border border-default bg-surface p-1.5 text-xs text-ink"
+        >
+          <div class="flex items-center justify-between gap-2 font-medium">
+            <span>{{ eventText(event) }}</span>
+            <span class="font-mono text-[10px] text-muted">{{ date(event.created_at) }}</span>
+          </div>
+          @if (auditTab() === 'diff' && event.field) {
+            <div class="mt-1 grid grid-cols-2 gap-1 text-[11px]">
+              <span class="font-mono text-muted">{{ event.before_value }}</span>
+              <span class="font-mono text-ink">{{ event.after_value }}</span>
+            </div>
+          }
+          @if (auditTab() === 'lineage' && event.lineage) {
+            <div class="mt-1 font-mono text-[11px] text-muted">{{ event.lineage }}</div>
+          }
+          @if (auditTab() === 'approval' && event.actor) {
+            <div class="mt-1 text-[11px] text-muted">{{ event.actor }}</div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <div drawer-footer class="flex items-center gap-2">
+    <button
+      type="button"
+      [id]="idPrefix() + '-close'"
+      class="inline-flex min-h-10 items-center border border-default bg-surface px-3 py-1 text-xs text-ink cursor-pointer hover:bg-surface-muted"
+      (click)="close.emit()"
+    >
+      {{ 'COMMON_CLOSE' | translate }}
+    </button>
+  </div>
+</app-drawer>

@@ -1,0 +1,311 @@
+package com.vn9melody.openerp.plugins.inventory.api;
+
+import com.fasterxml.jackson.annotation.JsonValue;
+
+/** DES-API-S13-001 §7 — every payload key is an enum constant (no string literal). */
+public enum InventoryResponseKey {
+    ID("id"),
+    TENANT_ID("tenant_id"),
+    WAREHOUSE_ID("warehouse_id"),
+    BIN_ID("bin_id"),
+    SKU_ID("sku_id"),
+    LOT_ID("lot_id"),
+    SERIAL_NO("serial_no"),
+    STATUS("status"),
+    VOUCHER_NO("voucher_no"),
+    VOUCHER_TYPE("voucher_type"),
+    POSTING_AT("posting_at"),
+    ON_HAND_QTY("on_hand_qty"),
+    RESERVED_QTY("reserved_qty"),
+    AVAILABLE_QTY("available_qty"),
+    IN_TRANSIT_QTY("in_transit_qty"),
+    INCOMING_QTY("incoming_qty"),
+    UNIT_COST("unit_cost"),
+    STOCK_VALUE("stock_value"),
+    QTY_REQUESTED("qty_requested"),
+    QTY_RELEASED("qty_released"),
+    QTY_CONSUMED("qty_consumed"),
+    HOLD_EXPIRES_AT("hold_expires_at"),
+    REFERENCE_TYPE("reference_type"),
+    REFERENCE_CODE("reference_code"),
+    REFERENCE_ID("reference_id"),
+    FORM_VERSION("form_version"),
+    CUSTOM_FIELDS_DATA("custom_fields_data"),
+    EVENT_ID("event_id"),
+    IDEMPOTENCY_KEY("idempotency_key"),
+    CODE("code"),
+    NAME("name"),
+    QTY("qty"),
+    SKU_CODE("sku_code"),
+    TRACKING_MODE("tracking_mode"),
+    BASE_UOM_ID("base_uom_id"),
+    CONVERSION_FACTOR("conversion_factor"),
+    UOM_ID("uom_id"),
+    UOM_CODE("uom_code"),
+    IS_BASE("is_base"),
+    EXPIRY_DATE("expiry_date"),
+    LOT_NO("lot_no"),
+    QC_STATUS("qc_status"),
+    SERIAL_IDS("serial_ids"),
+    VARIANCE_QTY("variance_qty"),
+    SYSTEM_QTY("system_qty"),
+    COUNTED_QTY("counted_qty"),
+    SUGGESTED_QTY("suggested_qty"),
+    RESERVATION_NO("reservation_no"),
+    RESERVATION_ID("reservation_id"),
+    VOUCHER_ID("voucher_id"),
+    LINE_ID("line_id"),
+    ACTUAL_QTY("actual_qty"),
+    EXPECTED_QTY("expected_qty"),
+    RECEIVED_QTY("received_qty"),
+    DAMAGED_QTY("damaged_qty"),
+    DISCREPANCY_QTY("discrepancy_qty"),
+    SESSION_ID("session_id"),
+    SESSION_NO("session_no"),
+    BLIND_COUNT("blind_count"),
+    PERIOD_MONTH("period_month"),
+    CLOSED_UNTIL("closed_until"),
+    CLOSED_BY("closed_by"),
+    REASON("reason"),
+    CHECKER_USER_ID("checker_user_id"),
+    ACTOR_ID("actor_id"),
+    MAKER_ID("maker_id"),
+    ACTION("action"),
+    AVAILABLE("available"),
+    REQUESTED("requested"),
+    LAG_MS("lag_ms"),
+    THRESHOLD_MS("threshold_ms"),
+    RETRY_AFTER("retry_after"),
+    PERMISSION("permission"),
+    PLUGIN("plugin"),
+    ENTITY_TYPE("entity_type"),
+    ENTITY_ID("entity_id"),
+    BEFORE_DATA("before_data"),
+    AFTER_DATA("after_data"),
+    FROM_TYPE("from_type"),
+    TO_TYPE("to_type"),
+    FROM_ID("from_id"),
+    TO_ID("to_id"),
+    LEDGER_ID("ledger_id"),
+    ITEMS("items"),
+    PAGE("page"),
+    SIZE("size"),
+    TOTAL_ITEMS("total_items"),
+    TOTAL_PAGES("total_pages"),
+    LINEAGE_HASH("lineage_hash"),
+    REVERSAL_OF_ID("reversal_of_id"),
+    BARCODE("barcode"),
+    MIN_QTY("min_qty"),
+    MAX_QTY("max_qty"),
+    SAFETY_STOCK("safety_stock"),
+    BRANCH_ID("branch_id"),
+    WAREHOUSE_TYPE("warehouse_type"),
+    BIN_MODE("bin_mode"),
+    IS_FROZEN("is_frozen"),
+    IS_DEFAULT("is_default"),
+    IS_ACTIVE("is_active"),
+    COST_STATUS("cost_status"),
+    MOVEMENT_TYPE("movement_type"),
+    QTY_BEFORE("qty_before"),
+    COST_BEFORE("cost_before"),
+    QTY_DELTA("qty_delta"),
+    COST_IN("cost_in"),
+    AVCO_AFTER("avco_after"),
+    VALUE_AFTER("value_after"),
+    THRESHOLD("threshold"),
+    FIELD("field"),
+    OPERATION("operation"),
+    RESULT("result"),
+    INSPECTOR_ID("inspector_id"),
+    PASS_QTY("pass_qty"),
+    FAIL_QTY("fail_qty"),
+    DETECTED_AT("detected_at"),
+    EMPLOYEE_ID("employee_id"),
+    DEPARTMENT_ID("department_id"),
+    MODE("mode"),
+    DIRECTION("direction"),
+    STRATEGY("strategy"),
+    DOCUMENT_TYPE("document_type"),
+    FORMAT("format"),
+    ALLOW_NEGATIVE_STOCK_NAME("allow_negative_stock"),
+    REQUIRE_QC_NAME("require_qc"),
+    SORT_ORDER_NAME("sort_order"),
+    ZONE_ID_NAME("zone_id"),
+    OPENING_QTY_NAME("opening_qty"),
+    RECEIVED_QTY_NAME("received_qty"),
+    ISSUED_QTY_NAME("issued_qty"),
+    CLOSING_QTY_NAME("closing_qty"),
+    BUCKET_NAME("bucket"),
+    BASE_QTY_NAME("base_qty"),
+    SNAPSHOT_AT_NAME("snapshot_at"),
+    COSTING_METHOD_NAME("costing_method"),
+    ALLOW_NEGATIVE_DEFAULT_NAME("allow_negative_default"),
+    REQUIRE_QC_DEFAULT_NAME("require_qc_default"),
+    NEAR_EXPIRY_DAYS_NAME("near_expiry_days"),
+    STALE_TRANSIT_DAYS_NAME("stale_transit_days"),
+    SCOPE_NAME("scope"),
+    FROM_NAME("from"),
+    MAX_ROWS_NAME("max_rows");
+
+    /** Compile-time constants for @JsonProperty (annotation requires constants). */
+    public interface Json {
+        String ID = "id";
+        String TENANT_ID = "tenant_id";
+        String WAREHOUSE_ID = "warehouse_id";
+        String BIN_ID = "bin_id";
+        String SKU_ID = "sku_id";
+        String LOT_ID = "lot_id";
+        String SERIAL_NO = "serial_no";
+        String STATUS = "status";
+        String VOUCHER_NO = "voucher_no";
+        String VOUCHER_TYPE = "voucher_type";
+        String POSTING_AT = "posting_at";
+        String ON_HAND_QTY = "on_hand_qty";
+        String RESERVED_QTY = "reserved_qty";
+        String AVAILABLE_QTY = "available_qty";
+        String IN_TRANSIT_QTY = "in_transit_qty";
+        String INCOMING_QTY = "incoming_qty";
+        String UNIT_COST = "unit_cost";
+        String STOCK_VALUE = "stock_value";
+        String QTY_REQUESTED = "qty_requested";
+        String QTY_RELEASED = "qty_released";
+        String QTY_CONSUMED = "qty_consumed";
+        String HOLD_EXPIRES_AT = "hold_expires_at";
+        String REFERENCE_TYPE = "reference_type";
+        String REFERENCE_CODE = "reference_code";
+        String REFERENCE_ID = "reference_id";
+        String FORM_VERSION = "form_version";
+        String CUSTOM_FIELDS_DATA = "custom_fields_data";
+        String EVENT_ID = "event_id";
+        String IDEMPOTENCY_KEY = "idempotency_key";
+        String CODE = "code";
+        String NAME = "name";
+        String QTY = "qty";
+        String SKU_CODE = "sku_code";
+        String TRACKING_MODE = "tracking_mode";
+        String BASE_UOM_ID = "base_uom_id";
+        String CONVERSION_FACTOR = "conversion_factor";
+        String UOM_ID = "uom_id";
+        String UOM_CODE = "uom_code";
+        String IS_BASE = "is_base";
+        String EXPIRY_DATE = "expiry_date";
+        String LOT_NO = "lot_no";
+        String QC_STATUS = "qc_status";
+        String SERIAL_IDS = "serial_ids";
+        String VARIANCE_QTY = "variance_qty";
+        String SYSTEM_QTY = "system_qty";
+        String COUNTED_QTY = "counted_qty";
+        String SUGGESTED_QTY = "suggested_qty";
+        String RESERVATION_NO = "reservation_no";
+        String RESERVATION_ID = "reservation_id";
+        String VOUCHER_ID = "voucher_id";
+        String LINE_ID = "line_id";
+        String ACTUAL_QTY = "actual_qty";
+        String EXPECTED_QTY = "expected_qty";
+        String RECEIVED_QTY = "received_qty";
+        String DAMAGED_QTY = "damaged_qty";
+        String DISCREPANCY_QTY = "discrepancy_qty";
+        String SESSION_ID = "session_id";
+        String SESSION_NO = "session_no";
+        String BLIND_COUNT = "blind_count";
+        String PERIOD_MONTH = "period_month";
+        String CLOSED_UNTIL = "closed_until";
+        String CLOSED_BY = "closed_by";
+        String REASON = "reason";
+        String CHECKER_USER_ID = "checker_user_id";
+        String ACTOR_ID = "actor_id";
+        String MAKER_ID = "maker_id";
+        String ACTION = "action";
+        String AVAILABLE = "available";
+        String REQUESTED = "requested";
+        String LAG_MS = "lag_ms";
+        String THRESHOLD_MS = "threshold_ms";
+        String RETRY_AFTER = "retry_after";
+        String PERMISSION = "permission";
+        String PLUGIN = "plugin";
+        String ENTITY_TYPE = "entity_type";
+        String ENTITY_ID = "entity_id";
+        String BEFORE_DATA = "before_data";
+        String AFTER_DATA = "after_data";
+        String FROM_TYPE = "from_type";
+        String TO_TYPE = "to_type";
+        String FROM_ID = "from_id";
+        String TO_ID = "to_id";
+        String LEDGER_ID = "ledger_id";
+        String ITEMS = "items";
+        String PAGE = "page";
+        String SIZE = "size";
+        String TOTAL_ITEMS = "total_items";
+        String TOTAL_PAGES = "total_pages";
+        String LINEAGE_HASH = "lineage_hash";
+        String REVERSAL_OF_ID = "reversal_of_id";
+        String BARCODE = "barcode";
+        String MIN_QTY = "min_qty";
+        String MAX_QTY = "max_qty";
+        String SAFETY_STOCK = "safety_stock";
+        String BRANCH_ID = "branch_id";
+        String WAREHOUSE_TYPE = "warehouse_type";
+        String BIN_MODE = "bin_mode";
+        String IS_FROZEN = "is_frozen";
+        String IS_DEFAULT = "is_default";
+        String IS_ACTIVE = "is_active";
+        String COST_STATUS = "cost_status";
+        String MOVEMENT_TYPE = "movement_type";
+        String QTY_BEFORE = "qty_before";
+        String COST_BEFORE = "cost_before";
+        String QTY_DELTA = "qty_delta";
+        String COST_IN = "cost_in";
+        String AVCO_AFTER = "avco_after";
+        String VALUE_AFTER = "value_after";
+        String THRESHOLD = "threshold";
+        String FIELD = "field";
+        String OPERATION = "operation";
+        String RESULT = "result";
+        String INSPECTOR_ID = "inspector_id";
+        String PASS_QTY = "pass_qty";
+        String FAIL_QTY = "fail_qty";
+        String DETECTED_AT = "detected_at";
+        String EMPLOYEE_ID = "employee_id";
+        String DEPARTMENT_ID = "department_id";
+        String MODE = "mode";
+        String DIRECTION = "direction";
+        String STRATEGY = "strategy";
+        String DOCUMENT_TYPE = "document_type";
+        String FORMAT = "format";
+        String ALLOW_NEGATIVE_STOCK_NAME = "allow_negative_stock";
+        String REQUIRE_QC_NAME = "require_qc";
+        String SORT_ORDER_NAME = "sort_order";
+        String ZONE_ID_NAME = "zone_id";
+        String OPENING_QTY_NAME = "opening_qty";
+        String RECEIVED_QTY_NAME = "received_qty";
+        String ISSUED_QTY_NAME = "issued_qty";
+        String CLOSING_QTY_NAME = "closing_qty";
+        String BUCKET_NAME = "bucket";
+        String BASE_QTY_NAME = "base_qty";
+        String SNAPSHOT_AT_NAME = "snapshot_at";
+        String COSTING_METHOD_NAME = "costing_method";
+        String ALLOW_NEGATIVE_DEFAULT_NAME = "allow_negative_default";
+        String REQUIRE_QC_DEFAULT_NAME = "require_qc_default";
+        String NEAR_EXPIRY_DAYS_NAME = "near_expiry_days";
+        String STALE_TRANSIT_DAYS_NAME = "stale_transit_days";
+        String SCOPE_NAME = "scope";
+        String FROM_NAME = "from";
+        String MAX_ROWS_NAME = "max_rows";
+    }
+
+    private final String key;
+
+    InventoryResponseKey(String key) {
+        this.key = key;
+    }
+
+    @JsonValue
+    public String getKey() {
+        return key;
+    }
+
+    @Override
+    public String toString() {
+        return key;
+    }
+}

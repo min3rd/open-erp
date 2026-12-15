@@ -1,0 +1,111 @@
+package com.vn9melody.openerp.plugins.inventory.resource;
+
+import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
+import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.ConfigUpdateRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.PeriodLockRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.ReverseRequest;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.UnlockRequest;
+import com.vn9melody.openerp.plugins.inventory.service.InventoryPermissionGuard;
+import com.vn9melody.openerp.plugins.inventory.service.ReversalService;
+import com.vn9melody.openerp.plugins.inventory.service.ReportService;
+import io.smallrye.common.annotation.Blocking;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import java.util.UUID;
+
+/** DES-API §2.8/§2.9 — reversal, period lock, audit, config, manifest. */
+@Blocking
+@Path("/api/v1/inventory")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class InventoryGovernanceResource {
+
+    @Inject InventoryPermissionGuard guard;
+    @Inject ReversalService reversal;
+    @Inject ReportService report;
+
+    @POST
+    @Path("/vouchers/{id}/reverse")
+    @RequirePermission("inventory:voucher:approve")
+    public Response reverse(@PathParam("id") UUID id, ReverseRequest req) {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_VOUCHER_REVERSED,
+            "Voucher reversed successfully.",
+            reversal.reverse(guard.tenantId(), guard.actorId(), id, req))).build();
+    }
+
+    @GET
+    @Path("/period-locks")
+    @RequirePermission("inventory:period:manage")
+    public Response periods(@QueryParam("page") @DefaultValue("0") int page,
+                            @QueryParam("size") @DefaultValue("20") int size) {
+        return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_PERIOD_LIST_SUCCESS,
+            "Period locks retrieved successfully.", reversal.listPeriods(guard.tenantId(), page, size),
+            page, size, 0)).build();
+    }
+
+    @POST
+    @Path("/period-locks")
+    @RequirePermission("inventory:period:manage")
+    public Response closePeriod(PeriodLockRequest req) {
+        return Response.status(Response.Status.CREATED).entity(ApiResponse.success(
+            InventoryErrorCode.INV_PERIOD_CLOSED, "Period closed successfully.",
+            reversal.closePeriod(guard.tenantId(), guard.actorId(), req))).build();
+    }
+
+    @POST
+    @Path("/period-locks/{id}/unlock")
+    @RequirePermission("inventory:period:manage")
+    public Response unlock(@PathParam("id") UUID id, UnlockRequest req) {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_PERIOD_UNLOCKED,
+            "Period unlocked successfully.",
+            reversal.unlockPeriod(guard.tenantId(), guard.actorId(), id, req))).build();
+    }
+
+    @GET
+    @Path("/audit")
+    @RequirePermission("inventory:audit:read")
+    public Response audit(@QueryParam("entity_type") String entityType, @QueryParam("entity_id") UUID entityId,
+        @QueryParam("auditTab") String auditTab,
+        @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_AUDIT_LIST_SUCCESS,
+            "Audit records retrieved successfully.",
+            report.audit(guard.tenantId(), entityType, entityId, auditTab, page, size), page, size, 0)).build();
+    }
+
+    @GET
+    @Path("/config")
+    @RequirePermission("inventory:config:manage")
+    public Response config() {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_CONFIG_GET_SUCCESS,
+            "Configuration retrieved successfully.", report.getConfig(guard.tenantId()))).build();
+    }
+
+    @PUT
+    @Path("/config")
+    @RequirePermission("inventory:config:manage")
+    public Response updateConfig(ConfigUpdateRequest req) {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_CONFIG_UPDATED,
+            "Configuration updated successfully.",
+            report.putConfig(guard.tenantId(), guard.actorId(), req))).build();
+    }
+
+    @GET
+    @Path("/plugin-manifest")
+    @RequirePermission("inventory:config:manage")
+    public Response manifest() {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_PLUGIN_MANIFEST_SUCCESS,
+            "Plugin manifest retrieved successfully.", report.manifest())).build();
+    }
+}
