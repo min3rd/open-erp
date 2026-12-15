@@ -1,0 +1,9 @@
+provision schemas=[tenant_a1000001_in-app-notification, tenant_b2000002_in-app-notification]
+SET_LOCAL pu-in-app-notification tenantA="tenant_a1000001_in-app-notification", pg_catalog
+SET_LOCAL pu-in-app-notification tenantB="tenant_b2000002_in-app-notification", pg_catalog
+entity_interleave tenantA rows=1
+entity_interleave tenantB rows=1
+cross_tenant_denial=Plugin schema tenant does not match the authenticated request context
+ddl_denial=ERROR: permission denied for schema tenant_a1000001_in-app-notification
+  Position: 14
+tenant_context_after_finally=null

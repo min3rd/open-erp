@@ -8,6 +8,7 @@ import java.util.UUID;
  * SOL-S05-001 D9). Both the module permission and a grant on the type are
  * required, except for the platform admin on system types.
  */
+
 public class CatalogTypeGrant {
 
     public UUID id;

@@ -41,6 +41,23 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Sprint 21 reopen / TASK-643: one shared source for schema resolution
+             and @RegisterEntity, consumed by both Core and the 9 plugins. The
+             local copies under core/tenancy and core/registry are removed. -->
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-persistence-spi</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        <!-- TASK-640: the ONE canonical cross-plugin gRPC contract
+             (cross_plugin_v1.proto, package openerp.crossplugin.v1) is published
+             with plugin-sdk. Core consumes the generated typed stubs here so the
+             gRPC adapters bind to real *Grpc.*ImplBase services; no second proto. -->
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-sdk</artifactId>
+            <version>1.0.0</version>
+        </dependency>
         <!-- Quarkus REST (RESTEasy Reactive) & JSON Jackson -->
         <dependency>
             <groupId>io.quarkus</groupId>

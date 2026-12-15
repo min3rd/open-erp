@@ -1,0 +1,22 @@
+SET
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+GRANT
+GRANT
+GRANT
+SET
+CREATE VIEW
+RESET
+REVOKE
+GRANT
+SET
+GRANT
+RESET
+INSERT 0 1
+COMMIT
+RESET

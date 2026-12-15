@@ -1,0 +1,125 @@
+=== S21-063 scan 3: entity / repository inventory per plugin ===
+utc_timestamp : 20261214T173405Z
+git_head      : 931df4fdbd8f46582dd3b85e5920e3b513b9a410
+COMMANDS:
+  grep -RhE --include='*.java' '^@Entity'                  plugins/<p>/src/main | wc -l
+  grep -RhE --include='*.java' 'implements PanacheRepositoryBase'  plugins/<p>/src/main | wc -l
+  grep -RhE --include='*.java' '^@RegisterEntity'          plugins/<p>/src/main | wc -l
+  grep -RhE --include='*.java' '^@PluginEntity'            plugins/<p>/src/main | wc -l
+
+PLUGIN                 @Entity(decl)    PanacheRepoBase  @RegisterEntity @PluginEntity
+attendance                       21                 21               21             0
+catalog                           8                  8                8             0
+document-template                16                 16               16             0
+employee                         17                  1               17             0
+form                              6                  1                4             0
+in-app-notification               3                  3                3             0
+office-webapp                     3                  3                3             0
+organization                      5                  5                5             0
+workflow                          6                  1                6             0
+TOTAL                            85                 59               83             0
+
+@PluginEntity declarations in 9 plugin main = 0 (expected 0; catalog has 1 Javadoc-only mention)
+
+=== CATALOG: entity classes per plugin (from files declaring ^@Entity) ===
+--- attendance ---
+  AttendanceAuditLogsEntity
+  AttendanceDevicesEntity
+  AttendanceEmployeeRefsEntity
+  AttendanceExportTemplatesEntity
+  AttendanceHangingChecksEntity
+  AttendanceHolidaysEntity
+  AttendanceLeaveBalancesEntity
+  AttendanceLeaveLedgerEntity
+  AttendanceLeaveTypesEntity
+  AttendanceLogsEntity
+  AttendanceOtWindowsEntity
+  AttendanceOutboxEntity
+  AttendanceRecordsEntity
+  AttendanceRequestTypesEntity
+  AttendanceRequestsEntity
+  AttendanceSettingsEntity
+  AttendanceShiftAssignmentsEntity
+  AttendanceShiftDefinitionsEntity
+  AttendanceShiftTemplatesEntity
+  AttendanceTimesheetConfirmationsEntity
+  AttendanceTimesheetsEntity
+--- catalog ---
+  CatalogItem
+  CatalogItemEdge
+  CatalogSpiProbeEntity
+  CatalogSyncInbox
+  CatalogType
+  CatalogTypeGrant
+  CatalogTypeRelation
+  CrossPluginInbox
+--- document-template ---
+  DoctplApprovalLogsEntity
+  DoctplBatchJobsEntity
+  DoctplBrandAssetsEntity
+  DoctplDataSourcesEntity
+  DoctplDistributionLedgerEntity
+  DoctplEmailLogsEntity
+  DoctplMailChannelsEntity
+  DoctplOutputRevocationsEntity
+  DoctplOutputSnapshotsEntity
+  DoctplPrintCountersEntity
+  DoctplReprintOverridesEntity
+  DoctplRuntimeParamBindingsEntity
+  DoctplTemplateDiffsEntity
+  DoctplTemplateVersionsEntity
+  DoctplTemplatesEntity
+  DoctplTenantPoliciesEntity
+--- employee ---
+  CrossPluginWriteInboxEntity
+  EmployeeApprovalConfigEntity
+  EmployeeAssignmentEntity
+  EmployeeChangeRequestEntity
+  EmployeeChangeRequestStepEntity
+  EmployeeConsentEntity
+  EmployeeContractEntity
+  EmployeeDocumentEntity
+  EmployeeEntity
+  EmployeeFieldConfigEntity
+  EmployeeJobHistoryEntity
+  EmployeeOnboardingInviteEntity
+  EmployeeOutboxEntity
+  EmployeePrivacyRequestEntity
+  EmployeeReportingRelationshipEntity
+  EmployeeUpdateCampaignEntity
+  EmployeeUpdateCampaignRecipientEntity
+--- form ---
+  CatalogItemViewEntity
+  CatalogTypeViewEntity
+  FormDefinitionEntity
+  FormDefinitionVersionEntity
+  FormFileEntity
+  FormResponseEntity
+--- in-app-notification ---
+  Notification
+  NotificationPreference
+  NotificationSettings
+--- office-webapp ---
+  OfficeDocumentPermissionsEntity
+  OfficeDocumentVersionsEntity
+  OfficeDocumentsEntity
+--- organization ---
+  OrgBranch
+  OrgBranchAccess
+  OrgDepartment
+  OrgMembership
+  OrgOutbox
+--- workflow ---
+  WorkflowDefinitionEntity
+  WorkflowEventEntity
+  WorkflowInstanceEntity
+  WorkflowTaskEntity
+  WorkflowTriggerEntity
+  WorkflowWebhookEndpointEntity
+
+=== Build/verify PASS evidence (CITED, not re-run by this task) ===
+HANDOFF-S21-054 00_HANDOFF-S21-054_dev_spi_foundation.md: S21-054_01..06 logs (SPI PoC + all9 compile)
+HANDOFF-S21-057 00_HANDOFF-S21-057_dev_tranche_a_panache.md: catalog/organization/in-app-notification verify PASS (openerp_test_s21ra)
+HANDOFF-S21-058 00_HANDOFF-S21-058_dev_tranche_b_panache.md: employee/workflow/form verify PASS (openerp_test_s21rb)
+HANDOFF-S21-059 00_HANDOFF-S21-059_dev_tranche_c_panache.md: attendance 118 / document-template 15 / office-webapp 26 tests PASS
+NOTE: CI/QA must re-run on real PostgreSQL/Redis before claiming AC-S21-19 PASS (V-S21-98/99; gate stays Blocked).

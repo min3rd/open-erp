@@ -1,8 +1,8 @@
 package com.vn9melody.openerp.plugins.attendance.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
 import com.vn9melody.openerp.plugins.attendance.model.AttendanceStatus;
 import com.vn9melody.openerp.plugins.attendance.model.CalcModels.*;
 import com.vn9melody.openerp.plugins.attendance.model.ShiftDef;

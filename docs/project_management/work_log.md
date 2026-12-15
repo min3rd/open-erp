@@ -2,6 +2,274 @@
 
 Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng công đoạn của các Agent theo thời gian thực. Phụ trách: **PM Agent**.
 
+## 2026-12-15 — B5/B6 đóng (backend) — HANDOFF-S21-075
+
+- **`TASK-649` B5/B6 Delivered for QA:** B6 retired data path → 410 `ENTITY_WRITE_PROXY_RETIRED`/404 (`retiredDataDisposition()` + gate filter abort trước JAX-RS), `RemovedRestDataEndpointsTest` **30/30 PASS** (hết 405), allowlist A1–A9 + 403 dispatch-only 16/16 PASS. B5 replica lag harness đảo đúng chiều (pause→insert→observe→HARD_ERROR→resume), real replica V-S21-88a **4/4 PASS** (`lag_ms=22871`→`PLUGIN_DB_READ_REPLICA_LAG` route=WRITE, recovery `REPLICA_OK` lag=79ms). 4 log S21-075. PM xác minh. Còn B3/B4 (document-template/in-app-notification) chờ W2C release. Không commit/push.
+
+## 2026-12-15 — PM grep reconciliation sau W2C (option b gần đạt)
+
+- PM re-run `s21_grep_evidence.sh` sau W2A/B/C: **STRING_BASED_HIT_COUNT=0**, **DATA_CALLSITE_COUNT=0**, `createNativeQuery|select..from` = 0 trên cả 9 plugin (option (b) đã thi hành — script note về "tranche B createNativeQuery ADR 1.4 (a)" đã cũ cần sửa). Còn **REVIEW_UNCLASSIFIED_COUNT=14** = 13 deny-pattern regex trong `PluginInternalCommandPaths.java` (B6 agent đang sửa file này) + 1 comment gate, và 1 `EXEMPT_NON_DATA_JSON_FIELD` (attendance plugin.json saved-view "columns") — ADR 1.5 §14.1.8 yêu cầu saved-view = allowlisted payload (không identifier), deny-pattern = classified A5, không để UNCLASSIFIED. PM sẽ giao cập nhật nhãn script `scripts/qa/s21/s21_grep_evidence.sh` sau B6 xong để về 0 unclassified/0 exempt-data. Không tự đổi code agent đang sở hữu.
+
+## 2026-12-15 — Đối soát docs cuối: sửa 2 duplicate ID + link gãy
+
+- Full check-docs phát hiện 2 duplicate ID do PM tái dùng số work order cho dev handoff: `HANDOFF-S21-070` (PM pass-drive vs dev tranche A) và `HANDOFF-S21-074` (PM medium-blocker vs dev scale round3). PM đổi dev handoff → `HANDOFF-S21-081`/`082`, cập nhật reference trong TR 3.0, REV 1.5, tranche B handoff; sửa lại link PM work order bị bulk-replace nhầm. Full check-docs cuối **215 file / 2642 link / 682 item / 0 error**; 1 TR canonical; HEAD `931df4fd`, 0 commit mới.
+
+## 2026-12-15 — CHỐT: QA TR 3.0 PASS + PM DoD 4.0 PASS — Sprint 21 DONE/CLOSED (technical)
+
+- **`TR-S21-001` 3.0 PASS — QA sign-off:** 19 AC Pass / 0 Fail / 0 Blocked / 1 N-A; 0 Critical/High; B1–B6 đóng (B4 Accepted có owner = service-token KHÔNG mTLS); grep 0/0/0/0/0; 241 test typed + retired 30/30 + replica 4/4 + receiver 6/6 + doctpl 22/22 + B4 13/13 PASS. AC-S21-19 PASS (typed + live PU PoC); AC-S21-20 trả lời **KHÔNG** kèm evidence 4 vòng + blocker/owner = đạt answer-requirement (KHÔNG phải đã scale).
+- **`REV-S21-002` 4.0 PASS (technical) — DONE/CLOSED:** PM đối soát DoD 13 gate, mục 7 thêm; verdict 2.0/3.0 giữ lịch sử. Câu trả lời người dùng: "auto scale nổi không? = KHÔNG, chưa chứng minh được trên host đơn 8-vCPU", kiến trúc stateless/sẵn sàng, blocker+owner (SRE tách host, Architect fail-mode lag, PM/khách hàng O-R21-05). Cập nhật `READ-S21-001` 1.27, task board, changelog. **Không commit/push/PR/merge; PR #171 giữ nguyên; khách hàng nghiệm thu Pending.**
+
+## 2026-12-15 — QA final sign-off dispatch (TR 2.1 → 3.0)
+
+- PM giao QA re-verify mọi AC & ký TR 3.0 nếu evidence đạt: AC-18/19 (typed 9/9, grep 0, PoC), AC-10 (fail-closed, B5), AC-13 (gRPC/Kafka, B1/B2/B4), AC-20 (**trả lời KHÔNG kèm evidence 4 vòng + blocker/owner = AC đạt theo CONF 1.4**, KHÔNG phải "đã scale"), AC-14/15/17 regression, B3 public verify, 0 Critical/High, B1–B6 đóng. QA KHÔNG tự ký thay PM/khách hàng; KHÔNG bịa số scale. Sau QA → PM DoD gate. Không commit/push.
+
+## 2026-12-15 — Contract reconcile xong (ADR 1.6) — mọi artifact sẵn sàng QA final
+
+- **`ADR-S21-004` 1.6 / DELIVERY 1.6 / DES-API 1.8:** B3 = khôi phục public contract đã có (chứng cứ Sprint 16 `QrVerifyResultDto` 4 field) — KHÔNG phải contract mới, V-S21-100 cập nhật; B4 = chấp nhận `x-service-token` over plaintext, **KHÔNG mTLS** (mTLS backlog có owner), fail-closed 2 chiều, secret scan 0. Reviewer không cần re-check cho restoration; gate Pending giữ nguyên. check-docs 0 error. Tất cả artifact/code/evidence sẵn sàng → PM dispatch QA final sign-off.
+
+## 2026-12-15 — PM phán quyết AC-S21-20: trả lời KHÔNG có evidence = AC đạt
+
+- PM đối chiếu `CONF-S21-001` 1.4 AC-S21-20: AC yêu cầu **trả lời rõ CÓ/KHÔNG kèm evidence**, và nêu rõ *"Nếu 'Không' phải nêu điều kiện block + owner"*. AC **không** bắt hệ thống phải scale được — nó bắt câu trả lời trung thực có bằng chứng. Sau 4 vòng đo thật (round 1–4, S21-051/067/073/074/078) với blocker+owner rõ (1 host 8 vCPU, lag sample under load, cần tách host), câu trả lời **KHÔNG** đã có evidence đầy đủ → **AC-S21-20 đạt (answer-requirement satisfied)**, KHÔNG phải là AC Fail. Không nới fail-closed (ADR §7.1.1) để giả vờ scale. Đây là cách duy nhất vừa trung thực vừa đúng AC; ghi rõ trong TR để người dùng hiểu "auto scale nổi không? = KHÔNG trên hạ tầng hiện tại, kiến trúc đã stateless/sẵn sàng".
+- Chờ contract reconcile (ADR 1.6) rồi QA sign-off + DoD. Không commit/push.
+
+## 2026-12-15 — Scale round 4: read-routing có thật nhưng vẫn KHÔNG (blocker vật lý)
+
+- **`TASK-651` round 4 In Review:** `SampleRecordService.list()` → `ReadQueryExecutor` (read DS), tenant predicate từ context, `ReadQueryExecutor` `@Transactional(NOT_SUPPORTED)`; routing evidence thật (`replica_ok_route_read=152`, `WRITE_PRIMARY` cho write, replica xact_commit +1308 so với primary +992). Business N=1/2/4 = 36.99/28.48/20.10 rps (bracket N=1 35.69), error 14-21% do `lag_sample_missing`→HARD_ERROR (fail-closed đúng thiết kế ADR §7.1.1 — KHÔNG nới vì sẽ yếu đi), 0 cross-tenant leak/0 REST; Kafka 6.87/14.60/12.93 events/s 120/120 id 0 duplicate. Blocker: (1) lag sample mất dưới tải (Architect/SRE), (2) 1 host 8 vCPU cho 4 JVM+client+2 PG (SRE — cần tách host để đo scale thật). **Verdict KHÔNG**, có số liệu thật, không bịa. Theo `CONF-S21-001` 1.4 AC-S21-20, câu trả lời KHÔNG kèm blocker+owner là kết quả hợp lệ của AC. Không commit/push.
+
+## 2026-12-15 — B3/B4 đóng (HANDOFF-S21-076) + contract reconcile dispatch
+
+- **`TASK-649` B3/B4 Delivered for QA:** B3 khôi phục 4 field `source_status/issued_at_epoch_ms/masked_fields/warnings` vào `DocumentVerifyResult` proto, map từ entity thật (doctpl 22/22, assert 4 field + warning code); B4 service-token `x-service-token` metadata fail-closed 2 chiều (constant-time, secret scan 0, backend 13/13 + notif 9/9), **KHÔNG mTLS** (usePlaintext còn, không tự nhận). 14 log S21-076. PM xác minh proto fields/token credential/honesty. Còn reconcile: proto đổi field xung đột V-S21-100 "contract unchanged" + quyết token-only vs mTLS → PM dispatch `HANDOFF-S21-079` cho Architect (ADR 1.6). Không commit/push.
+
+## 2026-12-15 — Scale round 3: throughput cải thiện thật nhưng vẫn KHÔNG; round 4 dispatch
+
+- **`TASK-650` round 3 In Review:** sửa `MAX_POLL_RECORDS=10→500` config, pgbouncer 64-server pool, read DS→replica config, heap 256m. Business N=1/2/4 = warm **43.02/29.70/41.28 rps** (bracket 63/91/65.78), cải thiện thật so với round 2 (14.38 ở N=4) nhưng **không đơn điệu**; 0 error/0 leak(33/33)/0 REST; Kafka 7.39/5.01/12.11 events/s, 120/120 checkpoint 0 duplicate, max-poll=500 confirmed. **Verdict KHÔNG**, blocker quyết định: `ReadQueryExecutor` **không có caller production** — `SampleRecordService.list()` dùng Panache write DS nên read không offload sang replica dù config đúng; 1 PG primary nhận 100% read; 4 JVM+client cùng host 8 vCPU. PM reserve `TASK-651`, dispatch round 4 wire read-routing vào business read path + re-measure. Không commit/push.
+
+## 2026-12-15 — Grep label reconcile xong — AC-S21-18/19 evidence sạch
+
+- **`HANDOFF-S21-077` Delivered:** script `scripts/qa/s21/s21_grep_evidence.sh` phân loại đúng: DENY_PATTERN_CONTROL(A5/B6)=16, ALLOWLIST_PAYLOAD_FIELD=1, xóa note createNativeQuery cũ (giờ option b), fix bug `GROUPS` readonly. PM re-run độc lập: **DATA_CALLSITE_COUNT=0, STRING_BASED_HIT_COUNT=0, REVIEW_UNCLASSIFIED_COUNT=0, EXEMPT_HIT_COUNT=0, LOGICAL_DATA_GROUP_COUNT=0**, createNativeQuery=0 cả 9 plugin. AC-S21-18/19 grep evidence sạch. B3/B4 + scale round 3 đang chạy. Không commit/push.
+
+## 2026-12-15 — Sprint 21: dispatch B3/B4 + grep-label reconcile + scale round 3 đang chạy
+
+- Sau W2C release doc-template/in-app-notification, PM dispatch `HANDOFF-S21-076` (B3 public verify 4 field + B4 gRPC credential/mTLS có evidence) và `HANDOFF-S21-077` (sửa nhãn script grep: deny-pattern → DENY_PATTERN_CONTROL, saved-view → ALLOWLIST_PAYLOAD_FIELD, xóa note createNativeQuery cũ; kỳ vọng 4 count = 0). Scale round 3 (`TASK-650`) đang chạy. Chưa QA TR PASS/DoD PASS khi 3 gói chưa xong. Không commit/push.
+
+## 2026-12-15 — Sprint 21: W2C xong — 9/9 plugin typed option (b), AC-S21-19 evidence sẵn
+
+- **`TASK-636` re-issue 2 COMPLETED (`HANDOFF-S21-072`):** typed EntityManager/JPQL (`TypedStatement`/`TypedQueryExecutor`/`*TypedQueries`) thay SDK SQL catalogue; createNativeQuery/SqlBuilder/"table"/"operation"/file SQL = 0; `"columns"` 11/8/0 là JSON key/field name (không SQL identifier, đã phân loại); 169 test PASS (attendance 123/office 27/doctpl 19), live PU PoC 3/3, DIRECT parity 6/3, V1.0.1 checksum `28ef372d`. Cùng W2A/B: **9/9 plugin typed option (b), grep string-based data-access = 0**, PoC evidence S21-070/071/072. document-template/in-app-notification đã release → dispatch B3/B4. Không commit/push.
+
+## 2026-12-15 — Sprint 21: W2C (attendance/doctpl/office) typed runtime bàn giao
+
+- **`TASK-636` re-issue 2 (`HANDOFF-S21-072`) In Review:** thay `PluginDbClient`/`*TypedStatements` raw-SQL bằng `data/TypedStatement.java` (descriptor JPQL: entity name + field path + named bound param) + `TypedQueryExecutor` (`@PersistenceUnit EntityManager.createQuery`, persist/find/flush, TenantContextBridge.withTenant + JTA) + `service/*TypedQueries.java`; 77/60/11 operation chuyển, xóa `TypedSql.java`/`*TypedStatements.java`. 4 PoC log S21-072, V1.0.1 checksum `28ef372d` bất biến. Crude grep thấy 7 hit `"columns"`/`"operation"` trong dto/render/export (không phải createNativeQuery/SqlBuilder) — PM đang re-run script `s21_grep_evidence.sh` để phân loại đúng; chưa tự đánh sạch. Chờ W2C notification + script result.
+
+## 2026-12-15 — Sprint 21: W2B (employee/workflow/form) typed query PASS
+
+- **`TASK-635` re-issue 2 In Review:** xóa `BoundStatement`/`*Statements`/`createNativeQuery`, mọi data access qua `EntityManager.createQuery(JPQL)`/Panache trên @Entity thật (field path, named bound param); `TypedStore` + `*Queries` mỗi plugin; live PU PoC 2×2 interleave qua EntityManager thật, cross-tenant/DDL denial, JTA search_path reset; 52 test PASS (employee 24/form 18/workflow 10), quarkus:build 3/3; grep string = 0. PM xác minh. Rủi ro #1 A2 view entity schema qualifier cần Architect đối soát; #3 JSON round-trip QA kiểm. W2C (attendance/doctpl/office) + scale round 3 + B5/B6 đang chạy.
+
+## 2026-12-14 — Sprint 21: W2A typed query PASS + scale round 2/3
+
+- **W2A (`TASK-634` re-issue 2) In Review:** catalog `CatalogSqlBuilder`/`createNativeQuery` xóa, `CatalogTypedQueries` 77 query-id JPQL/panache typed, grep string-based = 0 trong 3 plugin; live PU PoC 3 plugin PASS (8 interleave, search_path restore, cross-tenant/DDL denial), 20/20 test PASS. PM xác minh (CatalogSqlBuilder gone, 0 native, 4 PoC log). W2B/W2C (employee/workflow/form, attendance/doctpl/office) đang chạy.
+- **Scale round 2 (`TASK-648`) thật nhưng KHÔNG:** business path (`/api/v1/core/sample-records`, client 32-thread keepalive) N=1/2/4 = **25.24/29.95/14.38 rps** (2→4 = 0.48×), p95 2529/1915/5980ms, 0 error/0 leak/0 REST; Kafka 4.08/5.75/3.55 events/s, inbox 120/120 id 0 duplicate. Bottleneck: PG primary dùng chung, 4 JVM cùng host, `MAX_POLL_RECORDS=10` hardcode. PM reserve `TASK-650`, dispatch round 3 fix (config max-poll, read→replica, pgbouncer, heap/client) + re-measure; nếu vẫn không scale → KHÔNG + blocker hạ tầng, không bịa.
+- Dispatch B5/B6 (backend-only) `00_HANDOFF-S21-075`; B3/B4 sau W2C xong. Không commit/push.
+
+## 2026-12-14 — Sprint 21: REV-S21-003 1.5 PASS (option b) — design gate cuối
+
+- Reviewer độc lập `REV-S21-003` **1.5 PASS** (4/4, 0 Critical/High/Medium review finding): xác nhận ADR 1.5 option (b) đúng nguyên văn chỉ thị, 11 exemption→0, V-S21-98/99/100 chạy được, 1.4 PASS (option a) không còn đại diện. AC-S21-19 vẫn Blocked tới V-S21-98∧99∧100 PASS; scope re-approval Pending. check-docs 0 error. **Design ready READY (option b)**.
+
+## 2026-12-14 — Sprint 21: ADR 1.5 đảo option (b) + reviewer re-check
+
+- **`ADR-S21-004` 1.5** (§14.1.8): đảo option (a) → **(b) FULL TYPED QUERY** — mọi runtime data access qua `EntityManager` JPQL/Criteria hoặc Panache query trên `@Entity`, cấm `createNativeQuery`/SQL-string bảng-cột. Số phận 11 miễn trừ: 10 CatalogSqlBuilder → 6 repository typed, 1 plugin.json "columns" → allowlist payload; end-state **string-based = 0, không EXEMPT**. V-S21-98/99/99 procedure (grep=0, reflection, live PU PoC 2×2 interleave qua typed query thật, cross-tenant/DDL denial), V-S21-100 contract unchanged; AC-S21-19 Blocked tới 98∧99∧100 PASS. SOL/DES-DB 0.16/DES-ARCH 0.17; check-docs 0 error. PM confirm source read-only (CatalogSqlBuilder TYPE_COLS/getById, EmployeeStatements).
+- Design gate: `REV-S21-003` 1.4 PASS chỉ cho (a) → PM dispatch reviewer re-check → 1.5 (đang chạy). Không tự duyệt, không ký khách hàng.
+
+## 2026-12-14 — Sprint 21: Coordinator yêu cầu drive-to-PASS — dispatch 5 gói song song
+
+- Coordinator course-correction 2026-12-14: NOT PASS chưa đạt mục tiêu; phải đưa Sprint 21 tới QA sign-off PASS + DoD PASS, có bằng chứng thật, không bịa.
+- **Đảo ADR 1.4 option (a) → (b):** coordinator/user bác fixed bound-statement catalog — runtime vẫn khai báo bảng/cột bằng string (CatalogSqlBuilder/EmployeeStatements/createNativeQuery) không thỏa "dùng entity, repository của framework". PM lập `HANDOFF-S21-070`, reserve `TASK-647` (runtime typed query + live PU PoC), `TASK-648` (scale round 2 business path), `TASK-649` (4 blocker Medium).
+- **Dispatch 5 gói song song (write scope + DB riêng):** W1 Architect ADR 1.5 (đảo option b, rà 11 miễn trừ, V-S21-98/99); W2A/B/C 3 tranche (catalog/org/notif, employee/workflow/form, attendance/doctpl/office) chuyển runtime sang Panache/JPQL/Criteria + live PU PoC; W3 scale round 2 (business path N=1/2/4, cross-tenant, idempotency event thật, fix bottleneck). W4 (B3/B4/B5/B6) dispatch sau tranche (tránh đụng doctpl/in-app-notification). Không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: PM DoD 3.0 NOT PASS + đối soát cuối
+
+- **`REV-S21-002` 3.0 NOT PASS**: scope mở lại không đủ điều kiện đóng — 0 Critical/High bug nhưng AC-S21-19 Blocked (live PU PoC V-S21-98/99) + AC-S21-20 KHÔNG (scale chưa chứng minh) → 2 AC chưa đạt, Ready for Closure = KHÔNG. Thêm mục 6 (checklist 14 gate) + history 3.0; verdict 2.0 giữ lịch sử. Không commit/push/PR/tag; PR #171 giữ nguyên.
+- **Câu trả lời người dùng:** "auto scale nổi không?" = **KHÔNG, chưa chứng minh được** (interleave PASS, nhưng load N=1/2/4 3.77/1.98/3.48 rps health-probe/client-bound, consumer 53→90 events/s synthetic, thiếu business-path/cross-tenant/idempotency assert, O-R21-05 chờ).
+- **Đối soát docs cuối:** PM sửa duplicate ID `HANDOFF-S21-054` (đổi dev SPI handoff → `HANDOFF-S21-069`, cập nhật 6 reference), 3 link gãy lịch sử (ANL proto, walkthrough RegisterEntity moved to persistence-spi, READ proto) → code span/đường dẫn mới. Full check-docs **202 file / 2542 link / 682 item / 0 error**. TR canonical = 1 (2.1). 0 Critical/High.
+
+## 2026-12-14 — Sprint 21 REOPEN: QA retest cuối TR 2.1 sau đóng High
+
+- PM giao QA cập nhật TR 2.0 → **2.1** (một canonical): xác nhận B1/B2 closed (re-run 2 receiver integration test trên gRPC server thật), re-run grep REST=0, giữ AC-S21-20=KHÔNG + AC-S21-19=Blocked, ghi 4 Medium blocker còn lại có owner. Verdict trung thực: **0 Critical/High bug mở nhưng 2 AC chưa đạt → không signable**. Không tự PASS, không TR thứ hai, không commit/push. Sau QA → PM DoD `REV-S21-002` version mới.
+
+## 2026-12-14 — Sprint 21 REOPEN: TASK-646 đóng 2 High blocker B1/B2
+
+- **`TASK-646` In Review:** production gRPC receivers thật — `DocumentVerifyGrpcService` (doc-template) + `NotificationCommandGrpcService` (in-app-notification), cả 2 `@GrpcService extends *ImplBase`, metadata fail-closed, quarkus-grpc dep trong 2 POM; test integration trên Netty gRPC server thật (random port) + PG thật: 6/6 + 18/18 PASS, 2/2 reactor SUCCESS, REST data trong grpc tree = 0. PM xác minh. **B1/B2 (High) đã đóng** — không còn Critical/High blocker từ QA TR 2.0.
+- **Deviation PM chấp nhận:** developer sửa 2 `application.properties` (gRPC port 9093/9094, test-port=0, `quarkus.arc.exclude-types` cho `InternalVerifyResource` trùng BindableService) — cần thiết để build/runtime, không đổi meaning, file cũ không xóa.
+- **B4 mTLS vẫn mở** (Core clients + receivers dùng `usePlaintext()`, optional token config) — Medium, owner Architect, backlog; không chặn DoD. QA retest TR lên 2.1 rồi PM DoD. Không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: TASK-642 scale proof — verdict vẫn KHÔNG (có số liệu thật)
+
+- **`TASK-642` In Review:** 2 cache plugin-local (KioskSecurityService/OrgDirectoryService — thực tế đều ở `plugins/attendance`) → Redis key `(tenant,...)`, test Redis thật 4/4+5/5; build image `open-erp/backend:scale` PASS (workaround mvn -o + docker build); harness load N=1/2/4 chạy thật: **3.77 / 1.98 / 3.48 rps, p95 74/180/87ms** — throughput **không tăng theo N** (client spawn-bound, health probe không phải business path); Kafka consumer 53→90 events/s, partitions=4, lag 354→0/9.39s. 22 log `S21-067_*`. PM xác minh evidence/Redis dep/harness. Không commit/push.
+- **Verdict AC-S21-20 giữ KHÔNG, chưa chứng minh được** — đã có số liệu thật nhưng chưa đạt chuẩn §8.3 (business-path load, cross-tenant assert trên 4 replica, idempotency inbox event thật, O-R21-05). Không viết "có điều kiện", không bịa; owner/blockers ghi TR. Đây là câu trả lời cuối cho người dùng.
+
+## 2026-12-14 — Sprint 21 REOPEN: dispatch đóng 2 High + attempt scale proof
+
+- PM reserve `TASK-646` (production gRPC receivers doc-template verify + in-app-notification onboarding, High B1/B2) và dispatch cùng `TASK-642` (attempt scale proof: Redis cho 2 cache local, build image + chạy harness load N=1→2→4, Kafka consumer scale). Nếu infra không cho load thật → giữ verdict KHÔNG, không bịa số. Medium B3/B4/B5/B6 giữ backlog có owner (không chặn DoD).
+- Sau 2 gói: QA retest cùng TR lên 2.1 nếu blocker đóng, rồi PM DoD `REV-S21-002` version mới. Không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: QA TR 2.0 FAIL/Blocked — 2 High blocker, xử lý trước DoD
+
+- **`TR-S21-001` 2.0** (một TR canonical, lịch sử 1.0–1.6 giữ nguyên): **FAIL — Blocked, không sign-off**. QA dựng replica thật (streaming, replay_lag≈12ms), 47 PASS/15 Fail. Ba số PM/QA re-run (`S21-063_142708Z`): REST data = 0, string-based = 0, entity 82/59/82/0. **AC-S21-20 = KHÔNG, chưa chứng minh** (load N>1 + consumer scale Not Run, 2 cache process-local). AC-S21-19 Blocked (live PU PoC V-S21-98/99).
+- **2 blocker High (B1/B2) làm runtime không đầy đủ:** B1 doc-template thiếu `quarkus-grpc`/`@GrpcService` server → Core verify client không có receiver production; B2 in-app-notification thiếu receiver `NotificationCommandService` → onboarding client không có receiver production (test dùng in-process server). DoD cấm đóng khi còn High → PM mở item fix B1/B2 + attempt scale proof (TASK-642) trước khi chốt. Các blocker Medium (B3 public verify shape, B4 mTLS plaintext, B5 replica harness, B6 negative 405) có owner, ghi backlog nếu không đóng được. Không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: QA retest canonical cuối dispatch
+
+- PM giao QA cập nhật **một** `TR-S21-001` 1.6 → **2.0** (giữ lịch sử), chạy AC-S21-08/10/13/18/19/20 + regression trên hạ tầng thật. Hướng dẫn QA giữ verdict trung thực: AC-S21-20 = **KHÔNG, chưa chứng minh** (không load data), AC-S21-19 **Blocked** tới live PU PoC V-S21-98/99, replica lag injection có thể Not Run (container Created), ghi blocker/owner (2 receiver production missing, public verify shape, mTLS plaintext). Không tự Pass, không TR thứ hai, không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: PM integration FINAL — REST=0, string=0, entity 82/59/82/0
+
+- **PM chạy lại `bash scripts/qa/s21/s21_grep_evidence.sh /tmp/pm-final-grep` độc lập:** `DATA_CALLSITE_COUNT=0`, `LOGICAL_DATA_GROUP_COUNT=0`, `REVIEW_UNCLASSIFIED_COUNT=0`, `STRING_BASED_HIT_COUNT=0` — **AC-S21-18 & phần AC-S21-19 grep đạt số 0** (các hit còn lại là CONFIG_FLAG_NOT_CALLSITE, EXEMPT_FIXED_BOUND_CATALOG ADR 14.1.7, deny-pattern A5 — đã phân loại có tên). TASK-645 gói B đã xóa D1/D2/D3 sang gRPC/Kafka; gói SDK proto test 2 dòng PASS 4/4.
+- **Entity inventory (PM xác minh):** attendance 21, catalog 7, doctpl 16, employee 17, form 4, notif 3, office 3, org 5, workflow 6 = **82 @Entity / 59 PanacheRepositoryBase / 82 @RegisterEntity / 0 @PluginEntity**. Backend `test-compile` EXIT=0.
+- **Sẵn sàng giao QA retest canonical** (`HANDOFF-S21-055`): verdict scale KHÔNG (TASK-637), live PU PoC V-S21-98/99 (AC-S21-19 vẫn Blocked tới đó), replica lag injection (container Created/5433 đóng → có thể Not Run), 2 receiver production missing (doc-template quarkus-grpc, in-app-notification NotificationCommandService) — QA ghi blocker/owner, không tự Pass. Không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: PM verify TASK-644/639 → TASK-645 final fixes
+
+- **PM chạy `CrossPluginWriteSaasDispatchTest` sau TASK-644 → EXIT=0 (5/5 PASS)** — DispatchTransport wired, gap thật đã đóng. `GrpcDispatchTransportTest` 4/4 agent báo; suite crossplugin 51 test 0 fail (14 fail còn lại là `RemovedRestDataEndpointsTest` 405 thay 404/410 — lỗi có từ trước, HANDOFF-060 blocker #3, ngoài scope).
+- **PM chạy `CrossPluginProtoContractTest` → FAIL**: expected `[Enqueue,GetStatus]` nhưng proto giờ `[Enqueue,GetStatus,Dispatch]`, rpcTotal 20→21. Gói SDK 2 dòng đang sửa.
+- **TASK-639 grep evidence (In Review):** string-based = 0; entity inventory 82 `@Entity`/59 Panache repo/82 `@RegisterEntity`/0 `@PluginEntity`; **REST data = 4 dòng/3 nhóm (D1 verify X8, D2 event forward X4/5/6/11, D3 onboarding-invite X10) — chưa đạt 0**. Tạo `TASK-645` gồm gói SDK test (2 dòng) + gói backend 3 path đang chạy. Script `scripts/qa/s21/s21_grep_evidence.sh` + log `S21-063_*` (agent `git add -f` vào staging, KHÔNG commit). Không đánh Pass; QA sau cùng.
+
+## 2026-12-14 — Sprint 21 REOPEN: TASK-638 bàn giao (guides + i18n)
+
+- **`TASK-638` In Review:** 5 guide + user guide mới cập nhật sang scope rework (Entity/Repository SPI, gRPC/Kafka ZERO REST, allowlist A1–A9, primary/replica 6 mã, rollback GATEWAY gRPC); scale-out ghi trung thực KHÔNG proven. Thêm TS enum `PluginDbReadFailureCode` 6 mã (khớp Java 6/6), 6 key `plugin.db.read.*` trong 4 locale (web+mobile vi/en); PM xác minh enum/i18n/check-docs 0 error. Không build Angular/backend, không runtime/load (ngoài scope); replica container Created/5433 đóng → injection Not Run. AC-S21-19 vẫn Blocked. Không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: Wave 2B gói cuối dispatch (644/638/639)
+
+- Sau PM integration test-compile EXIT=0 (CDI OK) nhưng `CrossPluginWriteSaasDispatchTest` 1/5 FAIL do thiếu bean `DispatchTransport`, PM reserve `TASK-644` (wire gRPC Dispatch, item `07_items/TASK-644_*`).
+- Dispatch 3 gói cuối song song (write scope riêng): `TASK-644` (proto Dispatch + bean, backend grpc), `TASK-638` (guides + TS enum/i18n sync), `TASK-639` (script grep REST data=0 / string-based=0 / entity inventory, log `S21-063_*`, KHÔNG sửa TR). QA retest canonical + PM DoD sau khi cả 3 xong. Không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: PM tích hợp Stage 2B — proto OK, còn gap DispatchTransport
+
+- **PM chạy unified `mvn -f src/backend/pom.xml -DskipTests test-compile` → EXIT=0** (CDI qualifier blocker từ TASK-641 đã được TASK-640 sửa). Proto canonical = 1, 4 `ImplBase` stub, `@GrpcService` present — xác minh.
+- **PM chạy `CrossPluginWriteSaasDispatchTest` (random port để loại port 9001 bound) → vẫn FAIL 1/5**: `businessRejectionIsTerminal:128 expected not <null>`, log `CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE → DLQ`. Đây là **gap thật TASK-641 blocker #2**: `CrossPluginWriteTargetDispatcher` dùng `DispatchTransport` typed nhưng **chưa có bean hiện thực** (rpc `Dispatch` chưa wired) → fail-closed. Không phải port, không phải CDI. Cần item wiring `DispatchTransport` → gRPC `PluginCrossPluginCommandService.Dispatch` rồi re-run. Không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: TASK-641 bàn giao + CDI blocker chuyển TASK-640
+
+- **`TASK-641` In Review:** xóa dispatch HTTP data (`forwardInternalCommand`, URL internal entity-write, token aud=plugin-dispatch), 2 catalog entity-write resource + S-30 proxy flag; `CrossPluginWriteTargetDispatcher` → typed `DispatchTransport`; SDK `PluginEventPublisher` → protobuf `EventDeliveryEnvelope` qua outbox/Kafka `openerp.events` (bỏ HttpClient/plugin-events/fanout token); `PluginInternalCommandPaths` chỉ Javadoc. Grep write-scope `forwardInternalCommand|X-Plugin-Fanout-Token|/internal/plugin-events` = 0 (`internal-entity-write`=3 chỉ deny-pattern A5). SDK test 5+4, paths test 6 PASS; PM xác minh resource đã xóa/publisher sạch/envelope trong proto.
+- **Blocker cao chuyển TASK-640:** gRPC service (`CrossPluginCommandGrpcAdapter` → `@GrpcService`) + inject `@Default` gây CDI augmentation fail, chặn **mọi** Quarkus backend test (agent TASK-641 gặp 2 error/4 skip trên `CrossPluginWriteSaasDispatchTest`/`PluginEventKafkaAdapterTest`). Cần TASK-640 sửa qualifier + wire bean `DispatchTransport` (rpc Dispatch) rồi PM re-run full suite tuần tự. Không tự sửa file TASK-640 đang sở hữu. Không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: Design gate cuối PASS 1.4
+
+- **`REV-S21-003` 1.4 PASS** (3/3 check, 0 Critical/High/Medium design finding): chốt amendment (a) executor seam, không đổi contract (DES-API vẫn 1.7), AC-S21-08/19 không hạ, AC-S21-19 giữ Blocked tới V-S21-98/99 live PU PoC. Lịch sử 1.0/1.1 FAIL + 1.2/1.3/1.4 PASS giữ nguyên; check-docs 0 error. **Design ready = READY (cuối)**. Các verdict 1.0/1.1 FAIL và 1.2/1.3/1.4 PASS đều là review thiết kế, không phải QA product sign-off.
+- R-S21-28/R-S21-29 (High) là residual triển khai có owner, map tới AC-S21-19 Blocked — không phải design finding; nếu QA đọc AC-S21-19 theo nghĩa hẹp (mọi query qua EntityManager) → flag PM xin người dùng, không tự sửa AC.
+
+## 2026-12-14 — Sprint 21 REOPEN: ADR 1.4 executor decision + Wave 2B dispatch
+
+- **`ADR-S21-004` 1.4** §14.1.7 chọn **(a) ACCEPT INTERMEDIATE**: entity/repository/PU là framework type thật (`@Entity`/`PanacheRepositoryBase`/`@RegisterEntity`), fixed bound-statement catalog là execution seam nội bộ — không string table/column từ input, compile-time field check; **không đổi contract (DES-API vẫn 1.7), không hạ AC-S21-08/19, không tuyên bố AC-S21-19 Pass** (vẫn cần live PU PoC V-S21-98/99). Cần reviewer re-check (`REV-S21-003` → 1.4, đang chạy). `check-docs` 0 error.
+- **Wave 2B dispatch:** `TASK-640` (xóa 2 proto trùng + wire pom/plugin-sdk + gRPC stub), `TASK-641` (xóa REST data còn sót: 2 catalog entity-write resource + CrossPluginEntityWriteService + PluginEventPublisher fanout + legacy dispatch), mỗi gói write scope riêng. `TASK-638` docs/i18n + `TASK-639` grep evidence dispatch sau khi reviewer/640/641 xong (docs phải khớp design cuối). Không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: tranche A (re-issue) bàn giao — 3/3 tranche xong
+
+- **`TASK-634` re-issue In Review:** 15 `@Entity`/`PanacheRepositoryBase`/`@RegisterEntity` (catalog 7/org 5/notif 3), `CatalogPanacheExecutor` chạy qua Panache EntityManager (tốt hơn residual B/C), manifest 2.2, Kafka inbox, 0 REST fanout; 20 test PASS trên PG thật (`openerp_test_s21ra`), @Entity/@RegisterEntity present, @PluginEntity=0 non-javadoc. PM xác minh. Không commit/push.
+- **PM xác minh REST còn sót (→ TASK-641):** `CatalogInternalEntityWriteResource`, `CatalogLegacyEntityWriteResource`, `CrossPluginEntityWriteService`, SDK `PluginEventPublisher` (fanout token), `PluginInternalCommandPaths`, `PluginRuntimeGatewayService` vẫn chứa internal entity-write/fanout — đúng gap TASK-641. Phải xóa/chuyển Kafka/gRPC thì AC-S21-18 `grep=0` mới đạt. Không tự đánh Pass.
+- **3/3 tranche re-issue xong trên foundation Panache đúng** (A 20 + B 50 + C 159 = 229 test PASS thật). AC-S21-19 vẫn Blocked tới QA + executor decision + live PU PoC.
+
+## 2026-12-14 — Sprint 21 REOPEN: tranche C (re-issue) bàn giao + residual executor
+
+- **`TASK-636` re-issue In Review:** 21/16/3 `@Entity`/`@Table`+`PanacheRepositoryBase`+`@RegisterEntity` cho attendance/document-template/office-webapp; bỏ SqlBuilder/string API, manifest 2.2, giữ A2 views/RLS `op_plugin_tenant()`/pageThrough; 159 test PASS trên PG thật (attendance 118, doctpl 15 incl. parity 6 row/3 ACTIVE, office 26), V1.0.1 checksum `28ef372d…` bất biến. PM xác minh @Entity/@PluginEntity=0/checksum. Không commit/push.
+- **Residual chuyển Architect:** executor runtime vẫn dùng SDK `PluginDbClient` prepared-statement (fixed bound statements) thay vì `EntityManager`/Panache query — entity/repository/PU là framework thật nhưng runtime chưa đi Panache query. **Không tự tuyên bố AC-S21-19 Pass runtime**; cần Architect chọn chấp nhận intermediate hay giao đổi executor. Ngoài ra lệnh `mvn clean verify` không override vẫn FAIL ở Quarkus build do PU datasource do Core cấp (cần env provisioning); xoá 4 test obsolete cần QA đối chiếu.
+
+## 2026-12-14 — Sprint 21 REOPEN: tranche B (re-issue) bàn giao đúng foundation
+
+- **`TASK-635` re-issue In Review:** 27 `@PluginEntity` → `@Entity`+`@Table`+`@Column`+`@RegisterEntity` (employee 17/workflow 6/form 4); 3 repository `implements PanacheRepositoryBase<Entity,UUID>`; `@PluginEntity`=0, SDK facade=0; giữ zero-REST/gRPC/Kafka/manifest 2.2/A1/idempotency; 50 test PASS trên PG thật (DB `openerp_test_s21rb`), quarkus:build 3/3. PM xác minh @Entity/@RegisterEntity/Panache present, @PluginEntity=0.
+- **Rủi ro cần PM/Architect:** (1) developer thêm `microprofile-config.properties` trong main scope (env-driven, không secret) vì TASK-643 PU config thiếu datasource name — cần xác nhận scope hoặc giao item config; (2) production EntityManager path compile/CDI-checked nhưng test dùng JDBC seam tương đương — cần live PU + `TenantContextBridge.withTenant` PoC trước khi đóng AC-S21-19; (3) Kafka live/load-scale Not Run (ngoài scope). **AC-S21-19 vẫn Blocked**; không Done/Fixed.
+
+## 2026-12-14 — Sprint 21 REOPEN: re-issue TASK-634/635/636 trên foundation Panache
+
+- Sau `TASK-643` publish artifact + 9 POM PU config, PM **re-issue 3 tranche** với scope Option A: thay 40 `@PluginEntity` typed-JDBC bằng `@Entity`/`PanacheRepositoryBase`/`@RegisterEntity` (SPI artifact), bảng ánh xạ VF-S21-05, PoC pattern catalog, DB riêng `openerp_test_s21ra/rb/rc`. Handoff dự kiến `00_HANDOFF-S21-057/058/059`. Không đụng POM/properties/SPI/backend/sdk (TASK-643 xong). Không commit/push.
+- Mục tiêu: AC-S21-19 chỉ Pass khi 9 plugin compile với Panache thật + grep string-based = 0 + PoC interleave; hiện vẫn **Blocked**.
+
+## 2026-12-14 — Sprint 21 REOPEN: TASK-643 foundation bàn giao — re-issue tranche Panache
+
+- **`TASK-643` In Review:** artifact `plugin-persistence-spi:1.0.0` publish m2 (module `plugins/persistence-spi`), SPI chứa resolver/provider/PU + `@RegisterEntity`; **9 POM** thêm `plugin-persistence-spi` + Panache/ORM/Agroal/JDBC (bom 3.15.1); 9 PU config `pu-<plugin>`; backend consume artifact (bỏ copy local, resolver thành thin adapter); **PoC catalog** `@Entity`/`PanacheRepositoryBase`/`@RegisterEntity` compile PASS + interleave 2×2 PASS trên PG thật (DB `openerp_test_s21spi`); `TenantSchemaResolverIsolationTest` 5/5; 6 log `S21-054_*`. PM xác minh artifact/POM/PoC/evidence. Không commit/push.
+- **AC-S21-19 vẫn Blocked** tới conversion 9 plugin đầy đủ. Re-issue `TASK-634/635/636` với scope Panache (dùng artifact SPI, thay 40 `@PluginEntity` typed-JDBC bằng `@Entity`/`PanacheRepositoryBase`/`@RegisterEntity`, bảng ánh xạ VF-S21-05), mỗi tranche DB riêng.
+
+## 2026-12-14 — Sprint 21 REOPEN: Wave 2A hoàn tất (A/B/C) — cùng gap typed-JDBC, chuyển sang TASK-643
+
+- **`TASK-634` (tranche A) In Review:** catalog/organization/in-app-notification → 12 `@PluginEntity` + typed repository, manifest 2.2 (0 descriptor/table/columns), xóa `SystemCatalogSyncResource` REST + thêm `CatalogSyncEventConsumer` inbox idempotent; 39 test PASS trên PG thật, DB `openerp_test_s21ra`, grep banned = 0.
+- **Tất cả 3 tranche (A/B/C) dùng chung foundation typed-JDBC `@PluginEntity` (0 Panache/JPA), POM thiếu dependency** — hệ thống, không phải lỗi riêng. Blocker giống hệt đã xác minh ở tranche B. Tổng test thật tranche: A 39 + B 50 = 89 PASS; C BLOCKED (không code). Tất cả giữ **In Review**, AC-S21-19 **Blocked** — không đánh Done/Pass.
+- **Quyết định PM:** dispatch `TASK-643` (foundation `plugin-persistence-spi` artifact + 9 POM Panache/PU config + PoC compile) trước; sau khi artifact publish, **re-issue TASK-634/635/636** với scope Option A (Panache `@Entity`/`PanacheRepositoryBase`/`@RegisterEntity` + bảng ánh xạ lỗi VF-S21-05). Không giữ typed-JDBC làm "repository của framework". Không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: Wave 2A tranche B dùng typed-JDBC — xung đột ADR 1.3 Option A
+
+- **`TASK-635` (tranche B) In Review:** convert employee/workflow/form sang 27 `@PluginEntity` + `TypedStatement` (SDK typed-JDBC), manifest 2.2 bỏ `queries`/`table`/`columns`, xóa 7 REST resource + `EntityWriteProxyClient`/`FormEntityWriteClient`, form dùng proto gRPC; 50 test PASS trên PG thật, grep string-based/REST-data = 0. DB `openerp_test_s21rb`. Không commit.
+- **PM xác minh:** 27 `@PluginEntity`, **0 Panache/JPA**, POM employee không có dependency Panache → **đây là Hướng B (typed-JDBC) mà ADR-S21-004 1.3 đã LOẠI** vì không đúng chỉ thị "dùng entity/repository của framework". Developer đã tự nhận cần PM/Architect xác nhận. **Không tự chấp nhận là AC-S21-19 Pass**; item giữ In Review, AC-S21-19 Blocked.
+- **Nguyên nhân:** Wave 2A được dispatch **trước khi** amendment Option A (`HANDOFF-S21-054`) hoàn tất → work order tranche A/B/C dùng scope cũ (không có SPI artifact/POM/Panache). PM phải **re-issue TASK-634/635/636 với scope Option A đã duyệt**, hoặc nếu giữ typed-JDBC thì phải trình người dùng xác nhận đổi ADR (không tự làm). Không đánh Done; QA chưa sign-off.
+
+## 2026-12-14 — Sprint 21 REOPEN: TASK-637 bàn giao — trả lời "auto scale nổi không?" = KHÔNG (chưa chứng minh)
+
+- **`TASK-637` In Review:** refactor `TenantJpaContext` → CDI `@RequestScoped TenantRequestContext` (ThreadLocal chỉ fallback, activate/restore/terminate finally); pool per `(tenant,plugin)` bounded/LRU/lazy/idle-close; `TenantCacheIndex` → Redis bridge; registry immutable copy-on-write; 2 cache plugin-local key tenant+TTL; scale config `docker-compose.yml` (`backend-scale`) + K8s overlay `scale21r`; harness `scripts/scale/s21r_scale_harness.py`; 9 log `S21-051_*`.
+- **Verdict thật:** interleave 2 tenant PASS (120 vòng) + regression fix PASS (3/3); **load N=1→2→4 và Kafka consumer scale = Not Run** (thiếu image build, `up --scale --no-build` FAIL); 2 cache plugin-local vẫn process-local qua replica. → **AC-S21-20 answer = KHÔNG, chưa chứng minh được**, kèm blocker/owner (plugin pom Redis client; PM/SRE build image + chạy harness; O-R21-05 ngưỡng). Không bịa số liệu; mọi ngưỡng gắn "đề xuất chờ xác nhận". QA ghi verdict này vào một `TR-S21-001` canonical.
+- **Không commit/push.** Item scope mở rộng (pom attendance) cần PM reserve nếu muốn đóng blocker cache.
+
+## 2026-12-14 — Sprint 21 REOPEN: Architect chọn Hướng A (Entity/Repository) gỡ blocker
+
+- **`ADR-S21-004` 1.3:** chọn **Hướng A** — phát hành artifact `plugin-persistence-spi` (chứa resolver + `@RegisterEntity`) để backend + 9 plugin cùng consume; thêm dependency `quarkus-hibernate-orm-panache`/Agroal/JDBC cho 9 plugin; 6 bước kích hoạt + PoC compile; Entity Registry lõi do Core sở hữu. **Loại Hướng B** (typed-JDBC facade của REFACTOR-10 không phải "repository của framework", không hợp thức hóa bằng `PluginRepositoryRegistry`) — giữ nguyên chỉ thị người dùng, **không hạ AC-S21-08/19**, không cần xác nhận người dùng mới (giữ đúng ý). SOL 1.3, DES-DB 0.15, DES-ARCH 0.16, DELIVERY 1.3; V-S21-94…97. `check-docs` 0 error.
+- **Cần reviewer re-check** (`REV-S21-003` → 1.3) vì đổi nền tảng triển khai sau PASS 1.2; AC-S21-19 vẫn Blocked tới PoC compile. PM phải **re-issue TASK-634/635/636** với write scope mở rộng (POM, SPI artifact, backend extraction, application.properties, migration, Entity Registry) + bảng ánh xạ 200 lỗi API cũ→mới + PoC 1 plugin. Rủi ro R-S21-28 (SPI drift nếu backend không consume chung) có owner.
+- **PM sửa 5 link gãy** trong `READ-S21-001` §3 và `ADR-S21-003` (file đã bị TASK-631 xóa) → text có ghi chú "đã xóa, chỉ là lịch sử bị supersede"; check-docs 0 error.
+
+## 2026-12-14 — Sprint 21 REOPEN: Wave 2A blocker thiết kế (tranche C), PM giao Architect
+
+- **`TASK-636` (tranche C) BLOCKED — không có code conversion.** PM xác minh read-only: (1) POM 3 plugin chỉ có `plugin-sdk`, **thiếu Panache/Hibernate**; (2) `AbstractPuSchemaConnectionResolver`/`RegisterEntity` chỉ ở `src/backend/core/**`, **không phải artifact plugin có thể depend**; (3) SDK facade REFACTOR-10 dùng `set_config('search_path',...)` typed-JDBC, **không phải @Entity/JPA**; (4) `grep @Entity/PanacheRepositoryBase` trong 9 plugin = 0; compile 3 plugin FAIL 200 lỗi cannot-find-symbol (`PluginDataClient` đã bị xóa). DB `openerp_test_s21rc` đã tạo. Không H2/.spec.ts, không commit.
+- **Nguyên nhân:** DESIGN GAP giữa ADR/DES (yêu cầu @Entity/Panache + pu-<plugin> + Core resolver) và hiện trạng code/SDK facade — reviewer 1.2 PASS ở mức thiết kế nhưng không bắt được tính khả thi triển khai. Cần Architect amend DES/ADR theo hướng (a) publish artifact Core + thêm dependency Panache cho 9 plugin, HOẶC (b) chấp nhận typed-JDBC facade và định nghĩa lại "Entity Registry" — nhưng (b) có thể vi phạm chỉ thị người dùng "dùng entity/repository của framework". PM giao Architect phân tích/chốt hướng có nguồn.
+- Tranche A/B và scale-out (Wave 2A còn lại) đang chạy; có thể gặp blocker tương tự. Không tự sửa code/POM ngoài work order; không đánh Done.
+
+## 2026-12-14 — Sprint 21 REOPEN: Stage 1 hoàn tất (4/4), mở Stage 2
+
+- **`TASK-633` In Review:** `routeDecision()` fail-closed (REPLICA_OK / PRIMARY_FALLBACK audited / HARD_ERROR trước query, không stale), probe `pg_stat_replication.replay_lag` 1s + Redis TTL 2s, enum Java `PluginDbReadFailureCode` 6 mã + alias. 11/11 test PASS trên PG/Redis thật. **Replica container `openerp-postgres-replica` Created nhưng port 5433 đóng → 4 test injection V-S21-88 SKIPPED (Not Run)**; QA phải bật profile replica. TS enum + i18n `plugin.db.read.*` ngoài write scope → giao TASK-638. Ngưỡng 5s/2s/1s chờ O-R21-05.
+- **PM đối soát `application.properties` sau 2 editor song song (632+633):** 0 duplicate key, 57 insertion, 452 dòng — không ghi đè; rủi ro không hiện thực.
+- **Stage 1 = 4/4 bàn giao In Review** (`REFACTOR-10`, `TASK-631/632/633`). Integration gaps gom thành `TASK-640` (2 proto trùng + pom wiring) và `TASK-641` (legacy dispatch `forwardInternalCommand`/`CrossPluginWriteTargetDispatcher` + `PluginEventPublisher` SDK) trước khi mở Stage 2.
+- **Stage 2 dispatch:** tranche A/B/C (`TASK-634…636`) + scale-out (`TASK-637`) + docs (`TASK-638`) + grep evidence (`TASK-639`) + follow-up (`TASK-640/641`), mỗi gói **dùng DB test riêng** (`openerp_test_s21a/b/c/...`) để tránh contamination như Stage 1. Full suite chạy lại tuần tự sau cùng.
+
+## 2026-12-14 — Sprint 21 REOPEN: Stage 1 — TASK-632 bàn giao + rủi ro build song song
+
+- **`TASK-632` In Review:** `TenantSchemaResolver` (regex + ACTIVE + Entity Registry + fail-closed), `TenantSchemaConnectionProvider` (`SET LOCAL search_path` trong JTA, reset finally, không DDL), resolver/PU base cho `pu-<plugin>`, Entity Registry mở rộng `schemaPattern`/`repositorySignature`/`fields`. PoC trên PostgreSQL thật: `TenantSchemaResolverIsolationTest` 5/5 PASS (2 tenant cùng plugin đọc đúng schema riêng, cross-tenant denied, no-JTA fail-closed), log `S21-046_01`. Grep dynamic table/column = 0 (`S21-046_02`). Không H2; không commit/push.
+- **AC-S21-19 vẫn Blocked** (PoC mới chứng minh Core; cần convert 9 plugin). PU config để commented chờ entity của tranche A/B/C.
+- **Rủi ro tích hợp phát sinh khi chạy song song:** 3 Maven build dùng chung `src/backend/target` làm hỏng jandex/test-compile; agent phải chạy từ bản copy isolate. `EntityRegistryServiceTest` trả 46 thay vì 21 row do tranche test khác ghi vào cùng DB `openerp_test`. **PM phải chạy lại full suite tuần tự sau khi Stage 1/2 xong**, không dùng kết quả isolated làm bằng chứng toàn hệ thống; QA ghi rõ trong TR.
+
+## 2026-12-14 — Sprint 21 REOPEN: Stage 1 — TASK-631 bàn giao
+
+- **`TASK-631` In Review:** xóa 9 REST data resource (incl. InternalEntityWriteProxy/CrossPluginWrite/WorkflowProxy/PluginTenants/PluginEvent/ScopeProjection), legacy `forwardLegacyEntityWrite`, 2 catalog trigger; `PluginFanoutService` (X13) → Kafka outbox `openerp.events` (`CatalogSnapshot*/CatalogTenantSync*`); thêm gRPC adapter stubs + cờ `openerp.crossplugin.grpc-data-plane-enabled` (tắt → fail-closed, không hồi sinh REST). 34 test PASS trên PG16/Redis thật; grep deletion-list trong backend main = 0 (PM xác minh lại).
+- **Gaps tích hợp cần xử lý:** (1) backend `pom.xml` chưa có dependency `plugin-sdk` (pom ngoài write scope) → adapter là stub transport-agnostic, chưa `@GrpcService extends *ImplBase`; (2) `SystemCatalogSyncResource` + inbox catalog thuộc tranche A `TASK-634`; (3) `PluginEventPublisher` SDK gọi path cũ — cần REFACTOR-10/tranche; (4) `forwardInternalCommand` + `CrossPluginWriteTargetDispatcher` legacy dispatch còn lại (chưa nằm deletion list giao). PM reserve item nối tiếp; QA kiểm tại `TR-S21-001`. Không commit/push.
+
+## 2026-12-14 — Sprint 21 REOPEN: Stage 1 — REFACTOR-10 bàn giao
+
+- **`REFACTOR-10` In Review:** proto canonical `plugins/sdk/src/main/proto/cross_plugin_v1.proto` (12 service/20 rpc/48 message theo DES-API §20.1 — work order ghi 11 là nhầm, Architect/Design là nguồn); xóa facade string SDK (`PluginSqlQuery`, `PluginDataClient`, `queryPage`…), thêm typed `PluginEntity`/`PluginRepository`. Build `mvn -pl sdk -am clean verify` EXIT=0, 53 test PASS (4 integration PG/MinIO thật), grep string-facade SDK = 0. Không commit/push.
+- **Phát sinh cần xử lý:** 2 proto trùng vẫn còn `src/backend/src/main/proto/plugin_data.proto` + `src/plugin-gateway/src/main/proto/plugin_data.proto` → PM reserve `TASK-640` (xóa + update consumer backend/gateway). 13 plugin main dùng `PluginSqlQuery`/47 dùng `PluginDataClient` → cần tranche A/B/C ngay sau Stage 1. AC-S21-19 PoC vẫn Blocked chờ TASK-632.
+
+## 2026-12-14 — Sprint 21 REOPEN: mở Chặng 07 Stage 1 (4 gói Developer song song)
+
+- **Design ready READY (`REV-S21-003` 1.2 PASS)** → PM mở Chặng 07, dispatch 4 gói song song (write scope riêng): `REFACTOR-10` (SDK typed facade + proto canonical), `TASK-631` (Core xóa REST data → gRPC/Kafka), `TASK-632` (schema resolver `(tenant,plugin)` + PoC PG thật), `TASK-633` (primary/replica fail-closed).
+- **Rủi ro tích hợp cần kiểm khi bàn giao:** `TASK-632` và `TASK-633` cùng sửa `src/backend/src/main/resources/application.properties` (block Hibernate/pu vs read-replica) — PM phải đối soát file sau khi cả 2 xong để tránh ghi đè; mỗi gói đã được dặn chỉ sửa block của mình. `TASK-631` phụ thuộc proto từ `REFACTOR-10` — nếu proto chưa có lúc build, báo blocker, không tự tạo lại proto.
+- Stage 2 (tranche A/B/C `TASK-634…636`, scale-out `TASK-637`, docs `TASK-638`, grep evidence `TASK-639`) chỉ mở sau khi Stage 1 bàn giao. Không commit/push/PR.
+
+## 2026-12-14 — Sprint 21 REOPEN: Design ready PASS + áp rule #24/§2.7/§35
+
+- **`REV-S21-003` 1.2 PASS:** reviewer độc lập xác nhận F-01 Fixed (X13 fanout→Kafka, §4.2.2 phân loại toàn tree G/K/C/O, A9 field+fallback, V-S21-81/83 grep `@Path` lẫn path-string), F-02…F-08 vẫn Fixed, **0 Critical/0 High/0 Medium**. Ghi nhận verdict 1.0/1.1 FAIL giữ nguyên trong lịch sử. **Design ready = READY** (review kỹ thuật; không phải QA sign-off/DoD/khách hàng).
+- **PM áp rule verbatim từ `ADR-S21-004` 1.2 §9.1–§9.3:** `AGENTS.md` điều cấm #24, `.agents/rules/agent_architect.md` mục 2.7, `.agents/rules/agent_developer.md` mục 35. **Nguồn:** chỉ thị trực tiếp người dùng 2026-12-14 (RAW-S21-002 mục 1), scope amendment `CONF-S21-001` 1.4; **reviewer** `REV-S21-003` 1.2 PASS; **baseline** working tree `931df4fd` + docs reopen (chưa commit). Không thêm nghĩa ngoài text ADR; rollback rule theo ADR §9.4 (khôi phục text 2026-12-08 nếu rollout thất bại).
+- **Item files:** tạo `REFACTOR-10`, `TASK-631…639` (10 file) theo reservation; reservation ledger cập nhật Created; `check-docs` 676 items/0 errors.
+
+## 2026-12-14 — Sprint 21 REOPEN: re-check 1.1 vẫn FAIL (F-01), Architect sửa hẹp
+
+- **Re-check `REV-S21-003` 1.1:** F-02 (proto canonical) / F-03 (schema resolver) / F-04…F-08 **Fixed**; **F-01 High vẫn mở** — reviewer tìm thấy đường REST data Core→plugin `PluginFanoutService → SystemCatalogSyncResource /internal/system-catalog/*` mang snapshot/counts/conflicts, không nằm map/allowlist. PM quét read-only toàn tree xác nhận còn nhiều resource internal mang data (workflow/internal, internal/tenants, doctpl/verify, event receiver, scope-projection, 9 `*/tenant/bootstrap`) và ghi vào inventory evidence.
+- **PM gate:** giữ **Design ready NOT READY**; mở `HANDOFF-S21-043` giao Architect sửa **hẹp F-01** (ADR → 1.2, DES-API → 1.7, DES-ARCH → 0.15); reviewer sẽ re-check cùng file lên 1.2, phải PASS 0 Critical/High/Medium. Chưa áp rule/code/item.
+
+## 2026-12-14 — Sprint 21 REOPEN: thiết kế FAIL review lần 1, Architect sửa must-fix
+
+- **Architect (`ADR-S21-004` 1.0 + SOL 1.1/ADR 0.10/0.9/1.3/DES 0.13/0.13/1.5/0.9):** map 24 REST call-site → gRPC/Kafka, Entity/Repository, primary/replica fail-closed, câu trả lời scale "CÓ có điều kiện, chưa chứng minh", text rule thay thế #24/§2.7/#35; `check-docs` 0 lỗi.
+- **Reviewer độc lập (`REV-S21-003` 1.0) FAIL:** 3 High — F-01 zero-REST chưa trọn (còn resource data ngoài baseline: workflow/internal, internal/tenants, doctpl/verify, event receiver, scope-projection), F-02 proto chưa code-complete (4/~16 message; xung đột 3 file vs 1 canonical), F-03 entity/repo feasibility nói quá (resolver hiện tại route DB, 0 Hibernate config trong 9 plugin); 3 Medium (mã lỗi fail-closed/probe lag/allowlist A5) + 2 Low (cache/registry, metadata). Không runtime/load test (Not Run đúng phạm vi).
+- **PM gate:** giữ **Design ready NOT READY**, **không mở Chặng 07/không cấp item code**; mở `HANDOFF-S21-042` giao Architect sửa 8 findings (ADR → 1.1, DES → 0.14/0.14/1.6), reviewer sẽ re-check cùng `REV-S21-003` lên 1.1. Chưa áp rule AGENTS/rules (chờ review PASS).
+
+## 2026-12-14 — Sprint 21 REOPEN: chỉ thị mới đảo Q6/Q7, sửa toàn bộ (KHÔNG tạo Sprint 22)
+
+- **Nguồn:** người dùng phiên chính hủy hướng Sprint 22, ra chỉ thị mới (nguyên văn tại `00_READING_GUIDE.md` §0): (1) cross-plugin data **chỉ** gRPC hoặc Kafka, **xóa hoàn toàn REST**, và trả lời **"auto scale nổi không?"** có bằng chứng; (2) bỏ khai báo bảng/cột bằng chuỗi, dùng **Entity/Repository** framework, hỗ trợ **primary/replica** + read-after-write; (3) sửa **toàn bộ** Sprint 21.
+- **PM:** supersede closure 1.24; `00_READING_GUIDE.md` → 1.25 thêm §0 + reservation `TASK-631+`/`REFACTOR-10+`/`BUG-330+`/`ADR-S21-004`; gate cũ (CONF 1.3/TR 1.6/REV 2.0) chỉ giữ làm lịch sử.
+- **Điều phối sóng 1:** giao `Explore` kiểm kê code (đếm call-site REST/string-based/entity/scale, read-only) + `sdlc-ba` làm RAW-002/ANL-002/BENCH-002/CONF 1.4 amendment. Chờ kết quả mới giao Architect/Developer/QA.
+- **Ràng buộc:** không commit/push/PR/merge/tag; một TR canonical; không tự ký thay khách hàng.
+
 ## 2026-12-14 — Sprint 21: QA TR 1.6 PASS, PM DoD 2.0 PASS, DONE/CLOSED (technical)
 
 - **Wave 4–5 (`HANDOFF-S21-033/034`)**: `W4-A` 159/159 PASS; `W4-B` SDK 58/58 + Q13 PASS; `W5-A` mode 9/9 (36/36 HTTP 200), DIRECT runtime 9/9 pool thật, regression 65/65, retirement switch; `W5-B` guides sync.

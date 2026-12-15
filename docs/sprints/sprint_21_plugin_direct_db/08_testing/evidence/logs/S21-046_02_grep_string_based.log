@@ -1,0 +1,14 @@
+S21-046 TASK-632 grep evidence - 2026-12-14T16:47:57+07:00
+Command: grep -rniE "create table|alter table|column|table|sqlquery|querypage|preparestatement" src/backend/src/main/java/com/vn9melody/openerp/core/tenancy/TenantSchema*.java src/backend/src/main/java/com/vn9melody/openerp/core/registry/TenantSchemaRegistryValidator.java
+--- matches ---
+src/backend/src/main/java/com/vn9melody/openerp/core/tenancy/TenantSchemaConnectionProvider.java:18: * <p>The provider never accepts a schema/table/column from the request. It
+src/backend/src/main/java/com/vn9melody/openerp/core/tenancy/TenantSchemaResolver.java:17: * been authenticated. Neither the schema nor any plugin table/column name is
+src/backend/src/main/java/com/vn9melody/openerp/core/registry/TenantSchemaRegistryValidator.java:29: * signature) and the physical schema catalog. No plugin business table or
+src/backend/src/main/java/com/vn9melody/openerp/core/registry/TenantSchemaRegistryValidator.java:30: * column name is ever built from a string here — the schema identifier is
+src/backend/src/main/java/com/vn9melody/openerp/core/registry/TenantSchemaRegistryValidator.java:100:             PreparedStatement statement = connection.prepareStatement(TENANT_PLUGIN_SQL)) {
+src/backend/src/main/java/com/vn9melody/openerp/core/registry/TenantSchemaRegistryValidator.java:115:             PreparedStatement statement = connection.prepareStatement(ENTITY_SQL)) {
+src/backend/src/main/java/com/vn9melody/openerp/core/registry/TenantSchemaRegistryValidator.java:135:             PreparedStatement statement = connection.prepareStatement(SCHEMA_SQL)) {
+--- count ---
+7
+Interpretation: 4 Javadoc mentions of the prohibition + 3 prepareStatement calls on fixed registry metadata SQL constants; 0 dynamic plugin table/column string identifiers, 0 CREATE/ALTER TABLE, 0 PluginSqlQuery/queryPage in resolver code.
+PU config: 27 commented pu-<plugin> lines (9 PUs x 3 keys) in application.properties - template only, activation gated on plugin tranche entities/resolvers.

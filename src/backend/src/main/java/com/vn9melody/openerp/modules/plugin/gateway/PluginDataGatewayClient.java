@@ -1,18 +1,16 @@
 package com.vn9melody.openerp.modules.plugin.gateway;
 
 import com.vn9melody.openerp.modules.plugin.data.PluginDataException;
-import com.vn9melody.openerp.plugin.data.v1.ExecuteBatchRequest;
-import com.vn9melody.openerp.plugin.data.v1.ExecuteBatchResponse;
-import com.vn9melody.openerp.plugin.data.v1.ExecuteRequest;
-import com.vn9melody.openerp.plugin.data.v1.ExecuteResponse;
-import com.vn9melody.openerp.plugin.data.v1.PluginDataServiceGrpc;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.PingReply;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.PingRequest;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.PluginHealthServiceGrpc;
 import io.grpc.Metadata;
 import io.grpc.ManagedChannel;
 import io.grpc.StatusRuntimeException;
 import io.grpc.netty.GrpcSslContexts;
 import io.grpc.netty.NettyChannelBuilder;
-import io.netty.handler.ssl.SslContext;
 import io.grpc.stub.MetadataUtils;
+import io.netty.handler.ssl.SslContext;
 import io.opentelemetry.api.trace.propagation.W3CTraceContextPropagator;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.propagation.TextMapSetter;
@@ -26,13 +24,13 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 /**
- * Compatibility proxy to the standalone Plugin Data Gateway (Sprint 19 / G3).
- *
- * <p>When {@code openerp.plugin.data.gateway-url} is configured, Core's gRPC
- * endpoint forwards the call (and the original service identity metadata) to
- * the gateway. Core no longer executes the plugin data path in that mode.
- * Leaving the property empty keeps the legacy local executor and is the
- * one-step rollback.</p>
+ * TASK-640: compatibility probe to the standalone Plugin Data Gateway. The
+ * descriptor-based string-id/batch proxy is retired (one canonical
+ * {@code openerp.crossplugin.v1} contract only); this
+ * client now speaks the canonical {@code PluginHealthService.Ping} so a gateway
+ * can be health-checked with the same typed stub the plugins use. The original
+ * service identity metadata is forwarded unchanged; identity is always resolved
+ * by the receiving interceptor from the verified token/mTLS, not from the body.
  */
 @ApplicationScoped
 public class PluginDataGatewayClient {
@@ -67,28 +65,21 @@ public class PluginDataGatewayClient {
         return gatewayUrl == null ? "" : gatewayUrl.orElse("");
     }
 
-    public ExecuteResponse execute(ExecuteRequest request, Metadata metadata) {
+    /** Health probe over the one canonical cross-plugin contract. */
+    public PingReply ping(PingRequest request, Metadata metadata) {
         try {
-            return stub(metadata).execute(request);
+            return stub(metadata).ping(request);
         } catch (StatusRuntimeException e) {
-            throw mapError("execute", e);
+            throw mapError("ping", e);
         }
     }
 
-    public ExecuteBatchResponse executeBatch(ExecuteBatchRequest request, Metadata metadata) {
-        try {
-            return stub(metadata).executeBatch(request);
-        } catch (StatusRuntimeException e) {
-            throw mapError("executeBatch", e);
-        }
-    }
-
-    private PluginDataServiceGrpc.PluginDataServiceBlockingStub stub(Metadata metadata) {
+    private PluginHealthServiceGrpc.PluginHealthServiceBlockingStub stub(Metadata metadata) {
         Metadata headers = new Metadata();
         if (metadata != null) {
             for (String key : new String[]{
                     "x-service-token", "authorization", "x-plugin-key", "x-tenant-id", "x-scope",
-                    "x-request-id"}) {
+                    "x-request-id", "x-openerp-trace-id", "x-openerp-idempotency-key"}) {
                 Metadata.Key<String> metadataKey = Metadata.Key.of(key, Metadata.ASCII_STRING_MARSHALLER);
                 String value = metadata.get(metadataKey);
                 if (value != null && !value.isBlank()) {
@@ -97,7 +88,7 @@ public class PluginDataGatewayClient {
             }
         }
         injectTraceParent(headers);
-        return PluginDataServiceGrpc.newBlockingStub(channel())
+        return PluginHealthServiceGrpc.newBlockingStub(channel())
                 .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers))
                 .withDeadlineAfter(deadlineMs, TimeUnit.MILLISECONDS);
     }
@@ -181,7 +172,7 @@ public class PluginDataGatewayClient {
         String message = remoteCode != null && !remoteCode.isBlank()
                 ? remoteCode
                 : "PLUGIN_DATA_GATEWAY_REQUEST_FAILED";
-        LOG.warnf("Plugin data gateway proxy failed operation=%s target=%s status=%s code=%s",
+        LOG.warnf("Plugin data gateway probe failed operation=%s target=%s status=%s code=%s",
                 operation, target(), error.getStatus().getCode(), message);
         return new PluginDataException(code, message, error);
     }

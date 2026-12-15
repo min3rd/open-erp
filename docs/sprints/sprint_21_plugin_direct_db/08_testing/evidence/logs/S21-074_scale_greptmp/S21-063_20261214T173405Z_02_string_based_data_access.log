@@ -1,0 +1,37 @@
+=== S21-063 scan 2: string-based data access (expected 0) ===
+utc_timestamp : 20261214T173405Z
+git_head      : 931df4fdbd8f46582dd3b85e5920e3b513b9a410
+targets       : 9 plugin src/main + plugins/*/plugin.json
+patterns      : PluginSqlQuery | SqlBuilder | queryPage( | "table" | "columns" | "operation" | ResponseKey..map
+exemptions    : ADR-S21-004 §14.1.8 option (b) — ZERO data-access EXEMPT.
+                §14.1.7 (a) fixed bound-statement catalog label is Superseded/historical.
+allowlist     : attendance plugin.json "name":"columns" = ALLOWLIST_PAYLOAD_FIELD
+                (saved-view export-column payload, NOT a table/column identifier; §14.1.8.3 row 11).
+                ResponseKey in API payload = ALLOWLIST_PAYLOAD_FIELD, not data access.
+
+COMMAND:
+  grep -RInE --include='*.java' -e 'PluginSqlQuery|SqlBuilder|queryPage\(|\"table\"|\"columns\"|\"operation\"|ResponseKey.*map' \
+    plugins/<9>/src/main plugins/<9>/plugin.json
+
+=== HITS WITH EXEMPTION LABEL ===
+ALLOWLIST_PAYLOAD_FIELD(saved-view columns)    | attendance|plugin.json|1282:          "name": "columns",
+
+STRING_BASED_HIT_COUNT=0
+EXEMPT_HIT_COUNT=0
+ALLOWLIST_PAYLOAD_FIELD_COUNT=1
+
+=== TP §11.3 broad secondary scan (createNativeQuery / select..from) ===
+NOTE: ADR-S21-004 §14.1.8 option (b) — all 9 plugins use typed
+      EntityManager.createQuery/JPQL/Criteria or Panache on @Entity;
+      createNativeQuery = 0 and there is NO data-access EXEMPT. The old
+      §14.1.7 (a) 'createNativeQuery with compile-time constants' note is
+      Superseded and no longer applies.
+attendance             createNativeQuery/select-from lines=0
+catalog                createNativeQuery/select-from lines=0
+document-template      createNativeQuery/select-from lines=0
+employee               createNativeQuery/select-from lines=0
+form                   createNativeQuery/select-from lines=0
+in-app-notification    createNativeQuery/select-from lines=0
+office-webapp          createNativeQuery/select-from lines=0
+organization           createNativeQuery/select-from lines=0
+workflow               createNativeQuery/select-from lines=0

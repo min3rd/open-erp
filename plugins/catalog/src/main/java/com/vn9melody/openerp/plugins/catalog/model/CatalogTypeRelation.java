@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /** Explicit parent/child relation between two catalog types (FEAT-31). */
+
 public class CatalogTypeRelation {
 
     public UUID id;

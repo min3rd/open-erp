@@ -1,0 +1,13 @@
+=== password-like patterns (filtered placeholders) ===
+=== private keys / credential URLs ===
+=== expected API placeholders / no-store ===
+21:6. Response chứa secret/connection descriptor/decryption key phải `Cache-Control: no-store`, `Pragma: no-cache`; không log.
+119:      "password": "<secret>",
+128:      "password": "<secret>",
+150:Cache-Control: no-store
+445:- Response chứa `upload_credential`/`decryption_key` phải `Cache-Control: no-store`, `Pragma: no-cache`; không log/trace; DTO redacted.
+1121:| V-API-15 | Response headers | `Cache-Control: no-store` |
+=== pgbouncer config ===
+13:auth_type = scram-sha-256
+14:auth_file = /etc/pgbouncer/userlist.txt
+15:pool_mode = transaction

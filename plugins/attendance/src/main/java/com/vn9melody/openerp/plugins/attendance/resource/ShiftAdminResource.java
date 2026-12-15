@@ -4,15 +4,15 @@ import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.api.ListData;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.attendance.api.AttendanceErrorCode;
 import com.vn9melody.openerp.plugins.attendance.dto.AttendanceDtos.*;
 import com.vn9melody.openerp.plugins.attendance.model.DeviceType;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceAuditService;
-import com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder;
+import com.vn9melody.openerp.plugins.attendance.service.AttendanceTypedQueries;
 import com.vn9melody.openerp.plugins.attendance.service.KioskSecurityService;
 import com.vn9melody.openerp.plugins.attendance.service.OrgDirectoryService;
 import com.vn9melody.openerp.plugins.attendance.service.PluginDataPager;
@@ -474,11 +474,11 @@ public class ShiftAdminResource {
     }
 
     private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+        return client.query(queryId, AttendanceTypedQueries.build(queryId, params, tenantContext), params);
     }
 
     private PluginQueryResult write(String queryId, Map<String, ?> params) {
-        return client.write(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+        return client.write(queryId, AttendanceTypedQueries.build(queryId, params, tenantContext), params);
     }
 }
 

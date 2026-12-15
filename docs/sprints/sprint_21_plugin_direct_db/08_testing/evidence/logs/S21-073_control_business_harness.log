@@ -1,0 +1,137 @@
+# TASK-648 business-path scale harness
+start_utc=2026-12-14T16:33:53+00:00
+baseline=931df4fd + working tree
+path=GET/POST /api/v1/core/sample-records (authenticated, tenant-scoped, PG)
+client=ThreadPoolExecutor + persistent http.client keep-alive (no subprocess/request)
+thresholds=PROPOSED_PENDING_O-R21-05
+[2026-12-14T16:33:53+00:00] PASS    harness.config
+  command: TASK-648
+  detail: targets=[4, 1] requests/step=320 concurrency=24 baseline=931df4fd+worktree
+[2026-12-14T16:33:53+00:00] PASS    preflight.infra
+  command: docker ps
+  detail: postgres/redis/kafka up
+[2026-12-14T16:33:54+00:00] PASS    preflight.jwt.A
+  command: node s21r_mint_jwt.mjs .../privateKey.pem aaaaaaaa-1111-4111-8111-111111111111 00000000-0000-0000-0000-00000000a001 <email>
+  detail: minted_bytes=932
+[2026-12-14T16:33:54+00:00] PASS    preflight.jwt.B
+  command: node s21r_mint_jwt.mjs .../privateKey.pem bbbbbbbb-2222-4222-8222-222222222222 00000000-0000-0000-0000-00000000b001 <email>
+  detail: minted_bytes=932
+[2026-12-14T16:34:48+00:00] PASS    compose.up.4
+  command: docker compose --profile scale --profile kafka up -d --force-recreate --scale backend-scale=4 backend-scale
+  detail: Container openerp-redis Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container openerp-kafka Running 
+  detail:  Container open-erp-backend-scale-2 Recreate 
+  detail:  Container open-erp-backend-scale-3 Recreate 
+  detail:  Container open-erp-backend-scale-4 Recreate 
+  detail:  Container open-erp-backend-scale-1 Recreate 
+  detail:  Container open-erp-backend-scale-4 Recreated 
+  detail:  Container open-erp-backend-scale-3 Recreated 
+  detail:  Container open-erp-backend-scale-2 Recreated 
+  detail:  Container open-erp-backend-scale-1 Recreated 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container open-erp-backend-scale-1 Starting 
+  detail:  Container open-erp-backend-scale-1 Started 
+  detail:  Container open-erp-backend-scale-3 Starting 
+  detail:  Container open-erp-backend-scale-3 Started 
+  detail:  Container open-erp-backend-scale-2 Starting 
+  detail:  Container open-erp-backend-scale-2 Started 
+  detail:  Container open-erp-backend-scale-4 Starting 
+  detail:  Container open-erp-backend-scale-4 Started
+[2026-12-14T16:34:49+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:34:56+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:35:01+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:35:08+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:35:13+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:35:20+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:35:29+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:35:35+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:35:43+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:35:51+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:35:58+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:36:14+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:36:20+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:36:31+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:36:38+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:36:43+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:36:51+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083, 18084, 18085, 18086] expected>=4
+[2026-12-14T16:36:52+00:00] PASS    readiness.4
+  command: GET /q/health on all replica ports
+  detail: ports=[18083, 18084, 18085, 18086] all 200
+[2026-12-14T16:37:16+00:00] PASS    load.4
+  command: ThreadPoolExecutor(24) x 14 req/worker, round-robin ports [18083, 18084, 18085, 18086]
+  detail: {"replicas": 4, "concurrency": 24, "requests": 336, "reads": 269, "writes": 67, "writes_ok": 67, "success": 336, "errors": 0, "error_rate": 0.0, "throughput_rps": 13.82, "wall_s": 24.319, "p50_ms": 243.79, "p95_ms": 3590.42, "p99_ms": 4093.52, "max_ms": 4268.6, "cross_tenant_leak_rows": 0, "reconnect_or_parse_errors": 0, "status_counts": {"201": 67, "200": 269}, "ports": [18083, 18084, 18085, 18086], "path": "GET/POST /api/v1/core/sample-records"}
+[2026-12-14T16:37:39+00:00] PASS    compose.up.1
+  command: docker compose --profile scale --profile kafka up -d --scale backend-scale=1 backend-scale
+  detail: Container openerp-kafka Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container open-erp-backend-scale-1 Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container open-erp-backend-scale-3 Stopping 
+  detail:  Container open-erp-backend-scale-2 Stopping 
+  detail:  Container open-erp-backend-scale-4 Stopping 
+  detail:  Container open-erp-backend-scale-4 Stopped 
+  detail:  Container open-erp-backend-scale-4 Removing 
+  detail:  Container open-erp-backend-scale-2 Stopped 
+  detail:  Container open-erp-backend-scale-2 Removing 
+  detail:  Container open-erp-backend-scale-3 Stopped 
+  detail:  Container open-erp-backend-scale-3 Removing 
+  detail:  Container open-erp-backend-scale-4 Removed 
+  detail:  Container open-erp-backend-scale-2 Removed 
+  detail:  Container open-erp-backend-scale-3 Removed 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-redis Healthy
+[2026-12-14T16:37:39+00:00] PASS    ports.1
+  command: docker ps --filter name=backend-scale
+  detail: published=[18083] expected>=1
+[2026-12-14T16:37:39+00:00] PASS    readiness.1
+  command: GET /q/health on all replica ports
+  detail: ports=[18083] all 200
+[2026-12-14T16:37:52+00:00] PASS    load.1
+  command: ThreadPoolExecutor(24) x 14 req/worker, round-robin ports [18083]
+  detail: {"replicas": 1, "concurrency": 24, "requests": 336, "reads": 269, "writes": 67, "writes_ok": 67, "success": 336, "errors": 0, "error_rate": 0.0, "throughput_rps": 25.99, "wall_s": 12.929, "p50_ms": 253.72, "p95_ms": 2237.05, "p99_ms": 2485.31, "max_ms": 2631.03, "cross_tenant_leak_rows": 0, "reconnect_or_parse_errors": 0, "status_counts": {"200": 269, "201": 67}, "ports": [18083], "path": "GET/POST /api/v1/core/sample-records"}
+[2026-12-14T16:37:52+00:00] NOT RUN scaling.verdict
+  command: 1/2/4 comparison
+  detail: one or more replica steps have no valid measurement
+[2026-12-14T16:37:52+00:00] REVIEW  verdict
+  command: AC-S21-20
+  detail: business-path measurements above; CO/KHONG + threshold O-R21-05 are QA/PM decisions; developer did not fabricate or self-approve

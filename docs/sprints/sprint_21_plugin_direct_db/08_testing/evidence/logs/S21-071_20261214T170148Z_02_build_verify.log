@@ -1,0 +1,42 @@
+=== S21-071 official build verify (tranche B typed conversion) ===
+utc_timestamp : 20261214T170148Z
+command       : cd plugins && OPENERP_PG_ADMIN_DB=openerp_test_s21pb OPENERP_TEST_PG_URL=jdbc:postgresql://localhost:5432/openerp_test_s21pb OPENERP_TEST_PG_USER=openerp OPENERP_TEST_PG_PASSWORD=openerp_dev_password mvn -B -ntp -pl employee,workflow,form -Dquarkus.http.test-port=0 clean verify
+options       : no -am, no H2, no .spec.ts
+
+--- Reactor summary ---
+[INFO] Reactor Summary for Open-ERP Employee Plugin 1.0.0:
+[INFO] Open-ERP Employee Plugin ........................... SUCCESS [02:36 min]
+[INFO] Open-ERP Form Builder Plugin ....................... SUCCESS [02:07 min]
+[INFO] Open-ERP Workflow Engine Plugin .................... SUCCESS [02:24 min]
+[INFO] BUILD SUCCESS
+[INFO] Total time:  07:14 min
+
+--- Surefire totals ---
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 45.83 s -- in com.vn9melody.openerp.plugins.employee.HealthTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.05 s -- in com.vn9melody.openerp.plugins.employee.repository.EmployeeTypedRepositoryPostgresTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.888 s -- in com.vn9melody.openerp.plugins.employee.EmployeeCrossPluginManifestTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.vn9melody.openerp.plugins.employee.service.ApprovalChainTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s -- in com.vn9melody.openerp.plugins.employee.service.EmployeeGovernanceClientTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s -- in com.vn9melody.openerp.plugins.employee.service.EmployeeValidationTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 58.73 s -- in com.vn9melody.openerp.plugins.form.repository.FormTypedRepositoryPostgresTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.845 s -- in com.vn9melody.openerp.plugins.form.FormCrossPluginManifestTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in com.vn9melody.openerp.plugins.form.engine.FormDocumentValidatorTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 55.81 s -- in com.vn9melody.openerp.plugins.workflow.repository.WorkflowTypedRepositoryPostgresTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.vn9melody.openerp.plugins.workflow.engine.ExpressionEvaluatorTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+
+--- Live PU markers from official run ---
+S21-071 employee live PU: db=openerp_test_s21pb tenantA=e50920c9-1111-4111-8111-e50920c9e509 schemaA=tenant_e50920c9_employee tenantB=a50920c9-2222-4222-8222-e50920c9e509 schemaB=tenant_a50920c9_employee
+S21-071 employee 2-tenant interleave PASS tenantA=e50920c9-1111-4111-8111-e50920c9e509 tenantB=a50920c9-2222-4222-8222-e50920c9e509 idA=9cb178e4-3a94-42d7-b330-c3e5ccae97ef idB=4e10ba0b-15b1-40ea-9bcb-cdc160e6b971 crossTenantRows=0
+S21-071 employee cross-tenant + DDL denial PASS loginB=pgb_e50920c9
+S21-071 employee live PU JPQL pageThrough PASS tenant=e50920c9-1111-4111-8111-e50920c9e509 searchPath=SET LOCAL search_path = "tenant_e50920c9_employee", pg_catalog
+S21-071 form live PU: db=openerp_test_s21pb tenantA=6fac9f1f-1111-4111-8111-6fac9f1f6fac schemaA=tenant_6fac9f1f_form tenantB=afac9f1f-2222-4222-8222-6fac9f1f6fac schemaB=tenant_afac9f1f_form
+S21-071 form idempotency/replay PASS key=form:idem-f1a8e7fd-d70d-4f09-be3f-6164220bc25c replayRejected=true failedNotResurrected=true
+S21-071 form cross-tenant + DDL denial PASS loginB=fb_6fac9f1f
+S21-071 form live PU JPQL pageThrough PASS tenant=6fac9f1f-1111-4111-8111-6fac9f1f6fac searchPath=SET LOCAL search_path = "tenant_6fac9f1f_form", pg_catalog
+S21-071 workflow live PU: db=openerp_test_s21pb tenantA=a2342fda-1111-4111-8111-a2342fdaa234 schemaA=tenant_a2342fda_workflow tenantB=b2342fda-2222-4222-8222-a2342fdaa234 schemaB=tenant_b2342fda_workflow
+S21-071 workflow 2-tenant interleave PASS tenantA=a2342fda-1111-4111-8111-a2342fdaa234 tenantB=b2342fda-2222-4222-8222-a2342fdaa234 idA=305344da-1e3f-4e62-a195-dfb94e6e0f09 idB=294f4205-7385-468a-99fe-af10768d06cc crossTenantRows=0
+S21-071 workflow cross-tenant + DDL denial PASS loginB=pgb_a2342fda
+S21-071 workflow live PU JPQL pageThrough PASS tenant=a2342fda-1111-4111-8111-a2342fdaa234 searchPath=SET LOCAL search_path = "tenant_a2342fda_workflow", pg_catalog

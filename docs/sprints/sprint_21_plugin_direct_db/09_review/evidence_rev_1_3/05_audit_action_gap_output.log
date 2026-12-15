@@ -1,0 +1,37 @@
+
+===== 00. Version and reset =====
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db_created=YES
+
+===== 01. Exact DES-DB 0.7 plugin_db_audit DDL (CHECK list + varchar(40)) =====
+CREATE SCHEMA
+CREATE TABLE
+ddl_created=YES
+action_type=character varying(40)
+
+===== 02. Runtime: insert the three audit actions named by M-08/ADR-002 0.7 =====
+action_length[RESTORE_CONTRACT_VIEW_DROP]=26
+ERROR:  new row for relation "plugin_db_audit" violates check constraint "plugin_db_audit_action_check"
+DETAIL:  Failing row contains (1, a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1, employee, null, null, RESTORE_CONTRACT_VIEW_DROP, core, null, {"test": "audit-action-gap"}, 2026-12-08 11:13:24.093786+00).
+action=RESTORE_CONTRACT_VIEW_DROP rc=3 out=<empty>
+action_length[RESTORE_CONTRACT_VIEW_REPROVISION]=33
+ERROR:  new row for relation "plugin_db_audit" violates check constraint "plugin_db_audit_action_check"
+DETAIL:  Failing row contains (2, a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1, employee, null, null, RESTORE_CONTRACT_VIEW_REPROVISION, core, null, {"test": "audit-action-gap"}, 2026-12-08 11:13:24.396303+00).
+action=RESTORE_CONTRACT_VIEW_REPROVISION rc=3 out=<empty>
+action_length[RESTORE_CONTRACT_VIEW_REPROVISION_SKIPPED]=41
+ERROR:  value too long for type character varying(40)
+action=RESTORE_CONTRACT_VIEW_REPROVISION_SKIPPED rc=3 out=<empty>
+
+===== 03. Static: DES-API 0.6 PluginDbCredentialAction enum / DES-DB 0.7 action list =====
+-- DES-API 0.6 enum contains RESTORE_CONTRACT_VIEW_*: 0
+-- DES-DB 0.7 occurrences total: 2
+-- DES-DB 0.7 occurrences inside plugin_db_audit CREATE TABLE block: 0
+-- M-08/ADR-002 name the actions (usage lines):
+D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/05_solutions/03_ADR-S21-002_credential_migration_ownership.md:285:| Contract view | Trước production restore, Core ghi nhận định nghĩa/grant từ `plugin_cross_plugin_gra
+D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md:1335:- **Contract view trước/sau production restore:** Core ghi nhận định nghĩa/grant từ `core_meta.plug
+D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md:1894:- **M-06 contract view:** trước production restore Core drop `api_*_v`; nếu không, `--clean` fail `canno
+
+===== 04. Cleanup =====
+leftover_db=0
+dev_db=1
+test_db=1

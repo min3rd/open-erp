@@ -1,0 +1,81 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Open-ERP Plugin Modules                                            [pom]
+[INFO] Open-ERP Plugin Persistence SPI                                    [jar]
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp.plugins:plugins-parent >------------
+[INFO] Building Open-ERP Plugin Modules 1.0.0                             [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugins-parent ---
+[INFO] Jandex execution skipped for POM packaging
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugins-parent ---
+[WARNING] JAR will be empty - no content was marked for inclusion!
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugins-parent ---
+[INFO] Installing D:\Projects\open-erp\plugins\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugins-parent\1.0.0\plugins-parent-1.0.0.pom
+[INFO] Installing D:\Projects\open-erp\plugins\target\plugins-parent-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugins-parent\1.0.0\plugins-parent-1.0.0-lib.jar
+[INFO] 
+[INFO] --------< com.vn9melody.openerp.plugins:plugin-persistence-spi >--------
+[INFO] Building Open-ERP Plugin Persistence SPI 1.0.0                     [2/2]
+[INFO]   from persistence-spi\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-persistence-spi ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\persistence-spi\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-persistence-spi ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 10 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-persistence-spi ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\persistence-spi\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-persistence-spi ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\persistence-spi\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-persistence-spi ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.0:test (default-test) @ plugin-persistence-spi ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.spi.PluginSchemaInterleavePostgresTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.459 s -- in com.vn9melody.openerp.plugins.spi.PluginSchemaInterleavePostgresTest
+Dec 14, 2026 6:44:06 PM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-persistence-spi ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\persistence-spi\target\plugin-persistence-spi-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-persistence-spi ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\persistence-spi\target\plugin-persistence-spi-1.0.0-lib.jar
+[INFO] 
+[INFO] --- install:3.1.2:install (default-install) @ plugin-persistence-spi ---
+[INFO] Installing D:\Projects\open-erp\plugins\persistence-spi\pom.xml to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-persistence-spi\1.0.0\plugin-persistence-spi-1.0.0.pom
+[INFO] Installing D:\Projects\open-erp\plugins\persistence-spi\target\plugin-persistence-spi-1.0.0.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-persistence-spi\1.0.0\plugin-persistence-spi-1.0.0.jar
+[INFO] Installing D:\Projects\open-erp\plugins\persistence-spi\target\plugin-persistence-spi-1.0.0-lib.jar to C:\Users\Minh\.m2\repository\com\vn9melody\openerp\plugins\plugin-persistence-spi\1.0.0\plugin-persistence-spi-1.0.0-lib.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Open-ERP Plugin Modules 1.0.0:
+[INFO] 
+[INFO] Open-ERP Plugin Modules ............................ SUCCESS [  0.755 s]
+[INFO] Open-ERP Plugin Persistence SPI .................... SUCCESS [  8.910 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.167 s
+[INFO] Finished at: 2026-12-14T18:44:07+07:00
+[INFO] ------------------------------------------------------------------------

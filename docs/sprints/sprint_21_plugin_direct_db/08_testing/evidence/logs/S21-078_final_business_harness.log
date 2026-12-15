@@ -1,0 +1,249 @@
+[2026-12-14T17:58:29+00:00] PASS    harness.config
+  command: TASK-651 / S21-078 round 4 (real read routing)
+  detail: targets=[1, 2, 4, 1] requests/step=600 concurrency=32 warmup/worker=16 force_recreate=True baseline=931df4fd+worktree; write.url=jdbc:postgresql://pgbouncer:6432/openerp_test_s21rscale; read.url=jdbc:postgresql://postgres-replica:5432/openerp_test_s21rscale; read.enabled=true; replica.probe.enabled=true; read.pool.max=32/min=0; GET=reader session / POST=writer session (ryw-isolated); scope predicate=DataScopePredicate (same as Panache @Filter); max_poll_records=500; JAVA_OPTS=-Xms64m -Xmx256m
+[2026-12-14T17:58:29+00:00] PASS    preflight.infra
+  command: docker ps
+  detail: postgres/redis/kafka up
+[2026-12-14T17:58:29+00:00] PASS    preflight.jwt.A
+  command: node s21r_mint_jwt.mjs .../privateKey.pem aaaaaaaa-1111-4111-8111-111111111111 00000000-0000-0000-0000-00000000a001 <email>
+  detail: minted_bytes=932
+[2026-12-14T17:58:29+00:00] PASS    preflight.jwt.B
+  command: node s21r_mint_jwt.mjs .../privateKey.pem bbbbbbbb-2222-4222-8222-222222222222 00000000-0000-0000-0000-00000000b001 <email>
+  detail: minted_bytes=932
+[2026-12-14T17:58:30+00:00] PASS    preflight.jwt.reader.A
+  command: node s21r_mint_jwt.mjs .../privateKey.pem aaaaaaaa-1111-4111-8111-111111111111 00000000-0000-0000-0000-00000000a002 <reader-email>
+  detail: minted_bytes=951
+[2026-12-14T17:58:30+00:00] PASS    preflight.jwt.reader.B
+  command: node s21r_mint_jwt.mjs .../privateKey.pem bbbbbbbb-2222-4222-8222-222222222222 00000000-0000-0000-0000-00000000b002 <reader-email>
+  detail: minted_bytes=951
+[2026-12-14T17:58:30+00:00] PASS    seed.primary
+  command: docker exec -i openerp-postgres-primary psql -U openerp -d openerp_test_s21rscale < scripts/scale/s21r_business_seed.sql
+  detail: INSERT 0 0
+  detail: INSERT 0 0
+  detail: INSERT 0 0
+  detail: INSERT 0 0
+[2026-12-14T17:58:30+00:00] PASS    seed.replica_replay
+  command: docker exec openerp-postgres-replica psql -U openerp -d openerp_test_s21rscale -tAc "select count(*) from core_sample_records where title like 'S21-073-%-seed-%'"
+  detail: replica marker rows=10 (expect >=10); physical replica replay verified
+[2026-12-14T17:58:47+00:00] PASS    compose.up.1
+  command: docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml up -d --force-recreate --scale backend-scale=1 backend-scale pgbouncer
+  detail: Container openerp-kafka Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container open-erp-backend-scale-1 Recreate 
+  detail:  Container openerp-pgbouncer Recreate 
+  detail:  Container openerp-pgbouncer Recreated 
+  detail:  Container open-erp-backend-scale-1 Recreated 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-pgbouncer Starting 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container open-erp-backend-scale-1 Starting 
+  detail:  Container openerp-pgbouncer Started 
+  detail:  Container open-erp-backend-scale-1 Started
+[2026-12-14T17:58:47+00:00] PASS    ports.1
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084] expected>=1
+[2026-12-14T17:58:52+00:00] PASS    ports.1
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084] expected>=1
+[2026-12-14T17:58:56+00:00] PASS    ports.1
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084] expected>=1
+[2026-12-14T17:59:00+00:00] PASS    ports.1
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084] expected>=1
+[2026-12-14T17:59:04+00:00] PASS    ports.1
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084] expected>=1
+[2026-12-14T17:59:08+00:00] PASS    ports.1
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084] expected>=1
+[2026-12-14T17:59:08+00:00] PASS    readiness.1
+  command: GET /q/health on all replica ports
+  detail: ports=[18084] all 200
+[2026-12-14T17:59:36+00:00] FAIL    load.1
+  command: ThreadPoolExecutor(32) x 19 req/worker, round-robin ports [18084]
+  detail: {"replicas": 1, "concurrency": 32, "requests": 608, "reads": 486, "writes": 122, "writes_ok": 122, "success": 535, "errors": 73, "error_rate": 0.1201, "throughput_rps": 19.59, "wall_s": 27.31, "p50_ms": 529.94, "p95_ms": 1083.5, "p99_ms": 1478.66, "max_ms": 1901.27, "cross_tenant_leak_rows": 0, "reconnect_or_parse_errors": 0, "status_counts": {"200": 413, "201": 122, "503": 73}, "ports": [18084], "path": "GET/POST /api/v1/core/sample-records"}
+[2026-12-14T17:59:37+00:00] PASS    db_activity.N1
+  command: docker exec <pg replica|primary> psql -tAc 'SELECT xact_commit FROM pg_stat_database'
+  detail: replica_delta=1308 primary_delta=992; replica delta includes the 1s probe baseline, read commits counted here
+[2026-12-14T17:59:38+00:00] REVIEW  routing.N1
+  command: docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml logs --no-color backend-scale
+  detail: audit_lines=1783 replica_ok_route_read=1320 primary_fallback=0 hard_error=238 write_primary=225 probe_started=1; details=S21-078_final_routing_N1.log
+[2026-12-14T17:59:42+00:00] PASS    compose.up.2
+  command: docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml up -d --scale backend-scale=2 backend-scale pgbouncer
+  detail: Container openerp-pgbouncer Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container open-erp-backend-scale-1 Running 
+  detail:  Container openerp-kafka Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container open-erp-backend-scale-2 Creating 
+  detail:  Container open-erp-backend-scale-2 Created 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container open-erp-backend-scale-2 Starting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container open-erp-backend-scale-2 Started
+[2026-12-14T17:59:42+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085] expected>=2
+[2026-12-14T17:59:47+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085] expected>=2
+[2026-12-14T17:59:51+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085] expected>=2
+[2026-12-14T17:59:56+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085] expected>=2
+[2026-12-14T18:00:00+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085] expected>=2
+[2026-12-14T18:00:04+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085] expected>=2
+[2026-12-14T18:00:08+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085] expected>=2
+[2026-12-14T18:00:13+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085] expected>=2
+[2026-12-14T18:00:17+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085] expected>=2
+[2026-12-14T18:00:17+00:00] PASS    readiness.2
+  command: GET /q/health on all replica ports
+  detail: ports=[18084, 18085] all 200
+[2026-12-14T18:00:38+00:00] FAIL    load.2
+  command: ThreadPoolExecutor(32) x 19 req/worker, round-robin ports [18084, 18085]
+  detail: {"replicas": 2, "concurrency": 32, "requests": 608, "reads": 486, "writes": 122, "writes_ok": 122, "success": 589, "errors": 19, "error_rate": 0.0312, "throughput_rps": 29.21, "wall_s": 20.167, "p50_ms": 99.91, "p95_ms": 1487.71, "p99_ms": 2484.43, "max_ms": 3089.65, "cross_tenant_leak_rows": 0, "reconnect_or_parse_errors": 0, "status_counts": {"200": 467, "201": 122, "503": 19}, "ports": [18084, 18085], "path": "GET/POST /api/v1/core/sample-records"}
+[2026-12-14T18:00:39+00:00] PASS    db_activity.N2
+  command: docker exec <pg replica|primary> psql -tAc 'SELECT xact_commit FROM pg_stat_database'
+  detail: replica_delta=1695 primary_delta=1192; replica delta includes the 1s probe baseline, read commits counted here
+[2026-12-14T18:00:40+00:00] REVIEW  routing.N2
+  command: docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml logs --no-color backend-scale
+  detail: audit_lines=3766 replica_ok_route_read=3046 primary_fallback=0 hard_error=270 write_primary=450 probe_started=2; details=S21-078_final_routing_N2.log
+[2026-12-14T18:00:48+00:00] PASS    compose.up.4
+  command: docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml up -d --scale backend-scale=4 backend-scale pgbouncer
+  detail: Container openerp-kafka Running 
+  detail:  Container open-erp-backend-scale-1 Running 
+  detail:  Container open-erp-backend-scale-2 Running 
+  detail:  Container openerp-pgbouncer Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container open-erp-backend-scale-4 Creating 
+  detail:  Container open-erp-backend-scale-3 Creating 
+  detail:  Container open-erp-backend-scale-3 Created 
+  detail:  Container open-erp-backend-scale-4 Created 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container open-erp-backend-scale-4 Starting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container open-erp-backend-scale-4 Started 
+  detail:  Container open-erp-backend-scale-3 Starting 
+  detail:  Container open-erp-backend-scale-3 Started
+[2026-12-14T18:00:49+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085, 18086, 18087] expected>=4
+[2026-12-14T18:00:53+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085, 18086, 18087] expected>=4
+[2026-12-14T18:00:58+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085, 18086, 18087] expected>=4
+[2026-12-14T18:01:02+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085, 18086, 18087] expected>=4
+[2026-12-14T18:01:06+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085, 18086, 18087] expected>=4
+[2026-12-14T18:01:11+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085, 18086, 18087] expected>=4
+[2026-12-14T18:01:15+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085, 18086, 18087] expected>=4
+[2026-12-14T18:01:19+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085, 18086, 18087] expected>=4
+[2026-12-14T18:01:23+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084, 18085, 18086, 18087] expected>=4
+[2026-12-14T18:01:24+00:00] PASS    readiness.4
+  command: GET /q/health on all replica ports
+  detail: ports=[18084, 18085, 18086, 18087] all 200
+[2026-12-14T18:01:57+00:00] PASS    load.4
+  command: ThreadPoolExecutor(32) x 19 req/worker, round-robin ports [18084, 18085, 18086, 18087]
+  detail: {"replicas": 4, "concurrency": 32, "requests": 608, "reads": 486, "writes": 122, "writes_ok": 122, "success": 608, "errors": 0, "error_rate": 0.0, "throughput_rps": 18.36, "wall_s": 33.117, "p50_ms": 147.39, "p95_ms": 3413.86, "p99_ms": 3932.23, "max_ms": 4489.12, "cross_tenant_leak_rows": 0, "reconnect_or_parse_errors": 0, "status_counts": {"200": 486, "201": 122}, "ports": [18084, 18085, 18086, 18087], "path": "GET/POST /api/v1/core/sample-records"}
+[2026-12-14T18:01:58+00:00] PASS    db_activity.N4
+  command: docker exec <pg replica|primary> psql -tAc 'SELECT xact_commit FROM pg_stat_database'
+  detail: replica_delta=1865 primary_delta=1341; replica delta includes the 1s probe baseline, read commits counted here
+[2026-12-14T18:01:58+00:00] REVIEW  routing.N4
+  command: docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml logs --no-color backend-scale
+  detail: audit_lines=5776 replica_ok_route_read=4826 primary_fallback=0 hard_error=275 write_primary=675 probe_started=4; details=S21-078_final_routing_N4.log
+[2026-12-14T18:02:15+00:00] PASS    compose.up.1
+  command: docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml up -d --scale backend-scale=1 backend-scale pgbouncer
+  detail: Container openerp-kafka Running 
+  detail:  Container openerp-pgbouncer Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container open-erp-backend-scale-1 Running 
+  detail:  Container open-erp-backend-scale-4 Stopping 
+  detail:  Container open-erp-backend-scale-3 Stopping 
+  detail:  Container open-erp-backend-scale-2 Stopping 
+  detail:  Container open-erp-backend-scale-2 Stopped 
+  detail:  Container open-erp-backend-scale-2 Removing 
+  detail:  Container open-erp-backend-scale-4 Stopped 
+  detail:  Container open-erp-backend-scale-4 Removing 
+  detail:  Container open-erp-backend-scale-3 Stopped 
+  detail:  Container open-erp-backend-scale-3 Removing 
+  detail:  Container open-erp-backend-scale-2 Removed 
+  detail:  Container open-erp-backend-scale-4 Removed 
+  detail:  Container open-erp-backend-scale-3 Removed 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-redis Healthy
+[2026-12-14T18:02:15+00:00] PASS    ports.1
+  command: docker ps --filter name=backend-scale
+  detail: published=[18084] expected>=1
+[2026-12-14T18:02:15+00:00] PASS    readiness.1
+  command: GET /q/health on all replica ports
+  detail: ports=[18084] all 200
+[2026-12-14T18:02:27+00:00] PASS    load.1
+  command: ThreadPoolExecutor(32) x 19 req/worker, round-robin ports [18084]
+  detail: {"replicas": 1, "concurrency": 32, "requests": 608, "reads": 486, "writes": 122, "writes_ok": 122, "success": 608, "errors": 0, "error_rate": 0.0, "throughput_rps": 50.28, "wall_s": 12.092, "p50_ms": 198.84, "p95_ms": 1165.34, "p99_ms": 1339.13, "max_ms": 1462.22, "cross_tenant_leak_rows": 0, "reconnect_or_parse_errors": 0, "status_counts": {"200": 486, "201": 122}, "ports": [18084], "path": "GET/POST /api/v1/core/sample-records"}
+[2026-12-14T18:02:28+00:00] PASS    db_activity.N1
+  command: docker exec <pg replica|primary> psql -tAc 'SELECT xact_commit FROM pg_stat_database'
+  detail: replica_delta=1788 primary_delta=1125; replica delta includes the 1s probe baseline, read commits counted here
+[2026-12-14T18:02:28+00:00] REVIEW  routing.N1
+  command: docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml logs --no-color backend-scale
+  detail: audit_lines=5287 replica_ok_route_read=4408 primary_fallback=0 hard_error=260 write_primary=619 probe_started=1; details=S21-078_final_routing_N1.log
+[2026-12-14T18:04:44+00:00] PASS    rest.data_callsites
+  command: "C:\Program Files\Git\usr\bin\bash.EXE" "D:/Projects/open-erp/scripts/qa/s21/s21_grep_evidence.sh" "D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-078_final_greptmp"
+  detail: canonical s21_grep_evidence.sh DATA_CALLSITE_COUNT=0 (rc=0); summary=S21-063_20261214T180229Z_00_summary.log
+[2026-12-14T18:04:44+00:00] REVIEW  scaling.numbers
+  command: throughput(N)=rps
+  detail: N1=50.28 N2=29.21 N4=18.36 rps; gain_1to2=0.58x gain_2to4=0.63x; thresholds PROPOSED O-R21-05
+[2026-12-14T18:04:44+00:00] REVIEW  scaling.verdict
+  command: AC-S21-20
+  detail: throughput does NOT rise monotonically with replicas — bottleneck to fix/review; final CO/KHONG is QA/PM decision in TR-S21-001; O-R21-05 pending
+[2026-12-14T18:04:44+00:00] REVIEW  verdict
+  command: AC-S21-20
+  detail: business-path measurements above; CO/KHONG + threshold O-R21-05 are QA/PM decisions; developer did not fabricate or self-approve
+ith replicas â€” bottleneck to fix/review; final CO/KHONG is QA/PM decision in TR-S21-001; O-R21-05 pending
+[2026-12-14T18:04:44+00:00] REVIEW  verdict
+  command: AC-S21-20
+  detail: business-path measurements above; CO/KHONG + threshold O-R21-05 are QA/PM decisions; developer did not fabricate or self-approve

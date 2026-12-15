@@ -2,8 +2,8 @@ package com.vn9melody.openerp.plugins.doctpl.service;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.doctpl.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.doctpl.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.doctpl.dto.DocumentTemplateDtos;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -81,6 +81,6 @@ public class AuditService {
     }
 
     private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
+        return client.query(queryId, DocumentTemplateTypedQueries.build(queryId, params, context), params);
     }
 }

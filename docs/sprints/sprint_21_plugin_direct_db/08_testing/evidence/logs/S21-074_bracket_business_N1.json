@@ -1,0 +1,27 @@
+{
+  "replicas": 1,
+  "concurrency": 32,
+  "requests": 608,
+  "reads": 486,
+  "writes": 122,
+  "writes_ok": 122,
+  "success": 608,
+  "errors": 0,
+  "error_rate": 0.0,
+  "throughput_rps": 91.01,
+  "wall_s": 6.681,
+  "p50_ms": 101.8,
+  "p95_ms": 548.86,
+  "p99_ms": 693.93,
+  "max_ms": 802.27,
+  "cross_tenant_leak_rows": 0,
+  "reconnect_or_parse_errors": 0,
+  "status_counts": {
+    "200": 486,
+    "201": 122
+  },
+  "ports": [
+    18086
+  ],
+  "path": "GET/POST /api/v1/core/sample-records"
+}

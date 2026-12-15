@@ -8,6 +8,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Optional;
 import org.jboss.jandex.AnnotationInstance;
@@ -31,6 +33,9 @@ public class EntityRegistryService {
 
     @Inject
     ObjectMapper objectMapper;
+
+    @Inject
+    TenantSchemaRegistryValidator schemaValidator;
 
     void onStart(@Observes StartupEvent event) {
         registerAnnotatedEntities();
@@ -134,7 +139,25 @@ public class EntityRegistryService {
         String storage = stringValue(instance, "storage", "postgres");
         String table = tableValue.asString();
         String[] publicFields = stringArray(instance, "publicFields");
+        String[] declaredFields = stringArray(instance, "fields");
         String[] relations = stringArray(instance, "relations");
+        String schemaPattern = stringValue(instance, "schemaPattern", "");
+        String repositorySignature = stringValue(instance, "repositorySignature", "");
+
+        // Keep the legacy "fields" key (consumers/tests rely on it) and add the
+        // Sprint 21 typed metadata. No table/column string is introduced for
+        // data access: the pattern only validates the Core-computed schema id.
+        LinkedHashSet<String> fields = new LinkedHashSet<>();
+        for (String field : publicFields) {
+            fields.add(field);
+        }
+        for (String field : declaredFields) {
+            fields.add(field);
+        }
+        Map<String, Object> schemaDefinition = new LinkedHashMap<>();
+        schemaDefinition.put("fields", fields.toArray(String[]::new));
+        schemaDefinition.put("schema_pattern", schemaPattern);
+        schemaDefinition.put("repository_signature", repositorySignature);
 
         entityManager.createNativeQuery(
                 "INSERT INTO sys_entity_registry "
@@ -149,11 +172,16 @@ public class EntityRegistryService {
             .setParameter(2, entityName)
             .setParameter(3, storage)
             .setParameter(4, table)
-            .setParameter(5, toJson(Map.of("fields", publicFields)))
+            .setParameter(5, toJson(schemaDefinition))
             .setParameter(6, toJson(relations))
             .executeUpdate();
 
         LOG.debugf("Entity Registry: registered %s.%s -> %s (%s)", pluginId, entityName, table, storage);
+    }
+
+    /** True when a registered entity declares a schema pattern matching the routed schema. */
+    public boolean validateSchemaPattern(String pluginKey, String schema) {
+        return schemaValidator.hasRegisteredEntity(pluginKey, schema);
     }
 
     private String stringValue(AnnotationInstance instance, String name, String defaultValue) {

@@ -1,0 +1,58 @@
+# Baseline/value capture 2026-12-08T18:04:28+07:00
+
+## Git
+branch=develop
+commit=86198b68da7e709cc3ff4e999d365e0403bba03c
+status:
+   M docs/08_developer_guides/00_READING_GUIDE.md
+   M docs/README.md
+   M docs/project_management/changelog.md
+   M docs/project_management/task_board.md
+   M docs/project_management/work_log.md
+   M docs/sprints/sprint_21_plugin_direct_db/00_READING_GUIDE.md
+   M docs/sprints/sprint_21_plugin_direct_db/04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md
+   M docs/sprints/sprint_21_plugin_direct_db/05_solutions/00_HANDOFF-S21-002_sdlc_architect_work_order.md
+  ?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/01_SOL-S21-001_plugin_direct_db_solution.md
+  ?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/02_ADR-S21-001_plugin_db_access_model.md
+  ?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/03_ADR-S21-002_credential_migration_ownership.md
+  ?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md
+  ?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/05_HANDOFF-S21-004_architect_0_6_remediation.md
+  ?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/06_HANDOFF-S21-005_architect_0_7_s23_s24.md
+  ?? docs/sprints/sprint_21_plugin_direct_db/06_designs/
+  ?? docs/sprints/sprint_21_plugin_direct_db/09_review/
+
+## Runtime
+postgres=PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+Redis server v=7.2.17 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=78143de4b56fc5bb
+
+## Sprint 21 document versions / SHA-256
+05_solutions/01_SOL-S21-001_plugin_direct_db_solution.md|version=0.6|sha256=677fe95a3c8ed527eb4a21725eda567057f252aa35296527511d515b1fc6b97e
+05_solutions/02_ADR-S21-001_plugin_db_access_model.md|version=0.6|sha256=80869b754236bc6d25647ea6e42c9f3cf434bcb065017aec12030b6a30e3e213
+05_solutions/03_ADR-S21-002_credential_migration_ownership.md|version=0.7|sha256=5daad123b3fab5e7d9d6685928494a0df063ff4b9055edfa2c3f0f39b3398fac
+05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md|version=0.6|sha256=38113624dfde731142848da45a2fa87f8955004e8a8a197b1ac3ae4c8ba45582
+05_solutions/05_HANDOFF-S21-004_architect_0_6_remediation.md|version=1.2|sha256=3b25062aabbd488f0e38dfad3769eb0a581e3ebab7c0fdc59fc93cffbdfff49f
+05_solutions/06_HANDOFF-S21-005_architect_0_7_s23_s24.md|version=1.0|sha256=fb38f0ebd01c9ea6feb3be3f0c94c58f867c141081007b274938b64c9e20af4b
+06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md|version=0.6|sha256=f0cf290fa9e898e28e2f053828e67f2b16157b6c3905fb8ea29ad16e9bda6871
+06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md|version=0.7|sha256=5de3f6bda39f586e9bfb80e51de299febdf43d00128c3937e19627868b417fea
+06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md|version=0.6|sha256=baf96c604d6160924bc279f4c9369a7262688a5cfba23f29158c4f4e45c24ddb
+06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md|version=0.6|sha256=7d46ebccee64b54e668a8c5b7bc535b9dd9fb3e0ffb4066d51b4d39fe28c0a60
+
+## History rows 0.6/0.7
+-- 05_solutions/01_SOL-S21-001_plugin_direct_db_solution.md
+| 0.6 | 2026-12-08 | **M-06 remediation theo evidence runtime `evidence_rev_1_2`:** §9.5/§10.2/§12.1 cập nhật `pg_restore --role=<schema>_owner`, drill no `--clean`, product
+-- 05_solutions/02_ADR-S21-001_plugin_db_access_model.md
+| 0.6 | 2026-12-08 | **Consistency pass M-06 theo evidence runtime `evidence_rev_1_2`; không đổi ma trận Core-read/contract view hay baseline 0.4.** Cập nhật tham chiếu
+-- 05_solutions/03_ADR-S21-002_credential_migration_ownership.md
+| 0.6 | 2026-12-08 | **M-06 remediation theo evidence runtime `evidence_rev_1_2`:** §2.11.2 thêm `--role=<schema>_owner` cho drill + production, contract view drop/reprovision tr
+| 0.7 | 2026-12-08 | **S-23 closure:** chọn hướng (a) — `openerp_verifier` nhận `USAGE, SELECT` sequence `plugin_db_audit_id_seq` + policy audit INSERT/SELECT; giữ `VERI
+-- 05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md
+| 0.6 | 2026-12-08 | **M-06 consistency theo evidence runtime `evidence_rev_1_2`:** migration/restore dùng `pg_restore --role=<schema>_owner`; production drop/reprovision `api_*_v
+-- 06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md
+| 0.6 | 2026-12-08 | **M-06 remediation theo evidence runtime `evidence_rev_1_2`:** §6.4 sequence `--role=<schema>_owner` + drop/reprovision `api_*_v` + post-restore grant; §9.2 
+-- 06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md
+| 0.6 | 2026-12-08 | **M-06 remediation theo evidence runtime `evidence_rev_1_2`:** §5.6 thêm `--role=<schema>_owner` cho drill + production (giữ `--no-owner --no-privileges --
+| 0.7 | 2026-12-08 | **S-23 closure:** chọn hướng (a) — grant `USAGE, SELECT` sequence `core_meta.plugin_db_audit_id_seq` cho `openerp_verifier` và thêm policy audit INSER
+-- 06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md
+| 0.6 | 2026-12-08 | **M-06 remediation theo evidence runtime `evidence_rev_1_2`:** §11.1 `--role=<schema>_owner` cho drill/production; preflight DB/schema/owner/`SET`/object/PUBL
+-- 06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md
+| 0.6 | 2026-12-08 | **Giữ N/A, không phát sinh UI.** Đồng bộ input DES-API 0.6/ADR-002 0.6/REV 1.1 + evidence M-06/HANDOFF-S21-004 1.0; nếu PM mở UI sau, màn hình r

@@ -1,0 +1,30 @@
+# S21-074 / TASK-650 — scale-only override: PgBouncer sized for 4 backend JVMs.
+# The repository default (docker/pgbouncer/pgbouncer.ini, default_pool_size=20)
+# is for a single JVM and produced query_wait_timeout at N=4.
+#
+# Usage (from repo root):
+#   docker compose --profile scale --profile kafka --profile pgbouncer \
+#     -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml \
+#     up -d --scale backend-scale=N backend-scale pgbouncer
+services:
+  pgbouncer:
+    volumes:
+      - ./scripts/scale/pgbouncer-scale21r.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./docker/pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
+  # S21-078 / TASK-651: enable the REAL streaming-replica lag probe so
+  # ReadWriteRoutingService can emit REPLICA_OK (no fresh sample -> HARD_ERROR),
+  # and size the read pool for the 32-thread client. min-size=0 keeps it lazy.
+  backend-scale:
+    environment:
+      OPENERP_DATASOURCE_REPLICA_PROBE_ENABLED: "true"
+      # S21-078 finding: at 32-thread load the 1s probe occasionally missed its
+      # 2s sample TTL (lag_sample_missing -> HARD_ERROR 503). Tighter interval +
+      # read-pool headroom keep the freshest sample live; TTL/lag threshold stay
+      # at the ADR-proposed 2s/5s (no staleness relaxation).
+      OPENERP_DATASOURCE_REPLICA_PROBE_INTERVAL_MS: "250"
+      QUARKUS_DATASOURCE_READ_MIN_SIZE: "0"
+      QUARKUS_DATASOURCE_READ_MAX_SIZE: "48"
+      QUARKUS_LOG_CATEGORY__COM_VN9MELODY_OPENERP_CORE_DATASOURCE_REPLICALAGPROBE__LEVEL: "DEBUG"
+      # DEV-ONLY scale token for the freshly built B4 gRPC config (empty fails
+      # startup); no plugin receivers run in this harness, no real secret here.
+      OPENERP_CROSSPLUGIN_GRPC_SERVICE_TOKEN: "s21r-scale-grpc-token"

@@ -4,8 +4,8 @@ import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.api.ListData;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.attendance.api.AttendanceErrorCode;
@@ -17,7 +17,7 @@ import com.vn9melody.openerp.plugins.attendance.service.AttendanceAuditService;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceCalculationService;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceLogService;
 import com.vn9melody.openerp.plugins.attendance.service.AttendanceRecordMapper;
-import com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder;
+import com.vn9melody.openerp.plugins.attendance.service.AttendanceTypedQueries;
 import com.vn9melody.openerp.plugins.attendance.service.OrgDirectoryService;
 import com.vn9melody.openerp.plugins.attendance.service.PluginDataPager;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -107,7 +107,7 @@ public class AttendanceAdminResource {
         params.put("size", size);
 
         PluginQueryResult result = client.query("attendance.log.list",
-                AttendanceSqlBuilder.buildOrNull("attendance.log.list", params, tenantContext), params);
+                AttendanceTypedQueries.build("attendance.log.list", params, tenantContext), params);
         Map<UUID, Map<String, Object>> employees = employeeDirectory();
         List<LogDto> items = new ArrayList<>();
         for (Map<String, Object> row : result.rows()) {
@@ -207,7 +207,7 @@ public class AttendanceAdminResource {
 
         String queryId = Boolean.TRUE.equals(needsReview) ? "attendance.record.list_review" : "attendance.record.list_by_date";
         PluginQueryResult result = client.query(queryId,
-                AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+                AttendanceTypedQueries.build(queryId, params, tenantContext), params);
 
         Map<UUID, Map<String, Object>> employees = employeeDirectory();
         List<AttendanceRecordDto> items = new ArrayList<>();
@@ -279,7 +279,7 @@ public class AttendanceAdminResource {
         params.put("needs_review", false);
 
         client.write("attendance.record.upsert",
-                AttendanceSqlBuilder.buildOrNull("attendance.record.upsert", params, tenantContext), params);
+                AttendanceTypedQueries.build("attendance.record.upsert", params, tenantContext), params);
 
         auditService.record("RECORD_OVERRIDE", "AttendanceRecord", id,
                 Map.of("reason", request.reason().trim()));

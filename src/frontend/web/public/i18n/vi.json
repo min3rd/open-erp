@@ -1,4 +1,10 @@
 {
+  "plugin.db.read.failure.replica_lag": "Độ trễ replica vượt ngưỡng cấu hình; không trả dữ liệu cũ.",
+  "plugin.db.read.failure.replica_unavailable": "Replica đọc không khả dụng; thao tác đọc bị từ chối an toàn.",
+  "plugin.db.read.failure.replica_lag_unknown": "Không đo được độ trễ replica; thao tác đọc bị từ chối an toàn.",
+  "plugin.db.read.decision.fallback_primary": "Đọc được định tuyến về primary theo quyết định dự phòng đã audit.",
+  "plugin.db.read.decision.hard_error": "Đọc bị từ chối với lỗi cứng thay vì trả dữ liệu cũ.",
+  "plugin.db.read.failure.route_failed": "Không replica lẫn primary có thể phục vụ đường đọc.",
   "ACCOUNT_2FA_ALREADY_ENABLED": "Bảo mật 2 lớp đã được bật trên tài khoản này.",
   "ACCOUNT_2FA_BACKUP_CODES_REGENERATED": "Đã tạo lại danh sách mã dự phòng thành công.",
   "ACCOUNT_2FA_BACKUP_CODES_SAVED": "Tôi đã lưu mã an toàn - Hoàn tất",

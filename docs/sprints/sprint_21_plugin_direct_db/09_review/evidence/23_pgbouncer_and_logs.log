@@ -1,0 +1,27 @@
+=== pgbouncer container ===
+NOT RUNNING
+=== compose profile + config ===
+docker-compose.yml:55:  # 3. PostgreSQL - Read-Replica / Slave (ON-DEMAND: profiles: ["full", "replica"])
+docker-compose.yml:60:    profiles: ["full", "replica"]
+docker-compose.yml:86:  #     (ON-DEMAND: profiles: ["pgbouncer", "full"], port 6432)
+docker-compose.yml:91:    profiles: ["pgbouncer", "full"]
+docker-compose.yml:109:  # 4. MongoDB - Replica-Set (ON-DEMAND: profiles: ["full", "mongo"])
+docker-compose.yml:114:    profiles: ["full", "mongo"]
+docker-compose.yml:128:  # 5. Apache Kafka - KRaft Mode (ON-DEMAND: profiles: ["full", "kafka"])
+docker-compose.yml:133:    profiles: ["full", "kafka"]
+docker-compose.yml:162:  # 6. Kafka UI - Dashboard Quản Lý (ON-DEMAND: profiles: ["full", "kafka"])
+docker-compose.yml:167:    profiles: ["full", "kafka"]
+docker-compose.yml:184:  # 7. MinIO - S3 Object Storage (ON-DEMAND: profiles: ["full", "storage"])
+docker-compose.yml:190:    profiles: ["full", "storage"]
+docker-compose.yml:208:  # 8. Mailpit - SMTP Testing Server (ON-DEMAND: profiles: ["full", "mail"])
+docker-compose.yml:213:    profiles: ["full", "mail"]
+docker-compose.yml:225:  # 9. Registry v2 - local OCI/Docker image registry (ON-DEMAND: profiles: ["full", "registry"])
+docker-compose.yml:230:    profiles: ["full", "registry"]
+docker-compose.yml:245:  # 5. Core backend + catalog plugin image (DEV: profiles: ["dev"])
+docker-compose.yml:252:    profiles: ["dev", "test"]
+docker-compose.yml:263:    profiles: ["av"]
+docker-compose.yml:280:    profiles: ["dev"]
+=== userlist roles (names only) ===
+openerp
+=== postgres log secret scan ===
+(empty means no matching secret pattern)

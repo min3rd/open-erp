@@ -1,0 +1,2 @@
+ERROR:  invalid value for parameter "log_statement": "ddl,mod"
+HINT:  Available values: none, ddl, mod, all.

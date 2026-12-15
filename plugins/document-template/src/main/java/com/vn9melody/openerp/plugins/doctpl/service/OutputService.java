@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.doctpl.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.doctpl.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentTemplateErrorCode;
 import com.vn9melody.openerp.plugins.doctpl.dto.DocumentTemplateDtos;
@@ -16,6 +16,7 @@ import com.vn9melody.openerp.plugins.doctpl.render.DocumentRenderService;
 import com.vn9melody.openerp.plugins.doctpl.render.PdfLayoutEngine;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -326,6 +327,7 @@ public class OutputService {
 
     // ------------------------------------------------------------ QR verify
 
+    @Transactional
     public DocumentTemplateDtos.QrVerifyResultDto verify(String token) {
         VerifyPayload payload = parseVerifyToken(token);
         Map<String, Object> snapshot = loadSnapshot(payload.snapshotId());
@@ -528,11 +530,11 @@ public class OutputService {
     }
 
     private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
+        return client.query(queryId, DocumentTemplateTypedQueries.build(queryId, params, context), params);
     }
 
     private PluginQueryResult write(String queryId, Map<String, ?> params) {
-        return client.write(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
+        return client.write(queryId, DocumentTemplateTypedQueries.build(queryId, params, context), params);
     }
 
     private void ensureNotRevoked(UUID snapshotId) {

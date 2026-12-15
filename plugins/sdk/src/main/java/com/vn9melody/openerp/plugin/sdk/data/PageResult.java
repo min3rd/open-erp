@@ -5,8 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Paginated result returned by {@link PluginDbClient#queryPage} and
- * {@link PluginDbSession#queryPage} (DES-ARCH-S21-001 section 17.5).
+ * Paginated result returned by {@link PluginDbClient#findPage} and
+ * {@link PluginDbSession#findPage} (ADR-S21-004 E2).
  *
  * @param <T>       mapped row type
  * @param rows      rows for the requested page (unmodifiable)

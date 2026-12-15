@@ -53,6 +53,13 @@ public class CrossPluginWriteKafkaConsumerJob {
             defaultValue = "latest")
     String autoOffsetReset;
 
+    // TASK-650 / HANDOFF-S21-073: the record-per-poll cap was hard-coded to 10,
+    // forcing many poll/commit round-trips per batch and capping consumer drain
+    // throughput when several JVMs share one topic. Configurable so the scale
+    // overlay can raise it to drain a whole batch in one poll.
+    @ConfigProperty(name = "openerp.crossplugin-write.kafka.max-poll-records", defaultValue = "500")
+    int maxPollRecords;
+
     @ConfigProperty(name = "openerp.outbox.kafka.bootstrap.servers", defaultValue = "localhost:9092")
     String bootstrapServers;
 
@@ -73,7 +80,8 @@ public class CrossPluginWriteKafkaConsumerJob {
                 .daemon(true)
                 .name("cross-plugin-write-kafka-consumer")
                 .start(this::loop);
-        LOG.infof("Cross-plugin write Kafka consumer registered (topic=%s group=%s)", topic, consumerGroup);
+        LOG.infof("Cross-plugin write Kafka consumer registered (topic=%s group=%s max_poll_records=%d)",
+                topic, consumerGroup, maxPollRecords);
     }
 
     void onStop(@Observes ShutdownEvent event) {
@@ -184,7 +192,7 @@ public class CrossPluginWriteKafkaConsumerJob {
         properties.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "false");
         properties.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG,
                 autoOffsetReset == null || autoOffsetReset.isBlank() ? "latest" : autoOffsetReset);
-        properties.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, "10");
+        properties.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, Integer.toString(maxPollRecords));
         properties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
         properties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
         return properties;

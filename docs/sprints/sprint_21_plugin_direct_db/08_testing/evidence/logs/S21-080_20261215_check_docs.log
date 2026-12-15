@@ -1,0 +1,12 @@
+=== S21-080 check-docs — TR-S21-001 v3.0 ===
+command: node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_21_plugin_direct_db/08_testing/02_TR-S21-001_plugin_direct_db_qa.md
+date: 2026-12-15
+--- output ---
+{
+  "markdownFiles": 1,
+  "checkedLinks": 65,
+  "checkedItems": 682,
+  "checkedDocumentIds": 1,
+  "errors": []
+}
+--- exit=0 ---

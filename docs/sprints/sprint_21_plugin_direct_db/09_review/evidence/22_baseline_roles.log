@@ -1,0 +1,10 @@
+openerp_app|f|f|f|f|t
+openerp_job|f|f|f|f|t
+openerp_platform|f|f|f|f|t
+core_department_closure|t|t
+core_user_manager_edge|t|t
+core_user_scope|t|t
+7:        CREATE ROLE openerp_app LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+9:    -- No runtime role gets BYPASSRLS (CONF-S19-001 1.0 Q4 / IMP-S19-001 C9).
+13:        CREATE ROLE openerp_job LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+16:        CREATE ROLE openerp_platform LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;

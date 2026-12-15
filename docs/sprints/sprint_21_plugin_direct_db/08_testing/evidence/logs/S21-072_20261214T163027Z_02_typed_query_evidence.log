@@ -1,0 +1,18 @@
+=== S21-072 scan 2: typed @Entity + EntityManager/Panache evidence ===
+scope: plugins/{attendance,document-template,office-webapp}/src/main
+
+PLUGIN                  @Entity    PanacheRepoBase  @RegisterEntity EntityManager.createQuery TypedStatement
+attendance                   21                 21               21                      4              9
+document-template            16                 16               16                      4              6
+office-webapp                 3                  3                3                      4              5
+
+Typed execution path per plugin (business data):
+  <plugin>/data/TypedStatement.java  -- JPQL descriptor (entity name + field paths + named bound params;
+                                        INSERT/UPDATE_BY_ID/UPSERT apply fields to managed @Entity)
+  <plugin>/data/TypedQueryExecutor.java -- @PersistenceUnit EntityManager.createQuery (JPQL), em.persist/find/flush;
+                                        TenantContextBridge.withTenant + @Transactional; A2 view reads via plugin credential
+  <plugin>/service/*TypedQueries.java -- fixed compile-time catalogue, 0 table/column/SQL strings
+  <plugin>/data/PluginDataClient.java -- operation-id facade; no SDK PluginDbClient for business data
+
+A2 PII contract views (CONF 1.4 A2) kept via plugin credential / SDK typed JDBC (VIEW_READ), not PU entities.
+RLS op_plugin_tenant() and V1.0.1 checksum verified in docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-072_20261214T163027Z_04_checksum_rls.log.

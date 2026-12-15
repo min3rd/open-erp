@@ -58,23 +58,15 @@ public final class PluginDbSession implements AutoCloseable {
         return writeReturning(sql, PluginDbClient::readRow, params);
     }
 
-    /** Runs page query and count query on this session's single connection. */
-    public <T> PageResult<T> queryPage(String sql, String countSql, List<Object> args,
-                                       List<Object> countArgs, RowMapper<T> mapper) {
+    /** Runs a typed page query and its count on this session's single connection. */
+    public <T> PageResult<T> findPage(TypedQuery<T> query) {
         ensureOpen();
-        Objects.requireNonNull(sql, "sql");
-        Objects.requireNonNull(mapper, "mapper");
+        Objects.requireNonNull(query, "query");
         try {
-            return PluginDbClient.executePage(connection, maxRows, sql, countSql, args, countArgs, mapper);
+            return PluginDbClient.executePage(connection, maxRows, query);
         } catch (SQLException e) {
-            throw PluginDbClient.mapSqlException(e, "queryPage");
+            throw PluginDbClient.mapSqlException(e, "findPage");
         }
-    }
-
-    /** Runs paginated page + count queries on this session, returning normalized row maps. */
-    public PageResult<Map<String, Object>> queryMapsPage(String sql, String countSql,
-                                                         List<Object> args, List<Object> countArgs) {
-        return queryPage(sql, countSql, args, countArgs, PluginDbClient::readRow);
     }
 
     private <T> List<T> queryInternal(String sql, RowMapper<T> mapper, boolean markWrite, Object... params) {

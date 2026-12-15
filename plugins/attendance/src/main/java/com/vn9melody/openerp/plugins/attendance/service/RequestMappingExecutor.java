@@ -1,7 +1,7 @@
 package com.vn9melody.openerp.plugins.attendance.service;
 
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vn9melody.openerp.plugins.attendance.dto.LeaveDtos.LeaveTypeDto;
@@ -178,7 +178,7 @@ public class RequestMappingExecutor {
     }
 
     private PluginQueryResult write(String queryId, Map<String, ?> params) {
-        return client.write(queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, tenantContext), params);
+        return client.write(queryId, AttendanceTypedQueries.build(queryId, params, tenantContext), params);
     }
 
     private String serializeJson(Object value) {

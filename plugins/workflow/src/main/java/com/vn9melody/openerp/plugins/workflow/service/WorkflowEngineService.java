@@ -1,8 +1,11 @@
 package com.vn9melody.openerp.plugins.workflow.service;
 
+import com.vn9melody.openerp.plugins.workflow.repository.WorkflowOperation;
+import com.vn9melody.openerp.plugins.workflow.repository.WorkflowRepository;
+import com.vn9melody.openerp.plugins.workflow.repository.TypedPage;
+
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.workflow.repository.TypedPage;
 import com.vn9melody.openerp.plugin.sdk.event.PluginEventPublisher;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.workflow.api.WorkflowErrorCode;
@@ -35,7 +38,7 @@ public class WorkflowEngineService {
     public static final String EVENT_TASK_REMINDER = "workflow.task.reminder";
 
     @Inject
-    PluginDataClient client;
+    WorkflowRepository repository;
 
     @Inject
     TenantContext context;
@@ -50,11 +53,11 @@ public class WorkflowEngineService {
     public WorkflowInstance open(String definitionKey, Map<String, Object> context,
             String triggerType, String idempotencyKey, Map<String, Object> sourceRef,
             UUID initiatedBy) {
-        var existing = query("instance.by_idem", Map.of("idempotency_key", idempotencyKey)).rows();
+        var existing = query(WorkflowOperation.INSTANCE_BY_IDEM, Map.of("idempotency_key", idempotencyKey)).rows();
         if (!existing.isEmpty()) {
             return WorkflowInstance.from(existing.get(0));
         }
-        var rows = query("definition.latest",
+        var rows = query(WorkflowOperation.DEFINITION_LATEST,
                 Map.of("key", definitionKey, "status", "PUBLISHED")).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, WorkflowErrorCode.WORKFLOW_NOT_PUBLISHED,
@@ -67,14 +70,14 @@ public class WorkflowEngineService {
     /** Trigger-driven opening: the definition id comes from plg_workflow_triggers. */
     public WorkflowInstance openByDefinitionId(String definitionId, Map<String, Object> context,
             String triggerType, String idempotencyKey, Map<String, Object> sourceRef) {
-        var existing = query("instance.by_idem", Map.of("idempotency_key", idempotencyKey)).rows();
+        var existing = query(WorkflowOperation.INSTANCE_BY_IDEM, Map.of("idempotency_key", idempotencyKey)).rows();
         if (!existing.isEmpty()) {
             return WorkflowInstance.from(existing.get(0));
         }
         if (definitionId == null || definitionId.isBlank() || "null".equals(definitionId)) {
             return null;
         }
-        var rows = query("definition.get", Map.of("id", UUID.fromString(definitionId))).rows();
+        var rows = query(WorkflowOperation.DEFINITION_GET, Map.of("id", UUID.fromString(definitionId))).rows();
         if (rows.isEmpty()) {
             return null;
         }
@@ -97,7 +100,7 @@ public class WorkflowEngineService {
         params.put("context", writeJson(context));
         params.put("idempotency_key", idempotencyKey);
         params.put("initiated_by", initiatedBy);
-        var result = write("instance.insert", params);
+        var result = write(WorkflowOperation.INSTANCE_INSERT, params);
         WorkflowInstance instance = WorkflowInstance.from(result.first());
         logEvent(instance.id(), null, "INSTANCE_STARTED", null,
                 Map.of("definition_key", definition.key(),
@@ -185,7 +188,7 @@ public class WorkflowEngineService {
                     throw new ApiException(400, "REASSIGN_TARGET_REQUIRED",
                             "target_user_id is required");
                 }
-                write("task.update", Map.of(
+                write(WorkflowOperation.TASK_UPDATE, Map.of(
                         "id", task.id(),
                         "status", "IN_PROGRESS",
                         "assignees", writeJson(List.of(targetUser.toString()))));
@@ -194,7 +197,7 @@ public class WorkflowEngineService {
                                 "comment", comment == null ? "" : comment));
             }
             case "CLAIM" -> {
-                write("task.update", Map.of("id", task.id(),
+                write(WorkflowOperation.TASK_UPDATE, Map.of("id", task.id(),
                         "status", "IN_PROGRESS", "claimed_by", actor));
                 logEvent(instance.id(), task.id(), "TASK_CLAIMED", actor, Map.of());
             }
@@ -211,14 +214,14 @@ public class WorkflowEngineService {
     public int scanSla() {
         OffsetDateTime now = OffsetDateTime.now();
         int changes = 0;
-        for (WorkflowTask task : query("task.inbox",
+        for (WorkflowTask task : query(WorkflowOperation.TASK_INBOX,
                 Map.of("statuses", List.of("PENDING", "IN_PROGRESS"))).rows()
                 .stream().map(WorkflowTask::from).toList()) {
             if (task.dueAt() == null) {
                 continue;
             }
             if (task.dueAt().isBefore(now) && task.overdueAt() == null) {
-                write("task.update", Map.of(
+                write(WorkflowOperation.TASK_UPDATE, Map.of(
                         "id", task.id(), "status", task.status(), "overdue_at", now));
                 logEvent(task.instanceId(), task.id(), "SLA_OVERDUE", null,
                         Map.of("due_at", task.dueAt().toString()));
@@ -328,7 +331,7 @@ public class WorkflowEngineService {
         taskParams.put("vote_ratio", node.get("vote_ratio"));
         taskParams.put("due_at", dueAt);
         taskParams.put("remind_before_hours", remindBefore);
-        var taskResult = write("task.insert", taskParams);
+        var taskResult = write(WorkflowOperation.TASK_INSERT, taskParams);
         WorkflowTask task = WorkflowTask.from(taskResult.first());
         logEvent(instance.id(), task.id(), "TASK_ASSIGNED", null,
                 Map.of("node_id", nodeId, "assignees", assignees));
@@ -409,7 +412,7 @@ public class WorkflowEngineService {
         vote.put("comment", comment == null ? "" : comment);
         vote.put("acted_at", OffsetDateTime.now().toString());
         votes.add(vote);
-        write("task.update", Map.of(
+        write(WorkflowOperation.TASK_UPDATE, Map.of(
                 "id", task.id(),
                 "status", "IN_PROGRESS",
                 "action_votes", writeJson(votes)));
@@ -433,14 +436,14 @@ public class WorkflowEngineService {
     }
 
     private void completeTask(WorkflowTask task, UUID actor) {
-        write("task.update", Map.of(
+        write(WorkflowOperation.TASK_UPDATE, Map.of(
                 "id", task.id(),
                 "status", "COMPLETED",
                 "completed_at", OffsetDateTime.now()));
     }
 
     private boolean hasPendingTasks(UUID instanceId) {
-        return query("task.list_by_instance", Map.of("instance_id", instanceId))
+        return query(WorkflowOperation.TASK_LIST_BY_INSTANCE, Map.of("instance_id", instanceId))
                 .rows().stream()
                 .map(WorkflowTask::from)
                 .anyMatch(task -> "PENDING".equals(task.status())
@@ -449,11 +452,11 @@ public class WorkflowEngineService {
 
     private void rejectInstance(WorkflowInstance instance, WorkflowDefinition definition,
             UUID actor, String comment) {
-        for (WorkflowTask task : query("task.list_by_instance",
+        for (WorkflowTask task : query(WorkflowOperation.TASK_LIST_BY_INSTANCE,
                 Map.of("instance_id", instance.id())).rows()
                 .stream().map(WorkflowTask::from).toList()) {
             if ("PENDING".equals(task.status()) || "IN_PROGRESS".equals(task.status())) {
-                write("task.update", Map.of(
+                write(WorkflowOperation.TASK_UPDATE, Map.of(
                         "id", task.id(), "status", "CANCELLED",
                         "completed_at", OffsetDateTime.now()));
             }
@@ -463,7 +466,7 @@ public class WorkflowEngineService {
 
     private void completeInstance(WorkflowInstance instance, WorkflowDefinition definition,
             String outcome) {
-        write("instance.complete", Map.of(
+        write(WorkflowOperation.INSTANCE_COMPLETE, Map.of(
                 "id", instance.id(),
                 "status", "COMPLETED",
                 "outcome", outcome,
@@ -490,11 +493,11 @@ public class WorkflowEngineService {
         params.put("event", event);
         params.put("actor_user_id", actor);
         params.put("payload", writeJson(payload));
-        write("event.insert", params);
+        write(WorkflowOperation.EVENT_INSERT, params);
     }
 
     private WorkflowTask loadTask(UUID taskId) {
-        var rows = query("task.get", Map.of("id", taskId)).rows();
+        var rows = query(WorkflowOperation.TASK_GET, Map.of("id", taskId)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, "TASK_NOT_FOUND", "Task was not found");
         }
@@ -502,7 +505,7 @@ public class WorkflowEngineService {
     }
 
     private WorkflowInstance loadInstance(UUID instanceId) {
-        var rows = query("instance.get", Map.of("id", instanceId)).rows();
+        var rows = query(WorkflowOperation.INSTANCE_GET, Map.of("id", instanceId)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, "INSTANCE_NOT_FOUND", "Instance was not found");
         }
@@ -510,7 +513,7 @@ public class WorkflowEngineService {
     }
 
     private WorkflowDefinition loadDefinition(UUID definitionId) {
-        var rows = query("definition.get", Map.of("id", definitionId)).rows();
+        var rows = query(WorkflowOperation.DEFINITION_GET, Map.of("id", definitionId)).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, WorkflowErrorCode.WORKFLOW_DEFINITION_NOT_FOUND,
                     "Definition was not found");
@@ -518,12 +521,12 @@ public class WorkflowEngineService {
         return WorkflowDefinition.from(rows.get(0));
     }
 
-    private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, WorkflowSqlBuilder.build(queryId, params, context.tenantId()), params);
+    private TypedPage<Map<String, Object>> query(WorkflowOperation operation, Map<String, ?> params) {
+        return repository.query(operation, params, context.tenantId());
     }
 
-    private PluginQueryResult write(String queryId, Map<String, ?> params) {
-        return client.write(queryId, WorkflowSqlBuilder.build(queryId, params, context.tenantId()), params);
+    private TypedPage<Map<String, Object>> write(WorkflowOperation operation, Map<String, ?> params) {
+        return new TypedPage<>(repository.write(operation, params, context.tenantId()), 0, 0);
     }
 
     private WorkflowInstance reload(UUID instanceId) {

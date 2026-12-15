@@ -15,26 +15,41 @@ import jakarta.transaction.TransactionManager;
 import jakarta.transaction.TransactionSynchronizationRegistry;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 /**
- * Creates and caches one Agroal pool per DEDICATED tenant (ADR-S19-005 /
- * TASK-559).
+ * Creates and caches one Agroal pool per {@code (tenant, plugin, datasource_role,
+ * credential_generation)} (ADR-S19-005 / TASK-559, refactored by ADR-S21-004
+ * §8.2.1 / DES-ARCH §19.3 — V-S21-90).
  *
- * <p>Pools are created only when a tenant has an ACTIVE DEDICATED registry row.
- * Each pool participates in the Narayana JTA transaction so Hibernate commits
- * and rolls back with the request transaction. A registry tier/URL change
- * replaces the pool; a disabled tenant gets its pool closed and removed.
- * Passwords are resolved by {@link TenantSecretResolver} and never logged.</p>
+ * <p><strong>Scale-out invariants:</strong> the cache is a <em>bounded</em>,
+ * access-ordered LRU keyed by all four coordinates; a pool is opened lazily
+ * (initialSize 0) on first use; idle pools are closed after
+ * {@code openerp.datasource.dedicated.pool.idle-close-seconds}; rotation/revoke
+ * advances {@code credential_generation} so a stale generation can never be
+ * reused; and disabling a tenant evicts only that tenant's pools. Tenant
+ * identity is never held in a static field — the map is an instance field of
+ * this {@code @ApplicationScoped} bean and all access is synchronized.</p>
+ *
+ * <p>Passwords are resolved by {@link TenantSecretResolver} and never logged.</p>
  */
 @ApplicationScoped
 public class DedicatedTenantDatasourceFactory {
 
     private static final Logger LOG = Logger.getLogger(DedicatedTenantDatasourceFactory.class);
     private static final String POSTGRESQL_PREFIX = "jdbc:postgresql:";
+    private static final String CORE_PLUGIN = "__core__";
+    private static final String DEFAULT_ROLE = "DEFAULT";
+    private static final String DEFAULT_GENERATION = "0";
 
     @Inject
     TenantSecretResolver secretResolver;
@@ -57,85 +72,143 @@ public class DedicatedTenantDatasourceFactory {
     @ConfigProperty(name = "openerp.datasource.dedicated.pool.acquisition-timeout-seconds", defaultValue = "5")
     long acquisitionTimeoutSeconds;
 
-    private final ConcurrentHashMap<UUID, CachedPool> pools = new ConcurrentHashMap<>();
+    /** Proposed scale-out bound; O-R21-05 may raise/lower it (never fabricate a measured value). */
+    @ConfigProperty(name = "openerp.datasource.dedicated.pool.max-pools", defaultValue = "256")
+    int maxPools;
 
-    public DedicatedTenantDatasourceFactory() {
-        // Gauge is registered lazily in the first pool creation to avoid a CDI
-        // constructor dependency on the registry during native-image analysis.
+    /** Proposed idle-close window; O-R21-05 pending. */
+    @ConfigProperty(name = "openerp.datasource.dedicated.pool.idle-close-seconds", defaultValue = "120")
+    long idleCloseSeconds;
+
+    /** Access-ordered LRU; guarded by {@code this} so creation and eviction are atomic. */
+    private final LinkedHashMap<PoolKey, CachedPool> pools = new LinkedHashMap<>(16, 0.75f, true);
+    private boolean gaugeRegistered;
+
+    /**
+     * Backward-compatible Core entrypoint. Uses the core/default coordinates and
+     * derives the generation from the secret reference so a rotation replaces
+     * the pool instead of reusing credentials.
+     */
+    public AgroalDataSource pool(UUID tenantId, String jdbcUrl, String usernameSecretRef) throws SQLException {
+        return pool(tenantId, CORE_PLUGIN, DEFAULT_ROLE,
+                generationOf(usernameSecretRef), jdbcUrl, usernameSecretRef);
     }
 
     /**
-     * Returns the pool for a DEDICATED tenant, creating or replacing it when the
-     * registry coordinates changed.
+     * Returns the pool for one {@code (tenant, plugin, role, generation)} tuple,
+     * creating it lazily and evicting the LRU/oldest idle pool when the bounded
+     * cache is full.
      */
-    public AgroalDataSource pool(UUID tenantId, String jdbcUrl, String usernameSecretRef) throws SQLException {
-        if (tenantId == null) {
-            throw new SQLException("A tenant id is required to create a dedicated datasource");
-        }
+    public synchronized AgroalDataSource pool(UUID tenantId, String pluginKey, String datasourceRole,
+                                               String credentialGeneration, String jdbcUrl,
+                                               String usernameSecretRef) throws SQLException {
+        Objects.requireNonNull(tenantId, "A tenant id is required to create a dedicated datasource");
+        Objects.requireNonNull(pluginKey, "A plugin key is required to create a dedicated datasource");
+        Objects.requireNonNull(datasourceRole, "A datasource role is required to create a dedicated datasource");
+        String generation = credentialGeneration == null || credentialGeneration.isBlank()
+                ? DEFAULT_GENERATION : credentialGeneration;
         if (jdbcUrl == null || !jdbcUrl.startsWith(POSTGRESQL_PREFIX)) {
             throw new SQLException("Dedicated tenant datasource must use a PostgreSQL JDBC URL");
         }
-        CachedPool current = pools.get(tenantId);
-        if (current != null && current.matches(jdbcUrl, usernameSecretRef)) {
-            if (!current.dataSource.isHealthy(false)) {
-                throw new SQLException("Dedicated tenant datasource is not healthy");
-            }
-            return current.dataSource;
-        }
-        synchronized (this) {
-            current = pools.get(tenantId);
-            if (current != null && current.matches(jdbcUrl, usernameSecretRef)) {
+        Instant now = Instant.now();
+        evictIdleLocked(now);
+        PoolKey key = new PoolKey(tenantId, pluginKey, datasourceRole, generation);
+        CachedPool current = pools.get(key);
+        if (current != null) {
+            if (!current.matches(jdbcUrl, usernameSecretRef)) {
+                // Same generation but moved coordinates: fail closed, do not
+                // silently reuse a pool pointing at another database/credential.
+                closeQuietly(tenantId, current.dataSource);
+                pools.remove(key);
+            } else {
+                current.lastUsedAt = now;
+                if (!current.dataSource.isHealthy(false)) {
+                    throw new SQLException("Dedicated tenant datasource is not healthy");
+                }
                 return current.dataSource;
             }
-            if (current != null) {
-                closeQuietly(tenantId, current.dataSource);
-                pools.remove(tenantId);
+        }
+        evictLeastRecentlyUsedLocked();
+        AgroalDataSource created = create(key, jdbcUrl, usernameSecretRef);
+        pools.put(key, new CachedPool(jdbcUrl, usernameSecretRef, created, now));
+        registerGaugeOnce();
+        counter("openerp.tenant_db.pool_created", tenantId).increment();
+        LOG.infof("Created dedicated datasource pool tenant=%s plugin=%s role=%s generation=%s",
+                tenantId, pluginKey, datasourceRole, generation);
+        return created;
+    }
+
+    public synchronized boolean isHealthy(UUID tenantId) {
+        evictIdleLocked(Instant.now());
+        boolean healthy = false;
+        for (Map.Entry<PoolKey, CachedPool> entry : pools.entrySet()) {
+            if (!entry.getKey().tenantId().equals(tenantId)) {
+                continue;
             }
-            AgroalDataSource created = create(tenantId, jdbcUrl, usernameSecretRef);
-            pools.put(tenantId, new CachedPool(jdbcUrl, usernameSecretRef, created));
-            registerGauges();
-            counter("openerp.tenant_db.pool_created", tenantId).increment();
-            LOG.infof("Created dedicated datasource pool for tenant %s", tenantId);
-            return created;
+            try {
+                healthy |= entry.getValue().dataSource.isHealthy(true);
+            } catch (SQLException e) {
+                counter("openerp.tenant_db.health_failures", tenantId).increment();
+            }
+        }
+        return healthy;
+    }
+
+    /** Closes and forgets every pool of one tenant (registry moved to SHARED or DISABLED). */
+    public synchronized void evict(UUID tenantId) {
+        if (tenantId == null) {
+            return;
+        }
+        List<PoolKey> doomed = new ArrayList<>();
+        for (PoolKey key : pools.keySet()) {
+            if (key.tenantId().equals(tenantId)) {
+                doomed.add(key);
+            }
+        }
+        for (PoolKey key : doomed) {
+            CachedPool removed = pools.remove(key);
+            if (removed != null) {
+                closeQuietly(tenantId, removed.dataSource);
+            }
+        }
+        if (!doomed.isEmpty()) {
+            LOG.infof("Closed %d dedicated datasource pool(s) for tenant %s", doomed.size(), tenantId);
         }
     }
 
-    public boolean isHealthy(UUID tenantId) {
-        CachedPool pool = pools.get(tenantId);
-        if (pool == null) {
-            return false;
-        }
-        try {
-            return pool.dataSource.isHealthy(true);
-        } catch (SQLException e) {
-            counter("openerp.tenant_db.health_failures", tenantId).increment();
-            return false;
-        }
-    }
-
-    /** Closes and forgets the tenant pool (registry moved to SHARED or DISABLED). */
-    public void evict(UUID tenantId) {
-        CachedPool removed = pools.remove(tenantId);
+    /** Evicts one credential generation (rotation/revoke); other tenants are untouched. */
+    public synchronized void evictGeneration(UUID tenantId, String pluginKey, String credentialGeneration) {
+        String generation = credentialGeneration == null || credentialGeneration.isBlank()
+                ? DEFAULT_GENERATION : credentialGeneration;
+        PoolKey key = new PoolKey(tenantId,
+                pluginKey == null ? CORE_PLUGIN : pluginKey,
+                DEFAULT_ROLE, generation);
+        CachedPool removed = pools.remove(key);
         if (removed != null) {
             closeQuietly(tenantId, removed.dataSource);
-            LOG.infof("Closed dedicated datasource pool for tenant %s", tenantId);
+            LOG.infof("Closed rotated dedicated datasource pool tenant=%s plugin=%s generation=%s",
+                    tenantId, key.pluginKey(), generation);
         }
     }
 
-    public int activePoolCount() {
+    public synchronized int activePoolCount() {
+        evictIdleLocked(Instant.now());
         return pools.size();
     }
 
-    public void invalidateAll() {
-        pools.keySet().forEach(this::evict);
+    public synchronized void invalidateAll() {
+        for (Map.Entry<PoolKey, CachedPool> entry : pools.entrySet()) {
+            closeQuietly(entry.getKey().tenantId(), entry.getValue().dataSource);
+        }
+        pools.clear();
     }
 
-    private AgroalDataSource create(UUID tenantId, String jdbcUrl, String usernameSecretRef) throws SQLException {
+    private AgroalDataSource create(PoolKey key, String jdbcUrl, String usernameSecretRef) throws SQLException {
         TenantSecretResolver.Credentials credentials;
         try {
             credentials = secretResolver.resolve(usernameSecretRef);
         } catch (RuntimeException e) {
-            counter("openerp.tenant_db.connection_failures", tenantId).increment();
+            counter("openerp.tenant_db.connection_failures", key.tenantId()).increment();
             // The exception message never contains the secret value.
             throw new SQLException("Dedicated tenant credentials could not be resolved: " + e.getMessage());
         }
@@ -148,6 +221,7 @@ public class DedicatedTenantDatasourceFactory {
                         .minSize(Math.max(0, minSize))
                         .initialSize(0)
                         .acquisitionTimeout(Duration.ofSeconds(Math.max(1, acquisitionTimeoutSeconds)))
+                        .reapTimeout(Duration.ofSeconds(Math.max(1, idleCloseSeconds)))
                         .transactionIntegration(new NarayanaTransactionIntegration(
                             transactionManager, transactionSynchronizationRegistry))
                         .connectionFactoryConfiguration(factory -> factory
@@ -158,15 +232,54 @@ public class DedicatedTenantDatasourceFactory {
                             // PgBouncer transaction pooling compatibility.
                             .jdbcProperty("prepareThreshold", "0"))));
         } catch (SQLException | RuntimeException e) {
-            counter("openerp.tenant_db.connection_failures", tenantId).increment();
+            counter("openerp.tenant_db.connection_failures", key.tenantId()).increment();
             throw new SQLException("Dedicated tenant datasource could not be created", e);
         }
     }
 
-    private void registerGauges() {
+    private void evictIdleLocked(Instant now) {
+        if (idleCloseSeconds <= 0 || pools.isEmpty()) {
+            return;
+        }
+        Duration idleLimit = Duration.ofSeconds(idleCloseSeconds);
+        Iterator<Map.Entry<PoolKey, CachedPool>> iterator = pools.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<PoolKey, CachedPool> entry = iterator.next();
+            CachedPool pool = entry.getValue();
+            if (now.isAfter(pool.lastUsedAt.plus(idleLimit))
+                    && pool.dataSource.getMetrics().activeCount() == 0) {
+                closeQuietly(entry.getKey().tenantId(), pool.dataSource);
+                iterator.remove();
+                counter("openerp.tenant_db.pool_idle_closed", entry.getKey().tenantId()).increment();
+                LOG.infof("Closed idle dedicated datasource pool tenant=%s plugin=%s",
+                        entry.getKey().tenantId(), entry.getKey().pluginKey());
+            }
+        }
+    }
+
+    private void evictLeastRecentlyUsedLocked() {
+        if (maxPools <= 0 || pools.size() < maxPools) {
+            return;
+        }
+        Iterator<Map.Entry<PoolKey, CachedPool>> iterator = pools.entrySet().iterator();
+        if (iterator.hasNext()) {
+            Map.Entry<PoolKey, CachedPool> oldest = iterator.next();
+            closeQuietly(oldest.getKey().tenantId(), oldest.getValue().dataSource);
+            iterator.remove();
+            counter("openerp.tenant_db.pool_lru_evicted", oldest.getKey().tenantId()).increment();
+            LOG.infof("Evicted least-recently-used dedicated datasource pool tenant=%s plugin=%s",
+                    oldest.getKey().tenantId(), oldest.getKey().pluginKey());
+        }
+    }
+
+    private void registerGaugeOnce() {
+        if (gaugeRegistered) {
+            return;
+        }
         Gauge.builder("openerp.tenant_db.pools.active", this, DedicatedTenantDatasourceFactory::activePoolCount)
-            .description("Number of cached dedicated tenant datasource pools")
+            .description("Number of cached dedicated tenant datasource pools (bounded per (tenant,plugin,role,generation))")
             .register(meterRegistry);
+        gaugeRegistered = true;
     }
 
     private Counter counter(String name, UUID tenantId) {
@@ -184,13 +297,34 @@ public class DedicatedTenantDatasourceFactory {
         }
     }
 
+    private static String generationOf(String usernameSecretRef) {
+        return usernameSecretRef == null || usernameSecretRef.isBlank()
+                ? DEFAULT_GENERATION : usernameSecretRef;
+    }
+
     @PreDestroy
     void shutdown() {
         invalidateAll();
     }
 
-    private record CachedPool(String jdbcUrl, String usernameSecretRef, AgroalDataSource dataSource) {
-        boolean matches(String candidateUrl, String candidateSecretRef) {
+    private record PoolKey(UUID tenantId, String pluginKey, String datasourceRole, String credentialGeneration) {
+    }
+
+    private static final class CachedPool {
+        private final String jdbcUrl;
+        private final String usernameSecretRef;
+        private final AgroalDataSource dataSource;
+        private Instant lastUsedAt;
+
+        private CachedPool(String jdbcUrl, String usernameSecretRef, AgroalDataSource dataSource,
+                           Instant lastUsedAt) {
+            this.jdbcUrl = jdbcUrl;
+            this.usernameSecretRef = usernameSecretRef;
+            this.dataSource = dataSource;
+            this.lastUsedAt = lastUsedAt;
+        }
+
+        private boolean matches(String candidateUrl, String candidateSecretRef) {
             return jdbcUrl.equals(candidateUrl)
                 && (usernameSecretRef == null ? candidateSecretRef == null
                     : usernameSecretRef.equals(candidateSecretRef));

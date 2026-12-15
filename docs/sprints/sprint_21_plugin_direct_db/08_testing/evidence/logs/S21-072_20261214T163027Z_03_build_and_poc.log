@@ -1,0 +1,61 @@
+=== S21-072 build / live-PU PoC evidence (real PostgreSQL 16 + Redis) ===
+command : mvn -pl attendance,document-template,office-webapp clean verify   (from plugins/; NO -am)
+db      : jdbc:postgresql://localhost:5432/openerp_test_s21pc (PostgreSQL 16), Redis localhost:6379
+log     : C:/Users/Minh/AppData/Local/Temp/s21pc/final_verify.log
+
+=== per-class test results ===
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 32.02 s -- in com.vn9melody.openerp.plugins.attendance.service.LivePuInterleavePostgresTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in com.vn9melody.openerp.plugins.attendance.engine.AttendanceCalculatorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.vn9melody.openerp.plugins.attendance.engine.CsvLogParserTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in com.vn9melody.openerp.plugins.attendance.engine.GeofenceCalculatorTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in com.vn9melody.openerp.plugins.attendance.engine.ShiftResolverTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.131 s -- in com.vn9melody.openerp.plugins.attendance.resource.AttendanceAdminResourceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.vn9melody.openerp.plugins.attendance.resource.AttendanceResourceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.060 s -- in com.vn9melody.openerp.plugins.attendance.resource.KioskResourceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.vn9melody.openerp.plugins.attendance.resource.LeaveAdminResourceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.vn9melody.openerp.plugins.attendance.resource.RequestResourceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.vn9melody.openerp.plugins.attendance.resource.ShiftAdminResourceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.vn9melody.openerp.plugins.attendance.resource.TimesheetAdminResourceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.436 s -- in com.vn9melody.openerp.plugins.attendance.service.AttendanceCalculationServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s -- in com.vn9melody.openerp.plugins.attendance.service.AttendanceLogServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.vn9melody.openerp.plugins.attendance.service.AttendanceReportServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.136 s -- in com.vn9melody.openerp.plugins.attendance.service.ExportTemplateServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.vn9melody.openerp.plugins.attendance.service.KioskSecurityServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.vn9melody.openerp.plugins.attendance.service.LeaveLedgerServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.vn9melody.openerp.plugins.attendance.service.RequestMappingExecutorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in com.vn9melody.openerp.plugins.attendance.service.RequestServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.vn9melody.openerp.plugins.attendance.service.RequestTypeServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.493 s -- in com.vn9melody.openerp.plugins.attendance.service.ScaleRedisSharedStateTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in com.vn9melody.openerp.plugins.attendance.service.TimesheetServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 39.15 s -- in com.vn9melody.openerp.plugins.office.resource.OfficePdfDecryptResourceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.113 s -- in com.vn9melody.openerp.plugins.office.service.LivePuInterleavePostgresTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.11 s -- in com.vn9melody.openerp.plugins.office.resource.OfficePdfDecryptResourceOversizeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.vn9melody.openerp.plugins.office.dto.OfficeDocumentDtoTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.406 s -- in com.vn9melody.openerp.plugins.office.manifest.PluginManifestContractTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in com.vn9melody.openerp.plugins.office.service.OfficeAccessPolicyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.684 s -- in com.vn9melody.openerp.plugins.office.service.OfficeBlobStoreMinioTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.106 s -- in com.vn9melody.openerp.plugins.office.service.OfficeBlobStoreTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.229 s -- in com.vn9melody.openerp.plugins.office.service.OfficeDocumentServicePostgresTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.059 s -- in com.vn9melody.openerp.plugins.office.service.OfficeDocumentValidationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 32.73 s -- in com.vn9melody.openerp.plugins.doctpl.service.LivePuInterleavePostgresTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 39.86 s -- in com.vn9melody.openerp.plugins.doctpl.grpc.DocumentVerifyGrpcReceiverIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.693 s -- in com.vn9melody.openerp.plugins.doctpl.service.DocumentTemplateDirectAccessParityPostgresTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.888 s -- in com.vn9melody.openerp.plugins.doctpl.service.DocumentTemplateTenantRlsRoleBindingPostgresTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.vn9melody.openerp.plugins.doctpl.service.FormatterServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.092 s -- in com.vn9melody.openerp.plugins.doctpl.service.TemplateExpressionsTest
+
+=== live PU PoC stdout ([S21-072]) ===
+  [S21-072] PU=pu-attendance schemaA=tenant_a1000000_attendance schemaB=tenant_b2000000_attendance
+  [S21-072] provider search_path=SET LOCAL search_path = "tenant_a1000000_attendance", pg_catalog
+  [S21-072] PASS interleave 2 tenants x pu-attendance; cross=0; DDL denied; restored
+  [S21-072] PU=pu-office-webapp schemaA=tenant_a1000000_office-webapp schemaB=tenant_b2000000_office-webapp
+  [S21-072] provider search_path=SET LOCAL search_path = "tenant_a1000000_office-webapp", pg_catalog
+  [S21-072] PASS interleave 2 tenants x pu-office-webapp; cross-tenant=0; DDL denied; context restored
+  [S21-072] PU=pu-document-template schemaA=tenant_a1000000_document-template schemaB=tenant_b2000000_document-template
+  [S21-072] provider search_path=SET LOCAL search_path = "tenant_a1000000_document-template", pg_catalog
+  [S21-072] PASS interleave 2 tenants x pu-document-template; cross=0; DDL denied; restored
+
+=== result ===
+[INFO] BUILD SUCCESS
+
+No H2, no .spec.ts, no fabricated counts; all rows from the real verify log.

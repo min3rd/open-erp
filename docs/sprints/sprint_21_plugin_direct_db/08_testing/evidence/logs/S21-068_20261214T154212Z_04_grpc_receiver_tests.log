@@ -1,0 +1,196 @@
+=== S21-068 QA final retest — B1/B2 gRPC receiver integration tests ===
+utc_stamp: 20261214T154212Z
+baseline: 931df4fdbd8f46582dd3b85e5920e3b513b9a410 / feat/sprint-21-plugin-direct-db
+date: 2026-12-14 22:44:52 SEAST
+java: openjdk version "21.0.12.1" 2026-08-18 LTS
+mvn: Apache Maven 3.9.12 (848fbb4bf2d427b72bdb2471c22fced7ebd9a7a1)
+cmd: mvn -o -f plugins/pom.xml -pl document-template,in-app-notification -Dtest=DocumentVerifyGrpcReceiverIntegrationTest,NotificationCommandGrpcReceiverIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false test
+=== infra ===
+openerp-kafka Up 6 hours 0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp
+openerp-postgres-primary Up 6 hours (healthy) 0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+openerp-redis Up 6 hours (healthy) 0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+=== RUN ===
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Open-ERP In-app Notification Plugin                                [jar]
+[INFO] Open-ERP Document Template Plugin                                  [jar]
+[INFO] 
+[INFO] ------< com.vn9melody.openerp.plugins:plugin-in-app-notification >------
+[INFO] Building Open-ERP In-app Notification Plugin 1.0.0                 [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-in-app-notification ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-in-app-notification ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-in-app-notification ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-in-app-notification ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\in-app-notification\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-in-app-notification ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-in-app-notification ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-in-app-notification ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-in-app-notification ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.vn9melody.openerp.plugins.inappnotification.grpc.NotificationCommandGrpcReceiverIntegrationTest
+Dec 14, 2026 10:45:27 PM io.quarkus.hibernate.orm.deployment.HibernateOrmProcessor getModelClassesAndPackagesPerPersistenceUnits
+WARN: Could not find a suitable persistence unit for model classes:
+	- io.quarkus.hibernate.orm.panache.PanacheEntity
+	- io.quarkus.hibernate.orm.panache.PanacheEntityBase
+Dec 14, 2026 10:45:30 PM io.quarkus.runtime.configuration.ConfigDiagnostic unknown
+WARN: Unrecognized configuration key "quarkus.hibernate-orm."pu-in-app-notification".schema-management.strategy" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+Dec 14, 2026 10:45:30 PM io.quarkus.runtime.configuration.ConfigDiagnostic unknown
+WARN: Unrecognized configuration key "quarkus.redis.hosts" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+Dec 14, 2026 10:45:30 PM org.hibernate.jpa.internal.util.LogHelper logPersistenceUnitInformation
+INFO: HHH000204: Processing PersistenceUnitInfo [name: pu-in-app-notification]
+Dec 14, 2026 10:45:31 PM org.hibernate.Version logVersion
+INFO: HHH000412: Hibernate ORM core version 6.6.0.Final
+Dec 14, 2026 10:45:31 PM org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator initiateService
+INFO: HHH10001005: Database info:
+	Database JDBC URL [undefined/unknown]
+	Database driver: undefined/unknown
+	Database version: 12.0
+	Autocommit mode: undefined/unknown
+	Isolation level: <unknown>
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+Dec 14, 2026 10:45:32 PM org.hibernate.engine.jdbc.spi.SqlExceptionHelper logExceptions
+WARN: SQL Error: 0, SQLState: null
+Dec 14, 2026 10:45:32 PM org.hibernate.engine.jdbc.spi.SqlExceptionHelper logExceptions
+ERROR: Plugin schema routing requires an active JTA transaction
+Dec 14, 2026 10:45:32 PM org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator getJdbcEnvironmentUsingJdbcMetadata
+WARN: HHH000342: Could not obtain connection to query metadata
+org.hibernate.exception.GenericJDBCException: unable to obtain isolated JDBC connection [Plugin schema routing requires an active JTA transaction] [n/a]
+	at org.hibernate.exception.internal.StandardSQLExceptionConverter.convert(StandardSQLExceptionConverter.java:63)
+	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:108)
+	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:94)
+	at org.hibernate.resource.transaction.backend.jta.internal.JtaIsolationDelegate.doTheWork(JtaIsolationDelegate.java:202)
+	at org.hibernate.resource.transaction.backend.jta.internal.JtaIsolationDelegate.lambda$delegateWork$3(JtaIsolationDelegate.java:91)
+	at org.hibernate.resource.transaction.backend.jta.internal.JtaIsolationDelegate.doInSuspendedTransaction(JtaIsolationDelegate.java:123)
+	at org.hibernate.resource.transaction.backend.jta.internal.JtaIsolationDelegate.delegateWork(JtaIsolationDelegate.java:88)
+	at org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator.getJdbcEnvironmentUsingJdbcMetadata(JdbcEnvironmentInitiator.java:321)
+	at org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator.initiateService(JdbcEnvironmentInitiator.java:130)
+	at org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator.initiateService(JdbcEnvironmentInitiator.java:82)
+	at org.hibernate.boot.registry.internal.StandardServiceRegistryImpl.initiateService(StandardServiceRegistryImpl.java:130)
+	at org.hibernate.service.internal.AbstractServiceRegistryImpl.createService(AbstractServiceRegistryImpl.java:263)
+	at org.hibernate.service.internal.AbstractServiceRegistryImpl.initializeService(AbstractServiceRegistryImpl.java:238)
+	at org.hibernate.service.internal.AbstractServiceRegistryImpl.getService(AbstractServiceRegistryImpl.java:215)
+	at org.hibernate.service.ServiceRegistry.requireService(ServiceRegistry.java:68)
+	at org.hibernate.engine.jdbc.internal.JdbcServicesImpl.configure(JdbcServicesImpl.java:52)
+	at org.hibernate.boot.registry.internal.StandardServiceRegistryImpl.configureService(StandardServiceRegistryImpl.java:136)
+	at org.hibernate.service.internal.AbstractServiceRegistryImpl.initializeService(AbstractServiceRegistryImpl.java:247)
+	at org.hibernate.service.internal.AbstractServiceRegistryImpl.getService(AbstractServiceRegistryImpl.java:215)
+	at org.hibernate.service.ServiceRegistry.requireService(ServiceRegistry.java:68)
+	at org.hibernate.boot.internal.SessionFactoryOptionsBuilder.<init>(SessionFactoryOptionsBuilder.java:290)
+	at io.quarkus.hibernate.orm.runtime.recording.PrevalidatedQuarkusMetadata.buildSessionFactoryOptionsBuilder(PrevalidatedQuarkusMetadata.java:72)
+	at io.quarkus.hibernate.orm.runtime.boot.FastBootEntityManagerFactoryBuilder.build(FastBootEntityManagerFactoryBuilder.java:84)
+	at io.quarkus.hibernate.orm.runtime.FastBootHibernatePersistenceProvider.createEntityManagerFactory(FastBootHibernatePersistenceProvider.java:73)
+	at jakarta.persistence.Persistence.createEntityManagerFactory(Persistence.java:80)
+	at jakarta.persistence.Persistence.createEntityManagerFactory(Persistence.java:55)
+	at io.quarkus.hibernate.orm.runtime.JPAConfig$LazyPersistenceUnit.get(JPAConfig.java:154)
+	at io.quarkus.hibernate.orm.runtime.JPAConfig$1.run(JPAConfig.java:61)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.sql.SQLException: Plugin schema routing requires an active JTA transaction
+	at com.vn9melody.openerp.plugins.spi.TenantSchemaConnectionProvider.getConnection(TenantSchemaConnectionProvider.java:62)
+	at org.hibernate.engine.jdbc.connections.spi.AbstractMultiTenantConnectionProvider.getAnyConnection(AbstractMultiTenantConnectionProvider.java:29)
+	at org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator$MultiTenantConnectionProviderJdbcConnectionAccess.obtainConnection(JdbcEnvironmentInitiator.java:495)
+	at org.hibernate.resource.transaction.backend.jta.internal.JtaIsolationDelegate.doTheWork(JtaIsolationDelegate.java:180)
+	... 25 more
+
+Dec 14, 2026 10:45:32 PM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+Dec 14, 2026 10:45:33 PM io.quarkus.hibernate.orm.runtime.service.QuarkusRuntimeInitDialectFactory checkActualDbVersion
+WARN: Persistence unit pu-in-app-notification: Could not retrieve the database version to check it is at least 12.0.0
+Dec 14, 2026 10:45:33 PM io.quarkus.grpc.runtime.GrpcServerRecorder initializeGrpcServer
+WARN: Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+Dec 14, 2026 10:45:33 PM io.quarkus.grpc.runtime.GrpcServerRecorder postStartup
+INFO: Started gRPC server on 0.0.0.0:58346 [TLS enabled: false]
+Dec 14, 2026 10:45:33 PM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: plugin-in-app-notification 1.0.0 on JVM (powered by Quarkus 3.15.1) started in 10.558s. Listening on: http://localhost:58347
+Dec 14, 2026 10:45:33 PM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Profile test activated. 
+Dec 14, 2026 10:45:33 PM io.quarkus.bootstrap.runner.Timing printStartupTime
+INFO: Installed features: [agroal, cdi, grpc-server, hibernate-orm, hibernate-orm-panache, jdbc-postgresql, narayana-jta, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx]
+Dec 14, 2026 10:45:35 PM com.vn9melody.openerp.plugins.inappnotification.grpc.NotificationCommandGrpcReceiverIntegrationTest startRealGrpcServer
+INFO: TASK-646 B2 real gRPC server listening on random port 58360
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.96 s -- in com.vn9melody.openerp.plugins.inappnotification.grpc.NotificationCommandGrpcReceiverIntegrationTest
+Dec 14, 2026 10:45:37 PM io.quarkus.bootstrap.runner.Timing printStopTime
+INFO: plugin-in-app-notification stopped in 0.030s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -------< com.vn9melody.openerp.plugins:plugin-document-template >-------
+[INFO] Building Open-ERP Document Template Plugin 1.0.0                   [2/2]
+[INFO]   from D:\Projects\open-erp\plugins\document-template\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-document-template ---
+[INFO] Copying 16 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-document-template ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-document-template ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-document-template ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\document-template\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-document-template ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-document-template ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\document-template\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-document-template ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-document-template ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+2026-12-14T15:45:47.073157800Z main ERROR Log4j2 could not find a logging implementation. Please add log4j-core to the classpath. Using SimpleLogger to log to the console...
+[INFO] Running com.vn9melody.openerp.plugins.doctpl.grpc.DocumentVerifyGrpcReceiverIntegrationTest
+ERROR SqlExceptionHelper Plugin schema routing requires an active JTA transaction
+Dec 14, 2026 10:46:06 PM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+2026-12-14 22:46:15,163 INFO  [com.zax.hik.HikariDataSource] (grpc-default-executor-0) plugin-db-d1000646-document-template-primary - Starting...
+2026-12-14 22:46:15,238 INFO  [com.zax.hik.HikariDataSource] (grpc-default-executor-0) plugin-db-d1000646-document-template-primary - Start completed.
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.22 s -- in com.vn9melody.openerp.plugins.doctpl.grpc.DocumentVerifyGrpcReceiverIntegrationTest
+2026-12-14 22:46:16,374 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d1000646-document-template-primary - Shutdown initiated...
+2026-12-14 22:46:16,375 INFO  [com.zax.hik.HikariDataSource] (main) plugin-db-d1000646-document-template-primary - Shutdown completed.
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Open-ERP In-app Notification Plugin 1.0.0:
+[INFO] 
+[INFO] Open-ERP In-app Notification Plugin ................ SUCCESS [ 38.086 s]
+[INFO] Open-ERP Document Template Plugin .................. SUCCESS [ 38.914 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:19 min
+[INFO] Finished at: 2026-12-14T22:46:16+07:00
+[INFO] ------------------------------------------------------------------------
+MAVEN_EXIT=0

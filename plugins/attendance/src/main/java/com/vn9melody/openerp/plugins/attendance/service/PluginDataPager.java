@@ -1,7 +1,7 @@
 package com.vn9melody.openerp.plugins.attendance.service;
 
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 
 import java.util.ArrayList;
@@ -29,7 +29,7 @@ public final class PluginDataPager {
             params.put("page", page);
             params.put("size", pageSize);
             PluginQueryResult result = client.query(
-                    queryId, AttendanceSqlBuilder.buildOrNull(queryId, params, context), params);
+                    queryId, AttendanceTypedQueries.build(queryId, params, context), params);
             rows.addAll(result.rows());
             if (result.rows().size() < pageSize) {
                 break;

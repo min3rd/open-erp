@@ -1,6 +1,6 @@
 package com.vn9melody.openerp.plugins.attendance.service;
 
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.attendance.dto.TimesheetDtos.*;
 import com.vn9melody.openerp.plugins.attendance.model.AttendanceStatus;

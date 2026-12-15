@@ -1,0 +1,9 @@
+INSERT 0 1
+ERROR:  duplicate key value violates unique constraint "uq_plugin_db_policy_global_plugin"
+DETAIL:  Key (plugin_key)=(employee) already exists.
+INSERT 0 1
+ERROR:  duplicate key value violates unique constraint "uq_plugin_db_policy_tenant_default"
+DETAIL:  Key ((1))=(1) already exists.
+INSERT 0 1
+ERROR:  duplicate key value violates unique constraint "uq_plugin_db_policy_tenant"
+DETAIL:  Key (tenant_id, plugin_key)=(a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1, employee) already exists.

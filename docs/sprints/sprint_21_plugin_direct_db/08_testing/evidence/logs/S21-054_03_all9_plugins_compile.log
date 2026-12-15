@@ -1,0 +1,830 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: windows
+[INFO] os.detected.arch: x86_64
+[INFO] os.detected.bitness: 64
+[INFO] os.detected.version: 10.0
+[INFO] os.detected.version.major: 10
+[INFO] os.detected.version.minor: 0
+[INFO] os.detected.classifier: windows-x86_64
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Open-ERP Plugin Modules                                            [pom]
+[INFO] Open-ERP Plugin Persistence SPI                                    [jar]
+[INFO] Open-ERP Plugin SDK                                                [jar]
+[INFO] Open-ERP Catalog Plugin                                            [jar]
+[INFO] Open-ERP In-app Notification Plugin                                [jar]
+[INFO] Open-ERP Organization Plugin                                       [jar]
+[INFO] Open-ERP Employee Plugin                                           [jar]
+[INFO] Open-ERP Form Builder Plugin                                       [jar]
+[INFO] Open-ERP Workflow Engine Plugin                                    [jar]
+[INFO] Open-ERP Attendance Plugin                                         [jar]
+[INFO] Open-ERP Office WebApp Plugin                                      [jar]
+[INFO] Open-ERP Document Template Plugin                                  [jar]
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp.plugins:plugins-parent >------------
+[INFO] Building Open-ERP Plugin Modules 1.0.0                            [1/12]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ plugins-parent ---
+[INFO] 
+[INFO] --------< com.vn9melody.openerp.plugins:plugin-persistence-spi >--------
+[INFO] Building Open-ERP Plugin Persistence SPI 1.0.0                    [2/12]
+[INFO]   from persistence-spi\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ plugin-persistence-spi ---
+[INFO] Deleting D:\Projects\open-erp\plugins\persistence-spi\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-persistence-spi ---
+[INFO] skip non existing resourceDirectory D:\Projects\open-erp\plugins\persistence-spi\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-persistence-spi ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 10 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] --------------< com.vn9melody.openerp.plugins:plugin-sdk >--------------
+[INFO] Building Open-ERP Plugin SDK 1.0.0                                [3/12]
+[INFO]   from sdk\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ plugin-sdk ---
+[INFO] Deleting D:\Projects\open-erp\plugins\sdk\target
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile (default) @ plugin-sdk ---
+[INFO] Compiling 1 proto file(s) to D:\Projects\open-erp\plugins\sdk\target\generated-sources\protobuf\java
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile-custom (default) @ plugin-sdk ---
+[INFO] Compiling 1 proto file(s) to D:\Projects\open-erp\plugins\sdk\target\generated-sources\protobuf\grpc-java
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-sdk ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\proto to target\classes
+[INFO] Copying 1 resource from src\main\proto to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-sdk ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 192 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] ------------< com.vn9melody.openerp.plugins:plugin-catalog >------------
+[INFO] Building Open-ERP Catalog Plugin 1.0.0                            [4/12]
+[INFO]   from catalog\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ plugin-catalog ---
+[INFO] Deleting D:\Projects\open-erp\plugins\catalog\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-catalog ---
+[INFO] Copying 31 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-catalog ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-catalog ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 59 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] ------< com.vn9melody.openerp.plugins:plugin-in-app-notification >------
+[INFO] Building Open-ERP In-app Notification Plugin 1.0.0                [5/12]
+[INFO]   from in-app-notification\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ plugin-in-app-notification ---
+[INFO] Deleting D:\Projects\open-erp\plugins\in-app-notification\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-in-app-notification ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-in-app-notification ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-in-app-notification ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 13 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] ---------< com.vn9melody.openerp.plugins:plugin-organization >----------
+[INFO] Building Open-ERP Organization Plugin 1.0.0                       [6/12]
+[INFO]   from organization\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ plugin-organization ---
+[INFO] Deleting D:\Projects\open-erp\plugins\organization\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-organization ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-organization ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-organization ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 12 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-employee >------------
+[INFO] Building Open-ERP Employee Plugin 1.0.0                           [7/12]
+[INFO]   from employee\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ plugin-employee ---
+[INFO] Deleting D:\Projects\open-erp\plugins\employee\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-employee ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-employee ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-employee ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 55 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] -------------< com.vn9melody.openerp.plugins:plugin-form >--------------
+[INFO] Building Open-ERP Form Builder Plugin 1.0.0                       [8/12]
+[INFO]   from form\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ plugin-form ---
+[INFO] Deleting D:\Projects\open-erp\plugins\form\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-form ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-form ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-form ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 29 source files with javac [debug release 21] to target\classes
+[WARNING] /D:/Projects/open-erp/plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/resource/FormPublicResource.java:[125,14] org.jboss.resteasy.reactive.MultipartForm in org.jboss.resteasy.reactive has been deprecated and marked for removal
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-workflow >------------
+[INFO] Building Open-ERP Workflow Engine Plugin 1.0.0                    [9/12]
+[INFO]   from workflow\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ plugin-workflow ---
+[INFO] Deleting D:\Projects\open-erp\plugins\workflow\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-workflow ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-workflow ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-workflow ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 29 source files with javac [debug release 21] to target\classes
+[INFO] /D:/Projects/open-erp/plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/grpc/WorkflowCommandGrpcService.java: Some input files use unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/grpc/WorkflowCommandGrpcService.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] ----------< com.vn9melody.openerp.plugins:plugin-attendance >-----------
+[INFO] Building Open-ERP Attendance Plugin 1.0.0                        [10/12]
+[INFO]   from attendance\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ plugin-attendance ---
+[INFO] Deleting D:\Projects\open-erp\plugins\attendance\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-attendance ---
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-attendance ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-attendance ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 56 source files with javac [debug release 21] to target\classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java:[7,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java:[8,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceLogService.java:[7,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceLogService.java:[8,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java:[45,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.resource.AttendanceAdminResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceAuditService.java:[4,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceAuditService.java:[5,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceCalculationService.java:[5,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceCalculationService.java:[6,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/OrgDirectoryService.java:[3,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/OrgDirectoryService.java:[41,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.OrgDirectoryService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceCalculationService.java:[36,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceCalculationService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceCalculationService.java:[359,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceCalculationService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceCalculationService.java:[363,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceCalculationService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceAuditService.java:[26,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceAuditService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceLogService.java:[40,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceLogService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceLogService.java:[426,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceLogService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceLogService.java:[430,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceLogService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestService.java:[8,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestService.java:[9,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestService.java:[30,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.RequestService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestTypeService.java:[7,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestTypeService.java:[8,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/LeaveLedgerService.java:[5,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/LeaveLedgerService.java:[6,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestMappingExecutor.java:[3,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestMappingExecutor.java:[4,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestService.java:[316,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.RequestService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestService.java:[320,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.RequestService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestMappingExecutor.java:[23,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.RequestMappingExecutor
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestMappingExecutor.java:[180,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.RequestMappingExecutor
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/LeaveLedgerService.java:[23,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.LeaveLedgerService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/LeaveLedgerService.java:[351,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.LeaveLedgerService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/LeaveLedgerService.java:[355,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.LeaveLedgerService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestTypeService.java:[31,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.RequestTypeService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestTypeService.java:[181,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.RequestTypeService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestTypeService.java:[185,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.RequestTypeService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceReportService.java:[3,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceReportService.java:[18,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceReportService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceResource.java:[7,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceResource.java:[8,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceResource.java:[46,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.resource.AttendanceResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/KioskResource.java:[6,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/KioskResource.java:[7,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/KioskResource.java:[45,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.resource.KioskResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceEmployeeResolver.java:[3,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceEmployeeResolver.java:[4,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceEmployeeResolver.java:[20,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceEmployeeResolver
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/TimesheetService.java:[8,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/TimesheetService.java:[9,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/TimesheetService.java:[25,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.TimesheetService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:[7,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:[8,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/TimesheetService.java:[540,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.TimesheetService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/TimesheetService.java:[544,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.TimesheetService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:[37,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.ExportTemplateService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:[106,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.ExportTemplateService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:[110,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.service.ExportTemplateService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/ShiftAdminResource.java:[7,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/ShiftAdminResource.java:[8,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/ShiftAdminResource.java:[38,5] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.resource.ShiftAdminResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/ShiftAdminResource.java:[476,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.resource.ShiftAdminResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/ShiftAdminResource.java:[480,13] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.resource.ShiftAdminResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[3,45] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[162,19] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[167,19] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[650,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[663,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[682,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[707,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[752,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[773,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[790,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[815,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[830,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[843,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[868,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[881,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[902,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[919,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[939,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[960,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[979,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[991,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1007,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1031,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1043,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1049,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1055,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1063,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1071,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1079,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1098,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1117,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1151,20] cannot find symbol
+  symbol:   class PluginSqlQuery
+  location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/PluginDataPager.java:[3,45] cannot find symbol
+  symbol:   class PluginDataClient
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/PluginDataPager.java:[4,45] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/PluginDataPager.java:[23,53] cannot find symbol
+  symbol:   class PluginDataClient
+  location: class com.vn9melody.openerp.plugins.attendance.service.PluginDataPager
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java:[109,9] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.resource.AttendanceAdminResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java:[209,9] cannot find symbol
+  symbol:   class PluginQueryResult
+  location: class com.vn9melody.openerp.plugins.attendance.resource.AttendanceAdminResource
+[INFO] 100 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Open-ERP Plugin Modules 1.0.0:
+[INFO] 
+[INFO] Open-ERP Plugin Modules ............................ SUCCESS [  0.159 s]
+[INFO] Open-ERP Plugin Persistence SPI .................... SUCCESS [  4.181 s]
+[INFO] Open-ERP Plugin SDK ................................ SUCCESS [ 22.120 s]
+[INFO] Open-ERP Catalog Plugin ............................ SUCCESS [  8.858 s]
+[INFO] Open-ERP In-app Notification Plugin ................ SUCCESS [  3.402 s]
+[INFO] Open-ERP Organization Plugin ....................... SUCCESS [  3.280 s]
+[INFO] Open-ERP Employee Plugin ........................... SUCCESS [  4.930 s]
+[INFO] Open-ERP Form Builder Plugin ....................... SUCCESS [  3.887 s]
+[INFO] Open-ERP Workflow Engine Plugin .................... SUCCESS [  3.398 s]
+[INFO] Open-ERP Attendance Plugin ......................... FAILURE [  3.086 s]
+[INFO] Open-ERP Office WebApp Plugin ...................... SKIPPED
+[INFO] Open-ERP Document Template Plugin .................. SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:00 min
+[INFO] Finished at: 2026-12-14T18:49:08+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project plugin-attendance: Compilation failure: Compilation failure: 
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java:[7,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java:[8,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceLogService.java:[7,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceLogService.java:[8,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java:[45,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.resource.AttendanceAdminResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceAuditService.java:[4,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceAuditService.java:[5,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceCalculationService.java:[5,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceCalculationService.java:[6,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/OrgDirectoryService.java:[3,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/OrgDirectoryService.java:[41,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.OrgDirectoryService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceCalculationService.java:[36,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceCalculationService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceCalculationService.java:[359,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceCalculationService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceCalculationService.java:[363,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceCalculationService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceAuditService.java:[26,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceAuditService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceLogService.java:[40,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceLogService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceLogService.java:[426,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceLogService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceLogService.java:[430,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceLogService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestService.java:[8,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestService.java:[9,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestService.java:[30,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.RequestService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestTypeService.java:[7,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestTypeService.java:[8,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/LeaveLedgerService.java:[5,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/LeaveLedgerService.java:[6,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestMappingExecutor.java:[3,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestMappingExecutor.java:[4,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestService.java:[316,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.RequestService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestService.java:[320,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.RequestService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestMappingExecutor.java:[23,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.RequestMappingExecutor
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestMappingExecutor.java:[180,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.RequestMappingExecutor
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/LeaveLedgerService.java:[23,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.LeaveLedgerService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/LeaveLedgerService.java:[351,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.LeaveLedgerService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/LeaveLedgerService.java:[355,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.LeaveLedgerService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestTypeService.java:[31,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.RequestTypeService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestTypeService.java:[181,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.RequestTypeService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestTypeService.java:[185,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.RequestTypeService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceReportService.java:[3,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceReportService.java:[18,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceReportService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceResource.java:[7,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceResource.java:[8,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceResource.java:[46,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.resource.AttendanceResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/KioskResource.java:[6,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/KioskResource.java:[7,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/KioskResource.java:[45,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.resource.KioskResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceEmployeeResolver.java:[3,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceEmployeeResolver.java:[4,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceEmployeeResolver.java:[20,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceEmployeeResolver
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/TimesheetService.java:[8,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/TimesheetService.java:[9,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/TimesheetService.java:[25,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.TimesheetService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:[7,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:[8,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/TimesheetService.java:[540,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.TimesheetService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/TimesheetService.java:[544,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.TimesheetService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:[37,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.ExportTemplateService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:[106,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.ExportTemplateService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java:[110,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.ExportTemplateService
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/ShiftAdminResource.java:[7,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/ShiftAdminResource.java:[8,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/ShiftAdminResource.java:[38,5] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.resource.ShiftAdminResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/ShiftAdminResource.java:[476,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.resource.ShiftAdminResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/ShiftAdminResource.java:[480,13] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.resource.ShiftAdminResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[3,45] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[162,19] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[167,19] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[650,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[663,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[682,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[707,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[752,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[773,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[790,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[815,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[830,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[843,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[868,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[881,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[902,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[919,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[939,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[960,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[979,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[991,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1007,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1031,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1043,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1049,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1055,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1063,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1071,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1079,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1098,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1117,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java:[1151,20] cannot find symbol
+[ERROR]   symbol:   class PluginSqlQuery
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.AttendanceSqlBuilder
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/PluginDataPager.java:[3,45] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/PluginDataPager.java:[4,45] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: package com.vn9melody.openerp.plugin.sdk.data
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/PluginDataPager.java:[23,53] cannot find symbol
+[ERROR]   symbol:   class PluginDataClient
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.service.PluginDataPager
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java:[109,9] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.resource.AttendanceAdminResource
+[ERROR] /D:/Projects/open-erp/plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java:[209,9] cannot find symbol
+[ERROR]   symbol:   class PluginQueryResult
+[ERROR]   location: class com.vn9melody.openerp.plugins.attendance.resource.AttendanceAdminResource
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :plugin-attendance

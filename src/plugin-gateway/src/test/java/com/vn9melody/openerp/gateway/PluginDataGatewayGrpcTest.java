@@ -4,9 +4,9 @@ import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.vn9melody.openerp.plugin.data.v1.ExecuteRequest;
-import com.vn9melody.openerp.plugin.data.v1.ExecuteResponse;
-import com.vn9melody.openerp.plugin.data.v1.PluginDataServiceGrpc;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.PingReply;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.PingRequest;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.PluginHealthServiceGrpc;
 import io.grpc.Metadata;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
@@ -24,9 +24,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Contract test for the standalone gateway against the real PostgreSQL test
- * database. Verifies service identity, tenant resolution, descriptor/query
- * execution, cross-tenant rejection and the health endpoint.
+ * TASK-640 contract test for the standalone gateway against real PostgreSQL and
+ * Redis. The gateway now speaks the ONE canonical {@code openerp.crossplugin.v1}
+ * artifact: no local duplicate proto, no string-id/batch descriptor execute.
+ * Verifies the canonical ping, service-token identity and
+ * the health endpoint.
  */
 @QuarkusTest
 class PluginDataGatewayGrpcTest {
@@ -41,7 +43,7 @@ class PluginDataGatewayGrpcTest {
     DataSource dataSource;
 
     @GrpcClient("gateway")
-    PluginDataServiceGrpc.PluginDataServiceBlockingStub stub;
+    PluginHealthServiceGrpc.PluginHealthServiceBlockingStub stub;
 
     @BeforeEach
     void seed() throws Exception {
@@ -55,7 +57,6 @@ class PluginDataGatewayGrpcTest {
             try (java.sql.Statement statement = connection.createStatement()) {
                 statement.execute("DROP SCHEMA IF EXISTS " + SCHEMA + " CASCADE");
             }
-
             exec(connection, "INSERT INTO tenants (id, slug, name, type, status) "
                     + "VALUES (?, ?, ?, 'PERSONAL', 'ACTIVE')", TENANT, "gateway-demo-tenant", "Gateway Demo");
             UUID catalogId = UUID.randomUUID();
@@ -68,69 +69,26 @@ class PluginDataGatewayGrpcTest {
             exec(connection, "INSERT INTO tenant_plugins (tenant_id, catalog_id, plugin_key, status, "
                     + "installed_version, storage_schema) VALUES (?, ?, ?, 'ACTIVE', '1.0.0', ?)",
                     TENANT, catalogId, PLUGIN, SCHEMA);
-
-            try (java.sql.Statement statement = connection.createStatement()) {
-                statement.execute("CREATE SCHEMA " + SCHEMA);
-                statement.execute("CREATE TABLE " + SCHEMA + ".widgets ("
-                        + "id UUID PRIMARY KEY DEFAULT gen_random_uuid(), "
-                        + "tenant_id UUID NOT NULL, name TEXT NOT NULL, "
-                        + "created_at TIMESTAMPTZ NOT NULL DEFAULT now())");
-            }
-            exec(connection, "INSERT INTO " + SCHEMA + ".widgets (id, tenant_id, name) "
-                    + "VALUES (gen_random_uuid(), ?, 'alpha')", TENANT);
-            exec(connection, "INSERT INTO " + SCHEMA + ".widgets (id, tenant_id, name) "
-                    + "VALUES (gen_random_uuid(), ?, 'beta')", TENANT);
         }
     }
 
     @Test
-    void executesReadDescriptorWithServiceToken() {
-        ExecuteResponse response = stubWithToken(token(TENANT))
-                .execute(ExecuteRequest.newBuilder()
-                        .setQueryId("widgets.list")
-                        .setRequestId("req-1")
-                        .build());
+    void canonicalPingWithServiceToken() {
+        PingReply reply = stubWithToken(token(TENANT))
+                .ping(PingRequest.newBuilder().setService("openerp-plugin-gateway").build());
 
-        assertTrue(response.getSuccess());
-        assertEquals("PLUGIN_DATA_SUCCESS", response.getCode());
-        assertEquals(2, response.getRowsCount());
-        assertEquals(2, response.getTotalRows());
-        assertEquals("alpha", response.getRows(0).getValuesMap().get("name").getStringValue());
-    }
-
-    @Test
-    void executesWriteDescriptorAndKeepsTenantPredicate() {
-        ExecuteResponse response = stubWithToken(token(TENANT))
-                .execute(ExecuteRequest.newBuilder()
-                        .setQueryId("widgets.insert")
-                        .setRequestId("write-1")
-                        .putParams("name", com.google.protobuf.Value.newBuilder()
-                                .setStringValue("gamma").build())
-                        .build());
-
-        assertTrue(response.getSuccess());
-        assertEquals(1, response.getAffectedRows());
-        assertEquals("gamma", response.getRows(0).getValuesMap().get("name").getStringValue());
+        assertTrue(reply.getOk());
+        assertEquals("PLUGIN_DATA_HEALTHY", reply.getCode());
+        assertFalseBlank(reply.getVersion());
     }
 
     @Test
     void rejectsMissingServiceToken() {
         StatusRuntimeException error = org.junit.jupiter.api.Assertions.assertThrows(
                 StatusRuntimeException.class,
-                () -> stub.execute(ExecuteRequest.newBuilder().setQueryId("widgets.list").build()));
+                () -> stub.ping(PingRequest.newBuilder().setService("openerp-plugin-gateway").build()));
         assertEquals(Status.Code.PERMISSION_DENIED, error.getStatus().getCode());
         assertEquals("PLUGIN_DATA_SERVICE_TOKEN_REQUIRED", remoteCode(error));
-    }
-
-    @Test
-    void rejectsTenantThatDoesNotHavePluginInstalled() {
-        UUID otherTenant = UUID.fromString("5b222222-2222-4222-8222-222222222222");
-        StatusRuntimeException error = org.junit.jupiter.api.Assertions.assertThrows(
-                StatusRuntimeException.class,
-                () -> stubWithToken(token(otherTenant)).execute(ExecuteRequest.newBuilder()
-                        .setQueryId("widgets.list").build()));
-        assertEquals(Status.Code.FAILED_PRECONDITION, error.getStatus().getCode());
-        assertEquals("PLUGIN_DATA_PLUGIN_NOT_INSTALLED", remoteCode(error));
     }
 
     @Test
@@ -138,7 +96,11 @@ class PluginDataGatewayGrpcTest {
         given().when().get("/q/health/ready").then().statusCode(200);
     }
 
-    private PluginDataServiceGrpc.PluginDataServiceBlockingStub stubWithToken(String token) {
+    private void assertFalseBlank(String value) {
+        assertTrue(value != null && !value.isBlank());
+    }
+
+    private PluginHealthServiceGrpc.PluginHealthServiceBlockingStub stubWithToken(String token) {
         Metadata metadata = new Metadata();
         metadata.put(SERVICE_TOKEN, token);
         return stub.withInterceptors(MetadataUtils.newAttachHeadersInterceptor(metadata));
@@ -177,27 +139,7 @@ class PluginDataGatewayGrpcTest {
                       ]
                     }
                   ],
-                  "queries": [
-                    {
-                      "id": "widgets.list",
-                      "mode": "READ",
-                      "operation": "LIST",
-                      "entity": "widget",
-                      "tenant_scope": "TENANT",
-                      "select": ["name"],
-                      "sort": [{"field": "name", "direction": "ASC"}],
-                      "page": {"pageParam": "page", "sizeParam": "size", "maxSize": 100, "defaultSize": 20}
-                    },
-                    {
-                      "id": "widgets.insert",
-                      "mode": "WRITE",
-                      "operation": "INSERT",
-                      "entity": "widget",
-                      "tenant_scope": "TENANT",
-                      "values": {"name": {"param": "name"}},
-                      "returning": ["id", "name"]
-                    }
-                  ]
+                  "queries": []
                 }
                 """;
     }
@@ -210,4 +152,5 @@ class PluginDataGatewayGrpcTest {
             statement.executeUpdate();
         }
     }
+
 }

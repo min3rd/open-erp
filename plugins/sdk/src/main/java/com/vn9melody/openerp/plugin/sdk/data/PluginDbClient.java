@@ -95,36 +95,28 @@ public class PluginDbClient {
     }
 
     /**
-     * Runs page query and count query on the same connection (primary inside
+     * Runs a typed page query and its count on one connection (primary inside
      * the read-after-write window or when {@code primary} is {@code true},
      * otherwise replica), enforcing {@code maxRows} and session timeout policy
-     * (DES-ARCH-S21-001 section 17.5).
+     * (ADR-S21-004 E2). The SDK owns pagination; the caller supplies typed
+     * entity access through {@link TypedQuery} — no SQL/column/query-id string.
      */
-    public <T> PageResult<T> queryPage(String sql, String countSql, List<Object> args,
-                                       List<Object> countArgs, RowMapper<T> mapper, boolean primary) {
-        Objects.requireNonNull(sql, "sql");
-        Objects.requireNonNull(mapper, "mapper");
+    public <T> PageResult<T> findPage(TypedQuery<T> query, boolean primary) {
+        Objects.requireNonNull(query, "query");
         UUID tenantId = currentTenant();
         String pluginKey = pluginKey();
         int maxRows = connectionManager.limits(tenantId, pluginKey).maxRows();
         try (Connection connection = primary
                 ? connectionManager.openWriteConnection(tenantId, pluginKey)
                 : connectionManager.openReadConnection(tenantId, pluginKey)) {
-            PageResult<T> page = executePage(connection, maxRows, sql, countSql, args, countArgs, mapper);
+            PageResult<T> page = executePage(connection, maxRows, query);
             connectionManager.recordQuery(tenantId, pluginKey, null);
             return page;
         } catch (SQLException e) {
-            ApiException mapped = mapSqlException(e, "queryPage");
+            ApiException mapped = mapSqlException(e, "findPage");
             connectionManager.recordQuery(tenantId, pluginKey, mapped.getCode());
             throw mapped;
         }
-    }
-
-    /** Runs paginated page + count queries on one connection, returning normalized row maps. */
-    public PageResult<Map<String, Object>> queryMapsPage(String sql, String countSql,
-                                                         List<Object> args, List<Object> countArgs,
-                                                         boolean primary) {
-        return queryPage(sql, countSql, args, countArgs, PluginDbClient::readRow, primary);
     }
 
     /** Write routed to the primary; opens the read-after-write window on success. */
@@ -255,28 +247,11 @@ public class PluginDbClient {
         }
     }
 
-    static <T> PageResult<T> executePage(Connection connection, int maxRows, String sql,
-                                         String countSql, List<Object> args, List<Object> countArgs,
-                                         RowMapper<T> mapper) throws SQLException {
-        long totalRows = -1L;
-        if (countSql != null && !countSql.isBlank()) {
-            try (PreparedStatement countStatement = connection.prepareStatement(countSql)) {
-                bind(countStatement, countArgs == null ? null : countArgs.toArray());
-                try (ResultSet countResult = countStatement.executeQuery()) {
-                    totalRows = countResult.next() ? countResult.getLong(1) : 0L;
-                }
-            }
-        }
-        List<T> rows = new ArrayList<>();
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setMaxRows(saturatedMaxRows(maxRows));
-            bind(statement, args == null ? null : args.toArray());
-            try (ResultSet result = statement.executeQuery()) {
-                while (result.next()) {
-                    rows.add(mapper.map(result));
-                }
-            }
-        }
+    static <T> PageResult<T> executePage(Connection connection, int maxRows, TypedQuery<T> query)
+            throws SQLException {
+        PluginDbSession session = new PluginDbSession(connection, maxRows, false, null);
+        long totalRows = query.count(session);
+        List<T> rows = query.fetch(session, maxRows);
         if (rows.size() > maxRows) {
             throw rowLimitExceeded(maxRows);
         }

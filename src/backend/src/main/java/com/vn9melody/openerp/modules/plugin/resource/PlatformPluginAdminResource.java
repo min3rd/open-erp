@@ -1,6 +1,5 @@
 package com.vn9melody.openerp.modules.plugin.resource;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.vn9melody.openerp.core.api.ApiException;
 import com.vn9melody.openerp.core.api.ApiResponse;
 import com.vn9melody.openerp.core.enums.PlatformAdminRole;
@@ -14,7 +13,6 @@ import com.vn9melody.openerp.modules.plugin.service.PluginAdminService;
 import com.vn9melody.openerp.modules.plugin.service.PluginArtifactUploadService;
 import com.vn9melody.openerp.modules.plugin.service.PluginBulkApplyService;
 import com.vn9melody.openerp.modules.plugin.service.PluginBundleImageService;
-import com.vn9melody.openerp.modules.plugin.service.PluginFanoutService;
 import com.vn9melody.openerp.modules.plugin.service.PluginLifecycleService;
 import io.vertx.core.http.HttpServerRequest;
 import jakarta.inject.Inject;
@@ -63,9 +61,6 @@ public class PlatformPluginAdminResource extends BasePlatformResource {
 
     @Inject
     PluginLifecycleService lifecycleService;
-
-    @Inject
-    PluginFanoutService fanoutService;
 
     @Context
     ContainerRequestContext requestContext;
@@ -338,22 +333,12 @@ public class PlatformPluginAdminResource extends BasePlatformResource {
      * installations). The endpoints now live here as literal subpaths of the
      * resource that owns {@code /api/v1/platform/plugins}; URLs are unchanged.
      */
-    @POST
-    @Path("/catalog/fanout")
-    public Response fanoutCatalog() {
-        return Response.ok(ApiResponse.success(PluginErrorCode.PLUGIN_CATALOG_FANOUT_SUCCESS,
-                "Catalog system data fan-out completed.", fanoutService.fanoutCatalog())).build();
-    }
-
-    @POST
-    @Path("/catalog/tenants/{tenantId}/sync")
-    public Response syncTenantCatalog(@PathParam("tenantId") UUID tenantId, JsonNode body) {
-        String code = body == null ? "" : body.path("code").asText("");
-        JsonNode conflicts = body == null ? null : body.path("conflicts");
-        return Response.ok(ApiResponse.success(PluginErrorCode.PLUGIN_CATALOG_FANOUT_SUCCESS,
-                "Tenant catalog sync completed.",
-                fanoutService.syncTenantCatalog(tenantId, code, conflicts))).build();
-    }
+    // X13 (ADR-S21-004 1.2 / DES-API 1.7 §20.3): the former REST triggers
+    // The former catalog fanout and tenant-sync REST triggers carried catalog
+    // business data service-to-service and are removed. Catalog
+    // snapshot/tenant-sync is now published as typed events on openerp.events
+    // by PluginFanoutService; the owning catalog plugin applies them through
+    // its inbox keyed (event_id, tenant_id). No REST data path remains here.
 
     private FormValue firstPart(MultipartFormDataInput input) {
         return input.getValues().values().stream()

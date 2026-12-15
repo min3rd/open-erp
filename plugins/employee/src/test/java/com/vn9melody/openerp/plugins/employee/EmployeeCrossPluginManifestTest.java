@@ -13,6 +13,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -22,26 +23,23 @@ class EmployeeCrossPluginManifestTest {
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Test
-    void manifestDeclaresInboxAndApplierQueries() throws Exception {
+    void manifestHasNoStringDataDescriptorsAndEntitiesAreRegistered() throws Exception {
         JsonNode manifest = manifest();
-        assertEquals("1.2.4", manifest.path("version").asText());
-
+        assertEquals("2.2", manifest.path("schema_version").asText());
+        assertFalse(manifest.has("queries"), "query descriptors must be removed");
+        for (JsonNode entity : manifest.path("entities")) {
+            assertFalse(entity.has("table"), "entity table string must be removed");
+            assertFalse(entity.has("columns"), "column strings must be removed");
+        }
         JsonNode inbox = entity(manifest, "CrossPluginWriteInbox");
         assertNotNull(inbox, "CrossPluginWriteInbox entity");
-        assertEquals("plg_employee_cross_plugin_inbox", inbox.path("table").asText());
         Set<String> fields = fields(inbox);
         assertTrue(fields.contains("event_id"));
         assertTrue(fields.contains("idempotency_key"));
         assertTrue(fields.contains("aggregate_id"));
-
-        assertNotNull(query(manifest, "employee.cross_plugin_inbox.get"));
-        assertNotNull(query(manifest, "employee.cross_plugin_inbox.by_key"));
-        assertNotNull(query(manifest, "employee.cross_plugin_inbox.insert"));
-        JsonNode insert = query(manifest, "employee.cross_plugin_write.insert");
-        assertNotNull(insert);
-        assertEquals("Employee", insert.path("entity").asText());
-        assertTrue(insert.path("values").has("employee_code"));
-        assertTrue(insert.path("values").has("full_name"));
+        assertTrue(com.vn9melody.openerp.plugins.employee.entity.CrossPluginWriteInboxEntity
+                .ALLOWED_FIELDS.containsAll(java.util.List.of(
+                        "event_id", "idempotency_key", "aggregate_id")));
 
         JsonNode migration = migration(manifest,
                 "V1.2.1__employee_cross_plugin_write_inbox.sql");

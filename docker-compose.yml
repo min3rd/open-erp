@@ -534,6 +534,82 @@ services:
     networks:
       - openerp-net
 
+  # ============================================================================
+  # 11. Backend replicas cho scale-out proof (TASK-637 / AC-S21-20).
+  #     Khác backend-dev: KHÔNG có container_name và dùng port range nên
+  #     `docker compose --profile scale up -d --scale backend-scale=N` chạy được.
+  #     N=2/4 là ĐỀ XUẤT chờ O-R21-05, không phải ngưỡng đã duyệt.
+  # ============================================================================
+  backend-scale:
+    build:
+      context: ./src/backend
+      dockerfile: Dockerfile
+    image: open-erp/backend:scale
+    profiles: ["scale"]
+    environment:
+      QUARKUS_PROFILE: prod
+      QUARKUS_HTTP_PORT: "8080"
+      # TASK-650 / S21-074: writes + audits go through PgBouncer (session pooling)
+      # so 4 JVMs reuse a bounded server-side connection set instead of churning
+      # primary connections. Explicit read datasource is the real streaming
+      # replica; read.enabled is switched on for paths that use ReadQueryExecutor.
+      # NOTE: Core SampleRecordService uses Panache on the WRITE datasource, so
+      # GET /api/v1/core/sample-records is NOT offloaded by read.enabled (recorded
+      # as a genuine finding in HANDOFF-S21-074, not claimed as an achieved fix).
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://pgbouncer:6432/openerp_test_s21rscale
+      QUARKUS_DATASOURCE_READ_JDBC_URL: jdbc:postgresql://postgres-replica:5432/openerp_test_s21rscale
+      OPENERP_DATASOURCE_READ_ENABLED: "true"
+      OPENERP_CROSSPLUGIN_WRITE_KAFKA_MAX_POLL_RECORDS: "500"
+      # TASK-650: cap each replica JVM heap so the 4 JVMs + 32-thread client do
+      # not contend for CPU/RSS on the same host (round-2 cold-JVM noise).
+      JAVA_OPTS: "-Dquarkus.http.host=0.0.0.0 -Xms64m -Xmx256m"
+      QUARKUS_DATASOURCE_USERNAME: openerp
+      QUARKUS_DATASOURCE_PASSWORD: openerp_dev_password
+      QUARKUS_REDIS_HOSTS: redis://:openerp_redis_password@redis:6379/2
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      OPENERP_FRONTEND_URL: http://localhost:4200
+      OPENERP_PLUGIN_FANOUT_TOKEN: scale-proof-token
+      OPENERP_PLUGIN_DB_DIRECT_ENABLED: "false"
+      OPENERP_PLUGIN_MIGRATIONS_DIR: /deploy/plugin-migrations
+      OPENERP_DATASOURCE_DEDICATED_POOL_MAX_POOLS: "64"
+      OPENERP_DATASOURCE_DEDICATED_POOL_IDLE_CLOSE_SECONDS: "120"
+      PLUGIN_DATA_POOL_MAX_POOLS: "64"
+      PLUGIN_DATA_POOL_IDLE_CLOSE_SECONDS: "120"
+      OPENERP_PLUGIN_REGISTRY_ALLOWED_HOSTS: openerp-registry.local
+      OPENERP_PLUGIN_OCI_RESOLVE_DIGEST: "false"
+      # TASK-642: prod profile requires these three values; without them the
+      # backend exits before /q/health is reachable and no load can be measured.
+      # DEV-ONLY AES key (same value as the dev-only default in application.properties).
+      OPENERP_SECURITY_AES_KEY: spsYbukuiz0ro2Wc9Wmw19M6nzHhjTD+wttnjybGl/I=
+      OPENERP_PLUGIN_DB_BACKUP_ROOT: /tmp/s21r-scale-backups
+      OPENERP_PLUGIN_DB_RESTORE_DRILL_DATABASE: openerp_test_s21rscale_drill
+      # TASK-648: prod profile verifies JWT signatures against this mounted key.
+      # Without it every authenticated business request returns 401 and only
+      # the unauthenticated /q/health probe can be measured (TASK-642 mistake).
+      OPENERP_JWT_PUBLIC_KEY: /deploy/secrets/jwt/publicKey.pem
+      OPENERP_JWT_PRIVATE_KEY: /deploy/secrets/jwt/privateKey.pem
+    ports:
+      - "18080-18087:8080"
+    volumes:
+      - ./plugins/catalog/migrations:/deploy/plugin-migrations/catalog:ro
+      - ./plugins/organization/migrations:/deploy/plugin-migrations/org-structure:ro
+      - ./plugins/attendance/migrations:/deploy/plugin-migrations/attendance:ro
+      - ./src/backend/src/main/resources/publicKey.pem:/deploy/secrets/jwt/publicKey.pem:ro
+      - ./src/backend/src/main/resources/privateKey.pem:/deploy/secrets/jwt/privateKey.pem:ro
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+    networks:
+      - openerp-net
+
 networks:
   openerp-net:
     name: openerp-net

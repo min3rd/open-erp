@@ -1,7 +1,7 @@
 package com.vn9melody.openerp.plugins.attendance.service;
 
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -29,7 +29,7 @@ public class AttendanceEmployeeResolver {
         try {
             Map<String, Object> params = Map.of("user_id", userId.toString());
             PluginQueryResult result = client.query("attendance.employee_ref.get_by_user_id",
-                    AttendanceSqlBuilder.buildOrNull("attendance.employee_ref.get_by_user_id", params, tenantContext),
+                    AttendanceTypedQueries.build("attendance.employee_ref.get_by_user_id", params, tenantContext),
                     params);
             if (!result.rows().isEmpty()) {
                 Object employeeId = result.rows().get(0).get("employee_id");

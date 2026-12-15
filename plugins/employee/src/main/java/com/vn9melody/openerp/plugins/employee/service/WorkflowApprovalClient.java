@@ -1,25 +1,33 @@
 package com.vn9melody.openerp.plugins.employee.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.AdminList;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.AdminListQuery;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.TaskAction;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.TaskActionAck;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.TaskActionKind;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.TenantAdminQueryServiceGrpc;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.WorkflowCommandServiceGrpc;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.WorkflowCreate;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.WorkflowQueryServiceGrpc;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.WorkflowQuery;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.WorkflowRef;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.WorkflowSnapshot;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.WorkflowTaskView;
+import com.google.protobuf.ByteString;
+import io.grpc.stub.MetadataUtils;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 /**
- * Client for the shared workflow engine (Sprint 08, ADR-S08-004 option C):
- * change-request approval runtime is delegated through the Core internal API;
- * the engine enforces approver identity, SLA and audit for every action.
+ * Workflow delegation via canonical typed gRPC (ADR-S21-004 1.2 §4.2
+ * #20..#23), replacing every former REST call to
+ * the former internal workflow and tenant-admin REST paths.
  */
 @ApplicationScoped
 public class WorkflowApprovalClient {
@@ -27,158 +35,104 @@ public class WorkflowApprovalClient {
     private static final Logger LOG = Logger.getLogger(WorkflowApprovalClient.class);
 
     @Inject
+    EmployeeGrpcSupport transport;
+
+    @Inject
     ObjectMapper objectMapper;
 
-    @ConfigProperty(name = "plugin.core.internal-url", defaultValue = "http://backend-dev:8088")
-    String coreInternalUrl;
-
-    @Inject
-    @ConfigProperty(name = "plugin.data.service-token", defaultValue = "")
-    java.util.Optional<String> serviceToken;
-
-    @Inject
-    @ConfigProperty(name = "plugin.fanout.token", defaultValue = "")
-    java.util.Optional<String> fanoutToken;
-
-    @Inject
-    com.vn9melody.openerp.plugin.sdk.runtime.TenantContext tenantContext;
-
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5))
-            .build();
-
     public record Progress(WorkflowInstanceView instance, List<TaskView> tasks) {}
-
     public record WorkflowInstanceView(String id, String status, String outcome) {}
-
     public record TaskView(String id, String nodeId, String status, String approvalMode,
-            List<String> assignees, List<String> candidates, List<Map<String, Object>> actionVotes) {}
+                           List<String> assignees, List<String> candidates,
+                           List<Map<String, Object>> actionVotes) {}
 
-    /** Opens an instance for the seeded employee-profile-change definition. */
     public UUID openInstance(UUID initiatedBy, Map<String, Object> context,
             String idempotencyKey, Map<String, Object> sourceRef) {
-        JsonNode data = post("/api/v1/internal/workflow/instances", Map.of(
-                "definition_key", "employee-profile-change",
-                "context", context,
-                "idempotency_key", idempotencyKey,
-                "source_ref", sourceRef,
-                "initiated_by", initiatedBy.toString()));
-        return UUID.fromString(data.path("id").asText());
+        WorkflowRef ref = transport.call(
+                channel -> WorkflowCommandServiceGrpc.newBlockingStub(channel)
+                        .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(
+                                transport.metadata()))
+                        .withDeadlineAfter(Math.max(1, transport.deadlineSeconds),
+                                java.util.concurrent.TimeUnit.SECONDS),
+                stub -> stub.createInstance(WorkflowCreate.newBuilder()
+                        .setDefinitionKey("employee-profile-change")
+                        .setTypedContext(bytes(context))
+                        .setSourceRefKey(idempotencyKey)
+                        .setInitiatedBy(String.valueOf(initiatedBy))
+                        .build()));
+        if (ref == null || ref.getInstanceId().isBlank()) {
+            throw new IllegalStateException("WORKFLOW_INSTANCE_UNAVAILABLE");
+        }
+        return UUID.fromString(ref.getInstanceId());
     }
 
     public Progress progress(UUID instanceId) {
-        JsonNode data = get("/api/v1/internal/workflow/instances/" + instanceId);
-        JsonNode instance = data.path("instance");
-        JsonNode tasks = data.path("tasks");
-        List<TaskView> taskViews = new java.util.ArrayList<>();
-        for (JsonNode task : tasks) {
-            taskViews.add(new TaskView(
-                    task.path("id").asText(),
-                    task.path("node_id").asText(),
-                    task.path("status").asText(),
-                    task.path("approval_mode").asText("ANY_ONE"),
-                    textList(task.path("assignees")),
-                    textList(task.path("candidates")),
-                    voteList(task.path("action_votes"))));
+        WorkflowSnapshot snapshot = transport.call(
+                channel -> WorkflowQueryServiceGrpc.newBlockingStub(channel)
+                        .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(
+                                transport.metadata()))
+                        .withDeadlineAfter(Math.max(1, transport.deadlineSeconds),
+                                java.util.concurrent.TimeUnit.SECONDS),
+                stub -> stub.getInstance(WorkflowQuery.newBuilder()
+                        .setInstanceId(String.valueOf(instanceId))
+                        .setIncludeEvents(false).build()));
+        if (snapshot == null) {
+            throw new IllegalStateException("WORKFLOW_INSTANCE_UNAVAILABLE");
         }
-        return new Progress(
-                new WorkflowInstanceView(
-                        instance.path("id").asText(),
-                        instance.path("status").asText(),
-                        instance.path("outcome").asText(null)),
-                taskViews);
+        List<TaskView> tasks = new ArrayList<>();
+        for (WorkflowTaskView task : snapshot.getTasksList()) {
+            tasks.add(new TaskView(task.getTaskId(), task.getNodeId(), task.getStatus(),
+                    "ANY_ONE", List.of(task.getAssigneeUserId()), List.of(), List.of()));
+        }
+        return new Progress(new WorkflowInstanceView(snapshot.getInstanceId(),
+                snapshot.getState(), snapshot.getCode()), tasks);
     }
 
     public void act(UUID taskId, UUID actor, String action, String comment,
             String targetStepNodeId, UUID targetUserId) {
-        post("/api/v1/internal/workflow/tasks/" + taskId + "/actions", Map.of(
-                "actor_user_id", actor.toString(),
-                "action", action,
-                "comment", comment == null ? "" : comment,
-                "target_step_node_id", targetStepNodeId == null ? "" : targetStepNodeId,
-                "target_user_id", targetUserId == null ? "" : targetUserId.toString()));
+        transport.call(
+                channel -> WorkflowCommandServiceGrpc.newBlockingStub(channel)
+                        .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(
+                                transport.metadata()))
+                        .withDeadlineAfter(Math.max(1, transport.deadlineSeconds),
+                                java.util.concurrent.TimeUnit.SECONDS),
+                stub -> stub.act(TaskAction.newBuilder()
+                        .setTaskId(String.valueOf(taskId))
+                        .setActorUserId(String.valueOf(actor))
+                        .setAction(taskActionKind(action))
+                        .setComment(comment == null ? "" : comment)
+                        .setTargetStepNodeId(targetStepNodeId == null ? "" : targetStepNodeId)
+                        .setTargetUserId(targetUserId == null ? "" : String.valueOf(targetUserId))
+                        .build()));
     }
 
-    /** Best-effort ACTIVE TENANT_ADMIN user list (workflow ROLE assignment). */
     public List<String> tenantAdmins() {
-        try {
-            JsonNode data = get("/api/v1/internal/tenant-admins");
-            List<String> ids = new java.util.ArrayList<>();
-            data.path("user_ids").forEach(node -> ids.add(node.asText()));
-            return ids;
-        } catch (Exception e) {
-            LOG.warnf("Cannot resolve tenant admins: %s", e.getMessage());
+        AdminList admins = transport.call(
+                channel -> TenantAdminQueryServiceGrpc.newBlockingStub(channel)
+                        .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(
+                                transport.metadata()))
+                        .withDeadlineAfter(Math.max(1, transport.deadlineSeconds),
+                                java.util.concurrent.TimeUnit.SECONDS),
+                stub -> stub.list(AdminListQuery.newBuilder().setActiveOnly(true).build()));
+        if (admins == null) {
+            LOG.warn("Cannot resolve tenant admins over gRPC");
             return List.of();
         }
+        return List.copyOf(admins.getUserIdsList());
     }
 
-    private JsonNode get(String path) {
+    private ByteString bytes(Map<String, Object> value) {
         try {
-            HttpRequest request = HttpRequest.newBuilder(URI.create(coreInternalUrl + path))
-                    .timeout(Duration.ofSeconds(10))
-                    .header("X-Plugin-Service-Token", serviceToken.orElse(""))
-                    .header("X-Plugin-Fanout-Token", fanoutToken.orElse(""))
-                    .header("X-Tenant-Id", tenantContext.tenantId() == null
-                            ? "" : tenantContext.tenantId().toString())
-                    .GET()
-                    .build();
-            HttpResponse<byte[]> response = httpClient.send(request,
-                    HttpResponse.BodyHandlers.ofByteArray());
-            JsonNode body = objectMapper.readTree(response.body());
-            if (response.statusCode() < 200 || response.statusCode() >= 300 || !body.path("success").asBoolean()) {
-                throw new ApiException(502, "WORKFLOW_ENGINE_UNAVAILABLE",
-                        "Workflow engine rejected the call (HTTP " + response.statusCode() + ")");
-            }
-            return body.path("data");
-        } catch (ApiException e) {
-            throw e;
+            return ByteString.copyFrom(objectMapper.writeValueAsBytes(value == null ? Map.of() : value));
         } catch (Exception e) {
-            throw new ApiException(503, "WORKFLOW_ENGINE_UNAVAILABLE",
-                    "Workflow engine is unavailable");
+            return ByteString.EMPTY;
         }
     }
 
-    private JsonNode post(String path, Map<String, Object> body) {
-        try {
-            HttpRequest request = HttpRequest.newBuilder(URI.create(coreInternalUrl + path))
-                    .timeout(Duration.ofSeconds(10))
-                    .header("Content-Type", "application/json")
-                    .header("X-Plugin-Service-Token", serviceToken.orElse(""))
-                    .header("X-Plugin-Fanout-Token", fanoutToken.orElse(""))
-                    .header("X-Tenant-Id", tenantContext.tenantId() == null
-                            ? "" : tenantContext.tenantId().toString())
-                    .POST(HttpRequest.BodyPublishers.ofByteArray(objectMapper.writeValueAsBytes(body)))
-                    .build();
-            HttpResponse<byte[]> response = httpClient.send(request,
-                    HttpResponse.BodyHandlers.ofByteArray());
-            JsonNode parsed = objectMapper.readTree(response.body());
-            if (response.statusCode() < 200 || response.statusCode() >= 300
-                    || !parsed.path("success").asBoolean()) {
-                throw new ApiException(502, "WORKFLOW_ENGINE_UNAVAILABLE",
-                        "Workflow engine rejected the call (HTTP " + response.statusCode() + ")");
-            }
-            return parsed.path("data");
-        } catch (ApiException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new ApiException(503, "WORKFLOW_ENGINE_UNAVAILABLE",
-                    "Workflow engine is unavailable");
+    private static TaskActionKind taskActionKind(String action) {
+        if ("REJECT".equalsIgnoreCase(action)) {
+            return TaskActionKind.REJECT;
         }
-    }
-
-    private List<String> textList(JsonNode node) {
-        List<String> values = new java.util.ArrayList<>();
-        if (node.isArray()) {
-            node.forEach(item -> values.add(item.asText()));
-        }
-        return values;
-    }
-
-    private List<Map<String, Object>> voteList(JsonNode node) {
-        List<Map<String, Object>> votes = new java.util.ArrayList<>();
-        if (node.isArray()) {
-            node.forEach(item -> votes.add(objectMapper.convertValue(item, Map.class)));
-        }
-        return votes;
+        return TaskActionKind.APPROVE;
     }
 }

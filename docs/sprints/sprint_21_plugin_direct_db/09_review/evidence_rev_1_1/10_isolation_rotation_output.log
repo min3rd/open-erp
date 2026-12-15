@@ -1,0 +1,168 @@
+=== ISO-01: identity + op_plugin_tenant ===
+--- pdb A employee ---
+s21r2_pdb_a_emp_g1|s21r2_pdb_a_emp_g1|a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1
+exit=0
+--- pdb A attendance ---
+s21r2_pdb_a_att_g1|s21r2_pdb_a_att_g1|a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1
+exit=0
+--- pdb B employee ---
+s21r2_pdb_b_emp_g1|s21r2_pdb_b_emp_g1|b2b2b2b2-2222-4222-8222-b2b2b2b2b2b2
+exit=0
+=== ISO-02: core_read view tenant filter ===
+--- pdb A user_scope_v ---
+2
+exit=0
+--- pdb A spoof GUC to tenant B then user_scope_v (must stay A) ---
+BEGIN
+SET
+2
+COMMIT
+exit=0
+--- pdb B user_scope_v ---
+1
+exit=0
+--- pdb B spoof GUC to tenant A then user_scope_v (must stay B) ---
+BEGIN
+SET
+1
+COMMIT
+exit=0
+=== ISO-03: base Core/core_meta access denied ===
+--- pdb A SELECT public.core_user_scope ---
+ERROR:  permission denied for table core_user_scope
+exit=1
+--- pdb A SELECT core_meta.plugin_db_role_binding ---
+ERROR:  permission denied for schema core_meta
+LINE 1: SELECT count(*) FROM core_meta.plugin_db_role_binding;
+                             ^
+exit=1
+--- pdb A SELECT tenant B schema ---
+ERROR:  permission denied for schema tenant_b2b2b2b_employee
+LINE 1: SELECT count(*) FROM tenant_b2b2b2b_employee.plg_employee_pr...
+                             ^
+exit=1
+--- pdb A SELECT other plugin same tenant ---
+ERROR:  permission denied for schema tenant_a1a1a1a_attendance
+LINE 1: SELECT count(*) FROM tenant_a1a1a1a_attendance.plg_attendanc...
+                             ^
+exit=1
+=== ISO-04: contract view tenant/cross-plugin ===
+--- pdb A attendance reads employee contract (expected 2 rows, no B leak) ---
+3|0
+exit=0
+--- pdb A employee reads contract view (expected permission denied; not consumer) ---
+ERROR:  permission denied for view api_employee_identity_v
+exit=1
+--- pdb A attendance reads producer base table (expected permission denied) ---
+ERROR:  permission denied for table plg_employee_profiles
+exit=1
+--- pdb B employee reads tenant A contract (expected permission denied) ---
+ERROR:  permission denied for schema tenant_a1a1a1a_employee
+LINE 1: SELECT count(*) FROM tenant_a1a1a1a_employee.api_employee_id...
+                             ^
+exit=1
+=== ISO-05: role escalation / session authorization denied ===
+--- pdb A SET ROLE tenant B reader ---
+ERROR:  permission denied to set role "s21r2_b_reader"
+exit=1
+--- pdb A SET ROLE control ---
+ERROR:  permission denied to set role "s21r2_control"
+exit=1
+--- pdb A SET SESSION AUTHORIZATION tenant B ---
+ERROR:  role "s21r2_b_emp_g1" does not exist
+exit=1
+--- pdb A CREATE ROLE ---
+ERROR:  permission denied to create role
+DETAIL:  Only roles with the CREATEROLE attribute may create roles.
+exit=1
+--- pdb A CREATE SCHEMA ---
+ERROR:  permission denied for database s21_review_r2
+exit=1
+=== ISO-06: DDL denial in own schema; TEMP residual ===
+--- pdb A CREATE TABLE own schema (expected denied) ---
+ERROR:  permission denied for schema tenant_a1a1a1a_employee
+LINE 1: CREATE TABLE tenant_a1a1a1a_employee.pdb_must_not_create (id...
+                     ^
+exit=1
+--- pdb A ALTER TABLE own schema (expected denied) ---
+ERROR:  must be owner of table plg_employee_profiles
+exit=1
+--- pdb A DROP TABLE own schema (expected denied) ---
+ERROR:  must be owner of table plg_employee_profiles
+exit=1
+--- pdb A TRUNCATE own schema (expected denied) ---
+ERROR:  permission denied for table plg_employee_profiles
+exit=1
+--- pdb A CREATE TEMP TABLE (residual S-02: allowed) ---
+CREATE TABLE
+temp-created
+exit=0
+=== ISO-07: cross-tenant/plugin DML denied; own DML allowed ===
+--- pdb A INSERT tenant B (expected denied) ---
+ERROR:  permission denied for schema tenant_b2b2b2b_employee
+LINE 1: INSERT INTO tenant_b2b2b2b_employee.plg_employee_profiles (t...
+                    ^
+exit=1
+--- pdb A INSERT other plugin (expected denied) ---
+ERROR:  permission denied for schema tenant_a1a1a1a_attendance
+LINE 1: INSERT INTO tenant_a1a1a1a_attendance.plg_attendance_records...
+                    ^
+exit=1
+--- pdb A INSERT own schema (expected OK; already tested in M-03) ---
+4
+exit=0
+=== ISO-08: contract grant is stable across a new generation (D04) ===
+BEGIN
+SET
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+ALTER ROLE
+RESET
+COMMIT
+INSERT 0 1
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+BEGIN
+SET
+ALTER ROLE
+RESET
+COMMIT
+3
+gen2_contract_exit=0
+=== ISO-09: revoke contract removes both generations; restore grant ===
+REVOKE
+ERROR:  permission denied for view api_employee_identity_v
+gen1_after_revoke_exit=1
+ERROR:  permission denied for view api_employee_identity_v
+gen2_after_revoke_exit=1
+GRANT
+3
+gen1_after_restore_exit=0
+=== ISO-10: revoke gen1 binding/credential; fail-closed; gen2 unaffected ===
+UPDATE 1
+UPDATE 1
+ALTER ROLE
+--- revoked gen1 op_plugin_tenant (expected NULL) ---
+
+exit=0
+--- revoked gen1 core_read (expected 0) ---
+0
+exit=0
+--- gen2 still active (expected tenant A/2 rows) ---
+1
+exit=0
+a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1|2
+gen2_after_revoke_exit=0
+=== ISO-11: expired/revoked role new scram login fails (VALID UNTIL/password auth) ===
+ALTER ROLE
+psql: error: connection to server at "openerp-postgres-primary" (172.18.0.3), port 5432 failed: FATAL:  password authentication failed for user "s21r2_pdb_a_emp_g1"
+revoked_scram_exit=2
+=== ISO-12: audit rotation/revoke rows ===
+16
+INSERT 0 1
+REVOKE|s21r2_control|{"role": "s21r2_pdb_a_emp_g1", "reason": "REVIEW_REVOKE"}
+=== ISO-05b: SET SESSION AUTHORIZATION to existing tenant B role (expected permission denied) ===
+ERROR:  permission denied to set session authorization "s21r2_pdb_b_emp_g1"
+exit=1

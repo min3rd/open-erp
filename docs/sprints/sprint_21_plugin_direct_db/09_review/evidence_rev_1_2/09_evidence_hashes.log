@@ -1,0 +1,56 @@
+# REV-S21-001 1.2 evidence and document hashes 2026-12-08T10:38:56Z
+
+== Evidence files (sha256) ==
+a6699a67a69f2bda309b32348cf4350041de802711037969582e0bc171773047 *00_baseline_versions.log
+57ae0afe2ad8e2b947a8d650f867543d774d810e2764bfe59b9bacf00534f7d6 *01_setup.sql
+8fa759a514fc496c596bbcdf28c438f44f03fa18ebcedf5347a2dec1b2405644 *01_setup_output.log
+33e636189a9345de6019d3f161e8b71510e4a913e45a555852e31557485ee9b2 *02_m06_restore_drill.sh
+175aacb2008867af842dd49d690dbbf5b979c6075f510b1ef04bb00a25c53c55 *02_m06_restore_drill_output.log
+a9f0d9f591472cdb55b9061fd3789de8bbcded8d60fdfb73bac52655819dca70 *03_m07_proof_gate.sh
+6ed083b6001e01bb581b9a1be500ad96af2ff2bd323bdcf563ecd26538269bed *03_m07_proof_gate_output.log
+94696c7336a39c0cb38e884c15d2c54a1e968c38e58e9949d41386c24fbab9cb *04_regression.sh
+3fb386fbc0464c9d0cfe80b966af5f354406c957f3f23a827d01e9e48f6a61e6 *04_regression_output.log
+628ea823fbb076e614ef3e29395baa555427a4e84d51a9f4ffd5967d988947a8 *05_dispositions_versions_scan.log
+65c900d1f9c000e0c67d7ceb173ab3a6ee9220481adb82057f0e4adc9e46a95c *05b_source_forbidden_scan.log
+c45201e77a4c6dda0c9b0d2b6865fdd1659359966d781a648527b155f42b8312 *06_check_docs_pre_update.log
+3a45ccfd1cdd321fcc50fab0d04b1a8271eddecb0831d1fd08c5f0eb918f2de0 *07_check_docs_final.log
+e95386208b51242857776cfead4adac8de755eadc078261c2e922030b74f6b34 *08_cleanup_output.log
+
+== Design docs current version/hash at close of 1.2 (0.6 drift is out of scope) ==
+05_solutions/01_SOL-S21-001_plugin_direct_db_solution.md | version=0.6 / | sha256=677fe95a3c8ed527eb4a21725eda567057f252aa35296527511d515b1fc6b97e
+05_solutions/02_ADR-S21-001_plugin_db_access_model.md | version=0.6 / | sha256=80869b754236bc6d25647ea6e42c9f3cf434bcb065017aec12030b6a30e3e213
+05_solutions/03_ADR-S21-002_credential_migration_ownership.md | version=0.6 / | sha256=2744f48fb9edb736a0c53bc402f9bae722aa74f6e0be912fe0733514ffa651a4
+05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md | version=0.6 / | sha256=38113624dfde731142848da45a2fa87f8955004e8a8a197b1ac3ae4c8ba45582
+06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md | version=0.6 / | sha256=f0cf290fa9e898e28e2f053828e67f2b16157b6c3905fb8ea29ad16e9bda6871
+06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md | version=0.6 / | sha256=1c78256b73de1f1a2d44c154d74e8ed97ce23311040b5a7c7250a20b78d21a49
+06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md | version=0.6 / | sha256=baf96c604d6160924bc279f4c9369a7262688a5cfba23f29158c4f4e45c24ddb
+06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md | version=0.6 / | sha256=7d46ebccee64b54e668a8c5b7bc535b9dd9fb3e0ffb4066d51b4d39fe28c0a60
+
+== Review file ==
+f565d04b0bd088f68db3b26d8686bbdfdaa2d22d1f22b1376731b459e27f1857 *09_review/01_REV-S21-001_independent_design_review.md
+
+== check-docs pre/final ==
+{
+  "markdownFiles": 51,
+  "checkedLinks": 1833,
+  "checkedItems": 619,
+  "checkedDocumentIds": 22,
+  "errors": []
+}
+{
+  "markdownFiles": 51,
+  "checkedLinks": 1834,
+  "checkedItems": 619,
+  "checkedDocumentIds": 22,
+  "errors": []
+}
+
+== cleanup/DB verification ==
+== verify ==
+s21r3_db_count=6
+s21r3_role_count=0
+dev_test_dbs=openerp_dev,openerp_test
+== container temp cleanup ==
+no_s21r3_temp
+ours_r3_db_count=0
+note: remaining s21_review_db/s21_review_r2/s21a05_* belong to prior reviews and Architect 0.6; this review did not create/drop them

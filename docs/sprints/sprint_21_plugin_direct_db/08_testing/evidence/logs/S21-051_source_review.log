@@ -1,0 +1,33 @@
+=== TASK-637 source review log (ADR-S21-004 1.2 §8.2.1 / V-S21-89) ===
+generated_utc=2026-12-14T10:46:00Z
+method=read source after edits + targeted grep; no runtime verdict claimed
+baseline=working tree at 2026-12-14 with concurrent tranche A/B/C edits in plugins
+
+TENANT STATE
+- TenantJpaContext.java: single business-path source is CDI @RequestScoped TenantRequestContext; withTenant/withPlatformContext activate a request context when absent, restore previous value and terminate in finally; no request state on worker threads. TWO-TENANT INTERLEAVE TEST PASS (see S21-051_targeted_test.log: 2 tests, 0 failures).
+- TenantJpaContext.java:43 static TEST_FALLBACK_TENANT remains ONLY for the no-Arc test/utility wrapper (design §8.2.1 explicitly permits this). It is never read when Arc.container() != null. This is the sole static ThreadLocal<UUID> hit in the harness grep (REVIEW, not a leak).
+- TenantRequestContext.java: @RequestScoped, fields tenantId/userId/pluginKey/queryId/platformToken are per-request.
+
+§8.2.1 TABLE — 6 REGISTRIES/CACHES + 2 PLUGIN-LOCAL
+1. DedicatedTenantDatasourceFactory: key (tenant, plugin, datasource_role, credential_generation); bounded LRU max-pools (proposed 256), lazy initialSize=0, idle pool close (proposed 120s), reapTimeout, generation eviction; instance field only. Owner Developer/SRE.
+2. TenantDatabaseRegistryReader: TTL cache + bounded negative cache (proposed max 256) + invalidate/invalidateAll on registry change; DISABLED stays fail-closed in TenantDatasourceResolver/TenantDatabaseRoutingService (no shared fallback). Owner SRE.
+3. TenantCacheIndex: Redis key openerp:cache:<plugin>:<tenant>:<namespace>:<key> with TTL; bounded L1 (512) + 2s tombstones; tenant/plugin scoped invalidation only. Owner Developer.
+4. CrossPluginWriteHandlerRegistry: immutable copy-on-write Map<(plugin,entity),handler>; no tenant/credential in the snapshot; refreshDiscovered rebuilds atomically. Owner Developer.
+5. PluginDescriptorRegistry: immutable copy-on-write Map<(plugin,version),manifest>; bounded (proposed 512); metadata only, no tenant/credential. Owner Developer.
+6. KioskSecurityService (attendance): (tenant,device) failed-attempts/lockouts and (tenant,token) sessions, TTL + bounded (4096), tenant-prefixed token; cross-replica Redis variant BLOCKED (POM out of write scope). Owner plugin owner/PM.
+7. OrgDirectoryService (attendance): (tenant,org_key) cache, TTL <=60s, bounded 512, per-tenant invalidate. Cross-replica Redis variant BLOCKED (POM out of write scope). Owner plugin owner/PM.
+8. TenantCacheRedisBridge: @ApplicationScoped, registers stateless RedisDataSource into TenantCacheIndex at startup; used from pub/sub event-loop thread.
+
+NO CREDENTIAL/CONNECTION IN STATIC/SINGLETON
+- Harness grep static credential/secret Map: 0 hits.
+- Pool/connection maps are instance fields of @ApplicationScoped beans, never static.
+
+KAFKA
+- openerp.events partitions ALTERed to 4 (proposed target N=4); consumer group openerp-cross-plugin-write-core absent on the local broker at measurement time -> consumer scale 1->N NOT MEASURED.
+- Inbox idempotency: existing plg_*_cross_plugin_inbox (event_id, idempotency_key) retained; no duplicate measured at N>1.
+
+VERDICT SUPPORT
+- Single-instance interleave: PASS.
+- Multi-replica load/leak/REST-call-site measurement: NOT RUN (see S21-051_load_test.log).
+- Two plugin-local caches are process-local across replicas: BLOCKER with owner plugin owner/PM until POM scope allows Redis client.
+- No approved thresholds asserted: N=2/4, lag 5s, TTL 2s are PROPOSED pending O-R21-05.

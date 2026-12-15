@@ -1,7 +1,9 @@
 package com.vn9melody.openerp.plugins.form.service;
 
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.form.repository.FormOperation;
+import com.vn9melody.openerp.plugins.form.repository.FormRepository;
+import com.vn9melody.openerp.plugins.form.repository.TypedPage;
+
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -11,7 +13,7 @@ import org.jboss.logging.Logger;
 import java.util.*;
 
 /**
- * Inter-plugin catalog service using PluginDataClient (gRPC + mTLS + service token).
+ * Catalog data access through the typed FormRepository (DB-level contract view).
  * Complies with Rule 24: NO direct cross-plugin HTTP/REST calls.
  * Implements cursor/page-through retrieval so items are never truncated or lost.
  */
@@ -22,17 +24,17 @@ public class FormCatalogService {
     private static final int PAGE_SIZE = 200;
 
     @Inject
-    PluginDataClient client;
+    FormRepository repository;
 
     @Inject
     TenantContext context;
 
     /**
-     * Get all visible catalog types for the active tenant via gRPC PluginDataClient.
+     * Get all visible catalog types for the active tenant via typed FormRepository.
      */
     public List<Map<String, Object>> getTypes() {
         try {
-            List<Map<String, Object>> rows = pageThrough("catalog.types.visible", Map.of());
+            List<Map<String, Object>> rows = pageThrough(FormOperation.CATALOG_TYPES_VISIBLE, Map.of());
             if (!rows.isEmpty()) {
                 List<Map<String, Object>> result = new ArrayList<>();
                 for (Map<String, Object> row : rows) {
@@ -51,7 +53,7 @@ public class FormCatalogService {
                 }
             }
         } catch (Exception e) {
-            LOG.warnf("Failed to query catalog types via gRPC PluginDataClient: %s", e.getMessage());
+            LOG.warnf("Failed to query catalog types via typed FormRepository: %s", e.getMessage());
         }
         return List.of(
                 Map.of("code", "PROVINCE", "name", "Tỉnh / Thành phố"),
@@ -64,7 +66,7 @@ public class FormCatalogService {
     }
 
     /**
-     * Get all catalog options for a specific type code via gRPC PluginDataClient.
+     * Get all catalog options for a specific type code via typed FormRepository.
      * Pages through all items without arbitrary size cap to guarantee complete data.
      */
     public List<Map<String, Object>> getOptions(String typeCode) {
@@ -73,7 +75,7 @@ public class FormCatalogService {
         }
         try {
             Map<String, Object> typeParams = Map.of("code", typeCode);
-            PluginQueryResult typeResult = query("catalog.types.by.code", typeParams);
+            TypedPage<Map<String, Object>> typeResult = query(FormOperation.CATALOG_TYPES_BY_CODE, typeParams);
             if (!typeResult.isEmpty()) {
                 Object typeId = typeResult.first().get("id");
                 if (typeId != null) {
@@ -82,7 +84,7 @@ public class FormCatalogService {
                             "status", "ACTIVE",
                             "as_of", Instant.now()
                     );
-                    List<Map<String, Object>> items = pageThrough("catalog.items.by.type", base);
+                    List<Map<String, Object>> items = pageThrough(FormOperation.CATALOG_ITEMS_BY_TYPE, base);
                     if (!items.isEmpty()) {
                         List<Map<String, Object>> result = new ArrayList<>();
                         for (Map<String, Object> item : items) {
@@ -108,22 +110,22 @@ public class FormCatalogService {
                 }
             }
         } catch (Exception e) {
-            LOG.warnf("Failed to query catalog items for %s via gRPC PluginDataClient: %s", typeCode, e.getMessage());
+            LOG.warnf("Failed to query catalog items for %s via typed FormRepository: %s", typeCode, e.getMessage());
         }
         return defaultOptionsForType(typeCode);
     }
 
     /**
-     * Page through a query descriptor until all rows are retrieved (guaranteeing no missing data).
+     * Page through a typed operation until all rows are retrieved (pageThrough, no fixed page 1).
      */
-    private List<Map<String, Object>> pageThrough(String queryId, Map<String, ?> base) {
+    private List<Map<String, Object>> pageThrough(FormOperation operation, Map<String, ?> base) {
         int page = 0;
         List<Map<String, Object>> all = new ArrayList<>();
         while (true) {
             Map<String, Object> params = new LinkedHashMap<>(base);
             params.put("page", page);
             params.put("size", PAGE_SIZE);
-            PluginQueryResult result = query(queryId, params);
+            TypedPage<Map<String, Object>> result = query(operation, params);
             List<Map<String, Object>> rows = result.rows();
             if (rows.isEmpty()) {
                 break;
@@ -137,8 +139,8 @@ public class FormCatalogService {
         return all;
     }
 
-    private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, FormSqlBuilder.build(queryId, params, context.tenantId()), params);
+    private TypedPage<Map<String, Object>> query(FormOperation operation, Map<String, ?> params) {
+        return repository.query(operation, params, context.tenantId());
     }
 
     private List<Map<String, Object>> defaultOptionsForType(String typeCode) {

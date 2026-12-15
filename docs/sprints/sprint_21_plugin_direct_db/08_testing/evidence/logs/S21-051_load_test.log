@@ -1,0 +1,45 @@
+=== TASK-637 load/scale 1->N attempt ===
+start_utc=2026-12-14T10:41:33Z
+thresholds: N=2/4 proposed pending O-R21-05
+--- docker compose config (validation) ---
+service "backend-scale" depends on undefined service "plugin-certs": invalid compose project
+CONFIG_EXIT=1
+--- compose up attempt (no build, 90s cap) ---
+service "backend-scale" depends on undefined service "plugin-certs": invalid compose project
+COMPOSE_EXIT=1
+--- docker ps after attempt ---
+openerp-minio Up About an hour
+openerp-kafka Up 58 minutes
+openerp-postgres-primary Up About an hour (healthy)
+openerp-redis Up About an hour (healthy)
+=== RETRY after compose config fix ===
+start_utc=2026-12-14T10:42:11Z
+--- config ---
+kafka
+postgres-primary
+redis
+backend-scale
+kafka-ui
+CONFIG_EXIT=0
+--- up --no-build --scale backend-scale=2 (90s cap) ---
+ Image open-erp/backend:scale Pulling 
+ Image open-erp/backend:scale pull access denied for open-erp/backend, repository does not exist or may require 'docker login' 
+ Container openerp-redis Running 
+ Container openerp-kafka Running 
+ Container openerp-postgres-primary Running 
+ Container open-erp-backend-scale-2 Creating 
+ Container open-erp-backend-scale-1 Creating 
+ service:backend-scale:1 Error response from daemon: No such image: open-erp/backend:scale 
+Error response from daemon: No such image: open-erp/backend:scale
+COMPOSE_EXIT=1
+
+=== RESULT ===
+STATUS=NOT RUN (load/scale 1->N)
+REASON=compose config PASS; scaled containers were created but image open-erp/backend:scale is absent; Docker build intentionally not executed to avoid target/build contention with concurrent tranche agents.
+MEASURED_THROUGHPUT=rps unavailable
+MEASURED_P95_P99=unavailable
+MEASURED_ERROR_RATE=unavailable
+CROSS_TENANT_LEAK=not measured at N>1 (the single-instance interleave test PASSed separately: S21-051_targeted_test.log)
+REST_DATA_CALLSITE_DURING_SCALE=not measured at N>1; static grep in S21-051_scale_harness.log
+NO_NUMBERS_FABRICATED=true
+end_utc=2026-12-14T10:42:28Z

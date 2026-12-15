@@ -1,0 +1,10 @@
+BEGIN
+SET
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ERROR:  permission denied to set parameter "log_statement"

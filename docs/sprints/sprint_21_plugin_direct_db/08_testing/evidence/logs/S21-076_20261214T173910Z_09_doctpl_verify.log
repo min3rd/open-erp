@@ -1,0 +1,85 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------< com.vn9melody.openerp.plugins:plugin-document-template >-------
+[INFO] Building Open-ERP Document Template Plugin 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-document-template ---
+[INFO] Copying 16 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-document-template ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-document-template ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-document-template ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\document-template\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-document-template ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-document-template ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-document-template ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-document-template ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+2026-12-14T18:03:07.818116300Z main ERROR Log4j2 could not find a logging implementation. Please add log4j-core to the classpath. Using SimpleLogger to log to the console...
+[INFO] Running com.vn9melody.openerp.plugins.doctpl.service.LivePuInterleavePostgresTest
+ERROR SqlExceptionHelper Plugin schema routing requires an active JTA transaction
+Dec 15, 2026 1:03:29 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[S21-072] PU=pu-document-template schemaA=tenant_a1000000_document-template schemaB=tenant_b2000000_document-template
+[S21-072] provider search_path=SET LOCAL search_path = "tenant_a1000000_document-template", pg_catalog
+[S21-072] PASS interleave 2 tenants x pu-document-template; cross=0; DDL denied; restored
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.50 s -- in com.vn9melody.openerp.plugins.doctpl.service.LivePuInterleavePostgresTest
+[INFO] Running com.vn9melody.openerp.plugins.doctpl.grpc.DocumentVerifyGrpcReceiverIntegrationTest
+ERROR SqlExceptionHelper Plugin schema routing requires an active JTA transaction
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 43.70 s -- in com.vn9melody.openerp.plugins.doctpl.grpc.DocumentVerifyGrpcReceiverIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugins.doctpl.service.DocumentTemplateDirectAccessParityPostgresTest
+[S21-636] document-template DIRECT parity 6 rows / 3 ACTIVE, tenant-B=0, unbound=0, no GUC set
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.34 s -- in com.vn9melody.openerp.plugins.doctpl.service.DocumentTemplateDirectAccessParityPostgresTest
+[INFO] Running com.vn9melody.openerp.plugins.doctpl.service.DocumentTemplateTenantRlsRoleBindingPostgresTest
+[S21-038] manifest checksum OK: V1.0.2__tenant_rls_role_binding.sql sha256:34eaa4925d8fc1be366690b5d3f12d764f1a5b10458f072cf70b60e3fd3dc764
+[S21-038] manifest rollback checksum OK: V1.0.2__tenant_rls_role_binding.down.sql sha256:aee03700d3f2c94829338c1ec2d7ff42f8618664822e2bcfc584100fd618ab4a
+[S21-038] 16 policies bound to public.op_plugin_tenant(); RLS enabled on 16 tables
+[S21-038] role=pdb_doctpl_a_f1a08e61 tenant=a9111111-1111-4111-8111-f1a08e61f1a0 templates=3 guc=<unset>
+[S21-038] role=pdb_doctpl_b_f1a08e61 tenant=b9222222-2222-4222-8222-f1a08e61f1a0 templates=1 guc=<unset>
+[S21-038] role=pdb_doctpl_p_f1a08e61 status=PENDING op_plugin_tenant=<null> templates=0
+[S21-038] role=pdb_doctpl_u_f1a08e61 status=MISSING op_plugin_tenant=<null> templates=0 tables=16
+[S21-038] WITH CHECK blocked SYSTEM template, cross-tenant tenant_id, is_system_readonly version/data source; normal TENANT insert accepted
+[S21-038] rollback restored 16 legacy app.tenant_id policies; tenant A rows=4 preserved; no-GUC read=0, GUC read=4
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.66 s -- in com.vn9melody.openerp.plugins.doctpl.service.DocumentTemplateTenantRlsRoleBindingPostgresTest
+[INFO] Running com.vn9melody.openerp.plugins.doctpl.service.FormatterServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.vn9melody.openerp.plugins.doctpl.service.FormatterServiceTest
+[INFO] Running com.vn9melody.openerp.plugins.doctpl.service.TemplateExpressionsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in com.vn9melody.openerp.plugins.doctpl.service.TemplateExpressionsTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ plugin-document-template ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\document-template\target\plugin-document-template-1.0.0.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (plugin-lib-jar) @ plugin-document-template ---
+[INFO] Building jar: D:\Projects\open-erp\plugins\document-template\target\plugin-document-template-1.0.0-lib.jar
+[INFO] 
+[INFO] --- quarkus:3.15.1:build (default) @ plugin-document-template ---
+[WARNING] [io.quarkus.hibernate.orm.deployment.HibernateOrmProcessor] Could not find a suitable persistence unit for model classes:
+	- io.quarkus.hibernate.orm.panache.PanacheEntity
+	- io.quarkus.hibernate.orm.panache.PanacheEntityBase
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 51267ms
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  03:01 min
+[INFO] Finished at: 2026-12-15T01:05:40+07:00
+[INFO] ------------------------------------------------------------------------

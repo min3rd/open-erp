@@ -8,35 +8,31 @@ import static com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWrit
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.reset;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteTargetDispatcher.DispatchAck;
+import com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteTargetDispatcher.DispatchCommand;
+import com.vn9melody.openerp.modules.eventhub.crossplugin.CrossPluginWriteTargetDispatcher.DispatchTransport;
 import com.vn9melody.openerp.modules.eventhub.outbox.EventConsumerCheckpoint;
 import com.vn9melody.openerp.modules.eventhub.outbox.EventOutbox;
-import com.vn9melody.openerp.modules.plugin.service.PluginRuntimeGatewayService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
-import io.quarkus.test.junit.mockito.InjectMock;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * TASK-622 / T21-11: SaaS target dispatch through
- * {@link PluginRuntimeGatewayService#forward}. The HTTP transport is mocked
- * (host port 8080 is occupied by the running web container); settlement,
+ * TASK-641: SaaS target dispatch no longer uses HTTP. The typed
+ * {@link DispatchTransport} is stubbed; the typed command, settlement,
  * checkpoint, retry and DLQ state are verified on real PostgreSQL.
  */
 @QuarkusTest
@@ -44,9 +40,6 @@ import org.junit.jupiter.api.Test;
 class CrossPluginWriteSaasDispatchTest {
 
     private static final String CONSUMER_GROUP = "cross-plugin-write-" + TARGET_PLUGIN;
-
-    @InjectMock
-    PluginRuntimeGatewayService gateway;
 
     @Inject
     EntityManager entityManager;
@@ -60,23 +53,34 @@ class CrossPluginWriteSaasDispatchTest {
     @Inject
     CrossPluginWriteConsumerService consumerService;
 
+    @Inject
+    CrossPluginWriteTargetDispatcher targetDispatcher;
+
+    private final AtomicReference<DispatchCommand> lastCommand = new AtomicReference<>();
+
     @BeforeEach
     @Transactional
     void setUp() {
-        reset(gateway);
         CrossPluginWriteTestSupport.createTargetTable(entityManager);
         CrossPluginWriteTestSupport.cleanup(entityManager);
         CrossPluginWriteTestSupport.seedRegistry(entityManager, TARGET_ENTITY);
+        lastCommand.set(null);
+        targetDispatcher.setTransportOverride(command -> {
+            lastCommand.set(command);
+            return ack;
+        });
+    }
+
+    private DispatchAck ack;
+
+    private void stub(DispatchAck ack) {
+        this.ack = ack;
     }
 
     @Test
-    @DisplayName("2xx dispatches the Core-minted command and settles applied with the aggregate id")
+    @DisplayName("applied ack settles applied with the aggregate id and carries a typed command")
     void twoHundredApplies() {
-        stub(200, """
-                {"success":true,"code":"CROSS_PLUGIN_WRITE_TARGET_APPLIED",
-                 "message":"Cross-plugin write applied.","params":{},
-                 "data":{"aggregate_id":"employee-1001"}}
-                """);
+        stub(DispatchAck.applied("employee-1001"));
         UUID eventId = createRequest("saas-ok-" + UUID.randomUUID());
 
         CrossPluginWriteConsumerService.ConsumeOutcome outcome = consume(eventId);
@@ -88,18 +92,20 @@ class CrossPluginWriteSaasDispatchTest {
                 .parseApplied(objectMapper, applied.payload).orElseThrow().aggregateId());
         assertNull(settlement(eventId, "form.entity.write.failed"));
         assertEquals(1L, checkpointRows(eventId));
-        verify(gateway).forwardInternalCommand(eq(TENANT_A), eq(TARGET_PLUGIN), eq(eventId),
-                eq("application/json"), any(byte[].class));
+        DispatchCommand command = lastCommand.get();
+        assertNotNull(command);
+        assertEquals(TENANT_A, command.tenantId());
+        assertEquals(TARGET_PLUGIN, command.targetPlugin());
+        assertEquals(eventId, command.eventId());
+        assertNotNull(command.typedRecord());
+        assertTrue(command.typedRecord().isObject(),
+                "the payload must stay a typed record, not a REST byte blob");
     }
 
     @Test
-    @DisplayName("an idempotent 409 duplicate is treated as applied without a retry")
+    @DisplayName("an idempotent duplicate ack is treated as applied without a retry")
     void duplicateConflictIsApplied() {
-        stub(409, """
-                {"success":false,"code":"CROSS_PLUGIN_WRITE_TARGET_DUPLICATE",
-                 "message":"Already applied.","params":{"event_id":"x"},
-                 "data":{"aggregate_id":"employee-1001"},"errors":[],"timestamp":"2026-12-09T00:00:00Z"}
-                """);
+        stub(DispatchAck.duplicate("employee-1001"));
         UUID eventId = createRequest("saas-duplicate-" + UUID.randomUUID());
 
         CrossPluginWriteConsumerService.ConsumeOutcome outcome = consume(eventId);
@@ -110,18 +116,17 @@ class CrossPluginWriteSaasDispatchTest {
     }
 
     @Test
-    @DisplayName("a structured 422 is a terminal failure with the target error code and no retry")
+    @DisplayName("a structured business rejection is a terminal failure with the target code")
     void businessRejectionIsTerminal() {
-        stub(422, """
-                {"success":false,"code":"CROSS_PLUGIN_WRITE_TARGET_APPLY_FAILED",
-                 "message":"Record rejected.","params":{"reason_code":"DUPLICATE_CODE"},
-                 "errors":[],"timestamp":"2026-12-09T00:00:00Z"}
-                """);
+        stub(DispatchAck.failed("CROSS_PLUGIN_WRITE_TARGET_APPLY_FAILED"));
         UUID eventId = createRequest("saas-rejected-" + UUID.randomUUID());
 
         CrossPluginWriteConsumerService.ConsumeOutcome outcome = consume(eventId);
 
         assertEquals(CrossPluginWriteConsumerService.ConsumeResult.PROCESSED, outcome.result());
+        // A business rejection must settle FAILED (not APPLIED and not
+        // TARGET_UNAVAILABLE/DLQ), so the outcome detail identifies the path.
+        assertEquals("target-rejected", outcome.detail());
         EventOutbox failed = settlement(eventId, "form.entity.write.failed");
         assertNotNull(failed);
         assertEquals("CROSS_PLUGIN_WRITE_TARGET_APPLY_FAILED",
@@ -131,13 +136,9 @@ class CrossPluginWriteSaasDispatchTest {
     }
 
     @Test
-    @DisplayName("5xx schedules a retry and does not settle yet")
+    @DisplayName("a transient gRPC failure schedules a retry and does not settle yet")
     void temporaryFailureSchedulesRetry() {
-        stub(503, """
-                {"success":false,"code":"CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE",
-                 "message":"Target unavailable.","params":{},"errors":[],
-                 "timestamp":"2026-12-09T00:00:00Z"}
-                """);
+        stub(DispatchAck.retryable(CrossPluginWriteCode.CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE));
         UUID eventId = createRequest("saas-5xx-" + UUID.randomUUID());
 
         CrossPluginWriteConsumerService.ConsumeOutcome outcome = consume(eventId);
@@ -152,9 +153,9 @@ class CrossPluginWriteSaasDispatchTest {
     }
 
     @Test
-    @DisplayName("404 without a target error envelope is a terminal TARGET_UNAVAILABLE with DLQ")
+    @DisplayName("an unavailable gRPC target is a terminal TARGET_UNAVAILABLE with DLQ; no FAILED->OK")
     void missingEndpointGoesToDlq() {
-        stub(404, "");
+        stub(DispatchAck.unavailable(CrossPluginWriteCode.CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE));
         UUID eventId = createRequest("saas-404-" + UUID.randomUUID());
 
         CrossPluginWriteConsumerService.ConsumeOutcome outcome = consume(eventId);
@@ -167,13 +168,6 @@ class CrossPluginWriteSaasDispatchTest {
         assertNotNull(failed);
         assertEquals(CrossPluginWriteCode.CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE,
                 CrossPluginWriteEvent.parseFailed(objectMapper, failed.payload).orElseThrow().errorCode());
-    }
-
-    private void stub(int status, String body) {
-        when(gateway.forwardInternalCommand(eq(TENANT_A), eq(TARGET_PLUGIN), any(UUID.class),
-                eq("application/json"), any(byte[].class)))
-                .thenReturn(new PluginRuntimeGatewayService.GatewayResponse(status,
-                        "application/json", body.getBytes(StandardCharsets.UTF_8)));
     }
 
     private UUID createRequest(String key) {

@@ -1,0 +1,9 @@
+provision schemas=[tenant_a3000003_org-structure, tenant_b4000004_org-structure]
+SET_LOCAL pu-org-structure tenantA="tenant_a3000003_org-structure", pg_catalog
+SET_LOCAL pu-org-structure tenantB="tenant_b4000004_org-structure", pg_catalog
+entity_interleave tenantA rows=1
+entity_interleave tenantB rows=1
+cross_tenant_denial=Plugin schema tenant does not match the authenticated request context
+ddl_denial=ERROR: permission denied for schema tenant_a3000003_org-structure
+  Position: 14
+tenant_context_after_finally=null

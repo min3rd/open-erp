@@ -2,10 +2,13 @@ package com.vn9melody.openerp.modules.plugin.runtime;
 
 import com.vn9melody.openerp.core.api.ApiErrorResponse;
 import com.vn9melody.openerp.core.api.ApiException;
+import com.vn9melody.openerp.core.api.ErrorCode;
 import com.vn9melody.openerp.core.context.TenantRequestContext;
 import com.vn9melody.openerp.core.security.AccessTokenVerifier;
 import com.vn9melody.openerp.core.security.JwtTokenService;
 import com.vn9melody.openerp.modules.plugin.api.PluginErrorCode;
+import com.vn9melody.openerp.modules.plugin.gateway.PluginDataProtocolRetirement;
+import com.vn9melody.openerp.modules.plugin.runtime.PluginInternalCommandPaths.RetiredDataPath;
 import io.smallrye.common.annotation.Blocking;
 import io.smallrye.jwt.auth.principal.ParseException;
 import jakarta.annotation.Priority;
@@ -81,10 +84,26 @@ public class PluginInProcessGateFilter implements ContainerRequestFilter {
 
     @Override
     public void filter(ContainerRequestContext requestContext) {
+        String path = stripLeading(requestContext.getUriInfo().getPath());
+        // B6: retired/deleted REST data endpoints are rejected before JAX-RS
+        // method matching. An unmatched POST/PUT would otherwise degrade into
+        // a misleading 405 instead of an explicit 410/404. This runs in every
+        // runtime mode; the A1–A9 control-plane paths are not matched by the
+        // retired patterns and keep their existing behaviour.
+        RetiredDataPath retired = PluginInternalCommandPaths.retiredDataDisposition(path);
+        if (retired == RetiredDataPath.ENTITY_WRITE_PROXY_RETIRED) {
+            abort(requestContext, 410, PluginDataProtocolRetirement.ENTITY_WRITE_PROXY_RETIRED,
+                "The internal entity-write proxy has been retired; use gRPC or Kafka for cross-plugin data");
+            return;
+        }
+        if (retired == RetiredDataPath.REMOVED_ENDPOINT) {
+            abort(requestContext, 404, ErrorCode.NOT_FOUND.name(),
+                "The requested REST data endpoint has been removed");
+            return;
+        }
         if (!"inprocess".equalsIgnoreCase(runtimeMode)) {
             return;
         }
-        String path = stripLeading(requestContext.getUriInfo().getPath());
         if (!path.startsWith(PREFIX)) {
             return;
         }

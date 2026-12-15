@@ -1,0 +1,365 @@
+# TASK-648 business-path scale harness
+start_utc=2026-12-14T17:04:35+00:00
+baseline=931df4fd + working tree
+path=GET/POST /api/v1/core/sample-records (authenticated, tenant-scoped, PG)
+client=ThreadPoolExecutor + persistent http.client keep-alive (no subprocess/request)
+thresholds=PROPOSED_PENDING_O-R21-05
+[2026-12-14T17:04:35+00:00] PASS    harness.config
+  command: TASK-650 / S21-074 round 3
+  detail: targets=[1, 2, 4, 1] requests/step=600 concurrency=32 warmup/worker=12 force_recreate=False baseline=931df4fd+worktree; write.url=jdbc:postgresql://pgbouncer:6432/openerp_test_s21rscale; read.url=jdbc:postgresql://postgres-replica:5432/openerp_test_s21rscale; read.enabled=true; max_poll_records=500; JAVA_OPTS=-Xms64m -Xmx256m
+[2026-12-14T17:04:35+00:00] PASS    preflight.infra
+  command: docker ps
+  detail: postgres/redis/kafka up
+[2026-12-14T17:04:35+00:00] PASS    preflight.jwt.A
+  command: node s21r_mint_jwt.mjs .../privateKey.pem aaaaaaaa-1111-4111-8111-111111111111 00000000-0000-0000-0000-00000000a001 <email>
+  detail: minted_bytes=932
+[2026-12-14T17:04:36+00:00] PASS    preflight.jwt.B
+  command: node s21r_mint_jwt.mjs .../privateKey.pem bbbbbbbb-2222-4222-8222-222222222222 00000000-0000-0000-0000-00000000b001 <email>
+  detail: minted_bytes=932
+[2026-12-14T17:04:36+00:00] PASS    seed.primary
+  command: docker exec -i openerp-postgres-primary psql -U openerp -d openerp_test_s21rscale < scripts/scale/s21r_business_seed.sql
+  detail: INSERT 0 0
+  detail: INSERT 0 0
+  detail: INSERT 0 0
+  detail: INSERT 0 0
+[2026-12-14T17:04:36+00:00] PASS    seed.replica_replay
+  command: docker exec openerp-postgres-replica psql -U openerp -d openerp_test_s21rscale -tAc "select count(*) from core_sample_records where title like 'S21-073-%-seed-%'"
+  detail: replica marker rows=10 (expect >=10); physical replica replay verified
+[2026-12-14T17:04:39+00:00] PASS    compose.up.1
+  command: docker compose --profile scale --profile kafka --profile pgbouncer up -d --scale backend-scale=1 backend-scale pgbouncer
+  detail: Container openerp-kafka Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container openerp-pgbouncer Running 
+  detail:  Container open-erp-backend-scale-1 Running 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-postgres-primary Healthy
+[2026-12-14T17:04:39+00:00] PASS    ports.1
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082] expected>=1
+[2026-12-14T17:04:39+00:00] PASS    readiness.1
+  command: GET /q/health on all replica ports
+  detail: ports=[18082] all 200
+[2026-12-14T17:05:08+00:00] PASS    load.1
+  command: ThreadPoolExecutor(32) x 19 req/worker, round-robin ports [18082]
+  detail: {"replicas": 1, "concurrency": 32, "requests": 608, "reads": 486, "writes": 122, "writes_ok": 122, "success": 608, "errors": 0, "error_rate": 0.0, "throughput_rps": 21.4, "wall_s": 28.409, "p50_ms": 378.36, "p95_ms": 1978.67, "p99_ms": 2515.3, "max_ms": 2585.14, "cross_tenant_leak_rows": 0, "reconnect_or_parse_errors": 0, "status_counts": {"200": 486, "201": 122}, "ports": [18082], "path": "GET/POST /api/v1/core/sample-records"}
+[2026-12-14T17:05:13+00:00] PASS    compose.up.2
+  command: docker compose --profile scale --profile kafka --profile pgbouncer up -d --scale backend-scale=2 backend-scale pgbouncer
+  detail: Container openerp-postgres-primary Running 
+  detail:  Container open-erp-backend-scale-1 Running 
+  detail:  Container openerp-kafka Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container openerp-pgbouncer Running 
+  detail:  Container open-erp-backend-scale-2 Creating 
+  detail:  Container open-erp-backend-scale-2 Created 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container open-erp-backend-scale-2 Starting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container open-erp-backend-scale-2 Started
+[2026-12-14T17:05:14+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083] expected>=2
+[2026-12-14T17:05:18+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083] expected>=2
+[2026-12-14T17:05:23+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083] expected>=2
+[2026-12-14T17:05:28+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083] expected>=2
+[2026-12-14T17:05:34+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083] expected>=2
+[2026-12-14T17:05:38+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083] expected>=2
+[2026-12-14T17:05:42+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083] expected>=2
+[2026-12-14T17:05:47+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083] expected>=2
+[2026-12-14T17:05:51+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083] expected>=2
+[2026-12-14T17:05:55+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083] expected>=2
+[2026-12-14T17:06:00+00:00] PASS    ports.2
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083] expected>=2
+[2026-12-14T17:06:00+00:00] PASS    readiness.2
+  command: GET /q/health on all replica ports
+  detail: ports=[18082, 18083] all 200
+[2026-12-14T17:06:28+00:00] PASS    load.2
+  command: ThreadPoolExecutor(32) x 19 req/worker, round-robin ports [18082, 18083]
+  detail: {"replicas": 2, "concurrency": 32, "requests": 608, "reads": 486, "writes": 122, "writes_ok": 122, "success": 608, "errors": 0, "error_rate": 0.0, "throughput_rps": 21.26, "wall_s": 28.6, "p50_ms": 59.23, "p95_ms": 2421.15, "p99_ms": 3864.17, "max_ms": 4060.07, "cross_tenant_leak_rows": 0, "reconnect_or_parse_errors": 0, "status_counts": {"200": 486, "201": 122}, "ports": [18082, 18083], "path": "GET/POST /api/v1/core/sample-records"}
+[2026-12-14T17:06:43+00:00] PASS    compose.up.4
+  command: docker compose --profile scale --profile kafka --profile pgbouncer up -d --scale backend-scale=4 backend-scale pgbouncer
+  detail: Container open-erp-backend-scale-1 Running 
+  detail:  Container open-erp-backend-scale-2 Running 
+  detail:  Container openerp-pgbouncer Running 
+  detail:  Container openerp-kafka Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container open-erp-backend-scale-4 Creating 
+  detail:  Container open-erp-backend-scale-3 Creating 
+  detail:  Container open-erp-backend-scale-4 Created 
+  detail:  Container open-erp-backend-scale-3 Created 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container open-erp-backend-scale-3 Starting 
+  detail:  Container open-erp-backend-scale-3 Started 
+  detail:  Container open-erp-backend-scale-4 Starting 
+  detail:  Container open-erp-backend-scale-4 Started
+[2026-12-14T17:06:43+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:06:48+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:06:54+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:06:59+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:07:03+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:07:07+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:07:12+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:07:16+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:07:20+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:07:25+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:07:31+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:07:36+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:07:41+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:07:45+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:07:51+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:07:55+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:00+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:04+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:08+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:13+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:17+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:22+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:27+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:31+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:35+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:40+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:45+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:49+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:54+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:08:59+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:04+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:08+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:13+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:17+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:22+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:26+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:30+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:34+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:39+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:43+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:47+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:51+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:09:56+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:00+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:04+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:09+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:14+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:19+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:23+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:28+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:32+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:36+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:41+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:45+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:49+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:10:54+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:11:00+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:11:05+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:11:11+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:11:16+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:11:20+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:11:25+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:11:30+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:11:35+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:11:39+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:11:44+00:00] PASS    ports.4
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082, 18083, 18084, 18085] expected>=4
+[2026-12-14T17:11:44+00:00] NOT RUN readiness.4
+  command: GET /q/health on all replica ports
+  detail: timeout after 300s; no load measured
+[2026-12-14T17:11:44+00:00] NOT RUN load.4
+  command: readiness
+  detail: replicas not healthy
+[2026-12-14T17:12:07+00:00] PASS    compose.up.1
+  command: docker compose --profile scale --profile kafka --profile pgbouncer up -d --scale backend-scale=1 backend-scale pgbouncer
+  detail: Container openerp-kafka Running 
+  detail:  Container openerp-pgbouncer Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container open-erp-backend-scale-1 Running 
+  detail:  Container open-erp-backend-scale-2 Stopping 
+  detail:  Container open-erp-backend-scale-3 Stopping 
+  detail:  Container open-erp-backend-scale-4 Stopping 
+  detail:  Container open-erp-backend-scale-3 Stopped 
+  detail:  Container open-erp-backend-scale-3 Removing 
+  detail:  Container open-erp-backend-scale-4 Stopped 
+  detail:  Container open-erp-backend-scale-4 Removing 
+  detail:  Container open-erp-backend-scale-2 Stopped 
+  detail:  Container open-erp-backend-scale-2 Removing 
+  detail:  Container open-erp-backend-scale-3 Removed 
+  detail:  Container open-erp-backend-scale-2 Removed 
+  detail:  Container open-erp-backend-scale-4 Removed 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-redis Healthy
+[2026-12-14T17:12:08+00:00] PASS    ports.1
+  command: docker ps --filter name=backend-scale
+  detail: published=[18082] expected>=1
+[2026-12-14T17:12:08+00:00] PASS    readiness.1
+  command: GET /q/health on all replica ports
+  detail: ports=[18082] all 200
+[2026-12-14T17:12:26+00:00] PASS    load.1
+  command: ThreadPoolExecutor(32) x 19 req/worker, round-robin ports [18082]
+  detail: {"replicas": 1, "concurrency": 32, "requests": 608, "reads": 486, "writes": 122, "writes_ok": 122, "success": 608, "errors": 0, "error_rate": 0.0, "throughput_rps": 33.87, "wall_s": 17.95, "p50_ms": 336.49, "p95_ms": 1985.03, "p99_ms": 2711.64, "max_ms": 2866.14, "cross_tenant_leak_rows": 0, "reconnect_or_parse_errors": 0, "status_counts": {"200": 486, "201": 122}, "ports": [18082], "path": "GET/POST /api/v1/core/sample-records"}

@@ -1,0 +1,23 @@
+=== baseline commit ===
+86198b68da7e709cc3ff4e999d365e0403bba03c
+=== working tree (Sprint 21 docs) ===
+ M docs/sprints/sprint_21_plugin_direct_db/00_READING_GUIDE.md
+ M docs/sprints/sprint_21_plugin_direct_db/04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md
+ M docs/sprints/sprint_21_plugin_direct_db/05_solutions/00_HANDOFF-S21-002_sdlc_architect_work_order.md
+?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/01_SOL-S21-001_plugin_direct_db_solution.md
+?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/02_ADR-S21-001_plugin_db_access_model.md
+?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/03_ADR-S21-002_credential_migration_ownership.md
+?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md
+?? docs/sprints/sprint_21_plugin_direct_db/06_designs/
+?? docs/sprints/sprint_21_plugin_direct_db/09_review/
+=== actual document versions at review close ===
+docs/sprints/sprint_21_plugin_direct_db/00_READING_GUIDE.md: **Scope Approved Q1–Q14 (Q13 residual risk accepted); Architect 0.2; PM review đạt; Architect Q13/Q14 revision 0.3 + reviewer độc lập in progress; Design ready Pending** / 0.6 / 2026-12-08 |
+docs/sprints/sprint_21_plugin_direct_db/04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md: **Approved — Scope approval (Q1–Q14); Q13 residual risk đã được chấp nhận** / 1.1 / 2026-12-08 |
+docs/sprints/sprint_21_plugin_direct_db/05_solutions/01_SOL-S21-001_plugin_direct_db_solution.md: **Proposed (Self-reviewed) — Revised for Q13/Q14 (CONF 1.1)** / 0.3 / 2026-12-08 |
+docs/sprints/sprint_21_plugin_direct_db/05_solutions/02_ADR-S21-001_plugin_db_access_model.md: **Proposed (Self-reviewed) — Revalidated for Q13/Q14** / 0.3 / 2026-12-08 |
+docs/sprints/sprint_21_plugin_direct_db/05_solutions/03_ADR-S21-002_credential_migration_ownership.md: **Proposed (Self-reviewed) — Revised for Q13/Q14 (CONF 1.1)** / 0.3 / 2026-12-08 |
+docs/sprints/sprint_21_plugin_direct_db/05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md: **Proposed (Self-reviewed) — Revised for Q13/Q14 (CONF 1.1)** / 0.3 / 2026-12-08 |
+docs/sprints/sprint_21_plugin_direct_db/06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md: **Draft (Proposed) — Revised for Q13/Q14 (CONF 1.1)** / 0.3 / 2026-12-08 |
+docs/sprints/sprint_21_plugin_direct_db/06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md: **Draft (Proposed) — Revised for Q13/Q14 (CONF 1.1)** / 0.3 / 2026-12-08 |
+docs/sprints/sprint_21_plugin_direct_db/06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md: **Draft (Proposed) — Revised for Q13/Q14 (CONF 1.1)** / 0.3 / 2026-12-08 |
+docs/sprints/sprint_21_plugin_direct_db/06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md: **Draft (Proposed) — N/A** / 0.2 / 2026-12-08 |

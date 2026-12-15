@@ -1,8 +1,9 @@
 package com.vn9melody.openerp.plugins.catalog.service;
 
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogBatchStatement;
+
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ResponseKey;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogErrorCode;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogRelationType;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogStatus;
@@ -163,7 +164,7 @@ public class CatalogCloneService {
         for (CatalogItemEdge edge : gateway.cloneEdges(tenantId, false)) {
             tenantEdges.add(edgeKey(edge));
         }
-        List<PluginDataClient.BatchStatement> edgeWrites = new ArrayList<>();
+        List<CatalogBatchStatement> edgeWrites = new ArrayList<>();
         Map<UUID, CatalogItem> tenantItemByCodeType = new HashMap<>();
         for (CatalogItem item : tenantItemById.values()) {
             tenantItemByCodeType.put(item.id, item);
@@ -184,7 +185,7 @@ public class CatalogCloneService {
                 continue;
             }
             Map<String, Object> params = edgeParams(parent, child, systemEdge);
-            edgeWrites.add(new PluginDataClient.BatchStatement("catalog.edge.insert", params));
+            edgeWrites.add(new CatalogBatchStatement("catalog.edge.insert", params));
             tenantEdges.add(key);
             edges++;
         }
@@ -196,7 +197,7 @@ public class CatalogCloneService {
                 tenantRelations.add(relationKey(relation.parentTypeId, relation.childTypeId, relation.relationType));
             }
         }
-        List<PluginDataClient.BatchStatement> relationWrites = new ArrayList<>();
+        List<CatalogBatchStatement> relationWrites = new ArrayList<>();
         int relations = 0;
         for (CatalogTypeRelation systemRelation : gateway.allTypeRelations(tenantId)) {
             if (systemRelation.tenantId != null) {
@@ -220,7 +221,7 @@ public class CatalogCloneService {
             params.put("system_relation_id", systemRelation.id);
             params.put("created_at", now);
             params.put("updated_at", now);
-            relationWrites.add(new PluginDataClient.BatchStatement("catalog.type.relation.insert", params));
+            relationWrites.add(new CatalogBatchStatement("catalog.type.relation.insert", params));
             tenantRelations.add(key);
             relations++;
         }
@@ -256,18 +257,18 @@ public class CatalogCloneService {
         for (CatalogType cloneType : cloneTypes) {
             List<CatalogItem> typeItems = gateway.cloneItems(tenantId, cloneType.id, false);
             List<UUID> itemIds = typeItems.stream().map(item -> item.id).toList();
-            List<PluginDataClient.BatchStatement> deletes = new ArrayList<>();
+            List<CatalogBatchStatement> deletes = new ArrayList<>();
             for (int start = 0; start < itemIds.size(); start += CHUNK) {
                 List<UUID> chunk = itemIds.subList(start, Math.min(itemIds.size(), start + CHUNK));
-                deletes.add(new PluginDataClient.BatchStatement("catalog.clone.edge.delete.by.parents",
+                deletes.add(new CatalogBatchStatement("catalog.clone.edge.delete.by.parents",
                         Map.of("parent_item_ids", chunk)));
-                deletes.add(new PluginDataClient.BatchStatement("catalog.clone.edge.delete.by.children",
+                deletes.add(new CatalogBatchStatement("catalog.clone.edge.delete.by.children",
                         Map.of("child_item_ids", chunk)));
             }
-            deletes.add(new PluginDataClient.BatchStatement("catalog.clone.item.delete.by.type",
+            deletes.add(new CatalogBatchStatement("catalog.clone.item.delete.by.type",
                     Map.of("type_id", cloneType.id)));
             runBatches(deletes);
-            gateway.batch(List.of(new PluginDataClient.BatchStatement("catalog.clone.type.delete",
+            gateway.batch(List.of(new CatalogBatchStatement("catalog.clone.type.delete",
                     Map.of("id", cloneType.id))));
             items += typeItems.size();
             edges += 0;
@@ -366,7 +367,7 @@ public class CatalogCloneService {
         return params;
     }
 
-    private void runBatches(List<PluginDataClient.BatchStatement> statements) {
+    private void runBatches(List<CatalogBatchStatement> statements) {
         for (int start = 0; start < statements.size(); start += CHUNK) {
             gateway.batch(statements.subList(start, Math.min(statements.size(), start + CHUNK)));
         }

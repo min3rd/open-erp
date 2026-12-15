@@ -1,0 +1,24 @@
+=== PGB-01: PgBouncer container/config state ===
+openerp-pgbouncer	edoburu/pgbouncer:v1.23.1-p2	Exited (0) 24 hours ago
+--- config: pool_mode/auth_file ---
+listen_port = 6432
+auth_type = scram-sha-256
+auth_file = /etc/pgbouncer/userlist.txt
+pool_mode = transaction
+--- userlist (only openerp) ---
+"openerp" "<existing-dev-password-redacted>"
+=== PGB-02: start existing PgBouncer container ===
+openerp-pgbouncer
+start_exit=0
+openerp-pgbouncer	Up 3 seconds
+=== PGB-03: connect through PgBouncer as openerp (baseline) ===
+openerp|openerp|openerp_dev
+openerp_pgb_exit=0
+=== PGB-04: connect through PgBouncer as pdb_* (expected auth failure: not in auth_file) ===
+psql: error: connection to server at "openerp-pgbouncer" (172.18.0.4), port 6432 failed: FATAL:  SASL authentication failed
+pdb_pgb_exit=2
+=== PGB-05: direct PostgreSQL endpoint as pdb_* (design default) ===
+s21r2_pdb_a_emp_g2|s21r2_pdb_a_emp_g2|a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1
+direct_pdb_exit=0
+=== PGB-06: conclusion for this round ===
+Blocked/Not tested for PgBouncer pdb_* session_user/CONNECTION LIMIT: config is transaction pooling + static auth_file only openerp; no session-pooling/auth_query setup. Direct endpoint tested; PgBouncer must stay a deployment gate in TP/TR.

@@ -3,7 +3,12 @@ package com.vn9melody.openerp.core.readwrite;
 import com.vn9melody.openerp.core.context.TenantRequestContext;
 import com.vn9melody.openerp.core.datasource.ReadQueryExecutor;
 import com.vn9melody.openerp.core.datasource.ReadWriteRoutingService;
+import com.vn9melody.openerp.core.datasource.ReplicaLagSample;
+import com.vn9melody.openerp.core.datasource.ReplicaLagSampleStore;
+import com.vn9melody.openerp.core.datasource.RoutingDecision;
 import com.vn9melody.openerp.core.datasource.WriteTracker;
+import com.vn9melody.openerp.core.enums.PluginDbReadFailureCode;
+import java.time.Instant;
 import io.agroal.api.AgroalDataSource;
 import io.quarkus.agroal.DataSource;
 import io.quarkus.arc.Arc;
@@ -49,10 +54,18 @@ class ReadWriteRoutingTest {
     @Inject
     WriteTracker writeTracker;
 
+    @Inject
+    ReplicaLagSampleStore lagSampleStore;
+
     @BeforeEach
     void seedDifferentRowsInPrimaryAndReadDatabases() throws SQLException {
         prepare(writeDataSource, "write-db");
         prepare(readDataSource, "read-db");
+        // Synthetic fresh sample stands in for the TASK-633 probe output so this
+        // legacy routing test exercises the read path; injection of bad samples is
+        // covered by ReplicaFailClosedRoutingTest.
+        lagSampleStore.publish(new ReplicaLagSample("shared", Instant.now(),
+            ReplicaLagSample.LagState.OK, 0L, true, "test-seed"));
     }
 
     @Test
@@ -71,6 +84,10 @@ class ReadWriteRoutingTest {
             resultSet -> resultSet.getString(1));
         Assertions.assertEquals(List.of("write-db"), strongRows,
             "X-Consistency: strong must force the write datasource");
+        RoutingDecision strongDecision = routing.routeDecision("strong");
+        Assertions.assertEquals(RoutingDecision.PRIMARY_FALLBACK, strongDecision.decision());
+        Assertions.assertEquals(PluginDbReadFailureCode.PLUGIN_DB_READ_FALLBACK_PRIMARY, strongDecision.code());
+        Assertions.assertFalse(strongDecision.hardError(), "A fresh-primary fallback is not a hard error");
 
         try (Connection connection = writeDataSource.getConnection();
              Statement statement = connection.createStatement();
@@ -99,6 +116,9 @@ class ReadWriteRoutingTest {
             routing.markMutationInCurrentRequest();
             Assertions.assertEquals(ReadWriteRoutingService.RoutedDatasource.WRITE,
                 routing.route(null), "L1: a mutation request must keep reading from write");
+            RoutingDecision l1 = routing.routeDecision(null);
+            Assertions.assertEquals(RoutingDecision.PRIMARY_FALLBACK, l1.decision());
+            Assertions.assertEquals("write_in_current_request", l1.reason());
         } finally {
             if (activated) {
                 requestContext.terminate();

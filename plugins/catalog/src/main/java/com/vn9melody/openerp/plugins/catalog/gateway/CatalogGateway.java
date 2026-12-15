@@ -3,12 +3,10 @@ package com.vn9melody.openerp.plugins.catalog.gateway;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataAccessMode;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataAccessRouter;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDbClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
-import com.vn9melody.openerp.plugin.sdk.data.PluginSqlQuery;
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogPanacheExecutor;
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogBatchStatement;
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogQuery;
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogHierarchyMode;
 import com.vn9melody.openerp.plugins.catalog.api.CatalogRelationType;
@@ -19,9 +17,9 @@ import com.vn9melody.openerp.plugins.catalog.model.CatalogItemEdge;
 import com.vn9melody.openerp.plugins.catalog.model.CatalogType;
 import com.vn9melody.openerp.plugins.catalog.model.CatalogTypeGrant;
 import com.vn9melody.openerp.plugins.catalog.model.CatalogTypeRelation;
+import io.quarkus.hibernate.orm.PersistenceUnit;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.ContextNotActiveException;
-import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -52,13 +50,8 @@ public class CatalogGateway {
     }
 
     @Inject
-    PluginDataClient client;
-
-    @Inject
-    Instance<PluginDataAccessRouter> router;
-
-    @Inject
-    Instance<PluginDbClient> dbClient;
+    @PersistenceUnit("pu-catalog")
+    CatalogPanacheExecutor dbClient;
 
     @Inject
     TenantContext tenantContext;
@@ -69,9 +62,25 @@ public class CatalogGateway {
     @Inject
     ObjectMapper objectMapper;
 
-    /** Direct test hooks when instantiated outside CDI. */
-    PluginDataAccessRouter directRouterOverride;
-    PluginDbClient directDbClientOverride;
+    /** Direct test hook when instantiated outside CDI. */
+    CatalogPanacheExecutor directDbClientOverride;
+
+    /** Setters for wiring test doubles through a CDI client proxy. */
+    public void setTenantContext(TenantContext tenantContext) {
+        this.tenantContext = tenantContext;
+    }
+
+    public void setCache(CatalogCache cache) {
+        this.cache = cache;
+    }
+
+    public void setObjectMapper(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
+    }
+
+    public void setDbClient(CatalogPanacheExecutor dbClient) {
+        this.dbClient = dbClient;
+    }
 
     // ------------------------------------------------------------------
     // Types
@@ -246,11 +255,11 @@ public class CatalogGateway {
      */
     public void replaceTypeRelations(UUID tenantId, UUID typeId, String relationType,
                                      Collection<UUID> parentIds, Collection<UUID> childIds, boolean system) {
-        List<PluginDataClient.BatchStatement> statements = new ArrayList<>();
-        statements.add(new PluginDataClient.BatchStatement(
+        List<CatalogBatchStatement> statements = new ArrayList<>();
+        statements.add(new CatalogBatchStatement(
                 system ? "catalog.type.relation.delete.parents.system" : "catalog.type.relation.delete.parents",
                 Map.of("type_id", typeId, "relation_type", relationType)));
-        statements.add(new PluginDataClient.BatchStatement(
+        statements.add(new CatalogBatchStatement(
                 system ? "catalog.type.relation.delete.children.system" : "catalog.type.relation.delete.children",
                 Map.of("type_id", typeId, "relation_type", relationType)));
         Instant now = Instant.now();
@@ -266,7 +275,7 @@ public class CatalogGateway {
         cache.invalidate(tenantId);
     }
 
-    private static PluginDataClient.BatchStatement relationInsert(boolean system, UUID parentId, UUID childId,
+    private static CatalogBatchStatement relationInsert(boolean system, UUID parentId, UUID childId,
                                                                   String relationType, int sortOrder, Instant now) {
         Map<String, Object> params = new java.util.LinkedHashMap<>();
         params.put("parent_type_id", parentId);
@@ -276,7 +285,7 @@ public class CatalogGateway {
         params.put("status", CatalogStatus.ACTIVE.name());
         params.put("created_at", now);
         params.put("updated_at", now);
-        return new PluginDataClient.BatchStatement(
+        return new CatalogBatchStatement(
                 system ? "catalog.type.relation.insert.system" : "catalog.type.relation.insert", params);
     }
 
@@ -348,15 +357,15 @@ public class CatalogGateway {
 
     /** Batch clone inserts; returns saved rows in the same order as {@code items}. */
     public List<CatalogItem> insertItems(UUID tenantId, List<CatalogItem> items) {
-        List<PluginDataClient.BatchStatement> statements = new ArrayList<>();
+        List<CatalogBatchStatement> statements = new ArrayList<>();
         for (CatalogItem item : items) {
-            statements.add(new PluginDataClient.BatchStatement("catalog.item.insert", itemParams(item)));
+            statements.add(new CatalogBatchStatement("catalog.item.insert", itemParams(item)));
         }
         List<CatalogItem> saved = new ArrayList<>();
         for (int start = 0; start < statements.size(); start += 500) {
-            List<PluginQueryResult> results = executeBatchInternal(
+            List<CatalogResult> results = executeBatchInternal(
                     statements.subList(start, Math.min(statements.size(), start + 500)));
-            for (PluginQueryResult result : results) {
+            for (CatalogResult result : results) {
                 saved.add(toItem(result.first()));
             }
         }
@@ -371,12 +380,12 @@ public class CatalogGateway {
         close.put("valid_to", now);
         close.put("updated_at", now);
         close.put("updated_by", actor);
-        List<PluginDataClient.BatchStatement> statements = new ArrayList<>();
-        statements.add(new PluginDataClient.BatchStatement(
+        List<CatalogBatchStatement> statements = new ArrayList<>();
+        statements.add(new CatalogBatchStatement(
                 system ? "catalog.item.close.system" : "catalog.item.close", close));
-        statements.add(new PluginDataClient.BatchStatement(
+        statements.add(new CatalogBatchStatement(
                 system ? "catalog.item.insert.system" : "catalog.item.insert", itemParams(next)));
-        List<PluginQueryResult> results = executeBatchInternal(statements);
+        List<CatalogResult> results = executeBatchInternal(statements);
         return toItem(results.get(1).first());
     }
 
@@ -563,9 +572,8 @@ public class CatalogGateway {
                 .rows().stream().map(this::toEdge).toList();
     }
 
-    public PluginQueryResult write(String queryId, Map<String, ?> params) {
-        PluginSqlQuery sql = CatalogSqlBuilder.build(queryId, params, currentTenantId());
-        return client.write(queryId, sql, params);
+    public CatalogResult write(String queryId, Map<String, ?> params) {
+        return execute(CatalogTypedQueries.build(queryId, params, currentTenantId()));
     }
 
     public CatalogItemEdge insertEdge(UUID tenantId, Map<String, ?> params, boolean system) {
@@ -666,19 +674,19 @@ public class CatalogGateway {
 
     public List<CatalogTypeGrant> replaceGrants(UUID tenantId, UUID typeId,
                                                 List<Map<String, Object>> grants) {
-        List<PluginDataClient.BatchStatement> statements = new ArrayList<>();
-        statements.add(new PluginDataClient.BatchStatement("catalog.grant.delete.by.type",
+        List<CatalogBatchStatement> statements = new ArrayList<>();
+        statements.add(new CatalogBatchStatement("catalog.grant.delete.by.type",
                 Map.of("type_id", typeId)));
         for (Map<String, Object> grant : grants) {
-            statements.add(new PluginDataClient.BatchStatement("catalog.grant.insert", grant));
+            statements.add(new CatalogBatchStatement("catalog.grant.insert", grant));
         }
-        List<PluginQueryResult> results = executeBatchInternal(statements);
+        List<CatalogResult> results = executeBatchInternal(statements);
         return results.subList(1, results.size()).stream()
                 .map(result -> toGrant(result.first()))
                 .toList();
     }
 
-    public List<PluginQueryResult> batch(List<PluginDataClient.BatchStatement> statements) {
+    public List<CatalogResult> batch(List<CatalogBatchStatement> statements) {
         return executeBatchInternal(statements);
     }
 
@@ -686,62 +694,39 @@ public class CatalogGateway {
     // Mapping
     // ------------------------------------------------------------------
 
-    private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        PluginSqlQuery sql = CatalogSqlBuilder.build(queryId, params, currentTenantId());
-        return client.query(queryId, sql, params);
+    private CatalogResult query(String queryId, Map<String, ?> params) {
+        return execute(CatalogTypedQueries.build(queryId, params, currentTenantId()));
     }
 
-    private List<PluginQueryResult> executeBatchInternal(List<PluginDataClient.BatchStatement> statements) {
+    /** Executes one typed statement through the tenant-aware persistence unit. */
+    private CatalogResult execute(CatalogQuery statement) {
+        return resolveDbClient().execute(statement);
+    }
+
+    private List<CatalogResult> executeBatchInternal(List<CatalogBatchStatement> statements) {
         if (statements == null || statements.isEmpty()) {
             return List.of();
         }
-        if (isDirectMode()) {
-            PluginDbClient directDb = resolveDbClient();
-            UUID tenantId = currentTenantId();
-            return directDb.transaction(session -> {
-                List<PluginQueryResult> results = new ArrayList<>(statements.size());
-                for (PluginDataClient.BatchStatement statement : statements) {
-                    PluginSqlQuery sql = CatalogSqlBuilder.build(statement.queryId(), statement.params(), tenantId);
-                    Object[] args = sql.args().toArray();
-                    if (sql.write()) {
-                        if (sql.returnsRows()) {
-                            List<Map<String, Object>> rows = session.writeReturningMaps(sql.sql(), args);
-                            results.add(new PluginQueryResult(rows, 0, rows.size()));
-                        } else {
-                            int affected = session.update(sql.sql(), args);
-                            results.add(new PluginQueryResult(List.of(), 0, affected));
-                        }
-                    } else if (sql.hasCountSql()) {
-                        var page = session.queryMapsPage(sql.sql(), sql.countSql(),
-                                sql.args(), sql.countArgs());
-                        results.add(new PluginQueryResult(page.rows(), page.totalRows(), 0));
-                    } else {
-                        List<Map<String, Object>> rows = session.queryMaps(sql.sql(), args);
-                        results.add(new PluginQueryResult(rows, 0, 0));
-                    }
-                }
-                return results;
-            });
-        }
-        return client.executeBatch(statements);
+        CatalogPanacheExecutor db = resolveDbClient();
+        UUID tenantId = currentTenantId();
+        return db.transaction(session -> {
+            List<CatalogResult> results = new ArrayList<>(statements.size());
+            for (CatalogBatchStatement statement : statements) {
+                results.add(session.execute(
+                        CatalogTypedQueries.build(statement.queryId(), statement.params(), tenantId)));
+            }
+            return results;
+        });
     }
 
-    private boolean isDirectMode() {
-        PluginDataAccessRouter active = directRouterOverride;
-        if (active == null && router != null && !router.isUnsatisfied()) {
-            active = router.get();
-        }
-        return active != null && active.mode() == PluginDataAccessMode.DIRECT;
-    }
-
-    private PluginDbClient resolveDbClient() {
+    private CatalogPanacheExecutor resolveDbClient() {
         if (directDbClientOverride != null) {
             return directDbClientOverride;
         }
-        if (dbClient != null && !dbClient.isUnsatisfied()) {
-            return dbClient.get();
+        if (dbClient != null) {
+            return dbClient;
         }
-        throw new IllegalStateException("PluginDbClient is required in DIRECT mode");
+        throw new IllegalStateException("CatalogPanacheExecutor is required for typed data access");
     }
 
     private UUID currentTenantId() {
@@ -755,19 +740,19 @@ public class CatalogGateway {
         }
     }
 
-    private <T> Page<T> pageResult(PluginQueryResult result, java.util.function.Function<Map<String, Object>, T> mapper) {
+    private <T> Page<T> pageResult(CatalogResult result, java.util.function.Function<Map<String, Object>, T> mapper) {
         return new Page<>(result.rows().stream().map(mapper).toList(), result.totalRows());
     }
 
-    private CatalogType row(PluginQueryResult result) {
+    private CatalogType row(CatalogResult result) {
         return result.rows().isEmpty() ? null : toType(result.rows().get(0));
     }
 
-    private CatalogItem itemRow(PluginQueryResult result) {
+    private CatalogItem itemRow(CatalogResult result) {
         return result.rows().isEmpty() ? null : toItem(result.rows().get(0));
     }
 
-    private CatalogTypeGrant grantRow(PluginQueryResult result) {
+    private CatalogTypeGrant grantRow(CatalogResult result) {
         return result.rows().isEmpty() ? null : toGrant(result.rows().get(0));
     }
 

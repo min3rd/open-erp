@@ -1,0 +1,418 @@
+=== S21-063 grep/scan evidence — baseline ===
+run_id              : S21-063_20261214T142708Z
+utc_timestamp       : 20261214T142708Z
+local_timestamp     : 2026-12-14 21:27:08 SEAST
+git_head            : 931df4fdbd8f46582dd3b85e5920e3b513b9a410
+git_branch          : feat/sprint-21-plugin-direct-db
+repo_root           : D:/Projects/open-erp
+shell               : 5.2.37(1)-release
+grep                : grep (GNU grep) 3.0
+source_roots        : src/backend plugins src/plugin-gateway src/frontend
+excluded_dirs       : --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=target --exclude-dir=.git --exclude-dir=.angular --exclude-dir=out --exclude-dir=www --exclude-dir=.next --exclude-dir=coverage
+note                : reads WORKING TREE on top of git HEAD 931df4fdbd8f46582dd3b85e5920e3b513b9a410
+=== git status --short (full) ===
+ M .agents/rules/agent_architect.md
+ M .agents/rules/agent_developer.md
+ M AGENTS.md
+ M docker-compose.yml
+ M docs/07_deployment_guides/plugin_db_direct_access_deployment_guide.md
+ M docs/07_deployment_guides/plugin_manager_infrastructure_guide.md
+ M docs/08_developer_guides/create_new_plugin_guide.md
+ M docs/08_developer_guides/plugin_db_direct_access_guide.md
+ M docs/project_management/changelog.md
+ M docs/project_management/task_board.md
+ M docs/project_management/work_log.md
+ M docs/sprints/sprint_21_plugin_direct_db/00_READING_GUIDE.md
+ M docs/sprints/sprint_21_plugin_direct_db/02_analysis/01_ANL-S21-001_plugin_direct_db_analysis.md
+ M docs/sprints/sprint_21_plugin_direct_db/04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md
+ M docs/sprints/sprint_21_plugin_direct_db/05_solutions/01_SOL-S21-001_plugin_direct_db_solution.md
+ M docs/sprints/sprint_21_plugin_direct_db/05_solutions/02_ADR-S21-001_plugin_db_access_model.md
+ M docs/sprints/sprint_21_plugin_direct_db/05_solutions/03_ADR-S21-002_credential_migration_ownership.md
+ M docs/sprints/sprint_21_plugin_direct_db/05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md
+ M docs/sprints/sprint_21_plugin_direct_db/06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md
+ M docs/sprints/sprint_21_plugin_direct_db/06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md
+ M docs/sprints/sprint_21_plugin_direct_db/06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md
+ M docs/sprints/sprint_21_plugin_direct_db/06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md
+ M docs/sprints/sprint_21_plugin_direct_db/08_testing/01_TP-S21-001_plugin_direct_db_qa_plan.md
+A  docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-063_20261214T135504Z_00_baseline.log
+A  docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-063_20261214T135504Z_00_summary.log
+A  docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-063_20261214T135504Z_01_rest_data_callsites.log
+A  docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-063_20261214T135504Z_02_string_based_data_access.log
+A  docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-063_20261214T135504Z_03_entity_repository_inventory.log
+ M plugins/attendance/plugin.json
+ M plugins/attendance/pom.xml
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResource.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceResource.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/KioskResource.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/resource/ShiftAdminResource.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceAuditService.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceCalculationService.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceEmployeeResolver.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceLogService.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceReportService.java
+ D plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceSqlBuilder.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateService.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/KioskSecurityService.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/LeaveLedgerService.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/OrgDirectoryService.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/PluginDataPager.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestMappingExecutor.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestService.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/RequestTypeService.java
+ M plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/TimesheetService.java
+ M plugins/attendance/src/main/resources/application.properties
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceAdminResourceTest.java
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/resource/AttendanceResourceTest.java
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/resource/KioskResourceTest.java
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/resource/ShiftAdminResourceTest.java
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceCalculationServiceTest.java
+ D plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceDualModePostgresIntegrationTest.java
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceLogServiceTest.java
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceReportServiceTest.java
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/service/ExportTemplateServiceTest.java
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/service/LeaveLedgerServiceTest.java
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/service/RequestMappingExecutorTest.java
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/service/RequestServiceTest.java
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/service/RequestTypeServiceTest.java
+ M plugins/attendance/src/test/java/com/vn9melody/openerp/plugins/attendance/service/TimesheetServiceTest.java
+ M plugins/catalog/plugin.json
+ M plugins/catalog/pom.xml
+ M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogGateway.java
+ M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogSqlBuilder.java
+ M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/model/CatalogItem.java
+ M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/model/CatalogItemEdge.java
+ M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/model/CatalogType.java
+ M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/model/CatalogTypeGrant.java
+ M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/model/CatalogTypeRelation.java
+ D plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/resource/CatalogInternalEntityWriteResource.java
+ D plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/resource/CatalogLegacyEntityWriteResource.java
+ D plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/resource/SystemCatalogSyncResource.java
+ M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/CatalogAdminUnitSeeder.java
+ M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/CatalogCloneService.java
+ M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/CatalogSyncService.java
+ M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/CrossPluginEntityWriteService.java
+ M plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/SystemCatalogSyncService.java
+ M plugins/catalog/src/main/resources/application.properties
+ M plugins/catalog/src/main/resources/plugins/catalog/plugin.json
+ M plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/CatalogCrossPluginManifestTest.java
+ D plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogDualModePostgresIntegrationTest.java
+ D plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/resource/CatalogInternalEntityWriteResourceTest.java
+ D plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/resource/CatalogLegacyEntityWriteResourceTest.java
+ D plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/service/CrossPluginEntityWriteServiceTest.java
+ M plugins/document-template/plugin.json
+ M plugins/document-template/pom.xml
+ M plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/resource/InternalVerifyResource.java
+ M plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/AuditService.java
+ M plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/BatchService.java
+ M plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/DataSourceService.java
+ D plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/DocumentTemplateSqlBuilder.java
+ M plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/EmailService.java
+ M plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/MergeContextService.java
+ M plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/OutputService.java
+ M plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/SettingsService.java
+ M plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/TemplateRegistryService.java
+ M plugins/document-template/src/main/resources/application.properties
+ D plugins/document-template/src/test/java/com/vn9melody/openerp/plugins/doctpl/service/DocumentTemplateDualModePostgresIntegrationTest.java
+ M plugins/employee/plugin.json
+ M plugins/employee/pom.xml
+ D plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/resource/EmployeeInternalEntityWriteResource.java
+ D plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/resource/EmployeeInternalResource.java
+ D plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/resource/EmployeeLegacyEntityWriteResource.java
+ M plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/CrossPluginEntityWriteService.java
+ M plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/EmployeeGovernanceClient.java
+ M plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/EmployeeService.java
+ D plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/EmployeeSqlBuilder.java
+ M plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/OnboardingNotificationClient.java
+ M plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/WorkflowApprovalClient.java
+ M plugins/employee/src/main/resources/META-INF/resources/i18n/en.json
+ M plugins/employee/src/main/resources/META-INF/resources/i18n/vi.json
+ M plugins/employee/src/main/resources/application.properties
+ M plugins/employee/src/test/java/com/vn9melody/openerp/plugins/employee/EmployeeCrossPluginManifestTest.java
+ D plugins/employee/src/test/java/com/vn9melody/openerp/plugins/employee/resource/EmployeeInternalEntityWriteResourceTest.java
+ D plugins/employee/src/test/java/com/vn9melody/openerp/plugins/employee/service/CrossPluginEntityWriteServiceTest.java
+ D plugins/employee/src/test/java/com/vn9melody/openerp/plugins/employee/service/EmployeeDualModePostgresIntegrationTest.java
+ M plugins/employee/src/test/java/com/vn9melody/openerp/plugins/employee/service/EmployeeGovernanceClientTest.java
+ M plugins/form/plugin.json
+ M plugins/form/pom.xml
+ M plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/resource/FormPublicResource.java
+ D plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/EntityWriteProxyClient.java
+ M plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/FormCatalogService.java
+ M plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/FormDefinitionService.java
+ D plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/FormEntityWriteClient.java
+ M plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/FormFileService.java
+ M plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/FormResponseService.java
+ D plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/FormSqlBuilder.java
+ M plugins/form/src/main/resources/application.properties
+ M plugins/form/src/test/java/com/vn9melody/openerp/plugins/form/FormCrossPluginManifestTest.java
+ D plugins/form/src/test/java/com/vn9melody/openerp/plugins/form/service/FormDualModePostgresIntegrationTest.java
+ D plugins/form/src/test/java/com/vn9melody/openerp/plugins/form/service/FormResponseOutboxTest.java
+ M plugins/in-app-notification/plugin.json
+ M plugins/in-app-notification/pom.xml
+ M plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/dto/NotificationDto.java
+ M plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/dto/NotificationPreferenceDto.java
+ M plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/dto/NotificationSettingsDto.java
+ D plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/model/Notification.java
+ D plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/model/NotificationPreference.java
+ D plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/model/NotificationSettings.java
+ M plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/service/NotificationService.java
+ M plugins/in-app-notification/src/main/resources/application.properties
+ D plugins/in-app-notification/src/test/java/com/vn9melody/openerp/plugins/inappnotification/service/NotificationDualModePostgresIntegrationTest.java
+ M plugins/office-webapp/plugin.json
+ M plugins/office-webapp/pom.xml
+ M plugins/office-webapp/src/main/java/com/vn9melody/openerp/plugins/office/service/OfficeDocumentService.java
+ D plugins/office-webapp/src/main/java/com/vn9melody/openerp/plugins/office/service/OfficeSqlBuilder.java
+ M plugins/office-webapp/src/main/resources/application.properties
+ M plugins/office-webapp/src/test/java/com/vn9melody/openerp/plugins/office/manifest/PluginManifestContractTest.java
+ D plugins/office-webapp/src/test/java/com/vn9melody/openerp/plugins/office/resource/OfficeDocumentResourceGatewayTest.java
+ M plugins/office-webapp/src/test/java/com/vn9melody/openerp/plugins/office/service/OfficeDocumentServicePostgresTest.java
+ D plugins/office-webapp/src/test/java/com/vn9melody/openerp/plugins/office/service/OfficeDualModePostgresIntegrationTest.java
+ M plugins/organization/plugin.json
+ M plugins/organization/pom.xml
+ M plugins/organization/src/main/java/com/vn9melody/openerp/plugins/organization/model/OrgBranch.java
+ M plugins/organization/src/main/java/com/vn9melody/openerp/plugins/organization/model/OrgBranchAccess.java
+ M plugins/organization/src/main/java/com/vn9melody/openerp/plugins/organization/model/OrgDepartment.java
+ M plugins/organization/src/main/java/com/vn9melody/openerp/plugins/organization/model/OrgMembership.java
+ M plugins/organization/src/main/java/com/vn9melody/openerp/plugins/organization/service/OrganizationService.java
+ M plugins/organization/src/main/resources/application.properties
+ D plugins/organization/src/test/java/com/vn9melody/openerp/plugins/organization/service/OrganizationDualModePostgresIntegrationTest.java
+ M plugins/pom.xml
+ D plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/DirectPluginDataAccess.java
+ D plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/GatewayPluginDataAccess.java
+ M plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PageResult.java
+ D plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginDataAccess.java
+ D plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginDataAccessRouter.java
+ D plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginDataBatchStatement.java
+ D plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginDataClient.java
+ D plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginDataGatewayTransport.java
+ M plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginDbClient.java
+ M plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginDbConnectionManager.java
+ M plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginDbErrorCode.java
+ M plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginDbSession.java
+ D plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginQueryDefinition.java
+ D plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginQueryRegistry.java
+ D plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginQueryResult.java
+ D plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginSqlQuery.java
+ D plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/ShadowPluginDataAccess.java
+ M plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/event/PluginEventPublisher.java
+ D plugins/sdk/src/main/proto/plugin_data.proto
+ D plugins/sdk/src/test/java/com/vn9melody/openerp/plugin/sdk/data/PluginDataFacadeTest.java
+ D plugins/sdk/src/test/java/com/vn9melody/openerp/plugin/sdk/data/PluginDualModePostgresIntegrationTest.java
+ M plugins/workflow/plugin.json
+ M plugins/workflow/pom.xml
+ M plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/resource/WorkflowBootstrapCanonicalResource.java
+ M plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/resource/WorkflowBootstrapResource.java
+ D plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/resource/WorkflowEventReceiverResource.java
+ D plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/resource/WorkflowInternalResource.java
+ M plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/resource/WorkflowResource.java
+ M plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/service/WorkflowDefinitionService.java
+ M plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/service/WorkflowEngineService.java
+ D plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/service/WorkflowSqlBuilder.java
+ M plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/service/WorkflowTriggerService.java
+ M plugins/workflow/src/main/resources/application.properties
+ D plugins/workflow/src/test/java/com/vn9melody/openerp/plugins/workflow/service/WorkflowDualModePostgresIntegrationTest.java
+ M src/backend/pom.xml
+ D src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionResource.java
+ M src/backend/src/main/java/com/vn9melody/openerp/core/datasource/ReadQueryExecutor.java
+ M src/backend/src/main/java/com/vn9melody/openerp/core/datasource/ReadWriteRoutingService.java
+ M src/backend/src/main/java/com/vn9melody/openerp/core/registry/EntityRegistryService.java
+ D src/backend/src/main/java/com/vn9melody/openerp/core/registry/RegisterEntity.java
+ M src/backend/src/main/java/com/vn9melody/openerp/core/tenancy/DedicatedTenantDatasourceFactory.java
+ M src/backend/src/main/java/com/vn9melody/openerp/core/tenancy/TenantDatabaseRegistryReader.java
+ M src/backend/src/main/java/com/vn9melody/openerp/core/tenancy/TenantJpaContext.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/cache/TenantCacheIndex.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteHandlerRegistry.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteTargetDispatcher.java
+ D src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/crossplugin/PlatformCrossPluginWriteReplayResource.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/outbox/OutboxEventType.java
+ D src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/resource/InternalCrossPluginWriteResource.java
+ D src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/resource/InternalEntityWriteProxyResource.java
+ D src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/resource/InternalPluginEventResource.java
+ D src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/resource/InternalPluginTenantsResource.java
+ D src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/resource/InternalWorkflowProxyResource.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/resource/PublicDocumentVerifyResource.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/service/PluginEventHubService.java
+ D src/backend/src/main/java/com/vn9melody/openerp/modules/iam/resource/InternalEmployeeGovernanceResource.java
+ D src/backend/src/main/java/com/vn9melody/openerp/modules/iam/resource/InternalTenantAdminsResource.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/notification/resource/InternalNotificationResource.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/data/PluginDataGrpcService.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/data/PluginDescriptorRegistry.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/gateway/PluginDataGatewayClient.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/resource/PlatformPluginAdminResource.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/runtime/PluginInternalCommandPaths.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/service/PluginFanoutService.java
+ M src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/service/PluginRuntimeGatewayService.java
+ D src/backend/src/main/proto/plugin_data.proto
+ M src/backend/src/main/resources/application.properties
+ M src/backend/src/test/java/com/vn9melody/openerp/core/readwrite/ReadWriteRoutingTest.java
+ D src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteInternalResourceTest.java
+ D src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteOpsReplayTest.java
+ M src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteSaasDispatchTest.java
+ D src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginWriteStatusApiTest.java
+ D src/backend/src/test/java/com/vn9melody/openerp/modules/iam/resource/InternalEmployeeGovernanceResourceTest.java
+ M src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/data/PluginDataGatewayTest.java
+ M src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/data/PluginDataProtocolRetiredSwitchTest.java
+ M src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/data/PluginDataProtocolRetirementTest.java
+ M src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/data/PluginProtoContractSyncTest.java
+ M src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/gateway/GatewayStubResource.java
+ M src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/gateway/PluginDataGatewayProxyTest.java
+ M src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/resource/PlatformCatalogRouteTest.java
+ D src/backend/src/test/java/com/vn9melody/openerp/modules/plugin/service/PluginRuntimeGatewayLegacyEntityWriteTest.java
+ M src/frontend/mobile/public/i18n/en.json
+ M src/frontend/mobile/public/i18n/vi.json
+ M src/frontend/shared/enums/index.ts
+ M src/frontend/web/public/i18n/en.json
+ M src/frontend/web/public/i18n/vi.json
+ M src/plugin-gateway/pom.xml
+ M src/plugin-gateway/src/main/java/com/vn9melody/openerp/gateway/grpc/PluginDataGatewayGrpcService.java
+ D src/plugin-gateway/src/main/proto/plugin_data.proto
+ D src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayCompatibilityTest.java
+ M src/plugin-gateway/src/test/java/com/vn9melody/openerp/gateway/PluginDataGatewayGrpcTest.java
+ M src/plugin-gateway/src/test/resources/application.properties
+?? deployments/k8s/overlays/scale21r/
+?? docs/06_user_guides/sprint_21_plugin_db_direct_access_user_guide.md
+?? docs/sprints/sprint_21_plugin_direct_db/01_raw_notes/03_RAW-S21-002_reopen_directive_2026_12_14.md
+?? docs/sprints/sprint_21_plugin_direct_db/02_analysis/02_ANL-S21-002_reopen_scope_analysis.md
+?? docs/sprints/sprint_21_plugin_direct_db/03_benchmarks/02_BENCH-S21-002_entity_repository_scale_benchmarks.md
+?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/10_ADR-S21-004_rework_entity_repository_and_protocol.md
+?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/10_HANDOFF-S21-041_architect_rework.md
+?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/11_DELIVERY-S21-004_architect_rework.md
+?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/12_HANDOFF-S21-042_architect_review_remediation.md
+?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/13_HANDOFF-S21-043_architect_f01_narrow.md
+?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/14_HANDOFF-S21-054_architect_entity_feasibility.md
+?? docs/sprints/sprint_21_plugin_direct_db/05_solutions/15_HANDOFF-S21-056_architect_executor_residual.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-044_dev_refactor10.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-045_dev_task631.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-046_dev_task632.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-047_dev_task633.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-048_dev_tranche_a.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-049_dev_tranche_b.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-050_dev_tranche_c.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-051_dev_task637.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-052_dev_wave2b.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-054_dev_spi_foundation.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-057_dev_tranche_a_panache.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-058_dev_tranche_b_panache.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-059_dev_tranche_c_panache.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-060_dev_task640.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-061_dev_task641.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-062_dev_task644.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-063_dev_task638.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-063b_dev_grep_evidence.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_HANDOFF-S21-064_dev_final_rest.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/00_RESERVATION-S21-reopen-ids.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/REFACTOR-10_sdk_typed_data_facade_and_proto.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-631_core_remove_rest_grpc_kafka.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-632_tenant_schema_resolver_entity_registry.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-633_primary_replica_fail_closed.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-634_entities_tranche_a.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-635_entities_tranche_b.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-636_entities_tranche_c.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-637_scale_out_proof.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-638_guides_sync.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-639_grep_evidence_handoff.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-640_remove_duplicate_protos.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-641_legacy_dispatch_and_event_publisher.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-643_persistence_spi_artifact.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-644_dispatch_transport_wiring.md
+?? docs/sprints/sprint_21_plugin_direct_db/07_items/TASK-645_final_rest_and_proto_test_fixes.md
+?? docs/sprints/sprint_21_plugin_direct_db/08_testing/00_HANDOFF-S21-055_qa_canonical_retest.md
+?? docs/sprints/sprint_21_plugin_direct_db/09_review/05_REV-S21-003_independent_design_recheck.md
+?? docs/sprints/sprint_21_plugin_direct_db/09_review/evidence_reopen/
+?? plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/data/
+?? plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/entity/
+?? plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/repository/
+?? plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/service/AttendanceTypedStatements.java
+?? plugins/attendance/src/main/java/com/vn9melody/openerp/plugins/attendance/tenancy/
+?? plugins/catalog/migrations/V1.2.0__catalog_sync_inbox.down.sql
+?? plugins/catalog/migrations/V1.2.0__catalog_sync_inbox.sql
+?? plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/entity/
+?? plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/repository/
+?? plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/service/CatalogSyncEventConsumer.java
+?? plugins/catalog/src/main/java/com/vn9melody/openerp/plugins/catalog/tenancy/
+?? plugins/catalog/src/test/java/com/vn9melody/openerp/plugins/catalog/gateway/CatalogPanachePostgresTest.java
+?? plugins/catalog/src/test/resources/
+?? plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/data/
+?? plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/entity/
+?? plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/repository/
+?? plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/service/DocumentTemplateTypedStatements.java
+?? plugins/document-template/src/main/java/com/vn9melody/openerp/plugins/doctpl/tenancy/
+?? plugins/document-template/src/test/java/com/vn9melody/openerp/plugins/doctpl/service/DocumentTemplateDirectAccessParityPostgresTest.java
+?? plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/entity/
+?? plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/grpc/
+?? plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/repository/
+?? plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/service/EmployeeGrpcSupport.java
+?? plugins/employee/src/main/java/com/vn9melody/openerp/plugins/employee/tenancy/
+?? plugins/employee/src/main/resources/META-INF/microprofile-config.properties
+?? plugins/employee/src/test/java/com/vn9melody/openerp/plugins/employee/repository/
+?? plugins/employee/src/test/resources/
+?? plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/entity/
+?? plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/repository/
+?? plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/service/FormCrossPluginWriteClient.java
+?? plugins/form/src/main/java/com/vn9melody/openerp/plugins/form/tenancy/
+?? plugins/form/src/main/resources/META-INF/microprofile-config.properties
+?? plugins/form/src/test/java/com/vn9melody/openerp/plugins/form/repository/
+?? plugins/form/src/test/resources/
+?? plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/entity/
+?? plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/repository/
+?? plugins/in-app-notification/src/main/java/com/vn9melody/openerp/plugins/inappnotification/tenancy/
+?? plugins/in-app-notification/src/test/java/com/vn9melody/openerp/plugins/inappnotification/service/NotificationPanachePostgresTest.java
+?? plugins/in-app-notification/src/test/resources/
+?? plugins/office-webapp/src/main/java/com/vn9melody/openerp/plugins/office/data/
+?? plugins/office-webapp/src/main/java/com/vn9melody/openerp/plugins/office/entity/
+?? plugins/office-webapp/src/main/java/com/vn9melody/openerp/plugins/office/repository/
+?? plugins/office-webapp/src/main/java/com/vn9melody/openerp/plugins/office/service/OfficeTypedStatements.java
+?? plugins/office-webapp/src/main/java/com/vn9melody/openerp/plugins/office/tenancy/
+?? plugins/office-webapp/src/test/resources/
+?? plugins/organization/src/main/java/com/vn9melody/openerp/plugins/organization/entity/
+?? plugins/organization/src/main/java/com/vn9melody/openerp/plugins/organization/repository/
+?? plugins/organization/src/main/java/com/vn9melody/openerp/plugins/organization/tenancy/
+?? plugins/organization/src/test/java/com/vn9melody/openerp/plugins/organization/service/OrganizationPanachePostgresTest.java
+?? plugins/organization/src/test/resources/
+?? plugins/persistence-spi/
+?? plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginEntity.java
+?? plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginRepository.java
+?? plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/PluginRepositoryRegistry.java
+?? plugins/sdk/src/main/java/com/vn9melody/openerp/plugin/sdk/data/TypedQuery.java
+?? plugins/sdk/src/main/proto/cross_plugin_v1.proto
+?? plugins/sdk/src/test/java/com/vn9melody/openerp/plugin/sdk/data/CrossPluginProtoContractTest.java
+?? plugins/sdk/src/test/java/com/vn9melody/openerp/plugin/sdk/data/PluginDbTypedFacadePostgresIntegrationTest.java
+?? plugins/sdk/src/test/java/com/vn9melody/openerp/plugin/sdk/data/PluginRepositoryRegistryTest.java
+?? plugins/sdk/src/test/java/com/vn9melody/openerp/plugin/sdk/event/
+?? plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/entity/
+?? plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/grpc/
+?? plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/repository/
+?? plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/service/WorkflowOpsService.java
+?? plugins/workflow/src/main/java/com/vn9melody/openerp/plugins/workflow/tenancy/
+?? plugins/workflow/src/main/resources/META-INF/microprofile-config.properties
+?? plugins/workflow/src/test/java/com/vn9melody/openerp/plugins/workflow/repository/
+?? plugins/workflow/src/test/resources/
+?? scripts/qa/s21/s21_grep_evidence.sh
+?? scripts/scale/
+?? src/backend/src/main/java/com/vn9melody/openerp/core/context/ScopeProjectionGrpcAdapter.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/datasource/ReplicaLagProbe.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/datasource/ReplicaLagSample.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/datasource/ReplicaLagSampleStore.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/datasource/RoutingDecision.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/enums/PluginDbReadFailureCode.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/observability/DbReadRouteDecisionAuditor.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/registry/TenantSchemaRegistryValidator.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/tenancy/AbstractPuSchemaConnectionResolver.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/tenancy/AbstractPuSchemaTenantResolver.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/tenancy/TenantSchemaConnectionProvider.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/tenancy/TenantSchemaConnectionResolver.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/tenancy/TenantSchemaResolver.java
+?? src/backend/src/main/java/com/vn9melody/openerp/core/tenancy/TenantSchemaTenantResolver.java
+?? src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/cache/TenantCacheRedisBridge.java
+?? src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/grpc/
+?? src/backend/src/main/java/com/vn9melody/openerp/modules/iam/grpc/
+?? src/backend/src/test/java/com/vn9melody/openerp/core/readwrite/ReplicaFailClosedRoutingTest.java
+?? src/backend/src/test/java/com/vn9melody/openerp/core/readwrite/ReplicaLagProbeIntegrationTest.java
+?? src/backend/src/test/java/com/vn9melody/openerp/core/tenancy/ScaleOutTwoTenantInterleaveTest.java
+?? src/backend/src/test/java/com/vn9melody/openerp/core/tenancy/TenantSchemaResolverIsolationTest.java
+?? src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginCommandGrpcAdapterTest.java
+?? src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/crossplugin/CrossPluginGrpcDualModeGuardTest.java
+?? src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/grpc/
+?? src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/resource/
+?? src/backend/src/test/java/com/vn9melody/openerp/modules/eventhub/service/
+?? src/backend/src/test/java/com/vn9melody/openerp/modules/notification/
+?? src/frontend/shared/enums/plugin-db-read-failure-code.enum.ts

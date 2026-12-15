@@ -1,0 +1,43 @@
+ERROR:  permission denied for table core_user_scope
+ERROR:  permission denied for schema core_meta
+LINE 1: SELECT count(*) FROM core_meta.plugin_db_role_binding;
+                             ^
+ERROR:  permission denied for schema core_meta
+LINE 1: SELECT count(*) FROM core_meta.plugin_db_credential;
+                             ^
+ERROR:  permission denied for table tenant_plugins
+ERROR:  permission denied for schema tenant_b2b2b2b_employee
+LINE 1: SELECT count(*) FROM tenant_b2b2b2b_employee.plg_employee_pr...
+                             ^
+ERROR:  permission denied for schema tenant_a1a1a1a_attendance
+LINE 1: SELECT count(*) FROM tenant_a1a1a1a_attendance.plg_attendanc...
+                             ^
+ERROR:  permission denied for view api_employee_identity_v
+ERROR:  permission denied for schema tenant_b2b2b2b_employee
+LINE 1: SELECT count(*) FROM tenant_b2b2b2b_employee.api_employee_id...
+                             ^
+ERROR:  permission denied for schema tenant_a1a1a1a_employee
+LINE 1: CREATE TABLE tenant_a1a1a1a_employee.hack (id int);
+                     ^
+ERROR:  must be owner of table plg_employee_profiles
+ERROR:  must be owner of table plg_employee_profiles
+ERROR:  permission denied for table plg_employee_profiles
+ERROR:  permission denied for schema tenant_b2b2b2b_employee
+LINE 1: INSERT INTO tenant_b2b2b2b_employee.plg_employee_profiles
+                    ^
+ERROR:  permission denied to set role "tenant_b2b2b2b_reader"
+ERROR:  permission denied to set role "s21r_control"
+ERROR:  permission denied to set session authorization "tenant_b2b2b2b_reader"
+ERROR:  permission denied to create role
+DETAIL:  Only roles with the CREATEROLE attribute may create roles.
+ERROR:  permission denied for database s21_review_db
+CREATE TABLE
+SET
+ reader_core_read_rows 
+-----------------------
+                     2
+(1 row)
+
+RESET
+SET
+RESET

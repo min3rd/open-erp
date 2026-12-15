@@ -1,0 +1,550 @@
+===== 0. Reset disposable DB/roles =====
+roles_remaining=0
+db_created=YES
+===== 1. Apply baseline setup (DES-DB 0.5 concretization translated to r4 prefix) =====
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+GRANT ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+CREATE SCHEMA
+CREATE SCHEMA
+REVOKE
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+INSERT 0 3
+INSERT 0 2
+INSERT 0 2
+CREATE TABLE
+INSERT 0 5
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER SCHEMA
+ALTER SCHEMA
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER SEQUENCE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE VIEW
+ALTER VIEW
+REVOKE
+GRANT
+CREATE VIEW
+ALTER VIEW
+REVOKE
+GRANT
+CREATE VIEW
+ALTER VIEW
+REVOKE
+GRANT
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+INSERT 0 4
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+BEGIN
+SET
+SET
+SET
+GRANT
+GRANT
+RESET
+SET
+SET
+CREATE VIEW
+RESET
+SET
+SET
+REVOKE
+GRANT
+RESET
+SET
+SET
+GRANT
+RESET
+SET
+INSERT 0 1
+RESET
+COMMIT
+BEGIN
+SET
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+CREATE ROLE
+GRANT ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+CREATE ROLE
+GRANT ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+RESET
+COMMIT
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+INSERT 0 4
+BEGIN
+SET
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+RESET
+COMMIT
+INSERT 0 4
+GRANT ROLE
+INSERT 0 1
+INSERT 0 2
+INSERT 0 12
+setup_rc=0
+===== 2. Run M-07 proof-gate matrix =====
+
+===== 0. Artifact + manifest for valid backups =====
+artifact_sha256=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7 size=4096 manifest_sha256=bfb4b061e26619f00755aa7ca5676b67900344e06fc5a158336109f108d50082
+UPDATE 11
+valid_rows_bound=11
+NOTICE:  schema "tenant_a1a1a1a_gate" already exists, skipping
+NOTICE:  relation "plg_gate" already exists, skipping
+gate_schema_reset=1
+
+===== 1. M07-01 fake VERIFIED row + 64-hex checksum + nonexistent key/location =====
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000002 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-missing location=file:///tmp/s21r4_store/does-not-exist.dump size=1048576 sha=ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+VERIFIER_FAIL reason=artifact_missing path=/tmp/s21r4_store/does-not-exist.dump
+fake_verifier_rc=1 (non-zero expected)
+fake_attestations=0
+-- gate with never-issued token:
+ERROR:  PLUGIN_DB_BACKUP_PROOF_TOKEN_REQUIRED
+DETAIL:  operation=DROP_SCHEMA tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=attendance_fake schema=tenant_a1a1a1a_attendance
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 27 at RAISE
+gate_fake_result=TOKEN_REQUIRED
+-- denial audit rows: 1
+-- DDL blocked by fake proof: run gate + DROP SCHEMA gate in one transaction:
+ERROR:  PLUGIN_DB_BACKUP_PROOF_TOKEN_REQUIRED
+DETAIL:  operation=DROP_SCHEMA tenant=a1a1a1a1-1111-4111-8111-a1a1a1a1a1a1 plugin=attendance_fake schema=tenant_a1a1a1a_attendance
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 27 at RAISE
+fake_ddl_rc=3 (non-zero expected)
+gate_schema_still_exists=1
+-- verifier checksum failure (valid artifact/size, wrong checksum):
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000003 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-attendance-v1 location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=deadbeef
+VERIFIER_FAIL reason=checksum_mismatch expected=deadbeef actual=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+verifier_checksum_fail_rc=1 (non-zero expected)
+-- verifier key failure (valid artifact, nonexistent key):
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000006 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-missing location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+VERIFIER_FAIL reason=key_not_found key_id=s21r4-key-missing
+verifier_key_fail_rc=1 (non-zero expected)
+
+===== 2. M07-10 valid token -> attestation -> gate -> DDL pass; M07-03 reused =====
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000010 status=VERIFIED schema=tenant_a1a1a1a_gate key_id=s21r4-key-gate-v1 location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+ATTESTATION_ISSUED backup=b3000000-0000-4000-8000-000000000010 operation=DROP_SCHEMA token_hash=66a190580558d56cb4fe8dbbfc875ee8d724049f726ea3ce493b7733376105ae
+valid_verifier_rc=0 token_present=YES
+-- valid token + DDL in one transaction (gate as migrator; DDL as gate owner):
+b3000000-0000-4000-8000-000000000010
+NOTICE:  drop cascades to table tenant_a1a1a1a_gate.plg_gate
+valid_gate_ddl_rc=0 (0 expected)
+gate_schema_after_valid=0
+token_consumed=1
+-- reuse same token:
+ERROR:  PLUGIN_DB_BACKUP_PROOF_TOKEN_CONSUMED
+DETAIL:  attestation_id=38347151-b6ee-40fe-b9b2-9a917710e2b5
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 33 at RAISE
+gate_reuse_result=TOKEN_CONSUMED
+
+===== 3. M07-02 expired token =====
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000009 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-attendance-v1 location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+ATTESTATION_ISSUED backup=b3000000-0000-4000-8000-000000000009 operation=DROP_SCHEMA token_hash=366d411c8b7a757d5c80753777f5f913a3a72048041ec2e038092ea74562663a
+ERROR:  PLUGIN_DB_BACKUP_PROOF_TOKEN_EXPIRED
+DETAIL:  attestation_id=3e90e7e0-b22f-4532-b30e-2ebec64fafa3 expires_at=2026-12-08 10:55:11.864767+00
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 37 at RAISE
+gate_expired_result=TOKEN_EXPIRED
+
+===== 4. M07-04 wrong tenant / plugin / schema / operation =====
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000001 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-attendance-v1 location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+ATTESTATION_ISSUED backup=b3000000-0000-4000-8000-000000000001 operation=DROP_SCHEMA token_hash=73d843c52c6e44205e6a224e4142dc3b1253c843bb5d3f55422a9ba2948f7586
+wrong_tenant: ERROR:  PLUGIN_DB_BACKUP_PROOF_TOKEN_MISMATCH
+DETAIL:  attestation_id=c3c7cfc0-a7e2-444f-9141-732f04c82edd
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 45 at RAISE
+gate_wrong_tenant_result=TOKEN_MISMATCH
+wrong_plugin: ERROR:  PLUGIN_DB_BACKUP_PROOF_TOKEN_MISMATCH
+DETAIL:  attestation_id=c3c7cfc0-a7e2-444f-9141-732f04c82edd
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 45 at RAISE
+gate_wrong_plugin_result=TOKEN_MISMATCH
+wrong_schema: ERROR:  PLUGIN_DB_BACKUP_PROOF_TOKEN_MISMATCH
+DETAIL:  attestation_id=c3c7cfc0-a7e2-444f-9141-732f04c82edd
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 45 at RAISE
+gate_wrong_schema_result=TOKEN_MISMATCH
+wrong_operation: ERROR:  PLUGIN_DB_BACKUP_PROOF_TOKEN_MISMATCH
+DETAIL:  attestation_id=c3c7cfc0-a7e2-444f-9141-732f04c82edd
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 45 at RAISE
+gate_wrong_operation_result=TOKEN_MISMATCH
+-- valid scope consumes token:
+b3000000-0000-4000-8000-000000000001
+
+===== 5. M07-05 metadata mutation after token -> CHECKSUM_MISMATCH =====
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000003 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-attendance-v1 location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+ATTESTATION_ISSUED backup=b3000000-0000-4000-8000-000000000003 operation=DROP_SCHEMA token_hash=4955888c2ff62f2e6a4d5db07b88bb1c19071db99ed4b6a9c4286da13d521a91
+mutation_field=artifact_sha256: ERROR:  PLUGIN_DB_BACKUP_PROOF_CHECKSUM_MISMATCH
+DETAIL:  backup_id=b3000000-0000-4000-8000-000000000003
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 68 at RAISE
+gate_mutation_artifact_sha256_result=CHECKSUM_MISMATCH
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000004 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-attendance-v1 location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+ATTESTATION_ISSUED backup=b3000000-0000-4000-8000-000000000004 operation=DROP_SCHEMA token_hash=0f0d900558a0151a4a456c32fef9253de353d7e8eada661ef91f3fc7bef4bc14
+mutation_field=artifact_size_bytes: ERROR:  PLUGIN_DB_BACKUP_PROOF_CHECKSUM_MISMATCH
+DETAIL:  backup_id=b3000000-0000-4000-8000-000000000004
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 68 at RAISE
+gate_mutation_artifact_size_bytes_result=CHECKSUM_MISMATCH
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000005 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-attendance-v1 location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+ATTESTATION_ISSUED backup=b3000000-0000-4000-8000-000000000005 operation=DROP_SCHEMA token_hash=8b59eeed6ad363daf27b30831d88ee58f01ab8276f24fd3ce5467c6bffacc658
+mutation_field=location_uri: ERROR:  PLUGIN_DB_BACKUP_PROOF_CHECKSUM_MISMATCH
+DETAIL:  backup_id=b3000000-0000-4000-8000-000000000005
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 68 at RAISE
+gate_mutation_location_uri_result=CHECKSUM_MISMATCH
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000006 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-attendance-v1 location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+ATTESTATION_ISSUED backup=b3000000-0000-4000-8000-000000000006 operation=DROP_SCHEMA token_hash=b3dce30effefb5fb42702b00b41ee11ab2bed4c8d8138c54f42d2b8b0097b90b
+mutation_field=key_id: ERROR:  PLUGIN_DB_BACKUP_PROOF_CHECKSUM_MISMATCH
+DETAIL:  backup_id=b3000000-0000-4000-8000-000000000006
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 68 at RAISE
+gate_mutation_key_id_result=CHECKSUM_MISMATCH
+
+===== 6. M07-06 key revoke after token -> UNVERIFIABLE =====
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000007 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-attendance-v1 location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+ATTESTATION_ISSUED backup=b3000000-0000-4000-8000-000000000007 operation=DROP_SCHEMA token_hash=fa8394a142892b936c937e695b9203830142bf07c1503e68bc17276c28f027d4
+ERROR:  PLUGIN_DB_BACKUP_PROOF_UNVERIFIABLE
+DETAIL:  backup_id=b3000000-0000-4000-8000-000000000007 key_id=s21r4-key-attendance-v1 not_active
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 85 at RAISE
+gate_key_revoke_result=UNVERIFIABLE
+key_restored_active=1
+
+===== 7. M07-07 schema fingerprint change after token -> MISMATCH =====
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000008 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-attendance-v1 location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+ATTESTATION_ISSUED backup=b3000000-0000-4000-8000-000000000008 operation=DROP_SCHEMA token_hash=00964c9e03389aead7e4c62cfeea46e2006a24eba2489ae9d92fe77a7654d8bb
+fingerprint_before=503a6f56e0162cefc30cdf4efb4b722d7b56fadb51bc2b898c55c3639bb4dfe9 fingerprint_after_alter=9a7af50b9cd476bd79f39f9a35fb9754d5a894de14dceff14a146e2194eb966c changed=YES
+ERROR:  PLUGIN_DB_BACKUP_PROOF_MISMATCH
+DETAIL:  backup_id=b3000000-0000-4000-8000-000000000008
+CONTEXT:  PL/pgSQL function op_assert_backup_proof(uuid,text,text,text,text) line 104 at RAISE
+gate_fingerprint_result=MISMATCH
+fingerprint_restored_eq_before=YES
+
+===== 8. Stale / retention / artifact deleted after token (residual) =====
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000011 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-attendance-v1 location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+ERROR:  PLUGIN_DB_BACKUP_PROOF_STALE
+DETAIL:  backup_id=b3000000-0000-4000-8000-000000000011
+CONTEXT:  PL/pgSQL function op_issue_backup_proof_attestation(uuid,text,text,text,text,text,timestamp with time zone,integer,text,text) line 50 at RAISE
+VERIFIER_FAIL reason=issue_function_failed output=
+stale_verifier_rc=1 (non-zero expected: issue function STALE)
+VERIFIER_INPUT backup=b3000000-0000-4000-8000-000000000012 status=VERIFIED schema=tenant_a1a1a1a_attendance key_id=s21r4-key-attendance-v1 location=file:///tmp/s21r4_store/artifact.dump size=4096 sha=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+ERROR:  PLUGIN_DB_BACKUP_PROOF_EXPIRED
+DETAIL:  backup_id=b3000000-0000-4000-8000-000000000012
+CONTEXT:  PL/pgSQL function op_issue_backup_proof_attestation(uuid,text,text,text,text,text,timestamp with time zone,integer,text,text) line 54 at RAISE
+VERIFIER_FAIL reason=issue_function_failed output=
+retention_verifier_rc=1 (non-zero expected: issue function EXPIRED)
+gate_after_artifact_deleted: b3000000-0000-4000-8000-000000000001
+gate_artifact_deleted_result=PASS_RESIDUAL_WITHIN_TTL
+
+===== 9. M07-08 plugin role cannot read/write attestation/key or execute gate =====
+ERROR:  permission denied for schema core_meta
+LINE 1: select count(*) from core_meta.plugin_db_backup_attestation;
+                             ^
+plugin_read_attestation_rc=1
+ERROR:  permission denied for schema core_meta
+LINE 1: select count(*) from core_meta.plugin_db_backup_key;
+                             ^
+plugin_read_key_rc=1
+ERROR:  permission denied for schema core_meta
+LINE 1: insert into core_meta.plugin_db_backup_attestation (token_ha...
+                    ^
+plugin_insert_attestation_rc=1
+ERROR:  permission denied for schema core_meta
+LINE 1: select core_meta.op_assert_backup_proof('a1a1a1a1-1111-4111-...
+               ^
+plugin_execute_gate_rc=1
+plugin_attestation_rows_for_tenant=10
+
+===== 10. Audit: attested rows, denial audit, append-only =====
+attested_audit_rows=10
+denied_audit_rows=2
+ERROR:  permission denied for table plugin_db_audit
+audit_update_rc=1
+ERROR:  permission denied for table plugin_db_audit
+audit_delete_rc=1
+
+===== 11. Summary =====
+M07_FAKE_RC=1
+M07_FAKE_DDL_RC=3
+M07_VALID_RC=0
+M07_VALID_DDL_RC=0
+M07_TOKENS_ISSUED=10
+M07_TOKENS_CONSUMED=3
+m07_matrix_rc=0
+===== 3. Summary =====
+SETUP_RC=0
+M07_MATRIX_RC=0

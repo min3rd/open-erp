@@ -2,12 +2,9 @@ package com.vn9melody.openerp.plugins.office.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.PagedData;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataAccessMode;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataAccessRouter;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDbClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
-import com.vn9melody.openerp.plugin.sdk.data.PluginSqlQuery;
+import com.vn9melody.openerp.plugins.office.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.office.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.office.data.TypedStatement;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.office.api.OfficeErrorCode;
 import com.vn9melody.openerp.plugins.office.api.OfficeResponseKey;
@@ -18,7 +15,6 @@ import com.vn9melody.openerp.plugins.office.dto.OfficeDocumentVersionDto;
 import com.vn9melody.openerp.plugins.office.dto.ShareOfficeDocumentRequest;
 import com.vn9melody.openerp.plugins.office.dto.UpdateOfficeDocumentRequest;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 
 import java.io.ByteArrayInputStream;
@@ -61,15 +57,6 @@ public class OfficeDocumentService {
 
     @Inject
     OfficeBlobStore blobStore;
-
-    @Inject
-    Instance<PluginDataAccessRouter> router;
-
-    @Inject
-    Instance<PluginDbClient> dbClient;
-
-    PluginDataAccessRouter directRouterOverride;
-    PluginDbClient directDbClientOverride;
 
     public record StoredContent(byte[] bytes, String fileName, String mimeType, int version, String checksumSha256) {}
 
@@ -455,54 +442,19 @@ public class OfficeDocumentService {
     }
 
     private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, OfficeSqlBuilder.build(queryId, params, context.tenantId()), params);
+        return client.query(queryId, OfficeTypedQueries.build(queryId, params, context.tenantId()), params);
     }
 
     private PluginQueryResult write(String queryId, Map<String, ?> params) {
-        return client.write(queryId, OfficeSqlBuilder.build(queryId, params, context.tenantId()), params);
+        return client.write(queryId, OfficeTypedQueries.build(queryId, params, context.tenantId()), params);
     }
 
+    /** Both statements run through one tenant-bound JTA transaction on the persistence unit. */
     private List<PluginQueryResult> executeAtomicUploadBatch(Map<String, Object> documentParams,
                                                              Map<String, Object> versionParams) {
-        if (isDirectMode()) {
-            PluginDbClient directDb = resolveDbClient();
-            UUID tenantId = context.tenantId();
-            PluginSqlQuery updateSql = OfficeSqlBuilder.build("office.document.update", documentParams, tenantId);
-            PluginSqlQuery versionSql = OfficeSqlBuilder.build("office.version.insert", versionParams, tenantId);
-            return directDb.transaction(session -> {
-                List<Map<String, Object>> updatedRows = session.writeReturningMaps(
-                        updateSql.sql(), updateSql.args().toArray());
-                if (updatedRows.isEmpty()) {
-                    return List.of(new PluginQueryResult(List.of(), 0, 0));
-                }
-                List<Map<String, Object>> versionRows = session.writeReturningMaps(
-                        versionSql.sql(), versionSql.args().toArray());
-                return List.of(
-                        new PluginQueryResult(updatedRows, 0, updatedRows.size()),
-                        new PluginQueryResult(versionRows, 0, versionRows.size()));
-            });
-        }
         return client.executeBatch(List.of(
                 new PluginDataClient.BatchStatement("office.document.update", documentParams),
                 new PluginDataClient.BatchStatement("office.version.insert", versionParams)), null);
-    }
-
-    private boolean isDirectMode() {
-        PluginDataAccessRouter active = directRouterOverride;
-        if (active == null && router != null && !router.isUnsatisfied()) {
-            active = router.get();
-        }
-        return active != null && active.mode() == PluginDataAccessMode.DIRECT;
-    }
-
-    private PluginDbClient resolveDbClient() {
-        if (directDbClientOverride != null) {
-            return directDbClientOverride;
-        }
-        if (dbClient != null && !dbClient.isUnsatisfied()) {
-            return dbClient.get();
-        }
-        throw new IllegalStateException("PluginDbClient is required in DIRECT mode");
     }
 
     private static ApiException versionConflict(int expectedVersion, int currentVersion) {

@@ -1,76 +1,44 @@
 package com.vn9melody.openerp.plugins.employee.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.NotificationCommandServiceGrpc;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.NotifyLevel;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.OnboardingNotifyRequest;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.OnboardingNotifyResult;
+import io.grpc.stub.MetadataUtils;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.time.Instant;
-import java.util.Map;
-import java.util.Optional;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 
-/**
- * Best-effort in-app notification for onboarding invites. Core resolves whether
- * the email belongs to an active tenant user and forwards to the notification
- * plugin; an unavailable channel never blocks creating the invite.
- */
+/** Onboarding notification via canonical gRPC (ADR-S21-004 X10), not REST. */
 @ApplicationScoped
 public class OnboardingNotificationClient {
 
-    private static final Duration TIMEOUT = Duration.ofSeconds(3);
-
-    @ConfigProperty(name = "openerp.core.url")
-    Optional<String> coreUrl;
-
     @Inject
-    ObjectMapper objectMapper;
-
-    @Inject
-    TenantContext tenantContext;
+    EmployeeGrpcSupport transport;
 
     public record Result(boolean notified, String reason) {
     }
 
     public Result notify(String email, String inviteLink, Instant expiresAt) {
-        String base = coreUrl.map(value -> value.replaceAll("/$", "")).orElse("");
-        String token = tenantContext.serviceToken();
-        if (base.isBlank() || token == null || token.isBlank()) {
-            return new Result(false, "CORE_URL_OR_TOKEN_MISSING");
-        }
-        try {
-            Map<String, Object> body = Map.of(
-                "email", email,
-                "invite_link", inviteLink,
-                "expires_at", expiresAt == null ? "" : expiresAt.toString(),
-                "title", "Lời mời hoàn thiện hồ sơ nhân viên",
-                "body", "Bạn được mời hoàn thiện hồ sơ nhân viên. Mở liên kết sau: " + inviteLink
-            );
-            HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(base + "/api/v1/internal/notifications/onboarding-invite"))
-                .timeout(TIMEOUT)
-                .header("X-Plugin-Service-Token", token)
-                .header("Content-Type", "application/json")
-                .header("Accept", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofByteArray(objectMapper.writeValueAsBytes(body)))
-                .build();
-            HttpResponse<String> response = HttpClient.newBuilder()
-                .connectTimeout(TIMEOUT)
-                .build()
-                .send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) {
-                return new Result(false, "HTTP_" + response.statusCode());
-            }
-            JsonNode data = objectMapper.readTree(response.body()).path("data");
-            return new Result(data.path("notified").asBoolean(false),
-                data.path("reason").isMissingNode() ? null : data.path("reason").asText(null));
-        } catch (Exception e) {
+        OnboardingNotifyResult result = transport.call(
+                channel -> NotificationCommandServiceGrpc.newBlockingStub(channel)
+                        .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(
+                                transport.metadata()))
+                        .withDeadlineAfter(Math.max(1, transport.deadlineSeconds),
+                                java.util.concurrent.TimeUnit.SECONDS),
+                stub -> stub.notifyOnboarding(OnboardingNotifyRequest.newBuilder()
+                        .setRecipientEmail(email == null ? "" : email)
+                        .setInviteLink(inviteLink == null ? "" : inviteLink)
+                        .setTitle("onboarding.invite.title")
+                        .setBody("onboarding.invite.body")
+                        .setExpiresAt(expiresAt == null ? "" : expiresAt.toString())
+                        .setLevel(NotifyLevel.INFO)
+                        .build()));
+        if (result == null) {
             return new Result(false, "NOTIFICATION_UNAVAILABLE");
         }
+        return new Result(result.getNotified(),
+                result.getReason() == null || result.getReason().isBlank()
+                        ? null : result.getReason());
     }
 }

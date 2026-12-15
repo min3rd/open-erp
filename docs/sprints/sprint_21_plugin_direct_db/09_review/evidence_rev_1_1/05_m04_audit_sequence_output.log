@@ -1,0 +1,49 @@
+=== M-04a: sequence privileges ===
+t|t|t|t
+=== M-04b: app INSERT ... RETURNING id (expected success) ===
+BEGIN
+SET
+ id | action |   actor   
+----+--------+-----------
+  2 | ISSUE  | s21r2_app
+(1 row)
+
+INSERT 0 1
+COMMIT
+exit=0
+=== M-04c: migrator INSERT ... RETURNING id (expected success, via provisioner) ===
+BEGIN
+SET
+ id |       action        |     actor      
+----+---------------------+----------------
+  3 | MIGRATION_ROLE_USED | s21r2_migrator
+(1 row)
+
+INSERT 0 1
+COMMIT
+exit=0
+=== M-04d: app UPDATE audit (expected permission denied) ===
+BEGIN
+SET
+ERROR:  permission denied for table plugin_db_audit
+ROLLBACK
+exit=0
+=== M-04e: app DELETE audit (expected permission denied) ===
+BEGIN
+SET
+ERROR:  permission denied for table plugin_db_audit
+ROLLBACK
+exit=0
+=== M-04f: migrator UPDATE/DELETE audit (expected permission denied) ===
+BEGIN
+SET
+ERROR:  permission denied for table plugin_db_audit
+ROLLBACK
+BEGIN
+SET
+ERROR:  permission denied for table plugin_db_audit
+ROLLBACK
+exit=0
+=== M-04g: append-only check (rows still present, no tamper) ===
+ISSUE|s21r2_app|1
+MIGRATION_ROLE_USED|s21r2_migrator|1

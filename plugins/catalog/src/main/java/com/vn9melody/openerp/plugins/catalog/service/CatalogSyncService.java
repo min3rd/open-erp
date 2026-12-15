@@ -1,5 +1,7 @@
 package com.vn9melody.openerp.plugins.catalog.service;
 
+import com.vn9melody.openerp.plugins.catalog.repository.CatalogBatchStatement;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -247,7 +249,7 @@ public class CatalogSyncService {
             params.put("system_relation_id", systemRelation.id);
             params.put("created_at", Instant.now());
             params.put("updated_at", Instant.now());
-            gateway.batch(List.of(new com.vn9melody.openerp.plugin.sdk.data.PluginDataClient.BatchStatement(
+            gateway.batch(List.of(new CatalogBatchStatement(
                     "catalog.type.relation.insert", params)));
             applied++;
         }

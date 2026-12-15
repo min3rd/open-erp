@@ -1,0 +1,125 @@
+2026-12-14 21:38:38,211 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 21:38:38,256 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 21:38:38,546 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 21:38:38,576 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 21:38:38,579 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 21:38:38,589 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 21:38:38,589 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 21:38:38,605 WARNING [org.jun.pla.lau.cor.LauncherConfigurationParameters] (main) Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+2026-12-14 21:38:47,304 WARN  [io.qua.arc.dep.SplitPackageProcessor] (build-27) Detected a split package usage which is considered a bad practice and should be avoided. Following packages were detected in multiple archives: 
+- "com.vn9melody.openerp.core.registry" found in [com.vn9melody.openerp.plugins:plugin-persistence-spi:1.0.0, com.vn9melody.openerp:openerp-backend:1.0.0-SNAPSHOT]
+2026-12-14 21:38:47,823 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-25) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.eventhub.resource.PublicDocumentVerifyGrpcTest$1, com.vn9melody.openerp.modules.notification.resource.InternalNotificationGrpcTest$1, com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 21:39:02,203 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 21:39:02,627 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 21:39:02,628 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 21:39:02,721 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 1 tenant(s)
+2026-12-14 21:39:02,811 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 21:39:03,731 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-14 21:39:03,768 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 21:39:03,826 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 21:39:03,829 INFO  [com.vn9.ope.cor.dat.ReplicaLagProbe] (main) Replica lag probe disabled; router will fail closed when no fresh sample exists
+2026-12-14 21:39:03,913 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 21:39:03,914 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 21:39:04,055 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 21:39:04,058 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 21:39:04,064 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+WARNING: A Java agent has been loaded dynamically (C:\Users\Minh\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.15\byte-buddy-agent-1.14.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-14 21:39:11,591 WARN  [io.qua.arc.dep.SplitPackageProcessor] (build-24) Detected a split package usage which is considered a bad practice and should be avoided. Following packages were detected in multiple archives: 
+- "com.vn9melody.openerp.core.registry" found in [com.vn9melody.openerp.plugins:plugin-persistence-spi:1.0.0, com.vn9melody.openerp:openerp-backend:1.0.0-SNAPSHOT]
+2026-12-14 21:39:11,883 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-27) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.eventhub.resource.PublicDocumentVerifyGrpcTest$1, com.vn9melody.openerp.modules.notification.resource.InternalNotificationGrpcTest$1, com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 21:39:22,744 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 21:39:22,971 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 21:39:22,972 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 21:39:23,146 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 21:39:23,146 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 21:39:23,939 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-14 21:39:24,011 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 21:39:24,011 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 21:39:24,016 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-14 21:39:24,077 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 21:39:24,089 INFO  [com.vn9.ope.cor.dat.ReplicaLagProbe] (main) Replica lag probe disabled; router will fail closed when no fresh sample exists
+2026-12-14 21:39:24,089 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 21:39:24,126 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 1 tenant(s)
+2026-12-14 21:39:24,157 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 21:39:24,891 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+2026-12-14 21:39:25,515 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutService] (main) Cross-plugin write ack timeout settled event_id=f2420020-369a-46cd-8888-53f0f2c164c9 target=s21write code=CROSS_PLUGIN_WRITE_ACK_TIMEOUT
+2026-12-14 21:39:26,048 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutService] (main) Cross-plugin write ack timeout settled event_id=adc17805-94d7-4f3a-84bd-02f81c70eefc target=s21write code=CROSS_PLUGIN_WRITE_OUTBOX_DLQ
+2026-12-14 21:39:26,402 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutService] (main) Cross-plugin write ack timeout settled event_id=9dc327a9-0a04-4852-a663-b6023b5fb33f target=s21write code=CROSS_PLUGIN_WRITE_ACK_TIMEOUT
+2026-12-14 21:39:26,452 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutService] (main) Cross-plugin write ack timeout settled event_id=c0cdca39-830a-4d81-aac6-03440cfa8086 target=s21write code=CROSS_PLUGIN_WRITE_ACK_TIMEOUT
+2026-12-14 21:39:32,777 WARN  [io.qua.arc.dep.SplitPackageProcessor] (build-19) Detected a split package usage which is considered a bad practice and should be avoided. Following packages were detected in multiple archives: 
+- "com.vn9melody.openerp.core.registry" found in [com.vn9melody.openerp.plugins:plugin-persistence-spi:1.0.0, com.vn9melody.openerp:openerp-backend:1.0.0-SNAPSHOT]
+2026-12-14 21:39:33,048 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-21) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.eventhub.resource.PublicDocumentVerifyGrpcTest$1, com.vn9melody.openerp.modules.notification.resource.InternalNotificationGrpcTest$1, com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 21:39:43,550 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 21:39:43,647 INFO  [com.vn9.ope.cor.dat.ReplicaLagProbe] (main) Replica lag probe disabled; router will fail closed when no fresh sample exists
+2026-12-14 21:39:43,683 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 21:39:43,795 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 21:39:44,053 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 21:39:44,119 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 21:39:44,119 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 21:39:44,197 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 21:39:45,008 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-14 21:39:45,032 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 21:39:45,048 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 21:39:45,050 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 21:39:45,050 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-14 21:39:45,109 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 21:39:45,660 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+2026-12-14 21:39:52,829 WARN  [io.qua.arc.dep.SplitPackageProcessor] (build-45) Detected a split package usage which is considered a bad practice and should be avoided. Following packages were detected in multiple archives: 
+- "com.vn9melody.openerp.core.registry" found in [com.vn9melody.openerp.plugins:plugin-persistence-spi:1.0.0, com.vn9melody.openerp:openerp-backend:1.0.0-SNAPSHOT]
+2026-12-14 21:39:53,099 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-42) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.eventhub.resource.PublicDocumentVerifyGrpcTest$1, com.vn9melody.openerp.modules.notification.resource.InternalNotificationGrpcTest$1, com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 21:40:03,187 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 21:40:03,287 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 21:40:03,293 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 21:40:03,404 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 21:40:03,602 INFO  [com.vn9.ope.cor.dat.ReplicaLagProbe] (main) Replica lag probe disabled; router will fail closed when no fresh sample exists
+2026-12-14 21:40:03,607 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 21:40:03,734 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-14 21:40:04,500 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-14 21:40:04,573 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 21:40:04,574 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 21:40:04,660 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 21:40:04,665 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 21:40:04,722 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 21:40:04,766 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 21:40:05,141 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+2026-12-14 21:40:05,553 ERROR [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write moved to DLQ event_id=77e8d3df-63d8-4fc2-81a9-ac3ed31aa20e target=s21write code=CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE dlq_published=true
+2026-12-14 21:40:05,930 WARN  [com.vn9.ope.mod.eve.cro.CrossPluginWriteConsumerService] (main) Cross-plugin write retry scheduled event_id=c09ae6ca-335c-4310-a352-b5bdfc8f4517 target=s21write attempts=1 code=CROSS_PLUGIN_WRITE_TARGET_UNAVAILABLE
+2026-12-14 21:40:12,346 WARN  [io.qua.arc.dep.SplitPackageProcessor] (build-57) Detected a split package usage which is considered a bad practice and should be avoided. Following packages were detected in multiple archives: 
+- "com.vn9melody.openerp.core.registry" found in [com.vn9melody.openerp.plugins:plugin-persistence-spi:1.0.0, com.vn9melody.openerp:openerp-backend:1.0.0-SNAPSHOT]
+2026-12-14 21:40:12,612 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-61) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.eventhub.resource.PublicDocumentVerifyGrpcTest$1, com.vn9melody.openerp.modules.notification.resource.InternalNotificationGrpcTest$1, com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 21:40:22,667 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 21:40:22,822 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 21:40:22,828 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 21:40:22,901 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 21:40:22,901 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 21:40:22,934 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 21:40:23,207 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 21:40:24,061 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-14 21:40:24,089 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 21:40:24,089 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 21:40:24,104 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 21:40:24,104 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay timer registered (interval=3600s)
+2026-12-14 21:40:24,104 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 21:40:24,231 INFO  [com.vn9.ope.cor.dat.ReplicaLagProbe] (main) Replica lag probe disabled; router will fail closed when no fresh sample exists
+2026-12-14 21:40:24,636 INFO  [com.vn9.ope.mod.plu.dat.PluginDescriptorRegistry] (main) Plugin data descriptors: loaded 0 queries for s21write@1.0.0
+2026-12-14 21:40:32,554 WARN  [io.qua.arc.dep.SplitPackageProcessor] (build-30) Detected a split package usage which is considered a bad practice and should be avoided. Following packages were detected in multiple archives: 
+- "com.vn9melody.openerp.core.registry" found in [com.vn9melody.openerp.plugins:plugin-persistence-spi:1.0.0, com.vn9melody.openerp:openerp-backend:1.0.0-SNAPSHOT]
+2026-12-14 21:40:32,855 WARN  [io.qua.grp.dep.GrpcServerProcessor] (build-4) At least one unused gRPC interceptor found: com.vn9melody.openerp.modules.eventhub.resource.PublicDocumentVerifyGrpcTest$1, com.vn9melody.openerp.modules.notification.resource.InternalNotificationGrpcTest$1, com.vn9melody.openerp.modules.plugin.gateway.GatewayStubResource$TokenCapture. If there are meant to be used globally, annotate them with @GlobalInterceptor.
+2026-12-14 21:40:43,709 WARN  [io.qua.grp.run.GrpcServerRecorder] (main) Using legacy gRPC support, with separate new HTTP server instance. Switch to single HTTP server instance usage with quarkus.grpc.server.use-separate-server=false property
+2026-12-14 21:40:43,845 INFO  [com.vn9.ope.cor.dat.ReplicaLagProbe] (main) Replica lag probe disabled; router will fail closed when no fresh sample exists
+2026-12-14 21:40:43,845 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteAckTimeoutJob] (main) Cross-plugin write ack-timeout job disabled
+2026-12-14 21:40:43,856 INFO  [com.vn9.ope.mod.eve.out.OutboxRelayJob] (main) Outbox relay disabled (openerp.outbox.enabled=false)
+2026-12-14 21:40:43,859 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-14 21:40:43,859 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteRetryJob] (main) Cross-plugin write retry job disabled
+2026-12-14 21:40:43,905 INFO  [com.vn9.ope.cor.sec.PermissionInvalidationService] (vert.x-eventloop-thread-0) Permission invalidation subscriber ready on channel openerp.iam.permission-invalidations
+2026-12-14 21:40:44,743 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: catalog@1.0.0 applied 0 migration(s) to tenant_00000000_catalog
+2026-12-14 21:40:44,847 WARN  [com.vn9.ope.mod.plu.dat.PluginSchemaBootstrap] (main) Plugin schema bootstrap skipped attendance/00000000-0000-0000-0000-000000000001: unmanaged schema public
+2026-12-14 21:40:44,914 INFO  [com.vn9.ope.mod.pla.ser.PlatformBootstrapService] (main) Platform bootstrap: no emails configured, skipping
+2026-12-14 21:40:45,153 INFO  [com.vn9.ope.mod.plu.db.cre.PluginDbCredentialExpirationJob] (main) Plugin DB credential expiration job disabled
+2026-12-14 21:40:45,153 INFO  [com.vn9.ope.mod.eve.cro.CrossPluginWriteKafkaConsumerJob] (main) Cross-plugin write Kafka consumer disabled
+2026-12-14 21:40:45,195 INFO  [com.vn9.ope.mod.iam.ser.RoleDataPolicyProvisioningService] (main) Role data-policy defaults ensured for 3 tenant(s)
+2026-12-14 21:40:45,241 INFO  [com.vn9.ope.mod.eve.ser.CacheInvalidationService] (vert.x-eventloop-thread-0) Cache invalidation subscriber ready on channel openerp:cache-invalidate
+2026-12-14 21:40:46,003 WARN  [com.vn9.ope.mod.eve.grp.GrpcDispatchTransport] (main) Cross-plugin gRPC dispatch unavailable target=s21write status=UNAVAILABLE: UNAVAILABLE: test target down

@@ -12,14 +12,21 @@ import java.util.function.Supplier;
 
 /**
  * Binds the tenant identity used by Hibernate multi-tenancy DATABASE routing
- * (ADR-S19-005 / FEAT-56).
+ * (ADR-S19-005 / FEAT-56, reopened by ADR-S21-004 §8.2.1 / DES-ARCH §19.2).
  *
- * <p>Quarkus resolves the current tenant identifier only while a CDI request
- * context is active (see {@code HibernateCurrentTenantIdentifierResolver}).
- * HTTP requests already have that context because the tenant GUC filter sets
- * {@link TenantRequestContext}. Background jobs and integration tests often do
- * not, so {@link #withTenant(UUID, Supplier)} activates a request context,
- * binds the tenant and restores the previous state afterwards.</p>
+ * <p><strong>Scale-out invariant (V-S21-89):</strong> the <em>only</em> tenant
+ * source on the business path is the CDI {@link TenantRequestContext}
+ * ({@code @RequestScoped}). There is no process-wide {@code static
+ * ThreadLocal<UUID>} that a sibling request or worker thread could read. Each
+ * entrypoint activates a CDI request context when needed, binds the tenant and
+ * always restores the previous value and terminates a context it activated in a
+ * {@code finally} block (retry/cancel safe). Nested scopes restore correctly and
+ * worker threads never inherit another request's tenant.</p>
+ *
+ * <p>The {@link #TEST_FALLBACK_TENANT} below is deliberately <em>not</em> on the
+ * business path: it is consulted only when no Arc container exists at all
+ * (plain unit-test/utility wrappers outside Quarkus). It never overrides the
+ * request-scoped value whenever CDI is present.</p>
  *
  * <p>When no tenant is bound the shared datasource is used on purpose: platform
  * jobs, auth and bootstrap code run before any tenant exists. Tenant HTTP
@@ -32,21 +39,23 @@ public final class TenantJpaContext {
     /** Sentinel tenant identifier that maps to the shared (default) datasource. */
     public static final String SHARED_TENANT_IDENTIFIER = "__shared__";
 
-    private static final ThreadLocal<UUID> EXPLICIT_TENANT = new ThreadLocal<>();
+    /** No-CDI test fallback only; never read while an Arc container is available. */
+    private static final ThreadLocal<UUID> TEST_FALLBACK_TENANT = new ThreadLocal<>();
 
     private TenantJpaContext() {
     }
 
     /**
      * Runs {@code work} with the given tenant bound for Hibernate routing.
-     * Restores the previous request context and tenant afterwards.
+     * Restores the previous request-scoped tenant and terminates a context this
+     * call activated, in {@code finally}.
      */
     public static <T> T withTenant(UUID tenantId, Supplier<T> work) {
         Objects.requireNonNull(tenantId, "tenantId is required for tenant-scoped JPA work");
         Objects.requireNonNull(work, "work is required");
         ArcContainer container = Arc.container();
         if (container == null) {
-            return withThreadLocalOnly(tenantId, work);
+            return withTestFallback(tenantId, work);
         }
         ManagedContext requestContext = container.requestContext();
         boolean activated = !requestContext.isActive();
@@ -55,17 +64,10 @@ public final class TenantJpaContext {
         }
         TenantRequestContext tenantContext = container.instance(TenantRequestContext.class).get();
         UUID previousTenant = tenantContext.getTenantId();
-        UUID previousExplicit = EXPLICIT_TENANT.get();
         tenantContext.setTenantId(tenantId);
-        EXPLICIT_TENANT.set(tenantId);
         try {
             return work.get();
         } finally {
-            if (previousExplicit == null) {
-                EXPLICIT_TENANT.remove();
-            } else {
-                EXPLICIT_TENANT.set(previousExplicit);
-            }
             tenantContext.setTenantId(previousTenant);
             if (activated) {
                 requestContext.terminate();
@@ -83,25 +85,41 @@ public final class TenantJpaContext {
 
     /**
      * Runs platform-global work (background jobs, bootstrap) with an active CDI
-     * request context but no tenant, so Hibernate resolves the shared sentinel.
-     * Quarkus' tenant identifier resolver only consults a {@code TenantResolver}
-     * while a request context is active; without this wrapper background job
-     * threads fail with "no tenant identifier specified".
+     * request context but <em>no</em> tenant: the request-scoped tenant is
+     * explicitly cleared and restored, so a platform job entered from an active
+     * tenant request cannot read that tenant's connection. Quarkus' tenant
+     * identifier resolver only consults a {@code TenantResolver} while a request
+     * context is active; without this wrapper background threads fail with
+     * "no tenant identifier specified".
      */
     public static <T> T withPlatformContext(Supplier<T> work) {
         Objects.requireNonNull(work, "work is required");
         ArcContainer container = Arc.container();
         if (container == null) {
-            return work.get();
+            UUID previous = TEST_FALLBACK_TENANT.get();
+            TEST_FALLBACK_TENANT.remove();
+            try {
+                return work.get();
+            } finally {
+                if (previous == null) {
+                    TEST_FALLBACK_TENANT.remove();
+                } else {
+                    TEST_FALLBACK_TENANT.set(previous);
+                }
+            }
         }
         ManagedContext requestContext = container.requestContext();
         boolean activated = !requestContext.isActive();
         if (activated) {
             requestContext.activate();
         }
+        TenantRequestContext tenantContext = container.instance(TenantRequestContext.class).get();
+        UUID previousTenant = tenantContext.getTenantId();
+        tenantContext.setTenantId(null);
         try {
             return work.get();
         } finally {
+            tenantContext.setTenantId(previousTenant);
             if (activated) {
                 requestContext.terminate();
             }
@@ -116,18 +134,16 @@ public final class TenantJpaContext {
         });
     }
 
-    /** Current tenant from the explicit scope, request context or thread-local, if any. */
+    /** Current tenant from the CDI request scope (or the no-CDI test fallback). */
     public static UUID currentTenantId() {
-        UUID explicit = EXPLICIT_TENANT.get();
-        if (explicit != null) {
-            return explicit;
-        }
         ArcContainer container = Arc.container();
         if (container == null) {
-            return null;
+            return TEST_FALLBACK_TENANT.get();
         }
         ManagedContext requestContext = container.requestContext();
         if (!requestContext.isActive()) {
+            // No active request: a tenant must never be inferred from a worker
+            // thread local. Callers that need one open withTenant explicitly.
             return null;
         }
         try {
@@ -150,16 +166,16 @@ public final class TenantJpaContext {
         return tenantId;
     }
 
-    private static <T> T withThreadLocalOnly(UUID tenantId, Supplier<T> work) {
-        UUID previous = EXPLICIT_TENANT.get();
-        EXPLICIT_TENANT.set(tenantId);
+    private static <T> T withTestFallback(UUID tenantId, Supplier<T> work) {
+        UUID previous = TEST_FALLBACK_TENANT.get();
+        TEST_FALLBACK_TENANT.set(tenantId);
         try {
             return work.get();
         } finally {
             if (previous == null) {
-                EXPLICIT_TENANT.remove();
+                TEST_FALLBACK_TENANT.remove();
             } else {
-                EXPLICIT_TENANT.set(previous);
+                TEST_FALLBACK_TENANT.set(previous);
             }
         }
     }

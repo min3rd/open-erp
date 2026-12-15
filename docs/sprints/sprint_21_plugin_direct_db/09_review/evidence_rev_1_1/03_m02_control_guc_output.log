@@ -1,0 +1,38 @@
+=== M-02a: control sets user-settable GUC on a generation role (expected success) ===
+BEGIN
+SET
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+RESET
+COMMIT
+exit=0
+=== M-02b: control sets log_statement (SUSET; expected permission denied) ===
+BEGIN
+SET
+ERROR:  permission denied to set parameter "log_statement"
+ROLLBACK
+exit=0
+=== M-02c: control sets log_parameter_max_length (SUSET; expected permission denied) ===
+BEGIN
+SET
+ERROR:  permission denied to set parameter "log_parameter_max_length"
+ROLLBACK
+exit=0
+=== M-02d: control sets log_min_duration_statement (SUSET; expected permission denied) ===
+BEGIN
+SET
+ERROR:  permission denied to set parameter "log_min_duration_statement"
+ROLLBACK
+exit=0
+=== M-02e: no GRANT SET ON PARAMETER for control ===
+f|f|f
+=== M-02f: superuser (DBA) can set SUSET (expected success) ===
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+dba-settings-ok
+exit=0
+=== M-02g: session values as pdb role after control-set user GUC and DBA SUSET ===
+tenant_a1a1a1a_employee, pg_catalog|4s|2500ms|psql|all|0|-1

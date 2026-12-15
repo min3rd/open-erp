@@ -1,0 +1,46 @@
+=== CLEAN-01: drop probe/backup/restore roles after run ===
+-- First attempt without stdin attached was a harness error (no role dropped); rerun with stdin.
+DROP ROLE s21r2_pbk_a_emp_r1;
+DROP ROLE s21r2_prs_a_emp_r1;
+DROP ROLE s21r2_pbk_a_emp_expired;
+DROP ROLE s21r2_pbk_fresh_expired;
+DROP ROLE s21r2_pdb_pending;
+DROP ROLE s21r2_pdb_a_att_g2;
+DROP ROLE s21r2_provisioner_bad;
+DROP ROLE s21r2_rogue;
+-- s21r2_sp_quoted still had schema/table privileges; revoke then drop:
+REVOKE USAGE ON SCHEMA tenant_a1a1a1a_employee FROM s21r2_sp_quoted;
+REVOKE SELECT ON tenant_a1a1a1a_employee.plg_employee_profiles FROM s21r2_sp_quoted;
+DROP ROLE s21r2_sp_quoted;
+-- Result: probe/backup/restore roles dropped; main stable/schema roles remain:
+s21r2_a_attendance_app
+s21r2_a_attendance_backup
+s21r2_a_attendance_owner
+s21r2_a_employee_app
+s21r2_a_employee_backup
+s21r2_a_employee_owner
+s21r2_a_reader
+s21r2_app
+s21r2_b_attendance_app
+s21r2_b_attendance_owner
+s21r2_b_employee_app
+s21r2_b_employee_owner
+s21r2_b_reader
+s21r2_control
+s21r2_meta
+s21r2_migrator
+s21r2_pdb_a_att_g1
+s21r2_pdb_a_emp_g1
+s21r2_pdb_a_emp_g2
+s21r2_pdb_b_emp_g1
+s21r2_platform
+s21r2_provisioner
+
+=== CLEAN-02: stop PgBouncer container (restore environment) ===
+openerp-pgbouncer
+stop_exit=0
+PgBouncer stopped
+
+=== CLEAN-03: disposable DB remains for audit; dev DB untouched ===
+openerp_dev
+s21_review_r2

@@ -1,25 +1,32 @@
 package com.vn9melody.openerp.modules.eventhub.service;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import com.fasterxml.jackson.databind.annotation.JsonNaming;
+import com.google.protobuf.ByteString;
 import com.vn9melody.openerp.modules.eventhub.model.PluginEvent;
 import com.vn9melody.openerp.modules.eventhub.model.PluginEventDelivery;
+import com.vn9melody.openerp.modules.eventhub.outbox.OutboxEventType;
+import com.vn9melody.openerp.modules.eventhub.outbox.OutboxService;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.EventDeliveryEnvelope;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.PluginBusinessEvent;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.WorkflowInstanceCompleted;
 import com.vn9melody.openerp.modules.plugin.model.PluginCatalog;
 import com.vn9melody.openerp.modules.plugin.model.PluginVersion;
 import com.vn9melody.openerp.modules.plugin.model.TenantPlugin;
 import com.vn9melody.openerp.modules.plugin.repository.PluginCatalogRepository;
 import com.vn9melody.openerp.modules.plugin.repository.PluginVersionRepository;
 import com.vn9melody.openerp.modules.plugin.repository.TenantPluginRepository;
-import com.vn9melody.openerp.modules.plugin.service.PluginRuntimeGatewayService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.PersistenceException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.jboss.logging.Logger;
@@ -28,8 +35,10 @@ import org.jboss.logging.Logger;
  * Sprint 08 / ADR-S08-002. Plugins publish events idempotently; the relay
  * matches each event against the {@code event_subscriptions} declared in the
  * manifest of every plugin version installed ACTIVE for the tenant and delivers
- * via the runtime gateway with a short-lived service identity. No plugin reads
- * another plugin's tables — cross-plugin data flows only through this hub.
+ * via the transactional outbox onto {@code openerp.events} as a typed
+ * {@code EventDeliveryEnvelope}. No plugin reads another plugin's tables and
+ * there is no HTTP fan-out hop — cross-plugin event data flows only through
+ * Kafka (ADR-S21-004 1.4 §4.2.2 X4/X5/X6/X11, AC-S21-13/18).
  */
 @ApplicationScoped
 public class PluginEventHubService {
@@ -50,9 +59,9 @@ public class PluginEventHubService {
     PluginVersionRepository versionRepository;
 
     @Inject
-    PluginRuntimeGatewayService gatewayService;
+    OutboxService outboxService;
 
-    private final Map<String, Optional<JsonNode>> subscriptionCache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Optional<JsonNode>> subscriptionCache = new ConcurrentHashMap<>();
 
     public record PublishResult(UUID eventId, boolean created) {}
 
@@ -182,27 +191,113 @@ public class PluginEventHubService {
             return delivery.status;
         }
         try {
-            byte[] body = objectMapper.writeValueAsBytes(Map.of(
-                    "event_delivery_id", delivery.id.toString(),
-                    "event", event.eventType,
-                    "source_plugin", event.sourcePlugin,
-                    "entity", event.entity == null ? "" : event.entity,
-                    "aggregate_id", event.aggregateId == null ? "" : event.aggregateId,
-                    "payload", objectMapper.readTree(
-                            event.payload == null ? "{}" : event.payload)));
-            PluginRuntimeGatewayService.GatewayResponse response = gatewayService.forward(
-                    event.tenantId, null, Set.of(), Set.of(), Set.of(),
-                    target, null, "POST", "/api/v1/" + target + "/internal-events", null,
-                    "application/json", body);
-            if (response.status() >= 200 && response.status() < 300) {
-                delivery.status = PluginEventDelivery.STATUS_DELIVERED;
-                delivery.deliveredAt = OffsetDateTime.now();
-                return delivery.status;
-            }
-            return scheduleRetry(delivery, "HTTP " + response.status());
+            return deliverOverOutbox(event, delivery);
         } catch (Exception e) {
             return scheduleRetry(delivery, e.getMessage() == null ? "delivery failed" : e.getMessage());
         }
+    }
+
+    /**
+     * Kafka/outbox replacement for the removed HTTP event fan-out. The typed
+     * {@link EventDeliveryEnvelope} is persisted in the caller's transaction;
+     * the outbox relay publishes it to {@code openerp.events}. The delivery id is
+     * the idempotency key, so a duplicate enqueue is already delivered.
+     */
+    String deliverOverOutbox(PluginEvent event, PluginEventDelivery delivery) {
+        EventDeliveryEnvelope envelope = envelope(event, delivery);
+        EventDeliveryPayload payload = payload(envelope);
+        outboxService.enqueue(delivery.id, event.tenantId, OutboxEventType.PLUGIN_BUSINESS_EVENT,
+                payload.entity(), payload.aggregateId(), payload, delivery.id.toString());
+        delivery.status = PluginEventDelivery.STATUS_DELIVERED;
+        delivery.deliveredAt = OffsetDateTime.now();
+        return delivery.status;
+    }
+
+    private EventDeliveryEnvelope envelope(PluginEvent event, PluginEventDelivery delivery) {
+        String entity = empty(event.entity);
+        String aggregateId = empty(event.aggregateId);
+        EventDeliveryEnvelope.Builder builder = EventDeliveryEnvelope.newBuilder()
+                .setEventDeliveryId(delivery.id.toString())
+                .setEvent(empty(event.eventType))
+                .setSourcePlugin(empty(event.sourcePlugin))
+                .setEntity(entity)
+                .setAggregateId(aggregateId);
+        // Existing typed consumers (employee/workflow) select the oneof branch by
+        // event type; keep that contract while removing the HTTP hop.
+        if ("workflow.instance.completed".equals(event.eventType)) {
+            builder.setWorkflowInstanceCompleted(workflowPayload(event.payload));
+        } else {
+            builder.setPluginBusinessEvent(PluginBusinessEvent.newBuilder()
+                    .setEventType(empty(event.eventType))
+                    .setEntity(entity)
+                    .setAggregateId(aggregateId)
+                    .setTypedPayload(ByteString.copyFromUtf8(empty(event.payload)))
+                    .build());
+        }
+        return builder.build();
+    }
+
+    private WorkflowInstanceCompleted workflowPayload(String payload) {
+        JsonNode node;
+        try {
+            node = objectMapper.readTree(payload == null ? "{}" : payload);
+        } catch (Exception e) {
+            node = objectMapper.createObjectNode();
+        }
+        return WorkflowInstanceCompleted.newBuilder()
+                .setChangeRequestId(field(node, "change_request_id"))
+                .setBusinessKey(field(node, "business_key"))
+                .setOutcome(field(node, "outcome"))
+                .setComment(field(node, "comment"))
+                .build();
+    }
+
+    private static String field(JsonNode node, String name) {
+        JsonNode value = node == null ? null : node.get(name);
+        return value == null || value.isNull() ? "" : value.asText();
+    }
+
+    /** Typed outbox payload mirroring the canonical EventDeliveryEnvelope (snake_case field names). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record EventDeliveryPayload(String eventDeliveryId, String event, String sourcePlugin,
+                                       String entity, String aggregateId,
+                                       BusinessPayload pluginBusinessEvent,
+                                       WorkflowPayload workflowInstanceCompleted) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record BusinessPayload(String eventType, String entity, String aggregateId,
+                                  String typedPayload) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record WorkflowPayload(String changeRequestId, String businessKey,
+                                  String outcome, String comment) {}
+
+    private static EventDeliveryPayload payload(EventDeliveryEnvelope envelope) {
+        BusinessPayload business = envelope.hasPluginBusinessEvent()
+                ? new BusinessPayload(
+                        envelope.getPluginBusinessEvent().getEventType(),
+                        envelope.getPluginBusinessEvent().getEntity(),
+                        envelope.getPluginBusinessEvent().getAggregateId(),
+                        Base64.getEncoder().encodeToString(
+                                envelope.getPluginBusinessEvent().getTypedPayload().toByteArray()))
+                : null;
+        WorkflowPayload workflow = envelope.hasWorkflowInstanceCompleted()
+                ? new WorkflowPayload(
+                        envelope.getWorkflowInstanceCompleted().getChangeRequestId(),
+                        envelope.getWorkflowInstanceCompleted().getBusinessKey(),
+                        envelope.getWorkflowInstanceCompleted().getOutcome(),
+                        envelope.getWorkflowInstanceCompleted().getComment())
+                : null;
+        return new EventDeliveryPayload(
+                envelope.getEventDeliveryId(), envelope.getEvent(), envelope.getSourcePlugin(),
+                envelope.getEntity(), envelope.getAggregateId(), business, workflow);
+    }
+
+    private static String empty(String value) {
+        return value == null ? "" : value;
     }
 
     private String scheduleRetry(PluginEventDelivery delivery, String error) {

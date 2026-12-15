@@ -28,6 +28,10 @@ public final class PluginDbErrorCode {
     public static final String PLUGIN_DB_DIRECT_DISABLED = "PLUGIN_DB_DIRECT_DISABLED";
     public static final String PLUGIN_DATA_PROTOCOL_RETIRED = "PLUGIN_DATA_PROTOCOL_RETIRED";
 
+    // Sprint 21 reopen typed data facade / cross-plugin contract (DES-API 20.4)
+    public static final String PLUGIN_ENTITY_TYPE_MISMATCH = "PLUGIN_ENTITY_TYPE_MISMATCH";
+    public static final String PLUGIN_DATA_ACCESS_STRING_FORBIDDEN = "PLUGIN_DATA_ACCESS_STRING_FORBIDDEN";
+
     // Health push codes (DES-API-S21-001 section 12)
     public static final String PLUGIN_DB_HEALTH_REQUEST_INVALID = "PLUGIN_DB_HEALTH_REQUEST_INVALID";
     public static final String PLUGIN_DB_HEALTH_TENANT_MISMATCH = "PLUGIN_DB_HEALTH_TENANT_MISMATCH";

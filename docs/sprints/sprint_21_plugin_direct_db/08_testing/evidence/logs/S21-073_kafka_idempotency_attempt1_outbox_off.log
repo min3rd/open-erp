@@ -1,0 +1,66 @@
+# TASK-648 Kafka consumer scale + real-event idempotency
+start_utc=2026-12-14T16:20:47+00:00
+baseline=931df4fd + working tree
+event_type=form.entity.write.applied (real cross-plugin EventDeliveryEnvelope ack)
+inbox=event_consumer_checkpoint group=cross-plugin-write-ack
+thresholds=PROPOSED_PENDING_O-R21-05
+[2026-12-14T16:20:48+00:00] PASS    harness.config
+  command: TASK-648
+  detail: replicas=[1, 2, 4] events/step=120 duplicates/step=20 group=openerp-cross-plugin-write-core checkpoint_group=cross-plugin-write-ack
+[2026-12-14T16:21:20+00:00] PASS    compose.up.1
+  command: docker compose --profile scale --profile kafka -f docker-compose.yml -f scripts/scale/docker-compose.consumer-scale.yml up -d --force-recreate --scale backend-scale=1 backend-scale
+  detail: Container openerp-kafka Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container open-erp-backend-scale-1 Recreate 
+  detail:  Container open-erp-backend-scale-2 Stopping 
+  detail:  Container open-erp-backend-scale-3 Stopping 
+  detail:  Container open-erp-backend-scale-4 Stopping 
+  detail:  Container open-erp-backend-scale-2 Stopped 
+  detail:  Container open-erp-backend-scale-2 Removing 
+  detail:  Container open-erp-backend-scale-3 Stopped 
+  detail:  Container open-erp-backend-scale-3 Removing 
+  detail:  Container open-erp-backend-scale-4 Stopped 
+  detail:  Container open-erp-backend-scale-4 Removing 
+  detail:  Container open-erp-backend-scale-2 Removed 
+  detail:  Container open-erp-backend-scale-3 Removed 
+  detail:  Container open-erp-backend-scale-4 Removed 
+  detail:  Container open-erp-backend-scale-1 Recreated 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container open-erp-backend-scale-1 Starting 
+  detail:  Container open-erp-backend-scale-1 Started
+[2026-12-14T16:22:29+00:00] PASS    readiness
+  command: GET /q/health on all replicas
+  detail: ports=[18081] all 200
+[2026-12-14T16:22:49+00:00] PASS    group.members
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: members=2 expected>=1
+[2026-12-14T16:23:15+00:00] PASS    produce.1
+  command: kafka-console-producer --property parse.headers=true
+  detail: 120 unique + 20 re-delivered = 140 real ack events in 10.72s; 
+[2026-12-14T16:23:21+00:00] REVIEW  consumer.scale.1
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: {"replicas": 1, "members": 2, "lag_before": 0, "peak_lag": 43, "drained_to": 0, "drain_s": 15.91, "throughput_events_per_s": 8.8, "unique_events": 120, "redeliveries": 20, "inbox_rows_for_ids": 0, "inbox_distinct_ids": 0, "idempotent": false}
+[2026-12-14T16:23:21+00:00] REVIEW  idempotency.1
+  command: psql event_consumer_checkpoint group=cross-plugin-write-ack
+  detail: 20 re-delivered event_ids produced; inbox holds exactly 0 rows / 0 distinct ids (expected 120/120); duplicate delivery suppressed by checkpoint
+[2026-12-14T16:24:01+00:00] PASS    compose.up.2
+  command: docker compose --profile scale --profile kafka -f docker-compose.yml -f scripts/scale/docker-compose.consumer-scale.yml up -d --force-recreate --scale backend-scale=2 backend-scale
+  detail: Container openerp-redis Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container openerp-kafka Running 
+  detail:  Container open-erp-backend-scale-2 Creating 
+  detail:  Container open-erp-backend-scale-1 Recreate 
+  detail:  Container open-erp-backend-scale-2 Created 
+  detail:  Container open-erp-backend-scale-1 Recreated 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container open-erp-backend-scale-1 Starting 
+  detail:  Container open-erp-backend-scale-1 Started 
+  detail:  Container open-erp-backend-scale-2 Starting 
+  detail:  Container open-erp-backend-scale-2 Started

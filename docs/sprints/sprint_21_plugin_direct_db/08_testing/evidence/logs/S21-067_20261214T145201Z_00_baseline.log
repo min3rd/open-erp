@@ -1,0 +1,17 @@
+# S21-067 baseline / environment (TASK-642 scale-out proof)
+recorded_utc=20261214T145201Z
+head=931df4fdbd8f46582dd3b85e5920e3b513b9a410
+branch=feat/sprint-21-plugin-direct-db
+modified_files=408
+--- infra ---
+openerp-postgres-replica	Up 22 minutes (healthy)
+openerp-minio	Up 5 hours
+openerp-kafka	Up 5 hours
+openerp-postgres-primary	Up 5 hours (healthy)
+openerp-redis	Up 5 hours (healthy)
+--- versions ---
+docker=29.6.2
+openjdk version "21.0.12.1" 2026-08-18 LTS
+Apache Maven 3.9.12 (848fbb4bf2d427b72bdb2471c22fced7ebd9a7a1)
+--- scale image pre-check ---
+ABSENT: open-erp/backend:scale

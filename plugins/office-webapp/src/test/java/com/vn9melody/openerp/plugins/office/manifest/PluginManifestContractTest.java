@@ -17,27 +17,17 @@ class PluginManifestContractTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     @Test
-    void everyQueryIncludesIdAndEveryListQueryDeclaresPage() throws Exception {
+    void manifest22CarriesNoStringQueryOrTableDescriptors() throws Exception {
         Path manifestPath = (Files.exists(Path.of("plugin.json"))
                 ? Path.of("plugin.json")
                 : Path.of("plugins/office-webapp/plugin.json")).toAbsolutePath().normalize();
         JsonNode root = MAPPER.readTree(manifestPath.toFile());
-        JsonNode queries = root.path("queries");
-        assertTrue(queries.isArray() && queries.size() == 11, "Expected 11 office queries");
+        assertEquals("2.2", root.path("schema_version").asText());
+        assertTrue(root.path("queries").isMissingNode(), "manifest 2.2 must not declare string query descriptors");
 
-        for (JsonNode query : queries) {
-            String id = query.path("id").asText();
-            String op = query.path("operation").asText();
-            if ("LIST".equals(op) || "GET".equals(op)) {
-                Set<String> cols = stringSet(query.path("select"));
-                assertTrue(cols.isEmpty() || cols.contains("id"), "Query " + id + " select must include id");
-            } else {
-                Set<String> cols = stringSet(query.path("returning"));
-                assertTrue(cols.isEmpty() || cols.contains("id"), "Query " + id + " returning must include id");
-            }
-            if ("LIST".equals(op)) {
-                assertTrue(query.path("page").isObject(), "List query " + id + " must declare page block");
-            }
+        for (JsonNode entity : root.path("entities")) {
+            assertTrue(entity.path("table").isMissingNode(),
+                    "entity " + entity.path("name").asText() + " must not declare a physical table string");
         }
 
         Path migBase = manifestPath.getParent().resolve("migrations");

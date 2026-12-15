@@ -1,0 +1,9 @@
+BEGIN
+SET
+ control_can_signal | terminated 
+--------------------+------------
+ t                  | t
+(1 row)
+
+RESET
+COMMIT

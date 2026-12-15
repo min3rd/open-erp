@@ -1,0 +1,15 @@
+=== S21-063 scan 1: REST data call-sites (expected 0) ===
+utc_timestamp : 20261214T171226Z
+git_head      : 931df4fdbd8f46582dd3b85e5920e3b513b9a410
+scope         : @Path declarations + path-string call-sites over src/backend plugins src/plugin-gateway src/frontend
+reconcile     : ADR-S21-004 §4.3 deletion list; §5.2 A1-A9; §5.3 infra; A5 deny constants labelled only
+
+COMMAND (broad candidate scan, main source only):
+  grep -RInE --exclude-dir={node_modules,dist,target,.git,.angular,out,www,.next,coverage} \
+    --include='*.java' --include='*.ts' --include='*.html' --include='*.properties' \
+    -e 'entity-write|cross-plugin-writes|system-catalog|scope-projections|department-closure|onboarding-invite|internal-events|internal/events|/internal/tenants|doctpl/internal/verify|/verify/\{token\}|plugin-events|tenant-admins|offboarding-check|internal/workflow' \
+    src/backend plugins src/plugin-gateway src/frontend   # then: grep -v /src/test/
+
+RAW_COUNTS: broad_candidate_lines=69 outbound_http_lines=23
+
+=== CLASSIFIED CANDIDATES (bucket | file:line | source line) ===

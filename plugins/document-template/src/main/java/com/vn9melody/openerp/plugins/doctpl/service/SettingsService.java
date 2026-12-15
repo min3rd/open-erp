@@ -1,8 +1,8 @@
 package com.vn9melody.openerp.plugins.doctpl.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
+import com.vn9melody.openerp.plugins.doctpl.data.PluginDataClient;
+import com.vn9melody.openerp.plugins.doctpl.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentTemplateErrorCode;
 import com.vn9melody.openerp.plugins.doctpl.dto.DocumentTemplateDtos;
@@ -298,11 +298,11 @@ public class SettingsService {
     }
 
     private PluginQueryResult query(String queryId, Map<String, ?> params) {
-        return client.query(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
+        return client.query(queryId, DocumentTemplateTypedQueries.build(queryId, params, context), params);
     }
 
     private PluginQueryResult write(String queryId, Map<String, ?> params) {
-        return client.write(queryId, DocumentTemplateSqlBuilder.buildOrNull(queryId, params, context), params);
+        return client.write(queryId, DocumentTemplateTypedQueries.build(queryId, params, context), params);
     }
 
     private DocumentTemplateDtos.RuntimeParamBindingDto paramDto(Map<String, Object> row) {

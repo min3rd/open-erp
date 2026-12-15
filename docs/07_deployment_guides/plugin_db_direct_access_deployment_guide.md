@@ -3,13 +3,13 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / phạm vi | DEP-PLUGINDB-001 / Deployment guide + runbook / Sprint 21 — plugin direct DB |
-| Trạng thái / phiên bản / cập nhật | **Draft (In Review) — runbook kỹ thuật, không thay QA/TR** / 1.1 / 2026-12-12 |
+| Trạng thái / phiên bản / cập nhật | **Draft (In Review) — runbook kỹ thuật, không thay QA/TR** / 1.2 / 2026-12-14 |
 | Owner / reviewer | `sdlc-developer` / `sdlc-pm` + QA/reviewer độc lập; DBA/ops xác nhận trước production |
-| Đầu vào | [CONF-S21-001](../sprints/sprint_21_plugin_direct_db/04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) **1.3**; [DES-DB-S21-001](../sprints/sprint_21_plugin_direct_db/06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md) **0.12**; [DES-ARCH-S21-001](../sprints/sprint_21_plugin_direct_db/06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) **0.12**; [DES-API-S21-001](../sprints/sprint_21_plugin_direct_db/06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md) **1.4**; [ADR-S21-001](../sprints/sprint_21_plugin_direct_db/05_solutions/02_ADR-S21-001_plugin_db_access_model.md) 0.9; [ADR-S21-002](../sprints/sprint_21_plugin_direct_db/05_solutions/03_ADR-S21-002_credential_migration_ownership.md) 0.8; [ADR-S21-003](../sprints/sprint_21_plugin_direct_db/05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md) 1.2; [REV-S21-001](../sprints/sprint_21_plugin_direct_db/09_review/01_REV-S21-001_independent_design_review.md) **1.6**; [plugin_manager_infrastructure_guide.md](plugin_manager_infrastructure_guide.md); [`04-create-plugin-db-roles.sql`](../../docker/postgres/init/04-create-plugin-db-roles.sql), [`06-pgbouncer-auth.sql`](../../docker/postgres/init/06-pgbouncer-auth.sql), [`pgbouncer.ini`](../../docker/pgbouncer/pgbouncer.ini) |
+| Đầu vào | [CONF-S21-001](../sprints/sprint_21_plugin_direct_db/04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) **1.4**; [ADR-S21-004](../sprints/sprint_21_plugin_direct_db/05_solutions/10_ADR-S21-004_rework_entity_repository_and_protocol.md) **1.4**; [DES-DB](../sprints/sprint_21_plugin_direct_db/06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md) **0.15**; [DES-ARCH](../sprints/sprint_21_plugin_direct_db/06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) **0.16**; [DES-API](../sprints/sprint_21_plugin_direct_db/06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md) **1.7**; [REV-S21-003](../sprints/sprint_21_plugin_direct_db/09_review/05_REV-S21-003_independent_design_recheck.md) **1.4**; [plugin_manager_infrastructure_guide.md](plugin_manager_infrastructure_guide.md); [`04-create-plugin-db-roles.sql`](../../docker/postgres/init/04-create-plugin-db-roles.sql), [`06-pgbouncer-auth.sql`](../../docker/postgres/init/06-pgbouncer-auth.sql), [`pgbouncer.ini`](../../docker/pgbouncer/pgbouncer.ini) |
 | Đọc trước / đọc tiếp | [local_setup_guide.md](local_setup_guide.md), [plugin_manager_infrastructure_guide.md](plugin_manager_infrastructure_guide.md) / [plugin_db_direct_access_guide.md](../08_developer_guides/plugin_db_direct_access_guide.md) |
 
 > [!IMPORTANT]
-> **Phạm vi và trạng thái.** Đây là runbook vận hành cho hạ tầng/role/backup/restore/proof của Sprint 21 theo `CONF-S21-001` 1.3 (A1/A2/A3). Thiết kế 0.12/1.4 đã được `REV-S21-001` 1.6 kết luận **PASS**; các lệnh `pg_restore` dưới đây khớp code thật `PluginDbPgToolRunner`/`PluginDbRestoreClient` và đã kiểm chứng trên PostgreSQL 16.16 trong evidence thiết kế/review, **không phải** kết quả QA Sprint 21. API/runtime E2E (harness 3 container + Q13) chưa được QA bước 08 ký; PgBouncer `session` + `auth_query` là cấu hình bắt buộc, transaction pooling vẫn **không hỗ trợ**. Không tuyên bố production-ready/QA Pass từ tài liệu này.
+> **Phạm vi và trạng thái (rework 2026-12-14).** Runbook vận hành hạ tầng/role/backup/restore/proof theo `CONF-S21-001` **1.4**. Hạ tầng (role, GUC, PgBouncer, MinIO, Vault, replica, proof gate) giữ nguyên; phần **data plane đã đổi**: plugin dùng Entity/Repository định kiểu trong `pu-<plugin>`, cross-plugin data **chỉ gRPC canonical `cross_plugin_v1.proto` hoặc Kafka/outbox — ZERO REST**, ghi primary/đọc replica fail-closed, rollback về `GATEWAY` gRPC qua `openerp.plugin.db.direct-enabled=false` (không REST proxy/S-30). `REV-S21-003` 1.4 **PASS là design-level**; các lệnh `pg_restore` khớp code thật nhưng **không phải** QA pass. PgBouncer `session` + `auth_query` bắt buộc, transaction pooling **không hỗ trợ**. **Scale-out chưa proven** (load test 1→N Not Run, 2 cache process-local + `TenantJpaContext` ThreadLocal — xem mục 14.1). Không tuyên bố production-ready/QA Pass từ tài liệu này.
 >
 > **Không chứa secret.** Mọi mật khẩu/token/key trong runbook là placeholder lấy từ secret manager tại thời điểm chạy. Không dán secret vào ticket, chat, shell history, ảnh hoặc tài liệu.
 
@@ -20,7 +20,7 @@
 | Môi trường | Local Docker Compose (PostgreSQL 16.x + Redis + PgBouncer/MinIO/Vault/replica profile), staging, production SaaS/on-prem |
 | Thành phần | PostgreSQL (shared hoặc DEDICATED DB), PgBouncer `session` + `auth_query`, `postgres-replica` 5433, MinIO/S3 bucket `openerp-plugin-backups`, Vault KV v2, Core backend, plugin runtime, DBA settings job, Prometheus `/q/metrics` |
 | Vai trò | DBA/ops sở hữu superuser credential, PgBouncer/Vault/storage và DBA settings job; platform admin dùng API/CLI; plugin team sở hữu dữ liệu/backup/restore; QA kiểm E2E |
-| Ngoài phạm vi | UI Sprint 21 (N/A), thay đổi schema nghiệp vụ, Kafka app-level (giữ cho outbox/M-12), migration code nghiệp vụ của plugin |
+| Ngoài phạm vi | UI Sprint 21 (N/A), thay đổi schema nghiệp vụ, Kafka app-level (giữ cho outbox/M-12), migration code nghiệp vụ của plugin, **REST data proxy (đã xóa; rollback dùng gRPC flag)**, tuyên bố scale-out khi chưa có load test |
 
 Nguyên tắc vận hành:
 
@@ -330,9 +330,10 @@ Kỳ vọng: `current_user = session_user = pdb_*`, `op_plugin_tenant()` trả �
 ### 5.5. Replica 5433 và DEDICATED routing
 
 - `postgres-replica` map host `5433` → container `5432` (profile `replica`/`full`), streaming từ primary; Core `openerp.plugin.db.replica.port=5433`, `sslmode`, `connect-timeout-ms`.
-- Ghi luôn primary; đọc replica chỉ khi descriptor có `replica` và policy bật; trong cửa sổ read-after-write đọc primary. Replica lỗi + `strict_replica=false` → fallback primary + metric; `strict_replica=true` → `503 PLUGIN_DB_REPLICA_UNAVAILABLE` (không âm thầm đọc primary).
-- Tenant **DEDICATED**: credential service resolve DB riêng từ catalog; DEDICATED **không** dùng replica shared-tier (thiếu replica riêng → `PLUGIN_DB_DEDICATED_UNAVAILABLE`/`replica_unavailable`). Shared-tier replica không phục vụ tenant DEDICATED.
-- Kiểm tra: `pg_isready -p 5433`, `SELECT pg_is_in_recovery()` trả `t`; test write→read-after-write; test replica down.
+- **Ghi luôn primary.** Đọc replica chỉ khi `openerp.datasource.read.enabled=true` **và** request chưa ghi (L1 `WriteTracker`) **và** không có marker Redis `ryw:` (L2, TTL `openerp.datasource.read-your-writes-ttl-seconds=2`) **và** không có header `strong` **và** lag tươi `<= openerp.datasource.replica-lag-threshold-seconds=5` **và** replica healthy. Thiếu điều kiện → `PRIMARY_FALLBACK` (route primary + audit `DB_READ_ROUTE_DECISION` + metric/alert), **không trả stale**. Lag vượt/không đo được/replica lỗi → **fail-closed** 6 mã canonical `PLUGIN_DB_READ_*`/`PLUGIN_DB_ROUTE_FAILED` (xem developer guide mục 6); primary lỗi → `PLUGIN_DB_ROUTE_FAILED`, không fallback replica.
+- Probe (mặc tắt): `openerp.datasource.replica.probe.enabled`, `...replica-lag-probe-interval-ms=1000`, `...replica-lag-ttl-seconds=2`; sample thiếu/stale → `PLUGIN_DB_READ_REPLICA_LAG_UNKNOWN` → fail-closed. Bật `read.enabled` mà không có sample tươi → mọi replica read fail-closed. Mọi ngưỡng là **đề xuất, chờ O-R21-05**; chưa đo/duyệt.
+- Tenant **DEDICATED**: credential service resolve DB riêng từ catalog; DEDICATED **không** dùng replica shared-tier. Shared-tier replica không phục vụ tenant DEDICATED.
+- Kiểm tra: `pg_isready -p 5433`, `SELECT pg_is_in_recovery()` trả `t`; test write→read-after-write; inject lag/stop replica/stop primary → audit `DB_READ_ROUTE_DECISION` + alert, **0 stale read**, write vẫn OK. Replica container hiện **Created (5433 đóng)** → phần injection replica thật **Not Run**.
 
 ### 5.6. Prometheus metric và alert
 
@@ -639,18 +640,18 @@ Không copy password từ response vào ticket/log. Response rotate/revoke khôn
 
 **Issue (khi plugin `ACTIVE`):** Core verify token/ledger/policy → tạo `pdb_*` `NOLOGIN` qua `SET LOCAL ROLE openerp_control` → binding `PENDING_DBA` → DBA settings job áp SUSET → `APPLIED` → `ALTER ROLE ... LOGIN` + ghi secret + credential `ACTIVE` → trả descriptor `no-store`. Thiếu `APPLIED` → `PLUGIN_DB_LOG_SETTINGS_PENDING` (fail-closed), không cấp descriptor.
 
-**Rollout mode theo từng plugin (không big-bang):**
+**Rollout mode theo từng plugin (không big-bang; `GATEWAY` = gRPC gateway, KHÔNG REST):**
 
 | Bước | Lệnh/điều kiện | Rollback |
 | ---: | :--- | :--- |
 | 1 | `GATEWAY` (mặc định), credential `ACTIVE`, backup/proof sẵn sàng | — |
-| 2 | `POST .../data-access-mode {"mode":"SHADOW_READ"}`; theo dõi `fallback=0`, `mismatch=0` | Đặt lại `GATEWAY` |
-| 3 | Canary read đạt; `POST .../data-access-mode {"mode":"DIRECT"}` | `GATEWAY` + `direct-enabled=false` |
+| 2 | `POST .../data-access-mode {"mode":"SHADOW_READ"}`; chạy repository DIRECT + gRPC gateway, so sánh hash/count, luôn trả gateway; `fallback=0`, `mismatch=0` | Đặt lại `GATEWAY` |
+| 3 | Canary read đạt (compile + PoC schema 2 plugin × 2 tenant xong); `POST .../data-access-mode {"mode":"DIRECT"}` | `GATEWAY` + `direct-enabled=false` |
 | 4 | Direct write chỉ sau canary read + write test + backup proof/restore drill (Q13) | `GATEWAY`; giữ schema/backup |
-| 5 | Sự cố diện rộng → rollback `GATEWAY`/kill switch toàn cục | Không drop schema/role ngay |
+| 5 | Sự cố diện rộng → `openerp.plugin.db.direct-enabled=false` ép mọi plugin về `GATEWAY` **gRPC** | Không drop schema/role, **không dựng REST proxy/S-30** |
 
-- Mỗi lần đổi mode: preflight (manifest `database.access=DIRECT`, contract view/grant đủ, credential cấp được, không migration/rotation đang chạy) + audit **`MODE_CHANGE`** trong `core_meta.plugin_db_audit`; ghi `previous_mode`/`mode`/`updated_by`.
-- Fail-closed: mode lạ/không hợp lệ → giữ `GATEWAY`; Core `openerp.plugin.db.direct-enabled=false` ép `GATEWAY`; thiếu preflight → `PLUGIN_DB_PREFLIGHT_FAILED`/`PLUGIN_DB_MODE_INVALID`, không đổi mode.
+- Mỗi lần đổi mode: preflight (manifest 2.2 có `database.access=DIRECT`, 0 `queries`/`table`/`columns` descriptor, contract view/grant đủ, credential cấp được, không migration/rotation đang chạy) + audit **`MODE_CHANGE`** trong `core_meta.plugin_db_audit`; ghi `previous_mode`/`mode`/`updated_by`.
+- Fail-closed: mode lạ/không hợp lệ → giữ `GATEWAY`; Core `openerp.plugin.db.direct-enabled=false` ép `GATEWAY`; `openerp.crossplugin.grpc-data-plane-enabled=false` → `CROSS_PLUGIN_GRPC_UNAVAILABLE`, **không** bật lại REST proxy.
 - Khi rollback: đóng/evict pool direct, giữ credential/backup/audit; dữ liệu không đổi; không migrate ngược.
 - Không bật `DIRECT` cho 9/9 plugin trong một lần; theo dõi metric/alert của từng plugin trước khi sang plugin kế tiếp.
 
@@ -685,7 +686,10 @@ Metric chính: issue/rotate/revoke, pool active/wait, query duration, auth failu
 | `PLUGIN_DB_ROW_LIMIT_EXCEEDED` | Query không `LIMIT`, thiếu index | Thêm `LIMIT`/index; không tăng limit tùy tiện |
 | `PLUGIN_DB_QUOTA_EXCEEDED` (`53300`) | Pool/`CONNECTION LIMIT`/quota | Giảm pool, kiểm connection leak, policy |
 | `PLUGIN_DB_TIMEOUT` (`57014`) | `statement_timeout`/lock | Tối ưu query; không tắt timeout |
-| `PLUGIN_DB_REPLICA_UNAVAILABLE` | Replica down + `strict_replica=true` | Sửa replica hoặc policy fallback có duyệt |
+| `PLUGIN_DB_READ_REPLICA_UNAVAILABLE` | Replica down/timeout → fail-closed (tên cũ `PLUGIN_DB_REPLICA_UNAVAILABLE` là alias) | Sửa replica; không âm thầm đọc stale; kiểm audit `DB_READ_ROUTE_DECISION` |
+| `PLUGIN_DB_READ_REPLICA_LAG` | Lag vượt ngưỡng `replica-lag-threshold-seconds` (đề xuất 5s) | Kiểm streaming/`pg_stat_replication`; fail-closed, không trả cũ |
+| `PLUGIN_DB_READ_REPLICA_LAG_UNKNOWN` | Sample `db:replica-lag:*` thiếu/stale > TTL 2s | Bật probe, kiểm Redis; `unknown` → fail-closed, không coi là lag=0 |
+| `PLUGIN_DB_ROUTE_FAILED` | Primary cũng lỗi; không fallback replica | Khôi phục primary; envelope lỗi chuẩn 4 khuôn mẫu |
 | `PLUGIN_DB_CREDENTIAL_EXPIRED` | Descriptor hết hạn, pool giữ quá lâu | Xóa pool/evict; issue generation mới |
 | `PLUGIN_DB_BACKUP_VERIFY_FAILED` | Checksum/size/location/key/fingerprint lệch | Làm lại backup; kiểm storage/key |
 | `PLUGIN_DB_BACKUP_KEY_UNAVAILABLE` | `key_id` không `ACTIVE`/secret store lỗi | Kích hoạt/rotate key; kiểm secret store |
@@ -707,7 +711,7 @@ Khi điều tra, chỉ dùng metadata/audit đã mask; không dump bảng creden
 
 | Tình huống | Hành động | Không làm |
 | :--- | :--- | :--- |
-| Direct mode lỗi diện rộng | `plugin.data.mode=GATEWAY` và/hoặc `openerp.plugin.db.direct-enabled=false`; giữ schema/backup | Không drop schema/role ngay |
+| Direct mode lỗi diện rộng | `openerp.plugin.db.direct-enabled=false` → `GATEWAY` **gRPC**; `plugin.data.mode=GATEWAY`; giữ schema/backup | Không drop schema/role, **không dựng REST proxy/S-30** |
 | Credential leak | Revoke qua control plane, terminate, rotate; audit/leak job | Không chỉ đổi password thủ công |
 | Restore fail | Giữ `RESTORING`/`DEGRADED`, consumer fail-closed; retry/restore backup `VERIFIED`; không activate | Không reprovision view trên schema partial |
 | Proof gate chặn DDL | Tạo backup mới + attestation; điều tra storage/key/fingerprint | Không bypass gate |
@@ -729,16 +733,15 @@ Bối cảnh (`CONF-S21-001` 1.3 A1, DES-ARCH §16.11): giữ 4 trạng thái se
 - Residual đã chấp nhận (`R-S21-19`): nếu response mất ở lần cuối sau retry/DLQ, target có thể đã có data trong khi form giữ `FAILED`; bắt buộc cảnh báo + ops replay có kiểm soát. Không dùng residual để bỏ qua QA; nếu mất event/không read-repair được vẫn Fail.
 - Không log payload/PII; chỉ field name/ID.
 
-### 13.2. S-30 — rollback `PROXY` legacy (trước P4)
+### 13.2. Rollback dual-mode — `GATEWAY` gRPC flag (thay S-30)
 
-Theo `CONF-S21-001` 1.3 A3, target plugin (`employee`, `catalog`) triển khai endpoint legacy `POST /api/v1/{pluginId}/internal/entity-write` để drill rollback `T21-08` khi `entity-write-proxy-retired=false`.
+Theo `ADR-S21-004` §6 / O-R21-02, **S-30 REST đã xóa**: không còn `POST /api/v1/{pluginId}/internal/entity-write` hay Core Internal Entity Write Proxy làm đường rollback. `T21-08` được viết lại thành chuyển mode sang **`GATEWAY` gRPC** (không phải `PROXY`).
 
-- **D-20 (Wave 5 hotfix):** target path là plugin-scoped — `employee` → `POST /api/v1/employee/internal/entity-write`, `catalog` → `POST /api/v1/catalog/internal/entity-write`. Đường cố định cũ `POST /api/v1/internal/entity-write` đã bỏ vì on-prem in-process nạp cả 9 plugin vào một JVM, hai plugin khai báo cùng JAX-RS path làm Quarkus từ chối build bundle. Core public API **không đổi**: `POST /api/v1/internal/entity-write/{pluginId}`.
-- Cờ: `openerp.plugin.data.entity-write-proxy-retired=false` (mặc định) → Core `InternalEntityWriteProxyResource` forward tới `/api/v1/{pluginId}/internal/entity-write` của target; `form.entity-write.mode=PROXY` dùng đường này.
-- Target xử lý idempotent qua `plg_<plugin>_cross_plugin_inbox` (theo `(tenant_id, idempotency_key)`) + validate M-11; chuyển `PROXY <-> OUTBOX` không ghi trùng.
-- Endpoint **luôn** bị gateway/in-process gate chặn từ bên ngoài (`403 PLUGIN_RUNTIME_PATH_FORBIDDEN`) ở cả hai dạng path cũ `/api/v1/internal/entity-write` và pattern mới `/api/v1/*/internal/entity-write`; chỉ Core dispatch gọi được.
-- Retire sau P4: bật `openerp.plugin.data.entity-write-proxy-retired=true` → Core proxy và endpoint legacy target trả `410 ENTITY_WRITE_PROXY_RETIRED`; xóa code sau khi xác nhận không còn consumer.
-- Drill `T21-08`: `PROXY` ghi đúng một lần; bật retired → 410; `OUTBOX` không gọi proxy.
+- Kill switch: `openerp.plugin.db.direct-enabled=false` (Core, key có thật) → mọi plugin về `GATEWAY`; plugin-local `plugin.data.direct-enabled=false`; `plugin.data.mode=GATEWAY`. Gateway mode dùng `PluginDataGatewayClient` tới gRPC `:9090` với mTLS, contract `cross_plugin_v1.proto`; resolver identity từ token, không từ body.
+- `openerp.crossplugin.grpc-data-plane-enabled=false` → fail-closed `CROSS_PLUGIN_GRPC_UNAVAILABLE`; **không** tái lập REST proxy để "tạm thời".
+- `SHADOW_READ` chạy repository DIRECT + gRPC gateway, so sánh hash/count, không dual-write, luôn trả gateway; mismatch phải 0 trước `DIRECT`.
+- Drill `T21-08` mới: chuyển `DIRECT → GATEWAY`, so sánh kết quả gRPC với kết quả direct đã lưu, xác nhận credential/backup/audit không đổi, **0 REST data call-site** (`grep` cả `@Path` lẫn path-string = 0).
+- Nếu gRPC gateway không khôi phục được luồng cũ: dừng rollout, giữ `GATEWAY`, mở item riêng; không quay lại endpoint REST legacy.
 
 ## 14. Residual risk (đã ghi nhận, không phủ nhận)
 
@@ -752,8 +755,15 @@ Theo `CONF-S21-001` 1.3 A3, target plugin (`employee`, `catalog`) triển khai e
 - `log_statement='all'` ghi literal SQL có thể chứa PII; `log_parameter_max_length=0` chỉ bảo vệ bind. Bắt buộc parameterized SQL, che/mã hóa log sink, retention/redaction; không tuyên bố "không log PII".
 - PgBouncer transaction pooling **không hỗ trợ**; `session` + `auth_query` là cấu hình bắt buộc nhưng phải có evidence `TR-S21-001` mới tuyên bố PASS.
 - A1/M-12 residual hẹp (`R-S21-19`): late-success sau ack-timeout 1800s chỉ xử lý bằng ops replay có kiểm soát; không tự `FAILED -> OK`, không `LATE_APPLIED`.
-- S-30 legacy endpoint (`/api/v1/{pluginId}/internal/entity-write`) là bề mặt tấn công tạm thời tới P4; đã bị public gate chặn cả pattern cũ và mới (`403 PLUGIN_RUNTIME_PATH_FORBIDDEN`) và phải retire (`410`) sau P4.
+- Executor residual (ADR 1.4 §14.1.7): repository là framework type thật nhưng execution seam là fixed bound-statement catalog; SQL catalog không được compiler đối chiếu với `@Column` khi đổi tên field. Không suy diễn "mọi query compile-time checked"; AC-S21-19 giữ Blocked tới live PU PoC (V-S21-98/99).
+- Cross-plugin data ZERO REST: mọi endpoint REST data đã xóa; nếu grep còn call-site (`@Path` hoặc path-string) → AC-S21-18 Fail, không ngụy trang trong allowlist A1–A9.
 - Trust boundary: plugin semi-trusted; superuser/Core DB admin độc hại ngoài mô hình đe dọa.
+
+### 14.1. Scale-out — trạng thái thật (KHÔNG tuyên bố đã scale được)
+
+**Chưa proven.** Interleave 2 tenant trên cùng instance đã PASS ở mức compile/schema-resolve; **load test tăng replica 1→N: Not Run** (container `postgres-replica` ở trạng thái Created, port 5433 đóng — cùng lý do phần probe/injection replica ở mục 5.5). Vẫn còn **2 cache process-local** (`KioskSecurityService`, `OrgDirectoryService`) và **`TenantJpaContext` `static ThreadLocal<UUID>`** là blocker; 6 registry/cache khác cần refactor/invalidation (ADR §8.2.1). K8s base `replicas: 2` là cấu hình, không phải auto-HPA được chứng minh.
+
+Kết luận được phép ghi: **KHÔNG — chưa proven**, blocker + owner: `TenantJpaContext` → request-scoped (Developer runtime); cache plugin-local → Redis key `(tenant, ...)` (plugin owner); 6 registry/cache → §8.2.1 (Developer/SRE); load 1→N + throughput/p95/p99/error/0 cross-tenant leak/0 REST data → QA V-S21-92 trong **một** `TR-S21-001`. Chỉ đổi thành "CÓ" khi có evidence thật nhúng TR; ngưỡng pass chờ O-R21-05, không bịa số liệu.
 
 ## 15. Checklist trước production
 
@@ -769,25 +779,29 @@ Theo `CONF-S21-001` 1.3 A3, target plugin (`employee`, `catalog`) triển khai e
 - [ ] Production restore diễn tập: `--clean --if-exists --single-transaction --exit-on-error --role=<schema>_owner --schema`, drop/reprovision `api_*_v`, re-grant ACL, verify bằng role thật.
 - [ ] Proof gate test: thiếu token/stale/mismatch/checksum/key → chặn; token dùng lại bị consume.
 - [ ] Rotation/revoke và issue: credential cũ fail, mới hoạt động; contract revoke mất quyền ngay; mode `MODE_CHANGE` audit đủ.
-- [ ] Mode rollout từng plugin `GATEWAY → SHADOW_READ → DIRECT → GATEWAY`; shadow fallback/mismatch=0 trước `DIRECT`.
+- [ ] Mode rollout từng plugin `GATEWAY → SHADOW_READ → DIRECT → GATEWAY` (gRPC gateway); shadow fallback/mismatch=0 trước `DIRECT`; compile + PoC schema 2×2 xong.
+- [ ] Primary/replica fail-closed: 6 mã `PLUGIN_DB_READ_*`/`PLUGIN_DB_ROUTE_FAILED`, audit `DB_READ_ROUTE_DECISION`, 0 stale, write không mất; TS enum + i18n `plugin.db.read.*` khớp Java.
+- [ ] ZERO REST data: grep `cross-plugin REST data call-site = 0` (cả `@Path` lẫn path-string); HTTP chỉ allowlist A1–A9; `cross_plugin_v1.proto` là file canonical duy nhất.
 - [ ] M-12: `ack-timeout=1800s` > retry/DLQ, startup fail-closed, ops replay kiểm inbox + audit + alert.
-- [ ] S-30: `PROXY` rollback một lần + `410` khi `entity-write-proxy-retired=true`; public gate trả `403 PLUGIN_RUNTIME_PATH_FORBIDDEN`.
+- [ ] Rollback `T21-08`: `openerp.plugin.db.direct-enabled=false` → `GATEWAY` gRPC; **không REST proxy/S-30**; public gate chặn command path `403 PLUGIN_RUNTIME_PATH_FORBIDDEN`.
+- [ ] Scale-out: ghi `KHÔNG proven` + blocker/owner nếu chưa load test 1→N; không tuyên bố scale được.
 - [ ] Health/alert/metric hiển thị; stale không giữ `UP`; log retention/redaction không secret/PII.
 - [ ] Không secret trong docs/log/image/screenshot; leak scan 0.
 - [ ] UI Sprint 21 N/A có lý do; không tạo ảnh giả.
 
-## 16. UI Sprint 21 — N/A
+## 16. UI Sprint 21 — N/A có lý do
 
-Sprint 21 không có màn hình/route/component/i18n/`id` mới. Backup/restore/health vận hành qua API/CLI/control plane; tenant xem trạng thái qua API. Vì vậy runbook này **không có ảnh nghiệm thu UI** và không được tạo ảnh giả. Nếu mở UI sau, cần `DES-UI` riêng và tuân thủ UI/UX standards.
+Sprint 21 không có màn hình/route/component/i18n/`id` mới. Rework (Entity/Repository, gRPC/Kafka ZERO REST, primary/replica fail-closed, stateless/pool, phép thử tải) là backend/hạ tầng; backup/restore/health vận hành qua API/CLI/control plane; tenant xem trạng thái qua API. Bằng chứng là grep/build/log/load-test nhúng trong `TR-S21-001`, **không có ảnh UI để chụp**. AC-S21-16/17 và AC-S21-18/19/20 N/A cho UI. Vì vậy runbook này **không có ảnh nghiệm thu UI** và không được tạo ảnh giả. Nếu PM mở UI sau, cần `DES-UI` riêng + Desktop/Mobile test, 0 `console.error`, `#id` ổn định, i18n 100%. Nguồn: [DES-UI 0.9.1](../sprints/sprint_21_plugin_direct_db/06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md).
 
 ## 17. Tham chiếu
 
-- [CONF-S21-001 — scope/AC](../sprints/sprint_21_plugin_direct_db/04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) **1.3**.
-- [DES-DB-S21-001 — role/grant/backup/restore/audit/contract view](../sprints/sprint_21_plugin_direct_db/06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md) **0.12**.
-- [DES-ARCH-S21-001 — runtime/config/backup flow/M-12](../sprints/sprint_21_plugin_direct_db/06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) **0.12**.
-- [DES-API-S21-001 — connection/backup/restore/health API](../sprints/sprint_21_plugin_direct_db/06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md) **1.4**.
-- [ADR-S21-001 — access model](../sprints/sprint_21_plugin_direct_db/05_solutions/02_ADR-S21-001_plugin_db_access_model.md) **0.9**; [ADR-S21-002 — credential/migration ownership](../sprints/sprint_21_plugin_direct_db/05_solutions/03_ADR-S21-002_credential_migration_ownership.md) 0.8; [ADR-S21-003 — protocol disposition](../sprints/sprint_21_plugin_direct_db/05_solutions/04_ADR-S21-003_protocol_disposition_rule_amendment.md) **1.2**.
-- [REV-S21-001 — independent design review](../sprints/sprint_21_plugin_direct_db/09_review/01_REV-S21-001_independent_design_review.md) **1.6**.
+- [CONF-S21-001 — scope/AC](../sprints/sprint_21_plugin_direct_db/04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) **1.4**.
+- [ADR-S21-004 — rework entity/repository, ZERO REST, primary/replica, scale-out](../sprints/sprint_21_plugin_direct_db/05_solutions/10_ADR-S21-004_rework_entity_repository_and_protocol.md) **1.4**.
+- [DES-DB-S21-001 — role/grant/backup/restore/audit/contract view](../sprints/sprint_21_plugin_direct_db/06_designs/db/01_DES-DB-S21-001_plugin_connection_schema_rls.md) **0.15**.
+- [DES-ARCH-S21-001 — runtime/config/backup flow/M-12](../sprints/sprint_21_plugin_direct_db/06_designs/architecture/01_DES-ARCH-S21-001_plugin_db_runtime_and_flow.md) **0.16**.
+- [DES-API-S21-001 — connection/backup/restore/health/gRPC API](../sprints/sprint_21_plugin_direct_db/06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md) **1.7**.
+- [DES-UI-S21-001 — N/A có lý do](../sprints/sprint_21_plugin_direct_db/06_designs/ui/01_DES-UI-S21-001_plugin_db_admin_ui.md) **0.9.1**.
+- [REV-S21-003 — independent design recheck (design-level PASS)](../sprints/sprint_21_plugin_direct_db/09_review/05_REV-S21-003_independent_design_recheck.md) **1.4**.
 - [Developer guide direct DB](../08_developer_guides/plugin_db_direct_access_guide.md).
 - [Plugin Manager infrastructure](plugin_manager_infrastructure_guide.md).
 - [`docker-compose.yml`](../../docker-compose.yml); [`04-create-plugin-db-roles.sql`](../../docker/postgres/init/04-create-plugin-db-roles.sql); [`06-pgbouncer-auth.sql`](../../docker/postgres/init/06-pgbouncer-auth.sql); [`pgbouncer.ini`](../../docker/pgbouncer/pgbouncer.ini).

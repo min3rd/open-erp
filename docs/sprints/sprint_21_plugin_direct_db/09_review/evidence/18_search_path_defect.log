@@ -1,0 +1,11 @@
+=== quoted ALTER ROLE search_path (DES-DB 5.3 form) ===
+$ SHOW search_path
+ERROR:  relation "plg_employee_profiles" does not exist
+LINE 1: ...elect current_schemas(true); select count(*) from plg_employ...
+                                                             ^
+"tenant_a1a1a1a_employee, pg_catalog"
+{pg_catalog}
+=== unquoted form (correct) ===
+tenant_a1a1a1a_employee, pg_catalog
+{tenant_a1a1a1a_employee,pg_catalog}
+3

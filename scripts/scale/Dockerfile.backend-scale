@@ -1,0 +1,23 @@
+# TASK-642 / AC-S21-20 scale-out proof: runtime-only image for the backend:scale
+# image used by docker-compose.yml (profile `scale`) and s21r_scale_harness.py.
+#
+# WHY: src/backend/Dockerfile builds inside a fresh maven container whose local
+# repo has no com.vn9melody.openerp.plugins:plugin-sdk / plugin-persistence-spi
+# artifacts (they are not on Maven Central), so `mvn package` there fails with
+# DependencyResolutionException. This Dockerfile copies the fast-jar that was
+# built on the host (`mvn -o package -DskipTests -Dquarkus.package.type=fast-jar`
+# in src/backend, where those artifacts ARE installed in ~/.m2).
+#
+# Build from the REPO ROOT:
+#   docker build -f scripts/scale/Dockerfile.backend-scale -t open-erp/backend:scale .
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN groupadd -r openerp && useradd -r -g openerp openerp
+COPY --chown=openerp:openerp src/backend/target/quarkus-app/lib/ /app/lib/
+COPY --chown=openerp:openerp src/backend/target/quarkus-app/*.jar /app/
+COPY --chown=openerp:openerp src/backend/target/quarkus-app/app/ /app/app/
+COPY --chown=openerp:openerp src/backend/target/quarkus-app/quarkus/ /app/quarkus/
+USER openerp
+EXPOSE 8080
+ENV JAVA_OPTS="-Dquarkus.http.host=0.0.0.0"
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/quarkus-run.jar"]

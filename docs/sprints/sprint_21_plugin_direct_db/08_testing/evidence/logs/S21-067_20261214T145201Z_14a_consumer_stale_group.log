@@ -1,0 +1,78 @@
+# TASK-642 consumer scale 1->N
+start_utc=2026-12-14T15:19:13+00:00
+thresholds=PROPOSED_PENDING_O-R21-05
+[2026-12-14T15:19:32+00:00] PASS    compose.up.1
+  command: docker compose --profile scale --profile kafka -f docker-compose.yml -f scripts/scale/docker-compose.consumer-scale.yml up -d --force-recreate --scale backend-scale=1 backend-scale
+  detail: Container openerp-redis Running 
+  detail:  Container openerp-kafka Running 
+  detail:  Container openerp-postgres-primary Running 
+  detail:  Container open-erp-backend-scale-3 Stopping 
+  detail:  Container open-erp-backend-scale-2 Stopping 
+  detail:  Container open-erp-backend-scale-1 Recreate 
+  detail:  Container open-erp-backend-scale-4 Stopping 
+  detail:  Container open-erp-backend-scale-4 Stopped 
+  detail:  Container open-erp-backend-scale-4 Removing 
+  detail:  Container open-erp-backend-scale-2 Stopped 
+  detail:  Container open-erp-backend-scale-2 Removing 
+  detail:  Container open-erp-backend-scale-3 Stopped 
+  detail:  Container open-erp-backend-scale-3 Removing 
+  detail:  Container open-erp-backend-scale-4 Removed 
+  detail:  Container open-erp-backend-scale-2 Removed 
+  detail:  Container open-erp-backend-scale-3 Removed 
+  detail:  Container open-erp-backend-scale-1 Recreated 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container open-erp-backend-scale-1 Starting 
+  detail:  Container open-erp-backend-scale-1 Started
+[2026-12-14T15:20:10+00:00] PASS    group.present
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: GROUP                           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                                     HOST            CLIENT-ID
+  detail: openerp-cross-plugin-write-core openerp.events  0          21              21              0               consumer-openerp-cross-plugin-write-core-1-94b7ad44-2eec-48aa-b458-aefb1ddebc5d /172.18.0.7     consumer-openerp-cross-plugin-write-core-1
+  detail: openerp-cross-plugin-write-core openerp.events  1          -               0               -               consumer-openerp-cross-plugin-write-core-1-94b7ad44-2eec-48aa-b458-aefb1ddebc5d /172.18.0.7     consumer-openerp-cross-plugin-write-core-1
+  detail: openerp-cross-plugin-write-core openerp.events  2          -               0               -               consumer-openerp-cross-plugin-write-core-1-94b7ad44-2eec-48aa-b458-aefb1ddebc5d /172.18.0.7     consumer-openerp-cross-plugin-write-core-1
+  detail: openerp-cross-plugin-write-core openerp.events  3          -               0               -               consumer-openerp-cross-plugin-write-core-1-94b7ad44-2eec-48aa-b458-aefb1ddebc5d /172.18.0.7     consumer-openerp-cross-plugin-write-core-1
+[2026-12-14T15:20:14+00:00] PASS    consumer.baseline.1
+  command: kafka-consumer-groups --describe
+  detail: replicas=1 members=2 lag_before=0
+[2026-12-14T15:20:16+00:00] PASS    produce.1
+  command: docker exec openerp-kafka sh -c 'for i in $(seq 1 200); do echo scale-probe-$i; done | kafka-console-producer --bootstrap-server localhost:9092 --topic openerp.events'
+[2026-12-14T15:20:20+00:00] REVIEW  consumer.scale.1
+  command: kafka-consumer-groups --describe
+  detail: replicas=1 members=2 lag 0->0 in 3.12s; throughput=64.1 events/s; synthetic SKIPPED records (idempotency NOT exercised)
+[2026-12-14T15:20:37+00:00] PASS    compose.up.2
+  command: docker compose --profile scale --profile kafka -f docker-compose.yml -f scripts/scale/docker-compose.consumer-scale.yml up -d --force-recreate --scale backend-scale=2 backend-scale
+  detail: Container openerp-postgres-primary Running 
+  detail:  Container openerp-redis Running 
+  detail:  Container openerp-kafka Running 
+  detail:  Container open-erp-backend-scale-1 Recreate 
+  detail:  Container open-erp-backend-scale-2 Creating 
+  detail:  Container open-erp-backend-scale-2 Created 
+  detail:  Container open-erp-backend-scale-1 Recreated 
+  detail:  Container openerp-postgres-primary Waiting 
+  detail:  Container openerp-redis Waiting 
+  detail:  Container openerp-postgres-primary Healthy 
+  detail:  Container openerp-redis Healthy 
+  detail:  Container open-erp-backend-scale-1 Starting 
+  detail:  Container open-erp-backend-scale-1 Started 
+  detail:  Container open-erp-backend-scale-2 Starting 
+  detail:  Container open-erp-backend-scale-2 Started
+[2026-12-14T15:20:42+00:00] PASS    group.present
+  command: docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core
+  detail: GROUP                           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                                     HOST            CLIENT-ID
+  detail: openerp-cross-plugin-write-core openerp.events  0          21              21              0               consumer-openerp-cross-plugin-write-core-1-94b7ad44-2eec-48aa-b458-aefb1ddebc5d /172.18.0.7     consumer-openerp-cross-plugin-write-core-1
+  detail: openerp-cross-plugin-write-core openerp.events  1          -               0               -               consumer-openerp-cross-plugin-write-core-1-94b7ad44-2eec-48aa-b458-aefb1ddebc5d /172.18.0.7     consumer-openerp-cross-plugin-write-core-1
+  detail: openerp-cross-plugin-write-core openerp.events  2          -               0               -               consumer-openerp-cross-plugin-write-core-1-94b7ad44-2eec-48aa-b458-aefb1ddebc5d /172.18.0.7     consumer-openerp-cross-plugin-write-core-1
+  detail: openerp-cross-plugin-write-core openerp.events  3          200             200             0               consumer-openerp-cross-plugin-write-core-1-94b7ad44-2eec-48aa-b458-aefb1ddebc5d /172.18.0.7     consumer-openerp-cross-plugin-write-core-1
+[2026-12-14T15:20:48+00:00] PASS    consumer.baseline.2
+  command: kafka-consumer-groups --describe
+  detail: replicas=2 members=2 lag_before=0
+[2026-12-14T15:20:52+00:00] PASS    produce.2
+  command: docker exec openerp-kafka sh -c 'for i in $(seq 1 200); do echo scale-probe-$i; done | kafka-console-producer --bootstrap-server localhost:9092 --topic openerp.events'
+[2026-12-14T15:20:56+00:00] REVIEW  consumer.scale.2
+  command: kafka-consumer-groups --describe
+  detail: replicas=2 members=2 lag 0->0 in 4.33s; throughput=46.19 events/s; synthetic SKIPPED records (idempotency NOT exercised)
+[2026-12-14T15:20:56+00:00] REVIEW  verdict
+  command: AC-S21-20 §8.3.3
+  detail: lag/membership measured; verdict remains QA/PM decision; idempotency-inbox duplicate check Not Run with synthetic records

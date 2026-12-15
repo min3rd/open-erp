@@ -1,22 +1,16 @@
 package com.vn9melody.openerp.plugins.employee.service;
 
+import com.vn9melody.openerp.plugins.employee.repository.EmployeeOperation;
+import com.vn9melody.openerp.plugins.employee.repository.EmployeeRepository;
+import com.vn9melody.openerp.plugins.employee.repository.TypedPage;
+
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiFieldError;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataAccessMode;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataAccessRouter;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDbClient;
-import com.vn9melody.openerp.plugin.sdk.data.PluginQueryResult;
-import com.vn9melody.openerp.plugin.sdk.data.PluginSqlQuery;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.employee.api.CrossPluginWriteCodes;
-import com.vn9melody.openerp.plugins.employee.dto.CrossPluginEntityWriteDtos.LegacyProxyRequest;
 import com.vn9melody.openerp.plugins.employee.dto.CrossPluginEntityWriteDtos.Request;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -44,11 +38,11 @@ public class CrossPluginEntityWriteService {
 
     private static final String EVENT_VERSION = "1.0";
     private static final String DEFAULT_LEGACY_PRODUCER = "form";
-    private static final String INBOX_GET_QUERY = "employee.cross_plugin_inbox.get";
-    private static final String INBOX_BY_KEY_QUERY = "employee.cross_plugin_inbox.by_key";
-    private static final String INBOX_INSERT_QUERY = "employee.cross_plugin_inbox.insert";
+    private static final EmployeeOperation INBOX_GET_QUERY = EmployeeOperation.EMPLOYEE_CROSS_PLUGIN_INBOX_GET;
+    private static final EmployeeOperation INBOX_BY_KEY_QUERY = EmployeeOperation.EMPLOYEE_CROSS_PLUGIN_INBOX_BY_KEY;
+    private static final EmployeeOperation INBOX_INSERT_QUERY = EmployeeOperation.EMPLOYEE_CROSS_PLUGIN_INBOX_INSERT;
 
-    private record Applier(String entity, String insertQuery, Set<String> required,
+    private record Applier(String entity, EmployeeOperation insertOperation, Set<String> required,
                            Set<String> allowed, Set<String> uuidFields, Set<String> intFields) {
     }
 
@@ -74,7 +68,7 @@ public class CrossPluginEntityWriteService {
     private static final Map<String, Applier> APPLIERS = Map.of(
             "Employee", new Applier(
                     "Employee",
-                    "employee.cross_plugin_write.insert",
+                    EmployeeOperation.EMPLOYEE_CROSS_PLUGIN_WRITE_INSERT,
                     Set.of("employee_code", "full_name"),
                     new LinkedHashSet<>(List.of(
                             "employee_code", "full_name", "user_id", "status", "employee_type",
@@ -93,18 +87,8 @@ public class CrossPluginEntityWriteService {
         return CROSS_PLUGIN_WRITE_ALLOWLIST.getOrDefault(producer + "/" + entity, Set.of());
     }
 
-    private final PluginDataClient client;
+    private final EmployeeRepository repository;
     private final TenantContext context;
-
-    @Inject
-    Instance<PluginDataAccessRouter> router;
-
-    @Inject
-    Instance<PluginDbClient> dbClient;
-
-    /** Direct test hooks when instantiated outside CDI. */
-    PluginDataAccessRouter directRouterOverride;
-    PluginDbClient directDbClientOverride;
 
     @ConfigProperty(name = "plugin.key", defaultValue = "employee")
     String pluginKey = "employee";
@@ -117,14 +101,11 @@ public class CrossPluginEntityWriteService {
     @ConfigProperty(name = "plugin.dispatch.public-key-location")
     java.util.Optional<String> dispatchPublicKeyLocation = java.util.Optional.empty();
 
-    @ConfigProperty(name = "openerp.plugin.data.entity-write-proxy-retired", defaultValue = "false")
-    boolean entityWriteProxyRetired;
-
     volatile String cachedPublicKey;
 
     @Inject
-    public CrossPluginEntityWriteService(PluginDataClient client, TenantContext context) {
-        this.client = client;
+    public CrossPluginEntityWriteService(EmployeeRepository repository, TenantContext context) {
+        this.repository = repository;
         this.context = context;
     }
 
@@ -132,39 +113,11 @@ public class CrossPluginEntityWriteService {
     public record Outcome(String aggregateId, boolean duplicate) {
     }
 
-    public boolean isEntityWriteProxyRetired() {
-        return entityWriteProxyRetired;
-    }
-
     public Outcome apply(Request request) {
         Applier applier = authenticateAndValidate(request);
         UUID eventId = request.eventId();
         String idempotencyKey = request.idempotencyKey().trim();
         return executeApply(applier, eventId, idempotencyKey, request.record());
-    }
-
-    /**
-     * S-30 legacy rollback handler ({@code POST /api/v1/internal/entity-write},
-     * CONF-S21-001 1.3 A3 / DES-API 1.4 §3.3). Only active when
-     * {@code openerp.plugin.data.entity-write-proxy-retired=false}. Reuses the
-     * M-11 producer/entity/field allowlist and {@code plg_employee_cross_plugin_inbox}
-     * {@code (tenant_id, idempotency_key)} so switching between {@code PROXY} and
-     * {@code OUTBOX} never creates duplicate rows.
-     */
-    public Outcome applyLegacyProxy(LegacyProxyRequest request) {
-        if (entityWriteProxyRetired) {
-            throw new ApiException(410, CrossPluginWriteCodes.ENTITY_WRITE_PROXY_RETIRED,
-                    "Entity write proxy is retired; use the cross-plugin outbox flow",
-                    Map.of(),
-                    List.of(new ApiFieldError("entity_write_proxy",
-                            CrossPluginWriteCodes.ENTITY_WRITE_PROXY_RETIRED, Map.of())));
-        }
-        Applier applier = authenticateAndValidateLegacy(request);
-        String idempotencyKey = request.idempotencyKey().trim();
-        UUID deterministicEventId = UUID.nameUUIDFromBytes(
-                ("legacy-proxy:" + context.tenantId() + ":" + idempotencyKey)
-                        .getBytes(StandardCharsets.UTF_8));
-        return executeApply(applier, deterministicEventId, idempotencyKey, request.record());
     }
 
     private Outcome executeApply(Applier applier, UUID eventId, String idempotencyKey,
@@ -186,11 +139,13 @@ public class CrossPluginEntityWriteService {
         entity.put("aggregate_id", aggregateId);
         entity.putAll(normalized);
 
-        List<PluginDataClient.BatchStatement> statements = new ArrayList<>();
-        statements.add(new PluginDataClient.BatchStatement(INBOX_INSERT_QUERY, inbox));
-        statements.add(new PluginDataClient.BatchStatement(applier.insertQuery(), entity));
+        List<Map.Entry<EmployeeOperation, Map<String, Object>>> statements =
+                new java.util.ArrayList<>(2);
+        statements.add(Map.entry(INBOX_INSERT_QUERY, inbox));
+        statements.add(Map.entry(applier.insertOperation(), entity));
         try {
-            List<PluginQueryResult> results = executeAtomicBatch(statements);
+            List<TypedPage<Map<String, Object>>> results =
+                    repository.writeAtomic(statements, context.tenantId());
             if (results.size() < 2 || results.get(1).isEmpty()) {
                 throw applyFailed(null, "EMPLOYEE_WRITE_EMPTY_RESULT", Map.of());
             }
@@ -218,43 +173,6 @@ public class CrossPluginEntityWriteService {
                     Map.of("reason_code", e instanceof ApiException api
                             ? api.getCode() : "EMPLOYEE_WRITE_FAILED"));
         }
-    }
-
-    private List<PluginQueryResult> executeAtomicBatch(List<PluginDataClient.BatchStatement> statements) {
-        if (isDirectMode()) {
-            PluginDbClient directDb = resolveDbClient();
-            UUID tenantId = context.tenantId();
-            return directDb.transaction(session -> {
-                List<PluginQueryResult> results = new ArrayList<>(statements.size());
-                for (PluginDataClient.BatchStatement statement : statements) {
-                    PluginSqlQuery sql = EmployeeSqlBuilder.build(
-                            statement.queryId(), statement.params(), tenantId);
-                    List<Map<String, Object>> rows = session.writeReturningMaps(
-                            sql.sql(), sql.args().toArray());
-                    results.add(new PluginQueryResult(rows, 0, rows.size()));
-                }
-                return results;
-            });
-        }
-        return client.executeBatch(statements);
-    }
-
-    private boolean isDirectMode() {
-        PluginDataAccessRouter active = directRouterOverride;
-        if (active == null && router != null && !router.isUnsatisfied()) {
-            active = router.get();
-        }
-        return active != null && active.mode() == PluginDataAccessMode.DIRECT;
-    }
-
-    private PluginDbClient resolveDbClient() {
-        if (directDbClientOverride != null) {
-            return directDbClientOverride;
-        }
-        if (dbClient != null && !dbClient.isUnsatisfied()) {
-            return dbClient.get();
-        }
-        throw new IllegalStateException("PluginDbClient is required in DIRECT mode");
     }
 
     private Applier authenticateAndValidate(Request request) {
@@ -293,27 +211,6 @@ public class CrossPluginEntityWriteService {
         }
         validateIdempotencyKeyAndRecord(request.idempotencyKey(), request.record());
         return validateAllowlist(request.producer(), request.targetEntity(), request.record());
-    }
-
-    private Applier authenticateAndValidateLegacy(LegacyProxyRequest request) {
-        if (request == null) {
-            throw invalid("request", CrossPluginWriteCodes.VALIDATION_REQUIRED);
-        }
-        UUID tenantId = requireTenant();
-        PluginServiceToken.Claims claims = PluginServiceToken.verifyServiceToken(
-                context.serviceToken(), publicKeyPem());
-        if (!tenantId.equals(claims.tenantId())) {
-            throw forbidden("tenant_id", CrossPluginWriteCodes.TARGET_TENANT_MISMATCH, Map.of());
-        }
-        if (!pluginKey.equals(claims.pluginKey())) {
-            throw forbidden("target_plugin", CrossPluginWriteCodes.TARGET_ENTITY_FORBIDDEN,
-                    Map.of("target_plugin", pluginKey));
-        }
-        PluginServiceToken.requireLegacyProxy(claims, tenantId, pluginKey);
-        validateIdempotencyKeyAndRecord(request.idempotencyKey(), request.record());
-        String producer = request.producer() == null || request.producer().isBlank()
-                ? DEFAULT_LEGACY_PRODUCER : request.producer().trim();
-        return validateAllowlist(producer, request.entityName(), request.record());
     }
 
     private UUID requireTenant() {
@@ -386,10 +283,10 @@ public class CrossPluginEntityWriteService {
         return null;
     }
 
-    private Map<String, Object> queryOne(String queryId, Map<String, Object> params) {
+    private Map<String, Object> queryOne(EmployeeOperation operation, Map<String, Object> params) {
         try {
-            PluginSqlQuery sql = EmployeeSqlBuilder.build(queryId, params, context.tenantId());
-            PluginQueryResult result = client.query(queryId, sql, params);
+            TypedPage<Map<String, Object>> result =
+                    repository.query(operation, params, context.tenantId());
             return result.rows().isEmpty() ? null : result.rows().get(0);
         } catch (RuntimeException e) {
             if (e instanceof ApiException api && api.getStatusCode() >= 500) {

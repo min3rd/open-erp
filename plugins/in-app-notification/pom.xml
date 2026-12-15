@@ -15,6 +15,35 @@
     <name>Open-ERP In-app Notification Plugin</name>
 
     <dependencies>
+        <!-- Sprint 21 reopen / TASK-643: shared persistence SPI + framework
+             Panache/Hibernate/Agroal/JDBC for type-safe @Entity/PanacheRepositoryBase.
+             Versions managed by quarkus-bom 3.15.1 (plugins/pom.xml); no URL/secret. -->
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-persistence-spi</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-hibernate-orm-panache</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-hibernate-orm</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-agroal</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-jdbc-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.enterprise</groupId>
+            <artifactId>jakarta.enterprise.cdi-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>com.vn9melody.openerp.plugins</groupId>
             <artifactId>plugin-sdk</artifactId>
@@ -23,6 +52,14 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-rest-jackson</artifactId>
+        </dependency>
+        <!-- TASK-646 / B2: host the canonical NotificationCommandService.NotifyOnboarding
+             gRPC receiver in production (ADR-S21-004 1.4 §4.2.2 X10 -> gRPC).
+             Typed *ImplBase/stubs come from plugin-sdk; this extension starts the
+             Quarkus gRPC server and binds @GrpcService beans. -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-grpc</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>

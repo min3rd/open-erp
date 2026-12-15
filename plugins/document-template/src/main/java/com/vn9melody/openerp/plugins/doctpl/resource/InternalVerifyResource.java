@@ -1,34 +1,56 @@
 package com.vn9melody.openerp.plugins.doctpl.resource;
 
-import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.DocumentVerifyRequest;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.DocumentVerifyResult;
+import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.DocumentVerifyServiceGrpc;
 import com.vn9melody.openerp.plugins.doctpl.api.DocumentTemplateErrorCode;
 import com.vn9melody.openerp.plugins.doctpl.dto.DocumentTemplateDtos;
+import com.vn9melody.openerp.plugins.doctpl.enums.QrVerifyStatus;
 import com.vn9melody.openerp.plugins.doctpl.service.OutputService;
+import io.grpc.Status;
+import io.grpc.stub.StreamObserver;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.GET;
-import io.smallrye.common.annotation.Blocking;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.core.MediaType;
 
 /**
- * Service-to-service QR verification entry used by the Core public route.
- * Tenant isolation comes from the core-forwarded X-Tenant-Id header, never
- * from the token payload.
+ * Typed gRPC receiver of the Core -> document-template verification hop
+ * (ADR-S21-004 1.4 §4.2.2 X8, §4.4; DES-API §20.1). The former service-to-service
+ * JAX-RS entry is removed: business data no longer crosses plugin boundaries
+ * over HTTP. Tenant identity is supplied by the authenticated gRPC metadata
+ * interceptor, never by this request body or a client-declared header.
+ *
+ * <p>Hosting note: binding this service to the plugin runtime requires the
+ * quarkus-grpc extension on the document-template module and the
+ * {@code @GrpcService} stereotype. That POM change is outside this work order;
+ * it is recorded as a handoff blocker. The typed implementation itself is
+ * complete and is exercised by an in-process gRPC server in the backend tests.</p>
  */
-@Blocking
-@Path("/api/v1/doctpl/internal")
-@Produces(MediaType.APPLICATION_JSON)
-public class InternalVerifyResource {
+@ApplicationScoped
+public class InternalVerifyResource
+        extends DocumentVerifyServiceGrpc.DocumentVerifyServiceImplBase {
 
     @Inject
     OutputService outputs;
 
-    @GET
-    @Path("/verify/{token}")
-    public ApiResponse<DocumentTemplateDtos.QrVerifyResultDto> verify(@PathParam("token") String token) {
-        return ApiResponse.success(DocumentTemplateErrorCode.QR_VERIFY_SUCCESS,
-                "QR token verified.", outputs.verify(token));
+    @Override
+    public void verify(DocumentVerifyRequest request,
+                       StreamObserver<DocumentVerifyResult> responseObserver) {
+        try {
+            DocumentTemplateDtos.QrVerifyResultDto result =
+                    outputs.verify(request == null ? "" : request.getToken());
+            responseObserver.onNext(DocumentVerifyResult.newBuilder()
+                    .setValid(result.status() == QrVerifyStatus.VALID)
+                    .setDocumentId(result.documentCode() == null ? "" : result.documentCode())
+                    .setStatus(result.status() == null ? "" : result.status().name())
+                    .setCode(DocumentTemplateErrorCode.QR_VERIFY_SUCCESS)
+                    .setVerifiedAtEpochMs(result.verifiedAt() == null
+                            ? 0L : result.verifiedAt().toInstant().toEpochMilli())
+                    .build());
+            responseObserver.onCompleted();
+        } catch (RuntimeException e) {
+            responseObserver.onError(Status.INTERNAL
+                    .withDescription("DOCTPL_VERIFY_FAILED")
+                    .asRuntimeException());
+        }
     }
 }

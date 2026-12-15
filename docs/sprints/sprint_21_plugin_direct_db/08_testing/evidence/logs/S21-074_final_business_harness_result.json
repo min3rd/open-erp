@@ -1,0 +1,363 @@
+{
+  "generated_at": "2026-12-14T17:19:56+00:00",
+  "thresholds_status": "PROPOSED_PENDING_O-R21-05",
+  "records": [
+    {
+      "at": "2026-12-14T17:13:55+00:00",
+      "step": "harness.config",
+      "status": "PASS",
+      "command": "TASK-650 / S21-074 round 3",
+      "detail": "targets=[1, 2, 4, 1] requests/step=600 concurrency=32 warmup/worker=16 force_recreate=True baseline=931df4fd+worktree; write.url=jdbc:postgresql://pgbouncer:6432/openerp_test_s21rscale; read.url=jdbc:postgresql://postgres-replica:5432/openerp_test_s21rscale; read.enabled=true; max_poll_records=500; JAVA_OPTS=-Xms64m -Xmx256m"
+    },
+    {
+      "at": "2026-12-14T17:13:55+00:00",
+      "step": "preflight.infra",
+      "status": "PASS",
+      "command": "docker ps",
+      "detail": "postgres/redis/kafka up"
+    },
+    {
+      "at": "2026-12-14T17:13:56+00:00",
+      "step": "preflight.jwt.A",
+      "status": "PASS",
+      "command": "node s21r_mint_jwt.mjs .../privateKey.pem aaaaaaaa-1111-4111-8111-111111111111 00000000-0000-0000-0000-00000000a001 <email>",
+      "detail": "minted_bytes=932"
+    },
+    {
+      "at": "2026-12-14T17:13:56+00:00",
+      "step": "preflight.jwt.B",
+      "status": "PASS",
+      "command": "node s21r_mint_jwt.mjs .../privateKey.pem bbbbbbbb-2222-4222-8222-222222222222 00000000-0000-0000-0000-00000000b001 <email>",
+      "detail": "minted_bytes=932"
+    },
+    {
+      "at": "2026-12-14T17:13:56+00:00",
+      "step": "seed.primary",
+      "status": "PASS",
+      "command": "docker exec -i openerp-postgres-primary psql -U openerp -d openerp_test_s21rscale < scripts/scale/s21r_business_seed.sql",
+      "detail": "INSERT 0 0\nINSERT 0 0\nINSERT 0 0\nINSERT 0 0"
+    },
+    {
+      "at": "2026-12-14T17:13:57+00:00",
+      "step": "seed.replica_replay",
+      "status": "PASS",
+      "command": "docker exec openerp-postgres-replica psql -U openerp -d openerp_test_s21rscale -tAc \"select count(*) from core_sample_records where title like 'S21-073-%-seed-%'\"",
+      "detail": "replica marker rows=10 (expect >=10); physical replica replay verified"
+    },
+    {
+      "at": "2026-12-14T17:14:23+00:00",
+      "step": "compose.up.1",
+      "status": "PASS",
+      "command": "docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml up -d --force-recreate --scale backend-scale=1 backend-scale pgbouncer",
+      "detail": "Container openerp-postgres-primary Running \n Container openerp-kafka Running \n Container openerp-redis Running \n Container open-erp-backend-scale-1 Recreate \n Container openerp-pgbouncer Recreate \n Container openerp-pgbouncer Recreated \n Container open-erp-backend-scale-1 Recreated \n Container openerp-postgres-primary Waiting \n Container openerp-postgres-primary Waiting \n Container openerp-redis Waiting \n Container openerp-redis Healthy \n Container openerp-postgres-primary Healthy \n Container openerp-postgres-primary Healthy \n Container open-erp-backend-scale-1 Starting \n Container openerp-pgbouncer Starting \n Container openerp-pgbouncer Started \n Container open-erp-backend-scale-1 Started"
+    },
+    {
+      "at": "2026-12-14T17:14:23+00:00",
+      "step": "ports.1",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086] expected>=1"
+    },
+    {
+      "at": "2026-12-14T17:14:27+00:00",
+      "step": "ports.1",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086] expected>=1"
+    },
+    {
+      "at": "2026-12-14T17:14:31+00:00",
+      "step": "ports.1",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086] expected>=1"
+    },
+    {
+      "at": "2026-12-14T17:14:36+00:00",
+      "step": "ports.1",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086] expected>=1"
+    },
+    {
+      "at": "2026-12-14T17:14:41+00:00",
+      "step": "ports.1",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086] expected>=1"
+    },
+    {
+      "at": "2026-12-14T17:14:45+00:00",
+      "step": "ports.1",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086] expected>=1"
+    },
+    {
+      "at": "2026-12-14T17:14:50+00:00",
+      "step": "ports.1",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086] expected>=1"
+    },
+    {
+      "at": "2026-12-14T17:14:55+00:00",
+      "step": "ports.1",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086] expected>=1"
+    },
+    {
+      "at": "2026-12-14T17:15:00+00:00",
+      "step": "ports.1",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086] expected>=1"
+    },
+    {
+      "at": "2026-12-14T17:15:05+00:00",
+      "step": "ports.1",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086] expected>=1"
+    },
+    {
+      "at": "2026-12-14T17:15:06+00:00",
+      "step": "readiness.1",
+      "status": "PASS",
+      "command": "GET /q/health on all replica ports",
+      "detail": "ports=[18086] all 200"
+    },
+    {
+      "at": "2026-12-14T17:15:42+00:00",
+      "step": "load.1",
+      "status": "PASS",
+      "command": "ThreadPoolExecutor(32) x 19 req/worker, round-robin ports [18086]",
+      "detail": "{\"replicas\": 1, \"concurrency\": 32, \"requests\": 608, \"reads\": 486, \"writes\": 122, \"writes_ok\": 122, \"success\": 608, \"errors\": 0, \"error_rate\": 0.0, \"throughput_rps\": 16.92, \"wall_s\": 35.942, \"p50_ms\": 451.77, \"p95_ms\": 1767.44, \"p99_ms\": 2881.72, \"max_ms\": 3468.94, \"cross_tenant_leak_rows\": 0, \"reconnect_or_parse_errors\": 0, \"status_counts\": {\"200\": 486, \"201\": 122}, \"ports\": [18086], \"path\": \"GET/POST /api/v1/core/sample-records\"}"
+    },
+    {
+      "at": "2026-12-14T17:15:47+00:00",
+      "step": "compose.up.2",
+      "status": "PASS",
+      "command": "docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml up -d --scale backend-scale=2 backend-scale pgbouncer",
+      "detail": "Container openerp-postgres-primary Running \n Container openerp-kafka Running \n Container openerp-redis Running \n Container open-erp-backend-scale-1 Running \n Container openerp-pgbouncer Running \n Container open-erp-backend-scale-2 Creating \n Container open-erp-backend-scale-2 Created \n Container openerp-postgres-primary Waiting \n Container openerp-redis Waiting \n Container openerp-postgres-primary Waiting \n Container openerp-postgres-primary Healthy \n Container openerp-postgres-primary Healthy \n Container openerp-redis Healthy \n Container open-erp-backend-scale-2 Starting \n Container open-erp-backend-scale-2 Started"
+    },
+    {
+      "at": "2026-12-14T17:15:47+00:00",
+      "step": "ports.2",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086, 18087] expected>=2"
+    },
+    {
+      "at": "2026-12-14T17:15:51+00:00",
+      "step": "ports.2",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086, 18087] expected>=2"
+    },
+    {
+      "at": "2026-12-14T17:15:56+00:00",
+      "step": "ports.2",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086, 18087] expected>=2"
+    },
+    {
+      "at": "2026-12-14T17:16:00+00:00",
+      "step": "ports.2",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086, 18087] expected>=2"
+    },
+    {
+      "at": "2026-12-14T17:16:04+00:00",
+      "step": "ports.2",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086, 18087] expected>=2"
+    },
+    {
+      "at": "2026-12-14T17:16:09+00:00",
+      "step": "ports.2",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086, 18087] expected>=2"
+    },
+    {
+      "at": "2026-12-14T17:16:14+00:00",
+      "step": "ports.2",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086, 18087] expected>=2"
+    },
+    {
+      "at": "2026-12-14T17:16:18+00:00",
+      "step": "ports.2",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086, 18087] expected>=2"
+    },
+    {
+      "at": "2026-12-14T17:16:22+00:00",
+      "step": "ports.2",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086, 18087] expected>=2"
+    },
+    {
+      "at": "2026-12-14T17:16:23+00:00",
+      "step": "readiness.2",
+      "status": "PASS",
+      "command": "GET /q/health on all replica ports",
+      "detail": "ports=[18086, 18087] all 200"
+    },
+    {
+      "at": "2026-12-14T17:16:43+00:00",
+      "step": "load.2",
+      "status": "PASS",
+      "command": "ThreadPoolExecutor(32) x 19 req/worker, round-robin ports [18086, 18087]",
+      "detail": "{\"replicas\": 2, \"concurrency\": 32, \"requests\": 608, \"reads\": 486, \"writes\": 122, \"writes_ok\": 122, \"success\": 608, \"errors\": 0, \"error_rate\": 0.0, \"throughput_rps\": 29.7, \"wall_s\": 20.47, \"p50_ms\": 110.97, \"p95_ms\": 1664.84, \"p99_ms\": 3981.86, \"max_ms\": 4578.91, \"cross_tenant_leak_rows\": 0, \"reconnect_or_parse_errors\": 0, \"status_counts\": {\"200\": 486, \"201\": 122}, \"ports\": [18086, 18087], \"path\": \"GET/POST /api/v1/core/sample-records\"}"
+    },
+    {
+      "at": "2026-12-14T17:16:52+00:00",
+      "step": "compose.up.4",
+      "status": "PASS",
+      "command": "docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml up -d --scale backend-scale=4 backend-scale pgbouncer",
+      "detail": "Container openerp-kafka Running \n Container openerp-redis Running \n Container openerp-postgres-primary Running \n Container openerp-pgbouncer Running \n Container open-erp-backend-scale-1 Running \n Container open-erp-backend-scale-2 Running \n Container open-erp-backend-scale-4 Creating \n Container open-erp-backend-scale-3 Creating \n Container open-erp-backend-scale-4 Created \n Container open-erp-backend-scale-3 Created \n Container openerp-postgres-primary Waiting \n Container openerp-postgres-primary Waiting \n Container openerp-redis Waiting \n Container openerp-redis Healthy \n Container openerp-postgres-primary Healthy \n Container open-erp-backend-scale-4 Starting \n Container openerp-postgres-primary Healthy \n Container open-erp-backend-scale-4 Started \n Container open-erp-backend-scale-3 Starting \n Container open-erp-backend-scale-3 Started"
+    },
+    {
+      "at": "2026-12-14T17:16:52+00:00",
+      "step": "ports.4",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18080, 18081, 18086, 18087] expected>=4"
+    },
+    {
+      "at": "2026-12-14T17:16:56+00:00",
+      "step": "ports.4",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18080, 18081, 18086, 18087] expected>=4"
+    },
+    {
+      "at": "2026-12-14T17:17:01+00:00",
+      "step": "ports.4",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18080, 18081, 18086, 18087] expected>=4"
+    },
+    {
+      "at": "2026-12-14T17:17:05+00:00",
+      "step": "ports.4",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18080, 18081, 18086, 18087] expected>=4"
+    },
+    {
+      "at": "2026-12-14T17:17:09+00:00",
+      "step": "ports.4",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18080, 18081, 18086, 18087] expected>=4"
+    },
+    {
+      "at": "2026-12-14T17:17:14+00:00",
+      "step": "ports.4",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18080, 18081, 18086, 18087] expected>=4"
+    },
+    {
+      "at": "2026-12-14T17:17:18+00:00",
+      "step": "ports.4",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18080, 18081, 18086, 18087] expected>=4"
+    },
+    {
+      "at": "2026-12-14T17:17:22+00:00",
+      "step": "ports.4",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18080, 18081, 18086, 18087] expected>=4"
+    },
+    {
+      "at": "2026-12-14T17:17:26+00:00",
+      "step": "ports.4",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18080, 18081, 18086, 18087] expected>=4"
+    },
+    {
+      "at": "2026-12-14T17:17:27+00:00",
+      "step": "readiness.4",
+      "status": "PASS",
+      "command": "GET /q/health on all replica ports",
+      "detail": "ports=[18080, 18081, 18086, 18087] all 200"
+    },
+    {
+      "at": "2026-12-14T17:17:41+00:00",
+      "step": "load.4",
+      "status": "PASS",
+      "command": "ThreadPoolExecutor(32) x 19 req/worker, round-robin ports [18080, 18081, 18086, 18087]",
+      "detail": "{\"replicas\": 4, \"concurrency\": 32, \"requests\": 608, \"reads\": 486, \"writes\": 122, \"writes_ok\": 122, \"success\": 608, \"errors\": 0, \"error_rate\": 0.0, \"throughput_rps\": 41.28, \"wall_s\": 14.73, \"p50_ms\": 92.0, \"p95_ms\": 745.29, \"p99_ms\": 944.94, \"max_ms\": 1059.9, \"cross_tenant_leak_rows\": 0, \"reconnect_or_parse_errors\": 0, \"status_counts\": {\"200\": 486, \"201\": 122}, \"ports\": [18080, 18081, 18086, 18087], \"path\": \"GET/POST /api/v1/core/sample-records\"}"
+    },
+    {
+      "at": "2026-12-14T17:18:02+00:00",
+      "step": "compose.up.1",
+      "status": "PASS",
+      "command": "docker compose --profile scale --profile kafka --profile pgbouncer -f docker-compose.yml -f scripts/scale/docker-compose.scale21r.yml up -d --scale backend-scale=1 backend-scale pgbouncer",
+      "detail": "Container openerp-kafka Running \n Container openerp-pgbouncer Running \n Container open-erp-backend-scale-1 Running \n Container openerp-redis Running \n Container openerp-postgres-primary Running \n Container open-erp-backend-scale-4 Stopping \n Container open-erp-backend-scale-2 Stopping \n Container open-erp-backend-scale-3 Stopping \n Container open-erp-backend-scale-3 Stopped \n Container open-erp-backend-scale-3 Removing \n Container open-erp-backend-scale-4 Stopped \n Container open-erp-backend-scale-4 Removing \n Container open-erp-backend-scale-2 Stopped \n Container open-erp-backend-scale-2 Removing \n Container open-erp-backend-scale-3 Removed \n Container open-erp-backend-scale-4 Removed \n Container open-erp-backend-scale-2 Removed \n Container openerp-redis Waiting \n Container openerp-postgres-primary Waiting \n Container openerp-postgres-primary Waiting \n Container openerp-postgres-primary Healthy \n Container openerp-postgres-primary Healthy \n Container openerp-redis Healthy"
+    },
+    {
+      "at": "2026-12-14T17:18:03+00:00",
+      "step": "ports.1",
+      "status": "PASS",
+      "command": "docker ps --filter name=backend-scale",
+      "detail": "published=[18086] expected>=1"
+    },
+    {
+      "at": "2026-12-14T17:18:03+00:00",
+      "step": "readiness.1",
+      "status": "PASS",
+      "command": "GET /q/health on all replica ports",
+      "detail": "ports=[18086] all 200"
+    },
+    {
+      "at": "2026-12-14T17:18:17+00:00",
+      "step": "load.1",
+      "status": "PASS",
+      "command": "ThreadPoolExecutor(32) x 19 req/worker, round-robin ports [18086]",
+      "detail": "{\"replicas\": 1, \"concurrency\": 32, \"requests\": 608, \"reads\": 486, \"writes\": 122, \"writes_ok\": 122, \"success\": 608, \"errors\": 0, \"error_rate\": 0.0, \"throughput_rps\": 43.02, \"wall_s\": 14.134, \"p50_ms\": 162.57, \"p95_ms\": 1406.4, \"p99_ms\": 2179.64, \"max_ms\": 2317.96, \"cross_tenant_leak_rows\": 0, \"reconnect_or_parse_errors\": 0, \"status_counts\": {\"200\": 486, \"201\": 122}, \"ports\": [18086], \"path\": \"GET/POST /api/v1/core/sample-records\"}"
+    },
+    {
+      "at": "2026-12-14T17:19:56+00:00",
+      "step": "rest.data_callsites",
+      "status": "PASS",
+      "command": "\"C:\\Program Files\\Git\\usr\\bin\\bash.EXE\" \"D:/Projects/open-erp/scripts/qa/s21/s21_grep_evidence.sh\" \"D:/Projects/open-erp/docs/sprints/sprint_21_plugin_direct_db/08_testing/evidence/logs/S21-074_final_greptmp\"",
+      "detail": "canonical s21_grep_evidence.sh DATA_CALLSITE_COUNT=0 (rc=0); summary=S21-063_20261214T171817Z_00_summary.log"
+    },
+    {
+      "at": "2026-12-14T17:19:56+00:00",
+      "step": "scaling.numbers",
+      "status": "REVIEW",
+      "command": "throughput(N)=rps",
+      "detail": "N1=43.02 N2=29.7 N4=41.28 rps; gain_1to2=0.69x gain_2to4=1.39x; thresholds PROPOSED O-R21-05"
+    },
+    {
+      "at": "2026-12-14T17:19:56+00:00",
+      "step": "scaling.verdict",
+      "status": "REVIEW",
+      "command": "AC-S21-20",
+      "detail": "throughput does NOT rise monotonically with replicas — bottleneck to fix/review; final CO/KHONG is QA/PM decision in TR-S21-001; O-R21-05 pending"
+    },
+    {
+      "at": "2026-12-14T17:19:56+00:00",
+      "step": "verdict",
+      "status": "REVIEW",
+      "command": "AC-S21-20",
+      "detail": "business-path measurements above; CO/KHONG + threshold O-R21-05 are QA/PM decisions; developer did not fabricate or self-approve"
+    }
+  ]
+}

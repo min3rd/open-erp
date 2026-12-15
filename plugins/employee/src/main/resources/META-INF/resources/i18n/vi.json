@@ -4753,5 +4753,7 @@
   "PLUGIN_ROUTE_PAYLOAD_UNSUPPORTED": "Phiên bản dữ liệu điều hướng của plugin không được hỗ trợ",
   "PLUGIN_ROUTE_PATH_FORBIDDEN": "Đường dẫn điều hướng của plugin không được phép",
   "PLUGIN_ROUTE_PLUGIN_MISMATCH": "Điều hướng không thuộc plugin đang mở",
-  "PLUGIN_RUNTIME_VERSION_MISMATCH": "Phiên bản framework của plugin không tương thích với host"
+  "PLUGIN_RUNTIME_VERSION_MISMATCH": "Phiên bản framework của plugin không tương thích với host",
+  "onboarding.invite.title": "Lời mời hoàn thiện hồ sơ nhân viên",
+  "onboarding.invite.body": "Bạn được mời hoàn thiện hồ sơ nhân viên. Mở liên kết sau: {link}"
 }

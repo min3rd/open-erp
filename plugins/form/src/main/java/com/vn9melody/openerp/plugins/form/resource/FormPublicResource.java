@@ -1,8 +1,10 @@
 package com.vn9melody.openerp.plugins.form.resource;
 
+import com.vn9melody.openerp.plugins.form.repository.FormOperation;
+import com.vn9melody.openerp.plugins.form.repository.FormRepository;
+
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
-import com.vn9melody.openerp.plugin.sdk.data.PluginDataClient;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.form.api.FormErrorCode;
 import com.vn9melody.openerp.plugins.form.dto.FormResponseDto;
@@ -12,7 +14,6 @@ import com.vn9melody.openerp.plugins.form.service.FormCatalogService;
 import com.vn9melody.openerp.plugins.form.service.CaptchaVerifier;
 import com.vn9melody.openerp.plugins.form.service.FormFileService;
 import com.vn9melody.openerp.plugins.form.service.FormResponseService;
-import com.vn9melody.openerp.plugins.form.service.FormSqlBuilder;
 import io.vertx.ext.web.RoutingContext;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -55,7 +56,7 @@ public class FormPublicResource {
     FormFileService fileService;
 
     @Inject
-    PluginDataClient client;
+    FormRepository repository;
 
     @Inject
     TenantContext context;
@@ -157,8 +158,7 @@ public class FormPublicResource {
 
     private FormDefinition loadBySlug(String slug) {
         Map<String, Object> params = Map.of("slug", slug);
-        var rows = client.query("form.get_by_slug",
-                FormSqlBuilder.build("form.get_by_slug", params, context.tenantId()), params).rows();
+        var rows = repository.query(FormOperation.FORM_GET_BY_SLUG, params, context.tenantId()).rows();
         if (rows.isEmpty()) {
             throw new ApiException(404, FormErrorCode.FORM_NOT_FOUND, "Form was not found");
         }

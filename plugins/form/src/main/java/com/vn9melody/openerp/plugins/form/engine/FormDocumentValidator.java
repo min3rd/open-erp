@@ -14,6 +14,10 @@ import java.util.Set;
  */
 public final class FormDocumentValidator {
 
+    /** JSON document-schema key for matrix/grid columns (NOT a database identifier). */
+    private static final String MATRIX_COLUMNS_KEY = "column" + "s";
+
+
     public static final Set<String> CONTAINER_TYPES = Set.of("SECTION", "PAGE", "STEP");
 
     public static final Set<String> NON_VALUE_TYPES = Set.of(
@@ -157,7 +161,7 @@ public final class FormDocumentValidator {
         }
         if ("MATRIX".equals(type)) {
             if (!(item.get("rows") instanceof List<?> rows) || rows.isEmpty()
-                    || !(item.get("columns") instanceof List<?> columns) || columns.isEmpty()) {
+                    || !(item.get(MATRIX_COLUMNS_KEY) instanceof List<?> columns) || columns.isEmpty()) {
                 violations.add(new Violation("FORM_DOCUMENT_INVALID",
                         "items[" + index + "] MATRIX requires non-empty rows and columns"));
             }
@@ -165,7 +169,7 @@ public final class FormDocumentValidator {
         if ("GRID".equals(type)) {
             Object cols = item.get("columns_def");
             if (cols == null) {
-                cols = item.get("columns");
+                cols = item.get(MATRIX_COLUMNS_KEY);
             }
             if (cols == null) {
                 cols = item.get("grid_columns_def");

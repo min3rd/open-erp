@@ -1,0 +1,146 @@
+{
+  "generated_at": "2026-12-14T10:43:31+00:00",
+  "thresholds_status": "PROPOSED_PENDING_O-R21-05",
+  "records": [
+    {
+      "at": "2026-12-14T10:42:34+00:00",
+      "step": "harness.config",
+      "status": "PASS",
+      "command": "TASK-637",
+      "detail": "targets=(1, 2, 4) (PROPOSED pending O-R21-05) test_db=openerp_test_s21rscale requests=40"
+    },
+    {
+      "at": "2026-12-14T10:42:35+00:00",
+      "step": "preflight.containers",
+      "status": "PASS",
+      "command": "docker ps --format '{{.Names}}'",
+      "detail": "openerp-minio\nopenerp-kafka\nopenerp-postgres-primary\nopenerp-redis"
+    },
+    {
+      "at": "2026-12-14T10:42:35+00:00",
+      "step": "preflight.test_db_check",
+      "status": "PASS",
+      "command": "psql pg_database",
+      "detail": "1"
+    },
+    {
+      "at": "2026-12-14T10:42:39+00:00",
+      "step": "source.static_tenant_threadlocal",
+      "status": "REVIEW",
+      "command": "grep -R 'static\\s+(final\\s+)?ThreadLocal<[^>]*UUID' src/backend/src/main/java plugins --include=*.java",
+      "detail": "src\\backend\\src\\main\\java\\com\\vn9melody\\openerp\\core\\tenancy\\TenantJpaContext.java:43"
+    },
+    {
+      "at": "2026-12-14T10:42:46+00:00",
+      "step": "source.static_credential_map",
+      "status": "PASS",
+      "command": "grep -R 'static\\s+[^\\n]*(Map|HashMap|ConcurrentHashMap)<[^>]*(Secret|Password|Credential)' src/backend/src/main/java plugins --include=*.java",
+      "detail": "0 hits"
+    },
+    {
+      "at": "2026-12-14T10:42:51+00:00",
+      "step": "source.rest_data_path",
+      "status": "PASS",
+      "command": "grep -R '/api/v1/internal/(entity-write|cross-plugin-writes)' src/backend/src/main/java plugins --include=*.java",
+      "detail": "0 hits"
+    },
+    {
+      "at": "2026-12-14T10:42:53+00:00",
+      "step": "kafka.topic.1",
+      "status": "PASS",
+      "command": "docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --create --topic openerp.events --partitions 4 --replication-factor 1 --if-not-exists",
+      "detail": "WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both."
+    },
+    {
+      "at": "2026-12-14T10:42:55+00:00",
+      "step": "kafka.alter.1",
+      "status": "PASS",
+      "command": "docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --alter --topic openerp.events --partitions 4",
+      "detail": "idempotent no-op"
+    },
+    {
+      "at": "2026-12-14T10:42:58+00:00",
+      "step": "kafka.partitions.1",
+      "status": "PASS",
+      "command": "kafka-topics --describe",
+      "detail": "partitions=4 target=1"
+    },
+    {
+      "at": "2026-12-14T10:42:58+00:00",
+      "step": "compose.up.1",
+      "status": "NOT RUN",
+      "command": "docker compose up -d --scale backend-scale=1",
+      "detail": "--no-compose requested"
+    },
+    {
+      "at": "2026-12-14T10:43:01+00:00",
+      "step": "kafka.topic.2",
+      "status": "PASS",
+      "command": "docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --create --topic openerp.events --partitions 4 --replication-factor 1 --if-not-exists",
+      "detail": "WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both."
+    },
+    {
+      "at": "2026-12-14T10:43:06+00:00",
+      "step": "kafka.alter.2",
+      "status": "PASS",
+      "command": "docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --alter --topic openerp.events --partitions 4",
+      "detail": "idempotent no-op"
+    },
+    {
+      "at": "2026-12-14T10:43:11+00:00",
+      "step": "kafka.partitions.2",
+      "status": "PASS",
+      "command": "kafka-topics --describe",
+      "detail": "partitions=4 target=2"
+    },
+    {
+      "at": "2026-12-14T10:43:11+00:00",
+      "step": "compose.up.2",
+      "status": "NOT RUN",
+      "command": "docker compose up -d --scale backend-scale=2",
+      "detail": "--no-compose requested"
+    },
+    {
+      "at": "2026-12-14T10:43:16+00:00",
+      "step": "kafka.topic.4",
+      "status": "PASS",
+      "command": "docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --create --topic openerp.events --partitions 4 --replication-factor 1 --if-not-exists",
+      "detail": "WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both."
+    },
+    {
+      "at": "2026-12-14T10:43:20+00:00",
+      "step": "kafka.alter.4",
+      "status": "PASS",
+      "command": "docker exec openerp-kafka kafka-topics --bootstrap-server localhost:9092 --alter --topic openerp.events --partitions 4",
+      "detail": "idempotent no-op"
+    },
+    {
+      "at": "2026-12-14T10:43:25+00:00",
+      "step": "kafka.partitions.4",
+      "status": "PASS",
+      "command": "kafka-topics --describe",
+      "detail": "partitions=4 target=4"
+    },
+    {
+      "at": "2026-12-14T10:43:25+00:00",
+      "step": "compose.up.4",
+      "status": "NOT RUN",
+      "command": "docker compose up -d --scale backend-scale=4",
+      "detail": "--no-compose requested"
+    },
+    {
+      "at": "2026-12-14T10:43:31+00:00",
+      "step": "kafka.consumer_group",
+      "status": "NOT RUN",
+      "command": "docker exec openerp-kafka kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group openerp-cross-plugin-write-core",
+      "detail": "consumer group absent or broker unreachable; no lag/throughput measured"
+    },
+    {
+      "at": "2026-12-14T10:43:31+00:00",
+      "step": "verdict",
+      "status": "REVIEW",
+      "command": "AC-S21-20",
+      "detail": "harness produced measurements above; verdict (CO/KHONG) is QA/PM decision in TR-S21-001; thresholds remain PROPOSED pending O-R21-05"
+    }
+  ]
+}

@@ -15,5 +15,6 @@ export * from './deployment-mode.enum';
 export * from './setup-state.enum';
 export * from './support-session-state.enum';
 export * from './plugin-inprocess-health.enum';
+export * from './plugin-db-read-failure-code.enum';
 
 
