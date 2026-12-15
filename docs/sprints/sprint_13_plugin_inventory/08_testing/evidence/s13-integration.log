@@ -1,0 +1,302 @@
+[PM redaction 2026-12-15] Token/mat khau da duoc che de tranh lo bao mat; ket qua kiem chứng giu nguyen.
+=== S13 integration log 2026-12-15T10:45:58Z ===
+=== backend health ===
+{
+    "status": "UP",
+    "checks": [
+        {
+            "name": "gRPC Server",
+            "status": "UP",
+            "data": {
+                "openerp.crossplugin.v1.PluginHealthService": true,
+                "openerp.crossplugin.v1.CrossPluginOpsService": true,
+                "openerp.crossplugin.v1.CrossPluginCommandService": true,
+                "grpc.health.v1.Health": true
+            }
+        },
+        {
+            "name": "Database connections health check",
+            "status": "UP",
+            "data": {
+                "read": "UP",
+                "<default>": "UP"
+            }
+        },
+        {
+            "name": "Redis connection health check",
+            "status": "UP",
+            "data": {
+                "default": "PONG"
+            }
+        }
+    ]
+}
+HTTP:200
+=== register QA business account ===
+{"success":true,"code":"AUTH_BUSINESS_REGISTER_SUCCESS","message":"Business organization initialized successfully.","params":{},"data":{"tenant_id":"42b58388-17a7-4258-8f57-e36d98477c09","tenant_slug":"s13-inventory-qa","user_id":"366ce25d-f806-4f1a-ad92-54b6e487002a","role":"TENANT_ADMIN"}}
+HTTP:201
+=== seed platform_super_admins (dev QA only) user=366ce25d-f806-4f1a-ad92-54b6e487002a ===
+INSERT 0 1
+=== login ===
+{"success":true,"code":"AUTH_LOGIN_SUCCESS","message":"Authenticated successfully.","params":{},"data":{"access_token":"<REDACTED_JWT>","session_id":"2a712c6a-1e83-4346-acc0-ba65589dd416","expires_in":900,"user":{"user_id":"366ce25d-f806-4f1a-ad92-54b6e487002a","email":"qa-s13-inventory@example.com","full_name":"S13 QA Admin","tenant_id":null,"tenant_name":null,"tenant_slug":null,"role":"SUPER_ADMIN","rbac_role":"SUPER_ADMIN"}}}
+HTTP:200
+=== switch-tenant 42b58388-17a7-4258-8f57-e36d98477c09 ===
+
+HTTP:200
+{
+ "code": "AUTH_TENANT_SWITCH_SUCCESS",
+ "data": {
+  "access_token": "<REDACTED_JWT>",
+  "user": {
+   "user_id": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+   "email": "qa-s13-inventory@example.com",
+   "full_name": "S13 QA Admin",
+   "tenant_id": "42b58388-17a7-4258-8f57-e36d98477c09",
+   "tenant_name": "S13 Inventory QA",
+   "tenant_slug": "s13-inventory-qa",
+   "role": "TENANT_ADMIN",
+   "rbac_role": "TENANT_ADMIN"
+  }
+ }
+}
+HTTP tail: {"success":true,"code":"AUTH_TENANT_SWITCH_SUCCESS","message":"Tenant switched successfully.","params":{},"data":{"access_token":"<REDACTED_JWT>","refresh_token":"<REDACTED_JWT>","session_id":"26ffd109-d46b-4a3a-a54b-d57302bc9c78","expires_in":900,"user":{"user_id":"366ce25d-f806-4f1a-ad92-54b6e487002a","email":"qa-s13-inventory@example.com","full_name":"S13 QA Admin","tenant_id":"42b58388-17a7-4258-8f57-e36d98477c09","tenant_name":"S13 Inventory QA","tenant_slug":"s13-inventory-qa","role":"TENANT_ADMIN","rbac_role":"TENANT_ADMIN"}}}
+=== GET /api/v1/plugins/ui-manifest (tenant token) ===
+{"success":true,"code":"PLUGIN_UI_MANIFEST_SUCCESS","message":"UI manifest retrieved successfully.","params":{},"data":{"contract_version":"1.0","screens":[],"slots":[]}}
+HTTP:200
+
+=== GET /api/v1/plugins/ui-slots (tenant token) ===
+{"success":true,"code":"PLUGIN_UI_SLOTS_SUCCESS","message":"UI slots retrieved.","params":{},"data":{"items":[{"slot_code":"core.dashboard.widgets","host":"CORE","title_key":"PLUGIN_SLOT_CORE_DASHBOARD_WIDGETS","contract_version":"1.0","render_mode":["WEB_COMPONENT","MODULE_FEDERATION"],"status":"ACTIVE","constraints":{"platforms":["desktop"],"min_height_px":120,"max_contributions":6}},{"slot_code":"core.settings.sections","host":"CORE","title_key":"PLUGIN_SLOT_CORE_SETTINGS_SECTIONS","contract_version":"1.0","render_mode":["WEB_COMPONENT","MODULE_FEDERATION"],"status":"ACTIVE","constraints":{"platforms":["desktop"],"max_contributions":10}},{"slot_code":"core.layout.header.actions","host":"CORE","title_key":"PLUGIN_SLOT_CORE_HEADER_ACTIONS","contract_version":"1.0","render_mode":["WEB_COMPONENT","MODULE_FEDERATION"],"status":"ACTIVE","constraints":{"platforms":["desktop","mobile"],"min_height_px":32,"max_contributions":6}},{"slot_code":"core.settings.system.tabs","host":"CORE","title_key":"PLUGIN_SLOT_CORE_SETTINGS_TABS","contract_version":"1.0","render_mode":["WEB_COMPONENT","MODULE_FEDERATION"],"status":"ACTIVE","constraints":{"platforms":["desktop"],"min_height_px":320,"max_contributions":12}},{"slot_code":"core.layout.user-menu.items","host":"CORE","title_key":"PLUGIN_SLOT_CORE_USER_MENU_ITEMS","contract_version":"1.0","render_mode":["WEB_COMPONENT","MODULE_FEDERATION"],"status":"ACTIVE","constraints":{"platforms":["desktop","mobile"],"min_height_px":32,"max_contributions":8}},{"slot_code":"core.document.print-actions","host":"CORE","title_key":"PLUGIN_SLOT_CORE_DOCUMENT_PRINT_ACTIONS","contract_version":"1.0","render_mode":["WEB_COMPONENT","MODULE_FEDERATION"],"status":"ACTIVE","constraints":{"platforms":["desktop","mobile"],"min_height_px":40,"max_contributions":8
+=== GET /api/v1/tenant/plugins (tenant token) ===
+{"success":true,"code":"PLUGIN_MARKETPLACE_LIST_SUCCESS","message":"Plugin marketplace retrieved successfully.","params":{},"data":{"items":[{"plugin_key":"attendance","name_key":"PLUGIN_ATTENDANCE_TITLE","description_key":"PLUGIN_ATTENDANCE_SUBTITLE","status":"NOT_INSTALLED","latest_version":"1.0.0","update_available":false,"is_custom":false,"locked":false,"catalog_status":"ACTIVE"},{"plugin_key":"catalog","name_key":"PLUGIN_CATALOG_NAME","description_key":"PLUGIN_CATALOG_DESCRIPTION","status":"INSTALL_FAILED","latest_version":"1.0.0","update_available":false,"is_custom":false,"locked":true,"catalog_status":"ACTIVE"},{"plugin_key":"document-template","name_key":"PLUGIN_DOCTPL_TITLE","description_key":"PLUGIN_DOCTPL_SUBTITLE","status":"NOT_INSTALLED","latest_version":"1.0.0","update_available":false,"is_custom":false,"locked":false,"catalog_status":"ACTIVE"},{"plugin_key":"employee","name_key":"PLUGIN_EMPLOYEE_TITLE","description_key":"PLUGIN_EMPLOYEE_DESCRIPTION","status":"NOT_INSTALLED","update_available":false,"is_custom":false,"locked":true,"catalog_status":"ACTIVE"},{"plugin_key":"form","name_key":"PLUGIN_FORM_TITLE","description_key":"PLUGIN_FORM_SUBTITLE","status":"NOT_INSTALLED","latest_version":"1.0.8","update_available":false,"is_custom":false,"locked":true,"catalog_status":"ACTIVE"},{"plugin_key":"org-structure","name_key":"ORGANIZATION_STRUCTURE","description_key":"ORGANIZATION_STRUCTURE","status":"NOT_INSTALLED","latest_version":"1.1.3","update_available":false,"is_custom":false,"locked":true,"catalog_status":"ACTIVE"},{"plugin_key":"workflow","name_key":"PLUGIN_WORKFLOW_TITLE","description_key":"PLUGIN_WORKFLOW_SUBTITLE","status":"NOT_INSTALLED","latest_version":"1.0.13","update_available":false,"is_custom":false,"locked":true,"catalog_status":"ACTIVE"}]}}
+=== GET /api/v1/plugins/inprocess/inventory (tenant token) ===
+{"success":true,"code":"PLUGIN_INPROCESS_INVENTORY_SUCCESS","message":"In-process plugin inventory retrieved.","params":{},"data":{"items":[]}}
+HTTP:200
+
+=== GET /api/v1/platform/plugins/inventory (platform token) ===
+{"success":false,"code":"UNAUTHORIZED","message":"Platform session is no longer active","params":{},"errors":[],"timestamp":"2026-12-15T10:46:51.784290800Z"}
+HTTP:401
+
+=== register inventory version (platform token) ===
+{"success":false,"code":"PLUGIN_ARTIFACT_SOURCE_INVALID","message":"Cannot resolve registry host from the source","params":{},"errors":[],"timestamp":"2026-12-15T10:47:27.093935500Z"}
+HTTP:400
+
+=== upload inventory jar artifact ===
+
+HTTP:201
+{"success":true,"code":"PLUGIN_ARTIFACT_UPLOAD_SUCCESS","message":"Artifact uploaded.","params":{},"data":{"artifact_ref":"plugin-artifacts/plugins/03281703-f7aa-4ef3-a526-96aa9b89cdad/plugin-inventory-1.0.0.jar","checksum":"c3d17e377c51b1ba21f0a4bc78d9c42049dd8bb31c16871547dc1d5630094c81","size_bytes":586684,"file_name":"plugin-inventory-1.0.0.jar"}}
+=== register inventory version JAR_BUNDLE ===
+{"success":true,"code":"PLUGIN_VERSION_ADD_SUCCESS","message":"Plugin version registered.","params":{},"data":{"version":"1.0.0","release_status":"DRAFT","core_compatibility":">=1.0.0 <2.0.0","migration_policy":"COMPATIBLE","rollback_strategy":"SNAPSHOT_RESTORE","distribution_type":"JAR_BUNDLE","checksum":"c3d17e377c51b1ba21f0a4bc78d9c42049dd8bb31c16871547dc1d5630094c81","artifact_ref":"plugin-artifacts/plugins/03281703-f7aa-4ef3-a526-96aa9b89cdad/plugin-inventory-1.0.0.jar","created_at":"2026-12-15T10:48:01.640412Z"}}
+HTTP:201
+
+=== prepared inprocess runtime assets 2026-12-15T10:49:51Z ===
+V1.0.0__inventory_master_schema.down.sql V1.0.0__inventory_master_schema.sql V1.0.1__inventory_ledger_balance.down.sql V1.0.1__inventory_ledger_balance.sql V1.0.2__inventory_vouchers.down.sql V1.0.2__inventory_vouchers.sql V1.0.3__inventory_audit_integration.down.sql V1.0.3__inventory_audit_integration.sql V1.0.4__inventory_rls_immutability.down.sql V1.0.4__inventory_rls_immutability.sql V1.0.5__inventory_seed.down.sql V1.0.5__inventory_seed.sql V1.0.6__inventory_read_contracts.down.sql V1.0.6__inventory_read_contracts.sql 
+UI jar: -rw-r--r-- 1 Minh 197609 270324 Dec 15 17:49 /d/Projects/open-erp/src/backend/target/quarkus-app/lib/main/s13-inventory-ui.jar
+bundle manifest: {
+  "bundle_version": "qa-s13-1",
+  "app_version": "1.0.0",
+  "core_version": "1.0.0",
+  "distribution": "IN_PROCESS",
+  "plugins": [
+    {
+      "key": "inventory",
+      "version": "1.0.0",
+      "manifest_path": "D:/Projects/open-erp/plugins/inventory/plugin.json",
+      "manifest_sha256": "5842a5276d4c6ccb7765ecd26bf47413f04c95195e79ae6e7d3eb3e561ab880a",
+      "migrations_sha256": "5803bc8304dc7c4afb09df8d28dc77cb8ed8b7c01f9d1f3774fe670607d33380",
+      "default": false,
+      "locked": false
+    }
+  ]
+}
+=== restart backend in inprocess mode 2026-12-15T10:50:01Z ===
+CMD: env QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://localhost:5432/openerp_qa_s13 QUARKUS_DATASOURCE_USERNAME=openerp QUARKUS_DATASOURCE_PASSWORD=<REDACTED_DB_PASSWORD> QUARKUS_REDIS_HOSTS=redis://:<REDACTED_REDIS_PASSWORD>@localhost:6379 OPENERP_PLUGIN_DB_BACKUP_ROOT=D:/Projects/open-erp/.tmp/s13-backups OPENERP_PLUGIN_DB_RESTORE_DRILL_DATABASE=openerp_qa_s13_drill OPENERP_PLUGIN_MIGRATIONS_DIR=D:/Projects/open-erp/.tmp/plugin-migrations OPENERP_PLUGIN_RUNTIME_MODE=inprocess OPENERP_PLUGIN_BUNDLE_MANIFEST=D:/Projects/open-erp/.tmp/s13-onprem-bundle.json java -Dquarkus.profile=dev -jar src/backend/target/quarkus-app/quarkus-run.jar
+SUCCESS: The process with PID 2620 has been terminated.
+=== inprocess startup evidence ===
+2026-12-15 17:50:14,046 INFO  [com.vn9.ope.mod.plu.run.OnpremPluginCatalogSeeder] (main) PLUGIN_CATALOG_SEED_OK bundle=qa-s13-1 plugins=1 core=1.0.0
+=== asset endpoint ===
+main.js HTTP:404 bytes:167 type:application/json
+i18n/vi.json HTTP:404 bytes:170
+=== restart with UI jar on classpath 2026-12-15T10:50:56Z ===
+CMD: java -Dquarkus.profile=dev -cp D:/Projects/open-erp/.tmp/s13-inventory-ui.jar;src/backend/target/quarkus-app/quarkus-run.jar io.quarkus.bootstrap.runner.QuarkusEntryPoint
+SUCCESS: The process with PID 6424 has been terminated.
+=== asset check after classpath restart ===
+main.js HTTP:200 bytes:745020 type:application/javascript; charset=utf-8
+chunk HTTP:200 bytes:18192
+=== startup tail ===
+2026-12-15 17:51:13,258 INFO  [com.vn9.ope.mod.plu.dat.PluginMigrationExecutor] (main) Plugin migrations: form@1.0.8 applied 0 migration(s) to tenant_42b58388_form
+2026-12-15 17:51:13,289 DEBUG [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (main) Entity Registry: schema verified plugin=form schema=tenant_42b58388_form
+2026-12-15 17:51:13,361 INFO  [com.vn9.ope.mod.wor.WorkflowSlaScanJob] (main) Workflow SLA scan timer registered
+2026-12-15 17:51:13,407 INFO  [io.quarkus] (main) openerp-backend 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.15.1) started in 11.258s. Listening on: http://0.0.0.0:8088
+2026-12-15 17:51:13,407 INFO  [io.quarkus] (main) Profile dev activated. 
+2026-12-15 17:51:13,407 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, flyway, grpc-server, hibernate-orm, hibernate-orm-panache, hibernate-validator, jdbc-postgresql, kafka-client, mailer, micrometer, narayana-jta, opentelemetry, qute, redis-client, rest, rest-jackson, security, smallrye-context-propagation, smallrye-health, smallrye-jwt, smallrye-openapi, swagger-ui, vertx]
+2026-12-15 17:51:13,763 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-2) INPROCESS_ASSET plugin=inventory path=main.js
+2026-12-15 17:51:13,936 DEBUG [com.vn9.ope.mod.plu.run.PluginInProcessAssetResource] (executor-thread-2) INPROCESS_ASSET plugin=inventory path=chunk-NQEJYGHW.js
+=== inventory version after seed 2026-12-15T10:51:23Z ===
+ version | release_status |    dist    
+---------+----------------+------------
+ 1.0.0   | PUBLISHED      | IN_PROCESS
+(1 row)
+
+=== entitlement PUT ===
+{"success":true,"code":"PLUGIN_ENTITLEMENT_GRANT_SUCCESS","message":"Entitlement granted.","params":{},"data":{"plugin_key":"inventory","catalog_status":"NOT_INSTALLED"}}
+HTTP:200
+
+=== platform install ===
+{"success":true,"code":"PLUGIN_INSTALL_STARTED","message":"Installation processed on behalf of tenant.","params":{},"data":{"operation":"INSTALL","operation_id":"86755cfd-d06c-4f55-9ab1-0b67d6feaf26","plugin_key":"inventory","status":"INSTALL_FAILED","steps":[{"step":"PRE_FLIGHT","result":"OK"},{"step":"LEDGER","result":"OK"},{"step":"PROVISION_DATASOURCE","result":"OK"},{"step":"FAILED","result":"FAILED","errorCode":"PLUGIN_SCHEMA_VERIFY_FAILED"}]}}
+HTTP:200
+
+=== retry install after QA manifest table patch 2026-12-15T10:52:49Z ===
+{"success":true,"code":"PLUGIN_INSTALL_STARTED","message":"Installation processed on behalf of tenant.","params":{},"data":{"operation":"INSTALL","operation_id":"c9e4e270-956b-4ad8-8c1f-cdf5e1f54d84","plugin_key":"inventory","status":"ACTIVE","target_version":"1.0.0","steps":[{"step":"PRE_FLIGHT","result":"OK"},{"step":"LEDGER","result":"OK"},{"step":"PROVISION_DATASOURCE","result":"OK"},{"step":"MIGRATE","result":"OK"},{"step":"DEPLOY","result":"OK"},{"step":"HEALTH","result":"OK"},{"step":"TENANT_BOOTSTRAP","result":"OK"},{"step":"SEED_PERMISSIONS","result":"OK"},{"step":"ACTIVATE","result":"OK"}]}}
+HTTP:200
+
+=== ledger ===
+ plugin_key | status | installed_version | last_error_code |                                                                 deploy_ref                                                                  
+------------+--------+-------------------+-----------------+---------------------------------------------------------------------------------------------------------------------------------------------
+ inventory  | ACTIVE | 1.0.0             |                 | {"healthy": true, "runtime": "inprocess", "service": "inventory", "version": "1.0.0", "deployment": "inventory", "plugin_key": "inventory"}
+(1 row)
+
+=== errors in log ===
+2026-12-15 17:51:29,768 ERROR [com.vn9.ope.mod.plu.ser.PluginEntityRegistrar] (executor-thread-2) Entity Registry: schema verification failed plugin=inventory schema=tenant_42b58388_inventory: entity Warehouse has no table; entity WarehouseZone has no table; entity WarehouseRack has no table; entity WarehouseBin has no table; entity Sku has no table; entity SkuUom has no table; entity Lot has no table; entity Serial has no table; entity StockLedgerEntry has no table; entity StockBalance has no table; entity StockReservation has no table; entity InventoryVoucher has no table; entity InventoryVoucherLine has no table; entity QcInspection has no table; entity TransferDiscrepancy has no table; entity StocktakeSession has no table; entity StocktakeLine has no table; entity PeriodLock has no table; entity AvcoCostHistory has no table; entity InventoryAuditLog has no table; entity ApprovalHistory has no table; entity InventoryLineage has no table; entity InventoryOutbox has no table; entity InventoryInbox has no table; entity InventoryFormSnapshot has no table
+2026-12-15 17:52:50,921 ERROR [com.vn9.ope.mod.plu.ser.PluginTenantBootstrapService] (executor-thread-2) Plugin tenant bootstrap failed for 42b58388-17a7-4258-8f57-e36d98477c09/inventory: Plugin tenant bootstrap is unavailable
+=== tenant token inventory permissions ===
+{"user_id":"366ce25d-f806-4f1a-ad92-54b6e487002a","email":"qa-s13-inventory@example.com","full_name":"S13 QA Admin","tenant_id":"42b58388-17a7-4258-8f57-e36d98477c09","tenant_name":"S13 Inventory QA","tenant_slug":"s13-inventory-qa","role":"TENANT_ADMIN","rbac_role":"TENANT_ADMIN"}
+inventory perms 0
+=== ui-manifest screens ===
+{"success":true,"code":"PLUGIN_UI_MANIFEST_SUCCESS","message":"UI manifest retrieved successfully.","params":{},"data":{"contract_version":"1.0","screens":[{"plugin_key":"form","route":"/apps/form","title_key":"PLUGIN_FORM_TITLE","order":130,"render_mode":"WEB_COMPONENT","entry":"/plugins-runtime/form/main.js","tag_name":"op-form-app","platforms":["desktop"]},{"plugin_key":"inventory","route":"/apps/inventory","title_key":"inventory.section.title","permission":"inventory:stock:read","order":160,"render_mode":"WEB_COMPONENT","entry":"/plugins-runtime/inventory/main.js","tag_name":"op-inventory-app","platforms":["desktop","mobile"]},{"plugin_key":"inventory","route":"/apps/inventory/m","title_key":"inventory.section.title","permission":"inventory:stock:read","order":161,"render_mode":"WEB_COMPONENT","entry":"/plugins-runtime/inventory/main.js","tag_name":"op-inventory-app","platforms":["mobile"]}],"slots":[]}}
+HTTP:200
+
+=== plugin inprocess inventory ===
+{"success":true,"code":"PLUGIN_INPROCESS_INVENTORY_SUCCESS","message":"In-process plugin inventory retrieved.","params":{},"data":{"items":[{"plugin_key":"attendance","version":null,"status":"NOT_INSTALLED","health":"DISABLED","runtime":"inprocess","last_error_code":null,"installed_at":null},{"plugin_key":"catalog","version":"1.0.0","status":"ACTIVE","health":"UP","runtime":"inprocess","last_error_code":null,"installed_at":"2026-12-15T10:50:16.636621Z"},{"plugin_key":"document-template","version":null,"status":"NOT_INSTALLED","health":"DISABLED","runtime":"inprocess","last_error_code":null,"installed_at":null},{"plugin_key":"employee","version":null,"status":"NOT_INSTALLED","health":"DISABLED","runtime":"inprocess","last_error_code":null,"installed_at":null},{"plugin_key":"form","version":"1.0.8","status":"ACTIVE","health":"UP","runtime":"inprocess","last_error_code":null,"installed_at":"2026-12-15T10:50:19.320400Z"},{"plugin_key":"inventory","version":"1.0.0","status":"ACTIVE","health
+=== inventory API via gateway 2026-12-15T10:53:22Z ===
+--- stock-balances ---
+
+HTTP:404
+
+--- warehouses ---
+
+HTTP:404
+
+--- skus ---
+
+HTTP:404
+
+--- vouchers ---
+
+HTTP:404
+
+NAV status=200 finalUrl=http://localhost:4200/settings/apps/inventory/apps/inventory/stock
+ROOT #inventory-root visible=true
+TITLE Open-ERP
+TEXT NGÔN NGỮ: Tiếng Việt English 简体中文 日本語 한국어 Español Français Deutsch Português (BR) Русский العربية ไทย Bahasa Indonesia INVENTORY.SECTION.TITLE inventory.warehouse.title inventory.sku.title inventory.stock.title inventory.receipt.title inventory.issue.title inventory.transfer.title inventory.stocktake.title inventory.context.view_card inventory.report.xnt.title inventory.period.title INVENTORY.STOC
+ROOT_HTML <div id="inventory-shell" class="flex h-full min-h-0 flex-col bg-surface text-ink"><div id="inventory-topbar" class="flex shrink-0 items-center justify-end border-b border-default px-2 py-1"><app-language-switcher selectid="inventory-language-switcher"><div class="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-2 text-[11px] select-none"><span class="truncate text-muted font-semibold text-[10px] uppercase">Ngôn ngữ:</span><select class="w-full min-w-0 min-h-10 max-sm:min-w-10 rounded-inline border border-default bg-surface px-1.5 py-0.5 text-[11px] text-ink cursor-pointer sm:min-h-0" id
+SCREENSHOT D:/Projects/open-erp/.tmp/s13-inventory-desktop.png
+CONSOLE_ERRORS count=4
+console.error: Failed to load resource: the server responded with a status of 404 (Not Found)
+console.error: Failed to load resource: the server responded with a status of 404 (Not Found)
+console.error: Failed to load resource: the server responded with a status of 404 (Not Found)
+console.error: Failed to load resource: the server responded with a status of 404 (Not Found)
+=== switch to composed inprocess backend 2026-12-15T11:04:42Z ===
+CMD: env <QA env> OPENERP_PLUGIN_RUNTIME_MODE=inprocess OPENERP_PLUGIN_BUNDLE_MANIFEST=D:/Projects/open-erp/.tmp/s13-onprem-bundle.json java -Dquarkus.profile=dev -jar .tmp/s13-onprem-minimal/target/quarkus-app/quarkus-run.jar
+SUCCESS: The process with PID 15880 has been terminated.
+=== restart composed backend on port 8088 2026-12-15T11:08:53Z ===
+CMD: env ... QUARKUS_HTTP_PORT=8088 ... java -Dquarkus.profile=dev -jar .tmp/s13-onprem-minimal/target/quarkus-app/quarkus-run.jar
+SUCCESS: The process with PID 14272 has been terminated.
+SUCCESS: The process with PID 14652 has been terminated.
+=== FINAL health + gateway checks 2026-12-15T11:10:41Z ===
+{
+    "status": "UP",
+    "checks": [
+        {
+            "name": "Database connections health check",
+--- warehouses ---
+{"success":false,"code":"UNAUTHORIZED","message":"Invalid or expired access token","params":{},"errors":[],"timestamp":"2026-12-15T11:10:41.342249Z"}
+HTTP:401
+
+--- skus ---
+{"success":false,"code":"UNAUTHORIZED","message":"Invalid or expired access token","params":{},"errors":[],"timestamp":"2026-12-15T11:10:41.446328Z"}
+HTTP:401
+
+--- stock-balances ---
+{"success":false,"code":"UNAUTHORIZED","message":"Invalid or expired access token","params":{},"errors":[],"timestamp":"2026-12-15T11:10:41.541647500Z"}
+HTTP:401
+
+=== gateway with fresh token 2026-12-15T11:10:51Z ===
+--- warehouses ---
+{"success":false,"code":"UNAUTHORIZED","message":"Invalid or expired access token","params":{},"errors":[],"timestamp":"2026-12-15T11:10:51.266276Z"}
+HTTP:401
+
+--- skus ---
+{"success":false,"code":"UNAUTHORIZED","message":"Invalid or expired access token","params":{},"errors":[],"timestamp":"2026-12-15T11:10:51.346156700Z"}
+HTTP:401
+
+--- stock-balances ---
+{"success":false,"code":"UNAUTHORIZED","message":"Invalid or expired access token","params":{},"errors":[],"timestamp":"2026-12-15T11:10:51.391271800Z"}
+HTTP:401
+
+=== remove QA platform super-admin flag (onprem login policy) ===
+DELETE 1
+=== tenant login ===
+
+HTTP:500
+INTERNAL_SERVER_ERROR no token {}
+=== restart with classpath JWT keys 2026-12-15T11:11:24Z ===
+pid=1728
+SUCCESS: The process with PID 1728 has been terminated.
+=== restart with file JWT keys 2026-12-15T11:12:15Z ===
+pid=12848
+SUCCESS: The process with PID 12848 has been terminated.
+=== FINAL gateway API verification 2026-12-15T11:12:43Z ===
+--- warehouses ---
+{"success":true,"code":"INV_WAREHOUSE_LIST_SUCCESS","message":"Warehouses retrieved successfully.","params":{},"data":{"items":[],"page":0,"size":20,"total_items":0,"total_pages":0}}
+HTTP:200
+
+--- skus ---
+{"success":true,"code":"INV_SKU_LIST_SUCCESS","message":"SKUs retrieved successfully.","params":{},"data":{"items":[],"page":0,"size":20,"total_items":0,"total_pages":0}}
+HTTP:200
+
+--- stock-balances ---
+{"success":true,"code":"INV_BALANCE_LIST_SUCCESS","message":"Stock balances retrieved successfully.","params":{},"data":{"items":[],"page":0,"size":20,"total_items":0,"total_pages":0}}
+HTTP:200
+
+NAV status=200 finalUrl=http://localhost:4200/settings/apps/inventory/apps/inventory/stock
+ROOT #inventory-root visible=true
+TITLE Open-ERP
+TEXT NGÔN NGỮ: Tiếng Việt English 简体中文 日本語 한국어 Español Français Deutsch Português (BR) Русский العربية ไทย Bahasa Indonesia INVENTORY.SECTION.TITLE inventory.warehouse.title inventory.sku.title inventory.stock.title inventory.receipt.title inventory.issue.title inventory.transfer.title inventory.stocktake.title inventory.context.view_card inventory.report.xnt.title inventory.period.title INVENTORY.STOC
+ROOT_HTML <div id="inventory-shell" class="flex h-full min-h-0 flex-col bg-surface text-ink"><div id="inventory-topbar" class="flex shrink-0 items-center justify-end border-b border-default px-2 py-1"><app-language-switcher selectid="inventory-language-switcher"><div class="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-2 text-[11px] select-none"><span class="truncate text-muted font-semibold text-[10px] uppercase">Ngôn ngữ:</span><select class="w-full min-w-0 min-h-10 max-sm:min-w-10 rounded-inline border border-default bg-surface px-1.5 py-0.5 text-[11px] text-ink cursor-pointer sm:min-h-0" id
+SCREENSHOT D:/Projects/open-erp/.tmp/s13-inventory-desktop.png
+CONSOLE_ERRORS count=0
+=== desktop 1440x1000 ===
+NAV status=200 finalUrl=http://localhost:4200/settings/apps/inventory/apps/inventory/stock
+ROOT #inventory-root visible=true
+OVERFLOW_PX=0
+TEXT NGÔN NGỮ: Tiếng Việt English 简体中文 日本語 한국어 Español Français Deutsch Português (BR) Русский العربية ไทย Bahasa Indonesia INVENTORY.SECTION.TITLE inventory.warehouse.title inventory.sku.title inventory.stock.title inventory.receipt.title inven
+CONSOLE_ERRORS count=0
+=== mobile 390x844 ===
+NAV status=200 finalUrl=http://localhost:4200/settings/apps/inventory/apps/inventory/stock
+ROOT #inventory-root visible=true
+OVERFLOW_PX=0
+TEXT Tiếng Việt English 简体中文 日本語 한국어 Español Français Deutsch Português (BR) Русский العربية ไทย Bahasa Indonesia INVENTORY.SECTION.TITLE inventory.warehouse.title inventory.sku.title inventory.stock.title inventory.receipt.title inventory.issue
+CONSOLE_ERRORS count=0
+file:///D:/Projects/open-erp/scripts/qa/inventory-register-qa.mjs:92
+if (!tenantToken) throw new Error(`tenant switch failed: ${JSON.stringify(tenantRes.json)}`);
+                        ^
+
+Error: tenant switch failed: {"success":false,"code":"DEPLOYMENT_TENANT_SWITCH_DISABLED","message":"Tenant switching is disabled in SINGLE_COMPANY mode","params":{"mode":"SINGLE_COMPANY"},"errors":[],"timestamp":"2026-12-15T11:13:33.579325100Z"}
+    at file:///D:/Projects/open-erp/scripts/qa/inventory-register-qa.mjs:92:25
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.15.0
+health=UP (200)
+inventory screens: [{"plugin_key":"inventory","route":"/apps/inventory","title_key":"inventory.section.title","permission":"inventory:stock:read","order":160,"render_mode":"WEB_COMPONENT","entry":"/plugins-runtime/inventory/main.js","tag_name":"op-inventory-app","platforms":["desktop","mobile"]},{"plugin_key":"inventory","route":"/apps/inventory/m","title_key":"inventory.section.title","permission":"inventory:stock:read","order":161,"render_mode":"WEB_COMPONENT","entry":"/plugins-runtime/inventory/main.js","tag_name":"op-inventory-app","platforms":["mobile"]}]
+ledger: inventory|ACTIVE|1.0.0|inprocess
+gateway stock-balances: 200 {"success":true,"code":"INV_BALANCE_LIST_SUCCESS","message":"Stock balances retrieved successfully.","params":{},"data":{"items":[],"page":0,"size":20,"total_items":0,"total_pages":0}}
+Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\win\async.c, line 76
+=== FINAL SUMMARY 2026-12-15T11:14:54Z ===
+runtime=composed inprocess backend from .tmp/s13-onprem-minimal/target/quarkus-app on QA DB openerp_qa_s13
+health: UP; gateway stock-balances/warehouses/skus: 200 real envelope; ui main.js: 200
+browser desktop 1440x1000 and mobile 390x844: #inventory-root visible, overflow=0, console.error=0
+screenshots: .tmp/s13-inventory-desktop.png, .tmp/s13-inventory-mobile.png
+files: scripts/qa/inventory-register-qa.mjs, plugins/inventory/deploy/build-inprocess-backend.mjs, .tmp/**
+no commit/push performed
+=== POST-DETACH RECHECK 2026-12-15T11:30:31Z ===
+backend relaunched detached after harness task exit 127; bundle checksum refreshed for current plugin.json; health UP; gateway 200; desktop/mobile 0 console.error; i18n now translated

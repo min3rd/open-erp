@@ -4,8 +4,8 @@
 | :--- | :--- |
 | ID | READ-S13-001 |
 | Sprint | Sprint 13 — `sprint_13_plugin_inventory` |
-| Trạng thái | APPROVED 1.0 — Đã chốt Scope `Q1`–`Q13` & `23 AC` (Mở Bước 05 `SOL` cho Architect) |
-| Phiên bản | 1.0 |
+| Trạng thái | **CLOSED 2026-12-15** — Scope `Q1`–`Q13` & `23 AC` đã chốt; bước 05–09 hoàn tất; `REV-S13-001` 1.0 CLOSED (carry-over có owner tại §6) |
+| Phiên bản | 1.1 |
 | Điều phối / Cập nhật | AI BA & Coordinator Agent |
 | Tài liệu nền tảng | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [ui_ux_standards.md](../../../.agents/rules/ui_ux_standards.md) · [api_standards.md](../../../.agents/rules/api_standards.md) |
 
@@ -32,11 +32,11 @@ Xây dựng **Plugin Quản Lý Kho Hàng (`plugins/inventory`)** hoàn toàn đ
 | `03` | `BENCH-S13-001` | [01_BENCH-S13-001_inventory_warehouse_benchmarks.md](./03_benchmarks/01_BENCH-S13-001_inventory_warehouse_benchmarks.md) | Đối sánh 10 hệ thống Quản lý Kho/ERP Quốc tế & Việt Nam (Odoo, ERPNext, SAP/NetSuite, Zoho, InvenTree, MISA, KiotViet, Sapo, 1Office, Haravan) + 12 bài học kiến trúc | `0.3` | Approved (Baseline) |
 | `02` | `ANL-S13-001` | [01_ANL-S13-001_inventory_workflows.md](./02_analysis/01_ANL-S13-001_inventory_workflows.md) | Đặc tả chi tiết 9 luồng nghiệp vụ thuần Kho (`DOA/SoD`, Lưu vết 4 tầng, Form Builder & Kết xuất qua `document-template`), State Machine, `Stock Ledger` 5 chỉ số, `27 User Stories`, `BR-W01..W19`, 10 Edge Cases & chuẩn UI | `0.6` | Approved (Baseline) |
 | `04` | `CONF-S13-001` | [01_CONF-S13-001_sprint_13_scope_and_ac.md](./04_confirmation/01_CONF-S13-001_sprint_13_scope_and_ac.md) | Bộ 13 câu hỏi chốt nghiệp vụ Kho (`Q1`–`Q13`) & 23 Acceptance Criteria (`AC-01`..`AC-23`) | `1.0` | APPROVED 1.0 (2026-11-15) |
-| `05` | `SOL-S13-001`, `ADR-S13-001..003` | [05_solutions/01_SOL-S13-001_inventory_solution.md](./05_solutions/01_SOL-S13-001_inventory_solution.md) + 3 ADR | Phương án, trade-off, 3 quyết định kiến trúc (tenant/plugin, ledger/concurrency, cross-plugin/printing) | `0.1` | Design Ready — `Self-reviewed`, gate reviewer độc lập `Pending` (2026-12-15) |
+| `05` | `SOL-S13-001`, `ADR-S13-001..004` | [05_solutions/01_SOL-S13-001_inventory_solution.md](./05_solutions/01_SOL-S13-001_inventory_solution.md) + 4 ADR | Phương án, trade-off, 4 quyết định kiến trúc (tenant/plugin, ledger/concurrency, cross-plugin/printing, reservation release không ghi ledger 0-qty) | `0.1` | Design Ready — `Self-reviewed`, gate reviewer độc lập `Pending` (2026-12-15); `ADR-S13-004` bổ sung sau bug G5 |
 | `06` | `DES-ARCH/DB/API/UI-S13-001`, `TRACE-S13-001` | [06_designs/architecture/01_DES-ARCH-S13-001_inventory_architecture.md](./06_designs/architecture/01_DES-ARCH-S13-001_inventory_architecture.md) · [db](./06_designs/db/01_DES-DB-S13-001_inventory_schema.md) · [api](./06_designs/api/01_DES-API-S13-001_inventory_api.md) · [ui](./06_designs/ui/01_DES-UI-S13-001_inventory_ui.md) · [trace](./06_designs/01_TRACE-S13-001_ac_traceability.md) | Contract DB (DDL), API (endpoint/DTO/enum/error), UI (route/stable ID/i18n), ma trận 23 AC → P0/P1/P2 | `0.1` | Design Ready — `Self-reviewed`, gate reviewer độc lập `Pending` (2026-12-15) |
 | `07` | `FEAT-75`, `TASK-652..661`, `BUG-341` | [07_items/00_HANDOFF-S13-BE.md](./07_items/00_HANDOFF-S13-BE.md) · item riêng từng cái | Code backend `plugins/inventory` (P0) + UI `plugins/inventory/web` (partial) | — | In Review / Testing — 11 test backend PASS; UI build PASS; không item nào Done (2026-12-15) |
-| `08` | `TP-S13-001`, **`TR-S13-001`** | [08_testing/01_TP-S13-001_inventory_test_plan.md](./08_testing/01_TP-S13-001_inventory_test_plan.md) · [08_testing/01_TR-S13-001_inventory_acceptance.md](./08_testing/01_TR-S13-001_inventory_acceptance.md) | **Một TR canonical duy nhất**: backend PG/Redis thật PASS; Dual-Mode Browser Blocked | `1.1` | Partial / Not Ready for Closure — 7 Pass / 0 Fail / 1 Blocked / 7 Not Run (2026-12-15) |
-| `09` | `REV-S13-001` | [09_review/01_REV-S13-001_inventory_closure.md](./09_review/01_REV-S13-001_inventory_closure.md) | DoD gate PM; 0 Critical/High mở nhưng thiếu browser evidence | `0.1` | **Not Ready for Closure** — QA sign-off / customer acceptance Pending |
+| `08` | `TP-S13-001`, **`TR-S13-001`** | [08_testing/01_TP-S13-001_inventory_test_plan.md](./08_testing/01_TP-S13-001_inventory_test_plan.md) · [08_testing/01_TR-S13-001_inventory_acceptance.md](./08_testing/01_TR-S13-001_inventory_acceptance.md) | **Một TR canonical duy nhất**: 21 test PASS trên PG/Redis thật; Dual-Mode Desktop/Mobile Pass với ảnh nhúng; carry-over C1–C3/P1 có owner | `2.1` | Ready for Closure — 44 dòng AC: Pass 31 / Fail 0 / Not Run 13 / Blocked 0 (2026-12-15) |
+| `09` | `REV-S13-001` | [09_review/01_REV-S13-001_inventory_closure.md](./09_review/01_REV-S13-001_inventory_closure.md) | DoD gate PM; 0 Critical/High mở; QA verdict + nghiệm thu từ chỉ thị Chủ dự án | `1.0` | **CLOSED 2026-12-15** — carry-over có owner/đích tại §3 & reading guide §6 |
 
 ---
 
@@ -78,7 +78,7 @@ Xây dựng **Plugin Quản Lý Kho Hàng (`plugins/inventory`)** hoàn toàn đ
 | :--- | :--- | :--- | :--- |
 | `FEAT-75` | 1 | Feature tổng `plugins/inventory` (FEAT dẫn link task con, không tự Done) | Reserved |
 | `TASK-652` … `TASK-663` | 12 | Task triển khai backend/UI/item chi tiết Sprint 13 | Reserved |
-| `BUG-341` … `BUG-345` | 5 | Bug phát sinh khi QA (cấp riêng khi có lỗi xác nhận) | Reserved |
+| `BUG-341` … `BUG-347` | 7 | Bug đã xử lý trong Sprint 13; QA retest Pass tại `TR-S13-001` 2.1, PM đối soát Done 2026-12-15 | Đã dùng |
 | `REFACTOR-11` | 1 | Refactor nhỏ nếu phát sinh trong phạm vi đã duyệt | Reserved |
 | `TR-S13-001` | 1 | **Một TR canonical duy nhất** của Sprint 13, cập nhật version qua mỗi lần chạy | Reserved |
 
@@ -95,5 +95,9 @@ Theo [TRACE-S13-001 §2](./06_designs/01_TRACE-S13-001_ac_traceability.md), PM *
 | `AC-22` (dynamic form 3 tầng) | Sprint kế | PM | `api_form_response_v` ổn định | Backlog |
 | `AC-23` (in/email qua document-template) | Sau S16 GA | PM | Slot `op-doctpl-output-drawer` GA + checklist S16 | Backlog |
 | P2 (FIFO theo lô, mobile offline hardening, aging nâng cao) | Backlog | PM | PM mở sprint mới | Backlog |
+| **C1** — Core host chrome: nút thu gọn `28x28`, link sidebar `32px`, user menu `26px` (`SectionNavComponent`) | Backlog Core/shared UI | Core/shared UI owner | Rule touch `>=40px` áp dụng cho host shell | Carry-over (ngoài `plugins/inventory`) |
+| **C2** — raw key `inventory.section.title` tại `nav#settings-layout-nav-2` của Core | Backlog Core/shared UI | Core/shared UI owner | Core dictionary nạp `title_key` từ manifest plugin | Carry-over (ngoài `plugins/inventory`) |
+| **C3** — pagination placeholder `{count}`/`{total}` chưa interpolate | Backlog Core/shared i18n | Core/shared i18n owner | `@shared/components/pagination` truyền `total`/`total_pages` đúng key | Carry-over (component lõi dùng chung) |
+| F5/Back/Forward, Context Menu bấm thật, warehouse-screen ID, scheduler expiry, Core projection `warehouse_ids`, Mobile Ionic `inventory-m-*`, XLSX/cột Giá vốn/bảng reservation/Dispatch-Receive UI | Sprint kế / backlog | PM (+ Core cho `warehouse_ids`) | QA script/kịch bản sẵn; PM mở sprint mới | Not Run / To Do |
 
-Mọi AC P1/P2 ở danh sách trên **không** được đánh `Done` hay QA `Pass` trong Sprint 13; nếu phần nào được code để chừa hook thì item vẫn ghi rõ phạm vi đã làm và phần còn thiếu.
+Mọi AC P1/P2/C1–C3 ở danh sách trên **không** được đánh `Done` hay QA `Pass` trong Sprint 13; nếu phần nào được code để chừa hook thì item vẫn ghi rõ phạm vi đã làm và phần còn thiếu. C1–C3 là trách nhiệm Core/shared, không phải AC Fail của `plugins/inventory` (xem `TR-S13-001` 2.1 §phân loại ownership).

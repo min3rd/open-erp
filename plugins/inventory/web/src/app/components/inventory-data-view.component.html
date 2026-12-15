@@ -38,7 +38,7 @@
             <input
               type="checkbox"
               [id]="hostId() + '-filter-' + filter.key"
-              class="h-4 w-4"
+              class="h-4 w-4 min-h-10 min-w-10"
               [checked]="isChecked(filter.key)"
               (change)="onToggle(filter.key, $any($event.target).checked)"
               [attr.aria-label]="filter.labelKey | translate"
@@ -87,7 +87,7 @@
     <button
       type="button"
       [id]="hostId() + '-btn-reset-columns'"
-      class="inline-flex min-h-10 items-center border border-default bg-surface px-2 py-1 text-xs text-ink cursor-pointer hover:bg-surface-muted sm:min-h-0"
+      class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface px-2 py-1 text-xs text-ink cursor-pointer hover:bg-surface-muted sm:min-h-0"
       (click)="columnsReset.emit()"
       [title]="'COMMON_RESET' | translate"
     >
@@ -96,7 +96,7 @@
     <button
       type="button"
       [id]="hostId() + '-btn-refresh'"
-      class="inline-flex min-h-10 items-center border border-default bg-surface px-2 py-1 text-xs text-ink cursor-pointer hover:bg-surface-muted sm:min-h-0"
+      class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface px-2 py-1 text-xs text-ink cursor-pointer hover:bg-surface-muted sm:min-h-0"
       (click)="refresh.emit()"
       [title]="'COMMON_REFRESH' | translate"
     >

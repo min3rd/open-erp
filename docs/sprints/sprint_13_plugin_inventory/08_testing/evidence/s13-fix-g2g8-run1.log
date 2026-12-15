@@ -1,0 +1,81 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-inventory >-----------
+[INFO] Building Open-ERP Inventory Plugin 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-inventory ---
+[INFO] Copying 17 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-inventory ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-inventory ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 93 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-inventory ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\inventory\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-inventory ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-inventory ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-inventory ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug release 21] to target\test-classes
+[INFO] /D:/Projects/open-erp/plugins/inventory/src/test/java/com/vn9melody/openerp/plugins/inventory/InventoryContractTest.java: D:\Projects\open-erp\plugins\inventory\src\test\java\com\vn9melody\openerp\plugins\inventory\InventoryContractTest.java uses unchecked or unsafe operations.
+[INFO] /D:/Projects/open-erp/plugins/inventory/src/test/java/com/vn9melody/openerp/plugins/inventory/InventoryContractTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-inventory ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+2026-12-15T11:10:09.316027100Z main ERROR Log4j2 could not find a logging implementation. Please add log4j-core to the classpath. Using SimpleLogger to log to the console...
+[INFO] Running com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest
+ERROR SqlExceptionHelper Plugin schema routing requires an active JTA transaction
+Dec 15, 2026 6:10:26 PM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 33.25 s <<< FAILURE! -- in com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest
+[ERROR] com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest.g4_ac05ReceiptQcQuarantineThenPassAndBackorder -- Time elapsed: 0.742 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: passing QC must post 80 units to available stock (SKU level) ==> expected: <0> but was: <1>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest.g4_ac05ReceiptQcQuarantineThenPassAndBackorder(InventoryG2G8AssertionsTest.java:291)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at io.quarkus.test.junit.QuarkusTestExtension.runExtensionMethod(QuarkusTestExtension.java:973)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestMethod(QuarkusTestExtension.java:823)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   InventoryG2G8AssertionsTest.g4_ac05ReceiptQcQuarantineThenPassAndBackorder:291 passing QC must post 80 units to available stock (SKU level) ==> expected: <0> but was: <1>
+[INFO] 
+[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  51.710 s
+[INFO] Finished at: 2026-12-15T18:10:43+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project plugin-inventory: There are test failures.
+[ERROR] 
+[ERROR] Please refer to D:\Projects\open-erp\plugins\inventory\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

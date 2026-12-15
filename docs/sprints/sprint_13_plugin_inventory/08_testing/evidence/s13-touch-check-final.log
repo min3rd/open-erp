@@ -1,0 +1,30 @@
+=== desktop 1440x1000 ===
+NAV status=200 finalUrl=http://localhost:4200/settings/apps/inventory/apps/inventory/stock
+ROOT visible=true
+LANG stored=vi
+OVERFLOW_PX=0
+RAW_I18N_KEYS=["inventory.section.title"]
+LABELS Quản lý kho=false | INVENTORY MANAGEMENT=false | Warehouses=false | Theo SKU=true | By SKU=false | Stock balances=false | Lich su & truy vet=true | Audit and lineage=false
+INVENTORY_IDS=["inventory-language-switcher","inventory-navbar","inventory-root","inventory-root-mount","inventory-screen","inventory-shell","inventory-stock","inventory-stock-btn-audit","inventory-stock-btn-refresh","inventory-stock-btn-reset-columns","inventory-stock-columns-btn","inventory-stock-filter-below_min","inventory-stock-filter-near_expiry","inventory-stock-filter-q","inventory-stock-filter-warehouse_id","inventory-stock-footer","inventory-stock-list-table","inventory-stock-list-table-col-actions","inventory-stock-list-table-col-available_qty","inventory-stock-list-table-col-in_transit_qty","inventory-stock-list-table-col-incoming_qty","inventory-stock-list-table-col-on_hand_qty","inventory-stock-list-table-col-reserved_qty","inventory-stock-list-table-col-sku_code","inventory-stock-list-table-col-sku_name","inventory-stock-list-table-col-warehouse_code","inventory-stock-list-table-empty","inventory-stock-list-table-wrapper","inventory-stock-pagination","inventory-stock-pagination-label","inventory-stock-pagination-next","inventory-stock-pagination-prev","inventory-stock-pagination-size","inventory-stock-screen","inventory-stock-scroll","inventory-stock-sticky-info","inventory-stock-tab-by-lot","inventory-stock-tab-by-serial","inventory-stock-tab-by-sku","inventory-stock-tabs","inventory-stock-title","inventory-stock-toolbar","inventory-stock-total","inventory-topbar"]
+TOUCH total=37 under40=9
+  SMALL button 147.7x26 "core-user-menu-btn"
+  SMALL button 28x28 "Thu gọn menu"
+  SMALL a 243x32 "Quản Lý Vai Trò & Phân Quyền"
+  SMALL a 237x32 "Bản Ghi Mẫu (Data Permission)"
+  SMALL a 237x32 "Cấu hình hệ thống"
+  SMALL a 237x32 "Quản lý plugin"
+  SMALL a 237x32 "Credential Registry của Tenant"
+  SMALL a 243x32 "Biểu mẫu động"
+  SMALL a 243x32 "inventory.section.title"
+CONSOLE_ERRORS=0
+=== mobile 390x844 ===
+NAV status=200 finalUrl=http://localhost:4200/settings/apps/inventory/apps/inventory/stock
+ROOT visible=true
+LANG stored=vi
+OVERFLOW_PX=0
+RAW_I18N_KEYS=["inventory.section.title"]
+LABELS Quản lý kho=false | INVENTORY MANAGEMENT=false | Warehouses=false | Theo SKU=true | By SKU=false | Stock balances=false | Lich su & truy vet=true | Audit and lineage=false
+INVENTORY_IDS=["inventory-language-switcher","inventory-navbar","inventory-root","inventory-root-mount","inventory-screen","inventory-shell","inventory-stock","inventory-stock-btn-audit","inventory-stock-btn-refresh","inventory-stock-btn-reset-columns","inventory-stock-columns-btn","inventory-stock-filter-below_min","inventory-stock-filter-near_expiry","inventory-stock-filter-q","inventory-stock-filter-warehouse_id","inventory-stock-footer","inventory-stock-list-table","inventory-stock-list-table-col-actions","inventory-stock-list-table-col-available_qty","inventory-stock-list-table-col-in_transit_qty","inventory-stock-list-table-col-incoming_qty","inventory-stock-list-table-col-on_hand_qty","inventory-stock-list-table-col-reserved_qty","inventory-stock-list-table-col-sku_code","inventory-stock-list-table-col-sku_name","inventory-stock-list-table-col-warehouse_code","inventory-stock-list-table-empty","inventory-stock-list-table-wrapper","inventory-stock-pagination","inventory-stock-pagination-label","inventory-stock-pagination-next","inventory-stock-pagination-prev","inventory-stock-pagination-size","inventory-stock-screen","inventory-stock-scroll","inventory-stock-sticky-info","inventory-stock-tab-by-lot","inventory-stock-tab-by-serial","inventory-stock-tab-by-sku","inventory-stock-tabs","inventory-stock-title","inventory-stock-toolbar","inventory-stock-total","inventory-topbar"]
+TOUCH total=37 under40=1
+  SMALL button 28x28 "Thu gọn menu"
+CONSOLE_ERRORS=0

@@ -1655,3 +1655,15 @@ Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng c
 - **Nội dung**: Người dùng duyệt residual atomicity TASK-621 qua phiên chính (điều phối viên chuyển tiếp 2026-12-09); CONF-S21-001 1.2 ghi rõ `response-first + enqueue idempotent + status/read-repair`, không tuyên bố atomic tuyệt đối. PM mở `HANDOFF-S21-020` (TASK-622/621/623), `HANDOFF-S21-021` (dựng local V11 + rollout 9 plugin), `HANDOFF-S21-022` (QA retest/design re-check); giao Developer/Ops/QA.
 - **Trạng thái**: TASK-621/622/623 In Progress; local V11 đang dựng; QA design re-check đang chạy; `TR-S21-001` giữ 1.3 chờ retest; DoD vẫn NOT PASS.
 - **Không commit/push.**
+
+
+## 2026-12-15 — SPRINT 13: HOÀN TẤT 05–09, QA PASS, PM CLOSED
+- **Người thực hiện**: `sdlc-architect`, `sdlc-developer` (3 gói), `sdlc-qa` (3 gói), `sdlc-pm`.
+- **Giai đoạn**: Sprint 13 — bước 05 SOL/ADR → 06 DES DB/API/UI → 07 item/code → 08 QA → 09 DoD gate.
+- **Nội dung**:
+  - Kiến trúc: 4 ADR; `DES-DB` 25 bảng/7 migration; `DES-API` 60+ endpoint, 13 enum Java↔TS, 48 error code; `DES-UI` stable ID/i18n; TRACE 23/23 AC. `ADR-S13-004` chốt release không ghi ledger 0-qty (xung đột `chk_ledger_qty_nonzero`).
+  - Code: `plugins/inventory` typed entity/Panache, tenant schema, posting service, concurrency, QC/backorder, FEFO/FIFO/serial, transfer, stocktake mù, reversal/period lock, audit/outbox; UI Angular 10 route.
+  - Blocker xử lý: CSDL QA riêng `openerp_qa_s13` (không đụng `openerp_dev`), backend inprocess đăng ký plugin thật; 7 bug xác nhận (BUG-341..347) retest Pass; touch target/i18n residue trong phạm vi plugin đã fix.
+  - Kiểm chứng: `mvn -f plugins/pom.xml -pl inventory test` **21/0/0**; browser desktop 1440×1000 + mobile 390×844, 0 `console.error`, `overflow=0`, 44 stable ID; `TR-S13-001` 2.1 một TR duy nhất kèm 2 ảnh nghiệm thu.
+  - `REV-S13-001` 1.0 **CLOSED 2026-12-15**; P1/C1–C3 và Not Run chuyển backlog có owner/đích.
+- **Kết luận**: 0 Critical/High mở; PM không tự ký QA/khách hàng; commit+push branch, PR #174; không tự merge.

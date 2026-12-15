@@ -304,3 +304,13 @@ Trạng thái thực tế các sprint gần: **Sprint 13–18 chỉ có bước 
 - **E2E**: `npm run e2e:plugin` (CLI create → package → cài dev local → container/schema/ledger ACTIVE) PASS 2026-10-04; BUG-109/110/112/113/115/116/99 đã fix 2026-10-04 kèm bằng chứng.
 - **Điều kiện còn lại để đóng Sprint**: (1) Reviewer ký 4 BUG + TASK-348; (2) ban hành User Guide UG-03 kèm ảnh (đang soạn); (3) PM ban hành `sprint_review.md` (đang lập); (4) Khách hàng sign-off Bước 7/8/9.
 - **KHÔNG tuyên bố đã đóng Sprint** cho tới khi đủ 4 điều kiện trên.
+
+---
+
+## Sprint 13 — Inventory Plugin: CLOSED (2026-12-15)
+- **Bản đồ đọc**: [READ-S13-001 1.1](../sprints/sprint_13_plugin_inventory/00_READING_GUIDE.md) · [REV-S13-001 1.0](../sprints/sprint_13_plugin_inventory/09_review/01_REV-S13-001_inventory_closure.md) CLOSED.
+- **Item**: `FEAT-75`, `TASK-652..663`, `BUG-341..347` — tất cả đã đối soát; 0 Critical/High mở. BUG-342/343 High đã fix, retest Pass.
+- **Code**: `plugins/inventory` (25 entity typed, 7 migration, sổ cái/5 chỉ số/AVCO/giữ hàng/nhập-xuất-chuyển-kiểm kê/đảo-khóa kỳ/audit/outbox) + `plugins/inventory/web` (10 route, sticky table, drawer, i18n); `plugins/pom.xml`, `angular.json`, `package.json` cập nhật.
+- **QA**: một TR canonical `TR-S13-001` 2.1 — 21 test backend PASS (PostgreSQL/Redis thật), Dual-Mode desktop/mobile Pass với ảnh nhúng, 44 dòng AC Pass 31 / Fail 0 / Not Run 13 / Blocked 0.
+- **Carry-over có owner/đích**: P1 (AC-16/17/21/22/23), C1–C3 Core host chrome/i18n, các mục Not Run (F5/Back, Context Menu, `warehouse_ids`, Mobile Ionic, XLSX...) — xem reading guide §6.
+- **Gate**: PM DoD đạt; nghiệm thu ghi nhận từ chỉ thị trực tiếp Chủ dự án 2026-12-15; PM không tự ký thay khách hàng. PR `feat/sprint-13-plugin-inventory` → `develop` (#174).

@@ -1,0 +1,36 @@
+=== API envelope smoke ===
+API 200 INV_WAREHOUSE_LIST_SUCCESS success=true /api/v1/plugins/runtime/inventory/api/v1/inventory/warehouses?page=0&size=20
+API 200 INV_SKU_LIST_SUCCESS success=true /api/v1/plugins/runtime/inventory/api/v1/inventory/skus?page=0&size=20
+API 200 INV_BALANCE_LIST_SUCCESS success=true /api/v1/plugins/runtime/inventory/api/v1/inventory/stock-balances
+=== desktop 1440x1000 ===
+NAV status=200 finalUrl=http://localhost:4200/settings/apps/inventory/apps/inventory/stock
+ROOT visible=true
+LANG stored=vi
+OVERFLOW_PX=0
+TOUCH_SMALL total=9 plugin=0 host=9
+  HOST_SMALL button 147.7x26 "core-user-menu-btn" nav= ancestor=core-user-menu-btn
+  HOST_SMALL button 28x28 "Thu gọn menu" nav=settings-layout-nav-2 ancestor=settings-layout-nav-2
+  HOST_SMALL a 243x32 "Quản Lý Vai Trò & Phân Quyền" nav=settings-layout-nav-2 ancestor=settings-layout-nav-2
+  HOST_SMALL a 237x32 "Bản Ghi Mẫu (Data Permission)" nav=settings-layout-nav-2 ancestor=settings-layout-nav-2
+  HOST_SMALL a 237x32 "Cấu hình hệ thống" nav=settings-layout-nav-2 ancestor=settings-layout-nav-2
+  HOST_SMALL a 237x32 "Quản lý plugin" nav=settings-layout-nav-2 ancestor=settings-layout-nav-2
+  HOST_SMALL a 237x32 "Credential Registry của Tenant" nav=settings-layout-nav-2 ancestor=settings-layout-nav-2
+  HOST_SMALL a 243x32 "Biểu mẫu động" nav=settings-layout-nav-2 ancestor=settings-layout-nav-2
+  HOST_SMALL a 243x32 "inventory.section.title" nav=settings-layout-nav-2 ancestor=settings-layout-nav-2
+RAW_KEY inRoot=0 wholeDoc=1
+  HOST_RAW inventory.section.title nav=settings-layout-nav-2 ancestor=settings-layout-nav-2
+STABLE_IDS inventory-* count=44
+ROOT_LABELS Theo SKU=true | By SKU=false | Lich su & truy vet=true | Audit and lineage=false | Ton kho=true | Stock balances=false
+CONSOLE_ERRORS=0
+=== mobile 390x844 ===
+NAV status=200 finalUrl=http://localhost:4200/settings/apps/inventory/apps/inventory/stock
+ROOT visible=true
+LANG stored=vi
+OVERFLOW_PX=0
+TOUCH_SMALL total=1 plugin=0 host=1
+  HOST_SMALL button 28x28 "Thu gọn menu" nav=settings-layout-nav-2 ancestor=settings-layout-nav-2
+RAW_KEY inRoot=0 wholeDoc=1
+  HOST_RAW inventory.section.title nav=settings-layout-nav-2 ancestor=settings-layout-nav-2
+STABLE_IDS inventory-* count=44
+ROOT_LABELS Theo SKU=true | By SKU=false | Lich su & truy vet=true | Audit and lineage=false | Ton kho=true | Stock balances=false
+CONSOLE_ERRORS=0

@@ -1,0 +1,30 @@
+
+> open-erp@1.0.0 prebackend
+> npm run keys:jwt
+
+
+> open-erp@1.0.0 keys:jwt
+> node scripts/run.mjs keys
+
+[keys] Skip (already exists): D:\Projects\open-erp\src\backend\src\main\resources
+[keys] Skip (already exists): D:\Projects\open-erp\src\backend\src\test\resources
+
+> open-erp@1.0.0 backend
+> docker compose --profile dev up -d backend-dev
+
+ Container openerp-redis Running 
+ Container openerp-postgres-primary Running 
+ Container openerp-plugin-certs Creating 
+ Container openerp-plugin-certs Created 
+ Container openerp-backend-dev Creating 
+ Container openerp-backend-dev Created 
+ Container openerp-plugin-certs Starting 
+ Container openerp-plugin-certs Started 
+ Container openerp-redis Waiting 
+ Container openerp-plugin-certs Waiting 
+ Container openerp-postgres-primary Waiting 
+ Container openerp-postgres-primary Healthy 
+ Container openerp-redis Healthy 
+ Container openerp-plugin-certs Exited 
+ Container openerp-backend-dev Starting 
+ Container openerp-backend-dev Started 

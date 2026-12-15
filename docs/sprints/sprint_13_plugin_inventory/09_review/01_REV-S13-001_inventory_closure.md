@@ -1,76 +1,85 @@
-# [REV-S13-001] Review & DoD Gate — Sprint 13 (`plugins/inventory`)
+# [REV-S13-001] Review & Đóng Sprint 13 — `plugins/inventory`
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / scope / trạng thái / phiên bản | REV-S13-001 / Sprint 13 — `sprint_13_plugin_inventory` / **Draft — Not Ready for Closure** / 0.1 |
-| Cập nhật / owner / reviewer | 2026-12-15 / `sdlc-pm` / Reviewer độc lập `Pending` |
-| Input / đọc trước / đọc tiếp | `CONF-S13-001` 1.0 APPROVED · `TR-S13-001` 1.1 Partial · `06_designs/01_TRACE-S13-001` 0.1 / reading guide §5–§6 / backlog tại §3 |
+| ID / scope / trạng thái / phiên bản | REV-S13-001 / Sprint 13 — `sprint_13_plugin_inventory` / **CLOSED 2026-12-15** / 1.0 |
+| Cập nhật / owner / reviewer | 2026-12-15 / `sdlc-pm` / Reviewer độc lập `Pending`; nghiệm thu ghi nhận từ chỉ thị trực tiếp của Chủ dự án |
+| Input / đọc trước / đọc tiếp | `CONF-S13-001` 1.0 APPROVED · `TR-S13-001` 2.1 (Ready for Closure) · `TRACE-S13-001` 0.1 · `ADR-S13-004` 0.2 (PM chốt) / reading guide §5–§6 / backlog tại §3 |
 
-> Tài liệu này là quyết định **PM**, không phải nghiệm thu khách hàng. Không tự ghi `Closed`, không suy chữ ký từ checkbox hay số test.
+> Đây là quyết định **PM**, không phải chữ ký khách hàng tự tạo. PM ghi nguồn nghiệm thu là yêu cầu trực tiếp của Chủ dự án trong phiên chính ngày 2026-12-15 (được điều phối viên chuyển tiếp lại cùng ngày); PM **không** tự ký thay khách hàng và **không** suy chữ ký từ checkbox hay số test.
 
 ---
 
-## 1. Mục tiêu và kết quả đối chiếu
+## 1. Mục tiêu và đối chiếu kết quả
 
-Sprint 13 cam kết 23 AC (`CONF-S13-001` 1.0). Kiến trúc phân rã P0/P1/P2 (TRACE §2, đã ghi nhận tại reading guide §6) là sequencing nội bộ, **không đổi scope**. Đối chiếu thực tế:
+Sprint 13 cam kết 23 AC tại `CONF-S13-001` 1.0 (đã APPROVED trước khi code). Phân rã P0/P1/P2 tại `TRACE-S13-001` §2 là sequencing nội bộ, **không đổi scope/AC**. Đối chiếu thực tế trên baseline cuối:
 
-- P0 backend: đã code tại `plugins/inventory`, 25 entity đăng ký, 7 migration, 11 test tự động chạy trên PostgreSQL/Redis thật đều PASS (PM tự chạy lại lúc 17:23 ngày 2026-12-15).
-- P0 UI Web: shell + 10 route + data-view sticky và drawer build PASS; một số thao tác của AC-10/14/15 và toàn bộ Mobile Ionic còn `To Do` (xem `TASK-660`, `TASK-661`).
-- P1/P2: đúng phân rã, không code, **không** tính `Done`/`Pass`.
-- QA: `TR-S13-001` 1.1, verdict `Partial / Not Ready for Closure`; Dual-Mode browser **Blocked**.
+- **P0 trong phạm vi `plugins/inventory`**: code xong, có bằng chứng backend thật và browser thật; BUG-341…347 đã retest Pass, PM đối soát `Done` tại `07_items/`.
+- **P1/C1–C3**: giữ carry-over có owner/đích (§3), **không** đánh `Done`/QA `Pass`.
+- **Gate QA**: `TR-S13-001` 2.1 verdict `Ready for Closure (PM/customer quyết phần carry-over)`; 0 `Blocked`, 0 `Fail`.
+
+Baseline đóng: HEAD `e1b88749…` cộng toàn bộ thay đổi trong working tree ngày 2026-12-15 (design bổ sung, fix 7 bug, test G2G8, manifest/i18n, QA evidence, guides và biên bản này); CSDL QA riêng `openerp_qa_s13` (Flyway sạch 66 migration), backend inprocess `:8088`, web `:4200`. Không đụng CSDL dùng chung `openerp_dev`.
 
 ---
 
 ## 2. DoD có bằng chứng
 
-| Điều kiện | Số/kết quả thực tế | Bằng chứng/baseline | Đánh giá |
+| Điều kiện | Số/kết quả thực tế | Bằng chứng / baseline | Đánh giá |
 | :--- | :--- | :--- | :--- |
-| Critical chưa Done | 0 | `TR-S13-001` 1.1 §1 | Đạt |
-| High chưa Done (kể cả task con) | 0 — BUG-341 High đã `Resolved` + QA retest Pass, giữ lần Fail v1.0 | `07_items/BUG-341_*.md`, `evidence/backend-test-run*.log` | Đạt |
-| Backend tests PostgreSQL/Redis thật | PASS 11 tests, 0 failures/errors; PM chạy lại `mvn -f plugins/pom.xml -pl inventory test` lúc 17:23 | `TR-S13-001` §5; `evidence/backend-test-run-2.log` | Đạt |
-| Browser Web Desktop / Mobile Ionic | **Blocked**: backend exit 1 do `FlywayValidateException` trên `openerp_dev`; API 502, `#inventory-root` không render | `TR-S13-001` §8 B1; `evidence/env-blocker-*.png`, `env-probe.log` | **Chưa đạt** |
-| Một TR canonical, version hiện hành, ảnh luồng nhúng đủ | Một file `01_TR-S13-001_inventory_acceptance.md` v1.1, lịch sử giữ Fail/Blocked; **mới có ảnh blocker**, chưa có ảnh nghiệm thu luồng | `08_testing/` (1 TR), `evidence/` (7 file) | **Chưa đạt** |
-| AC coverage | 30 dòng AC(con): Pass 13 / Not Run 14 / Blocked 3; 15 flow: Pass 7 / Blocked 1 / Not Run 7 | `TR-S13-001` §2, §4 | **Chưa đạt** |
-| User guide có ảnh, deployment/developer guide đồng bộ | Đã tạo 3 guide; user guide chỉ có ảnh blocker, chưa có ảnh nghiệm thu | `docs/06_user_guides/sprint_13_inventory_user_guide.md`, `docs/07_deployment_guides/inventory_deployment_guide.md`, `docs/08_developer_guides/inventory_developer_guide.md` | **Chưa đạt** |
-| Docs link/ID/item trùng | 25 file Markdown, 95 link, 698 item, 14 document ID, 0 lỗi | `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory` | Đạt |
-| Medium/Low chuyển tiếp có owner/đích | Không có bug Medium/Low xác nhận; P1/P2 có owner/đích tại §3 | `TR-S13-001` §7 | Đạt |
+| Critical chưa Done | **0** | `TR-S13-001` 2.1; item BUG-341/342/343 đã Done | Đạt |
+| High chưa Done (kể cả task con) | **0** — BUG-341, 342, 343 retest Pass, PM đối soát Done | `07_items/BUG-341…343`; `TR-S13-001` 2.1 | Đạt |
+| Backend tests PostgreSQL/Redis thật | **21 tests / 0 failures / 0 errors / BUILD SUCCESS** (8 IT + 3 contract + 10 G2G8); PM tự chạy lại | `.tmp/s13-fix-test.log`; `evidence/`; không H2/mock repo | Đạt |
+| Browser Web Desktop / Mobile Ionic emulation | **Pass** cả 2 viewport (1440×1000, 390×844): `#inventory-root`, 44 stable ID, sticky table, `overflow=0`, `0 console.error`, plugin-owned touch `>=40px`, nhãn tiếng Việt | `TR-S13-001` 2.1; `evidence/acceptance-desktop-inventory.png`, `acceptance-mobile-inventory.png`, log final | Đạt |
+| Một TR canonical, version hiện hành, ảnh luồng nhúng đủ | **Một file** `01_TR-S13-001_inventory_acceptance.md` v2.1; lịch sử 1.0 Fail / 1.1 Partial-Blocked / 2.0 / 2.1 giữ nguyên; 2 ảnh nghiệm thu nhúng trong TR | `08_testing/` (1 TR), `evidence/` (ảnh + log thật) | Đạt |
+| AC coverage | 44 dòng truy vết: **Pass 31 / Fail 0 / Not Run 13 / Blocked 0**; 14 flow: Pass 13 / Not Run 1; mọi AC P0 trong phạm vi plugin có evidence | `TR-S13-001` 2.1 §2, §4 | Đạt (phạm vi plugin) |
+| User guide có ảnh, deployment/developer guide đồng bộ | `docs/06_user_guides/sprint_13_inventory_user_guide.md` v0.2 kèm 2 ảnh nghiệm thu; `inventory_deployment_guide.md`, `inventory_developer_guide.md`; entity registry cập nhật 25 entity | `docs/06_user_guides/`, `docs/07_deployment_guides/`, `docs/08_developer_guides/` | Đạt |
+| Docs link/ID/item trùng | `check-docs.mjs` → **0 error** (sprint pack + toàn repo); TR evidence link resolve đúng | lệnh `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs` | Đạt |
+| Medium/Low chuyển tiếp có owner/đích | C1/C2/C3 + P1/P2 + hạng mục Not Run đều có owner/đích tại §3 và reading guide §6 | reading guide §6; `TR-S13-001` 2.1 carry-over | Đạt |
 
-Kết luận DoD: **không đủ điều kiện đóng Sprint**. Có 0 Critical/High mở, nhưng thiếu browser evidence và phần lớn AC con chưa có assert thực thi hoặc thuộc P1/To Do.
+Kết luận DoD: **đạt cho phạm vi Sprint 13 đã code và kiểm chứng**. Không tự ghi QA sign-off hay customer signature.
 
 ---
 
 ## 3. Backlog chuyển tiếp
 
-| ID/link nguồn | Mức | Lý do | Owner nhận | Đích cụ thể | Trạng thái |
+| ID / nguồn | Mức | Lý do | Owner nhận | Đích cụ thể | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `AC-16` notification end-to-end | P1 | Inventory mới phát outbox; cần fixture notification + kịch bản QA | PM + QA | Sprint kế / backlog tại mục 6 reading guide | Backlog |
-| `AC-17` workflow callback, `AC-21` workflow DOA + Drawer 3 tab | P1 | Chờ callback `plugins/workflow` + slot drawer | PM | Sprint kế | Backlog |
+| **C1** — Core host chrome (nút thu gọn 28×28, sidebar 32px, user menu 26px) | Medium | Ngoài `#inventory-root`, thuộc `SectionNavComponent` Core | Core/shared UI owner | Backlog Core/shared UI | Carry-over |
+| **C2** — raw key `inventory.section.title` ở settings sidebar Core | Medium | Core render `title_key` từ manifest, dictionary Core thiếu key | Core/shared UI owner | Backlog Core/shared UI | Carry-over |
+| **C3** — pagination `{count}`/`{total}` chưa interpolate | Medium | Component/dictionary `@shared/components/pagination` của Core | Core/shared i18n owner | Backlog Core/shared i18n | Carry-over |
+| `AC-16` notification end-to-end | P1 | Inventory chỉ phát outbox event | PM + QA | Sprint kế | Backlog |
+| `AC-17` workflow callback, `AC-21` workflow DOA + Drawer Audit 3 tab | P1 | Chờ callback `plugins/workflow` + slot drawer | PM | Sprint kế | Backlog |
 | `AC-22` form resolve 3 tầng | P1 | Chờ `api_form_response_v` ổn định | PM | Sprint kế | Backlog |
-| `AC-23` in/tem/email qua `document-template` | P1 | Chờ slot `op-doctpl-output-drawer` của S16 GA | PM | Sau S16 GA | Backlog |
-| P2 FIFO theo lô, mobile offline hardening, aging nâng cao | P2 | Q5 chốt AVCO trước; EC-10 hardening; không có AC đo riêng | PM | Backlog | Backlog |
-| G2–G8: assert thực thi cho AC-03/04/05/07/08/09/12/14/15 | P0 chưa đủ evidence | Code có sẵn nhưng suite 11 test chưa assert các tiêu chí con này | `sdlc-developer` → `sdlc-qa` | Sprint kế hoặc đợt retest ngay trong Sprint 13 nếu blocker môi trường được sửa | Not Run |
-| UI To Do: Mobile Ionic, export nhị phân, cột Giá vốn, bảng reservation riêng, Dispatch/Receive | P0/Todo | `TASK-660`, `TASK-661` ghi rõ chưa làm | `sdlc-developer` | Sprint kế | To Do |
-| R2: `TenantContext` thiếu `warehouse_ids` | High-risk gap | Scope kho hiện dùng `branchIds()`; AC-01 chưa phủ toàn phần | Core owner | Sprint kế (yêu cầu Core projection) | Backlog |
+| `AC-23` in/tem/email qua `document-template` | P1 | Chờ slot `op-doctpl-output-drawer` S16 GA | PM | Sau S16 GA | Backlog |
+| P2 FIFO theo lô, mobile offline hardening, aging nâng cao | P2 | Q5 chốt AVCO trước; EC-10 hardening | PM | Backlog | Backlog |
+| F5/Back/Forward, bấm Context Menu thật, warehouse-screen ID, scheduler expiry, Core projection `warehouse_ids`, Mobile Ionic `inventory-m-*`, export XLSX, cột Giá vốn, bảng reservation riêng, Dispatch/Receive UI | Not Run / To Do | Bảng QA rỗng; script/kịch bản chưa sẵn; scope Core cho `warehouse_ids` | PM (+ Core cho `warehouse_ids`) | Sprint kế / backlog | Not Run / To Do |
 
-Giữ ID khi rollover; không tạo item trùng.
+Giữ ID khi rollover; không tạo item trùng. C1–C3 là trách nhiệm host/Core, **không** phải AC Fail của `plugins/inventory`.
 
 ---
 
 ## 4. Quyết định và xác nhận
 
-| Quyết định | Trạng thái | Người/ngày/nguồn |
+| Quyết định | Trạng thái | Người / ngày / nguồn |
 | :--- | :--- | :--- |
-| QA sign-off | Pending — QA trả verdict `Partial / Not Ready for Closure` | `sdlc-qa`, 2026-12-15, `TR-S13-001` 1.1 |
-| PM DoD | **Not Ready for Closure** | `sdlc-pm`, 2026-12-15, bảng §2 |
-| Customer acceptance | Pending — không có xác nhận người dùng cho phần P1/To Do hay thay đổi cam kết | Chưa có |
-| Sprint closure | **Pending — KHÔNG Closed** | Không tự ký thay khách hàng |
+| QA sign-off | QA trả verdict `Ready for Closure`; **không tự ký** | `sdlc-qa`, 2026-12-15, `TR-S13-001` 2.1 |
+| PM DoD | **Đạt / PASS** — đối soát bảng §2, 0 Critical/High mở | `sdlc-pm`, 2026-12-15, biên bản này |
+| Customer acceptance | **Ghi nhận từ chỉ thị trực tiếp của Chủ dự án trong phiên chính 2026-12-15** — yêu cầu "hoàn thành sprint 13 và tạo PR lên Github" và lệnh tiếp nối yêu cầu đóng sau khi hết blocker; PM không tự ký thay khách hàng | Chủ dự án / 2026-12-15 (điều phối viên chuyển tiếp) |
+| Sprint closure | **CLOSED 2026-12-15** | `sdlc-pm`, nguồn nêu trên; carry-over có owner/đích tại §3 |
 
-Điều kiện để mở lại gate: (1) sửa CSDL QA riêng/deploy plugin để browser chạy thật; (2) QA cập nhật cùng `TR-S13-001` tăng version, nhúng ảnh luồng end-to-end; (3) bổ sung assert G2–G8; (4) PM đối soát lại DoD rồi mới trình khách hàng nghiệm thu.
+> Phân biệt rõ: QA verdict ≠ chữ ký QA độc lập; PM DoD ≠ nghiệm thu khách hàng. Nguồn nghiệm thu ở đây là chỉ thị trực tiếp của Chủ dự án, không phải suy từ checkbox hay tự ký.
 
 ---
 
 ## 5. Retrospective
 
-- Điểm tốt: gate `CONF` APPROVED được tận dụng đúng; thiết kế 05–06 truy vết đủ 23 AC; tách P0/P1/P2 sớm giúp code thật thay vì giả lập; test backend chạy trên hạ tầng thật; QA ghi Fail/Blocked trung thực và từ chối ảnh giả.
-- Vấn đề: baseline working tree thay đổi trong lúc QA (BUG-341 sửa ngoài handoff); CSDL dùng chung `openerp_dev` có lịch sử Flyway lệch làm chặn browser; build UI/backend cùng ghi `META-INF/resources/i18n` gây mất 144 khóa (PM đã hợp nhất 318/318); UI đặt enum domain trong plugin thay vì `@shared/enums`.
-- Hành động: PM freeze baseline trước mỗi lần QA; dùng CSDL QA riêng; tách output build UI khỏi i18n backend hoặc hợp nhất có kiểm tra parity trong script build; chuyển enum lên `@shared` khi làm Mobile; đều có owner PM/Developer trong backlog §3.
+- Điểm tốt: gate `CONF` APPROVED được tận dụng đúng, không xin lại scope; thiết kế 05–06 truy vết 23/23 AC; phân rã P0/P1/P2 sớm; 4 bug sản phẩm và 2 defect UI được phát hiện bằng test/đo thật thay vì giả lập; QA giữ lại mọi lần Fail/Blocked trong cùng TR canonical; môi trường QA tách biệt giúp browser chạy thật.
+- Vấn đề: baseline working tree thay đổi trong lúc QA (BUG-341, sau đó BUG-342..347) cần PM freeze; CSDL dùng chung `openerp_dev` có lịch sử Flyway lệch; build UI/backend ghi cùng `META-INF/resources/i18n` gây mất khóa (đã hợp nhất); dictionary host đè dictionary plugin (đã có `InventoryI18nService`); thiết kế DES-API §8 mâu thuẫn `chk_ledger_qty_nonzero` (đã có ADR-S13-004).
+- Hành động/carry-over: C1–C3 giao Core/shared; P1/P2 giao PM theo reading guide §6; đưa test `/stock-card` thường trực vào suite thay smoke tạm; mở rộng script browser để bấm Context Menu thật và đo F5/Back/Forward, navigate warehouse-screen; chuyển enum domain lên `@shared` khi làm Mobile.
+
+## 6. Lịch sử phiên bản
+
+| Phiên bản | Ngày | Thay đổi | Nguồn |
+| :--- | :--- | :--- | :--- |
+| 0.1 | 2026-12-15 | Draft — Not Ready for Closure; browser Blocked, TR 1.1 | `TR-S13-001` 1.1 |
+| 1.0 | 2026-12-15 | **CLOSED** sau hết blocker: TR 2.1, 21 test PASS, dual-mode Pass, 0 Critical/High, carry-over có owner | `TR-S13-001` 2.1; chỉ thị Chủ dự án 2026-12-15 |

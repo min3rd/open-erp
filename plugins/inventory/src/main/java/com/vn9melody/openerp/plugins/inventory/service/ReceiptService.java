@@ -189,7 +189,10 @@ public class ReceiptService {
                     anyQc = true;
                     line.qcStatus = "PENDING";
                     v.status = InventoryVoucherStatus.IN_QC;
-                    createLot(tenantId, line, received, InventoryLotQcStatus.PENDING);
+                    // AC-05: bind the quarantine lot to the line so qc() posts the passed
+                    // quantity to this lot instead of the lot_id=NULL balance.
+                    Lot lot = createLot(tenantId, line, received, InventoryLotQcStatus.PENDING);
+                    line.lotId = lot.id;
                     continue;
                 }
                 UUID lotId = line.lotId;
@@ -198,10 +201,14 @@ public class ReceiptService {
                     lotId = lot.id;
                 }
                 line.lotId = lotId;
+                // AC-12: a posted voucher must carry posting_at so reversal can do its
+                // period-lock and post-dated-history checks without a null dereference.
+                Instant postingAt = Instant.now();
+                v.postingAt = postingAt;
                 posting.post(tenantId, actorId, new InventoryPostingService.PostInput(
                     wh.id, received.binId(), sku.id, lotId, null, actual, line.unitCost,
                     InventoryMovementType.RECEIPT, v.voucherType, v.id, line.id,
-                    Instant.now(), v.referenceType, v.referenceCode, v.referenceId, null,
+                    postingAt, v.referenceType, v.referenceCode, v.referenceId, null,
                     "receipt:" + v.id + ":" + line.id));
                 posting.adjustIncoming(tenantId, wh.id, sku.id, lotId, actual.negate());
                 if (line.expectedQty != null && actual.compareTo(line.expectedQty) < 0
@@ -212,6 +219,9 @@ public class ReceiptService {
             posting.checkPeriod(tenantId, Instant.now());
             if (!anyQc && v.status != InventoryVoucherStatus.PARTIAL_POSTED) {
                 v.status = InventoryVoucherStatus.POSTED;
+                if (v.postingAt == null) {
+                    v.postingAt = Instant.now();
+                }
                 v.postedAt = Instant.now();
                 v.postedBy = actorId;
             }
@@ -254,11 +264,14 @@ public class ReceiptService {
                     lot.qcStatus = fail.signum() == 0 ? InventoryLotQcStatus.PASS : InventoryLotQcStatus.FAIL;
                 }
             }
+            // AC-12: QC pass posts the voucher; it must also carry posting_at.
+            Instant postingAt = v.postingAt == null ? Instant.now() : v.postingAt;
+            v.postingAt = postingAt;
             if (pass.signum() > 0) {
                 posting.post(tenantId, req.inspectorId(), new InventoryPostingService.PostInput(
                     v.toWarehouseId, line.binId, line.skuId, line.lotId, null, pass, line.unitCost,
                     InventoryMovementType.RECEIPT, v.voucherType, v.id, line.id,
-                    Instant.now(), v.referenceType, v.referenceCode, v.referenceId, null,
+                    postingAt, v.referenceType, v.referenceCode, v.referenceId, null,
                     "qc-pass:" + line.id));
                 posting.adjustIncoming(tenantId, v.toWarehouseId, line.skuId, line.lotId, pass.negate());
             }

@@ -55,7 +55,12 @@ public class ReversalService {
                         InventoryResponseKey.STATUS.getKey(), original.status.name()));
             }
             Instant postingAt = req.postingAt() == null ? Instant.now() : req.postingAt();
+            // Period lock: posting_at <= closed_until is rejected (DES-DB §2.4).
             posting.checkPeriod(tenantId, postingAt);
+            // A legacy voucher may have posting_at = null. Fall back to posted_at, then
+            // to Instant.MIN so every linked movement stays inside the history check.
+            Instant originalPostingAt = original.postingAt != null ? original.postingAt
+                : original.postedAt != null ? original.postedAt : Instant.MIN;
             sod.requireDistinct(original.createdBy, actorId, actorId, "REVERSE_VOUCHER");
             List<InventoryVoucherLine> originalLines = lines.find("tenantId = ?1 and voucherId = ?2",
                 tenantId, original.id).list();
@@ -63,7 +68,8 @@ public class ReversalService {
                 BigDecimal reversalQty = line.baseQty.negate();
                 BigDecimal running = line.baseQty;
                 List<StockLedgerEntry> after = posting.ledgerForVoucher(tenantId, original.id).stream()
-                    .filter(e -> line.skuId.equals(e.skuId) && e.postingAt.isAfter(original.postingAt))
+                    .filter(e -> line.skuId.equals(e.skuId) && e.postingAt != null
+                        && e.postingAt.isAfter(originalPostingAt))
                     .toList();
                 for (StockLedgerEntry entry : after) {
                     running = running.add(entry.qtyDelta);
