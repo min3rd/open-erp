@@ -28,6 +28,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -42,6 +43,7 @@ public class TransferService {
     @Inject InventoryPostingService posting;
     @Inject InventoryOutboxPublisher outbox;
     @Inject MasterDataService masterData;
+    @Inject InventoryDtoEnricher enricher;
     @Inject
     @PersistenceUnit("pu-inventory")
     InventoryVoucherRepository vouchers;
@@ -52,19 +54,36 @@ public class TransferService {
     @PersistenceUnit("pu-inventory")
     TransferDiscrepancyRepository discrepancies;
 
+    private record Filter(String hql, Map<String, Object> params) {}
+
+    private Filter transferFilter(UUID tenantId, String direction, String status) {
+        StringBuilder hql = new StringBuilder("tenantId = :tenantId and voucherType in :types");
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("tenantId", tenantId);
+        params.put("types", "incoming".equalsIgnoreCase(String.valueOf(direction))
+            ? List.of(InventoryVoucherType.TRANSFER_IN)
+            : "outgoing".equalsIgnoreCase(String.valueOf(direction))
+                ? List.of(InventoryVoucherType.TRANSFER_OUT)
+                : List.of(InventoryVoucherType.TRANSFER_IN, InventoryVoucherType.TRANSFER_OUT));
+        if (status != null && !status.isBlank()) {
+            hql.append(" and status = :status");
+            params.put("status", InventoryVoucherStatus.valueOf(status.trim().toUpperCase()));
+        }
+        return new Filter(hql.toString(), params);
+    }
+
     public List<VoucherDto> list(UUID tenantId, String direction, String status, int page, int size) {
+        Filter filter = transferFilter(tenantId, direction, status);
         return tx.run(tenantId, () -> {
-            String query = "tenantId = ?1 and voucherType in ?2 and (?3 is null or status = ?3)";
-            List<InventoryVoucherType> types = "incoming".equalsIgnoreCase(String.valueOf(direction))
-                ? List.of(InventoryVoucherType.TRANSFER_IN)
-                : "outgoing".equalsIgnoreCase(String.valueOf(direction))
-                    ? List.of(InventoryVoucherType.TRANSFER_OUT)
-                    : List.of(InventoryVoucherType.TRANSFER_IN, InventoryVoucherType.TRANSFER_OUT);
-            return vouchers.find(query, tenantId, types,
-                    status == null ? null : InventoryVoucherStatus.valueOf(status.toUpperCase()))
-                .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-                .map(ReceiptService::toDto).toList();
+            List<InventoryVoucher> rows = vouchers.find(filter.hql(), filter.params())
+                .page(InventorySupport.page(page), InventorySupport.size(size)).list();
+            return enricher.voucherDtos(tenantId, rows);
         });
+    }
+
+    public long count(UUID tenantId, String direction, String status) {
+        Filter filter = transferFilter(tenantId, direction, status);
+        return tx.run(tenantId, () -> vouchers.count(filter.hql(), filter.params()));
     }
 
     public VoucherDto create(UUID tenantId, UUID actorId, CreateTransferRequest req) {
@@ -108,7 +127,7 @@ public class TransferService {
                 l.expectedQty = l.baseQty;
                 lines.persist(l);
             }
-            return ReceiptService.toDto(v);
+            return enricher.voucherDto(tenantId, v);
         });
     }
 
@@ -142,7 +161,7 @@ public class TransferService {
             outbox.publish(tenantId, InventoryOutboxPublisher.TRANSFER_IN_TRANSIT, "VOUCHER", v.id,
                 "transfer-in-transit:" + v.id,
                 InventoryOutboxPublisher.payload(tenantId, v.toWarehouseId, null));
-            return ReceiptService.toDto(v);
+            return enricher.voucherDto(tenantId, v);
         });
     }
 
@@ -198,7 +217,7 @@ public class TransferService {
                 v.postedAt = Instant.now();
                 v.postedBy = actorId;
             }
-            return ReceiptService.toDto(v);
+            return enricher.voucherDto(tenantId, v);
         });
     }
 
@@ -228,7 +247,7 @@ public class TransferService {
             v.status = InventoryVoucherStatus.POSTED;
             v.postedAt = Instant.now();
             v.postedBy = actorId;
-            return ReceiptService.toDto(v);
+            return enricher.voucherDto(tenantId, v);
         });
     }
 

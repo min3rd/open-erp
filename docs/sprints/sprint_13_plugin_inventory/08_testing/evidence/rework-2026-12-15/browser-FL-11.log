@@ -1,0 +1,25 @@
+=== FL-11 FINAL 3.1 (generated from browser-results.json records)
+=== FL-11 desktop start ===
+[FL-11][desktop] step 01 man-warehouses: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=warehouses footer="Tổng: 7 bản ghi" page="Trang 1/1" sharpButtons=24
+[FL-11][desktop] step 02 man-skus: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=skus footer="Tổng: 6 bản ghi" page="Trang 1/1" sharpButtons=21
+[FL-11][desktop] step 03 man-stock: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=stock footer="Tổng: 6 bản ghi" page="Trang 1/1" sharpButtons=21
+[FL-11][desktop] step 04 man-receipts: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=receipts footer="Tổng: 38 bản ghi" page="Trang 1/2" sharpButtons=42
+[FL-11][desktop] step 05 man-issues: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=issues footer="Tổng: 10 bản ghi" page="Trang 1/1" sharpButtons=22
+[FL-11][desktop] step 06 man-transfers: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=transfers footer="Tổng: 4 bản ghi" page="Trang 1/1" sharpButtons=10
+[FL-11][desktop] step 07 man-stocktakes: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=stocktakes footer="Tổng: 8 bản ghi" page="Trang 1/1" sharpButtons=18
+[FL-11][desktop] step 08 man-stock-card: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=stock-card footer="Tổng: 0 bản ghi" page="Trang 1/1" sharpButtons=2
+[FL-11][desktop] step 09 man-reports: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=reports footer="Tổng: 0 bản ghi" page="Trang 1/1" sharpButtons=4
+[FL-11][desktop] step 10 man-period-locks: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=period-locks footer="Tổng: 9 bản ghi" page="Trang 1/1" sharpButtons=31
+=== FL-11 desktop end: steps=10 consoleErrors=0 ===
+=== FL-11 mobile start ===
+[FL-11][mobile] step 01 man-warehouses: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=warehouses footer="Tổng: 7 bản ghi" page="Trang 1/1" sharpButtons=24 touchSmall=0
+[FL-11][mobile] step 02 man-skus: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=skus footer="Tổng: 6 bản ghi" page="Trang 1/1" sharpButtons=21 touchSmall=0
+[FL-11][mobile] step 03 man-stock: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=stock footer="Tổng: 6 bản ghi" page="Trang 1/1" sharpButtons=21 touchSmall=0
+[FL-11][mobile] step 04 man-receipts: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=receipts footer="Tổng: 38 bản ghi" page="Trang 1/2" sharpButtons=42 touchSmall=0
+[FL-11][mobile] step 05 man-issues: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=issues footer="Tổng: 10 bản ghi" page="Trang 1/1" sharpButtons=22 touchSmall=0
+[FL-11][mobile] step 06 man-transfers: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=transfers footer="Tổng: 4 bản ghi" page="Trang 1/1" sharpButtons=10 touchSmall=0
+[FL-11][mobile] step 07 man-stocktakes: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=stocktakes footer="Tổng: 8 bản ghi" page="Trang 1/1" sharpButtons=18 touchSmall=0
+[FL-11][mobile] step 08 man-stock-card: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=stock-card footer="Tổng: 0 bản ghi" page="Trang 1/1" sharpButtons=2 touchSmall=0
+[FL-11][mobile] step 09 man-reports: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=reports footer="Tổng: 0 bản ghi" page="Trang 1/1" sharpButtons=4 touchSmall=0
+[FL-11][mobile] step 10 man-period-locks: Pass | overflow=0 rawKeys=0 asciiLoss=0 emoji=0 navTabs=10 active=period-locks footer="Tổng: 9 bản ghi" page="Trang 1/1" sharpButtons=31 touchSmall=0
+=== FL-11 mobile end: steps=10 consoleErrors=0 ===

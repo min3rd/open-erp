@@ -1,0 +1,21 @@
+=== FL-03 FINAL 3.1 (generated from browser-results.json records)
+=== FL-03 desktop start ===
+[FL-03][desktop] step 01 danh-sach-phieu-nhap: Pass | rows=2 inventory-receipt-list-table-row-a50465f2-4682-4446-92e0-fd536204e229 :: PN-A50465F2 Nhập mua SẴN SÀNG NHẬP KHO-HCM PN-QA-DESK-CS-R994517 Xem chi tiết Thao tác nhanh
+[FL-03][desktop] step 02 loc-trang-thai-va-sap-xep: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/receipts?size=100&page=0&sort=voucher_no,asc
+[FL-03][desktop] step 03 mo-drawer-phieu-nhan-cs: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/receipts?size=100&page=0&sort=voucher_no,asc&drawer=receipt&id=a50465f2-4682-4446-92e0-fd536204e229 lineId=18613e31-0f45-4d97-ab65-0a1a04b1b4f6 expected=10
+[FL-03][desktop] step 04 nhap-thuc-nhan-cs: Pass | actual_qty=7
+[FL-03][desktop] step 05 ghi-nhan-thuc-nhan: Pass | voucher=PN-A50465F2 status=POSTED actual_qty=7
+[FL-03][desktop] step 06 mo-drawer-phieu-nhan-bo: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/receipts?size=100&page=0&sort=voucher_no,asc&drawer=receipt&id=2def9c31-24ca-4eef-bea8-b1b218d0e6c0 expected=8
+[FL-03][desktop] step 07 nhap-thuc-nhan-bo: Pass | actual_qty=5
+[FL-03][desktop] step 08 tao-backorder: Pass | orig=PN-2DEF9C31:POSTED backorder=PN-2DEF9C31-BO:DRAFT:expected=3
+=== FL-03 desktop end: steps=8 consoleErrors=0 ===
+=== FL-03 mobile start ===
+[FL-03][mobile] step 01 danh-sach-phieu-nhap: Pass | rows=2 inventory-receipt-list-table-row-62207820-ef71-4f40-983b-dac143588745 :: PN-62207820 Nhập mua SẴN SÀNG NHẬP KHO-HCM PN-QA-MOB-CS-R994517 Xem chi tiết Thao tác nhanh
+[FL-03][mobile] step 02 loc-trang-thai-va-sap-xep: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/receipts?size=100&page=0&sort=voucher_no,asc
+[FL-03][mobile] step 03 mo-drawer-phieu-nhan-cs: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/receipts?size=100&page=0&sort=voucher_no,asc&drawer=receipt&id=62207820-ef71-4f40-983b-dac143588745 lineId=374a760d-4da6-4351-af27-c1dc867f8623 expected=6
+[FL-03][mobile] step 04 nhap-thuc-nhan-cs: Pass | actual_qty=3
+[FL-03][mobile] step 05 ghi-nhan-thuc-nhan: Pass | voucher=PN-62207820 status=POSTED actual_qty=3
+[FL-03][mobile] step 06 mo-drawer-phieu-nhan-bo: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/receipts?size=100&page=0&sort=voucher_no,asc&drawer=receipt&id=7e569a1a-1feb-4d15-8f4b-4e548dc76343 expected=4
+[FL-03][mobile] step 07 nhap-thuc-nhan-bo: Pass | actual_qty=2
+[FL-03][mobile] step 08 tao-backorder: Pass | orig=PN-7E569A1A:POSTED backorder=PN-7E569A1A-BO:DRAFT:expected=2
+=== FL-03 mobile end: steps=8 consoleErrors=0 ===

@@ -1,0 +1,12 @@
+web vi/en parity keys: true (334/334)
+backend vi/en parity keys: true (334/334)
+web vi === backend vi: true
+web en === backend en: true
+web vi emoji values: 0
+web en emoji values: 0
+be vi emoji values: 0
+be en emoji values: 0
+web vi ASCII-loss values: 0
+web vi legacy {count}/{total} placeholders: 1
+PLUGIN_INVENTORY_TITLE web vi: Quản lý kho | backend vi: Quản lý kho
+Core 13 locale x web/mobile PLUGIN_INVENTORY_TITLE: 26/26

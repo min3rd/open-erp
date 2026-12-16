@@ -3,8 +3,10 @@ package com.vn9melody.openerp.plugins.inventory.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryActiveStatus;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryBinMode;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryLotQcStatus;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryPeriodStatus;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryReservationStatus;
 import com.vn9melody.openerp.plugins.inventory.api.InventorySerialStatus;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryStocktakeStatus;
@@ -18,7 +20,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** DES-API §3 — strictly typed response DTO records (no Map&lt;String,Object&gt;). */
+/**
+ * DES-API-S13-001 §3 — strictly typed response DTO records (no Map&lt;String,Object&gt;).
+ * Version 0.3 fields are additive; legacy fields stay untouched for backward compatibility.
+ */
 public final class InventoryResponseDtos {
     private InventoryResponseDtos() {}
 
@@ -34,7 +39,9 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.ALLOW_NEGATIVE_STOCK_NAME) Boolean allowNegativeStock,
         @JsonProperty(Json.REQUIRE_QC_NAME) Boolean requireQc,
         @JsonProperty(Json.FORM_VERSION) String formVersion,
-        @JsonProperty(Json.CUSTOM_FIELDS_DATA) JsonNode customFieldsData) {}
+        @JsonProperty(Json.CUSTOM_FIELDS_DATA) JsonNode customFieldsData,
+        @JsonProperty(Json.BRANCH_NAME) String branchName,
+        @JsonProperty(Json.STATUS) InventoryActiveStatus status) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ZoneDto(@JsonProperty(Json.ID) UUID id, @JsonProperty(Json.CODE) String code,
@@ -47,7 +54,10 @@ public final class InventoryResponseDtos {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record BinDto(@JsonProperty(Json.ID) UUID id, @JsonProperty(Json.WAREHOUSE_ID) UUID warehouseId,
         @JsonProperty(Json.CODE) String code, @JsonProperty(Json.IS_FROZEN) Boolean isFrozen,
-        @JsonProperty(Json.IS_DEFAULT) Boolean isDefault) {}
+        @JsonProperty(Json.IS_DEFAULT) Boolean isDefault,
+        @JsonProperty(Json.NAME) String name,
+        @JsonProperty(Json.ZONE_ID_NAME) UUID zoneId,
+        @JsonProperty(Json.RACK_ID) UUID rackId) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SkuDto(
@@ -61,7 +71,10 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.SAFETY_STOCK) BigDecimal safetyStock,
         @JsonProperty(Json.IS_ACTIVE) boolean isActive,
         @JsonProperty(Json.FORM_VERSION) String formVersion,
-        @JsonProperty(Json.CUSTOM_FIELDS_DATA) JsonNode customFieldsData) {}
+        @JsonProperty(Json.CUSTOM_FIELDS_DATA) JsonNode customFieldsData,
+        @JsonProperty(Json.BASE_UOM) String baseUom,
+        @JsonProperty(Json.CATEGORY_NAME) String categoryName,
+        @JsonProperty(Json.STATUS) InventoryActiveStatus status) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SkuUomDto(@JsonProperty(Json.ID) UUID id, @JsonProperty(Json.UOM_ID) UUID uomId,
@@ -93,7 +106,11 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.IN_TRANSIT_QTY) BigDecimal inTransitQty,
         @JsonProperty(Json.INCOMING_QTY) BigDecimal incomingQty,
         @JsonProperty(Json.UNIT_COST) BigDecimal unitCost,
-        @JsonProperty(Json.STOCK_VALUE) BigDecimal stockValue) {}
+        @JsonProperty(Json.STOCK_VALUE) BigDecimal stockValue,
+        @JsonProperty(Json.WAREHOUSE_CODE) String warehouseCode,
+        @JsonProperty(Json.SKU_CODE) String skuCode,
+        @JsonProperty(Json.SKU_NAME) String skuName,
+        @JsonProperty(Json.LOT_NO) String lotNo) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record AvailableStockDto(
@@ -114,7 +131,9 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.VOUCHER_NO) String voucherNo,
         @JsonProperty(Json.QTY_DELTA) BigDecimal qtyDelta,
         @JsonProperty(Json.ON_HAND_QTY) BigDecimal qtyAfter,
-        @JsonProperty(Json.UNIT_COST) BigDecimal unitCost) {}
+        @JsonProperty(Json.UNIT_COST) BigDecimal unitCost,
+        @JsonProperty(Json.BALANCE_BEFORE) BigDecimal balanceBefore,
+        @JsonProperty(Json.BALANCE_AFTER) BigDecimal balanceAfter) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record XntRowDto(
@@ -122,10 +141,12 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.OPENING_QTY_NAME) BigDecimal openingQty,
         @JsonProperty(Json.RECEIVED_QTY_NAME) BigDecimal receivedQty,
         @JsonProperty(Json.ISSUED_QTY_NAME) BigDecimal issuedQty,
-        @JsonProperty(Json.CLOSING_QTY_NAME) BigDecimal closingQty) {}
+        @JsonProperty(Json.CLOSING_QTY_NAME) BigDecimal closingQty,
+        @JsonProperty(Json.SKU_CODE) String skuCode) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record AgingRowDto(@JsonProperty(Json.SKU_ID) UUID skuId, @JsonProperty(Json.LOT_ID) UUID lotId,
+        @JsonProperty(Json.SKU_CODE) String skuCode, @JsonProperty(Json.LOT_NO) String lotNo,
         @JsonProperty(Json.ON_HAND_QTY) BigDecimal onHandQty, @JsonProperty(Json.BUCKET_NAME) String bucket) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -156,7 +177,16 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.STATUS) InventoryVoucherStatus status,
         @JsonProperty(Json.POSTING_AT) Instant postingAt,
         @JsonProperty(Json.FORM_VERSION) String formVersion,
-        @JsonProperty(Json.CUSTOM_FIELDS_DATA) JsonNode customFieldsData) {}
+        @JsonProperty(Json.CUSTOM_FIELDS_DATA) JsonNode customFieldsData,
+        @JsonProperty(Json.WAREHOUSE_ID) UUID warehouseId,
+        @JsonProperty(Json.WAREHOUSE_CODE) String warehouseCode,
+        @JsonProperty(Json.REFERENCE_CODE) String referenceCode,
+        @JsonProperty(Json.FROM_WAREHOUSE_ID) UUID fromWarehouseId,
+        @JsonProperty(Json.TO_WAREHOUSE_ID) UUID toWarehouseId,
+        @JsonProperty(Json.FROM_WAREHOUSE_CODE) String fromWarehouseCode,
+        @JsonProperty(Json.TO_WAREHOUSE_CODE) String toWarehouseCode,
+        @JsonProperty(Json.IN_TRANSIT_QTY) BigDecimal inTransitQty,
+        @JsonProperty(Json.DIRECTION) String direction) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record VoucherLineDto(
@@ -166,7 +196,16 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.BASE_QTY_NAME) BigDecimal baseQty,
         @JsonProperty(Json.EXPECTED_QTY) BigDecimal expectedQty,
         @JsonProperty(Json.ACTUAL_QTY) BigDecimal actualQty,
-        @JsonProperty(Json.RECEIVED_QTY) BigDecimal receivedQty) {}
+        @JsonProperty(Json.RECEIVED_QTY) BigDecimal receivedQty,
+        @JsonProperty(Json.VOUCHER_ID) UUID voucherId,
+        @JsonProperty(Json.LINE_NO) Integer lineNo,
+        @JsonProperty(Json.UOM_ID) UUID uomId,
+        @JsonProperty(Json.SKU_CODE) String skuCode,
+        @JsonProperty(Json.LOT_ID) UUID lotId,
+        @JsonProperty(Json.LOT_NO) String lotNo,
+        @JsonProperty(Json.EXPIRY_DATE) LocalDate expiryDate,
+        @JsonProperty(Json.BIN_ID) UUID binId,
+        @JsonProperty(Json.SERIAL_IDS) JsonNode serialIds) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record StocktakeSessionDto(
@@ -175,13 +214,15 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.WAREHOUSE_ID) UUID warehouseId,
         @JsonProperty(Json.STATUS) InventoryStocktakeStatus status,
         @JsonProperty(Json.BLIND_COUNT) boolean blindCount,
-        @JsonProperty(Json.SNAPSHOT_AT_NAME) Instant snapshotAt) {}
+        @JsonProperty(Json.SNAPSHOT_AT_NAME) Instant snapshotAt,
+        @JsonProperty(Json.WAREHOUSE_NAME) String warehouseName) {}
 
     /** Blind-count payload has NO system_qty / variance keys at all (AC-11). */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record StocktakeLineDto(
         @JsonProperty(Json.ID) UUID id,
         @JsonProperty(Json.SKU_ID) UUID skuId,
+        @JsonProperty(Json.SKU_CODE) String skuCode,
         @JsonProperty(Json.LOT_ID) UUID lotId,
         @JsonProperty(Json.BIN_ID) UUID binId,
         @JsonProperty(Json.SYSTEM_QTY) BigDecimal systemQty,
@@ -196,13 +237,24 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.ACTION) String action,
         @JsonProperty(Json.BEFORE_DATA) JsonNode beforeData,
         @JsonProperty(Json.AFTER_DATA) JsonNode afterData,
-        @JsonProperty(Json.ACTOR_ID) UUID actorId) {}
+        @JsonProperty(Json.ACTOR_ID) UUID actorId,
+        @JsonProperty(Json.EVENT_ID) String eventId,
+        @JsonProperty(Json.ACTOR) String actor,
+        @JsonProperty(Json.CREATED_AT) Instant createdAt,
+        @JsonProperty(Json.REASON) String reason,
+        @JsonProperty(Json.FIELD) String field,
+        @JsonProperty(Json.BEFORE_VALUE) String beforeValue,
+        @JsonProperty(Json.AFTER_VALUE) String afterValue,
+        @JsonProperty(Json.LINEAGE) String lineage) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record PeriodLockDto(@JsonProperty(Json.ID) UUID id,
         @JsonProperty(Json.PERIOD_MONTH) LocalDate periodMonth,
         @JsonProperty(Json.CLOSED_UNTIL) Instant closedUntil,
-        @JsonProperty(Json.CLOSED_BY) UUID closedBy) {}
+        @JsonProperty(Json.CLOSED_BY) UUID closedBy,
+        @JsonProperty(Json.STATUS) InventoryPeriodStatus status,
+        @JsonProperty(Json.UNLOCKED_AT) Instant unlockedAt,
+        @JsonProperty(Json.UNLOCK_APPROVER_ID) UUID unlockApproverId) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ConfigDto(

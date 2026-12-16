@@ -1,0 +1,27 @@
+=== FL-06 FINAL 3.1 (generated from browser-results.json records)
+=== FL-06 desktop start ===
+[FL-06][desktop] step 01 danh-sach-kiem-ke: Pass | row="KK-6540FB21 Kho Hồ Chí Minh NHÁP Có Xem chi tiết Thao tác nhanh"
+[FL-06][desktop] step 02 loc-trang-thai-nhap: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/stocktakes?size=100&page=0
+[FL-06][desktop] step 03 bat-blind-va-start: Pass | status=COUNTING snapshot_at=2026-12-16T01:28:15.519720Z row="KK-6540FB21 Kho Hồ Chí Minh ĐANG ĐẾM Có 12/16/26, 8:28 AM Xem chi tiết Thao tác nhanh"
+[FL-06][desktop] step 04 mo-phien-blind-khong-lo-so: Pass | lines=5 apiSystemQtyLeaked=false
+[FL-06][desktop] step 05 nhap-so-dem-mu: Pass | counted=500 x 5
+[FL-06][desktop] step 06 luu-so-dem: Pass | status=COUNTING counted=500,500,500,500,500
+[FL-06][desktop] step 07 review-phien: Pass | status=REVIEWING
+[FL-06][desktop] step 08 xem-chenh-lech-sau-review: Pass | status=REVIEWING system_qty=501,501,495,508,506
+[FL-06][desktop] step 09 duyet-phien-kiem-ke: Pass | status=POSTED vouchers=STOCKTAKE_LOSS:STOCKTAKE_LOSS-27F2692C,STOCKTAKE_LOSS:STOCKTAKE_LOSS-98F8F0BC,STOCKTAKE_GAIN:STOCKTAKE_GAIN-E46C4A16,STOCKTAKE_LOSS:STOCKTAKE_LOSS-9104F85D,STOCKTAKE_LOSS:STOCKTAKE_LOSS-D7E4134E
+[FL-06][desktop] step 10 sod-cung-nguoi-tao-duyet: Pass | toast="Người tạo không được tự duyệt" status=REVIEWING
+=== FL-06 desktop end: steps=10 consoleErrors=1 ===
+  console: HTTP 400/403 từ test âm tính nghiệp vụ (SoD/validation); plugin hiển thị toast i18n, không có JS exception
+=== FL-06 mobile start ===
+[FL-06][mobile] step 01 danh-sach-kiem-ke: Pass | row="KK-D94C2AB2 Kho Hồ Chí Minh NHÁP Có Xem chi tiết Thao tác nhanh"
+[FL-06][mobile] step 02 loc-trang-thai-nhap: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/stocktakes?size=100&page=0
+[FL-06][mobile] step 03 bat-blind-va-start: Pass | status=COUNTING snapshot_at=2026-12-16T01:28:38.080431Z row="KK-D94C2AB2 Kho Hồ Chí Minh ĐANG ĐẾM Có 12/16/26, 8:28 AM Xem chi tiết Thao tác nhanh"
+[FL-06][mobile] step 04 mo-phien-blind-khong-lo-so: Pass | lines=5 apiSystemQtyLeaked=false
+[FL-06][mobile] step 05 nhap-so-dem-mu: Pass | counted=501 x 5
+[FL-06][mobile] step 06 luu-so-dem: Pass | status=COUNTING counted=501,501,501,501,501
+[FL-06][mobile] step 07 review-phien: Pass | status=REVIEWING
+[FL-06][mobile] step 08 xem-chenh-lech-sau-review: Pass | status=REVIEWING system_qty=500,500,500,500,500
+[FL-06][mobile] step 09 duyet-phien-kiem-ke: Pass | status=POSTED vouchers=STOCKTAKE_GAIN:STOCKTAKE_GAIN-E02320D5,STOCKTAKE_GAIN:STOCKTAKE_GAIN-E87C922B,STOCKTAKE_GAIN:STOCKTAKE_GAIN-ECA03FD9,STOCKTAKE_GAIN:STOCKTAKE_GAIN-5C3FAE2E,STOCKTAKE_GAIN:STOCKTAKE_GAIN-D4F33372
+[FL-06][mobile] step 10 sod-cung-nguoi-tao-duyet: Pass | toast="Người tạo không được tự duyệt" status=REVIEWING
+=== FL-06 mobile end: steps=10 consoleErrors=1 ===
+  console: HTTP 400/403 từ test âm tính nghiệp vụ (SoD/validation); plugin hiển thị toast i18n, không có JS exception

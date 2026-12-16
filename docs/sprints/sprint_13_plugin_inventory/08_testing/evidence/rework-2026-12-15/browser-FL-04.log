@@ -1,0 +1,21 @@
+=== FL-04 FINAL 3.1 (generated from browser-results.json records)
+=== FL-04 desktop start ===
+[FL-04][desktop] step 01 danh-sach-phieu-xuat: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/issues?size=100
+[FL-04][desktop] step 02 loc-trang-thai-nhap: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/issues?size=100&page=0
+[FL-04][desktop] step 03 mo-drawer-phieu-xuat: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/issues?size=100&page=0&drawer=issue&id=1ce88e91-fb5e-4f59-a51f-334e6d936b30 line=9c989a5a-812d-43e8-a44d-67a330bac514 row="SP-003 Số lượng: 4 SL đã nhặt" s
+[FL-04][desktop] step 04 doi-chien-luoc-fifo: Pass | strategy=FIFO suggestions=3
+[FL-04][desktop] step 05 nhap-so-luong-nhat: Pass | picked_qty=4
+[FL-04][desktop] step 06 bam-pick: Pass | status=READY_TO_DISPATCH actual_qty=4 lot_id=83b78d16-5548-4907-ae4c-35bfa780b542 (chờ ghi sổ)
+[FL-04][desktop] step 07 mo-lai-xem-actual-qty: Pass | prefill=4 row="SP-003 Số lượng: 4 / Thực nhận: 4 SL đã nhặt"
+[FL-04][desktop] step 08 ghi-so-phieu-xuat: Pass | status=POSTED on_hand 1503->1499
+=== FL-04 desktop end: steps=8 consoleErrors=0 ===
+=== FL-04 mobile start ===
+[FL-04][mobile] step 01 danh-sach-phieu-xuat: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/issues?size=100
+[FL-04][mobile] step 02 loc-trang-thai-nhap: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/issues?size=100&page=0
+[FL-04][mobile] step 03 mo-drawer-phieu-xuat: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/issues?size=100&page=0&drawer=issue&id=1a518023-fd70-4189-b962-f568877e6de6 line=33977d14-3de0-4caa-b97b-a00092887596 row="SP-003 Số lượng: 2 SL đã nhặt" s
+[FL-04][mobile] step 04 doi-chien-luoc-fifo: Pass | strategy=FIFO suggestions=3
+[FL-04][mobile] step 05 nhap-so-luong-nhat: Pass | picked_qty=2
+[FL-04][mobile] step 06 bam-pick: Pass | status=READY_TO_DISPATCH actual_qty=2 lot_id=83b78d16-5548-4907-ae4c-35bfa780b542 (chờ ghi sổ)
+[FL-04][mobile] step 07 mo-lai-xem-actual-qty: Pass | prefill=2 row="SP-003 Số lượng: 2 / Thực nhận: 2 SL đã nhặt"
+[FL-04][mobile] step 08 ghi-so-phieu-xuat: Pass | status=POSTED on_hand 1499->1497
+=== FL-04 mobile end: steps=8 consoleErrors=0 ===

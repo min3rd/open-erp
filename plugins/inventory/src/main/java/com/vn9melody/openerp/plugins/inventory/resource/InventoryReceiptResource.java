@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.inventory.resource;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
+import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateReceiptRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.QcRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.ReceiveRequest;
@@ -38,10 +39,14 @@ public class InventoryReceiptResource {
         @QueryParam("warehouse_id") UUID warehouseId, @QueryParam("from") String from,
         @QueryParam("to") String to,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        java.time.Instant fromAt = InventorySupport.parseInstant(from, "from");
+        java.time.Instant toAt = InventorySupport.parseInstant(to, "to");
+        int p = InventorySupport.page(page);
+        int s = InventorySupport.size(size);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_RECEIPT_LIST_SUCCESS,
             "Receipts retrieved successfully.",
-            service.list(guard.tenantId(), status, voucherType, warehouseId, page, size),
-            page, size, 0)).build();
+            service.list(guard.tenantId(), status, voucherType, warehouseId, fromAt, toAt, p, s),
+            p, s, service.count(guard.tenantId(), status, voucherType, warehouseId, fromAt, toAt))).build();
     }
 
     @GET

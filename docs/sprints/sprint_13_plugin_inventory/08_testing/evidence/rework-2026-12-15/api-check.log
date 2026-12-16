@@ -1,0 +1,47 @@
+PASS backend suite 25 tests / 0 fail / BUILD SUCCESS :: {"tests":25,"failures":0,"errors":0,"skipped":0,"buildSuccess":true,"classes":[{"cls":"com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest","tests":10,"failures":0,"errors":0},{"cls":"com.vn9melody.openerp.plugins.inventory.InventoryRealDbIntegrationTest","tests":8,"failures":0,"erro
+PASS envelope single 200 :: {"status":200,"code":"INV_WAREHOUSE_GET_SUCCESS","keys":["success","code","message","params","data"]}
+PASS envelope paged fields :: {"code":"INV_WAREHOUSE_LIST_SUCCESS","data":{"page":0,"size":2,"total_items":4,"total_pages":2,"items":2}}
+PASS envelope list {items} :: {"status":200,"code":"INV_ISSUE_GET_SUCCESS","keys":["items"]}
+PASS envelope error 404 ERR_VOUCHER_NOT_FOUND :: {"status":404,"json":{"success":false,"code":"ERR_VOUCHER_NOT_FOUND","message":"Inventory resource not found","params":{"voucher_id":"ef1f92ce-de07-445c-899b-08710e59f95b"},"errors":[],"timestamp":"2026-12-16T01:14:37.717878200Z"}}
+PASS issue lines desktop fields :: [{"id":"fa789c5d-6e7f-469a-aeb9-d9270c076522","sku_code":"SP-003","actual_qty":4,"lot_id":"83b78d16-5548-4907-ae4c-35bfa780b542"}]
+PASS issue lines desktop no picked_qty key :: [["id","sku_id","qty","base_qty","actual_qty","voucher_id","line_no","uom_id","sku_code","lot_id","lot_no","expiry_date"]]
+PASS issue lines mobile fields :: [{"id":"a6647a36-4f4d-4b83-adc6-e21a9bbac09e","sku_code":"SP-003","actual_qty":2,"lot_id":"83b78d16-5548-4907-ae4c-35bfa780b542"}]
+PASS issue lines mobile no picked_qty key :: [["id","sku_id","qty","base_qty","actual_qty","voucher_id","line_no","uom_id","sku_code","lot_id","lot_no","expiry_date"]]
+PASS issue lines fake id 404 :: {"success":false,"code":"ERR_VOUCHER_NOT_FOUND","message":"Inventory resource not found","params":{"voucher_id":"4b209db3-bffa-4814-9417-84b8c63925b4"},"errors":[],"timestamp":"2026-12-16T01:14:37.843525700Z"}
+PASS warehouses size=2 real totals :: {"page0":{"items":2,"total_items":4,"total_pages":2},"page1":{"items":2,"total_items":4,"total_pages":2}}
+PASS stock below_min filter reduces total :: {"base":6,"below_min":1,"near_expiry":1}
+PASS stock near_expiry filter reduces total :: {"base":6,"below_min":1,"near_expiry":1}
+PASS receipts size=2 total_pages>=2 :: {"total_items":26,"total_pages":13,"items0":2,"readyToReceive":0}
+PASS issues size=2 total real :: {"total_items":4,"total_pages":2,"items0":2}
+PASS transfers size=2 total real :: {"total_items":2,"total_pages":1,"items0":2}
+PASS stocktakes size=2 total real :: {"total_items":4,"total_pages":2,"items0":2}
+PASS stock-card pagination real :: {"total_items":8,"total_pages":8,"items0":1,"error":"INV_STOCK_CARD_SUCCESS"}
+PASS xnt pagination real + sku filter :: {"total_items":4,"total_pages":2,"items0":2,"filterSkuTotal":1,"filterSkuCode":"SP-001"}
+PASS audit size=1 total_pages>=2 :: {"total_items":9,"total_pages":9,"firstEventId":"9","pageThroughCount":9,"uniqueEventIds":9}
+PASS audit pageThrough reads all rows :: {"total_items":9,"total_pages":9,"firstEventId":"9","pageThroughCount":9,"uniqueEventIds":9}
+PASS audit invalid entity_id 400 :: {"status":400,"code":"INV_VALIDATION_REQUIRED","errors":[{"field":"entity_id","code":"INV_VALIDATION_REQUIRED","params":{}}]}
+PASS audit entity_type trim+uppercase :: {"total_items":3,"allWarehouse":true}
+PASS warehouse enrichment status ACTIVE, branch_name omitted (documented limit) :: {"status":"ACTIVE","hasBranchName":false}
+PASS sku enrichment base_uom/status, category_name omitted (documented limit) :: {"base_uom":"CAI","status":"ACTIVE","hasCategory":false}
+PASS stock enrichment warehouse_code/sku_code/sku_name/lot_no :: [{"w":"KHO-HCM","s":"SP-003","n":"Sản phẩm theo lô & hạn dùng","l":"LOT-NEAR","oh":501},{"w":"KHO-HCM","s":"SP-001","n":"Sản phẩm QA 001","oh":501},{"w":"KHO-HCM","s":"SP-003","n":"Sản phẩm theo lô & hạn dùng","l":"LOT-FAR","oh":501},{"w":"KHO-HCM","s":"SP-003","n":"Sản phẩm theo lô & hạn dùng","oh"
+PASS transfer enrichment from/to codes + in_transit_qty :: {"sample":{"from":"KHO-HCM","to":"KHO-HN","status":"POSTED","in_transit_qty":0},"all":[{"from":"KHO-HCM","to":"KHO-HN","status":"POSTED","in_transit_qty":0},{"from":"KHO-HCM","to":"KHO-HN","status":"POSTED","in_transit_qty":0}]}
+PASS stocktake enrichment warehouse_name/snapshot_at :: {"warehouse_name":"Kho Hồ Chí Minh","snapshot_at":"2026-12-15T17:36:19.144333Z","status":"POSTED"}
+PASS stock-card balance_before/after :: [{"b":0,"d":10,"a":10},{"b":0,"d":10,"a":10},{"b":10,"d":490,"a":500}]
+PASS xnt sku_code present :: [{"sku_code":"SP-001","o":0,"r":511,"i":5,"c":506},{"sku_code":"SP-003","o":0,"r":1503,"i":0,"c":1503},{"sku_code":"SP-002","o":0,"r":0,"i":0,"c":0},{"sku_code":"SP-004","o":0,"r":501,"i":0,"c":501}]
+PASS audit DTO event_id/action/actor/created_at/field/before/after/lineage :: [{"event_id":"9","action":"UPDATE","entity":"SKU","actor":"366ce25d-f806-4f1a-ad92-54b6e487002a","lineage":"SKU:f229196c-f0b1-4c36-b59b-fc84bb02f1bb:UPDATE"},{"event_id":"8","action":"UPDATE","entity":"SKU","actor":"366ce25d-f806-4f1a-ad92-54b6e487002a","lineage":"SKU:f229196c-f0b1-4c36-b59b-fc84bb0
+PASS period created for unlock checks :: {"id":"d9c08217-225e-4dd7-94a6-f08abf02dd45","status":"ACTIVE","month":"2026-07-01"}
+PASS unlock missing reason 400 :: {"status":400,"code":"INV_PERIOD_UNLOCK_REASON_REQUIRED","errors":[{"field":"reason","code":"INV_PERIOD_UNLOCK_REASON_REQUIRED","params":{}}]}
+PASS unlock missing checker 400 INV_VALIDATION_REQUIRED field checker_user_id :: {"status":400,"code":"INV_VALIDATION_REQUIRED","errors":[{"field":"checker_user_id","code":"INV_VALIDATION_REQUIRED","params":{}}]}
+PASS unlock malformed checker 400 field checker_user_id :: {"status":400,"code":"INV_VALIDATION_REQUIRED","errors":[{"field":"checker_user_id","code":"INV_VALIDATION_REQUIRED","params":{}}]}
+PASS unlock checker == actor 403 SOD_VIOLATION :: {"status":403,"code":"SOD_VIOLATION","params":{"action":"UNLOCK_PERIOD","checker_user_id":"366ce25d-f806-4f1a-ad92-54b6e487002a","maker_id":"366ce25d-f806-4f1a-ad92-54b6e487002a","actor_id":"366ce25d-f806-4f1a-ad92-54b6e487002a"}}
+PASS unlock valid checker 200 UNLOCKED :: {"status":200,"code":"INV_PERIOD_UNLOCKED","data":{"id":"d9c08217-225e-4dd7-94a6-f08abf02dd45","period_month":"2026-07-01","closed_until":"2026-07-28T23:59:59Z","closed_by":"366ce25d-f806-4f1a-ad92-54b6e487002a","status":"UNLOCKED","unlocked_at":"2026-12-16T01:14:39.539104600Z","unlock_approver_id":
+PASS export csv 200 headers + content :: {"status":200,"contentType":"text/csv;charset=UTF-8","contentDisposition":"attachment; filename=\"inventory-xnt.csv\"","xContentTypeOptions":"nosniff","header":"sku_id,opening_qty,received_qty,issued_qty,closing_qty","lineCount":5,"bodySample":["sku_id,opening_qty,received_qty,issued_qty,closing_qty
+PASS export csv sku filter reduces rows :: {"filteredSkuLineCount":2,"text":"sku_id,opening_qty,received_qty,issued_qty,closing_qty\n69493a63-1926-4aa5-a684-32ec1ce3f50b,0.000000,1503.000000,0.000000,1503.000000\n"}
+PASS PATCH SKU status changes status AND writes audit rows (DEF-RW-08 fixed) :: {"deltaPatch":2,"afterPatchTotal":7}
+PASS PUT SKU update writes audit row :: {"deltaPut":1}
+PASS posted voucher has inventory_lineage VOUCHER->LEDGER :: VOUCHER,LEDGER,PURCHASE_IN,1
+PASS ledger SUM(qty_delta) == balance on_hand for SP-001@KHO-HCM :: {"ledgerSum":"501.000000","onHand":501}
+PASS audit logs contain WAREHOUSE/SKU/RESERVATION writers :: ["RESERVATION,RELEASE,1","SKU,STATUS_CHANGE,2","SKU,UPDATE,6","WAREHOUSE,STATUS_CHANGE,2","WAREHOUSE,UPDATE,1"]
+PASS stock q param filters balances (DEF-RW-05 fixed) :: {"base":6,"withQ":2,"filterEffective":true}
+PASS limitation confirmed: stock view param not grouping :: {"baseRows":6,"byLotRows":6,"bySerialRows":6,"grouped":false}
+DONE failures=0

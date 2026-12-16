@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.inventory.resource;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
+import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateTransferRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.DispatchRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.ReceiveTransferRequest;
@@ -37,9 +38,12 @@ public class InventoryTransferResource {
     @RequirePermission("inventory:voucher:read")
     public Response list(@QueryParam("direction") String direction, @QueryParam("status") String status,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        int p = InventorySupport.page(page);
+        int s = InventorySupport.size(size);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_TRANSFER_LIST_SUCCESS,
             "Transfers retrieved successfully.",
-            service.list(guard.tenantId(), direction, status, page, size), page, size, 0)).build();
+            service.list(guard.tenantId(), direction, status, p, s),
+            p, s, service.count(guard.tenantId(), direction, status))).build();
     }
 
     @POST

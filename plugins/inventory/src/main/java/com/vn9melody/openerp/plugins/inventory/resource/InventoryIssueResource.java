@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.inventory.resource;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
+import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateIssueRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.PickRequest;
 import com.vn9melody.openerp.plugins.inventory.service.InventoryPermissionGuard;
@@ -36,9 +37,12 @@ public class InventoryIssueResource {
     public Response list(@QueryParam("status") String status, @QueryParam("voucher_type") String voucherType,
         @QueryParam("warehouse_id") UUID warehouseId,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        int p = InventorySupport.page(page);
+        int s = InventorySupport.size(size);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_ISSUE_LIST_SUCCESS,
             "Issues retrieved successfully.",
-            service.list(guard.tenantId(), status, voucherType, warehouseId, page, size), page, size, 0)).build();
+            service.list(guard.tenantId(), status, voucherType, warehouseId, p, s),
+            p, s, service.count(guard.tenantId(), status, voucherType, warehouseId))).build();
     }
 
     @GET
@@ -47,6 +51,14 @@ public class InventoryIssueResource {
     public Response get(@PathParam("id") UUID id) {
         return Response.ok(ApiResponse.success(InventoryErrorCode.INV_ISSUE_GET_SUCCESS,
             "Issue retrieved successfully.", service.get(guard.tenantId(), id))).build();
+    }
+
+    @GET
+    @Path("/{id}/lines")
+    @RequirePermission("inventory:voucher:read")
+    public Response lines(@PathParam("id") UUID id) {
+        return Response.ok(ApiResponse.successList(InventoryErrorCode.INV_ISSUE_GET_SUCCESS,
+            "Issue lines retrieved successfully.", service.lines(guard.tenantId(), id))).build();
     }
 
     @POST

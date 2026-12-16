@@ -178,6 +178,13 @@
               "output": "index.html"
             },
             "tsConfig": "../../../plugins/inventory/web/tsconfig.json",
+            "assets": [
+              {
+                "glob": "**/*.json",
+                "input": "public/i18n-inventory",
+                "output": "i18n"
+              }
+            ],
             "styles": [
               "../../../plugins/inventory/web/src/styles.css"
             ],

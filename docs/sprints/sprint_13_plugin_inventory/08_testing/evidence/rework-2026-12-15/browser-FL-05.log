@@ -1,0 +1,15 @@
+=== FL-05 FINAL 3.1 (generated from browser-results.json records)
+=== FL-05 desktop start ===
+[FL-05][desktop] step 01 danh-sach-chuyen-kho: Pass | row="PC-70496C9C KHO-HCM KHO-HN SẴN SÀNG XUẤT 0 Xem chi tiết Thao tác nhanh"
+[FL-05][desktop] step 02 loc-huong-va-trang-thai: Pass | filtered url ok; cleared=http://localhost:4200/settings/apps/inventory/apps/inventory/transfers?size=100&page=0
+[FL-05][desktop] step 03 mo-drawer-chuyen-kho: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/transfers?size=100&page=0&drawer=transfer&id=70496c9c-5882-4c48-a03a-915b2f189d7e
+[FL-05][desktop] step 04 dispatch-chuyen-kho: Pass | status=IN_TRANSIT in_transit_qty=3 row="PC-70496C9C KHO-HCM KHO-HN ĐANG ĐI ĐƯỜNG 3 Xem chi tiết Thao tác nhanh"
+[FL-05][desktop] step 05 receive-chuyen-kho: Pass | status=POSTED in_transit=0 dest_on_hand=8 row="PC-70496C9C KHO-HCM KHO-HN ĐÃ GHI SỔ 0 Xem chi tiết Thao tác nhanh"
+=== FL-05 desktop end: steps=5 consoleErrors=0 ===
+=== FL-05 mobile start ===
+[FL-05][mobile] step 01 danh-sach-chuyen-kho: Pass | row="PC-4FAE651C KHO-HCM KHO-HN SẴN SÀNG XUẤT 0 Xem chi tiết Thao tác nhanh"
+[FL-05][mobile] step 02 loc-huong-va-trang-thai: Pass | filtered url ok; cleared=http://localhost:4200/settings/apps/inventory/apps/inventory/transfers?size=100&page=0
+[FL-05][mobile] step 03 mo-drawer-chuyen-kho: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/transfers?size=100&page=0&drawer=transfer&id=4fae651c-7536-49e6-811e-79d6364079aa
+[FL-05][mobile] step 04 dispatch-chuyen-kho: Pass | status=IN_TRANSIT in_transit_qty=2 row="PC-4FAE651C KHO-HCM KHO-HN ĐANG ĐI ĐƯỜNG 2 Xem chi tiết Thao tác nhanh"
+[FL-05][mobile] step 05 receive-chuyen-kho: Pass | status=POSTED in_transit=0 dest_on_hand=10 row="PC-4FAE651C KHO-HCM KHO-HN ĐÃ GHI SỔ 0 Xem chi tiết Thao tác nhanh"
+=== FL-05 mobile end: steps=5 consoleErrors=0 ===

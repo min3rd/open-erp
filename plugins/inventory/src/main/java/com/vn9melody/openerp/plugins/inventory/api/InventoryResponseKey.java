@@ -145,7 +145,29 @@ public enum InventoryResponseKey {
     STALE_TRANSIT_DAYS_NAME("stale_transit_days"),
     SCOPE_NAME("scope"),
     FROM_NAME("from"),
-    MAX_ROWS_NAME("max_rows");
+    MAX_ROWS_NAME("max_rows"),
+    // DES-API 0.3 additive keys
+    RACK_ID("rack_id"),
+    BRANCH_NAME("branch_name"),
+    BASE_UOM("base_uom"),
+    CATEGORY_NAME("category_name"),
+    WAREHOUSE_CODE("warehouse_code"),
+    WAREHOUSE_NAME("warehouse_name"),
+    SKU_NAME("sku_name"),
+    LINE_NO("line_no"),
+    FROM_WAREHOUSE_ID("from_warehouse_id"),
+    TO_WAREHOUSE_ID("to_warehouse_id"),
+    FROM_WAREHOUSE_CODE("from_warehouse_code"),
+    TO_WAREHOUSE_CODE("to_warehouse_code"),
+    BALANCE_BEFORE("balance_before"),
+    BALANCE_AFTER("balance_after"),
+    UNLOCKED_AT("unlocked_at"),
+    UNLOCK_APPROVER_ID("unlock_approver_id"),
+    CREATED_AT("created_at"),
+    ACTOR("actor"),
+    BEFORE_VALUE("before_value"),
+    AFTER_VALUE("after_value"),
+    LINEAGE("lineage");
 
     /** Compile-time constants for @JsonProperty (annotation requires constants). */
     public interface Json {
@@ -291,6 +313,28 @@ public enum InventoryResponseKey {
         String SCOPE_NAME = "scope";
         String FROM_NAME = "from";
         String MAX_ROWS_NAME = "max_rows";
+        // DES-API 0.3 additive keys
+        String RACK_ID = "rack_id";
+        String BRANCH_NAME = "branch_name";
+        String BASE_UOM = "base_uom";
+        String CATEGORY_NAME = "category_name";
+        String WAREHOUSE_CODE = "warehouse_code";
+        String WAREHOUSE_NAME = "warehouse_name";
+        String SKU_NAME = "sku_name";
+        String LINE_NO = "line_no";
+        String FROM_WAREHOUSE_ID = "from_warehouse_id";
+        String TO_WAREHOUSE_ID = "to_warehouse_id";
+        String FROM_WAREHOUSE_CODE = "from_warehouse_code";
+        String TO_WAREHOUSE_CODE = "to_warehouse_code";
+        String BALANCE_BEFORE = "balance_before";
+        String BALANCE_AFTER = "balance_after";
+        String UNLOCKED_AT = "unlocked_at";
+        String UNLOCK_APPROVER_ID = "unlock_approver_id";
+        String CREATED_AT = "created_at";
+        String ACTOR = "actor";
+        String BEFORE_VALUE = "before_value";
+        String AFTER_VALUE = "after_value";
+        String LINEAGE = "lineage";
     }
 
     private final String key;

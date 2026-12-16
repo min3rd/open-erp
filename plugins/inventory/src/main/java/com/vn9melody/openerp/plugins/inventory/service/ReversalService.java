@@ -1,5 +1,7 @@
 package com.vn9melody.openerp.plugins.inventory.service;
 
+import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugin.sdk.api.ApiFieldError;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryMovementType;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryResponseKey;
@@ -36,6 +38,7 @@ public class ReversalService {
     @Inject SodGuard sod;
     @Inject InventoryPostingService posting;
     @Inject InventoryOutboxPublisher outbox;
+    @Inject InventoryDtoEnricher enricher;
     @Inject
     @PersistenceUnit("pu-inventory")
     InventoryVoucherRepository vouchers;
@@ -126,14 +129,17 @@ public class ReversalService {
             outbox.publish(tenantId, InventoryOutboxPublisher.VOUCHER_REVERSED, "VOUCHER", reversal.id,
                 "voucher-reversed:" + reversal.id,
                 InventoryOutboxPublisher.payload(tenantId, original.toWarehouseId, null));
-            return ReceiptService.toDto(reversal);
+            return enricher.voucherDto(tenantId, reversal);
         });
     }
 
     public List<PeriodLockDto> listPeriods(UUID tenantId, int page, int size) {
-        return tx.run(tenantId, () -> periodLocks.find("tenantId", tenantId)
-            .page(InventorySupport.page(page), InventorySupport.size(size)).list()
-            .stream().map(ReversalService::toDto).toList());
+        return tx.run(tenantId, () -> enricher.periodLockDtos(periodLocks.find("tenantId", tenantId)
+            .page(InventorySupport.page(page), InventorySupport.size(size)).list()));
+    }
+
+    public long countPeriods(UUID tenantId) {
+        return tx.run(tenantId, () -> periodLocks.count("tenantId", tenantId));
     }
 
     public PeriodLockDto closePeriod(UUID tenantId, UUID actorId, PeriodLockRequest req) {
@@ -158,26 +164,48 @@ public class ReversalService {
                 "period-closed:" + lock.id,
                 Map.of(InventoryResponseKey.TENANT_ID.getKey(), tenantId.toString(),
                     InventoryResponseKey.PERIOD_MONTH.getKey(), lock.periodMonth.toString()));
-            return toDto(lock);
+            return enricher.periodLockDto(lock);
         });
     }
 
     public PeriodLockDto unlockPeriod(UUID tenantId, UUID actorId, UUID id, UnlockRequest req) {
+        // BUG-355: validate request before mutating so missing/invalid reason or checker
+        // always returns the canonical error envelope (never 500 or a silent SoD bypass).
+        String reason = req == null ? null : req.reason();
+        if (reason == null || reason.isBlank()) {
+            throw new ApiException(400, InventoryErrorCode.INV_PERIOD_UNLOCK_REASON_REQUIRED,
+                "Unlock reason is required", Map.of(),
+                List.of(new ApiFieldError(InventoryResponseKey.REASON.getKey(),
+                    InventoryErrorCode.INV_PERIOD_UNLOCK_REASON_REQUIRED, Map.of())));
+        }
+        String rawChecker = req.checkerUserId();
+        if (rawChecker == null || rawChecker.isBlank()) {
+            throw InventorySupport.validation(InventoryResponseKey.CHECKER_USER_ID.getKey(),
+                InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
+        UUID checker;
+        try {
+            checker = UUID.fromString(rawChecker.trim());
+        } catch (IllegalArgumentException e) {
+            throw InventorySupport.validation(InventoryResponseKey.CHECKER_USER_ID.getKey(),
+                InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
+        UUID checkerUser = checker;
         return tx.run(tenantId, () -> {
             PeriodLock lock = periodLocks.findById(id);
             if (lock == null || !tenantId.equals(lock.tenantId)) {
                 throw InventorySupport.notFound(InventoryErrorCode.INV_PERIOD_NOT_FOUND,
                     Map.of(InventoryResponseKey.ID.getKey(), String.valueOf(id)));
             }
-            if (req.reason() == null || req.reason().isBlank()) {
-                throw InventorySupport.validation(InventoryResponseKey.REASON.getKey(),
-                    InventoryErrorCode.INV_PERIOD_UNLOCK_REASON_REQUIRED, Map.of());
+            // SoD: checker must differ from closed_by (maker) AND from the caller (actor).
+            // The actor is allowed to be the maker (maker requests, another user approves).
+            if (checkerUser.equals(lock.closedBy) || checkerUser.equals(actorId)) {
+                throw InventorySupport.sod(actorId, lock.closedBy, checkerUser, "UNLOCK_PERIOD");
             }
-            sod.requireDistinct(lock.closedBy, req.checkerUserId(), actorId, "UNLOCK_PERIOD");
             lock.unlockedAt = Instant.now();
-            lock.unlockReason = req.reason();
-            lock.unlockApproverId = req.checkerUserId();
-            return toDto(lock);
+            lock.unlockReason = reason;
+            lock.unlockApproverId = checkerUser;
+            return enricher.periodLockDto(lock);
         });
     }
 
@@ -190,7 +218,4 @@ public class ReversalService {
         return v;
     }
 
-    static PeriodLockDto toDto(PeriodLock p) {
-        return new PeriodLockDto(p.id, p.periodMonth, p.closedUntil, p.closedBy);
-    }
 }

@@ -1,4 +1,9 @@
 import { TableColumn } from '@shared';
+import {
+  InventoryActiveStatus,
+  InventoryStocktakeStatus,
+  InventoryVoucherStatus,
+} from './inventory.enum';
 
 export type InventoryCellType = 'text' | 'code' | 'number' | 'enum' | 'date' | 'bool' | 'badge';
 
@@ -51,24 +56,36 @@ export interface InventoryScreenConfig {
   defaultSort?: { field: string; direction: 'asc' | 'desc' };
   actions: InventoryActionDef[];
   contextActions: InventoryActionDef[];
+  /** Alternative column set keyed by a route param value (e.g. `report=aging`). */
+  alternateColumns?: Record<string, InventoryColumn[]>;
   /** Drawer kind opened by `?drawer=` on this screen. */
   drawerKind?: 'receipt' | 'issue' | 'transfer' | 'warehouse' | 'sku' | 'period' | 'stock-card' | 'stocktake';
   blindCapable?: boolean;
+  /** DES-UI 0.3 §8.6(c) canonical audit entity_type; undefined = global audit (no filter). */
+  auditEntityType?: string;
 }
 
 const statusOptions: InventoryFilterOption[] = [
   { value: '', labelKey: 'COMMON_ALL' },
-  { value: 'ACTIVE', labelKey: 'enum.inventory.voucher_status.POSTED' },
-  { value: 'INACTIVE', labelKey: 'enum.inventory.voucher_status.CANCELLED' },
+  { value: InventoryActiveStatus.ACTIVE, labelKey: 'enum.inventory.active_status.ACTIVE' },
+  { value: InventoryActiveStatus.INACTIVE, labelKey: 'enum.inventory.active_status.INACTIVE' },
 ];
 
+/** All Java enum values are selectable (DES-API §5), not only a sampled subset. */
 const voucherStatusOptions: InventoryFilterOption[] = [
   { value: '', labelKey: 'COMMON_ALL' },
-  { value: 'DRAFT', labelKey: 'enum.inventory.voucher_status.DRAFT' },
-  { value: 'IN_QC', labelKey: 'enum.inventory.voucher_status.IN_QC' },
-  { value: 'IN_TRANSIT', labelKey: 'enum.inventory.voucher_status.IN_TRANSIT' },
-  { value: 'POSTED', labelKey: 'enum.inventory.voucher_status.POSTED' },
-  { value: 'REVERSED', labelKey: 'enum.inventory.voucher_status.REVERSED' },
+  ...Object.values(InventoryVoucherStatus).map((value) => ({
+    value,
+    labelKey: `enum.inventory.voucher_status.${value}`,
+  })),
+];
+
+const stocktakeStatusOptions: InventoryFilterOption[] = [
+  { value: '', labelKey: 'COMMON_ALL' },
+  ...Object.values(InventoryStocktakeStatus).map((value) => ({
+    value,
+    labelKey: `enum.inventory.stocktake_status.${value}`,
+  })),
 ];
 
 const trackingOptions: InventoryFilterOption[] = [
@@ -93,7 +110,7 @@ const COLUMNS: InventoryActionDef = {
 
 const stockContext: InventoryActionDef[] = [
   { key: 'view_card', idSuffix: 'view-card', labelKey: 'inventory.context.view_card' },
-  { key: 'create_issue', idSuffix: 'create-issue', labelKey: 'inventory.context.create_issue' },
+  { key: 'create_issue', idSuffix: 'create-issue', labelKey: 'inventory.context.create_issue', unavailable: true },
   { key: 'hold_lot', idSuffix: 'hold-lot', labelKey: 'inventory.context.hold_lot', unavailable: true },
   { key: 'print_label', idSuffix: 'print-label', labelKey: 'inventory.context.print_label', unavailable: true },
   VIEW_DETAIL, FILTER_VALUE, COLUMNS,
@@ -111,7 +128,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
       { key: 'warehouse_type', labelKey: 'inventory.col.type', cellType: 'enum', enumPrefix: 'enum.inventory.warehouse_type.', width: '9rem' },
       { key: 'bin_mode', labelKey: 'inventory.filter.tracking', cellType: 'enum', enumPrefix: 'enum.inventory.bin_mode.', width: '9rem' },
       { key: 'branch_name', labelKey: 'inventory.col.branch', width: '9rem' },
-      { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', width: '6rem' },
+      { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', enumPrefix: 'enum.inventory.active_status.', width: '6rem' },
     ],
     filters: [
       { key: 'q', type: 'text', labelKey: 'COMMON_SEARCH', placeholderKey: 'COMMON_SEARCH' },
@@ -121,6 +138,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     actions: [{ key: 'create', idSuffix: 'create', labelKey: 'inventory.warehouse.btn.create' }],
     contextActions: [VIEW_DETAIL, EDIT, FILTER_VALUE, COLUMNS],
     drawerKind: 'warehouse',
+    auditEntityType: 'WAREHOUSE',
   },
   skus: {
     key: 'skus',
@@ -133,7 +151,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
       { key: 'base_uom', labelKey: 'inventory.col.base_uom', width: '7rem' },
       { key: 'tracking_mode', labelKey: 'inventory.sku.tracking.mode', cellType: 'enum', enumPrefix: 'enum.inventory.tracking_mode.', width: '9rem' },
       { key: 'category_name', labelKey: 'inventory.col.category', width: '9rem' },
-      { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', width: '6rem' },
+      { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', enumPrefix: 'enum.inventory.active_status.', width: '6rem' },
     ],
     filters: [
       { key: 'q', type: 'text', labelKey: 'COMMON_SEARCH', placeholderKey: 'COMMON_SEARCH' },
@@ -146,6 +164,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
       VIEW_DETAIL, EDIT, FILTER_VALUE, COLUMNS,
     ],
     drawerKind: 'sku',
+    auditEntityType: 'SKU',
   },
   stock: {
     key: 'stock',
@@ -206,6 +225,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     actions: [],
     contextActions: [VIEW_DETAIL, EDIT, FILTER_VALUE, COLUMNS],
     drawerKind: 'receipt',
+    auditEntityType: 'VOUCHER',
   },
   issues: {
     key: 'issues',
@@ -233,6 +253,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     actions: [],
     contextActions: [VIEW_DETAIL, EDIT, FILTER_VALUE, COLUMNS],
     drawerKind: 'issue',
+    auditEntityType: 'VOUCHER',
   },
   transfers: {
     key: 'transfers',
@@ -241,8 +262,8 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     rowIdKey: 'id',
     columns: [
       { key: 'voucher_no', labelKey: 'inventory.col.voucher_no', cellType: 'code', sortable: true, width: '9rem' },
-      { key: 'from_warehouse_id', labelKey: 'inventory.col.from_warehouse', width: '9rem' },
-      { key: 'to_warehouse_id', labelKey: 'inventory.col.to_warehouse', width: '9rem' },
+      { key: 'from_warehouse_code', labelKey: 'inventory.col.from_warehouse', width: '9rem' },
+      { key: 'to_warehouse_code', labelKey: 'inventory.col.to_warehouse', width: '9rem' },
       { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', enumPrefix: VOUCHER_STATUS, width: '9rem' },
       { key: 'in_transit_qty', labelKey: 'inventory.col.in_transit', cellType: 'number', align: 'right', width: '7rem' },
       { key: 'posting_at', labelKey: 'inventory.col.posting_at', cellType: 'date', width: '10rem' },
@@ -250,8 +271,8 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     filters: [
       { key: 'direction', type: 'select', labelKey: 'inventory.filter.direction', options: [
         { value: '', labelKey: 'COMMON_ALL' },
-        { value: 'incoming', labelKey: 'inventory.view.by-sku' },
-        { value: 'outgoing', labelKey: 'inventory.view.by-lot' },
+        { value: 'incoming', labelKey: 'inventory.action.receive' },
+        { value: 'outgoing', labelKey: 'inventory.action.dispatch' },
       ] },
       { key: 'status', type: 'select', labelKey: 'inventory.filter.status', options: voucherStatusOptions },
     ],
@@ -259,6 +280,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     actions: [],
     contextActions: [VIEW_DETAIL, FILTER_VALUE, COLUMNS],
     drawerKind: 'transfer',
+    auditEntityType: 'VOUCHER',
   },
   stocktakes: {
     key: 'stocktakes',
@@ -268,17 +290,12 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     columns: [
       { key: 'session_no', labelKey: 'inventory.col.session_no', cellType: 'code', sortable: true, width: '10rem' },
       { key: 'warehouse_name', labelKey: 'inventory.col.warehouse', width: '10rem' },
-      { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', width: '9rem' },
+      { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', enumPrefix: 'enum.inventory.stocktake_status.', width: '9rem' },
       { key: 'blind_count', labelKey: 'inventory.stocktake.blind.notice', cellType: 'bool', width: '8rem' },
       { key: 'snapshot_at', labelKey: 'inventory.col.created_at', cellType: 'date', width: '10rem' },
     ],
     filters: [
-      { key: 'status', type: 'select', labelKey: 'inventory.filter.status', options: [
-        { value: '', labelKey: 'COMMON_ALL' },
-        { value: 'COUNTING', labelKey: 'enum.inventory.stocktake_status.COUNTING' },
-        { value: 'REVIEWING', labelKey: 'enum.inventory.stocktake_status.REVIEWING' },
-        { value: 'POSTED', labelKey: 'enum.inventory.stocktake_status.POSTED' },
-      ] },
+      { key: 'status', type: 'select', labelKey: 'inventory.filter.status', options: stocktakeStatusOptions },
       { key: 'warehouse_id', type: 'text', labelKey: 'inventory.filter.warehouse', placeholderKey: 'inventory.filter.warehouse' },
       { key: 'blind', type: 'toggle', labelKey: 'inventory.stocktake.blind.notice' },
     ],
@@ -287,6 +304,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     contextActions: [VIEW_DETAIL, FILTER_VALUE, COLUMNS],
     drawerKind: 'stocktake',
     blindCapable: true,
+    auditEntityType: 'STOCKTAKE',
   },
   'stock-card': {
     key: 'stock-card',
@@ -323,6 +341,15 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
       { key: 'issued_qty', labelKey: 'inventory.col.picked_qty', cellType: 'number', align: 'right', width: '8rem' },
       { key: 'closing_qty', labelKey: 'inventory.col.balance_after', cellType: 'number', align: 'right', width: '8rem' },
     ],
+    // Aging rows ship different fields from XNT; use matching columns (BUG rework).
+    alternateColumns: {
+      aging: [
+        { key: 'sku_code', labelKey: 'inventory.col.sku_code', cellType: 'code', sortable: true, width: '9rem' },
+        { key: 'lot_no', labelKey: 'inventory.col.lot', cellType: 'code', width: '10rem' },
+        { key: 'on_hand_qty', labelKey: 'inventory.col.qty', cellType: 'number', align: 'right', width: '9rem' },
+        { key: 'bucket', labelKey: 'inventory.report.aging.bucket', cellType: 'enum', enumPrefix: 'enum.inventory.aging_bucket.', width: '10rem' },
+      ],
+    },
     filters: [
       { key: 'report', type: 'select', labelKey: 'inventory.filter.report', options: [
         { value: 'xnt', labelKey: 'inventory.report.xnt.title' },
@@ -344,7 +371,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     columns: [
       { key: 'period_month', labelKey: 'inventory.col.month', cellType: 'code', sortable: true, width: '9rem' },
       { key: 'closed_until', labelKey: 'inventory.col.closed_until', cellType: 'date', width: '11rem' },
-      { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', width: '8rem' },
+      { key: 'status', labelKey: 'inventory.col.status', cellType: 'badge', enumPrefix: 'enum.inventory.period_status.', width: '8rem' },
     ],
     filters: [],
     defaultSort: { field: 'period_month', direction: 'desc' },
@@ -354,6 +381,7 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     ],
     contextActions: [VIEW_DETAIL, FILTER_VALUE, COLUMNS],
     drawerKind: 'period',
+    auditEntityType: 'PERIOD',
   },
 };
 

@@ -15,6 +15,7 @@ import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.PickLine
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.PickRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.PickingSuggestionDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.VoucherDto;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.VoucherLineDto;
 import com.vn9melody.openerp.plugins.inventory.entity.InventoryVoucher;
 import com.vn9melody.openerp.plugins.inventory.entity.InventoryVoucherLine;
 import com.vn9melody.openerp.plugins.inventory.entity.Lot;
@@ -39,6 +40,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -53,6 +55,7 @@ public class IssueService {
     @Inject InventoryPostingService posting;
     @Inject ReservationService reservations;
     @Inject MasterDataService masterData;
+    @Inject InventoryDtoEnricher enricher;
     @Inject
     @PersistenceUnit("pu-inventory")
     InventoryVoucherRepository vouchers;
@@ -74,19 +77,57 @@ public class IssueService {
     @Inject ObjectMapper objectMapper;
     @Inject @PersistenceUnit("pu-inventory") EntityManager em;
 
+    private record Filter(String hql, Map<String, Object> params) {}
+
+    private Filter issueFilter(UUID tenantId, String status, String voucherType, UUID warehouseId) {
+        StringBuilder hql = new StringBuilder("tenantId = :tenantId and voucherType in :types");
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("tenantId", tenantId);
+        params.put("types", List.of(InventoryVoucherType.DELIVERY_OUT, InventoryVoucherType.INTERNAL_ISSUE,
+            InventoryVoucherType.SUPPLIER_RETURN, InventoryVoucherType.DISPOSAL_OUT,
+            InventoryVoucherType.OTHER_OUT, InventoryVoucherType.STOCKTAKE_LOSS));
+        if (status != null && !status.isBlank()) {
+            hql.append(" and status = :status");
+            params.put("status", InventoryVoucherStatus.valueOf(status.trim().toUpperCase()));
+        }
+        if (voucherType != null && !voucherType.isBlank()) {
+            hql.append(" and voucherType = :voucherType");
+            params.put("voucherType", InventoryVoucherType.valueOf(voucherType.trim().toUpperCase()));
+        }
+        if (warehouseId != null) {
+            hql.append(" and fromWarehouseId = :warehouseId");
+            params.put("warehouseId", warehouseId);
+        }
+        return new Filter(hql.toString(), params);
+    }
+
     public List<VoucherDto> list(UUID tenantId, String status, String voucherType, UUID warehouseId,
                                  int page, int size) {
-        return tx.run(tenantId, () -> vouchers.find(
-                "tenantId = ?1 and (?2 is null or status = ?2) and (?3 is null or voucherType = ?3) "
-                + "and (?4 is null or fromWarehouseId = ?4)",
-                tenantId, status == null ? null : InventoryVoucherStatus.valueOf(status.toUpperCase()),
-                voucherType == null ? null : InventoryVoucherType.valueOf(voucherType.toUpperCase()), warehouseId)
-            .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-            .map(ReceiptService::toDto).toList());
+        Filter filter = issueFilter(tenantId, status, voucherType, warehouseId);
+        return tx.run(tenantId, () -> {
+            List<InventoryVoucher> rows = vouchers.find(filter.hql(), filter.params())
+                .page(InventorySupport.page(page), InventorySupport.size(size)).list();
+            return enricher.voucherDtos(tenantId, rows);
+        });
+    }
+
+    public long count(UUID tenantId, String status, String voucherType, UUID warehouseId) {
+        Filter filter = issueFilter(tenantId, status, voucherType, warehouseId);
+        return tx.run(tenantId, () -> vouchers.count(filter.hql(), filter.params()));
     }
 
     public VoucherDto get(UUID tenantId, UUID id) {
-        return tx.run(tenantId, () -> ReceiptService.toDto(require(tenantId, id)));
+        return tx.run(tenantId, () -> enricher.voucherDto(tenantId, require(tenantId, id)));
+    }
+
+    /** BUG-352 — issue lines (ordered by line_no) so UI can send real line_id to /pick. */
+    public List<VoucherLineDto> lines(UUID tenantId, UUID voucherId) {
+        return tx.run(tenantId, () -> {
+            require(tenantId, voucherId);
+            List<InventoryVoucherLine> rows = lines.find(
+                "tenantId = ?1 and voucherId = ?2 order by lineNo asc", tenantId, voucherId).list();
+            return enricher.lineDtos(tenantId, rows);
+        });
     }
 
     public VoucherDto create(UUID tenantId, UUID actorId, CreateIssueRequest req) {
@@ -131,7 +172,7 @@ public class IssueService {
                 l.serialIds = line.serialIds() == null ? null : objectMapper.valueToTree(line.serialIds());
                 lines.persist(l);
             }
-            return ReceiptService.toDto(v);
+            return enricher.voucherDto(tenantId, v);
         });
     }
 
@@ -235,7 +276,7 @@ public class IssueService {
                 line.binId = picked.binId();
             }
             v.status = InventoryVoucherStatus.READY_TO_DISPATCH;
-            return ReceiptService.toDto(v);
+            return enricher.voucherDto(tenantId, v);
         });
     }
 
@@ -275,7 +316,7 @@ public class IssueService {
             v.postingAt = Instant.now();
             v.postedAt = v.postingAt;
             v.postedBy = actorId;
-            return ReceiptService.toDto(v);
+            return enricher.voucherDto(tenantId, v);
         });
     }
 

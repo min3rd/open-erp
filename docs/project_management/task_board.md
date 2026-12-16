@@ -307,10 +307,9 @@ Trạng thái thực tế các sprint gần: **Sprint 13–18 chỉ có bước 
 
 ---
 
-## Sprint 13 — Inventory Plugin: CLOSED (2026-12-15)
-- **Bản đồ đọc**: [READ-S13-001 1.1](../sprints/sprint_13_plugin_inventory/00_READING_GUIDE.md) · [REV-S13-001 1.0](../sprints/sprint_13_plugin_inventory/09_review/01_REV-S13-001_inventory_closure.md) CLOSED.
-- **Item**: `FEAT-75`, `TASK-652..663`, `BUG-341..347` — tất cả đã đối soát; 0 Critical/High mở. BUG-342/343 High đã fix, retest Pass.
-- **Code**: `plugins/inventory` (25 entity typed, 7 migration, sổ cái/5 chỉ số/AVCO/giữ hàng/nhập-xuất-chuyển-kiểm kê/đảo-khóa kỳ/audit/outbox) + `plugins/inventory/web` (10 route, sticky table, drawer, i18n); `plugins/pom.xml`, `angular.json`, `package.json` cập nhật.
-- **QA**: một TR canonical `TR-S13-001` 2.1 — 21 test backend PASS (PostgreSQL/Redis thật), Dual-Mode desktop/mobile Pass với ảnh nhúng, 44 dòng AC Pass 31 / Fail 0 / Not Run 13 / Blocked 0.
-- **Carry-over có owner/đích**: P1 (AC-16/17/21/22/23), C1–C3 Core host chrome/i18n, các mục Not Run (F5/Back, Context Menu, `warehouse_ids`, Mobile Ionic, XLSX...) — xem reading guide §6.
-- **Gate**: PM DoD đạt; nghiệm thu ghi nhận từ chỉ thị trực tiếp Chủ dự án 2026-12-15; PM không tự ký thay khách hàng. PR `feat/sprint-13-plugin-inventory` → `develop` (#174).
+## Sprint 13 — Inventory Plugin: REOPENED (2026-12-15, Chủ dự án yêu cầu làm lại)
+- **Bản đồ đọc**: [READ-S13-001 1.2](../sprints/sprint_13_plugin_inventory/00_READING_GUIDE.md) · [REV-S13-001 1.0](../sprints/sprint_13_plugin_inventory/09_review/01_REV-S13-001_inventory_closure.md) chỉ còn là lịch sử; rework chờ `REV-S13-002`.
+- **Lý do mở lại (nguồn: yêu cầu trực tiếp của người dùng/Chủ dự án trong phiên chính 2026-12-15)**: giao diện inventory chưa đồng nhất với các sprint khác; tiếng Việt đang không có dấu; TR phải đủ tất cả các luồng, mỗi luồng đủ ảnh từng bước test.
+- **Chẩn đoán PM & item mới**: `BUG-348` (vi i18n ASCII mất dấu, High), `BUG-349` (UI control native/chrome trùng/CSS override/layout lệch, High), `BUG-351` (raw `{count}`/`{total}` ở pagination + raw key `inventory.section.title` sidebar, High), `REFACTOR-12` (chuẩn hóa UI theo `@shared`/pattern các sprint, High), `BUG-350` (TR v2.1 chỉ 2 ảnh rỗng, thiếu ảnh từng bước mọi luồng, High), `TASK-664` (QA lại toàn bộ luồng Dual-Mode có ảnh từng bước, dữ liệu thật); bổ sung blocker backend phát hiện khi rà code/handoff: `BUG-352` (issue picking thiếu `line_id`/endpoint lines, High), `BUG-353` (nhiều endpoint trả `total_items=0`, High), `BUG-354` (DTO thiếu field UI hiển thị/audit rỗng, High), `BUG-355` (unlock kỳ thiếu `checker_user_id`, SoD bị bỏ qua khi null, High).
+- **Gate hiện hành (2026-12-16)**: rework hoàn tất; `TR-S13-001` **3.1 Pass** (12 flow, 196/196 bước, 196 ảnh từng bước nhúng TR); backend 25/0/0 + API 0 fail; `REV-S13-002` 1.0 **PASS — DoD đạt**, 0 Critical/High; BUG-348..355, BUG-356..364, REFACTOR-12, TASK-664 Done/Resolved; nghiệm thu Chủ dự án Pending, không tự ký thay khách hàng.
+- **Lịch sử (giữ nguyên)**: `FEAT-75`, `TASK-652..663`, `BUG-341..347`; `TR-S13-001` 2.1 và `REV-S13-001` 1.0 CLOSED 2026-12-15 trước yêu cầu mở lại — không hồi tố chữ ký/chứng cứ, ghi khác biệt tại `REV-S13-002`.

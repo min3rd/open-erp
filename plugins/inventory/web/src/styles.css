@@ -4,25 +4,12 @@
    scanned by the imported core entry; the core never scans plugin paths. */
 @source './';
 
-/* Embedded/read-only host and mobile fallback: keep interactive controls at
-   touch size (>= 40x40px, BUG-346) and never overflow horizontally at 390x844.
-   The shell root also carries `.inventory-embed` so the shared SectionNav bar
-   links and the language switcher inherit the same touch floor. Tailwind's
-   `h-4 w-4`/`min-h-8` utilities are overridden by these compound selectors. */
-.inventory-embed button,
-.inventory-embed [role='button'],
-.inventory-embed a,
-.inventory-embed summary,
-.inventory-embed select,
-.inventory-embed input {
-  min-height: 2.5rem;
-  min-width: 2.5rem;
-}
-
+/* Sticky scroll contract: only the tbody area scrolls; header/footer stay. */
 .inventory-table-scroll {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .inventory-table-scroll thead th {
@@ -36,4 +23,32 @@
   position: sticky;
   bottom: 0;
   z-index: 10;
+}
+
+/* Horizontal nav scrolls inside its wrapper (no document overflow at 390x844). */
+.inventory-nav-scroll {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Mobile-only touch floor for plugin-owned controls (DES-UI 0.2 §4.3).
+   Desktop keeps the shared component density; checkboxes/toggles stay small. */
+@media (max-width: 639px) {
+  .inventory-embed button,
+  .inventory-embed a[href],
+  .inventory-embed [role='button'],
+  .inventory-embed [role='tab'],
+  .inventory-embed select,
+  .inventory-embed input,
+  .inventory-embed textarea {
+    min-height: 2.5rem;
+  }
+
+  .inventory-embed app-sharp-button button,
+  .inventory-embed app-sharp-toggle button,
+  .inventory-embed button:has(> app-icon:only-child),
+  .inventory-embed app-table-columns input[type='checkbox'] {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
 }

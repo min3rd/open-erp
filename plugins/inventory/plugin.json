@@ -126,7 +126,7 @@
     "screens": [
       {
         "route": "/apps/inventory",
-        "title_key": "inventory.section.title",
+        "title_key": "PLUGIN_INVENTORY_TITLE",
         "permission": "inventory:stock:read",
         "render_mode": "WEB_COMPONENT",
         "entry": "/plugins-runtime/inventory/main.js",
@@ -136,7 +136,7 @@
       },
       {
         "route": "/apps/inventory/m",
-        "title_key": "inventory.section.title",
+        "title_key": "PLUGIN_INVENTORY_TITLE",
         "permission": "inventory:stock:read",
         "render_mode": "WEB_COMPONENT",
         "entry": "/plugins-runtime/inventory/main.js",

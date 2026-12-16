@@ -1,131 +1,136 @@
 <div [id]="hostId()" class="inventory-embed flex h-full min-h-0 flex-col bg-surface text-ink">
-  <!-- Compact toolbar: no long banners; semantics via icon + translated tooltip. -->
+  <!-- Compact header: title + tooltip icon + action buttons; no long banners. -->
   <div
     [id]="hostId() + '-toolbar'"
-    class="flex shrink-0 flex-wrap items-center gap-1 border-b border-default px-2 py-1.5"
+    class="flex shrink-0 flex-wrap items-start justify-between gap-2 border-b border-default bg-surface px-2 py-1.5"
   >
-    <h1 [id]="hostId() + '-title'" class="me-1 text-sm font-semibold uppercase tracking-wider text-ink">
-      {{ config().titleKey | translate }}
-    </h1>
-    <span
-      [id]="hostId() + '-sticky-info'"
-      class="inline-flex min-h-10 items-center text-muted sm:min-h-0"
-      [title]="'inventory.tooltip.sticky' | translate"
-    >
-      <app-icon name="info" size="xs" [labelKey]="'inventory.tooltip.sticky'" />
-    </span>
-
-    @for (filter of config().filters; track filter.key) {
-      @switch (filter.type) {
-        @case ('select') {
-          <label class="flex items-center gap-1 text-xs text-muted" [for]="hostId() + '-filter-' + filter.key">
-            <span class="hidden md:inline">{{ filter.labelKey | translate }}</span>
-            <select
-              [id]="hostId() + '-filter-' + filter.key"
-              class="min-h-10 border border-default bg-surface px-1 py-0.5 text-xs text-ink sm:min-h-0"
-              [ngModel]="filterValue(filter.key)"
-              (ngModelChange)="onSelect(filter.key, $event)"
-              [attr.aria-label]="filter.labelKey | translate"
-            >
-              @for (option of filter.options ?? []; track option.value) {
-                <option [value]="option.value">{{ option.labelKey | translate }}</option>
-              }
-            </select>
-          </label>
-        }
-        @case ('toggle') {
-          <label class="flex items-center gap-1 text-xs text-muted" [for]="hostId() + '-filter-' + filter.key">
-            <input
-              type="checkbox"
-              [id]="hostId() + '-filter-' + filter.key"
-              class="h-4 w-4 min-h-10 min-w-10"
-              [checked]="isChecked(filter.key)"
-              (change)="onToggle(filter.key, $any($event.target).checked)"
-              [attr.aria-label]="filter.labelKey | translate"
-            />
-            <span>{{ filter.labelKey | translate }}</span>
-          </label>
-        }
-        @default {
-          <input
-            type="text"
-            [id]="hostId() + '-filter-' + filter.key"
-            class="min-h-10 w-36 border border-default bg-surface px-1 py-0.5 text-xs text-ink sm:min-h-0"
-            [ngModel]="filterValue(filter.key)"
-            (ngModelChange)="onTextInput(filter.key, $event)"
-            [placeholder]="(filter.placeholderKey ?? filter.labelKey) | translate"
-            [attr.aria-label]="filter.labelKey | translate"
-          />
+    <div class="flex min-w-0 items-center gap-1.5">
+      <h1 [id]="hostId() + '-title'" class="text-sm font-semibold uppercase tracking-wider text-ink">
+        {{ config().titleKey | translate }}
+      </h1>
+      <span
+        [id]="hostId() + '-sticky-info'"
+        class="inline-flex items-center text-muted"
+        [title]="'inventory.tooltip.sticky' | translate"
+      >
+        <app-icon name="info" size="xs" [labelKey]="'inventory.tooltip.sticky'" />
+      </span>
+    </div>
+    <div class="flex flex-wrap items-center gap-1">
+      @if (!hideActions()) {
+        @for (action of config().actions; track action.key) {
+          <app-sharp-button
+            [buttonId]="hostId() + '-btn-' + action.idSuffix"
+            size="sm"
+            shape="sharp"
+            [variant]="actionVariant(action)"
+            [attr.title]="action.labelKey | translate"
+            (clicked)="actionClick.emit(action.key)"
+          >
+            <app-icon [name]="actionIcon(action)" size="xs" [decorative]="true" class="me-1" />
+            {{ action.labelKey | translate }}
+          </app-sharp-button>
         }
       }
-    }
-
-    <span class="flex-1"></span>
-
-    @for (action of config().actions; track action.key) {
-      <button
-        type="button"
-        [id]="hostId() + '-btn-' + action.idSuffix"
-        class="inline-flex min-h-10 items-center border border-default bg-surface px-2 py-1 text-xs text-ink cursor-pointer hover:bg-surface-muted sm:min-h-0"
-        (click)="actionClick.emit(action.key)"
-        [title]="action.labelKey | translate"
+      <app-table-columns
+        [columns]="columns()"
+        [order]="columnOrder()"
+        [hidden]="hiddenColumns()"
+        [buttonId]="hostId() + '-columns-btn'"
+        [panelId]="hostId() + '-columns-panel'"
+        [itemIdPrefix]="hostId() + '-columns'"
+        (orderChange)="orderChange.emit($event)"
+        (hiddenChange)="hiddenChange.emit($event)"
+      />
+      <app-sharp-button
+        [buttonId]="hostId() + '-btn-reset-columns'"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [attr.title]="'COMMON_RESET' | translate"
+        (clicked)="columnsReset.emit()"
       >
-        {{ action.labelKey | translate }}
-      </button>
-    }
-
-    <app-table-columns
-      [columns]="config().columns"
-      [order]="columnOrder()"
-      [hidden]="hiddenColumns()"
-      [buttonId]="hostId() + '-columns-btn'"
-      [panelId]="hostId() + '-columns-panel'"
-      [itemIdPrefix]="hostId() + '-columns'"
-      (orderChange)="orderChange.emit($event)"
-      (hiddenChange)="hiddenChange.emit($event)"
-    />
-    <button
-      type="button"
-      [id]="hostId() + '-btn-reset-columns'"
-      class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface px-2 py-1 text-xs text-ink cursor-pointer hover:bg-surface-muted sm:min-h-0"
-      (click)="columnsReset.emit()"
-      [title]="'COMMON_RESET' | translate"
-    >
-      <app-icon name="rotate-ccw" size="xs" [labelKey]="'COMMON_RESET'" />
-    </button>
-    <button
-      type="button"
-      [id]="hostId() + '-btn-refresh'"
-      class="inline-flex min-h-10 min-w-10 items-center justify-center border border-default bg-surface px-2 py-1 text-xs text-ink cursor-pointer hover:bg-surface-muted sm:min-h-0"
-      (click)="refresh.emit()"
-      [title]="'COMMON_REFRESH' | translate"
-    >
-      <app-icon name="refresh-cw" size="xs" [labelKey]="'COMMON_REFRESH'" />
-    </button>
+        <app-icon name="rotate-ccw" size="xs" [decorative]="true" />
+        <span class="sr-only">{{ 'COMMON_RESET' | translate }}</span>
+      </app-sharp-button>
+      <app-sharp-button
+        [buttonId]="hostId() + '-btn-refresh'"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [attr.title]="'COMMON_REFRESH' | translate"
+        (clicked)="refresh.emit()"
+      >
+        <app-icon name="refresh-cw" size="xs" [decorative]="true" />
+        <span class="sr-only">{{ 'COMMON_REFRESH' | translate }}</span>
+      </app-sharp-button>
+    </div>
   </div>
 
-  <!-- View switch is route state (see InventoryListStateService), never local-only. -->
-  @if (config().tabs; as tabs) {
-    <div [id]="hostId() + '-tabs'" class="flex shrink-0 gap-1 border-b border-default px-2 py-1">
-      @for (tab of tabs; track tab.key) {
-        <button
-          type="button"
-          [id]="hostId() + '-tab-' + tab.key"
-          class="min-h-10 border px-2 py-0.5 text-xs cursor-pointer sm:min-h-0"
-          [class.border-accent]="activeView() === tab.value"
-          [class.text-accent]="activeView() === tab.value"
-          [class.border-default]="activeView() !== tab.value"
-          [class.text-muted]="activeView() !== tab.value"
-          (click)="viewChange.emit(tab.value)"
-        >
-          {{ tab.labelKey | translate }}
-        </button>
+  <!-- Filter row: shared controls in a responsive wrap/grid. -->
+  @if (config().filters.length) {
+    <div
+      [id]="hostId() + '-filters'"
+      class="grid shrink-0 grid-cols-1 gap-1.5 border-b border-default p-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end"
+    >
+      @for (filter of config().filters; track filter.key) {
+        @switch (filter.type) {
+          @case ('select') {
+            <div class="min-w-[10rem] sm:min-w-[11rem]">
+              <app-sharp-select
+                [inputId]="hostId() + '-filter-' + filter.key"
+                [label]="filter.labelKey | translate"
+                [options]="optionsFor(filter)"
+                [value]="filterValue(filter.key)"
+                (valueChange)="onSelect(filter.key, $event)"
+              />
+            </div>
+          }
+          @case ('toggle') {
+            <div class="flex min-h-8 items-center gap-1.5">
+              <app-sharp-toggle
+                [buttonId]="hostId() + '-filter-' + filter.key"
+                [checked]="isChecked(filter.key)"
+                [ariaLabel]="filter.labelKey | translate"
+                [title]="filter.labelKey | translate"
+                size="sm"
+                (checkedChange)="onToggle(filter.key, $event)"
+              />
+              <span class="text-[11px] text-muted">{{ filter.labelKey | translate }}</span>
+            </div>
+          }
+          @default {
+            <div class="min-w-[10rem] sm:min-w-[12rem]">
+              <app-sharp-input
+                [inputId]="hostId() + '-filter-' + filter.key"
+                type="text"
+                [label]="filter.labelKey | translate"
+                [placeholder]="(filter.placeholderKey ?? filter.labelKey) | translate"
+                [value]="filterValue(filter.key)"
+                (valueChange)="onTextInput(filter.key, $event)"
+              />
+            </div>
+          }
+        }
       }
     </div>
   }
 
+  <!-- View switch is route state (see InventoryListStateService), never local-only. -->
+  @if (tabItems().length) {
+    <div class="shrink-0 overflow-x-auto">
+      <app-tab-strip
+        [hostId]="hostId() + '-tabs'"
+        [tabIdPrefix]="hostId()"
+        [tabs]="tabItems()"
+        [activeId]="activeTabId()"
+        (activeChange)="viewChange.emit($event)"
+      />
+    </div>
+  }
+
   <!-- Only the tbody scrolls; thead sticks to the top of this viewport. -->
-  <div [id]="hostId() + '-scroll'" class="inventory-table-scroll flex-1">
+  <div [id]="hostId() + '-scroll'" class="inventory-table-scroll min-h-0 flex-1">
     <app-table
       [tableId]="tableId()"
       [columns]="tableColumns()"
@@ -141,7 +146,7 @@
         <tr [id]="rowElementId(row, index)" class="h-8 hover:bg-surface-muted">
           @for (column of columns(); track column.key) {
             <td
-              [attr.id]="tableId() + '-cell-' + column.key + '-' + rowElementId(row, index).split('-row-')[1]"
+              [id]="cellId(row, index, column.key)"
               class="px-2 py-1 text-xs text-ink"
               [class.font-mono]="column.cellType === 'code'"
               [class.text-end]="column.align === 'right'"
@@ -150,7 +155,7 @@
             >
               @if (column.cellType === 'badge') {
                 <app-badge
-                  [badgeId]="tableId() + '-badge-' + column.key + '-' + rowElementId(row, index).split('-row-')[1]"
+                  [badgeId]="badgeId(row, index, column.key)"
                   [variant]="badgeVariant(row, column)"
                 >
                   {{ cellText(row, column) }}
@@ -160,30 +165,44 @@
               }
             </td>
           }
-          <td
-            [attr.id]="tableId() + '-cell-actions-' + rowElementId(row, index).split('-row-')[1]"
-            class="px-2 py-1 text-end"
-          >
-            <button
-              type="button"
-              [id]="hostId() + '-row-view-detail-' + rowElementId(row, index).split('-row-')[1]"
-              class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-xs text-ink cursor-pointer hover:text-accent sm:min-h-0 sm:min-w-0"
-              (click)="rowActionClick.emit({ action: 'view_detail', row: row })"
-              [title]="'COMMON_VIEW_DETAIL' | translate"
-            >
-              <app-icon name="eye" size="xs" [labelKey]="'COMMON_VIEW_DETAIL'" />
-            </button>
-            @if (firstActionKey(); as actionKey) {
-              <button
-                type="button"
-                [id]="rowActionId(row, actionKey)"
-                class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-xs text-ink cursor-pointer hover:text-accent sm:min-h-0 sm:min-w-0"
-                (click)="rowActionClick.emit({ action: actionKey, row: row })"
-                [title]="firstActionLabel() | translate"
+          <td [id]="cellId(row, index, 'actions')" class="px-1 py-0.5 text-end">
+            <span class="inline-flex items-center justify-end gap-0.5">
+              <app-sharp-button
+                [buttonId]="rowActionId(row, index, 'view-detail')"
+                size="sm"
+                shape="sharp"
+                variant="ghost"
+                [attr.title]="'COMMON_VIEW_DETAIL' | translate"
+                (clicked)="rowActionClick.emit({ action: 'view_detail', row })"
               >
-                <app-icon name="edit-2" size="xs" [labelKey]="firstActionLabel()" />
-              </button>
-            }
+                <app-icon name="eye" size="xs" [decorative]="true" />
+                <span class="sr-only">{{ 'COMMON_VIEW_DETAIL' | translate }}</span>
+              </app-sharp-button>
+              @if (firstActionKey(); as actionKey) {
+                <app-sharp-button
+                  [buttonId]="rowActionId(row, index, actionKey)"
+                  size="sm"
+                  shape="sharp"
+                  variant="ghost"
+                  [attr.title]="firstActionLabel() | translate"
+                  (clicked)="rowActionClick.emit({ action: actionKey, row })"
+                >
+                  <app-icon name="edit-2" size="xs" [decorative]="true" />
+                  <span class="sr-only">{{ firstActionLabel() | translate }}</span>
+                </app-sharp-button>
+              }
+              <app-sharp-button
+                [buttonId]="hostId() + '-row-menu-' + rowKey(row, index)"
+                size="sm"
+                shape="sharp"
+                variant="ghost"
+                [attr.title]="'COMMON_CONTEXT_MENU' | translate"
+                (clicked)="openRowMenu($event, row, index)"
+              >
+                <app-icon name="more-vertical" size="xs" [decorative]="true" />
+                <span class="sr-only">{{ 'COMMON_CONTEXT_MENU' | translate }}</span>
+              </app-sharp-button>
+            </span>
           </td>
         </tr>
       </ng-template>
@@ -193,9 +212,11 @@
   <!-- Sticky footer: totals + pagination never scroll away with the rows. -->
   <div
     [id]="hostId() + '-footer'"
-    class="flex shrink-0 items-center justify-between gap-2 border-t border-default px-2 py-1 text-xs text-muted"
+    class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-default bg-surface px-2 py-1 text-xs text-muted"
   >
-    <span [id]="hostId() + '-total'">{{ 'COMMON_TOTAL_ITEMS' | translate: { count: totalItems() } }}</span>
+    <span [id]="hostId() + '-total'">
+      {{ 'COMMON_TOTAL_ITEMS' | translate: { total: totalItems() } }}
+    </span>
     <app-pagination
       [paginationId]="hostId() + '-pagination'"
       [page]="page()"

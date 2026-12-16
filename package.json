@@ -29,7 +29,7 @@
     "web": "docker compose --profile dev up -d web-dev",
     "web:build": "npm --prefix src/frontend/web run build",
     "catalog:ui:build": "node scripts/link-plugin-node-modules.mjs && npm --prefix src/frontend/web exec ng build catalog-plugin",
-    "inventory:ui:build": "node scripts/link-plugin-node-modules.mjs && npm --prefix src/frontend/web exec ng build inventory-plugin",
+    "inventory:ui:build": "node scripts/link-plugin-node-modules.mjs && node scripts/sync-inventory-i18n.mjs && npm --prefix src/frontend/web exec ng build inventory-plugin",
     "form:ui:build": "node scripts/link-plugin-node-modules.mjs && npm --prefix src/frontend/web exec ng build form-plugin",
     "workflow:ui:build": "node scripts/link-plugin-node-modules.mjs && npm --prefix src/frontend/web exec ng build workflow-plugin",
     "attendance:ui:build": "node scripts/link-plugin-node-modules.mjs && npm --prefix src/frontend/web exec ng build attendance-plugin",

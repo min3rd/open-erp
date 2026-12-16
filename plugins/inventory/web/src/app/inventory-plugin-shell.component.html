@@ -1,14 +1,17 @@
 <div id="inventory-shell" class="inventory-embed flex h-full min-h-0 flex-col bg-surface text-ink">
-  <div id="inventory-topbar" class="flex shrink-0 items-center justify-end border-b border-default px-2 py-1">
-    <app-language-switcher selectId="inventory-language-switcher" />
-  </div>
-  <app-section-nav
-    hostId="inventory-navbar"
-    titleKey="inventory.section.title"
-    variant="bar"
-    [items]="navItems"
-  />
-  <div class="min-h-0 flex-1">
+  <nav
+    class="inventory-nav-scroll shrink-0 overflow-x-auto border-b border-default bg-surface"
+    [attr.aria-label]="'PLUGIN_INVENTORY_TITLE' | translate"
+  >
+    <app-tab-strip
+      hostId="inventory-navbar"
+      tabIdPrefix="inventory-navbar"
+      [tabs]="navTabs"
+      [activeId]="activeScreen()"
+      (activeChange)="onScreenChange($event)"
+    />
+  </nav>
+  <div class="min-h-0 flex-1 overflow-hidden">
     <router-outlet />
   </div>
   <app-context-menu [panelId]="'inventory-context-menu'" />

@@ -1,6 +1,15 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ApiErrorResponse, DrawerComponent, I18nService, TranslatePipe } from '@shared';
+import {
+  ApiErrorResponse,
+  DrawerComponent,
+  I18nService,
+  SharpButtonComponent,
+  SkeletonComponent,
+  TabItem,
+  TabStripComponent,
+  TranslatePipe,
+} from '@shared';
 import { InventoryApiService, AuditEventDto } from '../core/inventory-api.service';
 import { formatDate } from '../core/inventory-display.util';
 
@@ -8,7 +17,7 @@ import { formatDate } from '../core/inventory-display.util';
 @Component({
   selector: 'app-inventory-audit-drawer',
   standalone: true,
-  imports: [CommonModule, DrawerComponent, TranslatePipe],
+  imports: [CommonModule, DrawerComponent, SharpButtonComponent, SkeletonComponent, TabStripComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-audit-drawer.component.html',
 })
@@ -32,6 +41,12 @@ export class InventoryAuditDrawerComponent {
   readonly events = signal<AuditEventDto[]>([]);
   readonly loading = signal(false);
   readonly date = formatDate;
+
+  readonly tabs: ReadonlyArray<TabItem> = [
+    { id: 'approval', labelKey: 'inventory.audit.tab.approval' },
+    { id: 'diff', labelKey: 'inventory.audit.tab.diff' },
+    { id: 'lineage', labelKey: 'inventory.audit.tab.lineage' },
+  ];
 
   constructor() {
     effect(() => {
@@ -74,7 +89,11 @@ export class InventoryAuditDrawerComponent {
         error: (err: ApiErrorResponse) => {
           this.events.set([]);
           this.loading.set(false);
-          this.error.emit(this.i18n.t(`inventory.error.${err?.code ?? 'INTERNAL_SERVER_ERROR'}`, err?.params));
+          const key = `inventory.error.${err?.code ?? 'INTERNAL_SERVER_ERROR'}`;
+          const translated = this.i18n.t(key, err?.params);
+          this.error.emit(translated === key
+            ? this.i18n.t('inventory.error.INTERNAL_SERVER_ERROR')
+            : translated);
         },
       });
     };
@@ -82,6 +101,8 @@ export class InventoryAuditDrawerComponent {
   }
 
   eventText(event: AuditEventDto): string {
-    return this.i18n.t(`enum.inventory.audit_event.${event.action}`, {});
+    const key = `enum.inventory.audit_event.${event.action}`;
+    const translated = this.i18n.t(key, {});
+    return translated === key ? String(event.action ?? '') : translated;
   }
 }
