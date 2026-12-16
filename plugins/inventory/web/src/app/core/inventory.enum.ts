@@ -131,6 +131,13 @@ export enum InventoryAuditEvent {
   RELEASE = 'RELEASE',
 }
 
+/** DES-UI 0.5 §11.7: picking strategies accepted by `pickingSuggestions(id, strategy)`. */
+export enum PickingStrategy {
+  FEFO = 'FEFO',
+  FIFO = 'FIFO',
+  SERIAL = 'SERIAL',
+}
+
 /** DES-API 0.3 enums (1-1 with Java InventoryActiveStatus / InventoryPeriodStatus). */
 export enum InventoryActiveStatus {
   ACTIVE = 'ACTIVE',

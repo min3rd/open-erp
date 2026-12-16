@@ -6,6 +6,16 @@
   [zIndex]="60"
   (close)="close.emit()"
 >
+  <div class="p-2 space-y-1.5">
+  <div
+    [id]="idPrefix() + '-drawer-band'"
+    class="flex items-center justify-between gap-2 border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted"
+  >
+    <span>{{ 'inventory.audit.title' | translate }}</span>
+    @if (entityId()) {
+      <span class="font-mono font-normal normal-case tracking-normal text-ink">{{ entityId() }}</span>
+    }
+  </div>
   <app-tab-strip
     [hostId]="idPrefix() + '-tabs'"
     [tabIdPrefix]="idPrefix()"
@@ -55,6 +65,7 @@
       }
     </div>
   }
+  </div>
 
   <div drawer-footer class="flex items-center gap-2">
     <app-sharp-button

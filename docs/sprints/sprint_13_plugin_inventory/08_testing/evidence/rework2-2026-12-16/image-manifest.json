@@ -1,0 +1,151 @@
+{
+  "manifestKind": "sprint-13 inventory rework2 comparison image manifest",
+  "generatedAt": "2026-12-16",
+  "baseline": {
+    "head": "f5bbe582d7072e052ab9459ab25c9b02f4bd2d04",
+    "branch": "feat/sprint-13-plugin-inventory",
+    "workingTree": "rework 2 in progress (Developer editing in parallel); no commit/push by QA",
+    "captureSource": "08_testing/evidence/diagnosis-2026-12-16/ (REAL browser capture 2026-12-16T03:04Z, HEAD f5bbe582)",
+    "environment": "web http://localhost:4200, backend :8088, PostgreSQL openerp_qa_s13 real, Redis real, QA account qa-s13-inventory@example.com"
+  },
+  "notes": [
+    "baseline-* are REAL captures at HEAD f5bbe582 on the CORRECT PLURAL routes (/stock, /warehouses). They are BEFORE-fix baselines for before/after comparison; they are NOT proof that the rework passed.",
+    "reference-* are HISTORICAL images from S05/S07/S12. Those plugins are NOT installed in the QA tenant; the images are NOT current runtime and must be labelled as such in TR-S13-001 v4.0 (DES-UI 0.5 §12.3). No fabricated screenshots.",
+    "historical-tr31-* is a REAL image from TR 3.1, correct route/viewport, but INVALID as acceptance evidence: the rework-1 script asserted the route with a loose includes('/apps/inventory/warehouse') and QA ignored wrapped badges and the empty lower half. Kept for comparison only.",
+    "The singular-route diagnosis images inventory-warehouse-desktop.png / inventory-warehouse-mobile.png are EXCLUDED: the diagnosis script used /warehouse (singular) which silently falls back to /stock, so their content is the stock screen despite the 'warehouse' filename (BUG-370 / DES-UI 0.5 §11.6).",
+    "Viewport values below are read from the actual PNG IHDR bytes, not from file names (e.g. S05 'desktop-catalog-1400px.png' is actually 1309x848)."
+  ],
+  "images": [
+    {
+      "file": "baseline-inventory-stock-desktop.png",
+      "category": "baseline-inventory-route-correct",
+      "source": "evidence/diagnosis-2026-12-16/inventory-stock-desktop.png",
+      "routeRequested": "/settings/apps/inventory/apps/inventory/stock",
+      "viewport": "1440x1000",
+      "live": true,
+      "role": "Before-fix baseline for /stock desktop; compare against rework2 after image",
+      "caption": "Inventory /stock desktop (baseline, HEAD f5bbe582)",
+      "note": "Chu gia dinh thuc, route dung so nhieu; dung doi chieu truoc/sau, khong phai bang chung dat."
+    },
+    {
+      "file": "baseline-inventory-stock-mobile.png",
+      "category": "baseline-inventory-route-correct",
+      "source": "evidence/diagnosis-2026-12-16/inventory-stock-mobile.png",
+      "routeRequested": "/settings/apps/inventory/apps/inventory/stock",
+      "viewport": "390x844",
+      "live": true,
+      "role": "Before-fix baseline for /stock mobile emulation",
+      "caption": "Inventory /stock mobile 390x844 (baseline, HEAD f5bbe582)",
+      "note": "Emulation mobile cua web host; chua phai shell Ionic rieng."
+    },
+    {
+      "file": "baseline-inventory-warehouses-real-desktop.png",
+      "category": "baseline-inventory-route-correct",
+      "source": "evidence/diagnosis-2026-12-16/inventory-warehouses-real-desktop.png",
+      "routeRequested": "/settings/apps/inventory/apps/inventory/warehouses",
+      "viewport": "1440x1000",
+      "live": true,
+      "role": "Before-fix baseline for the REAL /warehouses desktop (plural, not fallback)",
+      "caption": "Inventory /warehouses desktop (baseline route dung so nhieu, HEAD f5bbe582)",
+      "note": "Khong nham voi anh /warehouse so it (bi loai)."
+    },
+    {
+      "file": "baseline-inventory-warehouses-real-mobile.png",
+      "category": "baseline-inventory-route-correct",
+      "source": "evidence/diagnosis-2026-12-16/inventory-warehouses-real-mobile.png",
+      "routeRequested": "/settings/apps/inventory/apps/inventory/warehouses",
+      "viewport": "390x844",
+      "live": true,
+      "role": "Before-fix baseline for the REAL /warehouses mobile (plural, not fallback)",
+      "caption": "Inventory /warehouses mobile 390x844 (baseline route dung so nhieu, HEAD f5bbe582)",
+      "note": "Khong nham voi anh /warehouse so it (bi loai)."
+    },
+    {
+      "file": "historical-tr31-danh-muc-kho-desktop.png",
+      "category": "historical-tr31-invalid-evidence",
+      "source": "evidence/rework-2026-12-15/FL-01-step-01-mo-danh-muc-kho-desktop.png",
+      "routeRequested": "/settings/apps/inventory/apps/inventory/warehouses",
+      "viewport": "1440x1000",
+      "live": false,
+      "role": "Historical only: real image, correct screen/viewport, but TR 3.1 Pass is void as experience evidence",
+      "caption": "TR 3.1 Danh muc kho desktop (anh that, KHONG con lam bang chung)",
+      "note": "That/dung route nhung vo viec lam bang chung: assertion URL long (includes) + bo qua badge gap dong va khoang trong nua duoi."
+    },
+    {
+      "file": "reference-s05-catalog-desktop.png",
+      "category": "historical-sprint-reference",
+      "source": "docs/sprints/sprint_05_catalog_plugin/08_testing/evidence/screenshots/desktop-catalog-1400px.png",
+      "routeRequested": "/settings/apps/catalog/apps/catalog",
+      "viewport": "1309x848",
+      "live": false,
+      "role": "Sprint 05 catalog density/layout reference (footer full-width, drawer detail band)",
+      "caption": "S05 catalog desktop (anh lich su, KHONG phai runtime hien tai)",
+      "note": "Plugin catalog khong duoc cai trong tenant QA; dim doc tu PNG IHDR = 1309x848 (khong phai 1400x1000)."
+    },
+    {
+      "file": "reference-s05-catalog-mobile.png",
+      "category": "historical-sprint-reference",
+      "source": "docs/sprints/sprint_05_catalog_plugin/08_testing/evidence/mobile-plugin-390x844.png",
+      "routeRequested": "/settings/apps/catalog/apps/catalog",
+      "viewport": "1170x894",
+      "live": false,
+      "role": "Sprint 05 catalog mobile reference",
+      "caption": "S05 catalog mobile (anh lich su, KHONG phai runtime hien tai)",
+      "note": "Dim doc tu PNG IHDR = 1170x894; ten file chi la nhan lich su."
+    },
+    {
+      "file": "reference-s07-employee-desktop.png",
+      "category": "historical-sprint-reference",
+      "source": "docs/sprints/sprint_07_plugin_employee/08_testing/evidence/s07_qa_full/admin_employee_list.png",
+      "routeRequested": "/settings/apps/employee/apps/employee",
+      "viewport": "1440x900",
+      "live": false,
+      "role": "Sprint 07 employee reference (breadcrumb, stat cards, tab underline, labelled row actions)",
+      "caption": "S07 employee desktop (anh lich su, KHONG phai runtime hien tai)",
+      "note": "Nguon workflow doi chieu wf_c205d2f7-330 / BUG-372."
+    },
+    {
+      "file": "reference-s07-employee-mobile.png",
+      "category": "historical-sprint-reference",
+      "source": "docs/sprints/sprint_07_plugin_employee/08_testing/evidence/s07_qa_full/admin_approval_flow_mobile.png",
+      "routeRequested": "/settings/apps/employee/apps/employee",
+      "viewport": "390x844",
+      "live": false,
+      "role": "Sprint 07 employee mobile reference",
+      "caption": "S07 employee mobile (anh lich su, KHONG phai runtime hien tai)",
+      "note": "Plugin employee khong duoc cai trong tenant QA."
+    },
+    {
+      "file": "reference-s12-office-desktop.png",
+      "category": "historical-sprint-reference",
+      "source": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/excel-365-home-desktop.png",
+      "routeRequested": "/settings/apps/office/apps/office",
+      "viewport": "1440x900",
+      "live": false,
+      "role": "Sprint 12 office reference (density/layout benchmark)",
+      "caption": "S12 office desktop (anh lich su, KHONG phai runtime hien tai)",
+      "note": "Plugin office khong duoc cai trong tenant QA."
+    },
+    {
+      "file": "reference-s12-office-mobile.png",
+      "category": "historical-sprint-reference",
+      "source": "docs/sprints/sprint_12_office_webapp/08_testing/evidence/excel-365-mobile.png",
+      "routeRequested": "/settings/apps/office/apps/office",
+      "viewport": "780x1688",
+      "live": false,
+      "role": "Sprint 12 office mobile reference",
+      "caption": "S12 office mobile (anh lich su, KHONG phai runtime hien tai)",
+      "note": "Dim doc tu PNG IHDR = 780x1688; anh lich su, khong phai emulation 390x844 hien tai."
+    }
+  ],
+  "excluded": [
+    {
+      "file": "evidence/diagnosis-2026-12-16/inventory-warehouse-desktop.png",
+      "reason": "SCRIPT DUNG ROUTE /warehouse SO IT -> screenFromUrl() fallback /stock; noi dung that la man Ton kho (9 cot SKU) du ten gan 'warehouse'. Loai khoi baseline 'Danh muc kho'. BUG-370 / DES-UI 0.5 §11.6."
+    },
+    {
+      "file": "evidence/diagnosis-2026-12-16/inventory-warehouse-mobile.png",
+      "reason": "Tuong tu ban mobile: /warehouse so it -> fallback /stock; khong duoc dung lam baseline 'Danh muc kho'."
+    }
+  ]
+}

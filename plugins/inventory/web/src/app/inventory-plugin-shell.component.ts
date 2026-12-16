@@ -13,6 +13,19 @@ import { InventoryRuntimeService } from './core/inventory-runtime.service';
 
 const DEFAULT_ROUTE = '/stock';
 const HOST_PREFIX = '/apps/inventory';
+/** DES-UI 0.5 §11.6: singular/legacy segments are normalized, never rendered
+ *  silently as `/stock`. SCREEN_KEYS itself stays plural and unchanged. */
+const ROUTE_ALIASES: Record<string, string> = {
+  warehouse: 'warehouses',
+  sku: 'skus',
+  receipt: 'receipts',
+  issue: 'issues',
+  transfer: 'transfers',
+  stocktake: 'stocktakes',
+  report: 'reports',
+  period: 'period-locks',
+  'period-lock': 'period-locks',
+};
 const SCREEN_KEYS = [
   'warehouses',
   'skus',
@@ -27,9 +40,13 @@ const SCREEN_KEYS = [
 ] as const;
 
 /** Active nav screen is derived from the Router URL, never local-only state. */
+function canonicalSegment(segment: string): string {
+  return ROUTE_ALIASES[segment] ?? segment;
+}
+
 function screenFromUrl(url: string): string {
   const path = (url ?? '').split('?')[0];
-  const first = path.split('/').filter(Boolean)[0] ?? '';
+  const first = canonicalSegment(path.split('/').filter(Boolean)[0] ?? '');
   return (SCREEN_KEYS as readonly string[]).includes(first) ? first : 'stock';
 }
 
@@ -86,9 +103,14 @@ export class InventoryPluginShellComponent implements AfterViewInit, OnDestroy {
     if (pathOnly.startsWith(HOST_PREFIX)) {
       pathOnly = pathOnly.slice(HOST_PREFIX.length) || '/';
     }
-    const screen = pathOnly.split('/').filter(Boolean)[0] ?? '';
+    const segments = pathOnly.split('/').filter(Boolean);
+    const first = segments[0] ?? '';
+    const screen = canonicalSegment(first);
     this.runtime.screenKey.set(screen);
-    const target = (!screen ? DEFAULT_ROUTE : pathOnly) + queryString;
+    const canonicalPath = screen === first
+      ? pathOnly
+      : `/${[screen, ...segments.slice(1)].join('/')}`;
+    const target = (!screen ? DEFAULT_ROUTE : canonicalPath) + queryString;
     this.hostRoute = target;
     this.hostRouteApplied = false;
     if (this.router.url !== target) {

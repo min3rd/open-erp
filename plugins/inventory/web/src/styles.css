@@ -4,12 +4,48 @@
    scanned by the imported core entry; the core never scans plugin paths. */
 @source './';
 
-/* Sticky scroll contract: only the tbody area scrolls; header/footer stay. */
+/* DES-UI 0.5 §11.1: every plugin screen is a flex column that can shrink, so
+   only .inventory-table-scroll becomes a scroll region (never the Core MAIN).
+   REWORK 4: a flex item has min-width:auto by default. The `width:max-content`
+   table (9 cols, ~1047px) propagated its intrinsic width up this whole chain
+   and widened the layout viewport to 1047px on a 390px mobile emulation; the
+   drawer panel/buttons then sat off the real screen and Playwright click hit
+   the backdrop. Pin every ancestor to the host width so the wide table only
+   scrolls INSIDE .inventory-table-scroll (document scrollWidth <= innerWidth). */
+.inventory-embed {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* REWORK 4: the data-view host is itself a flex item of the screen; without
+   min-width:0 its automatic minimum size is the table's max-content width. */
+app-inventory-data-view {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
 .inventory-table-scroll {
   min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  flex: 1 1 auto;
+  /* PM rework 4 fix (Self-reviewed, verified by Playwright probe):
+     CSS paint containment stops the max-content table from expanding the
+     mobile layout viewport (innerWidth 1190 -> 390 at 390x844). */
+  contain: paint;
   overflow: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  /* DES-UI §11.10.1: reserve room for the sticky thead so scrollIntoView /
+     tap-to-scroll never parks a row button underneath it. */
+  scroll-padding-top: 2rem;
 }
 
 .inventory-table-scroll thead th {
@@ -17,18 +53,74 @@
   top: 0;
   z-index: 10;
   background: var(--color-surface-muted, #f5f5f5);
+  /* §11.4: shared app-table hardcodes text-[10px]; rework floor is 12px. */
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
-.inventory-table-scroll tfoot {
-  position: sticky;
-  bottom: 0;
-  z-index: 10;
+/* DES-UI §11.10.1: a row / ⋮ button scrolled into view keeps the thead height
+   clear. Class-based targets only (Stable ID §4.3 forbids #id in CSS). */
+.inventory-table-scroll tr,
+.inventory-table-scroll button {
+  scroll-margin-top: 2rem;
 }
 
-/* Horizontal nav scrolls inside its wrapper (no document overflow at 390x844). */
+/* DES-UI §11.10.4: the shared drawer's fixed full-width wrapper sits above
+   the panel on mobile and swallows taps on Ghi nhận / Tạo nhập bù / row view.
+   Keep the overlay transparent to pointer events; re-enable only the backdrop
+   and the actual dialog panel. Never modify @shared; scope to plugin-owned
+   .inventory-embed. Footer stays layout-only (NM#26). */
+.inventory-embed app-drawer > div.fixed,
+.inventory-embed app-drawer .fixed.inset-y-0 {
+  pointer-events: none;
+}
+.inventory-embed app-drawer .absolute.inset-0,
+.inventory-embed app-drawer [role='dialog'] {
+  pointer-events: auto;
+}
+
+/* The shared app-table renders only <thead>/<tbody> — there is no <tfoot> to
+   pin. The real footer is div#<prefix>-footer outside this scroll region, so
+   the former sticky-tfoot rule was dead code and has been removed. */
+
+/* Keep the minimum column set readable: wide content scrolls horizontally
+   inside this region instead of wrapping cells to fit 390px. */
+.inventory-table-scroll table {
+  width: max-content;
+  min-width: 100%;
+}
+
+/* §11.4: sans-serif for text cells; code/number cells keep their mono/tabular
+   font from the template binding. */
+.inventory-table-scroll td:not(.font-mono):not(.tabular-nums) {
+  font-family: inherit;
+}
+
+/* §11.3: the 10-tab strip scrolls inside its own wrapper; the edge hint is
+   CSS-only (no pseudo text, no i18n key) and never widens the document. */
 .inventory-nav-scroll {
   max-width: 100%;
   min-width: 0;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* §11.9(b): keep each tab label on one line; the strip scrolls horizontally
+   so the last tab stays reachable. Active underline already comes from the
+   shared app-tab-strip (border-accent) — icon/count need a shared C1 hook. */
+.inventory-nav-scroll [role='tab'] {
+  white-space: nowrap;
+}
+
+/* §11.3 / §11.5: safe-area lives in the plugin scope only. Core chrome and
+   the Core-owned viewport meta remain the host owner's responsibility. */
+.inventory-embed [id$='-footer'] {
+  padding-bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.inventory-embed app-drawer {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* Mobile-only touch floor for plugin-owned controls (DES-UI 0.2 §4.3).
@@ -50,5 +142,56 @@
   .inventory-embed app-table-columns input[type='checkbox'] {
     min-width: 2.5rem;
     min-height: 2.5rem;
+  }
+
+  /* §11.4: enlarge the hitbox only; keep ERP label typography at 12px in
+     BOTH modes (BUG-377 / §11.10.5) — never inflate the font on mobile. */
+  .inventory-embed button,
+  .inventory-embed select,
+  .inventory-embed input,
+  .inventory-embed textarea {
+    font-size: 0.75rem;
+  }
+
+  /* DES-UI §11.10.5: plugin-owned filter labels are real tap targets, not
+     15px text. Each carries a stable id from the template. */
+  .inventory-embed .inventory-filter-label {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  /* DES-UI §11.10.2: give the data region its height back on /stock — collapse
+     the 5 stat cards and the section bar, and make the filter row a single
+     horizontal scroll strip. /warehouses keeps its existing readable layout. */
+  .inventory-embed .inventory-stats,
+  .inventory-embed .inventory-section-bar {
+    display: none;
+  }
+  .inventory-embed .inventory-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.5rem;
+  }
+  .inventory-embed .inventory-filter-field {
+    flex: 0 0 auto;
+    min-width: 9rem;
+  }
+  /* A real floor so the region never collapses to 0px, but proportional to
+     vh so resize 844→720 still shrinks it (QA scrollTop>=60, clientHeight>=120). */
+  .inventory-table-scroll {
+    min-height: 30vh;
+  }
+
+  /* Fade the right edge of the scrollable tab strip so the last tab is
+     discoverable by swiping. The tab itself stays fully clickable. */
+  .inventory-nav-scroll {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1rem), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 1rem), transparent 100%);
   }
 }

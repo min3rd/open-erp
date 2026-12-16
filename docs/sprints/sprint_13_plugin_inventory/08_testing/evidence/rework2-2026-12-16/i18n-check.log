@@ -1,0 +1,16 @@
+plugins/inventory/web/src/i18n/vi.json exists=true keys=338
+plugins/inventory/web/src/i18n/en.json exists=true keys=338
+plugins/inventory/src/main/resources/META-INF/resources/i18n/vi.json exists=true keys=338
+plugins/inventory/src/main/resources/META-INF/resources/i18n/en.json exists=true keys=338
+src/frontend/web/public/i18n-inventory/vi.json exists=true keys=338
+src/frontend/web/public/i18n-inventory/en.json exists=true keys=338
+web vi/en parity=true
+web vi === backend vi=true
+web en === backend en=true
+web vi === synced public vi=true
+KEY inventory.enum.strategy.FEFO vi=FEFO (hạn dùng gần nhất trước) | en=FEFO (earliest expiry first)
+KEY inventory.enum.strategy.FIFO vi=FIFO (nhập trước xuất trước) | en=FIFO (first in, first out)
+KEY inventory.common.list_subtitle vi=Danh sách {title} | en=List of {title}
+KEY inventory.common.detail_section vi=Chi tiết bản ghi | en=Record detail
+vi diacritics count=1061
+emoji values vi=0 en=0
