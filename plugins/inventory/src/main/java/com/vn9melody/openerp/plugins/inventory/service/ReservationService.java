@@ -194,6 +194,15 @@ public class ReservationService {
             .map(ReservationService::toDto).toList());
     }
 
+    public long count(UUID tenantId, String status, String referenceType,
+                      UUID referenceId, UUID warehouseId) {
+        return tx.run(tenantId, () -> reservations.count(
+            "tenantId = ?1 and (?2 is null or status = ?2) and (?3 is null or referenceType = ?3) "
+            + "and (?4 is null or referenceId = ?4) and (?5 is null or warehouseId = ?5)",
+            tenantId, status == null ? null : InventoryReservationStatus.valueOf(status.toUpperCase()),
+            referenceType, referenceId, warehouseId));
+    }
+
     public ReservationDto get(UUID tenantId, UUID id) {
         return tx.run(tenantId, () -> toDto(require(tenantId, id)));
     }

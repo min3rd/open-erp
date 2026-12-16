@@ -19,7 +19,9 @@ import com.vn9melody.openerp.plugins.inventory.entity.InventoryVoucherLine;
 import com.vn9melody.openerp.plugins.inventory.entity.StockBalance;
 import com.vn9melody.openerp.plugins.inventory.entity.StocktakeLine;
 import com.vn9melody.openerp.plugins.inventory.entity.StocktakeSession;
+import com.vn9melody.openerp.plugins.inventory.entity.Sku;
 import com.vn9melody.openerp.plugins.inventory.entity.Warehouse;
+import com.vn9melody.openerp.plugins.inventory.repository.SkuRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.InventoryVoucherLineRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.InventoryVoucherRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.StockBalanceRepository;
@@ -43,6 +45,7 @@ public class StocktakeService {
     @Inject InventoryPermissionGuard guard;
     @Inject SodGuard sod;
     @Inject InventoryPostingService posting;
+    @Inject InventoryDtoEnricher enricher;
     @Inject
     @PersistenceUnit("pu-inventory")
     InventoryVoucherRepository vouchers;
@@ -58,15 +61,27 @@ public class StocktakeService {
     @Inject
     @PersistenceUnit("pu-inventory")
     StockBalanceRepository balances;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    SkuRepository skus;
     @Inject ObjectMapper objectMapper;
 
     public List<StocktakeSessionDto> list(UUID tenantId, String status, UUID warehouseId, int page, int size) {
-        return tx.run(tenantId, () -> sessions.find(
-                "tenantId = ?1 and (?2 is null or status = ?2) and (?3 is null or warehouseId = ?3)",
-                tenantId, status == null ? null : InventoryStocktakeStatus.valueOf(status.toUpperCase()),
-                warehouseId)
-            .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-            .map(StocktakeService::toDto).toList());
+        return tx.run(tenantId, () -> {
+            List<StocktakeSession> rows = sessions.find(
+                    "tenantId = ?1 and (?2 is null or status = ?2) and (?3 is null or warehouseId = ?3)",
+                    tenantId, status == null ? null : InventoryStocktakeStatus.valueOf(status.toUpperCase()),
+                    warehouseId)
+                .page(InventorySupport.page(page), InventorySupport.size(size)).list();
+            return enricher.stocktakeDtos(tenantId, rows);
+        });
+    }
+
+    public long count(UUID tenantId, String status, UUID warehouseId) {
+        return tx.run(tenantId, () -> sessions.count(
+            "tenantId = ?1 and (?2 is null or status = ?2) and (?3 is null or warehouseId = ?3)",
+            tenantId, status == null ? null : InventoryStocktakeStatus.valueOf(status.toUpperCase()),
+            warehouseId));
     }
 
     public StocktakeSessionDto create(UUID tenantId, UUID actorId, CreateStocktakeRequest req) {
@@ -88,7 +103,7 @@ public class StocktakeService {
             session.createdBy = actorId;
             session.createdAt = Instant.now();
             sessions.persist(session);
-            return toDto(session);
+            return enricher.stocktakeDto(tenantId, session);
         });
     }
 
@@ -117,7 +132,7 @@ public class StocktakeService {
                 line.status = "COUNTING";
                 stocktakeLines.persist(line);
             }
-            return toDto(session);
+            return enricher.stocktakeDto(tenantId, session);
         });
     }
 
@@ -125,12 +140,31 @@ public class StocktakeService {
         return tx.run(tenantId, () -> {
             StocktakeSession session = require(tenantId, id);
             boolean blind = session.blindCount && session.status == InventoryStocktakeStatus.COUNTING;
-            return stocktakeLines.find("tenantId = ?1 and sessionId = ?2", tenantId, session.id)
-                .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-                .map(line -> new StocktakeLineDto(line.id, line.skuId, line.lotId, line.binId,
+            List<StocktakeLine> pageRows = stocktakeLines
+                .find("tenantId = ?1 and sessionId = ?2", tenantId, session.id)
+                .page(InventorySupport.page(page), InventorySupport.size(size)).list();
+            // DEF-RW-09: show a readable SKU code instead of a bare UUID in blind-count UI.
+            java.util.Set<UUID> skuIds = pageRows.stream().map(l -> l.skuId)
+                .filter(java.util.Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+            java.util.Map<UUID, String> codes = new java.util.HashMap<>();
+            if (!skuIds.isEmpty()) {
+                for (Sku s : skus.find("tenantId = ?1 and id in ?2", tenantId, skuIds).list()) {
+                    codes.put(s.id, s.skuCode);
+                }
+            }
+            return pageRows.stream()
+                .map(line -> new StocktakeLineDto(line.id, line.skuId, codes.get(line.skuId),
+                    line.lotId, line.binId,
                     blind ? null : line.systemQty, line.countedQty,
                     blind ? null : line.countedQty.subtract(line.systemQty)))
                 .toList();
+        });
+    }
+
+    public long countLines(UUID tenantId, UUID id) {
+        return tx.run(tenantId, () -> {
+            StocktakeSession session = require(tenantId, id);
+            return stocktakeLines.count("tenantId = ?1 and sessionId = ?2", tenantId, session.id);
         });
     }
 
@@ -151,7 +185,7 @@ public class StocktakeService {
                 target.countedAt = Instant.now();
                 target.status = "RECOUNT";
             }
-            return toDto(session);
+            return enricher.stocktakeDto(tenantId, session);
         });
     }
 
@@ -167,7 +201,7 @@ public class StocktakeService {
                 tenantId, session.id).list()) {
                 line.status = "REVIEWED";
             }
-            return toDto(session);
+            return enricher.stocktakeDto(tenantId, session);
         });
     }
 
@@ -230,13 +264,16 @@ public class StocktakeService {
                 line.status = "RECONCILED";
             }
             session.status = InventoryStocktakeStatus.POSTED;
-            return toDto(session);
+            return enricher.stocktakeDto(tenantId, session);
         });
     }
 
     public List<VoucherDto> vouchers(UUID tenantId, UUID sessionId) {
-        return tx.run(tenantId, () -> vouchers.find("tenantId = ?1 and referenceId = ?2", tenantId, sessionId)
-            .list().stream().map(ReceiptService::toDto).toList());
+        return tx.run(tenantId, () -> {
+            List<InventoryVoucher> rows = vouchers.find(
+                "tenantId = ?1 and referenceId = ?2", tenantId, sessionId).list();
+            return enricher.voucherDtos(tenantId, rows);
+        });
     }
 
     private StocktakeSession require(UUID tenantId, UUID id) {
@@ -257,7 +294,4 @@ public class StocktakeService {
         return line;
     }
 
-    static StocktakeSessionDto toDto(StocktakeSession s) {
-        return new StocktakeSessionDto(s.id, s.sessionNo, s.warehouseId, s.status, s.blindCount, s.snapshotAt);
-    }
 }

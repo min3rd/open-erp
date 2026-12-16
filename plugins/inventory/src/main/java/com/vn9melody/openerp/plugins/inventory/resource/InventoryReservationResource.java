@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.inventory.resource;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
+import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CancelRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateReservationRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.ReleaseRequest;
@@ -37,10 +38,12 @@ public class InventoryReservationResource {
     public Response list(@QueryParam("status") String status, @QueryParam("reference_type") String referenceType,
         @QueryParam("reference_id") UUID referenceId, @QueryParam("warehouse_id") UUID warehouseId,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        int p = InventorySupport.page(page);
+        int s = InventorySupport.size(size);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_RESERVATION_LIST_SUCCESS,
             "Reservations retrieved successfully.",
-            service.list(guard.tenantId(), status, referenceType, referenceId, warehouseId, page, size),
-            page, size, 0)).build();
+            service.list(guard.tenantId(), status, referenceType, referenceId, warehouseId, p, s),
+            p, s, service.count(guard.tenantId(), status, referenceType, referenceId, warehouseId))).build();
     }
 
     @GET

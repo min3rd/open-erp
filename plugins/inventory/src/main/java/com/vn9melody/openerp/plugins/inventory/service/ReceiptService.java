@@ -36,6 +36,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -48,6 +49,7 @@ public class ReceiptService {
     @Inject InventoryPermissionGuard guard;
     @Inject InventoryPostingService posting;
     @Inject MasterDataService masterData;
+    @Inject InventoryDtoEnricher enricher;
     @Inject
     @PersistenceUnit("pu-inventory")
     InventoryVoucherRepository vouchers;
@@ -70,19 +72,57 @@ public class ReceiptService {
     @PersistenceUnit("pu-inventory")
     SerialRepository serials;
 
+    private record Filter(String hql, Map<String, Object> params) {}
+
+    private Filter receiptFilter(UUID tenantId, String status, String voucherType, UUID warehouseId,
+                                 Instant from, Instant to) {
+        StringBuilder hql = new StringBuilder("tenantId = :tenantId and voucherType in :types");
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("tenantId", tenantId);
+        params.put("types", List.of(InventoryVoucherType.PURCHASE_IN, InventoryVoucherType.RETURN_IN,
+            InventoryVoucherType.OPENING_BALANCE, InventoryVoucherType.OTHER_IN,
+            InventoryVoucherType.STOCKTAKE_GAIN));
+        if (status != null && !status.isBlank()) {
+            hql.append(" and status = :status");
+            params.put("status", InventoryVoucherStatus.valueOf(status.trim().toUpperCase()));
+        }
+        if (voucherType != null && !voucherType.isBlank()) {
+            hql.append(" and voucherType = :voucherType");
+            params.put("voucherType", InventoryVoucherType.valueOf(voucherType.trim().toUpperCase()));
+        }
+        if (warehouseId != null) {
+            hql.append(" and (toWarehouseId = :warehouseId or fromWarehouseId = :warehouseId)");
+            params.put("warehouseId", warehouseId);
+        }
+        if (from != null) {
+            hql.append(" and postingAt >= :fromAt");
+            params.put("fromAt", from);
+        }
+        if (to != null) {
+            hql.append(" and postingAt <= :toAt");
+            params.put("toAt", to);
+        }
+        return new Filter(hql.toString(), params);
+    }
+
     public List<VoucherDto> list(UUID tenantId, String status, String voucherType, UUID warehouseId,
-                                 int page, int size) {
-        return tx.run(tenantId, () -> vouchers.find(
-                "tenantId = ?1 and (?2 is null or status = ?2) and (?3 is null or voucherType = ?3) "
-                + "and (?4 is null or toWarehouseId = ?4 or fromWarehouseId = ?4)",
-                tenantId, status == null ? null : InventoryVoucherStatus.valueOf(status.toUpperCase()),
-                voucherType == null ? null : InventoryVoucherType.valueOf(voucherType.toUpperCase()), warehouseId)
-            .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-            .map(ReceiptService::toDto).toList());
+                                 Instant from, Instant to, int page, int size) {
+        Filter filter = receiptFilter(tenantId, status, voucherType, warehouseId, from, to);
+        return tx.run(tenantId, () -> {
+            List<InventoryVoucher> rows = vouchers.find(filter.hql(), filter.params())
+                .page(InventorySupport.page(page), InventorySupport.size(size)).list();
+            return enricher.voucherDtos(tenantId, rows);
+        });
+    }
+
+    public long count(UUID tenantId, String status, String voucherType, UUID warehouseId,
+                      Instant from, Instant to) {
+        Filter filter = receiptFilter(tenantId, status, voucherType, warehouseId, from, to);
+        return tx.run(tenantId, () -> vouchers.count(filter.hql(), filter.params()));
     }
 
     public VoucherDto get(UUID tenantId, UUID id) {
-        return tx.run(tenantId, () -> toDto(require(tenantId, id)));
+        return tx.run(tenantId, () -> enricher.voucherDto(tenantId, require(tenantId, id)));
     }
 
     public VoucherDto create(UUID tenantId, UUID actorId, CreateReceiptRequest req) {
@@ -145,7 +185,7 @@ public class ReceiptService {
                     }
                 }
             }
-            return toDto(v);
+            return enricher.voucherDto(tenantId, v);
         });
     }
 
@@ -159,7 +199,7 @@ public class ReceiptService {
                         "expected_status", InventoryVoucherStatus.DRAFT.name()));
             }
             v.status = InventoryVoucherStatus.READY_TO_RECEIVE;
-            return toDto(v);
+            return enricher.voucherDto(tenantId, v);
         });
     }
 
@@ -225,7 +265,7 @@ public class ReceiptService {
                 v.postedAt = Instant.now();
                 v.postedBy = actorId;
             }
-            return toDto(v);
+            return enricher.voucherDto(tenantId, v);
         });
     }
 
@@ -279,13 +319,16 @@ public class ReceiptService {
             v.status = InventoryVoucherStatus.POSTED;
             v.postedAt = Instant.now();
             v.postedBy = req.inspectorId();
-            return toDto(v);
+            return enricher.voucherDto(tenantId, v);
         });
     }
 
     public List<VoucherLineDto> lines(UUID tenantId, UUID voucherId) {
-        return tx.run(tenantId, () -> lines.find("tenantId = ?1 and voucherId = ?2", tenantId, voucherId)
-            .list().stream().map(ReceiptService::lineDto).toList());
+        return tx.run(tenantId, () -> {
+            List<InventoryVoucherLine> rows = lines.find(
+                "tenantId = ?1 and voucherId = ?2 order by lineNo asc", tenantId, voucherId).list();
+            return enricher.lineDtos(tenantId, rows);
+        });
     }
 
     private void createBackorder(UUID tenantId, UUID actorId, InventoryVoucher parent,
@@ -380,12 +423,4 @@ public class ReceiptService {
         return l;
     }
 
-    static VoucherDto toDto(InventoryVoucher v) {
-        return new VoucherDto(v.id, v.voucherNo, v.voucherType, v.status, v.postingAt,
-            v.formVersion, v.customFieldsData);
-    }
-
-    static VoucherLineDto lineDto(InventoryVoucherLine l) {
-        return new VoucherLineDto(l.id, l.skuId, l.qty, l.baseQty, l.expectedQty, l.actualQty, l.receivedQty);
-    }
 }

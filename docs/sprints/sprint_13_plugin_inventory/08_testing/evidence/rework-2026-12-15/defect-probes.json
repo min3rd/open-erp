@@ -1,0 +1,124 @@
+{
+  "stocktakeLineSample": [
+    {
+      "id": "87e16064-14bc-4441-8fe7-eb024c26141c",
+      "sku_id": "1d6bcd6c-08a0-4f7c-8e0d-2db89be1c31d",
+      "system_qty": 20,
+      "counted_qty": 0,
+      "variance_qty": -20
+    },
+    {
+      "id": "9b6b22f3-c75e-47bd-ad84-195b83d1ef51",
+      "sku_id": "f81c6d8f-2850-4601-8771-7cec5292a48b",
+      "system_qty": 5,
+      "counted_qty": 0,
+      "variance_qty": -5
+    }
+  ],
+  "agingApiSample": {
+    "items": [
+      {
+        "sku_id": "69493a63-1926-4aa5-a684-32ec1ce3f50b",
+        "lot_id": "83b78d16-5548-4907-ae4c-35bfa780b542",
+        "on_hand_qty": 501,
+        "bucket": "0_30"
+      },
+      {
+        "sku_id": "1d6bcd6c-08a0-4f7c-8e0d-2db89be1c31d",
+        "on_hand_qty": 501,
+        "bucket": "NO_EXPIRY"
+      },
+      {
+        "sku_id": "69493a63-1926-4aa5-a684-32ec1ce3f50b",
+        "lot_id": "c5602407-6069-4225-b6d7-dbb24cf3ca36",
+        "on_hand_qty": 501,
+        "bucket": "OVER_90"
+      }
+    ],
+    "page": 0,
+    "size": 3,
+    "total_items": 6,
+    "total_pages": 2
+  },
+  "xntNoDatesError": {
+    "status": 400,
+    "code": "INV_VALIDATION_REQUIRED",
+    "errors": [
+      {
+        "field": "from",
+        "code": "INV_DATE_RANGE_INVALID",
+        "params": {}
+      }
+    ],
+    "message": "Inventory request validation failed"
+  },
+  "stockCardWithoutSkuId": {
+    "status": 200,
+    "code": "INV_STOCK_CARD_SUCCESS",
+    "total_items": 0,
+    "items": 0
+  },
+  "stockCardWithSkuId": {
+    "total_items": 8,
+    "items": 8
+  },
+  "filterStatusOptions": {
+    "note": "Từ inventory-screen-configs.ts: voucherStatusOptions/DRAFT/IN_QC/IN_TRANSIT/POSTED/REVERSED; stocktake options COUNTING/REVIEWING/POSTED; thiếu READY_TO_RECEIVE, READY_TO_DISPATCH, DRAFT(stocktake)"
+  },
+  "auditPatchSku": {
+    "skuId": "f229196c-f0b1-4c36-b59b-fc84bb02f1bb",
+    "patchInactive": {
+      "status": 200,
+      "code": "INV_SKU_STATUS_UPDATED",
+      "dataStatus": "INACTIVE"
+    },
+    "patchActive": {
+      "status": 200,
+      "code": "INV_SKU_STATUS_UPDATED",
+      "dataStatus": "ACTIVE"
+    },
+    "auditSkuBefore": 4,
+    "auditSkuAfterPatch": 4,
+    "auditDeltaFromPatch": 0,
+    "putUpdate": {
+      "status": 200,
+      "code": "INV_SKU_UPDATED"
+    },
+    "auditSkuAfterPut": 5,
+    "auditDeltaFromPut": 1,
+    "latestSkuAudit": {
+      "id": 9,
+      "entity_type": "SKU",
+      "entity_id": "f229196c-f0b1-4c36-b59b-fc84bb02f1bb",
+      "action": "UPDATE",
+      "before_data": "Sản phẩm QA 002 - cập nhật QA|5.000000|null|0.000000",
+      "after_data": "Sản phẩm QA 002 - cập nhật QA|5.000000|null|0.000000",
+      "actor_id": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+      "event_id": "9",
+      "actor": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+      "created_at": "2026-12-15T17:43:13.379261Z",
+      "lineage": "SKU:f229196c-f0b1-4c36-b59b-fc84bb02f1bb:UPDATE"
+    }
+  },
+  "limitations": {
+    "stockQParam": {
+      "base": 6,
+      "withQ": 6,
+      "filterEffective": false
+    },
+    "stockViewGrouping": {
+      "baseRows": 6,
+      "byLotRows": 6,
+      "bySerialRows": 6,
+      "grouped": false
+    },
+    "stockCardWithoutSkuId": {
+      "total_items": 0,
+      "items": 0,
+      "code": "INV_STOCK_CARD_SUCCESS"
+    },
+    "branchNameCategoryName": "branch_name (Warehouse) and category_name (SKU) omitted by backend (no Sprint 13 source)",
+    "exportUi": "UI only toggles format param and shows toast; binary download not wired (verified via API)",
+    "createIssueAction": "context create_issue disabled with i18n reason"
+  }
+}

@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.inventory.resource;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
+import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CountRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.CreateStocktakeRequest;
 import com.vn9melody.openerp.plugins.inventory.service.InventoryPermissionGuard;
@@ -35,9 +36,12 @@ public class InventoryStocktakeResource {
     @RequirePermission("inventory:voucher:read")
     public Response list(@QueryParam("status") String status, @QueryParam("warehouse_id") UUID warehouseId,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        int p = InventorySupport.page(page);
+        int s = InventorySupport.size(size);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_STOCKTAKE_LIST_SUCCESS,
             "Stocktakes retrieved successfully.",
-            service.list(guard.tenantId(), status, warehouseId, page, size), page, size, 0)).build();
+            service.list(guard.tenantId(), status, warehouseId, p, s),
+            p, s, service.count(guard.tenantId(), status, warehouseId))).build();
     }
 
     @POST
@@ -61,9 +65,12 @@ public class InventoryStocktakeResource {
     @RequirePermission("inventory:stocktake:manage")
     public Response lines(@PathParam("id") UUID id,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        int p = InventorySupport.page(page);
+        int s = InventorySupport.size(size);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_STOCKTAKE_LINES_SUCCESS,
             "Stocktake lines retrieved successfully.",
-            service.lines(guard.tenantId(), id, page, size), page, size, 0)).build();
+            service.lines(guard.tenantId(), id, p, s),
+            p, s, service.countLines(guard.tenantId(), id))).build();
     }
 
     @POST

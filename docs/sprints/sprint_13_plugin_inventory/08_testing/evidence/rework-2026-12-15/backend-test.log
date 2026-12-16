@@ -1,0 +1,55 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------< com.vn9melody.openerp.plugins:plugin-inventory >-----------
+[INFO] Building Open-ERP Inventory Plugin 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ plugin-inventory ---
+[INFO] Copying 17 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code (default) @ plugin-inventory ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ plugin-inventory ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jandex:3.2.0:jandex (plugin-lib-index) @ plugin-inventory ---
+[INFO] Saving Jandex index: D:\Projects\open-erp\plugins\inventory\target\classes\META-INF\jandex.idx
+[INFO] 
+[INFO] --- quarkus:3.15.1:generate-code-tests (default) @ plugin-inventory ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ plugin-inventory ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ plugin-inventory ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ plugin-inventory ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+2026-12-16T01:17:45.378782800Z main ERROR Log4j2 could not find a logging implementation. Please add log4j-core to the classpath. Using SimpleLogger to log to the console...
+[INFO] Running com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest
+ERROR SqlExceptionHelper Plugin schema routing requires an active JTA transaction
+Dec 16, 2026 8:18:08 AM org.jboss.logmanager.JBossLoggerFinder getLogger
+ERROR: The LogManager accessed before the "java.util.logging.manager" system property was set to "org.jboss.logmanager.LogManager". Results may be unexpected.
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 40.03 s -- in com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest
+[INFO] Running com.vn9melody.openerp.plugins.inventory.InventoryRealDbIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.61 s -- in com.vn9melody.openerp.plugins.inventory.InventoryRealDbIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugins.inventory.InventoryReworkIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.10 s -- in com.vn9melody.openerp.plugins.inventory.InventoryReworkIntegrationTest
+[INFO] Running com.vn9melody.openerp.plugins.inventory.InventoryContractTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.218 s -- in com.vn9melody.openerp.plugins.inventory.InventoryContractTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:28 min
+[INFO] Finished at: 2026-12-16T08:19:02+07:00
+[INFO] ------------------------------------------------------------------------

@@ -62,6 +62,7 @@ public class MasterDataService {
     @Inject InventoryTx tx;
     @Inject InventoryPermissionGuard guard;
     @Inject InventoryAuditTrail audit;
+    @Inject InventoryDtoEnricher enricher;
     @Inject
     @PersistenceUnit("pu-inventory")
     WarehouseRepository warehouses;
@@ -97,7 +98,7 @@ public class MasterDataService {
                 + "and (?4 is null or isActive = ?4) and (?5 is null or branchId = ?5)",
                 tenantId, q, q == null ? null : "%" + q.toUpperCase() + "%", active, branchId)
             .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-            .map(MasterDataService::warehouseDto).toList());
+            .map(enricher::warehouseDto).toList());
     }
 
     public long countWarehouses(UUID tenantId, String q, Boolean active, UUID branchId) {
@@ -108,7 +109,7 @@ public class MasterDataService {
     }
 
     public WarehouseDto getWarehouse(UUID tenantId, UUID id) {
-        return tx.run(tenantId, () -> warehouseDto(guard.requireWarehouse(tenantId, id)));
+        return tx.run(tenantId, () -> enricher.warehouseDto(guard.requireWarehouse(tenantId, id)));
     }
 
     public WarehouseDto createWarehouse(UUID tenantId, UUID actorId, CreateWarehouseRequest req) {
@@ -145,7 +146,7 @@ public class MasterDataService {
             if (wh.binMode == InventoryBinMode.NONE) {
                 createDefaultBin(tenantId, wh);
             }
-            return warehouseDto(wh);
+            return enricher.warehouseDto(wh);
         });
     }
 
@@ -164,7 +165,7 @@ public class MasterDataService {
             audit.record(tenantId, guard.actorId(), "WAREHOUSE", id, InventoryAuditEvent.UPDATE,
                 before, wh.name + "|" + wh.branchId + "|" + wh.requireQc + "|" + wh.allowNegativeStock,
                 req.formVersion());
-            return warehouseDto(wh);
+            return enricher.warehouseDto(wh);
         });
     }
 
@@ -184,7 +185,7 @@ public class MasterDataService {
                 String.valueOf(!active), String.valueOf(active), "warehouse status change");
             wh.isActive = active;
             wh.updatedAt = Instant.now();
-            return warehouseDto(wh);
+            return enricher.warehouseDto(wh);
         });
     }
 
@@ -244,7 +245,14 @@ public class MasterDataService {
                 + "and (?4 is null or rackId = ?4) and (?5 is null or isFrozen = ?5)",
                 tenantId, warehouseId, zoneId, rackId, frozen)
             .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-            .map(MasterDataService::binDto).toList());
+            .map(enricher::binDto).toList());
+    }
+
+    public long countBins(UUID tenantId, UUID warehouseId, UUID zoneId, UUID rackId, Boolean frozen) {
+        return tx.run(tenantId, () -> bins.count(
+            "tenantId = ?1 and warehouseId = ?2 and (?3 is null or zoneId = ?3) "
+            + "and (?4 is null or rackId = ?4) and (?5 is null or isFrozen = ?5)",
+            tenantId, warehouseId, zoneId, rackId, frozen));
     }
 
     public BinDto createBin(UUID tenantId, UUID warehouseId, CreateBinRequest req) {
@@ -267,7 +275,7 @@ public class MasterDataService {
             bin.isDefault = false;
             bin.createdAt = Instant.now();
             bins.persist(bin);
-            return binDto(bin);
+            return enricher.binDto(bin);
         });
     }
 
@@ -279,20 +287,22 @@ public class MasterDataService {
                     Map.of(InventoryResponseKey.BIN_ID.getKey(), String.valueOf(binId)));
             }
             bin.isFrozen = frozen;
-            return binDto(bin);
+            return enricher.binDto(bin);
         });
     }
 
     public List<SkuDto> listSkus(UUID tenantId, UUID categoryId, String trackingMode, String q,
                                  int page, int size) {
-        return tx.run(tenantId, () -> skus.find(
+        return tx.run(tenantId, () -> {
+            var rows = skus.find(
                 "tenantId = ?1 and (?2 is null or categoryId = ?2) "
                 + "and (?3 is null or trackingMode = ?3) and (?4 is null or upper(skuCode) like ?4)",
                 tenantId, categoryId,
                 trackingMode == null ? null : InventoryTrackingMode.valueOf(trackingMode.toUpperCase()),
                 q == null ? null : "%" + q.toUpperCase() + "%")
-            .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
-            .map(MasterDataService::skuDto).toList());
+                .page(InventorySupport.page(page), InventorySupport.size(size)).list();
+            return enricher.skuDtos(tenantId, rows);
+        });
     }
 
     public long countSkus(UUID tenantId, UUID categoryId, String trackingMode, String q) {
@@ -305,7 +315,7 @@ public class MasterDataService {
     }
 
     public SkuDto getSku(UUID tenantId, UUID id) {
-        return tx.run(tenantId, () -> skuDto(requireSku(tenantId, id)));
+        return tx.run(tenantId, () -> enricher.skuDto(tenantId, requireSku(tenantId, id)));
     }
 
     public SkuDto createSku(UUID tenantId, UUID actorId, CreateSkuRequest req) {
@@ -346,7 +356,7 @@ public class MasterDataService {
             for (SkuUomRequest u : req.uoms()) {
                 persistUom(tenantId, sku, u);
             }
-            return skuDto(sku);
+            return enricher.skuDto(tenantId, sku);
         });
     }
 
@@ -366,7 +376,7 @@ public class MasterDataService {
             audit.record(tenantId, guard.actorId(), "SKU", id, InventoryAuditEvent.UPDATE,
                 before, sku.name + "|" + sku.minQty + "|" + sku.maxQty + "|" + sku.safetyStock,
                 req.formVersion());
-            return skuDto(sku);
+            return enricher.skuDto(tenantId, sku);
         });
     }
 
@@ -377,9 +387,16 @@ public class MasterDataService {
                 throw InventorySupport.conflict(InventoryErrorCode.INV_SKU_HAS_STOCK,
                     Map.of(InventoryResponseKey.SKU_ID.getKey(), id.toString()));
             }
+            boolean before = sku.isActive;
             sku.isActive = active;
             sku.updatedAt = Instant.now();
-            return skuDto(sku);
+            // DEF-RW-08: a policy change is an auditable event, not just an UPDATE.
+            audit.record(tenantId, guard.actorId(), "SKU", id,
+                com.vn9melody.openerp.plugins.inventory.api.InventoryAuditEvent.STATUS_CHANGE,
+                java.util.Map.of("status", before ? "ACTIVE" : "INACTIVE"),
+                java.util.Map.of("status", active ? "ACTIVE" : "INACTIVE"),
+                "SKU status change");
+            return enricher.skuDto(tenantId, sku);
         });
     }
 
@@ -417,6 +434,12 @@ public class MasterDataService {
             .map(MasterDataService::lotDto).toList());
     }
 
+    public long countLots(UUID tenantId, UUID skuId, String qcStatus) {
+        return tx.run(tenantId, () -> lots.count(
+            "tenantId = ?1 and (?2 is null or skuId = ?2) and (?3 is null or qcStatus = ?3)",
+            tenantId, skuId, qcStatus == null ? null : InventoryLotQcStatus.valueOf(qcStatus.toUpperCase())));
+    }
+
     public LotDto qcHoldLot(UUID tenantId, UUID lotId, LotQcHoldRequest req) {
         return tx.run(tenantId, () -> {
             var lot = lots.findById(lotId);
@@ -442,6 +465,14 @@ public class MasterDataService {
                 status == null ? null : InventorySerialStatus.valueOf(status.toUpperCase()), serialNo)
             .page(InventorySupport.page(page), InventorySupport.size(size)).list().stream()
             .map(MasterDataService::serialDto).toList());
+    }
+
+    public long countSerials(UUID tenantId, UUID skuId, String status, String serialNo) {
+        return tx.run(tenantId, () -> serials.count(
+            "tenantId = ?1 and (?2 is null or skuId = ?2) and (?3 is null or status = ?3) "
+            + "and (?4 is null or serialNo = ?4)",
+            tenantId, skuId,
+            status == null ? null : InventorySerialStatus.valueOf(status.toUpperCase()), serialNo));
     }
 
     public Sku requireSkuEntity(UUID tenantId, UUID skuId) {
@@ -489,26 +520,12 @@ public class MasterDataService {
         bins.persist(bin);
     }
 
-    static WarehouseDto warehouseDto(Warehouse w) {
-        return new WarehouseDto(w.id, w.branchId, w.code, w.name, w.warehouseType, w.binMode,
-            w.isActive, w.allowNegativeStock, w.requireQc, w.formVersion, w.customFieldsData);
-    }
-
     static ZoneDto zoneDto(WarehouseZone z) {
         return new ZoneDto(z.id, z.code, z.name, z.sortOrder);
     }
 
     static RackDto rackDto(WarehouseRack r) {
         return new RackDto(r.id, r.zoneId, r.code, r.name);
-    }
-
-    static BinDto binDto(WarehouseBin b) {
-        return new BinDto(b.id, b.warehouseId, b.code, b.isFrozen, b.isDefault);
-    }
-
-    static SkuDto skuDto(Sku s) {
-        return new SkuDto(s.id, s.skuCode, s.name, s.trackingMode, s.baseUomId, s.minQty, s.maxQty,
-            s.safetyStock, s.isActive, s.formVersion, s.customFieldsData);
     }
 
     static SkuUomDto uomDto(SkuUom u) {

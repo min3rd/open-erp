@@ -4855,5 +4855,6 @@
   "MIGRATION_REQUIRED": "Cần chạy migration trước khi khởi động.",
   "MIGRATION_DB_AHEAD_OF_APP": "CSDL mới hơn phiên bản ứng dụng.",
   "MIGRATION_BASELINE_UNTRUSTED": "Baseline migration không đáng tin cậy.",
-  "MIGRATION_FAILED": "Migration thất bại."
+  "MIGRATION_FAILED": "Migration thất bại.",
+  "PLUGIN_INVENTORY_TITLE": "Quản lý kho"
 }

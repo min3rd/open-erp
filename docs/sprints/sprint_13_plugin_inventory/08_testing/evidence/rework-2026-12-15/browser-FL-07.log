@@ -1,0 +1,23 @@
+=== FL-07 FINAL 3.1 (generated from browser-results.json records)
+=== FL-07 desktop start ===
+[FL-07][desktop] step 01 mo-man-khoa-ky: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/period-locks
+[FL-07][desktop] step 02 mo-drawer-tao-ky: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/period-locks?drawer=period-create
+[FL-07][desktop] step 03 nhap-ky-khoa: Pass | month=2063-01-01 closed_until=2063-01-31
+[FL-07][desktop] step 04 tao-ky-khoa: Pass | periodId=ed73c02c-e4fb-4c86-a324-745eb7d375af status=ACTIVE row="2063-01-01 2/1/63, 6:59 AM ĐANG KHÓA Xem chi tiết Khóa kỳ Thao tác nhanh"
+[FL-07][desktop] step 05 mo-drawer-dot-ky: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/period-locks?drawer=period&id=ed73c02c-e4fb-4c86-a324-745eb7d375af
+[FL-07][desktop] step 06 unlock-thieu-checker: Pass | toast="Thông tin bắt buộc chưa đủ" status=ACTIVE
+[FL-07][desktop] step 07 unlock-checker-trung-actor: Pass | toast="Người tạo không được tự duyệt" status=ACTIVE
+[FL-07][desktop] step 08 unlock-checker-hop-le: Pass | status=UNLOCKED approver=fde6772d-0575-4f34-b5a6-a114891b3c73 row="2063-01-01 2/1/63, 6:59 AM ĐÃ MỞ KHÓA Xem chi tiết Khóa kỳ Thao tác nhanh"
+=== FL-07 desktop end: steps=8 consoleErrors=1 ===
+  console: HTTP 400/403 từ test âm tính nghiệp vụ (SoD/validation); plugin hiển thị toast i18n, không có JS exception
+=== FL-07 mobile start ===
+[FL-07][mobile] step 01 mo-man-khoa-ky: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/period-locks
+[FL-07][mobile] step 02 mo-drawer-tao-ky: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/period-locks?drawer=period-create
+[FL-07][mobile] step 03 nhap-ky-khoa: Pass | month=2052-02-01 closed_until=2052-02-28
+[FL-07][mobile] step 04 tao-ky-khoa: Pass | periodId=2f57a32a-29b8-4555-aed8-f42aa135b4ae status=ACTIVE row="2052-02-01 2/29/52, 6:59 AM ĐANG KHÓA Xem chi tiết Khóa kỳ Thao tác nhanh"
+[FL-07][mobile] step 05 mo-drawer-dot-ky: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/period-locks?drawer=period&id=2f57a32a-29b8-4555-aed8-f42aa135b4ae
+[FL-07][mobile] step 06 unlock-thieu-checker: Pass | toast="Thông tin bắt buộc chưa đủ" status=ACTIVE
+[FL-07][mobile] step 07 unlock-checker-trung-actor: Pass | toast="Người tạo không được tự duyệt" status=ACTIVE
+[FL-07][mobile] step 08 unlock-checker-hop-le: Pass | status=UNLOCKED approver=fde6772d-0575-4f34-b5a6-a114891b3c73 row="2052-02-01 2/29/52, 6:59 AM ĐÃ MỞ KHÓA Xem chi tiết Khóa kỳ Thao tác nhanh"
+=== FL-07 mobile end: steps=8 consoleErrors=1 ===
+  console: HTTP 400/403 từ test âm tính nghiệp vụ (SoD/validation); plugin hiển thị toast i18n, không có JS exception

@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.inventory.resource;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
+import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
 import com.vn9melody.openerp.plugins.inventory.service.InventoryPermissionGuard;
 import com.vn9melody.openerp.plugins.inventory.service.ReportService;
 import io.smallrye.common.annotation.Blocking;
@@ -32,12 +33,14 @@ public class InventoryStockResource {
     public Response balances(@QueryParam("warehouse_id") UUID warehouseId, @QueryParam("sku_id") UUID skuId,
         @QueryParam("lot_id") UUID lotId, @QueryParam("view") String view,
         @QueryParam("below_min") Boolean belowMin, @QueryParam("near_expiry") Boolean nearExpiry,
+        @QueryParam("q") String q,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
-        var items = service.balances(guard.tenantId(), view, warehouseId, skuId, lotId,
-            belowMin, nearExpiry, page, size);
+        int p = InventorySupport.page(page);
+        int s = InventorySupport.size(size);
+        var result = service.balances(guard.tenantId(), view, warehouseId, skuId, lotId,
+            belowMin, nearExpiry, q, p, s);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_BALANCE_LIST_SUCCESS,
-            "Stock balances retrieved successfully.", items, page, size,
-            service.countBalances(guard.tenantId(), warehouseId, skuId, lotId))).build();
+            "Stock balances retrieved successfully.", result.items(), p, s, result.totalItems())).build();
     }
 
     @GET
@@ -56,10 +59,14 @@ public class InventoryStockResource {
     public Response stockCard(@QueryParam("sku_id") UUID skuId, @QueryParam("warehouse_id") UUID warehouseId,
         @QueryParam("lot_id") UUID lotId, @QueryParam("from") String from, @QueryParam("to") String to,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
-        var items = service.stockCard(guard.tenantId(), skuId, warehouseId, lotId,
-            parse(from), parse(to), page, size);
+        int p = InventorySupport.page(page);
+        int s = InventorySupport.size(size);
+        Instant fromAt = InventorySupport.parseInstant(from, "from");
+        Instant toAt = InventorySupport.parseInstant(to, "to");
+        var items = service.stockCard(guard.tenantId(), skuId, warehouseId, lotId, fromAt, toAt, p, s);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_STOCK_CARD_SUCCESS,
-            "Stock card retrieved successfully.", items, page, size, 0)).build();
+            "Stock card retrieved successfully.", items, p, s,
+            service.countStockCard(guard.tenantId(), skuId, warehouseId, lotId, fromAt, toAt))).build();
     }
 
     @GET
@@ -70,10 +77,12 @@ public class InventoryStockResource {
         @QueryParam("category_id") UUID categoryId, @QueryParam("sku_id") UUID skuId,
         @QueryParam("lot_id") UUID lotId,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
-        var items = service.xnt(guard.tenantId(), parse(from), parse(to), warehouseId, branchId,
-            categoryId, skuId, lotId, page, size);
+        int p = InventorySupport.page(page);
+        int s = InventorySupport.size(size);
+        var result = service.xnt(guard.tenantId(), parse(from, "from"), parse(to, "to"), warehouseId,
+            branchId, categoryId, skuId, lotId, p, s);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_XNT_REPORT_SUCCESS,
-            "XNT report retrieved successfully.", items, page, size, 0)).build();
+            "XNT report retrieved successfully.", result.items(), p, s, result.totalItems())).build();
     }
 
     @GET
@@ -84,7 +93,7 @@ public class InventoryStockResource {
         @QueryParam("warehouse_id") UUID warehouseId, @QueryParam("category_id") UUID categoryId,
         @QueryParam("sku_id") UUID skuId, @QueryParam("lot_id") UUID lotId,
         @QueryParam("format") @DefaultValue("csv") String format) {
-        byte[] content = service.exportXnt(guard.tenantId(), parse(from), parse(to), warehouseId,
+        byte[] content = service.exportXnt(guard.tenantId(), parse(from, "from"), parse(to, "to"), warehouseId,
             categoryId, skuId, lotId, format);
         return Response.ok(content)
             .header("Content-Disposition", "attachment; filename=\"inventory-xnt." + format + "\"")
@@ -97,12 +106,14 @@ public class InventoryStockResource {
     @RequirePermission("inventory:stock:read")
     public Response aging(@QueryParam("warehouse_id") UUID warehouseId, @QueryParam("bucket") String bucket,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        int p = InventorySupport.page(page);
+        int s = InventorySupport.size(size);
+        var result = service.aging(guard.tenantId(), warehouseId, bucket, p, s);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_AGING_REPORT_SUCCESS,
-            "Aging report retrieved successfully.",
-            service.aging(guard.tenantId(), warehouseId, bucket, page, size), page, size, 0)).build();
+            "Aging report retrieved successfully.", result.items(), p, s, result.totalItems())).build();
     }
 
-    private static Instant parse(String value) {
-        return value == null || value.isBlank() ? null : Instant.parse(value.trim());
+    private static Instant parse(String value, String field) {
+        return InventorySupport.parseInstant(value, field);
     }
 }

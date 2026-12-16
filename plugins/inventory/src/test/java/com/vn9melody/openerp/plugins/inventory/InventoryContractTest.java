@@ -70,11 +70,30 @@ class InventoryContractTest {
     }
 
     private static Map<String, Object> read(String name) throws Exception {
-        java.nio.file.Path path = java.nio.file.Path.of("src", "main", "resources",
-            "META-INF", "resources", "i18n", name);
-        if (!java.nio.file.Files.exists(path)) {
-            path = java.nio.file.Path.of("plugins", "inventory", "src", "main", "resources",
-                "META-INF", "resources", "i18n", name);
+        // Surefire's working directory differs between the module and reactor runs.
+        java.nio.file.Path dir = java.nio.file.Path.of("").toAbsolutePath();
+        java.nio.file.Path path = null;
+        for (int up = 0; up < 4 && path == null; up++) {
+            java.nio.file.Path candidate = dir.resolve("src/main/resources/META-INF/resources/i18n").resolve(name);
+            if (java.nio.file.Files.exists(candidate)) {
+                path = candidate;
+            } else {
+                dir = dir.getParent();
+            }
+        }
+        java.nio.file.Path pluginDir = java.nio.file.Path.of("").toAbsolutePath();
+        if (path == null) {
+            for (int up = 0; up < 4 && path == null; up++) {
+                java.nio.file.Path candidate = pluginDir.resolve("plugins/inventory/src/main/resources/META-INF/resources/i18n").resolve(name);
+                if (java.nio.file.Files.exists(candidate)) {
+                    path = candidate;
+                } else {
+                    pluginDir = pluginDir.getParent();
+                }
+            }
+        }
+        if (path == null) {
+            throw new IllegalStateException("i18n file not found: " + name);
         }
         return new ObjectMapper().readValue(java.nio.file.Files.readString(path, StandardCharsets.UTF_8), Map.class);
     }

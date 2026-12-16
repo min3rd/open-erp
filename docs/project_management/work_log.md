@@ -1667,3 +1667,18 @@ Tài liệu này ghi nhận lại toàn bộ tiến độ thực hiện từng c
   - Kiểm chứng: `mvn -f plugins/pom.xml -pl inventory test` **21/0/0**; browser desktop 1440×1000 + mobile 390×844, 0 `console.error`, `overflow=0`, 44 stable ID; `TR-S13-001` 2.1 một TR duy nhất kèm 2 ảnh nghiệm thu.
   - `REV-S13-001` 1.0 **CLOSED 2026-12-15**; P1/C1–C3 và Not Run chuyển backlog có owner/đích.
 - **Kết luận**: 0 Critical/High mở; PM không tự ký QA/khách hàng; commit+push branch, PR #174; không tự merge.
+
+## 2026-12-15 — SPRINT 13: MỞ LẠI THEO YÊU CẦU CHỦ DỰ ÁN (REWORK UI/I18N + QA TOÀN LUỒNG CÓ ẢNH TỪNG BƯỚC)
+- **Người thực hiện**: `sdlc-pm` (điều phối), `sdlc-architect` (DES-UI 0.2), `sdlc-developer`, `sdlc-qa`.
+- **Nguồn**: yêu cầu trực tiếp người dùng/Chủ dự án 2026-12-15: Sprint 13 chưa đạt; giao diện chưa đồng nhất với các sprint khác; tiếng Việt không có dấu; yêu cầu làm lại kỹ, TR đủ tất cả luồng và ảnh từng bước test.
+- **Chẩn đoán baseline (`e1b88749` + working tree)**: `plugins/inventory/web/src/i18n/vi.json` 316/320 giá trị ASCII mất dấu; resource backend 316/321 ASCII; UI dùng control native thay vì `app-sharp-*`, render trùng `inventory-topbar`/language switcher với Core, `.inventory-embed` override 40px toàn cục làm phình checkbox/toolbar; footer/sidebar hiển thị `{count}`/`{total}` và `inventory.section.title` thô; `TR-S13-001` 2.1 chỉ nhúng 2 ảnh rỗng dữ liệu, thiếu ảnh bước cho các luồng; QA DB chưa seed dữ liệu nghiệp vụ.
+- **PM ghi nhận**: cập nhật `00_READING_GUIDE.md` 1.2 (REOPENED, reserve ID, §7 yêu cầu làm lại); tạo `BUG-348/349/350/351`, `REFACTOR-12`, `TASK-664`; cập nhật task board/work log/changelog. Scope/AC `CONF-S13-001` 1.0 giữ nguyên; yêu cầu Chủ dự án là tiêu chí nghiệm thu bổ sung cho AC-18/19/20.
+- **Trạng thái**: `REV-S13-001` 1.0 chỉ còn lịch sử; Sprint 13 reopened, chờ DES-UI 0.2 → Developer rework → QA full-flow per-step screenshots → PM `REV-S13-002`; không commit/push.
+
+## 2026-12-16 — SPRINT 13: REWORK PASS — QA TR 3.1, PM DOD GATE PASS (REV-S13-002)
+- **Người thực hiện**: `sdlc-pm` (phiên chính, Self-reviewed do agent nền lỗi 429), `sdlc-architect` (DES-UI/DES-API 0.4), `sdlc-developer`, `sdlc-qa` (script QA thật).
+- **Nguồn**: Chủ dự án yêu cầu làm lại 2026-12-15 (UI không đồng nhất, tiếng Việt mất dấu, TR thiếu ảnh từng bước mọi luồng); scope/AC `CONF-S13-001` 1.0 giữ nguyên.
+- **Sửa 9 defect QA tìm thấy ở TR 3.0** (DEF-RW-01..09 → PM cấp `BUG-356..364`): drawer master-data read-only; Pick/Ghi sổ xuất kho tách bạch; aging columns + `sku_code`/`lot_no` enrichment; `sku_id` context menu; `q` stock filter trước phân trang; full enum status options; chặn gọi XNT thiếu from/to; audit PATCH SKU status; `sku_code` dòng kiểm kê. i18n vi/en 334/334 key, 0 ASCII-loss/emoji.
+- **Kiểm chứng thật**: backend JUnit/RestAssured `25/0/0` trên PostgreSQL/Redis thật; API check `0 failure` (q 6→2, deltaPatch=2); seed nghiệp vụ mới cho mỗi lần chạy; browser Dual-Mode `12/12 flow`, `196/196 bước Pass`, `196 ảnh` (98 desktop + 98 mobile) nhúng trong **một TR duy nhất**; i18n/static 0 lỗi; check-docs 0 error.
+- **Tài liệu**: `TR-S13-001` cập nhật tại chỗ 3.0 → **3.1 Pass**; `DES-UI/DES-API` 0.4; `READ-S13-001` 1.3; item BUG-348..355/BUG-356..364/REFACTOR-12/TASK-664 Done/Resolved; `REV-S13-002` 1.0 **PASS — DoD đạt cho phạm vi rework**, nghiệm thu Chủ dự án Pending.
+- **Không** commit/push, không tự merge, không tự ký khách hàng; P1/carry-over giữ Not Run có owner/đích.

@@ -1,20 +1,32 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import {
   BadgeComponent,
   ColorVariant,
+  ContextMenuService,
   ContextMenuItem,
   I18nService,
   IconComponent,
   IconName,
   PaginationComponent,
+  SelectOption,
+  SharpButtonComponent,
+  SharpInputComponent,
+  SharpSelectComponent,
+  SharpToggleComponent,
+  TabItem,
+  TabStripComponent,
   TableColumn,
   TableColumnsComponent,
   TableComponent,
   TranslatePipe,
 } from '@shared';
-import { InventoryColumn, InventoryScreenConfig } from '../core/inventory-screen-configs';
+import {
+  InventoryActionDef,
+  InventoryColumn,
+  InventoryFilter,
+  InventoryScreenConfig,
+} from '../core/inventory-screen-configs';
 import { enumKey, formatDate, formatQty, statusVariant } from '../core/inventory-display.util';
 
 export interface InventoryFilterChange {
@@ -28,21 +40,25 @@ function slug(value: string): string {
 }
 
 /**
- * One shared data view for every inventory screen: compact toolbar, sticky
- * header/footer table (only tbody scrolls), column chooser (hide/reorder),
- * context-menu resolver, pagination and route-bound filter/tab controls.
+ * One shared data view for every inventory screen: compact header, shared
+ * filter controls, route-backed tabs, sticky header/footer table (only tbody
+ * scrolls), column chooser (hide/reorder), context menu, and pagination.
  */
 @Component({
   selector: 'app-inventory-data-view',
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     TableComponent,
     TableColumnsComponent,
     PaginationComponent,
     BadgeComponent,
     IconComponent,
+    SharpButtonComponent,
+    SharpInputComponent,
+    SharpSelectComponent,
+    SharpToggleComponent,
+    TabStripComponent,
     TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +66,7 @@ function slug(value: string): string {
 })
 export class InventoryDataViewComponent {
   private i18n = inject(I18nService);
+  private contextMenu = inject(ContextMenuService);
 
   readonly hostId = input.required<string>();
   readonly tableId = input.required<string>();
@@ -70,6 +87,8 @@ export class InventoryDataViewComponent {
   readonly columnOrder = input<string[]>([]);
   readonly hiddenColumns = input<string[]>([]);
   readonly contextMenuResolver = input<((row: any, index: number) => ContextMenuItem[]) | null>(null);
+  /** Period drawer reuses the toolbar action ids for its submit buttons; hide the toolbar copies while open. */
+  readonly hideActions = input(false);
 
   readonly filterChange = output<InventoryFilterChange>();
   readonly sortChange = output<{ field: string; direction: 'asc' | 'desc' }>();
@@ -83,8 +102,10 @@ export class InventoryDataViewComponent {
   readonly viewChange = output<string>();
   readonly refresh = output<void>();
 
-  readonly Icon = IconName;
-  readonly pageSizeSelectId = '';
+  readonly tabItems = computed<TabItem[]>(() =>
+    (this.config().tabs ?? []).map((tab) => ({ id: tab.value || tab.key, labelKey: tab.labelKey })),
+  );
+  readonly activeTabId = computed(() => this.activeView() || this.tabItems()[0]?.id || '');
 
   filterValue(key: string): string {
     return this.filterValues()[key] ?? '';
@@ -92,6 +113,10 @@ export class InventoryDataViewComponent {
 
   isChecked(key: string): boolean {
     return this.filterValue(key) === 'true';
+  }
+
+  optionsFor(filter: InventoryFilter): SelectOption[] {
+    return (filter.options ?? []).map((option) => ({ value: option.value, labelKey: option.labelKey }));
   }
 
   onTextInput(key: string, value: string): void {
@@ -134,25 +159,33 @@ export class InventoryDataViewComponent {
     return statusVariant(row?.[column.key]);
   }
 
-  rowElementId(row: any, index: number): string {
+  /** Business-key slug shared by row/cell/action IDs (no index when a key exists). */
+  rowKey(row: any, index: number): string {
     const idKey = this.config().rowIdKey;
     const direct = row?.[idKey];
     const composite = direct ?? `${row?.['warehouse_id'] ?? ''}-${row?.['sku_id'] ?? ''}`;
-    return `${this.tableId()}-row-${slug(String(composite || `empty-${index}`))}`;
+    const key = String(composite ?? '');
+    return key && key !== '-' ? slug(key) : `unknown-${index}`;
   }
 
-  rowActionId(row: any, suffix: string): string {
-    const direct = row?.[this.config().rowIdKey];
-    const key = direct ?? `${row?.['warehouse_id'] ?? ''}-${row?.['sku_id'] ?? ''}`;
-    return `${this.hostId()}-row-${suffix}-${slug(String(key || 'unknown'))}`;
+  rowElementId(row: any, index: number): string {
+    return `${this.tableId()}-row-${this.rowKey(row, index)}`;
   }
 
-  columnOptionId(key: string, role: string): string {
-    return `${this.hostId()}-columns-${key}-${role}`;
+  cellId(row: any, index: number, columnKey: string): string {
+    return `${this.tableId()}-cell-${columnKey}-${this.rowKey(row, index)}`;
+  }
+
+  badgeId(row: any, index: number, columnKey: string): string {
+    return `${this.tableId()}-badge-${columnKey}-${this.rowKey(row, index)}`;
+  }
+
+  rowActionId(row: any, index: number, suffix: string): string {
+    return `${this.hostId()}-row-${suffix}-${this.rowKey(row, index)}`;
   }
 
   tableColumns(): TableColumn[] {
-    return [...this.columns(), { key: 'actions', labelKey: 'COMMON_ACTIONS', align: 'right', width: '5rem' }];
+    return [...this.columns(), { key: 'actions', labelKey: 'COMMON_ACTIONS', align: 'right', width: '7rem' }];
   }
 
   firstActionKey(): string | null {
@@ -161,5 +194,50 @@ export class InventoryDataViewComponent {
 
   firstActionLabel(): string {
     return this.config().actions[0]?.labelKey ?? 'COMMON_VIEW_DETAIL';
+  }
+
+  actionVariant(action: InventoryActionDef): ColorVariant {
+    if (action.key === 'create' || action.key === 'close') {
+      return ColorVariant.PRIMARY;
+    }
+    return ColorVariant.OUTLINE;
+  }
+
+  actionIcon(action: InventoryActionDef): string {
+    switch (action.key) {
+      case 'create':
+        return IconName.PLUS;
+      case 'audit':
+        return IconName.CLOCK;
+      case 'export':
+        return IconName.DOWNLOAD;
+      case 'close':
+      case 'unlock':
+        return IconName.LOCK;
+      default:
+        return IconName.LIST;
+    }
+  }
+
+  /** Mobile/desktop fallback for right-click: opens the same resolved menu. */
+  openRowMenu(event: MouseEvent, row: any, index: number): void {
+    const resolver = this.contextMenuResolver();
+    if (!resolver) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const target = ((event.target as HTMLElement | null)?.closest('button')
+      ?? event.currentTarget ?? event.target) as HTMLElement | null;
+    const rect = target?.getBoundingClientRect();
+    const x = Math.min(rect?.left ?? 8, Math.max(8, window.innerWidth - 16));
+    const y = Math.min(rect?.bottom ?? 8, Math.max(8, window.innerHeight - 16));
+    this.contextMenu.open({
+      x,
+      y,
+      items: resolver(row, index),
+      ariaLabelKey: 'COMMON_CONTEXT_MENU',
+      trigger: target,
+    });
   }
 }

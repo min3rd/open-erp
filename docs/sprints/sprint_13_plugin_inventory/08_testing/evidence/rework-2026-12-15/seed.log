@@ -1,0 +1,41 @@
+=== phase2 login OK ===
+checker user id=fde6772d-0575-4f34-b5a6-a114891b3c73
+resolved warehouse KHO-HCM id=4cea35f6-33bf-4209-88a1-7229c238958f status=ACTIVE name=Kho Hồ Chí Minh
+resolved warehouse KHO-HN id=25b739f2-7187-4b0b-bd41-10bfef00b889 status=ACTIVE name=Kho Hà Nội
+resolved warehouse KHO-BD id=008a3143-fa65-403f-8e76-c68523df6e2c status=ACTIVE name=Kho Bình Dương (QA)
+resolved warehouse KHO-CT id=5a9e1b82-4d2f-4cf2-9666-da8223d2ef1c status=ACTIVE name=Kho Cần Thơ
+resolved sku SP-001 id=1d6bcd6c-08a0-4f7c-8e0d-2db89be1c31d tracking=NONE base_uom=CAI uom_id=02c7cdca-81e5-4d2b-adb3-a161be53c959
+resolved sku SP-002 id=f229196c-f0b1-4c36-b59b-fc84bb02f1bb tracking=NONE base_uom=CAI uom_id=0ea0338e-44da-4f74-be66-5b6156f35861
+resolved sku SP-003 id=69493a63-1926-4aa5-a684-32ec1ce3f50b tracking=LOT_EXPIRY base_uom=CAI uom_id=0ded2b33-8d09-49e6-85d2-2224723a64fc
+resolved sku SP-004 id=f81c6d8f-2850-4601-8771-7cec5292a48b tracking=NONE base_uom=CAI uom_id=d7efe821-049a-474d-adc9-647b30b33f95
+receipt PN-QA-SEED-SP001 already exists 41ae02cc-1d28-4b8f-9850-5aa471419d07
+receipt PN-QA-SEED-LOT-NEAR already exists 2badf7f6-d09b-4d80-9393-dc8ee2826919
+receipt PN-QA-SEED-LOT-FAR already exists 0506b2d0-075a-43f3-bdf3-37ac149cf9e8
+receipt PN-QA-SEED-SP004 already exists c818e3a1-a2dc-4b02-b8c5-236dc1b1802b
+receipt created PN-QA-DESK-CS-R994517 id=a50465f2-4682-4446-92e0-fd536204e229 status=DRAFT
+receipt submitted PN-QA-DESK-CS-R994517 status=READY_TO_RECEIVE
+receipt created PN-QA-DESK-BO-R994517 id=2def9c31-24ca-4eef-bea8-b1b218d0e6c0 status=DRAFT
+receipt submitted PN-QA-DESK-BO-R994517 status=READY_TO_RECEIVE
+receipt created PN-QA-MOB-CS-R994517 id=62207820-ef71-4f40-983b-dac143588745 status=DRAFT
+receipt submitted PN-QA-MOB-CS-R994517 status=READY_TO_RECEIVE
+receipt created PN-QA-MOB-BO-R994517 id=7e569a1a-1feb-4d15-8f4b-4e548dc76343 status=DRAFT
+receipt submitted PN-QA-MOB-BO-R994517 status=READY_TO_RECEIVE
+issue created PX-QA-DESK-R994517 id=1ce88e91-fb5e-4f59-a51f-334e6d936b30 status=DRAFT
+issue created PX-QA-MOB-R994517 id=1a518023-fd70-4189-b962-f568877e6de6 status=DRAFT
+transfer created desktop id=70496c9c-5882-4c48-a03a-915b2f189d7e status=READY_TO_DISPATCH from=KHO-HCM to=KHO-HN
+transfer created mobile id=4fae651c-7536-49e6-811e-79d6364079aa status=READY_TO_DISPATCH from=KHO-HCM to=KHO-HN
+stocktake desktopValid created by CHECKER id=6540fb21-cf5e-4d64-b58d-e7036f4f710f status=DRAFT
+stocktake mobileValid created by CHECKER id=d94c2ab2-5480-4c95-a60a-23adab44840b status=DRAFT
+stocktake desktopSod created by QA user id=bb7c44b7-4583-48ab-a9ad-50fc2c9da34b status=DRAFT
+stocktake desktopSod started status=COUNTING
+stocktake desktopSod counts saved lines=5 status=COUNTING
+stocktake desktopSod reviewed status=REVIEWING
+stocktake mobileSod created by QA user id=4813dd71-13dd-4cb4-a6ac-054d220b1df9 status=DRAFT
+stocktake mobileSod started status=COUNTING
+stocktake mobileSod counts saved lines=5 status=COUNTING
+stocktake mobileSod reviewed status=REVIEWING
+warehouse KHO-BD name updated for audit
+warehouse KHO-BD status toggled for audit
+sku SP-002 updated for audit
+reservation created id=a195320f-5ceb-4727-9141-254d6b9b0fbc qty=2
+phase2 done

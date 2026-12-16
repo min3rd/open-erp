@@ -9,8 +9,10 @@ import {
   buildQuery,
 } from '@shared';
 import {
+  InventoryActiveStatus,
   InventoryAuditEvent,
   InventoryLotQcStatus,
+  InventoryPeriodStatus,
   InventoryTrackingMode,
   InventoryVoucherStatus,
   InventoryVoucherType,
@@ -27,17 +29,20 @@ export interface WarehouseDto {
   bin_mode: string;
   branch_id?: string | null;
   branch_name?: string | null;
-  status: string;
+  is_active?: boolean;
+  status: InventoryActiveStatus;
   bins_count?: number;
 }
 
 export interface BinDto {
   id: string;
+  warehouse_id?: string | null;
   code: string;
-  name: string;
+  name?: string | null;
   zone_id?: string | null;
   rack_id?: string | null;
-  frozen: boolean;
+  is_frozen: boolean;
+  is_default: boolean;
 }
 
 export interface SkuDto {
@@ -49,8 +54,9 @@ export interface SkuDto {
   tracking_mode: InventoryTrackingMode;
   category_id?: string | null;
   category_name?: string | null;
-  status: string;
-  min_stock?: number | null;
+  is_active?: boolean;
+  status: InventoryActiveStatus;
+  min_qty?: number | null;
   safety_stock?: number | null;
 }
 
@@ -76,14 +82,21 @@ export interface StockBalanceDto {
 
 export interface VoucherLineDto {
   id: string;
+  voucher_id?: string | null;
+  line_no?: number | null;
   sku_id: string;
   sku_code?: string | null;
+  uom_id?: string | null;
+  qty?: number | null;
+  base_qty?: number | null;
   expected_qty?: number | null;
   actual_qty?: number | null;
-  qty?: number | null;
+  received_qty?: number | null;
+  lot_id?: string | null;
   lot_no?: string | null;
   expiry_date?: string | null;
   bin_id?: string | null;
+  serial_ids?: string[] | null;
   status?: string | null;
 }
 
@@ -95,7 +108,14 @@ export interface VoucherDto {
   warehouse_id?: string | null;
   warehouse_code?: string | null;
   reference_code?: string | null;
+  from_warehouse_id?: string | null;
+  to_warehouse_id?: string | null;
+  from_warehouse_code?: string | null;
+  to_warehouse_code?: string | null;
+  in_transit_qty?: number | null;
+  direction?: string | null;
   posting_at?: string | null;
+  form_version?: string | null;
   lines?: VoucherLineDto[];
 }
 
@@ -123,6 +143,8 @@ export interface PickingSuggestionDto {
 export interface TransferDto extends VoucherDto {
   from_warehouse_id?: string | null;
   to_warehouse_id?: string | null;
+  from_warehouse_code?: string | null;
+  to_warehouse_code?: string | null;
   direction?: string | null;
   in_transit_qty?: number | null;
 }
@@ -162,25 +184,36 @@ export interface ReportLineDto {
   id?: string;
   sku_id?: string;
   sku_code?: string | null;
+  lot_id?: string | null;
+  lot_no?: string | null;
+  on_hand_qty?: number;
+  bucket?: string | null;
   opening_qty?: number;
   received_qty?: number;
   issued_qty?: number;
   closing_qty?: number;
-  bucket?: string | null;
 }
 
 export interface PeriodDto {
   id: string;
   period_month: string;
   closed_until: string;
-  status: string;
+  closed_by?: string | null;
+  status: InventoryPeriodStatus;
+  unlocked_at?: string | null;
+  unlock_approver_id?: string | null;
 }
 
 export interface AuditEventDto {
+  id?: number;
   event_id: string;
+  entity_type?: string | null;
+  entity_id?: string | null;
   action: InventoryAuditEvent;
   actor?: string | null;
+  actor_id?: string | null;
   created_at?: string | null;
+  reason?: string | null;
   field?: string | null;
   before_value?: string | null;
   after_value?: string | null;
@@ -235,6 +268,12 @@ export class InventoryApiService {
     return this.api.get<VoucherDto>(`${API}/receipts/${encodeURIComponent(id)}`);
   }
 
+  receiptLines(id: string): Observable<ApiResponse<ListData<VoucherLineDto>>> {
+    return this.api.get<ListData<VoucherLineDto>>(
+      `${API}/receipts/${encodeURIComponent(id)}/lines`,
+    );
+  }
+
   receive(id: string, body: unknown): Observable<ApiResponse<VoucherDto>> {
     return this.api.post<VoucherDto>(`${API}/receipts/${encodeURIComponent(id)}/receive`, body);
   }
@@ -247,6 +286,12 @@ export class InventoryApiService {
     return this.api.get<VoucherDto>(`${API}/issues/${encodeURIComponent(id)}`);
   }
 
+  issueLines(id: string): Observable<ApiResponse<ListData<VoucherLineDto>>> {
+    return this.api.get<ListData<VoucherLineDto>>(
+      `${API}/issues/${encodeURIComponent(id)}/lines`,
+    );
+  }
+
   pickingSuggestions(id: string, strategy: string): Observable<ApiResponse<ListData<PickingSuggestionDto>>> {
     return this.api.get<ListData<PickingSuggestionDto>>(
       `${API}/issues/${encodeURIComponent(id)}/picking-suggestions${buildQuery({ strategy })}`,
@@ -255,6 +300,10 @@ export class InventoryApiService {
 
   pick(id: string, body: unknown): Observable<ApiResponse<VoucherDto>> {
     return this.api.post<VoucherDto>(`${API}/issues/${encodeURIComponent(id)}/pick`, body);
+  }
+
+  postIssue(id: string): Observable<ApiResponse<VoucherDto>> {
+    return this.api.post<VoucherDto>(`${API}/issues/${encodeURIComponent(id)}/post`, {});
   }
 
   listReservations(query: ApiQuery = {}): Observable<ApiResponse<PagedData<ReservationDto>>> {

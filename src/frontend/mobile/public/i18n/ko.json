@@ -3700,5 +3700,6 @@
   "MIGRATION_REQUIRED": "A migration is required before startup.",
   "MIGRATION_DB_AHEAD_OF_APP": "The database schema is newer than the application.",
   "MIGRATION_BASELINE_UNTRUSTED": "Migration baseline is not trusted.",
-  "MIGRATION_FAILED": "Migration failed."
+  "MIGRATION_FAILED": "Migration failed.",
+  "PLUGIN_INVENTORY_TITLE": "재고 관리"
 }

@@ -6,46 +6,16 @@
   [zIndex]="60"
   (close)="close.emit()"
 >
-  <div [id]="idPrefix() + '-tabs'" class="flex gap-1 border-b border-default pb-1">
-    <button
-      type="button"
-      [id]="idPrefix() + '-tab-approval'"
-      class="min-h-10 border px-2 py-0.5 text-xs cursor-pointer sm:min-h-0"
-      [class.border-accent]="auditTab() === 'approval'"
-      [class.text-accent]="auditTab() === 'approval'"
-      [class.border-default]="auditTab() !== 'approval'"
-      (click)="tabChange.emit('approval')"
-    >
-      {{ 'inventory.audit.tab.approval' | translate }}
-    </button>
-    <button
-      type="button"
-      [id]="idPrefix() + '-tab-diff'"
-      class="min-h-10 border px-2 py-0.5 text-xs cursor-pointer sm:min-h-0"
-      [class.border-accent]="auditTab() === 'diff'"
-      [class.text-accent]="auditTab() === 'diff'"
-      [class.border-default]="auditTab() !== 'diff'"
-      (click)="tabChange.emit('diff')"
-    >
-      {{ 'inventory.audit.tab.diff' | translate }}
-    </button>
-    <button
-      type="button"
-      [id]="idPrefix() + '-tab-lineage'"
-      class="min-h-10 border px-2 py-0.5 text-xs cursor-pointer sm:min-h-0"
-      [class.border-accent]="auditTab() === 'lineage'"
-      [class.text-accent]="auditTab() === 'lineage'"
-      [class.border-default]="auditTab() !== 'lineage'"
-      (click)="tabChange.emit('lineage')"
-    >
-      {{ 'inventory.audit.tab.lineage' | translate }}
-    </button>
-  </div>
+  <app-tab-strip
+    [hostId]="idPrefix() + '-tabs'"
+    [tabIdPrefix]="idPrefix()"
+    [tabs]="tabs"
+    [activeId]="auditTab()"
+    (activeChange)="tabChange.emit($event)"
+  />
 
   @if (loading()) {
-    <div [id]="idPrefix() + '-skeleton'" class="space-y-1 text-xs text-muted">
-      {{ 'COMMON_LOADING' | translate }}
-    </div>
+    <app-skeleton [skeletonId]="idPrefix() + '-skeleton'" variant="block" height="3rem" />
   } @else if (!events().length) {
     <div [id]="idPrefix() + '-empty'" class="py-4 text-center text-xs text-muted">
       {{ 'COMMON_NO_DATA' | translate }}
@@ -62,7 +32,8 @@
             <span class="font-mono text-[10px] text-muted">{{ date(event.created_at) }}</span>
           </div>
           @if (auditTab() === 'diff' && event.field) {
-            <div class="mt-1 grid grid-cols-2 gap-1 text-[11px]">
+            <div class="mt-1 text-[10px] font-mono text-muted">{{ event.field }}</div>
+            <div class="grid grid-cols-2 gap-1 text-[11px]">
               <span class="font-mono text-muted">{{ event.before_value }}</span>
               <span class="font-mono text-ink">{{ event.after_value }}</span>
             </div>
@@ -70,8 +41,15 @@
           @if (auditTab() === 'lineage' && event.lineage) {
             <div class="mt-1 font-mono text-[11px] text-muted">{{ event.lineage }}</div>
           }
-          @if (auditTab() === 'approval' && event.actor) {
-            <div class="mt-1 text-[11px] text-muted">{{ event.actor }}</div>
+          @if (auditTab() === 'approval') {
+            @if (event.actor) {
+              <div class="mt-1 text-[11px] text-muted">
+                {{ 'inventory.col.actor' | translate }}: {{ event.actor }}
+              </div>
+            }
+            @if (event.reason) {
+              <div class="mt-1 text-[11px] text-muted">{{ event.reason }}</div>
+            }
           }
         </div>
       }
@@ -79,13 +57,14 @@
   }
 
   <div drawer-footer class="flex items-center gap-2">
-    <button
-      type="button"
-      [id]="idPrefix() + '-close'"
-      class="inline-flex min-h-10 items-center border border-default bg-surface px-3 py-1 text-xs text-ink cursor-pointer hover:bg-surface-muted"
-      (click)="close.emit()"
+    <app-sharp-button
+      [buttonId]="idPrefix() + '-close'"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      (clicked)="close.emit()"
     >
       {{ 'COMMON_CLOSE' | translate }}
-    </button>
+    </app-sharp-button>
   </div>
 </app-drawer>

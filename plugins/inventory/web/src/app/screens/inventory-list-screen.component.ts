@@ -1,12 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import {
   ApiErrorResponse,
   ApiResponse,
-  ColorVariant,
   ContextMenuItem,
   DrawerComponent,
   I18nService,
@@ -14,8 +12,11 @@ import {
   IconName,
   PagedData,
   PLUGIN_PERMISSION_CHECKER,
+  SelectOption,
+  SharpButtonComponent,
+  SharpInputComponent,
+  SharpSelectComponent,
   SkeletonComponent,
-  SizeVariant,
   TranslatePipe,
 } from '@shared';
 import {
@@ -36,7 +37,8 @@ import { InventoryDataViewComponent, InventoryFilterChange } from '../components
 import { InventoryAuditDrawerComponent } from '../components/inventory-audit-drawer.component';
 import { InventoryListStateService } from '../core/inventory-list-state.service';
 import { InventoryRuntimeService } from '../core/inventory-runtime.service';
-import { formatQty } from '../core/inventory-display.util';
+import { formatDate, formatQty } from '../core/inventory-display.util';
+import { InventoryVoucherStatus } from '../core/inventory.enum';
 
 interface RowDetail {
   id: string;
@@ -44,18 +46,20 @@ interface RowDetail {
   value: string;
 }
 
-/** One route-driven data screen, configured by route data (DES-UI §2). */
+/** One route-driven data screen, configured by route data (DES-UI 0.2). */
 @Component({
   selector: 'app-inventory-list-screen',
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     InventoryDataViewComponent,
     InventoryAuditDrawerComponent,
     DrawerComponent,
     SkeletonComponent,
     IconComponent,
+    SharpButtonComponent,
+    SharpInputComponent,
+    SharpSelectComponent,
     TranslatePipe,
   ],
   providers: [InventoryListStateService],
@@ -79,6 +83,7 @@ export class InventoryListScreenComponent {
   readonly hostId = computed(() => `inventory-${this.idPrefix()}-screen`);
   readonly tableId = computed(() => `inventory-${this.idPrefix()}-list-table`);
   readonly readOnly = signal(false);
+  readonly readyToDispatchStatus = InventoryVoucherStatus.READY_TO_DISPATCH;
 
   readonly rows = signal<any[]>([]);
   readonly loading = signal(false);
@@ -93,14 +98,16 @@ export class InventoryListScreenComponent {
 
   readonly columns = computed(() => {
     const cfg = this.config();
-    const order = this.state.columnOrder(cfg.columns.map((column) => column.key));
+    // Some screens swap schemas in place (XNT vs. aging report); use the matching columns.
+    const columns = cfg.alternateColumns?.[this.state.get('report') ?? ''] ?? cfg.columns;
+    const order = this.state.columnOrder(columns.map((column) => column.key));
     const hidden = new Set(this.state.hiddenColumns());
-    const byKey = new Map(cfg.columns.map((column) => [column.key, column]));
+    const byKey = new Map(columns.map((column) => [column.key, column]));
     const visible = order
       .filter((key) => byKey.has(key) && !hidden.has(key))
       .map((key) => byKey.get(key)!);
     // Newly added columns (not yet in a stored order) remain visible.
-    for (const column of cfg.columns) {
+    for (const column of columns) {
       if (!order.includes(column.key) && !hidden.has(column.key)) {
         visible.push(column);
       }
@@ -111,14 +118,38 @@ export class InventoryListScreenComponent {
   readonly filterValues = computed(() => this.state.params());
   readonly activeView = computed(() => this.state.get(this.config().tabParam ?? 'view'));
   readonly columnOrder = computed(() => {
-    const keys = this.config().columns.map((column) => column.key);
-    return this.state.columnOrder(keys);
+    const cfg = this.config();
+    const columns = cfg.alternateColumns?.[this.state.get('report') ?? ''] ?? cfg.columns;
+    return this.state.columnOrder(columns.map((column) => column.key));
   });
   readonly hiddenColumns = computed(() => this.state.hiddenColumns());
 
   readonly drawer = computed(() => this.state.get('drawer'));
   readonly drawerId = computed(() => this.state.get('id'));
   readonly drawerKind = computed(() => this.config().drawerKind ?? this.drawer());
+  readonly selectedRow = computed(() => {
+    const id = this.drawerId();
+    if (!id) {
+      return null;
+    }
+    return this.rows().find((row) => String(row?.[this.config().rowIdKey]) === id) ?? null;
+  });
+  /** Master-data drawers with `?id=` are read-only details, not create forms. */
+  readonly detailRecordMode = computed(() => {
+    const key = this.config().key;
+    return (key === 'warehouses' || key === 'skus') && Boolean(this.drawerId());
+  });
+  readonly periodCreateMode = computed(() =>
+    this.config().key === 'period-locks' && !this.drawerId(),
+  );
+  readonly periodUnlockMode = computed(() =>
+    this.config().key === 'period-locks' && this.isUuid(this.drawerId()),
+  );
+  readonly auditEntityType = computed(() => this.config().auditEntityType ?? '');
+  readonly auditEntityId = computed(() => {
+    const id = this.drawerId();
+    return this.auditEntityType() && id && this.isUuid(id) ? id : '';
+  });
   readonly detailOpen = computed(() => {
     const drawer = this.drawer();
     return Boolean(drawer) && drawer !== 'list' && drawer !== 'audit' && drawer !== 'doc-output';
@@ -140,13 +171,36 @@ export class InventoryListScreenComponent {
   readonly formCode = signal('');
   readonly formName = signal('');
   readonly formType = signal('PHYSICAL');
+  readonly formTracking = signal('NONE');
+  readonly formBaseUom = signal('');
   readonly formMonth = signal('');
   readonly formClosedUntil = signal('');
+  readonly unlockReason = signal('');
+  readonly checkerUserId = signal('');
+  private readonly skuBaseUomId = signal(this.newUuid());
+
+  readonly warehouseTypeOptions: SelectOption[] = [
+    { value: 'PHYSICAL', labelKey: 'enum.inventory.warehouse_type.PHYSICAL' },
+    { value: 'QUARANTINE', labelKey: 'enum.inventory.warehouse_type.QUARANTINE' },
+    { value: 'VIRTUAL_TRANSIT', labelKey: 'enum.inventory.warehouse_type.VIRTUAL_TRANSIT' },
+    { value: 'CONSIGNMENT', labelKey: 'enum.inventory.warehouse_type.CONSIGNMENT' },
+  ];
+
+  readonly trackingModeOptions: SelectOption[] = [
+    { value: 'NONE', labelKey: 'enum.inventory.tracking_mode.NONE' },
+    { value: 'LOT_EXPIRY', labelKey: 'enum.inventory.tracking_mode.LOT_EXPIRY' },
+    { value: 'SERIAL', labelKey: 'enum.inventory.tracking_mode.SERIAL' },
+  ];
+
+  readonly pickingStrategyOptions: SelectOption[] = [
+    { value: 'FEFO', label: 'FEFO' },
+    { value: 'FIFO', label: 'FIFO' },
+    { value: 'SERIAL', labelKey: 'enum.inventory.tracking_mode.SERIAL' },
+  ];
 
   private initialized = false;
   private lastParamKey = '';
   private lastDetailKey = '';
-  private searchTimer?: ReturnType<typeof setTimeout>;
 
   readonly canManage = computed(() => !this.readOnly() && this.permission('inventory:voucher:manage'));
 
@@ -244,6 +298,17 @@ export class InventoryListScreenComponent {
     const query = this.buildQuery();
     this.loading.set(true);
     this.errorText.set('');
+    // XNT requires a date range (DES-API §2.9); validate in UI so an empty
+    // screen does not fire an avoidable 400 request on first render.
+    if (this.config().key === 'reports' && query['report'] !== 'aging'
+      && (!query['from'] || !query['to'])) {
+      this.rows.set([]);
+      this.totalItems.set(0);
+      this.totalPages.set(0);
+      this.loading.set(false);
+      this.showErrorText(this.i18n.t('inventory.error.INV_VALIDATION_REQUIRED'));
+      return;
+    }
     this.apiCall(query).subscribe({
       next: (res) => {
         this.rows.set(res.data?.items ?? []);
@@ -318,7 +383,8 @@ export class InventoryListScreenComponent {
   }
 
   onColumnsReset(): void {
-    this.state.resetColumns(this.config().columns.map((column) => column.key));
+    // Reset to the active schema (XNT vs. aging), not the static config columns.
+    this.state.resetColumns(this.columns().map((column) => column.key));
   }
 
   // ---------------------------------------------------------------------
@@ -328,12 +394,27 @@ export class InventoryListScreenComponent {
   onToolbarAction(key: string): void {
     switch (key) {
       case 'create':
+        if (this.config().key === 'warehouses') {
+          this.formCode.set('');
+          this.formName.set('');
+          this.formType.set('PHYSICAL');
+        } else if (this.config().key === 'skus') {
+          this.formCode.set('');
+          this.formName.set('');
+          this.formBaseUom.set('');
+          this.formTracking.set('NONE');
+          this.skuBaseUomId.set(this.newUuid());
+        }
         this.state.patch({ drawer: 'create', id: null });
         break;
       case 'audit':
-        this.state.patch({ drawer: 'audit' });
+        this.state.patch({ drawer: 'audit', id: null, auditTab: 'approval' });
         break;
       case 'close':
+        this.formMonth.set('');
+        this.formClosedUntil.set('');
+        this.unlockReason.set('');
+        this.checkerUserId.set('');
         this.state.patch({ drawer: 'period-create', id: null });
         break;
       case 'unlock':
@@ -352,7 +433,8 @@ export class InventoryListScreenComponent {
     const row = event.row;
     switch (event.action) {
       case 'view_card':
-        void this.router.navigate(['/stock-card'], { queryParams: { skuId: row.sku_id ?? row.id } });
+        // Route param name must match the stock-card screen filter (`sku_id`).
+        void this.router.navigate(['/stock-card'], { queryParams: { sku_id: row.sku_id ?? row.id } });
         break;
       case 'create_issue':
         this.state.patch({ drawer: 'issue', id: row.sku_id ?? row.id });
@@ -388,7 +470,7 @@ export class InventoryListScreenComponent {
 
   private openDetail(row: any): void {
     const id = String(row?.[this.config().rowIdKey] ?? row?.sku_id ?? '');
-    this.state.patch({ drawer: this.drawerKind(), id: id || null });
+    this.state.patch({ drawer: this.config().drawerKind ?? this.drawerKind(), id: id || null });
   }
 
   contextMenuItems = (row: any): ContextMenuItem[] =>
@@ -403,7 +485,11 @@ export class InventoryListScreenComponent {
           ? IconName.FILE_TEXT
           : action.key === 'create_issue'
             ? IconName.PLUS
-            : IconName.EYE,
+            : action.key === 'edit'
+              ? IconName.EDIT
+              : action.key === 'filter_value'
+                ? IconName.FILTER
+                : IconName.EYE,
       action: () => this.onRowAction({ action: action.key, row }),
     }));
 
@@ -443,8 +529,13 @@ export class InventoryListScreenComponent {
         this.api.getReceipt(id).subscribe({
           next: (res) => {
             this.detailVoucher.set(res.data ?? null);
-            this.detailLines.set(res.data?.lines ?? []);
-            this.detailLoading.set(false);
+            this.api.receiptLines(id).subscribe({
+              next: (lines) => {
+                this.detailLines.set(lines.data?.items ?? []);
+                this.detailLoading.set(false);
+              },
+              error: (err: ApiErrorResponse) => this.detailError(err),
+            });
           },
           error: (err: ApiErrorResponse) => this.detailError(err),
         });
@@ -462,9 +553,22 @@ export class InventoryListScreenComponent {
         this.api.getIssue(id).subscribe({
           next: (res) => {
             this.detailVoucher.set(res.data ?? null);
-            this.detailLines.set(res.data?.lines ?? []);
-            this.detailLoading.set(false);
-            this.loadSuggestions(id);
+            this.api.issueLines(id).subscribe({
+              next: (lines) => {
+                const items = lines.data?.items ?? [];
+                this.detailLines.set(items);
+                const prefilled: Record<string, string> = {};
+                for (const line of items) {
+                  if (line.actual_qty !== null && line.actual_qty !== undefined) {
+                    prefilled[line.id] = String(line.actual_qty);
+                  }
+                }
+                this.actualQty.set(prefilled);
+                this.detailLoading.set(false);
+                this.loadSuggestions(id);
+              },
+              error: (err: ApiErrorResponse) => this.detailError(err),
+            });
           },
           error: (err: ApiErrorResponse) => this.detailError(err),
         });
@@ -515,6 +619,15 @@ export class InventoryListScreenComponent {
     return formatQty(value);
   }
 
+  dateText(value: unknown): string {
+    return formatDate(value);
+  }
+
+  suggestionKey(suggestion: PickingSuggestionDto): string {
+    const raw = String(suggestion.lot_id ?? suggestion.sku_id ?? '');
+    return raw.replace(/[^A-Za-z0-9_-]+/g, '-') || 'unknown';
+  }
+
   detailFields(): RowDetail[] {
     const row = this.rows().find((item) =>
       String(item?.[this.config().rowIdKey]) === this.drawerId(),
@@ -545,10 +658,14 @@ export class InventoryListScreenComponent {
     return String(raw);
   }
 
+  // ---------------------------------------------------------------------
+  // Mutations — typed payloads matching DES-API request records
+  // ---------------------------------------------------------------------
+
   createWarehouse(): void {
     this.api.createWarehouse({
-      code: this.formCode(),
-      name: this.formName() || this.formCode(),
+      code: this.formCode().trim(),
+      name: (this.formName() || this.formCode()).trim(),
       warehouse_type: this.formType(),
       bin_mode: 'SIMPLE',
     }).subscribe({
@@ -558,18 +675,35 @@ export class InventoryListScreenComponent {
   }
 
   createSku(): void {
+    const baseUomId = this.skuBaseUomId();
+    const uomCode = (this.formBaseUom().trim() || 'BASE');
     this.api.createSku({
-      sku_code: this.formCode(),
-      name: this.formName() || this.formCode(),
-      tracking_mode: this.formType(),
+      sku_code: this.formCode().trim(),
+      name: (this.formName() || this.formCode()).trim(),
+      tracking_mode: this.formTracking(),
+      base_uom_id: baseUomId,
+      uoms: [
+        {
+          uom_id: baseUomId,
+          uom_code: uomCode,
+          conversion_factor: 1,
+          is_base: true,
+        },
+      ],
     }).subscribe({
-      next: (res) => this.saved(res.code),
+      next: (res) => {
+        this.skuBaseUomId.set(this.newUuid());
+        this.saved(res.code);
+      },
       error: (err: ApiErrorResponse) => this.showError(err),
     });
   }
 
   closePeriod(): void {
-    this.api.closePeriod({ period_month: this.formMonth(), closed_until: this.formClosedUntil() }).subscribe({
+    this.api.closePeriod({
+      period_month: this.normalizeMonth(this.formMonth()),
+      closed_until: this.toInstant(this.formClosedUntil()),
+    }).subscribe({
       next: (res) => this.saved(res.code),
       error: (err: ApiErrorResponse) => this.showError(err),
     });
@@ -580,14 +714,22 @@ export class InventoryListScreenComponent {
     if (!id) {
       return;
     }
-    this.api.unlockPeriod(id, { reason: this.formName() || this.i18n.t('inventory.action.unlock') }).subscribe({
-      next: (res) => this.saved(res.code),
+    this.api.unlockPeriod(id, {
+      reason: this.unlockReason().trim(),
+      checker_user_id: this.checkerUserId().trim(),
+    }).subscribe({
+      next: (res) => {
+        this.unlockReason.set('');
+        this.checkerUserId.set('');
+        this.saved(res.code);
+      },
       error: (err: ApiErrorResponse) => this.showError(err),
     });
   }
 
   private saved(code: string): void {
-    this.successText.set(this.i18n.t(code));
+    void code;
+    this.successText.set(this.i18n.t('inventory.action.save_success'));
     this.errorText.set('');
     this.closeDrawer();
     this.load();
@@ -602,12 +744,12 @@ export class InventoryListScreenComponent {
       line_id: String((line as any).id),
       actual_qty: Number(this.actualQtyValue(String((line as any).id)) || 0),
     }));
-    this.api.receive(id, { lines, partial_action: partial }).subscribe({
-      next: (res) => {
-        this.successText.set(this.i18n.t(res.code));
-        this.closeDrawer();
-        this.load();
-      },
+    this.api.receive(id, {
+      lines,
+      partial_action: partial,
+      idempotency_key: this.newUuid(),
+    }).subscribe({
+      next: (res) => this.afterVoucher(res.code),
       error: (err: ApiErrorResponse) => this.showError(err),
     });
   }
@@ -617,16 +759,61 @@ export class InventoryListScreenComponent {
     if (!id) {
       return;
     }
-    const lines = this.detailLines().map((line) => ({
-      line_id: String((line as any).id),
-      picked_qty: Number(this.actualQtyValue(String((line as any).id)) || 0),
-    }));
-    this.api.pick(id, { lines }).subscribe({
-      next: (res) => {
-        this.successText.set(this.i18n.t(res.code));
-        this.closeDrawer();
-        this.load();
-      },
+    const lines = this.detailLines()
+      .map((line) => ({
+        line_id: String((line as any).id),
+        picked_qty: Number(this.actualQtyValue(String((line as any).id)) || 0),
+      }))
+      .filter((line) => line.line_id && line.picked_qty > 0);
+    if (!lines.length) {
+      this.showErrorText(this.i18n.t('inventory.error.INV_VALIDATION_REQUIRED'));
+      return;
+    }
+    this.api.pick(id, {
+      lines,
+      idempotency_key: this.newUuid(),
+    }).subscribe({
+      next: (res) => this.afterVoucher(res.code),
+      error: (err: ApiErrorResponse) => this.showError(err),
+    });
+  }
+
+  /** Pick allocates stock; posting is the explicit ledger-writing step (DES-API §2.5). */
+  postIssue(): void {
+    const id = this.drawerId();
+    if (!id) {
+      return;
+    }
+    this.api.postIssue(id).subscribe({
+      next: (res) => this.afterVoucher(res.code),
+      error: (err: ApiErrorResponse) => this.showError(err),
+    });
+  }
+
+  dispatchTransfer(): void {
+    const id = this.drawerId();
+    if (!id) {
+      return;
+    }
+    this.api.dispatchTransfer(id, {
+      lines: [],
+      idempotency_key: this.newUuid(),
+    }).subscribe({
+      next: (res) => this.afterVoucher(res.code),
+      error: (err: ApiErrorResponse) => this.showError(err),
+    });
+  }
+
+  receiveTransfer(): void {
+    const id = this.drawerId();
+    if (!id) {
+      return;
+    }
+    this.api.receiveTransfer(id, {
+      lines: [],
+      idempotency_key: this.newUuid(),
+    }).subscribe({
+      next: (res) => this.afterVoucher(res.code),
       error: (err: ApiErrorResponse) => this.showError(err),
     });
   }
@@ -645,7 +832,7 @@ export class InventoryListScreenComponent {
     if (!id) return;
     this.api.reviewStocktake(id).subscribe({
       next: (res) => {
-        this.successText.set(this.i18n.t(res.code));
+        this.successText.set(this.i18n.t('inventory.action.save_success'));
         this.errorText.set('');
         this.api.stocktakeLines(id).subscribe({
           next: (lines) => this.detailLines.set(lines.data?.items ?? []),
@@ -674,18 +861,38 @@ export class InventoryListScreenComponent {
       line_id: String((line as any).id),
       counted_qty: Number(this.countedQtyValue(String((line as any).id)) || 0),
     }));
-    this.api.saveCounts(id, { lines }).subscribe({
-      next: (res) => {
-        this.successText.set(this.i18n.t(res.code));
-        this.closeDrawer();
-        this.load();
-      },
+    this.api.saveCounts(id, {
+      lines,
+      idempotency_key: this.newUuid(),
+    }).subscribe({
+      next: (res) => this.afterVoucher(res.code),
       error: (err: ApiErrorResponse) => this.showError(err),
     });
   }
 
+  private afterVoucher(code: string): void {
+    void code;
+    this.successText.set(this.i18n.t('inventory.action.save_success'));
+    this.errorText.set('');
+    this.closeDrawer();
+    this.load();
+  }
+
   showError(err: ApiErrorResponse): void {
-    this.errorText.set(this.i18n.t(`inventory.error.${err?.code ?? 'INTERNAL_SERVER_ERROR'}`, err?.params));
+    const code = err?.code ?? 'INTERNAL_SERVER_ERROR';
+    const key = `inventory.error.${code}`;
+    const translated = this.i18n.t(key, err?.params);
+    this.errorText.set(translated === key
+      ? this.i18n.t('inventory.error.INTERNAL_SERVER_ERROR')
+      : translated);
+    this.successText.set('');
+  }
+
+  dismissError(): void {
+    this.errorText.set('');
+  }
+
+  dismissSuccess(): void {
     this.successText.set('');
   }
 
@@ -699,7 +906,39 @@ export class InventoryListScreenComponent {
     this.successText.set('');
   }
 
-  readonly ColorVariantToken = ColorVariant;
-  readonly SizeToken = SizeVariant;
-  readonly IconRef = IconName;
+  private normalizeMonth(value: string): string {
+    const raw = value.trim();
+    if (/^\d{4}-\d{2}$/.test(raw)) {
+      return `${raw}-01`;
+    }
+    return raw;
+  }
+
+  private toInstant(value: string): string {
+    const raw = value.trim();
+    if (!raw) {
+      return '';
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      return new Date(`${raw}T23:59:59.999Z`).toISOString();
+    }
+    const parsed = new Date(raw);
+    return Number.isNaN(parsed.getTime()) ? raw : parsed.toISOString();
+  }
+
+  private isUuid(value: string): boolean {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+  }
+
+  private newUuid(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+      const random = Math.floor(Math.random() * 16);
+      const value = char === 'x' ? random : (random & 0x3) | 0x8;
+      return value.toString(16);
+    });
+  }
+
 }

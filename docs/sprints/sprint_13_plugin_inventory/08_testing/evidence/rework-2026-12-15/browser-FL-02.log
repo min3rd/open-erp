@@ -1,0 +1,25 @@
+=== FL-02 FINAL 3.1 (generated from browser-results.json records)
+=== FL-02 desktop start ===
+[FL-02][desktop] step 01 bang-ton-5-chi-so: Pass | rows=6 total="Tổng: 6 bản ghi" label="Trang 1/1" first="SP-003 Sản phẩm theo lô & hạn dùng KHO-HCM 501 0 501 0 0 Xem chi tiết Lịch sử & truy vết Thao tác nhanh"
+[FL-02][desktop] step 02 tab-theo-lo: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/stock?view=by-lot&page=0 note=view grouping chưa có ở backend
+[FL-02][desktop] step 03 tab-theo-serial: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/stock?view=by-sku&page=0
+[FL-02][desktop] step 04 loc-duoi-dinh-muc: Pass | rows=1 total="Tổng: 1 bản ghi" [SP-004 Sản phẩm tồn dưới định mức KHO-HCM 501]
+[FL-02][desktop] step 05 loc-can-han: Pass | rows=1 first="SP-003 Sản phẩm theo lô & hạn dùng KHO-HCM 501 0 501 0 0 Xem chi tiết Lịch sử & truy vết Thao tác nhanh"
+[FL-02][desktop] step 06 loc-tim-kiem-q: Pass | before=6 after=2
+[FL-02][desktop] step 07 phan-trang-size-2: Pass | total="Tổng: 6 bản ghi" page1="Trang 1/3" page2="Trang 2/3"
+[FL-02][desktop] step 08 context-menu-ton-kho: Pass | ["Xem thẻ kho","Tạo phiếu xuất Chức năng sẽ có trong bản tiếp theo [disabled]","Khóa lô Chức năng sẽ có trong bản tiếp theo [disabled]","In tem nhãn Chức năng sẽ có trong bản tiếp theo [disabled]","Xem chi tiết","Lọc the
+[FL-02][desktop] step 09 context-menu-loc-gia-tri: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/stock?q=SP-001&page=0
+[FL-02][desktop] step 10 audit-drawer-toan-cuc: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/stock?q=SP-001&page=0
+=== FL-02 desktop end: steps=10 consoleErrors=0 ===
+=== FL-02 mobile start ===
+[FL-02][mobile] step 01 bang-ton-5-chi-so: Pass | rows=6 total="Tổng: 6 bản ghi" label="Trang 1/1" first="SP-003 Sản phẩm theo lô & hạn dùng KHO-HCM 501 0 501 0 0 Xem chi tiết Lịch sử & truy vết Thao tác nhanh"
+[FL-02][mobile] step 02 tab-theo-lo: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/stock?view=by-lot&page=0 note=view grouping chưa có ở backend
+[FL-02][mobile] step 03 tab-theo-serial: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/stock?view=by-sku&page=0
+[FL-02][mobile] step 04 loc-duoi-dinh-muc: Pass | rows=1 total="Tổng: 1 bản ghi" [SP-004 Sản phẩm tồn dưới định mức KHO-HCM 501]
+[FL-02][mobile] step 05 loc-can-han: Pass | rows=1 first="SP-003 Sản phẩm theo lô & hạn dùng KHO-HCM 501 0 501 0 0 Xem chi tiết Lịch sử & truy vết Thao tác nhanh"
+[FL-02][mobile] step 06 loc-tim-kiem-q: Pass | before=6 after=2
+[FL-02][mobile] step 07 phan-trang-size-2: Pass | total="Tổng: 6 bản ghi" page1="Trang 1/3" page2="Trang 2/3"
+[FL-02][mobile] step 08 context-menu-ton-kho: Pass | ["Xem thẻ kho","Tạo phiếu xuất Chức năng sẽ có trong bản tiếp theo [disabled]","Khóa lô Chức năng sẽ có trong bản tiếp theo [disabled]","In tem nhãn Chức năng sẽ có trong bản tiếp theo [disabled]","Xem chi tiết","Lọc the
+[FL-02][mobile] step 09 context-menu-loc-gia-tri: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/stock?q=SP-001&page=0
+[FL-02][mobile] step 10 audit-drawer-toan-cuc: Pass | url=http://localhost:4200/settings/apps/inventory/apps/inventory/stock?q=SP-001&page=0
+=== FL-02 mobile end: steps=10 consoleErrors=0 ===

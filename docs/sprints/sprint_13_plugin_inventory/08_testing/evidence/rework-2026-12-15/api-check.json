@@ -1,0 +1,541 @@
+{
+  "runAt": "2026-12-16T01:14:35.773Z",
+  "baseline": {
+    "head": "d3cf416e",
+    "backendTestLog": "D:/Projects/open-erp/.tmp/s13-qa-rework-backend-test.log"
+  },
+  "backendTest": {
+    "tests": 25,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "buildSuccess": true,
+    "classes": [
+      {
+        "cls": "com.vn9melody.openerp.plugins.inventory.InventoryG2G8AssertionsTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "cls": "com.vn9melody.openerp.plugins.inventory.InventoryRealDbIntegrationTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "cls": "com.vn9melody.openerp.plugins.inventory.InventoryReworkIntegrationTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "cls": "com.vn9melody.openerp.plugins.inventory.InventoryContractTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      }
+    ]
+  },
+  "envelope": {
+    "single": {
+      "status": 200,
+      "code": "INV_WAREHOUSE_GET_SUCCESS",
+      "keys": [
+        "success",
+        "code",
+        "message",
+        "params",
+        "data"
+      ],
+      "hasParams": true
+    },
+    "paged": {
+      "status": 200,
+      "code": "INV_WAREHOUSE_LIST_SUCCESS",
+      "page": 0,
+      "size": 2,
+      "total_items": 4,
+      "total_pages": 2,
+      "items": 2
+    },
+    "list": {
+      "status": 200,
+      "code": "INV_ISSUE_GET_SUCCESS",
+      "dataKeys": [
+        "items"
+      ],
+      "items": 1
+    },
+    "error": {
+      "status": 404,
+      "code": "ERR_VOUCHER_NOT_FOUND",
+      "params": {
+        "voucher_id": "ef1f92ce-de07-445c-899b-08710e59f95b"
+      },
+      "errors": [],
+      "timestamp": "2026-12-16T01:14:37.717878200Z",
+      "keys": [
+        "success",
+        "code",
+        "message",
+        "params",
+        "errors",
+        "timestamp"
+      ]
+    }
+  },
+  "issueLines": {
+    "desktop": {
+      "status": 200,
+      "code": "INV_ISSUE_GET_SUCCESS",
+      "items": [
+        {
+          "id": "fa789c5d-6e7f-469a-aeb9-d9270c076522",
+          "line_no": 1,
+          "sku_id": "69493a63-1926-4aa5-a684-32ec1ce3f50b",
+          "sku_code": "SP-003",
+          "qty": 4,
+          "actual_qty": 4,
+          "lot_id": "83b78d16-5548-4907-ae4c-35bfa780b542"
+        }
+      ]
+    },
+    "mobile": {
+      "status": 200,
+      "code": "INV_ISSUE_GET_SUCCESS",
+      "items": [
+        {
+          "id": "a6647a36-4f4d-4b83-adc6-e21a9bbac09e",
+          "line_no": 1,
+          "sku_id": "69493a63-1926-4aa5-a684-32ec1ce3f50b",
+          "sku_code": "SP-003",
+          "qty": 2,
+          "actual_qty": 2,
+          "lot_id": "83b78d16-5548-4907-ae4c-35bfa780b542"
+        }
+      ]
+    },
+    "fake404": {
+      "status": 404,
+      "code": "ERR_VOUCHER_NOT_FOUND",
+      "params": {
+        "voucher_id": "4b209db3-bffa-4814-9417-84b8c63925b4"
+      }
+    }
+  },
+  "pagination": {
+    "warehouses": {
+      "page0": {
+        "items": 2,
+        "total_items": 4,
+        "total_pages": 2
+      },
+      "page1": {
+        "items": 2,
+        "total_items": 4,
+        "total_pages": 2
+      }
+    },
+    "stock": {
+      "base": 6,
+      "below_min": 1,
+      "near_expiry": 1
+    },
+    "receipts": {
+      "total_items": 26,
+      "total_pages": 13,
+      "items0": 2,
+      "readyToReceive": 0
+    },
+    "issues": {
+      "total_items": 4,
+      "total_pages": 2,
+      "items0": 2
+    },
+    "transfers": {
+      "total_items": 2,
+      "total_pages": 1,
+      "items0": 2
+    },
+    "stocktakes": {
+      "total_items": 4,
+      "total_pages": 2,
+      "items0": 2
+    },
+    "stockCard": {
+      "total_items": 8,
+      "total_pages": 8,
+      "items0": 1,
+      "error": "INV_STOCK_CARD_SUCCESS"
+    },
+    "xnt": {
+      "total_items": 4,
+      "total_pages": 2,
+      "items0": 2,
+      "filterSkuTotal": 1,
+      "filterSkuCode": "SP-001"
+    },
+    "audit": {
+      "total_items": 9,
+      "total_pages": 9,
+      "firstEventId": "9",
+      "pageThroughCount": 9,
+      "uniqueEventIds": 9,
+      "badEntityId": {
+        "status": 400,
+        "code": "INV_VALIDATION_REQUIRED",
+        "field": "entity_id"
+      },
+      "trimmedType": {
+        "total_items": 3,
+        "allWarehouse": true
+      }
+    }
+  },
+  "enrichment": {
+    "warehouse": {
+      "code": "KHO-HCM",
+      "status": "ACTIVE",
+      "branch_name_present": false
+    },
+    "sku": {
+      "sku_code": "SP-001",
+      "base_uom": "CAI",
+      "status": "ACTIVE",
+      "category_name_present": false
+    },
+    "stock": [
+      {
+        "warehouse_code": "KHO-HCM",
+        "sku_code": "SP-003",
+        "sku_name": "Sản phẩm theo lô & hạn dùng",
+        "lot_no": "LOT-NEAR",
+        "on_hand_qty": 501,
+        "reserved_qty": 0,
+        "available_qty": 501,
+        "in_transit_qty": 0,
+        "incoming_qty": 0
+      },
+      {
+        "warehouse_code": "KHO-HCM",
+        "sku_code": "SP-001",
+        "sku_name": "Sản phẩm QA 001",
+        "on_hand_qty": 501,
+        "reserved_qty": 1,
+        "available_qty": 500,
+        "in_transit_qty": 0,
+        "incoming_qty": 12
+      },
+      {
+        "warehouse_code": "KHO-HCM",
+        "sku_code": "SP-003",
+        "sku_name": "Sản phẩm theo lô & hạn dùng",
+        "lot_no": "LOT-FAR",
+        "on_hand_qty": 501,
+        "reserved_qty": 0,
+        "available_qty": 501,
+        "in_transit_qty": 0,
+        "incoming_qty": 0
+      },
+      {
+        "warehouse_code": "KHO-HCM",
+        "sku_code": "SP-003",
+        "sku_name": "Sản phẩm theo lô & hạn dùng",
+        "on_hand_qty": 501,
+        "reserved_qty": 0,
+        "available_qty": 501,
+        "in_transit_qty": 0,
+        "incoming_qty": 20
+      }
+    ],
+    "transfer": {
+      "id": "e71fbcdc-114c-4093-9558-b1d0bdfc7053",
+      "voucher_no": "PC-E71FBCDC",
+      "voucher_type": "TRANSFER_OUT",
+      "status": "POSTED",
+      "from_warehouse_id": "4cea35f6-33bf-4209-88a1-7229c238958f",
+      "to_warehouse_id": "25b739f2-7187-4b0b-bd41-10bfef00b889",
+      "from_warehouse_code": "KHO-HCM",
+      "to_warehouse_code": "KHO-HN",
+      "in_transit_qty": 0,
+      "direction": "outgoing"
+    },
+    "stocktake": {
+      "id": "4ff455d3-00cd-44e6-9287-4234c88565ee",
+      "session_no": "KK-4FF455D3",
+      "warehouse_id": "4cea35f6-33bf-4209-88a1-7229c238958f",
+      "status": "POSTED",
+      "blind_count": true,
+      "snapshot_at": "2026-12-15T17:36:19.144333Z",
+      "warehouse_name": "Kho Hồ Chí Minh"
+    },
+    "stockCard": {
+      "id": 2,
+      "posting_at": "2026-12-15T17:24:12.633621Z",
+      "movement_type": "RECEIPT",
+      "voucher_no": "PN-QA-SEED-LOT-NEAR",
+      "qty_delta": 10,
+      "on_hand_qty": 10,
+      "unit_cost": 50000,
+      "balance_before": 0,
+      "balance_after": 10
+    },
+    "xnt": {
+      "sku_id": "1d6bcd6c-08a0-4f7c-8e0d-2db89be1c31d",
+      "opening_qty": 0,
+      "received_qty": 511,
+      "issued_qty": 5,
+      "closing_qty": 506,
+      "sku_code": "SP-001"
+    },
+    "audit": [
+      {
+        "id": 9,
+        "entity_type": "SKU",
+        "entity_id": "f229196c-f0b1-4c36-b59b-fc84bb02f1bb",
+        "action": "UPDATE",
+        "before_data": "Sản phẩm QA 002 - cập nhật QA|5.000000|null|0.000000",
+        "after_data": "Sản phẩm QA 002 - cập nhật QA|5.000000|null|0.000000",
+        "actor_id": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "event_id": "9",
+        "actor": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "created_at": "2026-12-15T17:43:13.379261Z",
+        "lineage": "SKU:f229196c-f0b1-4c36-b59b-fc84bb02f1bb:UPDATE"
+      },
+      {
+        "id": 8,
+        "entity_type": "SKU",
+        "entity_id": "f229196c-f0b1-4c36-b59b-fc84bb02f1bb",
+        "action": "UPDATE",
+        "before_data": "Sản phẩm QA 002 - cập nhật QA|5.000000|null|0.000000",
+        "after_data": "Sản phẩm QA 002 - cập nhật QA|5.000000|null|0.000000",
+        "actor_id": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "event_id": "8",
+        "actor": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "created_at": "2026-12-15T17:43:02.818810Z",
+        "lineage": "SKU:f229196c-f0b1-4c36-b59b-fc84bb02f1bb:UPDATE"
+      },
+      {
+        "id": 7,
+        "entity_type": "SKU",
+        "entity_id": "f229196c-f0b1-4c36-b59b-fc84bb02f1bb",
+        "action": "UPDATE",
+        "before_data": "Sản phẩm QA 002 - cập nhật QA|5.000000|null|0.000000",
+        "after_data": "Sản phẩm QA 002 - cập nhật QA|5.000000|null|0.000000",
+        "actor_id": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "event_id": "7",
+        "actor": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "created_at": "2026-12-15T17:42:42.052012Z",
+        "lineage": "SKU:f229196c-f0b1-4c36-b59b-fc84bb02f1bb:UPDATE"
+      },
+      {
+        "id": 6,
+        "entity_type": "SKU",
+        "entity_id": "f229196c-f0b1-4c36-b59b-fc84bb02f1bb",
+        "action": "UPDATE",
+        "before_data": "Sản phẩm QA 002|5.000000|null|0.000000",
+        "after_data": "Sản phẩm QA 002 - cập nhật QA|5.000000|null|0.000000",
+        "actor_id": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "event_id": "6",
+        "actor": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "created_at": "2026-12-15T17:42:11.111055Z",
+        "field": "value",
+        "before_value": "Sản phẩm QA 002|5.000000|null|0.000000",
+        "after_value": "Sản phẩm QA 002 - cập nhật QA|5.000000|null|0.000000",
+        "lineage": "SKU:f229196c-f0b1-4c36-b59b-fc84bb02f1bb:UPDATE"
+      },
+      {
+        "id": 5,
+        "entity_type": "RESERVATION",
+        "entity_id": "a195320f-5ceb-4727-9141-254d6b9b0fbc",
+        "action": "RELEASE",
+        "before_data": {
+          "reserved_qty": "2.000000",
+          "available_qty": "18.000000"
+        },
+        "after_data": {
+          "delta": "-1",
+          "reserved_qty": "1.000000",
+          "available_qty": "19.000000",
+          "idempotency_key": "reservation-release:a195320f-5ceb-4727-9141-254d6b9b0fbc:1"
+        },
+        "actor_id": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "event_id": "5",
+        "actor": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "created_at": "2026-12-15T17:24:15.809279Z",
+        "reason": "reservation-release",
+        "field": "available_qty,delta,idempotency_key,reserved_qty",
+        "before_value": "{\"reserved_qty\":\"2.000000\",\"available_qty\":\"18.000000\"}",
+        "after_value": "{\"delta\":\"-1\",\"reserved_qty\":\"1.000000\",\"available_qty\":\"19.000000\",\"idempotency_key\":\"reservation-release:a195320f-5ceb-4727-9141-254d6b9b0fbc:1\"}",
+        "lineage": "RESERVATION:a195320f-5ceb-4727-9141-254d6b9b0fbc:RELEASE|reason=reservation-release"
+      },
+      {
+        "id": 4,
+        "entity_type": "SKU",
+        "entity_id": "f229196c-f0b1-4c36-b59b-fc84bb02f1bb",
+        "action": "UPDATE",
+        "before_data": "Sản phẩm QA 002|0.000000|null|0.000000",
+        "after_data": "Sản phẩm QA 002|5|null|0.000000",
+        "actor_id": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "event_id": "4",
+        "actor": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "created_at": "2026-12-15T17:24:15.612060Z",
+        "field": "value",
+        "before_value": "Sản phẩm QA 002|0.000000|null|0.000000",
+        "after_value": "Sản phẩm QA 002|5|null|0.000000",
+        "lineage": "SKU:f229196c-f0b1-4c36-b59b-fc84bb02f1bb:UPDATE"
+      }
+    ]
+  },
+  "unlock": {
+    "missingReason": {
+      "status": 400,
+      "code": "INV_PERIOD_UNLOCK_REASON_REQUIRED",
+      "errors": [
+        {
+          "field": "reason",
+          "code": "INV_PERIOD_UNLOCK_REASON_REQUIRED",
+          "params": {}
+        }
+      ]
+    },
+    "missingChecker": {
+      "status": 400,
+      "code": "INV_VALIDATION_REQUIRED",
+      "errors": [
+        {
+          "field": "checker_user_id",
+          "code": "INV_VALIDATION_REQUIRED",
+          "params": {}
+        }
+      ]
+    },
+    "badChecker": {
+      "status": 400,
+      "code": "INV_VALIDATION_REQUIRED",
+      "errors": [
+        {
+          "field": "checker_user_id",
+          "code": "INV_VALIDATION_REQUIRED",
+          "params": {}
+        }
+      ]
+    },
+    "sameActor": {
+      "status": 403,
+      "code": "SOD_VIOLATION",
+      "params": {
+        "action": "UNLOCK_PERIOD",
+        "checker_user_id": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "maker_id": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "actor_id": "366ce25d-f806-4f1a-ad92-54b6e487002a"
+      }
+    },
+    "valid": {
+      "status": 200,
+      "code": "INV_PERIOD_UNLOCKED",
+      "data": {
+        "id": "d9c08217-225e-4dd7-94a6-f08abf02dd45",
+        "period_month": "2026-07-01",
+        "closed_until": "2026-07-28T23:59:59Z",
+        "closed_by": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+        "status": "UNLOCKED",
+        "unlocked_at": "2026-12-16T01:14:39.539104600Z",
+        "unlock_approver_id": "fde6772d-0575-4f34-b5a6-a114891b3c73"
+      }
+    }
+  },
+  "export": {
+    "status": 200,
+    "contentType": "text/csv;charset=UTF-8",
+    "contentDisposition": "attachment; filename=\"inventory-xnt.csv\"",
+    "xContentTypeOptions": "nosniff",
+    "header": "sku_id,opening_qty,received_qty,issued_qty,closing_qty",
+    "lineCount": 5,
+    "bodySample": [
+      "sku_id,opening_qty,received_qty,issued_qty,closing_qty",
+      "1d6bcd6c-08a0-4f7c-8e0d-2db89be1c31d,0.000000,506.000000,5.000000,501.000000",
+      "69493a63-1926-4aa5-a684-32ec1ce3f50b,0.000000,1503.000000,0.000000,1503.000000",
+      "f229196c-f0b1-4c36-b59b-fc84bb02f1bb,0.000000,0.000000,0.000000,0.000000"
+    ],
+    "filteredSkuLineCount": 2
+  },
+  "auditPatchSku": {
+    "skuId": "f229196c-f0b1-4c36-b59b-fc84bb02f1bb",
+    "patchInactive": {
+      "status": 200,
+      "code": "INV_SKU_STATUS_UPDATED",
+      "dataStatus": "INACTIVE"
+    },
+    "patchActive": {
+      "status": 200,
+      "code": "INV_SKU_STATUS_UPDATED",
+      "dataStatus": "ACTIVE"
+    },
+    "auditSkuBefore": 5,
+    "auditSkuAfterPatch": 7,
+    "auditDeltaFromPatch": 2,
+    "putUpdate": {
+      "status": 200,
+      "code": "INV_SKU_UPDATED"
+    },
+    "auditSkuAfterPut": 8,
+    "auditDeltaFromPut": 1,
+    "latestSkuAudit": {
+      "id": 12,
+      "entity_type": "SKU",
+      "entity_id": "f229196c-f0b1-4c36-b59b-fc84bb02f1bb",
+      "action": "UPDATE",
+      "before_data": "Sản phẩm QA 002 - cập nhật QA|5.000000|null|0.000000",
+      "after_data": "Sản phẩm QA 002 - cập nhật QA|5.000000|null|0.000000",
+      "actor_id": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+      "event_id": "12",
+      "actor": "366ce25d-f806-4f1a-ad92-54b6e487002a",
+      "created_at": "2026-12-16T01:14:39.888401Z",
+      "lineage": "SKU:f229196c-f0b1-4c36-b59b-fc84bb02f1bb:UPDATE"
+    }
+  },
+  "lineage": {
+    "postedReceipt": {
+      "id": "41ae02cc-1d28-4b8f-9850-5aa471419d07",
+      "voucher_no": "PN-41AE02CC",
+      "status": "POSTED"
+    },
+    "inventoryLineageRows": "VOUCHER,LEDGER,PURCHASE_IN,1",
+    "ledgerSumForSp001AtKhoHcm": "501.000000",
+    "balanceOnHandSp001AtKhoHcm": 501,
+    "balanceAvailable": 500
+  },
+  "auditSummary": {
+    "byEntityAction": [
+      "RESERVATION,RELEASE,1",
+      "SKU,STATUS_CHANGE,2",
+      "SKU,UPDATE,6",
+      "WAREHOUSE,STATUS_CHANGE,2",
+      "WAREHOUSE,UPDATE,1"
+    ]
+  },
+  "limitationsObserved": {
+    "stockQParam": {
+      "base": 6,
+      "withQ": 2,
+      "filterEffective": true
+    },
+    "stockViewGrouping": {
+      "baseRows": 6,
+      "byLotRows": 6,
+      "bySerialRows": 6,
+      "grouped": false
+    },
+    "stockCardWithoutSkuId": {
+      "total_items": 0,
+      "items": 0,
+      "code": "INV_STOCK_CARD_SUCCESS"
+    },
+    "branchNameCategoryName": "branch_name (Warehouse) and category_name (SKU) omitted by backend (no Sprint 13 source)",
+    "exportUi": "UI only toggles format param and shows toast; binary download not wired (verified via API)",
+    "createIssueAction": "context create_issue disabled with i18n reason"
+  },
+  "failures": []
+}

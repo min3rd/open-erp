@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.inventory.resource;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.runtime.RequirePermission;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
+import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.ConfigUpdateRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.PeriodLockRequest;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryRequestDtos.ReverseRequest;
@@ -23,6 +24,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.util.Map;
 import java.util.UUID;
 
 /** DES-API §2.8/§2.9 — reversal, period lock, audit, config, manifest. */
@@ -50,9 +52,11 @@ public class InventoryGovernanceResource {
     @RequirePermission("inventory:period:manage")
     public Response periods(@QueryParam("page") @DefaultValue("0") int page,
                             @QueryParam("size") @DefaultValue("20") int size) {
+        int p = InventorySupport.page(page);
+        int s = InventorySupport.size(size);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_PERIOD_LIST_SUCCESS,
-            "Period locks retrieved successfully.", reversal.listPeriods(guard.tenantId(), page, size),
-            page, size, 0)).build();
+            "Period locks retrieved successfully.", reversal.listPeriods(guard.tenantId(), p, s),
+            p, s, reversal.countPeriods(guard.tenantId()))).build();
     }
 
     @POST
@@ -76,12 +80,29 @@ public class InventoryGovernanceResource {
     @GET
     @Path("/audit")
     @RequirePermission("inventory:audit:read")
-    public Response audit(@QueryParam("entity_type") String entityType, @QueryParam("entity_id") UUID entityId,
-        @QueryParam("auditTab") String auditTab,
+    public Response audit(@QueryParam("entity_type") String entityType,
+        @QueryParam("entity_id") String entityIdRaw, @QueryParam("auditTab") String auditTab,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        UUID entityId = parseEntityId(entityIdRaw);
+        int p = InventorySupport.page(page);
+        int s = InventorySupport.size(size);
+        var result = report.audit(guard.tenantId(), entityType, entityId, auditTab, p, s);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_AUDIT_LIST_SUCCESS,
-            "Audit records retrieved successfully.",
-            report.audit(guard.tenantId(), entityType, entityId, auditTab, page, size), page, size, 0)).build();
+            "Audit records retrieved successfully.", result.items(), p, s, result.totalItems())).build();
+    }
+
+    @GET
+    @Path("/audit/{entityType}/{entityId}")
+    @RequirePermission("inventory:audit:read")
+    public Response auditEntity(@PathParam("entityType") String entityType,
+                                @PathParam("entityId") String entityIdRaw) {
+        UUID entityId = parseEntityId(entityIdRaw);
+        if (entityId == null) {
+            throw InventorySupport.validation("entity_id", InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_AUDIT_GET_SUCCESS,
+            "Audit record retrieved successfully.",
+            report.auditForEntity(guard.tenantId(), entityType, entityId))).build();
     }
 
     @GET
@@ -99,6 +120,18 @@ public class InventoryGovernanceResource {
         return Response.ok(ApiResponse.success(InventoryErrorCode.INV_CONFIG_UPDATED,
             "Configuration updated successfully.",
             report.putConfig(guard.tenantId(), guard.actorId(), req))).build();
+    }
+
+    private static UUID parseEntityId(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw.trim());
+        } catch (IllegalArgumentException e) {
+            throw InventorySupport.validation("entity_id",
+                InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
     }
 
     @GET

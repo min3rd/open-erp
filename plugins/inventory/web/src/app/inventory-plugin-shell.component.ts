@@ -1,28 +1,49 @@
-import { AfterViewInit, Component, ElementRef, Input, OnDestroy, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, OnDestroy, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import {
   ContextMenuComponent,
-  LanguageSwitcherComponent,
-  SectionNavComponent,
-  SectionNavItem,
+  TabItem,
+  TabStripComponent,
+  TranslatePipe,
   emitPluginRouteChange,
 } from '@shared';
 import { InventoryRuntimeService } from './core/inventory-runtime.service';
 
 const DEFAULT_ROUTE = '/stock';
 const HOST_PREFIX = '/apps/inventory';
+const SCREEN_KEYS = [
+  'warehouses',
+  'skus',
+  'stock',
+  'receipts',
+  'issues',
+  'transfers',
+  'stocktakes',
+  'stock-card',
+  'reports',
+  'period-locks',
+] as const;
+
+/** Active nav screen is derived from the Router URL, never local-only state. */
+function screenFromUrl(url: string): string {
+  const path = (url ?? '').split('?')[0];
+  const first = path.split('/').filter(Boolean)[0] ?? '';
+  return (SCREEN_KEYS as readonly string[]).includes(first) ? first : 'stock';
+}
 
 /**
  * Web-component shell mounted by Core at `/apps/inventory`.
  * The Core owns the browser URL; this shell mirrors the host route into the
  * plugin router and publishes route changes back as `op:route-change` events.
+ * Core owns topbar/language/theme/user chrome; the plugin only renders its
+ * internal 10-screen navigation and route content.
  */
 @Component({
   selector: 'app-inventory-plugin-shell',
   standalone: true,
-  imports: [RouterOutlet, ContextMenuComponent, LanguageSwitcherComponent, SectionNavComponent],
+  imports: [RouterOutlet, ContextMenuComponent, TabStripComponent, TranslatePipe],
   host: { id: 'inventory-root' },
   templateUrl: './inventory-plugin-shell.component.html',
 })
@@ -31,18 +52,22 @@ export class InventoryPluginShellComponent implements AfterViewInit, OnDestroy {
   private host = inject(ElementRef<HTMLElement>);
   private runtime = inject(InventoryRuntimeService);
 
-  readonly navItems: ReadonlyArray<SectionNavItem> = [
-    { path: '/warehouses', labelKey: 'inventory.warehouse.title', icon: 'home' },
-    { path: '/skus', labelKey: 'inventory.sku.title', icon: 'package' },
-    { path: '/stock', labelKey: 'inventory.stock.title', icon: 'layers' },
-    { path: '/receipts', labelKey: 'inventory.receipt.title', icon: 'download' },
-    { path: '/issues', labelKey: 'inventory.issue.title', icon: 'upload' },
-    { path: '/transfers', labelKey: 'inventory.transfer.title', icon: 'move' },
-    { path: '/stocktakes', labelKey: 'inventory.stocktake.title', icon: 'check-square' },
-    { path: '/stock-card', labelKey: 'inventory.context.view_card', icon: 'file-text' },
-    { path: '/reports', labelKey: 'inventory.report.xnt.title', icon: 'table' },
-    { path: '/period-locks', labelKey: 'inventory.period.title', icon: 'lock' },
+  /** Route-backed nav items (DES-UI 0.2 §3.1). */
+  readonly navTabs: ReadonlyArray<TabItem> = [
+    { id: 'warehouses', labelKey: 'inventory.warehouse.title' },
+    { id: 'skus', labelKey: 'inventory.sku.title' },
+    { id: 'stock', labelKey: 'inventory.stock.title' },
+    { id: 'receipts', labelKey: 'inventory.receipt.title' },
+    { id: 'issues', labelKey: 'inventory.issue.title' },
+    { id: 'transfers', labelKey: 'inventory.transfer.title' },
+    { id: 'stocktakes', labelKey: 'inventory.stocktake.title' },
+    { id: 'stock-card', labelKey: 'inventory.context.view_card' },
+    { id: 'reports', labelKey: 'inventory.report.xnt.title' },
+    { id: 'period-locks', labelKey: 'inventory.period.title' },
   ];
+
+  private readonly currentUrl = signal(this.router.url || '/');
+  readonly activeScreen = computed(() => screenFromUrl(this.currentUrl()));
 
   private readonly resizeHandler = () => this.emitResize();
   private hostRoute: string | null = null;
@@ -93,6 +118,7 @@ export class InventoryPluginShellComponent implements AfterViewInit, OnDestroy {
       )
       .subscribe((event) => {
         const url = event.urlAfterRedirects;
+        this.currentUrl.set(url);
         if (!this.hostRouteApplied && this.hostRoute && this.hostRoute !== '/') {
           if (url !== this.hostRoute) {
             this.navigate(this.hostRoute);
@@ -124,6 +150,17 @@ export class InventoryPluginShellComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     window.removeEventListener('resize', this.resizeHandler);
+  }
+
+  /** Internal nav click writes the child route; NavigationEnd emits host route. */
+  onScreenChange(screenKey: string): void {
+    if (!(SCREEN_KEYS as readonly string[]).includes(screenKey)) {
+      return;
+    }
+    if (this.router.url.split('?')[0] === `/${screenKey}`) {
+      return;
+    }
+    void this.router.navigateByUrl(`/${screenKey}`).catch(() => undefined);
   }
 
   private navigate(path: string): void {
