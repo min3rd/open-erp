@@ -81,17 +81,17 @@ Không dùng popup Modal để lập hoặc sửa chứng từ; dùng Split-View
 
 ## 4. Ảnh nghiệm thu Dual-Mode
 
-> Blocker môi trường ban đầu (`FlywayValidateException` trên CSDL dùng chung `openerp_dev`) đã được xử lý bằng CSDL QA riêng `openerp_qa_s13` và runtime in-process có plugin inventory. QA chạy lại trên baseline cuối, ghi trong **cùng TR duy nhất `TR-S13-001` 2.1**. Ảnh dưới đây là ảnh nghiệm thu thật (Playwright, backend/API thật, không mock).
+> Blocker môi trường ban đầu (`FlywayValidateException` trên CSDL dùng chung `openerp_dev`) đã được xử lý bằng CSDL QA riêng `openerp_qa_s13` và runtime in-process có plugin inventory. Ảnh nghiệm thu hiện hành lấy từ **một TR canonical duy nhất `TR-S13-001`** (bản hiện hành trong `08_testing/`), chụp bằng Playwright trên backend/API thật, không mock. Các ảnh `acceptance-*-inventory.png` cũ (có raw key `{count}`/`inventory.section.title`) chỉ còn là lịch sử, không dùng làm hướng dẫn.
 
-![Nghiệm thu Desktop](../sprints/sprint_13_plugin_inventory/08_testing/evidence/acceptance-desktop-inventory.png)
+![Nghiệm thu Desktop — Tồn kho](../sprints/sprint_13_plugin_inventory/08_testing/evidence/rework2-2026-12-16/FL-02-step-01-bang-ton-5-chi-so-desktop.png)
 
-*Hình 1: Desktop `1440x1000` — màn hình Tồn kho 5 chỉ số, bảng cố định Header/Footer, nhãn tiếng Việt, `0 console.error`, `overflow=0`.*
+*Hình 1: Desktop `1440x1000` — breadcrumb "Quản lý kho", tiêu đề/subtitle, 5 thẻ chỉ số Tồn kho, bảng vùng cuộn riêng với Header dính, footer dính đáy, badge một dòng, nhãn tiếng Việt có dấu.*
 
-![Nghiệm thu Mobile](../sprints/sprint_13_plugin_inventory/08_testing/evidence/acceptance-mobile-inventory.png)
+![Nghiệm thu Mobile — Danh mục kho](../sprints/sprint_13_plugin_inventory/08_testing/evidence/rework2-2026-12-16/FL-01-step-01-mo-danh-muc-kho-mobile.png)
 
-*Hình 2: emulation Mobile `390x844` — cùng luồng nghiệp vụ, phần tử plugin-owned đều `>= 40px`, `0 console.error`, `overflow=0`.*
+*Hình 2: emulation Mobile `390x844` — danh mục kho có tab vu tới cuối, action có nhãn, badge một dòng, `overflow=0`, điều khiển plugin-owned hitbox `>= 40px`.*
 
-Bằng chứng blocker lịch sử vẫn được giữ trong `08_testing/evidence/env-blocker-*.png` để đối chiếu với lịch sử phiên bản TR. Giới hạn carry-over (Core host chrome, P1) xem mục 5 và `09_review/01_REV-S13-001_inventory_closure.md`.
+Bằng chứng blocker lịch sử vẫn giữ trong `08_testing/evidence/env-blocker-*.png`; ảnh chẩn đoán/đối chứng trong `08_testing/evidence/diagnosis-2026-12-16/` và `rework2-2026-12-16/`. Giới hạn carry-over (Core host chrome C1, P1) xem mục 5 và `09_review/03_REV-S13-003_inventory_rework2_gate.md`.
 
 ---
 

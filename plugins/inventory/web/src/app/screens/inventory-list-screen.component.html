@@ -3,6 +3,7 @@
   class="inventory-embed flex h-full min-h-0 flex-col overflow-hidden bg-surface text-xs text-ink"
 >
   <app-inventory-data-view
+    class="flex min-h-0 flex-1 flex-col"
     [hostId]="'inventory-' + idPrefix()"
     [tableId]="tableId()"
     [config]="config()"
@@ -95,6 +96,20 @@
     [zIndex]="50"
     (close)="closeDrawer()"
   >
+    <!-- Projected body uses plugin density; shared app-drawer's own p-4/spacing
+         stays the host owner's dependency (DES-UI 0.5 §11.5). -->
+    <div class="p-2 space-y-1.5">
+    <!-- §11.9(g): short section band + record metadata instead of fields
+         crowded at the top of an otherwise empty drawer. -->
+    <div
+      [id]="'inventory-' + idPrefix() + '-drawer-band'"
+      class="flex items-center justify-between gap-2 border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted"
+    >
+      <span>{{ 'inventory.common.detail_section' | translate }}</span>
+      @if (drawerId()) {
+        <span class="font-mono font-normal normal-case tracking-normal text-ink">{{ drawerId() }}</span>
+      }
+    </div>
     @if (detailLoading()) {
       <app-skeleton [skeletonId]="'inventory-' + idPrefix() + '-skeleton'" variant="block" />
     }
@@ -457,6 +472,7 @@
         </div>
       }
     }
+    </div>
 
     <div drawer-footer class="flex items-center gap-2">
       @switch (drawerKind()) {

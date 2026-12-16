@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   BadgeComponent,
@@ -63,10 +72,38 @@ function slug(value: string): string {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-data-view.component.html',
+  // Single source of truth for the height chain (DES-UI 0.5 §11.1 #6):
+  // the custom-element host itself must be a flex item that can shrink.
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
 })
 export class InventoryDataViewComponent {
   private i18n = inject(I18nService);
   private contextMenu = inject(ContextMenuService);
+  private readonly hostRef = inject(ElementRef<HTMLElement>);
+
+  constructor() {
+    // DES-UI §11.10.5: shared `app-pagination` renders one <label> with no id.
+    // Plugin scope cannot edit @shared, so stamp a stable id on that label after
+    // render (the filter labels are plugin-owned in the template). This keeps
+    // untaggedCount=0 without touching shared or targeting #id in CSS.
+    afterRenderEffect(() => {
+      // Re-evaluate whenever the footer content can change.
+      this.config();
+      this.page();
+      this.size();
+      this.totalItems();
+      this.totalPages();
+      const root = this.hostRef.nativeElement as HTMLElement;
+      root.querySelectorAll<HTMLLabelElement>('app-pagination label:not([id])').forEach((label) => {
+        const owner = label.closest('[id]') as HTMLElement | null;
+        if (!owner?.id) {
+          return;
+        }
+        label.id = `${owner.id}-size-label`;
+        label.classList.add('inventory-filter-label');
+      });
+    });
+  }
 
   readonly hostId = input.required<string>();
   readonly tableId = input.required<string>();
@@ -106,6 +143,37 @@ export class InventoryDataViewComponent {
     (this.config().tabs ?? []).map((tab) => ({ id: tab.value || tab.key, labelKey: tab.labelKey })),
   );
   readonly activeTabId = computed(() => this.activeView() || this.tabItems()[0]?.id || '');
+
+  /** §11.9(a)/(c): one short, fully translated subtitle (with i18n params). */
+  readonly subtitleText = computed(() =>
+    this.i18n.t('inventory.common.list_subtitle', { title: this.i18n.t(this.config().titleKey) }),
+  );
+
+  /** DES-UI 0.5 §11.9(c): five indicators summed from the already-loaded DTO
+   *  rows — no extra API call, no new contract. Plain divs (no native control,
+   *  no third-party stat-card library). */
+  readonly stockStats = computed(() => {
+    if (this.config().key !== 'stock') {
+      return [];
+    }
+    const fields = [
+      { key: 'on_hand_qty', labelKey: 'inventory.stock.col.on_hand' },
+      { key: 'reserved_qty', labelKey: 'inventory.stock.col.reserved' },
+      { key: 'available_qty', labelKey: 'inventory.stock.col.available' },
+      { key: 'in_transit_qty', labelKey: 'inventory.stock.col.in_transit' },
+      { key: 'incoming_qty', labelKey: 'inventory.stock.col.incoming' },
+    ];
+    return fields.map((field) => {
+      let sum = 0;
+      for (const row of this.rows()) {
+        const value = Number((row as any)?.[field.key]);
+        if (Number.isFinite(value)) {
+          sum += value;
+        }
+      }
+      return { ...field, value: formatQty(sum) };
+    });
+  });
 
   filterValue(key: string): string {
     return this.filterValues()[key] ?? '';
@@ -159,29 +227,37 @@ export class InventoryDataViewComponent {
     return statusVariant(row?.[column.key]);
   }
 
-  /** Business-key slug shared by row/cell/action IDs (no index when a key exists). */
-  rowKey(row: any, index: number): string {
+  /**
+   * Business-key slug shared by row/cell/action IDs (DES-UI 0.5 §11.8).
+   * Never derives an ID from the array index: a row without a usable business
+   * key returns '' and the template does not render it (no index-derived id).
+   */
+  rowKey(row: any): string {
     const idKey = this.config().rowIdKey;
     const direct = row?.[idKey];
     const composite = direct ?? `${row?.['warehouse_id'] ?? ''}-${row?.['sku_id'] ?? ''}`;
     const key = String(composite ?? '');
-    return key && key !== '-' ? slug(key) : `unknown-${index}`;
+    if (!key || key === '-') {
+      return '';
+    }
+    const safe = slug(key);
+    return safe === 'unknown' ? '' : safe;
   }
 
-  rowElementId(row: any, index: number): string {
-    return `${this.tableId()}-row-${this.rowKey(row, index)}`;
+  rowElementId(row: any): string {
+    return `${this.tableId()}-row-${this.rowKey(row)}`;
   }
 
-  cellId(row: any, index: number, columnKey: string): string {
-    return `${this.tableId()}-cell-${columnKey}-${this.rowKey(row, index)}`;
+  cellId(row: any, columnKey: string): string {
+    return `${this.tableId()}-cell-${columnKey}-${this.rowKey(row)}`;
   }
 
-  badgeId(row: any, index: number, columnKey: string): string {
-    return `${this.tableId()}-badge-${columnKey}-${this.rowKey(row, index)}`;
+  badgeId(row: any, columnKey: string): string {
+    return `${this.tableId()}-badge-${columnKey}-${this.rowKey(row)}`;
   }
 
-  rowActionId(row: any, index: number, suffix: string): string {
-    return `${this.hostId()}-row-${suffix}-${this.rowKey(row, index)}`;
+  rowActionId(row: any, suffix: string): string {
+    return `${this.hostId()}-row-${suffix}-${this.rowKey(row)}`;
   }
 
   tableColumns(): TableColumn[] {
@@ -232,12 +308,22 @@ export class InventoryDataViewComponent {
     const rect = target?.getBoundingClientRect();
     const x = Math.min(rect?.left ?? 8, Math.max(8, window.innerWidth - 16));
     const y = Math.min(rect?.bottom ?? 8, Math.max(8, window.innerHeight - 16));
-    this.contextMenu.open({
-      x,
-      y,
-      items: resolver(row, index),
-      ariaLabelKey: 'COMMON_CONTEXT_MENU',
-      trigger: target,
-    });
+    const items = resolver(row, index);
+    // DES-UI §11.10.1: the shared ContextMenuComponent closes on any capture-
+    // phase `scroll`. A tap that scrolls the row into view dispatches that
+    // scroll one task late; opening in this task would let it kill the menu
+    // immediately (FL-01 mobile 06). Defer by one macrotask so the in-flight
+    // scroll lands while the menu is still closed. The shared listener itself
+    // (scroll capture → pointerdown outside/Esc) stays a C1 dependency for PM:
+    // it lives in @shared and is not editable from plugin scope.
+    setTimeout(() => {
+      this.contextMenu.open({
+        x,
+        y,
+        items,
+        ariaLabelKey: 'COMMON_CONTEXT_MENU',
+        trigger: target,
+      });
+    }, 0);
   }
 }

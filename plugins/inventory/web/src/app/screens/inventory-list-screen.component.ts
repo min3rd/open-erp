@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, isDevMode, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -38,7 +38,7 @@ import { InventoryAuditDrawerComponent } from '../components/inventory-audit-dra
 import { InventoryListStateService } from '../core/inventory-list-state.service';
 import { InventoryRuntimeService } from '../core/inventory-runtime.service';
 import { formatDate, formatQty } from '../core/inventory-display.util';
-import { InventoryVoucherStatus } from '../core/inventory.enum';
+import { InventoryVoucherStatus, PickingStrategy } from '../core/inventory.enum';
 
 interface RowDetail {
   id: string;
@@ -167,7 +167,24 @@ export class InventoryListScreenComponent {
   readonly suggestions = signal<PickingSuggestionDto[]>([]);
   readonly actualQty = signal<Record<string, string>>({});
   readonly countedQty = signal<Record<string, string>>({});
-  readonly pickingStrategy = signal('FEFO');
+  /** DES-UI §11.10.3: stocktake line page size is URL-derived so F5/Back/Forward
+   *  restore the same fetch contract; pageThrough still walks every page. */
+  readonly detailLineSize = computed(() => {
+    const raw = this.state.getNumber('lineSize', 20);
+    return Number.isFinite(raw) && raw >= 1 && raw <= 100 ? Math.floor(raw) : 20;
+  });
+  /** URL-derived (DES-UI 0.5 §11.7): ?strategy=FEFO|FIFO|SERIAL survives F5/Back/Forward. */
+  readonly pickingStrategy = computed<PickingStrategy>(() => {
+    const raw = this.state.get('strategy');
+    const values = Object.values(PickingStrategy) as string[];
+    if (values.includes(raw)) {
+      return raw as PickingStrategy;
+    }
+    if (raw && isDevMode()) {
+      console.warn('[inventory] unknown picking strategy in URL, falling back to FEFO:', raw);
+    }
+    return PickingStrategy.FEFO;
+  });
   readonly formCode = signal('');
   readonly formName = signal('');
   readonly formType = signal('PHYSICAL');
@@ -193,9 +210,9 @@ export class InventoryListScreenComponent {
   ];
 
   readonly pickingStrategyOptions: SelectOption[] = [
-    { value: 'FEFO', label: 'FEFO' },
-    { value: 'FIFO', label: 'FIFO' },
-    { value: 'SERIAL', labelKey: 'enum.inventory.tracking_mode.SERIAL' },
+    { value: PickingStrategy.FEFO, labelKey: 'inventory.enum.strategy.FEFO' },
+    { value: PickingStrategy.FIFO, labelKey: 'inventory.enum.strategy.FIFO' },
+    { value: PickingStrategy.SERIAL, labelKey: 'enum.inventory.tracking_mode.SERIAL' },
   ];
 
   private initialized = false;
@@ -223,7 +240,8 @@ export class InventoryListScreenComponent {
       const kind = this.drawerKind();
       const id = this.drawerId();
       const strategy = this.pickingStrategy();
-      const detailKey = `${open}|${kind}|${id}|${kind === 'issue' ? strategy : ''}`;
+      const lineSize = kind === 'stocktake' ? String(this.detailLineSize()) : '';
+      const detailKey = `${open}|${kind}|${id}|${kind === 'issue' ? strategy : ''}|${lineSize}`;
       if (detailKey === this.lastDetailKey) {
         return;
       }
@@ -541,12 +559,10 @@ export class InventoryListScreenComponent {
         });
         break;
       case 'stocktake':
-        this.api.stocktakeLines(id).subscribe({
-          next: (res) => {
-            this.detailLines.set(res.data?.items ?? []);
-            this.detailLoading.set(false);
-          },
-          error: (err: ApiErrorResponse) => this.detailError(err),
+        this.ensureStocktakeLineParams();
+        this.loadAllStocktakeLines(id, (lines) => {
+          this.detailLines.set(lines);
+          this.detailLoading.set(false);
         });
         break;
       case 'issue':
@@ -579,19 +595,63 @@ export class InventoryListScreenComponent {
     }
   }
 
-  private loadSuggestions(id: string): void {
-    this.api.pickingSuggestions(id, this.pickingStrategy()).subscribe({
+  /** DES-UI §11.10.3: persist the drawer's line fetch contract in the URL.
+   *  `linePage` is always 0 because the drawer deliberately walks all pages;
+   *  `lineSize` is the page size used by pageThrough. Both survive F5/back. */
+  private ensureStocktakeLineParams(): void {
+    const patch: Record<string, string | number | null> = {};
+    if (!this.state.get('lineSize')) {
+      patch['lineSize'] = this.detailLineSize();
+    }
+    if (!this.state.get('linePage')) {
+      patch['linePage'] = 0;
+    }
+    if (Object.keys(patch).length) {
+      this.state.patch(patch, true);
+    }
+  }
+
+  /** DES-UI §11.10.3: pageThrough `/stocktakes/{id}/lines` until total_pages is
+   *  exhausted — never a hard-coded size=100 that silently reads page 1 only.
+   *  Every fetched line gets an input and joins the counted_qty submit set. */
+  private loadAllStocktakeLines(id: string, done: (lines: StocktakeLineDto[]) => void): void {
+    const size = this.detailLineSize();
+    const accumulated: StocktakeLineDto[] = [];
+    const fetchPage = (page: number): void => {
+      this.api.stocktakeLines(id, { page, size }).subscribe({
+        next: (res) => {
+          const items = res.data?.items ?? [];
+          accumulated.push(...items);
+          const totalPages = res.data?.total_pages ?? 1;
+          const totalItems = res.data?.total_items ?? items.length;
+          if (page + 1 < totalPages && accumulated.length < totalItems) {
+            fetchPage(page + 1);
+            return;
+          }
+          if (isDevMode() && accumulated.length !== totalItems) {
+            console.warn('[inventory] stocktake line pageThrough count mismatch:', accumulated.length, totalItems);
+          }
+          done(accumulated);
+        },
+        error: (err: ApiErrorResponse) => this.detailError(err),
+      });
+    };
+    fetchPage(0);
+  }
+
+  private loadSuggestions(id: string, strategy: PickingStrategy = this.pickingStrategy()): void {
+    this.api.pickingSuggestions(id, strategy).subscribe({
       next: (res) => this.suggestions.set(res.data?.items ?? []),
       error: (err: ApiErrorResponse) => this.showError(err),
     });
   }
 
+  /** Writes the query param only; the URL-derived signal reloads suggestions. */
   changeStrategy(strategy: string): void {
-    this.pickingStrategy.set(strategy);
-    const id = this.drawerId();
-    if (id) {
-      this.loadSuggestions(id);
+    if (!(Object.values(PickingStrategy) as string[]).includes(strategy)) {
+      return;
     }
+    this.state.patch({ strategy });
   }
 
   private detailError(err: ApiErrorResponse): void {
@@ -832,12 +892,10 @@ export class InventoryListScreenComponent {
     if (!id) return;
     this.api.reviewStocktake(id).subscribe({
       next: (res) => {
+        void res;
         this.successText.set(this.i18n.t('inventory.action.save_success'));
         this.errorText.set('');
-        this.api.stocktakeLines(id).subscribe({
-          next: (lines) => this.detailLines.set(lines.data?.items ?? []),
-          error: (err: ApiErrorResponse) => this.showError(err),
-        });
+        this.loadAllStocktakeLines(id, (lines) => this.detailLines.set(lines));
       },
       error: (err: ApiErrorResponse) => this.showError(err),
     });
