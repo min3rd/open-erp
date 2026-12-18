@@ -13,9 +13,8 @@ import java.util.UUID;
 @Table(name = "plg_in_app_notification_preferences")
 @RegisterEntity(
     entityName = "NotificationSettings",
-    pluginId = "in-app-notification",
+    moduleKey = "in-app-notification",
     table = "plg_in_app_notification_preferences",
-    schemaPattern = "^tenant_[0-9a-f]{8}_in-app-notification$",
     repositorySignature = "com.vn9melody.openerp.plugins.inappnotification.repository.NotificationSettingsRepository",
     fields = {"id", "tenantId", "scope", "displayName", "supportEmail", "channelEmail", "channelInApp", "levelMin", "updatedAt"},
     publicFields = {"id", "displayName", "supportEmail", "channelEmail", "channelInApp", "levelMin", "updatedAt"}

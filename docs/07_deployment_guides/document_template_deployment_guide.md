@@ -6,6 +6,10 @@
 | Ngày | 2026-12-05 |
 | Phạm vi | Plugin `document-template` 1.0.0, Core migration `V9.1.0` |
 
+> **Cập nhật Sprint 22 (2026-12-17 — Modular Monolith SME, ADR-S22-001 1.0):** `document-template` là module in-process `ModuleKey=document-template`, 16 bảng trong schema thống nhất `public` + `tenant_id` + RLS fail-closed (V12.7.0 + V12.11.0), PU `pu-document-template` trỏ `<default>` + GUC/role transaction-local, API trực tiếp `/api/v1/doctpl/**`, UI một web dist tại `/modules/document-template/main.js`. Public verify không còn plugin runtime: `GET /api/v1/public/document-verify/{token}` (anonymous, rate limit) đi qua Core port `DocumentVerifyPort`; public form session dùng `POST /api/v1/public/session/form` (JWT `PUBLIC_SURFACE` 15 phút). Không còn plugin container, Plugin Manager/Runtime Gateway, `plugin.json`/`META-INF/resources` runtime, mTLS/gRPC, schema `tenant_<id8>_document_template`; MinIO/ClamAV là extras tùy chọn, mặc định lưu tệp local. Build: `npm run web:build` + backend một artifact (`mvn -f plugins/pom.xml -pl document-template -am -DskipTests package` rồi backend). Backup/restore/doctor: `npm run sme:backup`/`sme:restore`/`sme:doctor`. Dữ liệu legacy chuyển bằng `npm run sme:migrate-legacy`. Xem [SYSTEM_BLUEPRINT.md](../system/architecture/SYSTEM_BLUEPRINT.md) 2.0, [DES-DB-S22-001](../sprints/sprint_22_modular_monolith/06_designs/db/01_DES-DB-S22-001_unified_schema_rls_legacy_migration.md), [DES-API-S22-001](../sprints/sprint_22_modular_monolith/06_designs/api/01_DES-API-S22-001_module_registry_and_module_api_contract.md). Các mục 1–9 dưới đây giữ nội dung Sprint 16 làm lịch sử; code chuyển đổi Sprint 22 đã QA Pass/kiểm chứng thật tại `TR-S22-001` 1.3 (PM DoD `REV-S22-001` 1.1 PASS — đủ điều kiện đóng Sprint; nghiệm thu người dùng Pending; container SME dùng `DOCTPL_STORAGE_DIR=/var/lib/openerp/object-storage/doctpl` trên volume `openerp-storage` — `BUG-711` Verified, render + signed download Pass).
+
+## 1. Thành phần (LỊCH SỬ Sprint 16 — Superseded cho triển khai mới)
+
 ---
 
 ## 1. Thành phần

@@ -16,6 +16,10 @@ export class PaginationComponent {
   totalItems = input<number>(0);
   totalPages = input<number>(0);
   pageSizeOptions = input<number[]>([10, 20, 50, 100]);
+  /** TASK-671: default keeps the legacy "always show the total" behaviour. */
+  showTotal = input<boolean>(true);
+  /** TASK-671: consumer-owned stable id forwarded to the single total <span>. */
+  totalId = input<string>('');
 
   pageChange = output<number>();
   pageSizeChange = output<number>();

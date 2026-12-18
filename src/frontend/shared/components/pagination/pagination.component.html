@@ -1,7 +1,9 @@
 <div class="flex flex-wrap items-center justify-between gap-2 border border-t-0 border-default bg-surface-muted px-2 py-1.5 text-[11px] text-muted"
      [attr.id]="paginationId() || null">
   <div class="flex flex-wrap items-center gap-2">
-    <span>{{ 'COMMON_TOTAL_ITEMS' | translate:{ total: totalItems() } }}</span>
+    @if (showTotal()) {
+      <span [attr.id]="totalId() || null">{{ 'COMMON_TOTAL_ITEMS' | translate:{ total: totalItems() } }}</span>
+    }
     <label class="flex items-center gap-1">
       <span>{{ 'COMMON_PAGE_SIZE' | translate }}</span>
       <select

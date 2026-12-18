@@ -30,9 +30,8 @@ import java.util.UUID;
 @DynamicUpdate
 @RegisterEntity(
     entityName = "Employee",
-    pluginId = "employee",
+    moduleKey = "employee",
     table = "plg_employee_profiles",
-    schemaPattern = "^tenant_[0-9a-f]{8}_employee$",
     repositorySignature = "com.vn9melody.openerp.plugins.employee.repository.EmployeeRepository",
     fields = {"tenant_id", "employee_code", "user_id", "status", "employee_type", "full_name", "photo_url", "date_of_birth", "gender", "nationality", "marital_status", "national_id", "tax_code", "social_insurance_no", "health_insurance_no", "personal_email", "work_email", "phone", "current_address", "permanent_address", "emergency_contact_name", "emergency_contact_relationship", "emergency_contact_phone", "education_level", "school", "major", "graduation_year", "notes", "scope_sync_status", "updated_at", "archived_at", "version", "exit_date", "exit_reason"},
     publicFields = {"tenant_id", "employee_code", "user_id", "status", "employee_type", "full_name", "photo_url", "date_of_birth", "gender", "nationality", "marital_status", "national_id", "tax_code", "social_insurance_no", "health_insurance_no", "personal_email", "work_email", "phone", "current_address", "permanent_address", "emergency_contact_name", "emergency_contact_relationship", "emergency_contact_phone", "education_level", "school", "major", "graduation_year", "notes", "scope_sync_status", "updated_at", "archived_at", "version", "exit_date", "exit_reason"}
@@ -78,6 +77,12 @@ public class EmployeeEntity {
 
     @Column(name = "national_id", nullable = true)
     public String nationalId;
+
+    @Column(name = "national_id_issue_date", nullable = true)
+    public LocalDate nationalIdIssueDate;
+
+    @Column(name = "national_id_issue_place", nullable = true)
+    public String nationalIdIssuePlace;
 
     @Column(name = "tax_code", nullable = true)
     public String taxCode;

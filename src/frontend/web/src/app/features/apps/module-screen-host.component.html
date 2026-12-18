@@ -1,0 +1,42 @@
+<div class="flex h-[calc(100vh-4.5rem)] min-h-[28rem] flex-col bg-surface text-xs text-ink" [attr.data-screen-id]="screenId()" id="module-screen-root">
+  @if (routeError(); as error) {
+    <div class="mx-3 mt-2 flex items-center justify-between gap-2 border border-rose-300 bg-rose-50 px-2 py-1 text-[11px] text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200" role="alert" id="module-screen-route-error" [attr.data-error-code]="error">
+      <span>{{ error | translate }}</span>
+      <button type="button" class="underline" id="module-screen-route-error-dismiss" (click)="routeError.set(null)">
+        {{ 'COMMON_CLOSE' | translate }}
+      </button>
+    </div>
+  }
+  <div class="min-h-0 flex-1">
+    @if (loading()) {
+      <div id="module-screen-loading" class="flex h-24 items-center justify-center border border-default bg-surface-muted text-[11px] text-muted" role="status">
+        {{ 'MODULE_SCREEN_LOADING' | translate }}
+      </div>
+    } @else if (forbidden()) {
+      <div id="module-screen-forbidden" class="m-3 rounded-container border border-amber-300 bg-amber-50 p-3 text-[11px] text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+        {{ 'MODULE_SCREEN_FORBIDDEN' | translate }}
+      </div>
+    } @else if (disabled()) {
+      <div id="module-screen-disabled" class="m-3 rounded-container border border-neutral-200 bg-surface-muted p-3 text-[11px] text-muted dark:border-neutral-800">
+        {{ 'MODULE_SCREEN_DISABLED' | translate }}
+      </div>
+    } @else if (failed() || !screen()) {
+      <div [attr.id]="notFound() ? 'module-screen-not-found' : 'module-screen-empty'" class="m-3 rounded-container border border-rose-300 bg-rose-50 p-3 text-[11px] text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
+        {{ (failed() ? 'MODULE_HOST_UNAVAILABLE' : 'MODULE_SCREEN_NOT_FOUND') | translate }}
+      </div>
+    } @else {
+      <app-module-web-component-loader
+        [entry]="entryUrl()"
+        [moduleKey]="moduleKey()"
+        [tagName]="screen()?.tag_name || ''"
+        [context]="moduleContext.context()"
+        [route]="initialRoute()"
+        [isolation]="screenIsolation()"
+        [hostId]="'module-screen-host'"
+        (routeChange)="onRouteChange($event)"
+        (navigate)="onNavigate($event)"
+        (failed)="onFailed($event)"
+      />
+    }
+  </div>
+</div>

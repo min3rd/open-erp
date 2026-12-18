@@ -5,17 +5,7 @@
   <title>Open-ERP · Catalog Plugin</title>
   <base href="./">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>
-    (function () {
-      try {
-        var token = new URLSearchParams(window.location.search).get('plugin_token');
-        if (token) {
-          document.cookie = 'plugin_token=' + token + '; path=/api/v1/plugins/runtime/catalog; SameSite=Strict';
-        }
-      } catch (e) { /* ignore */ }
-    })();
-  </script>
-  <script>
+    <script>
     (function () {
       try {
         var root = document.documentElement;

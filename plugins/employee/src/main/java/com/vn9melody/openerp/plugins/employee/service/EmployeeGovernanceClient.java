@@ -1,54 +1,51 @@
 package com.vn9melody.openerp.plugins.employee.service;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
-import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.EmployeeQueryServiceGrpc;
-import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.OffboardingQuery;
-import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.OffboardingResult;
+import com.vn9melody.openerp.plugin.sdk.port.IamDirectoryPort;
 import com.vn9melody.openerp.plugins.employee.api.EmployeeErrorCode;
-import io.grpc.stub.MetadataUtils;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * Offboarding decision via the canonical typed gRPC contract
- * (ADR-S21-004 1.2 §4.2 #19), replacing the former REST
- * the former Core offboarding-check REST path. Fail-closed: an
- * unavailable gRPC channel never permits removing access.
+ * Offboarding decision via the Core in-process directory port
+ * (Sprint 22 / ADR-S22-002 §2.5.1 X12). Replaces the former canonical typed
+ * gRPC {@code EmployeeQueryService.OffboardingCheck} client. Fail-closed: an
+ * unavailable port never permits removing access.
  */
 @ApplicationScoped
 public class EmployeeGovernanceClient {
 
     @Inject
-    EmployeeGrpcSupport transport;
+    Instance<IamDirectoryPort> directory;
 
     public record Decision(boolean lastOwner, boolean lastAdmin, boolean platformRole,
                            long ownerCount, long adminCount, List<String> platformRoles) {
     }
 
-    /** Typed mapping from the canonical proto response (no JSON payload parsing). */
-    static Decision fromProto(OffboardingResult result) {
-        if (result == null || (result.getCode() != null && !result.getCode().isBlank()
-                && !"OK".equals(result.getCode()))) {
+    static Decision fromPort(IamDirectoryPort.OffboardingDecision result) {
+        if (result == null) {
             throw unavailable("Core governance check is unavailable");
         }
-        return new Decision(result.getLastOwner(), result.getLastAdmin(),
-                result.getPlatformRole(), result.getOwnerCount(), result.getAdminCount(),
-                List.copyOf(result.getPlatformRolesList()));
+        return new Decision(result.lastOwner(), result.lastAdmin(), result.platformRole(),
+                result.ownerCount(), result.adminCount(),
+                result.platformRoles() == null ? List.of() : List.copyOf(result.platformRoles()));
     }
 
     public Decision check(UUID userId) {
-        OffboardingResult result = transport.call(
-                channel -> EmployeeQueryServiceGrpc.newBlockingStub(channel)
-                        .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(
-                                transport.metadata()))
-                        .withDeadlineAfter(Math.max(1, transport.deadlineSeconds),
-                                java.util.concurrent.TimeUnit.SECONDS),
-                stub -> stub.offboardingCheck(OffboardingQuery.newBuilder()
-                        .setUserId(String.valueOf(userId)).build()));
-        return fromProto(result);
+        if (directory == null || directory.isUnsatisfied()) {
+            throw unavailable("Core governance check is unavailable");
+        }
+        try {
+            return fromPort(directory.get().offboardingCheck(userId));
+        } catch (ApiException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            throw unavailable("Core governance check is unavailable");
+        }
     }
 
     private static ApiException unavailable(String message) {

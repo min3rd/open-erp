@@ -13,9 +13,8 @@ import java.util.UUID;
 @Table(name = "warehouse_zones")
 @RegisterEntity(
     entityName = "WarehouseZone",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "warehouse_zones",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.WarehouseZoneRepository",
     fields = {"tenantId", "warehouseId", "code", "name", "sortOrder", "createdAt"}
 )

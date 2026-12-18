@@ -101,13 +101,81 @@ public class CatalogPanacheExecutor implements PanacheRepositoryBase<CatalogItem
     }
 
     private CatalogResult updateById(CatalogQuery statement) {
-        Object entity = entityManager.find(statement.entityClass(), statement.idValue());
-        if (entity == null || !inScope(entity, statement)) {
+        Map<String, Object> fields = statement.fields();
+        if (fields == null || fields.isEmpty()) {
+            throw new IllegalArgumentException("Catalog update requires fields");
+        }
+        StringBuilder jpql = new StringBuilder("UPDATE ")
+                .append(statement.entityClass().getSimpleName()).append(" t SET ");
+        Map<String, Object> params = new LinkedHashMap<>();
+        int i = 0;
+        for (Map.Entry<String, Object> entry : fields.entrySet()) {
+            // Fail at compile/runtime on unknown mapped field, never emit raw identifiers.
+            field(statement.entityClass(), entry.getKey());
+            if (i > 0) {
+                jpql.append(", ");
+            }
+            if (entry.getValue() == null) {
+                jpql.append("t.").append(entry.getKey()).append(" = NULL");
+                i++;
+                continue;
+            }
+            String name = "f" + i++;
+            jpql.append("t.").append(entry.getKey()).append(" = :").append(name);
+            params.put(name, entry.getValue());
+        }
+        jpql.append(" WHERE t.id = :id");
+        params.put("id", statement.idValue());
+        jpql.append(scopePredicate(statement, params));
+        Query query = bind(entityManager.createQuery(jpql.toString()), params);
+        // Quarkus enhances entities with dirty tracking; a JPQL bulk update is
+        // the only write path that reliably persists reflection-set values and
+        // executes immediately so a following versioned INSERT sees the closed row.
+        int updated = query.executeUpdate();
+        if (updated == 0) {
             return new CatalogResult(List.of(), 0, 0);
         }
-        applyFields(entity, statement.fields());
         entityManager.flush();
-        return new CatalogResult(List.of(toRow(entity)), 0, 1);
+        entityManager.clear();
+        Object fresh = entityManager.find(statement.entityClass(), statement.idValue());
+        if (fresh == null) {
+            return new CatalogResult(List.of(), 0, updated);
+        }
+        return new CatalogResult(List.of(toRow(fresh)), 0, updated);
+    }
+
+    private String scopePredicate(CatalogQuery statement, Map<String, Object> params) {
+        String scope = statement.scope();
+        if (scope == null) {
+            return "";
+        }
+        UUID scopeTenant = statement.scopeTenantId();
+        return switch (scope) {
+            case "TENANT" -> {
+                if (scopeTenant == null) {
+                    yield " AND t.tenantId IS NULL";
+                }
+                params.put("scopeTenantId", scopeTenant);
+                yield " AND t.tenantId = :scopeTenantId";
+            }
+            case "SYSTEM_ROW" -> " AND t.tenantId IS NULL";
+            case "TENANT_OR_SYSTEM" -> {
+                if (scopeTenant == null) {
+                    yield " AND t.tenantId IS NULL";
+                }
+                params.put("scopeTenantId", scopeTenant);
+                yield " AND (t.tenantId IS NULL OR t.tenantId = :scopeTenantId)";
+            }
+            default -> "";
+        };
+    }
+
+    private static Field field(Class<?> entityClass, String fieldName) {
+        try {
+            return entityClass.getDeclaredField(fieldName);
+        } catch (NoSuchFieldException e) {
+            throw new IllegalArgumentException("Unknown catalog entity field: " + fieldName, e);
+        }
     }
 
     private boolean inScope(Object entity, CatalogQuery statement) {
@@ -333,7 +401,7 @@ public class CatalogPanacheExecutor implements PanacheRepositoryBase<CatalogItem
     private static Map<String, Object> toRow(Object entity) {
         Map<String, Object> row = new LinkedHashMap<>();
         for (Field field : entity.getClass().getDeclaredFields()) {
-            if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+            if (!isBusinessField(field)) {
                 continue;
             }
             field.setAccessible(true);
@@ -347,6 +415,22 @@ public class CatalogPanacheExecutor implements PanacheRepositoryBase<CatalogItem
             }
         }
         return row;
+    }
+
+    /** Excludes Hibernate enhancement fields so row maps stay JSON-serializable (BUG-704). */
+    private static boolean isBusinessField(Field field) {
+        int modifiers = field.getModifiers();
+        if (java.lang.reflect.Modifier.isStatic(modifiers)
+                || java.lang.reflect.Modifier.isTransient(modifiers)
+                || field.isSynthetic()
+                || field.isAnnotationPresent(jakarta.persistence.Transient.class)) {
+            return false;
+        }
+        String name = field.getName();
+        String lower = name.toLowerCase(java.util.Locale.ROOT);
+        return !name.startsWith("$$_")
+                && !name.startsWith("$Hibernate")
+                && !lower.contains("hibernate");
     }
 
     private static String columnName(Class<?> entityClass, String fieldName) {

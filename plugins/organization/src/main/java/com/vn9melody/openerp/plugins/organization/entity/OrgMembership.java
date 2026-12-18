@@ -14,9 +14,8 @@ import java.util.UUID;
 @Table(name = "plg_organization_memberships")
 @RegisterEntity(
     entityName = "OrgMembership",
-    pluginId = "org-structure",
+    moduleKey = "org-structure",
     table = "plg_organization_memberships",
-    schemaPattern = "^tenant_[0-9a-f]{8}_org-structure$",
     repositorySignature = "com.vn9melody.openerp.plugins.organization.repository.OrgMembershipRepository",
     fields = {"id", "tenantId", "userId", "branchId", "departmentId", "directManagerUserId", "isPrimary", "joinedAt", "validFrom", "validTo", "status", "createdAt", "updatedAt"},
     publicFields = {"id", "userId", "branchId", "departmentId", "directManagerUserId", "isPrimary", "joinedAt", "validFrom", "validTo", "status"}

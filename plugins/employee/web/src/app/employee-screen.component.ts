@@ -13,7 +13,7 @@ import {
   SharpToggleComponent,
   TranslatePipe,
   I18nService,
-  PluginHostService,
+  ModuleHostService,
   FileRowComponent,
 } from '@shared';
 import { Observable, map } from 'rxjs';
@@ -72,7 +72,7 @@ const EDITABLE_SELF_FIELDS = [
 export class EmployeeScreenComponent implements OnInit, OnDestroy {
   private service = inject(EmployeeService);
   private i18n = inject(I18nService);
-  private pluginHost = inject(PluginHostService);
+  private moduleHost = inject(ModuleHostService);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -329,7 +329,7 @@ export class EmployeeScreenComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    if (!this.pluginHost.manifest()) void this.pluginHost.loadManifest();
+    if (!this.moduleHost.manifest()) void this.moduleHost.loadManifest();
     this.tab.set(this.defaultTab());
     const firstTool = this.toolSections[0]?.key;
     if (firstTool) {

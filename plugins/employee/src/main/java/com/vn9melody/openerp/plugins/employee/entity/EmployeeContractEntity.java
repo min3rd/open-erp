@@ -30,9 +30,8 @@ import java.util.UUID;
 @DynamicUpdate
 @RegisterEntity(
     entityName = "EmployeeContract",
-    pluginId = "employee",
+    moduleKey = "employee",
     table = "plg_employee_contracts",
-    schemaPattern = "^tenant_[0-9a-f]{8}_employee$",
     repositorySignature = "com.vn9melody.openerp.plugins.employee.repository.EmployeeRepository",
     fields = {"tenant_id", "employee_id", "contract_type", "contract_no", "start_date", "end_date", "status", "document_id", "updated_at"},
     publicFields = {"tenant_id", "employee_id", "contract_type", "contract_no", "start_date", "end_date", "status", "document_id", "updated_at"}

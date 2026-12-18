@@ -1,0 +1,19 @@
+<div class="min-h-screen bg-surface-muted p-3 text-ink">
+  <div class="mx-auto max-w-3xl">
+    @if (loading()) {
+      <div id="public-form-loading" class="p-8 text-center text-xs text-muted" role="status">
+        {{ 'MODULE_SCREEN_LOADING' | translate }}
+      </div>
+    } @else if (errorCode(); as error) {
+      <div id="public-form-error" class="border border-rose-300 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200" role="alert">
+        {{ error | translate }}
+      </div>
+    }
+    <div
+      id="public-form-fill"
+      #host
+      class="w-full"
+      [hidden]="loading() || errorCode() !== null"
+    ></div>
+  </div>
+</div>

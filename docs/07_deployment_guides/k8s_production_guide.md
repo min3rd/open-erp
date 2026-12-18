@@ -2,13 +2,15 @@
 
 Tài liệu này hướng dẫn chi tiết quy trình triển khai nền tảng `open-erp` lên cụm Kubernetes (EKS, GKE, AKS, hoặc On-Premise K8s) sử dụng **Kustomize**.
 
+> **Cập nhật Sprint 22 (2026-12-17 — Modular Monolith SME):** theo [ADR-S22-001](../sprints/sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) 1.0 + chỉ thị người dùng 2026-12-17, `deployments/k8s/base` triển khai **backend monolith** (một image fast-jar Core + 10 module in-process, HTTP 8080, không port 9090/gRPC/mTLS/`plugin-gateway`) và **web** (nginx serve một web dist + `/modules/` tĩnh + proxy `/api/`); bỏ `deployments/k8s/plugin-gateway/**`, bỏ `QUARKUS_GRPC_SERVER_*`; PgBouncer/replica/OTel collector chỉ là optional overlay tùy chọn (không nằm trong mặc định SME). **Scale-out/HA/production hardening ngoài phạm vi Sprint 22** — tài liệu này không tuyên bố production/HA đã kiểm chứng; các mục 2.5/2.6 dưới đây là **lịch sử Superseded** Sprint 19 (plugin-gateway 2 replica, gRPC mTLS).
+
 ---
 
 ## 1. Cấu Trúc Manifest K8s
 Thư mục `deployments/k8s/` được tổ chức theo chuẩn Kustomize:
-- `base/`: Khai báo các tài nguyên dùng chung (Deployments, Services, Ingress, Resource limits, Healthchecks).
+- `base/`: Khai báo các tài nguyên dùng chung cho monolith (backend deployment/service HTTP 8080, web deployment/service nginx, Ingress, Resource limits, Healthchecks; không còn plugin-gateway/gRPC port).
 - `overlays/staging/`: Cấu hình riêng cho môi trường Staging (Namespace: `openerp-staging`, Host: `staging.openerp.vn`).
-- `overlays/production/`: Cấu hình riêng cho môi trường Production (Namespace: `openerp-prod`, Replicas: Backend=5, Web=3, Host: `app.openerp.vn`).
+- `overlays/production/`: Cấu hình riêng cho môi trường Production (Namespace: `openerp-prod`, Replicas: Backend=5, Web=3, Host: `app.openerp.vn` — là cấu hình mẫu, không phải HPA/scale-out đã chứng minh trong Sprint 22).
 
 ---
 
@@ -45,7 +47,9 @@ node scripts/smoke-k8s.mjs --cluster --skip-build \
 ```
 Script kiểm tra backend liveness/readiness, web shell, envelope lỗi đăng nhập `AUTH_INVALID_CREDENTIALS` và proxy web → backend. K8s smoke dùng PostgreSQL/Redis trong namespace tạm, không dùng H2; dọn namespace/cluster sau khi lưu log. Với web dev image, cần cấu hình host-check hoặc dùng static nginx image; manifest smoke hiện dùng cổng 4200.
 
-### 2.5. Plugin Data Gateway 2 replica, failover và OTel (Sprint 19)
+### 2.5. Plugin Data Gateway 2 replica, failover và OTel (Sprint 19) — LỊCH SỬ, Superseded 2026-12-17
+
+> **Superseded theo ADR-S22-001 1.0 + ADR-S22-002 1.0:** `src/plugin-gateway`, `deployments/k8s/plugin-gateway/**`, gRPC mTLS cổng 9090/9091, `cross_plugin_v1.proto`, plugin-gateway HPA/PDB/NetworkPolicy và các script `smoke-gateway-k8s.mjs` bị xóa/dọn (W3/W9). Giao tiếp liên module hiện hành là **in-process CDI `api` + outbox `module_outbox_events`**; không tuyên bố HA/failover gateway. Nội dung dưới đây giữ nguyên làm lịch sử Sprint 19 (CLOSED 2026-12-15).
 
 Manifest production nằm tại `deployments/k8s/plugin-gateway/` (Kustomize): Deployment
 `replicas: 2`, HPA `minReplicas: 2`, PDB `minAvailable: 1`, readiness
@@ -56,29 +60,20 @@ và manifest đặt `runAsNonRoot: true`, `readOnlyRootFilesystem: true`.
 Kiểm chứng kind (không thay thế production, dùng PostgreSQL/Redis thật trong cụm):
 
 ```bash
-# Build gateway OTel + backend fast-jar OTel + probe image, tạo kind cluster,
-# load image, deploy Core/Gateway/Collector, kill 1 gateway pod và kiểm tra
-# request tiếp theo qua Service; sau đó gọi Core -> Gateway và lưu trace JSON.
-node scripts/smoke-gateway-k8s.mjs
-
-# Dùng lại image/cluster đã build khi lặp lại:
-node scripts/smoke-gateway-k8s.mjs --skip-build --reuse --keep
+# LỊCH SỬ Sprint 19 — script đã bị xóa/dọn ở W9 Sprint 22; không chạy cho monolith.
+# node scripts/smoke-gateway-k8s.mjs
 ```
 
-Script ghi evidence `s19-tr13-g3-*.log`, `s19-tr13-otel-*.log`,
+Script Sprint 19 ghi evidence `s19-tr13-g3-*.log`, `s19-tr13-otel-*.log`,
 `s19-tr13-otel-traces-*.json` và summary vào
-`docs/sprints/sprint_19_platform_hardening/08_testing/evidence/`. Script chỉ
-PASS khi: 2 endpoint ready trước khi kill; sau khi kill pod còn lại phục vụ
-health + gRPC ping + execute; Deployment tự phục hồi 2 endpoint; và trace
-gateway có `tenant_id`/`plugin_key`/`query_id`. Trường hợp Core→Gateway không
-tạo đủ 2 span, script ghi `PARTIAL`, không tuyên bố PASS toàn chuỗi.
+`docs/sprints/sprint_19_platform_hardening/08_testing/evidence/`.
 
-Rollback gateway một bước: bỏ `OPENERP_PLUGIN_DATA_GATEWAY_URL`
-(`openerp.plugin.data.gateway-url`) để Core quay lại executor nội bộ, hoặc scale
-`openerp-plugin-gateway` về 0 sau khi đã rollback Core. Không xóa schema/plugin
-ledger khi rollback.
+Rollback gateway Sprint 19 (lịch sử): bỏ `OPENERP_PLUGIN_DATA_GATEWAY_URL`;
+Sprint 22 không còn gateway để rollback — rollback triển khai monolith dựa trên backup DB + deploy lại artifact trước Sprint 22 (xem [onpremise_operator_runbook.md](onpremise_operator_runbook.md)).
 
-### 2.6. OTel collector cho gateway/plugin
+### 2.6. OTel collector cho gateway/plugin — LỊCH SỬ, Superseded 2026-12-17
+
+> **Superseded:** OTel là tùy chọn tắt mặc định trong monolith SME (`quarkus.otel.enabled=false`); không còn span gateway/gRPC/`plugin_key`. Nếu bật OTel, cấu hình qua biến môi trường backend/web và optional collector overlay; không bắt buộc cho luồng mặc định. Nội dung dưới đây giữ nguyên làm lịch sử Sprint 19.
 
 Gateway image phải build với `--build-arg QUARKUS_OTEL_ENABLED=true`; cấu hình
 runtime dùng `QUARKUS_OTEL_ENABLED=true`,
@@ -121,27 +116,28 @@ kubectl create secret generic openerp-platform-secrets \
 | :--- | :--- | :--- |
 | `OPENERP_ADMIN_BOOTSTRAP_SECRET` | Secret | Bootstrap first-run + Offline CLI; thiếu → bootstrap bỏ qua an toàn. |
 | `OPENERP_PLATFORM_BOOTSTRAP_EMAILS` | ConfigMap/Secret | CSV email Super Admin khởi tạo (chỉ chạy khi không còn SUPER_ADMIN `ACTIVE`). |
-| `OPENERP_PLATFORM_PLUGIN_CATALOG` | ConfigMap | CSV plugin tùy chọn (`key[:name_key[:description_key]]`); trống → chỉ `core`. |
+| `OPENERP_PLATFORM_PLUGIN_CATALOG` | Lịch sử — đã bỏ | Sprint 22 dùng `ModuleRegistry` tĩnh (`/api/v1/modules`, `/api/v1/platform/modules`). |
 | `OPENERP_FRONTEND_URL` | ConfigMap | URL frontend cho email (prod: `https://openerp.9ms.io.vn`). |
 | `OPENERP_PLATFORM_IMPERSONATION_TTL_SECONDS` | ConfigMap | TTL phiên Impersonation (mặc định `1800`). |
 
 **CSDL cho plugin Danh mục (Sprint 05)** — xem [docker_deployment_guide.md](docker_deployment_guide.md) mục 5: migration `V4.0.0` cần extension `btree_gist` + `pg_trgm` (trusted, không cần superuser) và seed dữ liệu địa giới đóng gói trong JAR; giới hạn import qua `OPENERP_CATALOG_IMPORT_MAX_ROWS` (mặc định `20000`).
 
-### 3.2. Sprint 19 — RLS, datasource, outbox và OTel
+### 3.2. RLS, datasource, outbox và OTel (cập nhật monolith — Sprint 22)
 
 | Biến / cấu hình | Giá trị production | Ghi chú |
 | :--- | :--- | :--- |
-| `QUARKUS_DATASOURCE_READ_JDBC_URL` | `jdbc:postgresql://pgbouncer:6432/openerp_write` hoặc replica | Read datasource tách primary/replica. |
-| `OPENERP_DATASOURCE_READ_ENABLED` | `true` khi có replica | Mặc định `false` để app boot không cần replica. |
-| `OPENERP_DATASOURCE_READ_YOUR_WRITES_TTL_SECONDS` | `2` | Read-your-writes qua Redis key tenant/user. |
-| PgBouncer | profile `pgbouncer`, `pool_mode=transaction`, port `6432` | Manifest `deployments/k8s/base/pgbouncer-*.yaml`; không dùng session-level `SET`. |
-| `OPENERP_PLUGIN_PROVISIONING_USERNAME/PASSWORD` | Secret của role provisioner | Role có quyền tạo schema/role plugin; **không** dùng `openerp_app`. Nếu trống fallback datasource owner (chỉ dev). |
-| `OPENERP_OUTBOX_ENABLED` | `true` nếu dùng Kafka | Relay retry/backoff/DLQ; bảng `event_outbox` cần retention/purge. |
-| `OPENERP_OUTBOX_RELAY_ROLE` | `openerp_outbox_relay` | Role NOLOGIN/NOBYPASSRLS, chỉ SELECT/UPDATE `event_outbox`; migration `V10.2.0`. Session backend phải có membership role này (migrator/job user); không cấp cho `openerp_app`. |
-| `KAFKA_BOOTSTRAP_SERVERS` / `OPENERP_OUTBOX_TOPIC` | broker + topic | DLQ mặc định `openerp.events.dlq`. |
-| `QUARKUS_OPENTELEMETRY_ENABLED` | `true` khi có collector | Key đúng Quarkus 3.15: `quarkus.otel.enabled`, `quarkus.otel.exporter.otlp.traces.endpoint`, `quarkus.otel.traces.sampler`, `quarkus.otel.traces.sampler.arg`. Request trace tự gắn `tenant_id`, `plugin_key`, `query_id` (không PII) lên span; Plugin Data Executor gắn thêm `plugin_version`. **`quarkus.otel.enabled` là build-time**: phải build backend với `-Dquarkus.otel.enabled=true` (hoặc `QUARKUS_OTEL_ENABLED=true` trong bước Maven package); `docker build src/backend` mặc định bake `false` và bật env runtime sẽ không tạo span. Sampler cũng là build-time (`parentbased_always_on`, arg `1.0` khi cần thu đủ evidence). |
-| `OFFICE_PDF_DECRYPT_MAX_BYTES` | `104857600` | Giới hạn endpoint `POST /api/v1/office/pdf/decrypt`; frontend bật bằng `pdfDecryptUrl` (global/meta), password chỉ trong multipart, không log. |
-| Role runtime | `openerp_app` `NOBYPASSRLS`, `NOCREATEROLE` | Migration `V10.0.0`; platform/job role dùng policy/GUC tường minh, không BYPASSRLS trần. |
+| `QUARKUS_DATASOURCE_JDBC_URL` | PostgreSQL primary (mặc định) | Một schema `public` + RLS; Flyway V1…V12 chạy khi boot (V12.11 fail nếu thiếu RLS). |
+| `QUARKUS_DATASOURCE_READ_JDBC_URL` / `OPENERP_DATASOURCE_READ_ENABLED` | Tùy chọn (mặc định `false`) | Replica là extras ngoài SME; bật cần routing + probe fail-closed như DES-ARCH §6. |
+| `QUARKUS_HIBERNATE_ORM_*` / PU `pu-*` | 10 PU `datasource=<default>`, `multitenant=DATABASE`, `packages=...entity` | Resolver trả schema `public` + GUC/role `openerp_app` trong JTA transaction. |
+| `OPENERP_MODULE_EVENTS_*` | `enabled=true`, `relay-interval-seconds=5`, `max-attempts=8`, backoff… | Outbox in-process `module_outbox_events`; **không Kafka** cho luồng chính (`%test` tắt relay). |
+| `OPENERP_OUTBOX_RELAY_ROLE` | `openerp_outbox_relay` (nếu còn dùng outbox email) | Role NOLOGIN/NOBYPASSRLS; không cấp cho `openerp_app`; không còn relay Kafka. |
+| `KAFKA_BOOTSTRAP_SERVERS` / `OPENERP_OUTBOX_TOPIC` | **Không bắt buộc** (chỉ extras nếu có dịch vụ dùng Kafka) | Luồng chính monolith không cần Kafka; không có Kafka producer/consumer trong backend. |
+| `OPENERP_PLUGIN_*` (deployer/provisioning/db/runtime/credential/master-key) | **Đã bỏ** | Thuộc plugin runtime/Sprint 21 (Superseded); thay bằng `ModuleRegistry`/`tenant_modules`; role migration dùng owner/provisioner riêng cho Flyway. |
+| `QUARKUS_OPENTELEMETRY_ENABLED` | Tùy chọn (mặc định `false`) | Nếu bật: `quarkus.otel.enabled` là build-time; span không còn `plugin_key`/`query_id` gateway; dùng `module_key`/`tenant_id` không PII nếu cấu hình. |
+| `OFFICE_PDF_DECRYPT_MAX_BYTES` | `104857600` | Giới hạn endpoint `POST /api/v1/office/pdf/decrypt`; frontend bật bằng `pdfDecryptUrl`, không log password. |
+| Role runtime | `openerp_app` `NOBYPASSRLS`, `NOCREATEROLE`, không owner | Role chung cho Core + 10 module; RLS ENABLE/FORCE + GUC transaction-local `app.current_tenant_id`/`app.tenant_id`. PgBouncer chỉ optional overlay (nếu dùng phải `pool_mode=session` + `auth_query`, không transaction pooling cho GUC session). |
+
+> **Ghi chú lịch sử:** các biến `OPENERP_OUTBOX_ENABLED` Kafka, `OPENERP_PLUGIN_PROVISIONING_*`, `OPENERP_PLUGIN_DATA_GATEWAY_URL`, mTLS/gRPC `QUARKUS_GRPC_SERVER_*` và `event_outbox` relay Kafka thuộc baseline trước Sprint 22 — bị xóa/dọn theo ADR-S22-002 (W3). Nội dung chi tiết cũ đã được thay trong bảng trên; không dùng lại cho triển khai Sprint 22.
 
 > `event_outbox` đã được đưa vào RLS bằng `V10.2.0` (BUG-301): `openerp_app` chỉ thấy tenant GUC; relay dùng role `openerp_outbox_relay` qua `SET LOCAL ROLE` và fail-closed nếu không assume được. Registration (`verifyEmail`, `registerBusiness`, `resolveTenantAndIssueToken`) bind GUC tenant mới trước khi ghi role-data-policy/outbox. Production phải pre-create role theo runbook DBA và đảm bảo session backend có membership; nếu chỉ chạy `openerp_app` thuần, outbox relay sẽ dừng an toàn thay vì đọc chéo.
 >
@@ -163,3 +159,4 @@ Production hỗ trợ HPA tự động tăng số lượng Pod khi tải CPU > 7
 ```bash
 kubectl autoscale deployment openerp-backend --cpu-percent=75 --min=3 --max=20 -n openerp-prod
 ```
+> **Giới hạn Sprint 22:** scale-out/HA/production hardening **ngoài phạm vi** Sprint 22 (CONF-S22-001 §2.2, NFR-S22-11, A-S22-10). HPA là cấu hình tùy chọn, chưa được kiểm chứng load/replica trong Sprint 22; không tuyên bố đã scale được. Nếu chạy nhiều replica backend với scheduled job (`ModuleEventRelayJob`), cần thiết kế khóa/idempotency trước khi bật (ngoài phạm vi).

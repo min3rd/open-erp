@@ -22,12 +22,35 @@ public final class TenantContextBridge {
 
     private static final ThreadLocal<UUID> LOCAL_TENANT = new ThreadLocal<>();
 
+    /**
+     * Optional provider registered by Core at startup ({@code TenantJpaContext::currentTenantId}).
+     * Reflection alone can fail under Quarkus' layered class loaders because this SPI
+     * class lives in a parent class loader that cannot see application classes; Core
+     * registers the provider directly instead.
+     */
+    private static volatile java.util.function.Supplier<UUID> tenantProvider;
+
     private TenantContextBridge() {
     }
 
+    /** Core registers its request-scoped tenant reader once at startup. */
+    public static void setTenantProvider(java.util.function.Supplier<UUID> provider) {
+        tenantProvider = provider;
+    }
+
     public static UUID currentTenantId() {
+        java.util.function.Supplier<UUID> provider = tenantProvider;
+        if (provider != null) {
+            try {
+                return provider.get();
+            } catch (RuntimeException ignored) {
+                // fall through to the legacy lookup/local fallback
+            }
+        }
         try {
-            Class<?> core = Class.forName("com.vn9melody.openerp.core.tenancy.TenantJpaContext");
+            ClassLoader tccl = Thread.currentThread().getContextClassLoader();
+            Class<?> core = Class.forName("com.vn9melody.openerp.core.tenancy.TenantJpaContext",
+                    false, tccl != null ? tccl : TenantContextBridge.class.getClassLoader());
             Object value = core.getMethod("currentTenantId").invoke(null);
             return value instanceof UUID ? (UUID) value : null;
         } catch (Exception | LinkageError noCoreContext) {

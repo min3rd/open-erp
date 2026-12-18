@@ -24,7 +24,6 @@ import {
   TemplateVersion,
 } from '../models/doctpl.model';
 
-const RUNTIME_PREFIX = '/api/v1/plugins/runtime/document-template';
 const API_PREFIX = '/api/v1/doctpl';
 
 @Injectable({ providedIn: 'root' })
@@ -32,6 +31,7 @@ export class DoctplService {
   private api = inject(ApiService);
   private http = inject(HttpClient);
   private staticBase = inject(API_BASE_URL);
+  /** API origin supplied by the host when the module runs cross-origin (mobile). */
   private runtimeOrigin = '';
 
   setRuntimeOrigin(origin: string): void {
@@ -39,10 +39,8 @@ export class DoctplService {
   }
 
   private url(path: string): string {
-    const root = this.staticBase
-      ? `${this.staticBase}${RUNTIME_PREFIX}`
-      : `${this.runtimeOrigin}${RUNTIME_PREFIX}`;
-    return `${root}${API_PREFIX}${path}`;
+    const base = (this.staticBase || this.runtimeOrigin || '').replace(/\/$/, '');
+    return `${base}${API_PREFIX}${path}`;
   }
 
   // -------------------------------------------------------------- templates

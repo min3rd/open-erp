@@ -53,14 +53,6 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-rest-jackson</artifactId>
         </dependency>
-        <!-- TASK-646 / B2: host the canonical NotificationCommandService.NotifyOnboarding
-             gRPC receiver in production (ADR-S21-004 1.4 §4.2.2 X10 -> gRPC).
-             Typed *ImplBase/stubs come from plugin-sdk; this extension starts the
-             Quarkus gRPC server and binds @GrpcService beans. -->
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-grpc</artifactId>
-        </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-health</artifactId>

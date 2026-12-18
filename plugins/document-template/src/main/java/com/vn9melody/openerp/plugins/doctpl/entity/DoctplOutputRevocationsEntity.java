@@ -15,9 +15,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_output_revocations")
 @RegisterEntity(
     entityName = "DoctplOutputRevocations",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_output_revocations",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplOutputRevocationsRepository",
     fields = {"id", "tenantId", "snapshotId", "reason", "revokedBy", "revokedAt", "createdAt"},
     publicFields = {"id", "tenantId", "snapshotId", "reason", "revokedBy", "revokedAt"}

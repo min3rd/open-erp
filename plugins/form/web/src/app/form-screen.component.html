@@ -64,6 +64,7 @@
     @for (item of screenTabs; track item.key) {
       <button
         type="button"
+        [attr.id]="'form-screen-tab-' + item.key"
         class="inline-flex min-h-10 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40"
         [class.border-accent]="tab() === item.key"
         [class.text-ink]="tab() === item.key"
@@ -90,7 +91,7 @@
           <app-icon [hostId]="'form-screen-icon-10'" name="alert-triangle" size="sm" [decorative]="true" />
           <span>{{ code | translate }}</span>
         </div>
-        <button type="button" class="underline" (click)="error.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
+        <button id="form-screen-error-close" type="button" class="underline" (click)="error.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
       </div>
     }
     @if (success(); as msg) {
@@ -99,7 +100,7 @@
           <app-icon [hostId]="'form-screen-icon-11'" name="check" size="sm" [decorative]="true" />
           <span>{{ msg | translate }}</span>
         </div>
-        <button type="button" class="underline" (click)="success.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
+        <button id="form-screen-success-close" type="button" class="underline" (click)="success.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
       </div>
     }
 
@@ -151,7 +152,7 @@
                 </div>
               </td>
               <td class="px-2 py-1.5">
-                <app-badge [badgeId]="'form-screen-badge-1'" [variant]="statusVariant(form.publish_status)" [shape]="'sharp'">
+                <app-badge [badgeId]="'form-screen-badge-status-' + form.id" [variant]="statusVariant(form.publish_status)" [shape]="'sharp'">
                   {{ ('PLUGIN_FORM_STATUS_' + form.publish_status) | translate }}
                 </app-badge>
               </td>
@@ -160,7 +161,7 @@
               <td class="px-2 py-1.5">
                 <div class="flex flex-wrap items-center justify-end gap-1">
                   <app-sharp-button
-                    [buttonId]="'form-screen-btn-4'"
+                    [buttonId]="'form-screen-btn-open-' + form.id"
                     size="sm"
                     variant="outline"
                     [shape]="'sharp'"
@@ -170,7 +171,7 @@
                   </app-sharp-button>
                   @if (canReadResponses()) {
                     <app-sharp-button
-                      [buttonId]="'form-screen-btn-5'"
+                      [buttonId]="'form-screen-btn-responses-' + form.id"
                       size="sm"
                       variant="ghost"
                       [shape]="'sharp'"
@@ -180,8 +181,8 @@
                     </app-sharp-button>
                   }
                   @if (canManage()) {
-                    <app-sharp-button [buttonId]="'form-screen-btn-6'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="editMeta(form)">
-                      <app-icon [hostId]="'form-screen-icon-13'" name="edit-2" [size]="'sm'" [decorative]="true" />
+                    <app-sharp-button [buttonId]="'form-screen-btn-edit-' + form.id" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="editMeta(form)">
+                      <app-icon [hostId]="'form-screen-icon-edit-' + form.id" name="edit-2" [size]="'sm'" [decorative]="true" />
                       {{ 'COMMON_EDIT' | translate }}
                     </app-sharp-button>
                   }

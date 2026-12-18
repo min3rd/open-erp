@@ -1,10 +1,11 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+# Sprint 22 modular monolith base: one backend Quarkus artifact on HTTP 8080
+# only (no separate gateway/runtime service) and web (nginx 8080) + ingress.
+# PgBouncer is optional and lives in ../overlays/pgbouncer (included by the
+# scale21r overlay); it no longer blocks the default base.
 resources:
   - backend-deployment.yaml
   - web-deployment.yaml
   - ingress.yaml
-  - pgbouncer-configmap.yaml
-  - pgbouncer-deployment.yaml
-  - pgbouncer-service.yaml

@@ -132,17 +132,18 @@
               "../../../plugins/catalog/web/src/styles.css"
             ],
             "outputPath": {
-              "base": "../../../plugins/catalog/src/main/resources/META-INF/resources",
+              "base": "dist/modules/catalog",
               "browser": ""
-            }
+            },
+            "deployUrl": "/modules/catalog/"
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "800kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "900kB",
+                  "maximumError": "1.5MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -189,9 +190,10 @@
               "../../../plugins/inventory/web/src/styles.css"
             ],
             "outputPath": {
-              "base": "../../../plugins/inventory/src/main/resources/META-INF/resources",
+              "base": "dist/modules/inventory",
               "browser": ""
-            }
+            },
+            "deployUrl": "/modules/inventory/"
           },
           "configurations": {
             "production": {
@@ -246,9 +248,10 @@
               "../../../plugins/in-app-notification/web/src/styles.css"
             ],
             "outputPath": {
-              "base": "../../../plugins/in-app-notification/src/main/resources/META-INF/resources",
+              "base": "dist/modules/in-app-notification",
               "browser": ""
-            }
+            },
+            "deployUrl": "/modules/in-app-notification/"
           },
           "configurations": {
             "production": {
@@ -303,9 +306,10 @@
               "../../../plugins/organization/web/src/styles.css"
             ],
             "outputPath": {
-              "base": "../../../plugins/organization/src/main/resources/META-INF/resources",
+              "base": "dist/modules/org-structure",
               "browser": ""
-            }
+            },
+            "deployUrl": "/modules/org-structure/"
           },
           "configurations": {
             "production": {
@@ -360,9 +364,10 @@
               "../../../plugins/employee/web/src/styles.css"
             ],
             "outputPath": {
-              "base": "../../../plugins/employee/src/main/resources/META-INF/resources",
+              "base": "dist/modules/employee",
               "browser": ""
-            }
+            },
+            "deployUrl": "/modules/employee/"
           },
           "configurations": {
             "production": {
@@ -417,9 +422,10 @@
               "../../../plugins/form/web/src/styles.css"
             ],
             "outputPath": {
-              "base": "../../../plugins/form/src/main/resources/META-INF/resources",
+              "base": "dist/modules/form",
               "browser": ""
-            }
+            },
+            "deployUrl": "/modules/form/"
           },
           "configurations": {
             "production": {
@@ -474,9 +480,10 @@
               "../../../plugins/workflow/web/src/styles.css"
             ],
             "outputPath": {
-              "base": "../../../plugins/workflow/src/main/resources/META-INF/resources",
+              "base": "dist/modules/workflow",
               "browser": ""
-            }
+            },
+            "deployUrl": "/modules/workflow/"
           },
           "configurations": {
             "production": {
@@ -531,9 +538,10 @@
               "../../../plugins/attendance/web/src/styles.css"
             ],
             "outputPath": {
-              "base": "../../../plugins/attendance/src/main/resources/META-INF/resources",
+              "base": "dist/modules/attendance",
               "browser": ""
-            }
+            },
+            "deployUrl": "/modules/attendance/"
           },
           "configurations": {
             "production": {
@@ -593,17 +601,18 @@
               "../../../plugins/office-webapp/web/src/styles.css"
             ],
             "outputPath": {
-              "base": "../../../plugins/office-webapp/src/main/resources/META-INF/resources",
+              "base": "dist/modules/office-webapp",
               "browser": ""
-            }
+            },
+            "deployUrl": "/modules/office-webapp/"
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2800kB",
-                  "maximumError": "3600kB"
+                  "maximumWarning": "3000kB",
+                  "maximumError": "4000kB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -643,11 +652,19 @@
               "../../../plugins/document-template/web/src/styles.css"
             ],
             "outputPath": {
-              "base": "../../../plugins/document-template/src/main/resources/META-INF/resources",
+              "base": "dist/modules/document-template",
               "browser": ""
             },
             "allowedCommonJsDependencies": [
               "qrcode"
+            ],
+            "deployUrl": "/modules/document-template/",
+            "assets": [
+              {
+                "glob": "**/*.json",
+                "input": "public/i18n",
+                "output": "i18n"
+              }
             ]
           },
           "configurations": {

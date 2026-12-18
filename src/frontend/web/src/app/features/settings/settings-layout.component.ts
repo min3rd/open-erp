@@ -1,14 +1,14 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { PluginContextService } from '../../core/services/plugin-context.service';
+import { ModuleContextService } from '../../core/services/module-context.service';
 import {
   DrawerComponent,
   IconComponent,
   IconName,
   IconNameValue,
   LayoutId,
-  PluginHostService,
+  ModuleHostService,
   SectionNavComponent,
   SectionNavVariant,
   ThemeService,
@@ -25,16 +25,30 @@ interface SettingsMenuNode {
   labelKey: string;
   icon?: IconNameValue;
   permission?: string;
+  /** Stable id declared by the owning module (DES-UI §15.3.4). */
+  itemId?: string;
   children?: ReadonlyArray<SettingsMenuNode>;
 }
 
-/** Minimal shape from the plugin UI manifest used by the settings menu. */
-interface PluginMenuScreen {
-  plugin_key: string;
+/** Minimal shape from the module UI manifest used by the settings menu. */
+interface ModuleMenuChild {
+  route?: string;
+  title_key?: string;
+  icon?: IconNameValue;
+  permission?: string;
+  itemId?: string;
+  order?: number;
+}
+
+interface ModuleMenuScreen {
+  module_key: string;
   title_key: string;
   route?: string;
   order?: number;
   permission?: string;
+  itemId?: string;
+  /** Additive manifest field; currently ignored by the Core manifest DTO. */
+  children?: ReadonlyArray<ModuleMenuChild>;
 }
 
 @Component({
@@ -53,8 +67,8 @@ interface PluginMenuScreen {
 export class SettingsLayoutComponent implements OnInit {
   auth = inject(AuthService);
   theme = inject(ThemeService);
-  pluginContext = inject(PluginContextService);
-  private pluginHost = inject(PluginHostService);
+  moduleContext = inject(ModuleContextService);
+  private moduleHost = inject(ModuleHostService);
   private router = inject(Router);
 
   /** Drawer layout: whether the section menu drawer is open. */
@@ -77,7 +91,7 @@ export class SettingsLayoutComponent implements OnInit {
   readonly railWidth = computed(() => this.railCollapsed() ? 'lg:w-12' : 'lg:w-64');
 
   ngOnInit(): void {
-    void this.pluginHost.loadManifest(true);
+    void this.moduleHost.loadManifest(true);
   }
 
   /**
@@ -99,8 +113,13 @@ export class SettingsLayoutComponent implements OnInit {
       icon: IconName.PACKAGE,
       children: [
         { path: '/settings/system', labelKey: 'SETTINGS_SYSTEM_TITLE', icon: IconName.SETTINGS, permission: 'core:tenant:settings-manage' },
-        { path: '/settings/plugins', labelKey: 'PLUGIN_MARKETPLACE_TITLE', icon: IconName.PACKAGE, permission: 'core:plugin:read' },
-        { path: '/settings/plugin-credentials', labelKey: 'PLUGIN_TENANT_CREDENTIALS_TITLE', icon: IconName.KEY, permission: 'core:plugin:credential:manage' }
+        {
+          path: '/settings/modules',
+          labelKey: 'MODULE_ADMIN_MENU',
+          icon: IconName.GRID,
+          permission: 'core:module:read',
+          itemId: 'module-admin-menu-item'
+        }
       ]
     }
   ];
@@ -109,33 +128,51 @@ export class SettingsLayoutComponent implements OnInit {
   // `hasPermission()` returns `null` and every menu item stays visible.
   readonly menuItems = computed(() => [
     ...this.filterNodes(this.menuTree),
-    ...this.pluginMenuScreens()
+    ...this.moduleMenuScreens()
   ]);
 
   /**
-   * Plugin screens come from `/api/v1/plugins/ui-manifest`, which only returns
-   * screens of ACTIVE tenant installations the caller may use. The core never
-   * hardcodes a plugin menu entry.
+   * Module screens come from `/api/v1/modules/ui-manifest`, which only returns
+   * screens of ACTIVE tenant modules the caller may use. The core never
+   * hardcodes a module menu entry.
    */
-  private readonly pluginMenuScreens = computed<ReadonlyArray<SettingsMenuNode>>(() => {
-    const seen = new Set<string>();
-    const screens = this.pluginHost.screens() as ReadonlyArray<PluginMenuScreen>;
-    return screens
-      .filter((screen: PluginMenuScreen) => screen.route?.startsWith('/apps/') && this.canSee(screen.permission))
-      .sort((left: PluginMenuScreen, right: PluginMenuScreen) => (left.order ?? 0) - (right.order ?? 0))
-      .filter((screen: PluginMenuScreen) => {
-        if (seen.has(screen.plugin_key)) {
-          return false;
-        }
-        seen.add(screen.plugin_key);
-        return true;
-      })
-      .map((screen: PluginMenuScreen) => ({
-        path: `/settings/apps/${screen.plugin_key}`,
-        labelKey: screen.title_key,
-        icon: IconName.GRID,
-        permission: screen.permission
-      }));
+  private readonly moduleMenuScreens = computed<ReadonlyArray<SettingsMenuNode>>(() => {
+    const screens = this.moduleHost.screens() as ReadonlyArray<ModuleMenuScreen>;
+    // Group by module_key: one group node with the module's declared children.
+    const groups = new Map<string, ModuleMenuScreen[]>();
+    for (const screen of screens) {
+      if (!screen.route?.startsWith('/apps/') || !this.canSee(screen.permission)) {
+        continue;
+      }
+      const entries = groups.get(screen.module_key) ?? [];
+      entries.push(screen);
+      groups.set(screen.module_key, entries);
+    }
+    return [...groups.entries()]
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([moduleKey, entries]): SettingsMenuNode => {
+        const entry = [...entries].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0];
+        const children = [...(entry.children ?? [])]
+          .filter((child) => this.canSee(child.permission))
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+          .map((child): SettingsMenuNode => ({
+            path: child.route?.replace(/^\/apps\/[^/]+/, `/settings/apps/${moduleKey}`)
+              ?? `/settings/apps/${moduleKey}`,
+            labelKey: child.title_key ?? '',
+            icon: child.icon,
+            permission: child.permission,
+            itemId: child.itemId,
+          }));
+        const group: SettingsMenuNode = {
+          labelKey: entry.title_key,
+          icon: IconName.GRID,
+          permission: entry.permission,
+          itemId: entry.itemId,
+        };
+        // Until the Core manifest DTO forwards `children`, keep the previous
+        // single-link behaviour instead of dropping the menu entry entirely.
+        return children.length ? { ...group, children } : { ...group, path: `/settings/apps/${moduleKey}` };
+      });
   });
 
   private filterNodes(nodes: ReadonlyArray<SettingsMenuNode>): ReadonlyArray<SettingsMenuNode> {

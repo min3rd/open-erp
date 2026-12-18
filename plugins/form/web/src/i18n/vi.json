@@ -34,6 +34,8 @@
   "PLUGIN_FORM_FILL_THANKS": "Cảm ơn bạn đã gửi câu trả lời!",
   "PLUGIN_FORM_FILL_REFERENCE": "Mã tham chiếu",
   "PLUGIN_FORM_FILL_UNAVAILABLE": "Biểu mẫu không khả dụng.",
+  "FORM_NOT_PUBLISHED": "Biểu mẫu chưa được phát hành hoặc hiện không khả dụng.",
+  "FORM_NOT_FOUND": "Không tìm thấy biểu mẫu.",
   "PLUGIN_FORM_FILL_SUBMIT": "Gửi câu trả lời",
   "PLUGIN_FORM_FILL_SUBMIT_FAILED": "Không gửi được câu trả lời.",
   "PLUGIN_FORM_FILL_AGAIN": "Gửi câu trả lời khác",

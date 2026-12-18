@@ -11,11 +11,12 @@ async function preloadDictionaries(app: Awaited<ReturnType<typeof createApplicat
   const http = app.injector.get(HttpClient);
   const i18n = app.injector.get(I18nService);
   for (const lang of [LangCode.VI, LangCode.EN]) {
-    // Core host serves /i18n; the anonymous public kiosk page loads the
-    // plugin's own dictionary through the runtime gateway instead.
+    // Module output ships its dictionary beside main.js; the Core host also
+    // serves /i18n for authenticated screens. The anonymous kiosk page uses the
+    // same-origin static module dictionary.
     const urls = [
+      `/modules/attendance/i18n/${lang}.json?_t=${Date.now()}`,
       `/i18n/${lang}.json?_t=${Date.now()}`,
-      `/api/v1/plugins/runtime/attendance/i18n/${lang}.json?_t=${Date.now()}`,
     ];
     for (const url of urls) {
       try {

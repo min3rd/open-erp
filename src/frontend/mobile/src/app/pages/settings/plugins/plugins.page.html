@@ -3,62 +3,43 @@
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
-    <ion-title class="text-sm">{{ 'PLUGIN_MARKETPLACE_TITLE' | translate }}</ion-title>
+    <ion-title class="text-sm">{{ 'MODULE_LIST_TITLE' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content class="ion-padding" id="mobile-module-list-screen">
   <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
   <p class="mb-2 text-[11px] text-muted">
-    {{ 'PLUGIN_MOBILE_READONLY_NOTE' | translate }}
+    {{ 'MODULE_LIST_READONLY_NOTE' | translate }}
   </p>
 
-  @if (blockedCount() > 0 || updateCount() > 0) {
-    <div class="rounded-container mb-2 border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-      @if (blockedCount() > 0) {
-        <p>{{ 'PLUGIN_MARKETPLACE_BLOCKED_NOTICE' | translate }}</p>
-      }
-      @if (updateCount() > 0) {
-        <p>{{ 'PLUGIN_MOBILE_UPDATE_NOTICE' | translate }}</p>
-      }
-    </div>
-  }
-
   @if (error()) {
-    <p class="rounded-container mb-2 border border-rose-300 bg-rose-50 p-2 text-[11px] text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300">{{ error() }}</p>
+    <p id="mobile-module-list-error" class="rounded-container mb-2 border border-rose-300 bg-rose-50 p-2 text-[11px] text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300" role="alert">{{ error() }}</p>
   }
 
   @if (loading()) {
-    <div class="h-20 animate-pulse bg-surface-muted"></div>
+    <div id="mobile-module-list-loading" class="h-20 animate-pulse bg-surface-muted"></div>
   } @else if (items().length === 0) {
-    <p class="text-[11px] text-muted">{{ 'PLUGIN_MARKETPLACE_EMPTY' | translate }}</p>
+    <p id="mobile-module-list-empty" class="text-[11px] text-muted">{{ 'MODULE_LIST_EMPTY' | translate }}</p>
   } @else {
     <ion-list lines="inset" class="!p-0">
-      @for (item of items(); track item.plugin_key) {
-        <ion-item detail="false" class="min-h-[40px]">
+      @for (item of items(); track item.module_key) {
+        <ion-item detail="false" class="min-h-[40px]" [attr.id]="'mobile-module-list-row-' + item.module_key">
           <ion-label class="!text-xs">
             <div class="flex flex-wrap items-center gap-1">
               <span class="text-xs font-medium text-ink">{{ item.name_key | translate }}</span>
-              <app-badge [badgeId]="'mobile-settings-plugins-badge-' + item.plugin_key + '-1'" [variant]="statusVariant(item.status)">
-                {{ 'PLUGIN_STATUS_' + item.status | translate }}
+              <app-badge [badgeId]="'mobile-settings-modules-badge-' + item.module_key + '-1'" [variant]="statusVariant(item.status)">
+                {{ ('MODULE_STATUS_' + item.status) | translate }}
               </app-badge>
-              @if (item.update_available) {
-                <app-badge [badgeId]="'mobile-settings-plugins-badge-' + item.plugin_key + '-2'" [variant]="colorWarning">{{ 'PLUGIN_STATUS_UPDATE_AVAILABLE' | translate }}</app-badge>
-              }
-              @if (item.catalog_status === 'BLOCKED') {
-                <app-badge [badgeId]="'mobile-settings-plugins-badge-' + item.plugin_key + '-3'" [variant]="colorDanger">{{ 'PLUGIN_STATUS_BLOCKED' | translate }}</app-badge>
-              }
             </div>
+            <p class="mt-0.5 text-[11px] text-muted">{{ item.description_key | translate }}</p>
             <p class="mt-0.5 font-mono text-[10px] text-muted">
-              {{ item.plugin_key }}
-              @if (item.installed_version) {
-                · {{ item.installed_version }}
-              }
-              @if (item.latest_version && item.update_available) {
-                → {{ item.latest_version }}
+              {{ item.module_key }}
+              @if (item.version) {
+                · {{ item.version }}
               }
             </p>
           </ion-label>

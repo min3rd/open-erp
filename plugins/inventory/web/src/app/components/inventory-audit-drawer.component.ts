@@ -32,6 +32,8 @@ export class InventoryAuditDrawerComponent {
   readonly auditTab = input('approval');
   readonly entityType = input('');
   readonly entityId = input('');
+  /** Human-readable entity label (voucher/session number); the UUID stays in the URL only. */
+  readonly entityLabel = input('');
   readonly readOnly = input(false);
 
   readonly close = output<void>();
@@ -104,5 +106,22 @@ export class InventoryAuditDrawerComponent {
     const key = `enum.inventory.audit_event.${event.action}`;
     const translated = this.i18n.t(key, {});
     return translated === key ? String(event.action ?? '') : translated;
+  }
+
+  /** DES-UI 0.6 §14.3.1 #7: never display a UUID as the audit actor or entity. */
+  private isUuid(value: string): boolean {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+  }
+
+  displayActor(actor: string | null | undefined): string {
+    return actor && !this.isUuid(actor) ? actor : '';
+  }
+
+  displayLineage(lineage: string | null | undefined): string {
+    if (!lineage) {
+      return '';
+    }
+    const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+    return uuid.test(lineage) ? '' : lineage;
   }
 }

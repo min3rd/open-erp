@@ -7,6 +7,10 @@
 | Phiên bản / ngày | 1.0 / 2026-12-03 |
 | Liên quan | [UG-S12-001](../06_user_guides/sprint_12_office_webapp_user_guide.md), [REV-S12-001](../sprints/sprint_12_office_webapp/09_review/01_REV-S12-001_sprint_12_dod_review.md) |
 
+> **Cập nhật Sprint 22 (2026-12-17 — Modular Monolith SME, ADR-S22-001 1.0):** `office-webapp` là module in-process `ModuleKey=office-webapp`, 3 bảng trong schema thống nhất `public` + `tenant_id` + RLS fail-closed (V12.9.0 + V12.11.0), PU `pu-office-webapp` trỏ `<default>` + GUC/role transaction-local, API trực tiếp `/api/v1/office/documents/**`, UI một web dist tại `/modules/office-webapp/main.js` (desktop + mobile). Không còn `plugin.key`, `plugin.scope`, `plugin.data.gateway-url`, `service-token`, mTLS/gRPC, plugin container, Plugin Manager hay schema `tenant_<id8>_office_webapp`; mở tệp từ module khác đi qua `@shared/module-host` (`ModuleHostService.screens()`, `MODULE_SCREEN_DISABLED`), không gọi chéo REST từ browser. Lưu tệp mặc định local (`office.document.storage-dir` hoặc volume backend); MinIO/S3 là extras tùy chọn (`docker-compose.extras.yml`). Build: `npm run web:build` + backend một artifact (`mvn -f plugins/pom.xml -pl office-webapp -am -DskipTests package` rồi backend/mobile nếu cần). Backup/restore/doctor: `npm run sme:backup`/`sme:restore`/`sme:doctor`. Dữ liệu legacy chuyển bằng `npm run sme:migrate-legacy`. Xem [SYSTEM_BLUEPRINT.md](../system/architecture/SYSTEM_BLUEPRINT.md) 2.0, [DES-ARCH-S22-001](../sprints/sprint_22_modular_monolith/06_designs/architecture/01_DES-ARCH-S22-001_modular_monolith_runtime.md), [DES-API-S22-001](../sprints/sprint_22_modular_monolith/06_designs/api/01_DES-API-S22-001_module_registry_and_module_api_contract.md). Các mục dưới đây giữ nội dung Sprint 12 làm lịch sử; code chuyển đổi Sprint 22 đã QA Pass/kiểm chứng thật tại `TR-S22-001` 1.3 (PM DoD `REV-S22-001` 1.1 PASS — đủ điều kiện đóng Sprint; nghiệm thu người dùng Pending).
+
+---
+
 ---
 
 ## 1. Thành phần bàn giao

@@ -33,7 +33,8 @@ const PUBLIC_AUTH_PATHS = [
   '/api/v1/auth/refresh',
   '/api/v1/auth/resend-verification',
   '/api/v1/auth/2fa/verify-login',
-  '/api/v1/auth/select-tenant'
+  '/api/v1/auth/select-tenant',
+  '/api/v1/public/'
 ];
 
 function clearSessionAndRedirect(router: Router): void {
@@ -92,7 +93,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const isPublicAuthRequest = PUBLIC_AUTH_PATHS.some((path) => req.url.includes(path));
 
   let authReq = req;
-  if (!isPublicAuthRequest && (token || sessionId)) {
+  if (!isPublicAuthRequest && !req.headers.has('Authorization') && (token || sessionId)) {
     const headers: Record<string, string> = {};
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
@@ -107,7 +108,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: unknown) => {
       const isUnauthorized = error instanceof HttpErrorResponse && error.status === 401;
       const isAuthEndpoint = req.url.includes('/api/v1/auth/');
+      const isPublicEndpoint = req.url.includes('/api/v1/public/');
       const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+
+      if (isPublicEndpoint) {
+        return throwError(() => error);
+      }
 
       if (!isUnauthorized || isAuthEndpoint || !refreshToken) {
         if (isUnauthorized && !isAuthEndpoint && !refreshToken) {

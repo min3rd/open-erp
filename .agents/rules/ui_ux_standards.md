@@ -111,9 +111,9 @@ Mọi component và phần tử giao diện phải có `id` ổn định để Q
 
 ### 8.2. Quy Tắc Đặt Tên
 - `kebab-case`, ASCII thường, không dấu tiếng Việt, không khoảng trắng, không emoji; bắt đầu bằng chữ cái.
-- Khuôn mẫu: `<plugin|module>-<screen>-<element>[-<key>]`; `<key>` là khóa bản ghi (`<contactId>`, UUID) hoặc vai trò phần tử (`save`, `create`, `status`).
+- Khuôn mẫu: `<module>-<screen>-<element>[-<key>]`; `<key>` là khóa bản ghi (`<contactId>`, UUID) hoặc vai trò phần tử (`save`, `create`, `status`).
 - Ví dụ: `crm-contact-list-table`, `crm-contact-list-row-<contactId>`, `crm-contact-list-btn-create`, `crm-contact-list-col-status`, `crm-contact-filter-status`, `crm-contact-drawer-save`, `crm-contact-context-menu-edit`.
-- Màn hình plugin bắt buộc prefix mã plugin để tránh trùng ID khi render trong shell; Core dùng mã module.
+- Màn hình module bắt buộc prefix mã module (`catalog`, `org-structure`, `employee`, `form`, `workflow`, `attendance`, `document-template`, `in-app-notification`, `office-webapp`, `inventory`) để tránh trùng ID khi render trong shell; Core dùng mã module. Màn hình quản trị module bắt buộc prefix `module-admin-*` (`/settings/modules`), `platform-modules-*` (`/platform/modules`), `platform-tenant-modules-*` (tenant detail); module host dùng `module-screen-host`, `module-screen-loading`, `module-screen-empty`, `module-screen-forbidden`, `module-screen-disabled`, `module-screen-not-found`.
 - Cấm: `btn1`, `save`, `submit`, `nut-luu` (có dấu), ID trùng cho nhiều phần tử, hoặc ID theo index mảng (`row-0`) khi đã có khóa nghiệp vụ.
 
 ### 8.3. Ổn Định & Duy Nhất
@@ -136,8 +136,11 @@ Mọi component và phần tử giao diện phải có `id` ổn định để Q
 - Thiếu `id` ở phần tử thuộc luồng AC khiến script không định vị được là defect; QA ghi BUG mức `High` nếu chặn luồng chính, `Medium`/`Low` cho phần tử phụ.
 - Có ít nhất một luồng form Ionic được script end-to-end (mở form → nhập → submit → toast/row) để xác nhận selector xuyên shadow hoạt động.
 
-### 8.6. Plugin WC/MF & Shadow DOM
-- Root custom element/host do Core mount có `id` ổn định: `<plugin_key>-root` hoặc `<plugin_key>-<screen>-root`; phần tử bên trong dùng `<plugin_key>-<screen>-<element>[-<key>]`.
+### 8.6. Module UI Host Tĩnh Same-Origin & Shadow DOM
+- Kiến trúc UI hiện hành là **một web dist same-origin**: `@shared/module-host` đọc manifest tĩnh từ `GET /api/v1/modules/ui-manifest` (nguồn `ModuleRegistry`, lọc `tenant_modules` ACTIVE + permission) và nạp bundle tĩnh `/modules/<key>/main.js` (không phải `/api/v1/plugins/runtime/*`, không `plugin_token`, không query token trong asset URL; không còn Module Federation/plugin gateway).
+- Root custom element/host do Core mount có `id` ổn định: `<module_key>-root` hoặc `<module_key>-<screen>-root`; phần tử bên trong dùng `<module_key>-<screen>-<element>[-<key>]`.
 - Màn hình thuộc luồng AC phải render light DOM hoặc **open shadow root** với selector được ghi trong design/TR; cấm closed shadow root cho phần tử AC vì QA không thể chọn bằng `#id`.
-- Plugin mount nhiều lần nhận `idPrefix`/scope từ Core/host; Core gán `id` ổn định cho host element theo route/screen.
-- Chi tiết đóng gói tại [plugin_web_packaging_guide.md](../../docs/08_developer_guides/plugin_web_packaging_guide.md).
+- Module mount nhiều lần nhận `idPrefix`/scope từ Core/host; Core gán `id` ổn định cho host element theo route/screen (`module-screen-host`); module không còn khai báo `ui_manifest`/`plugin.json` runtime mà metadata UI khai báo tĩnh trong `ModuleRegistry` (xem DES-UI-S22-001).
+- Contribution/slot tĩnh từ manifest: giữ slot `core.layout.header.actions`, `core.layout.user-menu.items`, `core.document.print-actions`, `core.settings.system.tabs`, `core.settings.sections`, `core.dashboard.widgets`; contribution id giữ nguyên (`employee-menu-item`, `workflow-my-tasks-item`, `attendance-my-status-item`, `doctpl-output-drawer`, `notification-bell`, `notification-settings`); contribution ẩn khi module tắt hoặc thiếu permission.
+- Public form/kiosk dùng Public surface Bearer cấp từ `POST /api/v1/public/session/{form,kiosk}` (không đưa token vào URL/history/log); route giữ `/apps/:moduleKey`, `/public/forms/:tenantSlug/:formSlug`, `/public/kiosk/:tenantSlug/:deviceCode`.
+- Chi tiết đóng gói/host tại [create_new_module_guide.md](../../docs/08_developer_guides/create_new_module_guide.md) và [shared_ui_contribution_guide.md](../../docs/08_developer_guides/shared_ui_contribution_guide.md).

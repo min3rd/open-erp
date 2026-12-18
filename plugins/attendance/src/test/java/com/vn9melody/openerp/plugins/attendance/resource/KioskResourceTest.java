@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.attendance.resource;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.api.ListData;
+import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
 import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
 import com.vn9melody.openerp.plugins.attendance.api.AttendanceErrorCode;
@@ -95,6 +96,13 @@ class KioskResourceTest {
                 return Map.of();
             }
         });
+
+        // Sprint 22: KioskResource checks PUBLIC_SURFACE scope through TenantContext.
+        TenantContext tenantContext = new TenantContext();
+        tenantContext.setPublic(false);
+        Field ctxField = KioskResource.class.getDeclaredField("tenantContext");
+        ctxField.setAccessible(true);
+        ctxField.set(resource, tenantContext);
 
         // Setup mock device response
         Map<String, Object> deviceRow = new HashMap<>();

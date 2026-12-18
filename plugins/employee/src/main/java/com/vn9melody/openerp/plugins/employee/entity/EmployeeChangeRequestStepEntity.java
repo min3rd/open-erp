@@ -29,9 +29,8 @@ import java.util.UUID;
 @DynamicUpdate
 @RegisterEntity(
     entityName = "EmployeeChangeRequestStep",
-    pluginId = "employee",
+    moduleKey = "employee",
     table = "plg_employee_change_request_steps",
-    schemaPattern = "^tenant_[0-9a-f]{8}_employee$",
     repositorySignature = "com.vn9melody.openerp.plugins.employee.repository.EmployeeRepository",
     fields = {"tenant_id", "request_id", "step_no", "approver_type", "approver_id", "status", "acted_by", "acted_at", "comment", "updated_at"},
     publicFields = {"tenant_id", "request_id", "step_no", "approver_type", "approver_id", "status", "acted_by", "acted_at", "comment", "updated_at"}

@@ -85,7 +85,7 @@ public class FormDefinitionService {
         updateParams.put("entity_mapping", writeJson(request.entityMapping()));
         updateParams.put("latest_version", nextVersion);
         updateParams.put("updated_at", OffsetDateTime.now());
-        write(FormOperation.FORM_UPDATE, updateParams);
+        requirePersisted(write(FormOperation.FORM_UPDATE, updateParams), id);
         return get(id);
     }
 
@@ -113,18 +113,25 @@ public class FormDefinitionService {
         params.put("response_limit", responseLimit);
         params.put("accept_responses", true);
         params.put("updated_at", OffsetDateTime.now());
-        write(FormOperation.FORM_PUBLISH, params);
+        requirePersisted(write(FormOperation.FORM_PUBLISH, params), id);
         return get(id);
     }
 
     public FormDefinitionDto close(UUID id) {
         FormDefinition existing = load(id);
-        write(FormOperation.FORM_PUBLISH, Map.of(
+        requirePersisted(write(FormOperation.FORM_PUBLISH, Map.of(
                 "id", existing.id(),
                 "publish_status", "CLOSED",
                 "accept_responses", false,
-                "updated_at", OffsetDateTime.now()));
+                "updated_at", OffsetDateTime.now())), id);
         return get(id);
+    }
+
+    /** A write that matched no row must fail instead of returning stale data. */
+    private void requirePersisted(TypedPage<Map<String, Object>> result, UUID id) {
+        if (result.rows().isEmpty()) {
+            throw new ApiException(404, FormErrorCode.FORM_NOT_FOUND, "Form was not found");
+        }
     }
 
     private FormDefinition load(UUID id) {

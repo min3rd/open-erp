@@ -13,16 +13,19 @@ export class NotificationService {
   private api = inject(ApiService);
   private http = inject(HttpClient);
   private staticBase = inject(API_BASE_URL);
-  /** Host origin (empty when Core proxies the plugin gateway on the same origin). */
+  /** API origin supplied by the host when the module runs cross-origin (mobile). */
   private runtimeOrigin = signal('');
 
   setRuntimeOrigin(origin: string): void {
     this.runtimeOrigin.set((origin ?? '').replace(/\/$/, ''));
   }
 
+  private apiBase(): string {
+    return (this.staticBase || this.runtimeOrigin() || '').replace(/\/$/, '');
+  }
+
   private url(path: string): string {
-    const prefix = this.staticBase || (this.runtimeOrigin() + '/api/v1/plugins/runtime/in-app-notification');
-    return `${prefix}${path}`;
+    return `${this.apiBase()}${path}`;
   }
 
   list(): Observable<ApiResponse<ListData<NotificationDto>>> {
@@ -59,7 +62,7 @@ export class NotificationService {
 
   platformDefaults(): Observable<ApiResponse<NotificationSettingsDto>> {
     return this.http.get<ApiResponse<NotificationSettingsDto>>(
-      `${this.runtimeOrigin()}/api/v1/tenant/notification-defaults`
+      `${this.apiBase()}/api/v1/tenant/notification-defaults`
     );
   }
 }

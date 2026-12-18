@@ -46,11 +46,11 @@
             </td>
             <td class="p-2 text-end">
               <div class="flex justify-end gap-1">
-                <button *appRequirePermission="'organization:branch-access:manage'" type="button"
-                  class="min-h-9 border border-default px-2 text-[11px] font-semibold hover:bg-surface"
+                <button [attr.id]="'organization-org-branch-access-edit-' + item.id" *appRequirePermission="'organization:branch-access:manage'" type="button"
+                  class="min-h-9 border border-default px-2 text-[11px] font-semibold hover:bg-surface max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
                   (click)="openEdit(item)">{{ 'COMMON_EDIT' | translate }}</button>
-                <button *appRequirePermission="'organization:branch-access:manage'" type="button"
-                  class="min-h-9 border border-rose-300 px-2 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/40"
+                <button [attr.id]="'organization-org-branch-access-delete-' + item.id" *appRequirePermission="'organization:branch-access:manage'" type="button"
+                  class="min-h-9 border border-rose-300 px-2 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/40 max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
                   (click)="remove(item)">{{ 'COMMON_DELETE' | translate }}</button>
               </div>
             </td>

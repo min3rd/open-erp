@@ -23,6 +23,7 @@
           >
             @for (child of item.children; track child.path) {
               <a
+                [attr.id]="child.itemId || null"
                 [routerLink]="child.path"
                 routerLinkActive="bg-sidebar-active text-sidebar-active-text font-semibold"
                 (click)="closeOpenMenus()"
@@ -31,13 +32,14 @@
                 @if (child.icon) {
                   <app-icon [name]="child.icon" size="sm" [decorative]="true" />
                 }
-                {{ child.labelKey | translate }}
+                <span [attr.id]="child.itemId ? child.itemId + '-label' : null">{{ child.labelKey | translate }}</span>
               </a>
             }
           </div>
         </details>
       } @else {
         <a
+          [attr.id]="item.itemId || null"
           [routerLink]="item.path"
           routerLinkActive="bg-sidebar-active text-sidebar-active-text font-semibold border-accent"
           class="inline-flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control border-b-2 border-transparent px-2.5 py-1 text-xs text-sidebar-text transition-colors hover:bg-sidebar-active/60"
@@ -45,7 +47,7 @@
           @if (item.icon) {
             <app-icon [name]="item.icon" size="sm" [decorative]="true" />
           }
-          {{ item.labelKey | translate }}
+          <span [attr.id]="item.itemId ? item.itemId + '-label' : null">{{ item.labelKey | translate }}</span>
         </a>
       }
     }
@@ -103,6 +105,7 @@
                 </p>
                 @for (child of item.children; track child.path) {
                   <a
+                    [attr.id]="child.itemId || null"
                     [routerLink]="child.path"
                     routerLinkActive="bg-sidebar-active text-sidebar-active-text font-semibold"
                     (click)="closeOpenMenus()"
@@ -111,7 +114,7 @@
                     @if (child.icon) {
                       <app-icon [name]="child.icon" size="sm" [decorative]="true" />
                     }
-                    {{ child.labelKey | translate }}
+                    <span [attr.id]="child.itemId ? child.itemId + '-label' : null">{{ child.labelKey | translate }}</span>
                   </a>
                 }
               </div>
@@ -119,6 +122,7 @@
           </div>
         } @else {
           <a
+            [attr.id]="item.itemId || null"
             [routerLink]="item.path"
             routerLinkActive="bg-sidebar-active text-sidebar-active-text"
             data-tip
@@ -128,7 +132,7 @@
             @if (item.icon) {
               <app-icon [name]="item.icon" [size]="iconSize()" [decorative]="true" />
             }
-            <span class="op-tip">{{ item.labelKey | translate }}</span>
+            <span class="op-tip" [attr.id]="item.itemId ? item.itemId + '-label' : null">{{ item.labelKey | translate }}</span>
           </a>
         }
       }
@@ -155,6 +159,7 @@
           <div class="flex flex-col gap-0.5 pb-1 ps-1.5">
             @for (child of item.children; track child.path) {
               <a
+                [attr.id]="child.itemId || null"
                 [routerLink]="child.path"
                 routerLinkActive="bg-sidebar-active text-sidebar-active-text font-semibold border-accent"
                 [attr.title]="child.labelKey | translate"
@@ -163,13 +168,14 @@
                 @if (child.icon) {
                   <app-icon [name]="child.icon" [size]="iconSize()" [decorative]="true" />
                 }
-                <span class="min-w-0 truncate">{{ child.labelKey | translate }}</span>
+                <span class="min-w-0 truncate" [attr.id]="child.itemId ? child.itemId + '-label' : null">{{ child.labelKey | translate }}</span>
               </a>
             }
           </div>
         </details>
       } @else {
         <a
+          [attr.id]="item.itemId || null"
           [routerLink]="item.path"
           routerLinkActive="bg-sidebar-active text-sidebar-active-text font-semibold border-accent"
           [attr.title]="item.labelKey | translate"
@@ -178,7 +184,7 @@
           @if (item.icon) {
             <app-icon [name]="item.icon" [size]="iconSize()" [decorative]="true" />
           }
-          <span class="min-w-0 truncate">{{ item.labelKey | translate }}</span>
+          <span class="min-w-0 truncate" [attr.id]="item.itemId ? item.itemId + '-label' : null">{{ item.labelKey | translate }}</span>
         </a>
       }
       }

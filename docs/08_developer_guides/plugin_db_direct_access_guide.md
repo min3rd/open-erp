@@ -1,5 +1,7 @@
 # Plugin Truy Cập CSDL Trực Tiếp — Hướng Dẫn Developer (Sprint 21, scope mở lại)
 
+> **SUPERSEDED (2026-12-17) — Lịch sử, không còn hiệu lực cho phát triển mới.** Theo [ADR-S22-003](../sprints/sprint_22_modular_monolith/05_solutions/04_ADR-S22-003_unified_schema_rls_and_legacy_migration.md) 1.0 + chỉ thị người dùng 2026-12-17, open-erp dùng **một schema `public` + `tenant_id` + RLS fail-closed**, một role runtime `openerp_app`, PU `pu-*` giữ tên nhưng trỏ `<default>` + GUC transaction-local; cross-module **in-process** qua package `api/` hoặc outbox `module_outbox_events` — **không gRPC/Kafka nội bộ**, không credential/schema theo `(tenant, plugin)`, không `PluginDbClient`/`core_read.*` runtime. Hướng dẫn hiện hành: [coding_standards.md](coding_standards.md), [create_new_module_guide.md](create_new_module_guide.md), [DES-DB-S22-001](../sprints/sprint_22_modular_monolith/06_designs/db/01_DES-DB-S22-001_unified_schema_rls_legacy_migration.md), [SYSTEM_BLUEPRINT.md](../system/architecture/SYSTEM_BLUEPRINT.md). Nội dung dưới đây giữ nguyên làm lịch sử Sprint 21 (đã CLOSED 2026-12-15).
+
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / phạm vi | DEV-PLUGINDB-001 / Developer guide / Sprint 21 — plugin direct DB (rework 2026-12-14) |

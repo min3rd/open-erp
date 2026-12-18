@@ -26,9 +26,8 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 @ApplicationScoped
 public class BlobStore {
 
-    private static final String SIGNED_PATH = "/api/v1/plugins/runtime/document-template";
-    private static final String SIGNED_URL_BASE =
-            "/api/v1/plugins/runtime/document-template/api/v1/doctpl/signed-documents/";
+    private static final String SIGNED_PATH = "/api/v1/doctpl/signed-documents";
+    private static final String SIGNED_URL_BASE = "/api/v1/doctpl/signed-documents/";
     private static final String CANONICAL_PREFIX = "dtv-signed-v1";
 
     @ConfigProperty(name = "doctpl.files.storage-dir", defaultValue = "data/document-template-files")

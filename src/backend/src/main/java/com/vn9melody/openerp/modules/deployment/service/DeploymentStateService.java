@@ -5,14 +5,13 @@ import com.vn9melody.openerp.core.enums.AuditResult;
 import com.vn9melody.openerp.core.enums.DeploymentMode;
 import com.vn9melody.openerp.core.enums.PlatformAction;
 import com.vn9melody.openerp.core.enums.SetupState;
-import com.vn9melody.openerp.core.enums.TenantPluginStatus;
 import com.vn9melody.openerp.core.enums.TenantType;
 import com.vn9melody.openerp.modules.deployment.dto.DeploymentContextData;
 import com.vn9melody.openerp.modules.deployment.dto.SetupStatusData;
 import com.vn9melody.openerp.modules.deployment.model.DeploymentSettings;
 import com.vn9melody.openerp.modules.deployment.model.SupportSession;
 import com.vn9melody.openerp.modules.iam.model.Tenant;
-import com.vn9melody.openerp.modules.plugin.model.TenantPlugin;
+import com.vn9melody.openerp.core.module.TenantModuleService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -41,6 +40,9 @@ public class DeploymentStateService {
 
     @Inject
     EntityManager entityManager;
+
+    @Inject
+    TenantModuleService tenantModuleService;
 
     @Inject
     AuditRecorder auditRecorder;
@@ -136,14 +138,14 @@ public class DeploymentStateService {
         Tenant tenant = businessTenant();
         long total = 0;
         long active = 0;
+        long pending = 0;
         long failed = 0;
         if (tenant != null) {
-            total = TenantPlugin.count("tenantId", tenant.id);
-            active = TenantPlugin.count("tenantId = ?1 and status = ?2", tenant.id, TenantPluginStatus.ACTIVE);
-            failed = TenantPlugin.count("tenantId = ?1 and (status = ?2 or status = ?3)", tenant.id,
-                    TenantPluginStatus.INSTALL_FAILED, TenantPluginStatus.ROLLBACK_FAILED);
+            TenantModuleService.ModuleCounts counts = tenantModuleService.countsForTenant(tenant.id);
+            total = counts.expected();
+            active = counts.active();
+            pending = counts.pending();
         }
-        long pending = Math.max(0, total - active - failed);
         SupportSession session = SupportSession.findActive();
         String masked = settings != null ? maskEmail(settings.adminEmail) : null;
         String mode = (settings != null ? settings.mode : configuredMode()).name();
@@ -152,7 +154,7 @@ public class DeploymentStateService {
             state = SetupState.NOT_INSTALLED;
         } else if (failed > 0) {
             state = SetupState.FAILED;
-        } else if (total > 0 && active == total) {
+        } else if (total > 0 && pending == 0) {
             state = SetupState.READY;
         } else {
             state = SetupState.TENANT_READY;

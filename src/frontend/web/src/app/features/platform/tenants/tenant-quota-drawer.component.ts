@@ -5,7 +5,6 @@ import {
   ApiErrorResponse,
   DrawerComponent,
   I18nService,
-  PlatformPlugin,
   PlatformTenant,
   SelectOption,
   SharpButtonComponent,
@@ -16,17 +15,9 @@ import {
 } from '@shared';
 
 import { PlatformService } from '../../../core/services/platform.service';
-import { PluginSwitchListComponent, PluginToggleEvent } from './plugin-switch-list.component';
+import { PlatformTenantModuleSwitchListComponent } from './module-switch-list.component';
 
 const CORE_PLUGIN_KEY = 'core';
-
-const FALLBACK_PLUGIN_CATALOG: PlatformPlugin[] = [
-  { key: 'core', name_key: 'PLUGIN_CORE_NAME', description_key: 'PLUGIN_CORE_DESCRIPTION', is_core: true },
-  { key: 'sales', name_key: 'PLUGIN_SALES_NAME', description_key: 'PLUGIN_SALES_DESCRIPTION', is_core: false },
-  { key: 'accounting', name_key: 'PLUGIN_ACCOUNTING_NAME', description_key: 'PLUGIN_ACCOUNTING_DESCRIPTION', is_core: false },
-  { key: 'inventory', name_key: 'PLUGIN_INVENTORY_NAME', description_key: 'PLUGIN_INVENTORY_DESCRIPTION', is_core: false },
-  { key: 'crm', name_key: 'PLUGIN_CRM_NAME', description_key: 'PLUGIN_CRM_DESCRIPTION', is_core: false }
-];
 
 @Component({
   selector: 'app-tenant-quota-drawer',
@@ -38,8 +29,8 @@ const FALLBACK_PLUGIN_CATALOG: PlatformPlugin[] = [
     SharpInputComponent,
     SharpSelectComponent,
     SharpButtonComponent,
-    PluginSwitchListComponent,
-    TranslatePipe
+    TranslatePipe,
+    PlatformTenantModuleSwitchListComponent
   ],
   templateUrl: './tenant-quota-drawer.component.html'
 })
@@ -59,9 +50,6 @@ export class TenantQuotaDrawerComponent {
   readonly maxUsers = signal<string>('0');
   readonly maxStorageMb = signal<string>('0');
   readonly plugins = signal<string[]>([CORE_PLUGIN_KEY]);
-  readonly catalog = signal<PlatformPlugin[]>(FALLBACK_PLUGIN_CATALOG);
-  readonly catalogFallback = signal<boolean>(false);
-  readonly catalogLoaded = signal<boolean>(false);
   readonly saving = signal<boolean>(false);
   readonly errorText = signal<string>('');
   readonly warningText = signal<string>('');
@@ -89,40 +77,11 @@ export class TenantQuotaDrawerComponent {
       }
     });
     effect(() => {
-      if (this.isOpen() && !this.catalogLoaded()) {
-        this.loadCatalog();
-      }
       if (!this.isOpen()) {
         this.errorText.set('');
         this.warningText.set('');
       }
     });
-  }
-
-  onPluginToggled(event: PluginToggleEvent) {
-    this.togglePlugin(event.key, event.checked);
-    if (event.checked) {
-      this.warningText.set('');
-      return;
-    }
-    const item = this.catalog().find((entry) => entry.key === event.key);
-    if (!item || !item.name_key) {
-      this.warningText.set(
-        this.i18n.t('PLATFORM_TENANT_QUOTA_PLUGIN_UNKNOWN_DISABLE_WARNING', { name: event.key })
-      );
-      return;
-    }
-    const name = this.i18n.t(item.name_key);
-    this.warningText.set(this.i18n.t('PLATFORM_TENANT_QUOTA_PLUGIN_DISABLE_WARNING', { name }));
-  }
-
-  togglePlugin(plugin: string, checked: boolean) {
-    const current = this.plugins();
-    if (checked) {
-      this.plugins.set(current.includes(plugin) ? current : [...current, plugin]);
-    } else if (plugin !== CORE_PLUGIN_KEY) {
-      this.plugins.set(current.filter((item) => item !== plugin));
-    }
   }
 
   userPercent(): number {
@@ -183,44 +142,6 @@ export class TenantQuotaDrawerComponent {
       });
   }
 
-  private loadCatalog() {
-    this.platform.getPlugins().subscribe({
-      next: (res) => {
-        const items = res.data?.items || [];
-        this.catalog.set(this.mergeCatalog(items));
-        this.catalogFallback.set(!items.length);
-        this.catalogLoaded.set(true);
-        this.plugins.set(this.normalizeSelection(this.plugins()));
-      },
-      error: () => {
-        this.catalog.set(this.mergeCatalog([]));
-        this.catalogFallback.set(true);
-        this.catalogLoaded.set(true);
-        this.plugins.set(this.normalizeSelection(this.plugins()));
-      }
-    });
-  }
-
-  private mergeCatalog(items: PlatformPlugin[]): PlatformPlugin[] {
-    const byKey = new Map<string, PlatformPlugin>();
-    for (const item of [...items, ...FALLBACK_PLUGIN_CATALOG]) {
-      if (!byKey.has(item.key)) {
-        byKey.set(item.key, item);
-      }
-    }
-    for (const key of this.plugins()) {
-      if (!byKey.has(key)) {
-        byKey.set(key, {
-          key,
-          name_key: '',
-          description_key: '',
-          is_core: key === CORE_PLUGIN_KEY
-        });
-      }
-    }
-    return Array.from(byKey.values());
-  }
-
   private loadTenantDetail(tenantId: string) {
     this.platform.getTenant(tenantId).subscribe({
       next: (res) => {
@@ -246,10 +167,7 @@ export class TenantQuotaDrawerComponent {
         .filter((item) => !!item)
     );
     selected.add(CORE_PLUGIN_KEY);
-    const catalogOrder = this.catalog().map((item) => item.key);
-    const ordered = catalogOrder.filter((key) => selected.has(key));
-    const extras = Array.from(selected).filter((key) => !catalogOrder.includes(key));
-    return [...ordered, ...extras];
+    return Array.from(selected);
   }
 
   private showError(err: unknown) {

@@ -7,6 +7,7 @@ namespace: openerp-scale21r
 
 resources:
   - ../../base
+  - ../pgbouncer
 
 namePrefix: scale21r-
 

@@ -44,16 +44,16 @@
       }
 
       <div class="space-y-1.5">
-        <app-theme-switcher />
-        <app-language-switcher />
+        <app-theme-switcher [hostId]="'core-user-menu-theme'" />
+        <app-language-switcher [selectId]="'core-user-menu-language'" />
       </div>
 
       <div class="space-y-0.5 border-t border-default pt-2">
-        <app-plugin-slot
+        <app-module-slot
           slot="core.layout.user-menu.items"
-          [context]="pluginContext()"
-          (navigate)="onPluginNavigate($event)"
-          (routeChange)="onPluginRouteChange($event)"
+          [context]="moduleContext()"
+          (navigate)="onModuleNavigate($event)"
+          (routeChange)="onModuleRouteChange($event)"
         />
         @if (settingsPath()) {
           <a

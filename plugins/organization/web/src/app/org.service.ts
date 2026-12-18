@@ -52,6 +52,7 @@ export interface OrgUser {
 export class OrgService {
   private api = inject(ApiService);
   private staticBase = inject(API_BASE_URL);
+  /** API origin supplied by the host when the module runs cross-origin (mobile). */
   private runtimeOrigin = signal('');
 
   setRuntimeOrigin(origin: string): void {
@@ -59,8 +60,8 @@ export class OrgService {
   }
 
   private url(path: string): string {
-    const prefix = this.staticBase || (this.runtimeOrigin() + '/api/v1/plugins/runtime/org-structure');
-    return `${prefix}${path}`;
+    const base = (this.staticBase || this.runtimeOrigin() || '').replace(/\/$/, '');
+    return `${base}${path}`;
   }
 
   users(): Observable<ApiResponse<ListData<OrgUser>>> {

@@ -117,13 +117,13 @@ export const routes: Routes = [
       },
       {
         path: 'plugins',
-        canActivate: [permissionGuard('core:plugin:read')],
+        canActivate: [permissionGuard('core:module:read')],
         loadComponent: () => import('./pages/settings/plugins/plugins.page').then(m => m.MobilePluginsPage)
       }
     ]
   },
   {
-    path: 'apps/:pluginKey',
+    path: 'apps/:moduleKey',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/settings/plugin-screen/plugin-screen.page').then(m => m.PluginScreenPage)
   },

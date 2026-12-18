@@ -4,6 +4,8 @@ import io.agroal.api.AgroalDataSource;
 import jakarta.transaction.Status;
 import jakarta.transaction.TransactionManager;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
@@ -12,63 +14,67 @@ import org.hibernate.engine.jdbc.connections.spi.ConnectionProvider;
 import org.hibernate.service.UnknownUnwrapTypeException;
 
 /**
- * Core-owned Hibernate connection provider that pins a plugin persistence unit
- * to the schema of the authenticated tenant (DES-DB 0.15 §17.1.1 option A).
+ * Unified tenant connection provider for module persistence units
+ * (Sprint 22 / ADR-S22-003 §2.4, DES-DB-S22-001 §4.1).
  *
- * <p>The provider never accepts a schema/table/column from the request. It
- * derives {@code tenant_<id8>_<plugin>} from the tenant identifier supplied by
- * the tenant resolver and the plugin key bound to the persistence unit, then
- * executes {@code SET LOCAL search_path = "<schema>", pg_catalog} while the JTA
- * transaction is active. Outside a transaction it fails closed: a plain
- * {@code SET LOCAL} would be a no-op and the search path could leak to another
- * borrower of the pooled connection.</p>
+ * <p>All data lives in the single {@code public} schema. Instead of switching
+ * {@code search_path}, every connection obtained inside an active JTA
+ * transaction sets the transaction-local tenant GUC
+ * ({@code app.current_tenant_id}/{@code app.tenant_id}) and switches to the
+ * non-owner runtime role {@code openerp_app}, so PostgreSQL RLS policies apply
+ * fail-closed. Outside an active transaction (or with no tenant context) the
+ * provider throws instead of borrowing a connection: a pooled connection must
+ * never leak tenant state between requests.</p>
  */
 public class TenantSchemaConnectionProvider implements ConnectionProvider {
 
-    private final String pluginKey;
+    private final String moduleKey;
     private final String tenantIdentifier;
     private final TenantSchemaResolver schemaResolver;
     private final AgroalDataSource dataSource;
     private final TransactionManager transactionManager;
 
-    public TenantSchemaConnectionProvider(String pluginKey, String tenantIdentifier,
+    public TenantSchemaConnectionProvider(String moduleKey, String tenantIdentifier,
                                           TenantSchemaResolver schemaResolver,
                                           AgroalDataSource dataSource,
                                           TransactionManager transactionManager) {
-        this.pluginKey = Objects.requireNonNull(pluginKey, "pluginKey is required");
+        this.moduleKey = Objects.requireNonNull(moduleKey, "moduleKey is required");
         this.tenantIdentifier = tenantIdentifier;
         this.schemaResolver = Objects.requireNonNull(schemaResolver, "schemaResolver is required");
         this.dataSource = Objects.requireNonNull(dataSource, "dataSource is required");
         this.transactionManager = Objects.requireNonNull(transactionManager, "transactionManager is required");
     }
 
-    /**
-     * The exact statement Core executes to bind the search path. Exposed so the
-     * PoC interleave test exercises the same SQL the provider uses.
-     * {@code search_path} is a list: only the already-validated identifier is
-     * quoted, never the whole list (DES-DB M-03).
-     */
-    public static String searchPathStatement(String validatedSchema) {
-        return "SET LOCAL search_path = \"" + validatedSchema + "\", pg_catalog";
-    }
-
-    public static String resetSearchPathStatement() {
-        return "SET LOCAL search_path TO DEFAULT";
+    /** The exact statement that binds the transaction-local tenant GUC. */
+    public static String setTenantContextStatement() {
+        return "SELECT set_config('app.current_tenant_id', ?, true), "
+            + "set_config('app.tenant_id', ?, true)";
     }
 
     @Override
     public Connection getConnection() throws SQLException {
         if (!isTransactionActive()) {
-            throw new SQLException("Plugin schema routing requires an active JTA transaction");
+            throw new SQLException("Tenant-scoped connection requires an active JTA transaction");
         }
         UUID tenantId = authenticatedTenantId();
-        String schema = schemaResolver.resolve(tenantId, pluginKey);
+        String schema;
+        try {
+            schema = schemaResolver.resolve(tenantId, moduleKey);
+        } catch (SchemaResolutionException e) {
+            throw new SQLException(e.getMessage(), e);
+        }
+        if (!"public".equals(schema)) {
+            throw new SQLException("Unified tenant schema must be public");
+        }
         Connection connection = dataSource.getConnection();
         boolean ok = false;
         try {
-            try (Statement statement = connection.createStatement()) {
-                statement.execute(searchPathStatement(schema));
+            if (connection.getAutoCommit()) {
+                throw new SQLException(
+                    "Tenant-scoped connection requires an active JTA transaction (autoCommit=true)");
             }
+            applyTenantContext(connection, tenantId);
+            applyRuntimeRoleIfAvailable(connection);
             ok = true;
             return connection;
         } finally {
@@ -83,15 +89,9 @@ public class TenantSchemaConnectionProvider implements ConnectionProvider {
         if (connection == null) {
             return;
         }
-        try {
-            if (isTransactionActive()) {
-                try (Statement statement = connection.createStatement()) {
-                    statement.execute(resetSearchPathStatement());
-                }
-            }
-        } finally {
-            connection.close();
-        }
+        // GUC and SET LOCAL ROLE are transaction-local; they disappear with the
+        // transaction. Just return the connection to the pool.
+        connection.close();
     }
 
     /** Keep the enlisted connection for the whole transaction; no mid-transaction hand-off. */
@@ -127,12 +127,61 @@ public class TenantSchemaConnectionProvider implements ConnectionProvider {
     }
 
     private UUID authenticatedTenantId() throws SQLException {
-        UUID requested = TenantSchemaResolver.parseTenant(tenantIdentifier);
         UUID current = currentAuthenticatedTenantId();
-        if (current != null && !current.equals(requested)) {
-            throw new SQLException("Plugin schema tenant does not match the authenticated request context");
+        boolean sentinel = tenantIdentifier == null || tenantIdentifier.isBlank()
+            || TenantContextBridge.SHARED_TENANT_IDENTIFIER.equals(tenantIdentifier);
+        if (current != null) {
+            if (!sentinel) {
+                UUID requested;
+                try {
+                    requested = TenantSchemaResolver.parseTenant(tenantIdentifier);
+                } catch (SchemaResolutionException e) {
+                    throw new SQLException(e.getMessage(), e);
+                }
+                if (!requested.equals(current)) {
+                    throw new SQLException("Tenant does not match the authenticated request context");
+                }
+            }
+            return current;
         }
-        return requested;
+        try {
+            return TenantSchemaResolver.parseTenant(tenantIdentifier);
+        } catch (SchemaResolutionException e) {
+            throw new SQLException(e.getMessage(), e);
+        }
+    }
+
+    private static void applyTenantContext(Connection connection, UUID tenantId) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(setTenantContextStatement())) {
+            String value = tenantId.toString();
+            statement.setString(1, value);
+            statement.setString(2, value);
+            statement.execute();
+        }
+    }
+
+    private static void applyRuntimeRoleIfAvailable(Connection connection) throws SQLException {
+        if (!canSetRuntimeRole(connection)) {
+            return;
+        }
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("SET LOCAL ROLE openerp_app");
+        }
+    }
+
+    private static boolean canSetRuntimeRole(Connection connection) throws SQLException {
+        try (Statement statement = connection.createStatement();
+             ResultSet result = statement.executeQuery(
+                 "SELECT r.rolsuper, "
+                     + "EXISTS (SELECT 1 FROM pg_roles app WHERE app.rolname = 'openerp_app') AS app_exists, "
+                     + "pg_has_role(current_user, 'openerp_app', 'MEMBER') AS app_member "
+                     + "FROM pg_roles r WHERE r.rolname = current_user")) {
+            if (!result.next()) {
+                return false;
+            }
+            return result.getBoolean("app_exists")
+                && (result.getBoolean("rolsuper") || result.getBoolean("app_member"));
+        }
     }
 
     private boolean isTransactionActive() {

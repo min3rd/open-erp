@@ -49,6 +49,13 @@ export interface InventoryScreenConfig {
   idPrefix: string;
   titleKey: string;
   rowIdKey: string;
+  /**
+   * Optional composite business key for stable row/cell/badge/action IDs.
+   * Parts are read in order, empty parts are skipped, each is slug-normalized
+   * and joined with '-' (BUG-383: aging rows share sku_id but differ by
+   * lot_id/bucket). Falls back to `rowIdKey` when absent.
+   */
+  rowKeyFields?: string[];
   columns: InventoryColumn[];
   filters: InventoryFilter[];
   tabs?: InventoryTab[];
@@ -108,11 +115,11 @@ const COLUMNS: InventoryActionDef = {
   key: 'columns', idSuffix: 'columns', labelKey: 'COMMON_COLUMNS',
 };
 
+// BUG-385 / AC-32: the three `unavailable` placeholders are hidden at the
+// config source (single source for contextMenuResolver) and never rendered.
+// No business behaviour is implemented for them in this change.
 const stockContext: InventoryActionDef[] = [
   { key: 'view_card', idSuffix: 'view-card', labelKey: 'inventory.context.view_card' },
-  { key: 'create_issue', idSuffix: 'create-issue', labelKey: 'inventory.context.create_issue', unavailable: true },
-  { key: 'hold_lot', idSuffix: 'hold-lot', labelKey: 'inventory.context.hold_lot', unavailable: true },
-  { key: 'print_label', idSuffix: 'print-label', labelKey: 'inventory.context.print_label', unavailable: true },
   VIEW_DETAIL, FILTER_VALUE, COLUMNS,
 ];
 
@@ -334,6 +341,10 @@ export const INVENTORY_SCREEN_CONFIGS: Record<string, InventoryScreenConfig> = {
     idPrefix: 'report',
     titleKey: 'inventory.report.xnt.title',
     rowIdKey: 'sku_id',
+    // BUG-383: aging has many rows per SKU (different lot/bucket). Composite
+    // business key keeps every row ID unique; XNT rows have no lot/bucket, so
+    // empty parts are skipped and their IDs stay exactly `<sku_id>`.
+    rowKeyFields: ['sku_id', 'lot_id', 'bucket'],
     columns: [
       { key: 'sku_code', labelKey: 'inventory.col.sku_code', cellType: 'code', sortable: true, width: '9rem' },
       { key: 'opening_qty', labelKey: 'inventory.col.balance_before', cellType: 'number', align: 'right', width: '8rem' },

@@ -31,9 +31,8 @@ import java.util.UUID;
 @DynamicUpdate
 @RegisterEntity(
     entityName = "WorkflowTask",
-    pluginId = "workflow",
+    moduleKey = "workflow",
     table = "plg_workflow_tasks",
-    schemaPattern = "^tenant_[0-9a-f]{8}_workflow$",
     repositorySignature = "com.vn9melody.openerp.plugins.workflow.repository.WorkflowRepository",
     fields = {"tenant_id", "instance_id", "node_id", "node_type", "status", "approval_mode", "vote_ratio", "assignees", "candidates", "claimed_by", "action_votes", "due_at", "remind_before_hours", "reminder_slots", "overdue_at", "created_at", "completed_at"},
     publicFields = {"tenant_id", "instance_id", "node_id", "node_type", "status", "approval_mode", "vote_ratio", "assignees", "candidates", "claimed_by", "action_votes", "due_at", "remind_before_hours", "reminder_slots", "overdue_at", "created_at", "completed_at"}

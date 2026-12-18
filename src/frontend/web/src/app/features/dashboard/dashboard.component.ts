@@ -4,7 +4,7 @@ import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/ro
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
-import { PluginContextService } from '../../core/services/plugin-context.service';
+import { ModuleContextService } from '../../core/services/module-context.service';
 import { AccountDrawerComponent } from './account-drawer/account-drawer.component';
 import {
   I18nService,
@@ -13,7 +13,7 @@ import {
   SharpButtonComponent,
   BadgeComponent,
   TopbarComponent,
-  PluginSlotComponent,
+  ModuleSlotComponent,
   ColorVariant,
   DeploymentService,
 } from '@shared';
@@ -30,14 +30,14 @@ import {
     SharpButtonComponent,
     BadgeComponent,
     TopbarComponent,
-    PluginSlotComponent
+    ModuleSlotComponent
   ],
   templateUrl: './dashboard.component.html'
 })
 export class DashboardComponent implements OnInit {
   auth = inject(AuthService);
   i18n = inject(I18nService);
-  pluginContext = inject(PluginContextService);
+  moduleContext = inject(ModuleContextService);
   deployment = inject(DeploymentService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);

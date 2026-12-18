@@ -1,104 +1,85 @@
 package com.vn9melody.openerp.plugins.spi;
 
-import com.vn9melody.openerp.plugins.spi.SchemaValidatorBridge;
-import com.vn9melody.openerp.plugins.spi.TenantContextBridge;
 import jakarta.enterprise.context.ApplicationScoped;
-import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * Resolves the physical schema of a plugin for an authenticated tenant
- * (DES-DB-S21-001 0.15 §17.1.1, DES-ARCH 0.16 §19.2).
+ * Resolves the physical schema for an authenticated tenant/module pair.
  *
- * <p>The pair {@code (tenant, plugin)} comes from the request that has already
- * been authenticated. No schema/table/column name is read from a body, header
- * or manifest string: the identifier is computed from the tenant UUID and the
- * configured plugin key, validated against {@link #SCHEMA_PATTERN}, then checked
- * against the tenant/plugin registry. A failed check is fail-closed — it never
- * falls back to another tenant or to a public schema.</p>
+ * <p>Sprint 22 (ADR-S22-003 §2.4): all modules share the single {@code public}
+ * schema with {@code tenant_id} + FORCE RLS. No per-tenant/per-module schema is
+ * created or looked up in the database. The resolver remains fail-closed: the
+ * tenant id must be present and the module key must be a valid identifier.</p>
  */
 @ApplicationScoped
 public class TenantSchemaResolver {
 
-    /** {@code tenant_<id8>_<plugin>} — the only schema form Core will route to. */
-    public static final Pattern SCHEMA_PATTERN = Pattern.compile("^tenant_[0-9a-f]{8}_[a-z0-9-]+$");
+    /** The single unified schema (ADR-S22-003 D-020). */
+    public static final String PUBLIC_SCHEMA = "public";
 
-    /** Plugin keys are lower-case ASCII identifiers; hyphens are allowed. */
-    private static final Pattern PLUGIN_PATTERN = Pattern.compile("^[a-z0-9][a-z0-9-]{0,62}$");
+    /** Module keys are lower-case ASCII identifiers; hyphens are allowed. */
+    private static final Pattern MODULE_KEY_PATTERN = Pattern.compile("^[a-z0-9][a-z0-9-]{0,62}$");
 
-    /**
-     * Computes the schema without a registry check. Used for provisioning,
-     * fixtures and the PoC; request paths must call {@link #resolve(UUID, String)}.
-     */
-    public static String schemaFor(UUID tenantId, String pluginKey) {
-        requirePluginKey(pluginKey);
+    /** Resolves and validates the schema for an authenticated tenant/module pair. */
+    public String resolve(UUID tenantId, String moduleKey) {
         if (tenantId == null) {
             throw invalid("tenant is required for schema resolution");
         }
-        String id8 = tenantId.toString().replace("-", "").substring(0, 8).toLowerCase(Locale.ROOT);
-        String schema = "tenant_" + id8 + "_" + pluginKey;
-        if (!SCHEMA_PATTERN.matcher(schema).matches()) {
-            throw invalid("resolved schema identifier is not valid");
-        }
-        return schema;
-    }
-
-    /** Resolves and validates a schema for an authenticated tenant/plugin pair. */
-    public String resolve(UUID tenantId, String pluginKey) {
-        String schema = schemaFor(tenantId, pluginKey);
-        if (!SchemaValidatorBridge.validate(tenantId, pluginKey, schema, SCHEMA_PATTERN)) {
-            throw invalid("schema is not registered and active for this tenant and plugin");
-        }
-        return schema;
+        requireModuleKey(moduleKey);
+        return PUBLIC_SCHEMA;
     }
 
     /** Resolves using the tenant already bound by the authenticated request. */
-    public String resolveAuthenticated(String pluginKey) {
+    public String resolveAuthenticated(String moduleKey) {
         UUID tenant = TenantContextBridge.currentTenantId();
         if (tenant == null) {
-            throw invalid("tenant context is required for plugin schema routing");
+            throw invalid("tenant context is required for schema resolution");
         }
-        return resolve(tenant, pluginKey);
+        return resolve(tenant, moduleKey);
     }
 
     /**
-     * Fallback (option B) for a composite Hibernate tenant identifier
-     * {@code <tenant>|<plugin>}. The plugin half is still validated as a
-     * configured identifier, never accepted as free-form input.
+     * Backward-compatible alias for a composite Hibernate tenant identifier
+     * {@code <tenant>|<module>} or a plain tenant UUID.
      */
-    public String resolveComposite(String tenantIdentifier, String defaultPluginKey) {
+    public String resolveComposite(String tenantIdentifier, String defaultModuleKey) {
         if (tenantIdentifier == null || tenantIdentifier.isBlank()) {
-            throw invalid("composite tenant identifier is required");
+            throw invalid("tenant identifier is required");
         }
         int separator = tenantIdentifier.indexOf('|');
         UUID tenantId;
-        String pluginKey;
+        String moduleKey;
         try {
             tenantId = UUID.fromString(separator < 0 ? tenantIdentifier : tenantIdentifier.substring(0, separator));
-            pluginKey = separator < 0 ? defaultPluginKey : tenantIdentifier.substring(separator + 1);
+            moduleKey = separator < 0 ? defaultModuleKey : tenantIdentifier.substring(separator + 1);
         } catch (IllegalArgumentException e) {
-            throw invalid("composite tenant identifier is malformed");
+            throw invalid("tenant identifier is malformed");
         }
-        return resolve(tenantId, pluginKey);
+        return resolve(tenantId, moduleKey);
     }
 
     /** Parses a tenant identifier supplied by a tenant resolver. */
     public static UUID parseTenant(String tenantIdentifier) {
         if (tenantIdentifier == null || tenantIdentifier.isBlank()
             || TenantContextBridge.SHARED_TENANT_IDENTIFIER.equals(tenantIdentifier)) {
-            throw invalid("tenant context is required for plugin schema routing");
+            throw invalid("tenant context is required for schema resolution");
+        }
+        String raw = tenantIdentifier;
+        int separator = raw.indexOf('|');
+        if (separator > 0) {
+            raw = raw.substring(0, separator);
         }
         try {
-            return UUID.fromString(tenantIdentifier);
+            return UUID.fromString(raw);
         } catch (IllegalArgumentException e) {
             throw invalid("tenant identifier is malformed");
         }
     }
 
-    private static void requirePluginKey(String pluginKey) {
-        if (pluginKey == null || !PLUGIN_PATTERN.matcher(pluginKey).matches()) {
-            throw invalid("plugin key is not a valid identifier");
+    private static void requireModuleKey(String moduleKey) {
+        if (moduleKey == null || !MODULE_KEY_PATTERN.matcher(moduleKey).matches()) {
+            throw invalid("module key is not a valid identifier");
         }
     }
 

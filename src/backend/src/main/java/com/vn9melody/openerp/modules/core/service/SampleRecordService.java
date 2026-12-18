@@ -23,7 +23,6 @@ import com.vn9melody.openerp.modules.core.model.CoreSampleRecord;
 import com.vn9melody.openerp.modules.core.repository.CoreSampleRecordRepository;
 import com.vn9melody.openerp.modules.iam.model.UserProfile;
 import com.vn9melody.openerp.modules.iam.model.UserTenant;
-import com.vn9melody.openerp.modules.platform.service.TenantPluginAllowlistService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
@@ -77,16 +76,10 @@ public class SampleRecordService {
     Instance<AuditRecorder> auditRecorders;
 
     @Inject
-    TenantPluginAllowlistService pluginAllowlistService;
-
-    @Inject
     ObjectMapper objectMapper;
 
     @Transactional
     public SampleRecordResponse create(UserSecurityContext context, CreateSampleRecordRequest request) {
-        // TASK-270 hook: the reference entity belongs to plugin "core"; every plugin entry
-        // point must pass the tenant allowlist before touching tenant data.
-        pluginAllowlistService.assertAllowed(context.tenantId(), TenantPluginAllowlistService.PLUGIN_CORE);
         String status = normalizeStatus(request.status);
         String title = requireTitle(request.title);
         BigDecimal amount = normalizeAmount(request.amount);

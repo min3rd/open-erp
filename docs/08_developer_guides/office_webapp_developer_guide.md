@@ -3,9 +3,11 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | Mã tài liệu | DEV-S12-001 |
-| Phạm vi | Kiến trúc core Office, PDF renderer thuần TypeScript, build/test/debug |
-| Phiên bản / ngày | 1.0 / 2026-12-03 |
+| Phạm vi | Kiến trúc core Office, PDF renderer thuần TypeScript, build/test/debug (cập nhật Modular Monolith SME Sprint 22 — 2026-12-17) |
+| Phiên bản / ngày | 1.1 / 2026-12-17 (lịch sử Sprint 12 giữ nguyên) |
 | Liên quan | [UG-S12-001](../06_user_guides/sprint_12_office_webapp_user_guide.md), [DEP-S12-001](../07_deployment_guides/office_webapp_deployment_guide.md) |
+
+> **Cập nhật Sprint 22 (2026-12-17 — Modular Monolith SME):** `office-webapp` là module in-process (`ModuleKey = office-webapp`), dữ liệu 3 bảng `plg_office_*` trong schema thống nhất `public` + `tenant_id` + RLS fail-closed (gộp V12.9.0 + V12.11.0), PU `pu-office-webapp` trỏ `<default>` + GUC/role, API trực tiếp `/api/v1/office/documents/**` (bỏ prefix runtime), UI build vào `dist/modules/office-webapp/main.js`; lưu tệp mặc định `LocalObjectStorage` + volume (MinIO chỉ khi extras profile). `plugin.json`/`migrations/`/`deploy/Dockerfile`/`META-INF/resources` là lịch sử — không dùng runtime. Xem [SYSTEM_BLUEPRINT.md](../system/architecture/SYSTEM_BLUEPRINT.md) 2.0 và [create_new_module_guide.md](create_new_module_guide.md). Code chuyển đổi Sprint 22 đang triển khai — chưa QA Pass.
 
 ---
 
@@ -62,7 +64,7 @@ Mobile dùng lại core qua alias `@plugins/office-webapp/office/*`; **không co
 - Toạ độ lưu dạng phân số nên không phụ thuộc zoom; `font-size` tính theo chiều cao trang.
 - `color: transparent` + `user-select: text`; `mark` chỉ đổi nền khi search.
 
-## 2.4. Mở tệp từ plugin khác trong tab mới
+## 2.4. Mở tệp từ module khác trong tab mới
 
 Hợp đồng dùng chung: `src/frontend/shared/office/office-open.ts`.
 
@@ -79,9 +81,9 @@ if (isOfficeFileName(item.file_name)) {
 }
 ```
 
-- URL giữ router base (ví dụ `/erp/settings/apps/office-webapp`).
-- Chỉ mở khi plugin active: kiểm tra `PluginHostService.screens()` có `plugin_key === 'office-webapp'`.
-- Không gọi REST API của Office từ plugin khác; chỉ mở tab và để Office tải nội dung.
+- URL giữ router base (ví dụ `/erp/settings/apps/office-webapp`; route `/apps/office` trong monolith).
+- Chỉ mở khi module active: kiểm tra `ModuleHostService.screens()` (manifest `/api/v1/modules/ui-manifest`) có `module_key === 'office-webapp'`; module tắt → ẩn/không mở, empty `MODULE_SCREEN_DISABLED`.
+- Không gọi REST API nội bộ của module Office từ module khác (trình duyệt); chỉ mở tab và để Office tải nội dung; tích hợp dữ liệu liên module ở backend in-process qua `api/`/outbox (không REST/gRPC/Kafka nội bộ).
 - File Hub trong Office dùng `?drawer=erp`, nhấn dòng gọi `openErpDocumentInNewTab()`.
 - Core bắt click link tệp Office cùng origin tại `App.onFileLinkClick`; dùng `officeTargetFromLink()` để lấy URL/tên tệp (fallback `download`/text cho signed URL không có đuôi). Thêm `data-office-ignore` để opt-out; link trong custom element `op-*` được bỏ qua.
 
@@ -91,7 +93,7 @@ if (isOfficeFileName(item.file_name)) {
 
 ```bash
 npm run office:test                     # 652 smoke (bao gồm parser/renderer PDF)
-npm run office:ui:build                 # Web plugin
+npm run web:build                       # Sprint 22: build 1 web dist + dist/modules/office-webapp/main.js (scripts/build-web-sme.mjs)
 npm run mobile:build                    # Ionic
 node plugins/office-webapp/web/scripts/qa-pdf-viewer.mjs
 ```

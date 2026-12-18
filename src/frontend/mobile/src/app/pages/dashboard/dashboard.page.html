@@ -5,10 +5,10 @@
     </ion-buttons>
     <ion-title>{{ 'DASHBOARD_ORGANIZATION' | translate:{ name: auth.user()?.tenant_name || 'Open-ERP' } }}</ion-title>
     <div slot="end" class="flex items-center">
-      <app-plugin-slot
+      <app-module-slot
         [slot]="'core.layout.header.actions'"
-        [context]="pluginContext.context()"
-        (navigate)="openPluginPath($event)"
+        [context]="moduleContext.context()"
+        (navigate)="openModulePath($event)"
       />
     </div>
   </ion-toolbar>

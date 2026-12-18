@@ -2,7 +2,7 @@
   <!-- Colour theme (per user; AUTO follows the tenant default) -->
   <span class="erp-switcher-label truncate text-muted font-semibold text-[10px] uppercase" [appTranslate]="'THEME_LABEL'"></span>
   <select
-    [attr.id]="hostId() ? hostId() + '-theme' : null"
+    [attr.id]="hostId() ? hostId() + '-select' : null"
     (change)="onThemeChange($event)"
     [attr.aria-label]="'THEME_LABEL' | translate"
     class="w-full min-w-0 border border-default bg-surface text-ink px-1.5 py-0.5 text-[11px] font-mono rounded-inline cursor-pointer max-sm:min-h-10"
@@ -39,7 +39,7 @@
   <!-- Shape / corner scale (per user; AUTO follows the colour theme) -->
   <span class="erp-switcher-label truncate text-muted font-semibold text-[10px] uppercase" [appTranslate]="'SHAPE_LABEL'"></span>
   <select
-    [attr.id]="hostId() ? hostId() + '-shape' : null"
+    [attr.id]="hostId() ? hostId() + '-shape-select' : null"
     (change)="onShapeChange($event)"
     [attr.aria-label]="'SHAPE_LABEL' | translate"
     class="w-full min-w-0 border border-default bg-surface text-ink px-1.5 py-0.5 text-[11px] font-mono rounded-inline cursor-pointer max-sm:min-h-10"
@@ -54,7 +54,7 @@
   <!-- Menu layout (per user; AUTO follows the colour theme) -->
   <span class="erp-switcher-label truncate text-muted font-semibold text-[10px] uppercase" [appTranslate]="'LAYOUT_LABEL'"></span>
   <select
-    [attr.id]="hostId() ? hostId() + '-layout' : null"
+    [attr.id]="hostId() ? hostId() + '-layout-select' : null"
     (change)="onLayoutChange($event)"
     [attr.aria-label]="'LAYOUT_LABEL' | translate"
     class="w-full min-w-0 border border-default bg-surface text-ink px-1.5 py-0.5 text-[11px] font-mono rounded-inline cursor-pointer max-sm:min-h-10"

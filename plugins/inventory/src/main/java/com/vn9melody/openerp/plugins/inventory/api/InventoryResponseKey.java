@@ -167,7 +167,12 @@ public enum InventoryResponseKey {
     ACTOR("actor"),
     BEFORE_VALUE("before_value"),
     AFTER_VALUE("after_value"),
-    LINEAGE("lineage");
+    LINEAGE("lineage"),
+    // DES-UI 0.6 §14 additive enrichment keys (no DDL, no contract break)
+    TO_WAREHOUSE_NAME("to_warehouse_name"),
+    FROM_WAREHOUSE_NAME("from_warehouse_name"),
+    BIN_CODE("bin_code"),
+    UNLOCK_APPROVER_NAME("unlock_approver_name");
 
     /** Compile-time constants for @JsonProperty (annotation requires constants). */
     public interface Json {
@@ -335,6 +340,11 @@ public enum InventoryResponseKey {
         String BEFORE_VALUE = "before_value";
         String AFTER_VALUE = "after_value";
         String LINEAGE = "lineage";
+        // DES-UI 0.6 §14 additive enrichment keys
+        String TO_WAREHOUSE_NAME = "to_warehouse_name";
+        String FROM_WAREHOUSE_NAME = "from_warehouse_name";
+        String BIN_CODE = "bin_code";
+        String UNLOCK_APPROVER_NAME = "unlock_approver_name";
     }
 
     private final String key;

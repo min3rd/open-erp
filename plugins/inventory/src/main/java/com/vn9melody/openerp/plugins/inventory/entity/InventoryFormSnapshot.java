@@ -16,9 +16,8 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "inventory_form_snapshots")
 @RegisterEntity(
     entityName = "InventoryFormSnapshot",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "inventory_form_snapshots",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.InventoryFormSnapshotRepository",
     fields = {"tenantId", "entityType", "entityId", "formKey", "formVersion", "schemaSnapshot", "dataSnapshot", "createdAt"}
 )

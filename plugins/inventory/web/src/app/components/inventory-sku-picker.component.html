@@ -1,0 +1,66 @@
+<div class="inventory-sku-picker flex min-w-0 flex-col gap-0.5">
+  <label [for]="inputId()" class="inventory-sku-picker-label text-[11px] font-medium text-muted">
+    {{ labelKey() | translate }}
+  </label>
+  <div class="relative min-w-0">
+    <input
+      [id]="inputId()"
+      type="text"
+      autocomplete="off"
+      role="combobox"
+      aria-autocomplete="list"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="listId()"
+      [attr.placeholder]="placeholderKey() | translate"
+      [value]="query()"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+      (blur)="onBlur()"
+      class="inventory-sku-picker-input w-full rounded-none border border-default bg-surface px-1.5 py-1 text-xs text-ink"
+    />
+    @if (loading()) {
+      <app-skeleton [skeletonId]="loadingId()" variant="line" width="100%" />
+    }
+    @if (open()) {
+      <ul
+        [id]="listId()"
+        role="listbox"
+        class="inventory-sku-list absolute start-0 top-full z-20 max-h-40 w-full overflow-auto border border-default bg-surface"
+      >
+        @if (!loading() && !options().length) {
+          <li class="inventory-sku-option px-1.5 py-1 text-xs text-muted">
+            {{ 'COMMON_NO_DATA' | translate }}
+          </li>
+        }
+        @for (sku of options(); track sku.id; let i = $index) {
+          <li
+            [id]="optionId(sku)"
+            role="option"
+            [attr.aria-selected]="isChosen(sku)"
+            [class.bg-surface-muted]="i === highlighted()"
+            class="inventory-sku-option cursor-pointer px-1.5 py-1 text-xs text-ink"
+            (click)="select(sku)"
+          >
+            <span class="font-mono">{{ sku.sku_code }}</span>
+            <span> - {{ sku.name }} - {{ sku.base_uom || '' }} - </span>
+            <span>{{ trackingKey(sku.tracking_mode) | translate }}</span>
+          </li>
+        }
+        @if (totalPages() > 1) {
+          <li class="inventory-sku-option border-t border-default px-1.5 py-1">
+            <app-sharp-button
+              [buttonId]="moreId()"
+              size="sm"
+              shape="sharp"
+              variant="outline"
+              [fullWidth]="true"
+              (clicked)="loadMore()"
+            >
+              {{ 'COMMON_NEXT_PAGE' | translate }}
+            </app-sharp-button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</div>

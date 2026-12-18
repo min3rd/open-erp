@@ -1,24 +1,25 @@
 package com.vn9melody.openerp.plugins.inventory.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugin.sdk.event.ModuleEventPublisher;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryResponseKey;
 import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
 import com.vn9melody.openerp.plugins.inventory.entity.InventoryOutbox;
-import com.vn9melody.openerp.plugins.inventory.repository.InventoryOutboxRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * Transactional outbox (ADR-S13-003). The event row is committed in the same
- * transaction as the ledger mutation; a Kafka publisher drains PENDING rows.
- * Payload contains codes and typed values only — no localised text.
+ * Domain event publisher for inventory (Sprint 13 ADR-S13-003 originally wrote
+ * its own {@code inventory_outbox} table). Sprint 22 / ADR-S22-002 §2.5.1 X8,
+ * X14 routes events through Core's {@link ModuleEventPublisher} so rows land in
+ * Core's {@code module_outbox_events} inside the caller's transaction and are
+ * drained by the in-process outbox dispatcher. The legacy entity/table remain
+ * untouched (V12 migration freeze). Payload contains codes and typed values
+ * only — no localised text.
  */
 @ApplicationScoped
 public class InventoryOutboxPublisher {
@@ -34,33 +35,17 @@ public class InventoryOutboxPublisher {
     public static final String TRANSIT_STALE = "inventory.transit_stale";
 
     @Inject
-    @io.quarkus.hibernate.orm.PersistenceUnit("pu-inventory")
-    InventoryOutboxRepository outboxRepository;
+    ModuleEventPublisher moduleEvents;
 
-    @Inject
-    ObjectMapper objectMapper;
-
-    /** Idempotent: duplicate idempotency_key is a no-op, never a double event. */
+    /** Idempotent: duplicate idempotency_key maps to the same Core event_id (no double event). */
     public void publish(UUID tenantId, String eventType, String aggregateType, UUID aggregateId,
                         String idempotencyKey, Map<String, Object> payload) {
-        if (outboxRepository.find("tenantId = ?1 and idempotencyKey = ?2", tenantId, idempotencyKey).firstResult() != null) {
+        if (moduleEvents == null) {
             return;
         }
-        ObjectNode node = objectMapper.createObjectNode();
-        payload.forEach((key, value) -> node.set(key, objectMapper.valueToTree(value)));
-        InventoryOutbox out = new InventoryOutbox();
-        out.tenantId = tenantId;
-        out.eventId = UUID.randomUUID();
-        out.eventType = eventType;
-        out.aggregateType = aggregateType;
-        out.aggregateId = aggregateId;
-        out.idempotencyKey = idempotencyKey;
-        out.payload = node;
-        out.status = "PENDING";
-        out.attempts = 0;
-        out.availableAt = Instant.now();
-        out.createdAt = out.availableAt;
-        outboxRepository.persist(out);
+        moduleEvents.publish(tenantId, eventType, aggregateType,
+                aggregateId == null ? null : aggregateId.toString(),
+                payload == null ? Map.of() : payload, idempotencyKey);
     }
 
     public static Map<String, Object> payload(UUID tenantId, UUID warehouseId, UUID skuId) {

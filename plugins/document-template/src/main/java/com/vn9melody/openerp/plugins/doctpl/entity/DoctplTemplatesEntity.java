@@ -15,9 +15,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_templates")
 @RegisterEntity(
     entityName = "DoctplTemplates",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_templates",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplTemplatesRepository",
     fields = {"id", "tenantId", "templateCode", "name", "moduleCode", "entityType", "formId", "scopeLevel", "branchId", "lang", "designerMode", "paperPreset", "isSystemReadonly", "parentTemplateId", "activeVersionId", "status", "createdBy", "createdAt", "updatedAt"},
     publicFields = {"id", "tenantId", "templateCode", "name", "moduleCode", "entityType"}

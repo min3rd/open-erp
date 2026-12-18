@@ -20,9 +20,8 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "inventory_vouchers")
 @RegisterEntity(
     entityName = "InventoryVoucher",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "inventory_vouchers",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.InventoryVoucherRepository",
     fields = {"tenantId", "voucherNo", "voucherType", "status", "fromWarehouseId", "toWarehouseId", "referenceType", "referenceCode", "referenceId", "employeeId", "departmentId", "parentVoucherId", "reversalOfId", "workflowInstanceId", "postingAt", "customFieldsData", "formVersion", "createdBy", "createdAt", "postedBy", "postedAt", "approvedBy", "approvedAt"}
 )

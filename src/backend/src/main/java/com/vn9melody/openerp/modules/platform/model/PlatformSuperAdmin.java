@@ -12,7 +12,7 @@ import java.util.UUID;
 @Table(name = "platform_super_admins")
 @RegisterEntity(
     entityName = "PlatformSuperAdmin",
-    pluginId = "core-platform",
+    moduleKey = "core-platform",
     table = "platform_super_admins",
     publicFields = {"id", "user_id", "role", "is_active", "status", "must_change_password", "two_factor_required", "last_login_at"},
     relations = {"users"}

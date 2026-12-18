@@ -31,9 +31,8 @@ import java.util.UUID;
 @DynamicUpdate
 @RegisterEntity(
     entityName = "EmployeeOutbox",
-    pluginId = "employee",
+    moduleKey = "employee",
     table = "plg_employee_outbox",
-    schemaPattern = "^tenant_[0-9a-f]{8}_employee$",
     repositorySignature = "com.vn9melody.openerp.plugins.employee.repository.EmployeeRepository",
     fields = {"tenant_id", "event_type", "aggregate_id", "payload", "status", "retry_count", "next_retry_at", "sent_at"},
     publicFields = {"tenant_id", "event_type", "aggregate_id", "payload", "status", "retry_count", "next_retry_at", "sent_at"}

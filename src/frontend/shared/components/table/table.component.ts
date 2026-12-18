@@ -23,6 +23,10 @@ export class TableComponent {
   emptyKey = input<string>('COMMON_NO_DATA');
   /** Opt-in: resolve context-menu items for a row, or leave null to disable. */
   contextMenuItems = input<((row: any, index: number) => ContextMenuItem[]) | null>(null);
+  /** Stable id for the shared context-menu panel when opened from this table. */
+  contextMenuPanelId = input<string>('');
+  /** Translated aria-label key for the shared context-menu panel. */
+  contextMenuAriaLabelKey = input<string>('COMMON_CONTEXT_MENU');
   sortField = input<string | null>(null);
   sortDirection = input<'asc' | 'desc'>('asc');
   sortChange = output<{ field: string; direction: 'asc' | 'desc' }>();
@@ -70,6 +74,12 @@ export class TableComponent {
       return;
     }
     event.preventDefault();
-    this.contextMenu.open({ x: event.clientX, y: event.clientY, items: resolver(row, index) });
+    this.contextMenu.open({
+      x: event.clientX,
+      y: event.clientY,
+      items: resolver(row, index),
+      panelId: this.contextMenuPanelId() || null,
+      ariaLabelKey: this.contextMenuAriaLabelKey() || 'COMMON_CONTEXT_MENU'
+    });
   }
 }

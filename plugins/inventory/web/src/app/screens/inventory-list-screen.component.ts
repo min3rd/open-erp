@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, isDevMode, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnDestroy,
+  computed,
+  effect,
+  inject,
+  isDevMode,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -28,6 +37,7 @@ import {
   StocktakeLineDto,
   VoucherDto,
   VoucherLineDto,
+  WarehouseDto,
 } from '../core/inventory-api.service';
 import {
   INVENTORY_SCREEN_CONFIGS,
@@ -35,6 +45,8 @@ import {
 } from '../core/inventory-screen-configs';
 import { InventoryDataViewComponent, InventoryFilterChange } from '../components/inventory-data-view.component';
 import { InventoryAuditDrawerComponent } from '../components/inventory-audit-drawer.component';
+import { InventoryStepDef, InventoryStepperComponent } from '../components/inventory-stepper.component';
+import { InventorySkuPickerComponent, SkuSelection } from '../components/inventory-sku-picker.component';
 import { InventoryListStateService } from '../core/inventory-list-state.service';
 import { InventoryRuntimeService } from '../core/inventory-runtime.service';
 import { formatDate, formatQty } from '../core/inventory-display.util';
@@ -54,6 +66,8 @@ interface RowDetail {
     CommonModule,
     InventoryDataViewComponent,
     InventoryAuditDrawerComponent,
+    InventoryStepperComponent,
+    InventorySkuPickerComponent,
     DrawerComponent,
     SkeletonComponent,
     IconComponent,
@@ -66,7 +80,7 @@ interface RowDetail {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-list-screen.component.html',
 })
-export class InventoryListScreenComponent {
+export class InventoryListScreenComponent implements OnDestroy {
   private api = inject(InventoryApiService);
   private i18n = inject(I18nService);
   private route = inject(ActivatedRoute);
@@ -221,6 +235,106 @@ export class InventoryListScreenComponent {
 
   readonly canManage = computed(() => !this.readOnly() && this.permission('inventory:voucher:manage'));
 
+  // DES-UI 0.6 §14.2 — warehouse context; `?warehouse=<code>` is the single truth.
+  readonly voucherScreen = computed(() =>
+    ['receipts', 'issues', 'transfers', 'stocktakes'].includes(this.screenKey()));
+  readonly warehouses = signal<WarehouseDto[]>([]);
+  readonly warehouseCode = computed(() => this.state.get('warehouse'));
+  readonly selectedWarehouse = computed(() =>
+    this.warehouses().find((w) => w.code === this.warehouseCode()) ?? null);
+  readonly warehouseContextText = computed(() => {
+    const wh = this.selectedWarehouse();
+    return wh ? `${wh.code} - ${wh.name}` : '';
+  });
+  /** Selected code not in the permitted/loaded list: never silently show all rows. */
+  readonly warehouseUnresolved = computed(() =>
+    Boolean(this.warehouseCode()) && this.warehouses().length > 0 && !this.selectedWarehouse());
+  readonly warehouseOptions = computed<SelectOption[]>(() => [
+    { value: '', labelKey: 'inventory.warehouse.picker.prompt' },
+    ...this.warehouses().map((w) => ({ value: w.code, label: `${w.code} - ${w.name}` })),
+  ]);
+
+  // DES-UI 0.6 §14.3.3 — stepper state lives in ?step=, clamped to 1..3.
+  readonly step = computed(() => {
+    const raw = this.state.getNumber('step', 1);
+    if (!Number.isInteger(raw) || raw < 1 || raw > 3) {
+      if (isDevMode() && raw !== 1) {
+        console.warn('[inventory] ?step= outside 1..3, falling back to 1:', raw);
+      }
+      return 1;
+    }
+    return raw;
+  });
+  readonly stepperSteps = computed<InventoryStepDef[]>(() =>
+    [1, 2, 3].map((n) => ({ n, labelKey: `inventory.step.${this.idPrefix()}.${n}` })));
+  readonly showStepper = computed(() =>
+    this.voucherScreen() && this.detailOpen() && !this.detailRecordMode());
+
+  // §14.6 — per-action gating with permissions that already exist in plugin.json.
+  readonly canApproveVoucher = computed(() => this.permission('inventory:voucher:approve'));
+  readonly canManageStocktake = computed(() => this.permission('inventory:stocktake:manage'));
+  readonly canManagePeriod = computed(() => this.permission('inventory:period:manage'));
+  readonly canReadAudit = computed(() => this.permission('inventory:audit:read'));
+  readonly canViewCost = computed(() => this.permission('inventory:cost:view'));
+  readonly canManageMaster = computed(() =>
+    this.permission('inventory:warehouse:manage') || this.permission('inventory:sku:manage'));
+
+  /** `code - name` from the loaded voucher/session DTO — never a UUID (AC-24). */
+  voucherWarehouseText(kind: string): string {
+    const source = this.detailVoucher() ?? (this.selectedRow() as Record<string, unknown> | null);
+    if (!source) {
+      return '';
+    }
+    const row = source as Record<string, unknown>;
+    const label = (codeKey: string, nameKey: string): string =>
+      [row[codeKey], row[nameKey]].filter((v) => v !== null && v !== undefined && v !== '')
+        .map(String).join(' - ');
+    if (kind === 'transfer') {
+      return label('from_warehouse_code', 'from_warehouse_name');
+    }
+    if (kind === 'receipt' || kind === 'issue') {
+      return label(kind === 'receipt' ? 'to_warehouse_code' : 'from_warehouse_code',
+        kind === 'receipt' ? 'to_warehouse_name' : 'from_warehouse_name')
+        || label('warehouse_code', 'warehouse_name');
+    }
+    return label('warehouse_code', 'warehouse_name');
+  }
+
+  readonly drawerWarehouseText = computed(() => this.voucherWarehouseText(this.drawerKind()));
+  readonly lineWarehouseText = computed(() => this.drawerWarehouseText());
+  readonly transferWarehouseFrom = computed(() => this.voucherWarehouseText('transfer'));
+  readonly transferWarehouseTo = computed(() => {
+    const source = this.detailVoucher() ?? (this.selectedRow() as Record<string, unknown> | null);
+    if (!source) {
+      return '';
+    }
+    const row = source as Record<string, unknown>;
+    return [row['to_warehouse_code'], row['to_warehouse_name']]
+      .filter((v) => v !== null && v !== undefined && v !== '').map(String).join(' - ');
+  });
+
+  /** Human-readable record identity for the drawer band (never the UUID). */
+  readonly drawerLabel = computed(() => {
+    const voucher = this.detailVoucher();
+    if (voucher?.voucher_no) {
+      return voucher.voucher_no;
+    }
+    const row = this.selectedRow() as Record<string, unknown> | null;
+    if (!row) {
+      return '';
+    }
+    return String(row['voucher_no'] ?? row['session_no'] ?? row['code'] ?? row['sku_code'] ?? '');
+  });
+
+  // DES-UI 0.6 §14.4 — plugin-owned toast state (fixed stack / inline drawer).
+  readonly warningText = signal('');
+  readonly toastTtlMs = { success: 3500, warning: 5000, error: 6000 } as const;
+  readonly toastInline = computed(() => this.detailOpen());
+  private readonly toastTimers = new Map<'success' | 'error' | 'warning', ReturnType<typeof setTimeout>>();
+
+  /** SKU chosen per line via the plugin-owned autocomplete (typed, never free text). */
+  readonly selectedSkus = signal<Record<string, SkuSelection>>({});
+
   constructor() {
     effect(() => {
       if (!this.initialized) {
@@ -264,7 +378,51 @@ export class InventoryListScreenComponent {
     this.initialized = true;
     // The router may publish host route params after component creation.
     this.applyParams();
-    this.load();
+    // Warehouses are needed for the context picker AND for code -> id mapping on
+    // the existing warehouse_id API param (DES-API stays 0.4).
+    this.loadAllWarehouses();
+    if (!this.warehouseCode()) {
+      this.load();
+    }
+  }
+
+  ngOnDestroy(): void {
+    for (const timer of this.toastTimers.values()) {
+      clearTimeout(timer);
+    }
+    this.toastTimers.clear();
+  }
+
+  /** pageThrough the plugin's own warehouse catalog: no hard-coded size=100. */
+  private loadAllWarehouses(): void {
+    const size = 20;
+    const collected: WarehouseDto[] = [];
+    const loadPage = (page: number): void => {
+      this.api.listWarehouses({ page, size }).subscribe({
+        next: (res) => {
+          collected.push(...(res.data?.items ?? []));
+          const totalPages = res.data?.total_pages ?? 0;
+          if (page + 1 < totalPages) {
+            loadPage(page + 1);
+            return;
+          }
+          this.warehouses.set(collected);
+          // Re-run the list so a deep-linked ?warehouse=<code> filters every row.
+          this.load();
+        },
+        error: (err: ApiErrorResponse) => this.showError(err),
+      });
+    };
+    loadPage(0);
+  }
+
+  changeWarehouse(code: string): void {
+    this.state.patch({ warehouse: code || null, page: 0 });
+  }
+
+  changeStep(step: number): void {
+    const clamped = Math.min(3, Math.max(1, Math.floor(step)));
+    this.state.patch({ step: clamped });
   }
 
   // ---------------------------------------------------------------------
@@ -298,6 +456,15 @@ export class InventoryListScreenComponent {
     if (q) {
       query.q = q;
     }
+    // DES-UI 0.6 §14.2: map the human-readable ?warehouse=<code> to the existing
+    // `warehouse_id` UUID param (DES-API 0.4 unchanged). Never send a client tenant.
+    const warehouseCode = this.warehouseCode();
+    if (warehouseCode && !this.warehouseUnresolved()) {
+      const warehouse = this.selectedWarehouse();
+      if (warehouse) {
+        query['warehouse_id'] = warehouse.id;
+      }
+    }
     const viewParam = this.config().tabParam;
     if (viewParam) {
       const view = this.state.get(viewParam);
@@ -313,9 +480,18 @@ export class InventoryListScreenComponent {
   }
 
   private load(): void {
+    // A selected code that is not in the permitted catalog must not silently
+    // fall back to an unfiltered list (AC-24).
+    if (this.warehouseUnresolved()) {
+      this.rows.set([]);
+      this.totalItems.set(0);
+      this.totalPages.set(0);
+      this.notify('error', this.i18n.t('inventory.warehouse.forbidden'));
+      return;
+    }
     const query = this.buildQuery();
     this.loading.set(true);
-    this.errorText.set('');
+    this.clearToast('error');
     // XNT requires a date range (DES-API §2.9); validate in UI so an empty
     // screen does not fire an avoidable 400 request on first render.
     if (this.config().key === 'reports' && query['report'] !== 'aging'
@@ -412,6 +588,10 @@ export class InventoryListScreenComponent {
   onToolbarAction(key: string): void {
     switch (key) {
       case 'create':
+        if (!this.canManageMaster()) {
+          this.notify('error', this.i18n.t('COMMON_PERMISSION_REQUIRED'));
+          return;
+        }
         if (this.config().key === 'warehouses') {
           this.formCode.set('');
           this.formName.set('');
@@ -426,9 +606,17 @@ export class InventoryListScreenComponent {
         this.state.patch({ drawer: 'create', id: null });
         break;
       case 'audit':
+        if (!this.canReadAudit()) {
+          this.notify('error', this.i18n.t('COMMON_PERMISSION_REQUIRED'));
+          return;
+        }
         this.state.patch({ drawer: 'audit', id: null, auditTab: 'approval' });
         break;
       case 'close':
+        if (!this.canManagePeriod()) {
+          this.notify('error', this.i18n.t('COMMON_PERMISSION_REQUIRED'));
+          return;
+        }
         this.formMonth.set('');
         this.formClosedUntil.set('');
         this.unlockReason.set('');
@@ -440,7 +628,7 @@ export class InventoryListScreenComponent {
         break;
       case 'export':
         this.state.patch({ format: this.state.get('format') === 'csv' ? 'xlsx' : 'csv' });
-        this.successText.set(this.i18n.t('inventory.action.export'));
+        this.notify('success', this.i18n.t('inventory.action.export'));
         break;
       default:
         break;
@@ -459,7 +647,7 @@ export class InventoryListScreenComponent {
         break;
       case 'hold_lot':
       case 'print_label':
-        this.successText.set(this.i18n.t('inventory.action.not_implemented'));
+        this.notify('success', this.i18n.t('inventory.action.not_implemented'));
         break;
       case 'filter_value': {
         const value = row.sku_code ?? row.voucher_no ?? row.code ?? row.session_no ?? '';
@@ -482,7 +670,7 @@ export class InventoryListScreenComponent {
     if (row) {
       this.openDetail(row);
     } else {
-      this.successText.set(this.i18n.t('inventory.action.no_selection'));
+      this.notify('success', this.i18n.t('inventory.action.no_selection'));
     }
   }
 
@@ -789,8 +977,7 @@ export class InventoryListScreenComponent {
 
   private saved(code: string): void {
     void code;
-    this.successText.set(this.i18n.t('inventory.action.save_success'));
-    this.errorText.set('');
+    this.notify('success', this.i18n.t('inventory.action.save_success'));
     this.closeDrawer();
     this.load();
   }
@@ -855,6 +1042,13 @@ export class InventoryListScreenComponent {
     if (!id) {
       return;
     }
+    // AC-24: a transfer must have distinct source and destination warehouses.
+    const from = this.transferWarehouseFrom();
+    const to = this.transferWarehouseTo();
+    if (from && to && from === to) {
+      this.notify('warning', this.i18n.t('inventory.notification.warning'));
+      return;
+    }
     this.api.dispatchTransfer(id, {
       lines: [],
       idempotency_key: this.newUuid(),
@@ -893,8 +1087,7 @@ export class InventoryListScreenComponent {
     this.api.reviewStocktake(id).subscribe({
       next: (res) => {
         void res;
-        this.successText.set(this.i18n.t('inventory.action.save_success'));
-        this.errorText.set('');
+        this.notify('success', this.i18n.t('inventory.action.save_success'));
         this.loadAllStocktakeLines(id, (lines) => this.detailLines.set(lines));
       },
       error: (err: ApiErrorResponse) => this.showError(err),
@@ -930,8 +1123,7 @@ export class InventoryListScreenComponent {
 
   private afterVoucher(code: string): void {
     void code;
-    this.successText.set(this.i18n.t('inventory.action.save_success'));
-    this.errorText.set('');
+    this.notify('success', this.i18n.t('inventory.action.save_success'));
     this.closeDrawer();
     this.load();
   }
@@ -940,28 +1132,64 @@ export class InventoryListScreenComponent {
     const code = err?.code ?? 'INTERNAL_SERVER_ERROR';
     const key = `inventory.error.${code}`;
     const translated = this.i18n.t(key, err?.params);
-    this.errorText.set(translated === key
+    this.notify('error', translated === key
       ? this.i18n.t('inventory.error.INTERNAL_SERVER_ERROR')
       : translated);
-    this.successText.set('');
+  }
+
+  /** One toast per type: stable IDs stay unique; TTL clears it automatically. */
+  private notify(type: 'success' | 'error' | 'warning', text: string): void {
+    const timer = this.toastTimers.get(type);
+    if (timer) {
+      clearTimeout(timer);
+      this.toastTimers.delete(type);
+    }
+    this.successText.set(type === 'success' ? text : '');
+    this.errorText.set(type === 'error' ? text : '');
+    this.warningText.set(type === 'warning' ? text : '');
+    if (text && this.toastTtlMs[type] > 0) {
+      this.toastTimers.set(type, setTimeout(() => this.clearToast(type), this.toastTtlMs[type]));
+    }
+  }
+
+  private clearToast(type: 'success' | 'error' | 'warning'): void {
+    const timer = this.toastTimers.get(type);
+    if (timer) {
+      clearTimeout(timer);
+      this.toastTimers.delete(type);
+    }
+    if (type === 'success') this.successText.set('');
+    if (type === 'error') this.errorText.set('');
+    if (type === 'warning') this.warningText.set('');
+  }
+
+  dismissToast(type: 'success' | 'error' | 'warning'): void {
+    this.clearToast(type);
   }
 
   dismissError(): void {
-    this.errorText.set('');
+    this.clearToast('error');
   }
 
   dismissSuccess(): void {
-    this.successText.set('');
+    this.clearToast('success');
+  }
+
+  onSkuRejected(_raw: string): void {
+    this.notify('error', this.i18n.t('inventory.error.INV_SKU_NOT_FOUND'));
+  }
+
+  onSkuSelected(lineId: string, selection: SkuSelection): void {
+    this.selectedSkus.set({ ...this.selectedSkus(), [lineId]: selection });
   }
 
   /** Template-safe shortcut: P1 operations stay honest instead of faked. */
   notImplemented(): void {
-    this.successText.set(this.i18n.t('inventory.action.not_implemented'));
+    this.notify('success', this.i18n.t('inventory.action.not_implemented'));
   }
 
   showErrorText(text: string): void {
-    this.errorText.set(text);
-    this.successText.set('');
+    this.notify('error', text);
   }
 
   private normalizeMonth(value: string): string {

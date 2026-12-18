@@ -1,0 +1,485 @@
+package com.vn9melody.openerp.core.module;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * Static source of truth for the 10 business modules (Sprint 22 /
+ * ADR-S22-005 D-040; DES-API-S22-001 §2–§4): keys, names, versions,
+ * dependencies, permissions (94 module + 2 Core module-admin), static UI
+ * screens/contributions and package ownership for {@code ModuleAccessFilter}.
+ *
+ * <p>Every module has {@code defaultEnabled=true} (CONF Q-S22-05 / D-046) and
+ * keeps the exact baseline dependency list and permission codes from the
+ * Sprint 22 manifests. No database or filesystem manifest is consulted.</p>
+ */
+@ApplicationScoped
+public class ModuleRegistry {
+
+    public static final String UI_CONTRACT_VERSION = "1.0";
+
+    /** Core module-admin permissions (domain {@code core}, resource {@code module}). */
+    public static final String PERMISSION_CORE_MODULE_READ = "core:module:read";
+    public static final String PERMISSION_CORE_MODULE_MANAGE = "core:module:manage";
+    public static final List<String> CORE_PERMISSIONS = List.of(
+            PERMISSION_CORE_MODULE_READ, PERMISSION_CORE_MODULE_MANAGE);
+
+    private static final List<ModulePlatform> DESKTOP = List.of(ModulePlatform.DESKTOP);
+    private static final List<ModulePlatform> MOBILE = List.of(ModulePlatform.MOBILE);
+    private static final List<ModulePlatform> BOTH = List.of(ModulePlatform.DESKTOP, ModulePlatform.MOBILE);
+
+    private static final List<ModuleDescriptor> MODULES = List.of(
+            new ModuleDescriptor(
+                    ModuleKey.CATALOG,
+                    "MODULE_CATALOG_NAME",
+                    "MODULE_CATALOG_DESCRIPTION",
+                    "1.0.12",
+                    List.of(),
+                    List.of(
+                            "catalog:type:manage",
+                            "catalog:item:read",
+                            "catalog:item:manage",
+                            "catalog:item:inline-create",
+                            "catalog:system:manage"),
+                    BOTH,
+                    true,
+                    150,
+                    List.of(
+                            screen("/apps/catalog", "CATALOG_SECTION_TITLE", "catalog:item:read", 150,
+                                    "op-catalog-app", BOTH, false, null, null, null, null),
+                            screen("/platform/apps/catalog", "CATALOG_SECTION_TITLE",
+                                    "catalog:system:manage", 200, "op-catalog-app", DESKTOP,
+                                    false, null, null, null, null)),
+                    List.of(),
+                    List.of()),
+            new ModuleDescriptor(
+                    ModuleKey.ORG_STRUCTURE,
+                    "MODULE_ORG_STRUCTURE_NAME",
+                    "MODULE_ORG_STRUCTURE_DESCRIPTION",
+                    "1.1.3",
+                    List.of(),
+                    List.of(
+                            "organization:org:manage",
+                            "organization:branch:read",
+                            "organization:branch:manage",
+                            "organization:department:read",
+                            "organization:department:manage",
+                            "organization:membership:read",
+                            "organization:membership:manage",
+                            "organization:branch-access:read",
+                            "organization:branch-access:manage",
+                            "organization:org-chart:read"),
+                    BOTH,
+                    true,
+                    130,
+                    List.of(screen("/apps/org-structure", "ORGANIZATION_STRUCTURE",
+                            "organization:branch:read", 130, "op-org-structure-app", BOTH,
+                            false, null, null, null, null)),
+                    List.of(),
+                    List.of()),
+            new ModuleDescriptor(
+                    ModuleKey.EMPLOYEE,
+                    "MODULE_EMPLOYEE_NAME",
+                    "MODULE_EMPLOYEE_DESCRIPTION",
+                    "1.2.4",
+                    List.of(ModuleKey.CATALOG, ModuleKey.ORG_STRUCTURE, ModuleKey.WORKFLOW),
+                    List.of(
+                            "employee:profile:read",
+                            "employee:profile:create",
+                            "employee:profile:update",
+                            "employee:profile:archive",
+                            "employee:profile:import",
+                            "employee:profile:export",
+                            "employee:assignment:manage",
+                            "employee:reporting:manage",
+                            "employee:contract:manage",
+                            "employee:document:read",
+                            "employee:document:manage",
+                            "employee:sensitive:read",
+                            "employee:change-request:read",
+                            "employee:change-request:approve",
+                            "employee:self:read",
+                            "employee:self:update",
+                            "employee:field-config:manage",
+                            "employee:approval-config:manage",
+                            "employee:onboarding:manage",
+                            "employee:campaign:manage",
+                            "employee:privacy:manage",
+                            "employee:directory:read",
+                            "employee:org-chart:read"),
+                    BOTH,
+                    true,
+                    140,
+                    List.of(screen("/apps/employee", "PLUGIN_EMPLOYEE_TITLE", null, 140,
+                            "op-employee-app", BOTH, false, "shadow", null, null, null)),
+                    List.of(new ModuleContributionDefinition(
+                            "core.layout.user-menu.items",
+                            "employee-menu-item",
+                            "PLUGIN_EMPLOYEE_MY",
+                            "employee:self:read",
+                            10,
+                            BOTH,
+                            "op-employee-menu-item",
+                            "user",
+                            "shadow")),
+                    List.of()),
+            new ModuleDescriptor(
+                    ModuleKey.FORM,
+                    "MODULE_FORM_NAME",
+                    "MODULE_FORM_DESCRIPTION",
+                    "1.0.9",
+                    List.of(ModuleKey.CATALOG),
+                    List.of("form:definition:manage", "form:response:read", "form:response:export"),
+                    BOTH,
+                    true,
+                    130,
+                    List.of(screen("/apps/form", "PLUGIN_FORM_TITLE", null, 130,
+                            "op-form-app", DESKTOP, false, null, null, null, null)),
+                    List.of(),
+                    List.of()),
+            new ModuleDescriptor(
+                    ModuleKey.WORKFLOW,
+                    "MODULE_WORKFLOW_NAME",
+                    "MODULE_WORKFLOW_DESCRIPTION",
+                    "1.0.13",
+                    List.of(ModuleKey.ORG_STRUCTURE),
+                    List.of(
+                            "workflow:definition:manage",
+                            "workflow:instance:read",
+                            "workflow:task:action",
+                            "workflow:report:read"),
+                    BOTH,
+                    true,
+                    131,
+                    List.of(screen("/apps/workflow", "PLUGIN_WORKFLOW_TITLE", null, 131,
+                            "op-workflow-app", BOTH, false, null, null, null, null)),
+                    List.of(new ModuleContributionDefinition(
+                            "core.layout.user-menu.items",
+                            "workflow-my-tasks-item",
+                            "PLUGIN_WORKFLOW_MY_TASKS",
+                            "workflow:task:action",
+                            20,
+                            BOTH,
+                            "op-workflow-menu-item",
+                            "bell",
+                            "light")),
+                    List.of()),
+            new ModuleDescriptor(
+                    ModuleKey.ATTENDANCE,
+                    "MODULE_ATTENDANCE_NAME",
+                    "MODULE_ATTENDANCE_DESCRIPTION",
+                    "1.0.2",
+                    List.of(ModuleKey.CATALOG, ModuleKey.ORG_STRUCTURE, ModuleKey.EMPLOYEE,
+                            ModuleKey.FORM, ModuleKey.WORKFLOW),
+                    List.of(
+                            "attendance:checkin:self",
+                            "attendance:log:manage",
+                            "attendance:kiosk:operate",
+                            "attendance:shift:manage",
+                            "attendance:record:read",
+                            "attendance:record:override",
+                            "attendance:request:submit",
+                            "attendance:request:approve",
+                            "attendance:leave:manage",
+                            "attendance:timesheet:manage",
+                            "attendance:timesheet:lock",
+                            "attendance:timesheet:confirm",
+                            "attendance:report:read",
+                            "attendance:settings:manage"),
+                    BOTH,
+                    true,
+                    140,
+                    List.of(screen("/apps/attendance", "PLUGIN_ATTENDANCE_TITLE", null, 140,
+                            "op-attendance-app", BOTH, false, null, null, null, null)),
+                    List.of(new ModuleContributionDefinition(
+                            "core.layout.user-menu.items",
+                            "attendance-my-status-item",
+                            "PLUGIN_ATTENDANCE_MY_ATTENDANCE",
+                            "attendance:checkin:self",
+                            25,
+                            BOTH,
+                            "op-attendance-menu-item",
+                            null,
+                            null)),
+                    List.of()),
+            new ModuleDescriptor(
+                    ModuleKey.DOCUMENT_TEMPLATE,
+                    "MODULE_DOCUMENT_TEMPLATE_NAME",
+                    "MODULE_DOCUMENT_TEMPLATE_DESCRIPTION",
+                    "1.0.0",
+                    List.of(ModuleKey.ORG_STRUCTURE, ModuleKey.CATALOG, ModuleKey.FORM,
+                            ModuleKey.WORKFLOW),
+                    List.of(
+                            "doctpl:template:read",
+                            "doctpl:template:manage",
+                            "doctpl:template:approve",
+                            "doctpl:output:preview",
+                            "doctpl:output:export",
+                            "doctpl:output:print",
+                            "doctpl:reprint:override",
+                            "doctpl:email:send",
+                            "doctpl:email:resend",
+                            "doctpl:batch:run",
+                            "doctpl:audit:read",
+                            "doctpl:settings:manage",
+                            "doctpl:sod:configure"),
+                    BOTH,
+                    true,
+                    145,
+                    List.of(screen("/apps/document-template", "PLUGIN_DOCTPL_TITLE",
+                            "doctpl:template:read", 145, "op-document-template-app", BOTH,
+                            false, null, null, null, null)),
+                    List.of(new ModuleContributionDefinition(
+                            "core.document.print-actions",
+                            "doctpl-output-drawer",
+                            "PLUGIN_DOCTPL_OUTPUT_DRAWER",
+                            null,
+                            10,
+                            BOTH,
+                            "op-doctpl-output-drawer",
+                            null,
+                            null)),
+                    List.of()),
+            new ModuleDescriptor(
+                    ModuleKey.IN_APP_NOTIFICATION,
+                    "MODULE_IN_APP_NOTIFICATION_NAME",
+                    "MODULE_IN_APP_NOTIFICATION_DESCRIPTION",
+                    "1.0.10",
+                    List.of(),
+                    List.of(
+                            "in-app-notification:notification:read",
+                            "in-app-notification:notification:manage",
+                            "in-app-notification:settings:manage"),
+                    BOTH,
+                    true,
+                    120,
+                    List.of(screen("/apps/in-app-notification", "PLUGIN_IN_APP_NOTIFICATION_MENU",
+                            "in-app-notification:notification:read", 120,
+                            "op-in-app-notification-app", BOTH, false, null, null, null, null)),
+                    List.of(
+                            new ModuleContributionDefinition(
+                                    "core.layout.header.actions",
+                                    "notification-bell",
+                                    "PLUGIN_IN_APP_NOTIFICATION_HEADER",
+                                    "in-app-notification:notification:read",
+                                    10,
+                                    BOTH,
+                                    "op-in-app-notification-bell",
+                                    "bell",
+                                    "light"),
+                            new ModuleContributionDefinition(
+                                    "core.settings.system.tabs",
+                                    "notification-settings",
+                                    "PLUGIN_IN_APP_NOTIFICATION_SETTINGS",
+                                    "in-app-notification:settings:manage",
+                                    20,
+                                    DESKTOP,
+                                    "op-in-app-notification-settings",
+                                    "settings",
+                                    "light")),
+                    List.of()),
+            new ModuleDescriptor(
+                    ModuleKey.OFFICE_WEBAPP,
+                    "MODULE_OFFICE_WEBAPP_NAME",
+                    "MODULE_OFFICE_WEBAPP_DESCRIPTION",
+                    "1.0.0",
+                    List.of(),
+                    List.of(
+                            "office:document:read",
+                            "office:document:write",
+                            "office:document:delete"),
+                    BOTH,
+                    true,
+                    130,
+                    List.of(screen("/apps/office-webapp", "PLUGIN_OFFICE_WEBAPP_MENU",
+                            "office:document:read", 130, "op-office-webapp-app", BOTH,
+                            false, null, null, null, null)),
+                    List.of(),
+                    List.of()),
+            new ModuleDescriptor(
+                    ModuleKey.INVENTORY,
+                    "MODULE_INVENTORY_NAME",
+                    "MODULE_INVENTORY_DESCRIPTION",
+                    "1.0.0",
+                    List.of(),
+                    List.of(
+                            "inventory:warehouse:read",
+                            "inventory:warehouse:manage",
+                            "inventory:sku:read",
+                            "inventory:sku:manage",
+                            "inventory:stock:read",
+                            "inventory:stock:write",
+                            "inventory:reservation:manage",
+                            "inventory:voucher:read",
+                            "inventory:voucher:manage",
+                            "inventory:voucher:post",
+                            "inventory:voucher:approve",
+                            "inventory:stocktake:manage",
+                            "inventory:period:manage",
+                            "inventory:cost:view",
+                            "inventory:audit:read",
+                            "inventory:config:manage"),
+                    BOTH,
+                    true,
+                    160,
+                    List.of(
+                            screen("/apps/inventory", "PLUGIN_INVENTORY_TITLE",
+                                    "inventory:stock:read", 160, "op-inventory-app", BOTH,
+                                    false, null, List.of(
+                                            child("/apps/inventory/warehouses",
+                                                    "PLUGIN_INVENTORY_MENU_WAREHOUSES", "home",
+                                                    "inventory:warehouse:read",
+                                                    "inventory-menu-warehouses", 1),
+                                            child("/apps/inventory/skus",
+                                                    "PLUGIN_INVENTORY_MENU_SKUS", "tag",
+                                                    "inventory:sku:read",
+                                                    "inventory-menu-skus", 2),
+                                            child("/apps/inventory/stock",
+                                                    "PLUGIN_INVENTORY_MENU_STOCK", "layers",
+                                                    "inventory:stock:read",
+                                                    "inventory-menu-stock", 3),
+                                            child("/apps/inventory/receipts",
+                                                    "PLUGIN_INVENTORY_MENU_RECEIPTS", "file-plus",
+                                                    "inventory:voucher:read",
+                                                    "inventory-menu-receipts", 4),
+                                            child("/apps/inventory/issues",
+                                                    "PLUGIN_INVENTORY_MENU_ISSUES", "send",
+                                                    "inventory:voucher:read",
+                                                    "inventory-menu-issues", 5),
+                                            child("/apps/inventory/transfers",
+                                                    "PLUGIN_INVENTORY_MENU_TRANSFERS", "move",
+                                                    "inventory:voucher:read",
+                                                    "inventory-menu-transfers", 6),
+                                            child("/apps/inventory/stocktakes",
+                                                    "PLUGIN_INVENTORY_MENU_STOCKTAKES",
+                                                    "check-square",
+                                                    "inventory:voucher:read",
+                                                    "inventory-menu-stocktakes", 7),
+                                            child("/apps/inventory/stock-card",
+                                                    "PLUGIN_INVENTORY_MENU_STOCK_CARD", "list",
+                                                    "inventory:stock:read",
+                                                    "inventory-menu-stock-card", 8),
+                                            child("/apps/inventory/reports",
+                                                    "PLUGIN_INVENTORY_MENU_REPORTS", "table",
+                                                    "inventory:stock:read",
+                                                    "inventory-menu-reports", 9),
+                                            child("/apps/inventory/period-locks",
+                                                    "PLUGIN_INVENTORY_MENU_PERIOD_LOCKS", "lock",
+                                                    "inventory:period:manage",
+                                                    "inventory-menu-period-locks", 10)),
+                                    null, "inventory-menu-root"),
+                            screen("/apps/inventory/m", "PLUGIN_INVENTORY_TITLE",
+                                    "inventory:stock:read", 161, "op-inventory-app", MOBILE)),
+                    List.of(),
+                    List.of()));
+
+    private static final Map<ModuleKey, ModuleDescriptor> BY_KEY = MODULES.stream()
+            .collect(Collectors.toUnmodifiableMap(ModuleDescriptor::key, Function.identity()));
+
+    private static final Map<String, ModuleKey> BY_PACKAGE_PREFIX = Map.of(
+            "com.vn9melody.openerp.plugins.catalog.", ModuleKey.CATALOG,
+            "com.vn9melody.openerp.plugins.organization.", ModuleKey.ORG_STRUCTURE,
+            "com.vn9melody.openerp.plugins.employee.", ModuleKey.EMPLOYEE,
+            "com.vn9melody.openerp.plugins.form.", ModuleKey.FORM,
+            "com.vn9melody.openerp.plugins.workflow.", ModuleKey.WORKFLOW,
+            "com.vn9melody.openerp.plugins.attendance.", ModuleKey.ATTENDANCE,
+            "com.vn9melody.openerp.plugins.doctpl.", ModuleKey.DOCUMENT_TEMPLATE,
+            "com.vn9melody.openerp.plugins.inappnotification.", ModuleKey.IN_APP_NOTIFICATION,
+            "com.vn9melody.openerp.plugins.office.", ModuleKey.OFFICE_WEBAPP,
+            "com.vn9melody.openerp.plugins.inventory.", ModuleKey.INVENTORY);
+
+    private static final Set<String> ALL_PERMISSIONS;
+
+    static {
+        LinkedHashSet<String> permissions = new LinkedHashSet<>();
+        for (ModuleDescriptor descriptor : MODULES) {
+            permissions.addAll(descriptor.permissions());
+        }
+        permissions.addAll(CORE_PERMISSIONS);
+        ALL_PERMISSIONS = Set.copyOf(permissions);
+    }
+
+    public List<ModuleDescriptor> all() {
+        return MODULES;
+    }
+
+    public Optional<ModuleDescriptor> find(ModuleKey key) {
+        return key == null ? Optional.empty() : Optional.ofNullable(BY_KEY.get(key));
+    }
+
+    public Optional<ModuleDescriptor> find(String keyValue) {
+        return ModuleKey.fromString(keyValue).flatMap(this::find);
+    }
+
+    /** Modules that directly depend on {@code key}, ordered by registry order. */
+    public List<ModuleDescriptor> dependentsOf(ModuleKey key) {
+        return MODULES.stream()
+                .filter(descriptor -> descriptor.dependencies().contains(key))
+                .sorted(Comparator.comparingInt(ModuleDescriptor::order))
+                .toList();
+    }
+
+    public Set<String> allPermissions() {
+        return ALL_PERMISSIONS;
+    }
+
+    public List<ModuleDescriptor> defaults() {
+        return MODULES.stream()
+                .filter(ModuleDescriptor::defaultEnabled)
+                .sorted(Comparator.comparingInt(ModuleDescriptor::order))
+                .toList();
+    }
+
+    /** Resolves the owning module from a legacy {@code plugins.<x>.*} class or sub-package. */
+    public Optional<ModuleKey> moduleForPackage(String packageName) {
+        if (packageName == null || packageName.isBlank()) {
+            return Optional.empty();
+        }
+        for (Map.Entry<String, ModuleKey> entry : BY_PACKAGE_PREFIX.entrySet()) {
+            if (packageName.startsWith(entry.getKey())) {
+                return Optional.of(entry.getValue());
+            }
+        }
+        return Optional.empty();
+    }
+
+    public Optional<ModuleKey> moduleForResourceClass(Class<?> resourceClass) {
+        return resourceClass == null ? Optional.empty() : moduleForPackage(resourceClass.getPackageName());
+    }
+
+    /** Modules ordered for display (registry order, then key name for deterministic ties). */
+    public List<ModuleDescriptor> ordered() {
+        List<ModuleDescriptor> copy = new ArrayList<>(MODULES);
+        copy.sort(Comparator.comparingInt(ModuleDescriptor::order)
+                .thenComparing(descriptor -> descriptor.key().value()));
+        return List.copyOf(copy);
+    }
+
+    private static ModuleScreenDefinition screen(String route, String titleKey, String permission,
+                                                int order, String tagName, List<ModulePlatform> platforms) {
+        return screen(route, titleKey, permission, order, tagName, platforms, false, null, null, null, null);
+    }
+
+    private static ModuleScreenDefinition screen(String route, String titleKey, String permission,
+                                                int order, String tagName, List<ModulePlatform> platforms,
+                                                boolean readOnly, String isolation,
+                                                List<ModuleScreenDefinition.ModuleMenuChild> children,
+                                                String icon, String itemId) {
+        return new ModuleScreenDefinition(route, titleKey, permission, order, "WEB_COMPONENT",
+                tagName, platforms, readOnly, isolation, children, icon, itemId);
+    }
+
+    private static ModuleScreenDefinition.ModuleMenuChild child(String route, String titleKey,
+                                                               String icon, String permission,
+                                                               String itemId, int order) {
+        return new ModuleScreenDefinition.ModuleMenuChild(route, titleKey, icon, permission, itemId, order);
+    }
+}

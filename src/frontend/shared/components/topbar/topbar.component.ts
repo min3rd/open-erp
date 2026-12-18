@@ -1,9 +1,9 @@
 import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ColorVariant } from '../../enums';
-import { PluginContext, PluginRouteChangePayload } from '../../plugin-host/plugin-host.model';
-import { pluginRouteHref } from '../../plugin-host/plugin-route';
-import { PluginSlotComponent } from '../../plugin-host/plugin-slot/plugin-slot.component';
+import { ModuleContext, ModuleRouteChangePayload } from '../../module-host/module-host.model';
+import { moduleRouteHref } from '../../module-host/module-route';
+import { ModuleSlotComponent } from '../../module-host/module-slot/module-slot.component';
 import { BadgeComponent } from '../badge/badge.component';
 import { IconComponent } from '../icon/icon.component';
 import { UserMenuComponent } from '../user-menu/user-menu.component';
@@ -19,7 +19,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
     IconComponent,
     UserMenuComponent,
     MobileNavDrawerComponent,
-    PluginSlotComponent,
+    ModuleSlotComponent,
     TranslatePipe
   ],
   templateUrl: './topbar.component.html'
@@ -33,13 +33,13 @@ export class TopbarComponent {
   userEmail = input<string>('');
   settingsPath = input<string | null>(null);
   platformPath = input<string | null>(null);
-  pluginContext = input<PluginContext | null>(null);
+  moduleContext = input<ModuleContext | null>(null);
   /** Sprint 20: false in SINGLE_COMPANY; children never render a tenant list. */
   showTenantSwitcher = input<boolean>(true);
 
   openAccount = output<void>();
   logout = output<void>();
-  pluginNavigate = output<string>();
+  moduleNavigate = output<string>();
 
   readonly colorInfo = ColorVariant.INFO;
 
@@ -54,14 +54,14 @@ export class TopbarComponent {
   }
 
   onSwitchTenant(tenantId: string): void {
-    void this.pluginContext()?.switchTenant?.(tenantId);
+    void this.moduleContext()?.switchTenant?.(tenantId);
   }
 
   /** Slot contributions keep the legacy string navigation contract. */
-  onPluginRouteChange(payload: PluginRouteChangePayload): void {
-    const href = pluginRouteHref(payload);
+  onModuleRouteChange(payload: ModuleRouteChangePayload): void {
+    const href = moduleRouteHref(payload);
     if (href) {
-      this.pluginNavigate.emit(href);
+      this.moduleNavigate.emit(href);
     }
   }
 }

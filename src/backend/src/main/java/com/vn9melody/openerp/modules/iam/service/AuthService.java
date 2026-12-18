@@ -31,10 +31,9 @@ import com.vn9melody.openerp.modules.iam.dto.*;
 import com.vn9melody.openerp.modules.iam.dto.response.*;
 import com.vn9melody.openerp.modules.iam.model.*;
 import com.vn9melody.openerp.modules.deployment.service.DeploymentStateService;
-import com.vn9melody.openerp.modules.eventhub.outbox.OutboxEventType;
-import com.vn9melody.openerp.modules.eventhub.outbox.OutboxService;
+import com.vn9melody.openerp.core.outbox.OutboxEventType;
+import com.vn9melody.openerp.core.outbox.OutboxService;
 import com.vn9melody.openerp.modules.platform.service.PlatformLoginService;
-import com.vn9melody.openerp.modules.plugin.service.PluginProvisioningService;
 
 @ApplicationScoped
 public class AuthService {
@@ -54,9 +53,6 @@ public class AuthService {
 
     @Inject
     JwtTokenService jwtTokenService;
-
-    @Inject
-    PluginProvisioningService pluginProvisioningService;
 
     @Inject
     EntityManager entityManager;

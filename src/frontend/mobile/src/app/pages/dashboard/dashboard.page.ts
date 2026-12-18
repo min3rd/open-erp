@@ -9,13 +9,13 @@ import {
   NavController,
 } from '@ionic/angular/standalone';
 import { AuthService } from '../../core/auth.service';
-import { PluginContextService } from '../../core/plugin-context.service';
+import { ModuleContextService } from '../../core/module-context.service';
 import {
   TranslateDirective,
   TranslatePipe,
   SharpButtonComponent,
   BadgeComponent,
-  PluginSlotComponent,
+  ModuleSlotComponent,
   ColorVariant,
 } from '@shared';
 
@@ -33,14 +33,14 @@ import {
     TranslatePipe,
     SharpButtonComponent,
     BadgeComponent,
-    PluginSlotComponent
+    ModuleSlotComponent
   ],
   templateUrl: './dashboard.page.html'
 })
 export class DashboardPage implements OnInit {
   auth = inject(AuthService);
   navCtrl = inject(NavController);
-  pluginContext = inject(PluginContextService);
+  moduleContext = inject(ModuleContextService);
 
   readonly badgeInfo = ColorVariant.INFO;
   readonly buttonSecondary = ColorVariant.SECONDARY;
@@ -50,8 +50,8 @@ export class DashboardPage implements OnInit {
     // Notification contributions are rendered by the plugin slot in the header.
   }
 
-  openPluginPath(path: string) {
-    this.pluginContext.navigate(path);
+  openModulePath(path: string) {
+    this.moduleContext.navigate(path);
   }
 
   openCatalog() {

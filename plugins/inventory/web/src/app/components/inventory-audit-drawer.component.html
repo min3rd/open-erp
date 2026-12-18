@@ -12,8 +12,8 @@
     class="flex items-center justify-between gap-2 border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted"
   >
     <span>{{ 'inventory.audit.title' | translate }}</span>
-    @if (entityId()) {
-      <span class="font-mono font-normal normal-case tracking-normal text-ink">{{ entityId() }}</span>
+    @if (entityLabel()) {
+      <span class="font-normal normal-case tracking-normal text-ink">{{ entityLabel() }}</span>
     }
   </div>
   <app-tab-strip
@@ -49,12 +49,18 @@
             </div>
           }
           @if (auditTab() === 'lineage' && event.lineage) {
-            <div class="mt-1 font-mono text-[11px] text-muted">{{ event.lineage }}</div>
+            <div class="mt-1 font-mono text-[11px] text-muted">
+              @if (displayLineage(event.lineage)) {
+                {{ displayLineage(event.lineage) }}
+              } @else {
+                {{ 'inventory.audit.id_hidden' | translate }}
+              }
+            </div>
           }
           @if (auditTab() === 'approval') {
-            @if (event.actor) {
+            @if (displayActor(event.actor)) {
               <div class="mt-1 text-[11px] text-muted">
-                {{ 'inventory.col.actor' | translate }}: {{ event.actor }}
+                {{ 'inventory.col.actor' | translate }}: {{ displayActor(event.actor) }}
               </div>
             }
             @if (event.reason) {

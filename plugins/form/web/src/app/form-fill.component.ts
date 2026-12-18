@@ -53,7 +53,7 @@ export class FormFillComponent implements OnInit {
 
   @Input() formSlug = '';
   @Input() tenantSlug = '';
-  @Input() pluginToken = '';
+  @Input() publicToken = '';
 
   readonly title = signal('');
   readonly description = signal('');
@@ -171,14 +171,14 @@ export class FormFillComponent implements OnInit {
     if (!this.formSlug) {
       this.formSlug = this.host.nativeElement.getAttribute('form-slug') ?? '';
     }
-    if (!this.pluginToken) {
-      this.pluginToken = this.host.nativeElement.getAttribute('plugin-token') ?? '';
+    if (!this.publicToken) {
+      this.publicToken = this.host.nativeElement.getAttribute('public-token') ?? '';
     }
-    // BUG-177 fix: the public page has no plugin-host i18n bootstrap — load the
-    // dictionary from the plugin runtime path and register it with the shared
-    // service before rendering translated labels.
+    // BUG-177 fix: the public page has no host i18n bootstrap — load the
+    // static module dictionary and register it with the shared service before
+    // rendering translated labels.
     void this.loadDictionary().then(() => {
-      this.api.publicView(this.formSlug, this.pluginToken).subscribe({
+      this.api.publicView(this.formSlug, this.publicToken).subscribe({
         next: (result) => {
           const data = (result.data ?? {}) as Record<string, unknown>;
           this.title.set(String(data['title'] ?? ''));
@@ -210,18 +210,21 @@ export class FormFillComponent implements OnInit {
 
   private async loadDictionary(): Promise<void> {
     const lang = (navigator.language || 'vi').startsWith('vi') ? 'vi' : 'en';
-    try {
-      const dict = await firstValueFrom(
-        this.http.get<Record<string, string>>(
-          `/api/v1/plugins/runtime/form/i18n/${lang}.json?plugin_token=${encodeURIComponent(this.pluginToken)}`,
-        ),
-      );
-      if (dict) {
-        this.i18n.setDictionary(lang as never, dict);
-        this.i18n.setLanguage(lang as never);
+    const urls = [
+      `/modules/form/i18n/${lang}.json`,
+      `/i18n/${lang}.json`,
+    ];
+    for (const url of urls) {
+      try {
+        const dict = await firstValueFrom(this.http.get<Record<string, string>>(url));
+        if (dict) {
+          this.i18n.setDictionary(lang as never, dict);
+          this.i18n.setLanguage(lang as never);
+          return;
+        }
+      } catch {
+        // Try the next static dictionary location; labels fall back to keys.
       }
-    } catch {
-      // Labels fall back to keys; the form stays functional.
     }
   }
 
@@ -239,7 +242,7 @@ export class FormFillComponent implements OnInit {
           if (col.type === 'SELECT') {
             if (col.option_source === 'CATALOG' && col.catalog_type) {
               try {
-                const res = await firstValueFrom(this.api.getCatalogOptions(col.catalog_type, this.pluginToken));
+                const res = await firstValueFrom(this.api.getCatalogOptions(col.catalog_type, this.publicToken));
                 const raw = res?.data?.items ?? [];
                 if (Array.isArray(raw) && raw.length > 0) {
                   const opts = raw.map((x: any) => ({
@@ -293,7 +296,7 @@ export class FormFillComponent implements OnInit {
       } else if (item.type === 'SINGLE_CHOICE' || item.type === 'MULTI_CHOICE' || item.type === 'DROPDOWN') {
         if (item.option_source === 'CATALOG' && item.catalog_type) {
           try {
-            const res = await firstValueFrom(this.api.getCatalogOptions(item.catalog_type, this.pluginToken));
+            const res = await firstValueFrom(this.api.getCatalogOptions(item.catalog_type, this.publicToken));
             const raw = res?.data?.items ?? [];
             if (Array.isArray(raw) && raw.length > 0) {
               const opts = raw.map((x: any) => ({
@@ -792,7 +795,7 @@ export class FormFillComponent implements OnInit {
       return;
     }
     this.uploadingRef.set(item.ref);
-    forkJoin(files.map((file) => this.api.publicUpload(this.formSlug, this.pluginToken, file))).subscribe({
+    forkJoin(files.map((file) => this.api.publicUpload(this.formSlug, this.publicToken, file))).subscribe({
       next: (results) => {
         const uploaded = results
           .map((result) => result.data)
@@ -1152,7 +1155,7 @@ export class FormFillComponent implements OnInit {
       'fill:' + this.formSlug + ':' + Math.random().toString(36).slice(2) + Date.now().toString(36);
     const email = this.email().trim();
     this.api
-      .publicSubmit(this.formSlug, this.pluginToken, {
+      .publicSubmit(this.formSlug, this.publicToken, {
         answers,
         responder_email: email || undefined,
         idempotency_key: idempotencyKey,

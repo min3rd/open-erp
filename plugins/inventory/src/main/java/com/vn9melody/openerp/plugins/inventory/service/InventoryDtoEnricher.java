@@ -5,6 +5,7 @@ import com.vn9melody.openerp.plugins.inventory.api.InventoryPeriodStatus;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherStatus;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryVoucherType;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.BinDto;
+import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.PickingSuggestionDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.PeriodLockDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.SkuDto;
 import com.vn9melody.openerp.plugins.inventory.dto.InventoryResponseDtos.StockBalanceDto;
@@ -23,6 +24,7 @@ import com.vn9melody.openerp.plugins.inventory.entity.StocktakeSession;
 import com.vn9melody.openerp.plugins.inventory.entity.Warehouse;
 import com.vn9melody.openerp.plugins.inventory.entity.WarehouseBin;
 import com.vn9melody.openerp.plugins.inventory.repository.InventoryVoucherLineRepository;
+import com.vn9melody.openerp.plugins.inventory.repository.WarehouseBinRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.LotRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.SkuRepository;
 import com.vn9melody.openerp.plugins.inventory.repository.SkuUomRepository;
@@ -65,6 +67,9 @@ public class InventoryDtoEnricher {
     @Inject
     @PersistenceUnit("pu-inventory")
     InventoryVoucherLineRepository voucherLines;
+    @Inject
+    @PersistenceUnit("pu-inventory")
+    WarehouseBinRepository bins;
 
     public WarehouseDto warehouseDto(Warehouse w) {
         return new WarehouseDto(w.id, w.branchId, w.code, w.name, w.warehouseType, w.binMode,
@@ -193,6 +198,11 @@ public class InventoryDtoEnricher {
                 ? null : whMap.get(v.fromWarehouseId).code;
             String toCode = v.toWarehouseId == null || whMap.get(v.toWarehouseId) == null
                 ? null : whMap.get(v.toWarehouseId).code;
+            // DES-UI 0.6 §14.2 additive display names, tenant-scoped via whMap.
+            String fromName = v.fromWarehouseId == null || whMap.get(v.fromWarehouseId) == null
+                ? null : whMap.get(v.fromWarehouseId).name;
+            String toName = v.toWarehouseId == null || whMap.get(v.toWarehouseId) == null
+                ? null : whMap.get(v.toWarehouseId).name;
             BigDecimal transitQty = (v.status == InventoryVoucherStatus.IN_TRANSIT
                 && (v.voucherType == InventoryVoucherType.TRANSFER_IN
                     || v.voucherType == InventoryVoucherType.TRANSFER_OUT))
@@ -202,7 +212,8 @@ public class InventoryDtoEnricher {
                 : v.voucherType == InventoryVoucherType.TRANSFER_OUT ? "outgoing" : null;
             return new VoucherDto(v.id, v.voucherNo, v.voucherType, v.status, v.postingAt,
                 v.formVersion, v.customFieldsData, whId, whCode, v.referenceCode,
-                v.fromWarehouseId, v.toWarehouseId, fromCode, toCode, transitQty, direction);
+                v.fromWarehouseId, v.toWarehouseId, fromCode, toCode, transitQty, direction,
+                toName, fromName);
         }).toList();
     }
 
@@ -259,18 +270,51 @@ public class InventoryDtoEnricher {
         return rows.stream().map(s -> {
             Warehouse wh = whMap.get(s.warehouseId);
             return new StocktakeSessionDto(s.id, s.sessionNo, s.warehouseId, s.status, s.blindCount,
-                s.snapshotAt, wh == null ? null : wh.name);
+                s.snapshotAt, wh == null ? null : wh.name, wh == null ? null : wh.code);
         }).toList();
     }
 
     public PeriodLockDto periodLockDto(PeriodLock p) {
         return new PeriodLockDto(p.id, p.periodMonth, p.closedUntil, p.closedBy,
             p.unlockedAt == null ? InventoryPeriodStatus.ACTIVE : InventoryPeriodStatus.UNLOCKED,
-            p.unlockedAt, p.unlockApproverId);
+            p.unlockedAt, p.unlockApproverId,
+            // No Core user-directory is available inside the plugin schema; null keeps
+            // the UUID out of the UI (frontend shows the i18n actor label instead).
+            null);
     }
 
     public List<PeriodLockDto> periodLockDtos(List<PeriodLock> rows) {
         return rows.stream().map(this::periodLockDto).toList();
+    }
+
+    /**
+     * DES-UI 0.6 §14.3.1 #3 — additive display enrichment for picking suggestions.
+     * Reads only this plugin's tenant-scoped, typed repositories (no SQL strings,
+     * no cross-plugin REST). Keeps every original record component untouched.
+     */
+    public List<PickingSuggestionDto> enrichSuggestions(UUID tenantId, List<PickingSuggestionDto> rows) {
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> skuIds = new HashSet<>();
+        Set<UUID> lotIds = new HashSet<>();
+        Set<UUID> binIds = new HashSet<>();
+        for (PickingSuggestionDto s : rows) {
+            addIfPresent(skuIds, s.skuId());
+            addIfPresent(lotIds, s.lotId());
+            addIfPresent(binIds, s.binId());
+        }
+        Map<UUID, Sku> skuMap = skusById(tenantId, skuIds);
+        Map<UUID, Lot> lotMap = lotsById(tenantId, lotIds);
+        Map<UUID, WarehouseBin> binMap = binsById(tenantId, binIds);
+        return rows.stream().map(s -> {
+            Sku sku = skuMap.get(s.skuId());
+            Lot lot = s.lotId() == null ? null : lotMap.get(s.lotId());
+            WarehouseBin bin = s.binId() == null ? null : binMap.get(s.binId());
+            return new PickingSuggestionDto(s.skuId(), s.lotId(), s.binId(), s.expiryDate(),
+                s.suggestedQty(), sku == null ? null : sku.skuCode, sku == null ? null : sku.name,
+                lot == null ? null : lot.lotNo, bin == null ? null : bin.code);
+        }).toList();
     }
 
     public Map<UUID, String> skuCodes(UUID tenantId, Collection<UUID> ids) {
@@ -328,6 +372,17 @@ public class InventoryDtoEnricher {
         Map<UUID, Lot> out = new HashMap<>();
         for (Lot l : lots.find("tenantId = ?1 and id in ?2", tenantId, ids).list()) {
             out.put(l.id, l);
+        }
+        return out;
+    }
+
+    private Map<UUID, WarehouseBin> binsById(UUID tenantId, Set<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, WarehouseBin> out = new HashMap<>();
+        for (WarehouseBin b : bins.find("tenantId = ?1 and id in ?2", tenantId, ids).list()) {
+            out.put(b.id, b);
         }
         return out;
     }

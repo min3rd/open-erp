@@ -51,7 +51,7 @@ Dùng [HANDOFF_TEMPLATE](../../../docs/system/templates/HANDOFF_TEMPLATE.md) cho
 - Backend tests chạy PostgreSQL/Redis thật, không H2. Frontend không viết unit/component test; QA browser Desktop và Mobile Ionic emulation theo [QA rules](../../rules/agent_qa.md).
 - Giao diện phải có `id` ổn định cho mọi thành phần theo [UI/UX standards](../../rules/ui_ux_standards.md) Mục 8; QA/script chọn phần tử bằng `#id`, không theo text/class; thiếu `id` ở luồng AC là defect.
 - QA chỉ cập nhật **một TR canonical** cho sprint: giữ nguyên ID, tăng version, test theo luồng sử dụng end-to-end và nhúng toàn bộ ảnh nghiệm thu trong TR; không tạo report thứ hai, không chụp ảnh chức năng rời rạc.
-- Hạ tầng tối thiểu: `npm run infra`; bật profile phụ trợ theo nhu cầu. Lệnh/cấu hình cụ thể lấy từ root `package.json`, `scripts/run.mjs` và deployment guides.
+- Hạ tầng tối thiểu: `npm run infra` (PostgreSQL + Redis cho dev); hạ tầng SME 4 container bằng `npm run sme:up`/`make up` (`backend`, `web`, `postgres-primary`, `redis`); dịch vụ nặng (`kafka`, `mongodb`, `minio`, `mailpit`, `registry`, `vault`, `clamav`, `postgres-replica`, `pgbouncer`, `proxy`/TLS) chỉ qua `docker-compose.extras.yml` profile tùy chọn. Kiến trúc hiện hành là **Modular Monolith SME** theo `ADR-S22-001` 1.0 (một backend artifact, một web dist, một schema `public` + RLS, một Redis; module Registry/toggle; cross-module in-process `api`/outbox — không REST/gRPC/Kafka nội bộ). Lệnh/cấu hình cụ thể lấy từ root `package.json`, `scripts/run.mjs`, `scripts/sme/*` và deployment guides.
 
 ## 4. Review và kết thúc phiên
 

@@ -9,7 +9,7 @@ import { API_BASE_URL, I18nService, LangCode, authHeaderInterceptor } from '@sha
 import { InventoryPluginShellComponent } from './app/inventory-plugin-shell.component';
 import { InventoryListScreenComponent } from './app/screens/inventory-list-screen.component';
 import { MemoryPlatformLocation } from './app/core/memory-platform-location';
-import { PLUGIN_PERMISSION_CHECKER } from '@shared';
+import { MODULE_PERMISSION_CHECKER } from '@shared';
 import { pluginPermissionChecker } from './app/core/plugin-permission-checker';
 import { InventoryI18nService, seedInventoryDictionaries } from './app/core/inventory-i18n.service';
 import viDictionary from './i18n/vi.json';
@@ -52,7 +52,7 @@ async function bootstrap(): Promise<void> {
       provideHttpClient(withInterceptors([authHeaderInterceptor])),
       { provide: PlatformLocation, useClass: MemoryPlatformLocation },
       { provide: API_BASE_URL, useValue: '' },
-      { provide: PLUGIN_PERMISSION_CHECKER, useValue: pluginPermissionChecker },
+      { provide: MODULE_PERMISSION_CHECKER, useValue: pluginPermissionChecker },
       { provide: I18nService, useClass: InventoryI18nService },
     ],
   });

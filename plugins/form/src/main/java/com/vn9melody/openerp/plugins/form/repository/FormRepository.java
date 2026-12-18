@@ -100,31 +100,64 @@ public class FormRepository implements PanacheRepositoryBase<FormDefinitionEntit
     }
 
     private List<Map<String, Object>> update(Write write) {
-        List<Object> matches = find(write);
-        List<Map<String, Object>> rows = new ArrayList<>(matches.size());
-        for (Object entity : matches) {
-            if (!guardPassed(entity, write.expected())) {
-                continue;
-            }
-            for (Map.Entry<String, Object> value : write.values().entrySet()) {
-                TypedStore.set(entity, value.getKey(), value.getValue());
-            }
-            rows.add(TypedStore.projected(entity, write.fields()));
-        }
-        getEntityManager().flush();
-        return rows;
+        return applyBulkUpdate(write, true);
     }
 
     private List<Map<String, Object>> bulk(Write write) {
-        List<Object> matches = find(write);
-        List<Map<String, Object>> rows = new ArrayList<>(matches.size());
-        for (Object entity : matches) {
-            for (Map.Entry<String, Object> value : write.values().entrySet()) {
-                TypedStore.set(entity, value.getKey(), value.getValue());
+        return applyBulkUpdate(write, false);
+    }
+
+    /**
+     * Quarkus enhances entities with Hibernate dirty tracking, so mutating
+     * managed entities through reflection is not detected on flush. Writes are
+     * executed as typed JPQL bulk updates built from the compile-time entity
+     * field map, then the affected rows are re-read inside the same transaction.
+     */
+    private List<Map<String, Object>> applyBulkUpdate(Write write, boolean checkGuard) {
+        if (write.values().isEmpty()) {
+            return List.of();
+        }
+        List<Object> candidates = find(write);
+        List<UUID> ids = new ArrayList<>(candidates.size());
+        for (Object entity : candidates) {
+            if (checkGuard && !guardPassed(entity, write.expected())) {
+                continue;
             }
-            rows.add(TypedStore.projected(entity, write.fields()));
+            ids.add(TypedStore.uuid(TypedStore.get(entity, "id")));
+        }
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        StringBuilder jpql = new StringBuilder("UPDATE ")
+                .append(write.type().getSimpleName()).append(" e SET ");
+        Map<String, Object> params = new LinkedHashMap<>();
+        int i = 0;
+        for (Map.Entry<String, Object> value : write.values().entrySet()) {
+            if (i > 0) {
+                jpql.append(", ");
+            }
+            String name = "v" + i++;
+            jpql.append("e.").append(TypedStore.camel(value.getKey())).append(" = :").append(name);
+            params.put(name, TypedStore.convertForField(write.type(), value.getKey(), value.getValue()));
+        }
+        jpql.append(" WHERE e.tenantId = :tenantId AND e.id IN :ids");
+        params.put("tenantId", write.tenantId());
+        params.put("ids", ids);
+        Query query = getEntityManager().createQuery(jpql.toString());
+        bind(query, params);
+        int updated = query.executeUpdate();
+        if (updated == 0) {
+            return List.of();
         }
         getEntityManager().flush();
+        getEntityManager().clear();
+        List<Map<String, Object>> rows = new ArrayList<>(ids.size());
+        for (UUID id : ids) {
+            Object fresh = getEntityManager().find(write.type(), id);
+            if (fresh != null) {
+                rows.add(TypedStore.projected(fresh, write.fields()));
+            }
+        }
         return rows;
     }
 

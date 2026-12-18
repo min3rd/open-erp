@@ -4,6 +4,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugin.sdk.port.EmployeeDirectoryPort;
+import com.vn9melody.openerp.plugin.sdk.port.FormResponseQueryPort;
+import com.vn9melody.openerp.plugin.sdk.port.OrganizationDirectoryPort;
+import com.vn9melody.openerp.plugin.sdk.port.PageResult;
+import com.vn9melody.openerp.plugin.sdk.port.WorkflowInstanceQueryPort;
 import com.vn9melody.openerp.plugins.doctpl.data.PluginDataClient;
 import com.vn9melody.openerp.plugins.doctpl.data.PluginQueryResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
@@ -17,6 +22,7 @@ import com.vn9melody.openerp.plugins.doctpl.enums.MergeMissingPolicy;
 import com.vn9melody.openerp.plugins.doctpl.enums.MergeSensitivityLevel;
 import com.vn9melody.openerp.plugins.doctpl.enums.MergeSourceKind;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -29,11 +35,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import org.jboss.logging.Logger;
 
 /**
  * Data Source Designer backend: catalog, field registry, validation and the
- * Unified Merge Context (sample + real gRPC reads through PluginDataClient).
+ * Unified Merge Context (sample + real reads). Cross-module sources are read
+ * in-process through module ports (Sprint 22 / ADR-S22-002 §2.5.2 X1–X4, X6);
+ * only own-module {@code doctpl.*} queries use the local typed data layer.
  */
 @ApplicationScoped
 public class MergeContextService {
@@ -51,6 +60,18 @@ public class MergeContextService {
 
     @Inject
     FormatterService formatters;
+
+    @Inject
+    Instance<OrganizationDirectoryPort> organizationDirectory;
+
+    @Inject
+    Instance<EmployeeDirectoryPort> employeeDirectory;
+
+    @Inject
+    Instance<FormResponseQueryPort> formResponses;
+
+    @Inject
+    Instance<WorkflowInstanceQueryPort> workflowInstances;
 
     // ------------------------------------------------------------------ model
 
@@ -420,9 +441,14 @@ public class MergeContextService {
             if ("employee.get".equals(queryId) && recordId == null) {
                 return List.of();
             }
-            List<Map<String, Object>> rows = pagedCrossPlugin
-                    ? pageThrough(queryId, params)
-                    : new ArrayList<>(query(queryId, params).rows());
+            List<Map<String, Object>> rows;
+            if (isCrossQuery(queryId)) {
+                rows = fetchCrossQuery(queryId, params);
+            } else {
+                rows = pagedCrossPlugin
+                        ? pageThrough(queryId, params)
+                        : new ArrayList<>(query(queryId, params).rows());
+            }
             if ("org-structure.branch.list".equals(queryId) && branchId != null) {
                 rows.removeIf(item -> !branchId.toString().equals(Rows.str(item, "id")));
             }
@@ -692,6 +718,136 @@ public class MergeContextService {
             return MergeSensitivityLevel.valueOf(value == null ? "INTERNAL" : value.toUpperCase(Locale.ROOT));
         } catch (Exception e) {
             return MergeSensitivityLevel.INTERNAL;
+        }
+    }
+
+    private static boolean isCrossQuery(String queryId) {
+        return switch (queryId) {
+            case "employee.get", "employee.list", "employee.assignment.list",
+                    "form.response.get", "form.response.list", "form.file.get", "form.file.list",
+                    "instance.list", "workflow.instance.list", "org-structure.branch.list" -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * Resolves a cross-module named query through in-process module ports
+     * (ADR-S22-002 §2.5.2 X1–X4, X6). Paginated sources are drained through
+     * every page ({@link #pageThroughPort}) so the merge context never stops at
+     * a fixed page size.
+     */
+    private List<Map<String, Object>> fetchCrossQuery(String queryId, Map<String, Object> params) {
+        return switch (queryId) {
+            case "employee.get" -> {
+                UUID id = uuid(params.get("id"));
+                if (id == null) {
+                    throw new IllegalArgumentException("Missing required parameter: id");
+                }
+                yield requirePort(employeeDirectory, "employee").findProfile(id)
+                        .map(view -> List.<Map<String, Object>>of(view.toRow()))
+                        .orElseGet(List::of);
+            }
+            case "employee.list" -> pageThroughPort((page, size) -> requirePort(employeeDirectory, "employee")
+                    .listProfiles(str(params.get("status")), page, size));
+            case "employee.assignment.list" -> pageThroughPort((page, size) -> requirePort(employeeDirectory, "employee")
+                    .listAssignments(uuid(params.get("employee_id")), page, size));
+            case "form.response.get" -> {
+                UUID id = uuid(params.get("id"));
+                if (id == null) {
+                    throw new IllegalArgumentException("Missing required parameter: id");
+                }
+                yield requirePort(formResponses, "form").findResponse(id)
+                        .map(view -> List.<Map<String, Object>>of(view.toRow()))
+                        .orElseGet(List::of);
+            }
+            case "form.response.list" -> pageThroughPort((page, size) -> requirePort(formResponses, "form")
+                    .listResponses(uuid(params.get("form_id")), page, size));
+            case "form.file.get" -> {
+                UUID id = uuid(params.get("id"));
+                if (id != null) {
+                    yield requirePort(formResponses, "form").findFile(id)
+                            .map(view -> List.<Map<String, Object>>of(view.toRow()))
+                            .orElseGet(List::of);
+                }
+                yield requirePort(formResponses, "form")
+                        .listFiles(uuid(params.get("response_id")), null, 0, CROSS_PLUGIN_PAGE_SIZE)
+                        .items().stream().map(view -> view.toRow()).toList();
+            }
+            case "form.file.list" -> pageThroughPort((page, size) -> requirePort(formResponses, "form")
+                    .listFiles(uuid(params.get("response_id")), uuid(params.get("form_id")), page, size));
+            case "instance.list", "workflow.instance.list" ->
+                    pageThroughPort((page, size) -> requirePort(workflowInstances, "workflow")
+                            .listInstances(uuid(params.get("id")), uuid(params.get("definition_id")),
+                                    str(params.get("source_ref")), str(params.get("status")), page, size));
+            case "org-structure.branch.list" ->
+                    pageThroughPort((page, size) -> requirePort(organizationDirectory, "org-structure")
+                            .listBranches(str(params.get("status")), page, size));
+            default -> throw new IllegalArgumentException("Unsupported document-template queryId: " + queryId);
+        };
+    }
+
+    private static <P> P requirePort(Instance<P> port, String moduleKey) {
+        if (port == null || port.isUnsatisfied()) {
+            throw new ApiException(403, "MODULE_DISABLED_FOR_TENANT",
+                    "Module port is not available.",
+                    Map.of(com.vn9melody.openerp.plugin.sdk.api.ResponseKey.MODULE.getKey(), moduleKey));
+        }
+        return port.get();
+    }
+
+    private static <T> List<Map<String, Object>> pageThroughPort(
+            BiFunction<Integer, Integer, PageResult<T>> fetch) {
+        List<Map<String, Object>> all = new ArrayList<>();
+        for (int page = 0; page < MAX_PAGES; page++) {
+            PageResult<T> result = fetch.apply(page, CROSS_PLUGIN_PAGE_SIZE);
+            List<T> items = result.items();
+            if (items.isEmpty()) {
+                break;
+            }
+            for (T item : items) {
+                all.add(toRow(item));
+            }
+            if (items.size() < CROSS_PLUGIN_PAGE_SIZE || !result.hasNext()) {
+                break;
+            }
+            if (result.totalItems() > 0 && all.size() >= result.totalItems()) {
+                break;
+            }
+        }
+        return all;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> toRow(Object view) {
+        if (view instanceof Map<?, ?> map) {
+            return (Map<String, Object>) map;
+        }
+        try {
+            return (Map<String, Object>) view.getClass().getMethod("toRow").invoke(view);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Port view does not expose toRow(): " + view.getClass().getName(), e);
+        }
+    }
+
+    private static String str(Object value) {
+        return value == null ? null : String.valueOf(value);
+    }
+
+    private static UUID uuid(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof UUID uuid) {
+            return uuid;
+        }
+        String text = String.valueOf(value).trim();
+        if (text.isEmpty()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(text);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid UUID: " + text);
         }
     }
 

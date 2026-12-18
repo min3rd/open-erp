@@ -17,13 +17,13 @@
 
 | Thành phần | Hiện trạng | Bằng chứng |
 | :--- | :--- | :--- |
-| Schema/role | `TenantDatasourceService` tạo schema `tenant_<id8>_<plugin>` và role `<schema>_app`; container `LOGIN`, in-process `NOLOGIN`; `GRANT USAGE, CREATE ON SCHEMA`; `GRANT ALL PRIVILEGES ON ALL TABLES/SEQUENCES`; `REVOKE ALL ON SCHEMA public`. | [TenantDatasourceService.java](../../../../src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/datasource/TenantDatasourceService.java) |
+| Schema/role | `TenantDatasourceService` tạo schema `tenant_<id8>_<plugin>` và role `<schema>_app`; container `LOGIN`, in-process `NOLOGIN`; `GRANT USAGE, CREATE ON SCHEMA`; `GRANT ALL PRIVILEGES ON ALL TABLES/SEQUENCES`; `REVOKE ALL ON SCHEMA public`. | TenantDatasourceService.java (path lịch sử: `src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/datasource/TenantDatasourceService.java`, đã xóa trong Sprint 22) |
 | Password | Container mode sinh password mỗi lần deploy bằng `SecureRandom`, trả trong `TenantDatasource` record; không lưu secret store. In-process dùng `NOLOGIN` + `SET LOCAL ROLE`. | `TenantDatasourceService.ensureDatasource`; [ADR-S20-002](../../sprint_20_one_click_onpremise/05_solutions/03_ADR-S20-002_plugin_inprocess_vs_container.md) D-04 |
 | Runtime | Một container/plugin/version phục vụ nhiều tenant (`SAAS`); `SINGLE_COMPANY` nạp in-process cùng Core. | ADR-S20-002 |
 | Datasource Core | `quarkus.datasource` primary + `quarkus.datasource.read` replica; plugin không có datasource. | [application.properties](../../../../src/backend/src/main/resources/application.properties) dòng 24–29, 238–243 |
 | Tenant DB tier | `tenant_database_registry` hỗ trợ `SHARED`/`DEDICATED`; `DedicatedTenantDatasourceFactory` tạo pool riêng; profile `dedicated-jpa` opt-in. | [ADR-S19-005](../../sprint_19_platform_hardening/05_solutions/07_ADR-S19-005_database_per_tenant_jpa_routing.md) |
 | Credential registry | `plugin_credentials` hiện dùng cho registry/image credential, không phải DB credential. | [V3.0.0](../../../../src/backend/src/main/resources/db/migration/V3.0.0__plugin_manager_schema.sql) mục 5 |
-| Snapshot/backup hiện hành | `PluginSnapshotService` chạy `pg_dump`/`psql` bằng credential datasource của **Core** (không phải role plugin), lưu qua `ArtifactStorage`; dùng cho pre-upgrade/rollback nội bộ, không có proof metadata/tenant-scope/checksum gate theo Q13. Trong luồng upgrade, snapshot được gọi **sau** `migrationExecutor.migrate` nên không phải backup trước thay đổi. | [PluginSnapshotService.java](../../../../src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/service/PluginSnapshotService.java); [PluginLifecycleService.java](../../../../src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/service/PluginLifecycleService.java) dòng 496–505 |
+| Snapshot/backup hiện hành | `PluginSnapshotService` chạy `pg_dump`/`psql` bằng credential datasource của **Core** (không phải role plugin), lưu qua `ArtifactStorage`; dùng cho pre-upgrade/rollback nội bộ, không có proof metadata/tenant-scope/checksum gate theo Q13. Trong luồng upgrade, snapshot được gọi **sau** `migrationExecutor.migrate` nên không phải backup trước thay đổi. | PluginSnapshotService.java (path lịch sử: `src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/service/PluginSnapshotService.java`, đã xóa trong Sprint 22); PluginLifecycleService.java (path lịch sử: `src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/service/PluginLifecycleService.java`, đã xóa trong Sprint 22) dòng 496–505 |
 | Backup hạ tầng hiện có | `backup_runs`/`upgrade_runs` của Sprint 20 lưu metadata backup **toàn deployment**, không phải backup schema plugin theo tenant. | [V10.3.2](../../../../src/backend/src/main/resources/db/migration/V10.3.2__backup_upgrade_runs.sql) |
 
 ### 1.2. Vấn đề
@@ -504,10 +504,10 @@ Chi tiết migration/DDL/rollback tại [ADR-S21-003](./04_ADR-S21-003_protocol_
 ## 9. Tham chiếu
 
 - [CONF-S21-001](../04_confirmation/01_CONF-S21-001_sprint_21_scope_and_ac.md) Q3/Q4/Q9/Q10/Q12/Q13/Q14; AC-S21-01/05/09/10/11/14/17.
-- [PluginSnapshotService.java](../../../../src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/service/PluginSnapshotService.java) — snapshot hiện hành dùng credential Core, không phải Q13 proof.
+- PluginSnapshotService.java (path lịch sử: `src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/service/PluginSnapshotService.java`, đã xóa trong Sprint 22) — snapshot hiện hành dùng credential Core, không phải Q13 proof.
 - [V10.3.2](../../../../src/backend/src/main/resources/db/migration/V10.3.2__backup_upgrade_runs.sql) — backup metadata toàn deployment, không phải schema plugin.
-- [TenantDatasourceService.java](../../../../src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/datasource/TenantDatasourceService.java).
-- [PluginMigrationExecutor.java](../../../../src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/data/PluginMigrationExecutor.java).
+- TenantDatasourceService.java (path lịch sử: `src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/datasource/TenantDatasourceService.java`, đã xóa trong Sprint 22).
+- PluginMigrationExecutor.java (path lịch sử: `src/backend/src/main/java/com/vn9melody/openerp/modules/plugin/data/PluginMigrationExecutor.java`, đã xóa trong Sprint 22).
 - [ADR-S19-005](../../sprint_19_platform_hardening/05_solutions/07_ADR-S19-005_database_per_tenant_jpa_routing.md).
 - [ADR-S20-002](../../sprint_20_one_click_onpremise/05_solutions/03_ADR-S20-002_plugin_inprocess_vs_container.md).
 - [DES-API-S21-001](../06_designs/api/01_DES-API-S21-001_plugin_connection_contract.md).

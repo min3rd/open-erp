@@ -3,29 +3,29 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/dashboard" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title class="text-sm">{{ (screen()?.title_key || 'PLUGIN_MARKETPLACE_TITLE') | translate }}</ion-title>
+    <ion-title class="text-sm">{{ (screen()?.title_key || 'MODULE_LIST_TITLE') | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content scrollY="false" class="plugin-content">
   @if (loading()) {
-    <div class="absolute inset-0 flex items-center justify-center text-xs text-muted">
-      {{ 'PLUGIN_HOST_LOADING' | translate }}
+    <div id="mobile-module-screen-loading" class="absolute inset-0 flex items-center justify-center text-xs text-muted" role="status">
+      {{ 'MODULE_SCREEN_LOADING' | translate }}
     </div>
   } @else if (failed()) {
-    <div class="p-3 text-xs text-red-700 dark:text-red-300">
-      {{ 'PLUGIN_HOST_UNAVAILABLE' | translate }}
-      <button type="button" class="ms-2 underline" (click)="retry()">{{ 'COMMON_RETRY' | translate }}</button>
+    <div id="mobile-module-screen-not-found" class="p-3 text-xs text-red-700 dark:text-red-300" role="alert">
+      {{ 'MODULE_SCREEN_NOT_FOUND' | translate }}
+      <button type="button" class="ms-2 underline" id="mobile-module-screen-retry" (click)="retry()">{{ 'COMMON_RETRY' | translate }}</button>
     </div>
   } @else if (screen(); as item) {
-    <app-plugin-web-component-loader
-      [entry]="item.entry || ''"
-      [pluginKey]="item.plugin_key"
+    <app-module-web-component-loader
+      [entry]="entryUrl()"
+      [moduleKey]="item.module_key"
       [tagName]="item.tag_name || ''"
-      [context]="pluginContext.context()"
-      [route]="pluginRoute() || item.route"
+      [context]="moduleContext.context()"
+      [route]="moduleRoute() || item.route"
       [isolation]="screenIsolation()"
-      [hostId]="item.plugin_key + '-root'"
+      [hostId]="'mobile-module-screen-host'"
       (routeChange)="onRouteChange($event)"
       (navigate)="onNavigate($event)"
     />

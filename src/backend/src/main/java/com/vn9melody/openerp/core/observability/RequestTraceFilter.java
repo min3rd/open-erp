@@ -61,7 +61,7 @@ public class RequestTraceFilter implements ContainerRequestFilter, ContainerResp
             }
             String pluginKey = firstNonBlank(
                 requestContext.getHeaderString(PLUGIN_KEY_HEADER),
-                pluginKeyFromPath(requestContext.getUriInfo().getPath()));
+                tenantRequestContext.getPluginKey());
             if (pluginKey != null) {
                 MDC.put(MDC_PLUGIN_KEY, pluginKey);
             }
@@ -109,17 +109,6 @@ public class RequestTraceFilter implements ContainerRequestFilter, ContainerResp
     private String currentTraceId() {
         SpanContext spanContext = Span.current().getSpanContext();
         return spanContext.isValid() ? spanContext.getTraceId() : null;
-    }
-
-    private String pluginKeyFromPath(String path) {
-        String normalized = path == null ? "" : path;
-        int marker = normalized.indexOf("plugins/runtime/");
-        if (marker < 0) {
-            return null;
-        }
-        String remainder = normalized.substring(marker + "plugins/runtime/".length());
-        int slash = remainder.indexOf('/');
-        return slash > 0 ? remainder.substring(0, slash) : (remainder.isBlank() ? null : remainder);
     }
 
     private String firstNonBlank(String first, String second) {

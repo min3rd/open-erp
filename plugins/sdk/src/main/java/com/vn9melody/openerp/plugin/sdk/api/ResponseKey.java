@@ -86,7 +86,54 @@ public enum ResponseKey {
     TOTAL_PERMISSIONS_GRANTED("total_permissions_granted"),
     UPDATE_SCOPE("update_scope"),
     USER_EMAIL("user_email"),
-    USER_FULL_NAME("user_full_name");
+    USER_FULL_NAME("user_full_name"),
+
+    // Sprint 22 / DES-API-S22-001 §8.2: Module Registry, UI manifest & public session
+    MODULE_KEY("module_key"),
+    MODULE("module"),
+    MODULES("modules"),
+    NAME_KEY("name_key"),
+    VERSION("version"),
+    ENABLED("enabled"),
+    DEFAULT_ENABLED("default_enabled"),
+    DEPENDENCIES("dependencies"),
+    DEPENDENTS("dependents"),
+    PLATFORMS("platforms"),
+    ORDER("order"),
+    CAN_ENABLE("can_enable"),
+    CAN_DISABLE("can_disable"),
+    ROW_VERSION("row_version"),
+    EXPECTED_VERSION("expected_version"),
+    CURRENT_VERSION("current_version"),
+    PREVIOUS_STATUS("previous_status"),
+    NEW_STATUS("new_status"),
+    MISSING("missing"),
+    CONTRACT_VERSION("contract_version"),
+    SCREENS("screens"),
+    SLOTS("slots"),
+    SLOT_CODE("slot_code"),
+    HOST("host"),
+    CONTRIBUTIONS("contributions"),
+    CONTRIBUTION_ID("contribution_id"),
+    ENTRY("entry"),
+    TAG_NAME("tag_name"),
+    TITLE_KEY("title_key"),
+    RENDER_MODE("render_mode"),
+    READ_ONLY("read_only"),
+    ISOLATION("isolation"),
+    TOKEN("token"),
+    TOKEN_TYPE("token_type"),
+    EXPIRES_IN_SECONDS("expires_in_seconds"),
+    SCOPE_REF("scope_ref"),
+    UPDATED_AT("updated_at"),
+    FORM_SLUG("form_slug"),
+    DEVICE_CODE("device_code"),
+    DEVICE_TOKEN("device_token"),
+    ALLOWED("allowed"),
+    ROUTE("route"),
+    TYPE("type"),
+    ICON("icon"),
+    ITEM_ID("itemId");
 
     /**
      * Compile-time JSON names for Jackson annotations: {@code @JsonProperty} requires
@@ -131,6 +178,7 @@ public enum ResponseKey {
         String NEW_PARENT_ID = "new_parent_id";
         String OPERATION = "operation";
         String PARENT_ID = "parent_id";
+        String PERMISSION = "permission";
         String PERMISSION_IDS = "permission_ids";
         String PHONE = "phone";
         String PLUGIN = "plugin";
@@ -155,6 +203,52 @@ public enum ResponseKey {
         String USER_FULL_NAME = "user_full_name";
         String USER_ID = "user_id";
         String USER_IDS = "user_ids";
+        // Sprint 22 / DES-API-S22-001 §8.2: Module Registry, UI manifest & public session.
+        String MODULE_KEY = "module_key";
+        String MODULE = "module";
+        String MODULES = "modules";
+        String NAME_KEY = "name_key";
+        String VERSION = "version";
+        String ENABLED = "enabled";
+        String DEFAULT_ENABLED = "default_enabled";
+        String DEPENDENCIES = "dependencies";
+        String DEPENDENTS = "dependents";
+        String PLATFORMS = "platforms";
+        String ORDER = "order";
+        String CAN_ENABLE = "can_enable";
+        String CAN_DISABLE = "can_disable";
+        String ROW_VERSION = "row_version";
+        String EXPECTED_VERSION = "expected_version";
+        String CURRENT_VERSION = "current_version";
+        String PREVIOUS_STATUS = "previous_status";
+        String NEW_STATUS = "new_status";
+        String MISSING = "missing";
+        String CONTRACT_VERSION = "contract_version";
+        String SCREENS = "screens";
+        String SLOTS = "slots";
+        String SLOT_CODE = "slot_code";
+        String HOST = "host";
+        String CONTRIBUTIONS = "contributions";
+        String CONTRIBUTION_ID = "contribution_id";
+        String ENTRY = "entry";
+        String TAG_NAME = "tag_name";
+        String TITLE_KEY = "title_key";
+        String RENDER_MODE = "render_mode";
+        String READ_ONLY = "read_only";
+        String ISOLATION = "isolation";
+        String TOKEN = "token";
+        String TOKEN_TYPE = "token_type";
+        String EXPIRES_IN_SECONDS = "expires_in_seconds";
+        String SCOPE_REF = "scope_ref";
+        String UPDATED_AT = "updated_at";
+        String FORM_SLUG = "form_slug";
+        String DEVICE_CODE = "device_code";
+        String DEVICE_TOKEN = "device_token";
+        String ALLOWED = "allowed";
+        String ROUTE = "route";
+        String TYPE = "type";
+        String ICON = "icon";
+        String ITEM_ID = "itemId";
     }
 
     private final String key;

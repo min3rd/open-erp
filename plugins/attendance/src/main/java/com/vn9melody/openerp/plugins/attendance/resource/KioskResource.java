@@ -5,6 +5,7 @@ import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
 import com.vn9melody.openerp.plugin.sdk.api.ListData;
 import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
 import com.vn9melody.openerp.plugins.attendance.data.PluginQueryResult;
+import com.vn9melody.openerp.plugin.sdk.runtime.PublicModuleEndpoint;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.attendance.api.AttendanceErrorCode;
 import com.vn9melody.openerp.plugins.attendance.dto.AttendanceDtos.*;
@@ -29,6 +30,7 @@ import java.util.UUID;
 /**
  * Public and session-based endpoints for Attendance Kiosk tablets (ADR-S09-005 §2.1, DES-API §2).
  */
+@PublicModuleEndpoint
 @Path("/api/v1/attendance/kiosks")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -58,6 +60,7 @@ public class KioskResource {
             @QueryParam("search") String search,
             @QueryParam("department") String department
     ) {
+        requireScope(deviceCode);
         // 1. Lookup device
         Map<String, Object> device = getDeviceByCode(deviceCode);
         if (device == null) {
@@ -151,6 +154,7 @@ public class KioskResource {
         if (request.pin() == null || request.pin().isBlank()) {
             throw new ApiException(400, AttendanceErrorCode.KIOSK_AUTH_FAILED, "PIN is required", Map.of());
         }
+        requireScope(deviceCode);
 
         // 1. Lookup device
         Map<String, Object> device = getDeviceByCode(deviceCode);
@@ -206,6 +210,7 @@ public class KioskResource {
         if (request == null || request.eventType() == null) {
             throw new ApiException(400, AttendanceErrorCode.ATTENDANCE_VALIDATION_ERROR, "event_type is required", Map.of());
         }
+        requireScope(deviceCode);
 
         // Validate session
         KioskSecurityService.KioskSession session = securityService.validateSession(sessionToken);
@@ -245,6 +250,22 @@ public class KioskResource {
         );
 
         return ApiResponse.success(AttendanceErrorCode.KIOSK_PUNCH_SUCCESS, "Punch recorded successfully", response);
+    }
+
+    /**
+     * PUBLIC_SURFACE kiosk tokens carry {@code scope_ref=device_code}; reject a
+     * token minted for another kiosk (403 PUBLIC_SURFACE_SCOPE_FORBIDDEN).
+     */
+    private void requireScope(String deviceCode) {
+        if (tenantContext.publicSurface()) {
+            String scope = tenantContext.publicScopeRef();
+            if (scope == null || !scope.equals(deviceCode)) {
+                throw new ApiException(403,
+                        com.vn9melody.openerp.plugin.sdk.api.ErrorCode.PUBLIC_SURFACE_SCOPE_FORBIDDEN,
+                        "Public surface scope does not match the requested kiosk",
+                        Map.of("module", "attendance"));
+            }
+        }
     }
 
     private Map<String, Object> getDeviceByCode(String deviceCode) {

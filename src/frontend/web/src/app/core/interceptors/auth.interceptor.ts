@@ -89,7 +89,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     '/api/v1/auth/resend-verification',
     '/api/v1/auth/2fa/verify-login',
     '/api/v1/auth/select-tenant',
-    '/api/v1/plugins/public-session/'
+    '/api/v1/public/'
   ];
   const isPublicAuthRequest = PUBLIC_AUTH_PATHS.some((path) => req.url.includes(path));
 
@@ -105,7 +105,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: unknown) => {
       const isUnauthorized = error instanceof HttpErrorResponse && error.status === 401;
       const isAuthEndpoint = req.url.includes('/api/v1/auth/');
-      const isPublicSession = req.url.includes('/api/v1/plugins/public-session/');
+      const isPublicSession = req.url.includes('/api/v1/public/');
       const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
 
       if (isPublicSession) {

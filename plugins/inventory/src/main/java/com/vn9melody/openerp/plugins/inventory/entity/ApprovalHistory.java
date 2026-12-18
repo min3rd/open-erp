@@ -15,9 +15,8 @@ import java.util.UUID;
 @Table(name = "approval_history")
 @RegisterEntity(
     entityName = "ApprovalHistory",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "approval_history",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.ApprovalHistoryRepository",
     fields = {"tenantId", "targetType", "targetId", "workflowInstanceId", "stepNo", "actorId", "roleCode", "decision", "comment", "decidedAt"}
 )

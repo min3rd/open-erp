@@ -15,9 +15,8 @@ import java.util.UUID;
 @Table(name = "plg_office_document_permissions")
 @RegisterEntity(
     entityName = "OfficeDocumentPermissions",
-    pluginId = "office-webapp",
+    moduleKey = "office-webapp",
     table = "plg_office_document_permissions",
-    schemaPattern = "^tenant_[0-9a-f]{8}_office-webapp$",
     repositorySignature = "com.vn9melody.openerp.plugins.office.repository.OfficeDocumentPermissionsRepository",
     fields = {"id", "tenantId", "documentId", "subjectType", "subjectId", "permission", "createdBy", "createdAt"},
     publicFields = {"id", "tenantId", "documentId", "subjectType", "subjectId", "permission"}

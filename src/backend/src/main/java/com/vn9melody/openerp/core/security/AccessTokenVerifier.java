@@ -72,6 +72,53 @@ public class AccessTokenVerifier {
         }
     }
 
+    /** Verified claims of a {@code type=PUBLIC_SURFACE} token (Sprint 22 / DES-ARCH §3.1). */
+    public record VerifiedPublicSurfaceToken(UUID tenantId, String moduleKey, String scopeRef, String jti) {
+    }
+
+    /**
+     * Returns the verified PUBLIC_SURFACE token when the bearer header carries
+     * {@code type=PUBLIC_SURFACE}; returns empty for other token types so the
+     * caller can fall back to normal tenant bearer verification. A PUBLIC_SURFACE
+     * token with a bad signature, issuer, expiry or missing claims fails with
+     * {@code 401 UNAUTHORIZED}.
+     */
+    public java.util.Optional<VerifiedPublicSurfaceToken> tryVerifyPublicSurface(String authorizationHeader) {
+        if (authorizationHeader == null || !authorizationHeader.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            return java.util.Optional.empty();
+        }
+        String token = authorizationHeader.substring(7).trim();
+        if (token.isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        JsonWebToken jwt;
+        try {
+            jwt = jwtParser.parse(token);
+        } catch (Exception e) {
+            // Let verifyBearer produce the canonical 401.
+            return java.util.Optional.empty();
+        }
+        String type = jwt.getClaim("type");
+        if (!JwtTokenService.TYPE_PUBLIC_SURFACE.equals(type)) {
+            return java.util.Optional.empty();
+        }
+        if (expectedIssuer != null && !expectedIssuer.isBlank() && !expectedIssuer.equals(jwt.getIssuer())) {
+            throw new ApiException(401, ErrorCode.UNAUTHORIZED, "Invalid or expired access token");
+        }
+        long expiration = jwt.getExpirationTime();
+        if (expiration > 0 && expiration <= Instant.now().getEpochSecond()) {
+            throw new ApiException(401, ErrorCode.UNAUTHORIZED, "Invalid or expired access token");
+        }
+        UUID tenantId = parseUuid(jwt.getClaim("tenant_id"));
+        String moduleKey = jwt.getClaim("module_key");
+        if (tenantId == null || moduleKey == null || moduleKey.isBlank()) {
+            throw new ApiException(401, ErrorCode.UNAUTHORIZED, "Invalid or expired access token");
+        }
+        String scopeRef = jwt.getClaim("scope_ref");
+        return java.util.Optional.of(new VerifiedPublicSurfaceToken(
+                tenantId, moduleKey.trim(), scopeRef, jwt.getTokenID()));
+    }
+
     private UUID parseUuid(String value) {
         if (value == null || value.isBlank()) {
             return null;

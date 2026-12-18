@@ -26,5 +26,11 @@ Thư mục này chứa toàn bộ các tài liệu hướng dẫn sử dụng d�
 | **6** | **UG-06** | [Sprint 06 - Plugin UI extension & Catalog Web Component](sprint_06_plugin_ui_extension_user_guide.md) | [`assets/sprint_06/`](assets/sprint_06/) (13 ảnh desktop + mobile) |
 | **8** | **UG-08** | [Sprint 08 - Biểu mẫu động (Form Builder) & Quy trình phê duyệt (Workflow Engine)](sprint_08_form_workflow_user_guide.md) | [`assets/sprint_08/`](assets/sprint_08/) (12 ảnh desktop + mobile) |
 | **12** | **UG-12** | [Sprint 12 - Office WebApp: Word, Excel, PDF & Mobile Viewer](sprint_12_office_webapp_user_guide.md) | [`assets/sprint_12/`](assets/sprint_12/) (9 ảnh desktop + mobile) |
+| **22** | **UG-S22-001** | [Sprint 22 - Modular Monolith SME: Quản trị phân hệ, Module UI, Form công khai & Quy trình](sprint_22_modular_monolith_user_guide.md) | [`assets/sprint_22/`](assets/sprint_22/) (16 ảnh Desktop + Mobile từ TR-S22-001 1.1, guide 1.1 theo TR 1.3 + REV 1.1) |
 
 > Các Sprint tiếp theo sẽ được bổ sung với tiền tố `sprint_04_`, `sprint_05_`... để giữ đúng thứ tự đọc tuần tự.
+
+## Cập nhật kiến trúc Modular Monolith SME (Sprint 22 — 2026-12-17)
+
+- Từ Sprint 22, các mục trong bảng trên là **lịch sử Sprint 01–21**; thuật ngữ "Plugin Manager/plugin" tương ứng được thay bằng **module in-process** và màn hình quản trị module `/settings/modules` (tenant) / `/platform/modules` (platform). Hướng dẫn hiện hành cho quản trị module, module UI, form công khai và quy trình là [User Guide Sprint 22](sprint_22_modular_monolith_user_guide.md) (Final 1.1 theo `TR-S22-001` 1.3 + `REV-S22-001` 1.1: QA PASS 1.3, PM DoD PASS — đủ điều kiện đóng Sprint; còn `BUG-712` Low → Sprint 23, F-09 Blocked baseline BUG-186; nghiệm thu người dùng/A-S22/Q-S22 Pending; hạ tầng SME 4 container đã kiểm chứng thật `npm run sme:up`).
+- Khi viết guide mới, dùng route `/api/v1/<module-path>` và `#module-admin-*` / `#platform-modules-*` / `#module-screen-*` thay cho route/prefix plugin cũ; tham chiếu [TEMPLATE.md](TEMPLATE.md), [SYSTEM_BLUEPRINT.md](../system/architecture/SYSTEM_BLUEPRINT.md) 2.0 và [DES-UI-S22-001](../sprints/sprint_22_modular_monolith/06_designs/ui/01_DES-UI-S22-001_single_web_app_module_integration.md).

@@ -15,9 +15,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_print_counters")
 @RegisterEntity(
     entityName = "DoctplPrintCounters",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_print_counters",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplPrintCountersRepository",
     fields = {"id", "tenantId", "entityType", "recordId", "templateCode", "createdAt", "printCount", "lastPrintedBy", "lastPrintedAt"},
     publicFields = {"id", "tenantId", "entityType", "recordId", "templateCode", "createdAt"}

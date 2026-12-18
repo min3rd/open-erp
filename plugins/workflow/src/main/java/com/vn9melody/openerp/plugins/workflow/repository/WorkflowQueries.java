@@ -80,8 +80,8 @@ final class WorkflowQueries {
                     List.of("key", "version", "document"),
                     List.of("key", "version", "status", "created_at"));
             case DEFINITION_PUBLISH -> update(WorkflowDefinitionEntity.class, tenantId, params,
-                    List.of("status", "published_at"), List.of("key", "version", "status"),
-                    List.of("key", "version", "status", "published_at"), Map.of());
+                    List.of("status", "published_at"), List.of("id"),
+                    List.of("key", "version", "status", "published_at"), TypedStore.expected(params));
             case INSTANCE_INSERT -> insert(WorkflowInstanceEntity.class, tenantId, params,
                     List.of("definition_id", "definition_version", "trigger_type", "source_ref",
                             "context", "idempotency_key", "initiated_by"),

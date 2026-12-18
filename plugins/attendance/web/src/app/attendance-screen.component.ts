@@ -138,11 +138,20 @@ export class AttendanceScreenComponent implements OnInit {
   private readonly hostElement = inject(ElementRef<HTMLElement>);
   private readonly pendingRouteId = signal<string | null>(null);
   private lastEmittedRoute = '';
+  private hostRoute = '';
   private readonly routeReady = signal<boolean>(false);
   readonly Math = Math;
 
   @Input() context: PluginContext | null = null;
   @Input() isStandaloneKiosk: boolean = false;
+  @Input() set publicToken(value: string | undefined) {
+    const token = (value ?? '').trim();
+    this.kioskPublicSurfaceToken.set(token);
+    this.service.setPublicToken(token);
+    if (token && this.isStandaloneKioskMode() && this.kioskDeviceCode() && this.kioskPublicToken()) {
+      this.loadKioskEmployees();
+    }
+  }
   @Input() set language(value: string | undefined) {
     if (value && value !== this.i18n.currentLang()) {
       this.i18n.setLanguage(value as never);
@@ -163,9 +172,10 @@ export class AttendanceScreenComponent implements OnInit {
     }
   }
 
-  /** Host contract: plugin web components receive their sub-route via the `route` property. */
+  /** Host contract: module web components receive their sub-route via the `route` property. */
   @Input() set route(value: string) {
     if (value) {
+      this.hostRoute = value;
       this.handleRoute(value);
     }
   }
@@ -1519,6 +1529,7 @@ export class AttendanceScreenComponent implements OnInit {
   readonly todayPunchesCount = computed(() => this.kioskEmployeesList().filter((e) => e.punched_today).length);
   readonly kioskDeviceCode = signal<string>('');
   readonly kioskPublicToken = signal<string>('');
+  readonly kioskPublicSurfaceToken = signal<string>('');
   readonly kioskSessionToken = signal<string>('');
   readonly kioskAccessDenied = signal<boolean>(false);
   readonly kioskDeptFilter = signal<string>('ALL');
@@ -1689,6 +1700,7 @@ export class AttendanceScreenComponent implements OnInit {
       this.kioskEmployeesList.set([]);
       return;
     }
+    this.service.setPublicToken(this.kioskPublicSurfaceToken());
     this.service.kioskEmployees(deviceCode, token).subscribe({
       next: (res) => {
         if (res.data?.items) {
@@ -1741,9 +1753,10 @@ export class AttendanceScreenComponent implements OnInit {
       }
       if (this.isStandaloneKioskMode()) {
         const params = new URLSearchParams(search);
-        const branch = params.get('branch');
-        const device = params.get('device');
-        const token = params.get('token');
+        const routeQuery = new URLSearchParams(this.hostRoute.split('?')[1] ?? '');
+        const branch = params.get('branch') ?? routeQuery.get('branch');
+        const device = params.get('device') ?? routeQuery.get('device');
+        const token = params.get('token') ?? routeQuery.get('token');
         if (branch) {
           this.kioskBranchFilter.set(branch);
         }

@@ -16,19 +16,15 @@ export class PlatformLayoutComponent {
   private readonly allMenuItems: ReadonlyArray<SectionNavItem> = [
     { path: '/platform/tenants', labelKey: 'PLATFORM_TENANT_MANAGEMENT', icon: IconName.HOME },
     { path: '/platform/notification-settings', labelKey: 'PLATFORM_NOTIFICATION_SETTINGS_TITLE', icon: IconName.BELL },
-    { path: '/platform/plugins', labelKey: 'PLUGIN_PORTAL_TITLE', icon: IconName.PACKAGE },
-    { path: '/platform/plugin-credentials', labelKey: 'PLUGIN_CREDENTIALS_TITLE', icon: IconName.KEY },
-    { path: '/platform/tenant-private-plugins', labelKey: 'PLUGIN_TENANT_PRIVATE_TITLE', icon: IconName.LOCK },
+    { path: '/platform/modules', labelKey: 'MODULE_ADMIN_PLATFORM_TITLE', icon: IconName.GRID },
     { path: '/platform/users', labelKey: 'PLATFORM_GLOBAL_USERS', icon: IconName.USER },
     { path: '/platform/health', labelKey: 'PLATFORM_SYSTEM_HEALTH', icon: IconName.MONITOR },
     { path: '/platform/audit-logs', labelKey: 'PLATFORM_AUDIT_TRAIL', icon: IconName.FILE_TEXT },
     { path: '/platform/admins', labelKey: 'PLATFORM_ADMINS_TITLE', icon: IconName.SHIELD }
   ];
 
-  private readonly superAdminOnlyPaths = new Set([
-    '/platform/admins',
-    '/platform/plugins',
-    '/platform/plugin-credentials'
+  private readonly superAdminOnlyPaths = new Set<string>([
+    '/platform/admins'
   ]);
 
   readonly menuItems = computed(() =>

@@ -1,5 +1,7 @@
 <button
   [attr.id]="buttonId() || null"
+  [attr.aria-label]="ariaLabel() || null"
+  [attr.title]="title() || null"
   [type]="type()"
   [disabled]="disabled() || loading()"
   (click)="onClick($event)"

@@ -58,6 +58,7 @@
         shape="sharp"
         variant="ghost"
         [attr.title]="'COMMON_RESET' | translate"
+        [ariaLabel]="'COMMON_RESET' | translate"
         (clicked)="columnsReset.emit()"
       >
         <app-icon name="rotate-ccw" size="xs" [decorative]="true" />
@@ -69,6 +70,7 @@
         shape="sharp"
         variant="ghost"
         [attr.title]="'COMMON_REFRESH' | translate"
+        [ariaLabel]="'COMMON_REFRESH' | translate"
         (clicked)="refresh.emit()"
       >
         <app-icon name="refresh-cw" size="xs" [decorative]="true" />
@@ -202,7 +204,7 @@
     >
       <ng-template let-row let-index="index">
         @if (rowKey(row)) {
-          <tr [id]="rowElementId(row)" class="h-8 hover:bg-surface-muted">
+          <tr [id]="rowElementId(row)" class="h-8 cursor-pointer hover:bg-surface-muted" (click)="onRowClick(row)">
             @for (column of columns(); track column.key) {
               <td
                 [id]="cellId(row, column.key)"
@@ -234,10 +236,10 @@
                   shape="sharp"
                   variant="ghost"
                   [attr.title]="'COMMON_VIEW_DETAIL' | translate"
-                  (clicked)="rowActionClick.emit({ action: 'view_detail', row })"
+                  [ariaLabel]="'COMMON_VIEW_DETAIL' | translate"
+                  (clicked)="onRowAction($event, 'view_detail', row)"
                 >
                   <app-icon name="eye" size="xs" [decorative]="true" />
-                  <span class="whitespace-nowrap">{{ 'COMMON_VIEW_DETAIL' | translate }}</span>
                 </app-sharp-button>
                 @if (firstActionKey(); as actionKey) {
                   <app-sharp-button
@@ -246,10 +248,10 @@
                     shape="sharp"
                     variant="ghost"
                     [attr.title]="firstActionLabel() | translate"
-                    (clicked)="rowActionClick.emit({ action: actionKey, row })"
+                    [ariaLabel]="firstActionLabel() | translate"
+                    (clicked)="onRowAction($event, actionKey, row)"
                   >
                     <app-icon name="edit-2" size="xs" [decorative]="true" />
-                    <span class="sr-only">{{ firstActionLabel() | translate }}</span>
                   </app-sharp-button>
                 }
                 <app-sharp-button
@@ -258,10 +260,10 @@
                   shape="sharp"
                   variant="ghost"
                   [attr.title]="'COMMON_CONTEXT_MENU' | translate"
+                  [ariaLabel]="'COMMON_CONTEXT_MENU' | translate"
                   (clicked)="openRowMenu($event, row, index)"
                 >
                   <app-icon name="more-vertical" size="xs" [decorative]="true" />
-                  <span class="sr-only">{{ 'COMMON_CONTEXT_MENU' | translate }}</span>
                 </app-sharp-button>
               </span>
             </td>
@@ -271,14 +273,9 @@
     </app-table>
   </div>
 
-  <!-- Sticky footer: totals + pagination never scroll away with the rows. -->
-  <div
-    [id]="hostId() + '-footer'"
-    class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-default bg-surface px-2 py-1 text-xs text-muted"
-  >
-    <span [id]="hostId() + '-total'">
-      {{ 'COMMON_TOTAL_ITEMS' | translate: { total: totalItems() } }}
-    </span>
+  <!-- BUG-384: transparent layout host only; the canonical single background/
+       border and the one total span are rendered by shared app-pagination. -->
+  <div [id]="hostId() + '-footer'" class="flex shrink-0 flex-wrap items-center">
     <app-pagination
       [paginationId]="hostId() + '-pagination'"
       [page]="page()"
@@ -286,6 +283,8 @@
       [totalItems]="totalItems()"
       [totalPages]="totalPages()"
       [pageSizeOptions]="pageSizeOptions()"
+      [totalId]="hostId() + '-total'"
+      [showTotal]="true"
       (pageChange)="pageChange.emit($event)"
       (pageSizeChange)="sizeChange.emit($event)"
     />

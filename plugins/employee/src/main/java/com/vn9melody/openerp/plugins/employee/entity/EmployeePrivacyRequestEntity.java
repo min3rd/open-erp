@@ -31,9 +31,8 @@ import java.util.UUID;
 @DynamicUpdate
 @RegisterEntity(
     entityName = "EmployeePrivacyRequest",
-    pluginId = "employee",
+    moduleKey = "employee",
     table = "plg_employee_privacy_requests",
-    schemaPattern = "^tenant_[0-9a-f]{8}_employee$",
     repositorySignature = "com.vn9melody.openerp.plugins.employee.repository.EmployeeRepository",
     fields = {"tenant_id", "subject_user_id", "employee_id", "request_type", "status", "payload", "due_at", "completed_at"},
     publicFields = {"tenant_id", "subject_user_id", "employee_id", "request_type", "status", "payload", "due_at", "completed_at"}
@@ -68,6 +67,9 @@ public class EmployeePrivacyRequestEntity {
 
     @Column(name = "completed_at", nullable = true)
     public Instant completedAt;
+
+    @Column(name = "created_at", nullable = true)
+    public Instant createdAt;
 
     public EmployeePrivacyRequestEntity() {
     }

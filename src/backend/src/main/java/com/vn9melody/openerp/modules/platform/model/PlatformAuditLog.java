@@ -23,7 +23,7 @@ import org.hibernate.type.SqlTypes;
 @IdClass(PlatformAuditLogId.class)
 @RegisterEntity(
     entityName = "PlatformAuditLog",
-    pluginId = "core-platform",
+    moduleKey = "core-platform",
     table = "platform_audit_logs",
     publicFields = {"id", "event_id", "scope", "tenant_id", "actor_user_id", "actor_type", "action", "resource_type", "resource_id", "result", "created_at"},
     relations = {"users", "tenants"}

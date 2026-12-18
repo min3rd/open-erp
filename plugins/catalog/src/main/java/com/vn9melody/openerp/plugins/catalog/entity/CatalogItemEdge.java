@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "catalog_item_edges")
 @RegisterEntity(
     entityName = "CatalogItemEdge",
-    pluginId = "catalog",
+    moduleKey = "catalog",
     table = "catalog_item_edges",
-    schemaPattern = "^tenant_[0-9a-f]{8}_catalog$",
     repositorySignature = "com.vn9melody.openerp.plugins.catalog.repository.CatalogItemEdgeRepository",
     fields = {"id", "tenantId", "parentItemId", "childItemId", "systemEdgeId", "relationType", "sortOrder", "status", "validFrom", "validTo", "createdBy", "createdAt"}
 )

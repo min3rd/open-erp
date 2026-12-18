@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_distribution_ledger")
 @RegisterEntity(
     entityName = "DoctplDistributionLedger",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_distribution_ledger",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplDistributionLedgerRepository",
     fields = {"id", "tenantId", "branchId", "snapshotId", "batchJobId", "emailLogId", "mailChannelId", "providerEventId", "eventType", "copyNumber", "actorId", "ipAddress", "userAgent", "reason", "metadata", "createdAt"},
     publicFields = {"id", "tenantId", "branchId", "snapshotId", "batchJobId", "emailLogId"}

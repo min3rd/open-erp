@@ -194,4 +194,34 @@ app-inventory-data-view {
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1rem), transparent 100%);
     mask-image: linear-gradient(to right, #000 calc(100% - 1rem), transparent 100%);
   }
+
+  /* DES-UI 0.6 §14.4: below the mobile action strip, with safe-area. */
+  .inventory-toast-stack {
+    top: 3rem;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  /* DES-UI 0.6 §14.5: SKU autocomplete rows are real touch targets. */
+  .inventory-sku-picker-input,
+  .inventory-sku-option {
+    min-height: 2.5rem;
+  }
+}
+
+/* DES-UI 0.6 §14.4: safe-area for the fixed stack on every viewport. */
+.inventory-toast-stack {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* DES-UI 0.6 §14.5: keep long autocomplete labels on one line inside the
+   horizontally scrollable table cell; the option itself wraps only when needed. */
+.inventory-sku-picker {
+  min-width: 8rem;
+  max-width: 100%;
+}
+
+.inventory-sku-option {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

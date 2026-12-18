@@ -19,32 +19,46 @@ spec:
           image: openerp-backend:latest
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 8080
-            - containerPort: 9090
-              name: grpc
+            - name: http
+              containerPort: 8080
           env:
-            - name: QUARKUS_GRPC_SERVER_SSL_CERTIFICATE
-              value: /deploy/certs/server.crt
-            - name: QUARKUS_GRPC_SERVER_SSL_KEY
-              value: /deploy/certs/server.key
-            - name: QUARKUS_GRPC_SERVER_SSL_TRUST_STORE
-              value: /deploy/certs/truststore.jks
-            - name: QUARKUS_GRPC_SERVER_SSL_TRUST_STORE_PASSWORD
+            - name: QUARKUS_PROFILE
+              value: "prod"
+            - name: QUARKUS_HTTP_PORT
+              value: "8080"
+            - name: QUARKUS_DATASOURCE_JDBC_URL
+              value: jdbc:postgresql://postgres-primary:5432/openerp
+            - name: QUARKUS_DATASOURCE_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: plugin-gateway-tls
-                  key: truststore-password
-            - name: QUARKUS_GRPC_SERVER_SSL_CLIENT_AUTH
-              value: REQUIRED
-            - name: OPENERP_PLUGIN_RUNTIME_GATEWAY_URL
-              value: https://openerp-backend-svc:9090
-            - name: OPENERP_PLUGIN_RUNTIME_TLS_DIR
-              value: /deploy/certs
-            - name: OPENERP_PLUGIN_DEPLOYER_TLS_SECRET
-              value: plugin-gateway-client
+                  name: openerp-backend-secrets
+                  key: db-user
+            - name: QUARKUS_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openerp-backend-secrets
+                  key: db-password
+            - name: QUARKUS_REDIS_HOSTS
+              valueFrom:
+                secretKeyRef:
+                  name: openerp-backend-secrets
+                  key: redis-hosts
+            - name: OPENERP_SECURITY_AES_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: openerp-backend-secrets
+                  key: security-aes-key
+            - name: OPENERP_JWT_PUBLIC_KEY
+              value: /deploy/secrets/jwt/publicKey.pem
+            - name: OPENERP_JWT_PRIVATE_KEY
+              value: /deploy/secrets/jwt/privateKey.pem
+            - name: OPENERP_STORAGE_PROVIDER
+              value: local
+            - name: OPENERP_STORAGE_LOCAL_DIR
+              value: /var/lib/openerp/object-storage
           volumeMounts:
-            - name: plugin-gateway-tls
-              mountPath: /deploy/certs
+            - name: secrets
+              mountPath: /deploy/secrets
               readOnly: true
           resources:
             requests:
@@ -57,18 +71,23 @@ spec:
             httpGet:
               path: /q/health/ready
               port: 8080
-            initialDelaySeconds: 5
+            initialDelaySeconds: 10
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /q/health/live
               port: 8080
-            initialDelaySeconds: 10
+            initialDelaySeconds: 20
             periodSeconds: 15
       volumes:
-        - name: plugin-gateway-tls
+        - name: secrets
           secret:
-            secretName: plugin-gateway-tls
+            secretName: openerp-backend-secrets
+            items:
+              - key: publicKey.pem
+                path: jwt/publicKey.pem
+              - key: privateKey.pem
+                path: jwt/privateKey.pem
 ---
 apiVersion: v1
 kind: Service
@@ -79,9 +98,6 @@ spec:
     app: openerp-backend
   ports:
     - protocol: TCP
+      name: http
       port: 8080
       targetPort: 8080
-    - protocol: TCP
-      name: grpc
-      port: 9090
-      targetPort: 9090

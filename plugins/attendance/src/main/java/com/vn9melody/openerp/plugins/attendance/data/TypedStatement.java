@@ -13,10 +13,13 @@ import java.util.UUID;
  * update-by-id carry the target entity type and a field-name/value map that the
  * executor applies to a real managed entity. Renaming a mapped field breaks the
  * builder/executor reference at compile time.
+ *
+ * <p>Sprint 22 / W5: cross-plugin {@code VIEW_READ} statements were removed;
+ * cross-module data is read in-process through module ports.</p>
  */
 public final class TypedStatement {
 
-    public enum Kind { READ, VIEW_READ, INSERT, UPDATE_BY_ID, UPSERT, BULK }
+    public enum Kind { READ, INSERT, UPDATE_BY_ID, UPSERT, BULK }
 
     private final Kind kind;
     private final String jpql;
@@ -31,17 +34,12 @@ public final class TypedStatement {
     private final UUID scopeTenantId;
     private final int limit;
     private final int offset;
-    private final String viewSql;
-    private final String countViewSql;
-    private final java.util.List<Object> viewArgs;
-    private final java.util.List<Object> countViewArgs;
 
     private TypedStatement(Kind kind, String jpql, Map<String, Object> params,
                            String countJpql, Map<String, Object> countParams,
                            Class<?> entityClass, Map<String, Object> fields, Object idValue,
                            Map<String, Object> matchFields, String scopeField, UUID scopeTenantId,
-                           int limit, int offset, String viewSql, String countViewSql,
-                           java.util.List<Object> viewArgs, java.util.List<Object> countViewArgs) {
+                           int limit, int offset) {
         this.kind = kind;
         this.jpql = jpql;
         this.params = freeze(params);
@@ -55,39 +53,35 @@ public final class TypedStatement {
         this.scopeTenantId = scopeTenantId;
         this.limit = limit;
         this.offset = offset;
-        this.viewSql = viewSql;
-        this.countViewSql = countViewSql;
-        this.viewArgs = viewArgs;
-        this.countViewArgs = countViewArgs;
     }
 
     public static TypedStatement read(String jpql, Map<String, Object> params) {
         return new TypedStatement(Kind.READ, jpql, params, null, null, null, null, null,
-                null, null, null, 0, 0, null, null, null, null);
+                null, null, null, 0, 0);
     }
 
     public static TypedStatement readOne(String jpql, Map<String, Object> params) {
         return new TypedStatement(Kind.READ, jpql, params, null, null, null, null, null,
-                null, null, null, 1, 0, null, null, null, null);
+                null, null, null, 1, 0);
     }
 
     public static TypedStatement readPage(String jpql, Map<String, Object> params,
                                           String countJpql, Map<String, Object> countParams,
                                           int limit, int offset) {
         return new TypedStatement(Kind.READ, jpql, params, countJpql, countParams, null, null, null,
-                null, null, null, limit, offset, null, null, null, null);
+                null, null, null, limit, offset);
     }
 
     public static TypedStatement insert(Class<?> entityClass, Map<String, Object> fields) {
         return new TypedStatement(Kind.INSERT, null, null, null, null, entityClass, fields, null,
-                null, null, null, 0, 0, null, null, null, null);
+                null, null, null, 0, 0);
     }
 
     public static TypedStatement updateById(Class<?> entityClass, Object idValue,
                                             Map<String, Object> fields, String scopeField,
                                             UUID scopeTenantId) {
         return new TypedStatement(Kind.UPDATE_BY_ID, null, null, null, null, entityClass, fields,
-                idValue, null, scopeField, scopeTenantId, 0, 0, null, null, null, null);
+                idValue, null, scopeField, scopeTenantId, 0, 0);
     }
 
     /** Updates the single entity matching every field in {@code match} (including tenant). */
@@ -95,12 +89,12 @@ public final class TypedStatement {
                                         Map<String, Object> fields) {
         Object id = match == null ? null : match.get("id");
         return new TypedStatement(Kind.UPDATE_BY_ID, null, null, null, null, entityClass, fields,
-                id, match, null, null, 0, 0, null, null, null, null);
+                id, match, null, null, 0, 0);
     }
 
     public static TypedStatement bulk(String jpql, Map<String, Object> params) {
         return new TypedStatement(Kind.BULK, jpql, params, null, null, null, null, null,
-                null, null, null, 0, 0, null, null, null, null);
+                null, null, null, 0, 0);
     }
 
     public Kind kind() { return kind; }
@@ -121,21 +115,8 @@ public final class TypedStatement {
     public static TypedStatement upsert(Class<?> entityClass, Map<String, Object> match,
                                         Map<String, Object> fields) {
         return new TypedStatement(Kind.UPSERT, null, null, null, null, entityClass, fields,
-                null, match, null, null, 0, 0, null, null, null, null);
+                null, match, null, null, 0, 0);
     }
-
-    /** A2 cross-plugin contract view read via the plugin credential (typed JDBC). */
-    public static TypedStatement viewRead(String viewSql, java.util.List<Object> viewArgs,
-                                          String countViewSql, java.util.List<Object> countViewArgs,
-                                          int limit, int offset) {
-        return new TypedStatement(Kind.VIEW_READ, null, null, null, null, null, null, null,
-                null, null, null, limit, offset, viewSql, countViewSql, viewArgs, countViewArgs);
-    }
-
-    public String viewSql() { return viewSql; }
-    public String countViewSql() { return countViewSql; }
-    public java.util.List<Object> viewArgs() { return viewArgs; }
-    public java.util.List<Object> countViewArgs() { return countViewArgs; }
 
     public boolean isWrite() {
         return kind == Kind.INSERT || kind == Kind.UPDATE_BY_ID || kind == Kind.UPSERT || kind == Kind.BULK;

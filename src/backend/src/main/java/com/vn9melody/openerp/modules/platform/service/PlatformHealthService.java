@@ -15,8 +15,8 @@ import org.jboss.logging.Logger;
 
 /**
  * Infrastructure health aggregation for the platform portal (FEAT-12 / BUG-64).
- * PostgreSQL primary and Redis are mandatory; replica and Kafka are optional and
- * degrade (never down) the overall status when missing in the minimal dev profile.
+ * PostgreSQL primary and Redis are mandatory; replica and the optional message
+ * broker are unknown in the minimal dev profile and degrade (never down) the overall status.
  */
 @ApplicationScoped
 public class PlatformHealthService {
@@ -39,7 +39,7 @@ public class PlatformHealthService {
         PlatformResponses.Health health = new PlatformResponses.Health();
         health.database = databaseHealth();
         health.redis = redisHealth();
-        health.kafka = kafkaHealth();
+        health.kafka = brokerHealth();
         health.platformMetrics = metrics();
 
         boolean dbDown = DOWN.equals(health.database.primary);
@@ -126,13 +126,13 @@ public class PlatformHealthService {
         return health;
     }
 
-    public PlatformResponses.KafkaHealth kafkaHealth() {
-        PlatformResponses.KafkaHealth kafka = new PlatformResponses.KafkaHealth();
-        // Kafka is an optional compose profile: absent broker means UNKNOWN (DEGRADED), never DOWN.
-        kafka.status = UNKNOWN;
-        kafka.clusterId = null;
-        kafka.nodesCount = 0;
-        return kafka;
+    public PlatformResponses.BrokerHealth brokerHealth() {
+        PlatformResponses.BrokerHealth broker = new PlatformResponses.BrokerHealth();
+        // The monolith has no message broker: report UNKNOWN (DEGRADED), never DOWN.
+        broker.status = UNKNOWN;
+        broker.clusterId = null;
+        broker.nodesCount = 0;
+        return broker;
     }
 
     public PlatformResponses.PlatformMetrics metrics() {

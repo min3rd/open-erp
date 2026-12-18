@@ -1,6 +1,5 @@
 package com.vn9melody.openerp.plugins.office.data;
 
-import com.vn9melody.openerp.plugin.sdk.data.PluginDbClient;
 import com.vn9melody.openerp.plugins.spi.TenantContextBridge;
 import io.quarkus.hibernate.orm.PersistenceUnit;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -38,9 +37,6 @@ public class TypedQueryExecutor {
     @PersistenceUnit("pu-office-webapp")
     EntityManager entityManager;
 
-    /** A2 contract-view reads use the short-lived plugin credential, not the PU. */
-    @Inject
-    PluginDbClient contractDb;
 
     /** Direct test hook used by the live-PU integration test outside CDI. */
     public TypedQueryExecutor() {}
@@ -78,50 +74,35 @@ public class TypedQueryExecutor {
             case INSERT -> insert(statement);
             case UPDATE_BY_ID -> updateById(statement);
             case BULK -> bulk(statement);
-            case VIEW_READ -> viewRead(statement);
             case UPSERT -> upsert(statement);
         };
     }
 
     private PluginQueryResult upsert(TypedStatement statement) {
-        String entity = statement.entityClass().getSimpleName();
-        StringBuilder jpql = new StringBuilder("SELECT t FROM ").append(entity).append(" t WHERE");
-        Map<String, Object> params = new LinkedHashMap<>();
-        int i = 0;
-        for (Map.Entry<String, Object> entry : statement.matchFields().entrySet()) {
-            if (i++ > 0) jpql.append(" AND");
-            String name = "m" + i;
-            jpql.append(" t.").append(entry.getKey()).append(" = :").append(name);
-            params.put(name, entry.getValue());
-        }
-        @SuppressWarnings("unchecked")
-        List<Object> found = bind(entityManager.createQuery(jpql.toString()), params).getResultList();
-        Object target;
-        if (found.isEmpty()) {
-            target = instantiate(statement.entityClass());
+        Object found = findFirst(statement.entityClass(), statement.matchFields());
+        if (found == null) {
+            Object target = instantiate(statement.entityClass());
             applyFields(target, statement.matchFields());
-            entityManager.persist(target);
-        } else {
-            target = found.get(0);
-        }
-        applyFields(target, statement.fields());
-        entityManager.flush();
-        return new PluginQueryResult(List.of(toRow(target)), 0, 1);
-    }
-
-    private PluginQueryResult viewRead(TypedStatement statement) {
-        List<Map<String, Object>> rows = contractDb.queryMaps(
-                statement.viewSql(), statement.viewArgs().toArray());
-        long total = 0L;
-        if (statement.countViewSql() != null) {
-            List<Map<String, Object>> counted = contractDb.queryMaps(
-                    statement.countViewSql(), statement.countViewArgs().toArray());
-            if (!counted.isEmpty()) {
-                Object value = counted.get(0).values().iterator().next();
-                total = value instanceof Number number ? number.longValue() : 0L;
+            try {
+                Field idField = field(statement.entityClass(), "id");
+                if (idField.get(target) == null && idField.getType() == UUID.class) {
+                    idField.set(target, UUID.randomUUID());
+                }
+            } catch (IllegalArgumentException | IllegalAccessException ignored) {
+                // entity has no UUID id field
             }
+            applyFields(target, statement.fields());
+            fillAuditDefaults(target);
+            entityManager.persist(target);
+            entityManager.flush();
+            return new PluginQueryResult(List.of(toRow(target)), 0, 1);
         }
-        return new PluginQueryResult(rows, total, 0);
+        // Quarkus enhances entities with dirty tracking; a JPQL bulk update is
+        // the only write path that reliably persists reflection-set values.
+        int updated = bulkUpdate(statement.entityClass(), statement.matchFields(), statement.fields());
+        entityManager.clear();
+        Object fresh = findFirst(statement.entityClass(), statement.matchFields());
+        return new PluginQueryResult(fresh == null ? List.of() : List.of(toRow(fresh)), 0, updated);
     }
 
     private PluginQueryResult read(TypedStatement statement) {
@@ -156,13 +137,93 @@ public class TypedQueryExecutor {
     }
 
     private PluginQueryResult updateById(TypedStatement statement) {
-        Object entity = entityManager.find(statement.entityClass(), statement.idValue());
-        if (entity == null || !matches(entity, statement)) {
+        Map<String, Object> match = new LinkedHashMap<>();
+        if (!statement.matchFields().isEmpty()) {
+            match.putAll(statement.matchFields());
+        } else {
+            if (statement.idValue() != null) {
+                match.put("id", statement.idValue());
+            }
+            if (statement.scopeField() != null && statement.scopeTenantId() != null) {
+                match.put(statement.scopeField(), statement.scopeTenantId());
+            }
+        }
+        if (match.isEmpty()) {
+            throw new IllegalArgumentException("Typed update requires match fields");
+        }
+        // Quarkus enhances entities with dirty tracking; a JPQL bulk update is
+        // the only write path that reliably persists reflection-set values.
+        int updated = bulkUpdate(statement.entityClass(), match, statement.fields());
+        if (updated == 0) {
             return new PluginQueryResult(List.of(), 0, 0);
         }
-        applyFields(entity, statement.fields());
-        entityManager.flush();
-        return new PluginQueryResult(List.of(toRow(entity)), 0, 1);
+        entityManager.clear();
+        Object fresh;
+        if (statement.idValue() != null) {
+            fresh = entityManager.find(statement.entityClass(),
+                    coerce(statement.idValue(), field(statement.entityClass(), "id").getType()));
+        } else {
+            fresh = findFirst(statement.entityClass(), match);
+        }
+        return new PluginQueryResult(fresh == null ? List.of() : List.of(toRow(fresh)), 0, updated);
+    }
+
+    private int bulkUpdate(Class<?> entityClass, Map<String, Object> match,
+                           Map<String, Object> fields) {
+        if (match == null || match.isEmpty()) {
+            throw new IllegalArgumentException("Typed update requires match fields");
+        }
+        if (fields == null || fields.isEmpty()) {
+            throw new IllegalArgumentException("Typed update requires fields");
+        }
+        StringBuilder jpql = new StringBuilder("UPDATE ").append(entityClass.getSimpleName())
+                .append(" t SET ");
+        Map<String, Object> params = new LinkedHashMap<>();
+        int i = 0;
+        for (Map.Entry<String, Object> entry : fields.entrySet()) {
+            Field target = field(entityClass, entry.getKey());
+            if (i > 0) {
+                jpql.append(", ");
+            }
+            String name = "f" + i++;
+            jpql.append("t.").append(entry.getKey()).append(" = :").append(name);
+            params.put(name, coerce(entry.getValue(), target.getType()));
+        }
+        jpql.append(" WHERE ");
+        int m = 0;
+        for (Map.Entry<String, Object> entry : match.entrySet()) {
+            Field target = field(entityClass, entry.getKey());
+            if (m > 0) {
+                jpql.append(" AND ");
+            }
+            String name = "m" + m++;
+            jpql.append("t.").append(entry.getKey()).append(" = :").append(name);
+            params.put(name, coerce(entry.getValue(), target.getType()));
+        }
+        return bind(entityManager.createQuery(jpql.toString()), params).executeUpdate();
+    }
+
+    private Object findFirst(Class<?> entityClass, Map<String, Object> match) {
+        if (match == null || match.isEmpty()) {
+            return null;
+        }
+        StringBuilder jpql = new StringBuilder("SELECT t FROM ")
+                .append(entityClass.getSimpleName()).append(" t WHERE ");
+        Map<String, Object> params = new LinkedHashMap<>();
+        int i = 0;
+        for (Map.Entry<String, Object> entry : match.entrySet()) {
+            Field target = field(entityClass, entry.getKey());
+            if (i > 0) {
+                jpql.append(" AND ");
+            }
+            String name = "m" + i++;
+            jpql.append("t.").append(entry.getKey()).append(" = :").append(name);
+            params.put(name, coerce(entry.getValue(), target.getType()));
+        }
+        Query query = bind(entityManager.createQuery(jpql.toString()), params);
+        query.setMaxResults(1);
+        List<?> rows = query.getResultList();
+        return rows.isEmpty() ? null : rows.get(0);
     }
 
     private boolean matches(Object entity, TypedStatement statement) {

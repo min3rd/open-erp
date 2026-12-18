@@ -32,9 +32,8 @@ import java.util.UUID;
 @DynamicUpdate
 @RegisterEntity(
     entityName = "EmployeeUpdateCampaign",
-    pluginId = "employee",
+    moduleKey = "employee",
     table = "plg_employee_update_campaigns",
-    schemaPattern = "^tenant_[0-9a-f]{8}_employee$",
     repositorySignature = "com.vn9melody.openerp.plugins.employee.repository.EmployeeRepository",
     fields = {"tenant_id", "name", "filter", "deadline", "status", "created_by"},
     publicFields = {"tenant_id", "name", "filter", "deadline", "status", "created_by"}
@@ -63,6 +62,9 @@ public class EmployeeUpdateCampaignEntity {
 
     @Column(name = "created_by", nullable = true)
     public UUID createdBy;
+
+    @Column(name = "created_at", nullable = true)
+    public Instant createdAt;
 
     public EmployeeUpdateCampaignEntity() {
     }

@@ -17,9 +17,8 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "stocktake_lines")
 @RegisterEntity(
     entityName = "StocktakeLine",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "stocktake_lines",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.StocktakeLineRepository",
     fields = {"tenantId", "sessionId", "skuId", "lotId", "binId", "systemQty", "countedQty", "varianceQty", "counterIds", "recountCount", "status", "countedAt"}
 )

@@ -2,17 +2,16 @@ import { Component, HostListener, effect, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import {
   ThemeService, TopProgressBarComponent, ContextMenuComponent,
-  PluginHostService, officeTargetFromLink, openOfficeTarget,
+  ModuleHostService, officeTargetFromLink, openOfficeTarget,
 } from '@shared';
 import { AuthService } from './core/services/auth.service';
 import { ImpersonationBannerComponent } from './features/platform/impersonation-banner/impersonation-banner.component';
 
-/** Hosts that render a plugin surface; file links inside them own their flow. */
-const PLUGIN_HOST_SELECTOR = [
-  'app-plugin-web-component-loader',
-  'app-plugin-module-federation-loader',
-  'app-plugin-contribution-outlet',
-  'app-plugin-slot',
+/** Hosts that render a module surface; file links inside them own their flow. */
+const MODULE_HOST_SELECTOR = [
+  'app-module-web-component-loader',
+  'app-module-contribution-outlet',
+  'app-module-slot',
 ].join(',');
 
 @Component({
@@ -25,7 +24,7 @@ export class App {
 
   private theme = inject(ThemeService);
   private auth = inject(AuthService);
-  private pluginHost = inject(PluginHostService);
+  private moduleHost = inject(ModuleHostService);
 
   constructor() {
     this.theme.init();
@@ -33,15 +32,15 @@ export class App {
     effect(() => {
       if (this.auth.isAuthenticated()) {
         this.theme.loadPreferences();
-        void this.pluginHost.loadManifest();
+        void this.moduleHost.loadManifest();
       }
     });
   }
 
   /**
-   * System-wide file links: when the Office plugin is active, clicking any
+   * System-wide file links: when the Office module is active, clicking any
    * same-origin link whose file name/extension belongs to Office opens the file
-   * in a new Office tab instead of downloading it. Plugin-internal anchors are
+   * in a new Office tab instead of downloading it. Module-internal anchors are
    * left alone (their own actions are already explicit).
    */
   @HostListener('document:click', ['$event'])
@@ -50,12 +49,12 @@ export class App {
     const origin = event.target as HTMLElement | null;
     const anchor = origin?.closest?.('a[href]') as HTMLAnchorElement | null;
     if (!anchor || anchor.hasAttribute('download') || anchor.dataset['officeIgnore'] !== undefined) return;
-    // Plugin-owned links keep their own behaviour. Match the host containers
-    // too: module-federation plugins render plain DOM, not `op-*` elements.
-    const insidePlugin = Boolean(origin?.closest?.(PLUGIN_HOST_SELECTOR))
+    // Module-owned links keep their own behaviour. Match the host containers
+    // too: modules render plain DOM or custom elements inside the host.
+    const insideModule = Boolean(origin?.closest?.(MODULE_HOST_SELECTOR))
       || event.composedPath().some((node) => node instanceof HTMLElement && node.tagName.toLowerCase().startsWith('op-'));
-    if (insidePlugin) return;
-    if (!this.pluginHost.screens().some((screen) => screen.plugin_key === 'office-webapp')) return;
+    if (insideModule) return;
+    if (!this.moduleHost.screens().some((screen) => screen.module_key === 'office-webapp')) return;
     const target = officeTargetFromLink(
       anchor.getAttribute('href') ?? '',
       anchor.getAttribute('download'),

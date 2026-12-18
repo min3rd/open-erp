@@ -16,14 +16,14 @@
     </div>
   </div>
 
-  <!-- Right section: plugin header actions + account menu (>= lg) + mobile hamburger.
+  <!-- Right section: module header actions + account menu (>= lg) + mobile hamburger.
        One slot instance only: desktop/mobile use responsive CSS, not two mounts. -->
   <div class="flex items-center gap-1 lg:gap-3">
-    <app-plugin-slot
+    <app-module-slot
       slot="core.layout.header.actions"
-      [context]="pluginContext()"
-      (routeChange)="onPluginRouteChange($event)"
-      (navigate)="pluginNavigate.emit($event)"
+      [context]="moduleContext()"
+      (routeChange)="onModuleRouteChange($event)"
+      (navigate)="moduleNavigate.emit($event)"
     />
 
     <div class="hidden lg:flex items-center gap-2">
@@ -34,11 +34,11 @@
         [userEmail]="userEmail()"
         [settingsPath]="settingsPath()"
         [platformPath]="platformPath()"
-        [tenants]="showTenantSwitcher() ? (pluginContext()?.tenants ?? []) : []"
-        [currentTenantId]="pluginContext()?.tenant?.id ?? null"
-        [pluginContext]="pluginContext()"
+        [tenants]="showTenantSwitcher() ? (moduleContext()?.tenants ?? []) : []"
+        [currentTenantId]="moduleContext()?.tenant?.id ?? null"
+        [moduleContext]="moduleContext()"
         (switchTenant)="onSwitchTenant($event)"
-        (pluginNavigate)="pluginNavigate.emit($event)"
+        (moduleNavigate)="moduleNavigate.emit($event)"
         (openAccount)="openAccount.emit()"
         (logout)="logout.emit()"
       />
@@ -46,6 +46,7 @@
 
     <!-- Mobile hamburger -->
     <button
+      id="core-topbar-mobile-menu-btn"
       type="button"
       (click)="toggleMobileMenu()"
       class="lg:hidden inline-flex items-center justify-center rounded-control min-h-10 min-w-10 p-1.5 text-topbar-text hover:bg-topbar-text/10 transition-colors cursor-pointer"
@@ -63,8 +64,8 @@
   panelId="mobile-nav-drawer-panel"
   [isOpen]="mobileMenuOpen()"
   [tenantName]="tenantName()"
-  [tenants]="showTenantSwitcher() ? (pluginContext()?.tenants ?? []) : []"
-  [currentTenantId]="pluginContext()?.tenant?.id ?? null"
+  [tenants]="showTenantSwitcher() ? (moduleContext()?.tenants ?? []) : []"
+  [currentTenantId]="moduleContext()?.tenant?.id ?? null"
   [role]="role()"
   [userName]="userName()"
   [userEmail]="userEmail()"

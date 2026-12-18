@@ -20,9 +20,8 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "skus")
 @RegisterEntity(
     entityName = "Sku",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "skus",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.SkuRepository",
     fields = {"tenantId", "skuCode", "barcode", "name", "nameEn", "categoryId", "trackingMode", "baseUomId", "minQty", "maxQty", "safetyStock", "isActive", "customFieldsData", "formVersion", "createdBy", "createdAt", "updatedBy", "updatedAt"}
 )

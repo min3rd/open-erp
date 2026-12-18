@@ -2,6 +2,46 @@
   [id]="hostId()"
   class="inventory-embed flex h-full min-h-0 flex-col overflow-hidden bg-surface text-xs text-ink"
 >
+  <!-- DES-UI 0.6 §14.2 / AC-24: warehouse context is route state (?warehouse=<code>). -->
+  @if (voucherScreen()) {
+    <div
+      [id]="'inventory-' + idPrefix() + '-warehouse-context'"
+      class="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-default bg-surface px-2 py-1 text-xs"
+      [title]="'inventory.tooltip.warehouse_context' | translate"
+    >
+      <app-icon name="package" size="xs" [labelKey]="'inventory.filter.warehouse'" />
+      <span class="text-muted">{{ 'inventory.filter.warehouse' | translate }}:</span>
+      @if (selectedWarehouse()) {
+        <span [id]="'inventory-' + idPrefix() + '-warehouse-context-value'" class="font-mono text-ink">
+          {{ warehouseContextText() }}
+        </span>
+      } @else {
+        <span class="text-muted">{{ 'inventory.warehouse.picker.prompt' | translate }}</span>
+      }
+      <app-sharp-select
+        [inputId]="'inventory-' + idPrefix() + '-warehouse-picker'"
+        class="min-w-0 max-w-[16rem] flex-1"
+        [options]="warehouseOptions()"
+        [value]="warehouseCode()"
+        (valueChange)="changeWarehouse($event)"
+      />
+      @if (warehouseUnresolved()) {
+        <span [id]="'inventory-' + idPrefix() + '-warehouse-forbidden'" class="text-danger">
+          {{ 'inventory.warehouse.forbidden' | translate }}
+        </span>
+      }
+    </div>
+    @if (screenKey() === 'transfers') {
+      <div
+        id="inventory-transfer-warehouse-context-to"
+        class="flex shrink-0 items-center gap-1.5 border-b border-default bg-surface px-2 py-1 text-xs"
+      >
+        <span class="text-muted">{{ 'inventory.col.to_warehouse' | translate }}:</span>
+        <span class="font-mono text-ink">{{ transferWarehouseTo() }}</span>
+      </div>
+    }
+  }
+
   <app-inventory-data-view
     class="flex min-h-0 flex-1 flex-col"
     [hostId]="'inventory-' + idPrefix()"
@@ -46,44 +86,73 @@
     </div>
   }
 
-  @if (errorText()) {
+  <!-- DES-UI 0.6 §14.4: fixed top-right stack, z-40 below the drawer (50/60).
+       It never pushes the table and never overlaps the sticky footer. -->
+  @if (!toastInline()) {
     <div
-      id="inventory-toast-error"
-      class="flex shrink-0 items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1 text-xs text-danger"
-      role="alert"
+      id="inventory-toast-stack"
+      class="inventory-toast-stack fixed end-2 top-2 z-40 flex w-[min(24rem,calc(100vw-1rem))] flex-col gap-1"
     >
-      <span class="min-w-0">{{ errorText() }}</span>
-      <app-sharp-button
-        [buttonId]="'inventory-toast-error-close'"
-        size="sm"
-        shape="sharp"
-        variant="ghost"
-        [attr.title]="'COMMON_CLOSE' | translate"
-        (clicked)="dismissError()"
-      >
-        <app-icon name="x" size="xs" [decorative]="true" />
-        <span class="sr-only">{{ 'COMMON_CLOSE' | translate }}</span>
-      </app-sharp-button>
-    </div>
-  }
-  @if (successText()) {
-    <div
-      id="inventory-toast-success"
-      class="flex shrink-0 items-center justify-between gap-2 border border-success/40 bg-success/10 px-2 py-1 text-xs text-success"
-      role="status"
-    >
-      <span class="min-w-0">{{ successText() }}</span>
-      <app-sharp-button
-        [buttonId]="'inventory-toast-success-close'"
-        size="sm"
-        shape="sharp"
-        variant="ghost"
-        [attr.title]="'COMMON_CLOSE' | translate"
-        (clicked)="dismissSuccess()"
-      >
-        <app-icon name="x" size="xs" [decorative]="true" />
-        <span class="sr-only">{{ 'COMMON_CLOSE' | translate }}</span>
-      </app-sharp-button>
+      @if (errorText()) {
+        <div
+          id="inventory-toast-error"
+          class="flex items-center justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1 text-xs text-danger"
+          role="alert"
+        >
+          <span class="min-w-0">{{ errorText() }}</span>
+          <app-sharp-button
+            buttonId="inventory-toast-error-close"
+            size="sm"
+            shape="sharp"
+            variant="ghost"
+            [attr.title]="'COMMON_CLOSE' | translate"
+            (clicked)="dismissToast('error')"
+          >
+            <app-icon name="x" size="xs" [decorative]="true" />
+            <span class="sr-only">{{ 'COMMON_CLOSE' | translate }}</span>
+          </app-sharp-button>
+        </div>
+      }
+      @if (warningText()) {
+        <div
+          id="inventory-toast-warning"
+          class="flex items-center justify-between gap-2 border border-warning/40 bg-warning/10 px-2 py-1 text-xs text-warning"
+          role="status"
+        >
+          <span class="min-w-0">{{ warningText() }}</span>
+          <app-sharp-button
+            buttonId="inventory-toast-warning-close"
+            size="sm"
+            shape="sharp"
+            variant="ghost"
+            [attr.title]="'COMMON_CLOSE' | translate"
+            (clicked)="dismissToast('warning')"
+          >
+            <app-icon name="x" size="xs" [decorative]="true" />
+            <span class="sr-only">{{ 'COMMON_CLOSE' | translate }}</span>
+          </app-sharp-button>
+        </div>
+      }
+      @if (successText()) {
+        <div
+          id="inventory-toast-success"
+          class="flex items-center justify-between gap-2 border border-success/40 bg-success/10 px-2 py-1 text-xs text-success"
+          role="status"
+        >
+          <span class="min-w-0">{{ successText() }}</span>
+          <app-sharp-button
+            buttonId="inventory-toast-success-close"
+            size="sm"
+            shape="sharp"
+            variant="ghost"
+            [attr.title]="'COMMON_CLOSE' | translate"
+            (clicked)="dismissToast('success')"
+          >
+            <app-icon name="x" size="xs" [decorative]="true" />
+            <span class="sr-only">{{ 'COMMON_CLOSE' | translate }}</span>
+          </app-sharp-button>
+        </div>
+      }
     </div>
   }
 
@@ -96,419 +165,588 @@
     [zIndex]="50"
     (close)="closeDrawer()"
   >
-    <!-- Projected body uses plugin density; shared app-drawer's own p-4/spacing
-         stays the host owner's dependency (DES-UI 0.5 §11.5). -->
     <div class="p-2 space-y-1.5">
-    <!-- §11.9(g): short section band + record metadata instead of fields
-         crowded at the top of an otherwise empty drawer. -->
-    <div
-      [id]="'inventory-' + idPrefix() + '-drawer-band'"
-      class="flex items-center justify-between gap-2 border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted"
-    >
-      <span>{{ 'inventory.common.detail_section' | translate }}</span>
-      @if (drawerId()) {
-        <span class="font-mono font-normal normal-case tracking-normal text-ink">{{ drawerId() }}</span>
-      }
-    </div>
-    @if (detailLoading()) {
-      <app-skeleton [skeletonId]="'inventory-' + idPrefix() + '-skeleton'" variant="block" />
-    }
+      <div
+        [id]="'inventory-' + idPrefix() + '-drawer-band'"
+        class="flex flex-wrap items-center justify-between gap-2 border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted"
+      >
+        <span>{{ 'inventory.common.detail_section' | translate }}</span>
+        <span class="flex min-w-0 flex-wrap items-center justify-end gap-1.5">
+          @if (drawerLabel()) {
+            <span class="font-mono font-normal normal-case tracking-normal text-ink">{{ drawerLabel() }}</span>
+          }
+          @if (drawerKind() === 'transfer') {
+            @if (transferWarehouseFrom()) {
+              <span [id]="'inventory-transfer-drawer-warehouse-from'" class="font-normal normal-case text-ink">
+                {{ transferWarehouseFrom() }}
+              </span>
+            }
+            @if (transferWarehouseTo()) {
+              <span [id]="'inventory-transfer-drawer-warehouse-to'" class="font-normal normal-case text-ink">
+                {{ transferWarehouseTo() }}
+              </span>
+            }
+          } @else if (drawerWarehouseText()) {
+            <span [id]="'inventory-' + idPrefix() + '-drawer-warehouse'" class="font-normal normal-case text-ink">
+              {{ drawerWarehouseText() }}
+            </span>
+          }
+        </span>
+      </div>
 
-    @switch (drawerKind()) {
-      @case ('receipt') {
-        <form [id]="'inventory-receipt-detail-form'" class="space-y-1.5" (submit)="$event.preventDefault()">
-          @for (line of detailLines(); track line.id) {
+      <!-- Inline notice while the drawer (z=50) covers the fixed stack (z=40). -->
+      @if (toastInline()) {
+        <div [id]="'inventory-' + idPrefix() + '-drawer-toast-stack'" class="space-y-1.5">
+          @if (errorText()) {
             <div
-              [id]="'inventory-receipt-line-row-' + line.id"
-              class="grid grid-cols-1 items-end gap-1.5 border border-default p-1.5 text-xs sm:grid-cols-3"
+              [id]="'inventory-' + idPrefix() + '-drawer-toast-error'"
+              class="flex items-center justify-between gap-2 border border-danger/40 px-2 py-1 text-xs text-danger"
+              role="alert"
             >
-              <span class="truncate font-mono text-muted">{{ $any(line).sku_code || line.sku_id }}</span>
-              <span class="text-muted">
-                {{ 'inventory.col.expected_qty' | translate }}: {{ qtyText($any(line).expected_qty) }}
-              </span>
-              <app-sharp-input
-                [inputId]="'inventory-receipt-input-actual-qty-' + line.id"
-                type="number"
-                [label]="'inventory.col.actual_qty' | translate"
-                [value]="actualQtyValue(line.id)"
-                (valueChange)="setActualQty(line.id, $event)"
-              />
+              <span class="min-w-0">{{ errorText() }}</span>
+              <app-sharp-button
+                [buttonId]="'inventory-' + idPrefix() + '-drawer-toast-error-close'"
+                size="sm" shape="sharp" variant="ghost"
+                [attr.title]="'COMMON_CLOSE' | translate"
+                (clicked)="dismissToast('error')"
+              >
+                <app-icon name="x" size="xs" [decorative]="true" />
+                <span class="sr-only">{{ 'COMMON_CLOSE' | translate }}</span>
+              </app-sharp-button>
             </div>
           }
-          <div class="flex flex-wrap gap-2">
-            <app-sharp-button
-              [buttonId]="'inventory-receipt-btn-receive'"
-              size="sm"
-              shape="sharp"
-              variant="primary"
-              (clicked)="submitReceipt('COMPLETE_SHORT')"
-            >
-              {{ 'inventory.receipt.btn.receive' | translate }}
-            </app-sharp-button>
-            <app-sharp-button
-              [buttonId]="'inventory-receipt-btn-backorder'"
-              size="sm"
-              shape="sharp"
-              variant="outline"
-              (clicked)="submitReceipt('BACKORDER')"
-            >
-              {{ 'inventory.receipt.btn.backorder' | translate }}
-            </app-sharp-button>
-          </div>
-        </form>
-      }
-      @case ('issue') {
-        <div class="space-y-1.5">
-          <app-sharp-select
-            [inputId]="'inventory-issue-filter-strategy'"
-            [label]="'inventory.issue.picking.strategy' | translate"
-            [options]="pickingStrategyOptions"
-            [value]="pickingStrategy()"
-            (valueChange)="changeStrategy($event)"
-          />
-          @for (line of detailLines(); track line.id) {
+          @if (warningText()) {
             <div
-              [id]="'inventory-issue-picking-row-' + line.id"
-              class="grid grid-cols-1 items-end gap-1.5 border border-default p-1.5 text-xs sm:grid-cols-3"
+              [id]="'inventory-' + idPrefix() + '-drawer-toast-warning'"
+              class="flex items-center justify-between gap-2 border border-warning/40 px-2 py-1 text-xs text-warning"
+              role="status"
             >
-              <span class="truncate font-mono text-muted">{{ $any(line).sku_code || line.sku_id }}</span>
-              <span class="text-muted">
-                {{ 'inventory.col.qty' | translate }}: {{ qtyText($any(line).qty) }}
-                @if ($any(line).actual_qty !== null && $any(line).actual_qty !== undefined) {
-                  / {{ 'inventory.col.actual_qty' | translate }}: {{ qtyText($any(line).actual_qty) }}
-                }
-              </span>
-              <app-sharp-input
-                [inputId]="'inventory-issue-input-picked-qty-' + line.id"
-                type="number"
-                [label]="'inventory.col.picked_qty' | translate"
-                [value]="actualQtyValue(line.id)"
-                (valueChange)="setActualQty(line.id, $event)"
-              />
+              <span class="min-w-0">{{ warningText() }}</span>
+              <app-sharp-button
+                [buttonId]="'inventory-' + idPrefix() + '-drawer-toast-warning-close'"
+                size="sm" shape="sharp" variant="ghost"
+                [attr.title]="'COMMON_CLOSE' | translate"
+                (clicked)="dismissToast('warning')"
+              >
+                <app-icon name="x" size="xs" [decorative]="true" />
+                <span class="sr-only">{{ 'COMMON_CLOSE' | translate }}</span>
+              </app-sharp-button>
             </div>
           }
-          @for (suggestion of suggestions(); track suggestion.lot_id ?? suggestion.sku_id) {
+          @if (successText()) {
             <div
-              [id]="'inventory-issue-suggestion-row-' + suggestionKey(suggestion)"
-              class="border border-default p-1.5 font-mono text-[11px] text-muted"
+              [id]="'inventory-' + idPrefix() + '-drawer-toast-success'"
+              class="flex items-center justify-between gap-2 border border-success/40 px-2 py-1 text-xs text-success"
+              role="status"
             >
-              {{ suggestion.sku_id }} / {{ suggestion.lot_id }} / {{ qtyText(suggestion.suggested_qty) }}
+              <span class="min-w-0">{{ successText() }}</span>
+              <app-sharp-button
+                [buttonId]="'inventory-' + idPrefix() + '-drawer-toast-success-close'"
+                size="sm" shape="sharp" variant="ghost"
+                [attr.title]="'COMMON_CLOSE' | translate"
+                (clicked)="dismissToast('success')"
+              >
+                <app-icon name="x" size="xs" [decorative]="true" />
+                <span class="sr-only">{{ 'COMMON_CLOSE' | translate }}</span>
+              </app-sharp-button>
             </div>
-          }
-          <app-sharp-button
-            [buttonId]="'inventory-issue-btn-pick'"
-            size="sm"
-            shape="sharp"
-            variant="primary"
-            (clicked)="submitPick()"
-          >
-            {{ 'inventory.action.pick' | translate }}
-          </app-sharp-button>
-          @if (detailVoucher()?.status === readyToDispatchStatus) {
-            <app-sharp-button
-              buttonId="inventory-issue-btn-post"
-              size="sm"
-              shape="sharp"
-              variant="outline"
-              (clicked)="postIssue()"
-            >
-              {{ 'inventory.action.post' | translate }}
-            </app-sharp-button>
           }
         </div>
       }
-      @case ('stocktake') {
-        <div class="space-y-1.5">
-          @if (blindMode()) {
-            <div
-              id="inventory-stocktake-drawer-blind-notice"
-              class="border border-default px-1.5 py-1 text-[11px] text-muted"
-              [title]="'inventory.stocktake.blind.notice' | translate"
-            >
-              {{ 'inventory.stocktake.blind.notice' | translate }}
-            </div>
-          }
-          @for (line of detailLines(); track line.id) {
-            <div
-              [id]="'inventory-stocktake-line-row-' + line.id"
-              class="grid grid-cols-1 items-end gap-1.5 border border-default p-1.5 text-xs sm:grid-cols-3"
-            >
-              <span class="truncate font-mono text-muted">{{ $any(line).sku_code || line.sku_id }}</span>
-              <span class="text-muted">
-                @if (!blindMode()) {
-                  {{ 'inventory.col.system_qty' | translate }}: {{ qtyText($any(line).system_qty) }}
-                }
-              </span>
-              <app-sharp-input
-                [inputId]="'inventory-stocktake-count-input-' + line.id"
-                type="number"
-                [label]="'inventory.col.counted_qty' | translate"
-                [value]="countedQtyValue(line.id)"
-                (valueChange)="setCountedQty(line.id, $event)"
-              />
-            </div>
-          }
-          <div class="flex flex-wrap gap-2">
-            <app-sharp-button
-              [buttonId]="'inventory-stocktake-btn-start'"
-              size="sm"
-              shape="sharp"
-              variant="outline"
-              (clicked)="startStocktake()"
-            >
-              {{ 'inventory.action.start' | translate }}
-            </app-sharp-button>
-            <app-sharp-button
-              [buttonId]="'inventory-stocktake-btn-review'"
-              size="sm"
-              shape="sharp"
-              variant="outline"
-              (clicked)="reviewStocktake()"
-            >
-              {{ 'inventory.action.review' | translate }}
-            </app-sharp-button>
-            <app-sharp-button
-              [buttonId]="'inventory-stocktake-btn-approve'"
-              size="sm"
-              shape="sharp"
-              variant="primary"
-              (clicked)="approveStocktake()"
-            >
-              {{ 'inventory.action.approve' | translate }}
-            </app-sharp-button>
-            <app-sharp-button
-              [buttonId]="'inventory-stocktake-btn-save-count'"
-              size="sm"
-              shape="sharp"
-              variant="outline"
-              (clicked)="submitCount()"
-            >
-              {{ 'PLUGIN_ACTION_SAVE' | translate }}
-            </app-sharp-button>
-          </div>
-        </div>
+
+      @if (showStepper()) {
+        <app-inventory-stepper
+          [hostId]="'inventory-' + idPrefix() + '-stepper'"
+          [steps]="stepperSteps()"
+          [step]="step()"
+          (stepChange)="changeStep($event)"
+        />
       }
-      @case ('transfer') {
-        <div class="flex flex-wrap gap-2 text-xs">
-          <app-sharp-button
-            [buttonId]="'inventory-transfer-btn-dispatch'"
-            size="sm"
-            shape="sharp"
-            variant="primary"
-            (clicked)="dispatchTransfer()"
-          >
-            {{ 'inventory.action.dispatch' | translate }}
-          </app-sharp-button>
-          <app-sharp-button
-            [buttonId]="'inventory-transfer-btn-receive'"
-            size="sm"
-            shape="sharp"
-            variant="outline"
-            (clicked)="receiveTransfer()"
-          >
-            {{ 'inventory.action.receive' | translate }}
-          </app-sharp-button>
-        </div>
+
+      @if (detailLoading()) {
+        <app-skeleton [skeletonId]="'inventory-' + idPrefix() + '-skeleton'" variant="block" />
       }
-      @case ('warehouse') {
-        @if (detailRecordMode()) {
-          <div [id]="'inventory-' + idPrefix() + '-detail-form'" class="space-y-1">
-            @for (field of detailFields(); track field.id) {
-              <div class="grid grid-cols-[8rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-                <span class="text-muted">{{ field.title }}</span>
-                <span class="font-mono text-ink">{{ field.value }}</span>
+
+      @switch (drawerKind()) {
+        @case ('receipt') {
+          <form [id]="'inventory-receipt-detail-form'" class="space-y-1.5" (submit)="$event.preventDefault()">
+            @if (step() === 1) {
+              @for (line of detailLines(); track line.id) {
+                <div
+                  [id]="'inventory-receipt-line-row-' + line.id"
+                  class="grid grid-cols-1 items-end gap-1.5 border border-default p-1.5 text-xs sm:grid-cols-4"
+                >
+                  <app-inventory-sku-picker
+                    [inputId]="'inventory-receipt-sku-picker-' + line.id"
+                    [initialCode]="$any(line).sku_code || ''"
+                    [initialSkuId]="line.sku_id"
+                    (selected)="onSkuSelected(line.id, $event)"
+                    (rejected)="onSkuRejected($event)"
+                    (error)="showErrorText($event)"
+                  />
+                  <span [id]="'inventory-receipt-line-warehouse-' + line.id" class="truncate text-muted">
+                    {{ lineWarehouseText() }}
+                  </span>
+                  <span class="text-muted">
+                    {{ 'inventory.col.expected_qty' | translate }}: {{ qtyText($any(line).expected_qty) }}
+                  </span>
+                  <app-sharp-input
+                    [inputId]="'inventory-receipt-input-actual-qty-' + line.id"
+                    type="number"
+                    [label]="'inventory.col.actual_qty' | translate"
+                    [value]="actualQtyValue(line.id)"
+                    (valueChange)="setActualQty(line.id, $event)"
+                  />
+                </div>
+              }
+            }
+            @if (step() === 2) {
+              <div class="flex flex-wrap gap-2">
+                <app-sharp-button
+                  buttonId="inventory-receipt-btn-receive"
+                  size="sm" shape="sharp" variant="primary"
+                  [disabled]="!canManage()"
+                  [attr.title]="!canManage() ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
+                  (clicked)="submitReceipt('COMPLETE_SHORT')"
+                >
+                  {{ 'inventory.receipt.btn.receive' | translate }}
+                </app-sharp-button>
+                <app-sharp-button
+                  buttonId="inventory-receipt-btn-backorder"
+                  size="sm" shape="sharp" variant="outline"
+                  [disabled]="!canManage()"
+                  [attr.title]="!canManage() ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
+                  (clicked)="submitReceipt('BACKORDER')"
+                >
+                  {{ 'inventory.receipt.btn.backorder' | translate }}
+                </app-sharp-button>
               </div>
             }
-          </div>
-        } @else {
-        <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-          <app-sharp-input
-            [inputId]="'inventory-warehouse-drawer-input-code'"
-            type="text"
-            [label]="'inventory.warehouse.field.code' | translate"
-            [placeholder]="'inventory.col.code' | translate"
-            [value]="formCode()"
-            (valueChange)="formCode.set($event)"
-          />
-          <app-sharp-input
-            [inputId]="'inventory-warehouse-drawer-input-name'"
-            type="text"
-            [label]="'inventory.col.name' | translate"
-            [placeholder]="'inventory.col.name' | translate"
-            [value]="formName()"
-            (valueChange)="formName.set($event)"
-          />
-          <app-sharp-select
-            [inputId]="'inventory-warehouse-drawer-input-type'"
-            [label]="'inventory.col.type' | translate"
-            [options]="warehouseTypeOptions"
-            [value]="formType()"
-            (valueChange)="formType.set($event)"
-          />
-        </div>
-        }
-      }
-      @case ('sku') {
-        @if (detailRecordMode()) {
-          <div [id]="'inventory-' + idPrefix() + '-detail-form'" class="space-y-1">
-            @for (field of detailFields(); track field.id) {
-              <div class="grid grid-cols-[8rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-                <span class="text-muted">{{ field.title }}</span>
-                <span class="font-mono text-ink">{{ field.value }}</span>
+            @if (step() === 3) {
+              <div id="inventory-receipt-step-3-summary" class="space-y-1 text-xs">
+                <div class="border-b border-default py-0.5">
+                  <span class="text-muted">{{ 'inventory.col.voucher_no' | translate }}:</span>
+                  <span class="font-mono text-ink">{{ drawerLabel() }}</span>
+                </div>
+                <div class="border-b border-default py-0.5">
+                  <span class="text-muted">{{ 'inventory.col.warehouse' | translate }}:</span>
+                  <span class="text-ink">{{ lineWarehouseText() }}</span>
+                </div>
               </div>
             }
-          </div>
-        } @else {
-        <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-          <app-sharp-input
-            [inputId]="'inventory-sku-drawer-input-code'"
-            type="text"
-            [label]="'inventory.col.sku_code' | translate"
-            [placeholder]="'inventory.col.sku_code' | translate"
-            [value]="formCode()"
-            (valueChange)="formCode.set($event)"
-          />
-          <app-sharp-input
-            [inputId]="'inventory-sku-drawer-input-name'"
-            type="text"
-            [label]="'inventory.col.name' | translate"
-            [placeholder]="'inventory.col.name' | translate"
-            [value]="formName()"
-            (valueChange)="formName.set($event)"
-          />
-          <app-sharp-input
-            [inputId]="'inventory-sku-drawer-input-base-uom'"
-            type="text"
-            [label]="'inventory.col.base_uom' | translate"
-            [placeholder]="'inventory.col.uom' | translate"
-            [value]="formBaseUom()"
-            (valueChange)="formBaseUom.set($event)"
-          />
-          <app-sharp-select
-            [inputId]="'inventory-sku-drawer-input-tracking'"
-            [label]="'inventory.sku.tracking.mode' | translate"
-            [options]="trackingModeOptions"
-            [value]="formTracking()"
-            (valueChange)="formTracking.set($event)"
-          />
-        </div>
+          </form>
         }
-      }
-      @case ('period') {
-        @if (periodCreateMode()) {
-          <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            <app-sharp-input
-              [inputId]="'inventory-period-input-month'"
-              type="date"
-              [label]="'inventory.col.month' | translate"
-              [value]="formMonth()"
-              (valueChange)="formMonth.set($event)"
-            />
-            <app-sharp-input
-              [inputId]="'inventory-period-input-closed-until'"
-              type="date"
-              [label]="'inventory.col.closed_until' | translate"
-              [value]="formClosedUntil()"
-              (valueChange)="formClosedUntil.set($event)"
-            />
-          </div>
-        } @else {
+        @case ('issue') {
           <div class="space-y-1.5">
-            <div id="inventory-period-detail-form" class="space-y-1">
-              <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-                <span class="text-muted">{{ 'inventory.col.month' | translate }}</span>
-                <span class="font-mono text-ink">{{ selectedRow()?.period_month || '' }}</span>
+            @if (step() === 1) {
+              <app-sharp-select
+                inputId="inventory-issue-filter-strategy"
+                [label]="'inventory.issue.picking.strategy' | translate"
+                [options]="pickingStrategyOptions"
+                [value]="pickingStrategy()"
+                (valueChange)="changeStrategy($event)"
+              />
+              @for (line of detailLines(); track line.id) {
+                <div
+                  [id]="'inventory-issue-picking-row-' + line.id"
+                  class="grid grid-cols-1 items-end gap-1.5 border border-default p-1.5 text-xs sm:grid-cols-4"
+                >
+                  <app-inventory-sku-picker
+                    [inputId]="'inventory-issue-sku-picker-' + line.id"
+                    [initialCode]="$any(line).sku_code || ''"
+                    [initialSkuId]="line.sku_id"
+                    (selected)="onSkuSelected(line.id, $event)"
+                    (rejected)="onSkuRejected($event)"
+                    (error)="showErrorText($event)"
+                  />
+                  <span [id]="'inventory-issue-line-warehouse-' + line.id" class="truncate text-muted">
+                    {{ lineWarehouseText() }}
+                  </span>
+                  <span class="text-muted">
+                    {{ 'inventory.col.qty' | translate }}: {{ qtyText($any(line).qty) }}
+                    @if ($any(line).actual_qty !== null && $any(line).actual_qty !== undefined) {
+                      / {{ 'inventory.col.actual_qty' | translate }}: {{ qtyText($any(line).actual_qty) }}
+                    }
+                  </span>
+                  <app-sharp-input
+                    [inputId]="'inventory-issue-input-picked-qty-' + line.id"
+                    type="number"
+                    [label]="'inventory.col.picked_qty' | translate"
+                    [value]="actualQtyValue(line.id)"
+                    (valueChange)="setActualQty(line.id, $event)"
+                  />
+                </div>
+              }
+            }
+            @if (step() === 2) {
+              @for (suggestion of suggestions(); track suggestion.lot_id ?? suggestion.sku_id) {
+                <div
+                  [id]="'inventory-issue-suggestion-row-' + suggestionKey(suggestion)"
+                  class="flex flex-wrap items-center gap-1.5 border border-default p-1.5 text-[11px] text-muted"
+                >
+                  <span class="font-mono">{{ suggestion.sku_code || '' }}</span>
+                  <span>{{ suggestion.sku_name || '' }}</span>
+                  @if (suggestion.lot_no) { <span>{{ suggestion.lot_no }}</span> }
+                  <span>{{ 'inventory.col.suggested_qty' | translate }}: {{ qtyText(suggestion.suggested_qty) }}</span>
+                </div>
+              }
+              <app-sharp-button
+                buttonId="inventory-issue-btn-pick"
+                size="sm" shape="sharp" variant="primary"
+                [disabled]="!canManage()"
+                [attr.title]="!canManage() ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
+                (clicked)="submitPick()"
+              >
+                {{ 'inventory.action.pick' | translate }}
+              </app-sharp-button>
+            }
+            @if (step() === 3 && detailVoucher()?.status === readyToDispatchStatus) {
+              <app-sharp-button
+                buttonId="inventory-issue-btn-post"
+                size="sm" shape="sharp" variant="outline"
+                [disabled]="!canManage()"
+                [attr.title]="!canManage() ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
+                (clicked)="postIssue()"
+              >
+                {{ 'inventory.action.post' | translate }}
+              </app-sharp-button>
+            }
+          </div>
+        }
+        @case ('stocktake') {
+          <div class="space-y-1.5">
+            @if (blindMode()) {
+              <div
+                id="inventory-stocktake-drawer-blind-notice"
+                class="border border-default px-1.5 py-1 text-[11px] text-muted"
+                [title]="'inventory.stocktake.blind.notice' | translate"
+              >
+                {{ 'inventory.stocktake.blind.notice' | translate }}
               </div>
-              <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-                <span class="text-muted">{{ 'inventory.col.status' | translate }}</span>
-                <span class="font-mono text-ink">
-                  @if (selectedRow()?.status) {
-                    {{ ('enum.inventory.period_status.' + selectedRow()?.status) | translate }}
-                  }
+            }
+            @if (step() === 1) {
+              @for (line of detailLines(); track line.id) {
+                <div
+                  [id]="'inventory-stocktake-line-row-' + line.id"
+                  class="grid grid-cols-1 items-end gap-1.5 border border-default p-1.5 text-xs sm:grid-cols-4"
+                >
+                  <app-inventory-sku-picker
+                    [inputId]="'inventory-stocktake-sku-picker-' + line.id"
+                    [initialCode]="$any(line).sku_code || ''"
+                    [initialSkuId]="line.sku_id"
+                    (selected)="onSkuSelected(line.id, $event)"
+                    (rejected)="onSkuRejected($event)"
+                    (error)="showErrorText($event)"
+                  />
+                  <span [id]="'inventory-stocktake-line-warehouse-' + line.id" class="truncate text-muted">
+                    {{ lineWarehouseText() }}
+                  </span>
+                  <span class="text-muted">
+                    @if (!blindMode()) {
+                      {{ 'inventory.col.system_qty' | translate }}: {{ qtyText($any(line).system_qty) }}
+                    }
+                  </span>
+                  <app-sharp-input
+                    [inputId]="'inventory-stocktake-count-input-' + line.id"
+                    type="number"
+                    [label]="'inventory.col.counted_qty' | translate"
+                    [value]="countedQtyValue(line.id)"
+                    (valueChange)="setCountedQty(line.id, $event)"
+                  />
+                </div>
+              }
+              <app-sharp-button
+                buttonId="inventory-stocktake-btn-save-count"
+                size="sm" shape="sharp" variant="outline"
+                [disabled]="!canManageStocktake() && !canManage()"
+                [attr.title]="(!canManageStocktake() && !canManage()) ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
+                (clicked)="submitCount()"
+              >
+                {{ 'PLUGIN_ACTION_SAVE' | translate }}
+              </app-sharp-button>
+            }
+            @if (step() === 2) {
+              <div class="flex flex-wrap gap-2">
+                <app-sharp-button
+                  buttonId="inventory-stocktake-btn-start"
+                  size="sm" shape="sharp" variant="outline"
+                  [disabled]="!canManageStocktake() && !canManage()"
+                  (clicked)="startStocktake()"
+                >
+                  {{ 'inventory.action.start' | translate }}
+                </app-sharp-button>
+                <app-sharp-button
+                  buttonId="inventory-stocktake-btn-review"
+                  size="sm" shape="sharp" variant="outline"
+                  [disabled]="!canApproveVoucher()"
+                  [attr.title]="!canApproveVoucher() ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
+                  (clicked)="reviewStocktake()"
+                >
+                  {{ 'inventory.action.review' | translate }}
+                </app-sharp-button>
+              </div>
+            }
+            @if (step() === 3) {
+              <app-sharp-button
+                buttonId="inventory-stocktake-btn-approve"
+                size="sm" shape="sharp" variant="primary"
+                [disabled]="!canApproveVoucher()"
+                [attr.title]="!canApproveVoucher() ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
+                (clicked)="approveStocktake()"
+              >
+                {{ 'inventory.action.approve' | translate }}
+              </app-sharp-button>
+            }
+          </div>
+        }
+        @case ('transfer') {
+          <div class="space-y-1.5">
+            @if (step() === 1) {
+              <div class="grid grid-cols-1 gap-1.5 border border-default p-1.5 text-xs sm:grid-cols-2">
+                <div class="min-w-0">
+                  <span class="text-muted">{{ 'inventory.col.from_warehouse' | translate }}:</span>
+                  <span class="font-mono text-ink">{{ transferWarehouseFrom() }}</span>
+                </div>
+                <div class="min-w-0">
+                  <span class="text-muted">{{ 'inventory.col.to_warehouse' | translate }}:</span>
+                  <span class="font-mono text-ink">{{ transferWarehouseTo() }}</span>
+                </div>
+                <app-inventory-sku-picker
+                  inputId="inventory-transfer-sku-picker-new"
+                  (selected)="onSkuSelected('new', $event)"
+                  (rejected)="onSkuRejected($event)"
+                  (error)="showErrorText($event)"
+                />
+                <span id="inventory-transfer-line-warehouse-new" class="truncate text-muted">
+                  {{ transferWarehouseFrom() }}
                 </span>
               </div>
-              <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-                <span class="text-muted">{{ 'inventory.col.closed_until' | translate }}</span>
-                <span class="font-mono text-ink">{{ dateText(selectedRow()?.closed_until) }}</span>
-              </div>
-              <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-                <span class="text-muted">{{ 'inventory.col.created_at' | translate }}</span>
-                <span class="font-mono text-ink">{{ dateText(selectedRow()?.unlocked_at) }}</span>
-              </div>
-              <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-                <span class="text-muted">{{ 'inventory.period.field.checker_user_id' | translate }}</span>
-                <span class="font-mono text-ink">{{ selectedRow()?.unlock_approver_id || '' }}</span>
-              </div>
+            }
+            @if (step() === 2) {
+              <app-sharp-button
+                buttonId="inventory-transfer-btn-dispatch"
+                size="sm" shape="sharp" variant="primary"
+                [disabled]="!canManage()"
+                [attr.title]="!canManage() ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
+                (clicked)="dispatchTransfer()"
+              >
+                {{ 'inventory.action.dispatch' | translate }}
+              </app-sharp-button>
+            }
+            @if (step() === 3) {
+              <app-sharp-button
+                buttonId="inventory-transfer-btn-receive"
+                size="sm" shape="sharp" variant="outline"
+                [disabled]="!canManage()"
+                [attr.title]="!canManage() ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
+                (clicked)="receiveTransfer()"
+              >
+                {{ 'inventory.action.receive' | translate }}
+              </app-sharp-button>
+            }
+          </div>
+        }
+        @case ('warehouse') {
+          @if (detailRecordMode()) {
+            <div [id]="'inventory-' + idPrefix() + '-detail-form'" class="space-y-1">
+              @for (field of detailFields(); track field.id) {
+                <div class="grid grid-cols-[8rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+                  <span class="text-muted">{{ field.title }}</span>
+                  <span class="font-mono text-ink">{{ field.value }}</span>
+                </div>
+              }
             </div>
+          } @else {
             <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               <app-sharp-input
-                [inputId]="'inventory-period-input-unlock-reason'"
+                inputId="inventory-warehouse-drawer-input-code"
                 type="text"
-                [label]="'inventory.period.field.unlock_reason' | translate"
-                [placeholder]="'inventory.period.field.unlock_reason' | translate"
-                [value]="unlockReason()"
-                (valueChange)="unlockReason.set($event)"
+                [label]="'inventory.warehouse.field.code' | translate"
+                [placeholder]="'inventory.col.code' | translate"
+                [value]="formCode()"
+                (valueChange)="formCode.set($event)"
               />
               <app-sharp-input
-                [inputId]="'inventory-period-input-checker-user-id'"
+                inputId="inventory-warehouse-drawer-input-name"
                 type="text"
-                [label]="'inventory.period.field.checker_user_id' | translate"
-                [placeholder]="'inventory.period.field.checker_user_id' | translate"
-                [value]="checkerUserId()"
-                (valueChange)="checkerUserId.set($event)"
+                [label]="'inventory.col.name' | translate"
+                [placeholder]="'inventory.col.name' | translate"
+                [value]="formName()"
+                (valueChange)="formName.set($event)"
+              />
+              <app-sharp-select
+                inputId="inventory-warehouse-drawer-input-type"
+                [label]="'inventory.col.type' | translate"
+                [options]="warehouseTypeOptions"
+                [value]="formType()"
+                (valueChange)="formType.set($event)"
               />
             </div>
+          }
+        }
+        @case ('sku') {
+          @if (detailRecordMode()) {
+            <div [id]="'inventory-' + idPrefix() + '-detail-form'" class="space-y-1">
+              @for (field of detailFields(); track field.id) {
+                <div class="grid grid-cols-[8rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+                  <span class="text-muted">{{ field.title }}</span>
+                  <span class="font-mono text-ink">{{ field.value }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              <app-sharp-input
+                inputId="inventory-sku-drawer-input-code"
+                type="text"
+                [label]="'inventory.col.sku_code' | translate"
+                [placeholder]="'inventory.col.sku_code' | translate"
+                [value]="formCode()"
+                (valueChange)="formCode.set($event)"
+              />
+              <app-sharp-input
+                inputId="inventory-sku-drawer-input-name"
+                type="text"
+                [label]="'inventory.col.name' | translate"
+                [placeholder]="'inventory.col.name' | translate"
+                [value]="formName()"
+                (valueChange)="formName.set($event)"
+              />
+              <app-sharp-input
+                inputId="inventory-sku-drawer-input-base-uom"
+                type="text"
+                [label]="'inventory.col.base_uom' | translate"
+                [placeholder]="'inventory.col.uom' | translate"
+                [value]="formBaseUom()"
+                (valueChange)="formBaseUom.set($event)"
+              />
+              <app-sharp-select
+                inputId="inventory-sku-drawer-input-tracking"
+                [label]="'inventory.sku.tracking.mode' | translate"
+                [options]="trackingModeOptions"
+                [value]="formTracking()"
+                (valueChange)="formTracking.set($event)"
+              />
+            </div>
+          }
+        }
+        @case ('period') {
+          @if (periodCreateMode()) {
+            <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              <app-sharp-input
+                inputId="inventory-period-input-month"
+                type="date"
+                [label]="'inventory.col.month' | translate"
+                [value]="formMonth()"
+                (valueChange)="formMonth.set($event)"
+              />
+              <app-sharp-input
+                inputId="inventory-period-input-closed-until"
+                type="date"
+                [label]="'inventory.col.closed_until' | translate"
+                [value]="formClosedUntil()"
+                (valueChange)="formClosedUntil.set($event)"
+              />
+            </div>
+          } @else {
+            <div class="space-y-1.5">
+              <div id="inventory-period-detail-form" class="space-y-1">
+                <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+                  <span class="text-muted">{{ 'inventory.col.month' | translate }}</span>
+                  <span class="font-mono text-ink">{{ selectedRow()?.period_month || '' }}</span>
+                </div>
+                <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+                  <span class="text-muted">{{ 'inventory.col.status' | translate }}</span>
+                  <span class="font-mono text-ink">
+                    @if (selectedRow()?.status) {
+                      {{ ('enum.inventory.period_status.' + selectedRow()?.status) | translate }}
+                    }
+                  </span>
+                </div>
+                <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+                  <span class="text-muted">{{ 'inventory.col.closed_until' | translate }}</span>
+                  <span class="font-mono text-ink">{{ dateText(selectedRow()?.closed_until) }}</span>
+                </div>
+                <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+                  <span class="text-muted">{{ 'inventory.col.created_at' | translate }}</span>
+                  <span class="font-mono text-ink">{{ dateText(selectedRow()?.unlocked_at) }}</span>
+                </div>
+                <div class="grid grid-cols-[9rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+                  <span class="text-muted">{{ 'inventory.col.actor' | translate }}</span>
+                  <span class="font-mono text-ink" [attr.title]="'inventory.col.actor' | translate">
+                    {{ selectedRow()?.unlock_approver_name || '' }}
+                  </span>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                <app-sharp-input
+                  inputId="inventory-period-input-unlock-reason"
+                  type="text"
+                  [label]="'inventory.period.field.unlock_reason' | translate"
+                  [placeholder]="'inventory.period.field.unlock_reason' | translate"
+                  [value]="unlockReason()"
+                  (valueChange)="unlockReason.set($event)"
+                />
+                <app-sharp-input
+                  inputId="inventory-period-input-checker-user-id"
+                  type="text"
+                  [label]="'inventory.period.field.checker_user_id' | translate"
+                  [placeholder]="'inventory.period.field.checker_user_id' | translate"
+                  [value]="checkerUserId()"
+                  (valueChange)="checkerUserId.set($event)"
+                />
+              </div>
+            </div>
+          }
+        }
+        @default {
+          <div [id]="'inventory-' + idPrefix() + '-detail-form'" class="space-y-1">
+            @for (field of detailFields(); track field.id) {
+              <div class="grid grid-cols-[8rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
+                <span class="text-muted">{{ field.title }}</span>
+                <span class="font-mono text-ink">{{ field.value }}</span>
+              </div>
+            }
           </div>
         }
       }
-      @default {
-        <div [id]="'inventory-' + idPrefix() + '-detail-form'" class="space-y-1">
-          @for (field of detailFields(); track field.id) {
-            <div class="grid grid-cols-[8rem_1fr] gap-1 border-b border-default py-0.5 text-xs">
-              <span class="text-muted">{{ field.title }}</span>
-              <span class="font-mono text-ink">{{ field.value }}</span>
-            </div>
-          }
-        </div>
-      }
-    }
     </div>
 
     <div drawer-footer class="flex items-center gap-2">
       @switch (drawerKind()) {
         @case ('warehouse') {
           @if (!detailRecordMode()) {
-          <app-sharp-button
-            [buttonId]="'inventory-warehouse-drawer-save'"
-            size="sm"
-            shape="sharp"
-            variant="primary"
-            (clicked)="createWarehouse()"
-          >
-            {{ 'PLUGIN_ACTION_SAVE' | translate }}
-          </app-sharp-button>
+            <app-sharp-button
+              buttonId="inventory-warehouse-drawer-save"
+              size="sm" shape="sharp" variant="primary"
+              [disabled]="!canManageMaster()"
+              [attr.title]="!canManageMaster() ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
+              (clicked)="createWarehouse()"
+            >
+              {{ 'PLUGIN_ACTION_SAVE' | translate }}
+            </app-sharp-button>
           }
         }
         @case ('sku') {
           @if (!detailRecordMode()) {
-          <app-sharp-button
-            [buttonId]="'inventory-sku-drawer-save'"
-            size="sm"
-            shape="sharp"
-            variant="primary"
-            (clicked)="createSku()"
-          >
-            {{ 'PLUGIN_ACTION_SAVE' | translate }}
-          </app-sharp-button>
+            <app-sharp-button
+              buttonId="inventory-sku-drawer-save"
+              size="sm" shape="sharp" variant="primary"
+              [disabled]="!canManageMaster()"
+              [attr.title]="!canManageMaster() ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
+              (clicked)="createSku()"
+            >
+              {{ 'PLUGIN_ACTION_SAVE' | translate }}
+            </app-sharp-button>
           }
         }
         @case ('period') {
           @if (periodCreateMode()) {
             <app-sharp-button
-              [buttonId]="'inventory-period-btn-close'"
-              size="sm"
-              shape="sharp"
-              variant="primary"
+              buttonId="inventory-period-btn-close"
+              size="sm" shape="sharp" variant="primary"
+              [disabled]="!canManagePeriod()"
+              [attr.title]="!canManagePeriod() ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
               (clicked)="closePeriod()"
             >
               {{ 'inventory.action.close' | translate }}
@@ -516,10 +754,10 @@
           }
           @if (periodUnlockMode()) {
             <app-sharp-button
-              [buttonId]="'inventory-period-btn-unlock'"
-              size="sm"
-              shape="sharp"
-              variant="outline"
+              buttonId="inventory-period-btn-unlock"
+              size="sm" shape="sharp" variant="outline"
+              [disabled]="!canManagePeriod()"
+              [attr.title]="!canManagePeriod() ? ('COMMON_PERMISSION_REQUIRED' | translate) : null"
               (clicked)="unlockPeriod()"
             >
               {{ 'inventory.action.unlock' | translate }}
@@ -532,9 +770,7 @@
       }
       <app-sharp-button
         [buttonId]="'inventory-' + idPrefix() + '-drawer-close'"
-        size="sm"
-        shape="sharp"
-        variant="outline"
+        size="sm" shape="sharp" variant="outline"
         (clicked)="closeDrawer()"
       >
         {{ 'COMMON_CLOSE' | translate }}
@@ -543,12 +779,13 @@
   </app-drawer>
 
   <app-inventory-audit-drawer
-    [panelId]="'inventory-audit-drawer-panel'"
+    panelId="inventory-audit-drawer-panel"
     [isOpen]="auditOpen()"
     [auditTab]="auditTab()"
     [entityType]="auditEntityType()"
     [entityId]="auditEntityId()"
-    [readOnly]="readOnly()"
+    [entityLabel]="drawerLabel()"
+    [readOnly]="readOnly() || !canReadAudit()"
     (close)="closeAudit()"
     (tabChange)="changeAuditTab($event)"
     (error)="showErrorText($event)"

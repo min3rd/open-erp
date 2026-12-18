@@ -11,7 +11,7 @@ import com.vn9melody.openerp.modules.deployment.dto.SetupStatusData;
 import com.vn9melody.openerp.modules.deployment.service.DeploymentStateService;
 import com.vn9melody.openerp.modules.deployment.service.FirstRunService;
 import com.vn9melody.openerp.modules.iam.model.Tenant;
-import com.vn9melody.openerp.modules.plugin.service.PluginProvisioningService;
+import com.vn9melody.openerp.core.module.TenantModuleService;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -52,7 +52,7 @@ public class SetupResource {
     FirstRunService firstRunService;
 
     @Inject
-    PluginProvisioningService pluginProvisioningService;
+    TenantModuleService tenantModuleService;
 
     @ConfigProperty(name = "openerp.bootstrap.secret")
     Optional<String> bootstrapSecret;
@@ -91,7 +91,7 @@ public class SetupResource {
                     "First run has not created a tenant yet");
         }
         try {
-            pluginProvisioningService.provisionDefaults(tenant.id);
+            tenantModuleService.enableDefaults(tenant.id);
         } catch (RuntimeException e) {
             LOG.warnf("Plugin provisioning retry failed for tenant %s: %s", tenant.id, e.getMessage());
         }

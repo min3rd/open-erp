@@ -12,6 +12,10 @@ import { IconComponent } from '../icon/icon.component';
 export class SharpButtonComponent {
   /** Stable id forwarded to the single native `<button>`. */
   buttonId = input<string>('');
+  /** TASK-684: translated accessible name for icon-only buttons; empty by default. */
+  ariaLabel = input<string>('');
+  /** Optional translated tooltip forwarded to the native button (e.g. disabled reason). */
+  title = input<string>('');
   type = input<ButtonType | 'button' | 'submit' | 'reset'>(ButtonType.BUTTON);
   variant = input<ColorVariant | 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline'>(ColorVariant.PRIMARY);
   size = input<SizeVariant | 'sm' | 'md' | 'lg'>(SizeVariant.MD);

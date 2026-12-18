@@ -122,4 +122,29 @@ public final class ErrorCode {
     public static final String CORE_SAMPLE_RECORD_DELETED = "CORE_SAMPLE_RECORD_DELETED";
     public static final String CORE_SAMPLE_RECORD_SHARED = "CORE_SAMPLE_RECORD_SHARED";
     public static final String CORE_SAMPLE_RECORD_EXPORTED = "CORE_SAMPLE_RECORD_EXPORTED";
+
+    // Sprint 22 / DES-API-S22-001 §8.1: Module Registry, toggle & public session (parity with Core)
+    public static final String MODULE_LIST_SUCCESS = "MODULE_LIST_SUCCESS";
+    public static final String MODULE_UI_MANIFEST_SUCCESS = "MODULE_UI_MANIFEST_SUCCESS";
+    public static final String TENANT_MODULE_LIST_SUCCESS = "TENANT_MODULE_LIST_SUCCESS";
+    public static final String MODULE_ENABLED_SUCCESS = "MODULE_ENABLED_SUCCESS";
+    public static final String MODULE_DISABLED_SUCCESS = "MODULE_DISABLED_SUCCESS";
+    public static final String PLATFORM_MODULE_LIST_SUCCESS = "PLATFORM_MODULE_LIST_SUCCESS";
+    public static final String PLATFORM_TENANT_MODULE_LIST_SUCCESS = "PLATFORM_TENANT_MODULE_LIST_SUCCESS";
+    public static final String PLATFORM_MODULE_UPDATED_SUCCESS = "PLATFORM_MODULE_UPDATED_SUCCESS";
+    public static final String PUBLIC_SESSION_ISSUED = "PUBLIC_SESSION_ISSUED";
+    public static final String VALIDATION_INVALID_ENUM = "VALIDATION_INVALID_ENUM";
+    public static final String MODULE_DISABLED_FOR_TENANT = "MODULE_DISABLED_FOR_TENANT";
+    /** Parity with Core ErrorCode: missing authenticated tenant context. */
+    public static final String TENANT_CONTEXT_REQUIRED = "TENANT_CONTEXT_REQUIRED";
+    public static final String MODULE_NOT_FOUND = "MODULE_NOT_FOUND";
+    public static final String MODULE_DEPENDENCY_NOT_ENABLED = "MODULE_DEPENDENCY_NOT_ENABLED";
+    public static final String MODULE_DEPENDENCY_CONFLICT = "MODULE_DEPENDENCY_CONFLICT";
+    public static final String MODULE_STATUS_CONFLICT = "MODULE_STATUS_CONFLICT";
+    public static final String MODULE_STATUS_INVALID = "MODULE_STATUS_INVALID";
+    public static final String PUBLIC_TENANT_NOT_FOUND = "PUBLIC_TENANT_NOT_FOUND";
+    public static final String PUBLIC_MODULE_TARGET_NOT_AVAILABLE = "PUBLIC_MODULE_TARGET_NOT_AVAILABLE";
+    public static final String PUBLIC_SURFACE_SCOPE_FORBIDDEN = "PUBLIC_SURFACE_SCOPE_FORBIDDEN";
+    public static final String PUBLIC_RATE_LIMITED = "PUBLIC_RATE_LIMITED";
+    public static final String DOCTPL_VERIFY_UNAVAILABLE = "DOCTPL_VERIFY_UNAVAILABLE";
 }

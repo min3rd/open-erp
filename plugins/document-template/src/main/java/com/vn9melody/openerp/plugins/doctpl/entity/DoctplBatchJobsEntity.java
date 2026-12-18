@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_batch_jobs")
 @RegisterEntity(
     entityName = "DoctplBatchJobs",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_batch_jobs",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplBatchJobsRepository",
     fields = {"id", "tenantId", "branchId", "jobType", "entityType", "templateCode", "outputFormat", "duplexPadding", "fileNamePattern", "recordIds", "totalCount", "processedCount", "failedCount", "errorItems", "status", "resultStorageKey", "resultSha256", "resultSizeBytes", "expiresAt", "requestedBy", "createdAt", "completedAt"},
     publicFields = {"id", "tenantId", "branchId", "jobType", "entityType", "templateCode"}

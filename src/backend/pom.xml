@@ -49,23 +49,80 @@
             <artifactId>plugin-persistence-spi</artifactId>
             <version>1.0.0</version>
         </dependency>
-        <!-- TASK-640: the ONE canonical cross-plugin gRPC contract
-             (cross_plugin_v1.proto, package openerp.crossplugin.v1) is published
-             with plugin-sdk. Core consumes the generated typed stubs here so the
-             gRPC adapters bind to real *Grpc.*ImplBase services; no second proto. -->
+        <!-- Sprint 22 / W3: shared SDK (ports, events, request context, error codes)
+             consumed by Core and the 10 in-process module libraries. -->
         <dependency>
             <groupId>com.vn9melody.openerp.plugins</groupId>
             <artifactId>plugin-sdk</artifactId>
             <version>1.0.0</version>
         </dependency>
+        <!-- Sprint 22 / W3: the 10 in-process business modules packaged as library
+             JARs (classifier lib). One Quarkus artifact = Core + modules; no gRPC,
+             no Kafka, no per-plugin runtime containers. -->
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-catalog</artifactId>
+            <version>1.0.0</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-organization</artifactId>
+            <version>1.0.0</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-employee</artifactId>
+            <version>1.0.0</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-form</artifactId>
+            <version>1.0.0</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-workflow</artifactId>
+            <version>1.0.0</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-attendance</artifactId>
+            <version>1.0.0</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-document-template</artifactId>
+            <version>1.0.0</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-in-app-notification</artifactId>
+            <version>1.0.0</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-office-webapp</artifactId>
+            <version>1.0.0</version>
+            <classifier>lib</classifier>
+        </dependency>
+        <dependency>
+            <groupId>com.vn9melody.openerp.plugins</groupId>
+            <artifactId>plugin-inventory</artifactId>
+            <version>1.0.0</version>
+            <classifier>lib</classifier>
+        </dependency>
         <!-- Quarkus REST (RESTEasy Reactive) & JSON Jackson -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-rest-jackson</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-grpc</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
@@ -108,11 +165,7 @@
             <artifactId>quarkus-redis-client</artifactId>
         </dependency>
 
-        <!-- Sprint 19: Transactional Outbox relay (G4) and tracing (G8). -->
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-kafka-client</artifactId>
-        </dependency>
+        <!-- Sprint 22 / W3: no Kafka client in the modular monolith; tracing (G8) stays. -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-opentelemetry</artifactId>

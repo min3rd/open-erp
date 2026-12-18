@@ -8,7 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import {
   IonHeader,
   IonToolbar,
@@ -19,16 +19,14 @@ import {
   IonMenuButton,
 } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@shared';
+import { ModuleService } from '../../../core/module.service';
 import { environment } from '../../../../environments/environment';
 
-interface RuntimeSession {
-  token: string;
-  entry: string;
-}
-
 /**
- * Mobile host for the catalog Web Component (ADR-S05-001 A10): the plugin UI
- * renders read-only, with the Core mobile token and API base injected.
+ * Mobile host for the catalog Web Component (ADR-S05-001 A10): the module UI
+ * renders read-only with the Core mobile token injected by the interceptor and
+ * the static same-origin module bundle loaded from `/modules/catalog/main.js`
+ * (prefixed by `environment.moduleAssetsBaseUrl` when configured).
  */
 @Component({
   selector: 'app-catalog-browse',
@@ -38,9 +36,9 @@ interface RuntimeSession {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogBrowsePage implements OnInit, OnDestroy {
-  private static scriptLoaded = false;
+  private static loadedScriptUrl = '';
 
-  private http = inject(HttpClient);
+  private modules = inject(ModuleService);
   private host = viewChild.required<ElementRef<HTMLElement>>('host');
 
   readonly loading = signal(true);
@@ -60,11 +58,13 @@ export class CatalogBrowsePage implements OnInit, OnDestroy {
     this.loading.set(true);
     this.failed.set(false);
     try {
-      const session = await this.requestSession();
-      if (!session?.token) {
-        throw new Error('no session');
+      const response = await firstValueFrom(this.modules.uiManifest('mobile'));
+      const screen = (response?.data?.screens ?? []).find((item) => item.module_key === 'catalog');
+      if (!screen) {
+        throw new Error('catalog module unavailable');
       }
-      await this.loadScript(session.token);
+      const entry = screen.entry || '/modules/catalog/main.js';
+      await this.loadScript(this.resolveAssetUrl(entry));
       await customElements.whenDefined('op-catalog-app');
       this.mount();
       this.loading.set(false);
@@ -92,34 +92,29 @@ export class CatalogBrowsePage implements OnInit, OnDestroy {
     this.element = element;
   }
 
-  private loadScript(token: string): Promise<void> {
-    if (CatalogBrowsePage.scriptLoaded) {
+  private resolveAssetUrl(entry: string): string {
+    if (/^https?:\/\//i.test(entry)) {
+      return entry;
+    }
+    const base = (environment.moduleAssetsBaseUrl ?? '').replace(/\/$/, '');
+    const path = entry.startsWith('/') ? entry : `/${entry}`;
+    return `${base}${path}`;
+  }
+
+  private loadScript(url: string): Promise<void> {
+    if (CatalogBrowsePage.loadedScriptUrl === url) {
       return Promise.resolve();
     }
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.type = 'module';
-      script.src = `${environment.apiBaseUrl}/api/v1/plugins/runtime/catalog/main.js`
-        + `?plugin_token=${encodeURIComponent(token)}`;
+      script.src = url;
       script.onload = () => {
-        CatalogBrowsePage.scriptLoaded = true;
+        CatalogBrowsePage.loadedScriptUrl = url;
         resolve();
       };
-      script.onerror = () => reject(new Error('catalog runtime failed to load'));
+      script.onerror = () => reject(new Error('catalog module bundle failed to load'));
       document.head.appendChild(script);
-    });
-  }
-
-  private requestSession(): Promise<RuntimeSession | null> {
-    return new Promise((resolve) => {
-      this.http
-        .post<{ data?: RuntimeSession }>(`${environment.apiBaseUrl}/api/v1/plugins/session-token`, {
-          plugin_key: 'catalog',
-        })
-        .subscribe({
-          next: (response) => resolve(response?.data ?? null),
-          error: () => resolve(null),
-        });
     });
   }
 }

@@ -5,6 +5,7 @@ import com.vn9melody.openerp.plugins.form.repository.FormRepository;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiResponse;
+import com.vn9melody.openerp.plugin.sdk.runtime.PublicModuleEndpoint;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.form.api.FormErrorCode;
 import com.vn9melody.openerp.plugins.form.dto.FormResponseDto;
@@ -36,10 +37,14 @@ import org.jboss.resteasy.reactive.RestForm;
 import org.jboss.resteasy.reactive.RestResponse;
 
 /**
- * Public (anonymous) fill APIs (ADR-S08-003 §2.3). No @RequirePermission: the
- * anonymous PLUGIN_RUNTIME token carries empty permissions and the tenant comes
- * from the token, so tenant isolation still holds end-to-end.
+ * Public (anonymous) fill APIs (ADR-S08-003 §2.3; Sprint 22 / DES-API-S22-001
+ * §7.1–§7.2). No @RequirePermission: callers present a short-lived
+ * {@code PUBLIC_SURFACE} Bearer token issued by
+ * {@code POST /api/v1/public/session/form}; the tenant comes from that token
+ * and, when the request is on the public surface, the token's {@code scope_ref}
+ * must match the addressed form slug.
  */
+@PublicModuleEndpoint
 @Blocking
 @Path("/api/v1/form/public")
 @Produces(MediaType.APPLICATION_JSON)
@@ -76,6 +81,7 @@ public class FormPublicResource {
     @GET
     @Path("/forms/{slug}")
     public ApiResponse<Map<String, Object>> view(@PathParam("slug") String slug) {
+        requireScope(slug);
         FormDefinition form = loadBySlug(slug);
         if (!"PUBLISHED".equals(form.publishStatus())) {
             throw new ApiException(404, FormErrorCode.FORM_NOT_PUBLISHED,
@@ -102,6 +108,7 @@ public class FormPublicResource {
             throw new ApiException(400, "FORM_IDEMPOTENCY_KEY_REQUIRED",
                     "idempotency_key is required");
         }
+        requireScope(slug);
         FormDefinition form = loadBySlug(slug);
         String captchaError = captchaVerifier.verify(form.captcha(), request.captchaToken());
         FormResponseDto response = responseService.submit(
@@ -123,6 +130,7 @@ public class FormPublicResource {
     @Produces(MediaType.APPLICATION_JSON)
     public ApiResponse<Map<String, Object>> upload(@PathParam("slug") String slug,
             @MultipartForm UploadForm form) {
+        requireScope(slug);
         FormDefinition definition = loadBySlug(slug);
         if (form.file == null || form.file.length == 0) {
             throw new ApiException(400, "FORM_FILE_EMPTY", "File is required");
@@ -154,6 +162,23 @@ public class FormPublicResource {
                 .header("Content-Disposition", "attachment; filename=\""
                         + file.get("original_name") + "\"")
                 .build();
+    }
+
+    /**
+     * PUBLIC_SURFACE tokens are scoped to one form slug; reject a token issued
+     * for a different form (403 PUBLIC_SURFACE_SCOPE_FORBIDDEN). Tenant-scoped
+     * Bearer tokens keep the baseline behaviour.
+     */
+    private void requireScope(String slug) {
+        if (context.publicSurface()) {
+            String scope = context.publicScopeRef();
+            if (scope == null || !scope.equals(slug)) {
+                throw new ApiException(403,
+                        com.vn9melody.openerp.plugin.sdk.api.ErrorCode.PUBLIC_SURFACE_SCOPE_FORBIDDEN,
+                        "Public surface scope does not match the requested form",
+                        Map.of("module", "form"));
+            }
+        }
     }
 
     private FormDefinition loadBySlug(String slug) {

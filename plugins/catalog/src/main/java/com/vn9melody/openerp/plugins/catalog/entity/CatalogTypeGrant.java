@@ -13,9 +13,8 @@ import java.util.UUID;
 @Table(name = "catalog_type_grants")
 @RegisterEntity(
     entityName = "CatalogTypeGrant",
-    pluginId = "catalog",
+    moduleKey = "catalog",
     table = "catalog_type_grants",
-    schemaPattern = "^tenant_[0-9a-f]{8}_catalog$",
     repositorySignature = "com.vn9melody.openerp.plugins.catalog.repository.CatalogTypeGrantRepository",
     fields = {"id", "tenantId", "typeId", "roleCode", "canRead", "canWrite", "createdAt", "updatedAt"}
 )

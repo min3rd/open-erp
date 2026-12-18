@@ -18,8 +18,8 @@ import {
   InventoryVoucherType,
 } from './inventory.enum';
 
-/** Runtime gateway prefix from DES-API-S13-001 §1. */
-const API = '/api/v1/plugins/runtime/inventory/api/v1/inventory';
+/** Direct module API base (Sprint 22 modular monolith; DES-UI-S22-001 §4). */
+const API = '/api/v1/inventory';
 
 export interface WarehouseDto {
   id: string;
@@ -112,6 +112,9 @@ export interface VoucherDto {
   to_warehouse_id?: string | null;
   from_warehouse_code?: string | null;
   to_warehouse_code?: string | null;
+  /** DES-UI 0.6 §14.2 additive: human-readable warehouse names. */
+  from_warehouse_name?: string | null;
+  to_warehouse_name?: string | null;
   in_transit_qty?: number | null;
   direction?: string | null;
   posting_at?: string | null;
@@ -135,9 +138,14 @@ export interface ReservationDto {
 export interface PickingSuggestionDto {
   sku_id: string;
   lot_id?: string | null;
-  expiry_date?: string | null;
   bin_id?: string | null;
+  expiry_date?: string | null;
   suggested_qty: number;
+  /** DES-UI 0.6 §14.3.1 #3 additive display fields (never a UUID-only label). */
+  sku_code?: string | null;
+  sku_name?: string | null;
+  lot_no?: string | null;
+  bin_code?: string | null;
 }
 
 export interface TransferDto extends VoucherDto {
@@ -155,6 +163,8 @@ export interface StocktakeDto {
   status: string;
   warehouse_id?: string | null;
   warehouse_name?: string | null;
+  /** DES-UI 0.6 §14.2 additive: session warehouse code. */
+  warehouse_code?: string | null;
   blind_count: boolean;
   snapshot_at?: string | null;
   system_qty?: number | null;
@@ -202,6 +212,8 @@ export interface PeriodDto {
   status: InventoryPeriodStatus;
   unlocked_at?: string | null;
   unlock_approver_id?: string | null;
+  /** DES-UI 0.6 §14.3.1 #6 additive: display name (null until a user-directory source exists). */
+  unlock_approver_name?: string | null;
 }
 
 export interface AuditEventDto {

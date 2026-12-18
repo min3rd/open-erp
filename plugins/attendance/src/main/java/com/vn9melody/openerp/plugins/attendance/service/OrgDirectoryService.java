@@ -2,28 +2,35 @@ package com.vn9melody.openerp.plugins.attendance.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.vn9melody.openerp.plugins.attendance.data.PluginDataClient;
+import com.vn9melody.openerp.plugin.sdk.port.EmployeeDirectoryPort;
+import com.vn9melody.openerp.plugin.sdk.port.OrganizationDirectoryPort;
+import com.vn9melody.openerp.plugin.sdk.port.PageResult;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import io.quarkus.redis.datasource.RedisDataSource;
 import io.quarkus.redis.datasource.keys.KeyScanArgs;
 import io.quarkus.redis.datasource.keys.KeyScanCursor;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.logging.Logger;
 
 /**
- * Cross-plugin directory lookups. Department/branch names live in the
- * org-structure plugin and employee assignments live in the employee plugin;
- * both are read through the core plugin data gateway (gRPC, READ-only) using
- * namespaced query ids declared as aliases in those manifests.
+ * Directory lookups for attendance. Department/branch names live in the
+ * org-structure module and employee assignments live in the employee module;
+ * both are read in-process through {@link OrganizationDirectoryPort} and
+ * {@link EmployeeDirectoryPort} (Sprint 22 / ADR-S22-002 §2.5.2 X1, X2) instead
+ * of the removed cross-plugin contract views.
  *
  * <p><strong>Scale-out (ADR-S21-004 §8.2.1 / V-S21-89 / TASK-642):</strong> the
  * cache is keyed by {@code (tenant, org_key)}, TTL bounded and invalidated per
@@ -42,6 +49,8 @@ public class OrgDirectoryService {
 
     private static final long CACHE_TTL_SECONDS = 60;
     private static final int MAX_CACHE_ENTRIES = 512;
+    private static final int PORT_PAGE_SIZE = 200;
+    private static final int MAX_PORT_PAGES = 1000;
     public static final String REDIS_PREFIX = "plugin:attendance:orgdir:";
 
     public record DepartmentRef(UUID id, String name) {}
@@ -50,7 +59,10 @@ public class OrgDirectoryService {
                               UUID branchId, String branchName) {}
 
     @Inject
-    PluginDataClient client;
+    Instance<OrganizationDirectoryPort> organizationDirectory;
+
+    @Inject
+    Instance<EmployeeDirectoryPort> employeeDirectory;
 
     @Inject
     TenantContext tenantContext;
@@ -81,9 +93,9 @@ public class OrgDirectoryService {
         return result;
     }
 
-    /** employee_id → primary department and branch, resolved through gRPC. */
+    /** employee_id → primary department and branch, resolved in-process. */
     public Map<UUID, EmployeeOrg> employeeOrg() {
-        UUID tenantId = tenantContext.tenantId();
+        UUID tenantId = tenantContext == null ? null : tenantContext.tenantId();
         if (tenantId == null) {
             return Map.of();
         }
@@ -184,11 +196,31 @@ public class OrgDirectoryService {
         return REDIS_PREFIX + tenantId + ":" + orgKey;
     }
 
-    // ---- gRPC directory load ---------------------------------------------------------
+    // ---- in-process directory load (module ports) -------------------------------
 
     private Map<UUID, EmployeeOrg> load() {
-        Map<UUID, String> departmentNames = names("org-structure.department.list");
-        Map<UUID, String> branchNames = names("org-structure.branch.list");
+        if (organizationDirectory == null || organizationDirectory.isUnsatisfied()
+                || employeeDirectory == null || employeeDirectory.isUnsatisfied()) {
+            return Map.of();
+        }
+        Map<UUID, String> departmentNames = new LinkedHashMap<>();
+        Map<UUID, String> branchNames = new LinkedHashMap<>();
+        try {
+            for (OrganizationDirectoryPort.DepartmentView d : pageThroughAll(
+                    (page, size) -> organizationDirectory.get().listDepartments(null, page, size))) {
+                if (d.id() != null) {
+                    departmentNames.put(d.id(), d.name() == null ? d.id().toString() : d.name());
+                }
+            }
+            for (OrganizationDirectoryPort.BranchView b : pageThroughAll(
+                    (page, size) -> organizationDirectory.get().listBranches(null, page, size))) {
+                if (b.id() != null) {
+                    branchNames.put(b.id(), b.name() == null ? b.id().toString() : b.name());
+                }
+            }
+        } catch (RuntimeException e) {
+            return Map.of();
+        }
         if (departmentNames.isEmpty() && branchNames.isEmpty()) {
             return Map.of();
         }
@@ -196,15 +228,15 @@ public class OrgDirectoryService {
         Map<UUID, UUID[]> assignmentByEmployee = new LinkedHashMap<>();
         Map<UUID, Boolean> primarySeen = new LinkedHashMap<>();
         try {
-            for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext,
-                    "employee.assignment.list", Map.of(), 1000)) {
-                UUID employeeId = uuid(row.get("employee_id"));
+            for (EmployeeDirectoryPort.EmployeeAssignmentView row : pageThroughAll(
+                    (page, size) -> employeeDirectory.get().listAssignments(null, page, size))) {
+                UUID employeeId = row.employeeId();
                 if (employeeId == null) {
                     continue;
                 }
-                UUID departmentId = uuid(row.get("department_id"));
-                UUID branchId = uuid(row.get("branch_id"));
-                boolean primary = Boolean.TRUE.equals(row.get("is_primary"));
+                UUID departmentId = row.departmentId();
+                UUID branchId = row.branchId();
+                boolean primary = Boolean.TRUE.equals(row.isPrimary());
                 boolean alreadyPrimary = Boolean.TRUE.equals(primarySeen.get(employeeId));
                 if (!assignmentByEmployee.containsKey(employeeId) || (primary && !alreadyPrimary)) {
                     assignmentByEmployee.put(employeeId, new UUID[]{departmentId, branchId});
@@ -223,30 +255,16 @@ public class OrgDirectoryService {
         return result;
     }
 
-    private Map<UUID, String> names(String queryId) {
-        Map<UUID, String> names = new LinkedHashMap<>();
-        try {
-            for (Map<String, Object> row : PluginDataPager.listAll(client, tenantContext,
-                    queryId, Map.of(), 1000)) {
-                UUID id = uuid(row.get("id"));
-                if (id != null) {
-                    names.put(id, row.get("name") != null ? row.get("name").toString() : id.toString());
-                }
+    private static <T> List<T> pageThroughAll(BiFunction<Integer, Integer, PageResult<T>> fetch) {
+        List<T> all = new ArrayList<>();
+        for (int page = 0; page < MAX_PORT_PAGES; page++) {
+            PageResult<T> result = fetch.apply(page, PORT_PAGE_SIZE);
+            List<T> items = result.items();
+            all.addAll(items);
+            if (items.size() < PORT_PAGE_SIZE || !result.hasNext()) {
+                break;
             }
-        } catch (RuntimeException e) {
-            // Plugin not installed for this tenant: callers degrade gracefully.
         }
-        return names;
-    }
-
-    private UUID uuid(Object value) {
-        if (value == null) {
-            return null;
-        }
-        try {
-            return UUID.fromString(value.toString());
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
+        return all;
     }
 }
