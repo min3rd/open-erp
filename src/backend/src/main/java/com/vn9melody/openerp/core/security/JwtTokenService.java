@@ -17,18 +17,10 @@ public class JwtTokenService {
 
     public static final String TYPE_PRE_AUTH = "PRE_AUTH";
     public static final String TYPE_REFRESH = "REFRESH";
-    public static final String TYPE_PLUGIN_RUNTIME = "PLUGIN_RUNTIME";
-    public static final String TYPE_PLUGIN_SERVICE = "PLUGIN_SERVICE";
-
-    /** Audience of the data-plane token minted for plugin data access. */
-    public static final String AUD_PLUGIN_DATA = "plugin-data";
-    /** Audience of the dispatch-only token minted by the Core dispatcher. */
-    public static final String AUD_PLUGIN_DISPATCH = "plugin-dispatch";
-    public static final String DISPATCH_SCOPE_CROSS_PLUGIN_WRITE = "CROSS_PLUGIN_WRITE";
-    public static final String DISPATCH_SUBJECT = "core:cross-plugin-dispatcher";
-    /** Hard bounds from DES-ARCH 0.12 §13.3 / §16.4.1 / DES-API 1.4 §3.3 (S-33). */
-    public static final long DISPATCH_TOKEN_MIN_TTL_SECONDS = 30L;
-    public static final long DISPATCH_TOKEN_MAX_TTL_SECONDS = 60L;
+    /** Short-lived anonymous module surface token (Sprint 22, DES-ARCH §3.2). */
+    public static final String TYPE_PUBLIC_SURFACE = "PUBLIC_SURFACE";
+    /** Default public surface token lifetime: 15 minutes. */
+    public static final long PUBLIC_SURFACE_TTL_SECONDS = 900L;
 
     @Inject
     JWTParser jwtParser;
@@ -90,92 +82,27 @@ public class JwtTokenService {
     }
 
     /**
-     * Short-lived token for plugin runtime asset loading (TASK-343): scoped to
-     * one (tenant, plugin) pair and unusable for core APIs because of its type.
+     * Mints a short-lived PUBLIC_SURFACE token for anonymous module clients
+     * (form fill / attendance kiosk). Claims: {@code type=PUBLIC_SURFACE},
+     * {@code tenant_id}, {@code module_key}, {@code scope_ref}, {@code jti},
+     * {@code sub=public-session:<jti>}, {@code iat}/{@code exp} (15 minutes).
+     * The token carries no role or permission; it must only be accepted on
+     * {@code @PublicModuleEndpoint} resources of the matching module.
      */
-    public String generatePluginRuntimeToken(UUID userId, UUID tenantId, String pluginKey, long minutes) {
-        return generatePluginRuntimeToken(userId, tenantId, pluginKey, minutes, java.util.Set.of(), java.util.Set.of());
-    }
-
-    public String generatePluginRuntimeToken(UUID userId, UUID tenantId, String pluginKey, long minutes,
-                                             java.util.Set<String> permissions, java.util.Set<String> roles) {
-        return Jwt.issuer(issuer)
-                .subject(userId != null ? userId.toString() : "")
-                .claim("jti", UUID.randomUUID().toString())
-                .claim("type", TYPE_PLUGIN_RUNTIME)
-                .claim("tenant_id", tenantId != null ? tenantId.toString() : null)
-                .claim("plugin_key", pluginKey)
-                .claim("permissions", permissions == null ? java.util.List.of() : java.util.List.copyOf(permissions))
-                .claim("roles", roles == null ? java.util.List.of() : java.util.List.copyOf(roles))
-                .expiresIn(Duration.ofMinutes(minutes))
-                .sign();
-    }
-
-    /**
-     * Kiosk terminal token: anonymous, empty permissions, and bound to one
-     * device code so the runtime gateway can reject any other kiosk path.
-     */
-    public String generatePluginKioskToken(UUID tenantId, String pluginKey, String deviceCode, long minutes) {
-        return Jwt.issuer(issuer)
-                .subject("")
-                .claim("jti", UUID.randomUUID().toString())
-                .claim("type", TYPE_PLUGIN_RUNTIME)
-                .claim("tenant_id", tenantId != null ? tenantId.toString() : null)
-                .claim("plugin_key", pluginKey)
-                .claim("permissions", java.util.List.of())
-                .claim("roles", java.util.List.of())
-                .claim("kiosk_device", deviceCode)
-                .expiresIn(Duration.ofMinutes(minutes))
-                .sign();
-    }
-
-    /**
-     * Validates the configured dispatch token TTL in seconds (S-33: min 30 / max 60,
-     * fail-closed — never clamped silently).
-     */
-    public static long validateDispatchTokenTtlSeconds(long ttlSeconds) {
-        if (ttlSeconds < DISPATCH_TOKEN_MIN_TTL_SECONDS
-                || ttlSeconds > DISPATCH_TOKEN_MAX_TTL_SECONDS) {
-            throw new IllegalStateException("openerp.cross-plugin-write.dispatch-token-ttl-seconds"
-                    + " must be between " + DISPATCH_TOKEN_MIN_TTL_SECONDS + " and "
-                    + DISPATCH_TOKEN_MAX_TTL_SECONDS + " seconds (was " + ttlSeconds + ")");
+    public String generatePublicSurfaceToken(UUID tenantId, String moduleKey, String scopeRef, long minutes) {
+        if (tenantId == null || moduleKey == null || moduleKey.isBlank()) {
+            throw new IllegalArgumentException("tenant and module key are required for a public surface token");
         }
-        return ttlSeconds;
-    }
-
-    /**
-     * Dispatch-only identity minted by the Core cross-plugin dispatcher for one
-     * event (HANDOFF-S21-026 M-10 / CONF 1.3 S-33). It is deliberately different
-     * from the data-plane token: {@code aud=plugin-dispatch}, a dispatch scope,
-     * a fixed Core subject and the request event id. The TTL is strictly
-     * bounded between 30 and 60 seconds (fail-closed).
-     */
-    public String generatePluginDispatchToken(UUID tenantId, String targetPlugin, UUID eventId,
-                                              Duration ttl) {
-        if (tenantId == null || targetPlugin == null || targetPlugin.isBlank() || eventId == null) {
-            throw new IllegalArgumentException("tenant, target plugin and event id are required");
-        }
-        Duration effective = ttl == null ? Duration.ofSeconds(DISPATCH_TOKEN_MIN_TTL_SECONDS) : ttl;
-        if (effective.isNegative()
-                || effective.getSeconds() < DISPATCH_TOKEN_MIN_TTL_SECONDS
-                || effective.getSeconds() > DISPATCH_TOKEN_MAX_TTL_SECONDS
-                || (effective.getSeconds() == DISPATCH_TOKEN_MAX_TTL_SECONDS
-                        && effective.getNano() > 0)) {
-            throw new IllegalArgumentException("Plugin dispatch token TTL must be between "
-                    + DISPATCH_TOKEN_MIN_TTL_SECONDS + " and "
-                    + DISPATCH_TOKEN_MAX_TTL_SECONDS + " seconds");
-        }
+        long effectiveMinutes = minutes > 0 ? minutes : PUBLIC_SURFACE_TTL_SECONDS / 60;
+        String jti = UUID.randomUUID().toString();
         return Jwt.issuer(issuer)
-                .subject(DISPATCH_SUBJECT)
-                .claim("jti", UUID.randomUUID().toString())
-                .claim("type", TYPE_PLUGIN_SERVICE)
+                .subject("public-session:" + jti)
+                .claim("jti", jti)
+                .claim("type", TYPE_PUBLIC_SURFACE)
                 .claim("tenant_id", tenantId.toString())
-                .claim("plugin_key", targetPlugin)
-                .claim("scope", "TENANT")
-                .claim("aud", AUD_PLUGIN_DISPATCH)
-                .claim("dispatch_scope", DISPATCH_SCOPE_CROSS_PLUGIN_WRITE)
-                .claim("event_id", eventId.toString())
-                .expiresIn(effective)
+                .claim("module_key", moduleKey)
+                .claim("scope_ref", scopeRef != null ? scopeRef : "")
+                .expiresIn(Duration.ofMinutes(effectiveMinutes))
                 .sign();
     }
 
@@ -183,21 +110,4 @@ public class JwtTokenService {
         return jwtParser.parse(token);
     }
 
-    /**
-     * Short-lived identity for the plugin data gateway (SOL-S05-002 D5/D11).
-     * It is not a user token: subject is the plugin, and the only authority is
-     * the tenant/scope pair bound to the plugin deployment.
-     */
-    public String generatePluginServiceToken(UUID tenantId, String pluginKey, String scope, Duration ttl) {
-        return Jwt.issuer(issuer)
-                .subject("plugin:" + pluginKey)
-                .claim("jti", UUID.randomUUID().toString())
-                .claim("type", TYPE_PLUGIN_SERVICE)
-                .claim("tenant_id", tenantId != null ? tenantId.toString() : null)
-                .claim("plugin_key", pluginKey)
-                .claim("scope", scope != null ? scope : "TENANT")
-                .claim("aud", AUD_PLUGIN_DATA)
-                .expiresIn(ttl != null ? ttl : Duration.ofHours(24))
-                .sign();
-    }
 }

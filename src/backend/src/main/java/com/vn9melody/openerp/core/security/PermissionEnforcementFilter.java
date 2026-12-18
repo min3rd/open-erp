@@ -57,12 +57,6 @@ public class PermissionEnforcementFilter implements ContainerRequestFilter {
         if ("OPTIONS".equalsIgnoreCase(requestContext.getMethod())) {
             return;
         }
-        // In-process plugin requests are authorized by the SDK
-        // PermissionEnforcementFilter using the identity verified by
-        // PluginInProcessGateFilter (Sprint 20 / D-03).
-        if (Boolean.TRUE.equals(requestContext.getProperty("openerp.plugin.inprocess.dispatch"))) {
-            return;
-        }
 
         SecurityContextService.TokenClaims claims = securityContextService.currentClaims();
 

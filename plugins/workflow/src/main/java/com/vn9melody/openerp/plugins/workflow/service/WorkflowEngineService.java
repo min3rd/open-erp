@@ -6,7 +6,7 @@ import com.vn9melody.openerp.plugins.workflow.repository.TypedPage;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugins.workflow.repository.TypedPage;
-import com.vn9melody.openerp.plugin.sdk.event.PluginEventPublisher;
+import com.vn9melody.openerp.plugin.sdk.event.ModuleEventPublisher;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.workflow.api.WorkflowErrorCode;
 import com.vn9melody.openerp.plugins.workflow.engine.ExpressionEvaluator;
@@ -44,7 +44,7 @@ public class WorkflowEngineService {
     TenantContext context;
 
     @Inject
-    PluginEventPublisher eventPublisher;
+    ModuleEventPublisher eventPublisher;
 
     // ------------------------------------------------------------------
     // Instance opening
@@ -461,26 +461,48 @@ public class WorkflowEngineService {
                         "completed_at", OffsetDateTime.now()));
             }
         }
-        completeInstance(instance, definition, "REJECTED");
+        completeInstance(instance, definition, "REJECTED", comment);
     }
 
     private void completeInstance(WorkflowInstance instance, WorkflowDefinition definition,
             String outcome) {
+        completeInstance(instance, definition, outcome, null);
+    }
+
+    private void completeInstance(WorkflowInstance instance, WorkflowDefinition definition,
+            String outcome, String comment) {
         write(WorkflowOperation.INSTANCE_COMPLETE, Map.of(
                 "id", instance.id(),
                 "status", "COMPLETED",
                 "outcome", outcome,
                 "completed_at", OffsetDateTime.now()));
         logEvent(instance.id(), null, "INSTANCE_COMPLETED", null, Map.of("outcome", outcome));
+        Map<String, Object> sourceRef = instance.sourceRef() == null
+                ? Map.of() : instance.sourceRef();
+        Map<String, Object> context = instance.context() == null
+                ? Map.of() : instance.context();
+        Object businessKey = sourceRef.get("business_key");
+        if (businessKey == null) {
+            businessKey = sourceRef.get("aggregate_id");
+        }
+        if (businessKey == null) {
+            businessKey = sourceRef.get("businessKey");
+        }
+        Map<String, Object> variables = new LinkedHashMap<>();
+        if (businessKey != null) {
+            variables.put("request_id", String.valueOf(businessKey));
+        }
+        variables.putAll(context);
+        Map<String, Object> eventPayload = new LinkedHashMap<>();
+        eventPayload.put("instance_id", instance.id().toString());
+        eventPayload.put("outcome", outcome);
+        eventPayload.put("source_ref", sourceRef);
+        eventPayload.put("context", context);
+        eventPayload.put("business_key", businessKey == null ? "" : String.valueOf(businessKey));
+        eventPayload.put("variables", variables);
+        eventPayload.put("comment", comment);
         eventPublisher.publish(EVENT_INSTANCE_COMPLETED, "WorkflowInstance",
-                instance.id().toString(),
-                Map.of(
-                        "instance_id", instance.id().toString(),
-                        "outcome", outcome,
-                        "source_ref", instance.sourceRef() == null
-                                ? Map.of() : instance.sourceRef(),
-                        "context", instance.context() == null
-                                ? Map.of() : instance.context()),
+                instance.id().toString(), eventPayload,
                 "workflow:instance-completed:" + instance.id());
     }
 

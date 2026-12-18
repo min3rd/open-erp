@@ -194,7 +194,8 @@ public class IssueService {
                 }
                 for (StockBalance b : ordered) {
                     if (b.lotId == null) {
-                        out.add(new PickingSuggestionDto(line.skuId, null, b.binId, null, b.availableQty));
+                        out.add(new PickingSuggestionDto(line.skuId, null, b.binId, null, b.availableQty,
+                            null, null, null, null));
                         continue;
                     }
                     Lot lot = lots.findById(b.lotId);
@@ -203,10 +204,13 @@ public class IssueService {
                         || (lot.expiryDate != null && lot.expiryDate.isBefore(LocalDate.now()))) {
                         continue;
                     }
-                    out.add(new PickingSuggestionDto(line.skuId, lot.id, b.binId, lot.expiryDate, b.availableQty));
+                    out.add(new PickingSuggestionDto(line.skuId, lot.id, b.binId, lot.expiryDate, b.availableQty,
+                        null, null, null, null));
                 }
             }
-            return out;
+            // DES-UI 0.6 §14.3.1 #3: return code/name/lot/bin display fields (additive),
+            // never raw UUIDs to the picking UI.
+            return enricher.enrichSuggestions(tenantId, out);
         });
     }
 

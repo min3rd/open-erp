@@ -1,4 +1,5 @@
 <button
+  id="in-app-notification-notification-bell-btn-toggle"
   type="button"
   (click)="toggle()"
   [attr.aria-expanded]="open()"
@@ -28,7 +29,7 @@
     } @else if (failed()) {
       <div class="border border-rose-300 bg-rose-50 p-2 text-[11px] text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
         {{ 'PLUGIN_IN_APP_NOTIFICATION_LOAD_ERROR' | translate }}
-        <button type="button" class="ms-2 underline" (click)="load()">{{ 'COMMON_RETRY' | translate }}</button>
+        <button id="in-app-notification-notification-bell-retry" type="button" class="ms-2 underline max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center" (click)="load()">{{ 'COMMON_RETRY' | translate }}</button>
       </div>
     } @else if (recent().length === 0) {
       <div class="border border-default p-3 text-[11px] text-muted">
@@ -38,8 +39,9 @@
       @for (item of recent(); track item.id) {
         <div class="border border-default" [class.bg-surface-muted]="!item.read_at">
           <button
+            [attr.id]="'in-app-notification-notification-bell-item-' + item.id"
             type="button"
-            class="block w-full p-2 text-start hover:bg-surface-muted"
+            class="block w-full min-h-10 p-2 text-start hover:bg-surface-muted"
             (click)="markRead(item)"
           >
             <span class="flex items-center justify-between gap-2">
@@ -55,10 +57,11 @@
           </button>
           @if (linkOf(item); as link) {
             <a
+              [attr.id]="'in-app-notification-notification-bell-link-' + item.id"
               [href]="link"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex min-h-9 items-center gap-1 border-t border-default px-2 text-[11px] font-semibold text-accent underline decoration-dotted hover:bg-surface-muted"
+              class="flex min-h-9 items-center gap-1 border-t border-default px-2 text-[11px] font-semibold text-accent underline decoration-dotted hover:bg-surface-muted max-sm:min-h-10"
               (click)="markRead(item)"
             >
               <app-icon [hostId]="'in-app-notification-notification-bell-icon-' + item.id + '-2'" name="external-link" size="sm" [decorative]="true" />
@@ -69,6 +72,7 @@
       }
       @if (unread() > 0) {
         <button
+          id="in-app-notification-notification-bell-btn-mark-all-read"
           type="button"
           class="min-h-10 w-full border border-default px-2 text-[11px] font-semibold hover:bg-surface-muted"
           (click)="markAllRead()"

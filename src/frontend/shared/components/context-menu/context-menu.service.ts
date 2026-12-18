@@ -7,6 +7,10 @@ export interface ContextMenuState {
   items: ContextMenuItem[];
   ariaLabelKey: string;
   trigger: HTMLElement | null;
+  /** Optional stable panel id override for screens that expose their own id. */
+  panelId: string | null;
+  /** Mobile bottom-sheet presentation (auto-enabled below 640px). */
+  sheet: boolean;
 }
 
 /**
@@ -26,13 +30,19 @@ export class ContextMenuService {
     items: ContextMenuItem[];
     ariaLabelKey?: string;
     trigger?: HTMLElement | null;
+    panelId?: string | null;
+    sheet?: boolean;
   }): void {
+    const isNarrowViewport =
+      typeof window !== 'undefined' && typeof window.innerWidth === 'number' && window.innerWidth < 640;
     this.stateSignal.set({
       x: config.x,
       y: config.y,
       items: config.items,
       ariaLabelKey: config.ariaLabelKey || 'COMMON_CONTEXT_MENU',
-      trigger: config.trigger ?? null
+      trigger: config.trigger ?? null,
+      panelId: config.panelId ?? null,
+      sheet: config.sheet ?? isNarrowViewport
     });
   }
 

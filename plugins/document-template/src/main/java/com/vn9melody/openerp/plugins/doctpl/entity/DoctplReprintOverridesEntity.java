@@ -15,9 +15,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_reprint_overrides")
 @RegisterEntity(
     entityName = "DoctplReprintOverrides",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_reprint_overrides",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplReprintOverridesRepository",
     fields = {"id", "tenantId", "entityType", "recordId", "templateCode", "reason", "status", "requestedBy", "approvedBy", "workflowInstanceId", "consumedSnapshotId", "createdAt", "decidedAt"},
     publicFields = {"id", "tenantId", "entityType", "recordId", "templateCode", "reason"}

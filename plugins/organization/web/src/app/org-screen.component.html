@@ -7,19 +7,19 @@
   </header>
 
   <nav class="flex flex-wrap gap-1 border-b border-default pb-1" [attr.aria-label]="'ORGANIZATION_STRUCTURE' | translate">
-    <button type="button" class="inline-flex min-h-9 items-center border-b-2 px-2 text-[11px] font-medium"
+    <button id="organization-org-screen-tab-structure" type="button" class="inline-flex min-h-9 items-center border-b-2 px-2 text-[11px] font-medium max-sm:min-h-10 max-sm:min-w-10 max-sm:justify-center"
       [class.border-accent]="tab() === 'structure'" [class.text-ink]="tab() === 'structure'"
       [class.border-transparent]="tab() !== 'structure'" [class.text-muted]="tab() !== 'structure'"
       (click)="selectTab('structure')">
       {{ 'ORGANIZATION_CHART' | translate }}
     </button>
-    <button type="button" class="inline-flex min-h-9 items-center border-b-2 px-2 text-[11px] font-medium"
+    <button id="organization-org-screen-tab-members" type="button" class="inline-flex min-h-9 items-center border-b-2 px-2 text-[11px] font-medium max-sm:min-h-10 max-sm:min-w-10 max-sm:justify-center"
       [class.border-accent]="tab() === 'members'" [class.text-ink]="tab() === 'members'"
       [class.border-transparent]="tab() !== 'members'" [class.text-muted]="tab() !== 'members'"
       (click)="selectTab('members')">
       {{ 'ORGANIZATION_MEMBERSHIPS' | translate }}
     </button>
-    <button type="button" class="inline-flex min-h-9 items-center border-b-2 px-2 text-[11px] font-medium"
+    <button id="organization-org-screen-tab-branch-access" type="button" class="inline-flex min-h-9 items-center border-b-2 px-2 text-[11px] font-medium max-sm:min-h-10 max-sm:min-w-10 max-sm:justify-center"
       [class.border-accent]="tab() === 'branch-access'" [class.text-ink]="tab() === 'branch-access'"
       [class.border-transparent]="tab() !== 'branch-access'" [class.text-muted]="tab() !== 'branch-access'"
       (click)="selectTab('branch-access')">

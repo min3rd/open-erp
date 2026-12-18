@@ -1,5 +1,5 @@
 import { Directive, TemplateRef, ViewContainerRef, effect, inject, input } from '@angular/core';
-import { PLUGIN_PERMISSION_CHECKER } from '../plugin-host/plugin-host.tokens';
+import { MODULE_PERMISSION_CHECKER } from '../module-host/module-host.tokens';
 
 /**
  * Structural directive: renders its content only when the user holds the
@@ -12,7 +12,7 @@ import { PLUGIN_PERMISSION_CHECKER } from '../plugin-host/plugin-host.tokens';
 export class RequirePermissionDirective {
   private templateRef = inject(TemplateRef<unknown>);
   private viewContainer = inject(ViewContainerRef);
-  private checker = inject(PLUGIN_PERMISSION_CHECKER);
+  private checker = inject(MODULE_PERMISSION_CHECKER);
 
   readonly appRequirePermission = input.required<string>();
 

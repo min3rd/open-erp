@@ -12,7 +12,7 @@ Hệ thống quy tắc đã được phân rã thành các file chuyên biệt t
 | [agent_collaboration.md](agent_collaboration.md) | **Điều phối & mọi vai trò** | Owner/write scope, dependency, baseline, handoff và tích hợp song song. |
 | [documentation_standards.md](documentation_standards.md) | **Agent & dev con người** | Thứ tự đọc, namespace ID, version, aliases legacy, metadata và cách viết. |
 | [agent_ba.md](agent_ba.md) | **BA Agent** | Ghi chép yêu cầu thô (01), Phân tích User Story (02), Benchmarks Odoo/ERPNext (03), Chốt Confirmation Gate (04). |
-| [agent_architect.md](agent_architect.md) | **Solution Architect** | Nghiên cứu giải pháp (05), Thiết kế chi tiết DB/API/UI (06), Core minimal invariant, Tenant data isolation, Plugin architecture. |
+| [agent_architect.md](agent_architect.md) | **Solution Architect** | Nghiên cứu giải pháp (05), Thiết kế chi tiết DB/API/UI (06), Core minimal invariant, Tenant data isolation/RLS, Modular Monolith: Core vs Business Modules, Module Registry. |
 | [agent_developer.md](agent_developer.md) | **Developer Agent** | Lập trình Quarkus Java & Angular 22 / Ionic 8 (07), No H2 policy, Config-driven URL, Type-safe Enums, Zero .spec.ts frontend. |
 | [agent_qa.md](agent_qa.md) | **QA/QC Agent** | Lập Test Plan (08), một TR canonical duy nhất cập nhật theo version, test theo luồng với ảnh nhúng, Test Backend trên PostgreSQL/Redis thật, Browser Manual Testing, Bug report. |
 | [agent_pm.md](agent_pm.md) | **PM Agent** | Khởi tạo Sprint (00), Quản lý Task Board, Kiểm tra DoD Gate, Nghiệm thu đóng Sprint (09). |
@@ -45,14 +45,17 @@ Mỗi Sprint được đóng gói trọn gói trong `docs/sprints/sprint_XX_<tê
 ---
 
 ## 4. Danh Mục Các Điều Nghiêm Cấm Tuyệt Đối (Immutable Prohibitions)
+
+> **Ghi chú hiệu lực (2026-12-17):** các điều khoản kiến trúc cập nhật theo ADR-S22-001 1.0 + chỉ thị người dùng 2026-12-17 — Modular Monolith SME (một backend artifact, một web dist, một PostgreSQL schema `public` + RLS, một Redis, 4 container mặc định). Các bất biến nền tảng giữ nguyên.
+
 1. Nhảy cóc trực tiếp sang bước Lập trình khi chưa có xác nhận từ khách hàng và tài liệu thiết kế chi tiết trong thư mục `docs/`.
 2. Đóng Sprint hoặc bàn giao release khi vẫn còn tồn đọng task/bug ở mức `Critical` hoặc `High`.
-3. Đưa nghiệp vụ chuyên biệt vào Core hoặc truy vấn dữ liệu tenant thiếu context `tenant_id` đã xác thực; auth/platform toàn cục phải theo scope/phân quyền trong thiết kế, không làm lối bỏ tenant isolation.
-4. Cài đặt/Nâng cấp/Gỡ bỏ Plugin làm phá vỡ cấu trúc CSDL hoặc làm mất dữ liệu của Tenant mà không qua Migration/Backup an toàn.
+3. Đưa nghiệp vụ chuyên biệt vào Core hoặc truy vấn dữ liệu tenant thiếu context `tenant_id` đã xác thực; auth/platform toàn cục phải theo scope/phân quyền trong thiết kế, không làm lối bỏ tenant isolation/RLS.
+4. Cập nhật schema/module hoặc bật/tắt module làm phá vỡ cấu trúc CSDL hoặc làm mất dữ liệu của Tenant mà không qua Flyway Migration/Backup an toàn; tắt module phải giữ dữ liệu.
 5. Viết UI component ad-hoc rải rác bên ngoài thư viện giao diện dùng chung hoặc tự ý cài đặt thư viện UI bên thứ 3.
-6. Khai báo Entity CSDL trong Plugin mà không đăng ký vào Entity Registry chung của hệ thống.
+6. Khai báo Entity CSDL trong module mà không đăng ký vào Entity Registry chung của hệ thống (`@RegisterEntity`, `module_key`).
 7. Bàn giao tính năng hoặc đóng Sprint mà thiếu tài liệu hướng dẫn sử dụng (kèm hình ảnh minh họa) hoặc thiếu tài liệu triển khai liên quan.
-8. Tự ý khởi chạy toàn bộ các dịch vụ phụ trợ nặng (Kafka, MongoDB, Read-Replica, MinIO) làm cạn kiệt tài nguyên máy dev khi chỉ thực hiện các tác vụ phát triển cơ bản.
+8. Bắt buộc Kafka/MongoDB/Read-Replica/MinIO/PgBouncer/ClamAV/Vault/registry hoặc plugin container cho luồng mặc định; dịch vụ nặng chỉ chạy qua profile tùy chọn khi thật cần.
 9. Viết unit test cho Frontend (Angular/Ionic) làm lãng phí thời gian hoặc tự ý thêm thư viện kiểm thử frontend.
 10. Lạm dụng pop-up Modal để hiển thị chi tiết hoặc biểu mẫu nhập liệu khi có thể sử dụng Drawer trượt, chia màn hình (Split-View) hoặc Router con.
 11. Thiết kế hoặc trả về API response chứa message văn bản cứng đại diện cho kết quả nghiệp vụ mà không có mã định danh `code` chuẩn hóa cho Frontend đa ngôn ngữ.

@@ -5,10 +5,10 @@ import { ThemeSwitcherComponent } from '../theme-switcher/theme-switcher.compone
 import { TenantSwitcherComponent, TenantSwitcherItem } from '../tenant-switcher/tenant-switcher.component';
 import { IconComponent } from '../icon/icon.component';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { PluginContext, PluginRouteChangePayload } from '../../plugin-host/plugin-host.model';
-import { pluginRouteHref } from '../../plugin-host/plugin-route';
-import { PluginSlotComponent } from '../../plugin-host/plugin-slot/plugin-slot.component';
-import { PluginHostService } from '../../plugin-host/plugin-host.service';
+import { ModuleContext, ModuleRouteChangePayload } from '../../module-host/module-host.model';
+import { moduleRouteHref } from '../../module-host/module-route';
+import { ModuleSlotComponent } from '../../module-host/module-slot/module-slot.component';
+import { ModuleHostService } from '../../module-host/module-host.service';
 
 /**
  * Account menu: the user name is the only topbar control, and theme/language
@@ -18,12 +18,12 @@ import { PluginHostService } from '../../plugin-host/plugin-host.service';
 @Component({
   selector: 'app-user-menu',
   standalone: true,
-  imports: [RouterLink, LanguageSwitcherComponent, ThemeSwitcherComponent, TenantSwitcherComponent, IconComponent, TranslatePipe, PluginSlotComponent],
+  imports: [RouterLink, LanguageSwitcherComponent, ThemeSwitcherComponent, TenantSwitcherComponent, IconComponent, TranslatePipe, ModuleSlotComponent],
   templateUrl: './user-menu.component.html'
 })
 export class UserMenuComponent implements OnInit {
   private host = inject(ElementRef<HTMLElement>);
-  private pluginHost = inject(PluginHostService);
+  private moduleHost = inject(ModuleHostService);
 
   /** Stable id forwarded to the account-menu trigger. */
   buttonId = input<string>('');
@@ -36,20 +36,20 @@ export class UserMenuComponent implements OnInit {
   platformPath = input<string | null>(null);
   tenants = input<TenantSwitcherItem[]>([]);
   currentTenantId = input<string | null>(null);
-  pluginContext = input<PluginContext | null>(null);
+  moduleContext = input<ModuleContext | null>(null);
 
   openAccount = output<void>();
   logout = output<void>();
   switchTenant = output<string>();
-  pluginNavigate = output<string>();
+  moduleNavigate = output<string>();
 
   readonly open = signal(false);
   readonly displayName = computed(() => this.userName() || this.userEmail());
   readonly initial = computed(() => (this.displayName() || 'U').charAt(0).toUpperCase());
 
   ngOnInit(): void {
-    if (!this.pluginHost.manifest()) {
-      void this.pluginHost.loadManifest();
+    if (!this.moduleHost.manifest()) {
+      void this.moduleHost.loadManifest();
     }
   }
 
@@ -79,13 +79,13 @@ export class UserMenuComponent implements OnInit {
     this.switchTenant.emit(tenantId);
   }
 
-  onPluginNavigate(path: string): void {
+  onModuleNavigate(path: string): void {
     this.open.set(false);
-    this.pluginNavigate.emit(path);
+    this.moduleNavigate.emit(path);
   }
 
-  onPluginRouteChange(payload: PluginRouteChangePayload): void {
-    this.onPluginNavigate(pluginRouteHref(payload));
+  onModuleRouteChange(payload: ModuleRouteChangePayload): void {
+    this.onModuleNavigate(moduleRouteHref(payload));
   }
 
   onLogout(): void {

@@ -37,7 +37,7 @@ export class MobileNavDrawerComponent {
   tenantName = input<string>('');
   tenants = input<TenantSwitcherItem[]>([]);
   currentTenantId = input<string | null>(null);
-  /** Plugin-provided mobile screens; host filters by platform/permission. */
+  /** Module-provided mobile screens; host filters by platform/permission. */
   apps = input<Array<{ route: string; titleKey: string }>>([]);
   role = input<string>('MEMBER');
   userName = input<string>('');
@@ -50,7 +50,7 @@ export class MobileNavDrawerComponent {
   canManageRoles = input<boolean>(false);
   canManageOrganization = input<boolean>(false);
   canViewSampleRecords = input<boolean>(false);
-  canViewPlugins = input<boolean>(false);
+  canViewModules = input<boolean>(false);
   canBrowseCatalog = input<boolean>(false);
   isPlatformAdmin = input<boolean>(false);
 
@@ -71,7 +71,7 @@ export class MobileNavDrawerComponent {
       this.canManageRoles() ||
       this.canManageOrganization() ||
       this.canViewSampleRecords() ||
-      this.canViewPlugins() ||
+      this.canViewModules() ||
       this.canBrowseCatalog()
   );
 
@@ -84,6 +84,15 @@ export class MobileNavDrawerComponent {
 
   onNavigate() {
     this.close.emit();
+  }
+
+  /** Stable kebab-case id for a module-provided mobile navigation link. */
+  appNavId(route: string): string {
+    const slug = (route || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return `core-mobile-nav-app-${slug || 'item'}`;
   }
 
   onLogout() {

@@ -34,6 +34,8 @@
   "PLUGIN_FORM_FILL_THANKS": "Thank you for your response!",
   "PLUGIN_FORM_FILL_REFERENCE": "Reference",
   "PLUGIN_FORM_FILL_UNAVAILABLE": "This form is unavailable.",
+  "FORM_NOT_PUBLISHED": "This form is not published or is unavailable.",
+  "FORM_NOT_FOUND": "Form was not found.",
   "PLUGIN_FORM_FILL_SUBMIT": "Submit",
   "PLUGIN_FORM_FILL_SUBMIT_FAILED": "Could not submit your response.",
   "PLUGIN_FORM_FILL_AGAIN": "Submit another response",

@@ -5,7 +5,7 @@ import { map, of } from 'rxjs';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
-import { PLUGIN_PERMISSION_CHECKER, UI_PREFERENCES_API, ThemeId, loadingInterceptor, toUiPreferences, API_BASE_URL } from '@shared';
+import { MODULE_PERMISSION_CHECKER, UI_PREFERENCES_API, ThemeId, loadingInterceptor, toUiPreferences, API_BASE_URL } from '@shared';
 import { AuthService } from './core/services/auth.service';
 import { UiPreferencesService, UserUiPreferencesUpdate } from './core/services/ui-preferences.service';
 import { environment } from '../environments/environment';
@@ -20,7 +20,7 @@ export const appConfig: ApplicationConfig = {
       useValue: environment.apiBaseUrl
     },
     {
-      provide: PLUGIN_PERMISSION_CHECKER,
+      provide: MODULE_PERMISSION_CHECKER,
       useFactory: () => {
         const auth = inject(AuthService);
         return (permission?: string) =>

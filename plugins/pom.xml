@@ -73,15 +73,15 @@
             </plugins>
         </pluginManagement>
         <!--
-          Sprint 20 / FEAT-68 (TASK-590, TASK-592, D-02): every plugin publishes
-          a library JAR (classifier `lib`) for the on-premise distribution. The
-          SaaS Quarkus application JAR is unchanged. The library JAR must never
-          leak global configuration: root application.properties,
-          META-INF/microprofile-config.properties and the shared UI resource
-          tree are excluded. Plugin defaults live under
-          META-INF/openerp/plugin-config/<pluginKey>.properties with a
-          plugin-namespaced key allowlist; scripts/onprem/check-plugin-jar.mjs
-          fails the on-prem bundle build when this contract is broken.
+          Sprint 22 / ADR-S22-002 (modular monolith): each module in plugins/
+          publishes a library JAR (classifier `lib`) consumed by the single
+          backend Quarkus fast-jar (src/backend). The library JAR must never
+          leak global configuration or legacy static UI assets:
+          application.properties, META-INF/microprofile-config.properties and
+          META-INF/resources/** are excluded. Runtime configuration lives only
+          in src/backend/src/main/resources/application.properties; UI bundles
+          are built to src/frontend/web/dist/modules/<key> by
+          scripts/build-web-sme.mjs.
         -->
         <plugins>
             <plugin>

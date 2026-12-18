@@ -18,9 +18,8 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "inventory_audit_logs")
 @RegisterEntity(
     entityName = "InventoryAuditLog",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "inventory_audit_logs",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.InventoryAuditLogRepository",
     fields = {"tenantId", "entityType", "entityId", "action", "beforeData", "afterData", "reason", "actorId", "createdAt"}
 )

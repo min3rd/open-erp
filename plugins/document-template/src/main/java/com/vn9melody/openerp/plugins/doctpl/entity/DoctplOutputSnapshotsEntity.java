@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_output_snapshots")
 @RegisterEntity(
     entityName = "DoctplOutputSnapshots",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_output_snapshots",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplOutputSnapshotsRepository",
     fields = {"id", "tenantId", "branchId", "sourcePluginKey", "sourceEntityType", "sourceRecordId", "sourceDocCode", "sourceStatus", "sourceFingerprintSha256", "templateId", "templateVersionId", "templateVersionNumber", "formId", "formVersion", "runtimeParamsData", "outputFormat", "actionMode", "watermarkApplied", "copyNumber", "isOfficialOriginal", "pageCount", "fileSizeBytes", "sha256Hash", "storageKey", "qrVerifyTokenHash", "reprintOverrideId", "executionPlanHash", "provenanceManifest", "createdBy", "createdAt"},
     publicFields = {"id", "tenantId", "branchId", "sourcePluginKey", "sourceEntityType", "sourceRecordId"}

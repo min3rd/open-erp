@@ -29,9 +29,8 @@ import java.util.UUID;
 @DynamicUpdate
 @RegisterEntity(
     entityName = "CrossPluginWriteInbox",
-    pluginId = "employee",
+    moduleKey = "employee",
     table = "plg_employee_cross_plugin_inbox",
-    schemaPattern = "^tenant_[0-9a-f]{8}_employee$",
     repositorySignature = "com.vn9melody.openerp.plugins.employee.repository.EmployeeRepository",
     fields = {"tenant_id", "event_id", "idempotency_key", "target_entity", "aggregate_id", "applied_at"},
     publicFields = {"tenant_id", "event_id", "idempotency_key", "target_entity", "aggregate_id", "applied_at"}

@@ -12,6 +12,8 @@ export interface SectionNavItem {
   labelKey: string;
   /** Feather icon id; shown by every variant that has room for it. */
   icon?: IconNameValue;
+  /** Stable element id for the link; the label span derives `<itemId>-label`. */
+  itemId?: string;
   /** Second level — an expandable group in the rail, a dropdown in `bar`. */
   children?: ReadonlyArray<SectionNavItem>;
 }

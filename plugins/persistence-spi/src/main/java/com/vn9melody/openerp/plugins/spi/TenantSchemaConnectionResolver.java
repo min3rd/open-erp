@@ -7,20 +7,20 @@ import java.util.Objects;
 import org.hibernate.engine.jdbc.connections.spi.ConnectionProvider;
 
 /**
- * Returns the {@link TenantSchemaConnectionProvider} for a plugin persistence
- * unit. One instance is bound per {@code pu-<plugin>} by a thin CDI adapter;
- * the plugin key is configured once and cannot be overridden by a request.
+ * Returns the {@link TenantSchemaConnectionProvider} for a module persistence
+ * unit. One instance is bound per {@code pu-<module>} by a thin CDI adapter;
+ * the module key is configured once and cannot be overridden by a request.
  */
 public class TenantSchemaConnectionResolver implements TenantConnectionResolver {
 
-    private final String pluginKey;
+    private final String moduleKey;
     private final TenantSchemaResolver schemaResolver;
     private final AgroalDataSource dataSource;
     private final TransactionManager transactionManager;
 
-    public TenantSchemaConnectionResolver(String pluginKey, TenantSchemaResolver schemaResolver,
+    public TenantSchemaConnectionResolver(String moduleKey, TenantSchemaResolver schemaResolver,
                                           AgroalDataSource dataSource, TransactionManager transactionManager) {
-        this.pluginKey = Objects.requireNonNull(pluginKey, "pluginKey is required");
+        this.moduleKey = Objects.requireNonNull(moduleKey, "moduleKey is required");
         this.schemaResolver = Objects.requireNonNull(schemaResolver, "schemaResolver is required");
         this.dataSource = Objects.requireNonNull(dataSource, "dataSource is required");
         this.transactionManager = Objects.requireNonNull(transactionManager, "transactionManager is required");
@@ -29,6 +29,6 @@ public class TenantSchemaConnectionResolver implements TenantConnectionResolver 
     @Override
     public ConnectionProvider resolve(String tenantIdentifier) {
         return new TenantSchemaConnectionProvider(
-            pluginKey, tenantIdentifier, schemaResolver, dataSource, transactionManager);
+            moduleKey, tenantIdentifier, schemaResolver, dataSource, transactionManager);
     }
 }

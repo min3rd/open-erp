@@ -17,7 +17,7 @@ import com.vn9melody.openerp.modules.iam.model.UserCredential;
 import com.vn9melody.openerp.modules.iam.model.UserProfile;
 import com.vn9melody.openerp.modules.iam.model.UserTenant;
 import com.vn9melody.openerp.modules.iam.model.UserTenantId;
-import com.vn9melody.openerp.modules.plugin.service.PluginProvisioningService;
+import com.vn9melody.openerp.core.module.TenantModuleService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -58,7 +58,7 @@ public class TenantOnboardingService {
     RoleDataPolicyProvisioningService roleDataPolicyProvisioningService;
 
     @Inject
-    PluginProvisioningService pluginProvisioningService;
+    TenantModuleService tenantModuleService;
 
     @Transactional
     public BusinessRegisterResponse createBusinessTenant(BusinessRegisterRequest req) {
@@ -135,7 +135,7 @@ public class TenantOnboardingService {
             @Override
             public void afterCompletion(int status) {
                 if (status == Status.STATUS_COMMITTED) {
-                    pluginProvisioningService.provisionDefaults(tenant.id);
+                    tenantModuleService.enableDefaults(tenant.id);
                 }
             }
         });

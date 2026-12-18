@@ -15,9 +15,8 @@ import java.util.UUID;
 @Table(name = "plg_attendance_holidays")
 @RegisterEntity(
     entityName = "AttendanceHolidays",
-    pluginId = "attendance",
+    moduleKey = "attendance",
     table = "plg_attendance_holidays",
-    schemaPattern = "^tenant_[0-9a-f]{8}_attendance$",
     repositorySignature = "com.vn9melody.openerp.plugins.attendance.repository.AttendanceHolidaysRepository",
     fields = {"id", "tenantId", "name", "holidayDate", "recurringAnnual", "createdAt", "updatedAt"},
     publicFields = {"id", "tenantId", "name", "holidayDate", "recurringAnnual", "createdAt"}

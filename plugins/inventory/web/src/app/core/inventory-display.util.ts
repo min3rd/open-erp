@@ -12,15 +12,22 @@ export function formatQty(value: unknown): string {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format(n);
 }
 
-export function formatDate(value: unknown): string {
-  if (!value) {
+/**
+ * DES-UI 0.6 §14.3.2 — one deterministic format for BOTH vi and en:
+ * `dd/MM/yyyy HH:mm` (24h). No Intl default (which produced ISO/AM-PM variants),
+ * no raw ISO fallback: invalid or empty input renders an empty cell.
+ */
+export function formatDate(value: unknown, _lang?: string): string {
+  if (value === null || value === undefined || value === '') {
     return '';
   }
   const date = new Date(String(value));
   if (Number.isNaN(date.getTime())) {
-    return String(value);
+    return '';
   }
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' }).format(date);
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} `
+    + `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 export function enumKey(prefix: string, value: unknown): string {

@@ -46,7 +46,7 @@ import org.hibernate.annotations.ParamDef;
     condition = "tenant_id = :tenantId and (created_by in (:ownerIds) or assignee_id in (:ownerIds))")
 @RegisterEntity(
     entityName = "CoreSampleRecord",
-    pluginId = "core",
+    moduleKey = "core",
     table = "core_sample_records",
     publicFields = {"id", "tenant_id", "branch_id", "department_id", "created_by", "assignee_id", "title", "amount", "status", "created_at"},
     relations = {"tenants", "users"}

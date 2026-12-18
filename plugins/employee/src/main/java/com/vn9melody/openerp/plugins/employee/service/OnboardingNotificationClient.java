@@ -1,44 +1,41 @@
 package com.vn9melody.openerp.plugins.employee.service;
 
-import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.NotificationCommandServiceGrpc;
-import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.NotifyLevel;
-import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.OnboardingNotifyRequest;
-import com.vn9melody.openerp.plugin.sdk.crossplugin.v1.OnboardingNotifyResult;
-import io.grpc.stub.MetadataUtils;
+import com.vn9melody.openerp.plugin.sdk.port.OnboardingNotificationPort;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import java.time.Instant;
 
-/** Onboarding notification via canonical gRPC (ADR-S21-004 X10), not REST. */
+/**
+ * Onboarding notification via the in-process notification port
+ * (Sprint 22 / ADR-S22-002 §2.5.1 X9). Replaces the former
+ * {@code NotificationCommandService.NotifyOnboarding} gRPC client.
+ */
 @ApplicationScoped
 public class OnboardingNotificationClient {
 
     @Inject
-    EmployeeGrpcSupport transport;
+    Instance<OnboardingNotificationPort> notifications;
 
     public record Result(boolean notified, String reason) {
     }
 
     public Result notify(String email, String inviteLink, Instant expiresAt) {
-        OnboardingNotifyResult result = transport.call(
-                channel -> NotificationCommandServiceGrpc.newBlockingStub(channel)
-                        .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(
-                                transport.metadata()))
-                        .withDeadlineAfter(Math.max(1, transport.deadlineSeconds),
-                                java.util.concurrent.TimeUnit.SECONDS),
-                stub -> stub.notifyOnboarding(OnboardingNotifyRequest.newBuilder()
-                        .setRecipientEmail(email == null ? "" : email)
-                        .setInviteLink(inviteLink == null ? "" : inviteLink)
-                        .setTitle("onboarding.invite.title")
-                        .setBody("onboarding.invite.body")
-                        .setExpiresAt(expiresAt == null ? "" : expiresAt.toString())
-                        .setLevel(NotifyLevel.INFO)
-                        .build()));
-        if (result == null) {
+        if (notifications == null || notifications.isUnsatisfied()) {
             return new Result(false, "NOTIFICATION_UNAVAILABLE");
         }
-        return new Result(result.getNotified(),
-                result.getReason() == null || result.getReason().isBlank()
-                        ? null : result.getReason());
+        try {
+            OnboardingNotificationPort.Outcome outcome = notifications.get().notifyOnboarding(
+                    email, "onboarding.invite.title", "onboarding.invite.body",
+                    inviteLink, expiresAt == null ? null : expiresAt.toString());
+            if (outcome == null) {
+                return new Result(false, "NOTIFICATION_UNAVAILABLE");
+            }
+            String reason = outcome.reason() == null || outcome.reason().isBlank()
+                    ? null : outcome.reason();
+            return new Result(outcome.notified(), reason);
+        } catch (RuntimeException e) {
+            return new Result(false, "NOTIFICATION_UNAVAILABLE");
+        }
     }
 }

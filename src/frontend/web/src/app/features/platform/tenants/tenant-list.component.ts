@@ -329,11 +329,11 @@ export class TenantListComponent implements OnInit {
       return;
     }
     this.successText.set('');
-    this.updateState({ mode: 'quota', id: tenant.tenant_id });
+    void this.listState.set({ mode: 'quota', id: tenant.tenant_id }, undefined, {});
   }
 
   closeQuota() {
-    this.updateState({ mode: 'list', id: null });
+    void this.listState.set({ mode: 'list', id: null }, undefined, {});
   }
 
   onQuotaSaved(code: string) {

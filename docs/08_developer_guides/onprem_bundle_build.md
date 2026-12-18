@@ -1,5 +1,7 @@
 # Developer Guide — Build Bundle On-Premise
 
+> **SUPERSEDED (2026-12-17) — Lịch sử, không còn hiệu lực cho phát triển mới.** Theo [ADR-S22-001](../sprints/sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) 1.0 + chỉ thị người dùng 2026-12-17, hạ tầng SME dùng **một backend artifact duy nhất** (`src/backend` fast-jar chứa Core + 10 module in-process), **một web dist** (`scripts/build-web-sme.mjs`), 4 container mặc định (`npm run sme:up`/`make up`) và `deployments/docker/Dockerfile.backend` + `Dockerfile.web` (context repo root); không còn `deployments/onprem/backend-bundle`, `web-bundle`, `scripts/onprem/*`, `plugin.json`/`*-lib.jar` riêng hay plugin migration runtime. Xem [create_new_module_guide.md](create_new_module_guide.md), [local_setup_guide.md](../07_deployment_guides/local_setup_guide.md), [onpremise_deployment_guide.md](../07_deployment_guides/onpremise_deployment_guide.md), [DES-ARCH-S22-001](../sprints/sprint_22_modular_monolith/06_designs/architecture/01_DES-ARCH-S22-001_modular_monolith_runtime.md). Nội dung dưới đây giữ nguyên làm lịch sử Sprint 20. **Lưu ý bảo mật/distribution guard** (không mang `*.pem`, literal secret dev, base glibc cho Argon2) vẫn nên tham khảo khi viết Dockerfile mới.
+
 | Trường | Giá trị |
 | :--- | :--- |
 | Phạm vi | Sprint 20 / TASK-590, TASK-591, TASK-592, TASK-595 |

@@ -20,9 +20,8 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "catalog_types")
 @RegisterEntity(
     entityName = "CatalogType",
-    pluginId = "catalog",
+    moduleKey = "catalog",
     table = "catalog_types",
-    schemaPattern = "^tenant_[0-9a-f]{8}_catalog$",
     repositorySignature = "com.vn9melody.openerp.plugins.catalog.repository.CatalogTypeRepository",
     fields = {"id", "tenantId", "systemTypeId", "code", "nameKey", "descriptionKey", "hierarchyMode", "allowedRelations", "allowedParentTypes", "maxDepth", "minParents", "allowFreeText", "versioned", "effectiveDated", "attributesSchema", "status", "createdAt", "updatedAt"}
 )

@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_template_diffs")
 @RegisterEntity(
     entityName = "DoctplTemplateDiffs",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_template_diffs",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplTemplateDiffsRepository",
     fields = {"id", "tenantId", "templateId", "fromVersionId", "toVersionId", "changedFields", "beforeJson", "afterJson", "beforeBlobSha256", "afterBlobSha256", "actorId", "createdAt"},
     publicFields = {"id", "tenantId", "templateId", "fromVersionId", "toVersionId", "changedFields"}

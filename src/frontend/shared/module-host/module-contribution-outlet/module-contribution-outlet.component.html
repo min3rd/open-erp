@@ -1,0 +1,26 @@
+@if (canRender()) {
+  @if (!errorCode()) {
+    @switch (renderMode()) {
+      @case (renderModes.WEB_COMPONENT) {
+        <app-module-web-component-loader
+          [entry]="contribution().entry"
+          [moduleKey]="contribution().module_key"
+          [tagName]="contribution().tag_name || ''"
+          [context]="context()"
+          [isolation]="contribution().isolation || 'light'"
+          [hostId]="contributionHostId()"
+          (failed)="onFailed($event)"
+          (routeChange)="routeChange.emit($event)"
+          (navigate)="navigate.emit($event)"
+          (notify)="notify.emit($event)"
+        />
+      }
+    }
+  }
+
+  @if (errorCode()) {
+    <span class="inline-flex items-center gap-1 text-[11px] text-muted">
+      {{ (errorCode() || 'MODULE_CONTRIBUTION_ERROR') | translate }}
+    </span>
+  }
+}

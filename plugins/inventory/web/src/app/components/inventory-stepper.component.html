@@ -1,0 +1,42 @@
+<nav
+  [id]="hostId()"
+  class="flex shrink-0 items-center gap-1 border-b border-default bg-surface px-2 py-1 text-xs"
+  [attr.aria-label]="'inventory.step.label' | translate"
+>
+  @for (item of steps(); track item.n) {
+    <button
+      [id]="stepId(item.n)"
+      type="button"
+      [class]="stepClasses(item.n)"
+      [attr.aria-current]="item.n === step() ? 'step' : null"
+      [attr.title]="item.labelKey | translate"
+      (click)="stepChange.emit(item.n)"
+    >
+      <span class="font-mono font-semibold tabular-nums">{{ item.n }}</span>
+      <span>{{ item.labelKey | translate }}</span>
+    </button>
+  }
+  <span class="flex-1"></span>
+  <app-sharp-button
+    [buttonId]="prevId()"
+    size="sm"
+    shape="sharp"
+    variant="outline"
+    [disabled]="!canGoPrev()"
+    [attr.title]="'COMMON_BACK' | translate"
+    (clicked)="stepChange.emit(step() - 1)"
+  >
+    <span class="sr-only">{{ 'COMMON_BACK' | translate }}</span>
+  </app-sharp-button>
+  <app-sharp-button
+    [buttonId]="nextId()"
+    size="sm"
+    shape="sharp"
+    variant="outline"
+    [disabled]="!canGoNext()"
+    [attr.title]="'COMMON_NEXT_PAGE' | translate"
+    (clicked)="stepChange.emit(step() + 1)"
+  >
+    <span class="sr-only">{{ 'COMMON_NEXT_PAGE' | translate }}</span>
+  </app-sharp-button>
+</nav>

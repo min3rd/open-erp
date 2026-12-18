@@ -64,17 +64,22 @@ export class ContextMenuComponent {
       if (!el) {
         return;
       }
-      const rect = el.getBoundingClientRect();
-      let x = menu.x;
-      let y = menu.y;
-      if (x + rect.width > window.innerWidth - VIEWPORT_MARGIN) {
-        x = Math.max(VIEWPORT_MARGIN, menu.x - rect.width);
+      if (menu.sheet) {
+        el.style.left = '';
+        el.style.top = '';
+      } else {
+        const rect = el.getBoundingClientRect();
+        let x = menu.x;
+        let y = menu.y;
+        if (x + rect.width > window.innerWidth - VIEWPORT_MARGIN) {
+          x = Math.max(VIEWPORT_MARGIN, menu.x - rect.width);
+        }
+        if (y + rect.height > window.innerHeight - VIEWPORT_MARGIN) {
+          y = Math.max(VIEWPORT_MARGIN, menu.y - rect.height);
+        }
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
       }
-      if (y + rect.height > window.innerHeight - VIEWPORT_MARGIN) {
-        y = Math.max(VIEWPORT_MARGIN, menu.y - rect.height);
-      }
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
 
       if (menu !== this.lastMenu) {
         this.lastMenu = menu;
@@ -145,8 +150,16 @@ export class ContextMenuComponent {
     }
   }
 
+  /** Mobile renders a bottom sheet; desktop keeps the anchored popover. */
+  panelClasses(sheet: boolean): string {
+    const base = 'op-pop fixed z-[90] bg-surface-raised shadow-panel';
+    return sheet
+      ? `${base} inset-x-0 bottom-0 max-h-[70vh] w-full overflow-y-auto rounded-t-container border-t border-default pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))]`
+      : `${base} min-w-[160px] max-w-[280px] rounded-container border border-default py-1`;
+  }
+
   itemClasses(item: ContextMenuItem): string {
-    const base = 'flex w-full items-start gap-2 rounded-control px-2 py-1 text-start text-xs transition-colors';
+    const base = 'flex min-h-10 sm:min-h-0 w-full items-start gap-2 rounded-control px-2 py-1 text-start text-xs transition-colors';
     if (item.disabled) {
       return `${base} cursor-not-allowed text-muted opacity-60`;
     }

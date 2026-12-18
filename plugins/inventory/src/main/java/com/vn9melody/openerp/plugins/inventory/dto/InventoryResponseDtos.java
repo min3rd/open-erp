@@ -167,7 +167,12 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.LOT_ID) UUID lotId,
         @JsonProperty(Json.BIN_ID) UUID binId,
         @JsonProperty(Json.EXPIRY_DATE) LocalDate expiryDate,
-        @JsonProperty(Json.SUGGESTED_QTY) BigDecimal suggestedQty) {}
+        @JsonProperty(Json.SUGGESTED_QTY) BigDecimal suggestedQty,
+        // DES-UI 0.6 §14.3.1 #3 additive: display fields instead of raw UUIDs.
+        @JsonProperty(Json.SKU_CODE) String skuCode,
+        @JsonProperty(Json.SKU_NAME) String skuName,
+        @JsonProperty(Json.LOT_NO) String lotNo,
+        @JsonProperty(Json.BIN_CODE) String binCode) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record VoucherDto(
@@ -186,7 +191,10 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.FROM_WAREHOUSE_CODE) String fromWarehouseCode,
         @JsonProperty(Json.TO_WAREHOUSE_CODE) String toWarehouseCode,
         @JsonProperty(Json.IN_TRANSIT_QTY) BigDecimal inTransitQty,
-        @JsonProperty(Json.DIRECTION) String direction) {}
+        @JsonProperty(Json.DIRECTION) String direction,
+        // DES-UI 0.6 §14.2 additive: warehouse display names (never render a UUID as a name).
+        @JsonProperty(Json.TO_WAREHOUSE_NAME) String toWarehouseName,
+        @JsonProperty(Json.FROM_WAREHOUSE_NAME) String fromWarehouseName) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record VoucherLineDto(
@@ -215,7 +223,9 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.STATUS) InventoryStocktakeStatus status,
         @JsonProperty(Json.BLIND_COUNT) boolean blindCount,
         @JsonProperty(Json.SNAPSHOT_AT_NAME) Instant snapshotAt,
-        @JsonProperty(Json.WAREHOUSE_NAME) String warehouseName) {}
+        @JsonProperty(Json.WAREHOUSE_NAME) String warehouseName,
+        // DES-UI 0.6 §14.2 additive: session DTO had a name but no human-readable code.
+        @JsonProperty(Json.WAREHOUSE_CODE) String warehouseCode) {}
 
     /** Blind-count payload has NO system_qty / variance keys at all (AC-11). */
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -254,7 +264,10 @@ public final class InventoryResponseDtos {
         @JsonProperty(Json.CLOSED_BY) UUID closedBy,
         @JsonProperty(Json.STATUS) InventoryPeriodStatus status,
         @JsonProperty(Json.UNLOCKED_AT) Instant unlockedAt,
-        @JsonProperty(Json.UNLOCK_APPROVER_ID) UUID unlockApproverId) {}
+        @JsonProperty(Json.UNLOCK_APPROVER_ID) UUID unlockApproverId,
+        // DES-UI 0.6 §14.3.1 #6 additive: display name (null when no user-directory source;
+        // frontend falls back to an i18n label, never renders the UUID).
+        @JsonProperty(Json.UNLOCK_APPROVER_NAME) String unlockApproverName) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ConfigDto(

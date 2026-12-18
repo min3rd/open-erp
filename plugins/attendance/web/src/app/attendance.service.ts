@@ -30,15 +30,30 @@ export class AttendanceService {
   private api = inject(ApiService);
   private http = inject(HttpClient);
   private staticBase = inject(API_BASE_URL);
+  /** API origin supplied by the host when the module runs cross-origin (mobile). */
   private runtimeOrigin = signal('');
+  private publicSurfaceToken = signal('');
 
   setRuntimeOrigin(origin: string): void {
     this.runtimeOrigin.set((origin ?? '').replace(/\/$/, ''));
   }
 
+  /** Short-lived public surface Bearer token for anonymous kiosk requests. */
+  setPublicToken(token: string): void {
+    this.publicSurfaceToken.set(token ?? '');
+  }
+
+  private apiBase(): string {
+    return (this.staticBase || this.runtimeOrigin() || '').replace(/\/$/, '');
+  }
+
   private url(path: string): string {
-    const prefix = this.staticBase || (this.runtimeOrigin() + '/api/v1/plugins/runtime/attendance');
-    return `${prefix}${path}`;
+    return `${this.apiBase()}${path}`;
+  }
+
+  private kioskHeaders(): HttpHeaders {
+    const token = this.publicSurfaceToken();
+    return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders();
   }
 
   // Check-in / Punch
@@ -65,22 +80,25 @@ export class AttendanceService {
   }
 
   kioskAuthenticate(deviceCode: string, token: string, employeeCode: string, pin: string): Observable<ApiResponse<any>> {
-    return this.api.post<any>(
+    return this.http.post<ApiResponse<any>>(
       this.url(`/api/v1/attendance/kiosks/${encodeURIComponent(deviceCode)}/authenticate?token=${encodeURIComponent(token)}`),
       { employee_code: employeeCode, pin },
+      { headers: this.kioskHeaders() },
     );
   }
 
   kioskPunch(deviceCode: string, token: string, sessionToken: string, employeeCode: string, eventType: PunchType): Observable<ApiResponse<PunchResponse>> {
-    return this.api.post<PunchResponse>(
+    return this.http.post<ApiResponse<PunchResponse>>(
       this.url(`/api/v1/attendance/kiosks/${encodeURIComponent(deviceCode)}/punch?token=${encodeURIComponent(token)}&session=${encodeURIComponent(sessionToken)}`),
       { employee_code: employeeCode, event_type: eventType },
+      { headers: this.kioskHeaders() },
     );
   }
 
   kioskEmployees(deviceCode: string, token: string): Observable<ApiResponse<ListData<KioskEmployee>>> {
-    return this.api.get<ListData<KioskEmployee>>(
+    return this.http.get<ApiResponse<ListData<KioskEmployee>>>(
       this.url(`/api/v1/attendance/kiosks/${encodeURIComponent(deviceCode)}/employees?token=${encodeURIComponent(token)}`),
+      { headers: this.kioskHeaders() },
     );
   }
 

@@ -4,9 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiFieldError;
+import com.vn9melody.openerp.plugin.sdk.port.EntityWritePort;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.catalog.api.CrossPluginWriteCodes;
-import com.vn9melody.openerp.plugins.catalog.dto.CrossPluginEntityWriteDtos.Request;
 import com.vn9melody.openerp.plugins.catalog.gateway.CatalogTypedQueries;
 import com.vn9melody.openerp.plugins.catalog.repository.CatalogPanacheExecutor;
 import com.vn9melody.openerp.plugins.catalog.repository.CatalogQuery;
@@ -36,16 +36,15 @@ import org.jboss.logging.Logger;
  * or {@link CatalogPanacheExecutor#transaction} in {@code DIRECT} mode). It never reads
  * or writes another plugin's schema. The two REST data resources that used to
  * invoke it (internal/legacy entity-write) are removed with the zero-REST data
- * plane: the typed command now reaches this applier through the gRPC/Kafka
+ * plane: the typed command now reaches this applier through the in-process
  * target consumer. S-30 legacy REST proxy rollback is retired; there is no
  * {@code entity-write-proxy-retired} switch and no HTTP applier path here.</p>
  */
 @ApplicationScoped
-public class CrossPluginEntityWriteService {
+public class CrossPluginEntityWriteService implements EntityWritePort {
 
     private static final Logger LOG = Logger.getLogger(CrossPluginEntityWriteService.class);
 
-    private static final String EVENT_VERSION = "1.0";
     private static final String INBOX_GET_QUERY = "catalog.cross_plugin_inbox.get";
     private static final String INBOX_BY_KEY_QUERY = "catalog.cross_plugin_inbox.by_key";
     private static final String INBOX_INSERT_QUERY = "catalog.cross_plugin_inbox.insert";
@@ -99,10 +98,8 @@ public class CrossPluginEntityWriteService {
     @ConfigProperty(name = "plugin.key", defaultValue = "catalog")
     String pluginKey = "catalog";
 
-    @ConfigProperty(name = "plugin.dispatch.public-key-location")
-    java.util.Optional<String> dispatchPublicKeyLocation = java.util.Optional.empty();
-
-    volatile String cachedPublicKey;
+    @Inject
+    jakarta.enterprise.inject.Instance<com.vn9melody.openerp.plugin.sdk.port.ModuleStatusPort> moduleStatus;
 
     @Inject
     public CrossPluginEntityWriteService(TenantContext context, ObjectMapper objectMapper) {
@@ -112,13 +109,6 @@ public class CrossPluginEntityWriteService {
 
     /** Outcome returned to the typed target consumer; duplicate is a successful no-op. */
     public record Outcome(String aggregateId, boolean duplicate) {
-    }
-
-    public Outcome apply(Request request) {
-        Applier applier = authenticateAndValidate(request);
-        UUID eventId = request.eventId();
-        String idempotencyKey = request.idempotencyKey().trim();
-        return executeApply(applier, eventId, idempotencyKey, request.record());
     }
 
     private Outcome executeApply(Applier applier, UUID eventId, String idempotencyKey,
@@ -204,42 +194,31 @@ public class CrossPluginEntityWriteService {
         throw new IllegalStateException("CatalogPanacheExecutor is required for typed data access");
     }
 
-    private Applier authenticateAndValidate(Request request) {
-        if (request == null) {
-            throw invalid("request", CrossPluginWriteCodes.VALIDATION_REQUIRED);
+    @Override
+    public String moduleKey() {
+        return pluginKey;
+    }
+
+    @Override
+    public EntityWritePort.Outcome apply(String producerModule, String entity, UUID eventId,
+                                         String idempotencyKey, Map<String, Object> record) {
+        requireTenant();
+        if (moduleStatus != null && !moduleStatus.isUnsatisfied()
+                && !moduleStatus.get().isActive(pluginKey)) {
+            throw new ApiException(403, "MODULE_DISABLED_FOR_TENANT",
+                    "Module is disabled for this tenant.",
+                    Map.of(com.vn9melody.openerp.plugin.sdk.api.ResponseKey.MODULE.getKey(), pluginKey));
         }
-        UUID tenantId = requireTenant();
-        // M-10: verify the Core RS256 signature before trusting any claim.
-        PluginServiceToken.Claims claims = PluginServiceToken.verify(
-                context.serviceToken(), publicKeyPem());
-        if (!tenantId.equals(claims.tenantId())) {
-            throw forbidden("tenant_id", CrossPluginWriteCodes.TARGET_TENANT_MISMATCH,
-                    Map.of());
-        }
-        if (!pluginKey.equals(claims.pluginKey())) {
-            throw forbidden("target_plugin", CrossPluginWriteCodes.TARGET_ENTITY_FORBIDDEN,
-                    Map.of("target_plugin", pluginKey));
-        }
-        if (request.eventVersion() != null && !request.eventVersion().isBlank()
-                && !EVENT_VERSION.equals(request.eventVersion())) {
-            throw invalid("event_version", CrossPluginWriteCodes.VALIDATION_INVALID);
-        }
-        if (request.eventId() == null) {
-            throw invalid("event_id", CrossPluginWriteCodes.VALIDATION_REQUIRED);
-        }
-        PluginServiceToken.requireDispatch(claims, tenantId, pluginKey, request.eventId());
-        if (request.producer() == null || request.producer().isBlank()) {
-            throw invalid("producer", CrossPluginWriteCodes.VALIDATION_REQUIRED);
-        }
-        if (request.tenantId() == null || !tenantId.equals(request.tenantId())) {
-            throw forbidden("tenant_id", CrossPluginWriteCodes.TARGET_TENANT_MISMATCH, Map.of());
-        }
-        if (request.targetPlugin() == null || !pluginKey.equals(request.targetPlugin())) {
-            throw forbidden("target_plugin", CrossPluginWriteCodes.TARGET_ENTITY_FORBIDDEN,
-                    Map.of("target_plugin", pluginKey));
-        }
-        validateIdempotencyKeyAndRecord(request.idempotencyKey(), request.record());
-        return validateAllowlist(request.producer(), request.targetEntity(), request.record());
+        validateIdempotencyKeyAndRecord(idempotencyKey, record);
+        Applier applier = validateAllowlist(producerModule, entity, record);
+        Outcome outcome = executeApply(applier, eventId, idempotencyKey.trim(), record);
+        return new EntityWritePort.Outcome(outcome.aggregateId(), outcome.duplicate());
+    }
+
+    @Override
+    public String status(UUID eventId) {
+        Map<String, Object> byEvent = queryOne(INBOX_GET_QUERY, Map.of("event_id", eventId));
+        return byEvent == null ? "NOT_FOUND" : "APPLIED";
     }
 
     private UUID requireTenant() {
@@ -288,15 +267,6 @@ public class CrossPluginEntityWriteService {
             }
         }
         return applier;
-    }
-
-    private String publicKeyPem() {
-        String current = cachedPublicKey;
-        if (current == null) {
-            current = PluginServiceToken.loadPublicKey(dispatchPublicKeyLocation.orElse(""));
-            cachedPublicKey = current;
-        }
-        return current;
     }
 
     private Outcome findExisting(UUID eventId, String idempotencyKey) {

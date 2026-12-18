@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "plg_attendance_export_templates")
 @RegisterEntity(
     entityName = "AttendanceExportTemplates",
-    pluginId = "attendance",
+    moduleKey = "attendance",
     table = "plg_attendance_export_templates",
-    schemaPattern = "^tenant_[0-9a-f]{8}_attendance$",
     repositorySignature = "com.vn9melody.openerp.plugins.attendance.repository.AttendanceExportTemplatesRepository",
     fields = {"id", "tenantId", "name", "columns", "isDefault", "createdBy", "createdAt", "updatedAt"},
     publicFields = {"id", "tenantId", "name", "columns", "isDefault", "createdBy"}

@@ -18,6 +18,8 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 import java.time.Instant;
 import java.util.UUID;
+import com.vn9melody.openerp.support.ReadReplicaTestProfile;
+import io.quarkus.test.junit.TestProfile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +34,7 @@ import org.junit.jupiter.api.Test;
  * {@code ReplicaLagProbeIntegrationTest} and is gated on a live replica.
  */
 @QuarkusTest
+@TestProfile(ReadReplicaTestProfile.class)
 class ReplicaFailClosedRoutingTest {
 
     @Inject

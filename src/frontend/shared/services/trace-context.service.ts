@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 
 /**
- * W3C Trace Context (traceparent) for browser -> Core/plugin-runtime requests
+ * W3C Trace Context (traceparent) for browser -> Core/module API requests
  * (Sprint 19 / AC-S19-31).
  *
  * The browser starts the trace: one 32-hex trace id per tab flow (kept in
@@ -12,7 +12,7 @@ import { Injectable } from '@angular/core';
  *   `00-<32 hex trace_id>-<16 hex span_id>-01`
  *
  * Only opaque ids are ever sent: no token, email, tenant or document content.
- * Plugin UIs run in the same document/origin as the host, so they observe the
+ * Module UIs run in the same document/origin as the host, so they observe the
  * same sessionStorage trace id and stay in the same trace.
  */
 const TRACE_STORAGE_KEY = 'openerp.trace.id';
@@ -23,9 +23,7 @@ const ZERO_TRACE_ID = '0'.repeat(32);
 const ZERO_SPAN_ID = '0'.repeat(16);
 const TRACE_HEADER = 'traceparent';
 const QUERY_ID_HEADER = 'X-Query-Id';
-const PLUGIN_KEY_HEADER = 'X-Plugin-Key';
-const PLUGIN_RUNTIME_PATTERN = /\/(?:plugins\/runtime|plugins-runtime)\/([a-zA-Z0-9_-]+)/;
-const TRACED_PATH_PREFIXES = ['/api/', '/plugins-runtime/'];
+const TRACED_PATH_PREFIXES = ['/api/'];
 
 type TraceHeaders = Record<string, string>;
 
@@ -89,19 +87,14 @@ export class TraceContextService {
    * and for cross-origin URLs: the Core CORS allowlist does not yet include
    * the trace headers, so never break a cross-origin call (mobile dev).
    */
-  headersFor(url: string, body?: unknown): TraceHeaders {
+  headersFor(url: string, _body?: unknown): TraceHeaders {
     if (!this.shouldTrace(url)) {
       return {};
     }
-    const headers: TraceHeaders = {
+    return {
       [TRACE_HEADER]: this.traceparent(),
       [QUERY_ID_HEADER]: this.queryId(),
     };
-    const pluginKey = this.pluginKeyFor(url, body);
-    if (pluginKey) {
-      headers[PLUGIN_KEY_HEADER] = pluginKey;
-    }
-    return headers;
   }
 
   /** Adds headers only when the caller has not already set them. */
@@ -115,7 +108,7 @@ export class TraceContextService {
     return headers;
   }
 
-  /** Only `/api/**` and `/plugins-runtime/**` same-origin calls are traced. */
+  /** Only `/api/**` same-origin calls are traced. */
   private shouldTrace(url: string): boolean {
     if (!url) {
       return false;
@@ -142,20 +135,6 @@ export class TraceContextService {
       }
     }
     return TRACED_PATH_PREFIXES.some((prefix) => path.startsWith(prefix));
-  }
-
-  private pluginKeyFor(url: string, body?: unknown): string | null {
-    const match = PLUGIN_RUNTIME_PATTERN.exec(url);
-    if (match) {
-      return match[1];
-    }
-    if (body && typeof body === 'object' && !(body instanceof FormData)) {
-      const pluginKey = (body as Record<string, unknown>)['plugin_key'];
-      if (typeof pluginKey === 'string' && pluginKey.trim()) {
-        return pluginKey.trim().slice(0, 100);
-      }
-    }
-    return null;
   }
 
   private readStoredTraceId(): string | null {

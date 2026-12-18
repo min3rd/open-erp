@@ -11,7 +11,7 @@ import java.util.UUID;
 @Table(name = "platform_impersonation_logs")
 @RegisterEntity(
     entityName = "PlatformImpersonationLog",
-    pluginId = "core-platform",
+    moduleKey = "core-platform",
     table = "platform_impersonation_logs",
     publicFields = {"id", "super_admin_user_id", "target_tenant_id", "target_user_id", "support_ticket", "started_at", "ended_at", "status"},
     relations = {"users", "tenants"}

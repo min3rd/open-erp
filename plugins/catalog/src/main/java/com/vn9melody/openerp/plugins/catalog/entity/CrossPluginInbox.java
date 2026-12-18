@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "plg_catalog_cross_plugin_inbox")
 @RegisterEntity(
     entityName = "CrossPluginInbox",
-    pluginId = "catalog",
+    moduleKey = "catalog",
     table = "plg_catalog_cross_plugin_inbox",
-    schemaPattern = "^tenant_[0-9a-f]{8}_catalog$",
     repositorySignature = "com.vn9melody.openerp.plugins.catalog.repository.CatalogPanacheExecutor",
     fields = {"id", "eventId", "tenantId", "idempotencyKey", "targetEntity", "aggregateId", "appliedAt"}
 )

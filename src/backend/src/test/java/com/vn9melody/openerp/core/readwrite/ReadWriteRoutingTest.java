@@ -20,6 +20,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
 import java.util.UUID;
+import com.vn9melody.openerp.support.ReadReplicaTestProfile;
+import io.quarkus.test.junit.TestProfile;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,6 +32,7 @@ import org.junit.jupiter.api.Test;
  * read path returns data from a different physical database. No mocks.
  */
 @QuarkusTest
+@TestProfile(ReadReplicaTestProfile.class)
 class ReadWriteRoutingTest {
 
     @Inject

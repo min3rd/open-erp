@@ -66,10 +66,7 @@ export class OfficeStorageService {
 
   private url(path = ''): string {
     const cleanBase = this.apiBase.replace(/\/$/, '');
-    const prefix = cleanBase
-      ? `${cleanBase}/api/v1/plugins/runtime/office-webapp`
-      : '/api/v1/plugins/runtime/office-webapp';
-    return `${prefix}/api/v1/office/documents${path}`;
+    return `${cleanBase}/api/v1/office/documents${path}`;
   }
 
   listPage(options?: {

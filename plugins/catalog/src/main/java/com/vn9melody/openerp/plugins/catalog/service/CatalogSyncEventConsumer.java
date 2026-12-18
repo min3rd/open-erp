@@ -19,7 +19,7 @@ import java.util.UUID;
  * {@code PluginFanoutService} on {@code openerp.events} (ADR-S21-004 1.2 X13).
  *
  * <p>Ths transport binding is deliberately framework-agnostic: an adapter
- * (SmallRye/Kafka) calls {@link #consumeCatalogTenantSync} /
+ * relay calls {@link #consumeCatalogTenantSync} /
  * {@link #consumeCatalogSnapshot} with the typed payload. Every event is
  * deduped in the plugin-owned {@code plg_catalog_catalog_sync_inbox} keyed by
  * {@code (event_id, tenant_id)} with idempotency

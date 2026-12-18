@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "transfer_discrepancies")
 @RegisterEntity(
     entityName = "TransferDiscrepancy",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "transfer_discrepancies",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.TransferDiscrepancyRepository",
     fields = {"tenantId", "voucherId", "lineId", "dispatchedQty", "receivedQty", "damagedQty", "discrepancyQty", "reasonCode", "resolutionStatus", "resolvedBy", "resolvedAt"}
 )

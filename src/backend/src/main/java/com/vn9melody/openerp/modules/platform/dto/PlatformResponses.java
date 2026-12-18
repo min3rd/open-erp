@@ -89,21 +89,6 @@ public final class PlatformResponses {
         public String lockReason;
     }
 
-    /** Plugin catalog entry (FEAT-20): i18n keys only, no hardcoded labels. */
-    public static class PluginItem {
-        @JsonProperty(PlatformResponseKey.Json.KEY)
-        public String key;
-
-        @JsonProperty(PlatformResponseKey.Json.NAME_KEY)
-        public String nameKey;
-
-        @JsonProperty(PlatformResponseKey.Json.DESCRIPTION_KEY)
-        public String descriptionKey;
-
-        @JsonProperty(PlatformResponseKey.Json.IS_CORE)
-        public Boolean isCore;
-    }
-
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class UserItem {
         @JsonProperty(PlatformResponseKey.Json.USER_ID)
@@ -329,7 +314,7 @@ public final class PlatformResponses {
 
         public DatabaseHealth database;
         public RedisHealth redis;
-        public KafkaHealth kafka;
+        public BrokerHealth kafka;
 
         @JsonProperty(PlatformResponseKey.Json.PLATFORM_METRICS)
         public PlatformMetrics platformMetrics;
@@ -359,7 +344,7 @@ public final class PlatformResponses {
         public Integer connectedClients;
     }
 
-    public static class KafkaHealth {
+    public static class BrokerHealth {
         public String status;
 
         @JsonProperty(PlatformResponseKey.Json.CLUSTER_ID)

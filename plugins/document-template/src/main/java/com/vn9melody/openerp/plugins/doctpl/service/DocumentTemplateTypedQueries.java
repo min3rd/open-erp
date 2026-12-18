@@ -17,23 +17,11 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Parameterized PostgreSQL builder matching every one of the 51 own-schema query
- * descriptors in {@code plugins/document-template/plugin.json} 1:1 plus the 6 approved
- * cross-plugin contract views (TASK-625 / TASK-626 / DES-ARCH 0.12 §17.5 /
- * DES-DB 0.12 §7.4 / CONF 1.3 A2):
- * <ul>
- *   <li>{@code tenant_<id8>_employee.api_employee_profile_v} (32 cols, PII A2)</li>
- *   <li>{@code tenant_<id8>_employee.api_employee_assignment_v} (11 cols)</li>
- *   <li>{@code tenant_<id8>_form.api_form_response_v} (11 cols, PII A2)</li>
- *   <li>{@code tenant_<id8>_form.api_form_file_v} (9 cols)</li>
- *   <li>{@code tenant_<id8>_workflow.api_workflow_instance_v} (10 cols)</li>
- *   <li>{@code tenant_<id8>_org_structure.api_org_branch_v} (9 cols)</li>
- * </ul>
- *
- * <p>All bind values use positional {@code ?} placeholders; identifiers are
- * compile-time constants or strictly validated {@code tenant_<id8>_<plugin>};
- * cross-plugin reads select only allowlisted contract view columns (never base
- * tables of another plugin).</p>
+ * Typed JPQL builder for the own-schema query descriptors in
+ * {@code plugins/document-template/plugin.json}. Cross-module sources are read
+ * in-process through module ports in {@link MergeContextService}
+ * (Sprint 22 / ADR-S22-002 §2.5.2 X1–X4, X6); no cross-plugin contract view
+ * queries live here anymore.
  */
 public final class DocumentTemplateTypedQueries {
 
@@ -117,33 +105,6 @@ public final class DocumentTemplateTypedQueries {
             + "t.branchId, t.formId, t.pinnedFormVersion, t.systemLockedFields, t.isActive, "
             + "t.createdBy, t.updatedAt";
 
-    // --- Cross-plugin contract view allowlisted columns (CONF 1.3 A2 / DES-DB 0.12 §7.4) ---
-    private static final String EMP_PROFILE_VIEW_COLS =
-            "t.id, t.employee_code, t.user_id, t.status, t.employee_type, t.full_name, "
-            + "t.date_of_birth, t.gender, t.nationality, t.marital_status, t.national_id, "
-            + "t.national_id_issue_date, t.national_id_issue_place, t.tax_code, "
-            + "t.social_insurance_no, t.health_insurance_no, t.personal_email, t.work_email, "
-            + "t.phone, t.current_address, t.permanent_address, t.emergency_contact_name, "
-            + "t.emergency_contact_relationship, t.emergency_contact_phone, t.education_level, "
-            + "t.school, t.major, t.graduation_year, t.exit_date, t.exit_reason, "
-            + "t.createdAt, t.updatedAt";
-    private static final String EMP_ASSIGNMENT_VIEW_COLS =
-            "t.id, t.employee_id, t.branchId, t.department_id, t.job_title, t.manager_employee_id, "
-            + "t.is_primary, t.valid_from, t.valid_to, t.status, t.updatedAt";
-    private static final String FORM_RESPONSE_VIEW_COLS =
-            "t.id, t.formId, t.formVersion, t.status, t.responder_email, t.submitted_by_user_id, "
-            + "t.submitted_at, t.answers, t.entity_write_status, t.entity_write_error, "
-            + "t.entity_write_event_id";
-    private static final String FORM_FILE_VIEW_COLS =
-            "t.id, t.formId, t.response_id, t.storageKey, t.original_name, t.content_type, "
-            + "t.size_bytes, t.scan_status, t.createdAt";
-    private static final String WORKFLOW_INSTANCE_VIEW_COLS =
-            "t.id, t.definition_id, t.definition_version, t.status, t.outcome, t.trigger_type, "
-            + "t.source_ref, t.initiated_by, t.createdAt, t.completedAt";
-    private static final String ORG_BRANCH_VIEW_COLS =
-            "t.id, t.code, t.name, t.phone, t.address, t.is_default, t.status, "
-            + "t.createdAt, t.updatedAt";
-
     private enum ValueKind {
         PLAIN,
         UUID,
@@ -159,18 +120,6 @@ public final class DocumentTemplateTypedQueries {
     }
 
     private DocumentTemplateTypedQueries() {
-    }
-
-    public static String producerSchema(UUID tenantId, String producerPlugin) {
-        Objects.requireNonNull(tenantId, "tenantId is required");
-        String suffix = tenantId.toString().replace("-", "").substring(0, 8)
-                .toLowerCase(Locale.ROOT);
-        String sanitized = producerPlugin == null ? ""
-                : producerPlugin.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "_");
-        if (sanitized.isEmpty()) {
-            throw new IllegalArgumentException("producerPlugin is required");
-        }
-        return "tenant_" + suffix + "_" + sanitized;
     }
 
     public static TypedStatement build(String queryId, Map<String, ?> params, TenantContext context) {
@@ -752,139 +701,8 @@ public final class DocumentTemplateTypedQueries {
                     List.of(tenantId, requireUuid(params, "id")),
                     "id, template_code, form_id, updated_at", params);
 
-            // --- CROSS-PLUGIN CONTRACT VIEW READS (6 approved views, CONF 1.3 A2 / DES-DB 0.12 §7.4) ---
-            case "employee.get" -> employeeProfileGet(params, tenantId);
-            case "employee.list" -> employeeProfileList(params, tenantId);
-            case "employee.assignment.list" -> employeeAssignmentList(params, tenantId);
-            case "form.response.get" -> formResponseGet(params, tenantId);
-            case "form.response.list" -> formResponseList(params, tenantId);
-            case "form.file.get" -> formFileGet(params, tenantId);
-            case "form.file.list" -> formFileList(params, tenantId);
-            case "instance.list", "workflow.instance.list" -> workflowInstanceList(params, tenantId);
-            case "org-structure.branch.list" -> orgBranchList(params, tenantId);
-
             default -> throw new IllegalArgumentException("Unsupported document-template queryId: " + queryId);
         };
-    }
-
-    // --- Cross-plugin contract view queries (tenant-scoped via view's op_plugin_tenant()) ---
-
-    private static TypedStatement employeeProfileGet(Map<String, ?> params, UUID tenantId) {
-        String view = producerSchema(tenantId, "employee") + ".api_employee_profile_v";
-        return singleViewRow(view, EMP_PROFILE_VIEW_COLS,
-                List.of("t.id = ?"), List.of(requireUuid(params, "id")));
-    }
-
-    private static TypedStatement employeeProfileList(Map<String, ?> params, UUID tenantId) {
-        String view = producerSchema(tenantId, "employee") + ".api_employee_profile_v";
-        List<String> where = new ArrayList<>();
-        List<Object> args = new ArrayList<>();
-        if (hasText(params.get("status"))) {
-            where.add("t.status = ?");
-            args.add(String.valueOf(params.get("status")));
-        }
-        return pagedViewList(view, EMP_PROFILE_VIEW_COLS, where, args,
-                "t.employee_code ASC", params, 200, 500);
-    }
-
-    private static TypedStatement employeeAssignmentList(Map<String, ?> params, UUID tenantId) {
-        String view = producerSchema(tenantId, "employee") + ".api_employee_assignment_v";
-        List<String> where = new ArrayList<>();
-        List<Object> args = new ArrayList<>();
-        if (hasText(params.get("employee_id"))) {
-            where.add("t.employee_id = ?");
-            args.add(toUuid(params.get("employee_id")));
-        }
-        return pagedViewList(view, EMP_ASSIGNMENT_VIEW_COLS, where, args,
-                "t.is_primary DESC, t.valid_from DESC", params, 200, 500);
-    }
-
-    private static TypedStatement formResponseGet(Map<String, ?> params, UUID tenantId) {
-        String view = producerSchema(tenantId, "form") + ".api_form_response_v";
-        return singleViewRow(view, FORM_RESPONSE_VIEW_COLS,
-                List.of("t.id = ?"), List.of(requireUuid(params, "id")));
-    }
-
-    private static TypedStatement formResponseList(Map<String, ?> params, UUID tenantId) {
-        String view = producerSchema(tenantId, "form") + ".api_form_response_v";
-        List<String> where = new ArrayList<>();
-        List<Object> args = new ArrayList<>();
-        if (hasText(params.get("form_id"))) {
-            where.add("t.formId = ?");
-            args.add(toUuid(params.get("form_id")));
-        }
-        return pagedViewList(view, FORM_RESPONSE_VIEW_COLS, where, args,
-                "t.submitted_at DESC", params, 200, 500);
-    }
-
-    private static TypedStatement formFileGet(Map<String, ?> params, UUID tenantId) {
-        String view = producerSchema(tenantId, "form") + ".api_form_file_v";
-        if (hasText(params.get("id"))) {
-            return singleViewRow(view, FORM_FILE_VIEW_COLS,
-                    List.of("t.id = ?"), List.of(toUuid(params.get("id"))));
-        }
-        List<String> where = new ArrayList<>();
-        List<Object> args = new ArrayList<>();
-        if (hasText(params.get("response_id"))) {
-            where.add("t.response_id = ?");
-            args.add(toUuid(params.get("response_id")));
-        }
-        return pagedViewList(view, FORM_FILE_VIEW_COLS, where, args,
-                "t.createdAt DESC", params, 200, 500);
-    }
-
-    private static TypedStatement formFileList(Map<String, ?> params, UUID tenantId) {
-        String view = producerSchema(tenantId, "form") + ".api_form_file_v";
-        List<String> where = new ArrayList<>();
-        List<Object> args = new ArrayList<>();
-        if (hasText(params.get("response_id"))) {
-            where.add("t.response_id = ?");
-            args.add(toUuid(params.get("response_id")));
-        }
-        if (hasText(params.get("form_id"))) {
-            where.add("t.formId = ?");
-            args.add(toUuid(params.get("form_id")));
-        }
-        return pagedViewList(view, FORM_FILE_VIEW_COLS, where, args,
-                "t.createdAt DESC", params, 200, 500);
-    }
-
-    private static TypedStatement workflowInstanceList(Map<String, ?> params, UUID tenantId) {
-        String view = producerSchema(tenantId, "workflow") + ".api_workflow_instance_v";
-        List<String> where = new ArrayList<>();
-        List<Object> args = new ArrayList<>();
-        if (hasText(params.get("id"))) {
-            where.add("t.id = ?");
-            args.add(toUuid(params.get("id")));
-        }
-        if (hasText(params.get("definition_id"))) {
-            where.add("t.definition_id = ?");
-            args.add(toUuid(params.get("definition_id")));
-        }
-        if (hasText(params.get("source_ref"))) {
-            String ref = String.valueOf(params.get("source_ref"));
-            where.add("(t.source_ref->>'aggregate_id' = ? OR t.source_ref::text = ?)");
-            args.add(ref);
-            args.add(ref);
-        }
-        if (hasText(params.get("status"))) {
-            where.add("t.status = ?");
-            args.add(String.valueOf(params.get("status")));
-        }
-        return pagedViewList(view, WORKFLOW_INSTANCE_VIEW_COLS, where, args,
-                "t.createdAt DESC", params, 200, 500);
-    }
-
-    private static TypedStatement orgBranchList(Map<String, ?> params, UUID tenantId) {
-        String view = producerSchema(tenantId, "org-structure") + ".api_org_branch_v";
-        List<String> where = new ArrayList<>();
-        List<Object> args = new ArrayList<>();
-        if (hasText(params.get("status"))) {
-            where.add("t.status = ?");
-            args.add(String.valueOf(params.get("status")));
-        }
-        return pagedViewList(view, ORG_BRANCH_VIEW_COLS, where, args,
-                "t.is_default DESC, t.code ASC", params, 200, 500);
     }
 
     // --- Core SQL building helpers ---
@@ -926,33 +744,6 @@ public final class DocumentTemplateTypedQueries {
         int size = Math.max(1, Math.min(requestedSize, Math.max(1, maxSize)));
         int page = Math.max(0, intParam(params, "page", 0));
         return TypedStatement.readPage(jpql, bound, countJpql, bound, size, page * size);
-    }
-
-    private static TypedStatement singleViewRow(String view, String cols,
-                                                List<String> where, List<Object> baseArgs) {
-        String whereClause = where.isEmpty() ? "" : " WHERE " + String.join(" AND ", where);
-        String sql = "SELECT " + cols + " FROM " + view + " t" + whereClause + " LIMIT 1";
-        String countSql = "SELECT count(*) AS total FROM " + view + " t" + whereClause;
-        return TypedStatement.viewRead(sql, List.copyOf(baseArgs), countSql, List.copyOf(baseArgs), 1, 0);
-    }
-
-    private static TypedStatement pagedViewList(String view, String cols,
-                                                List<String> where, List<Object> baseArgs,
-                                                String orderBy, Map<String, ?> params,
-                                                int defaultSize, int maxSize) {
-        int requestedSize = intParam(params, "size", defaultSize);
-        int size = Math.max(1, Math.min(requestedSize, Math.max(1, maxSize)));
-        int page = Math.max(0, intParam(params, "page", 0));
-        int offset = page * size;
-        String whereClause = where.isEmpty() ? "" : " WHERE " + String.join(" AND ", where);
-        String sql = "SELECT " + cols + " FROM " + view + " t" + whereClause
-                + " ORDER BY " + orderBy + " LIMIT ? OFFSET ?";
-        String countSql = "SELECT count(*) AS total FROM " + view + " t" + whereClause;
-        List<Object> pageArgs = new ArrayList<>(baseArgs.size() + 2);
-        pageArgs.addAll(baseArgs);
-        pageArgs.add(size);
-        pageArgs.add(offset);
-        return TypedStatement.viewRead(sql, pageArgs, countSql, List.copyOf(baseArgs), size, offset);
     }
 
     private static TypedStatement insert(Class<?> entity, List<FieldSpec> specs,

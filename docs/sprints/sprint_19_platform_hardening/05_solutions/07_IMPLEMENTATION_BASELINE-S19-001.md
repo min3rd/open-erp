@@ -45,7 +45,7 @@ CONF-S19-001 1.0 áp dụng quyết định mặc định Q1–Q14 theo owner di
 | `TenantBaseEntity` | Đã có trong working tree (triển khai song song); có `allowsNullTenantId()` cho bảng T2 | `src/backend/src/main/java/com/vn9melody/openerp/core/persistence/TenantBaseEntity.java` |
 | RLS Core | Đã có migration `V10.0.0__core_rls_tenant_isolation.sql` (function, role bootstrap, whitelist inline, generic policy, assert) | `src/backend/src/main/resources/db/migration/` |
 | Tenant GUC | Core dùng `app.current_tenant_id`; plugin hiện có dùng `app.tenant_id`; hàm fallback cả hai | `TenantGucFilter`, `op_current_tenant()` |
-| Plugin Data Gateway | Đã có `src/plugin-gateway`; package `com.vn9melody.openerp.gateway`; HTTP 8089, gRPC 9091 | [pom.xml](../../../../src/plugin-gateway/pom.xml) |
+| Plugin Data Gateway | Đã có `src/plugin-gateway`; package `com.vn9melody.openerp.gateway`; HTTP 8089, gRPC 9091 | pom.xml (path lịch sử: `src/plugin-gateway/pom.xml`, đã xóa trong Sprint 22) |
 | Outbox/Kafka producer | Đã có migration `V10.1.0__event_outbox.sql` và module `modules/eventhub/outbox`; relay/email dispatcher đang hoàn thiện | `src/backend/src/main/java/com/vn9melody/openerp/modules/eventhub/outbox/` |
 | Read replica | Compose có `postgres-replica` dùng `docker/postgres/replica-entrypoint.sh` (streaming); cần kiểm chứng `pg_is_in_recovery()` | [docker-compose.yml](../../../../docker-compose.yml) |
 | PgBouncer | Đã có compose profile `pgbouncer` và manifest K8s `pgbouncer-*` | `docker/pgbouncer/`, `deployments/k8s/base/` |

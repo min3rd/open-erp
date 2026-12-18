@@ -29,9 +29,8 @@ import java.util.UUID;
 @DynamicUpdate
 @RegisterEntity(
     entityName = "WorkflowWebhookEndpoint",
-    pluginId = "workflow",
+    moduleKey = "workflow",
     table = "plg_workflow_webhook_endpoints",
-    schemaPattern = "^tenant_[0-9a-f]{8}_workflow$",
     repositorySignature = "com.vn9melody.openerp.plugins.workflow.repository.WorkflowRepository",
     fields = {"tenant_id", "name", "path_token", "secret_hash", "enabled", "created_at", "rotated_at"},
     publicFields = {"tenant_id", "name", "path_token", "secret_hash", "enabled", "created_at", "rotated_at"}

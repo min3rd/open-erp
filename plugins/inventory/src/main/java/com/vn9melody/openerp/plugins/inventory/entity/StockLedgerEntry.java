@@ -20,9 +20,8 @@ import java.util.UUID;
 @Table(name = "stock_ledger_entries")
 @RegisterEntity(
     entityName = "StockLedgerEntry",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "stock_ledger_entries",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.StockLedgerEntryRepository",
     fields = {"tenantId", "postingAt", "postedAt", "warehouseId", "binId", "skuId", "lotId", "serialId", "qtyDelta", "qtyAfter", "unitCost", "valueDelta", "movementType", "voucherType", "voucherId", "voucherLineId", "referenceType", "referenceCode", "referenceId", "reversalOfId", "lineageHash", "idempotencyKey", "createdBy"}
 )

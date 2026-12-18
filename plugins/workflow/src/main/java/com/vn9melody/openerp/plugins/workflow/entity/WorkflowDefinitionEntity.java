@@ -31,9 +31,8 @@ import java.util.UUID;
 @DynamicUpdate
 @RegisterEntity(
     entityName = "WorkflowDefinition",
-    pluginId = "workflow",
+    moduleKey = "workflow",
     table = "plg_workflow_definitions",
-    schemaPattern = "^tenant_[0-9a-f]{8}_workflow$",
     repositorySignature = "com.vn9melody.openerp.plugins.workflow.repository.WorkflowRepository",
     fields = {"tenant_id", "key", "version", "status", "document", "created_by", "created_at", "published_at"},
     publicFields = {"tenant_id", "key", "version", "status", "document", "created_by", "created_at", "published_at"}

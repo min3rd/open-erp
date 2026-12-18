@@ -11,7 +11,6 @@ import {
   PagedData,
   PlatformAdmin,
   PlatformAdminRole,
-  PlatformPlugin,
   PlatformTenant,
   PlatformUser,
   ResponseKey,
@@ -88,10 +87,6 @@ export class PlatformService {
       [ResponseKey.MAX_STORAGE_MB]: payload.max_storage_mb,
       [ResponseKey.ALLOWED_PLUGINS]: payload.allowed_plugins
     });
-  }
-
-  getPlugins(): Observable<ApiResponse<ListData<PlatformPlugin>>> {
-    return this.api.get<ListData<PlatformPlugin>>('/api/v1/platform/plugins');
   }
 
   lockTenant(tenantId: string, reason: string, confirmPassword: string): Observable<ApiResponse<TenantStatusPayload>> {

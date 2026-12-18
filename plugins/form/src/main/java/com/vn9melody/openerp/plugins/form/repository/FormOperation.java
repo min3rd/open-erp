@@ -24,12 +24,6 @@ public enum FormOperation {
     FORM_RESPONSE_COUNT,
     /** Former descriptor form.file.get. */
     FORM_FILE_GET,
-    /** Former descriptor catalog.types.visible. */
-    CATALOG_TYPES_VISIBLE,
-    /** Former descriptor catalog.types.by.code. */
-    CATALOG_TYPES_BY_CODE,
-    /** Former descriptor catalog.items.by.type. */
-    CATALOG_ITEMS_BY_TYPE,
     /** Former descriptor form.insert. */
     FORM_INSERT,
     /** Former descriptor form.update. */

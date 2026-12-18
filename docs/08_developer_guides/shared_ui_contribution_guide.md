@@ -2,8 +2,8 @@
 | :--- | :--- |
 | ID | DEV-UI-001 |
 | Loại / phạm vi | Developer guide — thư viện UI dùng chung Web và Ionic Mobile |
-| Trạng thái / phiên bản | Reviewed / 1.1 |
-| Cập nhật | 2026-12-06 |
+| Trạng thái / phiên bản | Reviewed / 1.2 |
+| Cập nhật | 2026-12-17 |
 | Owner / reviewer | Codex — Developer documentation / Self-reviewed |
 | Đầu vào | [Developer rules](../../.agents/rules/agent_developer.md), [UI/UX standards](../../.agents/rules/ui_ux_standards.md), [shared source](../../src/frontend/shared/) |
 | Đọc trước | [Reading guide](00_READING_GUIDE.md), [coding standards](coding_standards.md) |
@@ -24,14 +24,18 @@ Trước khi tạo mới, tìm trong [components/index.ts](../../src/frontend/sh
 
 ---
 
-### 1.1. Plugin UI host components (Sprint 06)
+### 1.1. Module UI host components (cập nhật theo ADR-S22-004 1.0 — thay Plugin UI host Sprint 06)
 
 | Component | Vai trò | Ghi chú |
 | :--- | :--- | :--- |
-| `PluginSlotComponent` | Core đọc slot từ UI manifest và render contribution | `slot`, `context`; tự bỏ qua sai permission/platform/contract |
-| `PluginContributionOutletComponent` | Render một contribution WC/MF + error boundary/timeout | Không import source plugin |
-| `TabStripComponent` | Tab dùng chung cho `/settings/system` | Plugin tab lấy từ slot `core.settings.system.tabs` |
-| WC/MF loaders | Nạp `main.js`/`remoteEntry.js`, gán context, forward event | Entry qua gateway + `plugin_token` ngắn hạn |
+| `ModuleSlotComponent` (thay `PluginSlotComponent`) | Core đọc slot từ manifest tĩnh `GET /api/v1/modules/ui-manifest` (nguồn `ModuleRegistry`) và render contribution | `slot`, `context`; tự bỏ qua sai permission/platform/contract; module tắt không có trong manifest |
+| `ModuleContributionOutletComponent` (thay `PluginContributionOutletComponent`) | Render một contribution custom element + error boundary/timeout | Không import source module khác |
+| `TabStripComponent` | Tab dùng chung cho `/settings/system` | Module tab lấy từ slot `core.settings.system.tabs` |
+| Module web component loaders | Nạp script tĩnh `/modules/<key>/main.js` (cache theo URL, không token/query), gán `ModuleContext`, forward event `op:route-change`/`op:navigate`/`op:notify`/`op:resize` | Bỏ Module Federation/`remoteEntry.js`, bỏ `/api/v1/plugins/runtime/*` và `plugin_token` |
+
+- `@shared/module-host` (thay `@shared/plugin-host`): `ModuleHostService.loadManifest(force=false)` gọi `/api/v1/modules/ui-manifest`; `entryUrl()` trả nguyên path same-origin `/modules/<key>/main.js`; `refreshManifest()` gọi sau toggle module; `ModuleContext` dùng `module_key`; route/theme/i18n shared runtime giữ nguyên.
+- Màn hình quản trị module `/settings/modules` + `/platform/modules` dùng shared Data View/Table (sticky header/footer, filter/sort/ẩn-hiện & đổi thứ tự cột/số hàng/trang, context menu chuột phải + fallback mobile ≥40px), Drawer stacked route-driven (`?drawer=toggle&module=<key>`), Tooltip/Icon; stable ID `module-admin-*`, `platform-modules-*`, `platform-tenant-modules-*`, `module-screen-*`.
+- Chi tiết tạo module/UI mới: [create_new_module_guide.md](create_new_module_guide.md) và [DES-UI-S22-001](../sprints/sprint_22_modular_monolith/06_designs/ui/01_DES-UI-S22-001_single_web_app_module_integration.md).
 
 ### 1.2. Shared ERP filter & navigation components
 
@@ -39,7 +43,7 @@ Trước khi tạo mới, tìm trong [components/index.ts](../../src/frontend/sh
 | :--- | :--- | :--- |
 | `FilterStripComponent` (`<app-filter-strip>`) | Dải nút lọc ngang trên 1 dòng cố định, cuộn ngang bằng con lăn chuột (`wheel` -> `scrollLeft`), cảm ứng, phím mũi tên hoặc nút điều hướng | Chống tràn vỡ dòng, hỗ trợ badge số lượng, chuẩn ERP Sharp/Compact |
 
-Plugin **không** render layout Core; plugin chỉ khai báo `ui_manifest.screens/contributions/slots` và cung cấp custom element.
+Module **không** render layout Core; module chỉ khai báo screens/contributions tĩnh trong `ModuleRegistry` (phía backend) và cung cấp custom element (không còn `plugin.json.ui_manifest` runtime).
 
 ## 2. Tiêu Chuẩn Thiết Kế Component Trong `shared-ui-lib`
 
@@ -63,6 +67,7 @@ Plugin **không** render layout Core; plugin chỉ khai báo `ui_manifest.screen
    - Form control không dùng ID ngẫu nhiên mặc định; thiếu `inputId` là lỗi dev. Không sinh ID ngẫu nhiên theo lần render làm selector kiểm thử (`Math.random()`, counter); ID phải ổn định qua reload/i18n/theme và duy nhất trong DOM.
    - **Hiện trạng cần xử lý**: `SharpButtonComponent`/`DrawerComponent` chưa có `buttonId`/`panelId`; `SharpInput/Select/Textarea` đang dùng `id` kèm random fallback. Các snippet dưới đây là contract đích; bổ sung API shared là code item bắt buộc trước khi màn hình đạt AC.
    - Component render nhiều lần (row, context menu, stacked drawer) nhận `idPrefix`/scope từ consumer; ví dụ `crm-contact-list-row-<contactId>`, `crm-contact-drawer-<contactId>-save`.
+   - Màn hình module dùng prefix mã module (`<module>-<screen>-<element>`); màn hình quản trị module dùng `module-admin-*`/`platform-modules-*`/`platform-tenant-modules-*`; host module dùng `module-screen-*`.
    - Chi tiết tại [UI/UX standards](../../.agents/rules/ui_ux_standards.md) Mục 8.
 
 ---

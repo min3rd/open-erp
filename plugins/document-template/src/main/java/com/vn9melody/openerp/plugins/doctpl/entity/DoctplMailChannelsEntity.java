@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_mail_channels")
 @RegisterEntity(
     entityName = "DoctplMailChannels",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_mail_channels",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplMailChannelsRepository",
     fields = {"id", "tenantId", "scopeLevel", "branchId", "createdAt", "providerType", "host", "port", "useTls", "username", "passwordEnc", "apiKeyEnc", "webhookChannelToken", "webhookSecretEnc", "webhookSecretPrevEnc", "webhookSecretRotatedAt", "webhookToleranceSeconds", "providerConfig", "supportsBounceWebhook", "senderName", "senderEmail", "status", "createdBy", "approvedBy", "updatedAt", "and"},
     publicFields = {"id", "tenantId", "scopeLevel", "branchId", "createdAt", "providerType"}

@@ -2,7 +2,6 @@ package com.vn9melody.openerp.modules.deployment.service;
 
 import com.vn9melody.openerp.core.enums.DeploymentMode;
 import com.vn9melody.openerp.modules.deployment.dto.FirstRunRequest;
-import com.vn9melody.openerp.modules.plugin.runtime.OnpremPluginCatalogSeeder;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
@@ -31,9 +30,6 @@ public class FirstRunBootstrap {
 
     @Inject
     FirstRunService firstRunService;
-
-    @Inject
-    OnpremPluginCatalogSeeder catalogSeeder;
 
     @ConfigProperty(name = "openerp.bootstrap.business-name")
     Optional<String> businessName;
@@ -67,14 +63,6 @@ public class FirstRunBootstrap {
         }
         if (deploymentStateService.configuredMode() != DeploymentMode.SINGLE_COMPANY
                 || deploymentStateService.firstRunCompleted()) {
-            return;
-        }
-        // The bundle catalog must exist before provisioning installs the locked
-        // defaults; otherwise Flyway's older plugin_versions rows win.
-        try {
-            catalogSeeder.ensureSeeded();
-        } catch (RuntimeException e) {
-            LOG.errorf(e, "FIRST_RUN_DEFERRED: PLUGIN_CATALOG_SEED_FAILED %s", e.getMessage());
             return;
         }
         armSetupToken();

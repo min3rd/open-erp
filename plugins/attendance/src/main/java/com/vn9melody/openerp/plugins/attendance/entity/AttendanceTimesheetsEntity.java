@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "plg_attendance_timesheets")
 @RegisterEntity(
     entityName = "AttendanceTimesheets",
-    pluginId = "attendance",
+    moduleKey = "attendance",
     table = "plg_attendance_timesheets",
-    schemaPattern = "^tenant_[0-9a-f]{8}_attendance$",
     repositorySignature = "com.vn9melody.openerp.plugins.attendance.repository.AttendanceTimesheetsRepository",
     fields = {"id", "tenantId", "periodYear", "periodMonth", "scopeType", "scopeId", "wageCalcMode", "step", "lockedAt", "lockedBy", "unlockedAt", "unlockedBy", "unlockReason", "snapshot", "createdBy", "createdAt", "updatedAt"},
     publicFields = {"id", "tenantId", "periodYear", "periodMonth", "scopeType", "scopeId"}

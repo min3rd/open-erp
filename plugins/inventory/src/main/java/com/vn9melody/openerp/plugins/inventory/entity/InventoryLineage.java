@@ -15,9 +15,8 @@ import java.util.UUID;
 @Table(name = "inventory_lineage")
 @RegisterEntity(
     entityName = "InventoryLineage",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "inventory_lineage",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.InventoryLineageRepository",
     fields = {"tenantId", "fromType", "fromId", "toType", "toId", "ledgerId", "voucherType", "createdAt"}
 )

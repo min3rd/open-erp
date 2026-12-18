@@ -52,6 +52,7 @@ public class WorkflowDefinitionService {
             nextVersion = draft.version() == null ? 1 : draft.version();
             write(WorkflowOperation.DEFINITION_PUBLISH, Map.of(
                     "id", draft.id(), "status", "ARCHIVED",
+                    "expected_status", "DRAFT",
                     "published_at", OffsetDateTime.now()));
         }
         var result = write(WorkflowOperation.DEFINITION_INSERT, Map.of(
@@ -65,10 +66,19 @@ public class WorkflowDefinitionService {
     public WorkflowDefinitionDto publish(UUID id) {
         WorkflowDefinition definition = load(id);
         validateDocument(definition.document());
-        write(WorkflowOperation.DEFINITION_PUBLISH, Map.of(
+        if (!"DRAFT".equals(definition.status())) {
+            throw new ApiException(409, WorkflowErrorCode.WORKFLOW_DEFINITION_INVALID,
+                    "Only DRAFT workflow definitions can be published");
+        }
+        TypedPage<Map<String, Object>> result = write(WorkflowOperation.DEFINITION_PUBLISH, Map.of(
                 "id", definition.id(),
                 "status", "PUBLISHED",
+                "expected_status", "DRAFT",
                 "published_at", OffsetDateTime.now()));
+        if (result.rows().isEmpty()) {
+            throw new ApiException(409, WorkflowErrorCode.WORKFLOW_DEFINITION_INVALID,
+                    "Workflow definition state changed; publish aborted");
+        }
         return get(id);
     }
 

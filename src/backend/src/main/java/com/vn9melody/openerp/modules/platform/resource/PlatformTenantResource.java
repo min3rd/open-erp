@@ -1,15 +1,33 @@
 package com.vn9melody.openerp.modules.platform.resource;
 
+import com.vn9melody.openerp.core.api.ApiException;
 import com.vn9melody.openerp.core.api.ApiResponse;
+import com.vn9melody.openerp.core.api.ErrorCode;
 import com.vn9melody.openerp.core.api.PagedData;
+import com.vn9melody.openerp.core.enums.ResponseKey;
+import com.vn9melody.openerp.core.module.ModuleDescriptor;
+import com.vn9melody.openerp.core.module.ModuleKey;
+import com.vn9melody.openerp.core.module.ModuleRegistry;
+import com.vn9melody.openerp.core.module.ModuleRequestValidator;
+import com.vn9melody.openerp.core.module.ModuleSource;
+import com.vn9melody.openerp.core.module.TenantModuleService;
+import com.vn9melody.openerp.core.module.TenantModuleStatus;
+import com.vn9melody.openerp.core.module.dto.TenantModuleAdminDto;
+import com.vn9melody.openerp.core.module.dto.TenantModuleStatusDto;
+import com.vn9melody.openerp.core.module.dto.UpdateModuleStatusRequest;
+import com.vn9melody.openerp.core.tenancy.TenantJpaContext;
+import com.vn9melody.openerp.modules.iam.model.Tenant;
 import com.vn9melody.openerp.modules.platform.api.PlatformErrorCode;
 import com.vn9melody.openerp.modules.platform.dto.PlatformPage;
 import com.vn9melody.openerp.modules.platform.dto.PlatformRequests;
 import com.vn9melody.openerp.modules.platform.dto.PlatformResponses;
 import com.vn9melody.openerp.modules.platform.service.PlatformActor;
 import com.vn9melody.openerp.modules.platform.service.PlatformTenantService;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.vertx.core.http.HttpServerRequest;
 import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
@@ -23,6 +41,8 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Path("/api/v1/platform/tenants")
@@ -34,6 +54,15 @@ public class PlatformTenantResource extends BasePlatformResource {
 
     @Inject
     com.vn9melody.openerp.modules.platform.service.ImpersonationService impersonationService;
+
+    @Inject
+    ModuleRegistry moduleRegistry;
+
+    @Inject
+    TenantModuleService tenantModuleService;
+
+    @Inject
+    EntityManager entityManager;
 
     @Context
     ContainerRequestContext requestContext;
@@ -63,6 +92,44 @@ public class PlatformTenantResource extends BasePlatformResource {
         PlatformResponses.TenantDetail detail = tenantService.getTenant(tenantId);
         return Response.ok(ApiResponse.success(PlatformErrorCode.PLATFORM_TENANT_DETAIL_SUCCESS,
             "Tenant detail retrieved successfully.", detail)).build();
+    }
+
+    /**
+     * BUG-713: tenant module list for the platform portal
+     * (DES-API-S22-001 §5.3). Declared on this {@code /api/v1/platform/tenants}
+     * root resource so JAX-RS does not shadow it with the tenant root path.
+     */
+    @GET
+    @Path("/{tenantId}/modules")
+    public Response listTenantModules(@PathParam("tenantId") UUID tenantId) {
+        requireTenantExists(tenantId);
+        List<TenantModuleAdminDto> items = tenantModuleService.listForTenant(tenantId);
+        return Response.ok(ApiResponse.successList(
+                ErrorCode.PLATFORM_TENANT_MODULE_LIST_SUCCESS,
+                "Tenant modules retrieved successfully.",
+                items)).build();
+    }
+
+    /** BUG-713: enable/disable one module for a tenant from the platform portal (DES-API-S22-001 §5.3). */
+    @PUT
+    @Path("/{tenantId}/modules/{moduleKey}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response updateTenantModule(@PathParam("tenantId") UUID tenantId,
+                                       @PathParam("moduleKey") String moduleKey,
+                                       UpdateModuleStatusRequest request) {
+        requireTenantExists(tenantId);
+        ModuleKey key = moduleRegistry.find(moduleKey)
+                .map(ModuleDescriptor::key)
+                .orElseThrow(() -> new ApiException(404, ErrorCode.MODULE_NOT_FOUND, "Module not found",
+                        Map.of(ResponseKey.MODULE.getKey(), moduleKey)));
+        TenantModuleStatus target = ModuleRequestValidator.validateStatus(request);
+        PlatformActor actor = actor(requestContext, serverRequest, headers);
+        TenantModuleStatusDto result = tenantModuleService.setStatus(
+                tenantId, key, target, request.expectedVersion(), actor.userId, ModuleSource.PLATFORM);
+        return Response.ok(ApiResponse.success(
+                ErrorCode.PLATFORM_MODULE_UPDATED_SUCCESS,
+                "Tenant module updated successfully.",
+                result)).build();
     }
 
     @PATCH
@@ -115,5 +182,13 @@ public class PlatformTenantResource extends BasePlatformResource {
         PlatformResponses.Quota quota = tenantService.updateQuotas(tenantId, request, actor);
         return Response.ok(ApiResponse.success(PlatformErrorCode.PLATFORM_TENANT_QUOTA_UPDATED,
             "Tenant quota updated successfully.", quota)).build();
+    }
+
+    private void requireTenantExists(UUID tenantId) {
+        Boolean exists = TenantJpaContext.withPlatformContext(() ->
+                QuarkusTransaction.requiringNew().call(() -> entityManager.find(Tenant.class, tenantId) != null));
+        if (!Boolean.TRUE.equals(exists)) {
+            throw new ApiException(404, PlatformErrorCode.PLATFORM_TENANT_NOT_FOUND, "Tenant not found");
+        }
     }
 }

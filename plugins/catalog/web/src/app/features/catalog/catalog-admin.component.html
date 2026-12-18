@@ -14,7 +14,7 @@
         <button
           id="catalog-admin-import-export"
           type="button"
-          class="px-2 py-1 text-[11px] border border-default hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed"
+          class="px-2 py-1 text-[11px] border border-default hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
           [disabled]="!selectedType() && !items().length"
           (click)="openImportExport()"
         >
@@ -24,7 +24,7 @@
           id="catalog-admin-type-create"
           type="button"
           *appRequirePermission="typePermission()"
-          class="px-2 py-1 text-[11px] border border-default hover:bg-surface-muted"
+          class="px-2 py-1 text-[11px] border border-default hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
           (click)="openTypeCreate()"
         >
           + {{ 'CATALOG_TYPE_ADD' | translate }}
@@ -33,7 +33,7 @@
           id="catalog-admin-item-create"
           type="button"
           *appRequirePermission="itemPermission()"
-          class="px-2 py-1 text-[11px] bg-accent text-accent-contrast border border-transparent hover:bg-accent/90 disabled:opacity-40 disabled:cursor-not-allowed"
+          class="px-2 py-1 text-[11px] bg-accent text-accent-contrast border border-transparent hover:bg-accent/90 disabled:opacity-40 disabled:cursor-not-allowed max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
           [disabled]="!selectedType()"
           (click)="openCreateItem()"
         >
@@ -47,13 +47,13 @@
   @if (errorText()) {
     <div id="catalog-admin-error" class="border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2 py-1.5 text-[11px] text-red-700 dark:text-red-300 flex justify-between items-center" role="alert">
       <span>{{ errorText() }}</span>
-      <button id="catalog-admin-error-close" type="button" class="underline" (click)="errorText.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
+      <button id="catalog-admin-error-close" type="button" class="underline max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center" (click)="errorText.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
     </div>
   }
   @if (successText()) {
     <div id="catalog-admin-success" class="border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1.5 text-[11px] text-emerald-700 dark:text-emerald-300 flex justify-between items-center" role="status" aria-live="polite">
       <span>{{ successText() }}</span>
-      <button id="catalog-admin-success-close" type="button" class="underline" (click)="successText.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
+      <button id="catalog-admin-success-close" type="button" class="underline max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center" (click)="successText.set('')">{{ 'COMMON_CLOSE' | translate }}</button>
     </div>
   }
   @if (confirmClose(); as pending) {
@@ -65,13 +65,13 @@
         <button
           id="catalog-admin-close-confirm"
           type="button"
-          class="px-2 py-0.5 text-[11px] bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+          class="px-2 py-0.5 text-[11px] bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
           [disabled]="closingItem()"
           (click)="confirmCloseItem()"
         >
           {{ 'CATALOG_ITEM_CLOSE_ACTION' | translate }}
         </button>
-        <button id="catalog-admin-close-cancel" type="button" class="px-2 py-0.5 text-[11px] border border-default hover:bg-surface-muted" (click)="cancelCloseItem()">
+        <button id="catalog-admin-close-cancel" type="button" class="px-2 py-0.5 text-[11px] border border-default hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center" (click)="cancelCloseItem()">
           {{ 'COMMON_CANCEL' | translate }}
         </button>
       </span>
@@ -95,7 +95,7 @@
       @if (typesError()) {
         <div class="px-1 py-2 text-[11px] text-muted" role="status">
           <span>{{ 'COMMON_LOAD_ERROR' | translate }}</span>
-          <button id="catalog-admin-type-retry" type="button" class="ms-2 underline" (click)="loadTypes()">{{ 'COMMON_RETRY' | translate }}</button>
+          <button id="catalog-admin-type-retry" type="button" class="ms-2 underline max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center" (click)="loadTypes()">{{ 'COMMON_RETRY' | translate }}</button>
         </div>
       } @else if (typesLoading()) {
         <div class="space-y-1" aria-busy="true">
@@ -128,7 +128,7 @@
                       <button
                         [attr.id]="'catalog-admin-type-row-actions-' + type.id"
                         type="button"
-                        class="p-0.5 text-muted hover:text-ink"
+                        class="p-0.5 text-muted hover:text-ink max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
                         [attr.aria-label]="'COMMON_MORE_ACTIONS' | translate"
                         (click)="openTypeMenuAt($event, type)"
                       >
@@ -236,7 +236,7 @@
       } @else if (itemsError()) {
         <div id="catalog-admin-items-error" class="px-1 py-4 text-center text-[11px] text-muted" role="status">
           <span>{{ 'COMMON_LOAD_ERROR' | translate }}</span>
-          <button id="catalog-admin-items-retry" type="button" class="ms-2 underline" (click)="refreshItems()">{{ 'COMMON_RETRY' | translate }}</button>
+          <button id="catalog-admin-items-retry" type="button" class="ms-2 underline max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center" (click)="refreshItems()">{{ 'COMMON_RETRY' | translate }}</button>
         </div>
       } @else if (itemsLoading()) {
         <app-skeleton-table [hostId]="'catalog-admin-items-loading'" [rows]="6" [columns]="columns.length" />
@@ -282,7 +282,7 @@
                   <button
                     [attr.id]="'catalog-admin-row-actions-' + r.id"
                     type="button"
-                    class="p-0.5 text-muted hover:text-ink"
+                    class="p-0.5 text-muted hover:text-ink max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
                     [attr.aria-label]="'COMMON_MORE_ACTIONS' | translate"
                     (click)="openItemMenuAt($event, r)"
                   >
@@ -329,7 +329,7 @@
                     <button
                       [attr.id]="'catalog-admin-tree-node-' + node.id"
                       type="button"
-                      class="w-full text-start flex items-center gap-1.5 px-2 py-1 text-xs hover:bg-surface-muted"
+                      class="w-full text-start flex items-center gap-1.5 px-2 py-1 text-xs hover:bg-surface-muted max-sm:min-h-10"
                       [style.padding-inline-start.px]="(node.depth ?? 1) * 14"
                       (click)="selectItem(node)"
                     >
@@ -358,7 +358,7 @@
                     <button
                       [attr.id]="'catalog-admin-group-item-' + item.id"
                       type="button"
-                      class="w-full text-start flex flex-wrap items-center gap-1.5 px-2 py-1 text-xs hover:bg-surface-muted"
+                      class="w-full text-start flex flex-wrap items-center gap-1.5 px-2 py-1 text-xs hover:bg-surface-muted max-sm:min-h-10"
                       (click)="selectItem(item)"
                     >
                       <span class="font-mono text-[10px]">{{ item.code }}</span>

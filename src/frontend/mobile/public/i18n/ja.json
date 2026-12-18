@@ -3701,5 +3701,15 @@
   "MIGRATION_DB_AHEAD_OF_APP": "The database schema is newer than the application.",
   "MIGRATION_BASELINE_UNTRUSTED": "Migration baseline is not trusted.",
   "MIGRATION_FAILED": "Migration failed.",
+  "PLUGIN_INVENTORY_MENU_WAREHOUSES": "Warehouses",
+  "PLUGIN_INVENTORY_MENU_SKUS": "Stock keeping units",
+  "PLUGIN_INVENTORY_MENU_STOCK": "Stock balances",
+  "PLUGIN_INVENTORY_MENU_RECEIPTS": "Goods receipt",
+  "PLUGIN_INVENTORY_MENU_ISSUES": "Goods issue",
+  "PLUGIN_INVENTORY_MENU_TRANSFERS": "Stock transfer",
+  "PLUGIN_INVENTORY_MENU_STOCKTAKES": "Stocktake",
+  "PLUGIN_INVENTORY_MENU_STOCK_CARD": "Stock card",
+  "PLUGIN_INVENTORY_MENU_REPORTS": "Stock reports",
+  "PLUGIN_INVENTORY_MENU_PERIOD_LOCKS": "Period closing",
   "PLUGIN_INVENTORY_TITLE": "在庫管理"
 }

@@ -14,9 +14,8 @@ import java.util.UUID;
 @Table(name = "period_locks")
 @RegisterEntity(
     entityName = "PeriodLock",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "period_locks",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.PeriodLockRepository",
     fields = {"tenantId", "periodMonth", "closedUntil", "closedBy", "closedAt", "unlockedAt", "unlockReason", "unlockApproverId"}
 )

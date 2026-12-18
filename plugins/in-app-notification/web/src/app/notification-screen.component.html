@@ -49,8 +49,9 @@
             <tr class="border-t border-default" [class.opacity-60]="item.read_at">
               <td class="max-w-[24rem] p-1.5">
                 <button
+                  [attr.id]="'in-app-notification-notification-screen-item-' + item.id + '-title'"
                   type="button"
-                  class="block max-w-full truncate text-start font-medium hover:underline"
+                  class="block max-w-full truncate text-start font-medium hover:underline max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center"
                   (click)="open(item)"
                 >
                   {{ item.title }}
@@ -66,8 +67,9 @@
               <td class="p-1.5 text-end">
                 @if (!item.read_at) {
                   <button
+                    [attr.id]="'in-app-notification-notification-screen-item-' + item.id + '-mark-read'"
                     type="button"
-                    class="min-h-8 border border-default px-2 text-[11px] font-semibold hover:bg-surface-muted"
+                    class="min-h-8 border border-default px-2 text-[11px] font-semibold hover:bg-surface-muted max-sm:min-h-10 max-sm:min-w-10 max-sm:inline-flex max-sm:items-center max-sm:justify-center"
                     (click)="markRead(item)"
                   >
                     {{ 'PLUGIN_IN_APP_NOTIFICATION_MARK_READ' | translate }}

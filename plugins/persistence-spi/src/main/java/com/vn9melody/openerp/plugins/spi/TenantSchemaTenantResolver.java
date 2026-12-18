@@ -5,12 +5,13 @@ import io.quarkus.hibernate.orm.runtime.tenant.TenantResolver;
 import java.util.UUID;
 
 /**
- * Hibernate tenant identifier resolver for plugin persistence units.
+ * Hibernate tenant identifier resolver for module persistence units.
  *
  * <p>The tenant comes from the CDI request context populated by the
- * authenticated request filter, never from a header or body. Platform work
- * without a tenant resolves to the shared sentinel, which the connection
- * provider rejects for plugin schemas.</p>
+ * authenticated request filter (or {@code TenantJpaContext.withTenant} for jobs),
+ * never from a header or body. When no tenant is bound the shared sentinel is
+ * returned; the connection provider rejects it fail-closed before issuing any
+ * query.</p>
  */
 public class TenantSchemaTenantResolver implements TenantResolver {
 

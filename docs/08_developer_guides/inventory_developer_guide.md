@@ -3,9 +3,11 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / phạm vi | DEV-GUIDE-INV-001 / Sprint 13 |
-| Trạng thái / phiên bản / cập nhật | Draft — 0.1 — 2026-12-15 |
+| Trạng thái / phiên bản / cập nhật | Draft — 0.2 — 2026-12-17 (bổ sung ghi chú Modular Monolith SME theo ADR-S22-001 1.0; lịch sử Sprint 13 giữ nguyên) |
 | Owner / reviewer | `sdlc-pm` / Self-reviewed, reviewer độc lập `Pending` |
-| Đầu vào | `SOL-S13-001` 0.1 · `ADR-S13-001..003` 0.1 · `DES-ARCH/DB/API/UI-S13-001` 0.1 · `FEAT-75`, `TASK-652..661` |
+| Đầu vào | `SOL-S13-001` 0.1 · `ADR-S13-001..003` 0.1 · `DES-ARCH/DB/API/UI-S13-001` 0.1 · `FEAT-75`, `TASK-652..661` · [ADR-S22-001](../sprints/sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md)…[ADR-S22-005](../sprints/sprint_22_modular_monolith/05_solutions/06_ADR-S22-005_module_registry_toggle_and_permissions.md) 1.0 · [DES-ARCH-S22-001](../sprints/sprint_22_modular_monolith/06_designs/architecture/01_DES-ARCH-S22-001_modular_monolith_runtime.md) · [DES-DB-S22-001](../sprints/sprint_22_modular_monolith/06_designs/db/01_DES-DB-S22-001_unified_schema_rls_legacy_migration.md) · [DES-API-S22-001](../sprints/sprint_22_modular_monolith/06_designs/api/01_DES-API-S22-001_module_registry_and_module_api_contract.md) 1.0 |
+
+> **Cập nhật Sprint 22 (2026-12-17 — Modular Monolith SME):** `inventory` là module in-process trong backend duy nhất (`ModuleKey` = `inventory`), dùng schema thống nhất `public` + `tenant_id` + RLS fail-closed (V12.10.0 gộp 25 bảng inventory + trigger; V12.11.0 RLS/grant/view), PU `pu-inventory` trỏ `<default>` + GUC/role transaction-local, API trực tiếp `/api/v1/inventory/**` (bỏ `/api/v1/plugins/runtime/inventory/...`), giao tiếp liên module in-process qua package `api/`/outbox (`module_outbox_events`). `plugin.json`, `migrations/`, `deploy/Dockerfile`, `META-INF/resources` trong `plugins/inventory` là lịch sử Sprint 13 — không dùng runtime và không ghi đè (111 file working tree Sprint 13 giữ nguyên). Chi tiết kiến trúc đích: [SYSTEM_BLUEPRINT.md](../system/architecture/SYSTEM_BLUEPRINT.md) 2.0, [create_new_module_guide.md](create_new_module_guide.md). Code chuyển đổi Sprint 22 đang triển khai — chưa QA Pass.
 
 ---
 
@@ -13,17 +15,17 @@
 
 | Đường dẫn | Vai trò |
 | :--- | :--- |
-| `plugins/inventory/pom.xml`, `plugin.json` | Module Quarkus, manifest schema 2.2, 25 entity, 7 migration, 2 màn hình |
-| `plugins/inventory/migrations/V1.0.0..V1.0.6*.sql` | DDL tenant schema, RLS, trigger bất biến/âm kho, seed, read-view |
-| `plugins/inventory/src/main/java/.../entity` | 25 `@Entity` + `@RegisterEntity` |
+| `plugins/inventory/pom.xml`, `plugin.json` | Module Maven lib in-process; `plugin.json` schema 2.2 là manifest **lịch sử** (không đọc runtime trong monolith) |
+| `plugins/inventory/migrations/V1.0.0..V1.0.6*.sql` | Lịch sử DDL tenant schema; nguồn gộp sang `src/backend/src/main/resources/db/migration/V12.10.0__inventory_module_schema.sql` + RLS/trigger ở V12.11.0 |
+| `plugins/inventory/src/main/java/.../entity` | 25 `@Entity` + `@RegisterEntity(moduleKey="inventory", schema="public")` |
 | `plugins/inventory/src/main/java/.../repository` | 25 `PanacheRepositoryBase` gắn `@PersistenceUnit("pu-inventory")` |
-| `plugins/inventory/src/main/java/.../service/InventoryPostingService` | Đường ghi duy nhất vào sổ cái; `FOR UPDATE`, 5 chỉ số, AVCO, lineage/outbox |
-| `plugins/inventory/src/main/java/.../resource` | JAX-RS resource, `@RequirePermission`, tenant từ `guard.context().tenantId()` |
-| `plugins/inventory/src/main/java/.../api` | 13 enum domain, `InventoryErrorCode`, `InventoryResponseKey` (kèm `Json`) |
-| `plugins/inventory/web/src/app` | Plugin Angular Web: shell, data-view sticky, screens, drawer, state service |
-| `plugins/inventory/src/main/resources/META-INF/resources` | Bundle UI + i18n do `npm run inventory:ui:build` tạo ra |
+| `plugins/inventory/src/main/java/.../service/InventoryPostingService` | Đường ghi duy nhất vào sổ cái; `FOR UPDATE`, 5 chỉ số, AVCO, lineage/outbox (`ModuleEventPublisher`/`module_outbox_events`) |
+| `plugins/inventory/src/main/java/.../resource` | JAX-RS resource `/api/v1/inventory/**`, `@RequirePermission`, tenant từ `TenantContext` (đã xác thực; RLS fail-closed) |
+| `plugins/inventory/src/main/java/.../api` | 13 enum domain, `InventoryErrorCode`, `InventoryResponseKey` (kèm `Json`) + interface/port công bố cho module khác nếu cần |
+| `plugins/inventory/web/src/app` | Module Angular Web: shell, data-view sticky, screens, drawer, state service; build ra `dist/modules/inventory` (`scripts/build-web-sme.mjs`) |
+| `plugins/inventory/src/main/resources/META-INF/resources` | Bundle UI + i18n lịch sử Sprint 13 — **không bị xóa/ghi đè**, backend không serve trong monolith |
 
-Đăng ký module trong `plugins/pom.xml`, project Angular trong `src/frontend/web/angular.json`, symlink `node_modules` trong `scripts/link-plugin-node-modules.mjs`, script build trong `package.json`.
+Đăng ký module trong `plugins/pom.xml` + phụ thuộc `classifier=lib` ở `src/backend/pom.xml` + `ModuleRegistry` (Core), project Angular trong `src/frontend/web/angular.json` (output `dist/modules/inventory`), mapping build trong `scripts/build-web-sme.mjs`.
 
 ---
 
@@ -43,12 +45,12 @@ Môi trường test thật: PostgreSQL `localhost:5432/openerp_test_s13` (`opene
 
 ## 3. Một request đi qua code thế nào
 
-1. `PluginRuntimeGatewayResource` chuyển tiếp `/api/v1/plugins/runtime/inventory/api/v1/inventory/...` vào plugin.
+1. Request đi trực tiếp tới resource `/api/v1/inventory/...` (không qua PluginRuntimeGatewayResource — đã bỏ theo ADR-S22-001): `TenantGucFilter` mở JTA transaction + GUC/role, `ModuleAccessFilter` kiểm `tenant_modules.module_key='inventory'` ACTIVE (nếu tắt → `403 MODULE_DISABLED_FOR_TENANT`, params `module=inventory`) và nạp `TenantContext`, SDK `PermissionEnforcementFilter` kiểm `@RequirePermission`.
 2. Resource kiểm tra `@RequirePermission`, lấy `tenantId` từ `TenantContext`; không đọc tenant từ tham số client.
 3. `InventoryPermissionGuard` áp scope kho/chi nhánh; thiếu quyền trả `403 INV_WAREHOUSE_FORBIDDEN` hoặc `SOD_VIOLATION`.
 4. Service biên dịch request DTO `record`, gọi `InventoryPostingService` nếu có biến động tồn.
-5. `InventoryPostingService` khóa `FOR UPDATE` theo thứ tự cố định `(tenant, warehouse, sku, lot)`, cộng Redis lock/idempotency, ghi một dòng ledger append-only, cập nhật `stock_balances` trong cùng transaction, phát outbox và audit.
-6. Resource bọc kết quả bằng `ApiResponse.success/successPaged/successList`; mọi key lấy từ `InventoryResponseKey`, mã lỗi từ `InventoryErrorCode`.
+5. `InventoryPostingService` khóa `FOR UPDATE` theo thứ tự cố định `(tenant, warehouse, sku, lot)`, cộng Redis lock/idempotency, ghi một dòng ledger append-only, cập nhật `stock_balances` trong cùng transaction (schema `public`, RLS fail-closed), phát outbox in-process (`ModuleEventPublisher`) và audit.
+6. Resource bọc kết quả bằng `ApiResponse.success/successPaged/successList`; mọi key lấy từ `InventoryResponseKey`, mã lỗi từ `InventoryErrorCode`. Dữ liệu enrich từ org/catalog/employee/workflow/form lấy qua interface `api` in-process của module sản xuất (không REST/gRPC/Kafka nội bộ; module nguồn tắt → xử lý theo DES-API).
 
 ---
 
@@ -57,7 +59,8 @@ Môi trường test thật: PostgreSQL `localhost:5432/openerp_test_s13` (`opene
 - Enum Java và TypeScript khớp 1-1 (13 enum, xem `DES-API-S13-001` §5). Enum domain hiện đặt tại `plugins/inventory/web/src/app/core/inventory.enum.ts`; nếu dùng lại trên Mobile phải chuyển lên `@shared/enums` (xem rủi ro §6).
 - DTO là `record`, `@JsonProperty` dùng constant, cấm `Map<String,Object>` cho payload nghiệp vụ.
 - Mọi response trả `code` `UPPER_SNAKE_CASE` theo 4 khuôn mẫu; message tiếng Anh kỹ thuật, tiếng Việt nằm ở i18n Frontend.
-- Không gọi REST mang dữ liệu giữa plugin/core; dùng gRPC (`.proto` đã thiết kế), read-view do Core sở hữu hoặc Kafka/outbox; phải `pageThrough`, cấm cố định `size=100`.
+- Không gọi REST/gRPC/Kafka nội bộ giữa module/Core (đã bỏ theo ADR-S22-002); giao tiếp in-process qua interface `api/` của module sản xuất hoặc outbox `module_outbox_events`; đọc module khác qua API công bố (không import entity/repository/service nội bộ); phải `pageThrough`/phân trang chuẩn, cấm cố định `size=100`.
+- Dữ liệu trong schema `public` + `tenant_id` + RLS fail-closed; PU `pu-inventory` chỉ chạy trong JTA transaction có GUC/role `openerp_app`; entity đăng ký `@RegisterEntity(moduleKey="inventory")`.
 - UI: template `.html` riêng, `@shared/*`, stable ID `inventory-<screen>-<element>[-<key>]`, filter/sort/column/page đồng bộ URL, drawer thay Modal, touch `>= 40px`, Zero-Emoji, i18n `vi/en` đầy đủ.
 - Không hardcode URL frontend trong backend; dùng `@ConfigProperty`.
 

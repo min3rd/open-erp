@@ -19,9 +19,8 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "catalog_items")
 @RegisterEntity(
     entityName = "CatalogItem",
-    pluginId = "catalog",
+    moduleKey = "catalog",
     table = "catalog_items",
-    schemaPattern = "^tenant_[0-9a-f]{8}_catalog$",
     repositorySignature = "com.vn9melody.openerp.plugins.catalog.repository.CatalogItemRepository",
     fields = {"id", "tenantId", "typeId", "systemItemId", "versionGroupId", "version", "code", "name", "nameEn", "description", "attributes", "sortOrder", "status", "validFrom", "validTo", "supersedesItemId", "createdBy", "createdAt", "updatedBy", "updatedAt"}
 )

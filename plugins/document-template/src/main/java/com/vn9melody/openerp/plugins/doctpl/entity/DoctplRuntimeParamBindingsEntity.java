@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_runtime_param_bindings")
 @RegisterEntity(
     entityName = "DoctplRuntimeParamBindings",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_runtime_param_bindings",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplRuntimeParamBindingsRepository",
     fields = {"id", "tenantId", "templateCode", "entityType", "scopeLevel", "createdAt", "branchId", "formId", "pinnedFormVersion", "systemLockedFields", "isActive", "createdBy", "updatedAt"},
     publicFields = {"id", "tenantId", "templateCode", "entityType", "scopeLevel", "createdAt"}

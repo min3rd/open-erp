@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "catalog_type_relations")
 @RegisterEntity(
     entityName = "CatalogTypeRelation",
-    pluginId = "catalog",
+    moduleKey = "catalog",
     table = "catalog_type_relations",
-    schemaPattern = "^tenant_[0-9a-f]{8}_catalog$",
     repositorySignature = "com.vn9melody.openerp.plugins.catalog.repository.CatalogTypeRelationRepository",
     fields = {"id", "tenantId", "parentTypeId", "childTypeId", "systemRelationId", "relationType", "sortOrder", "status", "createdAt", "updatedAt"}
 )

@@ -1,24 +1,12 @@
-# Dev image: run the core backend in Docker with the host Docker socket so the
-# plugin deployer can spawn per-tenant plugin containers on openerp-net.
-FROM maven:3.9-eclipse-temurin-21 AS build
-WORKDIR /build
-COPY pom.xml .
-RUN mvn -q -B dependency:go-offline || true
-COPY src/ src/
-RUN mvn -q -B package -DskipTests -Dquarkus.package.type=fast-jar
-
-# Docker CLI is copied from the official static image; Alpine JRE crashes in
-# the Argon2 JNA native library on musl, so use the glibc-based Temurin image.
-FROM docker:27-cli AS dockercli
-FROM eclipse-temurin:21-jre
-WORKDIR /app
-RUN groupadd -r openerp && useradd -r -g openerp openerp
-COPY --from=dockercli /usr/local/bin/docker /usr/local/bin/docker
-COPY --from=build --chown=openerp:openerp /build/target/quarkus-app/lib/ /app/lib/
-COPY --from=build --chown=openerp:openerp /build/target/quarkus-app/*.jar /app/
-COPY --from=build --chown=openerp:openerp /build/target/quarkus-app/app/ /app/app/
-COPY --from=build --chown=openerp:openerp /build/target/quarkus-app/quarkus/ /app/quarkus/
-USER openerp
-EXPOSE 8080
-ENV JAVA_OPTS="-Dquarkus.http.host=0.0.0.0"
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/quarkus-run.jar"]
+# Superseded by the Sprint 22 modular monolith root-context Dockerfile.
+#
+# The backend image is now built from the repository root so that the single
+# Quarkus fast-jar can include Core + the 10 plugin-*-lib modules and the shared
+# persistence/SDK artifacts:
+#
+#   docker build -f deployments/docker/Dockerfile.backend \
+#     -t openerp/openerp-backend:sme-local .
+#
+# See deployments/docker/Dockerfile.backend, docker-compose.yml and
+# DES-ARCH-S22-001 §7.1. The old standalone src/backend Dockerfile (which
+# copied the Docker CLI and ran per-tenant plugin containers) is removed.

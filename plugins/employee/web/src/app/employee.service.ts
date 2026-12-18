@@ -30,20 +30,23 @@ export class EmployeeService {
   private api = inject(ApiService);
   private http = inject(HttpClient);
   private staticBase = inject(API_BASE_URL);
+  /** API origin supplied by the host when the module runs cross-origin (mobile). */
   private runtimeOrigin = signal('');
 
   setRuntimeOrigin(origin: string): void {
     this.runtimeOrigin.set((origin ?? '').replace(/\/$/, ''));
   }
 
+  private apiBase(): string {
+    return (this.staticBase || this.runtimeOrigin() || '').replace(/\/$/, '');
+  }
+
   private url(path: string): string {
-    const prefix = this.staticBase || (this.runtimeOrigin() + '/api/v1/plugins/runtime/employee');
-    return `${prefix}${path}`;
+    return `${this.apiBase()}${path}`;
   }
 
   private orgUrl(path: string): string {
-    const prefix = this.staticBase || (this.runtimeOrigin() + '/api/v1/plugins/runtime/org-structure');
-    return `${prefix}${path}`;
+    return `${this.apiBase()}${path}`;
   }
 
   list(q = '', status = '', type = '', page = 0, size = 10): Observable<ApiResponse<PagedData<EmployeeSummary>>> {
@@ -238,12 +241,12 @@ export class EmployeeService {
       this.url(`/api/v1/employee/me/documents/${documentId}/signed-url`), {});
   }
 
-  /** Signed URLs are gateway-relative paths; resolve them against the runtime origin. */
+  /** Signed URLs are API-relative paths; resolve them against the API origin. */
   resolveSignedUrl(url: string): string {
     if (!url.startsWith('/')) {
       return url;
     }
-    return `${this.staticBase || this.runtimeOrigin()}${url}`;
+    return `${this.apiBase()}${url}`;
   }
 
   assignments(employeeId: string): Observable<ApiResponse<ListData<Assignment>>> {

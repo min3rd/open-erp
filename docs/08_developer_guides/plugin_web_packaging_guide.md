@@ -1,5 +1,7 @@
 # Hợp Đồng Đóng Gói Web Plugin (Render Modes)
 
+> **SUPERSEDED (2026-12-17) — Lịch sử, không còn hiệu lực cho phát triển mới.** Theo [ADR-S22-004](../sprints/sprint_22_modular_monolith/05_solutions/05_ADR-S22-004_single_web_app_and_module_ui.md) 1.0 + chỉ thị người dùng 2026-12-17, UI 10 module được build cùng pipeline web thành **một web dist same-origin** (`scripts/build-web-sme.mjs`) với bundle tĩnh `/modules/<key>/main.js`; manifest từ `GET /api/v1/modules/ui-manifest` (nguồn `ModuleRegistry`); `@shared/module-host` thay `@shared/plugin-host`; bỏ Module Federation, `/api/v1/plugins/ui-manifest`, `/api/v1/plugins/session-token`, `/api/v1/plugins/runtime/*` và `plugin_token`; public form/kiosk dùng Public surface Bearer. Xem [create_new_module_guide.md](create_new_module_guide.md), [shared_ui_contribution_guide.md](shared_ui_contribution_guide.md) và [DES-UI-S22-001](../sprints/sprint_22_modular_monolith/06_designs/ui/01_DES-UI-S22-001_single_web_app_module_integration.md). Nội dung dưới đây giữ nguyên làm lịch sử Sprint 03/06.
+
 > Phạm vi: cách plugin cung cấp giao diện để Core nhúng qua `plugin-host` (Sprint 03, cập nhật Sprint 06: WC/MF, slot/contribution, bỏ iframe).
 > Liên quan: [DES-03-UI mục 5](../sprints/sprint_03_plugin_manager/06_designs/ui_ux/PLUGIN_MANAGER_UI_SPEC.md), [CLI guide](create_new_plugin_guide.md).
 

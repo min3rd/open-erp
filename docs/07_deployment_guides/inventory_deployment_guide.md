@@ -2,19 +2,21 @@
 
 | Trường | Giá trị |
 | :--- | :--- |
-| ID / phạm vi | DEPLOY-INV-001 / Sprint 13 |
-| Trạng thái / phiên bản / cập nhật | Draft — chờ nghiệm thu môi trường / 0.1 / 2026-12-15 |
+| ID / phạm vi | DEPLOY-INV-001 / Sprint 13 (cập nhật monolith Sprint 22 — 2026-12-17) |
+| Trạng thái / phiên bản / cập nhật | Final (monolith) — QA TR-S22-001 1.3 PASS; PM REV-S22-001 1.1 PASS / 0.3 / 2026-12-18 |
 | Owner / reviewer | `sdlc-pm` / Reviewer độc lập `Pending` |
-| Đầu vào | `DES-DB-S13-001` 0.1 (7 migration) · `DES-ARCH-S13-001` 0.1 · `TR-S13-001` 1.1 (browser Blocked) |
+| Đầu vào | `DES-DB-S13-001` 0.1 (7 migration) · `DES-ARCH-S13-001` 0.1 · `TR-S13-001` 1.1 (browser Blocked) · [ADR-S22-001…005](../sprints/sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) 1.0 · [DES-DB-S22-001](../sprints/sprint_22_modular_monolith/06_designs/db/01_DES-DB-S22-001_unified_schema_rls_legacy_migration.md) · [DES-ARCH-S22-001](../sprints/sprint_22_modular_monolith/06_designs/architecture/01_DES-ARCH-S22-001_modular_monolith_runtime.md) 1.0 |
+
+> **Cập nhật Sprint 22 (2026-12-17 — Modular Monolith SME):** `inventory` là module in-process `ModuleKey=inventory`, dữ liệu 25 bảng trong schema thống nhất `public` + `tenant_id` + RLS fail-closed (V12.10.0 + V12.11.0; giữ trigger bất biến/guard negative stock), PU `pu-inventory` trỏ `<default>` + GUC/role transaction-local, API trực tiếp `/api/v1/inventory/**`, UI thuộc một web dist tại `/modules/inventory/main.js`, bật/tắt theo tenant qua `tenant_modules`. Không còn schema `tenant_<8hex>_inventory`, Plugin Manager/Runtime Gateway, `plugin.json` runtime, `META-INF/resources` được serve hay `POST /api/v1/setup/plugins/retry`; dữ liệu legacy chuyển bằng `npm run sme:migrate-legacy` (dry-run/apply/verify/rollback; backup bắt buộc; không drop schema cũ trong Sprint 22). Triển khai nền: [local_setup_guide.md](local_setup_guide.md) (`npm run sme:up`/`make up`, `sme:backup`/`sme:restore`/`sme:doctor`) + [SYSTEM_BLUEPRINT.md](../system/architecture/SYSTEM_BLUEPRINT.md) 2.0. Code chuyển đổi Sprint 22 đã QA Pass/kiểm chứng thật tại `TR-S22-001` 1.3 (PM DoD `REV-S22-001` 1.1 PASS — đủ điều kiện đóng Sprint; nghiệm thu người dùng Pending).
 
 ---
 
-## 1. Yêu cầu trước khi triển khai
+## 1. Yêu cầu trước khi triển khai (cập nhật monolith)
 
-- PostgreSQL 16 với vai trò `TENANT_PLUGIN`; mỗi tenant có schema riêng `tenant_<8 hex>_inventory`.
-- Redis làm cache/khóa phân tán: `redis://:openerp_redis_password@localhost:6379` (dev), không lưu credential trong source/plugin JAR.
-- Core IAM/RBAC/Entity Registry sẵn sàng; plugin `inventory` được đăng ký trong Runtime Gateway để mount `/apps/inventory`.
-- Dự phòng: `pg_dump` đầy đủ tenant trước khi chạy migration; chiến lược rollback `SNAPSHOT_RESTORE`.
+- PostgreSQL 16 — một schema `public` + `tenant_id` + RLS fail-closed (role runtime `openerp_app` không owner/superuser/BYPASSRLS); không còn schema `tenant_<8 hex>_inventory` runtime. Dữ liệu legacy (nếu có) migrate bằng `npm run sme:migrate-legacy` (dry-run → apply/verify; backup bắt buộc; không drop schema cũ trong Sprint 22).
+- Redis làm cache/khóa phân tán: `redis://:openerp_redis_password@localhost:6379` (dev), không lưu credential trong source; dùng session/cache/lock/pub-sub, không cần Kafka.
+- Core IAM/RBAC/Entity Registry/ModuleRegistry sẵn sàng; module `inventory` in-process (`@RegisterEntity(moduleKey="inventory", schema="public")`), `tenant_modules` có row `inventory` cho tenant, route UI `/apps/inventory` (+ `/apps/inventory/m` mobile) do `ModuleRegistry` + manifest `/api/v1/modules/ui-manifest` cung cấp.
+- Dự phòng: `npm run sme:backup` trước migration/nâng cấp; rollback ưu tiên restore backup + deploy artifact trước; chiến lược `SNAPSHOT_RESTORE`/`LegacySchemaMigrator --mode rollback`.**Không** bật plugin/container riêng hay `/api/v1/plugins/runtime/inventory`.
 
 ---
 
@@ -51,20 +53,23 @@ Migration không được xóa dữ liệu tenant; mọi thay đổi cấu trúc
 
 ---
 
-## 4a. Môi trường QA riêng & runtime in-process (Sprint 13)
+## 4a. Môi trường QA riêng & runtime monolith (Sprint 22)
 
-Để chạy QA Dual-Mode mà không đụng CSDL dùng chung `openerp_dev`:
+> **Superseded theo ADR-S22-001/ADR-S22-002 (2026-12-17):** inventory là module in-process trong backend monolith duy nhất; không còn `build-inprocess-backend.mjs`/plugin registration. Chạy như sau:
 
 ```bash
-# Tạo CSDL QA riêng và nạp role runtime (xem docker/postgres/init/)
-docker exec openerp-postgres-primary psql -U openerp -d postgres -c "CREATE DATABASE openerp_qa_s13;"
-# docker-compose.s13-qa.override.yml chỉ đổi QUARKUS_DATASOURCE_JDBC_URL và mount migration inventory
-node scripts/qa/inventory-register-qa.mjs            # đăng ký plugin thật qua API + verify
-node plugins/inventory/deploy/build-inprocess-backend.mjs --run   # backend compose có inventory lib JAR
-npm --prefix src/frontend/web run start             # web :4200
+# 1. Hạ tầng tối giản (PostgreSQL + Redis) — hoặc dùng 4 container đầy đủ: npm run sme:up
+npm run infra
+# 2. Build module lib + backend một artifact + web dist (hoặc dùng Dockerfile/root: docker compose build backend web)
+mvn -o -f plugins/pom.xml install -DskipTests
+mvn -o -f src/backend/pom.xml -DskipTests package
+npm run web:build
+# 3. Backend từ artifact (DB sạch; cấu hình env theo docs/07_deployment_guides/local_setup_guide.md)
+java -jar src/backend/target/quarkus-app/quarkus-run.jar
+# 4. Web dist serve cùng origin, proxy /api -> backend (xem deployments/docker/web/nginx.conf)
 ```
 
-Script `build-inprocess-backend.mjs` chỉ làm việc trong `.tmp/`, **không** sửa source/pom/migration của repo. Mọi credential mặc định đều là credential dev đã có trong `docker-compose.yml`; khi deploy thật phải inject qua biến môi trường/secret manager.
+CSDL/local QA dùng DB riêng (`openerp_qa_*`) khi cần, không ghi đè `openerp_dev`. Mọi credential phải inject qua biến môi trường/secret manager khi deploy thật.
 
 ## 4. Kiểm tra sau triển khai
 
@@ -75,7 +80,7 @@ mvn -f plugins/pom.xml -pl inventory test
 
 Kết quả đã kiểm chứng: 11 tests, 0 failures/errors, dùng DB `openerp_test_s13` và Redis thật. Tránh chạy `-am test` khi MinIO chưa bật: SDK có test `PluginDbBackupRestoreMinioIntegrationTest` sẽ fail do `Backup storage provider is unavailable` (lỗi ngoài phạm vi plugin inventory).
 
-Kiểm tra runtime: `/q/health` của plugin, route `/apps/inventory` sau khi đăng nhập có `#inventory-root`, và API qua gateway `/api/v1/plugins/runtime/inventory/api/v1/inventory/stock-balances` trả đúng khuôn mẫu `{success, code, message, params, data}`.
+Kiểm tra runtime (monolith): backend `/q/health/ready`, route `/apps/inventory` sau khi đăng nhập có `#inventory-root`, và API trực tiếp `/api/v1/inventory/stock-balances` trả đúng khuôn mẫu `{success, code, message, params, data}` (không còn `/api/v1/plugins/runtime/inventory/...`). Tắt module `inventory` qua `/settings/modules`/API `/api/v1/tenant/modules/inventory` → API inventory trả `403 MODULE_DISABLED_FOR_TENANT` (`params.module=inventory`), dữ liệu giữ nguyên khi bật lại.
 
 ---
 

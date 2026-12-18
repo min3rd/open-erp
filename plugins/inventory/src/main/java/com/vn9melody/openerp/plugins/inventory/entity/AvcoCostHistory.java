@@ -16,9 +16,8 @@ import java.util.UUID;
 @Table(name = "avco_cost_history")
 @RegisterEntity(
     entityName = "AvcoCostHistory",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "avco_cost_history",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.AvcoCostHistoryRepository",
     fields = {"tenantId", "skuId", "ledgerId", "voucherId", "movementAt", "qtyBefore", "costBefore", "qtyDelta", "costIn", "avcoAfter", "valueAfter", "createdAt"}
 )

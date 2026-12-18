@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, Input, OnDestroy, inject } from '
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { ContextMenuComponent, emitPluginRouteChange } from '@shared';
+import { ContextMenuComponent, emitModuleRouteChange } from '@shared';
 import { CatalogRuntimeService } from './core/catalog-runtime.service';
 import { CatalogScope } from './core/services/catalog-admin.service';
 
@@ -159,9 +159,9 @@ export class CatalogPluginShellComponent implements AfterViewInit, OnDestroy {
         query[key] = value;
       });
     }
-    const hostElement = this.host.nativeElement as HTMLElement & { pluginKey?: string };
-    emitPluginRouteChange(hostElement, {
-      pluginKey: hostElement.pluginKey ?? 'catalog',
+    const hostElement = this.host.nativeElement as HTMLElement & { moduleKey?: string };
+    emitModuleRouteChange(hostElement, {
+      moduleKey: hostElement.moduleKey ?? 'catalog',
       path: path || '/',
       query,
       source: 'web-component',

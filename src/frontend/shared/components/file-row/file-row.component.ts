@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Observable, take } from 'rxjs';
-import { PluginHostService } from '../../plugin-host/plugin-host.service';
+import { ModuleHostService } from '../../module-host/module-host.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { buildOfficeOpenUrl, isOfficeFileName, openOfficeTarget } from '../../office/office-open';
 import { IconComponent } from '../icon/icon.component';
 
 /**
  * Shared file row: renders a file name/meta plus icon-only actions and owns the
- * "open in Office" decision. When the tenant has the Office plugin active (and
+ * "open in Office" decision. When the tenant has the Office module active (and
  * the extension is supported) the open action goes to the Office editor in a new
  * tab; otherwise it falls back to download or a plain file tab.
  *
- * Plugins only supply the file identity (name + id/url or a lazy signed-URL
+ * Modules only supply the file identity (name + id/url or a lazy signed-URL
  * resolver) and never ship their own Office button:
  *
  *   <app-file-row [fileName]="doc.file_name" [resolveUrl]="resolver(doc)" />
@@ -26,13 +26,13 @@ import { IconComponent } from '../icon/icon.component';
 export class FileRowComponent {
   /** Stable id prefix for the row and its open/download buttons. */
   hostId = input<string>('');
-  private pluginHost = inject(PluginHostService);
+  private moduleHost = inject(ModuleHostService);
 
   constructor() {
-    // The host normally preloads the manifest; a plugin mounted standalone
+    // The host normally preloads the manifest; a module mounted standalone
     // still needs the screen list before it can decide to show the action.
-    if (!this.pluginHost.manifest()) {
-      void this.pluginHost.loadManifest();
+    if (!this.moduleHost.manifest()) {
+      void this.moduleHost.loadManifest();
     }
   }
 
@@ -60,7 +60,7 @@ export class FileRowComponent {
 
   /** Office is only offered when the tenant actually has the screen mounted. */
   readonly officeAvailable = computed(() =>
-    this.pluginHost.screens().some((screen) => screen.plugin_key === 'office-webapp')
+    this.moduleHost.screens().some((screen) => screen.module_key === 'office-webapp')
   );
 
   readonly canOpenInOffice = computed(() =>

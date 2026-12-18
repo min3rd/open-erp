@@ -10,14 +10,13 @@ import org.hibernate.type.SqlTypes;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Real framework entity for the organization outbox (Kafka relay source). */
+/** Real framework entity for the organization outbox (relay source). */
 @Entity
 @Table(name = "plg_organization_outbox")
 @RegisterEntity(
     entityName = "OrgOutbox",
-    pluginId = "org-structure",
+    moduleKey = "org-structure",
     table = "plg_organization_outbox",
-    schemaPattern = "^tenant_[0-9a-f]{8}_org-structure$",
     repositorySignature = "com.vn9melody.openerp.plugins.organization.repository.OrgOutboxRepository",
     fields = {"id", "tenantId", "eventType", "aggregateId", "payload", "status", "retryCount", "nextRetryAt", "createdAt", "sentAt"}
 )

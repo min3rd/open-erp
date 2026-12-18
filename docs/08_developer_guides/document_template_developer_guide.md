@@ -2,9 +2,11 @@
 
 | Thuộc tính | Giá trị |
 | :--- | :--- |
-| ID / phiên bản | DEV-S16-001 / 1.2 |
-| Ngày | 2026-12-06 |
+| ID / phiên bản | DEV-S16-001 / 1.3 |
+| Ngày | 2026-12-17 (bổ sung ghi chú Modular Monolith SME theo ADR-S22-001 1.0; lịch sử Sprint 16 giữ nguyên) |
 | Đọc trước | [Reading Guide Sprint 16](../sprints/sprint_16_plugin_document_template/00_READING_GUIDE.md) |
+
+> **Cập nhật Sprint 22 (2026-12-17 — Modular Monolith SME):** `document-template` là module in-process (`ModuleKey = document-template`), schema thống nhất `public` + `tenant_id` + RLS fail-closed (V12.7.0 gộp 16 bảng + seed 2 system template; V12.11.0 RLS/grant; policy riêng cho bảng có `scope_level='SYSTEM'`/`is_system_readonly`), PU `pu-document-template` trỏ `<default>` + GUC/role, API trực tiếp `/api/v1/doctpl/**`, cross-module in-process qua `api/`/outbox, public verify qua `DocumentVerifyPort` + `/api/v1/document-verify/{token}` + Public surface Bearer thay `plugin_token`. `plugin.json`, `migrations/`, `deploy/Dockerfile`, `web` build cũ là lịch sử — không dùng runtime. Kiến trúc đích: [SYSTEM_BLUEPRINT.md](../system/architecture/SYSTEM_BLUEPRINT.md) 2.0, [create_new_module_guide.md](create_new_module_guide.md). Code chuyển đổi Sprint 22 đang triển khai — chưa QA Pass.
 
 ---
 
@@ -12,18 +14,19 @@
 
 ```
 plugins/document-template/
-├── plugin.json                  # manifest 16 entity, 51 query, UI manifest
-├── migrations/                  # V1.0.0 schema, V1.0.1 seed
-├── deploy/Dockerfile
+├── plugin.json                  # manifest 16 entity/51 query — LỊCH SỬ, không đọc runtime trong monolith
+├── migrations/                  # V1.0.0 schema, V1.0.1 seed — gộp vào backend V12.7.0 + V12.11.0
+├── deploy/Dockerfile            # LỊCH SỬ — module in-process, không container riêng
 ├── src/main/java/.../doctpl/
-│   ├── api/                     # DocumentTemplateErrorCode
+│   ├── api/                     # DocumentTemplateErrorCode + interface/port công bố (DocumentVerifyPort impl…)
 │   ├── dto/                     # DocumentTemplateDtos (records)
 │   ├── enums/                   # 23 enum đồng bộ TS
-│   ├── resource/                # REST + signed download + internal verify
+│   ├── resource/                # REST /api/v1/doctpl/** + signed download; public verify qua Core port
 │   ├── service/                 # registry, data source, merge context, output, email, batch, settings, audit
+│   ├── entity/ + repository/    # @Entity + @RegisterEntity(moduleKey="document-template") + PanacheRepositoryBase @PersistenceUnit("pu-document-template")
 │   └── render/                  # PdfLayoutEngine + DocumentRenderService
 └── web/src/
-    ├── plugin-main.ts           # <op-document-template-app>, <op-doctpl-output-drawer>
+    ├── plugin-main.ts           # <op-document-template-app>, <op-doctpl-output-drawer> (build ra dist/modules/document-template)
     ├── app/pages/               # registry, studio, outputs, emails, batches, settings, verify
     ├── app/studio/              # source-editor (5 bước)
     ├── app/components/          # visual-canvas, preview-renderer
@@ -38,22 +41,23 @@ plugins/document-template/
 - `template-registry.component.*`: toolbar tìm/lọc có nhãn; `drawer=columns|detail|create|clone|audit` sống trên URL; bảng composite **Mẫu** (tên + mã), nút **Thiết kế** từng dòng, bấm dòng mở chi tiết.
 - `studio.component.*`: 3 vùng. Panel trái `leftPanel=blocks|data` (palette + `layerBands`, hoặc nguồn + trường); panel phải `rightPanel=preview|properties` (mặc định preview, chọn phần tử tự chuyển properties); palette click gọi `addElement(type)` hoặc kéo-thả. Panel trái/phải có `leftOpen`/`rightOpen` đọc từ `left=0`/`right=0`; `focusMode` ẩn cả hai và tạm nâng canvas zoom 75%, thoát thì trả zoom cũ. Dải mở lại ở mép khi panel ẩn.
 - `source-editor.component.*`: stepper 5 bước, chọn catalog chỉ đặt `form()`, không tự nhảy bước; footer Tiếp tục/Quay lại/Lưu.
-- `DoctplRouteService.navigate` thêm `?` khi path không có query để Core host biết query được xoá có chủ đích; nếu không host sẽ giữ query cũ khi plugin điều hướng.
-- Dev web phải proxy `/plugins-runtime` (xem `proxy.conf.json`, `proxy.docker.conf.json`) vì `environment.apiBaseUrl=''`.
-- Plugin build image: `deploy/Dockerfile` copy đủ POM các module trong reactor trước khi `mvn -pl document-template -am package`.
+- `DoctplRouteService.navigate` thêm `?` khi path không có query để Core host biết query được xoá có chủ đích; nếu không host sẽ giữ query cũ khi module điều hướng. Trong monolith, `@shared/module-host` thay `@shared/plugin-host`; route `/apps/document-template` giữ deep link, bundle tĩnh `/modules/document-template/main.js`.
+- Dev web proxy `/api` (không còn `/plugins-runtime`); `environment.apiBaseUrl=''` same-origin; `DoctplService` dùng base `/api/v1/doctpl` (bỏ `RUNTIME_PREFIX`).
+- Module build trong `scripts/build-web-sme.mjs` ra `dist/modules/document-template` (không ghi `META-INF/resources`); backend build một artifact từ `plugins/pom.xml` + `src/backend/pom.xml`.
 
 ## 2. Luồng dữ liệu
 
 ```
-UI → ApiService → Core Gateway /api/v1/plugins/runtime/document-template/api/v1/doctpl/**
-   → DocumentTemplateResource → Service → PluginDataClient (gRPC named queries)
+UI → ApiService → /api/v1/doctpl/** (same-origin, Bearer)
+   → DocumentTemplateResource → Service → in-process module API (EmployeeDirectoryApi, FormResponseQueryApi,
+        WorkflowInstanceQueryApi, OrgDirectoryApi…) / typed repository pu-document-template (schema public + RLS)
                                       → DocLayout AST → PdfLayoutEngine / DOCX / XLSX / HTML
                                       → BlobStore (local/MinIO) + snapshot + ledger
 ```
 
-- Mọi query DB đi qua `plugin.json.queries[]` (không SQL trong plugin container).
-- Cross-plugin chỉ dùng `PluginDataClient.query("<pluginQueryId>", params)`, không REST chéo.
-- Tenant luôn lấy từ `TenantContext`; signed URL là ngoại lệ duy nhất vì tenant nằm trong HMAC.
+- Dữ liệu của module đọc/ghi qua `@Entity`/`PanacheRepositoryBase` trong schema `public` + RLS fail-closed (PU `pu-document-template`, GUC/role trong JTA transaction); không còn `plugin.json.queries[]` runtime hay `PluginDbClient`.
+- Cross-module in-process: inject interface trong package `api/` của module sản xuất (DTO record, cùng transaction) hoặc `ModuleEventPublisher`/outbox `module_outbox_events`; không REST/gRPC/Kafka nội bộ, không REST chéo.
+- Tenant luôn lấy từ `TenantContext` (token đã xác thực); `PublicDocumentVerifyResource` (`/api/v1/public/document-verify/{token}` anonymous + rate limit) gọi `DocumentVerifyPort` trong `TenantGucTransaction` sau khi kiểm `tenant_modules` document-template ACTIVE; `SignedDocumentResource` dùng tenant Bearer/Public surface theo DES-API §7; signed URL là ngoại lệ capability vì tenant nằm trong HMAC.
 
 ## 3. Visual Layout JSON
 
@@ -83,12 +87,12 @@ Mỗi element dùng toạ độ mm (`xMm`, `yMm`, `widthMm`, `heightMm`), `fontS
 
 ## 5. Thêm nguồn dữ liệu mới
 
-1. Xác nhận plugin nguồn có named query `READ` và query nằm trong allowlist (ví dụ `employee.get`).
+1. Xác nhận module nguồn công bố interface đọc trong package `api/` (ví dụ `EmployeeDirectoryApi`, `FormResponseQueryApi`, `WorkflowInstanceQueryApi`, `OrgDirectoryApi`) hoặc dùng entity/repository của chính module; nếu cần API mới, thêm vào `api/` của module nguồn (không import entity/repository nội bộ module khác).
 2. Thêm mục vào `MergeContextService.catalog()` với `fieldSchema` (fieldId/sourceKey/alias/fieldPath/type/cardinality/sensitivity/permission).
 3. Nếu dữ liệu mẫu cần, bổ sung `sampleRows()`.
-4. Thêm mapping params trong `fetchSource` nếu query cần filter bắt buộc.
-5. Nếu là seed SYSTEM, thêm data source trong `V1.0.1`, tính lại `schema_hash = sha256(canonical(fieldSchema))`, cập nhật checksum `plugin.json`.
-6. Chạy `open-erp validate` + unit test.
+4. Thêm mapping params trong `fetchSource` sang method `api` của module nguồn (phân trang/`pageThrough` nếu cần toàn bộ; module nguồn tắt → xử lý theo DES-API).
+5. Nếu là seed SYSTEM, thêm data source trong migration backend (V12.7.0/V12.x), tính lại `schema_hash = sha256(canonical(fieldSchema))` nếu contract còn dùng `/api/v1/doctpl/settings` tương ứng; không sửa migration đã áp dụng.
+6. Chạy test backend trên PostgreSQL + Redis thật và kiểm tra module boundary.
 
 ## 6. Renderer
 
@@ -114,11 +118,12 @@ Mỗi element dùng toạ độ mm (`xMm`, `yMm`, `widthMm`, `heightMm`), `fontS
 ## 9. Build & test
 
 ```bash
-npm run document-template:ui:build
+# Sprint 22 — module in-process trong một artifact:
 mvn -f plugins/pom.xml -pl document-template -am test
-mvn -f plugins/pom.xml -pl document-template -am -DskipTests package
+mvn -f plugins/pom.xml -DskipTests install
+mvn -f src/backend/pom.xml test
+npm run web:build            # scripts/build-web-sme.mjs -> dist/modules/document-template/main.js
 npm run i18n:check:strict
-cd plugins/document-template && node ../../tools/open-erp-cli/bin/open-erp.js validate
 ```
 
-Integration test thật cần PostgreSQL/Redis/MinIO/Mailpit: xem `TASK-S16-008` trong `07_items/`.
+Integration test thật cần PostgreSQL/Redis (MinIO/Mailpit chỉ khi bật extras profile): xem `TASK-S16-008` trong `07_items/`; `@RegisterEntity` phải chuyển `moduleKey="document-template"`, `schema="public"`. Các lệnh CLI `open-erp validate`/`npm run document-template:ui:build` là lịch sử Sprint 16 (Superseded).

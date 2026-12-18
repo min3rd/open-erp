@@ -15,9 +15,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_brand_assets")
 @RegisterEntity(
     entityName = "DoctplBrandAssets",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_brand_assets",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplBrandAssetsRepository",
     fields = {"id", "tenantId", "scopeLevel", "branchId", "assetType", "name", "storageKey", "sha256Hash", "mimeType", "status", "createdBy", "approvedBy", "createdAt"},
     publicFields = {"id", "tenantId", "scopeLevel", "branchId", "assetType", "name"}

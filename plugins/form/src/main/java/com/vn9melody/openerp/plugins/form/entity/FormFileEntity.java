@@ -29,9 +29,8 @@ import java.util.UUID;
 @DynamicUpdate
 @RegisterEntity(
     entityName = "FormFile",
-    pluginId = "form",
+    moduleKey = "form",
     table = "plg_form_files",
-    schemaPattern = "^tenant_[0-9a-f]{8}_form$",
     repositorySignature = "com.vn9melody.openerp.plugins.form.repository.FormRepository",
     fields = {"tenant_id", "form_id", "response_id", "storage_key", "original_name", "content_type", "size_bytes", "scan_status", "scan_error", "created_at"},
     publicFields = {"tenant_id", "form_id", "response_id", "storage_key", "original_name", "content_type", "size_bytes", "scan_status", "scan_error", "created_at"}

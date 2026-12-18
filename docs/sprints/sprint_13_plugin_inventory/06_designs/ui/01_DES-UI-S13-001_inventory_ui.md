@@ -3,10 +3,11 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | DES-UI-S13-001 / Thiết kế UI/UX (Bước 06) / Sprint 13 |
-| Trạng thái / phiên bản / cập nhật | **Design Ready — Self-reviewed; gate reviewer độc lập Pending** / **0.5** / 2026-12-16 |
+| Trạng thái / phiên bản / cập nhật | **Design Ready — Self-reviewed; gate reviewer độc lập / khách hàng Pending** / **0.7** / 2026-12-16 |
 | Owner / reviewer | Solution Architect (`sdlc-architect`) / Reviewer PM (không có reviewer độc lập → **Self-reviewed**; gate độc lập/khách hàng `Pending`) |
 | Đầu vào | [SOL-S13-001](../../05_solutions/01_SOL-S13-001_inventory_solution.md) 0.1 · [ADR-S13-003](../../05_solutions/04_ADR-S13-003_cross_plugin_and_printing.md) 0.1 · [DES-API-S13-001](../api/01_DES-API-S13-001_inventory_api.md) 0.3 · [CONF-S13-001](../../04_confirmation/01_CONF-S13-001_sprint_13_scope_and_ac.md) 1.0 (`AC-18`, `AC-19`, `AC-20`) · [00_READING_GUIDE.md](../../00_READING_GUIDE.md) §7 (yêu cầu làm lại 2026-12-15) · [BUG-348](../../07_items/BUG-348_inventory_vi_i18n_missing_diacritics.md) · [BUG-349](../../07_items/BUG-349_inventory_ui_inconsistent_shared_components.md) · [BUG-350](../../07_items/BUG-350_tr_s13_incomplete_flow_screenshots.md) · [BUG-351](../../07_items/BUG-351_inventory_raw_pagination_and_title_key.md) · [BUG-352](../../07_items/BUG-352_inventory_issue_lines_pick_flow.md) · [BUG-353](../../07_items/BUG-353_inventory_pagination_total_items_zero.md) · [BUG-354](../../07_items/BUG-354_inventory_api_dto_ui_field_mismatch.md) · [BUG-355](../../07_items/BUG-355_inventory_unlock_period_sod_checker.md) · [REFACTOR-12](../../07_items/REFACTOR-12_inventory_ui_standardization_shared_sprints.md) · [TASK-664](../../07_items/TASK-664_inventory_full_flow_qa_per_step_evidence.md) · [ui_ux_standards.md](../../../../../.agents/rules/ui_ux_standards.md) Mục 1–8 · **[00_READING_GUIDE.md](../../00_READING_GUIDE.md) §8 / §8.1 (rework 2)** · **[BUG-365](../../07_items/BUG-365_inventory_data_view_not_filling_viewport.md)** · **[BUG-366](../../07_items/BUG-366_inventory_mobile_header_scrolls_away_and_table_clipped.md)** · **[BUG-367](../../07_items/BUG-367_inventory_table_cells_wrap_badges_break_lines.md)** · **[BUG-368](../../07_items/BUG-368_inventory_missing_safe_area_and_drawer_density.md)** · **[BUG-369](../../07_items/BUG-369_inventory_raw_fefo_fifo_label_and_local_strategy_state.md)** · **[BUG-370](../../07_items/BUG-370_inventory_singular_route_falls_back_to_stock.md)** · **[BUG-371](../../07_items/BUG-371_inventory_mobile_untagged_small_touch_targets.md)** · **[BUG-372](../../07_items/BUG-372_inventory_visual_density_vs_accepted_sprints.md)** · **[REFACTOR-13](../../07_items/REFACTOR-13_inventory_data_view_height_and_layout_alignment.md)** · **[TASK-665](../../07_items/TASK-665_inventory_rework2_full_flow_qa_comparison.md)** · **số đo browser thật `.tmp/s13-ui-diagnosis-metrics.json` (capture 2026-12-16T03:04Z, HEAD `f5bbe582`)** · **ảnh `08_testing/evidence/diagnosis-2026-12-16/*.png`** · **đối chứng `plugins/catalog/web/src/app/features/catalog/catalog-admin.component.html`, S05/S07/S12, `plugins/office-webapp/web/src/styles.css`** · **workflow kiểm chứng độc lập (result `wf_c205d2f7-330`, nguồn BUG-372)** · **ảnh đối chứng thật: S07 `sprint_07_plugin_employee/08_testing/evidence/s07_qa_full/admin_employee_list.png`, S05 `sprint_05_catalog_plugin/08_testing/evidence/screenshots/desktop-catalog-1400px.png`, inventory `rework-2026-12-15/FL-01-step-01-mo-danh-muc-kho-{desktop,mobile}.png`, `FL-11-step-01-man-warehouses-desktop.png`, `FL-11-step-09-man-reports-desktop.png`, `FL-01-step-08/09...png`** |
 | Đọc trước / đọc tiếp | [DES-API-S13-001](../api/01_DES-API-S13-001_inventory_api.md) / [TRACE-S13-001](../01_TRACE-S13-001_ac_traceability.md) |
+| Đầu vào bổ sung (0.7) | [CONF-S13-002](../../04_confirmation/02_CONF-S13-002_inventory_scope_delta_2026-12-16.md) 2.0 (**AC-29..33**, BA viết song song — Architect chỉ tham chiếu ID) · [00_READING_GUIDE.md](../../00_READING_GUIDE.md) **§9.2** (PM chốt quyết định 2026-12-16) · [TR-S13-001](../../08_testing/01_TR-S13-001_inventory_acceptance.md) **4.7 §11.9** · source thật: `src/frontend/shared/components/pagination/pagination.component.{ts,html}:1-4`, `src/frontend/shared/components/sharp-button/sharp-button.component.{ts:12-24,html:1-13}`, `src/frontend/shared/components/section-nav/section-nav.component.ts:9-17`, `src/frontend/web/src/app/features/settings/settings-layout.component.ts:120-139,141-154`, `src/frontend/web/src/app/app.routes.ts:249-259`, `plugins/inventory/web/src/app/components/inventory-data-view.component.html:205,229-265,274-292`, `plugins/inventory/web/src/app/core/inventory-screen-configs.ts:118-123,193,229,306,332,333,371`, `plugins/inventory/web/src/app/screens/inventory-list-screen.component.{html:273-301,349-379,427-457,502-524,605-621,682-697,ts:925-941,1219-1226}`, `plugins/inventory/web/src/app/inventory-plugin-shell.component.ts:14-51,178-186,205-221`, `plugins/inventory/plugin.json:124-150`, `plugins/inventory/web/src/i18n/vi.json:332-333,97-117`, QA `scripts/qa/inventory-rework-browser.mjs:553,584,619,1462` · item PM `BUG-384/385`, `TASK-671..675`, `TASK-679`, backlog `TASK-680..682`, blocked `TASK-683` · evidence trước: `08_testing/evidence/rework2-2026-12-16/`, `08_testing/evidence/scope-delta-2026-12-16/` |
 
 > **Phạm vi 0.2 (rework UI, không đổi scope/AC):** cập nhật thiết kế hiện trạng giao diện `plugins/inventory/web/**`, `plugins/inventory/plugin.json` (`title_key`) và dữ liệu i18n Core/plugin cho BUG-348, BUG-349, BUG-351, REFACTOR-12; bổ sung contract nghiệm thu cho BUG-350/TASK-664. **Không** đổi API, DB/schema, entity, route hay scope/AC `CONF-S13-001` 1.0. Baseline đối chiếu: branch `feat/sprint-13-plugin-inventory`, working tree rework (HEAD `d3cf416e` + thay đổi chưa commit); đây là **thiết kế mục tiêu**, chưa phải code đã kiểm chứng.
 
@@ -20,6 +21,8 @@
 
 > **Bổ sung tại chỗ thứ hai (cùng bản 0.5, 2026-12-16 — sau `TR-S13-001` 4.0 Fail):** thêm §11.10 "Đính chính sau TR 4.0" cho **BUG-373..377** (nguồn: `TR-S13-001` 4.0 `Fail`, 5 item trong `07_items/`, `.tmp/s13-rework2-visual-metrics.json`, `.tmp/s13-rework2-browser-results.json`, ảnh `08_testing/evidence/rework2-2026-12-16/`); cập nhật truy vết §12.1, tiêu chí §12.2 và trạng thái §13. **Không đổi** scope/AC `CONF-S13-001` 1.0, route config, DDL/migration hay contract API — **DES-API-S13-001 giữ 0.4**; không đổi số phiên bản 0.5. Các con số trong §11.10 là hiện trạng sai đã đo, thiết kế đích chưa kiểm chứng; QA retest trong cùng TR canonical.
 
+> **Phạm vi 0.7 (yêu cầu thứ ba 2026-12-16 — bổ sung §15, giữ nguyên 0.1–0.6):** nguồn `CONF-S13-002` 2.0 (`AC-29`..`AC-33`, BA viết song song) + quyết định chốt của PM tại `00_READING_GUIDE.md` §9.2. Năm nhóm: (AC-29) footer bảng adopt `app-pagination` canonical + input shared `totalId`/`showTotal` (TASK-671, owner Core/shared), inventory bỏ wrapper `bg-surface+border-t` và span tổng trùng; (AC-30) toast inventory-owned giữ nguyên stack góc trên phải `z-40` + inline drawer, **không** shared toast; (AC-31) 10 màn đăng ký submenu + Core settings children, giữ tab strip/route state, không `view` param trên menu; (AC-32) click dòng = chi tiết, bỏ nhãn "Xem chi tiết", tác vụ phụ vào context menu/3 chấm, 3 mục disable ẩn hẳn, icon-only button có `[attr.aria-label]` i18n; (AC-33) ô lô/HSD/serial vào 4 drawer + form SKU min/max/safety_stock, picker `warehouse_id`/`sku_id`/user mở kỳ + danh mục lý do có "Khác", bỏ UUID random client. **Ranh giới:** không đổi scope/AC `CONF-S13-001` 1.0; DELTA do `CONF-S13-002` quản lý; không đổi route config/DDL/migration; **DES-API-S13-001 giữ 0.4** (DES-API-S13-002 0.1 là thiết kế Proposed riêng cho `CONF-S13-003`, chưa duyệt); mô hình nghiệp vụ kho lạnh/shelf-life **không code** trước approval. Mọi nội dung §15 là **thiết kế mục tiêu chưa kiểm chứng**; QA retest trong **một TR canonical** `TR-S13-001` 4.8 (giữ lịch sử).
+
 ---
 
 ## 1. Lịch Sử Phiên Bản & Quyết Định Chính
@@ -32,6 +35,8 @@
 
 | 0.4 | 2026-12-16 | `sdlc-architect` | Sửa 9 defect QA (TR 3.0): drawer master-data read-only khi có `?id=`, select trạng thái full enum, cột động `report=aging`, `sku_id` đúng khi vào thẻ kho từ context menu, `q` tồn kho có hiệu lực, chặn gọi XNT thiếu khoảng thời gian, nút ghi sổ phiếu xuất tách khỏi Pick, dòng kiểm kê hiện `sku_code`, audit PATCH SKU status. Không đổi scope/AC/DDL/route. |
 | 0.5 | 2026-12-16 | `sdlc-architect` | **Rework 2** theo chỉ đạo Chủ dự án (ghi đè PASS `TR-S13-001` 3.1 / `REV-S13-002` 1.0). Bổ sung contract nhìn thấy được: chuỗi flex/chiều cao host→shell→screen→data-view→scroll→footer, sticky bằng cuộn thật (vùng scroll duy nhất `.inventory-table-scroll`), mobile 390×844 (tab strip/sidebar/horizontal scroll/nowrap/safe-area/touch), density typography đối chứng catalog, drawer padding/safe-area/zIndex, route segment số nhiều + so sánh đúng segment, FEFO/FIFO `labelKey` + strategy vào URL, bỏ fallback ID `unknown-<index>`; bảng truy vết BUG-365..369/REFACTOR-13/TASK-665; tiêu chí ảnh đối chứng trước/sau + sprint chuẩn (ảnh lịch sử ghi rõ không phải runtime). Giữ ID `DES-UI-S13-001`, giữ nguyên scope/AC `CONF-S13-001` 1.0, không đổi DDL/route/contract API (DES-API giữ 0.4). |
+| 0.6 | 2026-12-16 | `sdlc-architect` | **Scope delta UI** theo `CONF-S13-002` (AC-24..AC-28, do BA viết song song — Architect chỉ tham chiếu ID AC, không sửa file CONF). Bổ sung §14: (AC-24) thanh ngữ cảnh kho + mỗi dòng chứng từ hiện `code - name` (không UUID), kho chọn được, đồng bộ `?warehouse=<code>` sống qua F5/Back/Forward, lọc toàn bộ dòng theo kho; (AC-26) bỏ mọi fallback UUID dùng code/tên/số, một định dạng ngày `dd/MM/yyyy HH:mm` cho vi/en, stepper 1-2-3 có `?step=` + ID ổn định, danh sách pattern cấm + ảnh trước/sau cùng viewport; (AC-27) dời toast plugin-owned từ khối `shrink-0` cuối section sang stack cố định góc trên phải/gần action hoặc inline drawer, 3 biến thể i18n + auto-hide + đánh giá ảnh hưởng shared; (AC-28) SKU picker autocomplete plugin-owned (code/tên/UoM/chế độ truy xuất), debounce 250ms, bàn phím, hitbox >=40px; (AC-25) ma trận vai trò Thủ kho/Checker/Kế toán/Quản trị kho map permission có thật. Giữ ID `DES-UI-S13-001`; **không đổi scope/AC CONF-S13-001 1.0** (delta do CONF-S13-002 quản lý), không đổi DDL/route; DES-API enrichment **additive** (nếu field UI thiếu) không phá contract — DES-API giữ 0.4. |
+| 0.7 | 2026-12-16 | `sdlc-architect` | **Yêu cầu thứ ba** theo `CONF-S13-002` 2.0 (`AC-29`..`AC-33`) + PM chốt [`00_READING_GUIDE.md` §9.2](../../00_READING_GUIDE.md). Bổ sung §15: (AC-29) footer dùng `app-pagination` canonical class + input shared `totalId`/`showTotal` (TASK-671), inventory bỏ wrapper `bg-surface+border-t`/span tổng trùng, giữ selector QA `#inventory-<prefix>-total`/`-pagination-*`; document-template cùng lỗi → backlog TASK-680; (AC-30) toast plugin-owned top-right `z-40` + inline drawer giữ nguyên, ID `inventory-toast-*` một instance, rủi ro ghi rõ, shared toast → backlog TASK-681; (AC-31) 10 screen vào `ui_manifest`/`plugin.json`, Core settings children (`settings-layout` bỏ dedupe, `SectionNavItem.children` {path,labelKey,icon,permission}), giữ tab strip + route state, wildcard route có sẵn, không `view` param, tradeoff 2 lớp + ID menu ổn định; (AC-32) click dòng = drawer chi tiết, bỏ nhãn "Xem chi tiết", edit/phụ vào context menu/3 chấm, 3 mục disable ẩn, icon-only `[attr.aria-label]` i18n, bàn phím → backlog TASK-682; (AC-33) ô lô/HSD/serial 4 drawer + form SKU min/max/safety_stock, picker warehouse/SKU/user mở kỳ (exclude maker) + lý do "Khác", bỏ UUID random client, cấm `app-catalog-picker`/REST cross-plugin, UoM/category/partner blocked TASK-683. Giữ ID `DES-UI-S13-001`; **không đổi** scope/AC `CONF-S13-001` 1.0, route, DDL; **DES-API-S13-001 giữ 0.4**; `DES-DB/API-S13-002` 0.1 Draft/Proposed chờ `CONF-S13-003`. |
 
 **Quyết định chốt trong 0.2:**
 
@@ -828,4 +833,335 @@ Mọi ảnh được **nhúng trực tiếp trong `TR-S13-001` bản mới**, k�
 
 ## 13. Trạng Thái
 
-`Design Ready — Self-reviewed; gate reviewer độc lập Pending` — phiên bản **0.5** cập nhật tại chỗ, giữ ID `DES-UI-S13-001`. Đã đối chiếu code hiện trạng, `.tmp/s13-ui-diagnosis-metrics.json` (HEAD `f5bbe582`), ảnh `diagnosis-2026-12-16/*.png`, `CONF-S13-001` 1.0, `ui_ux_standards.md` Mục 1–8 (đặc biệt Mục 7–8), BUG-348..355 (lịch sử), BUG-365..369, **BUG-370/371/372**, **BUG-373..377**, `TR-S13-001` **4.0 Fail**, `.tmp/s13-rework2-visual-metrics.json` / `.tmp/s13-rework2-browser-results.json` / ảnh `evidence/rework2-2026-12-16/`, REFACTOR-12/13, TASK-664/665, workflow kiểm chứng độc lập `wf_c205d2f7-330` + ảnh đối chứng thật S05 `desktop-catalog-1400px.png` / S07 `admin_employee_list.png` / inventory `rework-2026-12-15/FL-*.png`, DES-API 0.4 (giữ nguyên), đối chứng catalog/employee/office. Phần đã **review kỹ thuật (Self-reviewed)**: chuỗi flex/chiều cao, vùng scroll/sticky đo được, mobile 390×844, density/typography, drawer, route segment, FEFO/FIFO labelKey + strategy URL, stable ID, **ngôn ngữ thị giác đối chứng §11.9 (mục a–g, phân biệt dependency C1)**, **hiệu chỉnh §12.3 (ảnh TR cũ thật/đúng route; ảnh sai route là ảnh chẩn đoán mới; lý do TR 3.1 vô hiệu)**, và **đính chính §11.10 / §12.1–§12.2 theo TR 4.0 (BUG-373..377): pointer/sticky row-menu, vùng cuộn mobile >=120px, pageThrough kiểm kê, overlay drawer, nhãn ID + font 12px; phân biệt defect sản phẩm và assertion script FL-13 desktop** — đã rà soát chéo với code và số đo browser thật (`visual-metrics.json`, `browser-results.json`). **Review này là Self-reviewed; reviewer độc lập chưa có.** Phần **Pending reviewer độc lập / khách hàng**: nghiệm thu trải nghiệm bằng ảnh & số đo mới trong `TR-S13-001` bản mới (QA), gate `REV-S13-003` (PM); sidebar full-width, nút thu gọn 28×28, `viewport-fit=cover` khi nhúng Core, và icon/count/underline `app-tab-strip` / stat-card / hook padding `app-drawer` nếu shared chưa hỗ trợ là dependency C1 ngoài scope plugin (đã ghi cho PM), cộng dependency C1 mới tại §11.10.1 (listener `scroll` của `app-context-menu` nếu nằm ở shared). Đây là contract thiết kế mục tiêu, **chưa phải** code/QA browser đã kiểm chứng; **DES-API giữ nguyên 0.4, không đổi contract**; **không đổi scope/AC** `CONF-S13-001` 1.0; **không đổi route config/DDL**; giữ ID `DES-UI-S13-001`, **giữ phiên bản 0.5**.
+`Design Ready — Self-reviewed; gate reviewer độc lập Pending` — phiên bản **0.5** cập nhật tại chỗ, giữ ID `DES-UI-S13-001`. Đã đối chiếu code hiện trạng, `.tmp/s13-ui-diagnosis-metrics.json` (HEAD `f5bbe582`), ảnh `diagnosis-2026-12-16/*.png`, `CONF-S13-001` 1.0, `ui_ux_standards.md` Mục 1–8 (đặc biệt Mục 7–8), BUG-348..355 (lịch sử), BUG-365..369, **BUG-370/371/372**, **BUG-373..377**, `TR-S13-001` **4.0 Fail**, `.tmp/s13-rework2-visual-metrics.json` / `.tmp/s13-rework2-browser-results.json` / ảnh `evidence/rework2-2026-12-16/`, REFACTOR-12/13, TASK-664/665, workflow kiểm chứng độc lập `wf_c205d2f7-330` + ảnh đối chứng thật S05 `desktop-catalog-1400px.png` / S07 `admin_employee_list.png` / inventory `rework-2026-12-15/FL-*.png`, DES-API 0.4 (giữ nguyên), đối chứng catalog/employee/office. Phần đã **review kỹ thuật (Self-reviewed)**: chuỗi flex/chiều cao, vùng scroll/sticky đo được, mobile 390×844, density/typography, drawer, route segment, FEFO/FIFO labelKey + strategy URL, stable ID, **ngôn ngữ thị giác đối chứng §11.9 (mục a–g, phân biệt dependency C1)**, **hiệu chỉnh §12.3 (ảnh TR cũ thật/đúng route; ảnh sai route là ảnh chẩn đoán mới; lý do TR 3.1 vô hiệu)**, và **đính chính §11.10 / §12.1–§12.2 theo TR 4.0 (BUG-373..377): pointer/sticky row-menu, vùng cuộn mobile >=120px, pageThrough kiểm kê, overlay drawer, nhãn ID + font 12px; phân biệt defect sản phẩm và assertion script FL-13 desktop** — đã rà soát chéo với code và số đo browser thật (`visual-metrics.json`, `browser-results.json`). **Review này là Self-reviewed; reviewer độc lập chưa có.** Phần **Pending reviewer độc lập / khách hàng**: nghiệm thu trải nghiệm bằng ảnh & số đo mới trong `TR-S13-001` bản mới (QA), gate `REV-S13-003` (PM); sidebar full-width, nút thu gọn 28×28, `viewport-fit=cover` khi nhúng Core, và icon/count/underline `app-tab-strip` / stat-card / hook padding `app-drawer` nếu shared chưa hỗ trợ là dependency C1 ngoài scope plugin (đã ghi cho PM), cộng dependency C1 mới tại §11.10.1 (listener `scroll` của `app-context-menu` nếu nằm ở shared). Đây là contract thiết kế mục tiêu, **chưa phải** code/QA browser đã kiểm chứng; **DES-API giữ nguyên 0.4, không đổi contract**; **không đổi scope/AC** `CONF-S13-001` 1.0; **không đổi route config/DDL**; giữ ID `DES-UI-S13-001`, **giữ phiên bản 0.5** (đây là trạng thái của bản 0.5; bản hiện hành là **0.6** — xem §14).
+
+---
+
+## 14. Scope Delta 2026-12-16 — Ngữ Cảnh Kho, Hiển Thị Không UUID, Stepper, Toast & SKU Picker (0.6)
+
+> **Input & ranh giới.** Nguồn AC mới: `04_confirmation/02_CONF-S13-002_inventory_scope_delta_2026-12-16.md` (BA viết song song; Architect **chỉ tham chiếu AC-24..AC-28**, không sửa file CONF, không tự duyệt thay khách hàng). Baseline code đã đọc trực tiếp: `inventory-list-screen.component.{html,ts}`, `inventory-data-view.component.{html,ts}`, `inventory-screen-configs.ts`, `inventory-audit-drawer.component.html`, `inventory-display.util.ts`, `web/src/i18n/{vi,en}.json`, `InventoryResponseDtos.java`, `InventoryDtoEnricher.java`, `plugin.json` (permission). Môi trường: branch `feat/sprint-13-plugin-inventory`, HEAD `f5bbe582` + working tree rework 4, web `:4200`, backend `:8088`, DB `openerp_qa_s13`, `TR-S13-001` 4.4 Pass (13 luồng/198 bước). **Giữ ID `DES-UI-S13-001`; không đổi scope/AC `CONF-S13-001` 1.0; mọi thay đổi AC nằm ở `CONF-S13-002`; không đổi route config/DDL/migration; DES-API giữ 0.4 — field bổ sung nếu thiếu là **additive**, không phá contract.** Mọi nội dung dưới là **thiết kế mục tiêu chưa kiểm chứng**; QA retest trong **một TR canonical duy nhất** `TR-S13-001` (tăng version, giữ lịch sử).
+
+### 14.0. Thay đổi so với 0.5 (tóm tắt)
+
+| So với 0.5 | Bổ sung ở 0.6 |
+| :--- | :--- |
+| 0.5 tập trung bố cục/chiều cao/sticky/mobile/density/route/ID (BUG-365..377) | 0.6 bổ sung 5 nhóm AC mới: ngữ cảnh kho (AC-24), vai trò (AC-25), hiển thị không UUID + ngày + stepper + pattern cấm (AC-26), toast (AC-27), SKU picker (AC-28). |
+| Chưa có khái niệm "kho đang thao tác" trên thanh header/dòng chứng từ | Thanh `warehouse-context` + kho trên mỗi dòng, đồng bộ `?warehouse=<code>`, lọc toàn bộ dòng. |
+| UUID vẫn lọt ra ở 6 vị trí (receipt/issue/stocktake line, suggestion, drawer band, audit actor/entity, period approver) | Quy tắc "mọi ô nhìn thấy là code/tên/số"; liệt kê đích danh vị trí + field DTO + chỗ cần enrichment additive. |
+| Ngày dùng `Intl(undefined, short/short)` (thay theo locale, ra ISO/AM-PM) | Một định dạng `dd/MM/yyyy HH:mm` cho cả vi/en. |
+| Nút drawer dồn thành một cụm `flex flex-wrap gap-2` | Stepper 1-2-3, `?step=` URL-state, mỗi bước một nhóm action. |
+| Toast là khối `shrink-0` cuối section | Stack cố định góc trên phải / inline drawer, 3 biến thể i18n, auto-hide, không đè footer. |
+| Chưa có picker SKU | Autocomplete plugin-owned, debounce 250ms, bàn phím, hitbox >=40px. |
+
+### 14.1. Prefix màn hình & quy ước ID dùng trong §14
+
+Prefix lấy **nguyên vẹn** từ `inventory-screen-configs.ts` (`idPrefix`), không tự đặt mới: `warehouses` → `warehouse`, `skus` → `sku`, `stock` → `stock`, `receipts` → **`receipt`**, `issues` → **`issue`**, `transfers` → **`transfer`**, `stocktakes` → **`stocktake`**, `stock-card` → `stock-card`, `reports` → `report`, `period-locks` → `period`. Mọi ID mới theo `inventory-<prefix>-<element>[-<key>]`; `<key>` là khóa nghiệp vụ đã slug (lineId/skuId) — **ID có thể chứa UUID, nhưng văn bản hiển thị thì không** (xem §14.2). Component dùng chung nhận `inputId`/`buttonId`/`panelId`/`hostId`, **không** truyền input tên `id`; component plugin-specific (stepper, SKU picker) đặt trong `plugins/inventory/web/src/app/components/`, **không** đưa vào `src/frontend/shared/` khi chỉ inventory dùng.
+
+### 14.2. AC-24 — Ngữ cảnh kho & lọc theo kho
+
+**Contract hiển thị.** Với 4 màn chứng từ (`receipt`/`issue`/`transfer`/`stocktake`):
+
+| Màn (`idPrefix`) | Kho ngữ cảnh | Nguồn field DTO hiện có | Cần enrichment additive |
+| :--- | :--- | :--- | :--- |
+| `receipt` (nhập) | **Kho đến** (destination) | `VoucherDto.fromWarehouseCode`, `toWarehouseCode`, `warehouseCode` | `toWarehouseName` (voucher DTO **chưa có tên kho**) |
+| `issue` (xuất) | **Kho đi** (source) | `VoucherDto.fromWarehouseCode`, `warehouseCode` | `fromWarehouseName` |
+| `transfer` (chuyển) | **Kho đi** (source; bảng đã có cột `from_warehouse_code`/`to_warehouse_code`) | `VoucherDto.fromWarehouseCode`, `toWarehouseCode` | `fromWarehouseName`, `toWarehouseName` |
+| `stocktake` (kiểm kê) | Kho kiểm kê | `StocktakeSessionDto.warehouseName` (có tên, **chưa có mã**) | `warehouseCode` |
+
+- Chỉ thị thị giác: `warehouse.code + " - " + warehouse.name` (ví dụ `KHO-HCM - Kho Hồ Chí Minh`). **Cấm** render UUID ở đây và ở mọi dòng chứng từ. Khi field name/code bị thiếu (trước khi enrichment landing): hiện phần có sẵn + i18n `inventory.col.warehouse`, **không** thay bằng id. `InventoryDtoEnricher` đã có batch `warehousesById()` tenant-scoped; mở rộng thêm tên vào `VoucherDto`/`StocktakeSessionDto` là **additive record component** (thêm component cuối record, Jackson `Json.*` key mới trong `InventoryResponseKey`), không xóa/sửa field cũ → DES-API giữ 0.4 contract, không DDL.
+- Dòng chứng từ (`inventory-<prefix>-line-warehouse-<lineId>`): mọi dòng trong một phiếu dùng **cùng kho ngữ cảnh của phiếu** (một phiếu một kho), lấy từ voucher/session đã tải — **không cần field kho mới trên `VoucherLineDto`** (tránh DDL). Hiển thị `code - name` kế bên `sku_code` trên mỗi dòng receipt/issue/stocktake/transfer.
+
+**Picker & URL state.**
+
+- Thanh ngữ cảnh `id="inventory-<prefix>-warehouse-context"`: `flex shrink-0 items-center gap-1.5 border-b border-default px-2 py-1 text-xs`, icon `app-icon name="warehouse"` (SVG, decorative) + nhãn i18n `inventory.filter.warehouse` + giá trị `<code> - <name>`; tooltip `inventory.tooltip.warehouse_context`.
+- Khi **chưa chọn** kho (`?warehouse` vắng): hiện picker `id="inventory-<prefix>-warehouse-picker"` (`app-sharp-select` `[inputId]="hostId()+'-warehouse-picker'"`, options từ `listWarehouses()` plugin-owned, tenant-scoped, **`pageThrough`** — không fix cứng `size=100`) kèm i18n `inventory.warehouse.picker.prompt`; **có thể đổi** kho bất cứ lúc nào (chọn lại = cập nhật cùng param).
+- URL: `?warehouse=<code>` (mã kho, con người đọc được) là **truth duy nhất**, đọc/ghi qua `InventoryListStateService` (`state.get('warehouse')` / `state.patch({ warehouse: code, page: 0 })`) → F5/deep-link/Back/Forward khôi phục đúng; cấm truth thuần `signal()`.
+- Lọc dòng: backend list endpoint hiện nhận `warehouse_id` (UUID) (`@QueryParam("warehouse_id")` trong resource), **chưa nhận code**. Giữ DES-API 0.4: frontend map `code → id` từ danh sách kho đã tải (hoặc lookup plugin-owned typed) rồi gửi `warehouse_id`; mọi `buildQuery()` của 4 màn phải dùng id đã map, bảo đảm **toàn bộ dòng** (mọi trang, sort, filter) thuộc kho đó. Nếu map thất bại (kho không còn trong danh sách được cấp) → rõ i18n `inventory.warehouse.forbidden`/`COMMON_PERMISSION_REQUIRED`, không âm thầm hiện hết. Không tin `warehouse` hay tenant id do client gửi cho mutation.
+
+**Stable ID mới:** `inventory-{receipt|issue|transfer|stocktake}-warehouse-context`, `-warehouse-picker`, `-line-warehouse-<lineId>`; picker options `...-warehouse-picker-option-<warehouseId>` (khóa nghiệp vụ, không index).
+
+### 14.3. AC-26 — Định danh hiển thị, ngày, stepper & giữ chuẩn
+
+#### 14.3.1. (a) Bỏ mọi fallback UUID — liệt kê đích danh
+
+| # | Vị trí source hiện tại | Hiển thị sai | Đích (field đã có / cần enrichment) |
+| :--- | :--- | :--- | :--- |
+| 1 | `inventory-list-screen.component.html:125` receipt line `sku_code \|\| sku_id` | `sku_id` UUID khi thiếu code | `VoucherLineDto.skuCode` (**đã có**); rỗng → i18n `inventory.col.sku`, không UUID |
+| 2 | `:174` issue picking row `sku_code \|\| sku_id` | UUID | `VoucherLineDto.skuCode`; rỗng → `inventory.col.sku` |
+| 3 | `:195` suggestion `sku_id / lot_id / qty` | 2 UUID + số | **Cần enrichment additive** `PickingSuggestionDto`: `skuCode`, `skuName`, `lotNo`, `binCode` (hiện DTO chỉ có `skuId/lotId/binId/expiryDate/suggestedQty`). Đích: `skuCode - skuName · lotNo · qty`; ID row giữ `inventory-issue-suggestion-row-<lotId\|skuId>` (khóa nghiệp vụ) |
+| 4 | `:236` stocktake line `sku_code \|\| sku_id` | UUID | `StocktakeLineDto.skuCode` (**đã có**); rỗng → `inventory.col.sku` |
+| 5 | `:109-111` drawer band `{{ drawerId() }}` | UUID phiếu/bản ghi | Thay bằng nhãn nghiệp vụ: `voucherNo`/`sessionNo`/`code`/`skuCode` theo `drawerKind()` (`detailFields()` đã có); UUID chỉ giữ trong query `?id=`, **không render** |
+| 6 | `:440` period detail `unlock_approver_id` | UUID người duyệt | **Cần enrichment additive** `PeriodLockDto.unlockApproverName`; trước khi có → i18n `inventory.col.actor` (ô trống có nhãn), không UUID |
+| 7 | `inventory-audit-drawer.component.html:16` band `{{ entityId() }}` + `:56-59` `event.actor` | UUID entity/actor | `AuditLogDto.actor` (**đã có**, String) là tên hiển thị → luôn render `actor`, **không render `actorId`**; nếu `actor` rỗng hoặc có dạng UUID → **enrichment additive** để backend populate `actor` display name. Band audit: dùng nhãn entity (`voucherNo`/code) truyền kèm; thiếu → ẩn span, không UUID |
+
+- Nguyên tắc: `cellText()`/`detailFields()`/template **không bao giờ** `|| <id>` với id dạng UUID làm fallback; fallback chỉ là key i18n mô tả (`inventory.col.*`) hoặc ô trống có `[attr.title]`. Dùng `@shared/*` `TranslatePipe`/`I18nService`, không hardcode tiếng Việt/Anh.
+- Mọi enrichment ở trên là **thêm component/field mới vào record DTO + key `ResponseKey` mới**, mapper điền trong `InventoryDtoEnricher` theo tenant context; **không** đổi DTO cũ, không DDL, không REST liên plugin, không SQL string.
+
+#### 14.3.2. (b) Một định dạng ngày `dd/MM/yyyy HH:mm` cho vi/en
+
+- Hiện `inventory-display.util.ts formatDate()` dùng `Intl.DateTimeFormat(undefined, { dateStyle:'short', timeStyle:'short' })` → tùy locale (en `12/16/26, 3:04 PM`, vi `16/12/2026, 15:04`), có nơi trả ISO thô khi parse lỗi.
+- Đích: `formatDate(value, lang)` trả **đúng** `dd/MM/yyyy HH:mm` (ví dụ `16/12/2026 15:04`) cho **cả `vi` và `en`**. Ưu tiên Angular `DatePipe` với format `'dd/MM/yyyy HH:mm'` + locale tường minh (`registerLocaleData` cho `vi` tại plugin bootstrap); hoặc formatter xác định trong `formatDate` dùng các phần `getFullYear()/getMonth()+1/getDate()/getHours()/getMinutes()` đệm `0`, **không** phụ thuộc `Intl` mặc định. Áp dụng cho cột `cellType === 'date'`: `posting_at`, `snapshot_at`, `created_at`, `closed_until`, `unlocked_at`, `expiry_date`. Null/invalid → ô trống + `[attr.title]` i18n, **không** trả chuỗi ISO. Thêm key tài liệu `inventory.format.datetime` = `dd/MM/yyyy HH:mm` trong cả 4 file dictionary (web+backend, vi/en) để parity/kiểm chứng; không dịch pattern sang kiểu Mỹ.
+
+#### 14.3.3. (c) Stepper 1-2-3 có `?step=` trong URL
+
+- Phạm vi: 4 drawer `receipt`/`issue`/`transfer`/`stocktake`. Component plugin-owned `inventory-stepper` (`plugins/inventory/web/src/app/components/`, template `.html` riêng), input `[hostId]` + `[steps]` + `[step]`, output `(stepChange)`; **không** dùng `app-period-stepper` của shared (nó hardcode 5 bước + key `attendance.*`, không generalize được trong scope này) và **không sửa shared**.
+- State: `step` là query param (`state.getNumber('step', 1)`, clamp `1..3`, mặc định `1`), ghi lại `state.patch({ step: n })` → F5/Back/Forward khôi phục; deep-link `?drawer=issue&id=...&step=2` mở đúng bước. Giá trị ngoài `1..3` → fallback `1` + `console.warn` dev, không raw value.
+- ID ổn định: `inventory-<prefix>-stepper`, `inventory-<prefix>-step-1|-step-2|-step-3`; điều hướng `inventory-<prefix>-stepper-prev` / `-next`; mỗi bước `[attr.aria-current]="step()===n ? 'step' : null"`, active dùng token `ColorVariant` (primary), các bước khác `default`, shape `sharp`, `text-xs` — active **nhìn rõ** (nền/viền token, không chỉ đổi class mờ). Nhãn bước qua key i18n `inventory.step.<prefix>.<n>` (thêm vào vi/en, web+backend).
+- **Mỗi bước chỉ render một nhóm action** (chấm dứt cụm `flex flex-wrap gap-2` dồn nút hiện nay). Phân bổ cụ thể (giữ nguyên mọi button ID cũ):
+
+| Màn | Bước 1 | Bước 2 | Bước 3 |
+| :--- | :--- | :--- | :--- |
+| `receipt` | Xem dòng + nhập `actual_qty` (`inventory-receipt-input-actual-qty-<lineId>`) | Chọn xử lý: `inventory-receipt-btn-receive`, `inventory-receipt-btn-backorder` | Xác nhận/kết quả (read-only tóm tắt + `inventory-receipt-drawer-close`) |
+| `issue` | Chiến lược (`inventory-issue-filter-strategy`) + dòng + `inventory-issue-input-picked-qty-<lineId>` | Gợi ý + `inventory-issue-btn-pick` | `inventory-issue-btn-post` (khi `READY_TO_DISPATCH`) |
+| `transfer` | Xem kho đi/kho đến (`warehouse-context`) | `inventory-transfer-btn-dispatch` | `inventory-transfer-btn-receive` |
+| `stocktake` | Đếm `inventory-stocktake-count-input-<lineId>` + `inventory-stocktake-btn-save-count` | `inventory-stocktake-btn-start`, `inventory-stocktake-btn-review` (+ blind notice) | `inventory-stocktake-btn-approve` |
+
+- Action gây mutation vẫn bị gating bởi `canManage()` / permission (§14.6) và state chứng từ; chuyển bước (Prev/Next) **không** gọi API mutation. Drawer master-data read-only (`?id=` với `warehouse`/`sku`) **không** render stepper.
+
+#### 14.3.4. (d) Giữ chuẩn & pattern bị cấm + ảnh đối chứng
+
+- Giữ nguyên: high-density `text-xs`/`text-sm`, `p-1`/`p-1.5`/`p-2`, `gap-1`/`gap-1.5`, `rounded-none`/`rounded-sm`, `border border-default`, icon `app-icon` SVG, 100% i18n, sticky table (chỉ cuộn `.inventory-table-scroll`), lọc/sort/ẩn-hiện-đổi thứ tự cột/phân trang/context-menu, mọi thành phần có `#id` ổn định (§7, §14.1). Dùng token `ColorVariant/SizeVariant/ShapeVariant`, không tạo enum variant mới.
+- **Cấm** (liệt kê để QA soi): emoji Unicode trong nhãn/nút/tiêu đề/badge; inline HTML trong `.ts` (`template:` — mọi component `templateUrl`); Modal popup thay drawer; ID ngẫu nhiên/theo index/`unknown-<index>`; `native fetch()` (dùng `InventoryApiService`); `.spec.ts`; `Map<String, Object>`/chuỗi key tự do; hardcode text tĩnh; `bg-surface`/`bg-*`/`border-t`/`p-*` trong `[drawer-footer]`.
+- **Bằng chứng:** QA chụp ảnh **trước và sau** tại **cùng viewport** (`1440×1000` Desktop và `390×844` Mobile), cùng route/kho/step, nhúng TR canonical kèm caption `<luồng>/bước/<mode>/<viewport>/timestamp`; mỗi vị trí bảng §14.3.1 có ảnh "trước (UUID) / sau (code-tên)" rõ ràng; không chụp chức năng rời rạc thay luồng.
+
+### 14.4. AC-27 — Thông báo (toast) plugin-owned
+
+**Hiện trạng** (`inventory-list-screen.component.html:49-88`): `inventory-toast-error`/`inventory-toast-success` là hai khối `flex shrink-0 ... border ... px-2 py-1` nằm **cuối section**, ngay trước `<app-drawer>` — đẩy bảng/footer, dễ bị coi là nội dung dòng dữ liệu.
+
+**Đích.**
+
+- Đổi thành **stack cố định góc trên phải**, gần vùng action: wrapper `id="inventory-toast-stack"` class `fixed end-2 top-2 z-40 flex w-[min(24rem,calc(100vw-1rem))] flex-col gap-1` (desktop `top-2`, mobile cộng `env(safe-area-inset-top,0px)`); z-index `40` **thấp hơn drawer 50/60** để không chặn drawer. Vị trí này **không đè footer/phân pagination** (footer ở đáy, ngoài vùng cuộn — §11.1 #10). Trên mobile nếu action/toolbar chiếm góc trên, dời stack xuống dưới toolbar (`top-12`) hoặc sang trái; QA đo `elementFromPoint` để bảo đảm không chồng nút action.
+- **Inline trong drawer**: toast sinh ra từ thao tác trong drawer (pick, SoD, validation) hiển thị thêm bản rút gọn ở đầu nội dung drawer `id="inventory-<prefix>-drawer-toast-<type>"` (`p-2 space-y-1.5`), vì lớp drawer `z=50` phủ stack `z=40`. Một thông báo chỉ render một nơi (stack **hoặc** inline), không nhân đôi ID.
+- **Biến thể & i18n:** `success`/`error`/`warning` — ID `inventory-toast-success`, `inventory-toast-error`, `inventory-toast-warning`; nút đóng `inventory-toast-<type>-close` (giữ 2 ID cũ, thêm warning). Nội dung: success `inventory.action.save_success`; error `inventory.error.<CODE>` + `params`; warning key mới `inventory.notification.warning` (thêm vi/en, web+backend). `role="status"` (success/warning) / `role="alert"` (error); 0 emoji, icon `app-icon`; thiếu key → fallback `inventory.error.INTERNAL_SERVER_ERROR`, không raw key.
+- **Auto-hide:** hằng số cấu hình plugin `TOAST_TTL_MS` (`success 3500`, `warning 5000`, `error 6000` ms; `0` = không tự tắt cho error quan trọng); dùng `setTimeout` + dọn trên `ngOnDestroy`/đóng thủ công; tối đa 3 toast, cũ bị đẩy ra. QA chụp trong cửa sổ TTL (`browser` assert presence rồi screenshot), ghi TTL vào TR.
+- **Đánh giá ảnh hưởng shared:** đã rà `src/frontend/shared/components/index.ts` — **không có** component toast/notification dùng chung. Toast inventory là **plugin-owned** (`plugins/inventory/web/**`), nên **không sửa `src/frontend/shared/`**, không thêm component vào shared, không cài thư viện ngoài. Nếu sau này muốn dùng chung là dependency C1 tách riêng cho Core/shared owner (PM quyết) — **không** tự đưa vào scope 0.6. Giữ nguyên nghiêm cấm `bg-surface`/`bg-*`/`border-t`/`p-*` trong `<div drawer-footer>` (NGHIÊM CẤM #26) — footer drawer chỉ `flex items-center gap-2`.
+
+### 14.5. AC-28 — SKU picker autocomplete (plugin-owned)
+
+- Component plugin-specific `inventory-sku-picker` (`plugins/inventory/web/src/app/components/`, `.html` riêng), input `[inputId]` forward xuống đúng một `<input>` native, `[lineId]` để ghép ID; dùng ở dòng receipt/issue/stocktake/transfer thay cho ô nhập mã SNU tự do. **Stable ID:** `inventory-<prefix>-sku-picker-<lineId>`; listbox `...-list`, option `...-option-<skuId>` (khóa nghiệp vụ, không index); mobile hitbox `>=40px`, i18n placeholder/aria/tooltip.
+- Hành vi: autocomplete theo `skuCode`/`name`, **debounce 250 ms**, gợi ý hiện `code - name` + `base_uom` + `enum.inventory.tracking_mode.<mode>` (đã dịch); điều hướng bàn phím `ArrowDown/ArrowUp/Enter/Escape/Tab` (mẫu xử lý giống `app-catalog-picker` nhưng **không dùng component đó** vì nó gọi `CatalogService` sang plugin khác); chọn → emit `skuId` + `skuCode` (typed DTO `SkuDto`), không emit text tự do làm khóa. Loading `app-skeleton`, empty `COMMON_NO_DATA`, error `inventory-toast-error`.
+- **Nguồn dữ liệu:** API **của chính plugin** `listSkus({ q, page, size })` → backend `SkuRepository` (Panache/JPA **typed**, tenant-scoped, entity `Sku` **đăng ký Entity Registry**). **Cấm** SQL string/query descriptor, **cấm** REST sang `catalog`/Core (kể cả `/api/v1/internal/...`), **cấm** fix cứng `size=100` rồi đọc trang 1 — khi cần nạp toàn bộ danh sách phải `pageThrough` tới hết `total_pages`; autocomplete dùng server-side `q` + nút "tải thêm" có ID, hiển thị tổng số đã lọc. Không tin tenant id client; mọi truy vấn lọc tenant từ JWT.
+
+### 14.6. AC-25 — Ma trận vai trò (dùng permission có thật)
+
+Permission **đã tồn tại** trong `plugins/inventory/plugin.json` (đã verify; không bịa tên mới): `inventory:warehouse:read|manage`, `inventory:sku:read|manage`, `inventory:stock:read|write`, `inventory:reservation:manage`, `inventory:voucher:read|manage|post|approve`, `inventory:stocktake:manage`, `inventory:period:manage`, `inventory:cost:view`, `inventory:audit:read`, `inventory:config:manage`. Gating UI qua `PLUGIN_PERMISSION_CHECKER` (`permission('...')`) — hiện mới chỉ dùng `inventory:voucher:manage`; mở rộng **per-action**. Backend `@RequirePermission` vẫn là lớp chặn cuối; UI ẩn/Disable kèm `COMMON_PERMISSION_REQUIRED` **không** thay thế backend.
+
+| Vai trò | Màn hình được phép | Action được phép | Bị chặn |
+| :--- | :--- | :--- | :--- |
+| **Thủ kho** | `warehouses` (read), `skus` (read), `stock`, `receipts`, `issues`, `transfers`, `stocktakes` | tạo/nhận/pick/dispatch/đếm, `reservation:manage` | `voucher:approve`, `period:manage`, `audit:read`, **cột giá vốn** (`cost:view` — Q9/AC-14) |
+| **Checker** | `receipts`/`issues`/`transfers`/`stocktakes` (read), audit drawer | `voucher:approve`, `stocktake` review/approve, mở khóa kỳ (`period:manage`) với SoD maker-checker | **không** `voucher:manage` (không tự tạo rồi tự duyệt — AC-21) |
+| **Kế toán kho** | `stock-card`, `reports` (XNT/Aging), `stock`, audit drawer | `cost:view` (cột Giá vốn/Thành tiền), export, `period:manage` | `voucher:manage` tạo phiếu |
+| **Quản trị kho** (TENANT_ADMIN) | toàn bộ 10 màn + audit | toàn bộ permission kể `config:manage`, `warehouse:manage`, `sku:manage`, `voucher:approve`, `period:manage` | — (vẫn chịu SoD/tenant scope) |
+
+- **Gán role→permission** là việc seed IAM của **Core** (ngoài write scope plugin). Nếu role `Checker` chưa có bộ permission riêng trong tenant QA → ghi **dependency/backlog cho PM**, không tự tạo permission, không tự cấp role. QA xác nhận với 2 tài khoản thật (maker `qa-s13-inventory@example.com`, checker `qa-s13-checker@example.com` — đã có fixture TR 4.4) rằng nút bị chặn **vô hiệu cả khi bấm thẳng API** (403 `COMMON_PERMISSION_REQUIRED`/`SOD_VIOLATION`).
+
+### 14.7. Bảng stable ID mới trong 0.6 (tổng hợp để QA chọn)
+
+| AC | ID | Gắn vào |
+| :--- | :--- | :--- |
+| AC-24 | `inventory-{receipt\|issue\|transfer\|stocktake}-warehouse-context` | Thanh ngữ cảnh kho |
+| AC-24 | `inventory-{...}-warehouse-picker` (+ `-option-<warehouseId>`) | Picker kho / option |
+| AC-24 | `inventory-{...}-line-warehouse-<lineId>` | Nhãn `code - name` trên mỗi dòng chứng từ |
+| AC-26(c) | `inventory-{...}-stepper`, `inventory-{...}-step-1\|2\|3`, `-stepper-prev`, `-stepper-next` | Stepper + nút điều hướng |
+| AC-27 | `inventory-toast-stack`, `inventory-toast-{success\|error\|warning}`, `inventory-toast-{type}-close`, `inventory-{...}-drawer-toast-{type}` | Stack/cảnh báo |
+| AC-28 | `inventory-{...}-sku-picker-<lineId>`, `...-list`, `...-option-<skuId>` | SKU autocomplete |
+| AC-26(b) | `inventory.format.datetime` (i18n key, không phải #id) | Pattern ngày dùng chung |
+
+Mọi ID cũ (§7) **giữ nguyên**; riêng ID suggestion row (`inventory-issue-suggestion-row-<lotId|skuId>`), button receipt/issue/stocktake/transfer đã chốt giữ nguyên dù nội dung hiển thị đổi.
+
+> **Đối soát stable ID với `CONF-S13-002` 1.0 (ghi chú cho PM, không tự đổi AC):** bảng trên dùng ID theo đúng gói việc Architect nhận (`-warehouse-context`/`-line-warehouse-<lineId>`, `-step-<n>`, `inventory-toast-<type>`, `-sku-picker-<lineId>`). `CONF-S13-002` §3 nêu biến thể tương đương: AC-24 `inventory-<screen>-header-warehouse` / `-row-warehouse-<key>` và riêng chuyển kho `inventory-transfer-header-warehouse-from`/`-to`; AC-26(c) `inventory-<screen>-stepper-step-<n>`; AC-27 `inventory-toast` / `inventory-<screen>-inline-notice`; AC-28 `inventory-<screen>-sku-option-<skuCode>`. Hai bộ tên cùng mục đích — **cần PM/Ba chốt một bộ canonical trước khi Developer viết QA script** (one writer cho contract ID). Trong lúc chờ, Architect giữ bộ theo gói việc giao và **không** coi mình là người sửa AC; QA script chọn `#id` theo bộ được PM chốt, ghi rõ trong TR. Thuộc tính chuyển kho "nguồn và đích bắt buộc khác kho" (AC-24) được thể hiện bằng 2 band `...-warehouse-context` riêng (from/to) — ánh xạ sang `inventory-transfer-header-warehouse-from/-to` nếu PM chọn bộ CONF.
+
+### 14.8. Truy vết AC → thiết kế → item dự kiến → QA kiểm chứng
+
+> Item do **PM cấp ID** (đã reserve trong `CONF-S13-002` 1.0 §3/§4); Architect **không tự cấp số item** và không sửa file item — chỉ tham chiếu ID theo đúng nguồn PM.
+
+| AC | Mục thiết kế 0.6 | Item PM | Cách QA kiểm (trong `TR-S13-001` bản mới) |
+| :--- | :--- | :--- | :--- |
+| AC-24 | §14.1, §14.2 | `BUG-379` | Deep-link 4 màn có `?warehouse=` → đúng `code - name`, không UUID; chuyển kho current/đích khác nhau; đổi kho → URL đổi → F5/Back/Forward giữ; mọi dòng (mọi trang) thuộc kho; picker `pageThrough`; ảnh trước/sau; test cô lập tenant |
+| AC-25 | §14.6 | `TASK-668` | 4 vai thật (không giả bằng `TENANT_ADMIN`; seed có tài liệu nếu thiếu): luồng gắn đúng user, nút bị chặn + API 403, cột giá vốn ẩn với Thủ kho; output query permission/user QA có nguồn |
+| AC-26(a) | §14.3.1 | `BUG-380` | So DOM/text 7 vị trí + audit: 0 chuỗi dạng UUID hiển thị; suggestion có mã/tên/lô; drawer band có voucherNo/sessionNo; audit actor là tên |
+| AC-26(b) | §14.3.2 | `BUG-380` | Mọi cột date vi/en = `dd/MM/yyyy HH:mm`; 0 ISO thô; invalid → ô trống + title |
+| AC-26(c) | §14.3.3 | `TASK-667` | `?step=` đổi khi Next/Prev; F5/Back/Forward giữ; active nổi bật (token); mỗi bước 1 nhóm action; mutation chỉ ở bước đúng |
+| AC-26(d) | §14.3.4 | `TASK-667` (+ `BUG-380`) | 0 emoji / inline HTML / Modal / ID ngẫu nhiên; sticky/filter/sort/columns/context-menu/#id nguyên vẹn; ảnh trước/sau cùng viewport |
+| AC-27 | §14.4 | `BUG-381` | Toast ở góc trên phải/inline drawer, không đè footer/pagination/action; ID + i18n đúng; auto-hide theo TTL; 0 `bg-*`/`border-t` trong `[drawer-footer]` |
+| AC-28 | §14.5 | `BUG-382` | Gõ code/tên → gợi ý `code - tên · UoM · tracking` đã dịch; mã lạ bị từ chối; debounce 250ms; Arrow/Enter/Esc; hitbox >=40px; 0 REST cross-plugin/SQL string; pageThrough |
+| Tất cả | §14.9 | `TASK-669` (+ guide `TASK-670`, tài liệu BA/PM) | Desktop `1440×1000` + Mobile `390×844`, `overflow=0`, `console.error=0`, parity vi/en web+backend, ảnh nhúng **một** TR canonical `TR-S13-001` bản mới |
+
+### 14.9. Kiểm chứng Dual-Mode, i18n & điều kiện triển khai
+
+- **Dual-Mode:** Desktop `1440×1000` (>=1280) và Mobile `390×844` (emulation), `document.scrollWidth - innerWidth = 0`, `console.error = 0`, 0 `pageerror` do plugin, touch plugin-owned `>=40px` trên mobile (picker/stepper/toast đóng/SKU picker option), `safe-area` ở stack toast & footer/drawer. Backend chạy JUnit5+RestAssured trên PostgreSQL/Redis thật (không H2), API check 4 khuôn mẫu; enrichment additive phải có test ánh xạ field mới trên dữ liệu seed thật.
+- **i18n:** thêm key mới (`inventory.warehouse.picker.prompt`, `inventory.warehouse.forbidden`, `inventory.tooltip.warehouse_context`, `inventory.notification.warning`, `inventory.step.<prefix>.<1|2|3>`, `inventory.format.datetime`) vào **cả 4 file** `web/src/i18n/{vi,en}.json` + `src/main/resources/.../i18n/{vi,en}.json`, parity 1-1, tiếng Việt có dấu, 0 emoji, 0 raw key; enum Java↔TS 1-1; mọi map key qua `ResponseKey`. Kiểm `node scripts/qa/inventory-rework2-static-check.mjs` (i18n-check) không lỗi.
+- **Thứ tự triển khai:** (1) backend enrichment additive (`VoucherDto`/`StocktakeSessionDto`/`PickingSuggestionDto`/`PeriodLockDto`/`AuditLogDto`) + `ResponseKey` + mapper tenant-scoped + test PG/Redis; (2) `inventory-screen-configs`/state service nhận `warehouse`/`step`; (3) template list/data-view: band kho + dòng + stepper + dời toast + SKU picker; (4) i18n 4 file; (5) rebuild `npm run inventory:ui:build`; (6) QA retest toàn luồng, **cập nhật tại chỗ `TR-S13-001`** (version mới, giữ lịch sử 4.4), ảnh trước/sau nhúng TR; (7) PM đối soát gate riêng — Architect/QA **không tự ký**.
+- **Rủi ro & dependency:** (a) backend chưa nhận `warehouse_id` theo code → cần map code→id ở frontend (đã thiết kế, không đổi API); (b) enrichment chưa landing → ux fallback i18n, QA ghi rõ "chờ backend" chứ không Pass khống; (c) role `Checker` chưa seed permission riêng → dependency Core/IAM cho PM; (d) `app-period-stepper` không tái dùng được → stepper plugin-owned (không sửa shared); (e) không có toast shared → plugin-owned, không đụng `src/frontend/shared/`. Các mục (c)(d)(e) là dependency/backlog có owner, **không** tính Done cho inventory nếu chưa có evidence thật.
+
+### 14.10. Trạng thái bản 0.6
+
+`Design Ready — Self-reviewed; gate reviewer độc lập / khách hàng Pending`. Đã **review kỹ thuật (Self-reviewed)**: đối soát 7 vị trí UUID với HTML/TS thật, field DTO có/thiếu với `InventoryResponseDtos.java` + `InventoryDtoEnricher.java`, prefix ID với `inventory-screen-configs.ts`, permission với `plugin.json`, toast với `index.ts` của shared, baseline `TR-S13-001` 4.4 & `CONF-S13-001` 1.0. **Pending**: BA hoàn tất `CONF-S13-002` (Master AC-24..28), PM cấp item, Developer triển khai + rebuild, QA chạy Dual-Mode trong `TR-S13-001` bản mới, reviewer độc lập/khách hàng ký gate. **Không** tuyên bố `DES Approved`; **không đổi** scope/AC `CONF-S13-001` 1.0, route, DDL; **DES-API giữ 0.4** (enrichment additive, không phá contract); giữ ID `DES-UI-S13-001`, phiên bản **0.6**.
+
+---
+
+## 15. Yêu Cầu Thứ Ba 2026-12-16 — Footer, Toast, Submenu, Hành Động Dòng & Nhập Liệu (0.7)
+
+### 15.0. Input, ranh giới & nguyên tắc đọc
+
+> **Nguồn:** `CONF-S13-002` **2.0** (`AC-29`..`AC-33`, BA viết song song — Architect **chỉ tham chiếu ID AC**, không sửa file CONF, không tự ký) · PM chốt tại [`00_READING_GUIDE.md` §9.2](../../00_READING_GUIDE.md) · [`TR-S13-001` 4.7 §11.9](../../08_testing/01_TR-S13-001_inventory_acceptance.md) (baseline verdict + md5 artifact). Baseline code đã đọc trực tiếp tại các dòng nêu trong từng mục dưới; HEAD `453e9017` + working tree, web `:4200`, backend `:8088`, DB `openerp_qa_s13`. **Giữ ID `DES-UI-S13-001`; không đổi scope/AC `CONF-S13-001` 1.0; delta do `CONF-S13-002` quản lý; không đổi route config/DDL/migration; `DES-API-S13-001` giữ 0.4.** Mọi nội dung dưới là **thiết kế mục tiêu chưa kiểm chứng**; QA retest trong **một TR canonical duy nhất** `TR-S13-001` → **4.8** (tăng version, giữ 1.0..4.7, không TR thứ hai). Prefix `<prefix>` lấy nguyên từ `idPrefix` của `inventory-screen-configs.ts` theo §14.1. Một writer cho mỗi contract ID/selector; PM là người chốt item và index.
+
+### 15.1. AC-29 — Footer bảng dùng chung `app-pagination` canonical
+
+**Hiện trạng đã đọc (nguồn trực tiếp):**
+
+| Vị trí | Hiện trạng |
+| :--- | :--- |
+| `src/frontend/shared/components/pagination/pagination.component.html:1-4` | Root `<div class="flex flex-wrap items-center justify-between gap-2 border border-t-0 border-default bg-surface-muted px-2 py-1.5 text-[11px] text-muted" [attr.id]="paginationId() \|\| null">`; dòng 4 `<span>{{ 'COMMON_TOTAL_ITEMS' \| translate:{ total: totalItems() } }}</span>` — **đã có tổng nhưng không có `id`**. Con `-size`/`-prev`/`-label`/`-next` sinh từ `paginationId` (dòng 9/24/30/34). |
+| `pagination.component.ts:13-18` | Input `paginationId, page, size, totalItems, totalPages, pageSizeOptions`; **chưa có** `totalId`/`showTotal`. |
+| `plugins/inventory/web/src/app/components/inventory-data-view.component.html:274-292` | Footer tự bọc `<div [id]="hostId()+'-footer'" class="flex shrink-0 ... border-t border-default bg-surface px-2 py-1 text-xs text-muted">` + `<span [id]="hostId()+'-total'">COMMON_TOTAL_ITEMS ...</span>` rồi mới `<app-pagination [paginationId]="hostId()+'-pagination'" ...>` → **2 lớp nền/viền + tổng bản ghi lặp 2 lần**. |
+| `scripts/qa/inventory-rework-browser.mjs:553,584,619,1462` | Chọn `#inventory-stock-total` / `#inventory-${prefix}-total` bằng `innerText`, assert `/Tổng: \d+ bản ghi/`; các script khác chọn `#inventory-<prefix>-pagination-label`/`-next`/`-size`. |
+
+**Quyết định (đã chốt PM — không tự đổi):**
+
+1. **Shared (TASK-671 — owner Core/shared, item riêng, một writer):** thêm đúng 2 input vào `PaginationComponent`, **không đổi class/API hiện có, không input tên `id`, không tạo variant enum**: `showTotal = input<boolean>(true)` (default giữ hành vi cũ cho mọi caller) và `totalId = input<string>('')` (forward xuống **đúng một** `<span>` tổng bản ghi native: `[attr.id]="totalId() || null"`; bọc bằng `@if (showTotal())`). Key `COMMON_TOTAL_ITEMS` đã có trong Core dictionary — không thêm key mới. Kiểm tra mọi caller hiện tại của `app-pagination` để bảo đảm default không đổi giao diện.
+2. **Inventory (BUG-384):** bỏ class `border-t border-default bg-surface px-2 py-1 text-xs text-muted` khỏi wrapper footer; **giữ** `[id]="hostId()+'-footer'"` làm layout host `shrink-0` trong suốt (chỉ để QA/a11y định vị, không nền/viền riêng). **Xóa hẳn** `<span [id]="hostId()+'-total'">` tự render. Truyền `[totalId]="hostId()+'-total'"` và `[showTotal]="true"` cho `<app-pagination [paginationId]="hostId()+'-pagination'" ...>`; shared render **duy nhất một** tổng bản ghi mang `#inventory-<prefix>-total` với nội dung `Tổng: {total} bản ghi` không đổi.
+3. **Bảo toàn selector QA:** mọi ID hiện có `#inventory-<prefix>-total`, `#inventory-<prefix>-pagination`, `#inventory-<prefix>-pagination-{size,prev,label,next}`, `#inventory-<prefix>-footer` giữ nguyên. **Không sửa** `scripts/qa/inventory-rework-browser.mjs` hay script QA khác; script cũ phải chạy Pass không đổi dòng nào.
+4. **Sticky & token:** footer host `shrink-0` nằm **ngoài** `.inventory-table-scroll` (§11.1); thanh phân trang canonical là một lớp nền/viền duy nhất; **cấm** `bg-surface`/`bg-*`/`border-t`/`p-*` chèn vào `[drawer-footer]` hay wrapper footer (NGHIÊM CẤM #26). Không đổi màu ngoài token.
+5. **Ngoài scope:** document-template có cùng defect (wrapper + tổng lặp) → **backlog `TASK-680`**, không đụng trong sprint này.
+
+**Trước/sau & kiểm chứng:** ảnh footer vùng dưới cùng cùng viewport `1440×1000` + `390×844`, cùng route/`size`; DOM assert **đúng 1** phần tử `#<prefix>-total` mỗi màn, text khớp regex, root pagination mang đúng canonical class, footer host không có `border-top`/`background` tự dựng; 0 `console.error`, `overflow=0`; `inventory-rework-browser.mjs` chạy lại không đổi selector.
+
+### 15.2. AC-30 — Toast plugin-owned (giữ nguyên, không shared)
+
+**Hiện trạng đã đọc** (`inventory-list-screen.component.html:89-100`, `:197-255`): stack `id="inventory-toast-stack"` class `inventory-toast-stack fixed end-2 top-2 z-40 flex w-[min(24rem,calc(100vw-1rem))] flex-col gap-1`, các con `inventory-toast-error/success/warning` + `-close`; bản rút gọn trong drawer `inventory-<prefix>-drawer-toast-{type}`. Đây là thiết kế §14.4 đã triển khai — **giữ nguyên, không thiết kế lại**.
+
+| Quyết định | Contract |
+| :--- | :--- |
+| Vị trí | Stack cố định góc trên phải, `z-40` **thấp hơn** drawer `50/60`; mobile cộng `env(safe-area-inset-top,0px)`; không đè footer/phân trang/action (QA đo `elementFromPoint`). Toast sinh trong drawer → bản rút gọn inline `inventory-<prefix>-drawer-toast-{type}` (lớp drawer phủ stack). **Một thông báo chỉ render một nơi** (stack **hoặc** inline) — không nhân đôi ID. |
+| Không shared | `src/frontend/shared/components/index.ts` không có toast/notification dùng chung (đã rà §14.4). Toast là plugin-owned (`plugins/inventory/web/**`); **không sửa** `src/frontend/shared/`, không cài thư viện, không đổi `id`. Shared toast → **backlog `TASK-681`** (PM/Core quyết). |
+| ID tĩnh & rủi ro | Giữ `inventory-toast-stack`, `inventory-toast-{success\|error\|warning}`, `inventory-toast-{type}-close`, `inventory-<prefix>-drawer-toast-{type}`; **một instance mount**, mỗi loại tối đa 1 (template `@if` theo type) → ID tĩnh là duy nhất tại một thời điểm. **Rủi ro đã ghi:** nếu sau này cần nhiều toast cùng loại, ID tĩnh sẽ trùng → phải chuyển sang `inventory-toast-<type>-<key>` **có phối hợpconsumer/PM và cập nhật script QA**; **không** đổi ID trong đợt này. Mọi script QA (`inventory-scope-delta-browser.mjs:425-426`, `inventory-rework2-browser.mjs:1669...`) tiếp tục chọn ID cũ. |
+| i18n/hành vi | `role="alert"` (error) / `role="status"` (success/warning), 0 emoji, icon `app-icon`, nội dung `inventory.error.<CODE>`/`inventory.action.save_success`/`inventory.notification.warning`; auto-hide TTL success 3500 / warning 5000 / error 6000 ms (`0` = giữ error), dọn `setTimeout` trên destroy; tối đa 3 toast. `[drawer-footer]` chỉ `flex items-center gap-2`. |
+
+**Kiểm chứng:** 3 biến thể hiển thị đúng key i18n (vi/en), auto-hide trong cửa sổ TTL (QA chụp trong TTL rồi assert biến mất), vị trí không chồng action/footer, ID không trùng (kể cả Quando mở drawer chồng), 0 `console.error`/overflow cả 2 mode.
+
+### 15.3. AC-31 — 10 màn inventory thành submenu "Quản lý kho" dưới Core settings
+
+**Hiện trạng đã đọc:**
+
+| Vị trí | Hiện trạng |
+| :--- | :--- |
+| `plugins/inventory/plugin.json:124-150` | `ui_manifest.screens` mới **2** entry mount (`/apps/inventory` desktop+mobile, `/apps/inventory/m` mobile), cùng `title_key=PLUGIN_INVENTORY_TITLE`, `permission=inventory:stock:read`, `order=160/161`. `contract_version=1.0` — bổ sung field là additive. |
+| `inventory-plugin-shell.component.ts:29-40,178-186` | `SCREEN_KEYS` 10 màn (`warehouses,skus,stock,receipts,issues,transfers,stocktakes,stock-card,reports,period-locks`); tab strip `inventory-navbar` sinh `inventory-navbar-tab-<screenKey>`; click tab → `router.navigateByUrl('/<screenKey>')`, `NavigationEnd` emit `op:route-change` (`HOST_PREFIX='/apps/inventory'`, `:205-221`). |
+| `settings-layout.component.ts:120-139` | `pluginMenuScreens` lọc screen `/apps/`, sort `order`, **dedupe theo `plugin_key`** qua `seen` (`:126-132`), map **một** node `/settings/apps/${plugin_key}` → đây là chỗ phải bỏ dedupe. `filterNodes`/`canSee` (`:141-154`) đã lọc permission đệ quy cho `children`. |
+| `section-nav.component.ts:9-17` + `.html:24-35,104-115,156-167` | `SectionNavItem { path?, labelKey, icon?, children? }`; `children` đã render được ở cả 3 placement (bar/rail/rail-collapsed); **không có `permission` field và không sinh `id` trên `<a>` item**. |
+| `app.routes.ts:249-259` | `/settings/apps/:pluginKey` có child `''` **và** `'**'` → deep-link `/settings/apps/inventory/<screenKey>` **đã chạy được**, không cần route mới. |
+
+**Contract thiết kế:**
+
+1. **Manifest (TASK-672 — inventory):** giữ 2 entry mount; bổ sung **additive** một `children[]` (10 mục) vào entry desktop `/apps/inventory`, mỗi mục `{ route:"/apps/inventory/<screenKey>", title_key:<key>, icon:<IconNameValue>, permission:"inventory:<...>:read", order:1..10 }`, dùng **cùng một danh sách 10 key** với `SCREEN_KEYS` (nguồn duy nhất là `plugin.json` → shell đọc lại để tab/menu không lệch). Không thêm route config; entry mobile giữ nguyên để tránh menu trùng. **Không đưa `view` query param lên menu** (view là state của bảng tồn, thuộc URL của màn hình, không phải mục điều hướng).
+2. **Core settings (TASK-673 — owner Core, đang Blocked chờ phê duyệt thay đổi Core):** bỏ `.filter(seen.has(plugin_key))`; map **một node nhóm** `{ labelKey:'PLUGIN_INVENTORY_TITLE', icon:IconName.GRID, children:[...10 mục đã lọc `canSee(child.permission)`] }`, child `path='/settings/apps/inventory/<screenKey>'`; đưa node plugin qua `filterNodes` như `menuTree`. `SectionNavItem.permission` **khuyến nghị giữ filtering ở `settings-layout`** (đã có `canSee`) — nếu Core owner chọn mang `permission` trên child thì thêm field optional tương ứng trong cùng item Core; không tự sửa Core trong gói plugin.
+3. **i18n menu (dependency Core):** Core `TranslatePipe` dịch labelKey từ **Core dictionary** (13 locale web + mobile), không phải dictionary plugin. Nhóm dùng `PLUGIN_INVENTORY_TITLE` (đã có §8.3). 10 child要么 dùng key **`PLUGIN_INVENTORY_MENU_<SCREEN>` bổ sung vào Core 13 locale** (vi giá trị lấy từ `inventory.<screen>.title` hiện có: Danh mục kho / Hàng hóa lưu kho / Tồn kho / Nhập kho / Xuất kho / Chuyển kho / Kiểm kê / Thẻ kho / Báo cáo / Khóa kỳ; en tương ứng), **要么** Core phải có cơ chế fallback sang plugin dictionary — phải **verify** trước khi code; thiếu key → raw key là defect. Không tự thêm key vào Core ngoài write scope — ghi dependency cho PM/Core owner trong TASK-673.
+4. **Stable ID cho menu item:** `app-section-nav` hiện **không sinh `id`** trên `<a>`/`<summary>`; bổ sung **additive** field dữ liệu `itemId` trên `SectionNavItem` (field của model, **không phải `@Input` tên `id`**) và bind `[attr.id]="item.itemId"` / `[attr.id]="child.itemId"` ở 3 nhánh template (bar, rail, rail-collapsed) — thuộc TASK-673 (Core/shared owner, một writer). Inventory cung cấp `itemId`: nhóm `inventory-menu-root`, 10 child `inventory-menu-<screenKey>` (ví dụ `inventory-menu-warehouses`, `inventory-menu-period-locks`). QA chọn `#inventory-menu-<screenKey>`; **không** dùng text/icon/class làm selector. Mobile hitbox `>=40px` (child rail đã `min-h-10`/`lg:min-h-8`, bar `min-h-8` → CSS mobile bảo đảm 40px).
+5. **Hai lớp điều hướng — tradeoff đã chốt:** giữ **cả** submenu Core lẫn tab strip nội bộ. Lý do: submenu cho khám phá/khởi động từ shell, tab strip cho deep-link/F5/Back/Forward ổn định trong plugin (mọi state nằm ở URL/child route §5); bỏ tab strip sẽ mất khả năng đổi màn không rời plugin và phá ID `inventory-navbar-tab-*` mà QA đang dùng. Trả giá: hai thanh điều hướng cùng trỏ 10 màn — phải **đồng bộ active state** (cùng `screenKey` từ URL) và QA assert highlight khớp ở cả hai. Không render `view` trên menu.
+
+**Kiểm chứng:** 10 child mở đúng màn, tab strip vẫn khớp URL, F5/Back/Forward không mất `?warehouse/?step/?drawer`, `#inventory-menu-<screenKey>` tồn tại duy nhất trong DOM, Core dictionary 13 locale có đủ 10 key (0 raw key), 0 emoji, mobile `>=40px`/`overflow=0`, không hồi quy menu plugin khác (regression settings).
+
+### 15.4. AC-32 — Nhất quán hành động dòng: click = chi tiết, phụ vào context menu, aria-label
+
+**Hiện trạng đã đọc:**
+
+| Vị trí | Hiện trạng |
+| :--- | :--- |
+| `inventory-data-view.component.html:205,229-265` | `<tr [id]="rowElementId(row)" class="h-8 hover:bg-surface-muted">` **không có `(click)`**; ô action có nút `rowActionId(row,'view-detail')` mang icon `eye` **+ nhãn chữ** `COMMON_VIEW_DETAIL`, nút `rowActionId(row, firstActionKey())` icon `edit-2` + `sr-only`, nút `<hostId>-row-menu-<key>` icon `more-vertical` + `sr-only`; dùng `[attr.title]` làm tooltip, **chưa có `[attr.aria-label]`**. |
+| `sharp-button.component.ts:12-24` + `.html:1-13` | `SharpButtonComponent` có `buttonId/variant/size/shape/...`, **không có input `ariaLabel`**; native `<button>` chỉ forward `[attr.id]`. |
+| `inventory-screen-configs.ts:118-123` | `stockContext` có 3 item `unavailable:true`: `create_issue`, `hold_lot`, `print_label` — context menu vẫn render (disabled) thay vì ẩn. |
+
+**Contract thiết kế:**
+
+1. **Click dòng = chi tiết:** thêm `(click)` trên `<tr>` gọi cùng handler mở drawer chi tiết với nút `view-detail` (`rowActionClick.emit({ action:'view_detail', row })`) — mutation **không** xảy ra khi click dòng. Giữ `<tr [id]>` và mọi cell/badge ID nguyên vẹn (§7.3).
+2. **Cột action:** bỏ `<span>` nhãn "Xem chi tiết" khỏi nút `view-detail`; giữ icon `app-icon name="eye"`, giữ `buttonId=inventory-<prefix>-row-view-detail-<key>` (QA dùng selector này ở `inventory-fullflow-v2.mjs:379...` và `inventory-rework*.mjs`). Edit + tác vụ phụ chỉ qua `app-context-menu`/nút 3 chấm `inventory-<prefix>-row-menu-<key>`; nút `firstAction` (nghiệp vụ chính của dòng: nhận/pick/duyệt) giữ nguyên ID/chức năng, chỉ chuyển sang icon-only có aria-label. Nút **tạo chính trên toolbar vẫn có nhãn chữ** (`inventory-<prefix>-btn-create`, `variant=primary`).
+3. **Ẩn 3 mục disabled:** lọc `unavailable:true` ngay trong `contextMenuResolver` (bỏ `create_issue/hold_lot/print_label` khỏi `stockContext` sau khi bản config được đọc) — **không implement nghiệp vụ mới** trong đợt này; ID `inventory-stock-context-menu-create-issue/-hold-lot/-print-label` không còn render (QA chuyển sang assert **vắng mặt**). Mục `view-detail`, `edit`, `filter-value`, `columns`, `view-card` giữ ID/i18n.
+4. **Icon-only `[attr.aria-label]` 100% i18n:** mọi nút chỉ icon (view-detail, firstAction, row-menu, toast `-close`, stepper `-prev/-next`, columns/reset/refresh nếu icon-only) phải có aria-label dịch qua key (`COMMON_VIEW_DETAIL`, `firstActionLabel()`, `COMMON_CONTEXT_MENU`, `COMMON_CLOSE`, `inventory.step.*`), đồng bộ `label[for]`/`aria-*`; **Zero-Emoji**, icon là `app-icon` SVG. `app-sharp-button` (Core/shared — **dependency phải giao item riêng cho PM/Core owner**, tương tự TASK-671): thêm optional `ariaLabel = input<string>('')`, forward `[attr.aria-label]="ariaLabel() || null"` xuống đúng native `<button>`, default rỗng → không đổi caller khác; inventory bind `[ariaLabel]="'KEY' | translate"`. **Fallback tạm** nếu chưa có item shared: giữ `<span class="sr-only">` + đặt `[attr.aria-label]` tường minh trên host `<app-sharp-button>` và ghi rõ hạn chế a11y (host không phải native) — không coi là Done shared.
+5. **Bàn phím:** fallback bàn phím đầy đủ cho context menu/3-dot → **backlog `TASK-682`**, không cam kết ở AC-32; hover/focus tooltip `[title]` vẫn i18n.
+
+**Kiểm chứng:** click dòng mở đúng drawer (FL-01/02/08) cả 2 mode; DOM assert không còn text "Xem chi tiết" trong cột action, 3 mục disable vắng mặt, mọi nút icon-only có `aria-label` không phải raw key; mọi ID cũ (`row-view-detail-*`, `row-menu-*`, `context-menu-*`) giữ nguyên; 0 `console.error`/overflow/emoji.
+
+### 15.5. AC-33 — Ô lô/HSD/serial, SKU min/max, picker & danh mục lý do
+
+**(a) Bốn drawer có ô lô/HSD/serial** — nguồn `inventory-list-screen.component.html:273-301` (receipt), `:349-379` (issue), `:427-457` (stocktake), `:502-524` (transfer). `VoucherLineDto` **đã có** `lot_id/lot_no/expiry_date/bin_id/serial_ids` (DES-API 0.3 §3.1) → **không đổi DTO, không DDL, không đổi contract API**.
+
+| `tracking_mode` | Ô nhập bổ sung (mỗi dòng, cạnh SKU picker) | Stable ID |
+| :--- | :--- | :--- |
+| `NONE` | Không thêm ô | — |
+| `LOT_EXPIRY` | Lô (`app-sharp-input`) + HSD (`app-sharp-input type="date"`, hiển thị theo §14.3.2 `dd/MM/yyyy HH:mm` cho cột ngày); gợi ý FEFO **không đổi contract** | `inventory-<prefix>-input-lot-<lineId>`, `inventory-<prefix>-input-expiry-<lineId>` |
+| `SERIAL` | Chọn serial từ repository plugin (typed, tenant-scoped), **không nhập tự do** | `inventory-<prefix>-input-serial-<lineId>` |
+
+- Giá trị gửi qua field DTO có sẵn (`lot_id`/`lot_no`/`expiry_date`/`serial_ids`); chọn serial/lô từ danh mục đã tải (`pageThrough`, không fix `size=100`); ngày rỗng/invalid → ô trống + `title` i18n, không ISO thô; mobile hitbox `>=40px`, 100% i18n (dùng key có sẵn `inventory.col.lot`, `inventory.col.expiry_date`, `inventory.col.serial`).
+
+**(b) Form SKU min/max/safety_stock** — `skus` đã có cột `min_qty/max_qty/safety_stock` (DES-DB §2, constraint `chk_sku_minmax`), `CreateSkuRequest`/`UpdateSkuRequest` đã nhận 3 field (DES-API §2.1) → **chỉ thêm UI**: 3 `app-sharp-input type="number"` trong `inventory-sku-drawer` với ID `inventory-sku-drawer-input-min-qty`, `-input-max-qty`, `-input-safety-stock`; validation `min>=0`, `max IS NULL OR max>=min` (khớp DB), safety>=0; lưu qua repository typed/Entity Registry, **không DDL runtime**; i18n key mới (§15.6). Không dùng AC-22 form động làm chỗ chứa tạm.
+
+**(c) Picker thay free-text** — nguồn `inventory-screen-configs.ts:193,229,306,333,371` (`warehouse_id` type text) và `:332` (`sku_id` type text): đổi định nghĩa filter sang control picker plugin-owned (dùng lại warehouse picker §14.2 / SKU picker §14.5 đã nghiêm thu AC-24/AC-28), **giữ nguyên `filter.key`** để ID `inventory-<prefix>-filter-<key>` và query param không đổi. Picker emit **UUID nghiệp vụ** lấy từ repository/API, hiển thị `code - name` (+ UoM/trạng thái); `pageThrough` khi nạp danh mục; cấm gõ mã lạ; **cấm dùng `app-catalog-picker`** (`catalog-picker.component.ts:42-47` gọi CatalogService sang plugin khác), cấm REST cross-plugin/SQL string.
+
+**(d) Mở kỳ — user-picker + danh mục lý do** — nguồn `inventory-list-screen.component.html:682-697`, `vi.json:332-333`:
+
+- Thay `app-sharp-input` dán UUID `inventory-period-input-checker-user-id` bằng **user-picker plugin-owned** (giữ **ID cũ** làm `inputId` trên native control để QA không đổi selector), options = người có role được phép mở kỳ, **loại trừ maker** (`closed_by`/`actor_id` từ `PeriodLockDto`), tenant-scoped, 100% i18n; backend vẫn là lớp chặn cuối (`SOD_VIOLATION` khi trùng maker — DES-API §6). Nguồn danh sách user phải đi qua **read contract do Core sở hữu** (`core_read.*`) hoặc gRPC IAM có tenant context — **không** REST browser→Core/plugin khác; nếu chưa có hợp đồng đã duyệt trong Sprint 13 → **blocker cho PM/Core**, UI hiện ô read-only + i18n `INV_CROSS_PLUGIN_UNAVAILABLE`, **không** dán UUID tay, không bịa user.
+- Lý do: đổi `inventory-period-input-unlock-reason` thành `app-sharp-select` chọn từ **danh mục lý do** plugin-owned (các code có sẵn + option **"Khác"** = `inventory.period.reason.OTHER`); chỉ khi chọn "Khác" mới hiện ô text có giới hạn (max length) với ID `inventory-period-input-unlock-reason-other`, validate `INV_PERIOD_UNLOCK_REASON_REQUIRED` nếu rỗng. Cập nhật giá trị key `inventory.period.field.checker_user_id` bỏ chữ "(UUID)" (vi: `Người duyệt mở kỳ`, en: `Unlock checker`) trong **cả 4 file** dictionary.
+
+**(e) Không UUID random ở client** — nguồn `inventory-list-screen.component.ts:211,925-941,1219-1226`: `skuBaseUomId = signal(this.newUuid())` dùng làm `base_uom_id`/`uom_id` khi tạo SKU là **sai** (identity nghiệp vụ do danh mục/Core sở hữu). Bỏ `newUuid()` làm nguồn identity: UoM phải chọn từ danh mục qua gRPC/read view — hiện **blocked `TASK-683`**, nên trong sprint này ô UoM để read-only + i18n `inventory.catalog.unavailable`, **không gửi UUID tự sinh**; giữ nguyên `idempotency_key` random (là correlation token cho retry, **không** phải identity — cho phép). `newUuid()`/`Math.random` không còn dùng cho `base_uom_id`, `uom_id`, entity id.
+
+**(f) Blocked ngoài scope:** picker UoM/category/partner → `TASK-683` (chờ Core/catalog gRPC hoặc DB read contract view); không tự dựng REST, không sửa Core/catalog. Mô hình kho lạnh/shelf-life (`FEAT-76`, `CONF-S13-003`) **không code** trước approval — thuộc `DES-DB/API-S13-002` 0.1 Draft/Proposed, không nằm trong AC-33.
+
+### 15.6. i18n key bổ sung (vi/en × web + backend resource)
+
+Mọi key dưới phải có trong **4 file**: `plugins/inventory/web/src/i18n/{vi,en}.json` + `plugins/inventory/src/main/resources/META-INF/resources/i18n/{vi,en}.json`, parity 1-1, tiếng Việt có dấu, 0 emoji; key dùng bởi Core menu (§15.3.3) thuộc **Core dictionary 13 locale** (item Core, không tự sửa).
+
+| Key | vi | en | Dùng ở |
+| :--- | :--- | :--- | :--- |
+| `inventory.sku.field.min_qty` | Số lượng tối thiểu | Minimum quantity | §15.5(b) |
+| `inventory.sku.field.max_qty` | Số lượng tối đa | Maximum quantity | §15.5(b) |
+| `inventory.sku.field.safety_stock` | Tồn an toàn | Safety stock | §15.5(b) |
+| `inventory.period.field.checker_user_id` (đổi giá trị) | Người duyệt mở kỳ | Unlock checker | §15.5(d) — bỏ "(UUID)" |
+| `inventory.period.reason.OTHER` | Khác | Other | §15.5(d) |
+| `inventory.period.reason.<CODE>` | (theo code lý do) | (per reason code) | §15.5(d) — danh mục plugin-owned |
+| `inventory.catalog.unavailable` | Danh mục chưa sẵn sàng | Catalog unavailable | §15.5(e)(f) |
+| `inventory.step.<prefix>.<1\|2\|3>` (đã có 0.6) | — | — | §15.4 aria-label stepper |
+
+Key đã có và **tái dùng** (không thêm trùng): `COMMON_VIEW_DETAIL`, `COMMON_EDIT`, `COMMON_CONTEXT_MENU`, `COMMON_CLOSE`, `COMMON_TOTAL_ITEMS`, `COMMON_PERMISSION_REQUIRED`, `inventory.col.lot`, `inventory.col.expiry_date`, `inventory.col.serial`, `inventory.action.*`, `inventory.error.INV_CROSS_PLUGIN_UNAVAILABLE`, `inventory.error.INV_PERIOD_UNLOCK_REASON_REQUIRED`. Enum `tracking_mode` dùng `enum.inventory.tracking_mode.*` (Java↔TS 1-1). Kiểm `node scripts/qa/inventory-rework2-static-check.mjs` (i18n-check) 0 lỗi; `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs` 0 lỗi.
+
+### 15.7. Bảng stable ID tổng hợp §15 (QA chọn bằng `#id`)
+
+| AC | ID | Gắn vào / thay đổi |
+| :--- | :--- | :--- |
+| AC-29 | `inventory-<prefix>-footer`, `-total`, `-pagination`, `-pagination-{size,prev,label,next}` | **Giữ nguyên**; `-total` do shared render qua `totalId`; `-footer` thành layout host trong suốt |
+| AC-30 | `inventory-toast-stack`, `inventory-toast-{success\|error\|warning}`, `inventory-toast-{type}-close`, `inventory-<prefix>-drawer-toast-{type}` | **Giữ nguyên**, một instance, không đổi selector |
+| AC-31 | `inventory-menu-root`, `inventory-menu-<screenKey>`, `inventory-navbar`, `inventory-navbar-tab-<screenKey>` | Menu item ID **mới** (Core/shared `itemId`); tab ID giữ nguyên |
+| AC-32 | `inventory-<prefix>-row-view-detail-<key>`, `-row-<actionKey>-<key>`, `-row-menu-<key>`, `-context-menu-{view-detail,edit,filter-value,columns,view-card}` | **Giữ nguyên**; `...-context-menu-{create-issue,hold-lot,print-label}` **vắng mặt** |
+| AC-33(a) | `inventory-<prefix>-input-lot-<lineId>`, `-input-expiry-<lineId>`, `-input-serial-<lineId>` | Mới trong 4 drawer |
+| AC-33(b) | `inventory-sku-drawer-input-min-qty`, `-input-max-qty`, `-input-safety-stock` | Mới trong form SKU |
+| AC-33(c) | `inventory-<prefix>-filter-warehouse_id`, `-filter-sku_id` | **Giữ ID**, đổi control text→picker |
+| AC-33(d) | `inventory-period-input-checker-user-id`, `-input-unlock-reason`, `-input-unlock-reason-other` | Giữ 2 ID cũ (đổi control), thêm 1 ID |
+
+`inventory-<prefix>-btn-create` (nút tạo chính) giữ nhãn + ID; prefix `<prefix>` theo §14.1. Mọi ID ASCII `kebab-case`, khóa nghiệp vụ (`lineId`/`screenKey`) không index, không random.
+
+### 15.8. Bằng chứng Dual-Mode, i18n & check-docs (bắt buộc trong TR 4.8)
+
+- **Dual-Mode:** Desktop `1440×1000` (>=1280) + Mobile Ionic emulation `390×844`; `document.scrollWidth - innerWidth = 0` (`overflow=0`), `console.error=0`, `pageerror=0` do plugin; touch plugin-owned `>=40px` (picker/stepper/toast close/menu item/ô nhập), safe-area ở stack toast/footer/drawer; backend JUnit5+RestAssured trên **PostgreSQL/Redis thật** (không H2/mock) nếu đổi mapper.
+- **Ảnh:** before/after **cùng viewport/cùng route/cùng kho/step** cho từng AC, nhúng trong **một TR canonical** `TR-S13-001` 4.8 kèm caption `<luồng>/bước/<mode>/<viewport>/timestamp`; không chụp chức năng rời rạc, không dùng ảnh lịch sử làm ảnh nghiệm thu; md5 artifact ghi rõ (baseline 4.7 `main.js e512169d…`/`styles.css f2cb46c5…`, bản mới phải khác nếu rebuild).
+- **Tĩnh/i18n:** `node scripts/qa/inventory-rework2-static-check.mjs` (parity 358+key mới, `spec.ts=0`, emoji=0, inline-template=0, fetch=0, REST cross-plugin=0, SQL string=0, random-UUID=0 cho identity) EXIT 0; `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs` 0 lỗi; `inventory-rework-browser.mjs` chạy lại **không đổi selector**.
+- **Không dùng "..." thay contract:** mọi ID/key/condition trong §15 là cụ thể, triển khai được; phần nào blocked ghi rõ owner/điều kiện ở §15.10.
+
+### 15.9. Truy vết AC → thiết kế 0.7 → item PM → QA kiểm chứng
+
+> Item do **PM cấp ID** (đã reserve trong reading guide §9.2); Architect **không tự cấp số** và không sửa file item — chỉ tham chiếu ID nguồn PM.
+
+| AC | Mục thiết kế | Item PM | Cách QA kiểm trong `TR-S13-001` 4.8 |
+| :--- | :--- | :--- | :--- |
+| AC-29 | §15.1 | `BUG-384` + `TASK-671` (shared) | 1 tổng/footer, canonical class, selector QA cũ chạy Pass, 0 lớp nền lồng, both mode |
+| AC-30 | §15.2 | (giữ §14.4; backlog `TASK-681`) | Vị trí top-right/inline, 3 biến thể i18n, TTL, ID không trùng, không đè footer |
+| AC-31 | §15.3 | `TASK-672` + `TASK-673` (Core, Blocked) | 10 submenu mở đúng màn, tab strip khớp URL, F5/Back, ID `inventory-menu-*`, 0 raw key Core |
+| AC-32 | §15.4 | `BUG-385` (+ item shared `ariaLabel` do PM cấp) | Click dòng = chi tiết, 0 nhãn "Xem chi tiết", 3 mục disable vắng, aria-label dịch, ID cũ giữ |
+| AC-33 | §15.5 | `TASK-674` + `TASK-675` | 4 drawer có ô lô/HSD/serial theo tracking, form SKU min/max, picker thay text, user-picker exclude maker + lý do "Khác", 0 UUID random identity |
+| Tất cả | §15.6–15.8 | `TASK-679` (QA) + PM guide 1.3/TEMPLATE 1.3 | Dual-Mode 1440×1000 + 390×844, 0 console.error/overflow, parity vi/en, ảnh nhúng một TR, check-docs 0 lỗi |
+
+### 15.10. Phụ thuộc, rủi ro, backlog & trạng thái bản 0.7
+
+- **Dependency chặn:** (1) `TASK-671` (shared pagination `totalId/showTotal`, một writer Core/shared) → block `BUG-384`; (2) `TASK-673` (Core menu children + `itemId` + 10 key Core dictionary) đang **Blocked** chờ owner Core → block `TASK-672`; (3) shared `app-sharp-button.ariaLabel` chưa có item — **PM phải cấp** trước khi coi AC-32 aria-label Done; (4) nguồn user mở kỳ (Core read view/gRPC IAM) chưa có hợp đồng → blocker PM/Core, không dán UUID.
+- **Backlog (không tính Done sprint này):** `TASK-680` document-template footer; `TASK-681` shared toast; `TASK-682` fallback bàn phím context menu/3-dot; `TASK-683` picker UoM/category/partner (blocked, chờ Core/catalog gRPC/read view).
+- **Rủi ro đã ghi:** ID toast tĩnh (một instance/loại — đổi sau phải phối hợp QA); hai lớp điều hướng phải đồng bộ active state; Core `TranslatePipe` không đọc dictionary plugin → thiếu key menu là raw key; `newUuid()` làm identity UoM là sai — blocked thay vì giả; shared changes (pagination/button/menu) phải review consumer trước khi merge.
+- **Trạng thái:** `Design Ready — Self-reviewed; gate reviewer độc lập / khách hàng Pending`. Đã **review kỹ thuật (Self-reviewed)** đối chiếu source thật tại các dòng §15.1–15.5, quyết định PM §9.2, TR 4.7 §11.9, item PM đã reserve. **Pending:** BA hoàn tất `CONF-S13-002` 2.0, PM cấp item shared `ariaLabel` + resolve blocker Core, Developer triển khai/rebuild, QA chạy TR 4.8, reviewer độc lập/khách hàng ký gate. **Không** tuyên bố `DES Approved`; **không đổi** scope/AC `CONF-S13-001` 1.0, route, DDL; **DES-API-S13-001 giữ 0.4**; `DES-DB/API-S13-002` 0.1 chỉ Draft/Proposed chờ `CONF-S13-003`. Giữ ID `DES-UI-S13-001`, phiên bản **0.7**.

@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_email_logs")
 @RegisterEntity(
     entityName = "DoctplEmailLogs",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_email_logs",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplEmailLogsRepository",
     fields = {"id", "tenantId", "branchId", "mailChannelId", "snapshotId", "parentEmailLogId", "triggerMode", "sourceEntityType", "sourceRecordId", "toAddresses", "ccAddresses", "bccAddresses", "subject", "bodyHtml", "extraAttachments", "status", "retryCount", "providerMessageId", "errorCode", "errorDetail", "bounceType", "bounceReason", "deliveredAt", "bouncedAt", "lastProviderEventAt", "providerEventCount", "idempotencyKey", "sentBy", "sentAt", "createdAt"},
     publicFields = {"id", "tenantId", "branchId", "mailChannelId", "snapshotId", "parentEmailLogId"}

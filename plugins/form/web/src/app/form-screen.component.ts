@@ -924,7 +924,6 @@ export class FormScreenComponent implements OnInit {
       this.api.setRuntimeOrigin(origin);
     }
     this.loadForms();
-    this.loadRegisteredEntities();
     this.loadCatalogTypes();
   }
 
@@ -944,19 +943,8 @@ export class FormScreenComponent implements OnInit {
     });
   }
 
-  loadRegisteredEntities(): void {
-    this.api.listRegisteredEntities().subscribe({
-      next: (res) => {
-        const items = res.data?.items ?? [];
-        if (items.length > 0) {
-          this.registeredEntities.set(items);
-        }
-      },
-      error: () => {
-        // Keep FALLBACK_ENTITIES if caller lacks core:plugin:read
-      },
-    });
-  }
+  // Entity Registry lookup is internal to Core after Sprint 22 (no plugin REST
+  // endpoint); the builder keeps its static FALLBACK_ENTITIES list.
 
   // ------------------------------------------------------------------
   // Navigation

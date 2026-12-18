@@ -15,7 +15,7 @@ import {
   IconComponent,
   IconName,
   PaginationComponent,
-  PLUGIN_PERMISSION_CHECKER,
+  MODULE_PERMISSION_CHECKER,
   RequirePermissionDirective,
   SharpInputComponent,
   SharpSelectComponent,
@@ -116,7 +116,7 @@ interface ParentGroup {
 export class CatalogAdminComponent implements OnInit {
   private catalog = inject(CatalogAdminService);
   private i18n = inject(I18nService);
-  private permissionChecker = inject(PLUGIN_PERMISSION_CHECKER);
+  private permissionChecker = inject(MODULE_PERMISSION_CHECKER);
   private route = inject(ActivatedRoute);
   private listState = inject(PathListStateService);
   private contextMenu = inject(ContextMenuService);

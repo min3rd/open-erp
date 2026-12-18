@@ -164,9 +164,9 @@ public class EmployeeService {
     @ConfigProperty(name = "employee.document.signed-url.secret", defaultValue = "openerp-employee-signed-url-secret")
     String signedUrlSecret;
 
-    /** Gateway prefix clients use to reach this plugin's runtime API. */
+    /** API prefix clients use to reach the employee module endpoints. */
     @ConfigProperty(name = "employee.document.signed-url.gateway-prefix",
-            defaultValue = "/api/v1/plugins/runtime/employee/api/v1/employee")
+            defaultValue = "/api/v1/employee")
     String signedUrlGatewayPrefix;
 
     @ConfigProperty(name = "openerp.frontend.url", defaultValue = "https://openerp.9ms.io.vn")

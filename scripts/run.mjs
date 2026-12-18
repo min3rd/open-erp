@@ -16,14 +16,30 @@ const BACKEND_DIR = join(ROOT, 'src/backend');
 const WEB_DIR = join(ROOT, 'src/frontend/web');
 const MOBILE_DIR = join(ROOT, 'src/frontend/mobile');
 
+const EXTRAS_FILE = 'docker-compose.extras.yml';
+
+// Heavy/optional services live in docker-compose.extras.yml behind profiles.
+// The default library stack (postgres-primary + redis) stays profile-free.
 const PROFILES = {
-  minimal: [],
-  kafka: ['--profile', 'kafka'],
-  mongo: ['--profile', 'mongo'],
-  storage: ['--profile', 'storage'],
-  mail: ['--profile', 'mail'],
-  registry: ['--profile', 'registry'],
-  full: ['--profile', 'full'],
+  minimal: { extras: false, profiles: [], services: [] },
+  kafka: { extras: true, profiles: ['kafka'], services: ['kafka', 'kafka-ui'] },
+  mongo: { extras: true, profiles: ['mongo'], services: ['mongodb'] },
+  storage: { extras: true, profiles: ['storage'], services: ['minio'] },
+  mail: { extras: true, profiles: ['mail'], services: ['mailpit'] },
+  registry: { extras: true, profiles: ['registry'], services: ['registry'] },
+  vault: { extras: true, profiles: ['vault'], services: ['vault'] },
+  pgbouncer: { extras: true, profiles: ['pgbouncer'], services: ['pgbouncer'] },
+  replica: { extras: true, profiles: ['replica'], services: ['postgres-replica'] },
+  av: { extras: true, profiles: ['av'], services: ['clamav'] },
+  tls: { extras: true, profiles: ['tls'], services: ['proxy'] },
+  full: {
+    extras: true,
+    profiles: ['full'],
+    services: [
+      'kafka', 'kafka-ui', 'mongodb', 'minio', 'mailpit',
+      'registry', 'vault', 'clamav', 'postgres-replica', 'pgbouncer',
+    ],
+  },
 };
 
 const SHELL_TOOLS = new Set(['npm', 'npx', 'mvn']);
@@ -90,20 +106,64 @@ function ensureJwtKeys() {
   }
 }
 
+function readDotEnv() {
+  try {
+    const map = {};
+    const text = readFileSync(join(ROOT, '.env'), 'utf8');
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#')) {
+        continue;
+      }
+      const eq = line.indexOf('=');
+      if (eq > 0) {
+        map[line.slice(0, eq).trim()] = line.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+      }
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
 function ensureTestDatabase() {
-  const sql = "SELECT 1 FROM pg_database WHERE datname='openerp_test'";
-  const check = capture('docker', [
-    'exec', 'openerp-postgres-primary', 'psql', '-U', 'openerp', '-d', 'openerp_dev', '-tAc', sql,
-  ]);
-  if (check.status === 0 && (check.stdout ?? '').trim().includes('1')) {
-    console.log("[Open-ERP] Database 'openerp_test' đã tồn tại.");
+  const env = readDotEnv();
+  const user = process.env.OPENERP_DB_USER || env.OPENERP_DB_USER || 'openerp';
+  const deadline = Date.now() + 60_000;
+  let ready = false;
+  while (Date.now() < deadline) {
+    const ping = capture('docker', [
+      'exec', 'openerp-postgres-primary', 'pg_isready', '-U', user, '-d', 'postgres',
+    ]);
+    if (ping.status === 0) {
+      ready = true;
+      break;
+    }
+    sleepSync(1000);
+  }
+  if (!ready) {
+    console.error('[Open-ERP] PostgreSQL chưa sẵn sàng để tạo database test/read.');
     return;
   }
-  execute('docker', [
-    'exec', 'openerp-postgres-primary', 'psql', '-U', 'openerp', '-d', 'openerp_dev', '-c',
-    'CREATE DATABASE openerp_test OWNER openerp',
-  ]);
-  console.log("[Open-ERP] Đã tạo database 'openerp_test'.");
+  for (const db of ['openerp_test', 'openerp_read']) {
+    const check = capture('docker', [
+      'exec', 'openerp-postgres-primary', 'psql', '-U', user, '-d', 'postgres', '-tAc',
+      `SELECT 1 FROM pg_database WHERE datname='${db}'`,
+    ]);
+    if (check.status === 0 && (check.stdout ?? '').trim().includes('1')) {
+      console.log(`[Open-ERP] Database '${db}' đã tồn tại.`);
+      continue;
+    }
+    execute('docker', [
+      'exec', 'openerp-postgres-primary', 'psql', '-U', user, '-d', 'postgres', '-c',
+      `CREATE DATABASE ${db} OWNER ${user}`,
+    ]);
+    console.log(`[Open-ERP] Đã tạo database '${db}'.`);
+  }
 }
 
 const INFRA_PROFILES = [
@@ -124,23 +184,51 @@ function infraProfileLines(predicate = () => true) {
 }
 
 function resolveProfile(profile) {
-  const flags = PROFILES[profile];
-  if (!flags) {
+  const name = profile || 'minimal';
+  const resolved = PROFILES[name];
+  if (!resolved) {
     fail(`Profile không hợp lệ: "${profile}". Chọn: ${Object.keys(PROFILES).join(', ')}`);
   }
-  return flags;
+  return resolved;
+}
+
+function startDefaultInfra() {
+  execute('docker', ['compose', 'up', '-d', 'postgres-primary', 'redis']);
+}
+
+function startExtras(profile) {
+  const resolved = resolveProfile(profile);
+  if (!resolved.extras) {
+    return resolved;
+  }
+  const args = ['compose', '-f', 'docker-compose.yml', '-f', EXTRAS_FILE];
+  for (const flag of resolved.profiles) {
+    args.push('--profile', flag);
+  }
+  args.push('up', '-d', ...resolved.services);
+  console.log(`[Open-ERP] Khởi động dịch vụ tùy chọn (extras profile: ${profile})...`);
+  execute('docker', args);
+  return resolved;
 }
 
 function printInfraInfo(profile) {
+  const env = readDotEnv();
+  const dbName = process.env.OPENERP_DB_NAME || env.OPENERP_DB_NAME || 'openerp';
+  const dbUser = process.env.OPENERP_DB_USER || env.OPENERP_DB_USER || 'openerp';
+  const dbPort = process.env.OPENERP_DB_PORT || env.OPENERP_DB_PORT || '5432';
   console.log('');
   console.log('==========================================================');
   console.log('Dịch vụ tối thiểu mặc định:');
-  console.log('- PostgreSQL Primary:    localhost:5432 - user: openerp, db: openerp_dev');
+  console.log(`- PostgreSQL Primary:    localhost:${dbPort} - user: ${dbUser}, db: ${dbName}`);
   console.log('- PostgreSQL Test DB:    openerp_test - dùng riêng cho mvn test');
-  console.log('- Redis:                 localhost:6379 - pass: openerp_redis_password');
+  console.log('- Redis:                 localhost:6379 (mật khẩu dev trong .env hoặc mặc định)');
   if (profile !== 'minimal') {
-    console.log(`- Profile đang bật:      ${profile}`);
+    console.log(`- Profile đang bật:      ${profile} (docker-compose.extras.yml)`);
   }
+  console.log('');
+  console.log('SME stack 4 container (postgres-primary, redis, backend, web):');
+  console.log('  npm run sme:up           - Build + start + chờ healthy + in URL');
+  console.log('  npm run sme:doctor       - Kiểm tra health/DB/Redis/API/volume');
   console.log('');
   console.log('Bật thêm dịch vụ nặng theo nhu cầu:');
   for (const line of infraProfileLines((entry) => entry.heavy)) {
@@ -150,9 +238,12 @@ function printInfraInfo(profile) {
 }
 
 function infra(profile = 'minimal') {
-  const flags = resolveProfile(profile);
+  const resolved = resolveProfile(profile);
   console.log(`[Open-ERP] Khởi động hạ tầng Docker (profile: ${profile})...`);
-  execute('docker', ['compose', ...flags, 'up', '-d']);
+  startDefaultInfra();
+  if (resolved.extras) {
+    startExtras(profile);
+  }
   ensureTestDatabase();
   execute('docker', ['compose', 'ps']);
   printInfraInfo(profile);
@@ -258,9 +349,12 @@ async function isUp(url) {
 }
 
 async function dev(profile = 'mail') {
-  const flags = resolveProfile(profile);
+  const resolved = resolveProfile(profile);
   console.log(`[Open-ERP] Khởi động hạ tầng (${profile}) và 3 tiến trình dev...`);
-  execute('docker', ['compose', ...flags, 'up', '-d']);
+  startDefaultInfra();
+  if (resolved.extras) {
+    startExtras(profile);
+  }
   ensureTestDatabase();
   ensureJwtKeys();
 
@@ -306,7 +400,9 @@ async function dev(profile = 'mail') {
   console.log('  - Swagger UI:       http://localhost:8088/q/swagger-ui');
   console.log('  - Web Angular:      http://localhost:4200');
   console.log('  - Mobile Ionic:     http://localhost:8100');
-  console.log('  - Mailpit (email):  http://localhost:8025');
+  if (profile === 'mail' || profile === 'full') {
+    console.log('  - Mailpit (email):  http://localhost:8025');
+  }
   console.log('');
   console.log('Log:      logs/dev-backend.log, logs/dev-web.log, logs/dev-mobile.log');
   console.log('Dừng app: npm run dev:stop');
@@ -326,9 +422,14 @@ function buildImages() {
 }
 
 function deployDocker() {
-  console.log('[Open-ERP] Triển khai bằng Docker Compose (deployments/docker/docker-compose.prod.yml)...');
-  execute('docker', ['compose', '-f', 'deployments/docker/docker-compose.prod.yml', 'up', '-d', '--remove-orphans']);
-  execute('docker', ['compose', '-f', 'deployments/docker/docker-compose.prod.yml', 'ps']);
+  const registry = process.env.DOCKER_REGISTRY || 'openerp-registry.local';
+  const tag = process.env.IMAGE_TAG || 'latest';
+  console.log(`[Open-ERP] Triển khai bằng Docker Compose (registry: ${registry}, tag: ${tag})...`);
+  execute('docker', [
+    'compose', '-f', 'docker-compose.yml', '-f', 'deployments/docker/docker-compose.prod.yml',
+    'up', '-d', '--no-build', '--remove-orphans',
+  ]);
+  execute('docker', ['compose', '-f', 'docker-compose.yml', 'ps']);
 }
 
 function deployK8s(environment = 'staging') {
@@ -363,31 +464,38 @@ function clean() {
 function help() {
   console.log(`Open-ERP — npm scripts (đa nền tảng Windows/macOS/Linux)
 =========================================================
-Hạ tầng Docker:
+SME stack mặc định (4 container: postgres-primary, redis, backend, web):
+  npm run sme:up           - Sinh .env/secret local, build + start 4 service, chờ healthy, in URL
+  npm run sme:down         - Dừng stack SME (giữ volume dữ liệu; --volumes mới xóa)
+  npm run sme:status       - Xem trạng thái/health 4 container + URL
+  npm run sme:logs -- [service] - Xem log (mặc định follow, --tail=200, --no-follow)
+  npm run sme:backup       - pg_dump -Fc + sha256 vào backups/ + verify pg_restore --list
+  npm run sme:restore -- backups/<file>.dump --yes - Restore dump (chặn DB không rỗng nếu thiếu --force)
+  npm run sme:doctor       - Kiểm tra Docker/container/DB/Redis/backend/web/API/volume
+  npm run sme:migrate-legacy -- --mode dry-run - Wrapper LegacySchemaMigrator (dry-run/apply/verify/rollback)
+  make up / make down      - Alias của sme:up / sme:down
+  Extras nặng: docker-compose.extras.yml (profiles kafka, mongo, storage, mail, registry, vault, av, replica, pgbouncer, tls)
+
+Hạ tầng Docker (dev):
 ${infraProfileLines().join('\n')}
 
 Ứng dụng (live-coding):
   npm run backend          - Quarkus dev mode (port 8088)
   npm run web              - Angular 22 dev server (port 4200)
   npm run mobile           - Ionic 8 dev server (port 8100)
-  npm run dev              - Hạ tầng (minimal + Mailpit) + 3 tiến trình nền (logs/)
-  npm run dev:full         - TOÀN BỘ hạ tầng (Kafka, Mongo, MinIO, replica...) + 3 tiến trình
+  npm run dev              - Hạ tầng (postgres-primary + redis + Mailpit) + 3 tiến trình nền (logs/)
+  npm run dev:full         - TOÀN BỘ extras (Kafka, Mongo, MinIO, replica...) + 3 tiến trình
                              (lần đầu pull image ~1.5GB; cần RAM >= 8GB)
   npm run dev:stop         - Dừng 3 tiến trình dev
 
 Build & Test:
   npm run backend:test     - JUnit/RestAssured trên PostgreSQL + Redis thật
   npm run backend:build    - Quarkus package (skip tests)
-  npm run web:build        - Angular production build
+  npm run web:build        - Single web dist (web + 10 module UI via scripts/build-web-sme.mjs)
   npm run mobile:build     - Ionic production build
   npm run cli:test         - Smoke test @open-erp/cli
   npm test                 - Backend + CLI tests
   npm run build            - Build cả 3 ứng dụng
-
-E2E:
-  npm run e2e:plugin       - CLI tạo plugin mẫu + cài lên dev local (Docker container)
-  npm run e2e:plugin -- --skip-build   - Dùng lại dist/ đã build
-  npm run e2e:plugin -- --keep         - Giữ container sau khi test
 
 CLI & tiện ích:
   npm run cli -- <lệnh>    - @open-erp/cli (create/generate/package/...)
@@ -395,8 +503,8 @@ CLI & tiện ích:
   npm run clean            - Dọn target/, dist/, .angular/, logs/
 
 Triển khai:
-  npm run build:images     - Build Docker images Backend + Web
-  npm run deploy:staging   - Docker Compose prod
+  npm run build:images     - Build Docker images Backend + Web (context repo root)
+  npm run deploy:staging   - Docker Compose prod (docker-compose.yml + deployments/docker/docker-compose.prod.yml)
   npm run deploy:prod -- production  - Kubernetes overlay`);
 }
 

@@ -64,6 +64,7 @@
     @for (item of screenTabs; track item.key) {
       <button
         type="button"
+        [attr.id]="'workflow-screen-tab-' + item.key"
         class="inline-flex min-h-10 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-[11px] font-medium transition-colors"
         [class.border-accent]="tab() === item.key"
         [class.text-ink]="tab() === item.key"
@@ -182,16 +183,16 @@
               <td class="px-2 py-1.5">
                 <span [class.text-red-600]="isOverdue(task)">{{ formatDate(task.due_at) }}</span>
                 @if (isOverdue(task)) {
-                  <app-badge [badgeId]="'workflow-screen-badge-1'" variant="danger" [shape]="'sharp'">{{ 'PLUGIN_WORKFLOW_OVERDUE' | translate }}</app-badge>
+                  <app-badge [badgeId]="'workflow-screen-badge-overdue-' + task.id" variant="danger" [shape]="'sharp'">{{ 'PLUGIN_WORKFLOW_OVERDUE' | translate }}</app-badge>
                 }
               </td>
               <td class="px-2 py-1.5">
-                <app-badge [badgeId]="'workflow-screen-badge-2'" [variant]="taskVariant(task)" [shape]="'sharp'">
+                <app-badge [badgeId]="'workflow-screen-badge-status-' + task.id" [variant]="taskVariant(task)" [shape]="'sharp'">
                   {{ statusLabel(task.status) }}
                 </app-badge>
               </td>
               <td class="px-2 py-1.5 text-end">
-                <app-sharp-button [buttonId]="'workflow-screen-btn-5'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="openTask(task)">
+                <app-sharp-button [buttonId]="'workflow-screen-btn-open-' + task.id" size="sm" variant="outline" [shape]="'sharp'" (clicked)="openTask(task)">
                   {{ 'PLUGIN_WORKFLOW_OPEN' | translate }}
                 </app-sharp-button>
               </td>
@@ -246,7 +247,7 @@
               </td>
               <td class="px-2 py-1.5 font-mono">v{{ definition.version }}</td>
               <td class="px-2 py-1.5">
-                <app-badge [badgeId]="'workflow-screen-badge-3'" [variant]="flowVariant(definition.status)" [shape]="'sharp'">
+                <app-badge [badgeId]="'workflow-screen-badge-status-' + definition.id" [variant]="flowVariant(definition.status)" [shape]="'sharp'">
                   {{ statusLabel(definition.status) }}
                 </app-badge>
               </td>
@@ -256,19 +257,19 @@
                 <div class="flex flex-wrap items-center justify-end gap-1">
                   @if (pendingPublishId() === definition.id) {
                     <span class="text-[10px] text-muted">{{ 'PLUGIN_WORKFLOW_PUBLISH_CONFIRM' | translate }}</span>
-                    <app-sharp-button [buttonId]="'workflow-screen-btn-7'" size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="confirmPublish(definition)">
+                    <app-sharp-button [buttonId]="'workflow-screen-btn-publish-confirm-' + definition.id" size="sm" variant="primary" [shape]="'sharp'" [loading]="busy()" (clicked)="confirmPublish(definition)">
                       {{ 'PLUGIN_WORKFLOW_PUBLISH' | translate }}
                     </app-sharp-button>
-                    <app-sharp-button [buttonId]="'workflow-screen-btn-8'" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="cancelPublish()">
+                    <app-sharp-button [buttonId]="'workflow-screen-btn-cancel-publish-' + definition.id" size="sm" variant="ghost" [shape]="'sharp'" (clicked)="cancelPublish()">
                       {{ 'COMMON_CANCEL' | translate }}
                     </app-sharp-button>
                   } @else {
                     @if (canManageFlows()) {
-                      <app-sharp-button [buttonId]="'workflow-screen-btn-9'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="editFlow(definition)">
+                      <app-sharp-button [buttonId]="'workflow-screen-btn-edit-' + definition.id" size="sm" variant="outline" [shape]="'sharp'" (clicked)="editFlow(definition)">
                         <span class="inline-flex items-center gap-1"><app-icon [hostId]="'workflow-screen-icon-13'" name="edit-2" [size]="'sm'" [decorative]="true" />{{ 'PLUGIN_WORKFLOW_EDIT' | translate }}</span>
                       </app-sharp-button>
                       @if (definition.status !== 'PUBLISHED') {
-                        <app-sharp-button [buttonId]="'workflow-screen-btn-10'" size="sm" variant="primary" [shape]="'sharp'" (clicked)="requestPublish(definition)">
+                        <app-sharp-button [buttonId]="'workflow-screen-btn-publish-' + definition.id" size="sm" variant="primary" [shape]="'sharp'" (clicked)="requestPublish(definition)">
                           {{ 'PLUGIN_WORKFLOW_PUBLISH' | translate }}
                         </app-sharp-button>
                       }
@@ -909,13 +910,13 @@
                   </div>
                 </td>
                 <td class="px-2 py-1.5">
-                  <app-badge [badgeId]="'workflow-screen-badge-10'" [variant]="instanceVariant(instance.status)" [shape]="'sharp'">
+                  <app-badge [badgeId]="'workflow-screen-badge-status-' + instance.id" [variant]="instanceVariant(instance.status)" [shape]="'sharp'">
                     {{ statusLabel(instance.status) }}
                   </app-badge>
                 </td>
                 <td class="px-2 py-1.5">
                   @if (instance.outcome) {
-                    <app-badge [badgeId]="'workflow-screen-badge-11'" [variant]="instance.outcome === 'REJECTED' ? 'danger' : 'success'" [shape]="'sharp'">
+                    <app-badge [badgeId]="'workflow-screen-badge-result-' + instance.id" [variant]="instance.outcome === 'REJECTED' ? 'danger' : 'success'" [shape]="'sharp'">
                       {{ instance.outcome }}
                     </app-badge>
                   } @else {
@@ -925,7 +926,7 @@
                 <td class="px-2 py-1.5">{{ instance.trigger_type }}</td>
                 <td class="px-2 py-1.5 text-muted">{{ formatDate(instance.created_at) }}</td>
                 <td class="px-2 py-1.5 text-end">
-                  <app-sharp-button [buttonId]="'workflow-screen-btn-23'" size="sm" variant="outline" [shape]="'sharp'" (clicked)="$event.stopPropagation(); openRun(instance)">
+                  <app-sharp-button [buttonId]="'workflow-screen-btn-open-' + instance.id" size="sm" variant="outline" [shape]="'sharp'" (clicked)="$event.stopPropagation(); openRun(instance)">
                     {{ 'PLUGIN_WORKFLOW_OPEN' | translate }}
                   </app-sharp-button>
                 </td>

@@ -86,20 +86,23 @@ export class WorkflowService {
   private api = inject(ApiService);
   private http = inject(HttpClient);
   private staticBase = inject(API_BASE_URL);
+  /** API origin supplied by the host when the module runs cross-origin (mobile). */
   private runtimeOrigin = signal('');
 
   setRuntimeOrigin(origin: string): void {
     this.runtimeOrigin.set((origin ?? '').replace(/\/$/, ''));
   }
 
+  private apiBase(): string {
+    return (this.staticBase || this.runtimeOrigin() || '').replace(/\/$/, '');
+  }
+
   private url(path: string): string {
-    const prefix = this.staticBase || (this.runtimeOrigin() + '/api/v1/plugins/runtime/workflow');
-    return `${prefix}${path}`;
+    return `${this.apiBase()}${path}`;
   }
 
   private coreUrl(path: string): string {
-    const base = this.runtimeOrigin() || this.staticBase || '';
-    return `${base}${path}`;
+    return `${this.apiBase()}${path}`;
   }
 
   definitions(): Observable<ApiResponse<ListData<WorkflowDefinition>>> {
@@ -167,9 +170,8 @@ export class WorkflowService {
     definitionKey: string,
     context: Record<string, unknown>,
   ): Observable<ApiResponse<WorkflowInstance>> {
-    const base = this.runtimeOrigin() || this.staticBase || '';
     return this.http.post<ApiResponse<WorkflowInstance>>(
-      `${base}/api/v1/plugins/runtime/workflow/api/v1/workflow/internal/instances`,
+      `${this.apiBase()}/api/v1/workflow/internal/instances`,
       { definition_key: definitionKey, context },
     );
   }
@@ -191,7 +193,7 @@ export class WorkflowService {
 
   listForms(): Observable<ApiResponse<ListData<FormLookupItem>>> {
     return this.api.get<ListData<FormLookupItem>>(
-      this.coreUrl('/api/v1/plugins/runtime/form/api/v1/form/forms'),
+      this.coreUrl('/api/v1/form/forms'),
     );
   }
 }

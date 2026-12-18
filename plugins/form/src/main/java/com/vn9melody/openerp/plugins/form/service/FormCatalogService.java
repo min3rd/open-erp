@@ -1,48 +1,46 @@
 package com.vn9melody.openerp.plugins.form.service;
 
-import com.vn9melody.openerp.plugins.form.repository.FormOperation;
-import com.vn9melody.openerp.plugins.form.repository.FormRepository;
-import com.vn9melody.openerp.plugins.form.repository.TypedPage;
-
-import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
+import com.vn9melody.openerp.plugin.sdk.port.CatalogQueryPort;
+import com.vn9melody.openerp.plugin.sdk.port.PageResult;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import org.jboss.logging.Logger;
 
-import java.util.*;
-
 /**
- * Catalog data access through the typed FormRepository (DB-level contract view).
- * Complies with Rule 24: NO direct cross-plugin HTTP/REST calls.
- * Implements cursor/page-through retrieval so items are never truncated or lost.
+ * Catalog options for the form renderer, read in-process through
+ * {@link CatalogQueryPort} (Sprint 22 / ADR-S22-002 §2.5.2 X4) instead of the
+ * removed {@code api_catalog_type_v}/{@code api_catalog_item_v} contract views.
+ * Implements page-through retrieval so items are never truncated or lost.
  */
 @ApplicationScoped
 public class FormCatalogService {
 
     private static final Logger LOG = Logger.getLogger(FormCatalogService.class);
     private static final int PAGE_SIZE = 200;
+    private static final int MAX_PAGES = 1000;
 
     @Inject
-    FormRepository repository;
-
-    @Inject
-    TenantContext context;
+    Instance<CatalogQueryPort> catalogPort;
 
     /**
-     * Get all visible catalog types for the active tenant via typed FormRepository.
+     * Get all visible catalog types for the active tenant via the catalog port.
      */
     public List<Map<String, Object>> getTypes() {
-        try {
-            List<Map<String, Object>> rows = pageThrough(FormOperation.CATALOG_TYPES_VISIBLE, Map.of());
-            if (!rows.isEmpty()) {
+        if (catalogPort != null && !catalogPort.isUnsatisfied()) {
+            try {
                 List<Map<String, Object>> result = new ArrayList<>();
-                for (Map<String, Object> row : rows) {
-                    String code = (String) row.get("code");
+                for (CatalogQueryPort.CatalogTypeRef type : catalogPort.get().listVisibleTypes()) {
+                    String code = type.code();
                     if (code == null || code.isBlank()) {
                         continue;
                     }
-                    String nameKey = (String) row.get("name_key");
+                    String nameKey = type.nameKey();
                     Map<String, Object> map = new LinkedHashMap<>();
                     map.put("code", code);
                     map.put("name", nameKey != null && !nameKey.isBlank() ? nameKey : code);
@@ -51,9 +49,9 @@ public class FormCatalogService {
                 if (!result.isEmpty()) {
                     return result;
                 }
+            } catch (Exception e) {
+                LOG.warnf("Failed to query catalog types via CatalogQueryPort: %s", e.getMessage());
             }
-        } catch (Exception e) {
-            LOG.warnf("Failed to query catalog types via typed FormRepository: %s", e.getMessage());
         }
         return List.of(
                 Map.of("code", "PROVINCE", "name", "Tỉnh / Thành phố"),
@@ -66,81 +64,52 @@ public class FormCatalogService {
     }
 
     /**
-     * Get all catalog options for a specific type code via typed FormRepository.
-     * Pages through all items without arbitrary size cap to guarantee complete data.
+     * Get all catalog options for a specific type code via the catalog port.
+     * Pages through all items without an arbitrary size cap to guarantee complete data.
      */
     public List<Map<String, Object>> getOptions(String typeCode) {
         if (typeCode == null || typeCode.isBlank()) {
             return List.of();
         }
-        try {
-            Map<String, Object> typeParams = Map.of("code", typeCode);
-            TypedPage<Map<String, Object>> typeResult = query(FormOperation.CATALOG_TYPES_BY_CODE, typeParams);
-            if (!typeResult.isEmpty()) {
-                Object typeId = typeResult.first().get("id");
-                if (typeId != null) {
-                    Map<String, Object> base = Map.of(
-                            "type_id", typeId,
-                            "status", "ACTIVE",
-                            "as_of", Instant.now()
-                    );
-                    List<Map<String, Object>> items = pageThrough(FormOperation.CATALOG_ITEMS_BY_TYPE, base);
-                    if (!items.isEmpty()) {
-                        List<Map<String, Object>> result = new ArrayList<>();
-                        for (Map<String, Object> item : items) {
-                            String code = (String) item.get("code");
-                            String name = (String) item.get("name");
-                            Map<String, Object> opt = new LinkedHashMap<>();
-                            opt.put("code", code != null ? code : String.valueOf(item.get("id")));
-                            opt.put("name", name != null ? name : code);
-                            if (item.containsKey("name_en") && item.get("name_en") != null) {
-                                opt.put("name_en", String.valueOf(item.get("name_en")));
-                            }
-                            String parentCode = (String) item.get("parent_code");
-                            if (parentCode == null && item.get("parent") != null) {
-                                parentCode = String.valueOf(item.get("parent"));
-                            }
-                            if (parentCode != null && !parentCode.isBlank()) {
-                                opt.put("parent_code", parentCode);
-                            }
-                            result.add(opt);
+        if (catalogPort != null && !catalogPort.isUnsatisfied()) {
+            try {
+                CatalogQueryPort port = catalogPort.get();
+                var typeResult = port.findVisibleTypeByCode(typeCode);
+                if (typeResult.isPresent()) {
+                    Instant asOf = Instant.now();
+                    List<Map<String, Object>> items = new ArrayList<>();
+                    for (int page = 0; page < MAX_PAGES; page++) {
+                        PageResult<CatalogQueryPort.CatalogItemOption> result = port.listItemsByType(
+                                typeResult.get().id(), "ACTIVE", asOf, null, page, PAGE_SIZE);
+                        List<CatalogQueryPort.CatalogItemOption> rows = result.items();
+                        if (rows.isEmpty()) {
+                            break;
                         }
-                        return result;
+                        for (CatalogQueryPort.CatalogItemOption item : rows) {
+                            String code = item.code();
+                            String name = item.name();
+                            Map<String, Object> opt = new LinkedHashMap<>();
+                            opt.put("code", code != null ? code : String.valueOf(item.id()));
+                            opt.put("name", name != null ? name : code);
+                            if (item.nameEn() != null && !item.nameEn().isBlank()) {
+                                opt.put("name_en", item.nameEn());
+                            }
+                            items.add(opt);
+                        }
+                        if (rows.size() < PAGE_SIZE || !result.hasNext()) {
+                            break;
+                        }
+                    }
+                    if (!items.isEmpty()) {
+                        return items;
                     }
                 }
+            } catch (Exception e) {
+                LOG.warnf("Failed to query catalog items for %s via CatalogQueryPort: %s",
+                        typeCode, e.getMessage());
             }
-        } catch (Exception e) {
-            LOG.warnf("Failed to query catalog items for %s via typed FormRepository: %s", typeCode, e.getMessage());
         }
         return defaultOptionsForType(typeCode);
-    }
-
-    /**
-     * Page through a typed operation until all rows are retrieved (pageThrough, no fixed page 1).
-     */
-    private List<Map<String, Object>> pageThrough(FormOperation operation, Map<String, ?> base) {
-        int page = 0;
-        List<Map<String, Object>> all = new ArrayList<>();
-        while (true) {
-            Map<String, Object> params = new LinkedHashMap<>(base);
-            params.put("page", page);
-            params.put("size", PAGE_SIZE);
-            TypedPage<Map<String, Object>> result = query(operation, params);
-            List<Map<String, Object>> rows = result.rows();
-            if (rows.isEmpty()) {
-                break;
-            }
-            all.addAll(rows);
-            if (rows.size() < PAGE_SIZE) {
-                break;
-            }
-            page++;
-        }
-        return all;
-    }
-
-    private TypedPage<Map<String, Object>> query(FormOperation operation, Map<String, ?> params) {
-        return repository.query(operation, params, context.tenantId());
     }
 
     private List<Map<String, Object>> defaultOptionsForType(String typeCode) {

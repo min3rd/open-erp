@@ -2,6 +2,8 @@
 
 Tài liệu này hướng dẫn chi tiết cách thiết lập môi trường phát triển cục bộ cho toàn bộ dự án `open-erp` với cơ chế **tối ưu tài nguyên máy trạm (Minimal Footprint)**.
 
+> **Cập nhật Sprint 22 (2026-12-17 — Modular Monolith SME):** theo [ADR-S22-001](../sprints/sprint_22_modular_monolith/05_solutions/02_ADR-S22-001_supersede_plugin_microservice_to_modular_monolith.md) 1.0 + chỉ thị người dùng 2026-12-17, mặc định SME gồm **4 container** (`postgres-primary`, `redis`, `backend`, `web`) chạy bằng **một lệnh `npm run sme:up` (alias `make up`)**; dịch vụ nặng (`kafka`, `mongodb`, `minio`, `mailpit`, `registry`, `vault`, `clamav`, `postgres-replica`, `pgbouncer`, `proxy`/TLS) chỉ nằm ở `docker-compose.extras.yml` theo profile tùy chọn. `npm run infra` vẫn chỉ dậy PostgreSQL + Redis cho dev. Không còn plugin container/gateway/gRPC/runtime; UI 10 module build cùng một web dist. Các lệnh `sme:*` đã kiểm chứng thật tại `TR-S22-001` 1.3 (QA PASS; PM `REV-S22-001` 1.1 PASS — đủ điều kiện đóng Sprint; `npm run sme:up` trên volume sạch exit 0/218s, 4/4 healthy, `sme:doctor` 13/13).
+
 ---
 
 ## 1. Yêu Cầu Cài Đặt Ban Đầu (Prerequisites)
@@ -17,22 +19,23 @@ Tài liệu này hướng dẫn chi tiết cách thiết lập môi trường ph
 
 ## 2. Chiến Lược Tiết Kiệm Tài Nguyên (Minimal Service Footprint)
 
-Do tài nguyên máy trạm của lập trình viên có hạn, dự án cấu hình phân tầng dịch vụ qua **Docker Compose Profiles**:
+Do tài nguyên máy trạm của lập trình viên có hạn, dự án cấu hình phân tầng dịch vụ qua **Docker Compose Profiles**; mặc định SME chỉ cần PostgreSQL + Redis (+ backend + web khi chạy cụm SME):
 
-| Chế Độ | Lệnh Khởi Chạy | Dịch Vụ Khởi Chạy | Mức Chiếm Dụng RAM | Trường Hợp Sử Dụng |
+| Chế Độ | Lệnh Khởi Chạy | Dịch Vụ Khởi Chạy | Mức Chiếm Dụng RAM (ước tính) | Trường Hợp Sử Dụng |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tối Thiểu (Mặc Định)** | `npm run infra` | **PostgreSQL Primary + Redis** | **~300 MB** | Dev chức năng Core, nghiệp vụ cơ bản, Web và Mobile |
-| **Kafka Profile** | `npm run infra:kafka` | Tối thiểu + Kafka (KRaft) + Kafka UI | ~1.5 GB | Dev module giao tiếp bất đồng bộ, event-driven |
-| **MongoDB Profile** | `npm run infra:mongo` | Tối thiểu + MongoDB Replica-Set | ~800 MB | Dev module audit logs, dynamic schemas |
-| **Storage Profile** | `npm run infra:storage` | Tối thiểu + MinIO S3 Object Storage | ~600 MB | Dev tính năng upload, file attachments |
-| **Mail Profile** | `npm run infra:mail` | Tối thiểu + Mailpit SMTP Testing | ~350 MB | Dev/test gửi email thông báo, xác nhận tài khoản |
-| **Full Profile** | `npm run infra:full` | **Toàn bộ 8 dịch vụ** | **~6 - 8 GB** | Máy cấu hình mạnh, test tích hợp toàn diện |
+| **SME mặc định (4 container)** | `npm run sme:up` / `make up` | **postgres-primary + redis + backend + web** | Theo mục tiêu NFR ≤ 4 GB (đo thực tế tại TR) | Cụm SME đầy đủ, 1 lệnh, web `http://localhost:8080` |
+| **Dev tối thiểu** | `npm run infra` | **PostgreSQL Primary + Redis** | **~300 MB** | Dev chức năng Core/module, test backend, Web và Mobile |
+| **Kafka Profile (extras)** | `npm run infra:kafka` | Tối thiểu + Kafka (KRaft) + Kafka UI | ~1.5 GB | Chỉ khi thử nghiệm tích hợp sự kiện ngoài (không bắt buộc) |
+| **MongoDB Profile (extras)** | `npm run infra:mongo` | Tối thiểu + MongoDB Replica-Set | ~800 MB | Chỉ khi cần thử nghiệm (không bắt buộc) |
+| **Storage Profile (extras)** | `npm run infra:storage` | Tối thiểu + MinIO S3 Object Storage | ~600 MB | Chỉ khi cần thay LocalObjectStorage |
+| **Mail Profile (extras)** | `npm run infra:mail` | Tối thiểu + Mailpit SMTP Testing | ~350 MB | Dev/test gửi email thông báo, xác nhận tài khoản |
+| **Full Profile (extras)** | `npm run infra:full` | Các dịch vụ extras | **~6 - 8 GB** | Máy cấu hình mạnh, chỉ khi thử nghiệm; không nằm trong luồng mặc định |
 
 ---
 
 ## 3. Khởi Động Hạ Tầng
 
-### 3.1. Chạy Dịch Vụ Tối Thiểu (Khuyến Nghị Mặc Định)
+### 3.1. Chạy Dịch Vụ Tối Thiểu (Khuyến Nghị Mặc Định cho dev)
 ```bash
 # Từ thư mục gốc dự án (đa nền tảng Windows/macOS/Linux)
 npm run infra
@@ -44,49 +47,61 @@ make infra
 node scripts/run.mjs infra
 ```
 
-### 3.2. Chạy Thêm Dịch Vụ Nặng Theo Nhu Cầu
+### 3.2. Chạy Cụm SME 4 Container (Một Lệnh — kiến trúc Modular Monolith)
+
 ```bash
-# Chỉ bật thêm Kafka khi dev sự kiện
-npm run infra:kafka
+# Build image (context repo root) + dậy 4 container, chờ healthy, in URL
+npm run sme:up          # node scripts/sme/up.mjs
+make up                 # alias
 
-# Chỉ bật thêm MongoDB khi dev dynamic forms/audit logs
-npm run infra:mongo
+# Trạng thái / log / dừng
+npm run sme:status
+npm run sme:logs
+npm run sme:down
+```
 
-# Chỉ bật thêm MinIO S3 khi dev upload/file
-npm run infra:storage
+- Container: `postgres-primary` (`postgres:16-alpine`, volume `openerp-pgdata`), `redis` (`redis:7.2-alpine`, volume `openerp-redisdata`), `backend` (fast-jar monolith `deployments/docker/Dockerfile.backend`, HTTP 8080 nội bộ, healthcheck `/q/health/ready`, volume `openerp-storage`), `web` (`deployments/docker/Dockerfile.web`, nginx serve một web dist + 10 module tĩnh `/modules/<key>/main.js` + proxy `/api/` tới `backend:8080`, `/healthz`, map `${OPENERP_HTTP_PORT:-8080}:8080`).
+- Truy cập web: `http://localhost:8080` (đổi cổng bằng `OPENERP_HTTP_PORT`; backend host map `http://localhost:8088`, health `GET /q/health/ready`). Không có `plugin-gateway`, không plugin container, không cần Kafka/MongoDB/MinIO/read-replica/PgBouncer/ClamAV/registry/Vault.
+- **First-run (lần đầu):** `.env` do `up.mjs` sinh (gitignored, không in log) có `OPENERP_DEPLOYMENT_MODE=SINGLE_COMPANY` và `OPENERP_BOOTSTRAP_SECRET` (48 hex). Mở `http://localhost:8080/setup`, nhập bootstrap secret đọc từ biến này trong `.env` (không chia sẻ giá trị), tạo doanh nghiệp + `TENANT_ADMIN` → `/api/v1/setup/status` READY 10/10 module; hoặc gọi `POST /api/v1/setup/first-run` kèm header `X-OPENERP-BOOTSTRAP-SECRET`. Secret sai trả 401 `SETUP_BOOTSTRAP_SECRET_INVALID`.
+- Vận hành SME: `npm run sme:doctor` (kiểm 4 container, health, DB/Redis; không in secret), `npm run sme:backup` (`pg_dump -Fc` + sha256), `npm run sme:restore`, `npm run sme:migrate-legacy` (dry-run/apply/verify/rollback dữ liệu `tenant_<id8>_<plugin>` sang schema `public`; backup bắt buộc trước apply; không drop schema cũ).
+- Direct chunk build: `npm run web:build` → `scripts/build-web-sme.mjs` tạo `dist/web/browser/index.html`, `i18n/{vi,en}.json`, 10 `modules/<key>/main.js` (không ghi vào `plugins/*/src/main/resources/META-INF/resources`).
+- **Trạng thái kiểm chứng (TR-S22-001 1.3):** `npm run sme:up` volume Postgres sạch **exit 0 (218s), 4/4 healthy**, `sme:status` yes, `sme:doctor` **13/13 PASS**; Flyway 79 → `v12.12.0` + 5 role control-plane; `/q/health/ready` 200 UP (DB primary/read + Redis); backup→restore 155 bảng/818 dòng khớp nguồn + negative `TARGET_NOT_EMPTY`; RAM limits 3,375 GiB ≤ 4 GB / RSS steady ~581,4 MiB; cold boot app 134,280s / healthy ≤145,3s (advisory > 60s/120s trên máy dev Windows/Docker Desktop), warm restart 9,874s. Backend compose set `DOCTPL_STORAGE_DIR`/`FORM_FILES_STORAGE_DIR` trên volume `openerp-storage` và tạo thư mục trong Dockerfile.backend.
 
-# Chỉ bật thêm Mailpit SMTP khi dev email
-npm run infra:mail
+### 3.3. Chạy Thêm Dịch Vụ Nặng Theo Nhu Cầu (extras tùy chọn)
 
-# Bật toàn bộ dịch vụ (chỉ khuyến nghị khi RAM >= 16GB)
-npm run infra:full
-
-# Xem trạng thái / dừng toàn bộ
+```bash
+# Các dịch vụ dưới đây nằm trong docker-compose.extras.yml (profile tùy chọn)
+npm run infra:kafka       # Kafka (KRaft) + Kafka UI — chỉ khi thử nghiệm ngoài monolith
+npm run infra:mongo       # MongoDB Replica-Set — không bắt buộc
+npm run infra:storage     # MinIO S3 — chỉ khi override storage provider=minio
+npm run infra:mail        # Mailpit SMTP Testing — khi cần email thật local
+npm run infra:full        # Toàn bộ extras (RAM >= 16GB, không khuyến nghị cho luồng chính)
 npm run infra:ps
 npm run infra:down
 ```
 
-### 3.3. Danh Mục Cổng & Tài Khoản Cục Bộ:
-- **PostgreSQL Primary (Tối thiểu)**: `localhost:5432` (User: `openerp`, Pass: `openerp_dev_password`, DB: `openerp_dev`)
-- **Redis Cache (Tối thiểu)**: `localhost:6379` (Pass: `openerp_redis_password`)
-- **PostgreSQL Replica (On-demand)**: `localhost:5433`
-- **MongoDB Replica-Set (On-demand)**: `localhost:27017` (rs0)
-- **Apache Kafka (On-demand)**: `localhost:9092`
-- **Kafka Web Console (On-demand)**: `http://localhost:8085`
-- **MinIO S3 Console (On-demand)**: `http://localhost:9001` (User: `openerp_minio_admin`, Pass: `openerp_minio_password`)
-- **Mailpit SMTP Web (On-demand)**: `http://localhost:8025`
+### 3.4. Danh Mục Cổng & Tài Khoản Cục Bộ:
+- **PostgreSQL Primary (Mặc định)**: `localhost:5432` (User: `openerp`, Pass: `openerp_dev_password`, DB: `openerp_dev`; DB test `openerp_test`, read `openerp_read` khi dùng `npm run infra`)
+- **Redis Cache (Mặc định)**: `localhost:6379` (Pass: `openerp_redis_password`)
+- **Web SME**: `http://localhost:8080` (container `web`; backend nội bộ 8080; host map `http://localhost:8088`); DB `openerp` user/password đọc từ `.env` gitignored (sinh tự động bởi `sme:up`, không phải mật khẩu dev cũ `openerp_dev_password`)
+- **PostgreSQL Replica (Extras, on-demand)**: `localhost:5433`
+- **MongoDB Replica-Set (Extras, on-demand)**: `localhost:27017` (rs0)
+- **Apache Kafka (Extras, on-demand)**: `localhost:9092`
+- **Kafka Web Console (Extras, on-demand)**: `http://localhost:8085`
+- **MinIO S3 Console (Extras, on-demand)**: `http://localhost:9001` (User: `openerp_minio_admin`, Pass: `openerp_minio_password`)
+- **Mailpit SMTP Web (Extras, on-demand)**: `http://localhost:8025`
 
-### 3.4. Khởi Động Nhanh Từ Thư Mục Gốc (Đa Nền Tảng)
-Từ thư mục gốc dự án chỉ cần chạy 1 lệnh:
+### 3.5. Khởi Động Nhanh Dev Từ Thư Mục Gốc (Đa Nền Tảng)
+Từ thư mục gốc dự án chạy 1 lệnh:
 ```bash
 npm run dev
 ```
-Lệnh này **build và chạy toàn bộ môi trường dev trong Docker** (không chạy Java/Angular dev server trên host):
+Lệnh này **build và chạy môi trường dev trong Docker** (không chạy Java/Angular dev server trên host):
 1. `predev` sinh khóa JWT dev nếu chưa có.
-2. Docker Compose profile `dev` build + chạy: PostgreSQL Primary, Redis, core backend (`backend-dev`, :8088), web Angular (`web-dev`, :4200), mobile Ionic (`mobile-dev`, :8100), `catalog-system-dev` (catalog Web Component, image `open-erp/catalog:1.0.9`); catalog tenant dùng container shared theo version do backend deploy. Fixture/test containers nằm ở profile `test`.
-3. Plugin UI bundle được build **trong image** plugin (Node stage), không phụ thuộc `ng build` trên host.
+2. Docker Compose profile `dev` build + chạy: PostgreSQL Primary, Redis, backend monolith (`backend-dev`, :8088 — Sprint 22 gộp Core + 10 module in-process), web Angular (`web-dev`, :4200), mobile Ionic (`mobile-dev`, :8100). Không còn `catalog-system-dev`/plugin container nằm trong luồng mặc định (Sprint 22 đang chuyển đổi W3/W7/W9).
+3. Module UI build cùng pipeline web (`scripts/build-web-sme.mjs`) thành bundle tĩnh `/modules/<key>/main.js` — không còn plugin image/`plugin_versions.distribution.image_ref`/`/plugins-runtime/*`.
 4. Web container dùng `proxy.docker.conf.json` để gọi backend qua `http://backend-dev:8080`.
-5. Catalog/notification UI là Web Component (`main.js`) do Core mount qua `/plugins-runtime/<key>/main.js`; không còn iframe host. Khi đổi version catalog phải build image mới và cập nhật `plugin_versions.distribution.image_ref` trước khi upgrade tenant.
+5. Manifest UI lấy từ `GET /api/v1/modules/ui-manifest` (nguồn `ModuleRegistry`); route `/apps/:moduleKey`; nếu giao diện dev chưa đồng bộ sau chuyển đổi, ghi nhận trong item Sprint 22 (không tự sửa code ngoài scope).
 
 Dừng toàn bộ môi trường dev:
 ```bash
@@ -95,11 +110,11 @@ npm run dev:stop
 
 Xem log:
 ```bash
-npm run dev:docker:logs          # backend + web + plugin containers
+npm run dev:docker:logs          # backend + web + mobile dev containers (không còn plugin container)
 docker compose --profile dev ps  # trạng thái
 ```
 
-Chạy TOÀN BỘ hạ tầng dev (Kafka, MongoDB, MinIO, PostgreSQL replica, Mailpit — cần RAM ≥ 8GB) kèm ứng dụng:
+Chạy TOÀN BỘ hạ tầng extras (Kafka, MongoDB, MinIO, PostgreSQL replica, Mailpit — cần RAM ≥ 8GB, không khuyến nghị cho luồng chính) kèm ứng dụng:
 ```bash
 npm run dev:full
 ```
@@ -107,15 +122,15 @@ npm run dev:full
 Hoặc chạy từng phần (đều qua Docker):
 ```bash
 npm run infra          # Docker infra tối thiểu (PostgreSQL + Redis)
-npm run infra:mail     # Docker infra + Mailpit
-npm run backend        # core backend container (port 8088)
+npm run infra:mail     # Docker infra + Mailpit (extras)
+npm run backend        # backend monolith container (port 8088)
 npm run web            # web Angular container (port 4200)
 npm run mobile         # Ionic dev server container (port 8100)
 ```
 
 > **Lưu ý Java 25**: Quarkus 3.15 + ByteBuddy cần flag `-Dnet.bytebuddy.experimental=true`. Với Docker-only, flag nằm trong image/backend container; không cần set thủ công trên host.
 
-### 3.5. Bootstrap Khóa JWT (Bắt Buộc Cho Fresh Clone)
+### 3.6. Bootstrap Khóa JWT (Bắt Buộc Cho Fresh Clone)
 Cặp khóa `privateKey.pem` / `publicKey.pem` **bị gitignore** (không bao giờ commit khóa bí mật), nên sau khi clone cần sinh khóa cho local:
 ```bash
 npm run keys:jwt
@@ -158,18 +173,17 @@ npm run mobile
 ### 4.4. Chạy Automated Test Backend (DB riêng `openerp_test`)
 ```bash
 npm run backend:test
-# Hoặc: mvn -f src/backend/pom.xml test
+# Hoặc: mvn -f src/backend/pom.xml test (Sprint 22: test monolith Core + 10 module)
+# Nếu thay đổi module lib: mvn -f plugins/pom.xml -DskipTests install trước
 ```
-- Test chạy trên PostgreSQL thật + Redis thật (DB index 1), **không dùng H2**.
+- Test chạy trên PostgreSQL thật + Redis thật (DB index 1), **không dùng H2**; test RLS dùng role `openerp_app` với GUC tenant; không mock repo cho luồng chính.
 - Database `openerp_test` được tạo tự động bởi `npm run infra` / `npm run dev` (hoặc script `docker/postgres/init/01-create-test-database.sql` khi khởi tạo volume mới) — dữ liệu trên `openerp_dev` không bị ảnh hưởng.
 
-### 4.5. E2E: CLI tạo plugin mẫu & cài lên dev local
-```bash
-npm run e2e:plugin                  # full: CLI create → package (uber-jar + bundle.zip) → đăng ký → cài → verify
-npm run e2e:plugin -- --skip-build  # dùng lại dist/ đã build
-npm run e2e:plugin -- --keep        # giữ container sau khi test
-```
-Script `scripts/e2e/plugin-cli-e2e.mjs` sẽ:
+### 4.5. E2E plugin CLI (LỊCH SỬ — Superseded)
+
+> **Superseded từ 2026-12-17 (ADR-S22-001 1.0):** `npm run e2e:plugin`/`scripts/e2e/plugin-cli-e2e.mjs` thuộc mô hình plugin container/CLI cũ; script và plugin lifecycle bị xóa/dọn ở W3/W9. Mô hình hiện hành không có plugin install/container/schema `tenant_*`; module là in-process. KHÔNG chạy E2E này để kiểm chứng Sprint 22. Luồng kiểm chứng monolith: build một artifact + `npm run web:build` + `npm run sme:up` + `npm run sme:doctor` + `npm run sme:migrate-legacy` (xem mục 3.2; trạng thái tại `TR-S22-001`). Đoạn mô tả dưới đây giữ nguyên làm lịch sử Sprint 03/06/20/21.
+
+Script `scripts/e2e/plugin-cli-e2e.mjs` (lịch sử) sẽ:
 1. Đảm bảo PostgreSQL/Redis chạy trên network `openerp-net` và backend tại `:8088` (tự khởi chạy `mvn quarkus:dev` nếu chưa có).
 2. Đăng ký tenant + platform admin (seed dev-only) qua API thật.
 3. Dùng `@open-erp/cli` tạo plugin `e2e-sample` (packaging=bundle) và build `dist/plugin-backend.jar` + `dist/bundle.zip`.
@@ -178,10 +192,7 @@ Script `scripts/e2e/plugin-cli-e2e.mjs` sẽ:
 6. Verify: container `Running` + log `Listening on`, schema `tenant_<short>_e2e_sample` + bảng `plg_sample_items`, ledger `ACTIVE|1.0.0`.
 7. Uninstall (giữ schema/dữ liệu) trừ khi dùng `--keep`.
 
-Bằng chứng mỗi lần chạy: `docs/sprints/sprint_03_plugin_manager/08_testing/evidence/TASK-344_cli_bundle_install_e2e_<date>.txt`;
-log chi tiết: `logs/e2e-run.log`, backend: `logs/e2e/backend.log`.
-
-> **Lưu ý local runtime**: plugin container kết nối PostgreSQL qua `postgres-primary:5432` trên network `openerp-net` (cấu hình `%dev.openerp.plugin.datasource.runtime-url`) và dùng image local không push registry (`%dev.openerp.plugin.builder.push=false`). Gateway HTTP proxy (`/api/v1/plugins/runtime/...`) từ backend host tới container chỉ hoạt động khi backend chạy trong cùng Docker network — local dev verify qua container logs/schema.
+Bằng chứng lịch sử mỗi lần chạy: `docs/sprints/sprint_03_plugin_manager/08_testing/evidence/TASK-344_cli_bundle_install_e2e_<date>.txt`; log chi tiết: `logs/e2e-run.log`, backend: `logs/e2e/backend.log`.
 
 ---
 
@@ -203,12 +214,12 @@ npm run infra:down
 | :--- | :--- | :--- | :--- |
 | `openerp.platform.bootstrap-secret` | `OPENERP_ADMIN_BOOTSTRAP_SECRET` | (trống) | Secret bắt buộc để bootstrap first-run và chạy Offline CLI. Thiếu/sai → bootstrap **bỏ qua an toàn** + log `WARN` (không sập ứng dụng). **Không hardcode giá trị thật vào repo.** |
 | `openerp.platform.bootstrap-emails` | `OPENERP_PLATFORM_BOOTSTRAP_EMAILS` | (trống) | CSV email được cấp `SUPER_ADMIN` khi hệ thống **không còn SUPER_ADMIN `ACTIVE`**. Bootstrap idempotent: email đã tồn tại → nâng cấp tài khoản hiện hữu, không tạo trùng; tài khoản tạo mới có `must_change_password = true` + `two_factor_required = true`. |
-| `openerp.platform.plugin-catalog` | `OPENERP_PLATFORM_PLUGIN_CATALOG` | (trống → chỉ `core`) | CSV plugin tùy chọn cho `GET /api/v1/platform/plugins`, mỗi entry `key[:name_key[:description_key]]`. Ví dụ: `sales:PLUGIN_SALES_NAME:PLUGIN_SALES_DESCRIPTION,accounting` (entry không có name_key sẽ dùng key dẫn xuất `PLUGIN_<KEY>_NAME`/`..._DESCRIPTION`). Trùng key bị bỏ qua, `core` luôn bắt buộc. |
+| `openerp.platform.plugin-catalog` | `OPENERP_PLATFORM_PLUGIN_CATALOG` | (đã bỏ — lịch sử) | Thuộc plugin catalog cũ; từ Sprint 22 danh mục module do `ModuleRegistry` tĩnh cung cấp qua `/api/v1/modules`, `/api/v1/platform/modules` (không dùng `plugin_*`). |
 | `openerp.frontend.url` | `OPENERP_FRONTEND_URL` | local `http://localhost:4200`; `%prod` `https://openerp.9ms.io.vn` | URL frontend dùng trong email (xác thực, đặt lại mật khẩu, lời mời). Không hardcode URL trong mã nguồn. |
 | `openerp.platform.impersonation-ttl-seconds` | `OPENERP_PLATFORM_IMPERSONATION_TTL_SECONDS` | `1800` | TTL tối đa phiên Impersonation (giây), không có refresh token. |
 | `openerp.platform.deletion-grace-days` | `OPENERP_PLATFORM_DELETION_GRACE_DAYS` | `30` | Số ngày ân hạn trước khi tenant `PENDING_DELETION` → `DELETED`. |
 
-> **Timezone**: toàn bộ timestamp lưu trong PostgreSQL/MongoDB theo **UTC** (kiểu `timestamptz`, backend trả `Z`); giao diện tự hiển thị theo timezone/locale người dùng. Không cấu hình TZ cho container theo giờ địa phương.
+> **Timezone**: toàn bộ timestamp lưu trong PostgreSQL (MongoDB chỉ khi extras) theo **UTC** (kiểu `timestamptz`, backend trả `Z`); giao diện tự hiển thị theo timezone/locale người dùng. Không cấu hình TZ cho container theo giờ địa phương.
 
 ### 6.2. Jobs nền (background jobs)
 

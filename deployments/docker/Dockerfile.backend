@@ -1,34 +1,57 @@
+# syntax=docker/dockerfile:1
 # ==============================================================================
-# Stage 1: Build Quarkus Java Application
+# Open-ERP Sprint 22 — backend modular monolith image (DES-ARCH-S22-001 §7.1).
+# Build context = repository root:
+#   docker build -f deployments/docker/Dockerfile.backend \
+#     -t openerp/openerp-backend:sme-local .
+#
+# One Quarkus fast-jar contains Core + the 10 business modules in-process.
+# The runtime image exposes only HTTP 8080 (no gRPC 9090, no plugin manifests,
+# no plugin migrations on disk, no Docker socket).
+#
+# HOLD (W3 / TASK-690): src/backend/pom.xml is being updated to depend on the 10
+# plugin-*-lib artifacts (classifier "lib"). This Dockerfile installs the
+# plugins reactor first and then packages the single backend jar, so it stays
+# valid both before and after W3 lands.
 # ==============================================================================
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
 
-# Copy Maven/Gradle wrapper và dependencies cache
-COPY .mvn/ .mvn/
-COPY mvnw pom.xml ./
-RUN ./mvnw dependency:go-offline -B || true
+COPY plugins/ plugins/
+COPY src/backend/ src/backend/
 
-# Copy source code và compile
-COPY src/ src/
-RUN ./mvnw package -DskipTests -Dquarkus.package.type=fast-jar
+RUN mvn -B -f plugins/pom.xml -DskipTests install \
+    && mvn -B -f src/backend/pom.xml -DskipTests package -Dquarkus.package.type=fast-jar
 
+# ------------------------------------------------------------------------------
+# Runtime: glibc-based Temurin 21 JRE (argon2-jvm needs glibc, not musl).
 # ==============================================================================
-# Stage 2: Minimal Distroless / JRE Runtime
-# ==============================================================================
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:21-jre-jammy
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -g 10001 openerp \
+    && useradd -u 10001 -g openerp -M -s /usr/sbin/nologin openerp
+
 WORKDIR /app
 
-# Tạo non-root user bảo mật
-RUN addgroup -S openerp && adduser -S openerp -G openerp
+COPY --from=build --chown=openerp:openerp /build/src/backend/target/quarkus-app/ /app/
 
-COPY --from=builder --chown=openerp:openerp /build/target/quarkus-app/lib/ /app/lib/
-COPY --from=builder --chown=openerp:openerp /build/target/quarkus-app/*.jar /app/
-COPY --from=builder --chown=openerp:openerp /build/target/quarkus-app/app/ /app/app/
-COPY --from=builder --chown=openerp:openerp /build/target/quarkus-app/quarkus/ /app/quarkus/
+RUN mkdir -p /var/lib/openerp/object-storage/doctpl \
+        /var/lib/openerp/object-storage/form-files \
+        /deploy/secrets \
+    && chown -R openerp:openerp /var/lib/openerp
 
 USER openerp
+
 EXPOSE 8080
 
-ENV JAVA_OPTS="-Dquarkus.http.host=0.0.0.0 -Djava.util.logging.manager=org.jboss.logmanager.LogManager"
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/quarkus-run.jar"]
+ENV QUARKUS_HTTP_PORT=8080 \
+    OPENERP_STORAGE_LOCAL_DIR=/var/lib/openerp/object-storage \
+    JAVA_OPTS="-Dquarkus.http.host=0.0.0.0 -Xms128m -Xmx1536m -XX:MaxRAMPercentage=75 -Djava.util.logging.manager=org.jboss.logmanager.LogManager"
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=120s --retries=6 \
+    CMD curl -fsS http://127.0.0.1:8080/q/health/ready >/dev/null || exit 1
+
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/quarkus-run.jar"]

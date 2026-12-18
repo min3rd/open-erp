@@ -231,17 +231,90 @@ export class InventoryDataViewComponent {
    * Business-key slug shared by row/cell/action IDs (DES-UI 0.5 §11.8).
    * Never derives an ID from the array index: a row without a usable business
    * key returns '' and the template does not render it (no index-derived id).
+   *
+   * BUG-383: when the screen config declares `rowKeyFields`, build a
+   * deterministic composite from those fields in order, skipping empty parts
+   * and slug-normalizing each part. The aging report declares
+   * `['sku_id', 'lot_id', 'bucket']` so its many rows per SKU get unique IDs;
+   * XNT rows have no lot/bucket so empty parts drop out and their IDs stay
+   * exactly `<sku_id>`. Screens without `rowKeyFields` keep the legacy
+   * `rowIdKey` / `warehouse_id-sku_id` behaviour byte-for-byte.
    */
-  rowKey(row: any): string {
-    const idKey = this.config().rowIdKey;
-    const direct = row?.[idKey];
-    const composite = direct ?? `${row?.['warehouse_id'] ?? ''}-${row?.['sku_id'] ?? ''}`;
-    const key = String(composite ?? '');
+  private baseRowKey(row: any): string {
+    const config = this.config();
+    const fields = config.rowKeyFields;
+    let key: string;
+    if (fields?.length) {
+      key = fields
+        .map((field) => row?.[field])
+        .filter((part) => part !== null && part !== undefined && String(part).trim() !== '')
+        .map((part) => slug(String(part)))
+        .filter((part) => part && part !== 'unknown')
+        .join('-');
+    } else {
+      const direct = row?.[config.rowIdKey];
+      const composite = direct ?? `${row?.['warehouse_id'] ?? ''}-${row?.['sku_id'] ?? ''}`;
+      key = String(composite ?? '');
+    }
     if (!key || key === '-') {
       return '';
     }
     const safe = slug(key);
     return safe === 'unknown' ? '' : safe;
+  }
+
+  /**
+   * BUG-383: two aging rows can share sku_id/lot_id/bucket (e.g. same SKU with
+   * no lot, same bucket, different quantity). When a composite is configured,
+   * give the later colliding rows a deterministic suffix derived from that
+   * row's own business values — never the array index, never Math.random().
+   * Non-colliding rows keep the exact `<parts>` key; screens without
+   * `rowKeyFields` keep their legacy IDs byte-for-byte.
+   */
+  private readonly compositeRowKeys = computed<WeakMap<object, string>>(() => {
+    const map = new WeakMap<object, string>();
+    if (!this.config().rowKeyFields?.length) {
+      return map;
+    }
+    const used = new Map<string, number>();
+    for (const row of this.rows()) {
+      if (!row || typeof row !== 'object') {
+        continue;
+      }
+      const base = this.baseRowKey(row);
+      if (!base) {
+        map.set(row, '');
+        continue;
+      }
+      const seen = used.get(base) ?? 0;
+      used.set(base, seen + 1);
+      map.set(row, seen === 0 ? base : `${base}-${this.rowFingerprint(row)}`);
+    }
+    return map;
+  });
+
+  /** Deterministic FNV-1a over the row's own field values (sorted keys). */
+  private rowFingerprint(row: any): string {
+    const text = Object.keys(row)
+      .sort()
+      .map((key) => `${key}:${String(row[key])}`)
+      .join('|');
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(36);
+  }
+
+  rowKey(row: any): string {
+    if (this.config().rowKeyFields?.length && row && typeof row === 'object') {
+      const cached = this.compositeRowKeys().get(row);
+      if (cached !== undefined) {
+        return cached;
+      }
+    }
+    return this.baseRowKey(row);
   }
 
   rowElementId(row: any): string {
@@ -258,6 +331,20 @@ export class InventoryDataViewComponent {
 
   rowActionId(row: any, suffix: string): string {
     return `${this.hostId()}-row-${suffix}-${this.rowKey(row)}`;
+  }
+
+  /** BUG-385: clicking anywhere on a record opens the same read-only detail
+   *  drawer as the view-detail action. No mutation is triggered from the row. */
+  onRowClick(row: any): void {
+    this.rowActionClick.emit({ action: 'view_detail', row });
+  }
+
+  /** Action buttons keep their own behaviour: stop the row click (so e.g. the
+   *  primary business action does not also open the detail drawer) and dispatch
+   *  the explicit action instead. */
+  onRowAction(event: MouseEvent, action: string, row: any): void {
+    event.stopPropagation();
+    this.rowActionClick.emit({ action, row });
   }
 
   tableColumns(): TableColumn[] {

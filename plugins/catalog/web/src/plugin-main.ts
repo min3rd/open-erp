@@ -9,7 +9,7 @@ import { MemoryPlatformLocation } from './app/core/memory-platform-location';
 import { CatalogPluginShellComponent } from './app/catalog-plugin-shell.component';
 import { CatalogAdminComponent } from './app/features/catalog/catalog-admin.component';
 import { CatalogScope } from './app/core/services/catalog-admin.service';
-import { authHeaderInterceptor, PLUGIN_PERMISSION_CHECKER, API_BASE_URL } from '@shared';
+import { authHeaderInterceptor, MODULE_PERMISSION_CHECKER, API_BASE_URL } from '@shared';
 import { pluginPermissionChecker } from './app/core/plugin-permission-checker';
 
 async function bootstrap(): Promise<void> {
@@ -47,7 +47,7 @@ async function bootstrap(): Promise<void> {
         useValue: '',
       },
       {
-        provide: PLUGIN_PERMISSION_CHECKER,
+        provide: MODULE_PERMISSION_CHECKER,
         useValue: pluginPermissionChecker,
       },
     ],

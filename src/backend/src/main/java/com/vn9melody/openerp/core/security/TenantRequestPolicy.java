@@ -3,12 +3,14 @@ package com.vn9melody.openerp.core.security;
 import java.util.List;
 
 /**
- * Reviewed endpoint allowlist for tenant GUC binding (ADR-S19-001 section 2.6).
+ * Reviewed endpoint allowlist for tenant GUC binding (ADR-S19-001 section 2.6;
+ * Sprint 22 / DES-ARCH-S22-001 §3.1 removes the legacy plugin-runtime
+ * surfaces).
  *
  * <p>These surfaces authenticate before a tenant context exists (auth,
- * platform, public), are service-to-service (internal, plugin runtime,
- * attendance ingest), or expose global CLI metadata. They must not read
- * tenant-scoped tables without an explicit GUC of their own.</p>
+ * platform, public), are service-to-service (internal, attendance ingest), or
+ * expose global CLI metadata. They must not read tenant-scoped tables without
+ * an explicit GUC of their own.</p>
  */
 public final class TenantRequestPolicy {
 
@@ -21,13 +23,28 @@ public final class TenantRequestPolicy {
         "api/v1/setup",
         "api/v1/deployment",
         "api/v1/attendance-ingest",
-        "api/v1/plugins/runtime",
-        // Sprint 20 / FEAT-68: in-process static plugin UI assets (no tenant data).
-        "plugins-runtime",
-        "api/v1/plugins/public-session",
-        "api/v1/plugins/entity-registry",
-        "api/v1/plugins/ui-slots",
+        // Sprint 22 / DES-ARCH-S22-001 §3.2: anonymous public form page shell;
+        // it mints a PUBLIC_SURFACE token via POST /api/v1/public/session/form.
+        "public/forms",
         "q"
+    );
+
+    /**
+     * Public module endpoints that accept a {@code type=PUBLIC_SURFACE} Bearer
+     * token (DES-ARCH-S22-001 §3.2). Paths are normalized without a leading slash.
+     */
+    private static final List<String> PUBLIC_MODULE_PATHS = List.of(
+        "api/v1/form/public",
+        "api/v1/attendance/kiosks",
+        "api/v1/doctpl/signed-documents"
+    );
+
+    /**
+     * Platform-token routes that act on the system tenant scope (system
+     * catalogue administration, DES-ARCH-S22-001 §3.1/§3.3).
+     */
+    private static final List<String> PLATFORM_MODULE_PATHS = List.of(
+        "api/v1/catalog/system"
     );
 
     /**
@@ -57,7 +74,7 @@ public final class TenantRequestPolicy {
         }
         String normalized = normalize(path);
         for (String prefix : ALLOWLIST) {
-            if (normalized.equals(prefix) || normalized.startsWith(prefix + "/")) {
+            if (matches(normalized, prefix)) {
                 return true;
             }
         }
@@ -73,6 +90,34 @@ public final class TenantRequestPolicy {
 
     public static boolean isWhitelisted(String path) {
         return isWhitelisted(path, "GET");
+    }
+
+    /** True when the normalized path is a public module surface (form/kiosk/signed doc). */
+    public static boolean isPublicModulePath(String path) {
+        if (path == null || path.isBlank()) {
+            return false;
+        }
+        String normalized = normalize(path);
+        for (String prefix : PUBLIC_MODULE_PATHS) {
+            if (matches(normalized, prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when the normalized path is a platform-token module-admin surface. */
+    public static boolean isPlatformModulePath(String path) {
+        if (path == null || path.isBlank()) {
+            return false;
+        }
+        String normalized = normalize(path);
+        for (String prefix : PLATFORM_MODULE_PATHS) {
+            if (matches(normalized, prefix)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -96,7 +141,22 @@ public final class TenantRequestPolicy {
         return ALLOWLIST;
     }
 
+    public static List<String> publicModulePaths() {
+        return PUBLIC_MODULE_PATHS;
+    }
+
+    public static List<String> platformModulePaths() {
+        return PLATFORM_MODULE_PATHS;
+    }
+
+    private static boolean matches(String normalized, String prefix) {
+        return normalized.equals(prefix) || normalized.startsWith(prefix + "/");
+    }
+
     public static String normalize(String path) {
+        if (path == null) {
+            return "";
+        }
         String value = path.trim();
         while (value.startsWith("/")) {
             value = value.substring(1);

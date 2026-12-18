@@ -14,9 +14,8 @@ import java.util.UUID;
 @Table(name = "stock_balances")
 @RegisterEntity(
     entityName = "StockBalance",
-    pluginId = "inventory",
+    moduleKey = "inventory",
     table = "stock_balances",
-    schemaPattern = "^tenant_[0-9a-f]{8}_inventory$",
     repositorySignature = "com.vn9melody.openerp.plugins.inventory.repository.StockBalanceRepository",
     fields = {"tenantId", "warehouseId", "binId", "skuId", "lotId", "onHandQty", "reservedQty", "availableQty", "inTransitQty", "incomingQty", "avcoCost", "stockValue", "updatedAt"}
 )

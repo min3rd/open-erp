@@ -132,7 +132,20 @@
         "entry": "/plugins-runtime/inventory/main.js",
         "tag_name": "op-inventory-app",
         "order": 160,
-        "platforms": ["desktop", "mobile"]
+        "platforms": ["desktop", "mobile"],
+        "itemId": "inventory-menu-root",
+        "children": [
+          { "route": "/apps/inventory/warehouses", "title_key": "PLUGIN_INVENTORY_MENU_WAREHOUSES", "icon": "home", "permission": "inventory:warehouse:read", "itemId": "inventory-menu-warehouses", "order": 1 },
+          { "route": "/apps/inventory/skus", "title_key": "PLUGIN_INVENTORY_MENU_SKUS", "icon": "tag", "permission": "inventory:sku:read", "itemId": "inventory-menu-skus", "order": 2 },
+          { "route": "/apps/inventory/stock", "title_key": "PLUGIN_INVENTORY_MENU_STOCK", "icon": "layers", "permission": "inventory:stock:read", "itemId": "inventory-menu-stock", "order": 3 },
+          { "route": "/apps/inventory/receipts", "title_key": "PLUGIN_INVENTORY_MENU_RECEIPTS", "icon": "file-plus", "permission": "inventory:voucher:read", "itemId": "inventory-menu-receipts", "order": 4 },
+          { "route": "/apps/inventory/issues", "title_key": "PLUGIN_INVENTORY_MENU_ISSUES", "icon": "send", "permission": "inventory:voucher:read", "itemId": "inventory-menu-issues", "order": 5 },
+          { "route": "/apps/inventory/transfers", "title_key": "PLUGIN_INVENTORY_MENU_TRANSFERS", "icon": "move", "permission": "inventory:voucher:read", "itemId": "inventory-menu-transfers", "order": 6 },
+          { "route": "/apps/inventory/stocktakes", "title_key": "PLUGIN_INVENTORY_MENU_STOCKTAKES", "icon": "check-square", "permission": "inventory:voucher:read", "itemId": "inventory-menu-stocktakes", "order": 7 },
+          { "route": "/apps/inventory/stock-card", "title_key": "PLUGIN_INVENTORY_MENU_STOCK_CARD", "icon": "list", "permission": "inventory:stock:read", "itemId": "inventory-menu-stock-card", "order": 8 },
+          { "route": "/apps/inventory/reports", "title_key": "PLUGIN_INVENTORY_MENU_REPORTS", "icon": "table", "permission": "inventory:stock:read", "itemId": "inventory-menu-reports", "order": 9 },
+          { "route": "/apps/inventory/period-locks", "title_key": "PLUGIN_INVENTORY_MENU_PERIOD_LOCKS", "icon": "lock", "permission": "inventory:period:manage", "itemId": "inventory-menu-period-locks", "order": 10 }
+        ]
       },
       {
         "route": "/apps/inventory/m",

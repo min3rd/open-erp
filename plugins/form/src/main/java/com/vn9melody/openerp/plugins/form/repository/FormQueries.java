@@ -1,7 +1,5 @@
 package com.vn9melody.openerp.plugins.form.repository;
 
-import com.vn9melody.openerp.plugins.form.entity.CatalogItemViewEntity;
-import com.vn9melody.openerp.plugins.form.entity.CatalogTypeViewEntity;
 import com.vn9melody.openerp.plugins.form.entity.FormDefinitionEntity;
 import com.vn9melody.openerp.plugins.form.entity.FormDefinitionVersionEntity;
 import com.vn9melody.openerp.plugins.form.entity.FormFileEntity;
@@ -9,13 +7,12 @@ import com.vn9melody.openerp.plugins.form.entity.FormResponseEntity;
 import com.vn9melody.openerp.plugins.form.repository.TypedStore.Predicates;
 import com.vn9melody.openerp.plugins.form.repository.TypedStore.Read;
 import com.vn9melody.openerp.plugins.form.repository.TypedStore.Write;
-import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Typed JPQL/entity operation catalogue for the form plugin (A2 views included). */
+/** Typed JPQL/entity operation catalogue for the form plugin's own schema. */
 final class FormQueries {
 
     private FormQueries() {
@@ -59,17 +56,6 @@ final class FormQueries {
             case FORM_FILE_GET -> paged(FormFileEntity.class,
                     tenant.eq("id", "id", TypedStore.uuidOrNull(params.get("id"))),
                     "e.id ASC", params, 20, 1);
-            case CATALOG_TYPES_VISIBLE -> paged(CatalogTypeViewEntity.class,
-                    new Predicates().raw("(e.tenantId IS NULL OR e.tenantId = :tenantId)",
-                            Map.of("tenantId", tenantId)),
-                    "e.code ASC", params, 500, 500);
-            case CATALOG_TYPES_BY_CODE -> paged(CatalogTypeViewEntity.class,
-                    new Predicates()
-                            .raw("(e.tenantId IS NULL OR e.tenantId = :tenantId)",
-                                    Map.of("tenantId", tenantId))
-                            .eq("code", "code", params.get("code")),
-                    "e.tenantId ASC", params, 10, 10);
-            case CATALOG_ITEMS_BY_TYPE -> catalogItems(params, tenantId);
             default -> throw new IllegalArgumentException("Not a read operation: " + operation);
         };
     }
@@ -116,26 +102,6 @@ final class FormQueries {
                     List.of("form_id", "storage_key", "scan_status", "created_at"));
             default -> throw new IllegalArgumentException("Not a write operation: " + operation);
         };
-    }
-
-    private static Read catalogItems(Map<String, ?> params, UUID tenantId) {
-        Predicates where = new Predicates()
-                .raw("(e.tenantId IS NULL OR e.tenantId = :tenantId)", Map.of("tenantId", tenantId))
-                .eq("typeId", "typeId", TypedStore.uuidOrNull(params.get("type_id")))
-                .eq("status", "status", params.get("status"));
-        Object asOf = params.get("as_of");
-        if (asOf != null) {
-            Object value = asOf instanceof LocalDate date ? date
-                    : TypedStore.instant(asOf) != null
-                            ? ((java.time.Instant) TypedStore.instant(asOf)).atZone(java.time.ZoneOffset.UTC).toLocalDate()
-                            : LocalDate.parse(String.valueOf(asOf).substring(0, 10));
-            where.raw("(e.validFrom <= :asOf AND (e.validTo IS NULL OR e.validTo > :asOf))",
-                    Map.of("asOf", value));
-        }
-        where.like("code", "qCode", params.get("q"))
-                .like("name", "qName", params.get("q"));
-        return paged(CatalogItemViewEntity.class, where, "e.sortOrder ASC, e.code ASC",
-                params, 50, 200);
     }
 
     private static Read paged(Class<?> type, Predicates where, String order,

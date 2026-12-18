@@ -10,6 +10,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -49,15 +50,36 @@ final class TypedStore {
         return FIELDS.computeIfAbsent(type, t -> {
             Map<String, Field> byKey = new LinkedHashMap<>();
             for (Field field : t.getDeclaredFields()) {
-                if (Modifier.isStatic(field.getModifiers())
-                        || "fields".equals(field.getName())) {
+                if (!isBusinessField(field)) {
                     continue;
                 }
                 field.setAccessible(true);
                 byKey.put(snake(field.getName()), field);
             }
-            return Map.copyOf(byKey);
+            return Collections.unmodifiableMap(byKey);
         });
+    }
+
+    /**
+     * Only real business fields are exposed to the typed catalogue. Hibernate
+     * bytecode enhancement injects synthetic tracking fields (for example
+     * {@code $$_hibernate_entity_entry_holder}) and helper maps; leaking them
+     * into row maps breaks JSON serialization (BUG-704).
+     */
+    private static boolean isBusinessField(Field field) {
+        int modifiers = field.getModifiers();
+        if (Modifier.isStatic(modifiers)
+                || Modifier.isTransient(modifiers)
+                || field.isSynthetic()
+                || field.isAnnotationPresent(Transient.class)) {
+            return false;
+        }
+        String name = field.getName();
+        String lower = name.toLowerCase(Locale.ROOT);
+        return !"fields".equals(name)
+                && !name.startsWith("$$_")
+                && !name.startsWith("$Hibernate")
+                && !lower.contains("hibernate");
     }
 
     static boolean supports(Class<?> type, String key) {
@@ -213,6 +235,16 @@ final class TypedStore {
             out.append(Character.toLowerCase(ch));
         }
         return out.toString();
+    }
+
+    /** Converts a raw snake_case column value to the mapped Java field type. */
+    static Object convertForField(Class<?> type, String snakeKey, Object raw) {
+        Field field = fields(type).get(snakeKey);
+        if (field == null) {
+            throw new IllegalArgumentException("Unknown entity field: " + snakeKey
+                    + " on " + type.getName());
+        }
+        return convert(raw, field.getType());
     }
 
     private static Object convert(Object raw, Class<?> target) {

@@ -5,8 +5,8 @@
 | ID | READ-S13-001 |
 | Sprint | Sprint 13 — `sprint_13_plugin_inventory` |
 | Trạng thái | **PASS — READY FOR CUSTOMER ACCEPTANCE (2026-12-16)** — Sau 4 vòng lặp, `TR-S13-001` **4.4 Pass** (13 luồng, 198/198 bước, 0 Fail, 198 ảnh), `REV-S13-004` 1.0 **PASS cho P0** (đã đính chính NO-GO wf_5c6e898a-960); `BUG-365..376`/`REFACTOR-13`/`TASK-665` Verified/Done, `BUG-377` Medium Deferred (C1 có owner/đích). `REV-S13-001/002/003` và TR 4.0/4.1/4.2 Fail giữ nguyên lịch sử. `TASK-666` Blocked/environment **không tính gate P0**. Scope/AC `CONF-S13-001` 1.0 giữ nguyên; nghiệm thu Chủ dự án Pending (PM không tự ký). |
-| Phiên bản | 1.4 |
-| Điều phối / Cập nhật | AI BA & Coordinator Agent |
+| Phiên bản | **1.5** (2026-12-16: mở scope delta theo yêu cầu trực tiếp người dùng — xem §9) |
+| Điều phối / Cập nhật | AI BA & Coordinator Agent / PM cập nhật ID reservation §9 |
 | Tài liệu nền tảng | [AGENTS.md](../../../AGENTS.md) · [core_sdlc.md](../../../.agents/rules/core_sdlc.md) · [ui_ux_standards.md](../../../.agents/rules/ui_ux_standards.md) · [api_standards.md](../../../.agents/rules/api_standards.md) |
 
 ---
@@ -97,7 +97,33 @@ Xây dựng **Plugin Quản Lý Kho Hàng (`plugins/inventory`)** hoàn toàn đ
 | `BUG-372` | 1 | Ngôn ngữ thị giác đối chứng (title/nav/tab/density/footer/badge/drawer) từ workflow kiểm chứng độc lập | Đã dùng — **In Review** |
 | `BUG-373` … `BUG-376` | 4 | Defect High QA TR 4.0: mobile context menu, vùng cuộn 45→0, kiểm kê 20/36 dòng, drawer button bị chặn | Đã dùng — **Verified/Done** (TR 4.3) |
 | `BUG-377` | 1 | Defect Medium touch/font (phần plugin đạt, font nút Core C1) | Đã dùng — **Deferred** (owner Core/shared, backlog C1) |
-| `BUG-378` | 1 | Reservation còn lại | Reserved |
+| `BUG-378` | 1 | Reservation còn lại (giữ nguyên, không dùng cho đợt này) | Reserved |
+| `BUG-379` | 1 | Ngữ cảnh kho bị mất khi nhập/xuất/chuyển/kiểm kê — AC-24 | Đã dùng — **Verified/Done** (TR 4.5; §9.1) — dòng cũ ghi Open đã lỗi thời |
+| `BUG-380` | 1 | UUID thô và ngày giờ ISO — AC-26(a)(b)(d) | Đã dùng — **Verified/Done** (TR 4.5) — dòng cũ ghi Open đã lỗi thời |
+| `BUG-381` | 1 | Toast dưới chân bảng — AC-27 | Đã dùng — **Verified/Done** (TR 4.5; warning live Not Run) — dòng cũ ghi Open đã lỗi thời |
+| `BUG-382` | 1 | Dòng nghiệp vụ nhập tay mã SKU — AC-28 | Đã dùng — **Verified/Done** (TR 4.5) — dòng cũ ghi Open đã lỗi thời |
+| `TASK-667` | 1 | Stepper 1-2-3 + `?step=` — AC-26(c) | Đã dùng — **Verified/Done** (TR 4.5) — dòng cũ ghi Open đã lỗi thời |
+| `TASK-668` | 1 | Nhiều vai nghiệp vụ thật — AC-25 | Đã dùng — **Done** (IAM 3 role, TR 4.6/4.7) — dòng cũ ghi Open đã lỗi thời |
+| `TASK-669` | 1 | QA retest AC-24..AC-28 + TR canonical | Đã dùng — **Done** (TR 4.5→4.7) — dòng cũ ghi Open đã lỗi thời |
+| `TASK-670` | 1 | Guide + TEMPLATE multi-role/UX | Đã dùng — **Done (Self-reviewed)** — guide **1.2**, TEMPLATE **1.2** |
+| `BUG-383` | 1 | Báo cáo Aging trùng `#id` dòng — AC-18 | Đã dùng — **Verified/Done** (TR 4.7: 70/70 ID duy nhất) |
+| `BUG-384` | 1 | Footer inventory lệch `app-pagination`, lặp tổng bản ghi — AC-29 | Đã dùng — **Open/Medium** (ý 1, 2026-12-16) |
+| `BUG-385` | 1 | Nhất quán action row, aria-label, ẩn 3 mục disable — AC-32 | Đã dùng — **Open/Medium** (ý 4) |
+| `TASK-671` | 1 | Shared pagination `totalId`/`showTotal` (owner Core/shared) — AC-29 | Đã dùng — **Open/Medium** |
+| `TASK-672` | 1 | Inventory 10 screen thành submenu — AC-31 | Đã dùng — **Open/Medium** |
+| `TASK-673` | 1 | Core settings menu children, bỏ dedupe plugin_key — AC-31 (owner Core) | Đã dùng — **Blocked** chờ owner Core |
+| `TASK-674` | 1 | Ô lô/HSD/serial + min/max/safety_stock — AC-33 | Đã dùng — **Open/Medium** |
+| `TASK-675` | 1 | Picker warehouse/SKU/user unlock + lý do; bỏ UUID random — AC-33 | Đã dùng — **Open/Medium** |
+| `FEAT-76` | 1 | Kho lạnh/shelf-life/cảnh báo hết hạn — CONF-S13-003 | Đã dùng — **Blocked** chờ approval khách hàng; dẫn TASK-676/677/678 |
+| `TASK-676` / `677` / `678` | 3 | DB/API additive · UI thuộc tính · quét định kỳ + notification/AC-16 | Đã dùng — **Blocked** theo FEAT-76 |
+| `TASK-679` | 1 | QA retest AC-29..33 → TR 4.8 + guide 1.3 | Đã dùng — **Open/High** |
+| `TASK-680` / `681` / `682` | 3 | Backlog: document-template footer · shared toast · fallback bàn phím | Đã dùng — **Backlog/Low** |
+| `TASK-683` | 1 | Blocked contract catalog gRPC/read-view cho UoM/category/partner | Đã dùng — **Blocked** (Core/catalog) |
+| `TASK-684` | 1 | SharpButton input ariaLabel forward tới nút native (owner Core/shared) — AC-32 | Đã dùng — **Open/Medium** |
+| `TASK-685` | 1 | Blocked contract IAM user-directory cho user-picker mở kỳ — AC-33(d) | Đã dùng — **Blocked** (Core/IAM) |
+| `TASK-686` | 1 | UI-manifest backend forward children/icon/itemId — AC-31 | Đã dùng — **Open/High** (block submenu) |
+| `TASK-687` | 1 | Shared section-nav itemId + bind [attr.id] — AC-31 | Đã dùng — **Open/High** |
+| `BUG-688` | 1 | Back/Forward URL bỏ drawer nhưng drawer vẫn mở — AC-19 | Đã dùng — **Open/Medium** (lỗi có sẵn) |
 | `REFACTOR-13` | 1 | Chuẩn hóa data view/layout inventory theo pattern sprint đối chứng (rework 2) | Đã dùng — **In Review** |
 | `TASK-665` | 1 | QA chạy lại toàn bộ luồng Dual-Mode có ảnh đối chứng sau rework 2 | Đã dùng — **Done** (TR 4.3) |
 | `TASK-666` | 1 | Xác nhận môi trường Chủ dự án đang xem (inventory chỉ cài ở DB QA, vắng mặt trong `openerp_dev`) | Đã dùng — **Blocked**, chờ xác nhận |
@@ -179,4 +205,47 @@ Người dùng đánh giá Sprint 13 **chưa đạt** và yêu cầu làm lại 
 > **Lưu ý về thuộc tính chung của host:** font `16/12/10px`, `border-radius=0`, nền `#f5f5f5` và khoảng trống dưới nội dung giống nhau giữa inventory và Core host (`comparison-core-roles-desktop.png` còn trống 722px). Đây KHÔNG phải lỗi riêng inventory. Lỗi riêng: badge gập dòng (7 ô desktop/28 ô mobile), tab cắt `972/374`, bảng `545px` trong khung `372px` mobile, header/footer cuộn đi `-206px`, route `/warehouse` nhầm màn, touch target thiếu id. i18n/emoji/console sạch — không phải lỗi i18n đại trà.
 
 Cập nhật thiết kế (`DES-UI` bản mới) và trạng thái item sẽ được ghi tiếp sau khi Architect/QA trả kết quả; chưa có gate PASS mới.
+
+---
+
+## 9. Yêu cầu đổi scope/AC 2026-12-16 (PM mở — chưa đóng gate)
+
+| Trường | Giá trị |
+| :--- | :--- |
+| Nguồn thay đổi | **Yêu cầu trực tiếp của người dùng trong phiên chính 2026-12-16** (5 vấn đề: mất ngữ cảnh kho; chỉ một vai admin; giao diện lộ UUID/ngày ISO/không stepper; thông báo ở cuối màn hình; không có picker danh mục hàng hóa). PM chuyển thành `AC-24`..`AC-28`, không giả lập phê duyệt khách hàng |
+| Baseline | `CONF-S13-001` **1.0** (APPROVED 2026-11-15) giữ nguyên; HEAD `f5bbe582` + working tree rework 4; `TR-S13-001` 4.4 là verdict hiện hành trước đợt này |
+| Người quyết định | Chủ dự án/người dùng trực tiếp 2026-12-16; PM ghi nhận và cấp ID. Reviewer độc lập **Pending**; KHÔNG tự ký approval/QA |
+| Delta / thiết kế | `04_confirmation/02_CONF-S13-002_inventory_scope_delta_2026-12-16.md` (bản 1.0) · `06_designs/ui/01_DES-UI-S13-001_inventory_ui.md` **0.6** — thiết kế phải xong trước khi code |
+| Item | `BUG-379` (kho), `BUG-380` (UUID/ngày), `BUG-381` (toast), `BUG-382` (SKU picker), `TASK-667` (stepper), `TASK-668` (multi-role), `TASK-669` (QA retest/TR), `TASK-670` (guide/template) |
+| Trình tự | BA → PM reserve ID/index → Architect (DES-UI 0.6) → Developer (code + build) → QA (**một TR canonical** bản mới, ảnh before/after) → PM guide v1.1 + TEMPLATE + DoD. Không nhảy cóc, không tạo TR thứ hai |
+| Môi trường retest | Infra `openerp-postgres-primary`/`openerp-redis` đang chạy; backend `:8088`, web `:4200`, CDP `:9223`; DB `openerp_qa_s13`, tenant `42b58388-17a7-4258-8f57-e36d98477c09`. Không khởi động lại, không xóa/reset DB |
+| Git | Không commit/push khi chưa có chỉ thị riêng của người dùng cho đợt này |
+
+> **Quyết định PM 2026-12-16 về stable ID (một bộ canonical):** chọn bộ trong [`DES-UI-S13-001` 0.6 §14.7](./06_designs/ui/01_DES-UI-S13-001_inventory_ui.md) — `inventory-<prefix>-warehouse-context`, `-warehouse-picker`, `-line-warehouse-<lineId>`, `-stepper`/`-step-<n>`, `inventory-toast-{success|error|warning}`, `-sku-picker-<lineId>`. Các biến thể tương đương trong `CONF-S13-002` 1.0 (`-header-warehouse`, `-row-warehouse-`, `-stepper-step-<n>`, `inventory-toast`, `-sku-option-<skuCode>`) được coi là **alias lịch sử**, không dùng trong code/script QA. Transfer dùng 2 band `-warehouse-context` riêng cho from/to. PM là một writer của quyết định này; BA/Architect/Developer/QA bám bộ canonical.
+
+### 9.1. Kết quả đối soát scope delta (PM, 2026-12-16)
+
+| Hạng mục | Kết quả thật | Ghi chú |
+| :--- | :--- | :--- |
+| CONF / DES | `CONF-S13-002` 1.0 (Owner-directed, KHÔNG approval khách hàng) · `DES-UI-S13-001` **0.6** §14 (Self-reviewed) | Baseline `CONF-S13-001` 1.0 giữ nguyên; DES-API 0.4 |
+| Code | BUG-379/380/381/382 + TASK-667 đã triển khai, build EXIT 0, backend 27/0/0 (Dev) | HEAD thực tế `453e9017` (rework 4 đã commit) + working tree scope delta; artifact runtime được PM xác nhận giữ |
+| QA | `TR-S13-001` **4.5** — AC-24 Pass · AC-25 **Blocked** · AC-26(a/b/c/d) Pass · AC-27 Pass · AC-28 Pass; 41/41 bước browser Pass; backend QA đếm **26/0/0**; 41 ảnh after + 12 ảnh before nhúng TR | Backend redeploy PID 13328 (infra không restart); `main.js` md5 `09fbaa1c…`, `styles.css` `f2cb46c5…` |
+| Item | BUG-379/380/382, TASK-667 **Verified/Done**; BUG-381 **Verified/Done**; TASK-669 **Done**; TASK-670 **Done (Self-reviewed)** | TASK-668 (AC-25) **Blocked** — Core/IAM; TASK-666 **Blocked**/environment; BUG-377 Deferred/C1 |
+| Guide / template | `UG-S13-INV-001` **1.2** (27 bước desktop + 4 mobile, ảnh UI mới từ TR 4.6/4.7, bốn vai có ảnh thật) · `TEMPLATE.md` **1.2** | Bản 1.0/1.1 giữ trong lịch sử guide; không còn ảnh baseline TR 4.4 trong §3 |
+| Vai trò (A) | 3 role tenant qua IAM REST API: `INV_WAREHOUSE_STAFF` (9 perm), `INV_CHECKER` (7), `INV_ACCOUNTANT` (6); script `inventory-iam-roles-seed.mjs` 49 Pass/0 Fail | AC-25 Blocked → **Pass**; 4.7 bổ sung `warehouse:read` cho Checker/Accountant để hết 403 |
+| Full-flow (B) | TR **4.6**: 54 bước (27+27) chạy lại 10 luồng theo vai thật; 2 bước Fail Aging → `BUG-383` High | TR **4.7**: BUG-383 Verified/Done, 20/20 + 70/70 ID duy nhất cả 2 mode, 0 console.error/overflow, 16 ảnh after nhúng TR |
+| Gate | **Không đóng Sprint**: `TASK-666` High Blocked/environment, `BUG-377` Medium Deferred; reviewer độc lập/khách hàng Pending | PM không tự ký; AC-25 đã xong, không còn High do scope delta |
+
+### 9.2. Yêu cầu thứ ba 2026-12-16 (footer/toast/submenu/action/nghiệp vụ/danh mục)
+
+| Trường | Giá trị |
+| :--- | :--- |
+| Nguồn | Yêu cầu trực tiếp người dùng 2026-12-16 (6 ý) + brief khảo sát 5 agent doordinator gửi cùng ngày với path:line và quyết định chốt. PM không hỏi lại các điểm đã chốt |
+| Baseline | TR-S13-001 **4.7**, guide **1.2**, TEMPLATE **1.2**, DES-UI **0.6**, CONF-S13-002 **1.0**; HEAD `453e9017` + working tree; web :4200/backend :8088/DB `openerp_qa_s13` |
+| Version tiếp | `CONF-S13-002` → **2.0** (AC-29..33, UI/nhập liệu trong scope) · `CONF-S13-003` **1.0** (kho lạnh/shelf-life/cảnh báo; approval Pending) · `DES-UI` → **0.7** · `DES-DB/API-S13-002` **0.1** Draft/Proposed · TR → **4.8** · guide/TEMPLATE → **1.3** |
+| Item | `BUG-384/385`, `TASK-671..675`, `FEAT-76` + `TASK-676..678`, `TASK-679`, backlog `TASK-680..682`, blocked `TASK-683` |
+| Quyết định đã chốt | Footer dùng `app-pagination` + input `totalId/showTotal`; toast inventory plugin-owned giữ nguyên; submenu 10 screen + Core children (tab strip giữ deep-link); click record = chi tiết, tác vụ phụ context menu/3 chấm, 3 mục disable ẩn hẳn; mô hình nghiệp vụ mới mở CONF-S13-003 và **chưa được code** khi chưa duyệt; UoM/category/partner chờ gRPC/read-view, không REST |
+| Gate | Thiết kế Draft/Proposed trước code; chỉ code các ý trong scope đã chốt. `FEAT-76` Blocked tới khi khách hàng duyệt. Không đóng Sprint khi còn High/Blocked; không sign-off thay QA/khách hàng; không commit/push |
+
+> Đây là bổ sung cam kết mới, không phải đánh giá lại kết quả cũ. Mọi AC mới chỉ Pass khi có bằng chứng app thật trong TR canonical bản mới; item `High` chưa đóng thì không đóng Sprint.
 

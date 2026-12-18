@@ -31,9 +31,8 @@ import java.util.UUID;
 @DynamicUpdate
 @RegisterEntity(
     entityName = "WorkflowInstance",
-    pluginId = "workflow",
+    moduleKey = "workflow",
     table = "plg_workflow_instances",
-    schemaPattern = "^tenant_[0-9a-f]{8}_workflow$",
     repositorySignature = "com.vn9melody.openerp.plugins.workflow.repository.WorkflowRepository",
     fields = {"tenant_id", "definition_id", "definition_version", "status", "outcome", "trigger_type", "source_ref", "context", "idempotency_key", "initiated_by", "created_at", "completed_at"},
     publicFields = {"tenant_id", "definition_id", "definition_version", "status", "outcome", "trigger_type", "source_ref", "context", "idempotency_key", "initiated_by", "created_at", "completed_at"}
@@ -62,7 +61,8 @@ public class WorkflowInstanceEntity {
     @Column(name = "trigger_type", nullable = true)
     public String triggerType;
 
-    @Column(name = "source_ref", nullable = true)
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "source_ref", columnDefinition = "jsonb", nullable = true)
     public String sourceRef;
 
     @JdbcTypeCode(SqlTypes.JSON)

@@ -20,9 +20,8 @@ import java.util.UUID;
 @Table(name = "catalog_spi_probe")
 @RegisterEntity(
     entityName = "CatalogSpiProbe",
-    pluginId = "catalog",
+    moduleKey = "catalog",
     table = "catalog_spi_probe",
-    schemaPattern = "^tenant_[0-9a-f]{8}_catalog$",
     repositorySignature = "com.vn9melody.openerp.plugins.catalog.repository.CatalogSpiProbeRepository",
     fields = {"id", "tenantId", "marker"},
     publicFields = {"id", "marker"}

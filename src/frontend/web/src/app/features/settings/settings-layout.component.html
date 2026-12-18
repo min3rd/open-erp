@@ -7,10 +7,10 @@
     [userEmail]="auth.user()?.email || ''"
     [settingsPath]="auth.canAccessSettings() ? '/settings/roles' : null"
     [platformPath]="auth.isPlatformAdmin() ? '/platform/tenants' : null"
-    [pluginContext]="pluginContext.context()"
+    [moduleContext]="moduleContext.context()"
     (openAccount)="openAccount()"
     (logout)="logout()"
-    (pluginNavigate)="pluginContext.navigate($event)"
+    (moduleNavigate)="moduleContext.navigate($event)"
   />
 
   <!-- Menu placement is a per-user preference (AUTO = the colour theme's own

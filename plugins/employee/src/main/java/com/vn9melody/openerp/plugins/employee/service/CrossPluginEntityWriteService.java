@@ -6,9 +6,9 @@ import com.vn9melody.openerp.plugins.employee.repository.TypedPage;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
 import com.vn9melody.openerp.plugin.sdk.api.ApiFieldError;
+import com.vn9melody.openerp.plugin.sdk.port.EntityWritePort;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
 import com.vn9melody.openerp.plugins.employee.api.CrossPluginWriteCodes;
-import com.vn9melody.openerp.plugins.employee.dto.CrossPluginEntityWriteDtos.Request;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.LinkedHashMap;
@@ -28,15 +28,14 @@ import org.jboss.logging.Logger;
  * by {@code event_id} / {@code (tenant_id, idempotency_key)} in the plugin-owned
  * inbox, and writes the inbox row plus the employee profile atomically in one
  * transaction (Core data gateway batch in {@code GATEWAY}/{@code SHADOW_READ},
- * or {@link PluginDbClient#transaction} in {@code DIRECT} mode). It never reads
+ * in-process). It never reads
  * or writes another plugin's schema and never calls another plugin over REST.</p>
  */
 @ApplicationScoped
-public class CrossPluginEntityWriteService {
+public class CrossPluginEntityWriteService implements EntityWritePort {
 
     private static final Logger LOG = Logger.getLogger(CrossPluginEntityWriteService.class);
 
-    private static final String EVENT_VERSION = "1.0";
     private static final String DEFAULT_LEGACY_PRODUCER = "form";
     private static final EmployeeOperation INBOX_GET_QUERY = EmployeeOperation.EMPLOYEE_CROSS_PLUGIN_INBOX_GET;
     private static final EmployeeOperation INBOX_BY_KEY_QUERY = EmployeeOperation.EMPLOYEE_CROSS_PLUGIN_INBOX_BY_KEY;
@@ -93,16 +92,6 @@ public class CrossPluginEntityWriteService {
     @ConfigProperty(name = "plugin.key", defaultValue = "employee")
     String pluginKey = "employee";
 
-    /**
-     * Location of the Core public key used to verify dispatch tokens
-     * (HANDOFF-S21-026 M-10). Empty means fail closed: the applier refuses all
-     * dispatch requests until the deployment provides the key.
-     */
-    @ConfigProperty(name = "plugin.dispatch.public-key-location")
-    java.util.Optional<String> dispatchPublicKeyLocation = java.util.Optional.empty();
-
-    volatile String cachedPublicKey;
-
     @Inject
     public CrossPluginEntityWriteService(EmployeeRepository repository, TenantContext context) {
         this.repository = repository;
@@ -111,13 +100,6 @@ public class CrossPluginEntityWriteService {
 
     /** Outcome returned to the Core dispatcher or legacy proxy; duplicate is a successful no-op. */
     public record Outcome(String aggregateId, boolean duplicate) {
-    }
-
-    public Outcome apply(Request request) {
-        Applier applier = authenticateAndValidate(request);
-        UUID eventId = request.eventId();
-        String idempotencyKey = request.idempotencyKey().trim();
-        return executeApply(applier, eventId, idempotencyKey, request.record());
     }
 
     private Outcome executeApply(Applier applier, UUID eventId, String idempotencyKey,
@@ -175,42 +157,24 @@ public class CrossPluginEntityWriteService {
         }
     }
 
-    private Applier authenticateAndValidate(Request request) {
-        if (request == null) {
-            throw invalid("request", CrossPluginWriteCodes.VALIDATION_REQUIRED);
-        }
-        UUID tenantId = requireTenant();
-        // M-10: verify the Core RS256 signature before trusting any claim.
-        PluginServiceToken.Claims claims = PluginServiceToken.verify(
-                context.serviceToken(), publicKeyPem());
-        if (!tenantId.equals(claims.tenantId())) {
-            throw forbidden("tenant_id", CrossPluginWriteCodes.TARGET_TENANT_MISMATCH,
-                    Map.of());
-        }
-        if (!pluginKey.equals(claims.pluginKey())) {
-            throw forbidden("target_plugin", CrossPluginWriteCodes.TARGET_ENTITY_FORBIDDEN,
-                    Map.of("target_plugin", pluginKey));
-        }
-        if (request.eventVersion() != null && !request.eventVersion().isBlank()
-                && !EVENT_VERSION.equals(request.eventVersion())) {
-            throw invalid("event_version", CrossPluginWriteCodes.VALIDATION_INVALID);
-        }
-        if (request.eventId() == null) {
-            throw invalid("event_id", CrossPluginWriteCodes.VALIDATION_REQUIRED);
-        }
-        PluginServiceToken.requireDispatch(claims, tenantId, pluginKey, request.eventId());
-        if (request.producer() == null || request.producer().isBlank()) {
-            throw invalid("producer", CrossPluginWriteCodes.VALIDATION_REQUIRED);
-        }
-        if (request.tenantId() == null || !tenantId.equals(request.tenantId())) {
-            throw forbidden("tenant_id", CrossPluginWriteCodes.TARGET_TENANT_MISMATCH, Map.of());
-        }
-        if (request.targetPlugin() == null || !pluginKey.equals(request.targetPlugin())) {
-            throw forbidden("target_plugin", CrossPluginWriteCodes.TARGET_ENTITY_FORBIDDEN,
-                    Map.of("target_plugin", pluginKey));
-        }
-        validateIdempotencyKeyAndRecord(request.idempotencyKey(), request.record());
-        return validateAllowlist(request.producer(), request.targetEntity(), request.record());
+    @Override
+    public String moduleKey() {
+        return pluginKey;
+    }
+
+    @Override
+    public EntityWritePort.Outcome apply(String producerModule, String entity, UUID eventId,
+                                         String idempotencyKey, Map<String, Object> record) {
+        validateIdempotencyKeyAndRecord(idempotencyKey, record);
+        Applier applier = validateAllowlist(producerModule, entity, record);
+        Outcome outcome = executeApply(applier, eventId, idempotencyKey.trim(), record);
+        return new EntityWritePort.Outcome(outcome.aggregateId(), outcome.duplicate());
+    }
+
+    @Override
+    public String status(UUID eventId) {
+        Map<String, Object> byEvent = queryOne(INBOX_GET_QUERY, Map.of("event_id", eventId));
+        return byEvent == null ? "NOT_FOUND" : "APPLIED";
     }
 
     private UUID requireTenant() {
@@ -259,15 +223,6 @@ public class CrossPluginEntityWriteService {
             }
         }
         return applier;
-    }
-
-    private String publicKeyPem() {
-        String current = cachedPublicKey;
-        if (current == null) {
-            current = PluginServiceToken.loadPublicKey(dispatchPublicKeyLocation.orElse(""));
-            cachedPublicKey = current;
-        }
-        return current;
     }
 
     private Outcome findExisting(UUID eventId, String idempotencyKey) {

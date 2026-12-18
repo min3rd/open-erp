@@ -15,9 +15,8 @@ import java.util.UUID;
 @Table(name = "plg_office_document_versions")
 @RegisterEntity(
     entityName = "OfficeDocumentVersions",
-    pluginId = "office-webapp",
+    moduleKey = "office-webapp",
     table = "plg_office_document_versions",
-    schemaPattern = "^tenant_[0-9a-f]{8}_office-webapp$",
     repositorySignature = "com.vn9melody.openerp.plugins.office.repository.OfficeDocumentVersionsRepository",
     fields = {"id", "tenantId", "documentId", "versionNumber", "sizeBytes", "storageKey", "checksumSha256", "changeNote", "createdBy", "createdAt"},
     publicFields = {"id", "tenantId", "documentId", "versionNumber", "sizeBytes", "storageKey"}

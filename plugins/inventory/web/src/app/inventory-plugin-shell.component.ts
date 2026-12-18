@@ -7,7 +7,7 @@ import {
   TabItem,
   TabStripComponent,
   TranslatePipe,
-  emitPluginRouteChange,
+  emitModuleRouteChange,
 } from '@shared';
 import { InventoryRuntimeService } from './core/inventory-runtime.service';
 
@@ -211,10 +211,10 @@ export class InventoryPluginShellComponent implements AfterViewInit, OnDestroy {
         query[key] = value;
       });
     }
-    const hostElement = this.host.nativeElement as HTMLElement & { pluginKey?: string };
-    emitPluginRouteChange(hostElement, {
-      pluginKey: hostElement.pluginKey ?? 'inventory',
-      path: `${HOST_PREFIX}${path.startsWith('/') ? path : `/${path}`}`,
+    const hostElement = this.host.nativeElement as HTMLElement & { moduleKey?: string };
+    emitModuleRouteChange(hostElement, {
+      moduleKey: hostElement.moduleKey ?? 'inventory',
+      path: path.startsWith('/') ? path : `/${path}`,
       query,
       source: 'web-component',
       history: 'push',

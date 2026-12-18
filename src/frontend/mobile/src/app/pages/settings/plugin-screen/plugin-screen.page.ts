@@ -9,17 +9,17 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import {
-  PluginHostScreen,
-  PluginHostService,
-  PluginRouteChangePayload,
-  PluginWebComponentLoaderComponent,
+  ModuleHostScreen,
+  ModuleHostService,
+  ModuleRouteChangePayload,
+  moduleRouteHref,
+  ModuleWebComponentLoaderComponent,
   TranslatePipe,
-  pluginRouteHref,
 } from '@shared';
-import { PluginContextService } from '../../../core/plugin-context.service';
+import { ModuleContextService } from '../../../core/module-context.service';
 
 @Component({
-  selector: 'app-plugin-screen',
+  selector: 'app-module-screen',
   standalone: true,
   imports: [
     IonHeader,
@@ -29,40 +29,42 @@ import { PluginContextService } from '../../../core/plugin-context.service';
     IonButtons,
     IonBackButton,
     TranslatePipe,
-    PluginWebComponentLoaderComponent,
+    ModuleWebComponentLoaderComponent,
   ],
   templateUrl: './plugin-screen.page.html',
 })
 export class PluginScreenPage implements OnInit {
   private route = inject(ActivatedRoute);
-  private host = inject(PluginHostService);
-  pluginContext = inject(PluginContextService);
+  private host = inject(ModuleHostService);
+  moduleContext = inject(ModuleContextService);
 
-  readonly screen = signal<PluginHostScreen | null>(null);
+  readonly screen = signal<ModuleHostScreen | null>(null);
   readonly loading = signal(true);
   readonly failed = signal(false);
-  /** Plugin-internal route kept in sync through `op:route-change`. */
-  readonly pluginRoute = signal<string>('');
+  /** Module-internal route kept in sync through `op:route-change`. */
+  readonly moduleRoute = signal<string>('');
 
   async ngOnInit(): Promise<void> {
-    const pluginKey = this.route.snapshot.paramMap.get('pluginKey') ?? '';
+    const moduleKey = this.route.snapshot.paramMap.get('moduleKey')
+      ?? this.route.snapshot.paramMap.get('pluginKey')
+      ?? '';
     await this.host.loadManifest();
     const screen = this.host.screens().find(
-      (item) => item.plugin_key === pluginKey && (item.platforms ?? ['desktop']).includes('mobile')
-    );
+      (item) => item.module_key === moduleKey && (item.platforms ?? ['desktop']).includes('mobile')
+    ) ?? this.host.screens().find((item) => item.module_key === moduleKey);
     this.screen.set(screen ?? null);
     this.failed.set(!screen);
     this.loading.set(false);
   }
 
   onNavigate(path: string): void {
-    this.pluginContext.navigate(path);
+    this.moduleContext.navigate(path);
   }
 
-  onRouteChange(payload: PluginRouteChangePayload): void {
-    const href = pluginRouteHref(payload);
+  onRouteChange(payload: ModuleRouteChangePayload): void {
+    const href = moduleRouteHref(payload);
     if (href) {
-      this.pluginRoute.set(href.startsWith('/') ? href : `/${href}`);
+      this.moduleRoute.set(href.startsWith('/') ? href : `/${href}`);
     }
   }
 
@@ -77,6 +79,12 @@ export class PluginScreenPage implements OnInit {
     }
     const entry = screen?.entry ?? '';
     return entry.includes('isolation=shadow') ? 'shadow' : 'light';
+  }
+
+  entryUrl(): string {
+    const screen = this.screen();
+    const key = screen?.module_key ?? '';
+    return this.host.entryUrl(screen?.entry || `/modules/${key}/main.js`);
   }
 
   retry(): void {

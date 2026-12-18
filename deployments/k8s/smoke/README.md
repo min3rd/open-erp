@@ -13,7 +13,7 @@ builder.
 | `backend.yaml`, `web.yaml` | Deployment/Service backend Quarkus va web nginx |
 | `smoke-job.yaml` | Job curl kiem tra live/ready, web shell, auth error envelope va proxy |
 | `images/Dockerfile.web` | Build web production tu repo root cho smoke |
-| `images/nginx.conf` | SPA fallback + proxy `/api/`, `/plugins-runtime/` |
+| `images/nginx.conf` | SPA fallback + proxy `/api/` |
 | `secret.example.yaml` | Mau Secret; khong nam trong kustomization |
 | `ci/sprint19-smoke.yml` | Workflow mau (repo chua co `.github/workflows/`) |
 

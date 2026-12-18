@@ -8,11 +8,11 @@
     [userEmail]="auth.user()?.email || ''"
     [settingsPath]="auth.canAccessSettings() ? '/settings/roles' : null"
     [platformPath]="auth.isPlatformAdmin() ? '/platform/tenants' : null"
-    [pluginContext]="pluginContext.context()"
+    [moduleContext]="moduleContext.context()"
     [showTenantSwitcher]="!deployment.isSingleCompany()"
     (openAccount)="openAccount()"
     (logout)="auth.logout()"
-    (pluginNavigate)="pluginContext.navigate($event)"
+    (moduleNavigate)="moduleContext.navigate($event)"
   />
 
   <!-- Main Workspace Container -->
@@ -42,10 +42,10 @@
       </div>
     </div>
 
-    <!-- Plugin-contributed dashboard widgets -->
-    <app-plugin-slot
+    <!-- Module-contributed dashboard widgets -->
+    <app-module-slot
       slot="core.dashboard.widgets"
-      [context]="pluginContext.context()"
+      [context]="moduleContext.context()"
       emptyKey=""
     />
 

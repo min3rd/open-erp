@@ -1,9 +1,8 @@
 import { Route, Routes } from '@angular/router';
-import { PluginCredentialScope } from '@shared';
 import { authGuard } from './core/guards/auth.guard';
 import { platformRoleGuard, platformSuperAdminGuard } from './core/guards/platform-role.guard';
 import { permissionGuard } from './core/guards/permission.guard';
-import { legacyPluginRedirectGuard } from './core/guards/legacy-plugin-redirect.guard';
+import { legacyModuleRedirectGuard } from './core/guards/legacy-module-redirect.guard';
 import { mustChangePasswordGuard } from './core/guards/must-change-password.guard';
 import { registrationEnabledGuard } from './core/guards/registration-enabled.guard';
 import { singleCompanyGuard } from './core/guards/single-company.guard';
@@ -69,6 +68,10 @@ export const routes: Routes = [
   {
     path: 'public/kiosk/:tenantSlug/:deviceCode',
     loadComponent: () => import('./features/public-kiosk/public-kiosk.component').then(m => m.PublicKioskComponent)
+  },
+  {
+    path: 'public/forms/:tenantSlug/:formSlug',
+    loadComponent: () => import('./features/public-form/public-form-page.component').then(m => m.PublicFormPageComponent)
   },
   {
     path: 'register/personal',
@@ -141,12 +144,13 @@ export const routes: Routes = [
     ]
   },
   {
-    path: 'apps/:pluginKey',
+    // Legacy `/apps/*` bookmarks/deep links redirect into the settings host.
+    path: 'apps/:moduleKey',
     canActivate: [authGuard],
     children: [
       {
         path: '**',
-        canActivate: [legacyPluginRedirectGuard],
+        canActivate: [legacyModuleRedirectGuard],
         children: []
       }
     ]
@@ -172,26 +176,33 @@ export const routes: Routes = [
         children: listState(() => import('./features/platform/tenants/tenant-list.component').then(m => m.TenantListComponent))
       },
       {
-        path: 'plugins',
-        children: listState(() => import('./features/platform/plugins/platform-plugin-list.component').then(m => m.PlatformPluginListComponent))
+        path: 'modules',
+        loadComponent: () => import('./features/platform/modules/platform-module-admin.component').then(m => m.PlatformModuleAdminComponent),
+        data: { titleKey: 'MODULE_ADMIN_PLATFORM_TITLE' }
       },
+      {
+        path: 'apps/:moduleKey',
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/apps/module-screen-host.component').then(m => m.ModuleScreenHostComponent)
+          },
+          {
+            path: '**',
+            loadComponent: () => import('./features/apps/module-screen-host.component').then(m => m.ModuleScreenHostComponent)
+          }
+        ]
+      },
+      // Bookmark compatibility for the retired plugin lifecycle screens.
+      { path: 'plugins', redirectTo: 'modules' },
+      { path: 'plugin-credentials', redirectTo: 'modules' },
+      { path: 'tenant-private-plugins', redirectTo: 'modules' },
       {
         path: 'notification-settings',
         loadComponent: () =>
           import('./features/platform/notification-settings/platform-notification-settings.component').then(
             (m) => m.PlatformNotificationSettingsComponent
           )
-      },
-      {
-        path: 'plugin-credentials',
-        children: listState(
-          () => import('./features/settings/plugins/plugin-credentials.component').then(m => m.PluginCredentialsComponent),
-          { scope: PluginCredentialScope.PLATFORM }
-        )
-      },
-      {
-        path: 'tenant-private-plugins',
-        children: listState(() => import('./features/platform/plugins/platform-tenant-private-plugins.component').then(m => m.PlatformTenantPrivatePluginsComponent))
       },
       {
         path: 'users',
@@ -231,6 +242,12 @@ export const routes: Routes = [
       { path: 'members', pathMatch: 'full', redirectTo: 'apps/org-structure' },
       { path: 'branch-assignments', pathMatch: 'full', redirectTo: 'apps/org-structure' },
       {
+        path: 'modules',
+        canActivate: [permissionGuard('core:module:read')],
+        loadComponent: () => import('./features/settings/modules/module-admin.component').then(m => m.ModuleAdminComponent),
+        data: { titleKey: 'MODULE_ADMIN_TITLE' }
+      },
+      {
         path: 'sample-records',
         canActivate: [permissionGuard('core:sample-record:read')],
         children: listState(() => import('./features/settings/sample-records/sample-record-list.component').then(m => m.SampleRecordListComponent))
@@ -240,31 +257,21 @@ export const routes: Routes = [
         canActivate: [permissionGuard('core:tenant:settings-manage')],
         loadComponent: () => import('./features/settings/system/system-settings.component').then(m => m.SystemSettingsComponent)
       },
+      // Bookmark compatibility for the retired plugin lifecycle screens.
+      { path: 'plugins', redirectTo: 'modules' },
+      { path: 'plugin-credentials', redirectTo: 'modules' },
       {
-        path: 'plugins',
-        canActivate: [permissionGuard('core:plugin:read')],
-        children: listState(() => import('./features/settings/plugins/plugin-marketplace.component').then(m => m.PluginMarketplaceComponent))
-      },
-      {
-        path: 'apps/:pluginKey',
+        path: 'apps/:moduleKey',
         children: [
           {
             path: '',
-            loadComponent: () => import('./features/apps/plugin-screen-host.component').then(m => m.PluginScreenHostComponent)
+            loadComponent: () => import('./features/apps/module-screen-host.component').then(m => m.ModuleScreenHostComponent)
           },
           {
             path: '**',
-            loadComponent: () => import('./features/apps/plugin-screen-host.component').then(m => m.PluginScreenHostComponent)
+            loadComponent: () => import('./features/apps/module-screen-host.component').then(m => m.ModuleScreenHostComponent)
           }
         ]
-      },
-      {
-        path: 'plugin-credentials',
-        canActivate: [permissionGuard('core:plugin:credential:manage')],
-        children: listState(
-          () => import('./features/settings/plugins/plugin-credentials.component').then(m => m.PluginCredentialsComponent),
-          { scope: PluginCredentialScope.TENANT }
-        )
       }
     ]
   },

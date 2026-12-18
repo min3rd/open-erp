@@ -3,6 +3,7 @@
   [isOpen]="isOpen()"
   [title]="'PLATFORM_TENANT_QUOTA_TITLE' | translate"
   [subtitle]="tenant()?.name || ''"
+  [shiftLeft]="true"
   width="w-[460px] max-w-[100vw]"
   (close)="onClose()"
 >
@@ -53,22 +54,7 @@
         />
       </div>
 
-      <div class="rounded-container border border-default p-2 space-y-2">
-        <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">
-          {{ 'PLATFORM_TENANT_QUOTA_ALLOWED_PLUGINS' | translate }}
-        </div>
-        <app-plugin-switch-list
-          [items]="catalog()"
-          [plugins]="plugins()"
-          [disabled]="saving()"
-          (toggled)="onPluginToggled($event)"
-        />
-        @if (catalogFallback()) {
-          <div class="text-[10px] text-amber-600 dark:text-amber-400">
-            {{ 'PLATFORM_TENANT_QUOTA_PLUGIN_FALLBACK' | translate }}
-          </div>
-        }
-      </div>
+      <app-module-switch-list [tenantId]="current.tenant_id" />
 
       @if (warningText()) {
         <div class="rounded-container border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">

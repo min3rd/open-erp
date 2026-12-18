@@ -2,18 +2,18 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
-  PluginContributionOutletComponent,
-  PluginHostContribution,
-  PluginHostService,
-  PluginSlotComponent,
+  ModuleContributionOutletComponent,
+  ModuleHostContribution,
+  ModuleHostService,
+  ModuleSlotComponent,
   TabItem,
   TabStripComponent,
   TranslatePipe,
 } from '@shared';
-import { PluginContextService } from '../../../core/services/plugin-context.service';
+import { ModuleContextService } from '../../../core/services/module-context.service';
 
 interface SystemTab extends TabItem {
-  contribution?: PluginHostContribution;
+  contribution?: ModuleHostContribution;
 }
 
 @Component({
@@ -24,16 +24,16 @@ interface SystemTab extends TabItem {
     RouterLink,
     TranslatePipe,
     TabStripComponent,
-    PluginSlotComponent,
-    PluginContributionOutletComponent,
+    ModuleSlotComponent,
+    ModuleContributionOutletComponent,
   ],
   templateUrl: './system-settings.component.html',
 })
 export class SystemSettingsComponent implements OnInit {
-  host = inject(PluginHostService);
+  host = inject(ModuleHostService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  pluginContext = inject(PluginContextService);
+  moduleContext = inject(ModuleContextService);
 
   readonly loading = signal(true);
   readonly activeTab = signal('general');
@@ -42,13 +42,13 @@ export class SystemSettingsComponent implements OnInit {
     { id: 'plugins', labelKey: 'SETTINGS_SYSTEM_TAB_PLUGINS' },
   ];
 
-  readonly pluginTabs = computed<SystemTab[]>(() => {
+  readonly moduleTabs = computed<SystemTab[]>(() => {
     const slot = this.host.slot('core.settings.system.tabs');
-    const platform = typeof window !== 'undefined' && window.innerWidth < 1024 ? 'mobile' : 'desktop';
+    const platform = typeof window !== 'undefined' && window.innerWidth < 768 ? 'mobile' : 'desktop';
     return (slot?.contributions ?? [])
       .filter((contribution) => (contribution.platforms ?? ['desktop']).includes(platform))
       .map((contribution) => ({
-        id: contribution.id || contribution.title_key,
+        id: contribution.contribution_id || contribution.id || contribution.title_key,
         labelKey: contribution.title_key,
         contribution,
       }));
@@ -56,10 +56,10 @@ export class SystemSettingsComponent implements OnInit {
 
   readonly tabs = computed<SystemTab[]>(() => [
     ...this.coreTabs.map((tab) => ({ ...tab })),
-    ...this.pluginTabs(),
+    ...this.moduleTabs(),
   ]);
 
-  readonly activeContribution = computed<PluginHostContribution | null>(() =>
+  readonly activeContribution = computed<ModuleHostContribution | null>(() =>
     this.tabs().find((tab) => tab.id === this.activeTab())?.contribution ?? null
   );
 
@@ -68,9 +68,13 @@ export class SystemSettingsComponent implements OnInit {
     return active?.labelKey ?? 'SETTINGS_SYSTEM_TAB_GENERAL';
   });
 
-  readonly hostContractVersion = computed(
-    () => this.host.slot('core.settings.system.tabs')?.host.contract_version ?? '1.0'
-  );
+  readonly hostContractVersion = computed(() => {
+    const host = this.host.slot('core.settings.system.tabs')?.host;
+    if (host && typeof host === 'object') {
+      return host.contract_version ?? '1.0';
+    }
+    return '1.0';
+  });
 
   async ngOnInit(): Promise<void> {
     await this.host.loadManifest();

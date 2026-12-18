@@ -5,23 +5,24 @@ import com.vn9melody.openerp.plugins.form.repository.FormRepository;
 import com.vn9melody.openerp.plugins.form.repository.TypedPage;
 
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
-import com.vn9melody.openerp.plugin.sdk.event.PluginEventPublisher;
+import com.vn9melody.openerp.plugin.sdk.event.ModuleEventPublisher;
+import com.vn9melody.openerp.plugin.sdk.port.EntityWritePort;
 import com.vn9melody.openerp.plugin.sdk.runtime.TenantContext;
-import com.vn9melody.openerp.plugins.form.api.FormEntityWriteMode;
 import com.vn9melody.openerp.plugins.form.api.FormErrorCode;
 import com.vn9melody.openerp.plugins.form.dto.FormResponseDto;
 import com.vn9melody.openerp.plugins.form.engine.FormDocumentValidator;
 import com.vn9melody.openerp.plugins.form.model.FormDefinition;
 import com.vn9melody.openerp.plugins.form.model.FormResponse;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
+import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 /**
@@ -29,20 +30,19 @@ import org.jboss.logging.Logger;
  * form version, optional entity write and an outbox event that triggers the
  * workflow plugin.
  *
- * <p>TASK-621 / DES-ARCH-S21-001 0.9 section 16: in {@code OUTBOX} mode the
- * response is committed first with {@code entity_write_status=PENDING}, then an
- * idempotent command is enqueued on the Core command plane. Strict two-phase
- * atomicity is a user-approved residual; {@code PROXY} keeps the previous
- * synchronous behaviour as the rollback path until
- * {@code entity-write-proxy-retired=true}.</p>
+ * <p>Sprint 22 / ADR-S22-002 §2.5.1 X5: the mapped entity write is applied
+ * directly in-process through {@link EntityWritePort} (same JVM, idempotent
+ * inbox per target module). There is no Core command plane / outbox retry
+ * path and no service-token requirement; {@code entity_write_status} is
+ * {@code OK}, {@code FAILED} or {@code SKIPPED}.</p>
  */
 @ApplicationScoped
 public class FormResponseService {
 
     public static final String EVENT_RESPONSE_SUBMITTED = "form.response.submitted";
+    public static final String ERROR_TARGET_DISABLED = "FORM_ENTITY_WRITE_TARGET_DISABLED";
 
     private static final Logger LOG = Logger.getLogger(FormResponseService.class);
-    private static final int STATUS_API_MAX_KEYS = 200;
 
     @Inject
     FormRepository repository;
@@ -51,19 +51,10 @@ public class FormResponseService {
     TenantContext context;
 
     @Inject
-    FormCrossPluginWriteClient entityWriteClient;
+    Instance<EntityWritePort> entityWritePorts;
 
     @Inject
-    PluginEventPublisher eventPublisher;
-
-    @ConfigProperty(name = "form.entity-write.mode", defaultValue = "OUTBOX")
-    String entityWriteMode;
-
-    @ConfigProperty(name = "form.entity-write.status-refresh.max-keys", defaultValue = "100")
-    int statusRefreshMaxKeys;
-
-    @ConfigProperty(name = "form.entity-write.enqueue-timeout-seconds", defaultValue = "300")
-    long enqueueTimeoutSeconds;
+    ModuleEventPublisher eventPublisher;
 
     public FormResponseDto submit(String formSlug, Map<String, Object> answers,
             String responderEmail, String idempotencyKey, String ipHash,
@@ -71,18 +62,12 @@ public class FormResponseService {
         FormDefinition form = loadBySlug(formSlug);
 
         // Idempotency wins over the accepting-window checks: a duplicate submit
-        // returns the stored response and retries a PENDING enqueue instead of
-        // creating a second response after the form closes.
+        // returns the stored response instead of creating a second one after
+        // the form closes.
         var existing = query(FormOperation.FORM_RESPONSE_BY_KEY,
                 Map.of("idempotency_key", idempotencyKey)).rows();
         if (!existing.isEmpty()) {
-            FormResponse stored = refreshPending(List.of(FormResponse.from(existing.get(0)))).get(0);
-            if (mode().outbox() && "PENDING".equals(stored.entityWriteStatus())) {
-                Map<String, Object> retryAnswers = stored.answers() == null
-                        ? answers : stored.answers();
-                stored = retryEnqueue(form, retryAnswers, stored);
-            }
-            return FormResponseDto.from(stored);
+            return FormResponseDto.from(FormResponse.from(existing.get(0)));
         }
 
         requireAccepting(form);
@@ -94,23 +79,16 @@ public class FormResponseService {
         MappingPlan plan = planMapping(form, answers);
         String entityWriteStatus = "SKIPPED";
         String entityWriteError = null;
-        boolean enqueueAfterInsert = false;
+        String entityWriteEventId = null;
         if (plan.hasMapping()) {
             if (plan.failure()) {
                 entityWriteStatus = "FAILED";
                 entityWriteError = plan.failureCode();
-            } else if (!mode().outbox()) {
-                var writeResult = proxyWrite(plan, idempotencyKey);
-                entityWriteStatus = writeResult.getKey();
-                entityWriteError = writeResult.getValue();
-            } else if (context.serviceToken() == null || context.serviceToken().isBlank()) {
-                // No background path can mint a token; fail the local projection
-                // instead of silently leaving an un-enqueueable PENDING row.
-                entityWriteStatus = "FAILED";
-                entityWriteError = "UNAUTHORIZED";
             } else {
-                entityWriteStatus = "PENDING";
-                enqueueAfterInsert = true;
+                DirectWriteResult direct = directWrite(plan, idempotencyKey);
+                entityWriteStatus = direct.status();
+                entityWriteError = direct.errorCode();
+                entityWriteEventId = direct.eventId();
             }
         }
 
@@ -122,17 +100,11 @@ public class FormResponseService {
         params.put("submitted_by_user_id", authenticatedUserId);
         params.put("entity_write_status", entityWriteStatus);
         params.put("entity_write_error", entityWriteError);
+        params.put("entity_write_event_id", entityWriteEventId);
         params.put("ip_hash", ipHash);
         params.put("idempotency_key", idempotencyKey);
         var result = write(FormOperation.FORM_RESPONSE_INSERT, params);
         FormResponse response = FormResponse.from(result.first());
-
-        if (enqueueAfterInsert) {
-            FormCrossPluginWriteClient.EnqueueResult enqueue = entityWriteClient.enqueue(
-                    plan.targetPlugin(), plan.targetEntity(), plan.record(),
-                    "form:" + response.id());
-            response = applyEnqueueResult(response, enqueue);
-        }
 
         eventPublisher.publish(EVENT_RESPONSE_SUBMITTED, "FormResponse",
                 response.id().toString(),
@@ -153,16 +125,13 @@ public class FormResponseService {
             throw new ApiException(404, FormErrorCode.FORM_NOT_FOUND,
                     "Response was not found");
         }
-        FormResponse response = refreshPending(List.of(FormResponse.from(rows.get(0)))).get(0);
-        return FormResponseDto.from(response);
+        return FormResponseDto.from(FormResponse.from(rows.get(0)));
     }
 
     public List<FormResponseDto> list(UUID formId) {
-        List<FormResponse> responses = query(FormOperation.FORM_RESPONSE_LIST,
+        return query(FormOperation.FORM_RESPONSE_LIST,
                 Map.of("form_id", formId)).rows().stream()
                 .map(FormResponse::from)
-                .toList();
-        return refreshPending(responses).stream()
                 .map(FormResponseDto::from)
                 .toList();
     }
@@ -309,10 +278,6 @@ public class FormResponseService {
         }
     }
 
-    private FormEntityWriteMode mode() {
-        return FormEntityWriteMode.from(entityWriteMode);
-    }
-
     /**
      * Mapping shape: {ref: {target_plugin, target_entity, target_field}}. All
      * mapped fields target ONE plugin+entity per form (v1): the first entry
@@ -351,148 +316,53 @@ public class FormResponseService {
         return MappingPlan.ready(targetPlugin, targetEntity, record);
     }
 
-    /** PROXY rollback path: synchronous typed gRPC command before the local insert. */
-    private Map.Entry<String, String> proxyWrite(MappingPlan plan, String idempotencyKey) {
-        var result = entityWriteClient.write(plan.targetPlugin(), plan.targetEntity(),
-                plan.record(), "form:" + idempotencyKey + ":" + plan.targetEntity());
-        return result.ok()
-                ? new java.util.AbstractMap.SimpleImmutableEntry<>("OK", null)
-                : new java.util.AbstractMap.SimpleImmutableEntry<>("FAILED",
-                        result.error() == null ? "WRITE_FAILED" : result.error());
-    }
-
-    private FormResponse retryEnqueue(FormDefinition form, Map<String, Object> answers,
-                                      FormResponse stored) {
-        MappingPlan plan = planMapping(form, answers);
-        if (!plan.usable()) {
-            return stored;
-        }
-        FormCrossPluginWriteClient.EnqueueResult enqueue = entityWriteClient.enqueue(
-                plan.targetPlugin(), plan.targetEntity(), plan.record(),
-                "form:" + stored.id());
-        return applyEnqueueResult(stored, enqueue);
-    }
-
-    private FormResponse applyEnqueueResult(FormResponse response,
-                                            FormCrossPluginWriteClient.EnqueueResult enqueue) {
-        if (enqueue.accepted()) {
-            UUID eventId = parseUuid(enqueue.eventId());
-            return persistEntityWrite(response, "PENDING", null, eventId);
-        }
-        if (enqueue.retryable()) {
-            // Keep PENDING: a later read/submit retries the same idempotent key.
-            return response;
-        }
-        String error = enqueue.errorCode() == null
-                ? "CROSS_PLUGIN_WRITE_ENQUEUE_FAILED" : enqueue.errorCode();
-        return persistEntityWrite(response, "FAILED", error, null);
-    }
-
-    /** Conditional update on PENDING; a duplicate ack never overwrites a terminal row. */
-    private FormResponse persistEntityWrite(FormResponse response, String status,
-                                            String error, UUID eventId) {
-        try {
-            Map<String, Object> params = new HashMap<>();
-            params.put("response_id", response.id());
-            params.put("expected_status", "PENDING");
-            params.put("entity_write_status", status);
-            params.put("entity_write_error", error);
-            params.put("entity_write_event_id", eventId);
-            write(FormOperation.FORM_RESPONSE_ENTITY_WRITE_UPDATE, params);
-            return response.withEntityWrite(status, error, eventId);
-        } catch (RuntimeException e) {
-            // The Core status remains the source of truth; the next read performs
-            // another conditional update. Never fail the response request itself.
-            LOG.warnf("Form entity write projection update failed response_id=%s target_status=%s",
-                    response.id(), status);
-            return response;
-        }
+    private record DirectWriteResult(String status, String errorCode, String eventId) {
     }
 
     /**
-     * Read-repair local PENDING rows from the Core status API in bounded chunks.
-     * Transport/5xx leaves rows PENDING; NOT_FOUND only fails after the enqueue
-     * timeout. The form never downgrades OK or re-opens FAILED.
+     * Synchronous in-process write through the target module's
+     * {@link EntityWritePort} (ADR-S22-002 §2.5.1 X5). Never throws: mapping
+     * failures are projected into {@code entity_write_status=FAILED} with the
+     * standard error code; a disabled/unavailable target module maps to
+     * {@code FORM_ENTITY_WRITE_TARGET_DISABLED} / {@code MODULE_DISABLED_FOR_TENANT}.
      */
-    private List<FormResponse> refreshPending(List<FormResponse> responses) {
-        List<FormResponse> pending = responses.stream()
-                .filter(row -> "PENDING".equals(row.entityWriteStatus()) && row.id() != null)
-                .toList();
-        if (pending.isEmpty()) {
-            return responses;
+    private DirectWriteResult directWrite(MappingPlan plan, String idempotencyKey) {
+        EntityWritePort port = portFor(plan.targetPlugin());
+        if (port == null) {
+            return new DirectWriteResult("FAILED", ERROR_TARGET_DISABLED, null);
         }
-        int chunkSize = statusRefreshMaxKeys <= 0
-                ? 100 : Math.min(statusRefreshMaxKeys, STATUS_API_MAX_KEYS);
-        Map<UUID, FormResponse> updated = new HashMap<>();
-        for (int start = 0; start < pending.size(); start += chunkSize) {
-            List<FormResponse> slice = pending.subList(start,
-                    Math.min(pending.size(), start + chunkSize));
-            List<String> keys = slice.stream()
-                    .map(row -> "form:" + row.id())
-                    .toList();
-            FormCrossPluginWriteClient.StatusResult status = entityWriteClient.status(keys);
-            if (!status.available()) {
-                continue;
-            }
-            for (FormResponse row : slice) {
-                FormCrossPluginWriteClient.StatusItem item = status.items().get("form:" + row.id());
-                FormResponse next = applyStatus(row, item);
-                if (next != row) {
-                    updated.put(row.id(), next);
-                }
-            }
-        }
-        if (updated.isEmpty()) {
-            return responses;
-        }
-        return responses.stream()
-                .map(row -> updated.getOrDefault(row.id(), row))
-                .toList();
-    }
-
-    private FormResponse applyStatus(FormResponse row, FormCrossPluginWriteClient.StatusItem item) {
-        if (item == null || item.status() == null) {
-            return row;
-        }
-        switch (item.status()) {
-            case "APPLIED" -> {
-                return persistEntityWrite(row, "OK", null, row.entityWriteEventId());
-            }
-            case "FAILED" -> {
-                String error = item.errorCode() == null
-                        ? "CROSS_PLUGIN_WRITE_FAILED" : item.errorCode();
-                return persistEntityWrite(row, "FAILED", error, row.entityWriteEventId());
-            }
-            case "NOT_FOUND" -> {
-                if (isPastEnqueueTimeout(row)) {
-                    return persistEntityWrite(row, "FAILED",
-                            "CROSS_PLUGIN_WRITE_NOT_ENQUEUED", null);
-                }
-                return row;
-            }
-            default -> {
-                return row;
-            }
-        }
-    }
-
-    private boolean isPastEnqueueTimeout(FormResponse row) {
-        if (row.submittedAt() == null) {
-            return false;
-        }
-        return row.submittedAt().plusSeconds(Math.max(1, enqueueTimeoutSeconds))
-                .isBefore(OffsetDateTime.now());
-    }
-
-    private static UUID parseUuid(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
+        String key = "form:" + idempotencyKey + ":" + plan.targetEntity();
+        UUID eventId = UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8));
         try {
-            return UUID.fromString(value);
-        } catch (IllegalArgumentException e) {
+            EntityWritePort.Outcome outcome = port.apply("form", plan.targetEntity(), eventId, key,
+                    plan.record());
+            if (outcome == null) {
+                return new DirectWriteResult("FAILED", ERROR_TARGET_DISABLED, null);
+            }
+            return new DirectWriteResult("OK", null, eventId.toString());
+        } catch (ApiException e) {
+            return new DirectWriteResult("FAILED", e.getCode(), null);
+        } catch (RuntimeException e) {
+            LOG.warnf("In-process entity write failed target=%s.%s: %s",
+                    plan.targetPlugin(), plan.targetEntity(), e.getMessage());
+            return new DirectWriteResult("FAILED", "FORM_ENTITY_WRITE_FAILED", null);
+        }
+    }
+
+    private EntityWritePort portFor(String moduleKey) {
+        if (entityWritePorts == null || entityWritePorts.isUnsatisfied() || moduleKey == null) {
             return null;
         }
+        for (EntityWritePort port : entityWritePorts) {
+            try {
+                if (moduleKey.equals(port.moduleKey())) {
+                    return port;
+                }
+            } catch (RuntimeException ignored) {
+                // Port not resolvable in this context.
+            }
+        }
+        return null;
     }
 
     @SuppressWarnings("unchecked")
@@ -534,11 +404,6 @@ public class FormResponseService {
 
         boolean failure() {
             return failureCode != null;
-        }
-
-        boolean usable() {
-            return hasMapping && !failure() && targetPlugin != null
-                    && targetEntity != null && record != null && !record.isEmpty();
         }
     }
 }

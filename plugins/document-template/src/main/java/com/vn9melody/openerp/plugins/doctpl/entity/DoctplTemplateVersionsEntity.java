@@ -17,9 +17,8 @@ import java.util.UUID;
 @Table(name = "plg_doctpl_template_versions")
 @RegisterEntity(
     entityName = "DoctplTemplateVersions",
-    pluginId = "document-template",
+    moduleKey = "document-template",
     table = "plg_doctpl_template_versions",
-    schemaPattern = "^tenant_[0-9a-f]{8}_document-template$",
     repositorySignature = "com.vn9melody.openerp.plugins.doctpl.repository.DoctplTemplateVersionsRepository",
     fields = {"id", "tenantId", "templateId", "versionNumber", "versionStatus", "sourceFormat", "sourceStorageKey", "sourceSha256", "linkedOfficeDocId", "linkedOfficeDocVersion", "visualLayout", "paperConfig", "signatureConfig", "watermarkPolicy", "emailTemplateConfig", "mergeFieldsUsed", "validationErrors", "blockEditableExportOnDraft", "trackReprintCopy", "enableQrVerification", "changeNote", "isLockedImmutable", "isSystemReadonly", "createdBy", "approvedBy", "publishedAt", "createdAt", "updatedAt"},
     publicFields = {"id", "tenantId", "templateId", "versionNumber", "versionStatus", "sourceFormat"}

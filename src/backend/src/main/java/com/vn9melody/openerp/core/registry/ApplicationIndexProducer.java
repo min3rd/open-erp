@@ -9,11 +9,16 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
+import org.jboss.jandex.CompositeIndex;
 import org.jboss.jandex.Index;
 import org.jboss.jandex.IndexReader;
 import org.jboss.jandex.IndexView;
@@ -37,30 +42,85 @@ public class ApplicationIndexProducer {
     @Singleton
     public IndexView applicationIndex() {
         ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        List<IndexView> indexes = new ArrayList<>();
 
         URL location = locateApplicationClasses(classLoader);
         if (location == null) {
             LOG.warn("Entity Registry: unable to locate application classes, Jandex index will be empty");
-            return new Indexer().complete();
-        }
-
-        try {
-            Index packaged = readPackagedIndex(location);
-            if (packaged != null) {
-                LOG.debugf("Entity Registry: Jandex index loaded from %s", JANDEX_INDEX_RESOURCE);
-                return packaged;
+        } else {
+            try {
+                Index packaged = readPackagedIndex(location);
+                if (packaged != null) {
+                    LOG.debugf("Entity Registry: Jandex index loaded from %s", JANDEX_INDEX_RESOURCE);
+                    indexes.add(packaged);
+                } else {
+                    Indexer indexer = new Indexer();
+                    indexLocation(location, indexer);
+                    Index index = indexer.complete();
+                    LOG.debugf("Entity Registry: Jandex index built from %s (%d classes)",
+                        location, index.getKnownClasses().size());
+                    indexes.add(index);
+                }
+            } catch (Exception e) {
+                LOG.errorf(e, "Entity Registry: failed to build Jandex index from %s", location);
             }
+        }
 
-            Indexer indexer = new Indexer();
-            indexLocation(location, indexer);
-            Index index = indexer.complete();
-            LOG.debugf("Entity Registry: Jandex index built from %s (%d classes)",
-                location, index.getKnownClasses().size());
-            return index;
-        } catch (Exception e) {
-            LOG.errorf(e, "Entity Registry: failed to build Jandex index from %s", location);
+        appendDependencyIndexes(classLoader, location, indexes);
+        if (indexes.isEmpty()) {
             return new Indexer().complete();
         }
+        if (indexes.size() == 1) {
+            return indexes.get(0);
+        }
+        LOG.debugf("Entity Registry: combined %d Jandex indexes", indexes.size());
+        return CompositeIndex.create(indexes);
+    }
+
+    /**
+     * Sprint 22 / ADR-S22-003: module libraries ship {@code META-INF/jandex.idx}
+     * inside their {@code -lib} jars. Combine every dependency index with the
+     * application index so {@code @RegisterEntity} annotations from all 10
+     * modules are discovered by the Entity Registry.
+     */
+    private void appendDependencyIndexes(ClassLoader classLoader, URL applicationLocation,
+                                         List<IndexView> indexes) {
+        if (classLoader == null) {
+            return;
+        }
+        try {
+            Enumeration<URL> resources = classLoader.getResources(JANDEX_INDEX_RESOURCE);
+            Set<String> seen = new HashSet<>();
+            int added = 0;
+            while (resources.hasMoreElements()) {
+                URL url = resources.nextElement();
+                String external = url.toExternalForm();
+                if (!seen.add(external) || isApplicationIndex(url, applicationLocation)) {
+                    continue;
+                }
+                try (InputStream in = url.openStream()) {
+                    indexes.add(new IndexReader(in).read());
+                    added++;
+                } catch (Exception e) {
+                    LOG.debugf("Entity Registry: skipping dependency index %s (%s)", external, e.getMessage());
+                }
+            }
+            LOG.debugf("Entity Registry: loaded %d dependency Jandex index(es)", added);
+        } catch (IOException e) {
+            LOG.debugf("Entity Registry: cannot enumerate dependency Jandex indexes: %s", e.getMessage());
+        }
+    }
+
+    private boolean isApplicationIndex(URL resource, URL applicationLocation) {
+        if (applicationLocation == null) {
+            return false;
+        }
+        String location = applicationLocation.toExternalForm();
+        String candidate = resource.toExternalForm();
+        if (location.endsWith("/")) {
+            return candidate.startsWith(location);
+        }
+        return candidate.equals(location) || candidate.startsWith(location + "!/");
     }
 
     private Index readPackagedIndex(URL location) {

@@ -15,9 +15,8 @@ import java.util.UUID;
 @Table(name = "plg_office_documents")
 @RegisterEntity(
     entityName = "OfficeDocuments",
-    pluginId = "office-webapp",
+    moduleKey = "office-webapp",
     table = "plg_office_documents",
-    schemaPattern = "^tenant_[0-9a-f]{8}_office-webapp$",
     repositorySignature = "com.vn9melody.openerp.plugins.office.repository.OfficeDocumentsRepository",
     fields = {"id", "tenantId", "title", "originalFilename", "fileExtension", "docType", "mimeType", "sizeBytes", "storageKey", "checksumSha256", "currentVersion", "status", "createdBy", "updatedBy", "createdAt", "updatedAt", "deletedAt"},
     publicFields = {"id", "tenantId", "title", "originalFilename", "fileExtension", "docType"}
