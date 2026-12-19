@@ -1,0 +1,139 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="inventory-location-drawer-panel"
+  [title]="titleKey() | translate"
+  width="w-screen max-w-lg"
+  [zIndex]="55"
+  (close)="close.emit()"
+>
+  <div class="space-y-1.5 p-2">
+    <app-inventory-toast-stack inlinePrefix="inventory-location" />
+    <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+      <div>
+        <app-sharp-input
+          inputId="inventory-location-input-code"
+          type="text"
+          [label]="'inventory.col.code' | translate"
+          [placeholder]="'inventory.col.code' | translate"
+          [value]="code()"
+          [required]="true"
+          (valueChange)="code.set($event)"
+        />
+        <app-inventory-field-error
+          errorId="inventory-location-input-code-error"
+          [message]="fieldError('code')"
+          field="code"
+        />
+      </div>
+      <div>
+        <app-sharp-input
+          inputId="inventory-location-input-name"
+          type="text"
+          [label]="'inventory.col.name' | translate"
+          [placeholder]="'inventory.col.name' | translate"
+          [value]="name()"
+          [required]="kind() !== 'bin'"
+          (valueChange)="name.set($event)"
+        />
+        <app-inventory-field-error
+          errorId="inventory-location-input-name-error"
+          [message]="fieldError('name')"
+          field="name"
+        />
+      </div>
+      @if (kind() !== 'bin') {
+        <div>
+          <app-sharp-input
+            inputId="inventory-location-input-sort-order"
+            type="number"
+            [label]="'inventory.location.field.sort_order' | translate"
+            [value]="sortOrder()"
+            (valueChange)="sortOrder.set($event)"
+          />
+          <app-inventory-field-error
+            errorId="inventory-location-input-sort-order-error"
+            [message]="fieldError('sort_order')"
+            field="sort_order"
+          />
+        </div>
+      }
+      @if (kind() === 'rack') {
+        <div>
+          <app-sharp-select
+            inputId="inventory-location-input-zone"
+            [label]="'inventory.col.zone' | translate"
+            [options]="zoneOptions()"
+            [value]="zoneId()"
+            [disabled]="true"
+            (valueChange)="zone.set($event)"
+          />
+          <app-inventory-field-error
+            errorId="inventory-location-input-zone-error"
+            [message]="fieldError('zone_id')"
+            field="zone_id"
+          />
+        </div>
+      }
+      @if (kind() === 'bin') {
+        <div>
+          <app-sharp-select
+            inputId="inventory-location-input-zone"
+            [label]="'inventory.col.zone' | translate"
+            [options]="zoneOptions()"
+            [value]="zone()"
+            [disabled]="!!zoneId()"
+            (valueChange)="zone.set($event)"
+          />
+          <app-inventory-field-error
+            errorId="inventory-location-input-zone-error"
+            [message]="fieldError('zone_id')"
+            field="zone_id"
+          />
+        </div>
+        <div>
+          <app-sharp-select
+            inputId="inventory-location-input-rack"
+            [label]="'inventory.col.rack' | translate"
+            [options]="rackOptions()"
+            [value]="rack()"
+            [disabled]="!!rackId()"
+            (valueChange)="rack.set($event)"
+          />
+          <app-inventory-field-error
+            errorId="inventory-location-input-rack-error"
+            [message]="fieldError('rack_id')"
+            field="rack_id"
+          />
+        </div>
+      }
+    </div>
+    @if (errorText()) {
+      <p id="inventory-location-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">
+        {{ errorText() }}
+      </p>
+    }
+  </div>
+
+  <div drawer-footer class="flex items-center gap-2">
+    <app-sharp-button
+      buttonId="inventory-location-save"
+      size="sm"
+      shape="sharp"
+      variant="primary"
+      [disabled]="busy()"
+      (clicked)="submit()"
+    >
+      {{ 'PLUGIN_ACTION_SAVE' | translate }}
+    </app-sharp-button>
+    <app-sharp-button
+      buttonId="inventory-location-cancel"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      [disabled]="busy()"
+      (clicked)="close.emit()"
+    >
+      {{ 'COMMON_CANCEL' | translate }}
+    </app-sharp-button>
+  </div>
+</app-drawer>

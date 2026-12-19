@@ -1,12 +1,12 @@
-# [TP-S13-001] Kế hoạch kiểm thử `plugins/inventory` — Sprint 13 (REWORK 2, 2026-12-16)
+# [TP-S13-001] Kế hoạch kiểm thử `plugins/inventory` — Sprint 13 (Rework 4, 2026-12-18; bản 4.2 retest FIX2, giữ lịch sử Rework 2 1.0–3.1)
 
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / sprint | TP-S13-001 / Test Plan (Bước 08) / Sprint 13 — `sprint_13_plugin_inventory` |
-| Trạng thái / phiên bản / cập nhật | Reviewed (Self-reviewed) / **3.1** / 2026-12-16 (+07) — chỉ chuẩn bị script/dataset cho TR 4.1, **không chạy QA full-flow, không ký TR** |
-| Owner / reviewer | `sdlc-qa` / PM (`REV-S13-003`, nhận kết quả) |
-| Đầu vào | [00_READING_GUIDE.md](../00_READING_GUIDE.md) §8/§8.1 (rework 2) · [CONF-S13-001](../04_confirmation/01_CONF-S13-001_sprint_13_scope_and_ac.md) 1.0 (`AC-01`..`AC-23`, **không đổi**) · [DES-API-S13-001](../06_designs/api/01_DES-API-S13-001_inventory_api.md) **0.4** (giữ nguyên contract) · [DES-UI-S13-001](../06_designs/ui/01_DES-UI-S13-001_inventory_ui.md) **0.5** §11–§12 · [TRACE-S13-001](../06_designs/01_TRACE-S13-001_ac_traceability.md) 0.1 · [TASK-665](../07_items/TASK-665_inventory_rework2_full_flow_qa_comparison.md) · BUG-365..372 · REFACTOR-13 · [TR-S13-001](./01_TR-S13-001_inventory_acceptance.md) 3.1 (chỉ đối chiếu lịch sử) |
-| Đọc trước / đọc tiếp | Dev handoff (BUG-373..377) / **TR-S13-001 4.0 → 4.1** (một TR canonical duy nhất, cập nhật tại chỗ ở gói QA riêng; bản 3.1 này **không sửa TR**) |
+| Trạng thái / phiên bản / cập nhật | Reviewed (Self-reviewed) / **4.2** / 2026-12-19 — bổ sung kế hoạch **retest FIX2** (2 bug mới `BUG-744` High + `BUG-745` Medium, regression toàn bộ 20 AC P0 không kế thừa Pass 6.0 + 4 P1 Not Run khung, kiểm nhanh 13 bug FIX1 `BUG-731..743`, Dual-Mode, evidence mới `rework4-2026-12-18/retest2/`); QA đã thực thi, kết quả thật tại TR-S13-001 7.0 §15; giữ lịch sử 4.0–4.1. |
+| Owner / reviewer | `sdlc-qa` / PM (`REV-S13-005` / `TASK-771` cho Rework 4; `REV-S13-003` lịch sử Rework 2) |
+| Đầu vào | Lịch sử Rework 2: [00_READING_GUIDE.md](../00_READING_GUIDE.md) §8/§8.1 · [CONF-S13-001](../04_confirmation/01_CONF-S13-001_sprint_13_scope_and_ac.md) 1.0 (`AC-01`..`AC-23`) · [DES-API-S13-001](../06_designs/api/01_DES-API-S13-001_inventory_api.md) **0.4** · [DES-UI-S13-001](../06_designs/ui/01_DES-UI-S13-001_inventory_ui.md) **0.5** §11–§12 · [TRACE-S13-001](../06_designs/01_TRACE-S13-001_ac_traceability.md) 0.1 · [TASK-665](../07_items/TASK-665_inventory_rework2_full_flow_qa_comparison.md) · BUG-365..372 · REFACTOR-13 · [TR-S13-001](./01_TR-S13-001_inventory_acceptance.md) 3.1 (đối chiếu lịch sử). **Rework 4 (hiện hành):** [00_READING_GUIDE.md](../00_READING_GUIDE.md) **1.9** §10.9 · [CONF-S13-004](../04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) **0.1** (24 AC: 20 P0 + 4 P1) · [ANL-S13-006](../02_analysis/06_ANL-S13-006_cross_role_journeys_ux_and_gap.md) 0.1 · [SOL-S13-002](../05_solutions/06_SOL-S13-002_inventory_rework4_solution.md) 0.2 · [ADR-S13-005](../05_solutions/07_ADR-S13-005_permission_matrix_landing_and_read_access.md) 0.2 · [ADR-S13-006](../05_solutions/08_ADR-S13-006_transfer_read_contract_idempotency_and_audit.md) 0.2 · [ADR-S13-007](../05_solutions/09_ADR-S13-007_policy_store_and_no_schema_migration.md) 0.2 · [DES-ARCH-S13-002](../06_designs/architecture/02_DES-ARCH-S13-002_inventory_rework4_architecture.md) 0.2 · [DES-API-S13-003](../06_designs/api/03_DES-API-S13-003_inventory_rework4_api_delta.md) 0.3 · [DES-DB-S13-003](../06_designs/db/03_DES-DB-S13-003_inventory_rework4_db_delta.md) 0.2 · [DES-UI-S13-002](../06_designs/ui/02_DES-UI-S13-002_inventory_rework4_ux_ui.md) 0.2 (§8 ID, §9 QA hooks) · [TRACE-S13-001](../06_designs/01_TRACE-S13-001_ac_traceability.md) 0.2 · [HANDOFF-S13-REWORK4-QA](../07_items/00_HANDOFF-S13-REWORK4-QA.md) 0.1 · [HANDOFF-S13-REWORK4-BE](../07_items/00_HANDOFF-S13-REWORK4-BE.md) 0.1 · [HANDOFF-S13-REWORK4-WEB](../07_items/00_HANDOFF-S13-REWORK4-WEB.md) 0.1 · [TASK-768](../07_items/TASK-768_dev_backend_rework4.md) · [TASK-769](../07_items/TASK-769_dev_web_ui_rework4.md) · [TR-S13-001](./01_TR-S13-001_inventory_acceptance.md) **5.0** (kết quả thật) |
+| Đọc trước / đọc tiếp | Dev handoff (BUG-373..377) · Rework 4: [HANDOFF-S13-REWORK4-QA](../07_items/00_HANDOFF-S13-REWORK4-QA.md) 0.1, [CONF-S13-004](../04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) 0.1, [DES-UI-S13-002](../06_designs/ui/02_DES-UI-S13-002_inventory_rework4_ux_ui.md) 0.2, [DES-API-S13-003](../06_designs/api/03_DES-API-S13-003_inventory_rework4_api_delta.md) 0.3 / **TR-S13-001 5.0 §12** (một TR canonical duy nhất, đã cập nhật kết quả thật; kế hoạch Rework 4 tại §10 dưới đây) |
 
 > Kế hoạch này mô tả **cách kiểm chứng rework 2**; kết quả thực sẽ nằm trong [TR-S13-001](./01_TR-S13-001_inventory_acceptance.md) 4.1 (cập nhật tại chỗ từ 4.0). DES-UI 0.5 **ghi đè** đánh giá PASS của TR 3.1 / REV-S13-002 1.0 về trải nghiệm (không đổi scope/AC/contract). Ảnh TR 3.1 là ảnh thật/đúng route nhưng **vô hiệu làm bằng chứng** (assert URL dùng `includes()` lỏng + bỏ qua badge gập dòng/khoảng trống). Không tự đánh Pass khi chưa chạy browser.
 >
@@ -156,7 +156,197 @@ Bản 3.1 **chỉ chuẩn bị script/dataset**; không chạy browser, không s
 - **Canonical TR:** mọi lần chạy/retest cập nhật duy nhất `01_TR-S13-001_inventory_acceptance.md` **tại chỗ**, tăng `4.0 → 4.1` ở gói QA riêng, giữ lịch sử (kể cả các lần Fail 4.0); ảnh/log nhúng trong TR. `inventory-rework2-build-tr.mjs` ghi vào **cùng file**, không tạo report thứ hai. Bản 3.1 này **không chạy QA, không ký TR**.
 - **Gate:** QA không tự ký Done/Approved thay PM/khách hàng; không đóng Sprint khi còn `Critical`/`High` mở. Verdict TR 4.0 do kết quả thật quyết, không điền sẵn Pass.
 
-## 10. Lịch sử phiên bản
+## 10. Kế hoạch kiểm thử Rework 4 (2026-12-18, bản 4.0 — đã thực thi, kết quả thật tại TR-S13-001 5.0 §12)
+
+> Bản 4.0 bổ sung kế hoạch kiểm thử **Rework 4** theo [CONF-S13-004](../04_confirmation/04_CONF-S13-004_inventory_rework4_scope_and_ac.md) 0.1 và work order [HANDOFF-S13-REWORK4-QA](../07_items/00_HANDOFF-S13-REWORK4-QA.md) 0.1; giữ nguyên toàn bộ nội dung Rework 2 (1.0–3.1) ở các §1–§9 làm lịch sử. Kế hoạch được QA thực thi thật ngày 2026-12-18; **mọi kết quả, actual/expected, số đo, ảnh nhúng, defect và verdict nằm tại [TR-S13-001 5.0 §12](./01_TR-S13-001_inventory_acceptance.md)** (một TR canonical duy nhất, giữ lịch sử 1.0–4.7) cùng evidence `08_testing/evidence/rework4-2026-12-18/`. Kế hoạch/QA không tự ký Done/Closed/Approved thay PM/khách hàng.
+
+### 10.1. Baseline, môi trường và thời điểm
+
+| Hạng mục | Giá trị thật (2026-12-18) |
+| :--- | :--- |
+| Git / baseline | branch `develop`, HEAD `4b4bdda62dd1d89e7f59faa368e457eb61962b5a` + working tree Rework 4 **chưa commit** (không commit/push); baseline tĩnh lúc 11:08Z: 162 status entries (109 untracked, 53 modified) |
+| Stack / container | 4 container healthy: `openerp-postgres-primary`, `openerp-redis`, `openerp-backend` :8088 (`/q/health/ready` 200), `openerp-web` :8080 (login 200); **không restart/reset** postgres/redis/volume |
+| Tenant QA | `qa-s22-demo` — `28482da4-16b0-4c2f-8f3f-f0f2cc9a8c78`, 10/10 module ACTIVE gồm `inventory` |
+| CSDL / migration | PostgreSQL thật + Redis thật; Flyway `V12.12.0` (79 migration, không file mới); DB `openerp` không reset; test backend dùng DB riêng `openerp_test_s13_r4` (tạo lại + migrate bằng Flyway) và Redis localhost:6379 index 1 |
+| Thời điểm thực thi | 2026-12-18: setup + static + backend test ~11:08Z; ops flows ~11:22–12:04Z; admin flows ~12:18–12:56Z; tổng hợp/TR ~12:57Z+ (giờ local +07) |
+| User/fixture | Admin fixture `qa-admin@example.com` (`TENANT_ADMIN`, user `46bc051d-e84f-48eb-892f-0db325f4de4c`) từ `.tmp/qa-s22-r3-creds.json`; 5 role/user QA tạo qua IAM REST + fixture-user pattern (xem §10.2). **Không** ghi password/token/hash vào docs/evidence/log. |
+| Browser / mode | Playwright `e2e/node_modules`: Desktop `1440×1000` + Mobile emulation `390×844` (isMobile + hasTouch); selector `#id` ổn định; 0 `console.error` do app (probe âm tính phân loại expected) |
+| Script / log | Script QA tại `.tmp/s13-qa-rework4-*.mjs` (không commit); log/JSON `.tmp/s13-qa-rework4-*.log/json`; evidence trong `08_testing/evidence/rework4-2026-12-18/` (220 PNG + 8 file dữ liệu) |
+
+### 10.2. Vai, phân quyền và ca phủ định
+
+| Vai | Role code (IAM) / role id | User id / email | Permission inventory được cấp (JWT decode) | Core perms |
+| :--- | :--- | :--- | :--- | :--- |
+| **V1 — Quản trị hệ thống** | `QA4_V1_SYSADMIN` / `b19fd58f-a68f-436b-994a-c98d35ff1df2` | `a4d00000-0000-4000-8000-000000000001` / `qa4-v1@example.com` | 7: `warehouse:read, sku:read, stock:read, voucher:read, audit:read, config:manage, period:manage` | 6: `core:module:read/manage, core:role:read/manage, core:user:read, core:permission:read` |
+| **V2 — Quản trị kho** | `QA4_V2_WAREHOUSE_ADMIN` / `e9bdecd7-2481-45d1-b42c-460ecb333990` | `a4d00000-0000-4000-8000-000000000002` / `qa4-v2@example.com` | 10: `warehouse:read/manage, sku:read/manage, stock:read, voucher:read, stocktake:manage, period:manage, audit:read, config:manage` | — |
+| **V3 — Quản lý vận hành kho** | `QA4_V3_OPS_MANAGER` / `913da242-9d1f-4b54-9c12-da97469f8499` | `a4d00000-0000-4000-8000-000000000003` / `qa4-v3@example.com` | 11: `warehouse:read, sku:read, stock:read, voucher:read/post/approve, stocktake:manage, period:manage, audit:read, reservation:manage, cost:view` | — |
+| **V4 — Nhân sự vận hành kho** | `QA4_V4_OPS_STAFF` / `8778eb70-431f-4117-85d4-c126dde1e7e4` | `a4d00000-0000-4000-8000-000000000004` / `qa4-v4@example.com` | 8: `warehouse:read, sku:read, stock:read, voucher:read/post/manage, stocktake:manage, reservation:manage` | — |
+| **Vai phủ định NEG** | `QA4_NEG_STOCK_WRITE` / `a4614860-488e-4a36-8766-a2921ca2fe61` | `a4d00000-0000-4000-8000-000000000005` / `qa4-neg@example.com` | 1 (legacy, không hiệu lực): `inventory:stock:write` | — |
+
+- **Cơ chế seed:** role qua `POST /api/v1/iam/roles`; permission qua `PUT /api/v1/iam/roles/{id}/permissions` (permission_ids lấy từ `GET /api/v1/iam/permissions`); user theo fixture-user pattern đã tài liệu hoá (clone admin hash vào `users/user_credentials/user_tenants` chỉ tenant QA) + gán role qua `POST /api/v1/iam/roles/{id}/users`; mật khẩu test riêng đặt qua `POST /api/v1/account/change-password` và chỉ lưu ở `.tmp` state local — **không** SQL vào `roles/role_permissions/user_roles/permissions`, không wildcard, không JWT giả; không ghi secret vào evidence/log.
+- **Kỳ vọng ma trận:** `GET /api/v1/inventory/workspace/overview` trả 200 cho V1–V4 với `permissions` = giao của JWT với 15 quyền hiệu lực; NEG chỉ có `inventory:stock:write` bị 403 `IAM_PERMISSION_DENIED_FUNCTIONAL`; mọi API thiếu quyền trả 403 và **không đổi dữ liệu**; `inventory:stock:write` (F-01 legacy) không mở quyền; F-02 (đọc config/period/reservation đòi `manage`) ghi rõ giới hạn.
+
+### 10.3. Seed/fixtures & dữ liệu kiểm thử
+
+| Nhóm | Dữ liệu thật (mã/id; không credential) | Nguồn tạo |
+| :--- | :--- | :--- |
+| Chi nhánh / kho nền | branch `47b1feed-53d6-4847-9643-6f1bf654d38a`; kho `QA4-W1` (`5adefac1-…`, bin_mode NONE, require_qc true, default bin DEFAULT), `QA4-W2` (`fdaf3ae7-…`, FULL_TREE, bin `QA4-B1`/`QA4-B2`), `QA4-W3` (`a202aa5a-…`, FULL_TREE); kho nền `QA-S22-WH` (SIMPLE) | Setup script qua API/UI thật |
+| Kho master (Rework 4) | `QA4-W4` (`eddd6089-…`, FULL_TREE, require_qc true) + zone `QA4-Z1` (`523901a7-…`), rack `QA4-R1` (`d5498132-…`), bin `QA4-B1` (`2441ced9-…`, default; freeze → unfreeze) | ADM-4 UI/API |
+| SKU / UoM | `QA4-SKU-NONE` (NONE, barcode 8930000000401, CAI + HOP×12), `QA4-SKU-LOT` (LOT_EXPIRY, …402), `QA4-SKU-SERIAL` (SERIAL, …403), `QA4-SKU-W4`/`QA4-SKU-W4B` (CAI + HOP×12) | Setup + ADM-5 |
+| Lô / QC | `QA4-LOT-01` (LOT_EXPIRY, hạn 30/06/2027, PASS), `QA4-LOT-02` (từ nhận R2), QC hold → BLOCKED rồi unhold → PASS | OPS-1/1c + ADM-5 |
+| Phiếu nhập/xuất/chuyển | `PN-882DCAC0` (R1 W1 LOT 10/NONE 5, partial 8/5 BACKORDER), `PN-C792B975` (R2 W2, no QC), `PX-9AF4FCBB` (I1 issue 4), `PX-F3A2A6D8` (I2 mobile issue 1), `PC-FEB6149C` (T1 transfer 3), `PC-38785F07` (T3 transfer 2), `PC-18E85434` (T2), `REV-E1A2A3E7` (đảo R2), `REV-…` (đảo I1 – defect BUG-736), `PN-ED82A4FE` (aux top-up) | OPS-1..5 UI/API |
+| Kiểm kê | `KK-E20623AF` (POSTED gain +2, lần đầu), `KK-4B9A12D2`/`KK-60437615` (REVIEWING SoD probe), `KK-A07E0C61` (COUNTING leftover), `KK-D635F7FD` (POSTED loss -2, canonical); voucher `STOCKTAKE_LOSS-989A212D` | OPS-4 UI/API |
+| Kỳ / policy / RBAC | kỳ `2026-11` & `2026-10` (đều UNLOCKED sau test), không còn kỳ ACTIVE; policy baseline (AVCO, allow_negative=false, require_qc=false, near_expiry=7, stale_transit=3) khôi phục; role tạm `QA4_RBAC_PROBE` tạo rồi xóa | ADM-2/6/7 |
+| Cleanup | Không reset/xóa DB/Redis; mọi thay đổi policy/kỳ/module/role tạm được khôi phục; dữ liệu nghiệp vụ giữ làm evidence | ADM finalize |
+
+### 10.4. Kịch bản Dual-Mode & bản đồ flow
+
+Mỗi flow chạy thật UI → API → PostgreSQL/Redis → UI; Desktop `1440×1000` + Mobile `390×844`; ảnh full-viewport lưu `evidence/rework4-2026-12-18/{ops,admin}/{desktop,mobile}/`; selector `#id`.
+
+| Flow Rework 4 | Nguồn OPS/ADM | Vai | AC trọng tâm | Mode |
+| :--- | :--- | :--- | :--- | :--- |
+| **R4-F01** Landing/task inbox + scan + quick actions + card→filtered URL + F5/Back/Forward | OPS-0a, OPS-0b, OPS-0c, ADM-1, ADM-3 | V4, V3, V1, V2 | AC-01, 02, 17, 18, 20 | Desktop + Mobile |
+| **R4-F02** RBAC 4 vai + module toggle + role/permission/user + negative | ADM-2, ADM-11, OPS-6 | V1, V2, V3, V4, NEG | AC-02, 03, 04 | Desktop + Mobile |
+| **R4-F03** Master kho/Zone/Rack/Bin + default + freeze/unfreeze | ADM-4 | V2 | AC-05, 06, 18 | Desktop + Mobile |
+| **R4-F04** SKU/UoM/barcode/lô/serial/QC hold | ADM-5 | V2 | AC-06, 18, 20 | Desktop + Mobile |
+| **R4-F05** Nhập kho/QC/partial/backorder | OPS-1, OPS-1b, OPS-1c | V4 | AC-07, 08, 09, 18, 17 | Desktop + Mobile |
+| **R4-F06** Xuất kho FEFO/FIFO + pick/post + lỗi khả dụng | OPS-2 | V4 | AC-07, 10, 18, 17 | Desktop + Mobile |
+| **R4-F07** Chuyển kho 2 bước + discrepancy + resolve SoD + validation | OPS-3, OPS-3b | V4, V3 | AC-07, 11, 04, 20 | Desktop + Mobile |
+| **R4-F08** Kiểm kê mù nhiều trang + review/approve threshold + SoD | OPS-4 | V4, V3 | AC-07, 12, 04, 20 | Desktop + Mobile |
+| **R4-F09** Đảo chứng từ + lý do + SoD + liên kết | OPS-5 | V3 | AC-13, 04, 18, 20 | Desktop + Mobile |
+| **R4-F10** Chính sách kho GET/PUT + validation + SoD costing + audit | ADM-6 | V2 | AC-16, 18 | Desktop + Mobile |
+| **R4-F11** Khóa/mở kỳ + overlap + posting block + checker SoD | ADM-7 | V2, V3, V1, V4 | AC-14, 04, 18 | Desktop + Mobile |
+| **R4-F12** Báo cáo XNT/Aging + CSV thật + lọc ngày + lỗi 413 | ADM-8 | V2 | AC-19, 18, 20 | Desktop + Mobile |
+| **R4-F13** Audit 3 tab/lineage + data-view/filter/sort/cột/context menu/drawer/URL + keyboard/Esc/i18n mobile | ADM-9, ADM-10, ADM-12 | V2, V1, V3, V4 | AC-17, 18, 20, 22 (P1 part) | Desktop + Mobile |
+
+### 10.5. Bảng AC ↔ flow ↔ dữ liệu ↔ evidence
+
+| AC | Mức | Flow Rework 4 | Dữ liệu / fixture chính | Evidence (thư mục/file) |
+| :--- | :---: | :--- | :--- | :--- |
+| AC-S13-004-01 | P0 | R4-F01 | tenant, 4 role, 15 card counts vs overview, scan SKU/lạ | `ops/{desktop,mobile}/ops-0a-*, ops-0b-*, ops-0c-*`, `admin/{desktop,mobile}/v1-home-*, v2-home-*`; `setup/qa-setup-summary.json`, `ops/qa-ops-results.json`, `admin/qa-admin-results.json` |
+| AC-S13-004-02 | P0 | R4-F02 | 5 role/permission matrix, NEG stock:write, deep-link forbidden | `setup/qa-permission-api-results.json`, `admin/*/rbac-*`, `ops/desktop/ops-6-*` |
+| AC-S13-004-03 | P0 | R4-F02 | module inventory toggle, role QA4_RBAC_PROBE, user NEG | `admin/desktop/rbac-admin-*`, `admin/desktop/rbac-visual-08-*`, `admin/mobile/rbac-visual-09-*` |
+| AC-S13-004-04 | P0 | R4-F07, F08, F09, F10, F11 | self-approve stocktake S2, reverse own voucher, unlock checker, costing FIFO | `ops/desktop/ops-4-sod-*`, `ops/desktop/ops-3-resolve-*`, `admin/desktop/period-0[6-9]-*`; backend test log |
+| AC-S13-004-05 | P0 | R4-F03 | QA4-W4, QA4-Z1, QA4-R1, QA4-B1, freeze/unfreeze | `admin/desktop/master-warehouse-*`, `admin/mobile/master-warehouse-12-*` |
+| AC-S13-004-06 | P0 | R4-F04 | QA4-SKU-W4B, CAI/HOP×12, QA4-LOT-01 hold/unhold | `admin/desktop/master-sku-*`, `admin/desktop/master-lot-*`, `admin/mobile/master-lot-*` |
+| AC-S13-004-07 | P0 | R4-F05, F06, F07, F08 | tạo phiếu nhập/xuất/chuyển/kiểm kê; validation rỗng | `ops/desktop/ops-1-create-*, ops-2-create-*, ops-3-create-*, ops-4-create-*`, `ops/mobile/ops-1b-*` |
+| AC-S13-004-08 | P0 | R4-F05 | R1 PN-882DCAC0 partial LOT 8/10 + NONE 5; R2 no-QC mobile | `ops/desktop/ops-1-receive-*, ops-1-confirm-*, ops-1-posted-*`, `ops/mobile/ops-1b-*, ops-1c-*` |
+| AC-S13-004-09 | P0 | R4-F05 | QC form R1 (pass/fail, sum guard, line NONE) | `ops/desktop/ops-1-qc-*, ops-1-posted-*` |
+| AC-S13-004-10 | P0 | R4-F06 | I1 issue LOT 4, strategy FEFO/FIFO URL, pick 100→422, pick 4→POSTED; I2 mobile | `ops/desktop/ops-2-*`, `ops/mobile/ops-2-*` |
+| AC-S13-004-11 | P0 | R4-F07 | T1 PC-FEB6149C, T3 PC-38785F07, discrepancy QA4-THIEU-*, V3 resolve | `ops/desktop/ops-3-*`, `ops/mobile/ops-3-*`, `ops/mobile/ops-3b-*` |
+| AC-S13-004-12 | P0 | R4-F08 | KK-D635F7FD blind FULL W2, lineSize=1 pageThrough 3 trang, threshold_check | `ops/desktop/ops-4-*`, `ops/mobile/ops-4-`; backend test log |
+| AC-S13-004-13 | P0 | R4-F09 | R2 reversal REV-E1A2A3E7; I1 reversal (defect); reason required | `ops/desktop/ops-5-receipt-*`, `ops/desktop/ops-5-issue-*`, `ops/mobile/ops-5-*`, `ops/desktop/ops-4-sod-*` |
+| AC-S13-004-14 | P0 | R4-F11 | kỳ 2026-10, overlap 409, reverse blocked 422, checker V1 unlock | `admin/desktop/period-*`, `admin/mobile/period-10-*` |
+| AC-S13-004-15 | P1 | — | reservation UI chưa làm | `Not Run` — khung P1 (`CONF-S13-004` §6.1) |
+| AC-S13-004-16 | P0 | R4-F10 | config baseline/9-4/save/audit; PUT costing FIFO 403 | `admin/desktop/policy-*`, `admin/mobile/policy-06-*` |
+| AC-S13-004-17 | P0 | R4-F13 (+F05/F06/F10) | warehouses/receipts/stock/reports/audit URL state; cột; context menu; drawer F5 | `admin/desktop/dataview-*`, `admin/mobile/dataview-*`, `admin/desktop/audit-*`, `ops/desktop/ops-1-audit-*`, `ops/mobile/ops-1-audit-*` |
+| AC-S13-004-18 | P0 | Tất cả form (F03–F13) | field errors/retention, confirm blocks, toast, Esc, aria | ảnh `*-validation*`, `*-error*`, `*-confirm*`, `responsive-*`, `rbac-visual-*`; results JSON |
+| AC-S13-004-19 | P0 | R4-F12 | XNT 6 dòng, export CSV 333B (desktop + mobile), aging bucket, date range | `admin/desktop/reports-*`, `admin/mobile/reports-*`, `admin/qa-admin-export-xnt*.csv` |
+| AC-S13-004-20 | P0 | Tất cả (Dual-Mode) | overflow/touch/console/aria/keyboard/safe-area | metrics trong `ops/qa-ops-results.json`, `admin/qa-admin-results.json`; toàn bộ ảnh desktop/mobile |
+| AC-S13-004-21 | P1 | — | notification/KPI phụ thuộc in-app-notification/scheduler | `Not Run` — khung P1 |
+| AC-S13-004-22 | P1 | — | workflow/ủy quyền/audit đầy đủ (phần audit detail P0 nằm ở AC-17) | `Not Run` — khung P1; ghi nhận audit view trong ADM-9/OPS-1 |
+| AC-S13-004-23 | P1 | — | báo cáo chất lượng dữ liệu/putaway/XLSX/camera/Ionic/offline | `Not Run` — khung P1 |
+| AC-S13-004-24 | P0 | Toàn bộ | static invariants, backend 35 test PG/Redis thật, i18n 996×4, 0 .spec.ts, 0 migration | `setup/qa-static-results.json`, `setup/qa-backend-test-summary.txt`, `setup/qa-permission-api-results.json`, TR 5.0 §12 |
+
+### 10.6. Tiêu chí Pass/Fail/Blocked/Not Run & verdict
+
+- **Pass:** có baseline + bước/lệnh thật + actual khớp expected + evidence (ảnh/JSON/log) trong `rework4-2026-12-18/`; với P0 AC phải đủ cả điều kiện nền (i18n, ID, Dual-Mode, 0 console.error do app).
+- **Fail:** actual khác expected (ghi BUG riêng `BUG-731..743`); một AC P0 có điều kiện con Fail → AC đó ghi Fail (kể cả khi phần chính đạt), không lấy trung bình.
+- **Blocked:** môi trường/dependency chặn không thể thực thi; `Not Run`: chưa/chắc chắn không thực thi (P1 khung, 413 UI, tiêu chí con không có trong kịch bản) — **không** Pass khống.
+- **Verdict QA:** chỉ Pass khi 0 Critical/High mở mới và mọi P0 có evidence; còn Critical/High → `Fail/Partial`, không sign-off/không đóng Sprint; QA không tự ký Done/Closed/Approved thay PM/khách hàng. P1 (AC-15/21/22/23) luôn `Not Run`/khung, không tính Pass P0.
+
+### 10.7. Công cụ, script & log (đều ở `.tmp`, không commit)
+
+| Script / artifact | Mục đích | Kết quả / log |
+| :--- | :--- | :--- |
+| `.tmp/s13-qa-rework4-setup.mjs` + `-probe.mjs` | Tạo role/user qua IAM REST + fixture pattern, matrix 265 probe, overview | `-setup.log/out`, `-permission-results.json`, `-state.json` |
+| `.tmp/s13-qa-rework4-static-check.mjs` | 13 kiểm tra tĩnh (git, forbidden paths, i18n 996, emoji, guard, migration, scope, web served) | `-static-check.json/log` (13/13 Pass) |
+| `mvn -f plugins/pom.xml -pl inventory test` | Backend JUnit 5 + RestAssured trên PostgreSQL thật (`openerp_test_s13_r4`) + Redis thật | `.tmp/s13-qa-rework4-backend-test.log`, `evidence/.../setup/qa-backend-test-summary.txt` (35 tests, 0 fail/error/skip, 12 classes) |
+| `.tmp/s13-qa-rework4-ops.mjs` (+ `-browser-lib.mjs`, probe) | 12 flow vận hành V4/V3 + NEG, Dual-Mode | `-ops.log`, `evidence/.../ops/qa-ops-results.json` |
+| `.tmp/s13-qa-rework4-admin.mjs` (+ probe) | 12 flow quản trị V1/V2/V4/NEG, Dual-Mode | `-admin.log`, `evidence/.../admin/qa-admin-results.json`, CSV export |
+| `node .agents/skills/sdlc-workflow/scripts/check-docs.mjs docs/sprints/sprint_13_plugin_inventory` | Kiểm link/ID/duplicate items toàn sprint | Kết quả thật ghi tại TR 5.0 §12.7 + TASK-770 (kết quả chạy sau cập nhật) |
+
+### 10.8. Kết quả thực thi (tóm tắt — chi tiết tại TR 5.0 §12)
+
+- **Backend:** 35 tests (12 class) / 0 failures / 0 errors / 0 skipped, BUILD SUCCESS, PostgreSQL thật (DB riêng `openerp_test_s13_r4`) + Redis thật.
+- **Setup/API:** 77/77 checks Pass; matrix 265/265 probes Pass (5 role × 53 probe); overview V1–V4 200, NEG 403.
+- **Static:** 13/13 Pass; i18n 4 file 996 key/file parity, 0 emoji; 0 `.spec.ts`; 0 migration mới; 0 vi phạm forbidden paths; 14 guard codes trong 15 quyền hiệu lực (không có `stock:write` guard; `cost:view` là quyền hiệu lực không guard).
+- **Browser Dual-Mode:** 24 flow (12 ops + 12 admin), **177 bước**: 165 Pass / 11 Fail / 1 Not Run / 0 Blocked; **220 ảnh** (156 Desktop 1440×1000 + 64 Mobile 390×844) + 8 file dữ liệu; 0 overflow toàn bộ; 0 pageerror; console.error do app: 1 (OPS-1 409) + 4/3 probe âm tính được phân loại expected; 1 raw key, 2 raw UUID/1 raw ISO, 1 touch 33×40 (đã tạo bug).
+- **Defect:** 13 bug mới `BUG-731..743` (7 High, 5 Medium, 1 Low) — tất cả **Open**, chưa sửa/retest.
+- **Verdict P0:** 10 Pass / 10 Fail / 0 Blocked / 0 Not Run (20 AC P0); **P1:** 4 Not Run (khung). **Verdict chung: Fail** (còn 7 High mở mới) — không sign-off, chờ PM `TASK-771`/giao Dev fix + QA retest cùng TR canonical.
+
+### 10.9. Rủi ro & giới hạn (ghi nhận thật, không Pass khống)
+
+- P1 AC-15/21/22/23 (reservation UI, notification/KPI, workflow/ủy quyền/audit đầy đủ, báo cáo chất lượng dữ liệu/putaway/XLSX/camera/Ionic/offline): **Not Run** theo phạm vi; không tính Pass P0.
+- 413 `INV_EXPORT_TOO_LARGE` **qua UI**: Not Run (không seed 20k dòng); backend test-profile `inventory.export.max-rows=5` có test `xntReportBranchFilterCsvExportAnd413` Pass; production default 20000.
+- Full backend suite/Core tests không chạy trong lượt QA; chỉ `mvn -f plugins/pom.xml -pl inventory test` 35 tests/12 lớp; các test Core liên quan do Dev chạy ở handoff, QA không kế thừa.
+- Redis 503 khi `PUT /config` và policy store Redis (rủi ro backup ngoài `pg_dump`) không test an toàn; ghi nhận từ handoff BE/ADR-S13-007, không Pass khống.
+- `i18n:check:strict` baseline FAIL ngoài scope (69 key thiếu ở locale web/mobile khác plugin — theo handoff WEB); QA chỉ kiểm parity 4 file plugin 996 key.
+- Mobile là mobile emulation web trong module shell (`390×844`, isMobile+hasTouch), **không phải** shell Ionic riêng `inventory-m-*` (P2/backlog theo `CONF-S13-004`).
+- Tiêu chí con chưa có bước browser riêng: vô hiệu hóa kho/SKU còn tồn (`INV_WAREHOUSE_HAS_STOCK`/`INV_SKU_HAS_STOCK`), chặn đổi `tracking_mode` khi đã có giao dịch, issue/transfer chiến lược SERIAL, transfer ONE_STEP/cùng kho, stocktake CYCLE/employee/multi-bin freeze, transfer LOT-tracked, period lock cho stocktake approve; một phần được backend test phủ (serial, disposal-out SoD, kỳ khóa) — ghi rõ không kết luận Pass riêng.
+- Core/shared dependency ngoài scope giữ nguyên trạng thái: `TASK-671/672/674/675/684/686/687`, `BUG-384/385/688`, `BUG-377` (C1), `TASK-666` (High Blocked), `TASK-683/685`, `REFACTOR-13`, `FEAT-76`... — QA không mở/đóng; phần plugin-owned được kiểm, phần dependency ghi nhận giới hạn.
+- Không tự ký Done/Closed/Approved; khách hàng/reviewer độc lập Pending; một TR canonical duy nhất (`TR-S13-001` 5.0), không tạo TR thứ hai.
+
+## 11. Kế hoạch retest FIX1 (2026-12-18, bản 4.1 — QA đã thực thi, kết quả thật tại TR-S13-001 6.0 §13)
+
+### 11.1. Phạm vi & nguyên tắc
+
+- **Đối tượng:** retest toàn bộ **13 defect FIX1 `BUG-731..743`** (7 High, 5 Medium, 1 Low) trên baseline FIX1 (backend `TASK-768` + web `TASK-769` đã PM chấp nhận, runtime đang chạy FIX1 cuối); **retest lại toàn bộ 20 AC P0** (`AC-S13-004-01..14,16..20,24`) theo luồng end-to-end 4 vai V1–V4 + vai phủ định NEG, **không kế thừa Pass 5.0**; ghi rõ **4 AC P1** (`15,21,22,23`) Not Run khung; đánh giá "giao diện hoàn thiện, thân thiện" trên Dual-Mode.
+- **Nguyên tắc bằng chứng:** mọi kết quả chỉ `Pass/Fail/Blocked/Not Run`; Pass chỉ khi có baseline + bước/lệnh thật + actual khớp expected + ảnh/log/JSON mới. Không chạy lại trên H2/mock DB; không dùng ảnh/evidence bản 5.0 làm nghiệm thu 6.0. **Không sửa/xóa 228 file evidence cũ** `08_testing/evidence/rework4-2026-12-18/{setup,ops,admin}`.
+- **Baseline/giới hạn thao tác:** branch `develop`, HEAD `4b4bdda62dd1d89e7f59faa368e457eb61962b5a`; working tree Rework 4 + FIX1 chưa commit — **không commit/push**; 4 container healthy (không reset/xóa/restart DB `openerp`, Redis, volume, container); tenant `qa-s22-demo`; Flyway `V12.12.0` (79 migration, không tạo/sửa); backend test dùng PostgreSQL thật DB `openerp_test_s13_r4` + Redis thật index 1; credential chỉ đọc trong shell, không ghi vào docs/evidence/log.
+- **Write scope QA:** `08_testing/**` (TR 6.0 tại chỗ, TP 4.1, evidence mới chỉ trong `evidence/rework4-2026-12-18/retest1/`), `07_items/TASK-770`, 13 file `07_items/BUG-731..743`, bug mới trong dải PM-reserved `BUG-744..760`; script/log/state mới ở `.tmp/s13-qa-rework4-retest1*` (không commit). Không sửa code/design/BA/CONF/guide/reading guide/docs PM/.agents/TASK-768/769/771/FEAT-85.
+
+### 11.2. Ma trận retest AC P0 → flow → dữ liệu/kiểm chứng
+
+| Nhóm | AC P0 | Flow/kịch bản retest | Điểm đo chính |
+| :--- | :--- | :--- | :--- |
+| Landing/vai | 01 | `AC-01` (V1–V4 × Desktop+Mobile): card counts vs `/workspace/overview`, permission-driven blocks, scan keyboard-wedge, quick action mobile, card→filter F5/Back | 4 vai × 2 mode; 0 app console.error/overflow/raw key/UUID/ISO/dupId; mobile touch >=40 |
+| RBAC/SoD/admin | 02, 03, 04 | `AC-02` (IAM 16 mã, NEG 14 endpoint 403, matrix V1–V4, UI gating, forbidden routes, NEG web), `AC-03` (Core UI module toggle + 403 `MODULE_DISABLED_FOR_TENANT` + manifest + data intact; role/permission/user grant-revoke), `AC-04` (V3 self-approve 403 SOD, V4 no approve/resolve, costing/unlock SOD) | 403/409/422 codes i18n; không đổi dữ liệu; role tạm xóa sạch |
+| Master data | 05, 06 | `AC-05` (kho/zone/rack/bin/default/freeze/unfreeze/frozen 409/INACTIVE 409/mobile), `AC-06` (SKU/UoM no client UUID/min>max/edit/lots hold-unhold/mobile) | validation inline giữ dữ liệu; API khớp; mobile full-width/0 overflow/touch |
+| Nhập/QC/backorder | 07, 08, 09 | `BUG-733`, `BUG-734`, `BUG-732` (receipt W1 require_qc partial BACKORDER `-BO`, QC sum-mismatch/PENDING-only/stale 409/POSTED), `AC-10` (issue), `AC-11` (transfer), `BUG-741`/`AC-12` (stocktake) | phiếu bù `-BO` liên kết + incoming; mỗi dòng QC POST 1 lần; 0 app console.error; stock động |
+| Xuất/chuyển/kiểm kê/đảo/kỳ | 10, 11, 12, 13, 14 | `AC-10` (FEFO/FIFO URL, pick 99999 422 inline, pick/post, stock-card, mobile), `AC-11` (dispatch IN_TRANSIT, mobile receive 1/2 discrepancy, V3 resolve DISPOSED, V4 403), `AC-12` (W2 FULL blind 9 dòng pageThrough size=1 + `BUG-741` full cycle), `BUG-736` (+`BUG-742`: đảo xuất +4, đảo nhập -5, lịch sử âm 422, confirm dd/MM/yyyy + ISO payload), `AC-14` (tạo kỳ, overlap 409, 422 ERR_PERIOD_CLOSED, unlock negatives, V3 UI unlock V1, mobile) | tồn 5 chỉ số/ledger; SoD; confirm block; 0 UUID thô; 0 raw ISO datetime |
+| Chính sách/báo cáo | 16, 19 | `AC-16` (GET/PUT config, range inline, audit, costing 403 SOD, restore, mobile; `BUG-740` Esc), `AC-19` (XNT formula/DOM vs API, CSV export thật BOM/header desktop+mobile, range sai 400, format xlsx 400, Aging + bucket, 413 UI Not Run backend-covered) | export file thật khớp API; aging rowCount/unique `#id`; 0 dupId |
+| Data-view/feedback/Dual-Mode | 17, 18, 20 | `AC-17` (filter/sort URL/F5/Back/Forward, context menu chuột phải + Esc + retired IDs absent, sticky table, drawer F5/Back/Forward, receipts filter, mobile nav `?nav=1`/F5 + 3-dot >=40), `AC-18` (validation inline + focus lỗi đầu + giữ dữ liệu, `[drawer-footer]` sạch, toast vị trí/role desktop+mobile, i18n vi→en giữ ID), `AC-20` (mobile drawer full-screen + Esc, table cuộn trong khung, touch >=40, Tab/Esc desktop, aria-label icon-only), kèm `BUG-731`, `737`, `739`, `743`, `740` | 0 app console.error; 0 overflow; mobile plugin-owned touch <40 = 0; 0 raw key/UUID/ISO datetime/emoji/dupId; ID ổn định |
+| Bất biến chất lượng | 24 | Static script (`qa-static-results.json` — 0 `.spec.ts`, 0 forbidden paths, i18n 996×4 parity + mirror, 0 emoji, 0 guard `stock:write`, 79 migration `V12.12.0`, scope), backend `mvn -f plugins/pom.xml -pl inventory test` (PostgreSQL/Redis thật, kỳ vọng 39/0/0/0), `check-docs.mjs` sprint 13 = 0 lỗi, một TR canonical 6.0, 0 secret | 0 Critical/High mở mới; không commit/push; không chạm ngoài scope |
+
+### 11.3. Công cụ, evidence & quy tắc verdict
+
+- Script mới (local `.tmp`, không commit): `s13-qa-rework4-retest1-lib.mjs` (Dual-Mode + probe), `-bugs.mjs` (12 flow phủ 13 bug, gồm BUG-742 trong flow BUG-736), `-ac.mjs` (15 flow AC), `-static-check.mjs`; log/state `.tmp/s13-qa-rework4-retest1*`.
+- Evidence mới **chỉ** trong `docs/sprints/sprint_13_plugin_inventory/08_testing/evidence/rework4-2026-12-18/retest1/{desktop,mobile,setup}`: ảnh full-viewport Desktop `1440×1000` + Mobile `390×844`, selector `#id`, JSON results, CSV export, backend summary, static results; toàn bộ ảnh nhúng trong TR 6.0 §13.
+- Quy tắc verdict: Pass chỉ khi 13/13 bug retest Pass có bằng chứng + 20/20 AC P0 Pass + 4 P1 Not Run khung rõ + 0 Critical/High mở (cũ/mới trong phạm vi Rework 4) + backend 0 fail/error/skip + static/i18n/check-docs sạch + 0 raw key/UUID/ISO UI + 0 app console.error + Dual-Mode overflow 0 + mobile plugin-owned touch >=40 + mọi ảnh nhúng + 0 secret. Còn Critical/High/Fail bất kỳ → verdict **Fail**, không sign-off, mở bug mới trong `BUG-744..760`. QA không tự ký PM/khách hàng; customer/reviewer Pending.
+- Đối soát số liệu evidence 5.0 khi cập nhật 6.0: `admin/qa-admin-results.json#evidenceCounts` 82 (62+20) vs thực tế 111 PNG admin (84+27); TR 5.0 §12.6 "204+16" vs PM đếm 220 PNG tham chiếu trong 2 JSON results — ghi rõ trong TR 6.0 §13.2b, không sửa lịch sử 5.0.
+
+
+## 12. Kế hoạch retest FIX2 (2026-12-19, bản 4.2 — QA đã thực thi, kết quả thật tại TR-S13-001 7.0 §15)
+
+### 12.1. Phạm vi & nguyên tắc
+
+- **Đối tượng:** retest **2 defect FIX2** (`BUG-744` High — Aging trùng `#id` dòng, AC-19/20/24; `BUG-745` Medium — drawer tạo kho không focus trường lỗi đầu, AC-18) trên baseline `develop` `4b4bdda6` + working tree Rework 4 + FIX1 + FIX2 (web-only, chưa commit; runtime `openerp-web` `5db707c7…`, `main.js` md5 `6c3802a4…`).
+- **Regression:** toàn bộ **20 AC P0** (`AC-S13-004-01..14, 16..20, 24`) theo luồng end-to-end 4 vai V1–V4 + vai phủ định NEG, **không kế thừa Pass 6.0**; giữ **4 AC P1** (`15,21,22,23`) `Not Run` khung; **kiểm nhanh 13 bug FIX1** `BUG-731..743` (ghi rõ phần retest lại + kết quả).
+- **Nguyên tắc bằng chứng:** chỉ `Pass/Fail/Blocked/Not Run`; Pass chỉ khi baseline + bước/lệnh thật + actual khớp expected + ảnh/log/JSON mới trong `retest2/`. Không H2/mock DB; không dùng ảnh/evidence 6.0 làm nghiệm thu 7.0; **không sửa/xóa** 228 file evidence cũ `{setup,ops,admin}` và 221 file `retest1/`.
+- **Baseline/giới hạn thao tác:** không commit/push; **không reset/xóa/restart** DB `openerp`, Redis, volume hay 4 container; tenant `qa-s22-demo`; Flyway `V12.12.0` (79 migration, không đổi); credential chỉ đọc trong shell, không ghi vào docs/evidence/log; script/log/state mới ở `.tmp/s13-qa-rework4-retest2*` (không commit).
+
+### 12.2. Ma trận retest AC P0 → flow → điểm đo
+
+| Nhóm | AC P0 | Flow/kịch bản retest 7.0 | Điểm đo chính |
+| :--- | :--- | :--- | :--- |
+| Landing/vai | 01 | `AC-01` (V1–V4 × Desktop+Mobile): card counts vs `/workspace/overview`, permission-driven blocks, scan keyboard-wedge, quick action mobile, card→filter F5/Back | 4 vai × 2 mode; 0 app console.error/overflow/raw key/UUID/ISO/dupId; mobile touch ≥40 |
+| RBAC/SoD/admin | 02, 03, 04 | `AC-02` (IAM 16 mã, NEG 14 endpoint 403, matrix V1–V4, UI gating, forbidden routes, NEG web), `AC-03` (Core UI module toggle + 403 `MODULE_DISABLED_FOR_TENANT` + manifest + data intact; role/permission grant-revoke), `AC-04` (V3 self-approve 403 SOD; V4 no approve/resolve; costing/unlock SOD) | 403/409/422 codes i18n; không đổi dữ liệu; role tạm xóa sạch |
+| Master data | 05, 06 | `AC-05` (kho/zone/rack/bin/default/freeze/unfreeze/frozen 409/INACTIVE 409/mobile), `AC-06` (SKU/UoM, validation, sửa SKU, lots hold/unhold, mobile) + `BUG-738`/`BUG-743` | validation inline giữ dữ liệu; API khớp; mobile full-width/0 overflow/touch |
+| Nhập/QC/backorder | 07, 08, 09 | `BUG-733`, `BUG-734`, `BUG-732` (receipt W1 require_qc partial BACKORDER `-BO`, QC sum-mismatch/PENDING-only/stale 409/POSTED), `AC-10` (issue), `AC-11` (transfer), `BUG-741`/`AC-12` (stocktake) | phiếu bù `-BO` liên kết + incoming; mỗi dòng QC POST 1 lần; 0 app console.error; stock động |
+| Xuất/chuyển/kiểm kê/đảo/kỳ | 10, 11, 12, 13, 14 | `AC-10` (FEFO/FIFO URL, pick 99999 422 inline, pick/post, stock-card, mobile), `AC-11` (dispatch IN_TRANSIT, mobile receive 1/2 discrepancy, V3 resolve DISPOSED, V4 403), `AC-12` (W2 FULL blind pageThrough size=1), `BUG-736`+`BUG-742` (đảo xuất +4, đảo nhập -5, lịch sử âm 422, confirm dd/MM/yyyy + ISO payload), `AC-14` (tạo kỳ, overlap 409, ERR_PERIOD_CLOSED, unlock negatives, V3 UI unlock V1, mobile) | tồn 5 chỉ số/ledger; SoD; confirm block; 0 UUID thô; 0 raw ISO datetime |
+| Chính sách/báo cáo | 16, 19 | `AC-16` (GET/PUT config, range inline, audit, costing 403 SOD, restore, mobile; `BUG-740` Esc), `BUG-744` (Aging duplicate row `#id`: default 20 dòng/20 unique, bucket `NO_EXPIRY` 8 dòng/8 unique, 3/4 dòng tồn 3 ID khác nhau, sort/F5/Back/Forward, context menu, canonical regression), `AC-19` (XNT formula/DOM vs API, CSV export thật desktop+mobile, range sai 400, format xlsx 400, 413 UI Not Run) | export file thật khớp API; aging `rowCount == uniqueRowIds`; `dupIds=[]`; canonical ID không đổi |
+| Data-view/feedback/Dual-Mode | 17, 18, 20 | `AC-17` (filter/sort URL/F5/Back/Forward, context menu chuột phải + Esc + retired IDs absent, sticky table, drawer F5/Back/Forward, receipts filter, mobile nav route-driven `?nav=1`/F5 + 3-dot ≥40) + `BUG-737`, `BUG-739`, `BUG-731`; `AC-18` (validation inline + focus lỗi đầu + giữ dữ liệu, `[drawer-footer]` sạch, toast vị trí/role desktop+mobile, i18n vi→en giữ ID) + `BUG-745` (warehouse drawer focus code/name + edit + spot-check policy/period/location/create); `AC-20` (mobile drawer full-screen + Esc, table cuộn trong khung, touch ≥40, Tab/Esc desktop, aria-label icon-only, 0 console.error/dupId) + `BUG-743` | 0 app console.error; 0 overflow; mobile plugin-owned touch <40 = 0; 0 raw key/UUID/ISO/emoji/dupId; ID ổn định |
+| Bất biến chất lượng | 24 | Backend `mvn -f plugins/pom.xml -pl inventory test` (PostgreSQL/Redis thật, kỳ vọng 39/0/0/0); static script (0 `.spec.ts`, 0 inline template, 0 forbidden paths, i18n 996×4 parity + mirror, 0 emoji, 0 guard `stock:write`, 79 migration `V12.12.0`, scope, 228 file cũ + 221 file `retest1/` intact, 1 TR canonical); `check-docs.mjs` sprint 13 = 0 lỗi; 0 secret | 0 Critical/High mở mới; không commit/push; không chạm ngoài scope |
+
+### 12.3. Công cụ, evidence & quy tắc verdict
+
+- Script mới (local `.tmp`, không commit): `s13-qa-rework4-retest2-lib.mjs` (Dual-Mode + probe), `-fix2.mjs` (BUG-744 8 bước + BUG-745 8 bước + focus spot-check + canonical ID regression), `-bugs.mjs` (12 flow phủ 13 bug FIX1, kiểm nhanh), `-ac.mjs` (15 flow AC P0), `-static-check.mjs` (18 check), `-secret-scan.mjs`, `-evidence-reconcile.mjs`; log/state `.tmp/s13-qa-rework4-retest2*`.
+- Evidence mới **chỉ** trong `docs/sprints/sprint_13_plugin_inventory/08_testing/evidence/rework4-2026-12-18/retest2/{desktop,mobile,setup}`: ảnh full-viewport Desktop `1440×1000` + Mobile `390×844`, selector `#id`, JSON results (`qa-fix2-results.json`, `qa-ac-results.json`, `qa-bugs-results.json`), CSV export, backend summary, static results; toàn bộ ảnh nhúng trong TR 7.0 §15.
+- Quy tắc verdict: chỉ Pass khi 2/2 bug mới Verified; 20/20 AC P0 Pass; 4 P1 Not Run khung; 0 Critical/High mở; backend 39/0/0/0; static/i18n/check-docs sạch; 0 app `console.error`; Dual-Mode overflow 0; mobile plugin-owned touch ≥40; 0 raw key/UUID/ISO; ảnh nhúng đủ; 0 secret; một TR canonical 7.0. Còn Critical/High/Fail/AC P0 Fail → verdict **Fail**, không sign-off, mở bug mới trong `BUG-746..760`. QA không tự ký PM/khách hàng; customer/reviewer Pending.
+
+
+## 13. Lịch sử phiên bản
 
 | Version | Ngày | Owner | Thay đổi |
 | :--- | :--- | :--- | :--- |
@@ -164,3 +354,6 @@ Bản 3.1 **chỉ chuẩn bị script/dataset**; không chạy browser, không s
 | 2.0 | 2026-12-16 | `sdlc-qa` | Rework 2026-12-15/16: baseline `d3cf416e`, 12 flow Dual-Mode 196 ảnh, TR 3.1 Pass; API contract BUG-352..355. |
 | **3.0** | **2026-12-16** | **`sdlc-qa`** | **Rework 2 theo DES-UI 0.5 §11–§12 / TASK-665: baseline `f5bbe582`; route số nhiều + assertion đúng segment; luồng FL-13 đo bố cục/sticky thật/resize/tab/wrapped/font/safe-area/touch/strategy-url; ảnh đối chứng `baseline-*` (live) / `reference-*` S05/S07/S12 (historical) + manifest, ảnh `/warehouse` số ít bị loại; script `inventory-rework2-*`; backend 25/0/0 + API 46 PASS/0 FAIL chạy ở bước chuẩn bị; UI rework 2 `Not Run` chờ Dev xong.** |
 | **3.1** | **2026-12-16** | **`sdlc-qa`** | **Chuẩn bị TR 4.1 (không chạy QA/không ký TR): tách dataset — `phase2` giữ KHO-HCM ≤20 dòng cho FL-06, `sticky` mới tạo ≥30 dòng trên KHO-VIS/SP-VIS riêng cho FL-13 (guard chặn rò rỉ/bẩn); FL-06 pageThrough `size=200` so `counted_qty` toàn bộ + giữ blind; FL-13 bỏ assertion `touchUnder40` desktop (N/A), mobile yêu cầu vùng cuộn `>=120px`, resize 720 `>0`, sticky `scrollTop>=60` kèm vùng cuộn có nghĩa; FL-01/02/03/08 mobile tap chờ DOM/hit-test nhưng không ép Pass (call log `.tmp/s13-rework2-mobile-click.log`); `navTab` voucher dùng `size=200`; bổ sung §7.1 kế hoạch chạy TR 4.1. `node --check` cả 2 script đạt.** |
+| **4.0** | **2026-12-18** | **`sdlc-qa`** | **Rework 4 (CONF-S13-004 0.1): baseline `develop` `4b4bdda6` + working tree Rework 4; 24 AC (20 P0 + 4 P1), 4 vai + NEG, seed qua IAM REST/fixture, Dual-Mode Desktop `1440×1000` + Mobile `390×844`; kế hoạch §10 + thực thi thật: backend 35/0/0, setup 77/77 + matrix 265/265, static 13/13, browser 24 flow/177 bước (165 Pass/11 Fail/1 Not Run), 220 ảnh; defect BUG-731..743 (7 High/5 Medium/1 Low); verdict Fail — chờ PM gate `TASK-771`/Dev fix. Giữ nguyên lịch sử 1.0–3.1.** |
+| **4.1** | **2026-12-18** | **`sdlc-qa`** | **Retest FIX1 theo `TASK-770`/`HANDOFF-S13-REWORK4-FIX1-QA` 0.1: backend 39/0/0/0 PostgreSQL thật (`openerp_test_s13_r4`) + Redis thật; 12 flow bug (13 bug `BUG-731..743`) 52/52 bước Pass → Verified — Done; 15 flow AC 103 bước (100 Pass/2 Fail/1 Not Run), 215 ảnh nhúng TR 6.0; static 15/15; AC P0 16 Pass/4 Fail (`AC-18` BUG-745, `AC-19`/`AC-20` BUG-744, `AC-24` High mở), P1 4 Not Run khung; phát hiện BUG-744 High + BUG-745 Medium (Open); verdict Fail; check-docs/scope ở TR 6.0 §13.9. Giữ nguyên lịch sử 1.0–4.0.** |
+| **4.2** | **2026-12-19** | **`sdlc-qa`** | **Retest FIX2 theo `TASK-770`/`HANDOFF-S13-REWORK4-FIX2-QA` 0.1: thêm §12 kế hoạch retest FIX2 (`BUG-744` High + `BUG-745` Medium, regression toàn bộ 20 AC P0 không kế thừa Pass 6.0 + 4 P1 Not Run khung, kiểm nhanh 13 bug FIX1, Dual-Mode, evidence mới chỉ `retest2/`, một TR canonical 7.0); QA đã thực thi, kết quả thật tại TR-S13-001 7.0 §15; giữ nguyên lịch sử 1.0–4.1 và §11/§12 (lịch sử chuyển thành §13).** |

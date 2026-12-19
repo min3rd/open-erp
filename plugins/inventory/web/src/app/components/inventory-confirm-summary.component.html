@@ -1,0 +1,48 @@
+<div [id]="summaryId()" class="space-y-1.5 border border-default bg-surface-muted p-2 text-xs">
+  <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ titleKey() | translate }}</div>
+  @if (hintKey()) {
+    <p class="text-[11px] text-muted">{{ hintKey() | translate }}</p>
+  }
+  @if (lines().length) {
+    <dl class="space-y-0.5">
+      @for (line of lines(); track line.labelKey) {
+        <div class="flex flex-wrap items-baseline justify-between gap-1 border-b border-default py-0.5">
+          <dt class="text-muted">{{ line.labelKey | translate }}</dt>
+          <dd class="font-mono text-ink">
+            @if (line.valueKey) {
+              {{ line.valueKey | translate: line.params }}
+            } @else {
+              {{ line.value }}
+            }
+          </dd>
+        </div>
+      }
+    </dl>
+  }
+  @if (error()) {
+    <p [id]="summaryId() + '-error'" role="alert" class="text-[11px] text-danger">{{ error() }}</p>
+  }
+  <div class="flex flex-wrap items-center gap-1.5">
+    <app-sharp-button
+      [buttonId]="confirmButtonId()"
+      size="sm"
+      shape="sharp"
+      [variant]="confirmVariant()"
+      [disabled]="busy()"
+      [loading]="busy()"
+      (clicked)="confirm.emit()"
+    >
+      {{ confirmLabelKey() | translate }}
+    </app-sharp-button>
+    <app-sharp-button
+      [buttonId]="cancelButtonId()"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      [disabled]="busy()"
+      (clicked)="cancel.emit()"
+    >
+      {{ 'COMMON_CANCEL' | translate }}
+    </app-sharp-button>
+  </div>
+</div>

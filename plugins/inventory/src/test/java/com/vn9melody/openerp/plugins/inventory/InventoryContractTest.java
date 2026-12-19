@@ -49,7 +49,61 @@ class InventoryContractTest {
             "inventory.error.ERR_NEGATIVE_STOCK_BLOCKED")) {
             assertTrue(vi.containsKey(key), "missing error key: " + key);
         }
+        for (String code : java.util.List.of(
+            "INV_BIN_FROZEN", "INV_BIN_REQUIRED", "INV_BIN_WAREHOUSE_MISMATCH",
+            "INV_ZONE_WAREHOUSE_MISMATCH", "INV_RACK_WAREHOUSE_MISMATCH", "INV_RACK_ZONE_MISMATCH",
+            "INV_BRANCH_NOT_FOUND", "INV_DISCREPANCY_REASON_REQUIRED", "INV_PARTIAL_ACTION_REQUIRED",
+            "INV_EXPORT_FORMAT_UNSUPPORTED")) {
+            String key = "inventory.error." + code;
+            assertTrue(vi.containsKey(key), "missing vi error key: " + key);
+            assertTrue(en.containsKey(key), "missing en error key: " + key);
+            assertTrue(String.valueOf(vi.get(key)).length() > 0);
+            assertTrue(String.valueOf(en.get(key)).length() > 0);
+        }
         assertTrue(mapper.writeValueAsString(vi).length() > 0);
+    }
+
+    @Test
+    void effectivePermissionsMatrixNeverUsesStockWrite() throws Exception {
+        java.nio.file.Path sourceRoot = locateMainJava();
+        java.util.Set<String> effective = new java.util.LinkedHashSet<>(
+            com.vn9melody.openerp.plugins.inventory.service.InventoryWorkspaceService.EFFECTIVE_PERMISSIONS);
+        assertEquals(15, effective.size());
+        assertFalse(effective.contains("inventory:stock:write"));
+        java.util.regex.Pattern require = java.util.regex.Pattern.compile(
+            "@RequirePermission\\(\"([^\"]+)\"\\)");
+        java.util.Set<String> used = new java.util.TreeSet<>();
+        java.util.List<String> violations = new java.util.ArrayList<>();
+        try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.walk(sourceRoot)) {
+            for (java.nio.file.Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+                String text = java.nio.file.Files.readString(file, StandardCharsets.UTF_8);
+                if (text.contains("inventory:stock:write")) {
+                    violations.add("stock:write literal in " + file.getFileName());
+                }
+                java.util.regex.Matcher matcher = require.matcher(text);
+                while (matcher.find()) {
+                    used.add(matcher.group(1));
+                }
+            }
+        }
+        assertTrue(violations.isEmpty(), violations.toString());
+        assertTrue(effective.containsAll(used), "unexpected permission annotations: " + used);
+    }
+
+    private static java.nio.file.Path locateMainJava() {
+        java.nio.file.Path dir = java.nio.file.Path.of("").toAbsolutePath();
+        for (int up = 0; up < 5 && dir != null; up++) {
+            java.nio.file.Path candidate = dir.resolve("src/main/java");
+            if (java.nio.file.Files.isDirectory(candidate)) {
+                return candidate;
+            }
+            java.nio.file.Path nested = dir.resolve("plugins/inventory/src/main/java");
+            if (java.nio.file.Files.isDirectory(nested)) {
+                return nested;
+            }
+            dir = dir.getParent();
+        }
+        throw new IllegalStateException("inventory src/main/java not found");
     }
 
     @Test

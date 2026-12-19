@@ -1,0 +1,10 @@
+﻿sku_code,sku_name,opening_qty,received_qty,issued_qty,closing_qty
+QA4-RT1-SKU-9I2W,Hang QA4 RT1 FIX1 (sua),0,0,0,0
+QA4-SKU-NONE,Hàng QA4 không lô,0,121,50,71
+QA-S22-SKU,Sản phẩm QA S22,0,0,0,0
+QA4-SKU-LOT,Hàng QA4 theo lô/HSD,0,246,86,160
+QA4-RT1-SKU-LD0E,Hang QA4 RT1 FIX1 (sua),0,0,0,0
+QA4-SKU-W4B,Hàng QA4 Rework4 (sửa),0,0,0,0
+QA4-SKU-SERIAL,Hàng QA4 theo serial,0,0,0,0
+QA4-RT2-SKU-CEQN,Hang QA4 RT2 FIX2 (sua),0,0,0,0
+QA4-SKU-W4,Hàng QA4 Rework4 (sửa),0,0,0,0

@@ -70,6 +70,15 @@ public final class InventoryErrorCode {
     public static final String INV_CONFIG_GET_SUCCESS = "INV_CONFIG_GET_SUCCESS";
     public static final String INV_CONFIG_UPDATED = "INV_CONFIG_UPDATED";
     public static final String INV_PLUGIN_MANIFEST_SUCCESS = "INV_PLUGIN_MANIFEST_SUCCESS";
+    // DES-API-S13-003 0.3 §6.2 — success codes for N1–N8
+    public static final String INV_WORKSPACE_OVERVIEW_SUCCESS = "INV_WORKSPACE_OVERVIEW_SUCCESS";
+    public static final String INV_BRANCH_OPTIONS_SUCCESS = "INV_BRANCH_OPTIONS_SUCCESS";
+    public static final String INV_SCAN_SUCCESS = "INV_SCAN_SUCCESS";
+    public static final String INV_TRANSFER_GET_SUCCESS = "INV_TRANSFER_GET_SUCCESS";
+    public static final String INV_TRANSFER_LINES_SUCCESS = "INV_TRANSFER_LINES_SUCCESS";
+    public static final String INV_TRANSFER_DISCREPANCIES_SUCCESS = "INV_TRANSFER_DISCREPANCIES_SUCCESS";
+    public static final String INV_RACK_LIST_SUCCESS = "INV_RACK_LIST_SUCCESS";
+    public static final String INV_BIN_DEFAULT_UPDATED = "INV_BIN_DEFAULT_UPDATED";
 
     // Error codes (DES-API §6)
     public static final String ERR_INSUFFICIENT_AVAILABLE_STOCK = "ERR_INSUFFICIENT_AVAILABLE_STOCK";
@@ -134,4 +143,15 @@ public final class InventoryErrorCode {
     public static final String INV_PERIOD_NOT_FOUND = "INV_PERIOD_NOT_FOUND";
     public static final String INV_STOCKTAKE_LINE_NOT_FOUND = "INV_STOCKTAKE_LINE_NOT_FOUND";
     public static final String INV_SAME_WAREHOUSE_ONE_STEP = "INV_SAME_WAREHOUSE_ONE_STEP";
+    // DES-API-S13-003 0.3 §6.1 — 10 new error codes (Rework 4)
+    public static final String INV_BIN_FROZEN = "INV_BIN_FROZEN";
+    public static final String INV_BIN_REQUIRED = "INV_BIN_REQUIRED";
+    public static final String INV_BIN_WAREHOUSE_MISMATCH = "INV_BIN_WAREHOUSE_MISMATCH";
+    public static final String INV_ZONE_WAREHOUSE_MISMATCH = "INV_ZONE_WAREHOUSE_MISMATCH";
+    public static final String INV_RACK_WAREHOUSE_MISMATCH = "INV_RACK_WAREHOUSE_MISMATCH";
+    public static final String INV_RACK_ZONE_MISMATCH = "INV_RACK_ZONE_MISMATCH";
+    public static final String INV_BRANCH_NOT_FOUND = "INV_BRANCH_NOT_FOUND";
+    public static final String INV_DISCREPANCY_REASON_REQUIRED = "INV_DISCREPANCY_REASON_REQUIRED";
+    public static final String INV_PARTIAL_ACTION_REQUIRED = "INV_PARTIAL_ACTION_REQUIRED";
+    public static final String INV_EXPORT_FORMAT_UNSUPPORTED = "INV_EXPORT_FORMAT_UNSUPPORTED";
 }

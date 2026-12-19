@@ -7,70 +7,82 @@
   (close)="close.emit()"
 >
   <div class="p-2 space-y-1.5">
-  <div
-    [id]="idPrefix() + '-drawer-band'"
-    class="flex items-center justify-between gap-2 border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted"
-  >
-    <span>{{ 'inventory.audit.title' | translate }}</span>
-    @if (entityLabel()) {
-      <span class="font-normal normal-case tracking-normal text-ink">{{ entityLabel() }}</span>
-    }
-  </div>
-  <app-tab-strip
-    [hostId]="idPrefix() + '-tabs'"
-    [tabIdPrefix]="idPrefix()"
-    [tabs]="tabs"
-    [activeId]="auditTab()"
-    (activeChange)="tabChange.emit($event)"
-  />
-
-  @if (loading()) {
-    <app-skeleton [skeletonId]="idPrefix() + '-skeleton'" variant="block" height="3rem" />
-  } @else if (!events().length) {
-    <div [id]="idPrefix() + '-empty'" class="py-4 text-center text-xs text-muted">
-      {{ 'COMMON_NO_DATA' | translate }}
+    <div
+      [id]="idPrefix() + '-drawer-band'"
+      class="flex items-center justify-between gap-2 border-b border-default bg-surface-muted px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted"
+    >
+      <span>{{ 'inventory.audit.title' | translate }}</span>
+      @if (entityLabel()) {
+        <span class="font-normal normal-case tracking-normal text-ink">{{ entityLabel() }}</span>
+      }
     </div>
-  } @else {
-    <div class="space-y-1.5">
-      @for (event of events(); track event.event_id) {
-        <div
-          [id]="idPrefix() + '-timeline-' + event.event_id"
-          class="border border-default bg-surface p-1.5 text-xs text-ink"
+    <app-tab-strip
+      class="inventory-tab-strip"
+      [hostId]="idPrefix() + '-tabs'"
+      [tabIdPrefix]="idPrefix()"
+      [tabs]="tabs"
+      [activeId]="auditTab()"
+      (activeChange)="tabChange.emit($event)"
+    />
+
+    @if (loading()) {
+      <app-skeleton [skeletonId]="idPrefix() + '-skeleton'" variant="block" height="3rem" />
+    } @else if (errorText()) {
+      <div [id]="idPrefix() + '-error'" role="alert" class="flex flex-wrap items-center gap-2 border border-danger/40 px-2 py-1 text-xs text-danger">
+        <span>{{ errorText() }}</span>
+        <app-sharp-button
+          [buttonId]="idPrefix() + '-btn-retry'"
+          size="sm"
+          shape="sharp"
+          variant="outline"
+          (clicked)="retry()"
         >
-          <div class="flex items-center justify-between gap-2 font-medium">
-            <span>{{ eventText(event) }}</span>
-            <span class="font-mono text-[10px] text-muted">{{ date(event.created_at) }}</span>
-          </div>
-          @if (auditTab() === 'diff' && event.field) {
-            <div class="mt-1 text-[10px] font-mono text-muted">{{ event.field }}</div>
-            <div class="grid grid-cols-2 gap-1 text-[11px]">
-              <span class="font-mono text-muted">{{ event.before_value }}</span>
-              <span class="font-mono text-ink">{{ event.after_value }}</span>
+          {{ 'COMMON_RETRY' | translate }}
+        </app-sharp-button>
+      </div>
+    } @else if (!events().length) {
+      <div [id]="idPrefix() + '-empty'" class="py-4 text-center text-xs text-muted">
+        {{ 'COMMON_NO_DATA' | translate }}
+      </div>
+    } @else {
+      <div class="space-y-1.5">
+        @for (event of events(); track event.event_id) {
+          <div
+            [id]="idPrefix() + '-timeline-' + event.event_id"
+            class="border border-default bg-surface p-1.5 text-xs text-ink"
+          >
+            <div class="flex items-center justify-between gap-2 font-medium">
+              <span>{{ eventText(event) }}</span>
+              <span class="font-mono text-[10px] text-muted">{{ date(event.created_at) }}</span>
             </div>
-          }
-          @if (auditTab() === 'lineage' && event.lineage) {
-            <div class="mt-1 font-mono text-[11px] text-muted">
-              @if (displayLineage(event.lineage)) {
-                {{ displayLineage(event.lineage) }}
-              } @else {
-                {{ 'inventory.audit.id_hidden' | translate }}
-              }
-            </div>
-          }
-          @if (auditTab() === 'approval') {
-            @if (displayActor(event.actor)) {
+            @if (auditTab() === 'diff' && event.field) {
+              <div class="mt-1 break-all text-[10px] font-mono text-muted">{{ diffField(event) }}</div>
+              <div class="grid grid-cols-1 gap-1 text-[11px] sm:grid-cols-2">
+                <span class="break-all font-mono text-muted">{{ beforeText(event) }}</span>
+                <span class="break-all font-mono text-ink">{{ afterText(event) }}</span>
+              </div>
+            }
+            @if (auditTab() === 'lineage' && event.lineage) {
+              <div class="mt-1 font-mono text-[11px] text-muted">
+                @if (displayLineage(event.lineage)) {
+                  {{ displayLineage(event.lineage) }}
+                } @else {
+                  {{ 'inventory.audit.id_hidden' | translate }}
+                }
+              </div>
+            }
+            @if (auditTab() === 'approval') {
               <div class="mt-1 text-[11px] text-muted">
                 {{ 'inventory.col.actor' | translate }}: {{ displayActor(event.actor) }}
               </div>
+              @if (event.reason) {
+                <div class="mt-1 text-[11px] text-muted">{{ event.reason }}</div>
+              }
             }
-            @if (event.reason) {
-              <div class="mt-1 text-[11px] text-muted">{{ event.reason }}</div>
-            }
-          }
-        </div>
-      }
-    </div>
-  }
+          </div>
+        }
+      </div>
+    }
   </div>
 
   <div drawer-footer class="flex items-center gap-2">

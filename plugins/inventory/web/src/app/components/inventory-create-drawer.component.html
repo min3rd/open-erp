@@ -1,0 +1,257 @@
+<app-drawer
+  [isOpen]="true"
+  panelId="inventory-create-drawer-panel"
+  [title]="titleKey() | translate"
+  width="w-screen max-w-2xl"
+  [zIndex]="50"
+  (close)="requestClose()"
+>
+  <div class="space-y-1.5 p-2">
+    <app-inventory-toast-stack inlinePrefix="inventory-create" />
+
+    @if (!canCreate()) {
+      <div id="inventory-create-forbidden" class="space-y-1.5 border border-warning/40 p-2 text-xs text-warning">
+        <p>{{ 'inventory.create.permission_required' | translate }}</p>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        <div>
+          <app-inventory-warehouse-picker
+            [inputId]="'inventory-create-input-warehouse'"
+            [labelKey]="kind() === 'transfer' ? 'inventory.create.from_warehouse' : 'inventory.field.warehouse'"
+            placeholderKey="inventory.warehouse.picker.prompt"
+            [value]="warehouseCode()"
+            (valueChange)="onWarehouseChanged($event.id, $event)"
+          />
+          <app-inventory-field-error
+            errorId="inventory-create-input-warehouse-error"
+            [message]="fieldError('warehouse_id') || fieldError('from_warehouse_id')"
+            field="warehouse_id"
+          />
+        </div>
+        @if (kind() === 'transfer') {
+          <div>
+            <app-inventory-warehouse-picker
+              inputId="inventory-create-input-to-warehouse"
+              labelKey="inventory.create.to_warehouse"
+              placeholderKey="inventory.warehouse.picker.prompt"
+              [value]="toWarehouseCode()"
+              (valueChange)="onToWarehouseChanged($event)"
+            />
+            <app-inventory-field-error
+              errorId="inventory-create-input-to-warehouse-error"
+              [message]="fieldError('to_warehouse_id')"
+              field="to_warehouse_id"
+            />
+          </div>
+        }
+        @if (kind() === 'receipt' || kind() === 'issue') {
+          <div>
+            <app-sharp-select
+              inputId="inventory-create-select-voucher-type"
+              [label]="'inventory.create.field.voucher_type' | translate"
+              [options]="voucherTypeOptions()"
+              [value]="voucherType()"
+              (valueChange)="voucherType.set($event)"
+            />
+            <app-inventory-field-error
+              errorId="inventory-create-select-voucher-type-error"
+              [message]="fieldError('voucher_type')"
+              field="voucher_type"
+            />
+            @if (kind() === 'issue' && voucherType() === 'DISPOSAL_OUT') {
+              <p id="inventory-create-sod-hint" class="text-[11px] text-warning">{{ 'inventory.issue.sod_disposal_hint' | translate }}</p>
+            }
+          </div>
+          <div>
+            <app-sharp-input
+              inputId="inventory-create-input-reference-code"
+              type="text"
+              [label]="'inventory.create.field.reference' | translate"
+              [placeholder]="'inventory.create.field.reference_placeholder' | translate"
+              [value]="referenceCode()"
+              (valueChange)="referenceCode.set($event)"
+            />
+            <app-inventory-field-error
+              errorId="inventory-create-input-reference-code-error"
+              [message]="fieldError('reference_code')"
+              field="reference_code"
+            />
+          </div>
+        }
+      </div>
+
+      @if (kind() === 'transfer') {
+        <p id="inventory-create-transfer-note" class="text-[11px] text-muted">{{ 'inventory.transfer.create.two_step_note' | translate }}</p>
+      }
+
+      @if (kind() === 'stocktake') {
+        <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          <div>
+            <app-sharp-select
+              inputId="inventory-create-select-scope"
+              [label]="'inventory.stocktake.field.scope_type' | translate"
+              [options]="scopeOptions"
+              [value]="scopeType()"
+              (valueChange)="onScopeChange($event)"
+            />
+            <app-inventory-field-error
+              errorId="inventory-create-select-scope-error"
+              [message]="fieldError('scope_type')"
+              field="scope_type"
+            />
+          </div>
+          <div class="flex items-center gap-1.5">
+            <app-sharp-toggle
+              buttonId="inventory-create-toggle-blind"
+              [checked]="blindCount()"
+              [ariaLabel]="'inventory.stocktake.field.blind_count' | translate"
+              size="touch"
+              (checkedChange)="blindCount.set($event)"
+            />
+            <span class="text-[11px] text-muted">{{ 'inventory.stocktake.field.blind_count' | translate }}</span>
+          </div>
+        </div>
+        <p id="inventory-create-stocktake-hint" class="text-[11px] text-muted">{{ 'inventory.stocktake.create.blind_hint' | translate }}</p>
+        @if (scopeType() === 'CYCLE') {
+          <div id="inventory-create-bins" class="space-y-1 border border-default p-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.stocktake.create.bins' | translate }}</div>
+            <p class="text-[11px] text-muted">{{ 'inventory.stocktake.create.cycle_hint' | translate }}</p>
+            @if (binsLoading()) {
+              <span class="text-[11px] text-muted">{{ 'COMMON_LOADING' | translate }}</span>
+            } @else if (!bins().length) {
+              <span class="text-[11px] text-muted">{{ 'inventory.bin.empty' | translate }}</span>
+            } @else {
+              <div class="flex flex-wrap gap-1.5">
+                @for (bin of bins(); track bin.id) {
+                  <label class="inline-flex min-h-8 items-center gap-1 border border-default px-1.5 text-xs" [title]="bin.is_frozen ? ('inventory.bin.frozen_hint' | translate) : ''">
+                    <input
+                      type="checkbox"
+                      [id]="'inventory-create-bin-' + bin.id"
+                      [checked]="isBinSelected(bin.id)"
+                      [disabled]="bin.is_frozen"
+                      (change)="toggleBin(bin.id, $any($event.target).checked)"
+                    />
+                    <span class="font-mono">{{ bin.code }}</span>
+                  </label>
+                }
+              </div>
+            }
+            <app-inventory-field-error
+              errorId="inventory-create-bins-error"
+              [message]="fieldError('bin_ids')"
+              field="bin_ids"
+            />
+          </div>
+        }
+      } @else {
+        <div class="space-y-1.5">
+          @for (line of lines(); track line.key) {
+            <div
+              [id]="'inventory-create-line-' + line.key"
+              class="grid grid-cols-1 items-end gap-1.5 border border-default p-1.5 sm:grid-cols-4"
+            >
+              <div class="sm:col-span-1">
+                <app-inventory-sku-picker
+                  [inputId]="'inventory-create-sku-picker-' + line.key"
+                  [initialCode]="line.sku?.skuCode ?? ''"
+                  [initialSkuId]="line.sku?.skuId ?? ''"
+                  (selected)="onSkuSelected(line.key, $event)"
+                  (rejected)="onSkuRejected(line.key)"
+                />
+              </div>
+              <div>
+                <app-sharp-select
+                  [inputId]="'inventory-create-input-uom-' + line.key"
+                  [label]="'inventory.col.uom' | translate"
+                  [options]="uomOptionsFor(line)"
+                  [value]="line.uomId"
+                  [disabled]="!line.sku"
+                  (valueChange)="updateLine(line.key, { uomId: $event })"
+                />
+              </div>
+              <div>
+                <app-sharp-input
+                  [inputId]="'inventory-create-input-qty-' + line.key"
+                  type="number"
+                  [label]="(kind() === 'receipt' ? 'inventory.receipt.field.expected_qty' : 'inventory.col.qty') | translate"
+                  [value]="line.qty"
+                  (valueChange)="updateLine(line.key, { qty: $event })"
+                />
+              </div>
+              <div class="flex flex-col gap-0.5">
+                @if (lines().length > 1) {
+                  <app-sharp-button
+                    [buttonId]="'inventory-create-btn-remove-line-' + line.key"
+                    size="sm"
+                    shape="sharp"
+                    variant="ghost"
+                    (clicked)="removeLine(line.key)"
+                  >
+                    {{ 'inventory.create.remove_line' | translate }}
+                  </app-sharp-button>
+                }
+                @if (line.error) {
+                  <p [id]="'inventory-create-line-error-' + line.key" role="alert" class="text-[11px] text-danger">{{ line.error }}</p>
+                }
+              </div>
+            </div>
+          }
+          <app-sharp-button
+            buttonId="inventory-create-btn-add-line"
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            (clicked)="addLine()"
+          >
+            {{ 'inventory.create.add_line' | translate }}
+          </app-sharp-button>
+        </div>
+      }
+
+      @if (errorText()) {
+        <p id="inventory-create-form-error" role="alert" class="border border-danger/40 px-2 py-1 text-xs text-danger">
+          {{ errorText() }}
+        </p>
+      }
+
+      @if (confirmDiscardOpen()) {
+        <div class="border border-warning/40 p-1.5 text-xs">
+          <p id="inventory-create-discard-hint" class="text-warning">{{ 'inventory.create.discard_hint' | translate }}</p>
+          <div class="mt-1 flex flex-wrap gap-1.5">
+            <app-sharp-button buttonId="inventory-create-btn-confirm-discard" size="sm" shape="sharp" variant="danger" (clicked)="confirmDiscardAction()">
+              {{ 'COMMON_CONFIRM' | translate }}
+            </app-sharp-button>
+            <app-sharp-button buttonId="inventory-create-btn-cancel-confirm" size="sm" shape="sharp" variant="outline" (clicked)="cancelDiscard()">
+              {{ 'COMMON_CANCEL' | translate }}
+            </app-sharp-button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <div drawer-footer class="flex flex-wrap items-center gap-2">
+    @if (canCreate()) {
+      @if (kind() === 'receipt') {
+        <app-sharp-button buttonId="inventory-create-btn-save-draft" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="saveDraft()">
+          {{ 'inventory.create.save_draft' | translate }}
+        </app-sharp-button>
+        <app-sharp-button buttonId="inventory-create-btn-save-submit" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="saveAndSubmit()">
+          {{ 'inventory.create.save_submit' | translate }}
+        </app-sharp-button>
+      } @else if (kind() === 'issue') {
+        <app-sharp-button buttonId="inventory-create-btn-save-draft" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="saveDraft()">
+          {{ 'inventory.create.save_draft' | translate }}
+        </app-sharp-button>
+      } @else {
+        <app-sharp-button buttonId="inventory-create-btn-save" size="sm" shape="sharp" variant="primary" [disabled]="busy()" (clicked)="saveDraft()">
+          {{ 'inventory.create.save' | translate }}
+        </app-sharp-button>
+      }
+    }
+    <app-sharp-button buttonId="inventory-create-btn-cancel" size="sm" shape="sharp" variant="outline" [disabled]="busy()" (clicked)="requestCancel()">
+      {{ 'COMMON_CANCEL' | translate }}
+    </app-sharp-button>
+  </div>
+</app-drawer>

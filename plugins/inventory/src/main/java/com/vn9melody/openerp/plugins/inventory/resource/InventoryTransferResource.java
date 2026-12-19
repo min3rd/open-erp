@@ -37,13 +37,40 @@ public class InventoryTransferResource {
     @GET
     @RequirePermission("inventory:voucher:read")
     public Response list(@QueryParam("direction") String direction, @QueryParam("status") String status,
+        @QueryParam("warehouse_id") String warehouseIdRaw,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
+        UUID warehouseId = InventorySupport.parseUuid(warehouseIdRaw, "warehouse_id");
         int p = InventorySupport.page(page);
         int s = InventorySupport.size(size);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_TRANSFER_LIST_SUCCESS,
             "Transfers retrieved successfully.",
-            service.list(guard.tenantId(), direction, status, p, s),
-            p, s, service.count(guard.tenantId(), direction, status))).build();
+            service.list(guard.tenantId(), direction, status, warehouseId, p, s),
+            p, s, service.count(guard.tenantId(), direction, status, warehouseId))).build();
+    }
+
+    @GET
+    @Path("/{id}")
+    @RequirePermission("inventory:voucher:read")
+    public Response get(@PathParam("id") UUID id) {
+        return Response.ok(ApiResponse.success(InventoryErrorCode.INV_TRANSFER_GET_SUCCESS,
+            "Transfer retrieved successfully.", service.get(guard.tenantId(), id))).build();
+    }
+
+    @GET
+    @Path("/{id}/lines")
+    @RequirePermission("inventory:voucher:read")
+    public Response lines(@PathParam("id") UUID id) {
+        return Response.ok(ApiResponse.successList(InventoryErrorCode.INV_TRANSFER_LINES_SUCCESS,
+            "Transfer lines retrieved successfully.", service.lines(guard.tenantId(), id))).build();
+    }
+
+    @GET
+    @Path("/{id}/discrepancies")
+    @RequirePermission("inventory:voucher:read")
+    public Response discrepancies(@PathParam("id") UUID id) {
+        return Response.ok(ApiResponse.successList(InventoryErrorCode.INV_TRANSFER_DISCREPANCIES_SUCCESS,
+            "Transfer discrepancies retrieved successfully.",
+            service.discrepancies(guard.tenantId(), id))).build();
     }
 
     @POST

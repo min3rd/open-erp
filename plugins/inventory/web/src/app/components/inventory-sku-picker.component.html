@@ -9,10 +9,13 @@
       autocomplete="off"
       role="combobox"
       aria-autocomplete="list"
+      [attr.aria-label]="ariaLabel() || (labelKey() | translate)"
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="listId()"
+      [attr.aria-invalid]="errorKey() ? 'true' : null"
       [attr.placeholder]="placeholderKey() | translate"
       [value]="query()"
+      [disabled]="disabled()"
       (input)="onInput($event)"
       (keydown)="onKeydown($event)"
       (blur)="onBlur()"
@@ -28,7 +31,7 @@
         class="inventory-sku-list absolute start-0 top-full z-20 max-h-40 w-full overflow-auto border border-default bg-surface"
       >
         @if (!loading() && !options().length) {
-          <li class="inventory-sku-option px-1.5 py-1 text-xs text-muted">
+          <li [id]="emptyId()" class="inventory-sku-option px-1.5 py-1 text-xs text-muted">
             {{ 'COMMON_NO_DATA' | translate }}
           </li>
         }
@@ -42,8 +45,7 @@
             (click)="select(sku)"
           >
             <span class="font-mono">{{ sku.sku_code }}</span>
-            <span> - {{ sku.name }} - {{ sku.base_uom || '' }} - </span>
-            <span>{{ trackingKey(sku.tracking_mode) | translate }}</span>
+            <span> - {{ sku.name }} · {{ sku.base_uom || ('inventory.uom.unavailable' | translate) }} · {{ trackingKey(sku.tracking_mode) | translate }}@if (sku.barcode) { · {{ sku.barcode }}}</span>
           </li>
         }
         @if (totalPages() > 1) {
@@ -63,4 +65,7 @@
       </ul>
     }
   </div>
+  @if (errorKey()) {
+    <p [id]="errorId()" role="alert" class="text-[11px] text-danger">{{ errorKey() | translate }}</p>
+  }
 </div>

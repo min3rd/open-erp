@@ -144,6 +144,15 @@ app-inventory-data-view {
     min-height: 2.5rem;
   }
 
+  /* BUG-743: plugin-owned tab strip buttons (e.g. the lot tab) must keep a
+     >=40x40 hitbox on mobile. Class-based rule only (no #id selectors). */
+  .inventory-embed .inventory-tab-strip button {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
   /* §11.4: enlarge the hitbox only; keep ERP label typography at 12px in
      BOTH modes (BUG-377 / §11.10.5) — never inflate the font on mobile. */
   .inventory-embed button,
@@ -224,4 +233,66 @@ app-inventory-data-view {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* ---------------- Rework 4 — landing, nav, policy & stacked drawers ---------------- */
+
+.inventory-home-content {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.inventory-home-toolbar {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.inventory-nav-group-label {
+  white-space: nowrap;
+}
+
+app-inventory-nav {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.inventory-nav-mobile-panel {
+  max-height: 100dvh;
+}
+
+.inventory-nav-backdrop {
+  touch-action: none;
+}
+
+/* bin highlight after a scan (class only; never an ID selector). */
+.inventory-bin-row.is-highlight {
+  outline: 2px solid var(--color-accent, #2563eb);
+  outline-offset: -1px;
+}
+
+.inventory-policy-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  background: var(--color-surface, #fff);
+  padding-bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Mobile: full-screen policy form controls and sticky actions. */
+@media (max-width: 639px) {
+  .inventory-embed .inventory-home-toolbar {
+    gap: 0.25rem;
+  }
+  .inventory-embed .inventory-home-content {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .inventory-embed .inventory-policy-actions {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .inventory-embed .inventory-nav-mobile-panel {
+    width: min(20rem, 92vw);
+  }
+  .inventory-embed .inventory-toast-stack {
+    width: min(24rem, calc(100vw - 1rem));
+  }
 }

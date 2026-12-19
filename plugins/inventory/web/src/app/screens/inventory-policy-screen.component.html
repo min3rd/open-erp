@@ -1,0 +1,222 @@
+<section id="inventory-policy-screen" class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface">
+  <app-inventory-toast-stack />
+
+  <header id="inventory-policy-toolbar" class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-default px-2 py-1">
+    <div class="flex min-w-0 items-center gap-1">
+      <h1 id="inventory-policy-title" class="text-sm font-semibold uppercase tracking-wide text-ink">{{ 'inventory.policy.title' | translate }}</h1>
+      <span id="inventory-policy-sticky-info" class="inline-flex items-center" [title]="'inventory.policy.tooltip' | translate">
+        <app-icon name="info" [decorative]="true" />
+      </span>
+    </div>
+    <div class="ms-auto flex flex-wrap items-center gap-1">
+      @if (canAudit() && !forbidden()) {
+        <app-sharp-button buttonId="inventory-policy-btn-audit" size="sm" shape="sharp" variant="outline" (clicked)="openAudit()">
+          <app-icon name="shield" [decorative]="true" class="me-1" />
+          <span>{{ 'inventory.action.audit' | translate }}</span>
+        </app-sharp-button>
+      }
+    </div>
+  </header>
+
+  @if (forbidden()) {
+    <div id="inventory-policy-forbidden" role="alert" class="m-2 space-y-1.5 border border-danger/40 p-2 text-xs text-danger">
+      <p>{{ 'inventory.policy.forbidden' | translate }}</p>
+      <app-sharp-button buttonId="inventory-policy-btn-go-home" size="sm" shape="sharp" variant="outline" (clicked)="goHome()">
+        {{ 'inventory.home.title' | translate }}
+      </app-sharp-button>
+    </div>
+  } @else if (loading()) {
+    <div class="min-h-0 flex-1 space-y-1.5 overflow-hidden p-2" aria-busy="true">
+      <app-skeleton skeletonId="inventory-policy-skeleton" variant="block" height="10rem" />
+    </div>
+  } @else if (errorText() && !config()) {
+    <div id="inventory-policy-error" role="alert" class="m-2 flex flex-wrap items-center gap-2 border border-danger/40 px-2 py-1 text-xs text-danger">
+      <span>{{ errorText() }}</span>
+      <app-sharp-button buttonId="inventory-policy-btn-retry" size="sm" shape="sharp" variant="outline" (clicked)="retry()">
+        {{ 'COMMON_RETRY' | translate }}
+      </app-sharp-button>
+    </div>
+  } @else if (config(); as cfg) {
+    <div class="min-h-0 flex-1 overflow-y-auto p-2">
+      @if (saveError()) {
+        <p id="inventory-policy-error" role="alert" class="mb-1.5 border border-danger/40 px-2 py-1 text-xs text-danger">{{ saveError() }}</p>
+      }
+
+      <form id="inventory-policy-form" class="space-y-1.5" (submit)="$event.preventDefault()">
+        <div class="grid grid-cols-1 gap-1.5 border border-default p-2 lg:grid-cols-2">
+          <div class="space-y-0.5">
+            <div class="flex flex-wrap items-center gap-1 text-xs">
+              <app-sharp-toggle
+                buttonId="inventory-policy-input-allow-negative"
+                [checked]="allowNegative()"
+                [ariaLabel]="'inventory.policy.field.allow_negative_default' | translate"
+                [title]="'inventory.policy.field.allow_negative_default_hint' | translate"
+                size="touch"
+                (checkedChange)="allowNegative.set($event)"
+              />
+              <span class="text-ink">{{ 'inventory.policy.field.allow_negative_default' | translate }}</span>
+            </div>
+            <p class="text-[11px] text-muted">{{ 'inventory.policy.field.allow_negative_default_hint' | translate }}</p>
+          </div>
+
+          <div class="space-y-0.5">
+            <div class="flex flex-wrap items-center gap-1 text-xs">
+              <app-sharp-toggle
+                buttonId="inventory-policy-input-require-qc"
+                [checked]="requireQc()"
+                [ariaLabel]="'inventory.policy.field.require_qc_default' | translate"
+                [title]="'inventory.policy.field.require_qc_default_hint' | translate"
+                size="touch"
+                (checkedChange)="requireQc.set($event)"
+              />
+              <span class="text-ink">{{ 'inventory.policy.field.require_qc_default' | translate }}</span>
+            </div>
+            <p class="text-[11px] text-muted">{{ 'inventory.policy.field.require_qc_default_hint' | translate }}</p>
+          </div>
+
+          <div class="space-y-1">
+            <app-sharp-input
+              inputId="inventory-policy-input-near-expiry-days"
+              type="number"
+              [label]="'inventory.policy.field.near_expiry_days' | translate"
+              [hint]="'inventory.policy.field.near_expiry_days_hint' | translate"
+              [value]="nearExpiryDays()"
+              (valueChange)="setNearExpiry($event)"
+            />
+            <app-inventory-field-error
+              errorId="inventory-policy-input-near-expiry-days-error"
+              [message]="fieldError('near_expiry_days')"
+              field="near_expiry_days"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <app-sharp-input
+              inputId="inventory-policy-input-stale-transit-days"
+              type="number"
+              [label]="'inventory.policy.field.stale_transit_days' | translate"
+              [hint]="'inventory.policy.field.stale_transit_hint' | translate"
+              [value]="staleTransitDays()"
+              (valueChange)="setStaleTransit($event)"
+            />
+            <app-inventory-field-error
+              errorId="inventory-policy-input-stale-transit-days-error"
+              [message]="fieldError('stale_transit_days')"
+              field="stale_transit_days"
+            />
+          </div>
+
+          <div class="space-y-1 lg:col-span-2">
+            <app-sharp-input
+              inputId="inventory-policy-input-costing-method"
+              type="text"
+              [label]="'inventory.policy.field.costing_method' | translate"
+              [hint]="'inventory.policy.costing.readonly_hint' | translate"
+              [value]="costingLabel()"
+              [disabled]="true"
+            />
+            <p class="text-[11px] text-muted">{{ 'inventory.policy.costing.readonly_hint' | translate }}</p>
+          </div>
+
+          <p id="inventory-policy-storage-hint" class="border border-default bg-surface-muted px-2 py-1 text-[11px] text-muted lg:col-span-2">
+            {{ 'inventory.policy.storage_hint' | translate }}
+          </p>
+        </div>
+
+        <div id="inventory-policy-actions" class="inventory-policy-actions flex flex-wrap items-center gap-1.5">
+          <app-sharp-button
+            buttonId="inventory-policy-btn-save"
+            size="sm"
+            shape="sharp"
+            variant="primary"
+            [disabled]="busy() || !dirty()"
+            [title]="!dirty() ? ('inventory.policy.no_changes' | translate) : ''"
+            (clicked)="openConfirmSave()"
+          >
+            {{ 'COMMON_SAVE' | translate }}
+          </app-sharp-button>
+          <app-sharp-button
+            buttonId="inventory-policy-btn-reset"
+            size="sm"
+            shape="sharp"
+            variant="outline"
+            [disabled]="busy() || !dirty()"
+            (clicked)="resetForm()"
+          >
+            {{ 'COMMON_RESET' | translate }}
+          </app-sharp-button>
+        </div>
+
+        @if (confirmParam() === 'save') {
+          <app-inventory-confirm-summary
+            summaryId="inventory-policy-confirm-save"
+            titleKey="inventory.policy.confirm.title"
+            hintKey="inventory.policy.confirm.hint"
+            [lines]="changeLines()"
+            confirmButtonId="inventory-policy-btn-confirm-save"
+            confirmLabelKey="COMMON_SAVE"
+            cancelButtonId="inventory-policy-btn-cancel-confirm"
+            [busy]="busy()"
+            [error]="saveError()"
+            (confirm)="submitSave()"
+            (cancel)="cancelConfirm()"
+          />
+        }
+      </form>
+
+      @if (canReadWarehouses()) {
+        <section id="inventory-policy-warehouse-section" class="mt-1.5 space-y-1">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.policy.warehouse.title' | translate }}</h2>
+          @if (warehousesLoading()) {
+            <app-skeleton skeletonId="inventory-policy-warehouse-skeleton" variant="block" height="4rem" />
+          } @else if (!warehouses().length) {
+            <p id="inventory-policy-warehouse-empty" class="text-[11px] text-muted">{{ 'inventory.policy.warehouse.empty' | translate }}</p>
+          } @else {
+            <div class="inventory-table-scroll overflow-x-auto border border-default">
+              <div id="inventory-policy-warehouse-table" class="min-w-[40rem] text-xs">
+                <div class="grid grid-cols-5 gap-1 border-b border-default bg-surface-muted px-1.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  <span>{{ 'inventory.policy.warehouse.col.warehouse' | translate }}</span>
+                  <span>{{ 'inventory.policy.warehouse.col.allow_negative' | translate }}</span>
+                  <span>{{ 'inventory.policy.warehouse.col.require_qc' | translate }}</span>
+                  <span>{{ 'inventory.policy.warehouse.col.bin_mode' | translate }}</span>
+                  <span>{{ 'inventory.col.actions' | translate }}</span>
+                </div>
+                @for (warehouse of warehouses(); track warehouse.id) {
+                  <div [id]="warehouseRowId(warehouse)" class="grid grid-cols-5 items-center gap-1 border-b border-default px-1.5 py-1">
+                    <span class="truncate font-mono text-ink">{{ warehouse.code }} - {{ warehouse.name }}</span>
+                    <span>{{ yesNo(warehouse.allow_negative_stock) }}</span>
+                    <span>{{ yesNo(warehouse.require_qc) }}</span>
+                    <span>{{ binModeLabel(warehouse.bin_mode) }}</span>
+                    <span>
+                      <app-sharp-button
+                        [buttonId]="warehouseLinkId(warehouse)"
+                        size="sm"
+                        shape="sharp"
+                        variant="outline"
+                        (clicked)="openWarehouse(warehouse.id)"
+                      >
+                        {{ 'inventory.policy.warehouse.open' | translate }}
+                      </app-sharp-button>
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  }
+</section>
+
+@if (drawerParam() === 'audit' && !forbidden()) {
+  <app-inventory-audit-drawer
+    panelId="inventory-audit-drawer-panel"
+    [isOpen]="true"
+    [auditTab]="auditTab()"
+    entityType="CONFIG"
+    entityId=""
+    (close)="closeAudit()"
+    (tabChange)="changeAuditTab($event)"
+  />
+}

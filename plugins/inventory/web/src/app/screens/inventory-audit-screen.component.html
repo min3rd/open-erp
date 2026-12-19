@@ -1,0 +1,160 @@
+<section id="inventory-audit-screen" class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface">
+  <app-inventory-toast-stack />
+
+  @if (forbidden()) {
+    <div id="inventory-audit-forbidden" role="alert" class="m-2 space-y-1.5 border border-danger/40 p-2 text-xs text-danger">
+      <p>{{ 'inventory.audit.forbidden' | translate }}</p>
+      <app-sharp-button buttonId="inventory-audit-btn-go-home" size="sm" shape="sharp" variant="outline" (clicked)="goHome()">
+        {{ 'inventory.home.title' | translate }}
+      </app-sharp-button>
+    </div>
+  } @else {
+    @if (entityChipVisible() || actorChipVisible()) {
+      <div id="inventory-audit-active-filters" class="flex shrink-0 flex-wrap items-center gap-1 border-b border-default px-2 py-1 text-xs">
+        @if (entityChipVisible()) {
+          <span id="inventory-audit-chip-entity_id" class="inline-flex items-center gap-1 border border-default bg-surface-muted px-1.5 py-0.5 text-ink">
+            <span>{{ 'inventory.audit.chip.entity_id' | translate: { type: entityTypeLabel(entityType()) || ('inventory.value.unknown' | translate) } }}</span>
+            <button
+              type="button"
+              id="inventory-audit-chip-entity_id-clear"
+              class="inline-flex min-h-6 min-w-6 items-center justify-center text-muted hover:text-ink"
+              [attr.aria-label]="'COMMON_RESET' | translate"
+              [title]="'COMMON_RESET' | translate"
+              (click)="clearEntityChip()"
+            >
+              <app-icon name="x" [decorative]="true" />
+            </button>
+          </span>
+        }
+        @if (actorChipVisible()) {
+          <span id="inventory-audit-chip-actor_id" class="inline-flex items-center gap-1 border border-default bg-surface-muted px-1.5 py-0.5 text-ink">
+            <span>{{ 'inventory.audit.chip.actor_id' | translate }}</span>
+            <button
+              type="button"
+              id="inventory-audit-chip-actor_id-clear"
+              class="inline-flex min-h-6 min-w-6 items-center justify-center text-muted hover:text-ink"
+              [attr.aria-label]="'COMMON_RESET' | translate"
+              [title]="'COMMON_RESET' | translate"
+              (click)="clearActorChip()"
+            >
+              <app-icon name="x" [decorative]="true" />
+            </button>
+          </span>
+        }
+      </div>
+    }
+
+    @if (rangeError()) {
+      <p id="inventory-audit-filter-from-error" role="alert" class="shrink-0 border-b border-danger/40 px-2 py-1 text-xs text-danger">{{ rangeError() }}</p>
+    }
+    @if (errorText()) {
+      <div id="inventory-audit-error" role="alert" class="flex shrink-0 flex-wrap items-center gap-2 border-b border-danger/40 px-2 py-1 text-xs text-danger">
+        <span>{{ errorText() }}</span>
+        <app-sharp-button buttonId="inventory-audit-btn-retry" size="sm" shape="sharp" variant="outline" (clicked)="retry()">
+          {{ 'COMMON_RETRY' | translate }}
+        </app-sharp-button>
+      </div>
+    }
+    @if (emptyHintVisible()) {
+      <p id="inventory-audit-empty-hint" class="shrink-0 px-2 py-1 text-[11px] text-muted">{{ 'inventory.audit.empty.hint' | translate }}</p>
+    }
+
+    <app-inventory-data-view
+      hostId="inventory-audit"
+      tableId="inventory-audit-list-table"
+      [config]="config"
+      [columns]="columns()"
+      [rows]="sortedRows()"
+      [loading]="loading()"
+      emptyKey="COMMON_NO_DATA"
+      [page]="page()"
+      [size]="size()"
+      [totalItems]="totalItems()"
+      [totalPages]="totalPages()"
+      [sortField]="sortField()"
+      [sortDirection]="sortDirection()"
+      [filterValues]="filterValues()"
+      [columnOrder]="columnOrder()"
+      [hiddenColumns]="hiddenColumns()"
+      [contextMenuResolver]="contextMenuResolver"
+      (filterChange)="onFilterChange($event)"
+      (sortChange)="onSortChange($event)"
+      (pageChange)="onPageChange($event)"
+      (sizeChange)="onSizeChange($event)"
+      (orderChange)="onOrderChange($event)"
+      (hiddenChange)="onHiddenChange($event)"
+      (columnsReset)="onColumnsReset()"
+      (refresh)="refresh()"
+      (rowActionClick)="onRowAction($event)"
+    />
+  }
+</section>
+
+@if (detailOpen() && !forbidden()) {
+  <app-drawer
+    [isOpen]="true"
+    panelId="inventory-audit-detail-drawer-panel"
+    [title]="'inventory.audit.detail.title' | translate"
+    width="w-screen max-w-2xl"
+    [zIndex]="55"
+    (close)="closeDetail()"
+  >
+    <div class="space-y-1.5 p-2 text-xs">
+      @if (detailEvent(); as detail) {
+        <div id="inventory-audit-detail-content" class="space-y-1.5">
+          <div class="grid grid-cols-1 gap-0.5 border border-default p-1.5 sm:grid-cols-2">
+            <div><span class="text-muted">{{ 'inventory.col.created_at' | translate }}:</span> <span class="font-mono text-ink">{{ timeText(detail.created_at) }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.col.action' | translate }}:</span> <span class="text-ink">{{ actionLabel(detail.action) }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.audit.col.entity_type' | translate }}:</span> <span class="text-ink">{{ entityTypeLabel(detail.entity_type) }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.audit.col.actor' | translate }}:</span> <span class="text-ink">{{ actorText(detail.actor) }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.audit.col.reason' | translate }}:</span> <span class="text-ink">{{ reasonText(detail.reason) }}</span></div>
+            <div><span class="text-muted">{{ 'inventory.audit.col.field' | translate }}:</span> <span class="font-mono text-ink">{{ fieldText(detail.field) }}</span></div>
+          </div>
+
+          @if (detail.before_value) {
+            <div class="border border-default p-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.audit.before_value' | translate }}</div>
+              <div class="break-all font-mono text-ink">{{ auditValueText(detail.before_value) }}</div>
+            </div>
+          }
+          @if (detail.after_value) {
+            <div class="border border-default p-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.audit.after_value' | translate }}</div>
+              <div class="break-all font-mono text-ink">{{ auditValueText(detail.after_value) }}</div>
+            </div>
+          }
+          @if (detail.before_data != null) {
+            <app-inventory-audit-json
+              hostId="inventory-audit-detail-before"
+              [data]="detail.before_data"
+              titleKey="inventory.audit.before"
+            />
+          }
+          @if (detail.after_data != null) {
+            <app-inventory-audit-json
+              hostId="inventory-audit-detail-after"
+              [data]="detail.after_data"
+              titleKey="inventory.audit.after"
+            />
+          }
+          @if (detail.lineage) {
+            <div id="inventory-audit-detail-lineage" class="border border-default p-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.audit.lineage' | translate }}</div>
+              <div class="break-all font-mono text-ink">{{ lineageText(detail.lineage) || ('inventory.audit.uuid_hidden' | translate) }}</div>
+            </div>
+          }
+        </div>
+      } @else {
+        <p id="inventory-audit-detail-missing" class="border border-default p-2 text-xs text-muted">
+          {{ 'inventory.audit.detail.missing' | translate }}
+        </p>
+      }
+    </div>
+
+    <div drawer-footer class="flex flex-wrap items-center gap-2">
+      <app-sharp-button buttonId="inventory-audit-detail-close" size="sm" shape="sharp" variant="outline" (clicked)="closeDetail()">
+        {{ 'COMMON_CLOSE' | translate }}
+      </app-sharp-button>
+    </div>
+  </app-drawer>
+}

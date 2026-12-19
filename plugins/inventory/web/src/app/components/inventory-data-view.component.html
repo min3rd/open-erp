@@ -4,7 +4,6 @@
     [id]="hostId() + '-toolbar'"
     class="flex shrink-0 flex-wrap items-start justify-between gap-2 border-b border-default bg-surface px-2 py-1.5"
   >
-    <!-- §11.9(a): in-plugin breadcrumb + short title/subtitle, no duplicated Core chrome. -->
     <div class="flex min-w-0 flex-col gap-0.5">
       <div [id]="hostId() + '-breadcrumb'" class="flex items-center gap-1 text-[11px] text-muted">
         <app-icon name="package" size="xs" [decorative]="true" />
@@ -29,17 +28,19 @@
     <div class="flex flex-wrap items-center gap-1">
       @if (!hideActions()) {
         @for (action of config().actions; track action.key) {
-          <app-sharp-button
-            [buttonId]="hostId() + '-btn-' + action.idSuffix"
-            size="sm"
-            shape="sharp"
-            [variant]="actionVariant(action)"
-            [attr.title]="action.labelKey | translate"
-            (clicked)="actionClick.emit(action.key)"
-          >
-            <app-icon [name]="actionIcon(action)" size="xs" [decorative]="true" class="me-1" />
-            {{ action.labelKey | translate }}
-          </app-sharp-button>
+          @if (canAction(action)) {
+            <app-sharp-button
+              [buttonId]="hostId() + '-btn-' + action.idSuffix"
+              size="sm"
+              shape="sharp"
+              [variant]="actionVariant(action)"
+              [title]="action.labelKey | translate"
+              (clicked)="actionClick.emit(action.key)"
+            >
+              <app-icon [name]="actionIcon(action)" size="xs" [decorative]="true" class="me-1" />
+              {{ action.labelKey | translate }}
+            </app-sharp-button>
+          }
         }
       }
       <app-table-columns
@@ -57,7 +58,7 @@
         size="sm"
         shape="sharp"
         variant="ghost"
-        [attr.title]="'COMMON_RESET' | translate"
+        [title]="'COMMON_RESET' | translate"
         [ariaLabel]="'COMMON_RESET' | translate"
         (clicked)="columnsReset.emit()"
       >
@@ -69,7 +70,7 @@
         size="sm"
         shape="sharp"
         variant="ghost"
-        [attr.title]="'COMMON_REFRESH' | translate"
+        [title]="'COMMON_REFRESH' | translate"
         [ariaLabel]="'COMMON_REFRESH' | translate"
         (clicked)="refresh.emit()"
       >
@@ -79,12 +80,11 @@
     </div>
   </div>
 
-  <!-- §11.9(c): stock shows 5 stat cards from existing DTO fields; every
-       other screen keeps a short section bar instead of a long subtitle. -->
   @if (stockStats().length) {
     <div
       [id]="hostId() + '-stats'"
       class="inventory-stats grid shrink-0 grid-cols-2 gap-1.5 border-b border-default p-2 sm:grid-cols-3 lg:grid-cols-5"
+      [title]="'inventory.stock.stats.page_scope' | translate"
     >
       @for (stat of stockStats(); track stat.key) {
         <div [id]="hostId() + '-stat-' + stat.key" class="border border-default bg-surface px-2 py-1">
@@ -111,75 +111,116 @@
       class="inventory-filters grid shrink-0 grid-cols-1 gap-1.5 border-b border-default p-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end"
     >
       @for (filter of config().filters; track filter.key) {
-        @switch (filter.type) {
-          @case ('select') {
-            <div
-              [id]="hostId() + '-filter-' + filter.key + '-field'"
-              class="inventory-filter-field min-w-[10rem] sm:min-w-[11rem]"
-            >
-              <!-- DES-UI §11.10.5: plugin-owned label with a stable #id; the
-                   shared control keeps its inputId, no `id` input is passed. -->
-              <label
-                [id]="hostId() + '-filter-' + filter.key + '-label'"
-                [attr.for]="hostId() + '-filter-' + filter.key"
-                class="inventory-filter-label block pb-0.5 text-[11px] font-medium text-ink"
-              >{{ filter.labelKey | translate }}</label>
-              <app-sharp-select
-                [inputId]="hostId() + '-filter-' + filter.key"
-                [options]="optionsFor(filter)"
-                [value]="filterValue(filter.key)"
-                (valueChange)="onSelect(filter.key, $event)"
-              />
-            </div>
-          }
-          @case ('toggle') {
-            <div
-              [id]="hostId() + '-filter-' + filter.key + '-field'"
-              class="inventory-filter-field flex min-h-8 items-center gap-1.5"
-            >
-              <app-sharp-toggle
-                [buttonId]="hostId() + '-filter-' + filter.key"
-                [checked]="isChecked(filter.key)"
-                [ariaLabel]="filter.labelKey | translate"
-                [title]="filter.labelKey | translate"
-                size="sm"
-                (checkedChange)="onToggle(filter.key, $event)"
-              />
-              <label
-                [id]="hostId() + '-filter-' + filter.key + '-label'"
-                [attr.for]="hostId() + '-filter-' + filter.key"
-                class="inventory-filter-label text-[11px] text-muted"
-              >{{ filter.labelKey | translate }}</label>
-            </div>
-          }
-          @default {
-            <div
-              [id]="hostId() + '-filter-' + filter.key + '-field'"
-              class="inventory-filter-field min-w-[10rem] sm:min-w-[12rem]"
-            >
-              <label
-                [id]="hostId() + '-filter-' + filter.key + '-label'"
-                [attr.for]="hostId() + '-filter-' + filter.key"
-                class="inventory-filter-label block pb-0.5 text-[11px] font-medium text-ink"
-              >{{ filter.labelKey | translate }}</label>
-              <app-sharp-input
-                [inputId]="hostId() + '-filter-' + filter.key"
-                type="text"
-                [placeholder]="(filter.placeholderKey ?? filter.labelKey) | translate"
-                [value]="filterValue(filter.key)"
-                (valueChange)="onTextInput(filter.key, $event)"
-              />
-            </div>
+        @if (filterVisible(filter)) {
+          @switch (filter.type) {
+            @case ('select') {
+              <div
+                [id]="hostId() + '-filter-' + filter.key + '-field'"
+                class="inventory-filter-field min-w-[10rem] sm:min-w-[11rem]"
+              >
+                <label
+                  [id]="hostId() + '-filter-' + filter.key + '-label'"
+                  [attr.for]="hostId() + '-filter-' + filter.key"
+                  class="inventory-filter-label block pb-0.5 text-[11px] font-medium text-ink"
+                >{{ filter.labelKey | translate }}</label>
+                <app-sharp-select
+                  [inputId]="hostId() + '-filter-' + filter.key"
+                  [options]="optionsFor(filter)"
+                  [value]="filterValue(filter.key)"
+                  (valueChange)="onSelect(filter.key, $event)"
+                />
+              </div>
+            }
+            @case ('toggle') {
+              <div
+                [id]="hostId() + '-filter-' + filter.key + '-field'"
+                class="inventory-filter-field flex min-h-8 items-center gap-1.5"
+              >
+                <app-sharp-toggle
+                  [buttonId]="hostId() + '-filter-' + filter.key"
+                  [checked]="isChecked(filter.key)"
+                  [ariaLabel]="filter.labelKey | translate"
+                  [title]="filter.labelKey | translate"
+                  size="sm"
+                  (checkedChange)="onToggle(filter.key, $event)"
+                />
+                <label
+                  [id]="hostId() + '-filter-' + filter.key + '-label'"
+                  [attr.for]="hostId() + '-filter-' + filter.key"
+                  class="inventory-filter-label text-[11px] text-muted"
+                >{{ filter.labelKey | translate }}</label>
+              </div>
+            }
+            @case ('date') {
+              <div
+                [id]="hostId() + '-filter-' + filter.key + '-field'"
+                class="inventory-filter-field min-w-[10rem] sm:min-w-[11rem]"
+              >
+                <label
+                  [id]="hostId() + '-filter-' + filter.key + '-label'"
+                  [attr.for]="hostId() + '-filter-' + filter.key"
+                  class="inventory-filter-label block pb-0.5 text-[11px] font-medium text-ink"
+                >{{ filter.labelKey | translate }}</label>
+                <app-date-field
+                  [inputId]="hostId() + '-filter-' + filter.key"
+                  [value]="filterValue(filter.key)"
+                  [placeholder]="'dd/mm/yyyy'"
+                  [ariaLabel]="filter.labelKey | translate"
+                  (valueChange)="onSelect(filter.key, $event)"
+                />
+              </div>
+            }
+            @case ('warehouse') {
+              <div [id]="hostId() + '-filter-' + filter.key + '-field'" class="inventory-filter-field min-w-[11rem]">
+                <app-inventory-warehouse-picker
+                  [inputId]="hostId() + '-filter-' + filter.key"
+                  [labelKey]="filter.labelKey"
+                  [placeholderKey]="filter.placeholderKey ?? 'inventory.warehouse.picker.prompt'"
+                  [value]="filterValue(filter.key)"
+                  (valueChange)="onWarehouseSelected(filter.key, $event)"
+                />
+              </div>
+            }
+            @case ('sku') {
+              <div [id]="hostId() + '-filter-' + filter.key + '-field'" class="inventory-filter-field min-w-[12rem]">
+                <app-inventory-sku-picker
+                  [inputId]="hostId() + '-filter-' + filter.key"
+                  [labelKey]="filter.labelKey"
+                  [placeholderKey]="filter.placeholderKey ?? 'inventory.sku.picker.placeholder'"
+                  [initialCode]="filterValue(filter.key)"
+                  (selected)="onSkuSelected(filter.key, $event)"
+                />
+              </div>
+            }
+            @default {
+              <div
+                [id]="hostId() + '-filter-' + filter.key + '-field'"
+                class="inventory-filter-field min-w-[10rem] sm:min-w-[12rem]"
+              >
+                <label
+                  [id]="hostId() + '-filter-' + filter.key + '-label'"
+                  [attr.for]="hostId() + '-filter-' + filter.key"
+                  class="inventory-filter-label block pb-0.5 text-[11px] font-medium text-ink"
+                >{{ filter.labelKey | translate }}</label>
+                <app-sharp-input
+                  [inputId]="hostId() + '-filter-' + filter.key"
+                  type="text"
+                  [placeholder]="(filter.placeholderKey ?? filter.labelKey) | translate"
+                  [value]="filterValue(filter.key)"
+                  (valueChange)="onTextInput(filter.key, $event)"
+                />
+              </div>
+            }
           }
         }
       }
     </div>
   }
 
-  <!-- View switch is route state (see InventoryListStateService), never local-only. -->
   @if (tabItems().length) {
     <div class="shrink-0 overflow-x-auto">
       <app-tab-strip
+        class="inventory-tab-strip"
         [hostId]="hostId() + '-tabs'"
         [tabIdPrefix]="hostId()"
         [tabs]="tabItems()"
@@ -204,8 +245,14 @@
     >
       <ng-template let-row let-index="index">
         @if (rowKey(row)) {
-          <tr [id]="rowElementId(row)" class="h-8 cursor-pointer hover:bg-surface-muted" (click)="onRowClick(row)">
-            @for (column of columns(); track column.key) {
+          <tr
+            [id]="rowElementId(row)"
+            tabindex="0"
+            class="h-8 cursor-pointer hover:bg-surface-muted"
+            (click)="onRowClick(row)"
+            (keydown.enter)="onRowClick(row)"
+          >
+            @for (column of visibleColumns(); track column.key) {
               <td
                 [id]="cellId(row, column.key)"
                 class="px-2 py-1 text-xs text-ink whitespace-nowrap truncate overflow-hidden text-ellipsis"
@@ -230,28 +277,17 @@
             }
             <td [id]="cellId(row, 'actions')" class="px-1 py-0.5 text-end whitespace-nowrap">
               <span class="inline-flex items-center justify-end gap-0.5">
-                <app-sharp-button
-                  [buttonId]="rowActionId(row, 'view-detail')"
-                  size="sm"
-                  shape="sharp"
-                  variant="ghost"
-                  [attr.title]="'COMMON_VIEW_DETAIL' | translate"
-                  [ariaLabel]="'COMMON_VIEW_DETAIL' | translate"
-                  (clicked)="onRowAction($event, 'view_detail', row)"
-                >
-                  <app-icon name="eye" size="xs" [decorative]="true" />
-                </app-sharp-button>
-                @if (firstActionKey(); as actionKey) {
+                @if (rowPrimary(row); as primary) {
                   <app-sharp-button
-                    [buttonId]="rowActionId(row, actionKey)"
+                    [buttonId]="rowActionId(row, primary.action)"
                     size="sm"
                     shape="sharp"
-                    variant="ghost"
-                    [attr.title]="firstActionLabel() | translate"
-                    [ariaLabel]="firstActionLabel() | translate"
-                    (clicked)="onRowAction($event, actionKey, row)"
+                    variant="outline"
+                    [title]="primary.labelKey | translate"
+                    [ariaLabel]="primary.labelKey | translate"
+                    (clicked)="onRowAction($event, primary.action, row)"
                   >
-                    <app-icon name="edit-2" size="xs" [decorative]="true" />
+                    {{ primary.labelKey | translate }}
                   </app-sharp-button>
                 }
                 <app-sharp-button
@@ -259,7 +295,7 @@
                   size="sm"
                   shape="sharp"
                   variant="ghost"
-                  [attr.title]="'COMMON_CONTEXT_MENU' | translate"
+                  [title]="'COMMON_CONTEXT_MENU' | translate"
                   [ariaLabel]="'COMMON_CONTEXT_MENU' | translate"
                   (clicked)="openRowMenu($event, row, index)"
                 >
@@ -273,8 +309,6 @@
     </app-table>
   </div>
 
-  <!-- BUG-384: transparent layout host only; the canonical single background/
-       border and the one total span are rendered by shared app-pagination. -->
   <div [id]="hostId() + '-footer'" class="flex shrink-0 flex-wrap items-center">
     <app-pagination
       [paginationId]="hostId() + '-pagination'"

@@ -1,7 +1,7 @@
 | Trường | Giá trị |
 | :--- | :--- |
 | ID / loại / phạm vi | UG-TEMPLATE-001 / Template (mẫu canonical) / mọi Sprint |
-| Trạng thái / phiên bản / cập nhật | Active / **1.2** / 2026-12-16 (1.1: multi-role + ngữ cảnh kho/stepper/toast/picker/date; 1.2: checklist bắt buộc ảnh thật cho mỗi vai. Bản 1.0 giữ trong lịch sử Sprint 13 guide v1.0) |
+| Trạng thái / phiên bản / cập nhật | Active / **1.3** / 2026-12-19 (1.1: multi-role + ngữ cảnh kho/stepper/toast/picker/date; 1.2: checklist bắt buộc ảnh thật cho mỗi vai; **1.3**: bổ sung yêu cầu Rework 4 — luồng theo vai nhân sự thực tế + vai phủ định, task inbox theo quyền, focus lỗi đầu/inline, ID dòng duy nhất khi dữ liệu trùng, ảnh from TR canonical bản mới nhất) |
 | Owner / reviewer | `sdlc-pm` / Self-reviewed (mẫu là quy ước viết, không tạo approval sản phẩm) |
 | Đầu vào | [Chuẩn tài liệu](../../.agents/rules/documentation_standards.md) §4–§5 · [UI/UX](../../.agents/rules/ui_ux_standards.md) §8 · TR canonical của Sprint được viết guide |
 | Đọc trước / đọc tiếp | [Docs index](../README.md) → chọn Sprint → [TR canonical](../sprints/) · mỗi Sprint copy mẫu này thành `<slug>_user_guide.md` |
@@ -128,3 +128,8 @@ Mỗi luồng là chuỗi bước liên tiếp trên cùng một dữ liệu th�
 | 16 | Thông báo không nằm dưới chân bảng/không chắn footer; có phân loại + tự ẩn | [ ] | [ ] |
 | 17 | Chọn hàng qua picker danh mục, không nhập tay mã tự do | [ ] | [ ] |
 | 18 | Có ảnh before/after cùng viewport cho cải tiến giao diện | [ ] | [ ] |
+| 19 | Luồng chia theo vai nhân sự thực tế (tối thiểu các vai được scope chốt, ví dụ Rework 4: V1 Quản trị hệ thống, V2 Quản trị kho, V3 Quản lý vận hành kho, V4 Nhân sự vận hành kho) và có ảnh/bước cho vai phủ định (không quyền) khi scope yêu cầu | [ ] | [ ] |
+| 20 | Bảng điều phối việc cần làm (task inbox)/landing theo permission: ảnh chứng minh mỗi vai chỉ thấy việc/ thao tác được phép, không hardcode role | [ ] | [ ] |
+| 21 | Kiểm lỗi form: ảnh lỗi inline + focus trường lỗi đầu, giữ dữ liệu, 0 request; có ảnh cho cả trường hợp thiếu nhiều trường | [ ] | [ ] |
+| 22 | Bảng có dữ liệu trùng nội dung (nhiều kho cùng SKU/lô/bucket/số lượng): ảnh chứng minh mọi dòng có `#id` duy nhất và context menu thao tác đúng dòng | [ ] | [ ] |
+| 23 | Mọi ảnh lấy từ TR canonical **phiên bản mới nhất** (không dùng ảnh lịch sử làm luồng hướng dẫn); ghi rõ phiên bản TR + thư mục evidence và ghi chú P1/Not Run nếu có | [ ] | [ ] |

@@ -92,6 +92,68 @@ public final class InventorySupport {
             params, List.of(new ApiFieldError(field, code, params)));
     }
 
+    /** Field error whose top-level code equals the field code (DES-API §6 business 400s). */
+    public static ApiException fieldError(int status, String code, String message, String field,
+                                          Map<String, Object> params) {
+        return new ApiException(status, code, message, params,
+            List.of(new ApiFieldError(field, code, params)));
+    }
+
+    /** Field error with distinct top-level/field codes (e.g. field code INV_UOM_CONVERSION_MISSING). */
+    public static ApiException fieldError(int status, String code, String message, String field,
+                                          String fieldCode, Map<String, Object> params) {
+        return new ApiException(status, code, message, params,
+            List.of(new ApiFieldError(field, fieldCode, params)));
+    }
+
+    public static ApiException badRequest(String message, String field, String fieldCode,
+                                          Map<String, Object> params) {
+        return new ApiException(400, fieldCode, message, params,
+            List.of(new ApiFieldError(field, fieldCode, params)));
+    }
+
+    public static ApiException dateRangeInvalid(String field) {
+        return fieldError(400, InventoryErrorCode.INV_DATE_RANGE_INVALID,
+            "The date range is missing or invalid", field, Map.of());
+    }
+
+    public static UUID parseUuid(String raw, String field) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw.trim());
+        } catch (IllegalArgumentException e) {
+            throw validation(field, InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
+    }
+
+    public static UUID requireUuidText(String raw, String field) {
+        UUID value = parseUuid(raw, field);
+        if (value == null) {
+            throw validation(field, InventoryErrorCode.INV_VALIDATION_REQUIRED, Map.of());
+        }
+        return value;
+    }
+
+    /** Parse a JSON array of UUID strings (serial_ids / bin_ids / category_ids). */
+    public static java.util.List<UUID> uuidList(com.fasterxml.jackson.databind.JsonNode node) {
+        if (node == null || !node.isArray()) {
+            return java.util.List.of();
+        }
+        java.util.List<UUID> out = new java.util.ArrayList<>();
+        for (com.fasterxml.jackson.databind.JsonNode item : node) {
+            if (item != null && item.isTextual()) {
+                try {
+                    out.add(UUID.fromString(item.asText()));
+                } catch (IllegalArgumentException ignored) {
+                    // malformed elements are skipped; callers treat them as missing
+                }
+            }
+        }
+        return out;
+    }
+
     public static ApiException notFound(String code, Map<String, Object> params) {
         return new ApiException(404, code, "Inventory resource not found", params);
     }

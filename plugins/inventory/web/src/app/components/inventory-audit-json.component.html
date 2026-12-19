@@ -1,0 +1,13 @@
+<div [id]="hostId() + '-json'" class="space-y-0.5 border border-default p-1.5 text-[11px]">
+  <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">{{ titleKey() | translate }}</div>
+  @if (!rows().length) {
+    <p class="text-muted">{{ 'inventory.value.none' | translate }}</p>
+  } @else {
+    @for (row of rows(); track row.key) {
+      <div class="grid grid-cols-1 gap-0.5 border-b border-default py-0.5 sm:grid-cols-[9rem_1fr]">
+        <span class="text-muted">{{ row.label }}</span>
+        <span class="break-all font-mono text-ink">{{ row.value }}</span>
+      </div>
+    }
+  }
+</div>

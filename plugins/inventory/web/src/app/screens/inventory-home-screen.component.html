@@ -1,0 +1,569 @@
+<section id="inventory-home-screen" class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface">
+  <app-inventory-toast-stack />
+
+  <header id="inventory-home-toolbar" class="inventory-home-toolbar flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-default px-2 py-1">
+    <div class="flex min-w-0 items-center gap-1">
+      <h1 id="inventory-home-title" class="text-sm font-semibold uppercase tracking-wide text-ink">{{ 'inventory.home.title' | translate }}</h1>
+      <span id="inventory-home-info" class="inline-flex items-center" [title]="'inventory.home.tooltip' | translate">
+        <app-icon name="info" [decorative]="true" />
+      </span>
+    </div>
+    <span id="inventory-home-breadcrumb" class="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted">
+      <app-icon name="package" [decorative]="true" />
+      <span class="truncate">{{ 'PLUGIN_INVENTORY_TITLE' | translate }}</span>
+    </span>
+    @if (ov()?.generated_at) {
+      <span id="inventory-home-generated-at" class="text-[11px] text-muted">
+        {{ 'inventory.home.generated_at' | translate: { time: generatedAtText() } }}
+      </span>
+    }
+    <div class="ms-auto flex flex-wrap items-center gap-1">
+      <select
+        id="inventory-home-warehouse-picker"
+        class="h-8 max-w-48 border border-default bg-surface px-1.5 text-xs text-ink"
+        [attr.aria-label]="'inventory.filter.warehouse' | translate"
+        [title]="'inventory.tooltip.warehouse_context' | translate"
+        [value]="selectedWarehouseCode()"
+        (change)="onWarehouseChange($event)"
+      >
+        <option id="inventory-home-warehouse-picker-option-all" value="">{{ 'inventory.home.warehouse.all' | translate }}</option>
+        @for (warehouse of warehouses(); track warehouse.id) {
+          <option [id]="'inventory-home-warehouse-picker-option-' + warehouse.id" [value]="warehouse.code">
+            {{ warehouse.code }} - {{ warehouse.name }}
+          </option>
+        }
+      </select>
+      <app-sharp-button
+        buttonId="inventory-home-btn-refresh"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        [ariaLabel]="'COMMON_REFRESH' | translate"
+        [title]="'COMMON_REFRESH' | translate"
+        [disabled]="loading()"
+        [loading]="loading()"
+        (clicked)="refresh()"
+      >
+        <app-icon name="refresh-cw" [decorative]="true" />
+      </app-sharp-button>
+      <app-sharp-button
+        buttonId="inventory-home-btn-help"
+        size="sm"
+        shape="sharp"
+        variant="ghost"
+        [ariaLabel]="'inventory.home.btn.help' | translate"
+        [title]="'inventory.home.btn.help' | translate"
+        (clicked)="toggleHelp()"
+      >
+        <app-icon name="help-circle" [decorative]="true" />
+      </app-sharp-button>
+    </div>
+    @if (helpOpen()) {
+      <p id="inventory-home-help" class="basis-full border border-default bg-surface-muted px-2 py-1 text-[11px] text-muted">
+        {{ 'inventory.home.help_text' | translate }}
+      </p>
+    }
+  </header>
+
+  @if (canReadStock()) {
+    <section id="inventory-home-section-scan" class="shrink-0">
+      <app-inventory-scan-box
+        hostId="inventory-home"
+        [warehouseId]="selectedWarehouseId()"
+        [warehouseCode]="selectedWarehouseCode()"
+      />
+    </section>
+  }
+
+  @if (forbiddenWarehouse()) {
+    <div id="inventory-home-warehouse-forbidden" role="alert" class="m-2 flex flex-wrap items-center gap-2 border border-danger/40 px-2 py-1 text-xs text-danger">
+      <span>{{ forbiddenWarehouse() }}</span>
+      <app-sharp-button
+        buttonId="inventory-home-btn-clear-warehouse"
+        size="sm"
+        shape="sharp"
+        variant="outline"
+        (clicked)="clearWarehouse()"
+      >
+        {{ 'inventory.home.btn.clear_warehouse' | translate }}
+      </app-sharp-button>
+    </div>
+  } @else if (!warehousesReady() || (loading() && !ov())) {
+    <div id="inventory-home-skeleton" class="min-h-0 flex-1 space-y-1.5 overflow-hidden p-2" aria-busy="true">
+      <app-skeleton skeletonId="inventory-home-skeleton-header" variant="line" height="1.5rem" />
+      <app-skeleton skeletonId="inventory-home-skeleton-cards" variant="block" />
+      <app-skeleton skeletonId="inventory-home-skeleton-list" variant="block" />
+    </div>
+  } @else if (errorText()) {
+    <div id="inventory-home-error" role="alert" class="m-2 flex flex-wrap items-center gap-2 border border-danger/40 px-2 py-1 text-xs text-danger">
+      <span>{{ errorText() }}</span>
+      @if (errorCode() !== 'MODULE_DISABLED_FOR_TENANT') {
+        <app-sharp-button buttonId="inventory-home-btn-retry" size="sm" shape="sharp" variant="outline" (clicked)="retry()">
+          {{ 'COMMON_RETRY' | translate }}
+        </app-sharp-button>
+      }
+    </div>
+  } @else if (ov(); as o) {
+    @if (isEmptyOverview()) {
+      <div id="inventory-home-empty" class="min-h-0 flex-1 space-y-1.5 p-2">
+        <p id="inventory-home-empty-no-blocks" class="text-xs text-muted">{{ 'inventory.home.empty.no_blocks' | translate }}</p>
+        <app-sharp-button buttonId="inventory-home-btn-go-stock" size="sm" shape="sharp" variant="primary" (clicked)="go('stock')">
+          {{ 'inventory.home.btn.go_stock' | translate }}
+        </app-sharp-button>
+      </div>
+    } @else {
+      <div id="inventory-home-content" class="inventory-home-content grid min-h-0 flex-1 grid-cols-1 content-start gap-1.5 overflow-y-auto p-2">
+        @if (hasTaskBlocks()) {
+          <section id="inventory-home-section-task" class="space-y-1.5">
+            <div class="flex items-center gap-1">
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ taskTitleKey() | translate }}</h2>
+              @if (isOperatorLike()) {
+                <span class="inline-flex items-center" [title]="'inventory.home.section.tasks.mine_hint' | translate">
+                  <app-icon name="info" [decorative]="true" />
+                </span>
+              }
+            </div>
+
+            @if (o.receipts; as receipts) {
+              <section id="inventory-home-section-receipts" class="space-y-1">
+                <div class="text-[11px] text-muted">{{ 'inventory.receipt.title' | translate }}</div>
+                <div class="grid grid-cols-2 gap-1 lg:grid-cols-4">
+                  <button type="button" id="inventory-home-card-receipts-ready_to_receive" [class]="cardClass('ready_to_receive')" (click)="go('receipts', { status: 'READY_TO_RECEIVE' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(receipts.ready_to_receive) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.receipts.ready_to_receive' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-receipts-in_qc" [class]="cardClass('in_qc')" (click)="go('receipts', { status: 'IN_QC' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(receipts.in_qc) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.receipts.in_qc' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-receipts-draft" [class]="cardClass('draft')" (click)="go('receipts', { status: 'DRAFT' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(receipts.draft) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.receipts.draft' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-receipts-backorder_draft" [class]="cardClass('backorder_draft')" (click)="go('receipts', { status: 'DRAFT', parent: '1' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(receipts.backorder_draft) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.receipts.backorder_draft' | translate }}</span>
+                  </button>
+                </div>
+              </section>
+            }
+
+            @if (o.issues; as issues) {
+              <section id="inventory-home-section-issues" class="space-y-1">
+                <div class="text-[11px] text-muted">{{ 'inventory.issue.title' | translate }}</div>
+                <div class="grid grid-cols-2 gap-1 lg:grid-cols-4">
+                  <button type="button" id="inventory-home-card-issues-draft" [class]="cardClass('draft')" (click)="go('issues', { status: 'DRAFT' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(issues.draft) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.issues.draft' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-issues-ready_to_dispatch" [class]="cardClass('ready_to_dispatch')" (click)="go('issues', { status: 'READY_TO_DISPATCH' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(issues.ready_to_dispatch) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.issues.ready_to_dispatch' | translate }}</span>
+                  </button>
+                </div>
+              </section>
+            }
+
+            @if (o.transfers; as transfers) {
+              <section id="inventory-home-section-transfers" class="space-y-1">
+                <div class="text-[11px] text-muted">{{ 'inventory.transfer.title' | translate }}</div>
+                <div class="grid grid-cols-2 gap-1 lg:grid-cols-4">
+                  <button type="button" id="inventory-home-card-transfers-ready_to_dispatch" [class]="cardClass('ready_to_dispatch')" (click)="go('transfers', { status: 'READY_TO_DISPATCH' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(transfers.ready_to_dispatch) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.transfers.ready_to_dispatch' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-transfers-in_transit_incoming" [class]="cardClass('in_transit_incoming')" (click)="go('transfers', { status: 'IN_TRANSIT' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(transfers.in_transit_incoming) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.transfers.in_transit_incoming' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-transfers-open_discrepancies" [class]="cardClass('open_discrepancies')" (click)="go('transfers', { status: 'RECEIVED_WITH_DISCREPANCY' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(transfers.open_discrepancies) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.transfers.open_discrepancies' | translate }}</span>
+                    @if (isApprover() && (transfers.open_discrepancies ?? 0) > 0) {
+                      <span class="text-[10px] text-accent">{{ 'inventory.home.action.resolve_discrepancy' | translate }}</span>
+                    }
+                  </button>
+                </div>
+              </section>
+            }
+
+            @if (o.stocktakes; as stocktakes) {
+              <section id="inventory-home-section-stocktakes" class="space-y-1">
+                <div class="text-[11px] text-muted">{{ 'inventory.stocktake.title' | translate }}</div>
+                <div class="grid grid-cols-2 gap-1 lg:grid-cols-4">
+                  <button type="button" id="inventory-home-card-stocktakes-draft" [class]="cardClass('draft')" (click)="go('stocktakes', { status: 'DRAFT' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(stocktakes.draft) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.stocktakes.draft' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-stocktakes-counting" [class]="cardClass('counting')" (click)="go('stocktakes', { status: 'COUNTING' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(stocktakes.counting) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.stocktakes.counting' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-stocktakes-reviewing" [class]="cardClass('reviewing')" (click)="go('stocktakes', { status: 'REVIEWING' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(stocktakes.reviewing) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.stocktakes.reviewing' | translate }}</span>
+                    @if (isApprover() && (stocktakes.reviewing ?? 0) > 0) {
+                      <span class="text-[10px] text-accent">{{ 'inventory.home.action.review_stocktake' | translate }}</span>
+                    }
+                  </button>
+                </div>
+              </section>
+            }
+          </section>
+        }
+
+        @if (showQuick()) {
+          <section id="inventory-home-section-quick" class="space-y-1">
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.home.section.quick' | translate }}</h2>
+            <div class="grid grid-cols-2 gap-1 lg:grid-cols-6">
+              @if (canVoucherRead() || canVoucherManage()) {
+                <app-sharp-button
+                  buttonId="inventory-home-quick-receipt"
+                  size="sm"
+                  shape="sharp"
+                  variant="outline"
+                  [fullWidth]="true"
+                  [title]="'inventory.home.quick.receipt_hint' | translate"
+                  (clicked)="quickReceipt()"
+                >
+                  <app-icon name="download" [decorative]="true" class="me-1" />
+                  <span>{{ 'inventory.home.quick.receipt' | translate }}</span>
+                </app-sharp-button>
+                <app-sharp-button
+                  buttonId="inventory-home-quick-issue"
+                  size="sm"
+                  shape="sharp"
+                  variant="outline"
+                  [fullWidth]="true"
+                  [title]="'inventory.home.quick.issue_hint' | translate"
+                  (clicked)="quickIssue()"
+                >
+                  <app-icon name="upload" [decorative]="true" class="me-1" />
+                  <span>{{ 'inventory.home.quick.issue' | translate }}</span>
+                </app-sharp-button>
+                <app-sharp-button
+                  buttonId="inventory-home-quick-transfer"
+                  size="sm"
+                  shape="sharp"
+                  variant="outline"
+                  [fullWidth]="true"
+                  [title]="'inventory.home.quick.transfer_hint' | translate"
+                  (clicked)="quickTransfer()"
+                >
+                  <app-icon name="send" [decorative]="true" class="me-1" />
+                  <span>{{ 'inventory.home.quick.transfer' | translate }}</span>
+                </app-sharp-button>
+              }
+              @if (canStocktakeManage() || canVoucherRead()) {
+                <app-sharp-button
+                  buttonId="inventory-home-quick-stocktake"
+                  size="sm"
+                  shape="sharp"
+                  variant="outline"
+                  [fullWidth]="true"
+                  [title]="'inventory.home.quick.stocktake_hint' | translate"
+                  (clicked)="quickStocktake()"
+                >
+                  <app-icon name="check-square" [decorative]="true" class="me-1" />
+                  <span>{{ 'inventory.home.quick.stocktake' | translate }}</span>
+                </app-sharp-button>
+              }
+              @if (canReadStock()) {
+                <app-sharp-button
+                  buttonId="inventory-home-quick-search"
+                  size="sm"
+                  shape="sharp"
+                  variant="outline"
+                  [fullWidth]="true"
+                  [title]="'inventory.home.quick.search_hint' | translate"
+                  (clicked)="go('stock')"
+                >
+                  <app-icon name="search" [decorative]="true" class="me-1" />
+                  <span>{{ 'inventory.home.quick.search' | translate }}</span>
+                </app-sharp-button>
+                <app-sharp-button
+                  buttonId="inventory-home-quick-scan"
+                  size="sm"
+                  shape="sharp"
+                  variant="outline"
+                  [fullWidth]="true"
+                  [title]="'inventory.home.quick.scan_hint' | translate"
+                  (clicked)="quickScan()"
+                >
+                  <app-icon name="maximize-2" [decorative]="true" class="me-1" />
+                  <span>{{ 'inventory.home.quick.scan' | translate }}</span>
+                </app-sharp-button>
+              }
+            </div>
+          </section>
+        }
+
+        @if (showSetupSection()) {
+          <section id="inventory-home-section-setup" class="space-y-1.5">
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.home.section.setup' | translate }}</h2>
+
+            @if (canSetupChecklist()) {
+              <div id="inventory-home-setup-checklist" class="space-y-0.5 border border-default p-1">
+                @for (item of checklist(); track item.key) {
+                  <button
+                    type="button"
+                    [id]="'inventory-home-setup-check-' + item.key"
+                    class="flex min-h-10 w-full items-center justify-between gap-1 border-b border-default px-1 py-0.5 text-start text-xs hover:bg-surface-muted"
+                    (click)="goCheck(item)"
+                  >
+                    <span class="text-ink">{{ ('inventory.home.check.' + item.key) | translate }}</span>
+                    <span class="text-[11px]" [class.text-success]="item.done" [class.text-muted]="!item.done">
+                      {{ (item.done ? 'inventory.home.v1.check.done' : 'inventory.home.v1.check.todo') | translate }}
+                    </span>
+                  </button>
+                }
+              </div>
+            }
+
+            @if (canWarehouseManage() || canSkuManage()) {
+              <div class="flex flex-wrap items-center gap-1">
+                @if (canWarehouseManage()) {
+                  <app-sharp-button buttonId="inventory-home-btn-manage-warehouses" size="sm" shape="sharp" variant="outline" (clicked)="go('warehouses')">
+                    {{ 'inventory.home.btn.manage_warehouses' | translate }}
+                  </app-sharp-button>
+                }
+                @if (canSkuManage()) {
+                  <app-sharp-button buttonId="inventory-home-btn-manage-skus" size="sm" shape="sharp" variant="outline" (clicked)="go('skus')">
+                    {{ 'inventory.home.btn.manage_skus' | translate }}
+                  </app-sharp-button>
+                  <app-sharp-button buttonId="inventory-home-btn-manage-lots" size="sm" shape="sharp" variant="outline" (clicked)="go('lots')">
+                    {{ 'inventory.home.btn.manage_lots' | translate }}
+                  </app-sharp-button>
+                }
+              </div>
+            }
+
+            @if (o.master_data; as md) {
+              <section id="inventory-home-section-master-data" class="space-y-1">
+                <div class="text-[11px] text-muted">{{ 'inventory.home.section.master_data' | translate }}</div>
+                <div class="grid grid-cols-2 gap-1 lg:grid-cols-4">
+                  <button type="button" id="inventory-home-card-master-warehouses" [class]="cardClass('master')" (click)="go('warehouses')">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(md.warehouses) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.master.warehouses' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-master-warehouses_without_bins" [class]="warningCardClass((md.warehouses_without_bins ?? 0) > 0)" (click)="go('warehouses', { missing_bins: '1' })">
+                    <span class="flex items-center gap-1">
+                      <span class="font-mono text-sm tabular-nums text-ink">{{ count(md.warehouses_without_bins) }}</span>
+                      @if ((md.warehouses_without_bins ?? 0) > 0) {
+                        <app-icon hostId="inventory-home-warning-warehouses-without-bins" name="alert-triangle" [decorative]="false" labelKey="inventory.home.warning.warehouses_without_bins" />
+                      }
+                    </span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.master.warehouses_without_bins' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-master-frozen_bins" [class]="cardClass('master')" (click)="go('warehouses', { has_frozen_bins: '1' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(md.frozen_bins) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.master.frozen_bins' | translate }}</span>
+                  </button>
+                  <p id="inventory-home-master-bins-total" class="flex min-h-14 items-center border border-default p-1.5 text-[11px] text-muted">
+                    {{ 'inventory.home.card.master.bins_total' | translate: { total: count(md.bins) } }}
+                  </p>
+                  <button type="button" id="inventory-home-card-master-skus" [class]="cardClass('master')" (click)="go('skus')">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(md.skus) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.master.skus' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-master-inactive_skus" [class]="cardClass('master')" (click)="go('skus', { status: 'INACTIVE' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(md.inactive_skus) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.master.inactive_skus' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-master-lots" [class]="cardClass('master')" (click)="go('lots', { tab: 'lots' })">
+                    <span class="font-mono text-sm tabular-nums text-ink">{{ count(md.lots) }}</span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.master.lots' | translate }}</span>
+                  </button>
+                  <button type="button" id="inventory-home-card-master-blocked_lots" [class]="warningCardClass((md.blocked_lots ?? 0) > 0)" (click)="go('lots', { tab: 'lots', qc_status: 'BLOCKED' })">
+                    <span class="flex items-center gap-1">
+                      <span class="font-mono text-sm tabular-nums text-ink">{{ count(md.blocked_lots) }}</span>
+                      @if ((md.blocked_lots ?? 0) > 0) {
+                        <app-icon hostId="inventory-home-warning-blocked-lots" name="alert-triangle" [decorative]="false" labelKey="inventory.home.warning.blocked_lots" />
+                      }
+                    </span>
+                    <span class="text-[11px] text-muted">{{ 'inventory.home.card.master.blocked_lots' | translate }}</span>
+                  </button>
+                </div>
+              </section>
+            }
+          </section>
+        }
+
+        @if (o.policy; as policy) {
+          <section id="inventory-home-section-policy" class="space-y-1">
+            <div class="flex flex-wrap items-center gap-1">
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.policy.title' | translate }}</h2>
+              <span class="inline-flex items-center" [title]="'inventory.policy.storage_hint' | translate">
+                <app-icon name="info" [decorative]="true" />
+              </span>
+              @if (policy.configured) {
+                <span id="inventory-home-policy-configured" class="border border-default bg-surface-muted px-1 text-[10px] text-ink">{{ 'inventory.home.policy.configured' | translate }}</span>
+              } @else {
+                <span id="inventory-home-policy-not-configured" class="border border-warning px-1 text-[10px] text-warning">{{ 'inventory.home.policy.not_configured' | translate }}</span>
+              }
+            </div>
+            <div class="grid grid-cols-2 gap-1 lg:grid-cols-5">
+              <button type="button" id="inventory-home-card-policy-costing" [class]="cardClass('policy')" (click)="go('policy')">
+                <span class="font-mono text-sm text-ink">{{ costingLabel(policy.costing_method) }}</span>
+                <span class="text-[11px] text-muted">{{ 'inventory.home.card.policy.costing' | translate }}</span>
+              </button>
+              <button type="button" id="inventory-home-card-policy-allow_negative" [class]="cardClass('policy')" (click)="go('policy')">
+                <span class="text-sm text-ink">{{ yesNo(policy.allow_negative_default) }}</span>
+                <span class="text-[11px] text-muted">{{ 'inventory.home.card.policy.allow_negative' | translate }}</span>
+              </button>
+              <button type="button" id="inventory-home-card-policy-require_qc" [class]="cardClass('policy')" (click)="go('policy')">
+                <span class="text-sm text-ink">{{ yesNo(policy.require_qc_default) }}</span>
+                <span class="text-[11px] text-muted">{{ 'inventory.home.card.policy.require_qc' | translate }}</span>
+              </button>
+              <button type="button" id="inventory-home-card-policy-near_expiry" [class]="cardClass('policy')" (click)="go('policy')">
+                <span class="font-mono text-sm tabular-nums text-ink">{{ count(policy.near_expiry_days) }}</span>
+                <span class="text-[11px] text-muted">{{ 'inventory.home.card.policy.near_expiry' | translate: { days: policy.near_expiry_days } }}</span>
+              </button>
+              <button type="button" id="inventory-home-card-policy-stale_transit" [class]="cardClass('policy')" (click)="go('policy')">
+                <span class="font-mono text-sm tabular-nums text-ink">{{ count(policy.stale_transit_days) }}</span>
+                <span class="text-[11px] text-muted">{{ 'inventory.home.card.policy.stale_transit' | translate: { days: policy.stale_transit_days } }}</span>
+              </button>
+            </div>
+          </section>
+        }
+
+        @if (o.controls; as controls) {
+          <section id="inventory-home-section-controls" class="space-y-1">
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.home.section.controls' | translate }}</h2>
+            <div class="grid grid-cols-2 gap-1 lg:grid-cols-4">
+              <button type="button" id="inventory-home-card-controls-active_periods" [class]="cardClass('controls')" (click)="go('period-locks')">
+                <span class="font-mono text-sm tabular-nums text-ink">{{ count(controls.active_periods) }}</span>
+                <span class="text-[11px] text-muted">{{ 'inventory.home.card.controls.active_periods' | translate }}</span>
+              </button>
+              <button type="button" id="inventory-home-card-controls-nearest_closed_until" [class]="cardClass('controls')" (click)="go('period-locks')">
+                <span class="font-mono text-sm text-ink">{{ nearestClosedText(controls.nearest_closed_until) }}</span>
+                <span class="text-[11px] text-muted">{{ 'inventory.home.card.controls.nearest_closed_until' | translate }}</span>
+              </button>
+            </div>
+          </section>
+        }
+
+        @if (showAdmin()) {
+          <section id="inventory-home-section-admin" class="space-y-1.5">
+            <div class="flex items-center gap-1">
+              <h2 id="inventory-home-admin-title" class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.home.admin.title' | translate }}</h2>
+              <span class="inline-flex items-center" [title]="'inventory.home.admin.tooltip' | translate">
+                <app-icon name="info" [decorative]="true" />
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-1 lg:grid-cols-2">
+              <div id="inventory-home-v1-card-module" class="space-y-1 border border-default p-1.5 text-xs">
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="font-semibold text-ink">{{ 'inventory.home.v1.module_title' | translate }}</span>
+                  <span class="border border-default bg-surface-muted px-1 text-[10px] text-ink">{{ 'enum.inventory.active_status.ACTIVE' | translate }}</span>
+                </div>
+                <p class="text-[11px] text-muted">{{ 'inventory.home.v1.module_note' | translate }}</p>
+                <app-sharp-button
+                  buttonId="inventory-home-v1-btn-modules"
+                  size="sm"
+                  shape="sharp"
+                  variant="outline"
+                  [title]="'inventory.home.v1.module_note' | translate"
+                  (clicked)="navigateCore('/settings/modules')"
+                >
+                  {{ 'inventory.home.v1.btn.modules' | translate }}
+                </app-sharp-button>
+              </div>
+              <div id="inventory-home-v1-card-roles" class="space-y-1 border border-default p-1.5 text-xs">
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="font-semibold text-ink">{{ 'inventory.home.v1.roles' | translate }}</span>
+                  <span class="inline-flex items-center" [title]="'inventory.home.v1.roles_hint' | translate">
+                    <app-icon name="info" [decorative]="true" />
+                  </span>
+                </div>
+                <p class="text-[11px] text-muted">{{ 'inventory.home.v1.roles_hint' | translate }}</p>
+                <app-sharp-button
+                  buttonId="inventory-home-v1-btn-roles"
+                  size="sm"
+                  shape="sharp"
+                  variant="outline"
+                  (clicked)="navigateCore('/settings/roles')"
+                >
+                  {{ 'inventory.home.v1.btn.roles' | translate }}
+                </app-sharp-button>
+              </div>
+            </div>
+
+            <div class="space-y-1 border border-default p-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.home.v1.permissions_title' | translate }}</div>
+              <div class="flex flex-wrap gap-1">
+                @for (permission of effectivePermissions(); track permission) {
+                  <span
+                    [id]="'inventory-home-v1-permission-' + permKey(permission)"
+                    class="border border-default bg-surface-muted px-1 py-0.5 text-[10px] text-ink"
+                    [title]="permission"
+                  >
+                    {{ permLabelKey(permission) | translate }}
+                  </span>
+                }
+              </div>
+            </div>
+
+            <div id="inventory-home-v1-check-setup" class="space-y-1 border border-default p-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.home.v1.check-setup' | translate }}</div>
+              <div class="space-y-0.5">
+                @for (item of checklist(); track item.key) {
+                  <button
+                    type="button"
+                    [id]="'inventory-home-v1-check-' + item.key"
+                    class="flex min-h-10 w-full items-center justify-between gap-1 border-b border-default px-1 py-0.5 text-start text-xs hover:bg-surface-muted"
+                    (click)="goCheck(item)"
+                  >
+                    <span class="text-ink">{{ ('inventory.home.v1.check.' + item.key) | translate }}</span>
+                    <span class="text-[11px]" [class.text-success]="item.done" [class.text-muted]="!item.done">
+                      {{ (item.done ? 'inventory.home.v1.check.done' : 'inventory.home.v1.check.todo') | translate }}
+                    </span>
+                  </button>
+                }
+              </div>
+              <div class="flex flex-wrap items-center gap-1">
+                <app-sharp-button buttonId="inventory-home-v1-btn-policy" size="sm" shape="sharp" variant="outline" (clicked)="go('policy')">
+                  {{ 'inventory.home.v1.edit_policy' | translate }}
+                </app-sharp-button>
+                <app-sharp-button buttonId="inventory-home-v1-btn-audit" size="sm" shape="sharp" variant="outline" (clicked)="go('audit')">
+                  {{ 'inventory.action.audit' | translate }}
+                </app-sharp-button>
+              </div>
+            </div>
+          </section>
+        }
+
+        @if (showRecentAudit()) {
+          <section id="inventory-home-section-recent-audit" class="space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ 'inventory.home.section.recent_audit' | translate }}</h2>
+              <app-sharp-button buttonId="inventory-home-recent-audit-view-all" size="sm" shape="sharp" variant="ghost" (clicked)="go('audit')">
+                {{ 'inventory.home.recent_audit.view_all' | translate }}
+              </app-sharp-button>
+            </div>
+            @if (!recentAudit().length) {
+              <p id="inventory-home-recent-audit-empty" class="text-[11px] text-muted">{{ 'inventory.home.recent_audit.empty' | translate }}</p>
+            } @else {
+              <div class="space-y-0.5 border border-default p-1">
+                @for (event of recentAudit(); track event.event_id ?? event.id) {
+                  <button
+                    type="button"
+                    [id]="auditRowId(event)"
+                    class="flex min-h-10 w-full flex-wrap items-center gap-1.5 border-b border-default px-1 py-0.5 text-start text-xs hover:bg-surface-muted"
+                    (click)="openAuditRow(event)"
+                  >
+                    <span class="border border-default bg-surface-muted px-1 text-[10px] text-ink">{{ auditActionLabel(event.action) }}</span>
+                    <span class="text-ink">{{ auditActorText(event) }}</span>
+                    <span class="text-muted">{{ auditEntityText(event) }}</span>
+                    <span class="ms-auto font-mono text-[11px] text-muted">{{ auditTimeText(event) }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </section>
+        }
+      </div>
+    }
+  }
+</section>

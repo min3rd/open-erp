@@ -81,12 +81,21 @@ public class InventoryGovernanceResource {
     @Path("/audit")
     @RequirePermission("inventory:audit:read")
     public Response audit(@QueryParam("entity_type") String entityType,
-        @QueryParam("entity_id") String entityIdRaw, @QueryParam("auditTab") String auditTab,
+        @QueryParam("entity_id") String entityIdRaw, @QueryParam("actor_id") String actorIdRaw,
+        @QueryParam("from") String fromRaw, @QueryParam("to") String toRaw,
+        @QueryParam("auditTab") String auditTab,
         @QueryParam("page") @DefaultValue("0") int page, @QueryParam("size") @DefaultValue("20") int size) {
         UUID entityId = parseEntityId(entityIdRaw);
+        UUID actorId = InventorySupport.parseUuid(actorIdRaw, "actor_id");
+        java.time.Instant from = InventorySupport.parseInstant(fromRaw, "from");
+        java.time.Instant to = InventorySupport.parseInstant(toRaw, "to");
+        if (from != null && to != null && from.isAfter(to)) {
+            throw InventorySupport.dateRangeInvalid("from");
+        }
         int p = InventorySupport.page(page);
         int s = InventorySupport.size(size);
-        var result = report.audit(guard.tenantId(), entityType, entityId, auditTab, p, s);
+        var result = report.audit(guard.tenantId(), entityType, entityId, actorId, from, to,
+            auditTab, p, s);
         return Response.ok(ApiResponse.successPaged(InventoryErrorCode.INV_AUDIT_LIST_SUCCESS,
             "Audit records retrieved successfully.", result.items(), p, s, result.totalItems())).build();
     }

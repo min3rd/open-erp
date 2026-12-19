@@ -3,6 +3,7 @@ package com.vn9melody.openerp.plugins.inventory.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vn9melody.openerp.plugin.sdk.api.ApiException;
+import com.vn9melody.openerp.plugins.inventory.api.InventoryAuditEvent;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryErrorCode;
 import com.vn9melody.openerp.plugins.inventory.api.InventoryResponseKey;
 import com.vn9melody.openerp.plugins.inventory.api.InventorySupport;
@@ -31,8 +32,10 @@ import io.quarkus.hibernate.orm.PersistenceUnit;
 import io.quarkus.redis.datasource.RedisDataSource;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -40,6 +43,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -49,13 +53,17 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
-/** AC-04/AC-14/AC-15/AC-17/§2.9 — balances, stock card, XNT, aging, audit, config. */
+/** AC-04/AC-14/AC-15/AC-17 — balances, stock card, XNT, aging, audit, export, config. */
 @ApplicationScoped
 public class ReportService {
+
+    private static final String CONFIG_KEY_PREFIX = "inventory:config:";
+    private static final int EXPORT_PAGE_SIZE = 200;
 
     @Inject InventoryTx tx;
     @Inject InventoryPermissionGuard guard;
     @Inject InventoryDtoEnricher enricher;
+    @Inject InventoryAuditTrail auditTrail;
     @Inject
     @PersistenceUnit("pu-inventory")
     StockBalanceRepository balances;
@@ -87,6 +95,9 @@ public class ReportService {
     public InventoryPage<StockBalanceDto> balances(UUID tenantId, String view, UUID warehouseId, UUID skuId,
                                                    UUID lotId, Boolean belowMin, Boolean nearExpiry, String q,
                                                    int page, int size) {
+        ConfigDto config = readConfig(tenantId).dto();
+        int nearExpiryDays = config.nearExpiryDays() == null ? 7 : config.nearExpiryDays();
+        LocalDate today = LocalDate.now();
         return tx.run(tenantId, () -> {
             boolean cost = guard.canViewCost();
             String needle = q == null || q.isBlank() ? null : q.trim().toLowerCase(Locale.ROOT);
@@ -94,7 +105,6 @@ public class ReportService {
                     "tenantId = ?1 and (?2 is null or warehouseId = ?2) and (?3 is null or skuId = ?3) "
                     + "and (?4 is null or lotId = ?4) order by id",
                     tenantId, warehouseId, skuId, lotId).list();
-            // Post-query filters must run BEFORE pagination so total_items matches items.
             Set<UUID> skuIds = new HashSet<>();
             Set<UUID> lotIds = new HashSet<>();
             for (StockBalance b : rows) {
@@ -141,7 +151,8 @@ public class ReportService {
                 if (Boolean.TRUE.equals(nearExpiry)) {
                     Lot lot = b.lotId == null ? null : lotMap.get(b.lotId);
                     if (lot == null || lot.expiryDate == null
-                        || !lot.expiryDate.isBefore(LocalDate.now().plusDays(7))) {
+                        || lot.expiryDate.isBefore(today)
+                        || lot.expiryDate.isAfter(today.plusDays(nearExpiryDays))) {
                         continue;
                     }
                 }
@@ -167,7 +178,6 @@ public class ReportService {
                     nz(b == null ? null : b.availableQty), nz(b == null ? null : b.inTransitQty),
                     nz(b == null ? null : b.incomingQty));
             }
-            // No lot filter = SKU-level view (DES-API §4.1): sum every lot/bin balance.
             List<StockBalance> rows = balances.find(
                     "tenantId = ?1 and warehouseId = ?2 and skuId = ?3",
                     tenantId, warehouseId, skuId).list();
@@ -239,16 +249,13 @@ public class ReportService {
     }
 
     // ---------------------------------------------------------------------
-    // XNT report
+    // XNT report & export
     // ---------------------------------------------------------------------
 
     public InventoryPage<XntRowDto> xnt(UUID tenantId, Instant from, Instant to, UUID warehouseId,
                                         UUID branchId, UUID categoryId, UUID skuId, UUID lotId,
                                         int page, int size) {
-        if (from == null || to == null || from.isAfter(to)) {
-            throw InventorySupport.validation(InventoryResponseKey.FROM_NAME.getKey(),
-                InventoryErrorCode.INV_DATE_RANGE_INVALID, Map.of());
-        }
+        validateDateRange(from, to);
         return tx.run(tenantId, () -> {
             List<Sku> skuRows = categoryId != null
                 ? skus.find("tenantId = ?1 and categoryId = ?2", tenantId, categoryId).list()
@@ -283,7 +290,7 @@ public class ReportService {
                 rows.add(new XntRowDto(sku.id, opening.setScale(6, RoundingMode.HALF_UP),
                     received.setScale(6, RoundingMode.HALF_UP), issued.setScale(6, RoundingMode.HALF_UP),
                     opening.add(received).subtract(issued).setScale(6, RoundingMode.HALF_UP),
-                    sku.skuCode));
+                    sku.skuCode, sku.name));
             }
             rows.sort(Comparator.comparing(XntRowDto::skuId, Comparator.comparing(UUID::toString)));
             int p = InventorySupport.page(page);
@@ -294,22 +301,85 @@ public class ReportService {
         });
     }
 
-    public byte[] exportXnt(UUID tenantId, Instant from, Instant to, UUID warehouseId,
+    private static void validateDateRange(Instant from, Instant to) {
+        if (from == null) {
+            throw InventorySupport.dateRangeInvalid(InventoryResponseKey.FROM_NAME.getKey());
+        }
+        if (to == null) {
+            throw InventorySupport.dateRangeInvalid("to");
+        }
+        if (from.isAfter(to)) {
+            throw InventorySupport.dateRangeInvalid(InventoryResponseKey.FROM_NAME.getKey());
+        }
+    }
+
+    public byte[] exportXnt(UUID tenantId, Instant from, Instant to, UUID warehouseId, UUID branchId,
                             UUID categoryId, UUID skuId, UUID lotId, String format) {
-        List<XntRowDto> rows = xnt(tenantId, from, to, warehouseId, null, categoryId, skuId, lotId, 0,
-            maxExportRows).items();
-        if (rows.size() >= maxExportRows) {
+        String normalizedFormat = format == null || format.isBlank() ? "csv" : format.trim();
+        if (!"csv".equalsIgnoreCase(normalizedFormat)) {
+            Map<String, Object> params = Map.of(InventoryResponseKey.FORMAT.getKey(), normalizedFormat);
+            throw InventorySupport.fieldError(400, InventoryErrorCode.INV_EXPORT_FORMAT_UNSUPPORTED,
+                "Unsupported export format; only csv is supported",
+                InventoryResponseKey.FORMAT.getKey(), params);
+        }
+        InventoryPage<XntRowDto> probe = xnt(tenantId, from, to, warehouseId, branchId, categoryId,
+            skuId, lotId, 0, 1);
+        long total = probe.totalItems();
+        if (total > maxExportRows) {
             throw new ApiException(413, InventoryErrorCode.INV_EXPORT_TOO_LARGE,
-                "Export exceeds the configured row limit", Map.of(
-                    InventoryResponseKey.MAX_ROWS_NAME.getKey(), maxExportRows));
+                "Export exceeds the configured row limit",
+                Map.of(InventoryResponseKey.MAX_ROWS_NAME.getKey(), maxExportRows));
         }
-        StringBuilder csv = new StringBuilder("sku_id,opening_qty,received_qty,issued_qty,closing_qty\n");
+        int totalPages = total == 0 ? 0 : (int) Math.ceil(total / (double) EXPORT_PAGE_SIZE);
+        int cappedPages = Math.min(totalPages, 100);
+        List<XntRowDto> rows = new ArrayList<>();
+        for (int page = 0; page < cappedPages; page++) {
+            rows.addAll(xnt(tenantId, from, to, warehouseId, branchId, categoryId, skuId, lotId,
+                page, EXPORT_PAGE_SIZE).items());
+        }
+        if (rows.size() != total) {
+            throw new ApiException(500, "INV_EXPORT_INCOMPLETE",
+                "Export page-through did not collect every row", Map.of());
+        }
+        StringBuilder csv = new StringBuilder();
+        csv.append("sku_code,sku_name,opening_qty,received_qty,issued_qty,closing_qty\n");
         for (XntRowDto r : rows) {
-            csv.append(r.skuId()).append(',').append(r.openingQty()).append(',')
-                .append(r.receivedQty()).append(',').append(r.issuedQty()).append(',')
-                .append(r.closingQty()).append('\n');
+            csv.append(csvValue(r.skuCode())).append(',')
+                .append(csvValue(r.skuName())).append(',')
+                .append(decimal(r.openingQty())).append(',')
+                .append(decimal(r.receivedQty())).append(',')
+                .append(decimal(r.issuedQty())).append(',')
+                .append(decimal(r.closingQty())).append('\n');
         }
-        return csv.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] body = csv.toString().getBytes(StandardCharsets.UTF_8);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.write(0xEF);
+        out.write(0xBB);
+        out.write(0xBF);
+        out.writeBytes(body);
+        return out.toByteArray();
+    }
+
+    private static String decimal(BigDecimal value) {
+        if (value == null) {
+            return "0";
+        }
+        BigDecimal stripped = value.stripTrailingZeros();
+        if (stripped.signum() == 0) {
+            return "0";
+        }
+        return stripped.toPlainString();
+    }
+
+    private static String csvValue(String value) {
+        if (value == null) {
+            return "";
+        }
+        if (value.indexOf(',') >= 0 || value.indexOf('"') >= 0
+            || value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0) {
+            return '"' + value.replace("\"", "\"\"") + '"';
+        }
+        return value;
     }
 
     // ---------------------------------------------------------------------
@@ -361,11 +431,14 @@ public class ReportService {
     }
 
     // ---------------------------------------------------------------------
-    // Audit & lineage (BUG-354)
+    // Audit read (AC-17)
     // ---------------------------------------------------------------------
 
-    public InventoryPage<AuditLogDto> audit(UUID tenantId, String entityType, UUID entityId,
-                                            String auditTab, int page, int size) {
+    public InventoryPage<AuditLogDto> audit(UUID tenantId, String entityType, UUID entityId, UUID actorId,
+                                            Instant from, Instant to, String auditTab, int page, int size) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw InventorySupport.dateRangeInvalid(InventoryResponseKey.FROM_NAME.getKey());
+        }
         String normalizedType = normalizeEntityType(entityType);
         normalizeAuditTab(auditTab);
         return tx.run(tenantId, () -> {
@@ -380,12 +453,24 @@ public class ReportService {
                 hql.append(" and entityId = :entityId");
                 params.put("entityId", entityId);
             }
+            if (actorId != null) {
+                hql.append(" and actorId = :actorId");
+                params.put("actorId", actorId);
+            }
+            if (from != null) {
+                hql.append(" and createdAt >= :fromAt");
+                params.put("fromAt", from);
+            }
+            if (to != null) {
+                hql.append(" and createdAt <= :toAt");
+                params.put("toAt", to);
+            }
             String base = hql.toString();
             long total = auditLogs.count(base, params);
             List<InventoryAuditLog> rows = auditLogs.find(
                     base + " order by createdAt desc, id desc", params)
                 .page(InventorySupport.page(page), InventorySupport.size(size)).list();
-            return new InventoryPage<>(rows.stream().map(this::auditDto).toList(), total);
+            return new InventoryPage<>(auditDtos(tenantId, rows), total);
         });
     }
 
@@ -401,11 +486,27 @@ public class ReportService {
                             normalizedType == null ? "" : normalizedType,
                         InventoryResponseKey.ENTITY_ID.getKey(), String.valueOf(entityId)));
             }
-            return auditDto(rows.get(0));
+            return auditDtos(tenantId, rows).get(0);
         });
     }
 
-    private AuditLogDto auditDto(InventoryAuditLog a) {
+    /** Public for workspace overview's recent_audit block (inside caller transaction). */
+    public List<AuditLogDto> auditDtos(UUID tenantId, List<InventoryAuditLog> rows) {
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> actorIds = new LinkedHashSet<>();
+        for (InventoryAuditLog a : rows) {
+            if (a.actorId != null) {
+                actorIds.add(a.actorId);
+            }
+        }
+        Map<UUID, String> names = enricher.employeeNames(actorIds);
+        return rows.stream().map(a -> auditDto(a, a.actorId == null ? null : names.get(a.actorId)))
+            .toList();
+    }
+
+    private AuditLogDto auditDto(InventoryAuditLog a, String actorName) {
         Diff diff = diff(a.beforeData, a.afterData);
         String lineage = String.valueOf(a.entityType) + ":" + String.valueOf(a.entityId)
             + ":" + String.valueOf(a.action);
@@ -413,7 +514,7 @@ public class ReportService {
             lineage += "|reason=" + a.reason;
         }
         return new AuditLogDto(a.id, a.entityType, a.entityId, a.action, a.beforeData, a.afterData,
-            a.actorId, String.valueOf(a.id), a.actorId == null ? null : a.actorId.toString(),
+            a.actorId, String.valueOf(a.id), actorName,
             a.createdAt, a.reason, diff.field(), diff.beforeValue(), diff.afterValue(), lineage);
     }
 
@@ -510,58 +611,94 @@ public class ReportService {
     }
 
     // ---------------------------------------------------------------------
-    // Config / manifest
+    // Config / manifest (policy stays in Redis; audit in PostgreSQL)
     // ---------------------------------------------------------------------
 
+    public record ConfigSnapshot(ConfigDto dto, boolean configured) {}
+
     public ConfigDto getConfig(UUID tenantId) {
-        return tx.run(tenantId, () -> config(tenantId));
+        return readConfig(tenantId).dto();
+    }
+
+    public ConfigSnapshot readConfig(UUID tenantId) {
+        try {
+            String raw = redis.value(String.class).get(CONFIG_KEY_PREFIX + tenantId);
+            if (raw != null && !raw.isBlank()) {
+                JsonNode node = objectMapper.readTree(raw);
+                return new ConfigSnapshot(parseConfig(node), true);
+            }
+        } catch (Exception ignored) {
+            // Fail-open to safe defaults on read; log-free (no PII).
+        }
+        return new ConfigSnapshot(defaultConfig(), false);
+    }
+
+    private static ConfigDto defaultConfig() {
+        return new ConfigDto("AVCO", false, false, 7, 3);
+    }
+
+    private static ConfigDto parseConfig(JsonNode node) {
+        String costing = node.path("costing_method").isTextual()
+            ? node.path("costing_method").asText() : "AVCO";
+        boolean allowNegative = node.path("allow_negative_default").isBoolean()
+            && node.path("allow_negative_default").asBoolean();
+        boolean requireQc = node.path("require_qc_default").isBoolean()
+            && node.path("require_qc_default").asBoolean();
+        int nearExpiry = node.path("near_expiry_days").isNumber()
+            ? node.path("near_expiry_days").asInt() : 7;
+        int staleTransit = node.path("stale_transit_days").isNumber()
+            ? node.path("stale_transit_days").asInt() : 3;
+        return new ConfigDto(costing, allowNegative, requireQc, nearExpiry, staleTransit);
     }
 
     public ConfigDto putConfig(UUID tenantId, UUID actorId, ConfigUpdateRequest req) {
+        ConfigDto current = readConfig(tenantId).dto();
+        if (req == null) {
+            req = new ConfigUpdateRequest(null, null, null, null, null);
+        }
+        if (req.costingMethod() != null && !req.costingMethod().equals(current.costingMethod())) {
+            throw InventorySupport.sod(actorId, actorId, actorId, "CHANGE_COSTING_METHOD");
+        }
+        if (req.nearExpiryDays() != null
+            && (req.nearExpiryDays() < 0 || req.nearExpiryDays() > 365)) {
+            Map<String, Object> params = new LinkedHashMap<>();
+            params.put(InventoryResponseKey.MIN.getKey(), 0);
+            params.put(InventoryResponseKey.MAX.getKey(), 365);
+            throw InventorySupport.validation(InventoryResponseKey.NEAR_EXPIRY_DAYS_NAME.getKey(),
+                InventoryErrorCode.INV_VALIDATION_REQUIRED, params);
+        }
+        if (req.staleTransitDays() != null
+            && (req.staleTransitDays() < 1 || req.staleTransitDays() > 365)) {
+            Map<String, Object> params = new LinkedHashMap<>();
+            params.put(InventoryResponseKey.MIN.getKey(), 1);
+            params.put(InventoryResponseKey.MAX.getKey(), 365);
+            throw InventorySupport.validation(InventoryResponseKey.STALE_TRANSIT_DAYS_NAME.getKey(),
+                InventoryErrorCode.INV_VALIDATION_REQUIRED, params);
+        }
+        ConfigDto updated = new ConfigDto(
+            req.costingMethod() == null ? current.costingMethod() : req.costingMethod(),
+            req.allowNegativeDefault() == null ? current.allowNegativeDefault() : req.allowNegativeDefault(),
+            req.requireQcDefault() == null ? current.requireQcDefault() : req.requireQcDefault(),
+            req.nearExpiryDays() == null ? current.nearExpiryDays() : req.nearExpiryDays(),
+            req.staleTransitDays() == null ? current.staleTransitDays() : req.staleTransitDays());
+        ConfigUpdateRequest finalReq = req;
         return tx.run(tenantId, () -> {
-            ConfigDto current = config(tenantId);
-            if (req.costingMethod() != null && !req.costingMethod().equals(current.costingMethod())) {
-                throw InventorySupport.sod(actorId, actorId, actorId, "CHANGE_COSTING_METHOD");
-            }
-            ConfigDto updated = new ConfigDto(
-                req.costingMethod() == null ? current.costingMethod() : req.costingMethod(),
-                req.allowNegativeDefault() == null ? current.allowNegativeDefault() : req.allowNegativeDefault(),
-                req.requireQcDefault() == null ? current.requireQcDefault() : req.requireQcDefault(),
-                req.nearExpiryDays() == null ? current.nearExpiryDays() : req.nearExpiryDays(),
-                req.staleTransitDays() == null ? current.staleTransitDays() : req.staleTransitDays());
             try {
-                redis.value(String.class).set("inventory:config:" + tenantId,
+                redis.value(String.class).set(CONFIG_KEY_PREFIX + tenantId,
                     objectMapper.writeValueAsString(updated));
             } catch (Exception e) {
                 throw new ApiException(503, InventoryErrorCode.INV_CROSS_PLUGIN_UNAVAILABLE,
                     "Config store unavailable", Map.of(InventoryResponseKey.RETRY_AFTER.getKey(), 1));
             }
+            // Audit only after the Redis write succeeded; same JTA transaction.
+            auditTrail.record(tenantId, actorId, "CONFIG", tenantId, InventoryAuditEvent.UPDATE,
+                current, updated, null);
             return updated;
         });
     }
 
     public ManifestDto manifest() {
         return new ManifestDto("inventory", "2.2", "^tenant_[0-9a-f]{8}_inventory$");
-    }
-
-    private ConfigDto config(UUID tenantId) {
-        try {
-            String raw = redis.value(String.class).get("inventory:config:" + tenantId);
-            if (raw != null && !raw.isBlank()) {
-                JsonNode node = objectMapper.readTree(raw);
-                return new ConfigDto(
-                    node.path("costing_method").asText("AVCO"),
-                    node.path("allow_negative_default").asBoolean(false),
-                    node.path("require_qc_default").asBoolean(false),
-                    node.path("near_expiry_days").isMissingNode() ? objectMapper.createArrayNode()
-                        : node.path("near_expiry_days"),
-                    node.path("stale_transit_days").isMissingNode() ? 3
-                        : node.path("stale_transit_days").asInt(3));
-            }
-        } catch (Exception ignored) {
-            // Fail-open to safe defaults for read-only config display.
-        }
-        return new ConfigDto("AVCO", false, false, objectMapper.createArrayNode(), 3);
     }
 
     private static String bucketOf(Lot lot, StockBalance b) {
@@ -572,7 +709,6 @@ public class ReportService {
         return days < 0 ? "EXPIRED" : days <= 30 ? "0_30" : days <= 90 ? "31_90" : "OVER_90";
     }
 
-    /** `q` is a tenant-scoped text search over code/name fields already loaded for the page. */
     private static boolean matchesBalanceQuery(StockBalance b, Sku sku, Lot lot, Warehouse warehouse,
                                                String needle) {
         return (sku != null && (contains(needle, sku.skuCode) || contains(needle, sku.name)))

@@ -1,0 +1,52 @@
+<div class="inventory-serial flex min-w-0 flex-col gap-1">
+  <label [for]="inputId()" class="text-[11px] font-medium text-muted">{{ 'inventory.col.serial' | translate }}</label>
+  <div class="flex min-w-0 flex-wrap items-center gap-1">
+    <input
+      [id]="inputId()"
+      type="text"
+      autocomplete="off"
+      [attr.aria-label]="ariaLabel() || ('inventory.col.serial' | translate)"
+      [attr.placeholder]="'inventory.field.serial_scan_placeholder' | translate"
+      [value]="query()"
+      [disabled]="disabled()"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+      class="h-8 min-w-[8rem] flex-1 rounded-none border border-default bg-surface px-1.5 py-1 text-xs text-ink"
+    />
+    <app-sharp-button
+      [buttonId]="inputId() + '-add'"
+      size="sm"
+      shape="sharp"
+      variant="outline"
+      [disabled]="disabled() || busy()"
+      (clicked)="add()"
+    >
+      {{ 'COMMON_ADD' | translate }}
+    </app-sharp-button>
+  </div>
+  @if (entries().length) {
+    <div class="flex flex-wrap gap-1">
+      @for (entry of entries(); track entry.id) {
+        <span [id]="chipId(entry)" class="inline-flex items-center gap-1 border border-default bg-surface-muted px-1.5 py-0.5 text-[11px] text-ink">
+          <span class="font-mono">{{ entry.serialNo || ('inventory.serial.selected' | translate) }}</span>
+          <button
+            type="button"
+            [id]="chipId(entry) + '-remove'"
+            class="inline-flex min-h-6 min-w-6 items-center justify-center text-muted hover:text-danger"
+            [attr.aria-label]="'COMMON_REMOVE' | translate"
+            [title]="'COMMON_REMOVE' | translate"
+            [disabled]="disabled()"
+            (click)="remove(entry.id)"
+          >
+            x
+          </button>
+        </span>
+      }
+    </div>
+  }
+  @if (internalError() || error()) {
+    <p [id]="inputId() + '-error'" role="alert" class="text-[11px] text-danger">
+      {{ (internalError() || error() || '') | translate }}
+    </p>
+  }
+</div>

@@ -23,11 +23,11 @@ export interface SkuSelection {
 }
 
 /**
- * DES-UI 0.6 §14.5 — plugin-owned SKU autocomplete for voucher lines.
- * Data comes from this plugin's typed `listSkus({q,page,size})` repository path:
- * no SQL strings, no cross-plugin REST (never `app-catalog-picker`), no `size=100`
- * shortcut — `loadMore()` walks every page of the filtered result.
- * `inputId` is forwarded to exactly one native `<input>`; there is no `id` input.
+ * Plugin-owned SKU autocomplete (DES-UI §4.2 / §3.2). Data comes from this
+ * plugin's typed `listSkus({q,page,size})` (matches code/barcode/name):
+ * no SQL strings, no cross-plugin REST, no fixed page-size shortcut (loadMore
+ * walks the filtered result). `inputId` is forwarded to exactly one native
+ * `<input>`; there is no `id` input.
  */
 @Component({
   selector: 'app-inventory-sku-picker',
@@ -43,6 +43,8 @@ export class InventorySkuPickerComponent implements OnDestroy {
   readonly inputId = input.required<string>();
   readonly labelKey = input('inventory.col.sku');
   readonly placeholderKey = input('inventory.sku.picker.placeholder');
+  readonly ariaLabel = input('');
+  readonly disabled = input(false);
   /** Existing line's catalog code/id, shown on first render (never free text). */
   readonly initialCode = input('');
   readonly initialSkuId = input('');
@@ -59,6 +61,7 @@ export class InventorySkuPickerComponent implements OnDestroy {
   readonly highlighted = signal(0);
   readonly page = signal(0);
   readonly totalPages = signal(0);
+  readonly errorKey = signal('');
   private chosen = signal<SkuSelection | null>(null);
 
   private readonly pageSize = 20;
@@ -69,14 +72,17 @@ export class InventorySkuPickerComponent implements OnDestroy {
   readonly listId = computed(() => `${this.inputId()}-list`);
   readonly moreId = computed(() => `${this.inputId()}-more`);
   readonly loadingId = computed(() => `${this.inputId()}-loading`);
+  readonly emptyId = computed(() => `${this.inputId()}-empty`);
+  readonly errorId = computed(() => `${this.inputId()}-error`);
 
   constructor() {
     effect(() => {
       const code = this.initialCode();
+      const id = this.initialSkuId();
       if (code && !this.query()) {
         this.query.set(code);
         this.chosen.set({
-          skuId: this.initialSkuId(), skuCode: code, name: '', baseUom: null, trackingMode: '',
+          skuId: id, skuCode: code, name: '', baseUom: null, trackingMode: '',
         });
       }
     });
@@ -85,6 +91,7 @@ export class InventorySkuPickerComponent implements OnDestroy {
       distinctUntilChanged(),
       switchMap((q) => {
         this.loading.set(true);
+        this.errorKey.set('');
         this.page.set(0);
         return this.api.listSkus({ q, page: 0, size: this.pageSize });
       }),
@@ -99,6 +106,7 @@ export class InventorySkuPickerComponent implements OnDestroy {
         this.options.set([]);
         this.totalPages.set(0);
         this.loading.set(false);
+        this.errorKey.set('inventory.error.INTERNAL_SERVER_ERROR');
         this.error.emit('inventory.error.INTERNAL_SERVER_ERROR');
       },
     });
@@ -128,6 +136,7 @@ export class InventorySkuPickerComponent implements OnDestroy {
     this.query.set(value);
     this.chosen.set(null);
     this.open.set(true);
+    this.errorKey.set('');
     this.search$.next(value);
   }
 
@@ -199,10 +208,11 @@ export class InventorySkuPickerComponent implements OnDestroy {
     this.query.set(sku.sku_code);
     this.options.set([]);
     this.open.set(false);
+    this.errorKey.set('');
     this.selected.emit(selection);
   }
 
-  /** pageThrough the filtered result instead of fixing `size=100` / reading page 1. */
+  /** pageThrough the filtered result instead of fixing one page size / reading only page 1. */
   loadMore(): void {
     const next = this.page() + 1;
     if (next >= this.totalPages() || this.loading()) {
@@ -218,6 +228,7 @@ export class InventorySkuPickerComponent implements OnDestroy {
       },
       error: () => {
         this.loading.set(false);
+        this.errorKey.set('inventory.error.INTERNAL_SERVER_ERROR');
         this.error.emit('inventory.error.INTERNAL_SERVER_ERROR');
       },
     });

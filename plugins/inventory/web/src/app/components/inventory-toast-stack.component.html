@@ -1,0 +1,64 @@
+@if (toast.errorText() || toast.warningText() || toast.successText()) {
+  <div [id]="stackId()" [class]="stackClass()">
+    @if (toast.errorText()) {
+      <div
+        [id]="blockId('error')"
+        class="flex min-h-9 items-start justify-between gap-2 border border-danger/40 bg-danger/10 px-2 py-1 text-xs text-danger"
+        role="alert"
+      >
+        <span class="min-w-0 flex-1 break-words">{{ toast.errorText() }}</span>
+        <app-sharp-button
+          [buttonId]="closeId('error')"
+          size="sm"
+          shape="sharp"
+          variant="ghost"
+          [title]="'COMMON_CLOSE' | translate"
+          [ariaLabel]="'COMMON_CLOSE' | translate"
+          (clicked)="dismiss('error')"
+        >
+          <app-icon name="x" size="xs" [decorative]="true" />
+        </app-sharp-button>
+      </div>
+    }
+    @if (toast.warningText()) {
+      <div
+        [id]="blockId('warning')"
+        class="flex min-h-9 items-start justify-between gap-2 border border-warning/40 bg-warning/10 px-2 py-1 text-xs text-warning"
+        role="status"
+      >
+        <span class="min-w-0 flex-1 break-words">{{ toast.warningText() }}</span>
+        <app-sharp-button
+          [buttonId]="closeId('warning')"
+          size="sm"
+          shape="sharp"
+          variant="ghost"
+          [title]="'COMMON_CLOSE' | translate"
+          [ariaLabel]="'COMMON_CLOSE' | translate"
+          (clicked)="dismiss('warning')"
+        >
+          <app-icon name="x" size="xs" [decorative]="true" />
+        </app-sharp-button>
+      </div>
+    }
+    @if (toast.successText()) {
+      <div
+        [id]="blockId('success')"
+        class="flex min-h-9 items-start justify-between gap-2 border border-success/40 bg-success/10 px-2 py-1 text-xs text-success"
+        role="status"
+      >
+        <span class="min-w-0 flex-1 break-words">{{ toast.successText() }}</span>
+        <app-sharp-button
+          [buttonId]="closeId('success')"
+          size="sm"
+          shape="sharp"
+          variant="ghost"
+          [title]="'COMMON_CLOSE' | translate"
+          [ariaLabel]="'COMMON_CLOSE' | translate"
+          (clicked)="dismiss('success')"
+        >
+          <app-icon name="x" size="xs" [decorative]="true" />
+        </app-sharp-button>
+      </div>
+    }
+  </div>
+}
